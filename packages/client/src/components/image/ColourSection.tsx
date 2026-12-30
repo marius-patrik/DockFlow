@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 
@@ -7,10 +8,17 @@ type Doc = RouterOutputs['image']['get'];
 type Space = 'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3';
 type AuthoredProfile =
   | Space
+  | 'dockflow-custom-rgb'
   | 'dockflow-cmyk-coated'
   | 'dockflow-cmyk-uncoated'
+  | 'dockflow-cmyk-newsprint'
+  | 'dockflow-cmyk-custom'
   | 'dockflow-gray-gamma'
   | 'dockflow-gray-dotgain';
+const hexToRgb = (hex: string): [number, number, number] => {
+  const n = Number.parseInt(hex.replace('#', '').slice(0, 6), 16);
+  return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [0, 0, 0];
+};
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 
@@ -26,6 +34,21 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
   const [space, setSpace] = useState<Space>('srgb');
   const [embedSpace, setEmbedSpace] = useState<AuthoredProfile>('srgb');
   const [lutType, setLutType] = useState<'mft2' | 'mAB'>('mft2');
+  // Custom RGB authoring (primaries/white xy, gamma).
+  const [primaries, setPrimaries] = useState('0.64,0.33 0.30,0.60 0.15,0.06');
+  const [white, setWhite] = useState('0.3127,0.329');
+  const [customGamma, setCustomGamma] = useState(2.2);
+  // Custom ink setup (solid ink colours, separation, spot).
+  const [inkCyan, setInkCyan] = useState('#00ffff');
+  const [inkMagenta, setInkMagenta] = useState('#ff00ff');
+  const [inkYellow, setInkYellow] = useState('#ffff00');
+  const [inkBlack, setInkBlack] = useState('#000000');
+  const [separation, setSeparation] = useState<'gcr' | 'ucr'>('gcr');
+  const [ucr, setUcr] = useState(80);
+  const [blackGeneration, setBlackGeneration] = useState(50);
+  const [uca, setUca] = useState(0);
+  const [spotInk, setSpotInk] = useState('#000000');
+  const [spotDotGain, setSpotDotGain] = useState(14);
   const [format, setFormat] = useState<'jpeg' | 'png' | 'psd' | 'tiff' | 'webp' | 'avif' | 'jxl'>(
     'jpeg',
   );
@@ -71,7 +94,39 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
         ? await client.image.embedProfileInFile.mutate({
             dataBase64,
             space: embedSpace,
-            options: { lutType },
+            options: {
+              lutType,
+              ...(embedSpace === 'dockflow-custom-rgb'
+                ? {
+                    primaries: primaries
+                      .trim()
+                      .split(/\s+/)
+                      .map((pair) => pair.split(',').map(Number)) as [
+                      [number, number],
+                      [number, number],
+                      [number, number],
+                    ],
+                    white: white.split(',').map(Number) as [number, number],
+                    gamma: customGamma,
+                  }
+                : {}),
+              ...(embedSpace.startsWith('dockflow-cmyk')
+                ? {
+                    inkColours: {
+                      cyan: hexToRgb(inkCyan),
+                      magenta: hexToRgb(inkMagenta),
+                      yellow: hexToRgb(inkYellow),
+                      black: hexToRgb(inkBlack),
+                    },
+                    separation,
+                    ucr: ucr / 100,
+                    blackGeneration: blackGeneration / 100,
+                    uca: uca / 100,
+                    spotInkColour: hexToRgb(spotInk),
+                    spotDotGain: spotDotGain / 100,
+                  }
+                : {}),
+            },
           })
         : await client.image.stripProfileFromFile.mutate({ dataBase64 });
     const out = Uint8Array.from(atob(result.dataBase64), (char) => char.charCodeAt(0));
@@ -294,8 +349,11 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
               <option value="adobe-rgb">Adobe RGB (1998)</option>
               <option value="prophoto">ProPhoto RGB</option>
               <option value="display-p3">Display P3</option>
+              <option value="dockflow-custom-rgb">Dockflow Custom RGB</option>
               <option value="dockflow-cmyk-coated">Dockflow CMYK Coated</option>
               <option value="dockflow-cmyk-uncoated">Dockflow CMYK Uncoated</option>
+              <option value="dockflow-cmyk-newsprint">Dockflow CMYK Newsprint</option>
+              <option value="dockflow-cmyk-custom">Dockflow CMYK Custom Ink</option>
               <option value="dockflow-gray-gamma">Dockflow Gray Gamma 2.2</option>
               <option value="dockflow-gray-dotgain">Dockflow Gray Dot Gain 20%</option>
             </select>
@@ -339,6 +397,93 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
             />
           </label>
         </div>
+        {embedSpace === 'dockflow-custom-rgb' && (
+          <div className={rowCls}>
+            <label className="flex items-center gap-1">
+              Primaries xy (R G B)
+              <input
+                aria-label="Custom RGB primaries"
+                className={inputCls}
+                value={primaries}
+                onChange={(e) => setPrimaries(e.target.value)}
+              />
+            </label>
+            <label className="flex items-center gap-1">
+              White xy
+              <input
+                aria-label="Custom RGB white point"
+                className={inputCls}
+                value={white}
+                onChange={(e) => setWhite(e.target.value)}
+              />
+            </label>
+            <label className="flex items-center gap-1">
+              Gamma
+              <input
+                aria-label="Custom RGB gamma"
+                className={inputCls}
+                type="number"
+                step="0.1"
+                min="0.5"
+                max="3.5"
+                value={customGamma}
+                onChange={(e) => setCustomGamma(Number(e.target.value))}
+              />
+            </label>
+          </div>
+        )}
+        {embedSpace.startsWith('dockflow-cmyk') && (
+          <div className={rowCls}>
+            <span className="opacity-70">Ink colours</span>
+            {(
+              [
+                ['Cyan ink', inkCyan, setInkCyan],
+                ['Magenta ink', inkMagenta, setInkMagenta],
+                ['Yellow ink', inkYellow, setInkYellow],
+                ['Black ink', inkBlack, setInkBlack],
+                ['Spot ink (K plate)', spotInk, setSpotInk],
+              ] as const
+            ).map(([label, value, set]) => (
+              <span key={label} className="flex items-center gap-1">
+                {label}
+                <ColorPicker compact label={label} value={value} onChange={set} />
+              </span>
+            ))}
+            <label className="flex items-center gap-1">
+              Separation
+              <select
+                aria-label="CMYK separation type"
+                className={inputCls}
+                value={separation}
+                onChange={(e) => setSeparation(e.target.value as typeof separation)}
+              >
+                <option value="gcr">GCR</option>
+                <option value="ucr">UCR</option>
+              </select>
+            </label>
+            {(
+              [
+                ['UCR %', ucr, setUcr],
+                ['Black generation %', blackGeneration, setBlackGeneration],
+                ['UCA %', uca, setUca],
+                ['Spot dot gain %', spotDotGain, setSpotDotGain],
+              ] as const
+            ).map(([label, value, set]) => (
+              <label key={label} className="flex items-center gap-1">
+                {label}
+                <input
+                  aria-label={label}
+                  className={inputCls}
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={value}
+                  onChange={(e) => set(Number(e.target.value))}
+                />
+              </label>
+            ))}
+          </div>
+        )}
         {report.data && (
           <ul className="text-xs opacity-80">
             <li>Proof presets: {report.data.proofPresets.map((p) => p.name).join(' · ')}</li>

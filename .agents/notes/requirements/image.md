@@ -134,14 +134,21 @@ processing on the server.
   account in `_colour-policy.json`), with the dialog remembering
   the choice per profile name and conversion from an unrecognised
   profile or with float masters refusing by name. Dockflow also
-  authors CMYK output profiles (coated/uncoated, `prtr`, Lab PCS)
-  and gray profiles (gamma 2.2 / dot gain 20%, `mntr`, XYZ PCS,
-  kTRC) with A2B/B2A LUTs — lut16 `mft2` by default, `mAB`/`mBA`
-  configurable, as are header intent/platform, dot gain, ink
-  limit, GCR, gamma and CLUT grid; the generic ink model (naive
-  ink over paper, dot-gain curve, paper-white scaling) is stated
-  in `image-colour/profiles.ts` and cross-checked against lcms.
-  Recognised authored CMYK/gray profiles embed into existing files
+  authors CMYK output profiles (coated/uncoated/newsprint/custom
+  ink, `prtr`, Lab PCS), gray profiles (gamma 2.2 / dot gain 20%,
+  `mntr`, XYZ PCS, kTRC) with A2B/B2A LUTs — lut16 `mft2` by
+  default, `mAB`/`mBA` configurable, as are header intent/platform,
+  dot gain, ink limit, GCR, gamma and CLUT grid — and a custom RGB
+  matrix profile (`mntr`, XYZ PCS) with configurable primaries xy,
+  white point xy and gamma (degenerate geometry refuses by name;
+  it embeds and converts on open through its own rXYZ/gXYZ/bXYZ/TRC
+  tags and is not a document working space). CMYK builds accept
+  solid ink colours, GCR/UCR separation with UCR strength,
+  black-generation curve, UCA, total ink limit and a spot ink
+  colour with its own spot dot gain on the K plate (no separate
+  fifth spot channel), all baked into the LUTs; the generic ink
+  model is stated in `image-colour/profiles.ts` and cross-checked
+  against lcms. Recognised authored CMYK/gray profiles embed into existing files
   from the colour panel, declare CMYK/grayscale mode when used
   embedded, and convert to the working space through their LUT
   (gray exact; the CMYK separation is recovered from the RGB

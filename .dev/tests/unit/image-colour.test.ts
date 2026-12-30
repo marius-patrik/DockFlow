@@ -27,7 +27,7 @@ import {
 
 describe('image colour (§44)', () => {
   test('catalogue search folds diacritics', () => {
-    expect(colourSummary().total).toBe(20);
+    expect(colourSummary().total).toBe(22);
     expect(searchColourCases('gamut').length).toBeGreaterThan(0);
     expect(searchColourCases('zzz-no-match')).toEqual([]);
   });

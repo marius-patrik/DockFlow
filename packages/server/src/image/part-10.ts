@@ -473,8 +473,11 @@ export const imageProceduresPart10 = {
           'adobe-rgb',
           'prophoto',
           'display-p3',
+          'dockflow-custom-rgb',
           'dockflow-cmyk-coated',
           'dockflow-cmyk-uncoated',
+          'dockflow-cmyk-newsprint',
+          'dockflow-cmyk-custom',
           'dockflow-gray-gamma',
           'dockflow-gray-dotgain',
         ]),
@@ -488,6 +491,58 @@ export const imageProceduresPart10 = {
             gcr: z.number().min(0).max(1).optional(),
             gamma: z.number().min(0.5).max(3.5).optional(),
             gridPoints: z.number().int().min(2).max(33).optional(),
+            primaries: z
+              .tuple([
+                z.tuple([z.number().gt(0).lt(1), z.number().gt(0).lt(1)]),
+                z.tuple([z.number().gt(0).lt(1), z.number().gt(0).lt(1)]),
+                z.tuple([z.number().gt(0).lt(1), z.number().gt(0).lt(1)]),
+              ])
+              .optional(),
+            white: z.tuple([z.number().gt(0).lt(1), z.number().gt(0).lt(1)]).optional(),
+            inkColours: z
+              .object({
+                cyan: z
+                  .tuple([
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                  ])
+                  .optional(),
+                magenta: z
+                  .tuple([
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                  ])
+                  .optional(),
+                yellow: z
+                  .tuple([
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                  ])
+                  .optional(),
+                black: z
+                  .tuple([
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                  ])
+                  .optional(),
+              })
+              .optional(),
+            separation: z.enum(['gcr', 'ucr']).optional(),
+            ucr: z.number().min(0).max(1).optional(),
+            blackGeneration: z.number().min(0).max(1).optional(),
+            uca: z.number().min(0).max(1).optional(),
+            spotInkColour: z
+              .tuple([
+                z.number().min(0).max(255),
+                z.number().min(0).max(255),
+                z.number().min(0).max(255),
+              ])
+              .optional(),
+            spotDotGain: z.number().min(0).max(0.5).optional(),
           })
           .optional(),
       }),
@@ -521,8 +576,11 @@ export const imageProceduresPart10 = {
           'adobe-rgb',
           'prophoto',
           'display-p3',
+          'dockflow-custom-rgb',
           'dockflow-cmyk-coated',
           'dockflow-cmyk-uncoated',
+          'dockflow-cmyk-newsprint',
+          'dockflow-cmyk-custom',
           'dockflow-gray-gamma',
           'dockflow-gray-dotgain',
         ]),

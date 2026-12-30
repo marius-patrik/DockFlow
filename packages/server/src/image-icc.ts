@@ -306,9 +306,13 @@ export async function convertDocFromAuthoredProfile(
   workingSpaceId: WorkingProfile,
 ): Promise<ImageDocument> {
   const recognised = recognisedIccProfile(profile);
-  if (!recognised || recognised.kind === 'rgb')
+  if (!recognised || (recognised.kind === 'rgb' && recognised.id !== 'dockflow-custom-rgb'))
     throw new Error(
-      `ICC conversion refused: profile "${parseIccProfile(profile)?.name ?? 'unnamed'}" is not a recognised Dockflow-authored CMYK/gray profile.`,
+      `ICC conversion refused: profile "${parseIccProfile(profile)?.name ?? 'unnamed'}" is not a recognised Dockflow-authored CMYK/gray/custom-RGB profile.`,
+    );
+  if (recognised.kind === 'rgb')
+    return convertDocPixels(doc, (rgb) =>
+      convertChannelsFromProfile(profile, [...rgb], workingSpaceId),
     );
   const kind = recognised.kind;
   return convertDocPixels(doc, (rgb) =>

@@ -13,6 +13,7 @@ import {
   assignRgb,
   authoredProfileName,
   buildCmykIccProfile,
+  buildCustomRgbIccProfile,
   buildGrayIccProfile,
   buildIccProfile,
   CMYK_PROFILES,
@@ -94,9 +95,9 @@ export async function exportWithProfile(
 ) {
   if (!WORKING_SPACES.some((space) => space.id === spaceId))
     throw new Error(
-      `ICC export refused for ${format.toUpperCase()}: ${authoredProfileName(spaceId)} is a ` +
-        'CMYK/gray profile and this export writes RGB pixels, so embedding it would misdeclare ' +
-        'the values. Embed it into an existing CMYK/gray file with embedProfileInFile instead.',
+      `ICC export refused for ${format.toUpperCase()}: ${authoredProfileName(spaceId)} is not a ` +
+        'document working space and this export writes working-space RGB pixels, so embedding ' +
+        'it would misdeclare the values. Embed it into an existing file with embedProfileInFile instead.',
     );
   const space = workingSpace(spaceId);
   const profile = buildIccProfile(space.id);
@@ -493,6 +494,50 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
       grayMabRgb[0]! > grayRgb[0]!,
     `authored gray ${grayParsed?.name} (${grayProfileBytes.length}B, kTRC + A2B/B2A LUTs): ` +
       `ink 128 -> RGB ${grayRgb.join(',')} -> ink ${grayBack[0]}; dot-gain mAB ink 128 -> ${grayMabRgb[0]}`,
+  );
+
+  const customRgb = buildCustomRgbIccProfile({
+    primaries: [
+      [0.68, 0.32],
+      [0.265, 0.69],
+      [0.15, 0.06],
+    ],
+    white: [0.3457, 0.3585],
+    gamma: 1.8,
+  });
+  const customRgbBack = convertRgbToProfileChannels(
+    customRgb,
+    convertChannelsFromProfile(customRgb, [200, 40, 90], 'srgb'),
+    'srgb',
+  );
+  add(
+    'custom-rgb',
+    recognisedIccProfile(customRgb)?.id === 'dockflow-custom-rgb' &&
+      Math.abs((parseIccProfile(customRgb)?.gamma ?? 0) - 1.8) < 0.01 &&
+      customRgbBack.every((v, i) => Math.abs(v - [200, 40, 90][i]!) <= 3),
+    `custom RGB primaries/white/gamma authored (${customRgb.length}B), converts by its own ` +
+      `tags: 200,40,90 round-trips to ${customRgbBack.join(',')}`,
+  );
+  const customInk = buildCmykIccProfile('dockflow-cmyk-custom', {
+    inkColours: { cyan: [0, 160, 200] },
+    separation: 'ucr',
+    ucr: 0.9,
+    blackGeneration: 0.8,
+    uca: 0.4,
+    spotInkColour: [40, 30, 90],
+    spotDotGain: 0.3,
+  });
+  const plainInk = buildCmykIccProfile('dockflow-cmyk-custom');
+  const customInkRgb = convertChannelsFromProfile(customInk, [80, 20, 10, 60], 'srgb');
+  const plainInkRgb = convertChannelsFromProfile(plainInk, [80, 20, 10, 60], 'srgb');
+  const ucrNeutral = convertRgbToProfileChannels(customInk, [90, 90, 90], 'srgb');
+  add(
+    'custom-ink',
+    recognisedIccProfile(customInk)?.id === 'dockflow-cmyk-custom' &&
+      customInkRgb.some((v, i) => Math.abs(v - plainInkRgb[i]!) > 4) &&
+      (ucrNeutral[3] ?? 0) > 0,
+    `custom ink colours/UCR/black generation/UCA/spot baked into LUT: CMYK 80,20,10,60 -> ` +
+      `RGB ${customInkRgb.join(',')} vs plain ${plainInkRgb.join(',')}; neutral separation ${ucrNeutral.join(',')}`,
   );
 
   return { passed: results.filter((r) => r.pass).length, total: results.length, results };

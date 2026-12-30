@@ -16,7 +16,7 @@ const BRADFORD: Mat = [
   [0.0389, -0.0685, 1.0296],
 ];
 
-function invert(m: Mat): Mat {
+export function invertColourMatrix(m: Mat): Mat {
   const [a, b, c] = m;
   const det =
     a[0] * (b[1] * c[2] - b[2] * c[1]) -
@@ -52,28 +52,33 @@ function adaptMatrix(white: [number, number]): Mat {
     [0, dst[1] / src[1], 0],
     [0, 0, dst[2] / src[2]],
   ];
-  return mulMat(invert(BRADFORD), mulMat(scale, BRADFORD));
+  return mulMat(invertColourMatrix(BRADFORD), mulMat(scale, BRADFORD));
 }
 
 const spaceMatrixCache = new Map<string, Mat>();
 
 /** Linear RGB → XYZ (D50 PCS) matrix for a working space. */
-export function spaceMatrix(space: WorkingSpace, adapt = true): Mat {
-  const cached = spaceMatrixCache.get(`${space.id}:${adapt}`);
+export type RgbSpaceGeometry = Pick<WorkingSpace, 'primaries' | 'white'>;
+const geometryKey = (space: RgbSpaceGeometry, adapt: boolean) =>
+  `${JSON.stringify(space.primaries)}:${JSON.stringify(space.white)}:${adapt}`;
+
+export function spaceMatrix(space: RgbSpaceGeometry, adapt = true): Mat {
+  const key = geometryKey(space, adapt);
+  const cached = spaceMatrixCache.get(key);
   if (cached) return cached;
   const matrix = computeSpaceMatrix(space, adapt);
-  spaceMatrixCache.set(`${space.id}:${adapt}`, matrix);
+  spaceMatrixCache.set(key, matrix);
   return matrix;
 }
 
-function computeSpaceMatrix(space: WorkingSpace, adapt = true): Mat {
+function computeSpaceMatrix(space: RgbSpaceGeometry, adapt = true): Mat {
   const cols = space.primaries.map(xyToXyz);
   const primaries: Mat = [
     [(cols[0] ?? [0, 0])[0], (cols[1] ?? [0, 0])[0], (cols[2] ?? [0, 0])[0]],
     [(cols[0] ?? [0, 0])[1], (cols[1] ?? [0, 0])[1], (cols[2] ?? [0, 0])[1]],
     [(cols[0] ?? [0, 0, 0])[2], (cols[1] ?? [0, 0, 0])[2], (cols[2] ?? [0, 0, 0])[2]],
   ];
-  const scales = mul(invert(primaries), xyToXyz(space.white));
+  const scales = mul(invertColourMatrix(primaries), xyToXyz(space.white));
   const scaled = primaries.map((row) => row.map((v, j) => v * (scales[j] ?? 0))) as Mat;
   return adapt ? mulMat(adaptMatrix(space.white), scaled) : scaled;
 }
@@ -88,10 +93,10 @@ export function rgbToXyz(rgb: Rgb, spaceId: string, adapt = true): Xyz {
 
 const inverseSpaceMatrixCache = new Map<string, Mat>();
 function inverseSpaceMatrix(space: WorkingSpace, adapt: boolean): Mat {
-  const key = `${space.id}:${adapt}`;
+  const key = geometryKey(space, adapt);
   const cached = inverseSpaceMatrixCache.get(key);
   if (cached) return cached;
-  const matrix = invert(spaceMatrix(space, adapt));
+  const matrix = invertColourMatrix(spaceMatrix(space, adapt));
   inverseSpaceMatrixCache.set(key, matrix);
   return matrix;
 }

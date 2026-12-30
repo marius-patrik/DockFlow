@@ -76,7 +76,11 @@ const refuse = (format: string, reason: string): never => {
 /** Working-space id an embedded profile names, when Dockflow authors it. */
 export function recognisedIccSpaceId(profile: Uint8Array): WorkingSpaceId | null {
   const recognised = recognisedIccProfile(profile);
-  return recognised?.kind === 'rgb' ? (recognised.id as WorkingSpaceId) : null;
+  // Custom RGB is authored/recognised but not a document working
+  // space, so it never declares itself as the document space.
+  return recognised?.kind === 'rgb' && recognised.id !== 'dockflow-custom-rgb'
+    ? (recognised.id as WorkingSpaceId)
+    : null;
 }
 
 export type ProfileOnOpenAction = 'use-embedded' | 'convert' | 'assign' | 'discard';
@@ -135,7 +139,7 @@ export function planProfileOnOpen(input: {
       throw new Error(
         `Convert to working space refused: embedded profile "${embeddedName}" is not a Dockflow-authored profile, so its colour behaviour is unknown. Use embedded, assign or discard instead.`,
       );
-    if (recognised.kind !== 'rgb')
+    if (recognised.kind !== 'rgb' || recognised.id === 'dockflow-custom-rgb')
       return {
         action,
         documentSpaceId: workingSpaceId,
@@ -144,10 +148,12 @@ export function planProfileOnOpen(input: {
         documentMode: null,
         mismatch: true,
         note:
-          `Converted from ${embeddedName} to the working space through its authored LUT` +
-          (recognised.kind === 'cmyk'
-            ? '; the CMYK separation is recovered from the RGB backing store.'
-            : '.'),
+          recognised.kind === 'rgb'
+            ? `Converted from ${embeddedName} to the working space through its own primaries/TRC tags.`
+            : `Converted from ${embeddedName} to the working space through its authored LUT` +
+              (recognised.kind === 'cmyk'
+                ? '; the CMYK separation is recovered from the RGB backing store.'
+                : '.'),
       };
     return {
       ...base,

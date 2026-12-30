@@ -58,6 +58,7 @@ export const iccS15Fixed16 = s15Fixed16;
 export const iccXyzTag = xyzTag;
 export const iccTextTag = textTag;
 export const iccDescTag = descTag;
+export const iccCurveTag = curveTag;
 
 /** multiLocalizedUnicodeType (the v4 desc/cprt form), one en-US record. */
 export function iccMlucTag(text: string): number[] {

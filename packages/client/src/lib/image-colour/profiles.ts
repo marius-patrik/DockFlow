@@ -5,10 +5,15 @@
  * PCS) and gray profiles (`mntr`, XYZ PCS, kTRC) whose A2B/B2A
  * transforms are baked into LUT tags — lut16 (`mft2`, ICC v2) by
  * default, lutAtoB/lutBtoA (`mAB`/`mBA`, ICC v4) when configured.
- * The ink model is generic and stated: naive ink over paper with a
- * dot-gain curve and paper-white scaling for CMYK, gamma/dot-gain
+ * The ink model is generic and stated: ink over paper with a
+ * dot-gain curve and paper-white scaling for CMYK (solid ink
+ * colours, GCR/UCR separation, black-generation curve, UCA and a
+ * spot ink colour with its own dot gain on the K plate are
+ * build-time options baked into the LUTs), gamma/dot-gain
  * reflectance for gray; dot gain, ink limit, GCR, gamma, grid size,
  * header intent/platform and LUT encoding are build-time options.
+ * Custom RGB matrix profiles carry configurable primaries, white
+ * point and gamma, and conversion reads those tags back.
  *
  * Conversion reads the LUT inside the profile, so a customised
  * build converts by its own table. Only recognised authored
@@ -22,15 +27,19 @@ import {
   type AuthoredProfileId,
   type AuthoredProfileOptions,
   CMYK_PROFILES,
+  CUSTOM_RGB_PROFILE,
   cmykProfile,
+  DEFAULT_INK_COLOURS,
   GRAY_PROFILES,
   grayProfile,
+  type InkColours,
   WORKING_SPACES,
   workingSpace,
 } from './catalogue';
 import {
   assembleIccProfile,
   buildIccProfile,
+  iccCurveTag,
   iccDescTag,
   iccMlucTag,
   iccS15Fixed16,
@@ -42,7 +51,16 @@ import {
   PCS_ILLUMINANT,
   parseIccProfile,
 } from './icc';
-import { convertRgb, labToXyz, type RenderingIntent, rgbToXyz, xyzToLab, xyzToRgb } from './maths';
+import {
+  convertRgb,
+  invertColourMatrix,
+  labToXyz,
+  type RenderingIntent,
+  rgbToXyz,
+  spaceMatrix,
+  xyzToLab,
+  xyzToRgb,
+} from './maths';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const clamp = (v: number, lo: number, hi: number) =>
@@ -259,16 +277,38 @@ interface CmykModel {
   inkLimit: number;
   gcr: number;
   paperWhite: [number, number, number];
+  inkColours: InkColours;
+  separation: 'gcr' | 'ucr';
+  ucr: number;
+  blackGeneration: number;
+  uca: number;
+  spotInkColour: [number, number, number];
+  spotDotGain: number;
 }
+
+const inkReflectance = (
+  colour: [number, number, number],
+  amount: number,
+): [number, number, number] =>
+  colour.map((v) => 1 - amount * (1 - clamp01(v / 255))) as [number, number, number];
 
 /** CMYK ink fractions (0..1) to Lab (D50) through the generic model. */
 function cmykToLab(cmyk: number[], model: CmykModel): [number, number, number] {
-  const [c, m, y, k] = cmyk.map((v) => applyDotGain(clamp01(v), model.dotGain));
-  const rgb: [number, number, number] = [
-    255 * (1 - (c ?? 0)) * (1 - (k ?? 0)),
-    255 * (1 - (m ?? 0)) * (1 - (k ?? 0)),
-    255 * (1 - (y ?? 0)) * (1 - (k ?? 0)),
+  const gains = [model.dotGain, model.dotGain, model.dotGain, model.spotDotGain];
+  const inks = [
+    model.inkColours.cyan,
+    model.inkColours.magenta,
+    model.inkColours.yellow,
+    model.spotInkColour,
   ];
+  const rgb: [number, number, number] = [255, 255, 255];
+  cmyk.forEach((v, i) => {
+    const amount = applyDotGain(clamp01(v), gains[i] ?? model.dotGain);
+    const factor = inkReflectance(inks[i] ?? [0, 0, 0], amount);
+    rgb[0] *= factor[0];
+    rgb[1] *= factor[1];
+    rgb[2] *= factor[2];
+  });
   const xyz = rgbToXyz(rgb, 'srgb');
   return xyzToLab([
     xyz[0] * model.paperWhite[0],
@@ -277,7 +317,13 @@ function cmykToLab(cmyk: number[], model: CmykModel): [number, number, number] {
   ]);
 }
 
-/** Lab (D50) to CMYK ink fractions: separation with GCR + ink limit. */
+/**
+ * Lab (D50) to CMYK ink fractions: separation (GCR everywhere, or
+ * UCR only where the colour is near-neutral), black-generation
+ * curve shaping, UCA in shadow neutrals, then the total ink limit.
+ * The separation inverts the naive ink-over-paper rendering;
+ * custom solid ink colours shape the A2B rendering table.
+ */
 function labToCmyk(lab: [number, number, number], model: CmykModel): number[] {
   const xyz = labToXyz(lab);
   const rgb = xyzToRgb(
@@ -285,11 +331,25 @@ function labToCmyk(lab: [number, number, number], model: CmykModel): number[] {
     'srgb',
   );
   const [rn, gn, bn] = rgb.map((v) => v / 255);
-  const k = (1 - Math.max(rn ?? 0, gn ?? 0, bn ?? 0)) * model.gcr;
+  const cmy0 = [1 - (rn ?? 0), 1 - (gn ?? 0), 1 - (bn ?? 0)];
+  const grey = Math.min(...cmy0);
+  const spread = Math.max(...cmy0) - grey;
+  const neutrality = grey > 0 ? clamp01(1 - spread / Math.max(grey, spread, 1e-9)) : 0;
+  const strength = model.separation === 'ucr' ? model.ucr * neutrality : model.gcr;
+  // Black generation: 0.5 is linear, lower holds black back in the
+  // mid-tones (light generation), higher brings it in early (heavy).
+  const shaped = (grey * strength) ** (1.5 - model.blackGeneration);
+  const k = model.blackGeneration === 0.5 ? grey * strength : shaped;
   const denom = 1 - k || 1;
-  let c = ((1 - (rn ?? 0) - k) / denom) as number;
-  let m = ((1 - (gn ?? 0) - k) / denom) as number;
-  let y = ((1 - (bn ?? 0) - k) / denom) as number;
+  let c = ((cmy0[0] ?? 0) - k) / denom;
+  let m = ((cmy0[1] ?? 0) - k) / denom;
+  let y = ((cmy0[2] ?? 0) - k) / denom;
+  if (model.uca > 0) {
+    const add = model.uca * k * k * neutrality;
+    c += add;
+    m += add;
+    y += add;
+  }
   const total = c + m + y + k;
   if (total > model.inkLimit && total > k) {
     const scale = Math.max(0, (model.inkLimit - k) / (total - k));
@@ -297,7 +357,8 @@ function labToCmyk(lab: [number, number, number], model: CmykModel): number[] {
     m *= scale;
     y *= scale;
   }
-  return [c, m, y, k].map((v) => removeDotGain(clamp01(v), model.dotGain));
+  const gains = [model.dotGain, model.dotGain, model.dotGain, model.spotDotGain];
+  return [c, m, y, k].map((v, i) => removeDotGain(clamp01(v), gains[i] ?? model.dotGain));
 }
 
 interface GrayModel {
@@ -363,11 +424,25 @@ const cprtFor = (options: AuthoredProfileOptions): number[] =>
  */
 export function buildCmykIccProfile(id: string, options: AuthoredProfileOptions = {}): Uint8Array {
   const def = cmykProfile(id);
+  const dotGain = clamp(options.dotGain ?? def.dotGain, 0, 0.5);
+  const inkColours: InkColours = {
+    cyan: options.inkColours?.cyan ?? DEFAULT_INK_COLOURS.cyan,
+    magenta: options.inkColours?.magenta ?? DEFAULT_INK_COLOURS.magenta,
+    yellow: options.inkColours?.yellow ?? DEFAULT_INK_COLOURS.yellow,
+    black: options.inkColours?.black ?? DEFAULT_INK_COLOURS.black,
+  };
   const model: CmykModel = {
-    dotGain: clamp(options.dotGain ?? def.dotGain, 0, 0.5),
+    dotGain,
     inkLimit: clamp(options.inkLimit ?? def.inkLimit, 1, 4),
     gcr: clamp(options.gcr ?? def.gcr, 0, 1),
     paperWhite: def.paperWhite,
+    inkColours,
+    separation: options.separation ?? 'gcr',
+    ucr: clamp(options.ucr ?? 0.8, 0, 1),
+    blackGeneration: clamp(options.blackGeneration ?? 0.5, 0, 1),
+    uca: clamp(options.uca ?? 0, 0, 1),
+    spotInkColour: options.spotInkColour ?? inkColours.black,
+    spotDotGain: clamp(options.spotDotGain ?? dotGain, 0, 0.5),
   };
   const grid = Math.round(clamp(options.gridPoints ?? 9, 2, 17));
   const a2b = buildLutTag(
@@ -455,8 +530,69 @@ export function buildGrayIccProfile(id: string, options: AuthoredProfileOptions 
   ]);
 }
 
+/**
+ * Build an authored custom RGB matrix profile. Primaries xy, white
+ * xy and gamma are configurable; degenerate geometry (a primary or
+ * white outside the chromaticity triangle, or a singular matrix)
+ * refuses by name instead of writing a broken profile. The matrix
+ * columns are Bradford-adapted to the D50 PCS like the working
+ * spaces, and conversion reads them back from the tags.
+ */
+export function buildCustomRgbIccProfile(options: AuthoredProfileOptions = {}): Uint8Array {
+  const primaries = options.primaries ?? CUSTOM_RGB_PROFILE.primaries;
+  const white = options.white ?? CUSTOM_RGB_PROFILE.white;
+  const gamma = clamp(options.gamma ?? CUSTOM_RGB_PROFILE.gamma, 0.5, 3.5);
+  const validXy = ([x, y]: [number, number]) =>
+    Number.isFinite(x) && Number.isFinite(y) && x > 0 && y > 0.01 && x + y <= 1;
+  if (!primaries.every(validXy) || !validXy(white))
+    throw new Error(
+      'Custom RGB profile refused: every primary and the white point need chromaticity ' +
+        'x>0, y>0.01 and x+y<=1.',
+    );
+  const matrix = spaceMatrix({ primaries, white });
+  const det =
+    (matrix[0][0] ?? 0) *
+      ((matrix[1][1] ?? 0) * (matrix[2][2] ?? 0) - (matrix[1][2] ?? 0) * (matrix[2][1] ?? 0)) -
+    (matrix[0][1] ?? 0) *
+      ((matrix[1][0] ?? 0) * (matrix[2][2] ?? 0) - (matrix[1][2] ?? 0) * (matrix[2][0] ?? 0)) +
+    (matrix[0][2] ?? 0) *
+      ((matrix[1][0] ?? 0) * (matrix[2][1] ?? 0) - (matrix[1][1] ?? 0) * (matrix[2][0] ?? 0));
+  if (!Number.isFinite(det) || Math.abs(det) < 1e-6)
+    throw new Error(
+      'Custom RGB profile refused: those primaries and white point give a singular matrix.',
+    );
+  const col = (j: number): [number, number, number] => [
+    matrix[0][j] ?? 0,
+    matrix[1][j] ?? 0,
+    matrix[2][j] ?? 0,
+  ];
+  const trc = iccCurveTag(gamma);
+  return assembleIccProfile(
+    {
+      version: [0x02, 0x10, 0, 0],
+      deviceClass: 'mntr',
+      colourSpace: 'RGB ',
+      pcs: 'XYZ ',
+      platform: options.platform,
+      intent: options.intent ?? 1,
+    },
+    [
+      ['desc', iccDescTag(CUSTOM_RGB_PROFILE.name)],
+      ['wtpt', iccXyzTag(PCS_ILLUMINANT)],
+      ['rXYZ', iccXyzTag(col(0))],
+      ['gXYZ', iccXyzTag(col(1))],
+      ['bXYZ', iccXyzTag(col(2))],
+      ['rTRC', trc],
+      ['gTRC', trc],
+      ['bTRC', trc],
+      ['cprt', iccTextTag('Dockflow')],
+    ],
+  );
+}
+
 /** Display name of an authored profile id. */
 export function authoredProfileName(id: string): string {
+  if (id === CUSTOM_RGB_PROFILE.id) return CUSTOM_RGB_PROFILE.name;
   if (CMYK_PROFILES.some((p) => p.id === id)) return cmykProfile(id).name;
   if (GRAY_PROFILES.some((p) => p.id === id)) return grayProfile(id).name;
   return workingSpace(id).name;
@@ -467,6 +603,7 @@ export function buildAuthoredIccProfile(
   id: AuthoredProfileId,
   options: AuthoredProfileOptions = {},
 ): Uint8Array {
+  if (id === CUSTOM_RGB_PROFILE.id) return buildCustomRgbIccProfile(options);
   if (CMYK_PROFILES.some((p) => p.id === id)) return buildCmykIccProfile(id, options);
   if (GRAY_PROFILES.some((p) => p.id === id)) return buildGrayIccProfile(id, options);
   return buildIccProfile(id, options);
@@ -781,6 +918,15 @@ export function recognisedIccProfile(bytes: Uint8Array): RecognisedIccProfile | 
   if (!parsed?.name) return null;
   const rgb = WORKING_SPACES.find((s) => s.name === parsed.name);
   if (rgb && parsed.colourSpace === 'RGB') return { kind: 'rgb', id: rgb.id, name: rgb.name };
+  if (
+    parsed.name === CUSTOM_RGB_PROFILE.name &&
+    parsed.colourSpace === 'RGB' &&
+    parsed.primaries.rXYZ &&
+    parsed.primaries.gXYZ &&
+    parsed.primaries.bXYZ &&
+    parsed.gamma
+  )
+    return { kind: 'rgb', id: CUSTOM_RGB_PROFILE.id, name: CUSTOM_RGB_PROFILE.name };
   const cmyk = CMYK_PROFILES.find((p) => p.name === parsed.name);
   if (cmyk && parsed.colourSpace === 'CMYK') {
     const lut = parseIccLut(bytes, 'A2B0');
@@ -809,6 +955,57 @@ function refuseUnknown(bytes: Uint8Array): never {
   );
 }
 
+/** Matrix columns + gamma read from a custom RGB profile's own tags. */
+function customRgbTags(bytes: Uint8Array): {
+  matrix: [[number, number, number], [number, number, number], [number, number, number]];
+  gamma: number;
+} {
+  const parsed = parseIccProfile(bytes);
+  const r = parsed?.primaries.rXYZ;
+  const g = parsed?.primaries.gXYZ;
+  const b = parsed?.primaries.bXYZ;
+  if (!r || !g || !b || !parsed?.gamma)
+    throw new Error(
+      'ICC conversion refused: custom RGB profile carries no readable rXYZ/gXYZ/bXYZ/TRC tags.',
+    );
+  return {
+    matrix: [
+      [r[0], g[0], b[0]],
+      [r[1], g[1], b[1]],
+      [r[2], g[2], b[2]],
+    ],
+    gamma: parsed.gamma,
+  };
+}
+
+function customRgbToXyz(
+  bytes: Uint8Array,
+  rgb: [number, number, number],
+): [number, number, number] {
+  const { matrix, gamma } = customRgbTags(bytes);
+  const linear = rgb.map((v) => clamp01(v / 255) ** gamma);
+  return matrix.map(
+    (row) =>
+      (row[0] ?? 0) * (linear[0] ?? 0) +
+      (row[1] ?? 0) * (linear[1] ?? 0) +
+      (row[2] ?? 0) * (linear[2] ?? 0),
+  ) as [number, number, number];
+}
+
+function xyzToCustomRgb(
+  bytes: Uint8Array,
+  xyz: [number, number, number],
+): [number, number, number] {
+  const { matrix, gamma } = customRgbTags(bytes);
+  const inverse = invertColourMatrix(matrix);
+  const linear = inverse.map(
+    (row) => (row[0] ?? 0) * xyz[0] + (row[1] ?? 0) * xyz[1] + (row[2] ?? 0) * xyz[2],
+  );
+  return linear.map((v) =>
+    Math.round(clamp01(Math.sign(v) * Math.abs(v) ** (1 / gamma)) * 255),
+  ) as [number, number, number];
+}
+
 /**
  * Convert channel values (0..255; CMYK/gray ink amounts, gray
  * 0 = paper white) from a recognised authored profile into a
@@ -824,6 +1021,10 @@ export function convertChannelsFromProfile(
 ): [number, number, number] {
   const recognised = recognisedIccProfile(bytes);
   if (!recognised) refuseUnknown(bytes);
+  if (recognised.kind === 'rgb' && recognised.id === CUSTOM_RGB_PROFILE.id) {
+    const xyz = customRgbToXyz(bytes, [channels[0] ?? 0, channels[1] ?? 0, channels[2] ?? 0]);
+    return xyzToRgb(xyz, toSpaceId);
+  }
   if (recognised.kind === 'rgb')
     return convertRgb(
       [channels[0] ?? 0, channels[1] ?? 0, channels[2] ?? 0],
@@ -862,6 +1063,8 @@ export function convertRgbToProfileChannels(
 ): number[] {
   const recognised = recognisedIccProfile(bytes);
   if (!recognised) refuseUnknown(bytes);
+  if (recognised.kind === 'rgb' && recognised.id === CUSTOM_RGB_PROFILE.id)
+    return [...xyzToCustomRgb(bytes, rgbToXyz(rgb, fromSpaceId))];
   if (recognised.kind === 'rgb') return [...convertRgb(rgb, fromSpaceId, recognised.id, intent)];
   let xyz = rgbToXyz(rgb, fromSpaceId);
   if (intent !== 'absolute') {
