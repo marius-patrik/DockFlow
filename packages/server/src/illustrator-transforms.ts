@@ -40,6 +40,14 @@ import {
 } from '@dockflow/client/lib/illustrator/repeat-canvas-edit';
 import { recordTransform, transformAgain } from '@dockflow/client/lib/illustrator/transform-again';
 import {
+  invokeTransformAgain,
+  normalizeTransformAgainSession,
+  recordSessionTransform,
+  resolveTransformAgainKey,
+  switchTransformAgainDocument,
+  transformAgainMenuState,
+} from '@dockflow/client/lib/illustrator/transform-again-session';
+import {
   applyDialogTransform,
   applyTransformEach,
   type DialogTransform,
@@ -656,5 +664,120 @@ export const illustratorTransformProcedures = {
         hit: null,
         refusal: null,
       };
+    }),
+  transformAgainSession: protectedProcedure
+    .input(
+      z.object({
+        session: z.unknown(),
+        action: z.enum(['record', 'menu', 'key', 'invoke', 'switch-document']),
+        document: documentInput.optional(),
+        documentId: z.string().max(200).nullable().optional(),
+        nodeIds: z.array(id).max(500).default([]),
+        spec: dialogSpec.optional(),
+        copy: z.boolean().optional(),
+        scaleStrokes: z.boolean().optional(),
+        transformFills: z.boolean().optional(),
+        pivot: vec.optional(),
+        referencePoint: z.number().int().min(0).max(8).optional(),
+        times: z.number().int().min(1).max(100).optional(),
+        key: z
+          .object({
+            key: z.string().max(20),
+            ctrlKey: z.boolean().optional(),
+            metaKey: z.boolean().optional(),
+            altKey: z.boolean().optional(),
+            shiftKey: z.boolean().optional(),
+            repeat: z.boolean().optional(),
+            targetKind: z
+              .enum(['canvas', 'input', 'textarea', 'content-editable', 'other'])
+              .optional(),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const session = normalizeTransformAgainSession(input.session);
+      switch (input.action) {
+        case 'record': {
+          if (!input.spec) {
+            return {
+              session,
+              recorded: false,
+              refusal: 'missing-spec',
+              menu: transformAgainMenuState(session, input.nodeIds.length),
+              resolution: null,
+              result: null,
+            };
+          }
+          const recorded = recordSessionTransform(session, input.spec as DialogTransform, {
+            copy: input.copy,
+            scaleStrokes: input.scaleStrokes,
+            transformFills: input.transformFills,
+            pivot: input.pivot,
+            referencePoint: input.referencePoint as ReferencePoint | undefined,
+          });
+          return {
+            session: recorded.session,
+            recorded: recorded.recorded,
+            refusal: recorded.refusal,
+            menu: transformAgainMenuState(recorded.session, input.nodeIds.length),
+            resolution: null,
+            result: null,
+          };
+        }
+        case 'switch-document': {
+          const next = switchTransformAgainDocument(session, input.documentId ?? null);
+          return {
+            session: next,
+            recorded: false,
+            refusal: null,
+            menu: transformAgainMenuState(next, input.nodeIds.length),
+            resolution: null,
+            result: null,
+          };
+        }
+        case 'key':
+          return {
+            session,
+            recorded: false,
+            refusal: null,
+            menu: transformAgainMenuState(session, input.nodeIds.length),
+            resolution: input.key
+              ? resolveTransformAgainKey(session, input.key, input.nodeIds.length)
+              : { action: 'ignore' as const, reason: 'missing-key-event' },
+            result: null,
+          };
+        case 'invoke': {
+          const document = input.document ? doc({ document: input.document }) : null;
+          if (!document) {
+            return {
+              session,
+              recorded: false,
+              refusal: 'missing-document',
+              menu: transformAgainMenuState(session, input.nodeIds.length),
+              resolution: null,
+              result: null,
+            };
+          }
+          const invoked = invokeTransformAgain(session, document, input.nodeIds, input.times ?? 1);
+          return {
+            session: invoked.session,
+            recorded: false,
+            refusal: invoked.result.refusal,
+            menu: transformAgainMenuState(invoked.session, invoked.result.nodeIds.length),
+            resolution: null,
+            result: invoked.result,
+          };
+        }
+        case 'menu':
+          return {
+            session,
+            recorded: false,
+            refusal: null,
+            menu: transformAgainMenuState(session, input.nodeIds.length),
+            resolution: null,
+            result: null,
+          };
+      }
     }),
 };
