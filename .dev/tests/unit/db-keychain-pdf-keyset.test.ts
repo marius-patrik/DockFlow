@@ -301,10 +301,10 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     const panel = structure('plugins/keychain/components/use-keychain-panel.tsx');
     expect(panel.imports).toContain('@/lib/fetch-all-keyset-pages:fetchAllKeysetPages');
     expect(panel.callArgs).toContain(
-      'client.keychain.items.list.query(cursor ? { cursor } : undefined)',
+      'client.keychain.items.list.query(cursor ? { cursor } : { })',
     );
     expect(panel.callArgs).toContain(
-      'fetchAllKeysetPages((cursor) => client.keychain.items.list.query(cursor ? { cursor } : undefined),)',
+      'fetchAllKeysetPages((cursor) => client.keychain.items.list.query(cursor ? { cursor } : { }),)',
     );
     const viewer = structure('packages/client/src/store/register-document-host.ts');
     expect(viewer.imports).toContain('@/lib/fetch-all-keyset-items:fetchAllKeysetItems');
