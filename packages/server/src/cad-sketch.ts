@@ -35,6 +35,7 @@ import {
   snapCandidates,
   trimExtendLine,
 } from '@dockflow/client/lib/cad/sketch-geometry';
+import { inferenceGuides } from '@dockflow/client/lib/cad/sketch-inference';
 import {
   centrelineAxes,
   explodeSketchText,
@@ -505,4 +506,28 @@ export const cadSketchRouter = t.router({
     .mutation(({ input }) => ({
       glyphs: constraintGlyphs(cleanEntities(input.entities), cleanConstraints(input.constraints)),
     })),
+
+  inference: protectedProcedure
+    .input(
+      z.object({
+        anchor: pt,
+        cursor: pt,
+        references: z
+          .array(
+            z.discriminatedUnion('kind', [
+              z.object({ id: z.string().max(128), kind: z.literal('segment'), from: pt, to: pt }),
+              z.object({
+                id: z.string().max(128),
+                kind: z.literal('circle'),
+                center: pt,
+                radius: num.positive(),
+              }),
+            ]),
+          )
+          .max(10000)
+          .optional(),
+        toleranceDeg: num.positive().max(45).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({ guides: inferenceGuides(input) })),
 });

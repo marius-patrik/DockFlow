@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { accessSync, constants, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { accessSync, constants, copyFileSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '../../..');
@@ -17,6 +19,24 @@ describe('local=remote enforcement', () => {
 
   test('install-hooks replaces the /dev/null hooksPath that disabled hooks', () => {
     expect(read('.dev/scripts/install-hooks.ts')).toContain("'/dev/null'");
+  });
+
+  test('install-hooks skips cleanly outside a git checkout (container install)', () => {
+    // The Dockerfile install layer copies only install-hooks.ts in
+    // before `bun install`, with no .git/.githooks: prepare must
+    // succeed as a no-op there instead of failing the image build.
+    const dir = mkdtempSync(path.join(tmpdir(), 'dockflow-install-hooks-'));
+    mkdirSync(path.join(dir, '.dev/scripts'), { recursive: true });
+    copyFileSync(
+      path.join(root, '.dev/scripts/install-hooks.ts'),
+      path.join(dir, '.dev/scripts/install-hooks.ts'),
+    );
+    const run = spawnSync('bun', ['.dev/scripts/install-hooks.ts'], {
+      cwd: dir,
+      encoding: 'utf8',
+    });
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('install-hooks: skipping');
   });
 
   test('prepare installs hooks on every clone/install', () => {

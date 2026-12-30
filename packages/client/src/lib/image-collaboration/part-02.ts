@@ -105,8 +105,16 @@ export function upsertPresence(
   };
 }
 
-export const activePresence = (state: CollaborationState, now = new Date(), ttlMs = 45_000) =>
-  state.presence.filter((p) => now.getTime() - Date.parse(p.updatedAt) <= ttlMs);
+export const activePresence = (state: CollaborationState, now = new Date(), ttlMs = 45_000) => {
+  const ttl = Number.isFinite(ttlMs) && ttlMs > 0 ? ttlMs : 45_000;
+  return state.presence.filter((p) => {
+    const age = now.getTime() - Date.parse(p.updatedAt);
+    // Future timestamps (clock skew / forged heartbeat) are not
+    // presence: without the lower bound they would linger for the
+    // whole skew plus the TTL.
+    return age >= 0 && age <= ttl;
+  });
+};
 
 /** Lock-based co-editing: one editor holds the lock; it expires so a
  * crashed tab never wedges the document. Same user re-acquiring renews. */
@@ -120,11 +128,14 @@ export function acquireLock(
   if (current && current.userId !== user.id && Date.parse(current.expiresAt) > now.getTime()) {
     return { state, acquired: false, heldBy: current };
   }
+  // Junk TTLs must not yield an acquired-but-already-expired lock (or
+  // an Invalid Date): clamp to [5s, 15min], default 120s.
+  const ttl = Number.isFinite(ttlMs) ? Math.min(900_000, Math.max(5_000, ttlMs)) : 120_000;
   const lock: EditLock = {
     userId: user.id,
     name: user.name.slice(0, 100) || 'Collaborator',
     acquiredAt: current?.userId === user.id ? current.acquiredAt : now.toISOString(),
-    expiresAt: new Date(now.getTime() + ttlMs).toISOString(),
+    expiresAt: new Date(now.getTime() + ttl).toISOString(),
   };
   return { state: { ...state, lock, updatedAt: now.toISOString() }, acquired: true, heldBy: lock };
 }
@@ -241,7 +252,9 @@ export const teamWorkspaceSummary = (
       (l) =>
         l.ownerId === user.id ||
         l.visibility === 'team' ||
-        (user.email && l.sharedWith.some((share) => share.email === normalizeEmail(user.email!))),
+        (user.email
+          ? l.sharedWith.some((share) => share.email === normalizeEmail(user.email ?? ''))
+          : false),
     ),
   );
   return {

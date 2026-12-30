@@ -17,7 +17,9 @@ import { ctxAttrs } from '@/lib/context-target';
 import { FolderTypeIcon } from '@/lib/file-icons';
 import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { hidesExplorerArrows } from '@/lib/vscode-format/hides-explorer-arrows';
 import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
 import { isExcludedPath } from '@/lib/workbench-options/match-files-exclude';
 import type { NestedEntry } from '@/lib/workbench-options/nest-file-entries';
@@ -93,6 +95,9 @@ export function DirectoryNode({
   fileTags?: Record<string, string[]>;
 }) {
   const { i18n } = useTranslation();
+  const hideArrows = hidesExplorerArrows(
+    useSetting<unknown>('appearance.vscodeIconThemeDocuments'),
+  );
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   // §10 intent prefetch: dwelling on a folder row warms its listing.
@@ -218,9 +223,13 @@ export function DirectoryNode({
           onDoubleClick={doubleClickExpand ? (event) => event.stopPropagation() : undefined}
           className="shrink-0"
         >
-          <ChevronRight
-            className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
-          />
+          {hideArrows ? (
+            <span className="block size-3.5 shrink-0" data-explorer-arrow-hidden="" />
+          ) : (
+            <ChevronRight
+              className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
+            />
+          )}
         </span>
         <FolderTypeIcon name={entry.name} open={open} />
         <span

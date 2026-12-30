@@ -145,6 +145,15 @@ export default {
       socialPreviewAlt: 'Social preview for {{repo}}',
       downloadPreview: 'Download preview',
       noPreviewImage: 'No preview image served yet.',
+      customPreview: 'Custom social preview image uploaded.',
+      generatedPreview: 'Generated social preview (no custom image uploaded).',
+      customPreviewUnknown: 'Custom-image state unknown.',
+      uploadPreview: 'Check an image to upload',
+      uploadPreviewHint:
+        'GitHub has no upload API: validate the file here, then upload it in GitHub settings under Social preview.',
+      openGitHubSettings: 'Open GitHub settings',
+      previewFileValid: 'ready to upload',
+      previewFileInvalid: 'not ready to upload',
       pinnedSummary: '{{pinned}} pinned · {{remaining}} slots left · {{pinnable}} pinnable.',
     },
     wiki: {

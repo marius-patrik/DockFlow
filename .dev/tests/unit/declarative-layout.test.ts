@@ -198,7 +198,7 @@ describe('whole-shell declarative tree (slice 2)', () => {
 
   test('floating dock joins overlay with its configured edge', () => {
     const doc = wholeShellLayoutDocument(defaultShellLayout(), {
-      pinnedPlacement: 'floating-dock',
+      pinnedPlacement: 'dock-floating',
       pinnedDockPosition: 'left',
     });
     expect(ids(doc)).toContain('"id":"floating-dock"');

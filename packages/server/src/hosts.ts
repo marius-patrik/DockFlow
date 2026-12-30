@@ -1,6 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
 import { sshHosts, userActiveHost } from '@dockflow/client/db/schema';
 import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
 import { TRPCError } from '@trpc/server';
@@ -16,6 +13,15 @@ import { parseSshConfig } from './hosts/parse-ssh-config';
 import { listPortForwards, startPortForward, stopPortForward } from './hosts/port-forwards';
 import { runOnHost } from './hosts/run-on-host';
 import { shellQuote } from './hosts/ssh-args';
+import {
+  deleteSshKey,
+  generateSshKey,
+  listSshKeys,
+  readUserSshConfig,
+  resolveIdentityFile,
+  SSH_CONFIG_MAX_BYTES,
+  writeUserSshConfig,
+} from './hosts/user-ssh-dir';
 import { hostProcedure, requireDb, t } from './procedure';
 
 const hostInput = z.object({
@@ -54,6 +60,18 @@ const credentialFor = (userId: string, host: HostInfo) =>
 
 const hostIdInput = z.union([z.literal('local'), z.number().int().positive()]).optional();
 
+function validateIdentityFile(userId: string, identityFile: string | null | undefined): void {
+  if (!identityFile) return;
+  try {
+    resolveIdentityFile(userId, identityFile);
+  } catch (error) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: error instanceof Error ? error.message : 'Invalid identity file',
+    });
+  }
+}
+
 /** SSH host registry + transport (.agents/notes/plans/ssh-hosts.md). */
 export const hostsRouter = t.router({
   list: hostProcedure.query(async ({ ctx }) => {
@@ -64,6 +82,7 @@ export const hostsRouter = t.router({
   }),
   active: hostProcedure.query(async ({ ctx }) => activeHost(ctx.session.user.id)),
   create: hostProcedure.input(hostInput).mutation(async ({ ctx, input }) => {
+    validateIdentityFile(ctx.session.user.id, input.identityFile);
     const db = requireDb();
     const [row] = await db
       .insert(sshHosts)
@@ -74,6 +93,7 @@ export const hostsRouter = t.router({
   update: hostProcedure
     .input(hostInput.extend({ id: z.number().int().positive() }))
     .mutation(async ({ ctx, input }) => {
+      validateIdentityFile(ctx.session.user.id, input.identityFile);
       const db = requireDb();
       const { id, ...values } = input;
       const [row] = await db
@@ -93,41 +113,47 @@ export const hostsRouter = t.router({
         .where(and(eq(sshHosts.id, input.id), eq(sshHosts.userId, ctx.session.user.id)));
       return { ok: true };
     }),
-  importSshConfig: hostProcedure.mutation(async ({ ctx }) => {
-    const db = requireDb();
-    const configPath = path.join(os.homedir(), '.ssh', 'config');
-    let text: string;
-    try {
-      text = await readFile(configPath, 'utf8');
-    } catch {
-      throw new TRPCError({ code: 'NOT_FOUND', message: `No ssh config at ${configPath}` });
-    }
-    const parsed = parseSshConfig(text);
-    const existing = await db
-      .select()
-      .from(sshHosts)
-      .where(eq(sshHosts.userId, ctx.session.user.id));
-    let imported = 0;
-    for (const entry of parsed) {
-      const values = {
-        userId: ctx.session.user.id,
-        name: entry.alias,
-        hostname: entry.hostname,
-        username: entry.username,
-        port: entry.port,
-        identityFile: entry.identityFile,
-        proxyJump: entry.proxyJump,
-        sshAlias: entry.alias,
-        source: 'ssh-config',
-        updatedAt: new Date(),
-      };
-      const match = existing.find((row) => row.sshAlias === entry.alias);
-      if (match) await db.update(sshHosts).set(values).where(eq(sshHosts.id, match.id));
-      else await db.insert(sshHosts).values(values);
-      imported++;
-    }
-    return { imported, aliases: parsed.map((entry) => entry.alias) };
-  }),
+  importSshConfig: hostProcedure
+    .input(z.object({ configText: z.string().min(1).max(SSH_CONFIG_MAX_BYTES) }))
+    .mutation(async ({ ctx, input }) => {
+      // The account's own config text, stored as the account config;
+      // the server account's ~/.ssh is never read (PLAN row 25).
+      let text: string;
+      try {
+        text = await writeUserSshConfig(ctx.session.user.id, input.configText);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Invalid ssh config',
+        });
+      }
+      const db = requireDb();
+      const parsed = parseSshConfig(text);
+      const existing = await db
+        .select()
+        .from(sshHosts)
+        .where(eq(sshHosts.userId, ctx.session.user.id));
+      let imported = 0;
+      for (const entry of parsed) {
+        const values = {
+          userId: ctx.session.user.id,
+          name: entry.alias,
+          hostname: entry.hostname,
+          username: entry.username,
+          port: entry.port,
+          identityFile: entry.identityFile,
+          proxyJump: entry.proxyJump,
+          sshAlias: entry.alias,
+          source: 'ssh-config',
+          updatedAt: new Date(),
+        };
+        const match = existing.find((row) => row.sshAlias === entry.alias);
+        if (match) await db.update(sshHosts).set(values).where(eq(sshHosts.id, match.id));
+        else await db.insert(sshHosts).values(values);
+        imported++;
+      }
+      return { imported, aliases: parsed.map((entry) => entry.alias) };
+    }),
   test: hostProcedure.input(z.object({ hostId: hostIdInput })).mutation(async ({ ctx, input }) => {
     const host = await resolveHost(ctx.session.user.id, input.hostId);
     const started = Date.now();
@@ -245,6 +271,49 @@ export const hostsRouter = t.router({
     .query(async ({ ctx, input }) => ({
       present: Boolean(getHostCredential(ctx.session.user.id, input.hostId)),
     })),
+  sshConfig: hostProcedure.query(async ({ ctx }) => ({
+    configText: await readUserSshConfig(ctx.session.user.id),
+  })),
+  setSshConfig: hostProcedure
+    .input(z.object({ configText: z.string().max(SSH_CONFIG_MAX_BYTES) }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const configText = await writeUserSshConfig(ctx.session.user.id, input.configText);
+        return { configText };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Invalid ssh config',
+        });
+      }
+    }),
+  sshKeys: hostProcedure.query(async ({ ctx }) => ({
+    keys: await listSshKeys(ctx.session.user.id),
+  })),
+  generateSshKey: hostProcedure
+    .input(z.object({ name: z.string().min(1).max(64) }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await generateSshKey(ctx.session.user.id, input.name);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Key generation failed',
+        });
+      }
+    }),
+  deleteSshKey: hostProcedure
+    .input(z.object({ name: z.string().min(1).max(64) }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return { deleted: await deleteSshKey(ctx.session.user.id, input.name) };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Key deletion failed',
+        });
+      }
+    }),
   forwardStart: hostProcedure
     .input(
       z.object({

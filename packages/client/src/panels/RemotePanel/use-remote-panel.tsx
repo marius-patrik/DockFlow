@@ -258,9 +258,6 @@ export function useRemotePanel() {
   const deleteHost = useMutation(
     trpc.hosts.delete.mutationOptions({ onSuccess: invalidate, onError }),
   );
-  const importConfig = useMutation(
-    trpc.hosts.importSshConfig.mutationOptions({ onSuccess: invalidate, onError }),
-  );
   const testHost = useMutation(
     trpc.hosts.test.mutationOptions({
       onSuccess: (data) =>
@@ -389,7 +386,6 @@ export function useRemotePanel() {
     setActive,
     createHost,
     deleteHost,
-    importConfig,
     testHost,
     connectShell,
     shareUrl,

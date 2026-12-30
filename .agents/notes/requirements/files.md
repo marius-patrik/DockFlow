@@ -19,6 +19,10 @@ CRUD; editing belongs to the per-file editor and Document tabs it opens.
 - Tools live in the chrome: global toolbar, omnibar (files), context
   menu, and keybindings, per the contribution systems.
 - The active repo from the repo selector drives the tree root.
+- Trash (toolbar/View menu) opens the shared node trash bin: every
+  file-like kind registered in `nodes`, with restore (a reused live
+  name surfaces a readable conflict), delete-forever and empty-trash
+  behind confirmation, and the server retention period shown.
 
 ## API, data, and persistence
 

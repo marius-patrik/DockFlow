@@ -7,7 +7,9 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError } from 'better-auth/api';
 import { twoFactor } from 'better-auth/plugins';
 import { count } from 'drizzle-orm';
+import { acceptInviteForNewUser } from './accept-invite-signup';
 import { decideSignupAllowed } from './decide-signup-allowed';
+import { peekInviteSignupGrant } from './invite-signup-grant';
 import { type PasskeyConfig, resolvePasskeyConfig } from './resolve-passkey-config';
 import { resolveServerConfig, type ServerConfig } from './resolve-server-config';
 
@@ -167,6 +169,8 @@ function createAuth() {
           // Sign-up guard (slice 2B): covers email and social sign-up.
           // Returning false refuses the new account; the first account
           // is the machine owner, so bootstrap closes after it exists.
+          // A valid workspace invite grant also admits registration
+          // (PLAN row 61; host login is the gate, invite links work).
           before: async (newUser) => {
             const [row] = await db.select({ value: count() }).from(authSchema.user);
             const allowed = decideSignupAllowed({
@@ -174,6 +178,7 @@ function createAuth() {
               existingUserCount: row?.value ?? 0,
               email: newUser.email,
               ownerEmail: serverConfig.ownerEmail,
+              hasInviteGrant: peekInviteSignupGrant(newUser.email) !== null,
             });
             if (!allowed) {
               throw new APIError('FORBIDDEN', {
@@ -183,6 +188,17 @@ function createAuth() {
               });
             }
             return undefined;
+          },
+          // Join the inviting workspace at the invited role. Failure
+          // here never un-creates the account: the client still holds
+          // the invite token and the normal accept path reports the
+          // exact error.
+          after: async (newUser) => {
+            try {
+              await acceptInviteForNewUser(db, newUser);
+            } catch (error) {
+              console.error('invite acceptance after sign-up failed', error);
+            }
           },
         },
       },

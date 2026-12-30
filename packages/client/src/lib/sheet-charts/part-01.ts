@@ -28,6 +28,8 @@ export const CHART_TYPES: SheetChartType[] = [
   'scatter',
   'scatterLines',
   'scatterSmooth',
+  'histogram',
+  'pareto',
 ];
 
 export function chartFamily(type: SheetChartType): string {
@@ -36,6 +38,9 @@ export function chartFamily(type: SheetChartType): string {
   if (type.startsWith('line')) return 'line';
   if (type.startsWith('area')) return 'area';
   if (type.startsWith('scatter')) return 'scatter';
+  // Histogram bins and Pareto bars render as columns; chartData
+  // computes bins / sorted cumulative values server-side.
+  if (type === 'histogram' || type === 'pareto') return 'column';
   return type;
 }
 export const isStacked = (type: SheetChartType) => type.includes('Stacked');
@@ -434,7 +439,7 @@ export interface ChartSeriesData {
   /** Per-point colours (pie/doughnut vary by point). */
   pointColors?: string[] | undefined;
   values: (number | null)[];
-  /** Share of the category total (percent-stacked / pie). */
+  /** Share of the category total (percent-stacked / pie); histogram bin share; Pareto cumulative share. */
   percents: (number | null)[];
   /** Per-point error-bar magnitude (+/-), when enabled. */
   errorBars?: (number | null)[] | undefined;

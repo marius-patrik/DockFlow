@@ -15,9 +15,10 @@
  * branches, independent streams landing bottom-up. Default for any
  * task that needs unlanded work; dev is only for independent work.
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { admissionDecision, classifyBranches, refillDecision } from './branch-hygiene-classify';
+import { wipDecision } from './efficiency';
 import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware';
 
 const root = path.resolve(import.meta.dir, '../..');
@@ -25,7 +26,7 @@ const root = path.resolve(import.meta.dir, '../..');
  * Landing itself is the land-queue daemon merging slice branches
  * into dev serially and pushing dev directly (.agents/AGENTS.md
  * § Landing); admission never keys off a ready-PR pile. */
-const WIP_LIMIT = 24;
+const WIP_LIMIT = 16;
 // Capacity check (2026-12-28 21:23): --check delegates to the
 // watchdog — exit 1 with refill assignments while running < cap.
 if (process.argv[2] === '--check') {
@@ -91,7 +92,29 @@ let admission: ReturnType<typeof admissionDecision>;
   // Dirty worktrees count toward WIP (was hardcoded 0: dispatch
   // admitted past the limit while agents held dirty trees).
   // Early-stop once dirty alone reaches the limit.
-  const wipLimit = Number(process.env.DOCKFLOW_WIP_LIMIT ?? WIP_LIMIT) || WIP_LIMIT;
+  // WIP follows landing quality, not appetite: first-pass/held from
+  // the land queue set 16/10/6 (efficiency.ts wipDecision).
+  let queueWip = WIP_LIMIT;
+  try {
+    const common = git(['rev-parse', '--git-common-dir'])[0] ?? '.git';
+    const state = JSON.parse(
+      readFileSync(
+        `${common.startsWith('/') ? common : `${root}/${common}`}/dockflow-land-queue/state.json`,
+        'utf8',
+      ),
+    ) as { entries: { status: string; heldCount?: number }[] };
+    const landed = state.entries.filter((e) => e.status === 'landed');
+    const firstPass = landed.length
+      ? landed.filter((e) => (e.heldCount ?? 0) === 0).length / landed.length
+      : null;
+    queueWip = wipDecision({
+      firstPassRate: firstPass,
+      held: state.entries.filter((e) => e.status === 'held').length,
+    }).limit;
+  } catch {
+    /* no queue state yet: full WIP */
+  }
+  const wipLimit = Number(process.env.DOCKFLOW_WIP_LIMIT ?? queueWip) || queueWip;
   let dirtyCount = 0;
   const wtPaths = git(['worktree', 'list', '--porcelain'])
     .filter((l) => l.startsWith('worktree '))
@@ -246,6 +269,15 @@ console.log(
 );
 console.log(
   `  open PR:  gh pr create --base ${prBase} --head ${slot.branch} (ready, auto-merge armed when root)`,
+);
+console.log(
+  '  contract: one closable unit; checkpoint commit/report at 30-45m; claim outside PLAN',
+);
+console.log(
+  `  claim:    bun run efficiency claim --owner <percy|annie> --row "<row>" --branch ${slot.branch} --domain <domain> --files <owned,files>`,
+);
+console.log(
+  '  pre-push: bun run preflight -- --push (biome/rules/targeted tests/conflict forecast); slices do not edit PLAN',
 );
 console.log(
   '  rules:    commit atomically in the worktree; heavy commands via .dev/scripts/heavy-gate.ts;',

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
@@ -10,7 +11,11 @@ import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-au
 import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../../settings.json';
+import schemaYaml from '../../../settings.yaml';
+
+const schema = parseYaml<{
+  sections: { fields: { key: string; default: unknown }[] }[];
+}>(schemaYaml);
 
 describe('parseFileAssociations', () => {
   test('text format, junk and unknown languages dropped', () => {
@@ -107,7 +112,7 @@ describe('settings batch 2 contract', () => {
     'git.autofetchPeriod',
   ];
   test('schema field, default, theme-managed, workspace key', () => {
-    const sections = (schemaJson as { sections: { fields: { key: string }[] }[] }).sections;
+    const sections = schema.sections;
     const schemaKeys = new Set(sections.flatMap((s) => s.fields.map((f) => f.key)));
     for (const key of keys) {
       expect(schemaKeys.has(key)).toBe(true);

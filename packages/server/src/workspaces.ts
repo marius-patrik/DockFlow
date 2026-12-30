@@ -10,10 +10,13 @@ import { and, asc, eq, isNull, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostCapability, listCapabilityGrants } from './host-capability';
+import { INVITE_SIGNUP_GRANT_TTL_MS, recordInviteSignupGrant } from './invite-signup-grant';
 import { mapDbError } from './map-db-error';
+import { nodePermissionCache, resolveNodeAccess } from './node-permissions';
 import { planWorkspaceOwnershipTransfer, type WorkspaceTransferPlan } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { ensureUserWorkspace } from './user-workspace-data';
+import { eraseWorkspaceData, exportWorkspaceData, workspaceErasureRefusal } from './workspace-data';
 import {
   canInviteAtRole,
   generateWorkspaceInviteToken,
@@ -73,6 +76,37 @@ const workspaceIdInput = z.object({ workspaceId: z.string().uuid() });
 /** Postgres 23505 anywhere in the Drizzle/pg cause chain (§14 mapper). */
 function isUniqueViolation(error: unknown): boolean {
   return mapDbError(error)?.sqlstate === '23505';
+}
+
+/**
+ * Load an invite by token hash inside a transaction whose RLS
+ * principal is the token itself, plus the workspace and inviter for
+ * display. Under RLS enforcement a non-member cannot read the
+ * workspace row, so name/slug are null there and the client falls
+ * back to generic wording; the invite row is always exact.
+ */
+async function loadInviteByToken(
+  tx: Parameters<Parameters<Db['transaction']>[0]>[0],
+  tokenHash: string,
+) {
+  await setRlsInviteTokenHash(tx, tokenHash);
+  const [invite] = await tx
+    .select()
+    .from(workspaceInvites)
+    .where(eq(workspaceInvites.tokenHash, tokenHash))
+    .limit(1);
+  if (!invite) return null;
+  const [workspace] = await tx
+    .select({ name: workspaces.name, slug: workspaces.slug })
+    .from(workspaces)
+    .where(and(eq(workspaces.id, invite.workspaceId), isNull(workspaces.deletedAt)))
+    .limit(1);
+  const [inviter] = await tx
+    .select({ name: user.name })
+    .from(user)
+    .where(eq(user.id, invite.createdBy))
+    .limit(1);
+  return { invite, workspace: workspace ?? null, inviterName: inviter?.name ?? null };
 }
 
 export const workspacesRouter = t.router({
@@ -339,6 +373,7 @@ export const workspacesRouter = t.router({
           topic: 'workspace.member.changed',
           payload: { workspaceId: invite.workspaceId, change: 'invite-accepted' },
         });
+        nodePermissionCache.invalidateWorkspace(invite.workspaceId);
         return {
           workspaceId: invite.workspaceId,
           name: workspace?.name ?? null,
@@ -347,6 +382,78 @@ export const workspacesRouter = t.router({
           alreadyMember: Boolean(existing),
         };
       });
+    }),
+
+  /**
+   * Public invite preview (PLAN row 61): the token is the credential.
+   * Shows what an invite link admits before sign-in/sign-up/accept,
+   * with the exact rejection reason when it is not usable.
+   */
+  invitePreview: t.procedure
+    .input(z.object({ token: z.string().min(20).max(200), email: z.string().max(320).nullish() }))
+    .query(async ({ input }) => {
+      const db = requireDb();
+      const tokenHash = hashWorkspaceInviteToken(input.token);
+      const loaded = await db.transaction((tx) => loadInviteByToken(tx, tokenHash));
+      if (!loaded) {
+        return {
+          usable: false,
+          rejection: 'not-found' as const,
+          role: null,
+          email: null,
+          expiresAt: null,
+          workspaceName: null,
+          workspaceSlug: null,
+          inviterName: null,
+        };
+      }
+      const { invite, workspace, inviterName } = loaded;
+      const rejection = workspaceInviteRejection(invite, input.email ?? invite.email ?? '');
+      return {
+        usable: rejection === null,
+        rejection,
+        role: invite.role,
+        email: invite.email,
+        expiresAt: invite.expiresAt,
+        workspaceName: workspace?.name ?? null,
+        workspaceSlug: workspace?.slug ?? null,
+        inviterName,
+      };
+    }),
+
+  /**
+   * Public sign-up admission claim (PLAN row 61): validate the invite
+   * for the email about to register and record a short-lived
+   * single-use grant the auth hooks consult. The invite itself is
+   * claimed only once the account exists.
+   */
+  claimInviteForSignup: t.procedure
+    .input(z.object({ token: z.string().min(20).max(200), email: z.string().min(3).max(320) }))
+    .mutation(async ({ input }) => {
+      const email = input.email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'A valid email is required' });
+      }
+      const db = requireDb();
+      const tokenHash = hashWorkspaceInviteToken(input.token);
+      const loaded = await db.transaction((tx) => loadInviteByToken(tx, tokenHash));
+      if (!loaded) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Invite not found' });
+      }
+      const rejection = workspaceInviteRejection(loaded.invite, email);
+      if (rejection) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: `Invite is ${rejection.replace('-', ' ')}`,
+        });
+      }
+      recordInviteSignupGrant({ email, tokenHash });
+      return {
+        ok: true,
+        role: loaded.invite.role,
+        workspaceName: loaded.workspace?.name ?? null,
+        grantExpiresInMinutes: INVITE_SIGNUP_GRANT_TTL_MS / 60000,
+      };
     }),
 
   /** Per-user workspace data root + scoped grants (TODO row 43). */
@@ -448,6 +555,7 @@ export const workspacesRouter = t.router({
             .where(eq(workspaces.id, plan.workspaceId))
             .returning({ id: workspaces.id, ownerId: workspaces.ownerId, slug: workspaces.slug });
           if (!updated) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+          nodePermissionCache.invalidateWorkspace(plan.workspaceId);
           return { ...updated, previousOwnerId: plan.fromUserId };
         } catch (error) {
           if (isUniqueViolation(error)) {
@@ -458,6 +566,118 @@ export const workspacesRouter = t.router({
           }
           throw error;
         }
+      });
+    }),
+
+  /**
+   * Effective role for one node, inherited through its folder
+   * ancestors (database.md §2): recursive ancestor walk, fail-closed
+   * on cross-workspace ancestry, cycles and workspace mismatch.
+   */
+  nodeAccess: protectedProcedure
+    .input(workspaceIdInput.extend({ nodeId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        return resolveNodeAccess(tx, {
+          workspaceId: input.workspaceId,
+          nodeId: input.nodeId,
+          userId: ctx.session.user.id,
+        });
+      });
+    }),
+
+  /**
+   * Owner-only per-workspace export (database.md §2): every tenant
+   * row incl. search chunks, secret columns redacted, blob manifest
+   * for the object store, explicit per-table truncation flags.
+   */
+  exportData: protectedProcedure
+    .input(
+      workspaceIdInput.extend({
+        rowCapPerTable: z.number().int().min(1).max(20000).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await requireRole(tx, input.workspaceId, ctx.session.user.id, 'owner');
+        const exported = await exportWorkspaceData(
+          tx,
+          input.workspaceId,
+          input.rowCapPerTable ?? 5000,
+        );
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          action: 'workspace.exported',
+          entityType: 'workspace',
+          entityId: input.workspaceId,
+          metadata: {
+            tables: Object.keys(exported.tables).length,
+            truncated: Object.values(exported.tables).some((table) => table.truncated),
+          },
+          topic: 'workspace.member.changed',
+          payload: { workspaceId: input.workspaceId, change: 'exported' },
+        });
+        return exported;
+      });
+    }),
+
+  /**
+   * Owner-only workspace erasure (database.md §2): hard delete of
+   * the workspace and every tenant row it owns, confirmed by
+   * re-typing the slug. Personal workspaces refuse — that is account
+   * erasure, a separate pipeline. Audit trail survives set-null.
+   */
+  erase: protectedProcedure
+    .input(workspaceIdInput.extend({ confirmSlug: z.string().min(1).max(80) }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        const [workspace] = await tx
+          .select({ slug: workspaces.slug, kind: workspaces.kind })
+          .from(workspaces)
+          .where(and(eq(workspaces.id, input.workspaceId), isNull(workspaces.deletedAt)))
+          .limit(1);
+        if (!workspace) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Workspace not found' });
+        }
+        const role = await membershipRole(tx, input.workspaceId, ctx.session.user.id);
+        const refusal = workspaceErasureRefusal({
+          role,
+          kind: workspace.kind,
+          slug: workspace.slug,
+          confirmSlug: input.confirmSlug,
+        });
+        if (refusal) {
+          throw new TRPCError({
+            code: refusal === 'slug-mismatch' ? 'BAD_REQUEST' : 'FORBIDDEN',
+            message: `Workspace erasure refused: ${refusal}`,
+          });
+        }
+        const erased = await eraseWorkspaceData(tx, input.workspaceId);
+        // Audit/outbox after the delete, keyed by entity id with no
+        // workspace FK: the trail and the relay event survive the
+        // erasure they describe instead of being erased with it.
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'workspace.erased',
+          entityType: 'workspace',
+          entityId: input.workspaceId,
+          metadata: { slug: workspace.slug, rowCounts: erased.rowCounts },
+          topic: 'workspace.member.changed',
+          payload: { workspaceId: input.workspaceId, change: 'erased' },
+        });
+        nodePermissionCache.invalidateWorkspace(input.workspaceId);
+        return erased;
       });
     }),
 });

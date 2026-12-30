@@ -540,8 +540,9 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   onto the density control scale in `packages/client/src/ux-foundations.css`, list
   rows opt in via `data-list-row` (Editor recent files adopted), PDF
   search bar consumes --density-control-height-lg;
-  `bun .dev/scripts/density-audit.ts --strict` measures 80 panel files,
-  39 mapped heights, 0 fixed-height bypasses (Slide/Terminal/
+  `bun .dev/scripts/density-audit.ts --strict` (verify static gate)
+  measures 81 panel files, 38 mapped heights, 0 fixed-height
+  bypasses (Slide/Terminal/
   command-history raw inputs and the Slide label-button moved onto
   the shared Input/Button density scale). Density specimen at all
   three steps in `~/workspace/screenshots/todo-final-a/`.)

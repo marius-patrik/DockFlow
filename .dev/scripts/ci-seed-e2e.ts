@@ -17,11 +17,25 @@
  * http://127.0.0.1:5173, proxied to the API). It grants host access
  * to a known-password test account, so run it only where that account
  * is deleted again after verification.
+ *
+ * Seeding is an explicit operator action, never automatic: the guard
+ * in serving-host.ts requires `--apply`, a non-localhost (live)
+ * target also requires `--confirm-live-host`, and unknown flags
+ * refuse. Operator flow: seed, verify, then delete the test accounts
+ * with delete-test-accounts.ts --apply.
  */
 import { randomUUID } from 'node:crypto';
 import { hashPassword } from 'better-auth/crypto';
 import { Client } from 'pg';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
+import { parseSeedE2eArgs } from './serving-host';
+
+try {
+  parseSeedE2eArgs(process.argv.slice(2), process.env);
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(2);
+}
 
 const base = (process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/').replace(/\/$/, '');
 const email = E2E_EMAIL;

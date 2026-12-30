@@ -11,9 +11,9 @@
  * 3. The locale itself, derived from its BCP-47 id: an explicit script
  *    subtag decides (`az-Arab` mirrors, `ar-Latn` does not), then the
  *    maximised script for right-to-left scripts (covers `dv`, whose
- *    platform textInfo reports ltr), then `Intl.Locale` textInfo where
- *    the platform provides it, then the primary-subtag table below for
- *    platforms without textInfo.
+ *    platform textInfo reports ltr), then the primary-subtag table
+ *    below (covers `prs`, whose platform textInfo also reports ltr),
+ *    then `Intl.Locale` textInfo where the platform provides it.
  */
 
 export type LayoutDirection = 'ltr' | 'rtl';
@@ -22,11 +22,28 @@ export type LayoutDirection = 'ltr' | 'rtl';
 const RTL_SCRIPTS = new Set([
   'Adlm', // Adlam
   'Arab', // Arabic
+  'Armi', // Imperial Aramaic
+  'Chrs', // Chorasmian
+  'Elym', // Elymaic
+  'Hatr', // Hatran
   'Hebr', // Hebrew
+  'Hung', // Old Hungarian
   'Mand', // Mandaic
+  'Mani', // Manichaean
+  'Mend', // Mende Kikakui
+  'Merc', // Meroitic Cursive
+  'Narb', // Old North Arabian
   'Nkoo', // Nko
+  'Orkh', // Old Turkic
+  'Ougr', // Old Uyghur
+  'Phli', // Inscriptional Pahlavi
+  'Phlp', // Psalter Pahlavi
+  'Phnx', // Phoenician
+  'Prti', // Inscriptional Parthian
   'Rohg', // Hanifi Rohingya
   'Samr', // Samaritan
+  'Sarb', // Old South Arabian
+  'Sogd', // Sogdian
   'Syrc', // Syriac
   'Thaa', // Thaana
 ]);
@@ -41,8 +58,12 @@ const RTL_LANGUAGES = new Set([
   'he', // Hebrew
   'iw', // Hebrew (legacy code)
   'ks', // Kashmiri
+  'pnb', // Western Punjabi (Shahmukhi)
+  'prs', // Dari
   'ps', // Pashto
+  'rhg', // Rohingya
   'sd', // Sindhi
+  'syr', // Syriac
   'ug', // Uyghur
   'ur', // Urdu
   'yi', // Yiddish
@@ -72,9 +93,8 @@ export function localeDirection(locale: unknown): LayoutDirection {
     if (parsed.script) return RTL_SCRIPTS.has(parsed.script) ? 'rtl' : 'ltr';
     const maximisedScript = parsed.maximize().script;
     if (maximisedScript && RTL_SCRIPTS.has(maximisedScript)) return 'rtl';
-    const fromTextInfo = textInfoDirection(parsed);
-    if (fromTextInfo) return fromTextInfo;
-    return RTL_LANGUAGES.has(parsed.language.toLowerCase()) ? 'rtl' : 'ltr';
+    if (RTL_LANGUAGES.has(parsed.language.toLowerCase())) return 'rtl';
+    return textInfoDirection(parsed) ?? 'ltr';
   } catch {
     const primary = tag.toLowerCase().split('-')[0] ?? '';
     return RTL_LANGUAGES.has(primary) ? 'rtl' : 'ltr';

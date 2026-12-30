@@ -35,6 +35,8 @@ export interface SerializedVsCodeIconTheme {
   assets: { path: string; text: string }[];
   /** Mapping keys only Dockflow can express (kept in `dockflow`). */
   dockflowOnly: string[];
+  /** Named export degradations (e.g. an SVG that cannot become a glyph). */
+  warnings?: string[] | undefined;
 }
 
 /** Preserved imported documents, persisted per account. */

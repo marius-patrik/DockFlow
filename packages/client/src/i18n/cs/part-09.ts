@@ -146,6 +146,15 @@ export default {
       socialPreviewAlt: 'Náhled pro sociální sítě pro {{repo}}',
       downloadPreview: 'Stáhnout náhled',
       noPreviewImage: 'Zatím se neposkytuje žádný obrázek náhledu.',
+      customPreview: 'Je nahrán vlastní obrázek náhledu pro sociální sítě.',
+      generatedPreview: 'Generovaný náhled pro sociální sítě (vlastní obrázek není nahrán).',
+      customPreviewUnknown: 'Stav vlastního obrázku není znám.',
+      uploadPreview: 'Zkontrolovat obrázek k nahrání',
+      uploadPreviewHint:
+        'GitHub nemá API pro nahrání: soubor ověřte zde a poté jej nahrajte v nastavení GitHubu v části Social preview.',
+      openGitHubSettings: 'Otevřít nastavení GitHubu',
+      previewFileValid: 'připraveno k nahrání',
+      previewFileInvalid: 'není připraveno k nahrání',
       pinnedSummary:
         '{{pinned}} připnutých · zbývá {{remaining}} míst · {{pinnable}} lze připnout.',
     },

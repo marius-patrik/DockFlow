@@ -66,7 +66,7 @@ A plugin package has two entrypoints and one manifest:
 ```text
 plugins/<name>/
   package.json        private, workspace:*, exports map
-  manifest.ts         the ONLY declaration (see below)
+  manifest.json       the ONLY declaration (data, see below)
   components/         client entry: apply(ctx) registers
                       panels/toolbar/context/keybindings/…
   functions/          server entry: apply(ctx) registers
@@ -119,7 +119,8 @@ proves it (smoke proof, below).
 
 ### The manifest is the single source (manifest projection)
 
-One `manifest.ts` per plugin, typed by lib, declaring:
+One `manifest.json` per plugin — data the scanner reads
+without executing plugin code — declaring:
 id, title key, icon, version, `inject` (required + optional
 services with version ranges), permissions, panels,
 commands, settings fragment, theme vars, i18n namespace,
@@ -130,7 +131,7 @@ Everything else is **projected** from manifests by codegen
 at build/dev-start, never hand-maintained:
 
 - generated plugin index for client and server loaders
-  (convention scan of `plugins/*/manifest.ts`; adding a
+  (convention scan of `plugins/*/manifest.json`; adding a
   plugin folder is the whole registration),
 - panel registry, omnibar/command catalogue, MCP tool
   catalogue, custom-links registry,
@@ -157,20 +158,28 @@ gate checks, so the easy path is the correct path.
 
 ### Generated index composition (D4 implementation contract)
 
-Status 2026-12-29: **contract, not yet implemented.** The seams
-it composes already exist and this section builds on them, it
-does not replace them: the facade (`packages/lib/src/plugin/`:
-`definePlugin`, `enablePlugin`, `createPluginContext`), enable
-scope + load order (`enable-state-types.ts`,
-`parse-plugin-scope-state.ts`, `resolve-plugin-load-order.ts`,
-persisted in `plugin_scope_state`), and the availability seam
-(`packages/server/src/plugin-availability.ts`:
-`registerPluginAvailability` / `availablePluginIds`, folder
-order, deduplicated). What does not exist yet: a `plugins/`
-folder, a manifest type, a scanner, any generated index, and a
-registered availability provider — until a loader registers,
-availability resolves empty and stored enable choices stay
-intact. This section is the contract that loader is built to.
+Status: **implemented.** Composition is the pure
+`composePluginIndex` (`packages/lib/src/plugin/`), manifests
+parse through `parsePluginManifest`, and the generated modules
+render deterministically through `renderPluginIndex` +
+`.dev/scripts/generate-plugin-index.ts` (`bun run plugins:index`,
+`--check` is the drift gate): client module
+`packages/client/src/lib/plugins.generated.client.ts`, server
+module `packages/server/src/plugins.generated.server.ts`,
+services merge `packages/lib/src/plugin/services.generated.d.ts`.
+The folder scanner (`packages/server/src/plugin-scan.ts`) reads
+`manifest.json` only from both roots; the server loader
+(`packages/server/src/plugin-loader.ts`) composes against
+persisted install state at boot, registers availability +
+diagnostics (`plugins.state` surfaces both), enables server
+entries in load order (in-tree through generated thunks,
+drop-ins by dynamic import), and re-composes on drop-in folder
+change. The client host (`packages/client/src/lib/plugin-host.ts`)
+composes the generated client index against install + account
+state and enables client entries, loading lazily only when the
+generated index is non-empty. Catalogue projections beyond the
+index (panels, commands, settings, i18n, theme vars) and the
+plugins UI ride the extraction rows that first need them.
 Folder is the source of truth throughout: the index is a
 projection of folders + manifests, persisted state is only
 enable/order choices layered on top, and deleting the index
@@ -178,7 +187,7 @@ and regenerating it loses nothing.
 
 **Inputs.** Two folder roots, one entry shape:
 
-- in-tree `plugins/<id>/manifest.ts` — scanned at build /
+- in-tree `plugins/<id>/manifest.json` — scanned at build /
   dev-start, projected into generated modules (below);
 - runtime `.data/plugins/<id>/` (D2 drop-in) — scanned at
   server start and on folder change, projected into the same
@@ -271,7 +280,7 @@ Diagnostics surface in the plugins UI and server log; a
 diagnostic is never a crash and never a silent skip.
 
 **Regeneration triggers.** Build, dev-start, and (dev only)
-a watcher on `plugins/*/manifest.ts` + entry-file
+a watcher on `plugins/*/manifest.json` + entry-file
 add/remove, debounced, regenerating only when the input
 hash changes. `.data` changes re-scan and re-compose at
 runtime through the same pure function and re-register
@@ -442,11 +451,12 @@ adds a plugin by copying a folder — no build, no registry:
   shipped manifest against the contract (id = folder, entry
   inside the folder and present, known permissions, unique
   ids) and the example's lifecycle shape.
-- Loader wiring (scan `.data/plugins/` into the generated
-  index, enable/disable from the plugins UI) rides the
-  generated-index row;
-  until then the folder, schema, example and gate are the
-  contract the loader builds against.
+- Loader wiring is live: the server loader scans
+  `.data/plugins/` into the composed index at boot and on folder
+  change, registers availability, and enables drop-in server
+  entries per install state; enable/disable/reorder resolve
+  through `plugins.*` (API + MCP), and the plugins UI listing
+  rides the enable-scope row.
 
 ### Data ownership
 

@@ -15,7 +15,16 @@ mechanism is to be rethought.
   `requireHostCapability`); the legacy host-access boolean resolves as
   a full-host grant.
 - Per-user SSH identity and hosts; SSH configuration and keys belong
-  to the account, not the server process.
+  to the account, not the server process: each account owns
+  `<data>/home/.ssh/{config,known_hosts,keys/}` (0700) under its
+  workspace data root, every ssh spawn uses that config/known_hosts
+  with `HOME` at the account home and no inherited server agent,
+  identity files resolve inside the account SSH home only, config
+  import takes the account's own config text (`Include` refused),
+  and keys are generated/listed/deleted per account with private
+  material never returned (`hosts.sshConfig`/`setSshConfig`/
+  `sshKeys`/`generateSshKey`/`deleteSshKey`,
+  `packages/server/src/hosts/user-ssh-dir.ts`).
 - Explicit owner/admin/member roles, assigned deliberately by the
   owner (`admin.setRole`, Preferences → Host access; admins see roles
   read-only), with atomic ownership transfer
