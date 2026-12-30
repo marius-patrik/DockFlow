@@ -683,7 +683,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ### Protect
 
-- [ ] Restrict editing pane: formatting restrictions (allowed styles)
+- [ ] Restrict editing pane: formatting restrictions (allowed styles) — engine `packages/client/src/lib/document/formatting-restrictions.ts` (allow-list normalize incl. legacy `allowedStyles`, all/recommended/in-use/none presets over the real style catalogue, fail-closed apply + direct-formatting verdicts, theme/Quick Style Set switch blocks, AutoFormat override, named validation incl. unknown/hidden/linked-twin, enforcement plan naming styles to strip, bridge to protect `allowedStyles`) unit-tested incl. seeded property; pane UI + editor enforcement remain
 - [ ] Restrict editing (partial 2026-12-27: protect modes + canEdit engine + mode picker; enforcement in editor remains): editing restrictions (no changes/read-only, comments, revisions, form filling)
 - [x] Editable ranges with per-user/group exceptions — `packages/client/src/lib/document/restrict-editing.ts` (user + `group:<name>` + everyone exceptions, legacy `who` shape kept, named validation issues), `document.review.restrictEditing` auto-MCP, unit-tested; restrict-editing pane + editor enforcement remain
 - [x] Start enforcing protection (password); stop protection — slice 26 protection session gate (document UX gate hash, not cryptographic) + Review bar controls, unit-tested
