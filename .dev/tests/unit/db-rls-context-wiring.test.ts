@@ -147,7 +147,7 @@ describe('tenant writer audit', () => {
 
   test('entry points establish the context; pools stamp it', () => {
     const procedure = readFileSync(path.join(root, 'packages/server/src/procedure.ts'), 'utf8');
-    expect(procedure).toContain('runWithRlsContext({ userId: ctx.session.user.id }');
+    expect(procedure).toContain('runWithRlsContext({ userId: session.user.id }');
     const index = readFileSync(path.join(root, 'packages/server/src/index.ts'), 'utf8');
     expect(index).toContain('runWithRlsContext({ userId: session.user.id }');
     const maintenance = readFileSync(

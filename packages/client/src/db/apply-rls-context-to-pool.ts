@@ -127,7 +127,9 @@ export function applyRlsContextToPool(pool: Pool): Pool {
       await rawQuery('commit');
       return result;
     } catch (error) {
-      await rawQuery('rollback').catch(() => undefined);
+      await rawQuery('rollback').catch(() => {
+        // Rollback is best-effort cleanup; the statement error above is the one that propagates.
+      });
       throw error;
     }
   }
@@ -197,7 +199,9 @@ export function applyRlsContextToPool(pool: Pool): Pool {
           await rawQuery('commit');
           return result;
         } catch (error) {
-          await rawQuery('rollback').catch(() => undefined);
+          await rawQuery('rollback').catch(() => {
+            // Rollback is best-effort cleanup; the statement error above is the one that propagates.
+          });
           throw error;
         }
       } finally {
