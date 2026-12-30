@@ -21,6 +21,7 @@ import {
   shortenKeyBlob,
 } from '@/lib/github-account';
 import type { GitHubRoute } from '@/lib/github-route';
+import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
 import { useTRPC } from '@/lib/trpc';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
 import {
@@ -693,7 +694,11 @@ function SocialAccountsSection() {
 function SessionsSection() {
   const { t } = useTranslation();
   const trpc = useTRPC();
-  const sessions = useQuery(trpc.integrations.githubSessions.queryOptions());
+  // Never cached: re-verify the connected host on mount/focus/reconnect
+  // so links never point at a host disconnected or replaced elsewhere.
+  const sessions = useQuery(
+    trpc.integrations.githubSessions.queryOptions(undefined, githubSessionsQueryPolicy()),
+  );
   return (
     <SettingsSection
       title={t('repository.accountPage.sessionsTitle')}
