@@ -222,10 +222,12 @@ export interface DecoderFidelity {
 const DOWNSTREAM_FLOAT =
   'decodes land on the layer as a linear float master beside the 8-bit ' +
   'preview cache (document bitDepth 16 for 16-bit decodes, 32 for HDR ' +
-  'float); pixel tools, destructive filters and retouch edit the ' +
-  'master in encoded float space and regenerate the preview, and ' +
-  '16-bit PNG/TIFF export encodes the ' +
-  'master back at full depth';
+  'float, and the document depth follows the deepest master placed ' +
+  'into it); pixel tools, destructive filters and retouch edit the ' +
+  'master in encoded float space and regenerate the preview, ' +
+  '16-bit PNG/TIFF and float TIFF/EXR export encode the master back ' +
+  'at full depth, and 8-bit export formats clamp headroom to SDR ' +
+  'white at encode time only';
 
 const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
   heic: {
@@ -269,11 +271,16 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     outputBitDepth: 32,
     losses: [
       'EXR float values outside 0..1 are preserved in the 32-bit float TIFF, ' +
-        'associated alpha is unpremultiplied to the straight-alpha master, and ' +
-        'source chromaticities convert to linear sRGB (scrgb), Bradford-adapted ' +
-        'when the white point differs from D65; non-finite samples refuse by ' +
-        'name rather than poisoning the float master; scanline none/RLE/ZIP decode in ' +
-        'the built-in codec, tiled/deep/PIZ/B44/DWA fall back to ffmpeg',
+        'associated alpha is unpremultiplied to the straight-alpha master ' +
+        '(alpha 0 keeps its stored RGB, alpha outside 0..1 unpremultiplies), ' +
+        'the display window is the document canvas with the data window ' +
+        'cropped/padded onto it, one channel layer is read consistently ' +
+        '(unlayered first, never mixed passes), and source chromaticities ' +
+        'convert to linear sRGB (scrgb), Bradford-adapted when the white ' +
+        'point differs from D65; non-finite samples refuse by name rather ' +
+        'than poisoning the float master; scanline none/RLE/ZIP decode in ' +
+        'the built-in codec, tiled/deep/PIZ/B44/DWA fall back to ffmpeg ' +
+        "(whose display-window and alpha handling is ffmpeg's own)",
       DOWNSTREAM_FLOAT,
     ],
   },
