@@ -86,7 +86,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   (`packages/client/src/components/Tip.tsx`, never native `title=`), omnibar contributions
   (`useOmnibarContribution`). Shell-aware defaults: `detectShellKind()` is the only Tauri probe; browser-reserved Word bindings carry a catalogue `webBinding` remap (align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web), overrides win both shells.
 - **One global toolbar for every tab** (ADR-0026,
-  contract `.agents/notes/plans/global-toolbar.md`): `GlobalToolbar` component,
+  contract `.agents/notes/requirements/global-toolbar.md`): `GlobalToolbar` component,
   shell element `toolbar-actions`, titlebar right in profiles
   (shell-layout v3 migration appends it once to saved layouts),
   movable in edit mode, overflow menu, `general.toolbarLabels`
@@ -194,7 +194,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   without being mobile-first, and no grayscale/no-purple palette is imposed.
   No page titles (`<h1>` in app surfaces), one shell sidebar. The user-visible
   name for chat is **Agent**.
-- Motion/focus contract (`.agents/notes/plans/motion-and-focus.md`): durations/easings
+- Motion/focus contract (`.agents/notes/requirements/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
   reduced/off + OS query collapse all durations app-wide and gate JS
@@ -279,7 +279,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   zero dead files/deps/exports), smoke tests (`.dev/scripts/*-smoke.ts`, app run
   in a container in CI), headless screenshot/DOM + flow tests
   (`.dev/scripts/e2e-flow.ts`, `bun run test:e2e`) when Chrome + dev server are
-  available. Contract: `.agents/notes/plans/test-floor.md`. Exit 1 on any
+  available. Contract: `.agents/notes/requirements/test-floor.md`. Exit 1 on any
   failure; report failures honestly, never silently skip. Test-local rules:
   `.dev/tests/AGENTS.md`; script-local rules: `.dev/scripts/AGENTS.md`.
 - **Preflight before every push:** `bun run preflight` (changed-files
@@ -294,7 +294,12 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   once) across parallel docs/static-tests/build/headless jobs (`--shard=…`,
   headless `--require-headless`, Postgres/API/dev-server/Chrome only there)
   plus named Typecheck/Lint/Format/Dead code jobs running the identical
-  package scripts; the `Verify` aggregator needs all of them. Full CI runs
+  package scripts. The smoke suite runs exactly once in CI inside the
+  app image (`smoke-container` job, root `Dockerfile`); the build shard
+  only builds (host smokes run in a full local verify). The `Verify`
+  aggregator (`.dev/scripts/verify-aggregator.ts`, unit-tested) needs
+  every shard, named job and `smoke-container`, so a container smoke
+  failure fails Verify. Full CI runs
   on `dev`/`main` push, `workflow_dispatch`, promotion PRs to `main` and
   batch PRs (`agent/land-*`/`agent/batch-*` heads); per-slice PRs skip every
   job — local preflight + targeted tests prove the slice, the `dev` push

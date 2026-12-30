@@ -106,7 +106,7 @@ export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
   } = ctx;
   return (
     <div
-      className={`flex w-72 shrink-0 flex-col border-l ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
+      className={`flex w-72 shrink-0 flex-col border-s ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
     >
       <div className="flex flex-wrap border-b">
         {(

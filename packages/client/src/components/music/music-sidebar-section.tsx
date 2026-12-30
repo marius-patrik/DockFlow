@@ -113,7 +113,7 @@ export function MusicSidebarSection() {
                   openPanel('music');
                   requestMusicPlayback({ trackIds: [track.id], label: track.title });
                 }}
-                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-sm hover:bg-accent"
+                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-start text-sm hover:bg-accent"
               >
                 <span className="min-w-0 flex-1 truncate">{track.title}</span>
                 <span className="min-w-0 truncate text-caption text-muted-foreground">

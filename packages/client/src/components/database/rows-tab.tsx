@@ -189,7 +189,10 @@ export function RowsTab({
   const schedulesQuery = useQuery(trpc.db.exportSchedules.queryOptions());
   const schedules = schedulesQuery.data ?? [];
   const invalidateSchedules = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: trpc.db.exportSchedules.queryKey() });
+    fireAndForget(
+      'invalidate db export schedules',
+      queryClient.invalidateQueries({ queryKey: trpc.db.exportSchedules.queryKey() }),
+    );
   }, [queryClient, trpc]);
   const { mutate: setScheduleMutate, mutateAsync: setScheduleAsync } = useMutation(
     trpc.db.setExportSchedule.mutationOptions({
@@ -211,19 +214,33 @@ export function RowsTab({
     localSchedulesMigratedRef.current = true;
     const local = parseExportSchedules(readScopedMirror('dockflow-db-export-schedules'));
     if (local.length === 0) return;
-    void (async () => {
-      for (const schedule of local) {
-        await setScheduleAsync({
-          connectionId: schedule.connectionId,
-          schema: schedule.schema,
-          table: schedule.table,
-          format: schedule.format,
-          intervalHours: schedule.intervalHours as 1 | 24 | 168,
-        }).catch(() => undefined);
-      }
-      removeScopedMirror('dockflow-db-export-schedules');
-      invalidateSchedules();
-    })();
+    fireAndForget(
+      'migrate local db export schedules',
+      (async () => {
+        let migrated = true;
+        for (const schedule of local) {
+          try {
+            await setScheduleAsync({
+              connectionId: schedule.connectionId,
+              schema: schedule.schema,
+              table: schedule.table,
+              format: schedule.format,
+              intervalHours: schedule.intervalHours as 1 | 24 | 168,
+            });
+          } catch (error) {
+            // Keep the local mirror so a later open retries the
+            // migration instead of losing the schedule.
+            migrated = false;
+            toast.add({
+              title: i18n.t('panelUx.exportScheduleFailed'),
+              description: error instanceof Error ? error.message : String(error),
+            });
+          }
+        }
+        if (migrated) removeScopedMirror('dockflow-db-export-schedules');
+        invalidateSchedules();
+      })(),
+    );
   }, [invalidateSchedules, schedulesQuery.isSuccess, setScheduleAsync]);
   const setConfirm = useCallback((next: ConfirmState | null) => {
     if (next && !confirmDestructiveEnabled()) next.run();
@@ -1137,26 +1154,29 @@ export function RowsTab({
               variant="ghost"
               className="h-6 px-1.5 text-xs"
               onClick={() => {
-                void (async () => {
-                  try {
-                    const download = await queryClient.fetchQuery(
-                      trpc.db.exportScheduleDownload.queryOptions({ id: currentSchedule.id }),
-                    );
-                    const url = URL.createObjectURL(
-                      new Blob([download.content], { type: download.contentType }),
-                    );
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = download.fileName;
-                    link.click();
-                    URL.revokeObjectURL(url);
-                  } catch (error) {
-                    toast.add({
-                      title: i18n.t('panelUx.exportScheduleFailed'),
-                      description: error instanceof Error ? error.message : String(error),
-                    });
-                  }
-                })();
+                fireAndForget(
+                  'download db export schedule result',
+                  (async () => {
+                    try {
+                      const download = await queryClient.fetchQuery(
+                        trpc.db.exportScheduleDownload.queryOptions({ id: currentSchedule.id }),
+                      );
+                      const url = URL.createObjectURL(
+                        new Blob([download.content], { type: download.contentType }),
+                      );
+                      const link = document.createElement('a');
+                      link.href = url;
+                      link.download = download.fileName;
+                      link.click();
+                      URL.revokeObjectURL(url);
+                    } catch (error) {
+                      toast.add({
+                        title: i18n.t('panelUx.exportScheduleFailed'),
+                        description: error instanceof Error ? error.message : String(error),
+                      });
+                    }
+                  })(),
+                );
               }}
             >
               {i18n.t('panelUx.exportScheduleDownload')}

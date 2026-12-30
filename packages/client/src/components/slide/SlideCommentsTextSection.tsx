@@ -35,7 +35,7 @@ import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =
-  'inline-flex h-7 w-full items-center justify-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-left text-xs font-medium whitespace-normal transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex h-7 w-full items-center justify-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-start text-xs font-medium whitespace-normal transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
 export interface SlideCommentsTextSectionProps {
   deck: SlideDeck;
@@ -161,7 +161,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
           </div>
           <p>{comment.body}</p>
           {comment.replies.map((reply) => (
-            <p key={reply.id} className="ml-3 text-sm">
+            <p key={reply.id} className="ms-3 text-sm">
               <span className="text-muted-foreground">{reply.author}: </span>
               {reply.body}
             </p>

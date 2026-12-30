@@ -219,7 +219,7 @@ export function AppearanceStack({
                   variant="plain"
                   size="none"
                   type="button"
-                  className="min-w-0 flex-1 truncate text-left text-sm"
+                  className="min-w-0 flex-1 truncate text-start text-sm"
                   aria-label={`Re-edit ${row.label}`}
                   onClick={onEditEffect}
                 >
@@ -291,7 +291,7 @@ export function AppearanceStack({
                   variant="plain"
                   size="none"
                   type="button"
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm capitalize"
+                  className="flex min-w-0 flex-1 items-center gap-2 text-start text-sm capitalize"
                   aria-expanded={expandedId === item.id}
                   onClick={() => setExpandedId(expandedId === item.id ? null : item.id)}
                 >

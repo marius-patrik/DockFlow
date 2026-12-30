@@ -334,7 +334,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
             <Button
               size="sm"
               variant="ghost"
-              className="ml-auto h-6 px-1.5"
+              className="ms-auto h-6 px-1.5"
               disabled={removeSubIssue.isPending}
               onClick={() => {
                 const [subOwner = owner, subRepo = repo] = (sub.repoFullName ?? '').split('/');

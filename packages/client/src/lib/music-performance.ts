@@ -1,6 +1,6 @@
 /**
  * Music slice 25: performance & scale pure engine
- * (.agents/notes/plans/music-performance.md). No DOM, no I/O: virtual-list
+ * (.agents/notes/requirements/music-performance.md). No DOM, no I/O: virtual-list
  * window geometry, a diacritics-folded token search index, a bounded
  * LRU cache, artwork thumbnail sizing, resumable scan planning,
  * next-track preload policy and playback-start budget maths. The

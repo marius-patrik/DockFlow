@@ -587,7 +587,7 @@ export function MusicSocialView() {
             key={`${entry.userId}|${entry.atMs}|${entry.kind}|${entry.title}`}
             type="button"
             disabled={!entry.token}
-            className="truncate rounded-md border p-2 text-left text-sm disabled:opacity-70"
+            className="truncate rounded-md border p-2 text-start text-sm disabled:opacity-70"
             onClick={() => entry.token && setOpenToken(entry.token)}
           >
             <span className="font-medium">{entry.userName}</span>{' '}
@@ -681,7 +681,7 @@ export function MusicSocialView() {
                     size="none"
                     key={entry.token}
                     type="button"
-                    className="truncate rounded-md border p-2 text-left text-sm"
+                    className="truncate rounded-md border p-2 text-start text-sm"
                     onClick={() => setOpenToken(entry.token)}
                   >
                     {entry.title} · {t('music.socialTracksCount', { count: entry.trackCount })}

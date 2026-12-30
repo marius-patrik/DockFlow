@@ -104,7 +104,7 @@ export function VideoMoreSection({
               size="sm"
               key={`${cue.startSec}-${cue.text}`}
               type="button"
-              className="block w-full truncate text-left hover:bg-accent"
+              className="block w-full truncate text-start hover:bg-accent"
               onClick={() => onSeek(cue.startSec)}
             >
               <span className="tabular-nums text-muted-foreground">
@@ -142,7 +142,7 @@ export function VideoMoreSection({
               size="sm"
               key={`${segment.kind}-${segment.startSec}`}
               type="button"
-              className="block w-full text-left font-medium hover:bg-accent"
+              className="block w-full text-start font-medium hover:bg-accent"
               onClick={() => onSeek(segment.endSec)}
             >
               Skip {segment.kind} ({formatTimestamp(segment.startSec)}–
@@ -156,7 +156,7 @@ export function VideoMoreSection({
               size="sm"
               key={chapter.startSec}
               type="button"
-              className="block w-full text-left hover:bg-accent"
+              className="block w-full text-start hover:bg-accent"
               onClick={() => onSeek(chapter.startSec)}
             >
               <span className="tabular-nums text-muted-foreground">

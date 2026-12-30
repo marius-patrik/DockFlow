@@ -238,7 +238,7 @@ export function DatabaseSidebar({
                 onFocus={() => onPrefetchTable(entry.name)}
                 onBlur={() => onCancelPrefetchTable(entry.name)}
                 onClick={() => onSelectTable(entry.name)}
-                className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
+                className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-start text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
                   selectedTable === entry.name
                     ? 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)'
                     : ''

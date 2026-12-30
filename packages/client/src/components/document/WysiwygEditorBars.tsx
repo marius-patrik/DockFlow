@@ -756,7 +756,7 @@ export function WysiwygEditorBars({
           <Button
             size="sm"
             variant="secondary"
-            className="absolute right-3 top-2 z-10 h-6 px-2 text-xs shadow"
+            className="absolute end-3 top-2 z-10 h-6 px-2 text-xs shadow"
             onClick={() => setLayoutTab('arrange')}
           >
             {t('document.arrangeLayoutOptions', 'Layout Options')}

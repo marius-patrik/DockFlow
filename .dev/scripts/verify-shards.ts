@@ -5,8 +5,11 @@
  * are partitioned across parallel shard jobs plus the four named
  * required-check jobs (Typecheck/Lint/Format/Dead code), which run
  * the identical package scripts verify runs for the `code` and
- * `dead-code` sections. The CI `Verify` aggregator job needs every
- * shard and named job, so green Verify means the same union of
+ * `dead-code` sections. The smoke suite is the one check outside
+ * the sections in CI: the build shard builds, and the separate
+ * smoke-container job runs the smokes inside the app image. The CI
+ * `Verify` aggregator job needs every shard, named job and the
+ * smoke-container job, so green Verify means the same union of
  * checks as a full local `bun run verify -- --require-headless`.
  *
  * Invariant (unit-tested): every section appears in exactly one CI

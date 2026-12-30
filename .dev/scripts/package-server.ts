@@ -1,6 +1,6 @@
 /**
  * Stage and archive a Dockflow server release asset
- * (.agents/notes/plans/release-assets.md): Bun runtime binary + bundled
+ * (.agents/notes/requirements/release-assets.md): Bun runtime binary + bundled
  * server.js + web client (dist/) + runtime files + native sidecars.
  * Packaging is fail-closed: every manifest entry below is required,
  * and a missing runtime file, sidecar or staged path aborts before
@@ -74,7 +74,7 @@ export const ARCHIVE_FILES = [
   ['settings.yaml', 'settings.yaml'],
   ['.env.example', '.env.example'],
   ['README.md', 'README.md'],
-  ['.agents/notes/plans/release-assets.md', 'RELEASE.md'],
+  ['.agents/notes/requirements/release-assets.md', 'RELEASE.md'],
   ['.data/resourcepacks', '.data/resourcepacks'],
 ] as const;
 

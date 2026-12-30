@@ -401,7 +401,7 @@ function DockflowShell() {
   // (pinned panels, keybindings) — debounced, merged record, sequenced
   // through the shared settings save queue. The last-synced snapshot
   // decides what is a change, so the first real change after sign-in
-  // syncs like every other (.agents/notes/plans/async-ownership.md).
+  // syncs like every other (.agents/notes/requirements/async-ownership.md).
   useEffect(() => {
     if (!shellUserId) return;
     let timer: ReturnType<typeof setTimeout> | null = null;

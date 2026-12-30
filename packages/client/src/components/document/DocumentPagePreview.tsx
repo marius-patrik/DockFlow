@@ -71,7 +71,7 @@ export function DocumentPagePreview({ pageSetup }: { pageSetup: PageSetup }) {
           </span>
         ) : null}
         {pageSetup.pageNumbers ? (
-          <span className="absolute right-2 bottom-1 text-micro text-black/50">1</span>
+          <span className="absolute end-2 bottom-1 text-micro text-black/50">1</span>
         ) : null}
       </div>
       <figcaption className="text-center text-caption opacity-60">

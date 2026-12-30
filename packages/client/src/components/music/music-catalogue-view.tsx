@@ -141,7 +141,7 @@ export function MusicCatalogueView() {
                         variant="plain"
                         size="none"
                         type="button"
-                        className="min-w-0 flex-1 truncate text-left underline-offset-2 hover:underline"
+                        className="min-w-0 flex-1 truncate text-start underline-offset-2 hover:underline"
                         onClick={() =>
                           setAlbumQuery({
                             artist: artist.data.artist?.name ?? '',

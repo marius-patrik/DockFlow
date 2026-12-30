@@ -119,7 +119,7 @@ export function KicadSchematicSection({ state }: { state: KicadPanelState }) {
         id="kicad"
         side="left"
         defaultWidth={224}
-        className="flex flex-col gap-2 overflow-y-auto border-r p-2"
+        className="flex flex-col gap-2 overflow-y-auto border-e p-2"
       >
         <SchematicSymbolsSection
           schematic={schematic}
@@ -639,7 +639,7 @@ export function KicadSchematicSection({ state }: { state: KicadPanelState }) {
           </form>
         )}
         <div
-          className="pointer-events-none absolute bottom-2 left-2 rounded-md border bg-popover/90 px-2 py-1 font-mono text-xs"
+          className="pointer-events-none absolute bottom-2 start-2 rounded-md border bg-popover/90 px-2 py-1 font-mono text-xs"
           role="status"
         >
           {(() => {
@@ -652,7 +652,7 @@ export function KicadSchematicSection({ state }: { state: KicadPanelState }) {
             return `${t('pcbCanvas.absolute')} ${fmt(readout.absolute.x)}, ${fmt(readout.absolute.y)} · ${t('pcbCanvas.relative')} ${fmt(readout.relative.x)}, ${fmt(readout.relative.y)} · ${t('pcbCanvas.zoom', { percent: Math.round(zoomPercent(view)) })}`;
           })()}
         </div>
-        <div className="absolute right-2 bottom-2 flex gap-1">
+        <div className="absolute end-2 bottom-2 flex gap-1">
           <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
             Import
           </Button>

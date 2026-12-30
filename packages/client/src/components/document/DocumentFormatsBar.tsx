@@ -59,7 +59,7 @@ export function DocumentFormatsBar({ editor, onClose }: { editor: Editor; onClos
           size="none"
           type="button"
           aria-label={t('document.formatsClose', 'Close file formats')}
-          className="ml-auto cursor-pointer"
+          className="ms-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />
@@ -102,23 +102,23 @@ export function DocumentFormatsBar({ editor, onClose }: { editor: Editor; onClos
       </p>
       <p className="text-xs text-muted-foreground">{FILE_FORMATS_STATUS}</p>
 
-      <table className="w-full text-left text-xs">
+      <table className="w-full text-start text-xs">
         <thead>
           <tr className="text-muted-foreground">
-            <th className="py-0.5 pr-2 font-medium">{t('document.formats', 'File formats')}</th>
-            <th className="py-0.5 pr-2 font-medium">{t('document.formatsRead', 'Read')}</th>
-            <th className="py-0.5 pr-2 font-medium">{t('document.formatsWrite', 'Write')}</th>
+            <th className="py-0.5 pe-2 font-medium">{t('document.formats', 'File formats')}</th>
+            <th className="py-0.5 pe-2 font-medium">{t('document.formatsRead', 'Read')}</th>
+            <th className="py-0.5 pe-2 font-medium">{t('document.formatsWrite', 'Write')}</th>
             <th className="py-0.5 font-medium">{t('document.formatsEngine', 'Engine')}</th>
           </tr>
         </thead>
         <tbody>
           {DOCUMENT_FORMATS.map((format) => (
             <tr key={format.id} className="border-t border-border/50">
-              <td className="py-0.5 pr-2">{format.label}</td>
-              <td className="py-0.5 pr-2">
+              <td className="py-0.5 pe-2">{format.label}</td>
+              <td className="py-0.5 pe-2">
                 {t(`document.formatsSupport.${format.read}`, format.read)}
               </td>
-              <td className="py-0.5 pr-2">
+              <td className="py-0.5 pe-2">
                 {t(`document.formatsSupport.${format.write}`, format.write)}
               </td>
               <td className="py-0.5">{format.engine}</td>

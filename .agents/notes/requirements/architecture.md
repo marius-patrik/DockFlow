@@ -113,7 +113,7 @@ current same-change.
   LaTeX/Markdown; pandoc `--sandbox` conversions. Processing is
   server-side (`document.pdf.*` pdf-lib ops + pdf.js text extraction,
   `document.typst.*` Tiptap↔Typst serialization; contract
-  `.agents/notes/plans/server-processing-phase-1.md`); client keeps PDF
+  `.agents/notes/requirements/server-processing-phase-1.md`); client keeps PDF
   rendering/search, redaction-box drawing + page rasterisation, and
   outline/plain-text UI derivation. Shared contract types:
   `packages/client/src/lib/document-types.ts` (import-free, server-safe).
@@ -145,7 +145,7 @@ current same-change.
   clipboard section everywhere; per-surface providers (Monaco, xterm,
   DB grid, file tree, browser iframe via inject bridge).
 
-- Async ownership (ADR-0027, contract `.agents/notes/plans/async-ownership.md`):
+- Async ownership (ADR-0027, contract `.agents/notes/requirements/async-ownership.md`):
   every save sequences through `createRevisionedSaveQueue`
   (`packages/client/src/lib/save-queue/`, single-flight + coalescing + revisions +
   generation tombstone) — Document per document, Diagram per diagram

@@ -162,7 +162,7 @@ export function DiscussionsTab({
         ))}
         <Button
           size="sm"
-          className="ml-auto h-7"
+          className="ms-auto h-7"
           disabled={data.categories.length === 0}
           onClick={() => {
             setCreateSubmitted(false);
@@ -189,7 +189,7 @@ export function DiscussionsTab({
                 size="default"
                 key={item.id}
                 type="button"
-                className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
+                className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-start hover:bg-accent"
                 onClick={() =>
                   navigate({ kind: 'discussion', repo: fullName, number: item.number })
                 }

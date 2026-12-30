@@ -163,7 +163,7 @@ function renderList(items: ListItem[], keyPrefix: string): ReactNode {
   const Tag = ordered ? 'ol' : 'ul';
   return (
     <Tag
-      className={`flex flex-col gap-1 pl-5 ${ordered ? 'list-decimal' : 'list-disc'} marker:text-muted-foreground`}
+      className={`flex flex-col gap-1 ps-5 ${ordered ? 'list-decimal' : 'list-disc'} marker:text-muted-foreground`}
     >
       {withContentKeys(items, (item) => `${item.indent}:${item.text}`).map(({ key, item }) => {
         const task = item.text.match(/^\[([ xX])\]\s+(.*)$/);

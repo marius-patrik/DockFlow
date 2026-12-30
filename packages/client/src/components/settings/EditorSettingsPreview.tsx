@@ -58,14 +58,14 @@ export function EditorSettingsPreview({ values }: { values: SettingsValues }) {
               {model.lineNumbers !== 'off' ? (
                 <span
                   aria-hidden
-                  className="w-5 shrink-0 text-right text-muted-foreground tabular-nums"
+                  className="w-5 shrink-0 text-end text-muted-foreground tabular-nums"
                 >
                   {gutter(index)}
                 </span>
               ) : null}
               <code
                 className={
-                  model.guides && line.startsWith(' ') ? 'border-l border-border pl-0' : undefined
+                  model.guides && line.startsWith(' ') ? 'border-s border-border ps-0' : undefined
                 }
               >
                 {model.renderWhitespace ? line.replace(/ /g, '·') : line}
@@ -77,7 +77,7 @@ export function EditorSettingsPreview({ values }: { values: SettingsValues }) {
                         ? 'bg-foreground/70 text-background'
                         : model.cursorStyle.includes('underline')
                           ? 'border-b-2 border-foreground'
-                          : 'border-l-2 border-foreground'
+                          : 'border-s-2 border-foreground'
                     }
                   >
                     {' '}

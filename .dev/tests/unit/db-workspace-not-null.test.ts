@@ -53,7 +53,9 @@ describe('workspace_id NOT NULL flip preparation (row 21)', () => {
       .filter(([, column]) => column.hasDefault)
       .map(([table]) => table)
       .sort();
-    expect(withDefault).toEqual([...contractNames, ...parentNames].sort());
+    // Born-contract tables (0032) carry DEFAULT NULL + CHECK + stamp
+    // trigger from creation, outside the frozen backfill registry.
+    expect(withDefault).toEqual([...contractNames, ...parentNames, 'db_export_schedules'].sort());
     // Still nullable in the schema: the flip waits for the host report.
     for (const table of contractNames) {
       expect(byTable.get(table)?.notNull, table).toBe(false);

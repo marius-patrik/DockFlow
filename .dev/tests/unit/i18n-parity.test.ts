@@ -63,7 +63,7 @@ describe('i18n parity', () => {
       sk: flattenTranslations(sk as TranslationTree),
     };
     const settingsKeys = Object.keys(flat.en).filter(isSettingsKey).sort();
-    expect(settingsKeys.length).toBe(457);
+    expect(settingsKeys.length).toBe(460);
     for (const coreKey of [
       'settings',
       'settingsProfileScope',

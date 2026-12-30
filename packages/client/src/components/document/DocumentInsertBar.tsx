@@ -142,7 +142,7 @@ export function DocumentInsertBar({ editor, onClose }: { editor: Editor; onClose
             data-highlight-active={templateId === template.id || undefined}
             className={`flex w-24 cursor-pointer flex-col gap-1 rounded-md border px-2 py-2 text-xs ${
               templateId === template.id ? 'border-ring' : 'border-border hover:bg-accent/50'
-            } ${template.align === 'center' ? 'items-center text-center' : 'items-start text-left'}`}
+            } ${template.align === 'center' ? 'items-center text-center' : 'items-start text-start'}`}
             onClick={() => setTemplateId(template.id)}
           >
             <span
