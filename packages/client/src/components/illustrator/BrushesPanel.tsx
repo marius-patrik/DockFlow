@@ -141,7 +141,7 @@ export function BrushesPanel({
             type="button"
             aria-pressed={brush.id === currentBrushId}
             data-highlight-active={brush.id === currentBrushId || undefined}
-            className="rounded border px-2 py-1 text-left text-xs"
+            className="rounded border px-2 py-1 text-start text-xs"
             onClick={() => onCurrentBrush(brush.id)}
             onDoubleClick={() => {
               if (selection.length) {

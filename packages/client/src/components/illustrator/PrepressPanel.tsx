@@ -246,7 +246,7 @@ export function PrepressPanel({
               }}
             />
           </span>
-          <span className="w-16 text-right text-muted-foreground">
+          <span className="w-16 text-end text-muted-foreground">
             {Math.round(plate.coverage * 100)}% · {plate.objects} obj
           </span>
         </label>
@@ -286,7 +286,7 @@ export function PrepressPanel({
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Artboard range</span>
         <input
-          className="w-24 rounded border bg-transparent px-1 py-0.5 text-right"
+          className="w-24 rounded border bg-transparent px-1 py-0.5 text-end"
           defaultValue={print.range}
           onBlur={(e) => setPrint({ ...print, range: e.target.value })}
         />

@@ -265,7 +265,7 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                 aria-pressed={node?.id === n.id}
                 data-highlight-active={node?.id === n.id || undefined}
                 onClick={() => setNodeId(n.id)}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-start text-sm"
               >
                 <span className="min-w-0 flex-1 truncate">
                   {n.name}
@@ -326,7 +326,7 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                     <input
                       id={`geo-prop-${prop}`}
                       type="checkbox"
-                      className="ml-2"
+                      className="ms-2"
                       checked={value}
                       onChange={(e) =>
                         op('setProp', { nodeId: node.id, prop, propValue: e.target.checked })
@@ -462,13 +462,13 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
               ))}
               {evaluation.spreadsheet.attributeNames.length > 0 && (
                 <div className="max-h-32 overflow-auto">
-                  <table className="w-full text-left">
+                  <table className="w-full text-start">
                     <thead>
                       <tr>
-                        <th className="pr-2">Index</th>
-                        <th className="pr-2">Position</th>
+                        <th className="pe-2">Index</th>
+                        <th className="pe-2">Position</th>
                         {evaluation.spreadsheet.attributeNames.map((name) => (
-                          <th key={name} className="pr-2">
+                          <th key={name} className="pe-2">
                             {name}
                           </th>
                         ))}
@@ -477,14 +477,14 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                     <tbody>
                       {evaluation.spreadsheet.point.slice(0, 20).map((row) => (
                         <tr key={String(row.index)}>
-                          <td className="pr-2">{String(row.index)}</td>
-                          <td className="pr-2">
+                          <td className="pe-2">{String(row.index)}</td>
+                          <td className="pe-2">
                             {Array.isArray(row.position)
                               ? row.position.map((v) => v.toFixed(2)).join(', ')
                               : ''}
                           </td>
                           {evaluation.spreadsheet.attributeNames.map((name) => (
-                            <td key={name} className="pr-2">
+                            <td key={name} className="pe-2">
                               {Array.isArray(row[name])
                                 ? (row[name] as number[]).map((v) => v.toFixed(2)).join(', ')
                                 : String(row[name] ?? '')}

@@ -278,7 +278,7 @@ export function ViewportSection({
                 variant="ghost"
                 size="default"
                 type="button"
-                className="min-w-0 flex-1 truncate rounded-md px-2 py-1 text-left hover:bg-muted"
+                className="min-w-0 flex-1 truncate rounded-md px-2 py-1 text-start hover:bg-muted"
                 onClick={() => update(applyNamedViewOp(state, { op: 'recall', id: view.id }).state)}
               >
                 {view.name}

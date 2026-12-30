@@ -361,23 +361,23 @@ export function DocumentWorkspaceDialogs({
             {mode === 'pdf' && pdfDoc ? (
               <>
                 <dt className="text-muted-foreground">{t('document.pages', 'Pages')}</dt>
-                <dd className="text-right tabular-nums">{pdfDoc.numPages}</dd>
+                <dd className="text-end tabular-nums">{pdfDoc.numPages}</dd>
               </>
             ) : null}
             <dt className="text-muted-foreground">{t('document.words', 'Words')}</dt>
-            <dd className="text-right tabular-nums">{statistics.words}</dd>
+            <dd className="text-end tabular-nums">{statistics.words}</dd>
             <dt className="text-muted-foreground">
               {t('document.charactersWithSpaces', 'Characters (with spaces)')}
             </dt>
-            <dd className="text-right tabular-nums">{statistics.characters}</dd>
+            <dd className="text-end tabular-nums">{statistics.characters}</dd>
             <dt className="text-muted-foreground">
               {t('document.charactersNoSpaces', 'Characters (no spaces)')}
             </dt>
-            <dd className="text-right tabular-nums">{statistics.charactersNoSpaces}</dd>
+            <dd className="text-end tabular-nums">{statistics.charactersNoSpaces}</dd>
             <dt className="text-muted-foreground">{t('document.paragraphs', 'Paragraphs')}</dt>
-            <dd className="text-right tabular-nums">{statistics.paragraphs}</dd>
+            <dd className="text-end tabular-nums">{statistics.paragraphs}</dd>
             <dt className="text-muted-foreground">{t('document.lines', 'Lines')}</dt>
-            <dd className="text-right tabular-nums">{statistics.lines}</dd>
+            <dd className="text-end tabular-nums">{statistics.lines}</dd>
           </dl>
           <DialogFooter>
             <Button onClick={() => setWordCountOpen(false)}>{t('document.done', 'Done')}</Button>

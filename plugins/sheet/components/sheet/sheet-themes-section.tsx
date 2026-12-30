@@ -132,7 +132,7 @@ export function SheetThemesSection(props: Props) {
             type="button"
             aria-pressed={entry.name === theme.name}
             data-highlight-active={entry.name === theme.name || undefined}
-            className={`flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs hover:bg-accent ${
+            className={`flex items-center gap-2 rounded-md px-1.5 py-1 text-start text-xs hover:bg-accent ${
               entry.name === theme.name ? 'font-medium' : ''
             }`}
             onClick={() => run((wb) => props.applyTheme(wb, entry.name))}
@@ -260,7 +260,7 @@ export function SheetThemesSection(props: Props) {
             variant="ghost"
             size="sm"
             type="button"
-            className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs hover:bg-accent"
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-start text-xs hover:bg-accent"
             onClick={() => run((wb) => props.applyTheme(wb, entry.name))}
           >
             {swatches(entry)}

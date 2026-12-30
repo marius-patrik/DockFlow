@@ -97,7 +97,7 @@ export function CommandHistoryOverlay({
                 onMouseEnter={() => setSelected(index)}
                 onFocus={() => setSelected(index)}
                 onClick={() => onInsert(command)}
-                className="min-w-0 flex-1 truncate text-left font-mono text-xs"
+                className="min-w-0 flex-1 truncate text-start font-mono text-xs"
               >
                 {command}
               </Button>

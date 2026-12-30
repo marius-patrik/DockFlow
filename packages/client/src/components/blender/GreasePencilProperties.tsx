@@ -210,7 +210,7 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
                   variant="plain"
                   size="none"
                   type="button"
-                  className="min-w-0 flex-1 truncate text-left"
+                  className="min-w-0 flex-1 truncate text-start"
                   onClick={() =>
                     onOperator('setActiveLayer', { greasePencilId: gp.id, layerId: layer.id })
                   }

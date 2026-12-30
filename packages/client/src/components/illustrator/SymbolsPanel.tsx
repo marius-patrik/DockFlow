@@ -92,7 +92,7 @@ export function SymbolsPanel({
             type="button"
             aria-pressed={symbol.id === currentId}
             data-highlight-active={symbol.id === currentId || undefined}
-            className="rounded border px-2 py-1 text-left text-xs"
+            className="rounded border px-2 py-1 text-start text-xs"
             onClick={() => setCurrentId(symbol.id)}
             onDoubleClick={() => onPlace(symbol.id)}
           >

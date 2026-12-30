@@ -633,7 +633,7 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
               variant="plain"
               size="none"
               type="button"
-              className="min-w-0 flex-1 truncate text-left"
+              className="min-w-0 flex-1 truncate text-start"
               onClick={() => setActiveLayer(layer.id)}
             >
               {layer.clipped ? '↳ ' : ''}
@@ -779,7 +779,7 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
             Paint target
             <select
               aria-label="Paint target"
-              className="ml-1 bg-transparent"
+              className="ms-1 bg-transparent"
               value={editTarget}
               onChange={(e) => setEditTarget(e.target.value as 'layer' | 'mask')}
             >

@@ -437,7 +437,7 @@ export function CadPanel() {
         id="cad"
         side="left"
         defaultWidth={256}
-        className="flex flex-col gap-3 overflow-y-auto border-r border-border p-3"
+        className="flex flex-col gap-3 overflow-y-auto border-e border-border p-3"
       >
         <Input
           value={name}
@@ -489,7 +489,7 @@ export function CadPanel() {
                     variant="plain"
                     size="none"
                     type="button"
-                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                    className="flex min-w-0 flex-1 items-center gap-2 text-start"
                     aria-label={`Select ${feature.name}`}
                     onClick={() => setSelectedFeatureId(feature.id)}
                   >
@@ -750,7 +750,7 @@ export function CadPanel() {
                     size="none"
                     type="button"
                     className={cn(
-                      'w-full truncate rounded-md px-2 py-1 text-left text-sm hover:bg-muted',
+                      'w-full truncate rounded-md px-2 py-1 text-start text-sm hover:bg-muted',
                       row.id === designId && 'bg-muted font-medium',
                     )}
                     onClick={async () => {
