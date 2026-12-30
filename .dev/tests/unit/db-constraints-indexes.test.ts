@@ -187,12 +187,15 @@ describe('partial, expression and covering indexes (§6)', () => {
     expect(indexOf(workspaceInvites, 'workspace_invites_pending_idx').where).toBeDefined();
   });
 
-  test('nodes lower(name) expression index for case-insensitive lookup', () => {
+  test('nodes live sibling names are a partial unique index (§1, 0043)', () => {
     const idx = indexOf(nodes, 'nodes_live_parent_lower_name_idx');
+    expect(idx.unique).toBe(true);
     expect(idx.where).toBeDefined();
+    // owner + coalesce(parent_id, nil-uuid) + lower(name): root
+    // siblings (null parent) collide instead of reading distinct.
     expect(columnNames(nodes, 'nodes_live_parent_lower_name_idx')).toEqual([
       'owner_id',
-      'parent_id',
+      'expression',
       'expression',
     ]);
   });

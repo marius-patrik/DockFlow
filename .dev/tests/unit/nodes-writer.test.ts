@@ -53,7 +53,23 @@ describe('nodes writer planning (#298)', () => {
 describe('nodes writer execution (#298)', () => {
   test('sync upserts by id and returns the node id', async () => {
     const calls: { values?: unknown; conflict?: unknown } = {};
-    const db = {
+    // Sync runs in a transaction: sibling lock, existing-row scope
+    // read, live sibling names, then the upsert. The scope read
+    // answers first (no existing row), the sibling read second
+    // (one live sibling already named Flow, so allocation suffixes).
+    let selects = 0;
+    const tx = {
+      execute: () => Promise.resolve(),
+      select: () => ({
+        from: () => ({
+          where: () => {
+            selects += 1;
+            return selects === 1
+              ? { limit: () => Promise.resolve([]) }
+              : Promise.resolve([{ name: 'Flow' }]);
+          },
+        }),
+      }),
       insert: () => ({
         values: (values: unknown) => {
           calls.values = values;
@@ -66,6 +82,7 @@ describe('nodes writer execution (#298)', () => {
         },
       }),
     };
+    const db = { transaction: (fn: (tx: unknown) => Promise<unknown>) => fn(tx) };
     const id = await syncNodeIdentity(db as never, {
       ownerId: 'u1',
       kind: 'diagram',
@@ -73,9 +90,9 @@ describe('nodes writer execution (#298)', () => {
       name: 'Flow',
     });
     expect(id).toBe(legacyNodeId('u1', 'diagram', 7));
-    expect(calls.values).toMatchObject({ id, ownerId: 'u1', kind: 'diagram', name: 'Flow' });
+    expect(calls.values).toMatchObject({ id, ownerId: 'u1', kind: 'diagram', name: 'Flow (2)' });
     // Sync never clears a trash stamp: only restore un-trashes.
-    expect(calls.conflict).toMatchObject({ set: { name: 'Flow' } });
+    expect(calls.conflict).toMatchObject({ set: { name: 'Flow (2)' } });
     expect((calls.conflict as { set: Record<string, unknown> }).set.deletedAt).toBeUndefined();
   });
 

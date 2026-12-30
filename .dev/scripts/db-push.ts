@@ -176,6 +176,20 @@ if (import.meta.main) {
       if (seqShape.rows[0]?.has_seq && seqShape.rows[0]?.has_counter) {
         await pool.query(DB_PUSH_CHAT_SEQ_BACKFILL_SQL);
       }
+      // Unique live sibling names (migration 0051): dedupe live
+      // duplicate sibling names before drizzle-kit promotes
+      // nodes_live_parent_lower_name_idx to the partial unique
+      // index, or the push fails creating it over existing data.
+      // Guarded to databases that already carry the nodes table.
+      const nodesShape = await pool.query(
+        `select to_regclass('public.nodes') is not null as has_nodes`,
+      );
+      if (nodesShape.rows[0]?.has_nodes) {
+        const { NODE_SIBLING_DEDUPE_SQL } = await import(
+          '../../packages/server/src/db/node-sibling-dedupe-sql'
+        );
+        await pool.query(NODE_SIBLING_DEDUPE_SQL);
+      }
       // Chat sender/UUIDv7 contract convergence (database.md §12,
       // migration 0039): a database still carrying the expand shape
       // (serial id + uuid_id, no sender_id) runs the contract
@@ -244,6 +258,11 @@ if (import.meta.main) {
       // guest/member) converge the same way; idempotent. The
       // SECURITY DEFINER share helpers ride RLS_HELPERS_SQL above.
       const { SHARE_RLS_SQL } = await import('../../packages/server/src/db/share-rls-sql');
+      // Participants/sharing (migration 0052): owner participant
+      // backfill + RLS converge the same way; idempotent.
+      const { CONVERSATION_PARTICIPANT_BACKFILL_SQL, NODE_SHARING_RLS_SQL } = await import(
+        '../../packages/server/src/db/node-sharing-rls-sql'
+      );
       // Serial-PK UUIDv7 expand convergence (issue #305): the push adds
       // the uuid_id columns/indexes, but only migration 0043 backfills
       // existing rows and installs the mint trigger — a push-only host
@@ -258,6 +277,8 @@ if (import.meta.main) {
       await pool.query(TENANT_RLS_SQL);
       await pool.query(AUDIT_OUTBOX_RLS_SQL);
       await pool.query(SHARE_RLS_SQL);
+      await pool.query(CONVERSATION_PARTICIPANT_BACKFILL_SQL);
+      await pool.query(NODE_SHARING_RLS_SQL);
       await pool.query(uuidv7ExpandConvergenceSql());
       await pool.query(
         rlsEnforcementSql(

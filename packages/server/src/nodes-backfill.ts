@@ -9,7 +9,8 @@ import {
   presentations,
   sheetWorkbooks,
 } from '@dockflow/client/db/schema';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { allocateNodeSiblingName, lockNodeSiblingScope } from './node-sibling-name';
 import type { requireDb } from './procedure';
 
 /**
@@ -205,21 +206,67 @@ export async function backfillNodes(
   ];
 
   const result: NodeBackfillResult = { scanned: 0, inserted: 0, byKind: {} };
-  for (const source of sources) {
-    const planned = planNodeBackfill([source]);
-    let inserted = 0;
-    for (let offset = 0; offset < planned.length; offset += BATCH) {
-      const batch = planned.slice(offset, offset + BATCH);
-      const rows = await db
-        .insert(nodes)
-        .values(batch)
-        .onConflictDoNothing({ target: nodes.id })
-        .returning({ id: nodes.id });
-      inserted += rows.length;
+  const plannedByKind = sources.map((source) => planNodeBackfill([source]));
+  // Unique live sibling names (§1): planned rows land at the root, so
+  // allocate each name against the owner's live root siblings (and
+  // the rows allocated earlier in this run) under the per-owner
+  // locks, taken in sorted owner order so concurrent backfills and
+  // writer syncs serialise instead of colliding on the index.
+  // Rows that already exist keep their name and consume no suffix.
+  await db.transaction(async (tx) => {
+    const owners = [
+      ...new Set(plannedByKind.flatMap((planned) => planned.map((row) => row.ownerId))),
+    ].sort();
+    for (const ownerId of owners) await lockNodeSiblingScope(tx, ownerId);
+    const existingIds = new Set<string>();
+    const takenByOwner = new Map<string, Set<string>>();
+    if (owners.length > 0) {
+      const liveRoot = await tx
+        .select({ id: nodes.id, ownerId: nodes.ownerId, name: nodes.name })
+        .from(nodes)
+        .where(
+          and(inArray(nodes.ownerId, owners), isNull(nodes.parentId), isNull(nodes.deletedAt)),
+        );
+      for (const row of liveRoot) {
+        existingIds.add(row.id);
+        const taken = takenByOwner.get(row.ownerId) ?? new Set<string>();
+        taken.add(row.name.toLowerCase());
+        takenByOwner.set(row.ownerId, taken);
+      }
+      // A planned row may already exist trashed or inside a folder;
+      // it inserts nothing, so it must not consume a root suffix.
+      const plannedIds = plannedByKind.flatMap((planned) => planned.map((row) => row.id as string));
+      for (let offset = 0; offset < plannedIds.length; offset += BATCH) {
+        const found = await tx
+          .select({ id: nodes.id })
+          .from(nodes)
+          .where(inArray(nodes.id, plannedIds.slice(offset, offset + BATCH)));
+        for (const row of found) existingIds.add(row.id);
+      }
     }
-    result.byKind[source.kind] = { scanned: source.rows.length, inserted };
-    result.scanned += source.rows.length;
-    result.inserted += inserted;
-  }
+    for (const [index, source] of sources.entries()) {
+      const planned = (plannedByKind[index] ?? []).map((row) => {
+        if (existingIds.has(row.id as string)) return row;
+        const taken = takenByOwner.get(row.ownerId) ?? new Set<string>();
+        const name = allocateNodeSiblingName(taken, row.name as string);
+        taken.add(name.toLowerCase());
+        takenByOwner.set(row.ownerId, taken);
+        return { ...row, name };
+      });
+      let inserted = 0;
+      for (let offset = 0; offset < planned.length; offset += BATCH) {
+        const batch = planned.slice(offset, offset + BATCH);
+        const rows = await tx
+          .insert(nodes)
+          .values(batch)
+          .onConflictDoNothing({ target: nodes.id })
+          .returning({ id: nodes.id });
+        inserted += rows.length;
+      }
+      result.byKind[source.kind] = { scanned: source.rows.length, inserted };
+      result.scanned += source.rows.length;
+      result.inserted += inserted;
+    }
+  });
   return result;
 }

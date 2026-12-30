@@ -120,6 +120,16 @@ async function backfillLegacySeq(tx: AgentTx, conversationId: number): Promise<A
     .where(eq(conversations.id, conversationId))
     .returning({ lastSeq: conversations.lastSeq, lastReadSeq: conversations.lastReadSeq });
   const cursors = row ?? { lastSeq: 0, lastReadSeq: 0 };
+  // Legacy history counts as read for the owner participant too.
+  await tx.execute(sql`
+    insert into conversation_participants
+      (conversation_id, user_id, workspace_id, role, last_read_seq)
+    select id, user_id, workspace_id, 'owner', last_read_seq
+    from conversations where id = ${conversationId}
+    on conflict (conversation_id, user_id) do update
+      set last_read_seq = greatest(
+        conversation_participants.last_read_seq, excluded.last_read_seq)
+  `);
   return { ...cursors, unreadCount: unreadCount(cursors.lastSeq, cursors.lastReadSeq) };
 }
 

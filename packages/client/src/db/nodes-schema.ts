@@ -7,6 +7,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
@@ -59,9 +60,19 @@ export const nodes = pgTable(
     index('nodes_live_parent_updated_idx')
       .on(table.ownerId, table.parentId, table.updatedAt)
       .where(sql`${table.deletedAt} is null`),
-    // Case-insensitive sibling lookup / quick-open by name (§6 expression).
-    index('nodes_live_parent_lower_name_idx')
-      .on(table.ownerId, table.parentId, sql`lower(${table.name})`)
+    // Unique live sibling names (§1): case-insensitive, trashed rows
+    // excluded so a trashed name can be reused. Root siblings have a
+    // null parent, so the parent key coalesces to the nil uuid —
+    // plain (owner, parent, lower(name)) would treat every root row
+    // as distinct. Writers allocate a free name under a per-owner
+    // advisory lock (`packages/server/src/node-sibling-name.ts`);
+    // migration 0051 dedupes existing rows before creating it.
+    uniqueIndex('nodes_live_parent_lower_name_idx')
+      .on(
+        table.ownerId,
+        sql`coalesce(${table.parentId}, '00000000-0000-0000-0000-000000000000'::uuid)`,
+        sql`lower(${table.name})`,
+      )
       .where(sql`${table.deletedAt} is null`),
     // Trash bin listing: one owner's trashed rows, newest first (§11).
     // Live queries filter `deleted_at is null` explicitly through the

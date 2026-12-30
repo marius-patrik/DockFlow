@@ -1,5 +1,10 @@
 import { nodes } from '@dockflow/client/db/schema';
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import {
+  allocateNodeSiblingName,
+  liveSiblingNamesLower,
+  lockNodeSiblingScope,
+} from './node-sibling-name';
 import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';
 import type { requireDb } from './procedure';
 
@@ -59,22 +64,40 @@ export function planNodeIdentity(input: NodeIdentityInput): typeof nodes.$inferI
 export async function syncNodeIdentity(db: Db, input: NodeIdentityInput): Promise<string> {
   const planned = planNodeIdentity(input);
   const now = new Date();
-  await db
-    .insert(nodes)
-    .values({ ...planned, createdAt: now, updatedAt: now })
-    .onConflictDoUpdate({
-      target: nodes.id,
-      set: {
-        name: planned.name,
-        ...(planned.workspaceId ? { workspaceId: planned.workspaceId } : {}),
-        updatedAt: now,
-        version: sql`${nodes.version} + 1`,
-      },
-      // Identity rows are owner-scoped: a deterministic id collision
-      // with another owner's row must never rewrite theirs.
-      setWhere: eq(nodes.ownerId, input.ownerId),
+  return db.transaction(async (tx) => {
+    // Unique live sibling names (§1): sources may share a name, node
+    // rows may not. Allocate in the scope the row already lives in
+    // (root for a new row, its folder after a move) under the
+    // per-owner lock, excluding this row so re-syncs are stable.
+    await lockNodeSiblingScope(tx, input.ownerId);
+    const [existing] = await tx
+      .select({ parentId: nodes.parentId })
+      .from(nodes)
+      .where(and(eq(nodes.id, planned.id as string), eq(nodes.ownerId, input.ownerId)))
+      .limit(1);
+    const taken = await liveSiblingNamesLower(tx, {
+      ownerId: input.ownerId,
+      parentId: existing?.parentId ?? null,
+      excludeId: planned.id as string,
     });
-  return planned.id as string;
+    const name = allocateNodeSiblingName(taken, planned.name as string);
+    await tx
+      .insert(nodes)
+      .values({ ...planned, name, createdAt: now, updatedAt: now })
+      .onConflictDoUpdate({
+        target: nodes.id,
+        set: {
+          name,
+          ...(planned.workspaceId ? { workspaceId: planned.workspaceId } : {}),
+          updatedAt: now,
+          version: sql`${nodes.version} + 1`,
+        },
+        // Identity rows are owner-scoped: a deterministic id collision
+        // with another owner's row must never rewrite theirs.
+        setWhere: eq(nodes.ownerId, input.ownerId),
+      });
+    return planned.id as string;
+  });
 }
 
 /** Remove the identity row for a deleted document. */

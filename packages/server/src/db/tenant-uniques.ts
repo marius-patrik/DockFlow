@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (72 tables incl. Better Auth, 43 carrying `workspace_id`):
+ * schema (75 tables incl. Better Auth, 46 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -15,8 +15,9 @@
  *   `tenant-uniques-audit.ts`). Rides the `workspace_id` NOT NULL flip
  *   (row 21): a unique key containing a nullable `workspace_id` would
  *   treat null-workspace rows as distinct and silently stop enforcing.
- * - `promote-to-unique`: live sibling-name lookup index on `nodes`
- *   becomes the per-tenant unique it already shapes (§1 sibling names).
+ * - `promote-to-unique`: live sibling-name partial unique on `nodes`
+ *   (owner-keyed since migration 0051, §1 sibling names); the flip
+ *   re-keys it on `workspace_id` with NULLS NOT DISTINCT.
  * - `parent-scoped`: keyed by a parent row id; tenant safety comes
  *   from the composite FK on that parent column, no re-key needed.
  * - `global-identity`: token/hash/uuid identity, unique across tenants
@@ -105,9 +106,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   {
     table: 'nodes',
     name: 'nodes_live_parent_lower_name_idx',
-    columns: ['owner_id', 'parent_id', 'lower(name)'],
+    columns: [
+      'owner_id',
+      "coalesce(parent_id, '00000000-0000-0000-0000-000000000000'::uuid)",
+      'lower(name)',
+    ],
     disposition: 'promote-to-unique',
-    reason: 'live sibling-name lookup index becomes the per-tenant unique (§1)',
+    reason: 'owner-keyed live sibling-name unique (0043) re-keys on workspace_id at the flip (§1)',
     newName: 'nodes_live_workspace_parent_lower_name_idx',
     newColumns: ['workspace_id', 'parent_id', 'lower(name)'],
     partialWhere: 'deleted_at is null',
@@ -183,6 +188,22 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     columns: ['playlist_id', 'item_id'],
     disposition: 'parent-scoped',
     reason: PARENT,
+  },
+  {
+    table: 'node_shares',
+    name: 'node_shares_live_user_idx',
+    columns: ['node_id', 'subject_user_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+    partialWhere: 'revoked_at is null and subject_user_id is not null',
+  },
+  {
+    table: 'node_shares',
+    name: 'node_shares_live_workspace_idx',
+    columns: ['node_id', 'subject_workspace_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+    partialWhere: 'revoked_at is null and subject_workspace_id is not null',
   },
   // --- global-identity ---
   {
@@ -466,6 +487,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: GLOBAL,
   },
   {
+    table: 'share_links',
+    name: 'share_links_token_hash_idx',
+    columns: ['token_hash'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
     table: 'jobs',
     name: 'jobs_dedupe_active_idx',
     columns: ['dedupe_key'],
@@ -649,6 +677,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     columns: ['workspace_id', 'user_id'],
     disposition: 'composite-pk',
     reason: 'already tenant-leading',
+  },
+  {
+    table: 'conversation_participants',
+    name: 'conversation_participants:pk(conversation_id,user_id)',
+    columns: ['conversation_id', 'user_id'],
+    disposition: 'composite-pk',
+    reason: PARENT,
   },
 ];
 
@@ -853,6 +888,35 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'set null',
     reason: READY,
   },
+  // --- composite-ready: participants/sharing, migration 0052 (3) ---
+  {
+    child: 'conversation_participants',
+    column: 'conversation_id',
+    parent: 'conversations',
+    disposition: 'composite-ready',
+    currentFkName: 'conversation_participants_conversation_id_conversations_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_shares',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'node_shares_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'share_links',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'share_links_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  // --- blocked-child-no-workspace: outbox MATCH undecided (1) ---
   // --- composite-ready-system-nullable: ADR-0039 (1) ---
   {
     child: 'outbox_deliveries',

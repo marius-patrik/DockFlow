@@ -1,5 +1,6 @@
 import { nodes } from '@dockflow/client/db/schema';
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { lockNodeSiblingScope } from './node-sibling-name';
 import type { requireDb } from './procedure';
 
 /**
@@ -130,7 +131,8 @@ export async function listNodeAncestors(
 
 export type MoveNodeResult =
   | { moved: true; version: number }
-  | { moved: false; reason: 'not-found' | 'parent-not-found' | 'cycle' };
+  | { moved: false; reason: 'not-found' | 'parent-not-found' | 'cycle' }
+  | { moved: false; reason: 'name-conflict'; conflictId: string };
 
 /**
  * Reparent a live node (`newParentId: null` moves it to the
@@ -149,11 +151,14 @@ export async function moveNode(
   if (newParentId === nodeId) return { moved: false, reason: 'cycle' };
   const now = input.now ?? new Date();
   return db.transaction(async (tx) => {
+    // Sibling-name scope first (same lock order as the writers), so
+    // the destination name check below cannot race an allocation.
+    await lockNodeSiblingScope(tx, ownerId);
     // Lock both rows in id order: concurrent moves touching the
     // same pair serialise instead of deadlocking.
     const lockIds = newParentId === null ? [nodeId] : [nodeId, newParentId].sort();
     const locked = await tx
-      .select({ id: nodes.id, deletedAt: nodes.deletedAt })
+      .select({ id: nodes.id, deletedAt: nodes.deletedAt, name: nodes.name })
       .from(nodes)
       .where(and(inArray(nodes.id, lockIds), eq(nodes.ownerId, ownerId)))
       .orderBy(nodes.id)
@@ -172,6 +177,24 @@ export async function moveNode(
       if (ancestors.some((row) => row.id === nodeId)) {
         return { moved: false, reason: 'cycle' } as const;
       }
+    }
+    const destinationMatch =
+      newParentId === null ? isNull(nodes.parentId) : eq(nodes.parentId, newParentId);
+    const [conflict] = await tx
+      .select({ id: nodes.id })
+      .from(nodes)
+      .where(
+        and(
+          eq(nodes.ownerId, ownerId),
+          destinationMatch,
+          ne(nodes.id, nodeId),
+          isNull(nodes.deletedAt),
+          sql`lower(${nodes.name}) = lower(${node.name})`,
+        ),
+      )
+      .limit(1);
+    if (conflict) {
+      return { moved: false, reason: 'name-conflict', conflictId: conflict.id } as const;
     }
     const [updated] = await tx
       .update(nodes)

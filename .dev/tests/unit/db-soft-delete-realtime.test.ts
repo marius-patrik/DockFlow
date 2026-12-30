@@ -77,12 +77,14 @@ describe('node trash (§11)', () => {
 
   test('restore refuses a reused live sibling name as a named conflict', async () => {
     const selects = [[{ id: 'n1', parentId: null, name: 'Budget' }], [{ id: 'n2' }]];
-    const db = {
+    const tx = {
+      execute: () => Promise.resolve(),
       select: () => chain(selects.shift()),
       update: () => {
         throw new Error('conflict must not update');
       },
     };
+    const db = { transaction: (run: (txArg: typeof tx) => Promise<unknown>) => run(tx) };
     expect(await restoreNode(db as never, { ownerId: 'u1', nodeId: 'n1' })).toEqual({
       restored: false,
       reason: 'name-conflict',
@@ -93,15 +95,20 @@ describe('node trash (§11)', () => {
   test('restore clears deleted_at when free; live rows report not-trashed', async () => {
     const capture: ChainCapture = {};
     const selects = [[{ id: 'n1', parentId: 'p1', name: 'Budget' }], []];
-    const db = {
+    const tx = {
+      execute: () => Promise.resolve(),
       select: () => chain(selects.shift()),
       update: () => chain([{ id: 'n1' }], capture),
     };
+    const db = { transaction: (run: (txArg: typeof tx) => Promise<unknown>) => run(tx) };
     expect(await restoreNode(db as never, { ownerId: 'u1', nodeId: 'n1' })).toEqual({
       restored: true,
     });
     expect(capture.set).toMatchObject({ deletedAt: null });
-    const live = { select: () => chain([]) };
+    const liveTx = { execute: () => Promise.resolve(), select: () => chain([]) };
+    const live = {
+      transaction: (run: (txArg: typeof liveTx) => Promise<unknown>) => run(liveTx),
+    };
     expect(await restoreNode(live as never, { ownerId: 'u1', nodeId: 'n1' })).toEqual({
       restored: false,
       reason: 'not-trashed',
