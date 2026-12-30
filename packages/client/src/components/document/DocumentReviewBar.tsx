@@ -6,27 +6,24 @@ import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { compareDocuments } from '@/lib/document/compare-documents';
+import { detectProofingLanguage } from '@/lib/document/detect-proofing-language';
+import { extractMentions } from '@/lib/document/extract-mentions';
+import { normalizeReadAloud } from '@/lib/document/normalize-read-aloud';
 import {
-  compareDocuments,
-  extractMentions,
   MARKUP_MODES,
   type MarkupFilter,
   PROTECT_MODES,
   type ProtectSettings,
-  visibleRevisions,
 } from '@/lib/document/review';
-import {
-  authorColour,
-  detectProofingLanguage,
-  normalizeReadAloud,
-  PROOFING_LANGUAGES,
-  type ProofingLanguage,
-  settleComparedRevision,
-  splitReadAloudSentences,
-  startProtection,
-  stopProtection,
-  translateGlossary,
-} from '@/lib/document/review-session';
+import { PROOFING_LANGUAGES, type ProofingLanguage } from '@/lib/document/review-session';
+import { authorColour } from '@/lib/document/review-session-author-colour';
+import { settleComparedRevision } from '@/lib/document/settle-compared-revision';
+import { splitReadAloudSentences } from '@/lib/document/split-read-aloud-sentences';
+import { startProtection } from '@/lib/document/start-protection';
+import { stopProtection } from '@/lib/document/stop-protection';
+import { translateGlossary } from '@/lib/document/translate-glossary';
+import { visibleRevisions } from '@/lib/document/visible-revisions';
 import { paragraphsOf, useDocumentReviewBar } from './DocumentReviewBar/use-document-review-bar';
 
 export { REVIEW_AUTHOR_KEY, TRACK_CHANGES_KEY } from './DocumentReviewBar/use-document-review-bar';

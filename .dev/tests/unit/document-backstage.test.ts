@@ -1,40 +1,40 @@
 import { describe, expect, test } from 'bun:test';
+import { addDocumentVersion } from '../../../packages/client/src/lib/document/add-document-version';
 import {
-  addDocumentVersion,
   BACKSTAGE_TEMPLATES,
-  canEditInMode,
-  closeDecision,
-  compareVersions,
   DEFAULT_PDF_EXPORT,
-  documentStatistics,
-  editingAllowed,
-  emptyDocumentProperties,
-  inspectDocument,
-  isUserTemplateFile,
-  normalizeDocumentProperties,
-  normalizeRecentDocuments,
-  normalizeRecoverySnapshots,
-  normalizeTemplatePreviewSize,
-  normalizeTextEncoding,
-  pruneRecoverySnapshots,
-  pushRecentDocument,
-  recoveryNeeded,
-  registerUserTemplate,
-  removePersonalInformation,
-  removeRecentDocument,
-  searchCommands,
-  searchTemplates,
-  templateCategories,
-  templatePreviewLines,
-  templateStarterContent,
-  toggleMarkFinal,
-  togglePinRecent,
-  upsertCustomProperty,
-  upsertRecoverySnapshot,
-  validateCustomProperty,
-  validatePdfExportOptions,
-  versionById,
 } from '../../../packages/client/src/lib/document/backstage';
+import { canEditInMode } from '../../../packages/client/src/lib/document/can-edit-in-mode';
+import { closeDecision } from '../../../packages/client/src/lib/document/close-decision';
+import { compareVersions } from '../../../packages/client/src/lib/document/compare-versions';
+import { documentStatistics } from '../../../packages/client/src/lib/document/document-statistics';
+import { editingAllowed } from '../../../packages/client/src/lib/document/editing-allowed';
+import { emptyDocumentProperties } from '../../../packages/client/src/lib/document/empty-document-properties';
+import { inspectDocument } from '../../../packages/client/src/lib/document/inspect-document';
+import { isUserTemplateFile } from '../../../packages/client/src/lib/document/is-user-template-file';
+import { normalizeDocumentProperties } from '../../../packages/client/src/lib/document/normalize-document-properties';
+import { normalizeRecentDocuments } from '../../../packages/client/src/lib/document/normalize-recent-documents';
+import { normalizeRecoverySnapshots } from '../../../packages/client/src/lib/document/normalize-recovery-snapshots';
+import { normalizeTemplatePreviewSize } from '../../../packages/client/src/lib/document/normalize-template-preview-size';
+import { normalizeTextEncoding } from '../../../packages/client/src/lib/document/normalize-text-encoding';
+import { pruneRecoverySnapshots } from '../../../packages/client/src/lib/document/prune-recovery-snapshots';
+import { pushRecentDocument } from '../../../packages/client/src/lib/document/push-recent-document';
+import { recoveryNeeded } from '../../../packages/client/src/lib/document/recovery-needed';
+import { registerUserTemplate } from '../../../packages/client/src/lib/document/register-user-template';
+import { removePersonalInformation } from '../../../packages/client/src/lib/document/remove-personal-information';
+import { removeRecentDocument } from '../../../packages/client/src/lib/document/remove-recent-document';
+import { searchCommands } from '../../../packages/client/src/lib/document/search-commands';
+import { searchTemplates } from '../../../packages/client/src/lib/document/search-templates';
+import { templateCategories } from '../../../packages/client/src/lib/document/template-categories';
+import { templatePreviewLines } from '../../../packages/client/src/lib/document/template-preview-lines';
+import { templateStarterContent } from '../../../packages/client/src/lib/document/template-starter-content';
+import { toggleMarkFinal } from '../../../packages/client/src/lib/document/toggle-mark-final';
+import { togglePinRecent } from '../../../packages/client/src/lib/document/toggle-pin-recent';
+import { upsertCustomProperty } from '../../../packages/client/src/lib/document/upsert-custom-property';
+import { upsertRecoverySnapshot } from '../../../packages/client/src/lib/document/upsert-recovery-snapshot';
+import { validateCustomProperty } from '../../../packages/client/src/lib/document/validate-custom-property';
+import { validatePdfExportOptions } from '../../../packages/client/src/lib/document/validate-pdf-export-options';
+import { versionById } from '../../../packages/client/src/lib/document/version-by-id';
 
 describe('backstage §1 recent documents', () => {
   test('pinned first, then most recent; push dedupes and caps', () => {

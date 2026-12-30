@@ -35,10 +35,11 @@ import {
   takePendingDocumentSource,
   withPageMargins,
 } from '@/lib/document';
-import { normalizePageSetup } from '@/lib/document/page-setup';
+import { normalizePageSetup } from '@/lib/document/normalize-page-setup';
+import { sourceStatistics } from '@/lib/document/source-statistics';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { CapturedFormatting, DocumentStyle } from '@/lib/document/styles';
-import { sourceStatistics, tiptapStatistics } from '@/lib/document/templates';
+import { tiptapStatistics } from '@/lib/document/tiptap-statistics';
 import { outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import {

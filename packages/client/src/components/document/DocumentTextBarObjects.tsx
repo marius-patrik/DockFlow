@@ -78,7 +78,7 @@ interface DocumentTextBarObjectsProps {
     label: string,
     onClick: () => void,
   ) => import('react').JSX.Element;
-  dropCap: import('@/lib/document/insert-text/part-02').DropCap;
+  dropCap: import('@/lib/document/insert-text/building-block-types').DropCap;
   applyDropCap: (next: Parameters<typeof dropCapAttrs>[0]) => void;
 }
 

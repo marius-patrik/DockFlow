@@ -1,12 +1,12 @@
-import {
-  normalizeCharacterFormat,
-  openTypeFeatures,
-  typstUnderlineDash,
-} from '@dockflow/client/lib/document/character-format';
-import { contentControlTypst } from '@dockflow/client/lib/document/content-controls';
-import { formatCitation, normalizeSource } from '@dockflow/client/lib/document/references';
+import { contentControlTypst } from '@dockflow/client/lib/document/content-control-typst';
+import { formatCitation } from '@dockflow/client/lib/document/format-citation';
+import { normalizeCharacterFormat } from '@dockflow/client/lib/document/normalize-character-format';
+import { normalizeSource } from '@dockflow/client/lib/document/normalize-source';
+import { openTypeFeatures } from '@dockflow/client/lib/document/open-type-features';
 import { normalizeStyleId, typstStyleFunction } from '@dockflow/client/lib/document/styles';
 import { equationTypst, normalizeEquation } from '@dockflow/client/lib/document/symbols';
+import { typstUnderlineDash } from '@dockflow/client/lib/document/typst-underline-dash';
+import type { TiptapNode } from '@dockflow/client/lib/document-types';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import type { TiptapNode } from '@dockflow/lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';

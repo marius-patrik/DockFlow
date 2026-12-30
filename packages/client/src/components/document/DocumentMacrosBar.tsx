@@ -7,15 +7,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { canRunMacro } from '@/lib/document/can-run-macro';
+import { createMacro } from '@/lib/document/create-macro';
+import { defaultTrustCenter } from '@/lib/document/default-trust-center';
+import { deleteMacro } from '@/lib/document/delete-macro';
+import { deserializeMacroLibrary } from '@/lib/document/deserialize-macro-library';
 import {
   AUTO_MACRO_NAMES,
-  canRunMacro,
-  createMacro,
   DOCUMENT_EVENTS,
   type DocumentMacro,
-  defaultTrustCenter,
-  deleteMacro,
-  deserializeMacroLibrary,
   MACRO_SECURITY_LEVELS,
   MACRO_STEP_KINDS,
   type MacroDebugSession,
@@ -25,23 +25,23 @@ import {
   type MacroStep,
   type MacroStore,
   OFFICE_SCRIPTS_STATUS,
-  organizerTransfer,
-  pauseRecording,
-  recordStep,
-  resumeRecording,
-  runMacro,
-  serializeMacroLibrary,
-  setRelativeReferences,
-  startDebugSession,
-  startRecording,
-  stepInto,
-  stopRecording,
   type TrustCenter,
-  upsertMacro,
   VBA_STATUS,
-  validateMacroName,
-  validateMacroStep,
 } from '@/lib/document/macros';
+import { organizerTransfer } from '@/lib/document/organizer-transfer';
+import { pauseRecording } from '@/lib/document/pause-recording';
+import { recordStep } from '@/lib/document/record-step';
+import { resumeRecording } from '@/lib/document/resume-recording';
+import { runMacro } from '@/lib/document/run-macro';
+import { serializeMacroLibrary } from '@/lib/document/serialize-macro-library';
+import { setRelativeReferences } from '@/lib/document/set-relative-references';
+import { startDebugSession } from '@/lib/document/start-debug-session';
+import { startRecording } from '@/lib/document/start-recording';
+import { stepInto } from '@/lib/document/step-into';
+import { stopRecording } from '@/lib/document/stop-recording';
+import { upsertMacro } from '@/lib/document/upsert-macro';
+import { validateMacroName } from '@/lib/document/validate-macro-name';
+import { validateMacroStep } from '@/lib/document/validate-macro-step';
 
 export const MACROS_SETTINGS_KEY = 'dockflow-document-macros';
 export const MACRO_TRUST_KEY = 'dockflow-document-macro-trust';

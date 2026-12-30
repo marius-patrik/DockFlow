@@ -10,19 +10,15 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { growFontSize, normalizeCharacterFormat } from '@/lib/document/character-format';
-import {
-  hangingIndentAfter,
-  lineSpacingForSlug,
-  wordBoundaryOffset,
-} from '@/lib/document/keyboard-shortcuts';
-import { normalizeParagraphFormat } from '@/lib/document/paragraph-format';
-import {
-  adjacentBrowseTarget,
-  browseTargets,
-  type ViewMode,
-  type ViewSettings,
-} from '@/lib/document/view';
+import { adjacentBrowseTarget } from '@/lib/document/adjacent-browse-target';
+import { browseTargets } from '@/lib/document/browse-targets';
+import { growFontSize } from '@/lib/document/grow-font-size';
+import { hangingIndentAfter } from '@/lib/document/hanging-indent-after';
+import { lineSpacingForSlug } from '@/lib/document/line-spacing-for-slug';
+import { normalizeCharacterFormat } from '@/lib/document/normalize-character-format';
+import { normalizeParagraphFormat } from '@/lib/document/normalize-paragraph-format';
+import type { ViewMode, ViewSettings } from '@/lib/document/view';
+import { wordBoundaryOffset } from '@/lib/document/word-boundary-offset';
 import { runCommandById } from '@/lib/keybindings';
 import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
 import { runToolbarAction } from '@/lib/toolbar';

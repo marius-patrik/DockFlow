@@ -1,11 +1,9 @@
 import { Node } from '@tiptap/react';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  type DocumentShape,
-  normalizeDocumentShape,
-  shapeBoxStyle,
-  shapeSvg,
-} from '@/lib/document/shapes';
+import { normalizeDocumentShape } from '@/lib/document/normalize-document-shape';
+import { shapeBoxStyle } from '@/lib/document/shape-box-style';
+import { shapeSvg } from '@/lib/document/shape-svg';
+import type { DocumentShape } from '@/lib/document/shapes';
 import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**

@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  bookletSides,
-  extractPrintStyles,
-  normalizePrintSettings,
-  parsePageRange,
-  planPrintJob,
-  prepareDocForPrint,
-  previewModel,
-  printingCatalogue,
-  printRenderManifest,
-  printToPdfOptions,
-  printWhatContent,
-  scaleToPaperPercent,
-} from '../../../packages/client/src/lib/document/printing';
+import { bookletSides } from '../../../packages/client/src/lib/document/booklet-sides';
+import { extractPrintStyles } from '../../../packages/client/src/lib/document/extract-print-styles';
+import { normalizePrintSettings } from '../../../packages/client/src/lib/document/normalize-print-settings';
+import { parsePageRange } from '../../../packages/client/src/lib/document/parse-page-range';
+import { planPrintJob } from '../../../packages/client/src/lib/document/plan-print-job';
+import { prepareDocForPrint } from '../../../packages/client/src/lib/document/prepare-doc-for-print';
+import { previewModel } from '../../../packages/client/src/lib/document/preview-model';
+import { printRenderManifest } from '../../../packages/client/src/lib/document/print-render-manifest';
+import { printToPdfOptions } from '../../../packages/client/src/lib/document/print-to-pdf-options';
+import { printWhatContent } from '../../../packages/client/src/lib/document/print-what-content';
+import { printingCatalogue } from '../../../packages/client/src/lib/document/printing-catalogue';
+import { scaleToPaperPercent } from '../../../packages/client/src/lib/document/scale-to-paper-percent';
 
 const sections = [
   { startPage: 1, pageCount: 3 },

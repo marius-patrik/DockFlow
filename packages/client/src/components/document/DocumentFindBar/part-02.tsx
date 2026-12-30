@@ -10,8 +10,8 @@ import {
   type DocumentFindOptions,
   GO_TO_TARGETS,
   type GoToTarget,
-  parseGoTo,
 } from '@/lib/document/find-replace';
+import { parseGoTo } from '@/lib/document/parse-go-to';
 import type { EditorFindMatch, Props } from './part-01';
 import {
   AdvancedOptions,

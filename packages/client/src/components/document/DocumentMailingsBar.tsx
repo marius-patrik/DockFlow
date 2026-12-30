@@ -7,33 +7,22 @@ import { MultiStepProgress } from '@/components/MultiStepProgress';
 import { MultiStepSummary } from '@/components/MultiStepSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { addressBlock } from '@/lib/document/address-block';
+import { greetingLine } from '@/lib/document/greeting-line';
+import { labelSheet } from '@/lib/document/label-sheet';
 import {
-  addressBlock,
   ENVELOPES,
-  greetingLine,
   LABELS,
-  labelSheet,
   MERGE_KINDS,
   type MergeKind,
-  matchFields,
-  normalizeRecipientTable,
-  parseRecipientText,
   type RecipientTable,
-  runMerge,
-  validateRecipients,
   WIZARD_STEPS,
 } from '@/lib/document/mailings';
-import {
-  addAddressField,
-  addAddressRecord,
-  moveAddressField,
-  type RecipientSourceKind,
-  removeAddressField,
-  removeAddressRecord,
-  renameAddressField,
-  setAddressCell,
-} from '@/lib/document/mailings-recipients';
-import { applyRecipientSourceSelection } from '@/lib/document/mailings-select';
+import { matchFields } from '@/lib/document/match-fields';
+import { normalizeRecipientTable } from '@/lib/document/normalize-recipient-table';
+import { parseRecipientText } from '@/lib/document/parse-recipient-text';
+import { runMerge } from '@/lib/document/run-merge';
+import { validateRecipients } from '@/lib/document/validate-recipients';
 
 /** Mailings bar (§8): wizard, recipients, fields, preview, finish, envelopes/labels. */
 const SELECT_CLASS = 'h-7 rounded-md border border-border bg-background px-1 text-xs';

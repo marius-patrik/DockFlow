@@ -1,6 +1,6 @@
 import { DOCUMENT_STYLES, type DocumentStyle, normalizeCustomStyles } from '../styles';
 import type { StyleDocDefaults } from './style-set-types';
-import { wordStyleId } from './styles-xml';
+import { wordStyleId } from './word-style-id';
 
 export interface ParsedStylesXml {
   styles: DocumentStyle[];

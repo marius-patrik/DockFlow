@@ -11,8 +11,9 @@ import {
 } from '@/components/ui/empty';
 import { personalityDay } from '@/lib/microcopy/personality-day';
 import { personalityLineKey } from '@/lib/microcopy/personality-line-key';
-import { GatewayAlert, type GatewayModels } from './agent-view';
+import type { GatewayModels } from './agent-view';
 import type { AcpAgent, Conversation } from './api';
+import { GatewayAlert } from './gateway-alert';
 
 export interface AgentEmptyStateProps {
   agents: AcpAgent[];

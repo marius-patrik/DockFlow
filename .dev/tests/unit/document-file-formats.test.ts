@@ -1,21 +1,21 @@
 import { describe, expect, test } from 'bun:test';
+import { checkCompatibility } from '../../../packages/client/src/lib/document/check-compatibility';
+import { compressedImageSize } from '../../../packages/client/src/lib/document/compressed-image-size';
+import { decodeText } from '../../../packages/client/src/lib/document/decode-text';
+import { detectTextEncoding } from '../../../packages/client/src/lib/document/detect-text-encoding';
+import { encodeText } from '../../../packages/client/src/lib/document/encode-text';
+import { fidelityOutcome } from '../../../packages/client/src/lib/document/fidelity-outcome';
 import {
-  checkCompatibility,
-  compressedImageSize,
   DOCUMENT_FORMATS,
-  decodeText,
-  detectTextEncoding,
-  encodeText,
   FIDELITY_FEATURES,
-  fidelityOutcome,
-  formatForExtension,
-  formatMismatch,
-  planSaveAs,
-  preferredClipboardFormat,
-  readableFormats,
-  scanDocumentFeatures,
-  sniffFormat,
 } from '../../../packages/client/src/lib/document/file-formats';
+import { formatForExtension } from '../../../packages/client/src/lib/document/format-for-extension';
+import { formatMismatch } from '../../../packages/client/src/lib/document/format-mismatch';
+import { planSaveAs } from '../../../packages/client/src/lib/document/plan-save-as';
+import { preferredClipboardFormat } from '../../../packages/client/src/lib/document/preferred-clipboard-format';
+import { readableFormats } from '../../../packages/client/src/lib/document/readable-formats';
+import { scanDocumentFeatures } from '../../../packages/client/src/lib/document/scan-document-features';
+import { sniffFormat } from '../../../packages/client/src/lib/document/sniff-format';
 
 const zipWith = (marker: string) =>
   new Uint8Array([0x50, 0x4b, 0x03, 0x04, ...new TextEncoder().encode(marker)]);

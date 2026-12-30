@@ -1,6 +1,7 @@
 import { Node } from '@tiptap/react';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { normalizeSectionProperties, normalizeStartType } from '@/lib/document/sections';
+import { normalizeSectionProperties } from '@/lib/document/normalize-section-properties';
+import { normalizeStartType } from '@/lib/document/normalize-start-type';
 
 /**
  * Section break node (Word parity §12): block atom ending a section

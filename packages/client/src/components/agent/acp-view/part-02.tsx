@@ -34,12 +34,15 @@ import { endpointUrl, getActiveRemoteServer } from '@/lib/remote-servers/active-
 import { useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
-import { type StoredMessage, useConversationHistory } from '../api';
-import { AgentComposer, MessageScroll } from '../composer';
+import { AgentComposer } from '../agent-composer';
+import type { StoredMessage } from '../api';
 import { DraftRestoredNotice } from '../draft-restored-notice';
-import { MessageView, TypingIndicator } from '../message-view';
+import { MessageScroll } from '../message-scroll';
+import { MessageView } from '../message-view';
 import { SuggestedPrompts } from '../suggested-prompts';
+import { TypingIndicator } from '../typing-indicator';
 import { useAgentDraft } from '../use-agent-draft';
+import { useConversationHistory } from '../use-conversation-history';
 import type { AcpViewProps, Block, PermissionRequest, Phase } from './part-01';
 import { applyUpdate, asRecord, blocksToParts } from './part-01';
 

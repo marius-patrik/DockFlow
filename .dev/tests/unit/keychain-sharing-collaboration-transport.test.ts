@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { applyOps } from '../../../packages/client/src/lib/document/collaboration';
-import {
-  diffTextOps,
-  parseCollaborationClientMessage,
-} from '../../../packages/client/src/lib/document/collaboration-transport';
+import { applyOps } from '../../../packages/client/src/lib/document/apply-ops';
+import { diffTextOps } from '../../../packages/client/src/lib/document/diff-text-ops';
+import { parseCollaborationClientMessage } from '../../../packages/client/src/lib/document/parse-collaboration-client-message';
 import {
   buildKeychainShareLink,
   keychainShareStatus,

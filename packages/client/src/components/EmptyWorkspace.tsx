@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type Conversation, loadMirror, saveMirror } from '@/components/agent/api';
+import type { Conversation } from '@/components/agent/api';
+import { loadMirror } from '@/components/agent/load-mirror';
+import { saveMirror } from '@/components/agent/save-mirror';
 import { FeatureTipLine } from '@/components/FeatureTipLine';
 import { ImportMigrateCard } from '@/components/ImportMigrateCard';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';

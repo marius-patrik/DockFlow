@@ -26,11 +26,8 @@ import {
   PAPER_SIZES,
   type PaperSizeId,
 } from '@/lib/document';
-import {
-  DOCUMENT_TEMPLATES,
-  type DocumentTemplateId,
-  type tiptapStatistics,
-} from '@/lib/document/templates';
+import { DOCUMENT_TEMPLATES, type DocumentTemplateId } from '@/lib/document/templates';
+import type { tiptapStatistics } from '@/lib/document/tiptap-statistics';
 import { useToolbarContributions } from '@/lib/toolbar';
 import type { SaveStatus } from './DocumentPanel';
 

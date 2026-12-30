@@ -5,16 +5,16 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, Extension } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { expandReplacement } from '@/lib/document/expand-replacement';
+import { findDocumentMatches } from '@/lib/document/find-document-matches';
 import {
   type DocumentFindMatch,
   type DocumentFindOptions,
-  expandReplacement,
-  findDocumentMatches,
   GO_TO_TARGETS,
   type GoToRequest,
   type GoToTarget,
-  matchSnippet,
 } from '@/lib/document/find-replace';
+import { matchSnippet } from '@/lib/document/match-snippet';
 import { type DocumentStyle, headingStyleId, styleCatalogue } from '@/lib/document/styles';
 
 export type DocumentFindMode = 'find' | 'replace' | 'goto';

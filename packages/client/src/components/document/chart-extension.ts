@@ -1,12 +1,10 @@
 import { Node } from '@tiptap/react';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  chartBoxStyle,
-  chartToText,
-  type DocumentChart,
-  normalizeChart,
-} from '@/lib/document/chart';
+import type { DocumentChart } from '@/lib/document/chart';
+import { chartBoxStyle } from '@/lib/document/chart-box-style';
 import { chartSvg } from '@/lib/document/chart-svg';
+import { chartToText } from '@/lib/document/chart-to-text';
+import { normalizeChart } from '@/lib/document/normalize-chart';
 import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**

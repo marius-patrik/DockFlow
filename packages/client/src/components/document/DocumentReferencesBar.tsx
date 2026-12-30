@@ -6,13 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { analyseReferences } from '@/lib/document/analyse-references';
+import { normalizeSource } from '@/lib/document/normalize-source';
 import {
   AUTHORITY_CATEGORIES,
-  analyseReferences,
   CITATION_STYLES,
   type CitationStyle,
   DEFAULT_TOC_OPTIONS,
-  normalizeSource,
   SOURCE_TYPES,
   TOC_GALLERY,
   TOC_LEADERS,

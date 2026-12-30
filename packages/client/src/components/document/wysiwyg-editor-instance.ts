@@ -6,13 +6,11 @@ import { REVIEW_AUTHOR_KEY, TRACK_CHANGES_KEY } from '@/components/document/Docu
 import type { EditingRange } from '@/components/document/document-editing';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import {
-  type AutoCorrectOptions,
-  autoCorrectBeforeCursor,
-  paragraphRangeAt,
-  sentenceRangeAt,
-  wordRangeAt,
-} from '@/lib/document/autocorrect';
+import { autoCorrectBeforeCursor } from '@/lib/document/auto-correct-before-cursor';
+import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
+import { paragraphRangeAt } from '@/lib/document/paragraph-range-at';
+import { sentenceRangeAt } from '@/lib/document/sentence-range-at';
+import { wordRangeAt } from '@/lib/document/word-range-at';
 import type { useTRPCClient } from '@/lib/trpc';
 import { wysiwygEditorExtensions } from './wysiwyg-editor-extensions';
 

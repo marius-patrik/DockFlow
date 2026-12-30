@@ -8,18 +8,16 @@ import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
 import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
 import type { DocumentSymbolsTab } from '@/components/document/DocumentSymbolsBar';
 import { runDocumentShortcut } from '@/components/document/document-shortcut-actions';
-import { normalizeCharacterFormat } from '@/lib/document/character-format';
-import {
-  DOCUMENT_SHORTCUTS,
-  effectiveBinding,
-  keytipsFor,
-  lastEditCycleTarget,
-  matchShortcut,
-  mergedShortcutOverrides,
-  SHORTCUT_CATEGORIES,
-  shortcutById,
-} from '@/lib/document/keyboard-shortcuts';
-import { type SortDirection, type SortKeyType, sortIndices } from '@/lib/document/sort-paragraphs';
+import { effectiveBinding } from '@/lib/document/effective-binding';
+import { DOCUMENT_SHORTCUTS, SHORTCUT_CATEGORIES } from '@/lib/document/keyboard-shortcuts';
+import { keytipsFor } from '@/lib/document/keytips-for';
+import { lastEditCycleTarget } from '@/lib/document/last-edit-cycle-target';
+import { matchShortcut } from '@/lib/document/match-shortcut';
+import { mergedShortcutOverrides } from '@/lib/document/merged-shortcut-overrides';
+import { normalizeCharacterFormat } from '@/lib/document/normalize-character-format';
+import { shortcutById } from '@/lib/document/shortcut-by-id';
+import { sortIndices } from '@/lib/document/sort-indices';
+import type { SortDirection, SortKeyType } from '@/lib/document/sort-paragraphs';
 import { linkedStyleForSelection } from '@/lib/document/style-sets/linked-style-for-selection';
 import { nextStyleId } from '@/lib/document/style-sets/next-style-id';
 import {

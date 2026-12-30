@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addressBlock,
-  filterRecipients,
-  findDuplicates,
-  greetingLine,
-  LABELS,
-  labelSheet,
-  matchFields,
-  parseRecipientText,
-  renderMerge,
-  runMerge,
-  sortRecipients,
-  validateRecipients,
-} from '../../../packages/client/src/lib/document/mailings';
+import { addressBlock } from '../../../packages/client/src/lib/document/address-block';
+import { filterRecipients } from '../../../packages/client/src/lib/document/filter-recipients';
+import { findDuplicates } from '../../../packages/client/src/lib/document/find-duplicates';
+import { greetingLine } from '../../../packages/client/src/lib/document/greeting-line';
+import { labelSheet } from '../../../packages/client/src/lib/document/label-sheet';
+import { LABELS } from '../../../packages/client/src/lib/document/mailings';
+import { matchFields } from '../../../packages/client/src/lib/document/match-fields';
+import { parseRecipientText } from '../../../packages/client/src/lib/document/parse-recipient-text';
+import { renderMerge } from '../../../packages/client/src/lib/document/render-merge';
+import { runMerge } from '../../../packages/client/src/lib/document/run-merge';
+import { sortRecipients } from '../../../packages/client/src/lib/document/sort-recipients';
+import { validateRecipients } from '../../../packages/client/src/lib/document/validate-recipients';
 
 const csv =
   'FirstName,LastName,City,Email\n"Ján","Novák, Jr.",Bratislava,jan@example.sk\nEva,Horváthová,Košice,bad-email\nJán,"Novák, Jr.",Bratislava,jan@example.sk';

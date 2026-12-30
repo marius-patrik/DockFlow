@@ -102,7 +102,7 @@ interface DocumentTextBarGalleriesProps {
     onClick: () => void,
   ) => import('react').JSX.Element;
   visibleBlocks: BuildingBlock[];
-  flow: import('@/lib/document/insert-text/part-02').LinkedFlowResult | null;
+  flow: import('@/lib/document/insert-text/building-block-types').LinkedFlowResult | null;
 }
 
 export function DocumentTextBarGalleries({

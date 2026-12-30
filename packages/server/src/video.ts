@@ -22,12 +22,16 @@
 
 export { audioDelayFilter } from './video/audio-delay-filter';
 export { decidePipeline } from './video/decide-pipeline';
-export { filterChain, videoFilterGraph } from './video/filter-chain';
+export { extractFrames } from './video/extract-frames';
+export { filterChain } from './video/filter-chain';
 export { handleVideoRequest } from './video/http-handler';
 export { isBitmapSubtitle } from './video/is-bitmap-subtitle';
 export { ladderFor } from './video/ladder-for';
 export { probeFile } from './video/probe-file';
 export { videoRouter } from './video/router';
 export { ensureSegments } from './video/segments';
-export { extractFrames, snapshotFrame, storyboard, takeSnapshot } from './video/snapshot';
+export { snapshotFrame } from './video/snapshot-frame';
+export { storyboard } from './video/storyboard';
+export { takeSnapshot } from './video/take-snapshot';
+export { videoFilterGraph } from './video/video-filter-graph';
 export { DEFAULT_VIDEO_OPTIONS } from './video/video-types';

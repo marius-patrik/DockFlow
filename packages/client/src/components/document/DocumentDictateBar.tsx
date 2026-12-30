@@ -7,13 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import {
-  type DictationSegment,
-  defaultDictationLanguage,
-  dictationCommandHelp,
-  dictationLanguages,
-  parseDictation,
-} from '@/lib/document/dictation';
+import { defaultDictationLanguage } from '@/lib/document/default-dictation-language';
+import type { DictationSegment } from '@/lib/document/dictation';
+import { dictationCommandHelp } from '@/lib/document/dictation-command-help';
+import { dictationLanguages } from '@/lib/document/dictation-languages';
+import { parseDictation } from '@/lib/document/parse-dictation';
 
 /**
  * Transient Dictate bar (find-bar pattern): Web Speech recognition when

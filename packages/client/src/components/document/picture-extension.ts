@@ -1,10 +1,8 @@
 import { Image } from '@tiptap/extension-image';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  normalizePictureFormat,
-  type PictureFormat,
-  pictureCssStyle,
-} from '@/lib/document/picture-format';
+import { normalizePictureFormat } from '@/lib/document/normalize-picture-format';
+import { pictureCssStyle } from '@/lib/document/picture-css-style';
+import type { PictureFormat } from '@/lib/document/picture-format';
 import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**

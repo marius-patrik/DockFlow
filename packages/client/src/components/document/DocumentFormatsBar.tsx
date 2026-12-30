@@ -4,14 +4,14 @@ import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { checkCompatibility } from '@/lib/document/check-compatibility';
 import {
-  checkCompatibility,
   DOCUMENT_FORMATS,
   FILE_FORMATS_STATUS,
-  formatById,
   IMAGE_DPI_TARGETS,
-  scanDocumentFeatures,
 } from '@/lib/document/file-formats';
+import { formatById } from '@/lib/document/format-by-id';
+import { scanDocumentFeatures } from '@/lib/document/scan-document-features';
 
 /**
  * Formats bar (§22): every Word format with honest read/write status, and

@@ -14,45 +14,36 @@ import {
   structureTree,
   validateCaptions,
 } from '@dockflow/client/lib/document/accessibility';
-import {
-  alignRects,
-  arrangeCatalogue,
-  arrangeCssStyle,
-  arrangeTypst,
-  collectDocumentObjects,
-  distributeRects,
-  groupObjects,
-  moveZOrder,
-  normalizeObjectArrange,
-} from '@dockflow/client/lib/document/arrange';
-import { dictationLanguages, parseDictation } from '@dockflow/client/lib/document/dictation';
+import { addressBlock } from '@dockflow/client/lib/document/address-block';
+import { alignRects } from '@dockflow/client/lib/document/align-rects';
+import { applyCommentOp } from '@dockflow/client/lib/document/apply-comment-op';
+import { applyMathAutoCorrect } from '@dockflow/client/lib/document/apply-math-auto-correct';
+import { arrangeCatalogue } from '@dockflow/client/lib/document/arrange-catalogue';
+import { arrangeCssStyle } from '@dockflow/client/lib/document/arrange-css-style';
+import { arrangeTypst } from '@dockflow/client/lib/document/arrange-typst';
+import { browseTargets } from '@dockflow/client/lib/document/browse-targets';
+import { canEdit } from '@dockflow/client/lib/document/can-edit';
+import { canEditRestricted } from '@dockflow/client/lib/document/can-edit-restricted';
+import { collectDocumentObjects } from '@dockflow/client/lib/document/collect-document-objects';
+import { combineRevisions } from '@dockflow/client/lib/document/combine-revisions';
+import { compareDocuments } from '@dockflow/client/lib/document/compare-documents';
+import { convertEquationFormat } from '@dockflow/client/lib/document/convert-equation-format';
+import { dictationLanguages } from '@dockflow/client/lib/document/dictation-languages';
+import { distributeRects } from '@dockflow/client/lib/document/distribute-rects';
 import {
   BUILTIN_PENS,
   DRAWING_WRAPS,
-  drawingSvg,
-  drawingToInkMl,
   ERASER_MODES,
   INK_EFFECTS,
-  normalizeDocumentDrawing,
   PEN_KINDS,
-  parseInkMl,
 } from '@dockflow/client/lib/document/draw';
-import { recognizeMath, recognizeText } from '@dockflow/client/lib/document/draw-recognition';
-import {
-  applyMathAutoCorrect,
-  convertEquationFormat,
-  equationsCatalogue,
-  equationToMathMl,
-  equationToNormalText,
-  equationToOmml,
-  latexToEquation,
-  mathMlToEquation,
-  normalizeEquationOptions,
-  normalTextToEquation,
-  numberEquations,
-  ommlToEquation,
-  validateEquation,
-} from '@dockflow/client/lib/document/equations';
+import { drawingSvg } from '@dockflow/client/lib/document/drawing-svg';
+import { drawingToInkMl } from '@dockflow/client/lib/document/drawing-to-ink-ml';
+import { editableRangesFor } from '@dockflow/client/lib/document/editable-ranges-for';
+import { equationToMathMl } from '@dockflow/client/lib/document/equation-to-math-ml';
+import { equationToNormalText } from '@dockflow/client/lib/document/equation-to-normal-text';
+import { equationToOmml } from '@dockflow/client/lib/document/equation-to-omml';
+import { equationsCatalogue } from '@dockflow/client/lib/document/equations-catalogue';
 import {
   collectFields,
   evaluateField,
@@ -60,98 +51,54 @@ import {
   parseFieldInstruction,
   updateAllFields,
 } from '@dockflow/client/lib/document/fields';
-import {
-  hyphenationCandidates,
-  layoutCatalogue,
-  layoutTypst,
-  resolveLayout,
-} from '@dockflow/client/lib/document/layout';
-import {
-  addressBlock,
-  ENVELOPES,
-  greetingLine,
-  LABELS,
-  labelSheet,
-  mailingsCatalogue,
-  matchFields,
-  normalizeRecipientTable,
-  parseRecipientText,
-  runMerge,
-  validateRecipients,
-} from '@dockflow/client/lib/document/mailings';
-import {
-  checkMergeErrors,
-  findRecipientInPreview,
-} from '@dockflow/client/lib/document/mailings-check';
-import {
-  type CreateMergeLinkInput,
-  createMergeDataSourceLink,
-  dataSourceLinkCatalogue,
-  normalizeMergeDataSourceLink,
-  relinkMergeDataSource,
-  removeMergeData,
-  reopenMergeDocument,
-} from '@dockflow/client/lib/document/mailings-data-source';
-import {
-  docxMergeFieldCatalogue,
-  docxXmlToSegments,
-  mailingsDocxRoundTrip,
-  templateToDocxXml,
-} from '@dockflow/client/lib/document/mailings-docx-fields';
-import { EDIT_FILTER_OPERATORS, editRecipients } from '@dockflow/client/lib/document/mailings-edit';
-import {
-  addEnvelopeSection,
-  envelopePlan,
-  envelopesLabelsCatalogue,
-  labelsDocumentPlan,
-} from '@dockflow/client/lib/document/mailings-envelopes-labels';
-import {
-  EMAIL_FORMATS,
-  finishMergeEmailPlan,
-  finishMergePrintPlan,
-  finishMergeToDocument,
-} from '@dockflow/client/lib/document/mailings-finish';
-import {
-  collectMergePrompts,
-  runMergeWithRules,
-} from '@dockflow/client/lib/document/mailings-rules';
-import {
-  renderLabelGrid,
-  updateLabels,
-} from '@dockflow/client/lib/document/mailings-update-labels';
+import { greetingLine } from '@dockflow/client/lib/document/greeting-line';
+import { groupObjects } from '@dockflow/client/lib/document/group-objects';
+import { hyphenationCandidates } from '@dockflow/client/lib/document/hyphenation-candidates';
+import { immersiveTransform } from '@dockflow/client/lib/document/immersive-transform';
+import { labelSheet } from '@dockflow/client/lib/document/label-sheet';
+import { latexToEquation } from '@dockflow/client/lib/document/latex-to-equation';
+import { layoutCatalogue } from '@dockflow/client/lib/document/layout-catalogue';
+import { layoutTypst } from '@dockflow/client/lib/document/layout-typst';
+import { ENVELOPES, LABELS } from '@dockflow/client/lib/document/mailings';
+import { mailingsCatalogue } from '@dockflow/client/lib/document/mailings-catalogue';
+import { matchFields } from '@dockflow/client/lib/document/match-fields';
+import { mathMlToEquation } from '@dockflow/client/lib/document/math-ml-to-equation';
+import { moveZOrder } from '@dockflow/client/lib/document/move-z-order';
+import { navigationSearch } from '@dockflow/client/lib/document/navigation-search';
+import { normalTextToEquation } from '@dockflow/client/lib/document/normal-text-to-equation';
+import { normalizeComment } from '@dockflow/client/lib/document/normalize-comment';
+import { normalizeDocumentDrawing } from '@dockflow/client/lib/document/normalize-document-drawing';
+import { normalizeEquationOptions } from '@dockflow/client/lib/document/normalize-equation-options';
+import { normalizeObjectArrange } from '@dockflow/client/lib/document/normalize-object-arrange';
+import { normalizeProtect } from '@dockflow/client/lib/document/normalize-protect';
+import { normalizeRecipientTable } from '@dockflow/client/lib/document/normalize-recipient-table';
+import { normalizeRestrictEditing } from '@dockflow/client/lib/document/normalize-restrict-editing';
+import { normalizeRevision } from '@dockflow/client/lib/document/normalize-revision';
+import { normalizeViewSettings } from '@dockflow/client/lib/document/normalize-view-settings';
+import { numberEquations } from '@dockflow/client/lib/document/number-equations';
+import { ommlToEquation } from '@dockflow/client/lib/document/omml-to-equation';
+import { outlineEntries } from '@dockflow/client/lib/document/outline-entries';
+import { pageEstimates } from '@dockflow/client/lib/document/page-estimates';
+import { parseDictation } from '@dockflow/client/lib/document/parse-dictation';
+import { parseInkMl } from '@dockflow/client/lib/document/parse-ink-ml';
+import { parseRecipientText } from '@dockflow/client/lib/document/parse-recipient-text';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
-import {
-  canEditRestricted,
-  editableRangesFor,
-  normalizeRestrictEditing,
-  restrictEditingSummary,
-  validateRestrictEditing,
-} from '@dockflow/client/lib/document/restrict-editing';
-import {
-  applyCommentOp,
-  canEdit,
-  combineRevisions,
-  compareDocuments,
-  normalizeComment,
-  normalizeProtect,
-  normalizeRevision,
-  reviewCatalogue,
-  reviewingSummary,
-  thesaurusLookup,
-  wordCountStats,
-} from '@dockflow/client/lib/document/review';
-import {
-  browseTargets,
-  immersiveTransform,
-  navigationSearch,
-  normalizeViewSettings,
-  outlineEntries,
-  pageEstimates,
-  statusStats,
-  viewCatalogue,
-  visibleOutline,
-  zoomFitPercent,
-} from '@dockflow/client/lib/document/view';
+import { recognizeMath } from '@dockflow/client/lib/document/recognize-math';
+import { recognizeText } from '@dockflow/client/lib/document/recognize-text';
+import { resolveLayout } from '@dockflow/client/lib/document/resolve-layout';
+import { restrictEditingSummary } from '@dockflow/client/lib/document/restrict-editing-summary';
+import { reviewCatalogue } from '@dockflow/client/lib/document/review-catalogue';
+import { reviewingSummary } from '@dockflow/client/lib/document/reviewing-summary';
+import { runMerge } from '@dockflow/client/lib/document/run-merge';
+import { statusStats } from '@dockflow/client/lib/document/status-stats';
+import { thesaurusLookup } from '@dockflow/client/lib/document/thesaurus-lookup';
+import { validateEquation } from '@dockflow/client/lib/document/validate-equation';
+import { validateRecipients } from '@dockflow/client/lib/document/validate-recipients';
+import { validateRestrictEditing } from '@dockflow/client/lib/document/validate-restrict-editing';
+import { viewCatalogue } from '@dockflow/client/lib/document/view-catalogue';
+import { visibleOutline } from '@dockflow/client/lib/document/visible-outline';
+import { wordCountStats } from '@dockflow/client/lib/document/word-count-stats';
+import { zoomFitPercent } from '@dockflow/client/lib/document/zoom-fit-percent';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

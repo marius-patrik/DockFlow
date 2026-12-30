@@ -1,11 +1,9 @@
 import { Node } from '@tiptap/react';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  type DocumentDrawing,
-  drawingBoxStyle,
-  drawingSvg,
-  normalizeDocumentDrawing,
-} from '@/lib/document/draw';
+import type { DocumentDrawing } from '@/lib/document/draw';
+import { drawingBoxStyle } from '@/lib/document/drawing-box-style';
+import { drawingSvg } from '@/lib/document/drawing-svg';
+import { normalizeDocumentDrawing } from '@/lib/document/normalize-document-drawing';
 import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**

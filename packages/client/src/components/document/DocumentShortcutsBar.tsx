@@ -5,31 +5,31 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { assignShortcutBinding } from '@/lib/document/assign-shortcut-binding';
+import { effectiveBinding } from '@/lib/document/effective-binding';
+import { findShortcutConflicts } from '@/lib/document/find-shortcut-conflicts';
+import { formatShortcutBinding } from '@/lib/document/format-shortcut-binding';
+import { isShortcutOverridden } from '@/lib/document/is-shortcut-overridden';
+import { keyAssignmentsText } from '@/lib/document/key-assignments-text';
 import {
-  assignShortcutBinding,
   DEFAULT_TEMPLATE,
   DOCUMENT_SHORTCUTS,
-  effectiveBinding,
-  findShortcutConflicts,
-  formatShortcutBinding,
-  isShortcutOverridden,
-  keyAssignmentsText,
-  keytipsFor,
-  loadShortcutTemplateStore,
-  macBinding,
-  mergedShortcutOverrides,
-  normalizeBinding,
-  removeShortcutBinding,
-  resetAllShortcutBindings,
-  resetShortcutBinding,
   SHORTCUT_CATEGORIES,
   type ShortcutCategory,
   type ShortcutOverrides,
   type ShortcutPlatform,
   type ShortcutTemplateStore,
-  saveShortcutTemplateStore,
-  shortcutLabel,
 } from '@/lib/document/keyboard-shortcuts';
+import { keytipsFor } from '@/lib/document/keytips-for';
+import { loadShortcutTemplateStore } from '@/lib/document/load-shortcut-template-store';
+import { macBinding } from '@/lib/document/mac-binding';
+import { mergedShortcutOverrides } from '@/lib/document/merged-shortcut-overrides';
+import { normalizeBinding } from '@/lib/document/normalize-binding';
+import { removeShortcutBinding } from '@/lib/document/remove-shortcut-binding';
+import { resetAllShortcutBindings } from '@/lib/document/reset-all-shortcut-bindings';
+import { resetShortcutBinding } from '@/lib/document/reset-shortcut-binding';
+import { saveShortcutTemplateStore } from '@/lib/document/save-shortcut-template-store';
+import { shortcutLabel } from '@/lib/document/shortcut-label';
 import { bindingFromEvent, getBindingOverrides, setKeybindingCapture } from '@/lib/keybindings';
 import { updateSettingsValues } from '@/lib/settings';
 

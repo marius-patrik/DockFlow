@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  listFormatStyle,
-  listMarkerLabel,
-  normalizeListFormat,
-  toAlpha,
-  toRoman,
-  typstListSetRule,
-} from '../../../packages/client/src/lib/document/list-format';
+import { listFormatStyle } from '../../../packages/client/src/lib/document/list-format-style';
+import { toRoman } from '../../../packages/client/src/lib/document/list-format-to-roman';
+import { listMarkerLabel } from '../../../packages/client/src/lib/document/list-marker-label';
+import { normalizeListFormat } from '../../../packages/client/src/lib/document/normalize-list-format';
+import { toAlpha } from '../../../packages/client/src/lib/document/to-alpha';
+import { typstListSetRule } from '../../../packages/client/src/lib/document/typst-list-set-rule';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 const para = (text: string) => ({

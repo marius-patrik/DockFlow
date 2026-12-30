@@ -9,30 +9,28 @@
  * (auto-MCP). Contract: .agents/notes/requirements/document-smartart.md.
  */
 
+/** Split into declaration parts under ./smartart/ so no single file is a god-file. */
+export { addSmartArtItem } from './smartart/add-smart-art-item';
+export { changeSmartArtLayout } from './smartart/change-smart-art-layout';
+export { defaultSmartArt } from './smartart/default-smart-art';
+export { moveSmartArtItem } from './smartart/move-smart-art-item';
+export { normalizeSmartArt } from './smartart/normalize-smart-art';
+export { removeSmartArtItem } from './smartart/remove-smart-art-item';
+export { resetSmartArt } from './smartart/reset-smart-art';
+export { setSmartArtItemLevel } from './smartart/set-smart-art-item-level';
+export { setSmartArtItemText } from './smartart/set-smart-art-item-text';
+export { smartArtBoxStyle } from './smartart/smart-art-box-style';
+export { smartArtGeometry } from './smartart/smart-art-geometry';
+export { smartArtSvg } from './smartart/smart-art-svg';
+export { smartArtToShapes } from './smartart/smart-art-to-shapes';
+export { smartArtToText } from './smartart/smart-art-to-text';
 export type {
   DocumentSmartArt,
   SmartArtCategory,
-} from './smartart/part-01';
-/** Split into declaration parts under ./smartart/ so no single file is a god-file. */
+} from './smartart/smartart-model';
 export {
-  addSmartArtItem,
-  changeSmartArtLayout,
-  defaultSmartArt,
-  moveSmartArtItem,
-  normalizeSmartArt,
-  removeSmartArtItem,
-  resetSmartArt,
   SMARTART_CATEGORIES,
   SMARTART_COLOUR_SCHEMES,
   SMARTART_LAYOUTS,
   SMARTART_STYLES,
-  setSmartArtItemLevel,
-  setSmartArtItemText,
-  smartArtToText,
-} from './smartart/part-01';
-export {
-  smartArtBoxStyle,
-  smartArtGeometry,
-  smartArtSvg,
-  smartArtToShapes,
-} from './smartart/part-02';
+} from './smartart/smartart-model';

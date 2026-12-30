@@ -27,7 +27,8 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ctxAttrs } from '@/lib/context-target';
 import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import type { GatewayModels } from './agent-view';
-import { type AcpAgent, type Conversation, conversationTitle } from './api';
+import type { AcpAgent, Conversation } from './api';
+import { conversationTitle } from './conversation-title';
 
 function kindIcon(kind: Conversation['kind']) {
   if (kind === 'assistant') return <Sparkles className="size-4 shrink-0" />;

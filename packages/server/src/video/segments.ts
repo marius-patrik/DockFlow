@@ -9,9 +9,9 @@ import {
 } from '@dockflow/client/lib/video-audio';
 import { TRPCError } from '@trpc/server';
 import { audioDelayFilter } from './audio-delay-filter';
-import { videoFilterGraph } from './filter-chain';
 import { isBitmapSubtitle } from './is-bitmap-subtitle';
 import { CACHE_DIR, FFMPEG, run, segmentJobs, type VideoSession } from './session-store';
+import { videoFilterGraph } from './video-filter-graph';
 import { DEFAULT_VIDEO_OPTIONS, type Rendition } from './video-types';
 
 function selectedAudio(session: VideoSession) {

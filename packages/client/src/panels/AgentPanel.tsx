@@ -4,16 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { AcpView } from '@/components/agent/acp-view';
 import { AgentEmptyState } from '@/components/agent/agent-empty-state';
 import { AgentView } from '@/components/agent/agent-view';
-import {
-  type AcpAgent,
-  type Conversation,
-  conversationTitle,
-  loadMirror,
-  saveMirror,
-} from '@/components/agent/api';
+import type { AcpAgent, Conversation } from '@/components/agent/api';
 import { AssistantView } from '@/components/agent/assistant-view';
 import { ConversationDialogs } from '@/components/agent/conversation-dialogs';
 import { ConversationSidebar } from '@/components/agent/conversation-sidebar';
+import { conversationTitle } from '@/components/agent/conversation-title';
+import { loadMirror } from '@/components/agent/load-mirror';
+import { saveMirror } from '@/components/agent/save-mirror';
 import { useAgentContributions } from '@/components/agent/use-agent-contributions';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';

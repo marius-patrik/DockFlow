@@ -1,25 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addChartCategory,
-  addChartSeries,
-  applyChartQuickLayout,
-  axisTicks,
-  boxStats,
-  CHART_TYPES,
-  changeChartType,
-  chartDataToText,
-  defaultChart,
-  formatChartNumber,
-  histogramBins,
-  linearRegression,
-  movingAverage,
-  normalizeChart,
-  parseChartDataText,
-  removeChartCategory,
-  removeChartSeries,
-  setChartCell,
-} from '../../../packages/client/src/lib/document/chart';
+import { addChartCategory } from '../../../packages/client/src/lib/document/add-chart-category';
+import { addChartSeries } from '../../../packages/client/src/lib/document/add-chart-series';
+import { applyChartQuickLayout } from '../../../packages/client/src/lib/document/apply-chart-quick-layout';
+import { axisTicks } from '../../../packages/client/src/lib/document/axis-ticks';
+import { boxStats } from '../../../packages/client/src/lib/document/box-stats';
+import { changeChartType } from '../../../packages/client/src/lib/document/change-chart-type';
+import { CHART_TYPES } from '../../../packages/client/src/lib/document/chart';
+import { chartDataToText } from '../../../packages/client/src/lib/document/chart-data-to-text';
 import { chartSvg } from '../../../packages/client/src/lib/document/chart-svg';
+import { defaultChart } from '../../../packages/client/src/lib/document/default-chart';
+import { formatChartNumber } from '../../../packages/client/src/lib/document/format-chart-number';
+import { histogramBins } from '../../../packages/client/src/lib/document/histogram-bins';
+import { linearRegression } from '../../../packages/client/src/lib/document/linear-regression';
+import { movingAverage } from '../../../packages/client/src/lib/document/moving-average';
+import { normalizeChart } from '../../../packages/client/src/lib/document/normalize-chart';
+import { parseChartDataText } from '../../../packages/client/src/lib/document/parse-chart-data-text';
+import { removeChartCategory } from '../../../packages/client/src/lib/document/remove-chart-category';
+import { removeChartSeries } from '../../../packages/client/src/lib/document/remove-chart-series';
+import { setChartCell } from '../../../packages/client/src/lib/document/set-chart-cell';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('document chart engine', () => {

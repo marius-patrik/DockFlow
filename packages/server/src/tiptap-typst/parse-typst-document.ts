@@ -1,10 +1,11 @@
-import { isDefaultArrange, normalizeObjectArrange } from '@dockflow/client/lib/document/arrange';
-import { normalizeChart } from '@dockflow/client/lib/document/chart';
-import { normalizeDocumentDrawing } from '@dockflow/client/lib/document/draw';
-import { coverTemplate } from '@dockflow/client/lib/document/insert-pages';
+import { coverTemplate } from '@dockflow/client/lib/document/cover-template';
 import { normalizeTextObject } from '@dockflow/client/lib/document/insert-text';
-import { listFormatFromTypstSet } from '@dockflow/client/lib/document/list-format';
-import { normalizeDocumentShape } from '@dockflow/client/lib/document/shapes';
+import { isDefaultArrange } from '@dockflow/client/lib/document/is-default-arrange';
+import { listFormatFromTypstSet } from '@dockflow/client/lib/document/list-format-from-typst-set';
+import { normalizeChart } from '@dockflow/client/lib/document/normalize-chart';
+import { normalizeDocumentDrawing } from '@dockflow/client/lib/document/normalize-document-drawing';
+import { normalizeDocumentShape } from '@dockflow/client/lib/document/normalize-document-shape';
+import { normalizeObjectArrange } from '@dockflow/client/lib/document/normalize-object-arrange';
 import { normalizeSmartArt } from '@dockflow/client/lib/document/smartart';
 import type { TiptapNode } from '@dockflow/lib/document-types';
 import { listNodeFromLines } from './list-node-from-lines';

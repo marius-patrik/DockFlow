@@ -2,18 +2,15 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Extension, Node } from '@tiptap/react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  addRepeatingItem,
-  CONTENT_CONTROL_CATALOGUE,
-  type ContentControl,
-  canEditContentControl,
-  contentControlDisplayText,
-  normalizeContentControl,
-  protectionViolation,
-  removeRepeatingItem,
-  setRepeatingItem,
-} from '@/lib/document/content-controls';
-import { normalizeProtect } from '@/lib/document/review';
+import { addRepeatingItem } from '@/lib/document/add-repeating-item';
+import { canEditContentControl } from '@/lib/document/can-edit-content-control';
+import { contentControlDisplayText } from '@/lib/document/content-control-display-text';
+import { CONTENT_CONTROL_CATALOGUE, type ContentControl } from '@/lib/document/content-controls';
+import { normalizeContentControl } from '@/lib/document/normalize-content-control';
+import { normalizeProtect } from '@/lib/document/normalize-protect';
+import { protectionViolation } from '@/lib/document/protection-violation';
+import { removeRepeatingItem } from '@/lib/document/remove-repeating-item';
+import { setRepeatingItem } from '@/lib/document/set-repeating-item';
 
 /**
  * Content control node (Word parity §11, structured document tags):

@@ -3,7 +3,8 @@ import { XIcon } from 'lucide-animated';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { FIXTURE_CORPUS, fixtureCoverage } from '@/lib/document/verification';
+import { fixtureCoverage } from '@/lib/document/fixture-coverage';
+import { FIXTURE_CORPUS } from '@/lib/document/verification';
 
 /**
  * Verification bar (§24): fixture-corpus coverage across every parity

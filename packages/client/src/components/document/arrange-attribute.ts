@@ -1,10 +1,8 @@
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  arrangeCssStyle,
-  isDefaultArrange,
-  normalizeObjectArrange,
-  type ObjectArrange,
-} from '@/lib/document/arrange';
+import type { ObjectArrange } from '@/lib/document/arrange';
+import { arrangeCssStyle } from '@/lib/document/arrange-css-style';
+import { isDefaultArrange } from '@/lib/document/is-default-arrange';
+import { normalizeObjectArrange } from '@/lib/document/normalize-object-arrange';
 
 /**
  * Shared `arrange` node attribute (Word parity §6 Arrange): every

@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addAddressField,
-  addAddressRecord,
-  classifyExistingList,
-  contactsToRecipientTable,
-  findRecipient,
-  moveAddressField,
-  newAddressList,
-  planRecipientSource,
-  recipientTableFromExistingList,
-  removeAddressField,
-  renameAddressField,
-  setAddressCell,
-  setRecipientIncluded,
-} from '../../../packages/client/src/lib/document/mailings-recipients';
+import { addAddressField } from '../../../packages/client/src/lib/document/add-address-field';
+import { addAddressRecord } from '../../../packages/client/src/lib/document/add-address-record';
+import { classifyExistingList } from '../../../packages/client/src/lib/document/classify-existing-list';
+import { contactsToRecipientTable } from '../../../packages/client/src/lib/document/contacts-to-recipient-table';
+import { findRecipient } from '../../../packages/client/src/lib/document/find-recipient';
+import { moveAddressField } from '../../../packages/client/src/lib/document/move-address-field';
+import { newAddressList } from '../../../packages/client/src/lib/document/new-address-list';
+import { planRecipientSource } from '../../../packages/client/src/lib/document/plan-recipient-source';
+import { recipientTableFromExistingList } from '../../../packages/client/src/lib/document/recipient-table-from-existing-list';
+import { removeAddressField } from '../../../packages/client/src/lib/document/remove-address-field';
+import { renameAddressField } from '../../../packages/client/src/lib/document/rename-address-field';
+import { setAddressCell } from '../../../packages/client/src/lib/document/set-address-cell';
+import { setRecipientIncluded } from '../../../packages/client/src/lib/document/set-recipient-included';
 
 describe('document mailings recipient sources', () => {
   test('classifies existing list sources with named routes', () => {

@@ -24,12 +24,16 @@ import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
-import { type Conversation, useConversationHistory } from './api';
-import { AgentComposer, ContextDestinationPicker, MessageScroll } from './composer';
+import { AgentComposer } from './agent-composer';
+import type { Conversation } from './api';
+import { ContextDestinationPicker } from './context-destination-picker';
 import { DraftRestoredNotice } from './draft-restored-notice';
-import { MessageView, TypingIndicator } from './message-view';
+import { MessageScroll } from './message-scroll';
+import { MessageView } from './message-view';
 import { SuggestedPrompts } from './suggested-prompts';
+import { TypingIndicator } from './typing-indicator';
 import { useAgentDraft } from './use-agent-draft';
+import { useConversationHistory } from './use-conversation-history';
 
 /**
  * Assistant conversation: assistant.send drops the message in the bridge mailbox,

@@ -14,8 +14,9 @@ import {
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { parseOtpInput } from '@/lib/keychain-otp';
 import type { OtpSecretConfig } from '@/lib/keychain-types';
-import { EditField } from './fields';
-import { OtpCodeView, OtpQrTools } from './otp-code';
+import { EditField } from './edit-field';
+import { OtpCodeView } from './otp-code-view';
+import { OtpQrTools } from './otp-qr-tools';
 import { OtpTestCode } from './otp-test-code';
 
 /** OTP secret sub-editor shared by login TOTP and standalone OTP items. */

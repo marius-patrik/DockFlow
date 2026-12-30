@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { detectShellKind } from '../../../packages/client/src/lib/detect-shell-kind';
-import { defaultDictationLanguage } from '../../../packages/client/src/lib/document/dictation';
-import {
-  defaultBinding,
-  effectiveBinding,
-  findShortcutConflicts,
-  matchShortcut,
-  shortcutById,
-} from '../../../packages/client/src/lib/document/keyboard-shortcuts';
+import { defaultBinding } from '../../../packages/client/src/lib/document/default-binding';
+import { defaultDictationLanguage } from '../../../packages/client/src/lib/document/default-dictation-language';
+import { effectiveBinding } from '../../../packages/client/src/lib/document/effective-binding';
+import { findShortcutConflicts } from '../../../packages/client/src/lib/document/find-shortcut-conflicts';
+import { matchShortcut } from '../../../packages/client/src/lib/document/match-shortcut';
+import { shortcutById } from '../../../packages/client/src/lib/document/shortcut-by-id';
 import { paragraphAlignForKeyEvent } from '../../../packages/client/src/lib/paragraph-align-for-key-event';
 
 describe('detectShellKind', () => {

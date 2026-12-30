@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { auditParityChecklist } from '../../../packages/client/src/lib/document/audit-parity-checklist';
+import { canonicalizeXml } from '../../../packages/client/src/lib/document/canonicalize-xml';
+import { countXmlElements } from '../../../packages/client/src/lib/document/count-xml-elements';
+import { diffPageImages } from '../../../packages/client/src/lib/document/diff-page-images';
+import { diffPageSets } from '../../../packages/client/src/lib/document/diff-page-sets';
+import { diffXmlParts } from '../../../packages/client/src/lib/document/diff-xml-parts';
+import { extractXmlText } from '../../../packages/client/src/lib/document/extract-xml-text';
+import { fixtureCoverage } from '../../../packages/client/src/lib/document/fixture-coverage';
+import { fixturePlainText } from '../../../packages/client/src/lib/document/fixture-plain-text';
+import { missingMarkers } from '../../../packages/client/src/lib/document/missing-markers';
+import { selectRegressionSuites } from '../../../packages/client/src/lib/document/select-regression-suites';
 import {
-  auditParityChecklist,
-  canonicalizeXml,
-  countXmlElements,
   DOCUMENT_PARITY_SECTIONS,
-  diffPageImages,
-  diffPageSets,
-  diffXmlParts,
-  extractXmlText,
   FIXTURE_CORPUS,
-  fixtureCoverage,
-  fixturePlainText,
-  missingMarkers,
-  selectRegressionSuites,
 } from '../../../packages/client/src/lib/document/verification';
 
 describe('verification §24 fixture corpus', () => {

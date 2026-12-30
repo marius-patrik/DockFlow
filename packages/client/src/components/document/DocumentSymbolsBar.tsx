@@ -10,19 +10,19 @@ import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { applyMathAutoCorrect } from '@/lib/document/apply-math-auto-correct';
 import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
-import { normalizeCharacterFormat } from '@/lib/document/character-format';
+import { convertEquationFormat } from '@/lib/document/convert-equation-format';
+import { equationNumberLabel } from '@/lib/document/equation-number-label';
+import { equationToNormalText } from '@/lib/document/equation-to-normal-text';
 import {
-  applyMathAutoCorrect,
-  convertEquationFormat,
   EQUATION_STRUCTURES,
-  equationNumberLabel,
-  equationToNormalText,
   MATH_SYMBOL_GALLERIES,
   NOTATION_PRESETS,
-  normalizeEquationGallery,
-  saveEquationToGallery,
 } from '@/lib/document/equations';
+import { normalizeCharacterFormat } from '@/lib/document/normalize-character-format';
+import { normalizeEquationGallery } from '@/lib/document/normalize-equation-gallery';
+import { saveEquationToGallery } from '@/lib/document/save-equation-to-gallery';
 import {
   assignSymbolAutoCorrect,
   EMOJI_CATEGORIES,

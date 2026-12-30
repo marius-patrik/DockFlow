@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  dictationCommandHelp,
-  dictationLanguages,
-  dictationPlainText,
-  parseDictation,
-} from '../../../packages/client/src/lib/document/dictation';
+import { dictationCommandHelp } from '../../../packages/client/src/lib/document/dictation-command-help';
+import { dictationLanguages } from '../../../packages/client/src/lib/document/dictation-languages';
+import { dictationPlainText } from '../../../packages/client/src/lib/document/dictation-plain-text';
+import { parseDictation } from '../../../packages/client/src/lib/document/parse-dictation';
 import { analyzeProofing } from '../../../packages/client/src/lib/document/proofing';
 
 describe('dictation commands', () => {

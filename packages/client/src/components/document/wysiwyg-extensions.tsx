@@ -8,18 +8,15 @@ import { findEditorMatches } from '@/components/document/DocumentFindBar';
 import { insertPageBreak } from '@/components/document/DocumentInsertBar';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PageSetup } from '@/lib/document';
-import {
-  characterFormatStyle,
-  growFontSize,
-  normalizeCharacterFormat,
-} from '@/lib/document/character-format';
+import { characterFormatStyle } from '@/lib/document/character-format-style';
 import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
-import { listFormatStyle, normalizeListFormat } from '@/lib/document/list-format';
-import {
-  MAX_INDENT_LEVEL,
-  normalizeParagraphFormat,
-  paragraphFormatStyle,
-} from '@/lib/document/paragraph-format';
+import { growFontSize } from '@/lib/document/grow-font-size';
+import { listFormatStyle } from '@/lib/document/list-format-style';
+import { normalizeCharacterFormat } from '@/lib/document/normalize-character-format';
+import { normalizeListFormat } from '@/lib/document/normalize-list-format';
+import { normalizeParagraphFormat } from '@/lib/document/normalize-paragraph-format';
+import { MAX_INDENT_LEVEL } from '@/lib/document/paragraph-format';
+import { paragraphFormatStyle } from '@/lib/document/paragraph-format-style';
 import {
   characterStyleCss,
   isUserStyleId,

@@ -20,8 +20,9 @@ import {
   generatePassphrase,
   generatePassword,
 } from '@/lib/keychain-crypto';
-import { CopyButton, StrengthMeter } from './fields';
+import { CopyButton } from './copy-button';
 import { RefreshCw } from './icon';
+import { StrengthMeter } from './strength-meter';
 
 /**
  * Password / passphrase generator dialog. `onUse` (optional) receives the

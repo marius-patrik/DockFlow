@@ -9,21 +9,21 @@ import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { extractPrintStyles } from '@/lib/document/extract-print-styles';
 import { BUILDING_BLOCKS } from '@/lib/document/insert-text';
+import { normalizePrintSettings } from '@/lib/document/normalize-print-settings';
+import { planPrintJob } from '@/lib/document/plan-print-job';
+import { prepareDocForPrint } from '@/lib/document/prepare-doc-for-print';
+import { previewModel } from '@/lib/document/preview-model';
+import { printWhatContent } from '@/lib/document/print-what-content';
+import { printerById } from '@/lib/document/printer-by-id';
 import {
-  extractPrintStyles,
-  normalizePrintSettings,
   PAGES_PER_SHEET,
   PAPER_NAMES,
   PAPER_SOURCES,
   PRINT_WHAT,
   PRINTERS,
   type PrintSettings,
-  planPrintJob,
-  prepareDocForPrint,
-  previewModel,
-  printerById,
-  printWhatContent,
 } from '@/lib/document/printing';
 import type { PageSetup } from '@/lib/document-types';
 

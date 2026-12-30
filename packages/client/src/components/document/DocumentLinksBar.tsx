@@ -5,26 +5,26 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { classifyHref } from '@/lib/document/classify-href';
+import { collectBookmarks } from '@/lib/document/collect-bookmarks';
+import { collectCrossReferenceTargets } from '@/lib/document/collect-cross-reference-targets';
+import { collectHeadings } from '@/lib/document/collect-headings';
+import { crossReferenceDisplay } from '@/lib/document/cross-reference-display';
+import { headingSlug } from '@/lib/document/heading-slug';
+import { isSafeHref } from '@/lib/document/is-safe-href';
 import {
   CROSS_REFERENCE_MODES,
   CROSS_REFERENCE_TYPES,
   type CrossReferenceMode,
   type CrossReferenceTarget,
   type CrossReferenceType,
-  classifyHref,
-  collectBookmarks,
-  collectHeadings,
-  crossReferenceDisplay,
   type HyperlinkKind,
-  headingSlug,
-  isSafeHref,
-  normalizeHyperlink,
-  sortBookmarks,
-  suggestBookmarkName,
   TARGET_FRAMES,
-  validateBookmarkName,
 } from '@/lib/document/links';
-import { collectAllCrossReferenceTargets } from '@/lib/document/references';
+import { normalizeHyperlink } from '@/lib/document/normalize-hyperlink';
+import { sortBookmarks } from '@/lib/document/sort-bookmarks';
+import { suggestBookmarkName } from '@/lib/document/suggest-bookmark-name';
+import { validateBookmarkName } from '@/lib/document/validate-bookmark-name';
 import type { TiptapNode } from '@/lib/document-types';
 
 /**

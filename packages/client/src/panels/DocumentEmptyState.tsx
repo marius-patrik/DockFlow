@@ -23,11 +23,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { DOCUMENT_EXTENSIONS, type DocumentSource, isDocumentPath } from '@/lib/document';
-import {
-  DOCUMENT_TEMPLATES,
-  type DocumentTemplateId,
-  templatePreviewBlocks,
-} from '@/lib/document/templates';
+import { templatePreviewBlocks } from '@/lib/document/template-preview-blocks';
+import { DOCUMENT_TEMPLATES, type DocumentTemplateId } from '@/lib/document/templates';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';

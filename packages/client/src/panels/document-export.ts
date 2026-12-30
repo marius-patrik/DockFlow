@@ -20,11 +20,9 @@ import {
   type PandocFormat,
   type PandocInputFormat,
 } from '@/lib/document';
-import {
-  checkCompatibility,
-  type FidelityFeature,
-  scanDocumentFeatures,
-} from '@/lib/document/file-formats';
+import { checkCompatibility } from '@/lib/document/check-compatibility';
+import type { FidelityFeature } from '@/lib/document/file-formats';
+import { scanDocumentFeatures } from '@/lib/document/scan-document-features';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { DocumentStyle } from '@/lib/document/styles';
 import { useSetting } from '@/lib/settings';

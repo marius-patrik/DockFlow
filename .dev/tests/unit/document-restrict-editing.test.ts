@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  canEditRestricted,
-  editableRangesFor,
-  normalizeRestrictEditing,
-  restrictEditingSummary,
-  validateRestrictEditing,
-} from '@/lib/document/restrict-editing';
+import { canEditRestricted } from '@/lib/document/can-edit-restricted';
+import { editableRangesFor } from '@/lib/document/editable-ranges-for';
+import { normalizeRestrictEditing } from '@/lib/document/normalize-restrict-editing';
+import { restrictEditingSummary } from '@/lib/document/restrict-editing-summary';
+import { validateRestrictEditing } from '@/lib/document/validate-restrict-editing';
 
 const settings = (raw: Record<string, unknown>) => normalizeRestrictEditing(raw);
 

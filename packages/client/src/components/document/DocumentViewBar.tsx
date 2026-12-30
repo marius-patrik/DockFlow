@@ -6,24 +6,24 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { adjacentBrowseTarget } from '@/lib/document/adjacent-browse-target';
+import { browseTargets } from '@/lib/document/browse-targets';
+import { immersiveTransform } from '@/lib/document/immersive-transform';
+import { navigationSearch } from '@/lib/document/navigation-search';
+import { outlineEntries } from '@/lib/document/outline-entries';
+import { outlineLevelAfter } from '@/lib/document/outline-level-after';
+import { outlineMoveTarget } from '@/lib/document/outline-move-target';
+import { pageEstimates } from '@/lib/document/page-estimates';
 import {
-  adjacentBrowseTarget,
   BROWSE_KINDS,
-  browseTargets,
-  immersiveTransform,
   NAV_TABS,
-  navigationSearch,
-  outlineEntries,
-  outlineLevelAfter,
-  outlineMoveTarget,
-  pageEstimates,
   STATUS_ITEMS,
   VIEW_MODES,
   type ViewSettings,
-  visibleOutline,
   ZOOM_FIT_MODES,
-  zoomFitPercent,
 } from '@/lib/document/view';
+import { visibleOutline } from '@/lib/document/visible-outline';
+import { zoomFitPercent } from '@/lib/document/zoom-fit-percent';
 
 export const VIEW_SETTINGS_KEY = 'dockflow-document-view';
 

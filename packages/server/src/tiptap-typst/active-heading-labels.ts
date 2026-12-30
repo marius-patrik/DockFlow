@@ -1,4 +1,4 @@
-import { headingSlug } from '@dockflow/client/lib/document/links';
+import { headingSlug } from '@dockflow/client/lib/document/heading-slug';
 
 /**
  * Heading label slugs for the current synchronous serialize pass:

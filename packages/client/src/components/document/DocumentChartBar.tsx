@@ -6,26 +6,26 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { addChartCategory } from '@/lib/document/add-chart-category';
+import { addChartSeries } from '@/lib/document/add-chart-series';
+import { applyChartQuickLayout } from '@/lib/document/apply-chart-quick-layout';
+import { changeChartType } from '@/lib/document/change-chart-type';
 import {
-  addChartCategory,
-  addChartSeries,
-  applyChartQuickLayout,
   CHART_CATEGORIES,
   CHART_COLOUR_SCHEMES,
   CHART_QUICK_LAYOUTS,
   CHART_STYLES,
   CHART_TYPES,
   type ChartCategory,
-  changeChartType,
   type DocumentChart,
-  defaultChart,
-  normalizeChart,
-  parseChartDataText,
-  removeChartCategory,
-  removeChartSeries,
-  setChartCell,
 } from '@/lib/document/chart';
 import { chartSvg } from '@/lib/document/chart-svg';
+import { defaultChart } from '@/lib/document/default-chart';
+import { normalizeChart } from '@/lib/document/normalize-chart';
+import { parseChartDataText } from '@/lib/document/parse-chart-data-text';
+import { removeChartCategory } from '@/lib/document/remove-chart-category';
+import { removeChartSeries } from '@/lib/document/remove-chart-series';
+import { setChartCell } from '@/lib/document/set-chart-cell';
 import { useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 

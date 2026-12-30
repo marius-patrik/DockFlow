@@ -4,35 +4,35 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { adjacentCommentIndex } from '@/lib/document/adjacent-comment-index';
+import { adjacentRevisionIndex } from '@/lib/document/adjacent-revision-index';
+import { applyProofingAction } from '@/lib/document/apply-proofing-action';
+import { normalizeComment } from '@/lib/document/normalize-comment';
+import { normalizeProofingOptions } from '@/lib/document/normalize-proofing-options';
+import { normalizeProofingSession } from '@/lib/document/normalize-proofing-session';
+import { normalizeProtect } from '@/lib/document/normalize-protect';
+import { normalizeProtectionSession } from '@/lib/document/normalize-protection-session';
+import { normalizeTrackDisplay } from '@/lib/document/normalize-track-display';
 import type { ProofingIssue } from '@/lib/document/proofing';
 import {
-  adjacentCommentIndex,
   DEFAULT_MARKUP_FILTER,
   type DocumentComment,
   type DocumentRevision,
   type MarkupFilter,
-  normalizeComment,
-  normalizeProofingOptions,
-  normalizeProtect,
   type ProofingOptions,
   type ProtectSettings,
-  reviewingSummary,
-  revisionOutcome,
-  thesaurusLookup,
-  wordCountStats,
 } from '@/lib/document/review';
-import {
-  adjacentRevisionIndex,
-  applyProofingAction,
-  normalizeProofingSession,
-  normalizeProtectionSession,
-  normalizeTrackDisplay,
-  type ProofingAction,
-  type ProofingSessionOptions,
-  type ProtectionSession,
-  runProofingCheck,
-  type TrackChangesDisplay,
+import type {
+  ProofingAction,
+  ProofingSessionOptions,
+  ProtectionSession,
+  TrackChangesDisplay,
 } from '@/lib/document/review-session';
+import { reviewingSummary } from '@/lib/document/reviewing-summary';
+import { revisionOutcome } from '@/lib/document/revision-outcome';
+import { runProofingCheck } from '@/lib/document/run-proofing-check';
+import { thesaurusLookup } from '@/lib/document/thesaurus-lookup';
+import { wordCountStats } from '@/lib/document/word-count-stats';
 
 export const TRACK_CHANGES_KEY = 'dockflow-document-track-changes';
 export const REVIEW_AUTHOR_KEY = 'dockflow-document-review-author';

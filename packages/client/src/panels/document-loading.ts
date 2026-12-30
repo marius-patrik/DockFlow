@@ -23,7 +23,7 @@ import {
   type PandocInputFormat,
   pandocFormatForExtension,
 } from '@/lib/document';
-import { normalizePageSetup } from '@/lib/document/page-setup';
+import { normalizePageSetup } from '@/lib/document/normalize-page-setup';
 import { sourceFallbackMode } from '@/lib/document/source-fallback-mode';
 import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';

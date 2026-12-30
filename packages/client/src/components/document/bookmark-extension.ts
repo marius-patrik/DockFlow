@@ -1,5 +1,5 @@
 import { Node } from '@tiptap/react';
-import { isHiddenBookmark } from '@/lib/document/links';
+import { isHiddenBookmark } from '@/lib/document/is-hidden-bookmark';
 
 /**
  * Bookmark anchor (Word parity §3 Links): inline atom carrying the

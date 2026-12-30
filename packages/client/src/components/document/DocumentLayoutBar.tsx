@@ -6,23 +6,18 @@ import { useTranslation } from 'react-i18next';
 import { DocumentArrangeBar } from '@/components/document/DocumentArrangeBar';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import {
-  COLUMN_PRESETS,
-  type ColumnPresetId,
-  hyphenationCandidates,
-  normalizeColumns,
-  normalizeHyphenation,
-  normalizeLineNumbers,
-  resolveLayout,
-} from '@/lib/document/layout';
-import {
-  collectSections,
-  deleteSectionBreak,
-  patchSectionProperties,
-  SECTION_START_TYPES,
-  setLinkToPrevious,
-  setSectionStartType,
-} from '@/lib/document/sections';
+import { collectSections } from '@/lib/document/collect-sections';
+import { deleteSectionBreak } from '@/lib/document/delete-section-break';
+import { hyphenationCandidates } from '@/lib/document/hyphenation-candidates';
+import { COLUMN_PRESETS, type ColumnPresetId } from '@/lib/document/layout';
+import { normalizeColumns } from '@/lib/document/normalize-columns';
+import { normalizeHyphenation } from '@/lib/document/normalize-hyphenation';
+import { normalizeLineNumbers } from '@/lib/document/normalize-line-numbers';
+import { patchSectionProperties } from '@/lib/document/patch-section-properties';
+import { resolveLayout } from '@/lib/document/resolve-layout';
+import { SECTION_START_TYPES } from '@/lib/document/sections';
+import { setLinkToPrevious } from '@/lib/document/set-link-to-previous';
+import { setSectionStartType } from '@/lib/document/set-section-start-type';
 import type { PageSetup, SectionStartType } from '@/lib/document-types';
 
 /**

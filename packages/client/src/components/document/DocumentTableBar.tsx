@@ -8,27 +8,24 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { buildEmptyTable } from '@/lib/document/build-empty-table';
+import { buildQuickTable } from '@/lib/document/build-quick-table';
+import { buildTableBlock } from '@/lib/document/build-table-block';
+import { distributeColumnWidths } from '@/lib/document/distribute-column-widths';
+import { evaluateTableFormula } from '@/lib/document/evaluate-table-formula';
 import {
-  buildEmptyTable,
-  buildQuickTable,
-  buildTableBlock,
   type InsertTableSpec,
-  normalizeInsertTableSpec,
   QUICK_TABLES,
   type TableAutoFit,
   type TableSeparator,
-  tableBlockToText,
-  textToTableRows,
 } from '@/lib/document/insert-tables';
-import {
-  distributeColumnWidths,
-  evaluateTableFormula,
-  normalizeTableProperties,
-  resolveTableStyle,
-  sortTable,
-  type TableProperties,
-  tableStyleGallery,
-} from '@/lib/document/tables';
+import { normalizeInsertTableSpec } from '@/lib/document/normalize-insert-table-spec';
+import { normalizeTableProperties } from '@/lib/document/normalize-table-properties';
+import { resolveTableStyle } from '@/lib/document/resolve-table-style';
+import { sortTable } from '@/lib/document/sort-table';
+import { tableBlockToText } from '@/lib/document/table-block-to-text';
+import { TABLE_STYLES, type TableProperties } from '@/lib/document/tables';
+import { textToTableRows } from '@/lib/document/text-to-table-rows';
 
 /**
  * Transient Insert > Tables bar (find/insert-bar pattern, no in-panel

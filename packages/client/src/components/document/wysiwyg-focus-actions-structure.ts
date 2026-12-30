@@ -27,13 +27,12 @@ import {
 } from 'lucide-react';
 import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
 import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
-import {
-  BULLET_STYLES,
-  BULLET_SYMBOLS,
-  NUMBER_FORMATS,
-  normalizeListFormat,
-} from '@/lib/document/list-format';
-import { levelMarker, MULTILEVEL_GALLERY } from '@/lib/document/lists';
+import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
+import { levelMarker } from '@/lib/document/level-marker';
+import { BULLET_STYLES, BULLET_SYMBOLS, NUMBER_FORMATS } from '@/lib/document/list-format';
+import { MULTILEVEL_GALLERY } from '@/lib/document/lists';
+import { normalizeListFormat } from '@/lib/document/normalize-list-format';
+import { normalizeParagraphFormat } from '@/lib/document/normalize-paragraph-format';
 import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,
@@ -44,7 +43,6 @@ import {
   INDENT_PRESETS_CM,
   LINE_SPACING_MULTIPLES,
   MAX_INDENT_LEVEL,
-  normalizeParagraphFormat,
   OUTLINE_LEVELS,
   type ParagraphFormat,
   SHADING_COLOURS,

@@ -8,21 +8,21 @@ import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { applyXmlMapping } from '@/lib/document/apply-xml-mapping';
+import { canEditContentControl } from '@/lib/document/can-edit-content-control';
+import { collectContentControls } from '@/lib/document/collect-content-controls';
+import { contentControlDisplayText } from '@/lib/document/content-control-display-text';
 import {
-  applyXmlMapping,
   CONTENT_CONTROL_CATALOGUE,
   type ContentControl,
   type ContentControlKind,
   type ContentControlShowAs,
-  canEditContentControl,
-  collectContentControls,
-  contentControlDisplayText,
-  createContentControl,
-  normalizeContentControl,
-  normalizeXmlMappingPath,
-  validateContentControl,
 } from '@/lib/document/content-controls';
-import { normalizeProtect } from '@/lib/document/review';
+import { createContentControl } from '@/lib/document/create-content-control';
+import { normalizeContentControl } from '@/lib/document/normalize-content-control';
+import { normalizeProtect } from '@/lib/document/normalize-protect';
+import { normalizeXmlMappingPath } from '@/lib/document/normalize-xml-mapping-path';
+import { validateContentControl } from '@/lib/document/validate-content-control';
 
 export const CONTENT_CONTROLS_SETTINGS_KEY = 'dockflow-document-content-controls';
 export const CUSTOM_XML_KEY = 'dockflow-document-custom-xml';

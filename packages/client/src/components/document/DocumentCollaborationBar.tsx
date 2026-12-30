@@ -10,26 +10,26 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
-import {
-  type ActivityEvent,
-  acquireLock,
-  activityFor,
-  appendActivity,
-  type Checkout,
-  canEditDocument,
-  defaultShareLink,
-  joinPresence,
-  lockKey,
-  makeAuthor,
-  type PresenceSession,
-  type RangeLock,
-  releaseLock,
-  remoteCaretFlags,
-  type ShareLink,
-  type ShareRole,
-  shareLinkStatus,
+import { acquireLock } from '@/lib/document/acquire-lock';
+import { activityFor } from '@/lib/document/activity-for';
+import { appendActivity } from '@/lib/document/append-activity';
+import { canEditDocument } from '@/lib/document/can-edit-document';
+import type {
+  ActivityEvent,
+  Checkout,
+  PresenceSession,
+  RangeLock,
+  ShareLink,
+  ShareRole,
 } from '@/lib/document/collaboration';
-import { diffTextOps } from '@/lib/document/collaboration-transport';
+import { defaultShareLink } from '@/lib/document/default-share-link';
+import { diffTextOps } from '@/lib/document/diff-text-ops';
+import { joinPresence } from '@/lib/document/join-presence';
+import { lockKey } from '@/lib/document/lock-key';
+import { makeAuthor } from '@/lib/document/make-author';
+import { releaseLock } from '@/lib/document/release-lock';
+import { remoteCaretFlags } from '@/lib/document/remote-caret-flags';
+import { shareLinkStatus } from '@/lib/document/share-link-status';
 import {
   connectDocumentCollaboration,
   type DocumentCollaborationConnection,

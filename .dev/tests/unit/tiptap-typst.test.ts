@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createContentControl } from '../../../packages/client/src/lib/document/content-controls';
+import { createContentControl } from '../../../packages/client/src/lib/document/create-content-control';
 import { DEFAULT_PAGE_SETUP } from '../../../packages/client/src/lib/document-types';
 import {
   escapeTypst,

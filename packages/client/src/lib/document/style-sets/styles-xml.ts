@@ -1,19 +1,7 @@
 import { type DocumentStyle, resolveDocumentStyle } from '../styles';
 import type { StyleDocDefaults } from './style-set-types';
-
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-/** Word styleId form: "Heading 1" -> "Heading1", user ids verbatim. */
-export function wordStyleId(style: DocumentStyle): string {
-  if (style.id.startsWith('user-')) return style.id;
-  return style.name.replace(/[^A-Za-z0-9]/g, '');
-}
+import { escapeXml } from './styles-xml-escape-xml';
+import { wordStyleId } from './word-style-id';
 
 function runProperties(style: DocumentStyle, catalogue: DocumentStyle[]): string {
   const resolved = resolveDocumentStyle(style.id, catalogue);

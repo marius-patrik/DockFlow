@@ -16,7 +16,7 @@ import {
   type PandocInputFormat,
   wirePageSetup,
 } from '@/lib/document';
-import { applyPageSetupToTypstSource } from '@/lib/document/page-setup';
+import { applyPageSetupToTypstSource } from '@/lib/document/apply-page-setup-to-typst-source';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import { type DocumentStyle, normalizeCustomStyles } from '@/lib/document/styles';
 import type { useTRPCClient } from '@/lib/trpc';

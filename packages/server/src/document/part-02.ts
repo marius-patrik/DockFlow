@@ -1,48 +1,43 @@
 /** document router procedures, part 2 of 3 — merged by ../document.ts. */
 import { readFile, stat } from 'node:fs/promises';
+import { applyXmlMapping } from '@dockflow/client/lib/document/apply-xml-mapping';
+import { autoFitColumnWidths } from '@dockflow/client/lib/document/auto-fit-column-widths';
+import { buildCoverPage } from '@dockflow/client/lib/document/build-cover-page';
+import { buildEmptyTable } from '@dockflow/client/lib/document/build-empty-table';
+import { buildQuickTable } from '@dockflow/client/lib/document/build-quick-table';
+import { buildTableBlock } from '@dockflow/client/lib/document/build-table-block';
+import { canEditContentControl } from '@dockflow/client/lib/document/can-edit-content-control';
+import { canEditLegacyFormField } from '@dockflow/client/lib/document/can-edit-legacy-form-field';
 import {
   CHART_CATEGORIES,
   CHART_COLOUR_SCHEMES,
   CHART_QUICK_LAYOUTS,
   CHART_STYLES,
   CHART_TYPES,
-  chartDataToText,
-  chartToText,
-  normalizeChart,
-  parseChartDataText,
 } from '@dockflow/client/lib/document/chart';
+import { chartDataToText } from '@dockflow/client/lib/document/chart-data-to-text';
 import { chartSvg } from '@dockflow/client/lib/document/chart-svg';
-import {
-  applyXmlMapping,
-  canEditContentControl,
-  canEditLegacyFormField,
-  collectContentControls,
-  contentControlCatalogue,
-  normalizeContentControl,
-  validateContentControl,
-} from '@dockflow/client/lib/document/content-controls';
+import { chartToText } from '@dockflow/client/lib/document/chart-to-text';
+import { collectContentControls } from '@dockflow/client/lib/document/collect-content-controls';
+import { collectCrossReferenceTargets } from '@dockflow/client/lib/document/collect-cross-reference-targets';
+import { contentControlCatalogue } from '@dockflow/client/lib/document/content-control-catalogue';
+import { crossReferenceDisplay } from '@dockflow/client/lib/document/cross-reference-display';
+import { deleteCells } from '@dockflow/client/lib/document/delete-cells';
+import { deleteColumns } from '@dockflow/client/lib/document/delete-columns';
+import { deleteRows } from '@dockflow/client/lib/document/delete-rows';
+import { distributeColumnWidths } from '@dockflow/client/lib/document/distribute-column-widths';
+import { evaluateTableFormula } from '@dockflow/client/lib/document/evaluate-table-formula';
 import {
   FOOTER_GALLERY,
   HEADER_GALLERY,
-  headerFooterTypst,
-  normalizeHeaderFooter,
   PAGE_NUMBER_GALLERY,
-  resolveHeaderFooter,
 } from '@dockflow/client/lib/document/header-footer';
-import {
-  buildCoverPage,
-  COVER_TEMPLATES,
-  normalizeCoverProperties,
-} from '@dockflow/client/lib/document/insert-pages';
-import {
-  buildEmptyTable,
-  buildQuickTable,
-  buildTableBlock,
-  normalizeInsertTableSpec,
-  QUICK_TABLES,
-  tableBlockToText,
-  textToTableRows,
-} from '@dockflow/client/lib/document/insert-tables';
+import { headerFooterTypst } from '@dockflow/client/lib/document/header-footer-typst';
+import { insertCells } from '@dockflow/client/lib/document/insert-cells';
+import { insertColumns } from '@dockflow/client/lib/document/insert-columns';
+import { COVER_TEMPLATES } from '@dockflow/client/lib/document/insert-pages';
+import { insertRows } from '@dockflow/client/lib/document/insert-rows';
+import { QUICK_TABLES } from '@dockflow/client/lib/document/insert-tables';
 import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
@@ -65,29 +60,30 @@ import {
   WORDART_GALLERY,
   WORDART_TRANSFORMS,
 } from '@dockflow/client/lib/document/insert-text';
-import {
-  CROSS_REFERENCE_MODES,
-  crossReferenceDisplay,
-  HYPERLINK_KINDS,
-  normalizeHyperlink,
-  sortBookmarks,
-  suggestBookmarkName,
-  validateBookmarkName,
-} from '@dockflow/client/lib/document/links';
-import {
-  normalizePictureFormat,
-  PICTURE_FORMATS,
-} from '@dockflow/client/lib/document/picture-format';
-import { collectAllCrossReferenceTargets } from '@dockflow/client/lib/document/references';
-import { normalizeProtect } from '@dockflow/client/lib/document/review';
+import { CROSS_REFERENCE_MODES, HYPERLINK_KINDS } from '@dockflow/client/lib/document/links';
+import { mergeCells } from '@dockflow/client/lib/document/merge-cells';
+import { normalizeChart } from '@dockflow/client/lib/document/normalize-chart';
+import { normalizeContentControl } from '@dockflow/client/lib/document/normalize-content-control';
+import { normalizeCoverProperties } from '@dockflow/client/lib/document/normalize-cover-properties';
+import { normalizeDocumentShape } from '@dockflow/client/lib/document/normalize-document-shape';
+import { normalizeGrid } from '@dockflow/client/lib/document/normalize-grid';
+import { normalizeHeaderFooter } from '@dockflow/client/lib/document/normalize-header-footer';
+import { normalizeHyperlink } from '@dockflow/client/lib/document/normalize-hyperlink';
+import { normalizeInsertTableSpec } from '@dockflow/client/lib/document/normalize-insert-table-spec';
+import { normalizePictureFormat } from '@dockflow/client/lib/document/normalize-picture-format';
+import { normalizeProtect } from '@dockflow/client/lib/document/normalize-protect';
+import { normalizeTableProperties } from '@dockflow/client/lib/document/normalize-table-properties';
+import { parseChartDataText } from '@dockflow/client/lib/document/parse-chart-data-text';
+import { PICTURE_FORMATS } from '@dockflow/client/lib/document/picture-format';
+import { resolveHeaderFooter } from '@dockflow/client/lib/document/resolve-header-footer';
+import { resolveTableStyle } from '@dockflow/client/lib/document/resolve-table-style';
+import { searchIcons } from '@dockflow/client/lib/document/search-icons';
+import { shapeSvg } from '@dockflow/client/lib/document/shape-svg';
 import {
   ICON_CATALOGUE,
-  normalizeDocumentShape,
   SHAPE_CATALOGUE,
   SHAPE_CATEGORIES,
   SHAPE_STYLES,
-  searchIcons,
-  shapeSvg,
 } from '@dockflow/client/lib/document/shapes';
 import {
   normalizeSmartArt,
@@ -99,6 +95,11 @@ import {
   smartArtToShapes,
   smartArtToText,
 } from '@dockflow/client/lib/document/smartart';
+import { sortBookmarks } from '@dockflow/client/lib/document/sort-bookmarks';
+import { sortTable } from '@dockflow/client/lib/document/sort-table';
+import { splitCell } from '@dockflow/client/lib/document/split-cell';
+import { splitTableAtRow } from '@dockflow/client/lib/document/split-table-at-row';
+import { suggestBookmarkName } from '@dockflow/client/lib/document/suggest-bookmark-name';
 import {
   EMOJI_CATEGORIES,
   EQUATION_GALLERY,
@@ -112,25 +113,11 @@ import {
   searchEmoji,
   searchSymbols,
 } from '@dockflow/client/lib/document/symbols';
-import {
-  autoFitColumnWidths,
-  deleteCells,
-  deleteColumns,
-  deleteRows,
-  distributeColumnWidths,
-  evaluateTableFormula,
-  insertCells,
-  insertColumns,
-  insertRows,
-  mergeCells,
-  normalizeGrid,
-  normalizeTableProperties,
-  resolveTableStyle,
-  sortTable,
-  splitCell,
-  splitTableAtRow,
-  TABLE_STYLES,
-} from '@dockflow/client/lib/document/tables';
+import { tableBlockToText } from '@dockflow/client/lib/document/table-block-to-text';
+import { TABLE_STYLES } from '@dockflow/client/lib/document/tables';
+import { textToTableRows } from '@dockflow/client/lib/document/text-to-table-rows';
+import { validateBookmarkName } from '@dockflow/client/lib/document/validate-bookmark-name';
+import { validateContentControl } from '@dockflow/client/lib/document/validate-content-control';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { type OtpCodeVerdict, verifyOtpCode } from '@/lib/keychain-otp';
 import type { OtpSecretConfig } from '@/lib/keychain-types';
-import { EditField } from './fields';
+import { EditField } from './edit-field';
 
 /**
  * Enrolment proof: type the code the authenticator shows and check it

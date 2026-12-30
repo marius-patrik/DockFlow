@@ -22,14 +22,15 @@ import {
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PageSetup } from '@/lib/document';
 import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
-import {
-  FONT_FAMILIES,
-  FONT_SIZES_PT,
-  growFontSize,
-  isEmptyCharacterFormat,
-  normalizeCharacterFormat,
-} from '@/lib/document/character-format';
+import { FONT_FAMILIES, FONT_SIZES_PT } from '@/lib/document/character-format';
 import { designStyleOverrides, normalizeDocumentDesign } from '@/lib/document/design';
+import { growFontSize } from '@/lib/document/grow-font-size';
+import { immersiveTransform } from '@/lib/document/immersive-transform';
+import { isEmptyCharacterFormat } from '@/lib/document/is-empty-character-format';
+import { normalizeCharacterFormat } from '@/lib/document/normalize-character-format';
+import { normalizeViewSettings } from '@/lib/document/normalize-view-settings';
+import { outlineEntries } from '@/lib/document/outline-entries';
+import { statusStats } from '@/lib/document/status-stats';
 import {
   type CapturedFormatting,
   type DocumentStyle,
@@ -37,13 +38,7 @@ import {
   styleCatalogue,
   stylesInUse,
 } from '@/lib/document/styles';
-import {
-  immersiveTransform,
-  normalizeViewSettings,
-  outlineEntries,
-  statusStats,
-  type ViewSettings,
-} from '@/lib/document/view';
+import type { ViewSettings } from '@/lib/document/view';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';

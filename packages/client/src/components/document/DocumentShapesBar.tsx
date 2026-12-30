@@ -8,13 +8,15 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
+import { applyShapeStyle } from '@/lib/document/apply-shape-style';
+import { changeShape } from '@/lib/document/change-shape';
+import { defaultDocumentIcon } from '@/lib/document/default-document-icon';
+import { defaultDocumentShape } from '@/lib/document/default-document-shape';
+import { normalizeDocumentShape } from '@/lib/document/normalize-document-shape';
+import { searchIcons } from '@/lib/document/search-icons';
+import { shapeSvg } from '@/lib/document/shape-svg';
 import {
-  applyShapeStyle,
-  changeShape,
   type DocumentShape,
-  defaultDocumentIcon,
-  defaultDocumentShape,
-  normalizeDocumentShape,
   SHAPE_CATALOGUE,
   SHAPE_CATEGORIES,
   SHAPE_EFFECTS,
@@ -22,8 +24,6 @@ import {
   SHAPE_OUTLINE_DASHES,
   SHAPE_STYLES,
   type ShapeCategory,
-  searchIcons,
-  shapeSvg,
 } from '@/lib/document/shapes';
 
 /**

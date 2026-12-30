@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { HonestProgress } from '@/components/ui/progress';
-import { StrengthMeter } from './fields';
 import { Key, LockKeyhole, ShieldCheck } from './icon';
+import { StrengthMeter } from './strength-meter';
 
 /**
  * Vault lock screen: create (first run), unlock, or recovery-key unlock.

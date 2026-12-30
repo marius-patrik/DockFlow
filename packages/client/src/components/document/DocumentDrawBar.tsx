@@ -9,35 +9,37 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { addPen } from '@/lib/document/add-pen';
+import { applyInkToShape } from '@/lib/document/apply-ink-to-shape';
+import { defaultDocumentDrawing } from '@/lib/document/default-document-drawing';
+import { defaultDocumentShape } from '@/lib/document/default-document-shape';
 import {
-  addPen,
-  applyInkToShape,
   type DocumentDrawing,
   DRAWING_WRAPS,
-  defaultDocumentDrawing,
-  drawingSvg,
   ERASER_MODES,
   type EraserMode,
-  eraseInk,
-  formatInk,
   INK_EFFECTS,
   type InkEffect,
   type InkPoint,
   type InkStroke,
-  lassoSelect,
-  moveInk,
-  normalizeDocumentDrawing,
-  normalizePenSet,
   PEN_KINDS,
   type PenDefinition,
   type PenKind,
-  removePen,
-  replayDurationMs,
-  replayStrokes,
-  snapToRuler,
-  strokeBounds,
 } from '@/lib/document/draw';
-import { defaultDocumentShape, SHAPE_CATALOGUE, shapeSvg } from '@/lib/document/shapes';
+import { drawingSvg } from '@/lib/document/drawing-svg';
+import { eraseInk } from '@/lib/document/erase-ink';
+import { formatInk } from '@/lib/document/format-ink';
+import { lassoSelect } from '@/lib/document/lasso-select';
+import { moveInk } from '@/lib/document/move-ink';
+import { normalizeDocumentDrawing } from '@/lib/document/normalize-document-drawing';
+import { normalizePenSet } from '@/lib/document/normalize-pen-set';
+import { removePen } from '@/lib/document/remove-pen';
+import { replayDurationMs } from '@/lib/document/replay-duration-ms';
+import { replayStrokes } from '@/lib/document/replay-strokes';
+import { shapeSvg } from '@/lib/document/shape-svg';
+import { SHAPE_CATALOGUE } from '@/lib/document/shapes';
+import { snapToRuler } from '@/lib/document/snap-to-ruler';
+import { strokeBounds } from '@/lib/document/stroke-bounds';
 import { useTRPCClient } from '@/lib/trpc';
 
 /**

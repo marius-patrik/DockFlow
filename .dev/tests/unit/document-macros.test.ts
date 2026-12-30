@@ -1,32 +1,30 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  autoMacroForEvent,
-  canRunMacro,
-  createMacro,
-  defaultTrustCenter,
-  deleteMacro,
-  deserializeMacroLibrary,
-  emptyMacroLibrary,
-  inspectMacroParts,
-  isMacroEnabledFormat,
-  MACRO_MAX_STEPS,
-  macroEnabledContentType,
-  organizerTransfer,
-  pauseRecording,
-  recordStep,
-  renameMacro,
-  resolveAutoMacro,
-  resumeRecording,
-  runMacro,
-  serializeMacroLibrary,
-  startDebugSession,
-  startRecording,
-  stepInto,
-  stopRecording,
-  upsertMacro,
-  validateMacroName,
-  validateMacroStep,
-} from '../../../packages/client/src/lib/document/macros';
+import { autoMacroForEvent } from '../../../packages/client/src/lib/document/auto-macro-for-event';
+import { canRunMacro } from '../../../packages/client/src/lib/document/can-run-macro';
+import { createMacro } from '../../../packages/client/src/lib/document/create-macro';
+import { defaultTrustCenter } from '../../../packages/client/src/lib/document/default-trust-center';
+import { deleteMacro } from '../../../packages/client/src/lib/document/delete-macro';
+import { deserializeMacroLibrary } from '../../../packages/client/src/lib/document/deserialize-macro-library';
+import { emptyMacroLibrary } from '../../../packages/client/src/lib/document/empty-macro-library';
+import { inspectMacroParts } from '../../../packages/client/src/lib/document/inspect-macro-parts';
+import { isMacroEnabledFormat } from '../../../packages/client/src/lib/document/is-macro-enabled-format';
+import { macroEnabledContentType } from '../../../packages/client/src/lib/document/macro-enabled-content-type';
+import { MACRO_MAX_STEPS } from '../../../packages/client/src/lib/document/macros';
+import { organizerTransfer } from '../../../packages/client/src/lib/document/organizer-transfer';
+import { pauseRecording } from '../../../packages/client/src/lib/document/pause-recording';
+import { recordStep } from '../../../packages/client/src/lib/document/record-step';
+import { renameMacro } from '../../../packages/client/src/lib/document/rename-macro';
+import { resolveAutoMacro } from '../../../packages/client/src/lib/document/resolve-auto-macro';
+import { resumeRecording } from '../../../packages/client/src/lib/document/resume-recording';
+import { runMacro } from '../../../packages/client/src/lib/document/run-macro';
+import { serializeMacroLibrary } from '../../../packages/client/src/lib/document/serialize-macro-library';
+import { startDebugSession } from '../../../packages/client/src/lib/document/start-debug-session';
+import { startRecording } from '../../../packages/client/src/lib/document/start-recording';
+import { stepInto } from '../../../packages/client/src/lib/document/step-into';
+import { stopRecording } from '../../../packages/client/src/lib/document/stop-recording';
+import { upsertMacro } from '../../../packages/client/src/lib/document/upsert-macro';
+import { validateMacroName } from '../../../packages/client/src/lib/document/validate-macro-name';
+import { validateMacroStep } from '../../../packages/client/src/lib/document/validate-macro-step';
 
 describe('document macros §20', () => {
   test('Word macro naming rules', () => {

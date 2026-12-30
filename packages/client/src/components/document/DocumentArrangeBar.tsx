@@ -3,28 +3,28 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { alignRects } from '@/lib/document/align-rects';
+import { applyPositionPreset } from '@/lib/document/apply-position-preset';
 import {
   type AlignMode,
   type AlignTarget,
   ARRANGE_NODE_KINDS,
   ARRANGE_WRAPS,
-  alignRects,
-  applyPositionPreset,
-  collectDocumentObjects,
-  distributeRects,
-  flipArrange,
-  groupObjects,
-  isDefaultArrange,
-  moveZOrder,
-  normalizeObjectArrange,
   type ObjectArrange,
   type ObjectRect,
   POSITION_PRESETS,
-  rotateArrange,
   WRAP_SIDES,
   type ZOrderMove,
 } from '@/lib/document/arrange';
-import { resolveLayout } from '@/lib/document/layout';
+import { collectDocumentObjects } from '@/lib/document/collect-document-objects';
+import { distributeRects } from '@/lib/document/distribute-rects';
+import { flipArrange } from '@/lib/document/flip-arrange';
+import { groupObjects } from '@/lib/document/group-objects';
+import { isDefaultArrange } from '@/lib/document/is-default-arrange';
+import { moveZOrder } from '@/lib/document/move-z-order';
+import { normalizeObjectArrange } from '@/lib/document/normalize-object-arrange';
+import { resolveLayout } from '@/lib/document/resolve-layout';
+import { rotateArrange } from '@/lib/document/rotate-arrange';
 import type { PageSetup } from '@/lib/document-types';
 
 /**

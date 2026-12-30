@@ -5,18 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  applyPageNumberGallery,
-  FOOTER_GALLERY,
-  HEADER_GALLERY,
-  headerFooterConfig,
-  PAGE_NUMBER_GALLERY,
-  removeFooter,
-  removeHeader,
-  removePageNumbers,
-  resolveHeaderFooter,
-  withHeaderFooter,
-} from '@/lib/document/header-footer';
+import { applyPageNumberGallery } from '@/lib/document/apply-page-number-gallery';
+import { FOOTER_GALLERY, HEADER_GALLERY, PAGE_NUMBER_GALLERY } from '@/lib/document/header-footer';
+import { headerFooterConfig } from '@/lib/document/header-footer-config';
+import { removeFooter } from '@/lib/document/remove-footer';
+import { removeHeader } from '@/lib/document/remove-header';
+import { removePageNumbers } from '@/lib/document/remove-page-numbers';
+import { resolveHeaderFooter } from '@/lib/document/resolve-header-footer';
+import { withHeaderFooter } from '@/lib/document/with-header-footer';
 import type {
   HeaderFooterConfig,
   HeaderFooterZones,

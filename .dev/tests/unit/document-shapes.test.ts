@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import { applyShapeStyle } from '../../../packages/client/src/lib/document/apply-shape-style';
+import { changeShape } from '../../../packages/client/src/lib/document/change-shape';
+import { defaultDocumentIcon } from '../../../packages/client/src/lib/document/default-document-icon';
+import { defaultDocumentShape } from '../../../packages/client/src/lib/document/default-document-shape';
+import { normalizeDocumentShape } from '../../../packages/client/src/lib/document/normalize-document-shape';
+import { searchIcons } from '../../../packages/client/src/lib/document/search-icons';
+import { shapeBoxStyle } from '../../../packages/client/src/lib/document/shape-box-style';
+import { shapeSvg } from '../../../packages/client/src/lib/document/shape-svg';
 import {
-  applyShapeStyle,
-  changeShape,
-  defaultDocumentIcon,
-  defaultDocumentShape,
   ICON_CATALOGUE,
-  normalizeDocumentShape,
   SHAPE_CATALOGUE,
   SHAPE_CATEGORIES,
-  searchIcons,
-  shapeBoxStyle,
-  shapeSvg,
 } from '../../../packages/client/src/lib/document/shapes';
 
 describe('document shapes engine', () => {

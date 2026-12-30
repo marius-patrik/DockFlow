@@ -10,7 +10,7 @@ import {
   RefreshCw,
   Search,
 } from '@/components/AnimatedIcon';
-import { saveMirror } from '@/components/agent/api';
+import { saveMirror } from '@/components/agent/save-mirror';
 import { paletteLayoutActions } from '@/components/command-palette/layout-actions';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';

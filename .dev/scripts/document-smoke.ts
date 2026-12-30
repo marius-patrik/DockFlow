@@ -18,20 +18,22 @@ import {
   structureTree,
   validateCaptions,
 } from '../../packages/client/src/lib/document/accessibility';
-import {
-  applyMathAutoCorrect,
-  equationToMathMl,
-  equationToOmml,
-  latexToEquation,
-  mathMlToEquation,
-  ommlToEquation,
-} from '../../packages/client/src/lib/document/equations';
-import {
-  bookletSides,
-  parsePageRange as parsePrintRange,
-  planPrintJob,
-  printWhatContent,
-} from '../../packages/client/src/lib/document/printing';
+import { applyMathAutoCorrect } from '../../packages/client/src/lib/document/apply-math-auto-correct';
+import { bookletSides } from '../../packages/client/src/lib/document/booklet-sides';
+import { equationToMathMl } from '../../packages/client/src/lib/document/equation-to-math-ml';
+import { equationToOmml } from '../../packages/client/src/lib/document/equation-to-omml';
+import { evaluateTableFormula } from '../../packages/client/src/lib/document/evaluate-table-formula';
+import { latexToEquation } from '../../packages/client/src/lib/document/latex-to-equation';
+import { mathMlToEquation } from '../../packages/client/src/lib/document/math-ml-to-equation';
+import { mergeCells } from '../../packages/client/src/lib/document/merge-cells';
+import { normalizeGrid } from '../../packages/client/src/lib/document/normalize-grid';
+import { normalizeTableProperties } from '../../packages/client/src/lib/document/normalize-table-properties';
+import { ommlToEquation } from '../../packages/client/src/lib/document/omml-to-equation';
+import { parsePageRange as parsePrintRange } from '../../packages/client/src/lib/document/parse-page-range';
+import { planPrintJob } from '../../packages/client/src/lib/document/plan-print-job';
+import { printWhatContent } from '../../packages/client/src/lib/document/print-what-content';
+import { resolveTableStyle } from '../../packages/client/src/lib/document/resolve-table-style';
+import { sortTable } from '../../packages/client/src/lib/document/sort-table';
 import {
   convertToPdf,
   pandocConvert,
@@ -389,14 +391,6 @@ check(
 
 // 8. Tables §14 engine ------------------------------------------------------
 {
-  const {
-    evaluateTableFormula,
-    mergeCells,
-    normalizeGrid,
-    normalizeTableProperties,
-    resolveTableStyle,
-    sortTable,
-  } = await import('../../packages/client/src/lib/document/tables');
   const tableGrid = normalizeGrid([
     ['Name', 'Qty'],
     ['Pears', '5'],

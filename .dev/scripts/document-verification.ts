@@ -12,14 +12,12 @@
  */
 import { readFile } from 'node:fs/promises';
 import JSZip from 'jszip';
-import {
-  auditParityChecklist,
-  diffXmlParts,
-  extractXmlText,
-  FIXTURE_CORPUS,
-  fixtureCoverage,
-  missingMarkers,
-} from '../../packages/client/src/lib/document/verification';
+import { auditParityChecklist } from '../../packages/client/src/lib/document/audit-parity-checklist';
+import { diffXmlParts } from '../../packages/client/src/lib/document/diff-xml-parts';
+import { extractXmlText } from '../../packages/client/src/lib/document/extract-xml-text';
+import { fixtureCoverage } from '../../packages/client/src/lib/document/fixture-coverage';
+import { missingMarkers } from '../../packages/client/src/lib/document/missing-markers';
+import { FIXTURE_CORPUS } from '../../packages/client/src/lib/document/verification';
 import { pandocConvert } from '../../packages/server/src/document-tools';
 
 let failures = 0;

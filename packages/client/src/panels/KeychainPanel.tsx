@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AppSearchInput } from '@/components/AppSearchInput';
 import { AutoLockCountdown } from '@/components/keychain/auto-lock-countdown';
 import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
+import { draftFromItem } from '@/components/keychain/draft-from-item';
 import {
   ITEM_TYPE_ICONS,
   ItemTypeIcon,
@@ -13,7 +14,8 @@ import {
   SquarePen,
   Upload,
 } from '@/components/keychain/icon';
-import { draftFromItem, ItemEditor, ItemView } from '@/components/keychain/item-editor';
+import { ItemEditor } from '@/components/keychain/item-editor';
+import { ItemView } from '@/components/keychain/item-view';
 import { KeychainDialogs } from '@/components/keychain/keychain-dialogs';
 import { KeychainSidebar } from '@/components/keychain/keychain-sidebar';
 import { LockScreen } from '@/components/keychain/lock-screen';

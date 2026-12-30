@@ -4,14 +4,11 @@ import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import {
-  autoFormatAsYouType,
-  detectSmartTags,
-  renderFormattingMarks,
-  SPECIAL_CHARACTERS,
-  SQUIGGLE_STYLES,
-  wordCountWordRules,
-} from '@/lib/document/core-editing';
+import { autoFormatAsYouType } from '@/lib/document/auto-format-as-you-type';
+import { SPECIAL_CHARACTERS, SQUIGGLE_STYLES } from '@/lib/document/core-editing';
+import { detectSmartTags } from '@/lib/document/detect-smart-tags';
+import { renderFormattingMarks } from '@/lib/document/render-formatting-marks';
+import { wordCountWordRules } from '@/lib/document/word-count-word-rules';
 
 /**
  * Core Editing bar (§23): insert special characters (soft hyphen,

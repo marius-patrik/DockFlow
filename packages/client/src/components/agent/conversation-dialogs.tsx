@@ -24,7 +24,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { type Conversation, conversationTitle } from './api';
+import type { Conversation } from './api';
+import { conversationTitle } from './conversation-title';
 
 export interface ConversationDialogsProps {
   renameTarget: Conversation | null;

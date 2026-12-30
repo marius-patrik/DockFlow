@@ -9,20 +9,14 @@
  */
 
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  type EditOp,
-  enqueueOffline,
-  mergeOfflineQueue,
-  type OfflineQueue,
-  type PresenceSession,
-  type RangeLock,
-} from '../document/collaboration';
+import type { EditOp, OfflineQueue, PresenceSession, RangeLock } from '../document/collaboration';
 import type {
   CollaborationClientMessage,
   CollaborationServerMessage,
 } from '../document/collaboration-transport';
-import { endpointCredentials, endpointUrl, endpointWsUrl } from '../remote-servers/active-endpoint';
-import { collaborationWsUrl } from './collaboration-ws-url';
+import { enqueueOffline } from '../document/enqueue-offline';
+import { mergeOfflineQueue } from '../document/merge-offline-queue';
+import { endpointWsUrl } from '../remote-servers/active-endpoint';
 
 export interface DocumentCollaborationConnection {
   sendPresence(caret: number, selectionFrom: number, selectionTo: number, region?: string): void;

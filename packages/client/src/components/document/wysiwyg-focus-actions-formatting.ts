@@ -14,10 +14,8 @@ import {
   ENCLOSE_SHAPES,
   type EncloseShape,
   FIT_TEXT_WIDTHS_CM,
-  isEmptyCharacterFormat,
   LIGATURE_MODES,
   type LigatureMode,
-  normalizeCharacterFormat,
   RUBY_ALIGNS,
   RUN_LANGUAGES,
   type RubyAlign,
@@ -26,6 +24,8 @@ import {
   UNDERLINE_STYLES,
   type UnderlineStyle,
 } from '@/lib/document/character-format';
+import { isEmptyCharacterFormat } from '@/lib/document/is-empty-character-format';
+import { normalizeCharacterFormat } from '@/lib/document/normalize-character-format';
 import type { ToolbarAction } from '@/lib/toolbar';
 import {
   DoubleStrikeIcon,

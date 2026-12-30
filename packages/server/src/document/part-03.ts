@@ -2,22 +2,18 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { documentStates } from '@dockflow/client/db/document-schema';
-import {
-  abstractNumXml,
-  applyNumberingValue,
-  BUILTIN_LIST_STYLES,
-  levelMarker,
-  MULTILEVEL_GALLERY,
-  normalizeMultilevel,
-  numberDocumentBlocks,
-  outlineNumber,
-  parseAbstractNumXml,
-  promoteDemote,
-  removeListStyle,
-  upsertListStyle,
-} from '@dockflow/client/lib/document/lists';
+import { abstractNumXml } from '@dockflow/client/lib/document/abstract-num-xml';
+import { applyNumberingValue } from '@dockflow/client/lib/document/apply-numbering-value';
+import { levelMarker } from '@dockflow/client/lib/document/level-marker';
+import { BUILTIN_LIST_STYLES, MULTILEVEL_GALLERY } from '@dockflow/client/lib/document/lists';
+import { normalizeMultilevel } from '@dockflow/client/lib/document/normalize-multilevel';
+import { outlineNumber } from '@dockflow/client/lib/document/outline-number';
+import { parseAbstractNumXml } from '@dockflow/client/lib/document/parse-abstract-num-xml';
+import { promoteDemote } from '@dockflow/client/lib/document/promote-demote';
+import { removeListStyle } from '@dockflow/client/lib/document/remove-list-style';
 import { normalizeStyleSets } from '@dockflow/client/lib/document/style-sets/normalize-style-sets';
 import { normalizeCustomStyles } from '@dockflow/client/lib/document/styles';
+import { upsertListStyle } from '@dockflow/client/lib/document/upsert-list-style';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';

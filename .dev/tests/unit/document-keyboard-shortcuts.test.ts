@@ -1,42 +1,42 @@
 import { describe, expect, test } from 'bun:test';
+import { assignShortcut } from '../../../packages/client/src/lib/document/assign-shortcut';
+import { assignShortcutBinding } from '../../../packages/client/src/lib/document/assign-shortcut-binding';
+import { bindingFromKeyboardEvent } from '../../../packages/client/src/lib/document/binding-from-keyboard-event';
+import { commandForBinding } from '../../../packages/client/src/lib/document/command-for-binding';
+import { deserializeAssignments } from '../../../packages/client/src/lib/document/deserialize-assignments';
+import { effectiveBinding } from '../../../packages/client/src/lib/document/effective-binding';
+import { findShortcutConflicts } from '../../../packages/client/src/lib/document/find-shortcut-conflicts';
+import { formatShortcutBinding } from '../../../packages/client/src/lib/document/format-shortcut-binding';
+import { hangingIndentAfter } from '../../../packages/client/src/lib/document/hanging-indent-after';
+import { isShortcutOverridden } from '../../../packages/client/src/lib/document/is-shortcut-overridden';
+import { keyAssignmentsText } from '../../../packages/client/src/lib/document/key-assignments-text';
 import {
-  assignShortcut,
-  assignShortcutBinding,
-  bindingFromKeyboardEvent,
-  commandForBinding,
   DOCUMENT_SHORTCUTS,
-  deserializeAssignments,
-  effectiveBinding,
-  findShortcutConflicts,
-  formatShortcutBinding,
-  hangingIndentAfter,
-  isShortcutOverridden,
-  keyAssignmentsText,
-  keytipsFor,
-  lastEditCycleTarget,
-  lineSpacingForSlug,
-  macBinding,
-  matchShortcut,
-  normalizeBinding,
-  normalizeShortcutBinding,
-  normalizeShortcutOverrides,
-  normalizeShortcutTemplateStore,
-  printKeyAssignments,
-  removeShortcut,
-  removeShortcutBinding,
-  resetAllShortcutBindings,
-  resetShortcutBinding,
-  resetShortcuts,
-  resolveAssignments,
-  ribbonKeytips,
   SHORTCUT_CATEGORIES,
-  searchShortcuts,
-  serializeAssignments,
-  shortcutById,
-  shortcutCatalogue,
-  shortcutConflicts,
-  wordBoundaryOffset,
 } from '../../../packages/client/src/lib/document/keyboard-shortcuts';
+import { keytipsFor } from '../../../packages/client/src/lib/document/keytips-for';
+import { lastEditCycleTarget } from '../../../packages/client/src/lib/document/last-edit-cycle-target';
+import { lineSpacingForSlug } from '../../../packages/client/src/lib/document/line-spacing-for-slug';
+import { macBinding } from '../../../packages/client/src/lib/document/mac-binding';
+import { matchShortcut } from '../../../packages/client/src/lib/document/match-shortcut';
+import { normalizeBinding } from '../../../packages/client/src/lib/document/normalize-binding';
+import { normalizeShortcutBinding } from '../../../packages/client/src/lib/document/normalize-shortcut-binding';
+import { normalizeShortcutOverrides } from '../../../packages/client/src/lib/document/normalize-shortcut-overrides';
+import { normalizeShortcutTemplateStore } from '../../../packages/client/src/lib/document/normalize-shortcut-template-store';
+import { printKeyAssignments } from '../../../packages/client/src/lib/document/print-key-assignments';
+import { removeShortcut } from '../../../packages/client/src/lib/document/remove-shortcut';
+import { removeShortcutBinding } from '../../../packages/client/src/lib/document/remove-shortcut-binding';
+import { resetAllShortcutBindings } from '../../../packages/client/src/lib/document/reset-all-shortcut-bindings';
+import { resetShortcutBinding } from '../../../packages/client/src/lib/document/reset-shortcut-binding';
+import { resetShortcuts } from '../../../packages/client/src/lib/document/reset-shortcuts';
+import { resolveAssignments } from '../../../packages/client/src/lib/document/resolve-assignments';
+import { ribbonKeytips } from '../../../packages/client/src/lib/document/ribbon-keytips';
+import { searchShortcuts } from '../../../packages/client/src/lib/document/search-shortcuts';
+import { serializeAssignments } from '../../../packages/client/src/lib/document/serialize-assignments';
+import { shortcutById } from '../../../packages/client/src/lib/document/shortcut-by-id';
+import { shortcutCatalogue } from '../../../packages/client/src/lib/document/shortcut-catalogue';
+import { shortcutConflicts } from '../../../packages/client/src/lib/document/shortcut-conflicts';
+import { wordBoundaryOffset } from '../../../packages/client/src/lib/document/word-boundary-offset';
 
 describe('catalogue (§19 coverage)', () => {
   test('every section-19 category and key binding present', () => {

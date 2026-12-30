@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  compareSortKeys,
-  sortDateValue,
-  sortIndices,
-  sortNumberValue,
-} from '../../../packages/client/src/lib/document/sort-paragraphs';
+import { compareSortKeys } from '../../../packages/client/src/lib/document/compare-sort-keys';
+import { sortDateValue } from '../../../packages/client/src/lib/document/sort-date-value';
+import { sortIndices } from '../../../packages/client/src/lib/document/sort-indices';
+import { sortNumberValue } from '../../../packages/client/src/lib/document/sort-number-value';
 
 describe('sort paragraphs', () => {
   test('text sort is numeric-aware and diacritics-insensitive', () => {

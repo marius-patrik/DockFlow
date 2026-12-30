@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  altTextFromFilename,
-  compressPlan,
-  cropForAspect,
-  defaultPictureFormat,
-  detectPictureFormat,
-  normalizePictureFormat,
-  pictureCssStyle,
-  resetPictureFormat,
-  resizePicture,
-  validatePictureInsert,
-} from '../../../packages/client/src/lib/document/picture-format';
+import { altTextFromFilename } from '../../../packages/client/src/lib/document/alt-text-from-filename';
+import { compressPlan } from '../../../packages/client/src/lib/document/compress-plan';
+import { cropForAspect } from '../../../packages/client/src/lib/document/crop-for-aspect';
+import { defaultPictureFormat } from '../../../packages/client/src/lib/document/default-picture-format';
+import { detectPictureFormat } from '../../../packages/client/src/lib/document/detect-picture-format';
+import { normalizePictureFormat } from '../../../packages/client/src/lib/document/normalize-picture-format';
+import { pictureCssStyle } from '../../../packages/client/src/lib/document/picture-css-style';
+import { resetPictureFormat } from '../../../packages/client/src/lib/document/reset-picture-format';
+import { resizePicture } from '../../../packages/client/src/lib/document/resize-picture';
+import { validatePictureInsert } from '../../../packages/client/src/lib/document/validate-picture-insert';
 
 const bytes = (...values: number[]) => new Uint8Array(values);
 

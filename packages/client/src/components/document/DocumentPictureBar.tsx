@@ -7,18 +7,18 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { altTextFromFilename } from '@/lib/document/alt-text-from-filename';
+import { cropForAspect } from '@/lib/document/crop-for-aspect';
+import { defaultPictureFormat } from '@/lib/document/default-picture-format';
+import { normalizePictureFormat } from '@/lib/document/normalize-picture-format';
 import {
-  altTextFromFilename,
   COMPRESS_PPI_PRESETS,
   CROP_ASPECT_PRESETS,
-  cropForAspect,
-  defaultPictureFormat,
-  normalizePictureFormat,
   PICTURE_ACCEPT,
   type PictureFormat,
-  resetPictureFormat,
-  resizePicture,
 } from '@/lib/document/picture-format';
+import { resetPictureFormat } from '@/lib/document/reset-picture-format';
+import { resizePicture } from '@/lib/document/resize-picture';
 import { useTRPCClient } from '@/lib/trpc';
 
 /**

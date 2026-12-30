@@ -7,25 +7,25 @@
  * rooms are dropped. Form follows function.
  */
 
-import {
-  type AuthorIdentity,
-  acquireLock,
-  type EditOp,
-  heartbeat,
-  joinPresence,
-  leavePresence,
-  makeAuthor,
-  type PresenceSession,
-  prunePresence,
-  type RangeLock,
-  releaseLock,
-  transformAgainst,
+import { acquireLock } from '@dockflow/client/lib/document/acquire-lock';
+import type {
+  AuthorIdentity,
+  EditOp,
+  PresenceSession,
+  RangeLock,
 } from '@dockflow/client/lib/document/collaboration';
-import {
-  type CollaborationClientMessage,
-  type CollaborationServerMessage,
-  parseCollaborationClientMessage,
+import type {
+  CollaborationClientMessage,
+  CollaborationServerMessage,
 } from '@dockflow/client/lib/document/collaboration-transport';
+import { heartbeat } from '@dockflow/client/lib/document/heartbeat';
+import { joinPresence } from '@dockflow/client/lib/document/join-presence';
+import { leavePresence } from '@dockflow/client/lib/document/leave-presence';
+import { makeAuthor } from '@dockflow/client/lib/document/make-author';
+import { parseCollaborationClientMessage } from '@dockflow/client/lib/document/parse-collaboration-client-message';
+import { prunePresence } from '@dockflow/client/lib/document/prune-presence';
+import { releaseLock } from '@dockflow/client/lib/document/release-lock';
+import { transformAgainst } from '@dockflow/client/lib/document/transform-against';
 
 export interface CollaborationSocketData {
   kind: 'document-collaboration';

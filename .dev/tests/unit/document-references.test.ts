@@ -1,31 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyAutoCaptions,
-  autoCaptionForObject,
-  normalizeAutoCaptionSettings,
-} from '../../../packages/client/src/lib/document/auto-caption';
-import { crossReferenceDisplay } from '../../../packages/client/src/lib/document/links';
-import {
-  analyseReferences,
-  bibliographyEntries,
-  buildAuthorities,
-  buildIndex,
-  captionCrossReferenceTargets,
-  collectAllCrossReferenceTargets,
-  collectCaptions,
-  collectNotes,
-  concordanceMarks,
-  convertNotes,
-  DEFAULT_TOC_OPTIONS,
-  formatBibliographyEntry,
-  formatCitation,
-  normalizeSource,
-  normalizeTocOptions,
-  noteMark,
-  swapNotes,
-  tableOfFigures,
-  tocEntries,
-} from '../../../packages/client/src/lib/document/references';
+import { analyseReferences } from '../../../packages/client/src/lib/document/analyse-references';
+import { bibliographyEntries } from '../../../packages/client/src/lib/document/bibliography-entries';
+import { buildAuthorities } from '../../../packages/client/src/lib/document/build-authorities';
+import { buildIndex } from '../../../packages/client/src/lib/document/build-index';
+import { collectCaptions } from '../../../packages/client/src/lib/document/collect-captions';
+import { collectNotes } from '../../../packages/client/src/lib/document/collect-notes';
+import { concordanceMarks } from '../../../packages/client/src/lib/document/concordance-marks';
+import { convertNotes } from '../../../packages/client/src/lib/document/convert-notes';
+import { formatBibliographyEntry } from '../../../packages/client/src/lib/document/format-bibliography-entry';
+import { formatCitation } from '../../../packages/client/src/lib/document/format-citation';
+import { normalizeSource } from '../../../packages/client/src/lib/document/normalize-source';
+import { normalizeTocOptions } from '../../../packages/client/src/lib/document/normalize-toc-options';
+import { noteMark } from '../../../packages/client/src/lib/document/note-mark';
+import { DEFAULT_TOC_OPTIONS } from '../../../packages/client/src/lib/document/references';
+import { swapNotes } from '../../../packages/client/src/lib/document/swap-notes';
+import { tableOfFigures } from '../../../packages/client/src/lib/document/table-of-figures';
+import { tocEntries } from '../../../packages/client/src/lib/document/toc-entries';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const heading = (level: number, text: string): TiptapNode => ({

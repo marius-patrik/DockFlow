@@ -37,7 +37,7 @@ import {
 } from '@/lib/document';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { DocumentStyle } from '@/lib/document/styles';
-import type { tiptapStatistics } from '@/lib/document/templates';
+import type { tiptapStatistics } from '@/lib/document/tiptap-statistics';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { useTRPCClient } from '@/lib/trpc';

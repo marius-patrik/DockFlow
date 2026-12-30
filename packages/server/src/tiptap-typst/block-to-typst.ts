@@ -1,24 +1,22 @@
-import {
-  arrangeTypst,
-  isDefaultArrange,
-  normalizeObjectArrange,
-} from '@dockflow/client/lib/document/arrange';
-import { chartToText, normalizeChart } from '@dockflow/client/lib/document/chart';
-import { drawingTypst, normalizeDocumentDrawing } from '@dockflow/client/lib/document/draw';
-import { coverTemplate } from '@dockflow/client/lib/document/insert-pages';
+import { arrangeTypst } from '@dockflow/client/lib/document/arrange-typst';
+import { bibliographyEntries } from '@dockflow/client/lib/document/bibliography-entries';
+import { buildAuthorities } from '@dockflow/client/lib/document/build-authorities';
+import { buildIndex } from '@dockflow/client/lib/document/build-index';
+import { chartToText } from '@dockflow/client/lib/document/chart-to-text';
+import { collectAuthorityMarks } from '@dockflow/client/lib/document/collect-authority-marks';
+import { collectCaptions } from '@dockflow/client/lib/document/collect-captions';
+import { collectIndexMarks } from '@dockflow/client/lib/document/collect-index-marks';
+import { coverTemplate } from '@dockflow/client/lib/document/cover-template';
+import { documentNodeText } from '@dockflow/client/lib/document/document-node-text';
+import { drawingTypst } from '@dockflow/client/lib/document/drawing-typst';
 import { normalizeTextObject, textObjectToText } from '@dockflow/client/lib/document/insert-text';
-import { documentNodeText } from '@dockflow/client/lib/document/links';
-import { normalizeParagraphFormat } from '@dockflow/client/lib/document/paragraph-format';
-import {
-  bibliographyEntries,
-  buildAuthorities,
-  buildIndex,
-  collectAuthorityMarks,
-  collectCaptions,
-  collectIndexMarks,
-  normalizeTocOptions,
-} from '@dockflow/client/lib/document/references';
-import { normalizeDocumentShape } from '@dockflow/client/lib/document/shapes';
+import { isDefaultArrange } from '@dockflow/client/lib/document/is-default-arrange';
+import { normalizeChart } from '@dockflow/client/lib/document/normalize-chart';
+import { normalizeDocumentDrawing } from '@dockflow/client/lib/document/normalize-document-drawing';
+import { normalizeDocumentShape } from '@dockflow/client/lib/document/normalize-document-shape';
+import { normalizeObjectArrange } from '@dockflow/client/lib/document/normalize-object-arrange';
+import { normalizeParagraphFormat } from '@dockflow/client/lib/document/normalize-paragraph-format';
+import { normalizeTocOptions } from '@dockflow/client/lib/document/normalize-toc-options';
 import { normalizeSmartArt, smartArtToText } from '@dockflow/client/lib/document/smartart';
 import { normalizeStyleId, typstStyleFunction } from '@dockflow/client/lib/document/styles';
 import type { TiptapNode } from '@dockflow/lib/document-types';

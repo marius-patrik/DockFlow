@@ -15,14 +15,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
@@ -36,20 +28,24 @@ import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-en
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
-import {
-  type Conversation,
-  mirroredMessages,
-  mirrorMessages,
-  partsArray,
-  type StoredMessage,
-  textOfParts,
-  toUIMessages,
-} from './api';
-import { AgentComposer, ContextDestinationPicker, MessageScroll, useAttachments } from './composer';
+import { AgentComposer } from './agent-composer';
+import { ModelPicker } from './agent-view-model-picker';
+import { parseAgentError } from './agent-view-parse-agent-error';
+import type { Conversation, StoredMessage } from './api';
+import { ContextDestinationPicker } from './context-destination-picker';
 import { DraftRestoredNotice } from './draft-restored-notice';
-import { MessageView, TypingIndicator } from './message-view';
+import { GatewayAlert } from './gateway-alert';
+import { MessageScroll } from './message-scroll';
+import { MessageView } from './message-view';
+import { mirrorMessages } from './mirror-messages';
+import { mirroredMessages } from './mirrored-messages';
+import { partsArray } from './parts-array';
 import { SuggestedPrompts } from './suggested-prompts';
+import { textOfParts } from './text-of-parts';
+import { toUIMessages } from './to-ui-messages';
+import { TypingIndicator } from './typing-indicator';
 import { useAgentDraft } from './use-agent-draft';
+import { useAttachments } from './use-attachments';
 
 export interface GatewayModels {
   gateway: 'up' | 'down';
@@ -67,114 +63,9 @@ interface AgentViewProps {
   onBranched?: ((conversation: Conversation) => void) | undefined;
 }
 
-function ModelPicker({
-  model,
-  onModelChange,
-  gateway,
-}: {
-  model: string;
-  onModelChange: (model: string) => void;
-  gateway: GatewayModels | undefined;
-}) {
-  const { t } = useTranslation();
-  const models = gateway?.models ?? [];
-  const [custom, setCustom] = useState(false);
-  const showCustom = custom || (model !== '' && !models.includes(model));
-  const selectValue = showCustom ? '__custom' : model === '' ? '__default' : model;
-  return (
-    <div className="flex min-w-0 items-center gap-1.5">
-      <Select
-        value={selectValue}
-        onValueChange={(value) => {
-          if (value === '__custom') {
-            setCustom(true);
-          } else {
-            setCustom(false);
-            onModelChange(value === '__default' ? '' : String(value));
-          }
-        }}
-      >
-        <SelectTrigger className="h-7 w-44 text-xs" aria-label={t('model')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="__default">Server default</SelectItem>
-          {models.map((entry) => (
-            <SelectItem key={entry} value={entry}>
-              {entry}
-            </SelectItem>
-          ))}
-          <SelectItem value="__custom">{t('customModel')}</SelectItem>
-        </SelectContent>
-      </Select>
-      {showCustom ? (
-        <Input
-          value={model}
-          onChange={(event) => onModelChange(event.target.value)}
-          placeholder="model name"
-          className="h-7 w-40 text-xs"
-          aria-label="Custom model name"
-        />
-      ) : null}
-      {gateway ? (
-        <span
-          role="img"
-          className={`size-2 shrink-0 rounded-full ${gateway.gateway === 'up' ? 'bg-success' : 'bg-destructive'}`}
-          aria-label={gateway.gateway === 'up' ? 'Gateway up' : 'Gateway down'}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-export function GatewayAlert({ gateway }: { gateway: GatewayModels | undefined }) {
-  const { t } = useTranslation();
-  if (!gateway) return null;
-  if (gateway.gateway === 'down') {
-    return (
-      <Alert variant="destructive">
-        <CircleAlert />
-        <AlertTitle>{t('gatewayDown')}</AlertTitle>
-        <AlertDescription>
-          The LiteLLM gateway did not answer. Check that the gateway service is running
-          (dockflow-litellm), that a provider API key is set in the server .env, and that
-          LITELLM_BASE_URL points at the gateway. Assistant and agent conversations still work from
-          the sidebar.
-        </AlertDescription>
-      </Alert>
-    );
-  }
-  if (gateway.models.length === 0) {
-    return (
-      <Alert>
-        <CircleAlert />
-        <AlertTitle>No models configured</AlertTitle>
-        <AlertDescription>
-          The gateway is up but lists no models. Add a model (and its provider API key in the server
-          .env) to the LiteLLM gateway config, or type a model name in the picker below. Assistant
-          and agent conversations still work from the sidebar.
-        </AlertDescription>
-      </Alert>
-    );
-  }
-  return null;
-}
-
-interface AgentErrorState {
+export interface AgentErrorState {
   code?: string | undefined;
   message: string;
-}
-
-function parseAgentError(error: Error): AgentErrorState {
-  try {
-    const parsed = JSON.parse(error.message) as { error?: string | undefined; message?: string };
-    if (parsed && typeof parsed === 'object' && (parsed.error || parsed.message)) {
-      return { code: parsed.error, message: parsed.message ?? parsed.error ?? error.message };
-    }
-  } catch {
-    // Plain error message.
-  }
-  return { message: error.message };
 }
 
 type PendingPersist = { kind: 'append'; userParts: unknown[] } | { kind: 'replace' } | null;

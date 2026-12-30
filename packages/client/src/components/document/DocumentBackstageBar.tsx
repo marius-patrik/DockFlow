@@ -7,56 +7,56 @@ import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { addDocumentVersion } from '@/lib/document/add-document-version';
 import {
-  addDocumentVersion,
   BACKSTAGE_TEMPLATES,
   type CustomProperty,
   type CustomPropertyType,
-  closeDecision,
-  compareVersions,
   DEFAULT_PDF_EXPORT,
   type DocumentProperties,
   type DocumentTemplate,
   type DocumentVersion,
-  documentStatistics,
-  editingAllowed,
   type FinalState,
   type InspectionFinding,
-  inspectDocument,
-  normalizeDocumentProperties,
-  normalizeRecentDocuments,
-  normalizeRecoverySnapshots,
-  normalizeTemplatePreviewSize,
-  normalizeTextEncoding,
   OPEN_MODES,
   type OpenMode,
   type PdfExportOptions,
   PROPERTY_FIELDS,
-  pushRecentDocument,
   type RecentDocument,
   type RecoverySnapshot,
-  recoveryNeeded,
-  registerUserTemplate,
-  removeCustomProperty,
-  removePersonalInformation,
-  removeRecentDocument,
-  searchCommands,
-  searchTemplates,
   TEMPLATE_PREVIEW_SIZES,
   TEXT_ENCODINGS,
   type TellMeCommand,
   type TemplatePreviewSize,
-  templateCategories,
-  templatePreviewLines,
-  templateStarterContent,
-  toggleMarkFinal,
-  togglePinRecent,
-  upsertCustomProperty,
-  upsertRecoverySnapshot,
-  validateCustomProperty,
-  validatePdfExportOptions,
-  versionById,
 } from '@/lib/document/backstage';
+import { closeDecision } from '@/lib/document/close-decision';
+import { compareVersions } from '@/lib/document/compare-versions';
+import { documentStatistics } from '@/lib/document/document-statistics';
+import { editingAllowed } from '@/lib/document/editing-allowed';
+import { inspectDocument } from '@/lib/document/inspect-document';
+import { normalizeDocumentProperties } from '@/lib/document/normalize-document-properties';
+import { normalizeRecentDocuments } from '@/lib/document/normalize-recent-documents';
+import { normalizeRecoverySnapshots } from '@/lib/document/normalize-recovery-snapshots';
+import { normalizeTemplatePreviewSize } from '@/lib/document/normalize-template-preview-size';
+import { normalizeTextEncoding } from '@/lib/document/normalize-text-encoding';
+import { pushRecentDocument } from '@/lib/document/push-recent-document';
+import { recoveryNeeded } from '@/lib/document/recovery-needed';
+import { registerUserTemplate } from '@/lib/document/register-user-template';
+import { removeCustomProperty } from '@/lib/document/remove-custom-property';
+import { removePersonalInformation } from '@/lib/document/remove-personal-information';
+import { removeRecentDocument } from '@/lib/document/remove-recent-document';
+import { searchCommands } from '@/lib/document/search-commands';
+import { searchTemplates } from '@/lib/document/search-templates';
+import { templateCategories } from '@/lib/document/template-categories';
+import { templatePreviewLines } from '@/lib/document/template-preview-lines';
+import { templateStarterContent } from '@/lib/document/template-starter-content';
+import { toggleMarkFinal } from '@/lib/document/toggle-mark-final';
+import { togglePinRecent } from '@/lib/document/toggle-pin-recent';
+import { upsertCustomProperty } from '@/lib/document/upsert-custom-property';
+import { upsertRecoverySnapshot } from '@/lib/document/upsert-recovery-snapshot';
+import { validateCustomProperty } from '@/lib/document/validate-custom-property';
+import { validatePdfExportOptions } from '@/lib/document/validate-pdf-export-options';
+import { versionById } from '@/lib/document/version-by-id';
 
 const KEYS = {
   recent: 'dockflow-document-backstage-recent',

@@ -7,25 +7,23 @@
  * Contract: .agents/notes/requirements/document-symbols.md.
  */
 
-export type { EquationPreset } from './symbols/part-01';
 /** Split into declaration parts under ./symbols/ so no single file is a god-file. */
+export { assignSymbolAutoCorrect } from './symbols/assign-symbol-auto-correct';
+export type { InkStroke } from './symbols/equation-and-ink';
+export { EQUATION_GALLERY } from './symbols/equation-and-ink';
+export { equationPreview } from './symbols/equation-preview';
+export { equationTypst } from './symbols/equation-typst';
+export { normalizeEquation } from './symbols/normalize-equation';
+export { normalizeRecentSymbols } from './symbols/normalize-recent-symbols';
+export { pushRecentSymbol } from './symbols/push-recent-symbol';
+export { recognizeInkEquation } from './symbols/recognize-ink-equation';
+export { searchEmoji } from './symbols/search-emoji';
+export { searchSymbols } from './symbols/search-symbols';
+export { symbolCatalogue } from './symbols/symbol-catalogue';
+export type { EquationPreset } from './symbols/symbol-model';
 export {
-  assignSymbolAutoCorrect,
   EMOJI_CATEGORIES,
-  normalizeEquation,
-  normalizeRecentSymbols,
-  pushRecentSymbol,
   SPECIAL_CHARACTERS,
   SYMBOL_FONTS,
   SYMBOL_SUBSETS,
-  searchEmoji,
-  searchSymbols,
-  symbolCatalogue,
-} from './symbols/part-01';
-export type { InkStroke } from './symbols/part-02';
-export {
-  EQUATION_GALLERY,
-  equationPreview,
-  equationTypst,
-  recognizeInkEquation,
-} from './symbols/part-02';
+} from './symbols/symbol-model';

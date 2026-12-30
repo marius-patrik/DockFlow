@@ -17,7 +17,9 @@ import { useContextActions } from '@/lib/context-target';
 import { runOmnibarSubmitBridge, useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import type { GatewayModels } from './agent-view';
-import { type AcpAgent, type Conversation, conversationTitle, saveMirror } from './api';
+import type { AcpAgent, Conversation } from './api';
+import { conversationTitle } from './conversation-title';
+import { saveMirror } from './save-mirror';
 
 export interface AgentContributionsParams {
   agents: AcpAgent[];

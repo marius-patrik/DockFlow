@@ -10,16 +10,14 @@ import {
   pageBackgroundCss,
   pageBorderCss,
 } from '@/lib/document/design';
-import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
-import { resolveLayout } from '@/lib/document/layout';
-import {
-  type immersiveTransform,
-  type outlineEntries,
-  rulerTicks,
-  type statusStats,
-  VIEW_MODES,
-  type ViewSettings,
-} from '@/lib/document/view';
+import { headerFooterConfig } from '@/lib/document/header-footer-config';
+import type { immersiveTransform } from '@/lib/document/immersive-transform';
+import type { outlineEntries } from '@/lib/document/outline-entries';
+import { resolveHeaderFooter } from '@/lib/document/resolve-header-footer';
+import { resolveLayout } from '@/lib/document/resolve-layout';
+import { rulerTicks } from '@/lib/document/ruler-ticks';
+import type { statusStats } from '@/lib/document/status-stats';
+import { VIEW_MODES, type ViewSettings } from '@/lib/document/view';
 import { clampZoom, PAPER_WIDTH_CM } from './wysiwyg-extensions';
 
 interface WysiwygEditorPageProps {

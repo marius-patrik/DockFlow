@@ -5,19 +5,19 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { applyCoverProperties } from '@/lib/document/apply-cover-properties';
+import { blankPageBlocks } from '@/lib/document/blank-page-blocks';
+import { buildCoverPage } from '@/lib/document/build-cover-page';
+import { coverPageRange } from '@/lib/document/cover-page-range';
+import { coverPropertiesFromBlocks } from '@/lib/document/cover-properties-from-blocks';
 import {
-  applyCoverProperties,
-  blankPageBlocks,
-  buildCoverPage,
   COVER_TEMPLATES,
   type CoverBlock,
   type CoverProperties,
   type CoverTemplateId,
-  coverPageRange,
-  coverPropertiesFromBlocks,
-  normalizeCoverProperties,
-  removeCoverPage,
 } from '@/lib/document/insert-pages';
+import { normalizeCoverProperties } from '@/lib/document/normalize-cover-properties';
+import { removeCoverPage } from '@/lib/document/remove-cover-page';
 
 /**
  * Transient Insert bar (find/editing-bar pattern, no in-panel toolbar):

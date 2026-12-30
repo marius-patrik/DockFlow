@@ -5,13 +5,11 @@ import { type Editor, Extension } from '@tiptap/react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  type AutoCorrectOptions,
-  autoCorrectText,
-  autoFormatBlock,
-  formattingSignature,
-  normalizeAutoCorrectOptions,
-} from '@/lib/document/autocorrect';
+import { autoCorrectText } from '@/lib/document/auto-correct-text';
+import { autoFormatBlock } from '@/lib/document/auto-format-block';
+import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
+import { formattingSignature } from '@/lib/document/formatting-signature';
+import { normalizeAutoCorrectOptions } from '@/lib/document/normalize-auto-correct-options';
 
 /**
  * Editor-side Editing helpers (parity §2): selection highlights
