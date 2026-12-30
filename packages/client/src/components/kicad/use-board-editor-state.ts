@@ -26,6 +26,8 @@ import {
 } from '@/lib/kicad/customisation';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { fabricationBundle } from '@/lib/kicad/manufacturing';
+import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
+import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
 import type { CornerMode, RouterMode, ViaSize, ViaType } from '@/lib/kicad/routing';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -196,10 +198,36 @@ export function useBoardEditorState({
     setSelected(null);
   }, [patch, selected]);
 
-  const exportFile = useCallback(
-    () => downloadBoardFiles([{ filename: 'board.kicad_pcb', content: serializeBoard(board) }]),
-    [board],
-  );
+  // Refill-on-export hook: fresh zone fill (policy permitting) is
+  // merged into the board and used for the export; a refill failure
+  // aborts the export instead of writing stale copper.
+  const boardForExport = useCallback(async (): Promise<Board | null> => {
+    try {
+      const result = await refillZonesForHook(board, 'export', readZoneRefillPolicy(), (input) =>
+        refillZonesMutation.mutateAsync({ board: input as never }),
+      );
+      if (result.refilled) {
+        onChange(result.board);
+        setAnnouncement(`${result.reports.length} zone layer(s) refilled before export`);
+      }
+      return result.board;
+    } catch (error) {
+      setAnnouncement(
+        `Export aborted: zone refill failed (${error instanceof Error ? error.message : 'unknown error'})`,
+      );
+      return null;
+    }
+  }, [board, onChange, refillZonesMutation]);
+  const exportFile = useCallback(async () => {
+    const exportBoard = await boardForExport();
+    if (exportBoard) {
+      downloadBoardFiles([{ filename: 'board.kicad_pcb', content: serializeBoard(exportBoard) }]);
+    }
+  }, [boardForExport]);
+  const exportFabrication = useCallback(async () => {
+    const exportBoard = await boardForExport();
+    if (exportBoard) downloadBoardFiles(fabricationBundle(exportBoard));
+  }, [boardForExport]);
   const downloadFiles = downloadBoardFiles;
   const runBoardCommand = useCallback(
     (id: string) => {
@@ -243,13 +271,13 @@ export function useBoardEditorState({
           fileRef.current?.click();
           break;
         case 'kicad.pcb.export':
-          exportFile();
+          void exportFile();
           break;
         case 'kicad.pcb.drc':
           downloadFiles([{ filename: 'drc-report.html', content: drcReport(drc, 'html') }]);
           break;
         case 'kicad.pcb.fabrication':
-          downloadFiles(fabricationBundle(board));
+          void exportFabrication();
           break;
         default:
           break;
@@ -259,6 +287,7 @@ export function useBoardEditorState({
       board,
       deleteSelected,
       drc,
+      exportFabrication,
       exportFile,
       flipSelected,
       patch,
@@ -403,6 +432,7 @@ export function useBoardEditorState({
     flipSelected,
     deleteSelected,
     exportFile,
+    exportFabrication,
     downloadFiles,
     runBoardCommand,
   };

@@ -12,9 +12,9 @@ import { workspaces } from './workspace-schema';
  * null from the row owner's personal workspace, explicit values are
  * preserved), so no writer — current, previous version, backup
  * restore, panel SQL — can produce a null. The serving host reported
- * zero nulls across all 26 workspace tables, so contract tables now
+ * zero nulls across all 27 workspace tables, so contract tables now
  * carry the literal `SET NOT NULL` (migration
- * `0032_workspace_id_not_null`); the validated CHECKs that guarded
+ * `0033_workspace_id_not_null`); the validated CHECKs that guarded
  * the interim are dropped in the same migration, after NOT NULL is
  * in force, so the invariant never has a gap.
  *

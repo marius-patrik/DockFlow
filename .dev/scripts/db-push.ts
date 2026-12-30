@@ -118,15 +118,15 @@ if (import.meta.main) {
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
       // Tenant-table RLS policies (rows 9/47) converge on the push
-      // path too: drizzle-kit does not model them, migration 0033
+      // path too: drizzle-kit does not model them, migration 0034
       // carries the same SQL for production. Idempotent.
       const { TENANT_RLS_SQL } = await import('../../packages/server/src/db/tenant-rls-sql');
-      // Audit/outbox member-or-system policies (migration 0034)
+      // Audit/outbox member-or-system policies (migration 0035)
       // converge the same way; idempotent.
       const { AUDIT_OUTBOX_RLS_SQL } = await import(
         '../../packages/server/src/db/audit-outbox-rls-sql'
       );
-      // Share-path policies (migration 0035: CAD collaboration
+      // Share-path policies (migration 0036: CAD collaboration
       // guest/member) converge the same way; idempotent. The
       // SECURITY DEFINER share helpers ride RLS_HELPERS_SQL above.
       const { SHARE_RLS_SQL } = await import('../../packages/server/src/db/share-rls-sql');

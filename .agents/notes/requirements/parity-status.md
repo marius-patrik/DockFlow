@@ -10,7 +10,7 @@ BACKLOG reference, not the current queue. Counts measured 2026-12-29.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
   checklists in `.agents/notes/requirements/` — parity means every box checked + verified.
   Document content controls (§11) live 2026-12-28: 10 kinds, properties, design mode, XML mapping pane, protection plugin (legacy form-field live verification pending; `.agents/notes/requirements/document-content-controls.md`).
-- DB programme (the actual database, not the editor): `.agents/notes/requirements/database.md` (191 items, 33 checked / 158 open measured 2026-12-29;
+- DB programme (the actual database, not the editor): `.agents/notes/requirements/database.md` (191 items, 93 checked / 98 open measured 2026-12-30;
   DB wiring BACKLOG after TODO zero — foundations for workspaces/
   migrations/backup/audit/outbox/blobs landed, wiring + verification open).
   KiCad PCB designer parity likewise: `.agents/notes/requirements/kicad.md` (533 items, 457 checked / 76 open),

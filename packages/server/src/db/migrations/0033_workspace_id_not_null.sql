@@ -1,9 +1,9 @@
--- contract: workspace_id SET NOT NULL flip on the 24 contract tables (row 21).
+-- contract: workspace_id SET NOT NULL flip on the 25 contract tables (row 21).
 -- The previous app version keeps writing safely: DEFAULT NULL plus the
 -- stamp trigger (migration 0019) resolve an omitted/null workspace_id to
 -- the row owner's personal workspace before NOT NULL is checked, and
 -- explicit workspace values are preserved. The serving host reported
--- zero null workspace_id rows across all 26 workspace tables (24
+-- zero null workspace_id rows across all 27 workspace tables (25
 -- contract + audit/outbox, which stay nullable by design: system actors
 -- have no workspace). This migration re-runs the idempotent backfill,
 -- asserts every contract table is null-free before altering anything
@@ -55,6 +55,7 @@ update ssh_hosts set workspace_id = w.id from workspaces w where w.owner_id = ss
 update layouts set workspace_id = w.id from workspaces w where w.owner_id = layouts.user_id and w.kind = 'personal' and w.deleted_at is null and layouts.workspace_id is null;
 update nodes set workspace_id = w.id from workspaces w where w.owner_id = nodes.owner_id and w.kind = 'personal' and w.deleted_at is null and nodes.workspace_id is null;
 update search_chunks set workspace_id = w.id from workspaces w where w.owner_id = search_chunks.user_id and w.kind = 'personal' and w.deleted_at is null and search_chunks.workspace_id is null;
+update db_export_schedules set workspace_id = w.id from workspaces w where w.owner_id = db_export_schedules.user_id and w.kind = 'personal' and w.deleted_at is null and db_export_schedules.workspace_id is null;
 update audit_events set workspace_id = w.id from workspaces w where w.owner_id = audit_events.user_id and w.kind = 'personal' and w.deleted_at is null and audit_events.workspace_id is null;
 update outbox_events set workspace_id = w.id from workspaces w where w.owner_id = outbox_events.user_id and w.kind = 'personal' and w.deleted_at is null and outbox_events.workspace_id is null;
 update chat_messages set workspace_id = p.workspace_id from conversations p where p.id = chat_messages.conversation_id and p.workspace_id is not null and chat_messages.workspace_id is null;
@@ -94,6 +95,7 @@ DO $$ BEGIN IF EXISTS (SELECT 1 FROM "ssh_hosts" WHERE "workspace_id" IS NULL) T
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM "layouts" WHERE "workspace_id" IS NULL) THEN RAISE EXCEPTION 'workspace_id NOT NULL flip refused: null rows in layouts'; END IF; END $$;--> statement-breakpoint
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM "nodes" WHERE "workspace_id" IS NULL) THEN RAISE EXCEPTION 'workspace_id NOT NULL flip refused: null rows in nodes'; END IF; END $$;--> statement-breakpoint
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM "search_chunks" WHERE "workspace_id" IS NULL) THEN RAISE EXCEPTION 'workspace_id NOT NULL flip refused: null rows in search_chunks'; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM "db_export_schedules" WHERE "workspace_id" IS NULL) THEN RAISE EXCEPTION 'workspace_id NOT NULL flip refused: null rows in db_export_schedules'; END IF; END $$;--> statement-breakpoint
 ALTER TABLE "diagrams" ALTER COLUMN "workspace_id" SET DEFAULT null;--> statement-breakpoint
 ALTER TABLE "diagrams" ALTER COLUMN "workspace_id" SET NOT NULL;--> statement-breakpoint
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'diagrams_workspace_id_not_null' AND conrelid = '"diagrams"'::regclass AND contype = 'c') THEN ALTER TABLE "diagrams" DROP CONSTRAINT "diagrams_workspace_id_not_null"; END IF; END $$;--> statement-breakpoint
@@ -166,5 +168,8 @@ DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'nodes_worksp
 ALTER TABLE "search_chunks" ALTER COLUMN "workspace_id" SET DEFAULT null;--> statement-breakpoint
 ALTER TABLE "search_chunks" ALTER COLUMN "workspace_id" SET NOT NULL;--> statement-breakpoint
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'search_chunks_workspace_id_not_null' AND conrelid = '"search_chunks"'::regclass AND contype = 'c') THEN ALTER TABLE "search_chunks" DROP CONSTRAINT "search_chunks_workspace_id_not_null"; END IF; END $$;--> statement-breakpoint
+ALTER TABLE "db_export_schedules" ALTER COLUMN "workspace_id" SET DEFAULT null;--> statement-breakpoint
+ALTER TABLE "db_export_schedules" ALTER COLUMN "workspace_id" SET NOT NULL;--> statement-breakpoint
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'db_export_schedules_workspace_id_not_null' AND conrelid = '"db_export_schedules"'::regclass AND contype = 'c') THEN ALTER TABLE "db_export_schedules" DROP CONSTRAINT "db_export_schedules_workspace_id_not_null"; END IF; END $$;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "nodes_trashed_owner_deleted_idx" ON "nodes" USING btree ("owner_id","deleted_at") WHERE "nodes"."deleted_at" is not null;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "nodes_trash_purge_idx" ON "nodes" USING btree ("deleted_at","id") WHERE "nodes"."deleted_at" is not null;

@@ -23,8 +23,8 @@ import { tsStructure } from '../../scripts/ts-structure';
  * DB slice 5 contract phase (PLAN row 21, issue #322): the stamp
  * trigger fills a null `workspace_id` from the row owner's personal
  * workspace on every workspace-owned table, contract tables carry a
- * literal `SET NOT NULL` + `DEFAULT NULL` (migration 0032, gated on
- * the serving host reporting zero nulls across all 26 workspace
+ * literal `SET NOT NULL` + `DEFAULT NULL` (migration 0033, gated on
+ * the serving host reporting zero nulls across all 27 workspace
  * tables), and the backfill job reports convergence. Cross-tenant behaviour (each row stamps
  * its own owner's workspace, explicit shared workspaces preserved,
  * system audit rows stay null) is exercised against real Postgres in
@@ -80,7 +80,7 @@ describe('workspace_id stamp trigger (row 21)', () => {
           `for each row execute function dockflow_private.stamp_workspace_id('${ownerColumn}')`,
       );
     }
-    expect(WORKSPACE_BACKFILL_TABLES).toHaveLength(26);
+    expect(WORKSPACE_BACKFILL_TABLES).toHaveLength(27);
   });
 
   test('stamp only fills nulls, from the row owner personal workspace', () => {
@@ -94,7 +94,7 @@ describe('workspace_id stamp trigger (row 21)', () => {
 
 describe('workspace_id NOT NULL contract (row 21)', () => {
   test('contract tables are the registry minus audit/outbox', () => {
-    expect(WORKSPACE_CONTRACT_TABLES).toHaveLength(24);
+    expect(WORKSPACE_CONTRACT_TABLES).toHaveLength(25);
     const names = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table);
     expect(names).toEqual(
       WORKSPACE_BACKFILL_TABLES.map(({ table }) => table).filter(
@@ -149,14 +149,24 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
     );
     // Owner stamp segment first, owner backfill second, then exactly
     // the ADD + VALIDATE pair per contract table, in registry order.
-    expect(segments[0]?.body).toBe(WORKSPACE_OWNER_STAMP_SQL.trim());
-    expect(segments[1]?.body).toBe(WORKSPACE_OWNER_BACKFILL_SQL.trim());
+    // db_export_schedules is created in 0032, after this migration;
+    // its stamp trigger ships in 0032 and its flip in 0033, so the
+    // verbatim builders are scoped to the tables existing here.
+    const preExport = (sql: string) =>
+      sql
+        .split('\n')
+        .filter((line) => !line.includes('db_export_schedules'))
+        .join('\n');
+    expect(segments[0]?.body).toBe(preExport(WORKSPACE_OWNER_STAMP_SQL).trim());
+    expect(segments[1]?.body).toBe(preExport(WORKSPACE_OWNER_BACKFILL_SQL).trim());
     expect(segments.slice(2).map((segment) => segment.body)).toEqual(
-      WORKSPACE_CONTRACT_TABLES.flatMap(({ table }) => [
-        `ALTER TABLE "${table}" ADD CONSTRAINT "${table}_workspace_id_not_null" ` +
-          `CHECK ("${table}"."workspace_id" is not null) NOT VALID;`,
-        `ALTER TABLE "${table}" VALIDATE CONSTRAINT "${table}_workspace_id_not_null";`,
-      ]),
+      WORKSPACE_CONTRACT_TABLES.filter(({ table }) => table !== 'db_export_schedules').flatMap(
+        ({ table }) => [
+          `ALTER TABLE "${table}" ADD CONSTRAINT "${table}_workspace_id_not_null" ` +
+            `CHECK ("${table}"."workspace_id" is not null) NOT VALID;`,
+          `ALTER TABLE "${table}" VALIDATE CONSTRAINT "${table}_workspace_id_not_null";`,
+        ],
+      ),
     );
   });
 
@@ -249,9 +259,9 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     }
   });
 
-  test('migration 0032 backfills, asserts zero nulls, then flips', () => {
+  test('migration 0033 backfills, asserts zero nulls, then flips', () => {
     const flip = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0032_workspace_id_not_null.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0033_workspace_id_not_null.sql'),
       'utf8',
     );
     expect(flip).toContain('-- contract:');
@@ -349,8 +359,15 @@ describe('parent-derived workspace_id expand (row 9)', () => {
       'user_active_host_workspace_idx',
       'video_playlist_items_workspace_idx',
     ]);
-    expect(segments[15]?.body).toBe(WORKSPACE_STAMP_SQL.trim());
-    expect(segments[16]?.body).toBe(WORKSPACE_BACKFILL_SQL.trim());
+    // db_export_schedules (0032) postdates this migration; scope the
+    // verbatim builders to the tables existing here.
+    const preExport = (sql: string) =>
+      sql
+        .split('\n')
+        .filter((line) => !line.includes('db_export_schedules'))
+        .join('\n');
+    expect(segments[15]?.body).toBe(preExport(WORKSPACE_STAMP_SQL).trim());
+    expect(segments[16]?.body).toBe(preExport(WORKSPACE_BACKFILL_SQL).trim());
     expect(segments[17]?.comments[0]).toBe(
       '-- RLS enforcement refresh: re-apply the canonical enforcement SQL',
     );
@@ -468,7 +485,7 @@ describe('workspace_id registry classification (row 49)', () => {
     for (const { table } of WORKSPACE_BACKFILL_TABLES) classified.set(table, false);
     // Parent-derived children (row 9 expand) backfill from their parent.
     for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) classified.set(table, false);
-    // Contract tables flipped to literal NOT NULL (migration 0032).
+    // Contract tables flipped to literal NOT NULL (migration 0033).
     for (const { table } of WORKSPACE_CONTRACT_TABLES) classified.set(table, true);
     classified.set('audit_events', false);
     classified.set('outbox_events', false);
@@ -476,6 +493,10 @@ describe('workspace_id registry classification (row 49)', () => {
     // an unbound token carries null workspace_id + null role.
     classified.set('mcp_tokens', false);
     for (const table of alreadyNotNull) classified.set(table, true);
+    // Optional-binding tables: workspace_id is a nullable restriction
+    // the owner chose (mcp_tokens null = account-wide token), never a
+    // tenant stamp — backfilling it would silently bind every token.
+    for (const table of ['mcp_tokens']) classified.set(table, false);
 
     const seen = new Map<string, boolean>();
     for (const value of Object.values(schema)) {

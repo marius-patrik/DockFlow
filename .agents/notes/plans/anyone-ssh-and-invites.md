@@ -41,10 +41,23 @@ Status: implementing (PLAN rows 25 + 61, issue #275). Requirements:
   `-o GlobalKnownHostsFile=/dev/null`, plus the existing BatchMode /
   ConnectTimeout / accept-new defaults. The server account's
   `~/.ssh` is never read for another account's connection.
-- Spawn environment strips `SSH_AUTH_SOCK`/`SSH_AGENT_PID`
-  (`sshSpawnEnv`) at every ssh spawn site, so the server agent is
-  never offered. A user who wants an agent sets `IdentityAgent` in
-  their own config — their choice, their agent.
+- Spawn environment is an allowlist (`sshSpawnEnv`: PATH/locale/
+  proxy only, never server secrets) and strips
+  `SSH_AUTH_SOCK`/`SSH_AGENT_PID` at every ssh spawn site, so the
+  server agent is never offered. A user who wants an agent sets
+  `IdentityAgent` to a socket inside their own account home.
+- The account config describes reaching the account's hosts; it
+  never acts on the server. Validation on write and again at spawn
+  (`validateSshConfigText`, first-value safety `-o` options in
+  `sshArgs`) refuses directives that execute/load/bind/send on the
+  server (`ProxyCommand`, `LocalCommand`, `KnownHostsCommand`,
+  `Match exec`, PKCS11/security-key providers, `SendEnv`, config
+  port forwards, X11 forwarding, GSSAPI/hostbased auth, `Include`)
+  and clamps config paths (`IdentityFile`, `CertificateFile`,
+  `IdentityAgent`, `ControlPath`, known-hosts files) inside the
+  account tree, symlink-resolved. `ProxyJump` stays — an SSH hop,
+  not a server command. Host alias/hostname/username/proxy-jump
+  values are validated so they never parse as ssh options.
 - `identityFile` resolves inside the owner's `keys/` directory only
   (bare name or path within it). Create/update reject anything that
   escapes with a named error; `sshArgs` throws the same error for a

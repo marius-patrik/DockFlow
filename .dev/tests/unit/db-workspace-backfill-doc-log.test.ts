@@ -95,7 +95,14 @@ describe('workspace_id expand (row 27)', () => {
       [...body.matchAll(/CREATE TABLE "([^"]+)"/g)].map((match) => match[1]),
     );
     expect(created).toEqual(['doc_updates', 'doc_versions']);
-    expect(segments.at(-2)).toBe(WORKSPACE_OWNER_BACKFILL_SQL.trim());
+    // db_export_schedules (0032) postdates this migration; scope the
+    // verbatim builder to the tables existing here.
+    const preExport = (sql: string) =>
+      sql
+        .split('\n')
+        .filter((line) => !line.includes('db_export_schedules'))
+        .join('\n');
+    expect(segments.at(-2)).toBe(preExport(WORKSPACE_OWNER_BACKFILL_SQL).trim());
     // 0016 carries the guards for the tables that existed then; the
     // doc_snapshots guard arrived with its table in 0028.
     const triggers = (sql: string) =>

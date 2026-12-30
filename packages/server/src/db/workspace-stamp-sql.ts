@@ -45,7 +45,7 @@ import {
  * database predating the child columns cannot create their
  * triggers), idempotent like the backfill SQL.
  * With the trigger live, contract tables carry a literal
- * `SET NOT NULL` + `DEFAULT NULL` (migration 0032): an omitted
+ * `SET NOT NULL` + `DEFAULT NULL` (migration 0033): an omitted
  * `workspace_id` defaults to null, this trigger stamps it, and only
  * then does NOT NULL check the row.
  */

@@ -240,19 +240,27 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
   ),
   F(
     'cineon',
-    ['cin', 'dpx'],
-    'Cineon/DPX',
-    'unsupported',
-    'unsupported',
-    'Film-scan formats not implemented.',
+    ['cin'],
+    'Kodak Cineon',
+    'partial',
+    'partial',
+    'Grey, printing-density RGB (linearised, black 95 / white 685) and Rec.709 RGB(A) read server-side at 8/10/12/16-bit, pixel/line/channel interleave, tight and cell packing, both byte orders; >8-bit and density sources land as a float master. Write server-side from the float composite: printing-density RGB (premultiplied over black, no alpha in that form) or Rec.709 RGB(A), 8/10/12/16-bit configurable, 32-bit cell packing.',
+  ),
+  F(
+    'dpx',
+    ['dpx'],
+    'DPX',
+    'partial',
+    'partial',
+    'SMPTE ST 268 read server-side: 1/8/10/12/16-bit integer and 16/32/64-bit float, packed/filled/RLE, RGB(A)/ABGR/BGR-family, grey and YCbCr (4:4:4/4:2:2/4:2:0) descriptors, multi-element combine, printing-density/log/linear/sRGB/BT.709/BT.2020/PQ/HLG transfer decoding and primaries conversion to linear sRGB; >8-bit, density, linear and HDR sources land as a float master. ADX, ICtCp and composite/depth/user descriptors remain. Write server-side from the float composite: RGB(A) at 8/10/12/16-bit integer (filled method A at 10/12) or 32-bit float, printing-density/sRGB/BT.709/linear transfer configurable.',
   ),
   F(
     'jp2',
     ['jp2', 'j2k'],
     'JPEG 2000',
-    'unsupported',
-    'unsupported',
-    'No codec in the current stack.',
+    'partial',
+    'partial',
+    'JP2 container and raw J2K codestream read server-side via ffmpeg (jpeg2000 decoder) to a verified 16-bit intermediate, so grey/RGB(A) sources up to 16-bit land as a 16-bit float master; missing ffmpeg fails plainly. Write server-side from the float composite via ffmpeg/libopenjpeg: JP2 or J2K, RGB(A) at 8/16-bit (16-bit for 16/32-bit documents), reversible lossless by default or irreversible lossy at a configurable compression ratio, alpha configurable (premultiplied over black without it). JPX/JPM containers, CMYK/YCC authoring, >16-bit samples and ICC/profile authoring remain.',
   ),
   F(
     'raw',
@@ -290,9 +298,9 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
     'pcx',
     ['pcx'],
     'PCX',
-    'partial',
-    'status-only',
-    'Detected + header parsed; pixel decode pending.',
+    'full',
+    'full',
+    'Raw + RLE scanlines read server-side: monochrome, 16-colour planar, indexed (header and 256-colour trailer palettes), greyscale, RGB and RGBA planes at 1/2/4/8 bits per plane. Write server-side: 8-bit RGB/RGBA planes, RLE configurable.',
   ),
   F(
     'pnm',
@@ -304,13 +312,20 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
   ),
   F(
     'sgi',
-    ['sgi', 'rgb'],
+    ['sgi', 'rgb', 'rgba', 'bw'],
     'SGI RGB',
-    'status-only',
-    'unsupported',
-    'Detected; RLE decode pending.',
+    'partial',
+    'partial',
+    'Verbatim + RLE read server-side at 8/16-bit, grey/grey+alpha/RGB/RGBA; 16-bit lands as a float master. Write server-side from the float composite: RGB/RGBA at 8/16-bit (16-bit for 16/32-bit documents), RLE configurable. Colour-map modes remain.',
   ),
-  F('iff', ['iff', 'lbm'], 'IFF ILBM', 'status-only', 'unsupported', 'Detected; decode pending.'),
+  F(
+    'iff',
+    ['iff', 'lbm', 'ilbm'],
+    'IFF ILBM',
+    'partial',
+    'partial',
+    'ILBM/PBM/ACBM read server-side: planar/chunky indexed, ByteRun1, mask plane and transparent-colour masking, Extra Half-Brite, HAM6/HAM8 and 24/32-plane direct colour. Write server-side: 24/32-plane direct-colour ILBM, ByteRun1 configurable. RGB8/RGBN/DEEP forms remain.',
+  ),
   F('wbmp', ['wbmp'], 'WBMP', 'full', 'full', '1-bit wireless bitmap codec in this slice.'),
   F(
     'dicom',
@@ -466,9 +481,24 @@ export function detectFormat(bytes: Uint8Array): string | null {
     ascii(0, 'P7')
   )
     return 'pnm';
+  if (has(0, [0x00, 0x00, 0x00, 0x0c, 0x6a, 0x50, 0x20, 0x20, 0x0d, 0x0a, 0x87, 0x0a]))
+    return 'jp2';
+  if (has(0, [0xff, 0x4f, 0xff, 0x51])) return 'jp2'; // raw J2K codestream
+  if (has(0, [0x80, 0x2a, 0x5f, 0xd7]) || has(0, [0xd7, 0x5f, 0x2a, 0x80])) return 'cineon';
+  if (ascii(0, 'SDPX') || ascii(0, 'XPDS')) return 'dpx';
   if (has(0, [0x0a]) && [0, 2, 3, 5].includes(bytes[1] ?? 0)) return 'pcx';
   if (has(0, [0x01, 0xda])) return 'sgi';
-  if (ascii(0, 'FORM')) return 'iff';
+  if (
+    ascii(0, 'FORM') &&
+    (ascii(8, 'ILBM') ||
+      ascii(8, 'PBM ') ||
+      ascii(8, 'ACBM') ||
+      ascii(8, 'RGB8') ||
+      ascii(8, 'RGBN') ||
+      ascii(8, 'DEEP') ||
+      ascii(8, 'TVPP'))
+  )
+    return 'iff';
   if (ascii(128, 'DICM')) return 'dicom';
   if (ascii(0, 'SIMPLE  =')) return 'fits';
   if (has(0, [0x76, 0x2f, 0x31, 0x01])) return 'exr';

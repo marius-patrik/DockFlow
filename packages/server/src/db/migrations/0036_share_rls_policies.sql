@@ -4,7 +4,7 @@
 -- __collab__ row) and guests presenting a live share link
 -- (app.share_token_hash GUC, hash only) stack permissive SELECT/
 -- UPDATE/INSERT policies beside cad_designs_tenant_member_all
--- (migration 0033). Update/insert pin user_id/workspace_id to the
+-- (migration 0034). Update/insert pin user_id/workspace_id to the
 -- stored row/design owner, guests read design+collab rows only,
 -- no share DELETE, app.workspace_id pin honoured, unset principal
 -- and token fail closed. Document collaboration persists no
@@ -41,7 +41,7 @@ $$;
 
 grant execute on function dockflow_private.has_workspace_role(uuid, text, text[]) to public;
 
--- Share-path helpers (db/share-rls-sql.ts, migration 0035): CAD
+-- Share-path helpers (db/share-rls-sql.ts, migration 0036): CAD
 -- collaboration state lives in the hidden '__collab__:<designId>'
 -- cad_designs row, so the share policies need the design a row
 -- belongs to and the principal's share/link role on it without a

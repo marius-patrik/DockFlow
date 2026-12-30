@@ -27,6 +27,27 @@ const SLIDERS = [
 ] as const;
 type SliderKey = (typeof SLIDERS)[number][0];
 
+const HDR_CURVES: Record<string, { x: number; y: number }[] | undefined> = {
+  linear: undefined,
+  's-curve': [
+    { x: 0, y: 0 },
+    { x: 64, y: 48 },
+    { x: 128, y: 128 },
+    { x: 192, y: 208 },
+    { x: 255, y: 255 },
+  ],
+  lift: [
+    { x: 0, y: 24 },
+    { x: 128, y: 150 },
+    { x: 255, y: 255 },
+  ],
+  compress: [
+    { x: 0, y: 0 },
+    { x: 128, y: 112 },
+    { x: 255, y: 224 },
+  ],
+};
+
 /** Slice 7 panel section: Camera Raw develop (non-destructive, source +
  * settings stored on the layer), local masks, presets/snapshots, and the
  * HDR / Photomerge / focus-stack / stack-statistics merges over visible
@@ -86,6 +107,21 @@ export function RawSection({
     'none',
   );
   const [maskExposure, setMaskExposure] = useState(1);
+  const [hdrAlign, setHdrAlign] = useState(true);
+  const [hdrAlignMaxShift, setHdrAlignMaxShift] = useState(24);
+  const [hdrDeghost, setHdrDeghost] = useState(true);
+  const [hdrDeghostAmount, setHdrDeghostAmount] = useState(100);
+  const [hdrDeghostRadius, setHdrDeghostRadius] = useState(4);
+  const [hdrReference, setHdrReference] = useState(-1);
+  const [hdrExposure, setHdrExposure] = useState(0);
+  const [hdrGamma, setHdrGamma] = useState(1);
+  const [hdrDetail, setHdrDetail] = useState(20);
+  const [hdrShadow, setHdrShadow] = useState(0);
+  const [hdrHighlight, setHdrHighlight] = useState(0);
+  const [hdrVibrance, setHdrVibrance] = useState(15);
+  const [hdrSaturation, setHdrSaturation] = useState(0);
+  const [hdrCurve, setHdrCurve] = useState<'linear' | 's-curve' | 'lift' | 'compress'>('linear');
+  const [hdrCompleteInAcr, setHdrCompleteInAcr] = useState(false);
   const [presetName, setPresetName] = useState('');
   const [presetSubmitted, setPresetSubmitted] = useState(false);
   const presetErrors = presetSubmitted
@@ -129,7 +165,8 @@ export function RawSection({
       <div className="text-xs font-semibold">Camera Raw &amp; Merge</div>
       {layer?.rawSettings ? (
         <div className={labelCls}>
-          Developed layer — sliders re-render from the untouched source.
+          Developed layer — sliders re-render from the untouched source
+          {layer.rawFloatSource ? ' (float HDR radiance master)' : ''}.
         </div>
       ) : null}
       <div className="grid grid-cols-2 gap-1">
@@ -336,12 +373,150 @@ export function RawSection({
       <div className={labelCls}>
         Merges use the {visibleIds.length} visible layer{visibleIds.length === 1 ? '' : 's'}.
       </div>
+      <div className="grid grid-cols-2 gap-1">
+        <label className={`${labelCls} flex items-center gap-1`}>
+          <input
+            type="checkbox"
+            checked={hdrAlign}
+            onChange={(e) => setHdrAlign(e.target.checked)}
+          />
+          Align HDR brackets
+        </label>
+        <label className={`${labelCls} flex items-center gap-1`}>
+          <input
+            type="checkbox"
+            checked={hdrDeghost}
+            onChange={(e) => setHdrDeghost(e.target.checked)}
+          />
+          Remove ghosts
+        </label>
+        <label className={labelCls}>
+          Max align shift {hdrAlignMaxShift}px
+          <input
+            type="range"
+            min={0}
+            max={128}
+            step={1}
+            value={hdrAlignMaxShift}
+            onChange={(e) => setHdrAlignMaxShift(Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+        <label className={labelCls}>
+          Deghost amount {hdrDeghostAmount}%
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={hdrDeghostAmount}
+            onChange={(e) => setHdrDeghostAmount(Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+        <label className={labelCls}>
+          Deghost feather {hdrDeghostRadius}px
+          <input
+            type="range"
+            min={0}
+            max={32}
+            step={1}
+            value={hdrDeghostRadius}
+            onChange={(e) => setHdrDeghostRadius(Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+        <label className={labelCls}>
+          Deghost reference
+          <select
+            className={inputCls}
+            value={hdrReference}
+            onChange={(e) => setHdrReference(Number(e.target.value))}
+          >
+            <option value={-1}>auto (closest to 0 EV)</option>
+            {doc.layers
+              .filter((l) => l.visible)
+              .map((l, i) => (
+                <option key={l.id} value={i}>
+                  {l.name}
+                </option>
+              ))}
+          </select>
+        </label>
+      </div>
+      <div className="grid grid-cols-2 gap-1">
+        {(
+          [
+            ['HDR exposure', hdrExposure, setHdrExposure, -5, 5, 0.1],
+            ['HDR gamma', hdrGamma, setHdrGamma, 0.2, 3, 0.05],
+            ['HDR detail', hdrDetail, setHdrDetail, -100, 100, 1],
+            ['HDR shadow', hdrShadow, setHdrShadow, -100, 100, 1],
+            ['HDR highlight', hdrHighlight, setHdrHighlight, -100, 100, 1],
+            ['HDR vibrance', hdrVibrance, setHdrVibrance, -100, 100, 1],
+            ['HDR saturation', hdrSaturation, setHdrSaturation, -100, 100, 1],
+          ] as const
+        ).map(([label, value, set, min, max, step]) => (
+          <label key={label} className={labelCls}>
+            {label} {value}
+            <input
+              type="range"
+              min={min}
+              max={max}
+              step={step}
+              value={value}
+              onChange={(e) => set(Number(e.target.value))}
+              className="w-full"
+            />
+          </label>
+        ))}
+        <label className={labelCls}>
+          HDR toning curve
+          <select
+            className={inputCls}
+            value={hdrCurve}
+            onChange={(e) => setHdrCurve(e.target.value as typeof hdrCurve)}
+          >
+            <option value="linear">linear</option>
+            <option value="s-curve">S-curve</option>
+            <option value="lift">lift shadows</option>
+            <option value="compress">compress highlights</option>
+          </select>
+        </label>
+        <label className={`${labelCls} flex items-center gap-1`}>
+          <input
+            type="checkbox"
+            checked={hdrCompleteInAcr}
+            onChange={(e) => setHdrCompleteInAcr(e.target.checked)}
+          />
+          Complete toning in Camera Raw
+        </label>
+      </div>
       <div className="flex flex-wrap gap-1">
         <Button
           size="sm"
           variant="outline"
           disabled={visibleIds.length < 2}
-          onClick={() => mergeHdr.mutate({ id: doc.id, layerIds: visibleIds })}
+          onClick={() =>
+            mergeHdr.mutate({
+              id: doc.id,
+              layerIds: visibleIds,
+              align: hdrAlign,
+              alignMaxShift: hdrAlignMaxShift,
+              deghost: hdrDeghost,
+              deghostAmount: hdrDeghostAmount,
+              deghostRadius: hdrDeghostRadius,
+              ...(hdrReference >= 0 ? { deghostReferenceIndex: hdrReference } : {}),
+              exposure: hdrExposure,
+              gamma: hdrGamma,
+              detail: hdrDetail,
+              shadow: hdrShadow,
+              highlight: hdrHighlight,
+              vibrance: hdrVibrance,
+              saturation: hdrSaturation,
+              ...(HDR_CURVES[hdrCurve] ? { curvePoints: HDR_CURVES[hdrCurve] } : {}),
+              completeInAcr: hdrCompleteInAcr,
+            })
+          }
         >
           Merge to HDR
         </Button>

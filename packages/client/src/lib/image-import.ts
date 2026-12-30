@@ -4,7 +4,7 @@
  * everything here is deterministic data/math shared by panel, server
  * verification and MCP catalogue.
  */
-import { detectFormat, formatByExtension } from './image-access-formats';
+import { detectFormat, FORMAT_REGISTRY, formatByExtension } from './image-access-formats';
 
 export type ImportStatus = 'available' | 'status';
 
@@ -196,7 +196,7 @@ export function classifyBytes(name: string, bytes: Uint8Array): DropDecision {
   const detected = detectFormat(bytes);
   const [byName] = classifyDrop([name], 'canvas');
   if (!detected) return byName!;
-  const format = formatByExtension(detected) ?? null;
+  const format = FORMAT_REGISTRY.find((entry) => entry.id === detected) ?? null;
   if (format && (format.read === 'unsupported' || format.read === 'status-only'))
     return {
       name,
