@@ -108,7 +108,7 @@ current same-change.
   the panel-read proxied URL, rpId/autofill host validate against it
   (`packages/client/src/lib/keychain-bridge-validation.ts`), user confirms every secret
   release, responses are origin-pinned. Contract:
-  `.agents/notes/plans/browser-keychain-trust-boundary.md`.
+  `.agents/notes/requirements/browser-keychain-trust-boundary.md`.
 - Document: one editor any file type; Tiptap WYSIWYG + Typst source +
   LaTeX/Markdown; pandoc `--sandbox` conversions. Processing is
   server-side (`document.pdf.*` pdf-lib ops + pdf.js text extraction,
