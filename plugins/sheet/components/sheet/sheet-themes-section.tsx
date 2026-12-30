@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import {
   FormErrorSummary,
@@ -73,17 +74,20 @@ export function SheetThemesSection(props: Props) {
   const run = (action: (wb: SheetWorkbook) => Promise<{ workbook: SheetWorkbook }>) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        const result = await action(wb);
-        props.apply(result.workbook);
-        setPendingColors({});
-        setRefresh((n) => n + 1);
-        toast.add({ type: 'success', title: t('sheet.themes.done') });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet themes action',
+      (async () => {
+        try {
+          const result = await action(wb);
+          props.apply(result.workbook);
+          setPendingColors({});
+          setRefresh((n) => n + 1);
+          toast.add({ type: 'success', title: t('sheet.themes.done') });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
   const submitCustomTheme = () => {
     setCustomSubmitted(true);
@@ -126,8 +130,10 @@ export function SheetThemesSection(props: Props) {
             size="sm"
             key={entry.name}
             type="button"
+            aria-pressed={entry.name === theme.name}
+            data-highlight-active={entry.name === theme.name || undefined}
             className={`flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs hover:bg-accent ${
-              entry.name === theme.name ? 'bg-accent font-medium' : ''
+              entry.name === theme.name ? 'font-medium' : ''
             }`}
             onClick={() => run((wb) => props.applyTheme(wb, entry.name))}
           >
@@ -320,13 +326,16 @@ export function SheetThemesSection(props: Props) {
           const file = e.target.files?.[0];
           e.target.value = '';
           if (!file) return;
-          void file.arrayBuffer().then((buffer) => {
-            const bytes = new Uint8Array(buffer);
-            let binary = '';
-            for (let i = 0; i < bytes.length; i += 0x8000)
-              binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-            run((wb) => props.importTheme(wb, btoa(binary)));
-          });
+          fireAndForget(
+            'import sheet theme file',
+            file.arrayBuffer().then((buffer) => {
+              const bytes = new Uint8Array(buffer);
+              let binary = '';
+              for (let i = 0; i < bytes.length; i += 0x8000)
+                binary += String.fromCharCode(...bytes.subarray(i + 0x8000));
+              run((wb) => props.importTheme(wb, btoa(binary)));
+            }),
+          );
         }}
       />
     </div>

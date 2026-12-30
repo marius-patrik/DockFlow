@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 
 export interface PlayableStation {
@@ -141,7 +142,7 @@ export function MusicRadioView({
   const addAndMaybePlay = (input: Parameters<typeof addStation.mutate>[0], play: boolean) => {
     addStation.mutate(input, {
       onSuccess: (station) => {
-        void invalidate();
+        fireAndForget('invalidate music radio stations queries', invalidate());
         if (play) onPlayStation(station);
       },
       onError,

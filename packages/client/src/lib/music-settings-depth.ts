@@ -6,12 +6,18 @@
  * and the existing `music.scanHostFolder`.
  */
 
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { foldDiacritics } from '@/lib/music-accessibility';
 
 function safeParse(raw: string): unknown {
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse music settings depth json',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return null;
   }
 }

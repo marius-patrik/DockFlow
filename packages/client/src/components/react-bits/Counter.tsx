@@ -89,7 +89,7 @@ const DIGIT =
   'relative box-content inline-block mx-[calc(var(--counter-gap,0px)/2*var(--counter-shown,1))] opacity-[var(--counter-shown,1)] text-center leading-[calc(1em_+_var(--counter-padding,0px))]';
 const SIZER = 'invisible';
 const WINDOW =
-  'pointer-events-none absolute top-[calc(var(--counter-fade,0em)*-1)] right-0 bottom-[calc(var(--counter-fade,0em)*-1)] left-0 overflow-hidden';
+  'pointer-events-none absolute top-[calc(var(--counter-fade,0em)*-1)] end-0 bottom-[calc(var(--counter-fade,0em)*-1)] start-0 overflow-hidden';
 const STRIP = 'absolute inset-0';
 const NUMERAL = 'absolute inset-0 flex items-center justify-center will-change-transform';
 const SYMBOL =
@@ -97,7 +97,7 @@ const SYMBOL =
 const SYMBOL_TEXT = 'inline-block whitespace-pre';
 const BLUR = 'absolute h-0 w-0 overflow-hidden';
 const MEASURE =
-  'pointer-events-none invisible absolute top-0 left-0 h-0 overflow-hidden whitespace-nowrap *:inline-block';
+  'pointer-events-none invisible absolute top-0 start-0 h-0 overflow-hidden whitespace-nowrap *:inline-block';
 
 const TAU = Math.PI * 2;
 const NUMERIC = new Set(['integer', 'group', 'decimal', 'fraction']);

@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { NumericInput, OptionalNumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
@@ -69,16 +70,19 @@ export function SheetPageSetupSection(props: Props) {
   const run = (action: (wb: SheetWorkbook) => Promise<{ workbook: SheetWorkbook }>) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        const result = await action(wb);
-        props.apply(result.workbook);
-        setRefresh((n) => n + 1);
-        toast.add({ type: 'success', title: t('sheet.pageSetup.done') });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet page setup action',
+      (async () => {
+        try {
+          const result = await action(wb);
+          props.apply(result.workbook);
+          setRefresh((n) => n + 1);
+          toast.add({ type: 'success', title: t('sheet.pageSetup.done') });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
   const patch = (value: PageSetupPatch) => run((wb) => props.setPageSetup(wb, value));
   const number = (value: string) => {

@@ -931,7 +931,7 @@ export function FilterBar({
               aria-hidden="true"
             >
               {pending ? (
-                <span className="size-3.5 animate-spin rounded-full border-[1.5px] border-current border-r-transparent" />
+                <span className="size-3.5 animate-spin rounded-full border-[1.5px] border-current border-e-transparent" />
               ) : (
                 <Sparkles className="size-3.5" strokeWidth={1.75} />
               )}
@@ -1025,9 +1025,9 @@ export function FilterBar({
                 data-chip={f.id}
                 role="group"
                 aria-label={sentence(f)}
-                className="inline-flex h-7 shrink-0 items-center rounded-full bg-background pl-2.5 pr-0.5 text-[12.5px] shadow-[inset_0_0_0_1px_var(--border)]"
+                className="inline-flex h-7 shrink-0 items-center rounded-full bg-background ps-2.5 pe-0.5 text-[12.5px] shadow-[inset_0_0_0_1px_var(--border)]"
               >
-                <span className="flex items-center gap-1.5 whitespace-nowrap pr-1.5 text-muted-foreground [&_svg]:size-3.5">
+                <span className="flex items-center gap-1.5 whitespace-nowrap pe-1.5 text-muted-foreground [&_svg]:size-3.5">
                   {field?.icon && <span aria-hidden="true">{field.icon}</span>}
                   {field?.label ?? f.field}
                 </span>
@@ -1110,7 +1110,7 @@ export function FilterBar({
                   : `grid-template-columns 320ms ${EASE}, opacity 200ms ${EASE}`,
               }}
             >
-              <span className="min-w-0 overflow-hidden whitespace-nowrap pl-1.5">Filter</span>
+              <span className="min-w-0 overflow-hidden whitespace-nowrap ps-1.5">Filter</span>
             </span>
           </button>
 
@@ -1184,7 +1184,7 @@ export function FilterBar({
                   : 'opacity 90ms ease-out',
             }}
           >
-            <div className="flex h-10 items-center gap-1 border-b border-border pl-1.5 pr-2">
+            <div className="flex h-10 items-center gap-1 border-b border-border ps-1.5 pe-2">
               {menu?.mode === 'new' && step ? (
                 <button
                   type="button"
@@ -1279,7 +1279,7 @@ export function FilterBar({
               )}
             </div>
             {editing && stepField?.type === 'option' && (
-              <div className="flex h-9 items-center justify-between border-t border-border pl-3 pr-1.5 text-[12px] text-muted-foreground">
+              <div className="flex h-9 items-center justify-between border-t border-border ps-3 pe-1.5 text-[12px] text-muted-foreground">
                 <span className="tabular-nums">
                   <NumberRoll value={'values' in editing ? editing.values.length : 0} /> selected
                 </span>

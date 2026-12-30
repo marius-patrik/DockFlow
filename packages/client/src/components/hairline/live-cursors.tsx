@@ -467,7 +467,7 @@ export function LiveCursors({
               }}
             >
               <span
-                className="absolute left-2 top-0 flex -translate-y-1/2 items-center gap-1 rounded-full border bg-popover px-1.5 text-[10.5px] font-medium leading-4 text-foreground"
+                className="absolute start-2 top-0 flex -translate-y-1/2 items-center gap-1 rounded-full border bg-popover px-1.5 text-[10.5px] font-medium leading-4 text-foreground"
                 style={{ borderColor: colorOf(c) }}
               >
                 <span className="size-1.5 rounded-full" style={{ backgroundColor: colorOf(c) }} />
@@ -550,7 +550,7 @@ export function LiveCursors({
                           style={{ backgroundColor: color }}
                         />
                         {!folded && (
-                          <span className="pr-0.5 text-[11.5px] font-medium leading-4 text-foreground">
+                          <span className="pe-0.5 text-[11.5px] font-medium leading-4 text-foreground">
                             {c.name}
                           </span>
                         )}
@@ -572,7 +572,7 @@ export function LiveCursors({
           aria-hidden={!chatting}
         >
           <div
-            className="absolute left-4 top-5"
+            className="absolute start-4 top-5"
             style={{
               opacity: chatting ? 1 : 0,
               transform: chatting ? 'none' : 'scale(0.8)',

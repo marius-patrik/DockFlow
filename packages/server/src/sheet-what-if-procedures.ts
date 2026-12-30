@@ -18,7 +18,7 @@ import {
 
 /**
  * Data > What-If / Consolidate / Flash Fill procedures (slice 20,
- * .agents/notes/plans/sheet-what-if.md), spread into the sheet router;
+ * .agents/notes/requirements/sheet-what-if.md), spread into the sheet router;
  * auto-project as MCP tools. Processing runs server-side.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

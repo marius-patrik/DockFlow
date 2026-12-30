@@ -245,7 +245,7 @@ describe('CAM turning', () => {
     expect(live.moves.some((m) => m.cDeg === 90)).toBe(true);
 
     const transfer = generate([turnOp('subspindle-transfer')], latheSetup).operations[0]!;
-    expect(transfer.turning?.events?.length).toBeGreaterThan(3);
+    expect(transfer.turning?.events?.length).toBe(6);
 
     const gcode = postProcessCam({
       setup: setup([turnOp('thread-turn', { pitchMm: 1.5 })], latheSetup),

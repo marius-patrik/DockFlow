@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
@@ -51,15 +52,18 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
   const run = (action: (workbook: SheetWorkbook) => Promise<{ workbook: SheetWorkbook }>) => {
     const workbook = snapshot();
     if (!workbook) return;
-    void (async () => {
-      try {
-        const result = await action(workbook);
-        apply(result.workbook);
-        toast.add({ type: 'success', title: t('sheet.format.done') });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet format action',
+      (async () => {
+        try {
+          const result = await action(workbook);
+          apply(result.workbook);
+          toast.add({ type: 'success', title: t('sheet.format.done') });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
   const patch = (value: SheetFormatPatch) => run((wb) => format(wb, range, value));
 

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 export interface ExplainPlanNode {
   id: string;
   label: string;
@@ -45,7 +46,12 @@ function jsonPlan(value: unknown): ExplainPlanNode[] {
 function safeJson(value: string): unknown {
   try {
     return JSON.parse(value);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse explain plan json',
+      error,
+      'a non-JSON plan payload yields no plan nodes',
+    );
     return null;
   }
 }

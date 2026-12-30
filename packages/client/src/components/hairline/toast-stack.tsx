@@ -643,7 +643,7 @@ function ToastCard({
 
           {/* Toast Content */}
           <div
-            className="flex min-w-0 flex-1 items-center gap-3 pr-8 transition-opacity duration-300 group-data-[expanded=false]/toast:group-data-[front=false]/toast:opacity-0 motion-reduce:transition-none"
+            className="flex min-w-0 flex-1 items-center gap-3 pe-8 transition-opacity duration-300 group-data-[expanded=false]/toast:group-data-[front=false]/toast:opacity-0 motion-reduce:transition-none"
             style={{
               opacity: !expanded && index > 0 ? 0 : 1,
               transition: reduced ? 'none' : `opacity 260ms ${EASE}`,
@@ -651,7 +651,7 @@ function ToastCard({
           >
             {data.type !== 'default' && <ToastIcon type={data.type} />}
             <div
-              className={`flex min-h-9 min-w-0 flex-1 flex-col justify-center ${data.type === 'default' ? 'pl-1.5' : ''}`}
+              className={`flex min-h-9 min-w-0 flex-1 flex-col justify-center ${data.type === 'default' ? 'ps-1.5' : ''}`}
             >
               <div className="text-[13.5px] font-semibold leading-5 tracking-[-0.01em] text-foreground">
                 {typeof data.title === 'string' ? (
@@ -673,7 +673,7 @@ function ToastCard({
                   data.action?.onClick();
                   toast.dismiss(data.id);
                 }}
-                className={`cursor-pointer -my-0.5 ml-2 inline-flex h-8 shrink-0 items-center rounded-xl bg-muted/80 px-3 text-[12.5px] font-semibold text-foreground outline-none transition-[background-color,transform] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-95 motion-reduce:transition-none ${FOCUS}`}
+                className={`cursor-pointer -my-0.5 ms-2 inline-flex h-8 shrink-0 items-center rounded-xl bg-muted/80 px-3 text-[12.5px] font-semibold text-foreground outline-none transition-[background-color,transform] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-95 motion-reduce:transition-none ${FOCUS}`}
               >
                 {data.action.label}
               </button>
@@ -686,7 +686,7 @@ function ToastCard({
               type="button"
               aria-label="Dismiss"
               onClick={() => toast.dismiss(data.id)}
-              className={`cursor-pointer absolute right-2.5 top-2.5 flex size-6 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover/toast:opacity-100 [@media(hover:none)]:opacity-100 ${FOCUS}`}
+              className={`cursor-pointer absolute end-2.5 top-2.5 flex size-6 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover/toast:opacity-100 [@media(hover:none)]:opacity-100 ${FOCUS}`}
             >
               <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3">
                 <path

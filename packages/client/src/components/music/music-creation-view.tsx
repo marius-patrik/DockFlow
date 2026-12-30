@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   formatExportDuration,
   MUSIC_EXPORT_FORMATS,
@@ -89,7 +90,10 @@ export function MusicCreationView() {
     downloadBase64(data.filename, data.mimeType, data.contentBase64);
     toast.add({ type: 'success', title: t('music.creationDone', { filename: data.filename }) });
     if (data.savedTrackId) {
-      void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
+      fireAndForget(
+        'invalidate music library queries',
+        queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
+      );
     }
   };
   const onError = (error: { message: string }) =>

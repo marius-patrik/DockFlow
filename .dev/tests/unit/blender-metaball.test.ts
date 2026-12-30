@@ -97,10 +97,11 @@ describe('metaball polygonisation', () => {
   }, 30000);
 
   test('capsule, plane, ellipsoid and cube elements polygonise', () => {
+    const expectedFaces = { capsule: 8528, plane: 16880, ellipsoid: 2048, cube: 18696 } as const;
     for (const type of ['capsule', 'plane', 'ellipsoid', 'cube'] as const) {
       const metaball = { ...defaultMetaball(type), resolution: 0.08 };
       const mesh = evaluateMetaballMesh(metaball);
-      expect(mesh?.faces.length ?? 0).toBeGreaterThan(20);
+      expect(mesh?.faces.length ?? 0).toBe(expectedFaces[type]);
       expect(manifold(mesh as never)).toBe(true);
       expect(metaballStatistics(metaball).volume).toBeGreaterThan(0);
     }

@@ -711,7 +711,7 @@ export function ImageViewer({
                 </button>
                 <button
                   type="button"
-                  className={`${round} ml-2`}
+                  className={`${round} ms-2`}
                   aria-label={labels?.close ?? 'Close'}
                   onClick={close}
                 >
@@ -721,7 +721,7 @@ export function ImageViewer({
             </div>
             <button
               type="button"
-              className={`${round} absolute top-1/2 left-4 -translate-y-1/2 max-sm:hidden`}
+              className={`${round} absolute top-1/2 start-4 -translate-y-1/2 max-sm:hidden`}
               aria-label={labels?.previous ?? 'Previous image'}
               disabled={view.index === 0}
               onClick={() => go(-1)}
@@ -730,7 +730,7 @@ export function ImageViewer({
             </button>
             <button
               type="button"
-              className={`${round} absolute top-1/2 right-4 -translate-y-1/2 max-sm:hidden`}
+              className={`${round} absolute top-1/2 end-4 -translate-y-1/2 max-sm:hidden`}
               aria-label={labels?.next ?? 'Next image'}
               disabled={view.index === view.items.length - 1}
               onClick={() => go(1)}

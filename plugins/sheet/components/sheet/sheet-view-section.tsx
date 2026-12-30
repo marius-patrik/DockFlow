@@ -1,3 +1,5 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
@@ -107,10 +109,23 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
           className={btnCls}
           onClick={async () => {
             const next = !workbook?.view.fullScreen;
-            if (next) await document.documentElement.requestFullscreen().catch(() => undefined);
+            if (next)
+              await document.documentElement.requestFullscreen().catch((error) => {
+                ignoreCaughtError(
+                  'enter sheet fullscreen',
+                  error,
+                  'fullscreen can be denied; the view toggle still applies',
+                );
+              });
             else if (document.fullscreenElement)
-              await document.exitFullscreen().catch(() => undefined);
-            void act('setViewToggles', { fullScreen: next });
+              await document.exitFullscreen().catch((error) => {
+                ignoreCaughtError(
+                  'exit sheet fullscreen',
+                  error,
+                  'fullscreen may already have exited; the view toggle still applies',
+                );
+              });
+            fireAndForget('apply sheet view toggles', act('setViewToggles', { fullScreen: next }));
           }}
         >
           {t('sheet.view.fullScreen')}

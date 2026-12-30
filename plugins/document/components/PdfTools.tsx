@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import {
   FormErrorSummary,
   focusFormField,
@@ -158,19 +159,22 @@ export function PdfTools({
       setFields([]);
       return;
     }
-    void (async () => {
-      try {
-        const { pageCount: count, fields: formFields } = await pdf.toolsInspect({
-          dataBase64: bytesToBase64(bytes),
-        });
-        if (cancelled) return;
-        setPageCount(count);
-        setFields(formFields);
-        setValues(Object.fromEntries(formFields.map((field) => [field.name, field.value])));
-      } catch {
-        if (!cancelled) setPageCount(doc?.numPages ?? 0);
-      }
-    })();
+    fireAndForget(
+      'inspect pdf document',
+      (async () => {
+        try {
+          const { pageCount: count, fields: formFields } = await pdf.toolsInspect({
+            dataBase64: bytesToBase64(bytes),
+          });
+          if (cancelled) return;
+          setPageCount(count);
+          setFields(formFields);
+          setValues(Object.fromEntries(formFields.map((field) => [field.name, field.value])));
+        } catch {
+          if (!cancelled) setPageCount(doc?.numPages ?? 0);
+        }
+      })(),
+    );
     return () => {
       cancelled = true;
     };
@@ -203,8 +207,11 @@ export function PdfTools({
     if (currentItem === undefined || nextItem === undefined) return;
     order[page - 1] = nextItem;
     order[target] = currentItem;
-    void run(t('document.reordered', 'Pages reordered'), () =>
-      pdf.toolsReorder({ dataBase64: bytesToBase64(bytes), order }),
+    fireAndForget(
+      'reorder pdf pages',
+      run(t('document.reordered', 'Pages reordered'), () =>
+        pdf.toolsReorder({ dataBase64: bytesToBase64(bytes), order }),
+      ),
     );
   };
 
@@ -213,8 +220,11 @@ export function PdfTools({
     const order = Array.from({ length: pageCount }, (_, index) => index + 1).filter(
       (entry) => entry !== page,
     );
-    void run(t('document.pageDeleted', 'Page deleted'), () =>
-      pdf.toolsReorder({ dataBase64: bytesToBase64(bytes), order }),
+    fireAndForget(
+      'delete pdf page',
+      run(t('document.pageDeleted', 'Page deleted'), () =>
+        pdf.toolsReorder({ dataBase64: bytesToBase64(bytes), order }),
+      ),
     );
   };
 
@@ -467,13 +477,16 @@ export function PdfTools({
           const files = [...(event.target.files ?? [])];
           event.target.value = '';
           if (!bytes || files.length === 0) return;
-          void run(t('document.merged', 'PDFs merged'), async () => {
-            const partsBase64 = [bytesToBase64(bytes)];
-            for (const file of files) {
-              partsBase64.push(bytesToBase64(new Uint8Array(await file.arrayBuffer())));
-            }
-            return pdf.toolsMerge({ partsBase64 });
-          });
+          fireAndForget(
+            'merge pdf files',
+            run(t('document.merged', 'PDFs merged'), async () => {
+              const partsBase64 = [bytesToBase64(bytes)];
+              for (const file of files) {
+                partsBase64.push(bytesToBase64(new Uint8Array(await file.arrayBuffer())));
+              }
+              return pdf.toolsMerge({ partsBase64 });
+            }),
+          );
         }}
       />
 

@@ -2,6 +2,7 @@
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useCallback, useEffect, useState } from 'react';
@@ -170,7 +171,7 @@ export function StyleGallery({ categories, cellStyles, styleName, onPick }: Styl
 
 /**
  * Home Styles cell-style gallery for the Sheet sidebar
- * (.agents/notes/plans/sheet-cell-styles.md). All style processing runs
+ * (.agents/notes/requirements/sheet-cell-styles.md). All style processing runs
  * server-side; this renders the gallery and sends commands. Preview
  * swatches are display formatting of catalogue data only.
  */
@@ -219,16 +220,19 @@ export function NamedStyleGallery({
   const run = (action: (workbook: SheetWorkbook) => Promise<{ workbook: SheetWorkbook }>) => {
     const workbook = snapshot();
     if (!workbook) return;
-    void (async () => {
-      try {
-        const result = await action(workbook);
-        apply(result.workbook);
-        refresh(result.workbook);
-        toast.add({ type: 'success', title: t('sheet.styles.done') });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet styles action',
+      (async () => {
+        try {
+          const result = await action(workbook);
+          apply(result.workbook);
+          refresh(result.workbook);
+          toast.add({ type: 'success', title: t('sheet.styles.done') });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
 
   const selectedStyle = styles.find((style) => style.name === selected);

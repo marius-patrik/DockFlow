@@ -65,7 +65,13 @@ export function evaluateNodeAncestry(input: {
     return { role: null, workspaceId: null, trashed: false, reason: 'node-missing' };
   }
   const trashed = chain.some((row) => row.deletedAt !== null);
-  if (node.workspaceId !== expectedWorkspaceId) {
+  // Legacy unstamped nodes (workspace_id null, pre-contract rows the
+  // stamp trigger has not reached) are owner-only: the owner keeps
+  // access so existing flows survive, but membership of the asked
+  // workspace proves nothing about an unstamped node, so nobody else
+  // resolves a role until the row is stamped.
+  const legacyUnstamped = node.workspaceId === null;
+  if (!legacyUnstamped && node.workspaceId !== expectedWorkspaceId) {
     return { role: null, workspaceId: null, trashed, reason: 'workspace-mismatch' };
   }
   const seen = new Set<string>();
@@ -74,7 +80,10 @@ export function evaluateNodeAncestry(input: {
       return { role: null, workspaceId: node.workspaceId, trashed, reason: 'cycle-or-too-deep' };
     }
     seen.add(row.id);
-    if (row.workspaceId !== node.workspaceId) {
+    const foreignAncestor = legacyUnstamped
+      ? row.workspaceId !== null && row.workspaceId !== expectedWorkspaceId
+      : row.workspaceId !== node.workspaceId;
+    if (foreignAncestor) {
       return {
         role: null,
         workspaceId: node.workspaceId,
@@ -94,7 +103,17 @@ export function evaluateNodeAncestry(input: {
     return { role: null, workspaceId: node.workspaceId, trashed, reason: 'cycle-or-too-deep' };
   }
   if (node.ownerId === userId) {
-    return { role: 'owner', workspaceId: node.workspaceId, trashed, reason: 'owner' };
+    return {
+      role: 'owner',
+      workspaceId: legacyUnstamped ? expectedWorkspaceId : node.workspaceId,
+      trashed,
+      reason: 'owner',
+    };
+  }
+  if (legacyUnstamped) {
+    // workspaceId null keeps this denial out of the cache: stamping
+    // the node into the asked workspace must take effect immediately.
+    return { role: null, workspaceId: null, trashed, reason: 'not-member' };
   }
   if (membershipRole) {
     return { role: membershipRole, workspaceId: node.workspaceId, trashed, reason: 'member' };
@@ -140,7 +159,9 @@ export class NodePermissionCache {
   ): void {
     // Only cache resolutions proven inside this workspace; a
     // mismatch/missing answer must not pin a node to a tenant.
-    if (access.workspaceId !== workspaceId) return;
+    // Trashed resolutions stay uncached so restore is visible at once;
+    // trash/restore also bump the workspace version (node-trash.ts).
+    if (access.workspaceId !== workspaceId || access.trashed) return;
     this.entries.set(this.key(workspaceId, userId, nodeId), {
       access,
       version: this.versions.get(workspaceId) ?? 0,
@@ -156,7 +177,7 @@ export class NodePermissionCache {
 
 export const nodePermissionCache = new NodePermissionCache();
 
-interface SqlExecutor {
+export interface SqlExecutor {
   execute: (query: ReturnType<typeof sql>) => Promise<{ rows: Record<string, unknown>[] }>;
 }
 

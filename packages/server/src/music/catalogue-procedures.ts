@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { fetchLyrics, foldText, searchCatalogue } from '../music-catalogue';
@@ -61,7 +62,12 @@ export const musicCatalogueProcedures = {
               url: `https://www.youtube.com/watch?v=${entry.id}`,
               score,
             };
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'youtube match in catalogue procedures',
+              error,
+              'malformed or absent input is an expected validation outcome',
+            );
             return null;
           }
         })

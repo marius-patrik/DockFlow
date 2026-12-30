@@ -10,7 +10,7 @@ import { type CellValue, SheetCalculator } from './sheet-calc';
 import { FormulaError } from './sheet-formula-parser';
 
 /**
- * Formulas > Calculation (slice 19, .agents/notes/plans/sheet-calculation.md):
+ * Formulas > Calculation (slice 19, .agents/notes/requirements/sheet-calculation.md):
  * calculation options, Calculate Now / Sheet / full recalc, iterative
  * circular calculation, volatile + dirty tracking, dependency order
  * and external-link update policy. All processing server-side.
@@ -173,7 +173,12 @@ export function calculationStatus(wb: SheetWorkbook): CalculationStatus {
     let computed: CellValue = null;
     try {
       computed = calc.cellValue(cell.sheetId, cell.row, cell.col);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'calculation status in sheet calculation',
+        error,
+        'formula error reads as an empty cell value',
+      );
       computed = null;
     }
     if (cell.volatile || computed !== cell.stored)

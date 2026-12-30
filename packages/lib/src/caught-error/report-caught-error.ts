@@ -1,6 +1,5 @@
 /**
- * Surface a caught error that the caller recovered from (PLAN row 65:
- * silent-catch triage). Recovery stays local — a fallback value, a
+ * Surface a caught error that the caller recovered from (silent-catch triage). Recovery stays local — a fallback value, a
  * skipped mirror write — but the failure is visible in the console
  * with the caller's context instead of vanishing into an empty catch,
  * so a recurring failure is diagnosable from a user report.

@@ -177,6 +177,31 @@ describe('sheet format engine', () => {
     expect(previewNumberFormat(12345, 'scientific')).toBe('1.23E+4');
     expect(previewNumberFormat(42, 'zip')).toBe('00042');
     expect(previewNumberFormat('text', 'number')).toBe('text');
-    expect(formatCatalogue().numberFormats.length).toBeGreaterThan(15);
+    expect(formatCatalogue().numberFormats.map((format) => format.id)).toEqual([
+      'general',
+      'number',
+      'number0',
+      'comma',
+      'currency',
+      'currencyEur',
+      'accounting',
+      'accountingEur',
+      'shortDate',
+      'longDate',
+      'time',
+      'timeAmPm',
+      'elapsed',
+      'percent',
+      'percent0',
+      'fraction',
+      'fraction2',
+      'scientific',
+      'text',
+      'negativeParens',
+      'negativeRed',
+      'negativeRedParens',
+      'zip',
+      'phone',
+    ]);
   });
 });

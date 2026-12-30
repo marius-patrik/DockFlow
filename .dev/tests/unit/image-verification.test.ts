@@ -62,20 +62,65 @@ describe('image verification matrices (§34)', () => {
     expect(adjustmentExpectationMet('brighter', [100, 100, 100], [90, 90, 90])).toBe(false);
   });
 
-  test('export matrix has all 18 formats with honest status rows', () => {
+  test('export matrix has all 24 formats with honest status rows', () => {
     const rows = exportMatrix();
-    expect(rows.length).toBe(18);
+    expect(rows.length).toBe(24);
     const byId = new Map(rows.map((r) => [r.format, r]));
+    expect(byId.get('dpx')!.bitDepths).toEqual([8, 10, 12, 16, 32]);
+    expect(byId.get('cineon')!.transparency).toBe('flattened');
     expect(byId.get('png')!.transparency).toBe('alpha');
     expect(byId.get('jpeg')!.transparency).toBe('flattened');
     expect(byId.get('heic')!.transparency).toBe('status');
     expect(byId.get('psb')!.write).toBe('partial');
+    expect(byId.get('jp2')!.bitDepths).toEqual([8, 16]);
+    expect(byId.get('jp2')!.write).toBe('partial');
     for (const row of rows) expect(row.note.length).toBeGreaterThan(0);
   });
 
   test('panel matrix covers the catalogue with capabilities', () => {
     const rows = panelMatrix();
-    expect(rows.length).toBeGreaterThanOrEqual(39);
+    expect(rows.map((r) => r.id)).toEqual([
+      'layers',
+      'channels',
+      'paths',
+      'properties',
+      'adjustments',
+      'libraries',
+      'colour',
+      'swatches',
+      'gradients',
+      'patterns',
+      'brushes',
+      'brush-settings',
+      'clone-source',
+      'history',
+      'actions',
+      'tool-presets',
+      'navigator',
+      'histogram',
+      'info',
+      'character',
+      'paragraph',
+      'character-styles',
+      'paragraph-styles',
+      'glyphs',
+      'layer-comps',
+      'notes',
+      'timeline',
+      'measurement-log',
+      'comments',
+      'discover',
+      '3d',
+      'learn',
+      'extensions',
+      'type-shapes',
+      'camera-raw',
+      'ai',
+      'analysis',
+      'timeline-variables',
+      'automation',
+      'workspace',
+    ]);
     expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
     for (const row of rows)
       expect(row.capabilities).toEqual(

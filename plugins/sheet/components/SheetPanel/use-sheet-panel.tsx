@@ -2,6 +2,7 @@
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -385,7 +386,8 @@ export function useSheetPanel() {
     try {
       const saved = univerRef.current?.save();
       return saved ? withTables({ ...saved, ...extrasRef.current }) : null;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError('peek sheet workbook', error, 'an unsaveable workbook peeks as null');
       return null;
     }
   }, [withTables]);
@@ -436,7 +438,7 @@ export function useSheetPanel() {
       const buffer = new Uint8Array(await file.arrayBuffer());
       let binary = '';
       for (let i = 0; i < buffer.length; i += 0x8000) {
-        binary += String.fromCharCode(...buffer.subarray(i, i + 0x8000));
+        binary += String.fromCharCode(...buffer.subarray(i + 0x8000));
       }
       try {
         const isDelimited = /\.(csv|tsv|txt)$/i.test(file.name);

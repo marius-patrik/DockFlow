@@ -2,6 +2,7 @@
 import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { resolveRangeRequest } from '@dockflow/client/lib/video-pipeline';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { getAuth } from '../auth';
 import { hasHostAccess } from '../host-access';
 import { handleDlnaRequest } from '../video-cast';
@@ -56,7 +57,12 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
     let mtimeMs = 0;
     try {
       mtimeMs = (await stat(video.absPath)).mtimeMs;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'handle video request in http handler',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
       mtimeMs = 0;
     }
     const resolved = resolveRangeRequest({

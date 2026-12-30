@@ -111,7 +111,7 @@ function PolicySummary({ tools, policy }: { tools: PermissionTool[]; policy: Too
             <span
               key={tool.id}
               title={`${tool.name} · ${level.summary}`}
-              className={`absolute inset-y-0 left-0 pr-0.5 transition-[transform,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${level.colour}`}
+              className={`absolute inset-y-0 left-0 pe-0.5 transition-[transform,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${level.colour}`}
               style={{
                 width: `${100 / tools.length}%`,
                 transform: `translateX(${100 * order.indexOf(tool)}%)`,

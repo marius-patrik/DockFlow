@@ -419,7 +419,7 @@ export function FloatingButtonGroup({
                   closeDropdown(false);
                   item.onSelect();
                 }}
-                className={`relative z-10 flex h-8 w-full items-center gap-2 rounded-[7px] px-2.5 text-[13px] font-medium transition-colors cursor-pointer select-none text-left ${
+                className={`relative z-10 flex h-8 w-full items-center gap-2 rounded-[7px] px-2.5 text-[13px] font-medium transition-colors cursor-pointer select-none text-start ${
                   item.destructive
                     ? menuActiveIndex === index
                       ? 'text-red-600 dark:text-red-400 font-semibold'

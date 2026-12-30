@@ -1,6 +1,7 @@
 /** Extracted from ../PdfPanel.tsx (ratchet split): PDF search, forms and toolbar actions hook (part 2). Behavior preserved verbatim. */
 
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@dockflow/lib/clipboard';
 import { isUnauthorized, PanelError, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { toast } from '@dockflow/lib/components/ui/toast';
@@ -149,7 +150,7 @@ export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
           jumpToPage(currentPage - 1);
           break;
         case 'presentation':
-          void presentation();
+          fireAndForget('toggle pdf presentation', presentation());
           break;
       }
     },

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { respondToCredentialsRequest, sendBrowserCommand } from '@/lib/browser-bridge';
 import { findBrowserFrameByIframe, findBrowserFrameBySource } from '@/lib/browser-frame-registry';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   buildFillPayload,
   detectSaveCandidate,
@@ -380,9 +381,12 @@ export function KeychainBridgeHost() {
         respond: (ok, result) => {
           if (!ok) return;
           const fill = result as ReturnType<typeof buildFillPayload>;
-          void sendBrowserCommand(frame.iframe, 'autofill', {
-            fields: autofillFieldSpecs(prompt, fill.username, fill.password),
-          });
+          fireAndForget(
+            'autofill credentials in browser page',
+            sendBrowserCommand(frame.iframe, 'autofill', {
+              fields: autofillFieldSpecs(prompt, fill.username, fill.password),
+            }),
+          );
         },
       });
     };

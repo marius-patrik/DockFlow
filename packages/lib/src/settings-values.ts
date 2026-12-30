@@ -3,6 +3,7 @@ import { accountMirrorKey, currentAccountId } from './account-epoch';
 import type { SettingDanger } from './dangerous-setting/setting-danger';
 import { migratePinnedPanels } from './migrate-pinned-panels';
 import { migrateSettingKeys } from './migrate-setting-keys';
+import { SYNCED_SETTING_KEYS } from './profile-sync/synced-setting-keys';
 import { SETTING_DEFAULTS } from './settings-defaults';
 import { migrateLegacyProfileSettings } from './theme-stack';
 
@@ -156,6 +157,9 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
       // from import for lossless re-export (unknown keys, font
       // glyphs, variants — vscode-format-extended.md §1–§2).
       'appearance.vscodeIconThemeDocuments',
+      // Per-account synced panel state (KiCad setups/policy/3D
+      // presentation, Illustrator workspace, Blender layout/workspace).
+      ...SYNCED_SETTING_KEYS,
     ]) {
       if (extra in values) merged[extra] = values[extra];
     }

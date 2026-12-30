@@ -8,6 +8,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+import { workspaceIdColumn } from '../workspace-id-column';
 import { musicPlaylists } from './music-playlists';
 import { musicTracks } from './music-tracks';
 
@@ -28,11 +29,15 @@ export const musicPlaylistItems = pgTable(
     trackId: integer('track_id')
       .notNull()
       .references(() => musicTracks.id, { onDelete: 'cascade' }),
+    // Expand phase (row 9): parent-derived workspace, stamped from the
+    // playlist by trigger; composite FKs ride the NOT NULL flip.
+    workspaceId: workspaceIdColumn(),
     position: integer('position').notNull(),
     addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     primaryKey({ columns: [table.playlistId, table.position] }),
+    index('music_playlist_items_workspace_idx').on(table.workspaceId, table.playlistId),
     uniqueIndex('music_playlist_items_playlist_track_idx').on(table.playlistId, table.trackId),
     index('music_playlist_items_track_idx').on(table.trackId),
     check('music_playlist_items_position_nonneg', sql`${table.position} >= 0`),

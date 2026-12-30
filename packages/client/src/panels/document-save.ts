@@ -179,7 +179,7 @@ export function useDocumentSave({
         const results = await Promise.allSettled([
           client.document.state.save.mutate({
             fileKey,
-            state: { ...state, pageSetup: wirePageSetup(state.pageSetup) },
+            state: { ...state, doc: state.doc ?? null, pageSetup: wirePageSetup(state.pageSetup) },
           }),
           writeWorkspaceFile(),
         ]);

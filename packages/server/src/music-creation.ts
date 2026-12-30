@@ -14,6 +14,7 @@ import {
   planClip,
   planMixtape,
 } from '@dockflow/client/lib/music-creation';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
@@ -78,7 +79,14 @@ async function ownedServerTrack(userId: string, trackId: number): Promise<TrackR
       message: 'Creation tools need a server-resident track; import it to the server first',
     });
   }
-  const info = await stat(track.location).catch(() => null);
+  const info = await stat(track.location).catch((error: unknown) => {
+    ignoreCaughtError(
+      'owned server track in music creation',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return null;
+  });
   if (!info) throw new TRPCError({ code: 'NOT_FOUND', message: 'Track file missing' });
   return track;
 }

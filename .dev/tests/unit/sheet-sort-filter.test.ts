@@ -4,7 +4,11 @@ import {
   advancedFilter,
   applyFilter,
   clearFilter,
+  createCustomList,
+  deleteCustomList,
   filterValues,
+  listCustomLists,
+  parseCustomListEntries,
   removeDuplicates,
   setAutoFilter,
   sortRange,
@@ -85,6 +89,39 @@ describe('sheet sort', () => {
     });
     const s = workbook.sheets[workbook.sheetOrder[0]!]!;
     expect([0, 1, 2].map((c) => s.cellData['0']?.[String(c)]?.v)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('sheet custom lists', () => {
+  test('create from typed entries, list, sort by it, delete', () => {
+    const created = createCustomList(fixture(), 'Priority', 'High, Medium\nLow, high, ');
+    expect(created.list).toEqual({ name: 'Priority', entries: ['High', 'Medium', 'Low'] });
+    expect(listCustomLists(created.workbook)).toEqual([created.list]);
+    const wb = created.workbook;
+    const sheet = wb.sheets[wb.sheetOrder[0]!]!;
+    sheet.cellData = {
+      '0': { '0': { v: 'P' } },
+      '1': { '0': { v: 'Low' } },
+      '2': { '0': { v: 'High' } },
+      '3': { '0': { v: 'Medium' } },
+    };
+    const { workbook } = sortRange(wb, {
+      range: 'A2:A4',
+      levels: [{ index: 0, customList: 'Priority' }],
+    });
+    expect(col(workbook, 0, 4)).toEqual(['P', 'High', 'Medium', 'Low']);
+    const deleted = deleteCustomList(workbook, 'priority');
+    expect(deleted.deleted).toBe(true);
+    expect(listCustomLists(deleted.workbook)).toEqual([]);
+    expect(deleteCustomList(deleted.workbook, 'Priority').deleted).toBe(false);
+  });
+  test('parse + refusals: empty, reserved and duplicate names', () => {
+    expect(parseCustomListEntries(' a, B\na ,, c ')).toEqual(['a', 'B', 'c']);
+    expect(() => createCustomList(fixture(), ' ', 'x')).toThrow('name is required');
+    expect(() => createCustomList(fixture(), 'Weekdays', 'x')).toThrow('built-in');
+    expect(() => createCustomList(fixture(), 'X', ' , ')).toThrow('at least one entry');
+    const once = createCustomList(fixture(), 'X', 'a,b').workbook;
+    expect(() => createCustomList(once, 'x', 'c')).toThrow('already exists');
   });
 });
 

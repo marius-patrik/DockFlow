@@ -69,8 +69,10 @@ import {
   verifyImportWorkflows,
 } from '../image-import';
 import {
+  loadAdjustmentDefaults,
   loadPresetLibrary,
   loadToolOptions,
+  saveAdjustmentDefaults,
   savePresetLibrary,
   saveToolOptions,
 } from '../image-options';
@@ -87,6 +89,18 @@ import { protectedProcedure } from '../procedure';
 import { b64, layerInput, layerOf, load, mutate, store } from './shared';
 
 export const imageProceduresPart09 = {
+  adjustmentDefaults: protectedProcedure.query(async ({ ctx }) => ({
+    defaults: await loadAdjustmentDefaults(ctx.session.user.id),
+  })),
+  saveAdjustmentDefaults: protectedProcedure
+    .input(
+      z.object({
+        defaults: z.record(z.string().max(40), z.record(z.string().max(40), z.unknown())),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => ({
+      defaults: await saveAdjustmentDefaults(ctx.session.user.id, input.defaults),
+    })),
   toolOptionsState: protectedProcedure.query(async ({ ctx }) => {
     const state = await loadToolOptions(ctx.session.user.id);
     return { state, changed: diffToolOptions(state) };

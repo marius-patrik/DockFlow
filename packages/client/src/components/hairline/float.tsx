@@ -2,6 +2,8 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import * as React from 'react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   createSpring,
   EASE_OUT,
@@ -61,7 +63,7 @@ export interface FloatProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
   scope?: 'viewport' | 'container';
   /** Safe inset from edges in CSS px (default 16). */
   margin?: number;
-  /** Optional localStorage key to persist the user's corner and tucked state across reloads. */
+  /** Optional base key to persist corner/tucked across reloads, scoped to the current account. */
   storageKey?: string;
   /** Accessible name describing the floating panel (e.g. "Active huddle"). */
   label?: string;
@@ -157,11 +159,7 @@ function subscribeStorage(cb: () => void) {
 }
 function readStorageRaw(key: string | undefined): string | null {
   if (!key || typeof window === 'undefined') return null;
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
+  return readScopedMirror(key);
 }
 
 export function Float({
@@ -243,10 +241,8 @@ export function Float({
       if (controlledCorner === undefined) setOwnCorner(next);
       onCornerChange?.(next);
       if (storageKey) {
-        try {
-          window.localStorage.setItem(storageKey, JSON.stringify({ corner: next, tucked }));
-          storageListeners.forEach((fn) => fn());
-        } catch {}
+        writeScopedMirror(storageKey, JSON.stringify({ corner: next, tucked }));
+        storageListeners.forEach((fn) => fn());
       }
     },
     [controlledCorner, onCornerChange, storageKey, tucked],
@@ -258,13 +254,8 @@ export function Float({
       if (controlledTucked === undefined) setOwnTucked(next);
       onTuckedChange?.(next, nextEdge);
       if (storageKey) {
-        try {
-          window.localStorage.setItem(
-            storageKey,
-            JSON.stringify({ corner: nextCorner, tucked: next }),
-          );
-          storageListeners.forEach((fn) => fn());
-        } catch {}
+        writeScopedMirror(storageKey, JSON.stringify({ corner: nextCorner, tucked: next }));
+        storageListeners.forEach((fn) => fn());
       }
     },
     [controlledTucked, onTuckedChange, storageKey, corner],
@@ -808,8 +799,8 @@ export function Float({
           onKeyDown={handleKeyDown}
           className={`group/tab absolute flex h-11 touch-none select-none items-center gap-2 overflow-hidden border border-border bg-card text-card-foreground ${MATERIAL_LIFT} ${INTERACTION_FOCUS} ${
             edge === 'left'
-              ? 'left-0 rounded-r-[13px] border-l-0 pl-2.5 pr-2.5'
-              : 'right-0 rounded-l-[13px] border-r-0 pl-2.5 pr-2.5'
+              ? 'left-0 rounded-r-[13px] border-l-0 ps-2.5 pe-2.5'
+              : 'right-0 rounded-l-[13px] border-r-0 ps-2.5 pe-2.5'
           } ${tucked ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'}`}
           style={{
             ...tabTopStyle,

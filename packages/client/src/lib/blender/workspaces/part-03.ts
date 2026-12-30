@@ -1,4 +1,6 @@
 /** Part 3 of 3 — split from ../workspaces.ts; entry re-exports all parts. */
+
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type {
   BlenderSceneDocument,
   BlenderWorkspacePreferences,
@@ -22,6 +24,7 @@ export function serializeLayout(state: BlenderWorkspaces): string {
     preferences: state.preferences,
     theme: state.theme,
     quickFavourites: state.quickFavourites,
+    favouritesMode: state.favouritesMode,
   });
 }
 
@@ -42,11 +45,20 @@ export function restoreLayout(
       preferences: parsed.preferences ?? current.preferences,
       theme: parsed.theme ?? current.theme,
       quickFavourites: parsed.quickFavourites ?? current.quickFavourites,
+      favouritesMode:
+        typeof parsed.favouritesMode === 'string' && parsed.favouritesMode
+          ? parsed.favouritesMode
+          : current.favouritesMode,
       revision: current.revision + 1,
     } as BlenderWorkspaces;
     normalizeWorkspaces(document);
     return { ok: true, errors: [] };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse blender layout',
+      error,
+      'invalid JSON is reported to the user in the errors list',
+    );
     return { ok: false, errors: ['layout is not valid JSON'] };
   }
 }

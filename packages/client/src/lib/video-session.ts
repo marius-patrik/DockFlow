@@ -4,6 +4,7 @@
  * credential-free source hash, crash recovery, audio-focus/ducking
  * policy, sleep timer, wake status and state export/import.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export interface SessionPlayer {
   id: string;
@@ -295,7 +296,8 @@ export function importVideoState(json: string): {
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('import video state', error, 'unparseable JSON is the invalid-input outcome');
     return { ok: false, error: 'not JSON' };
   }
   if (!parsed || typeof parsed !== 'object') return { ok: false, error: 'not an object' };

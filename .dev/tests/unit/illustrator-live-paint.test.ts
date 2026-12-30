@@ -104,7 +104,7 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
     const edges = computeEdges(doc.nodes);
     // Each square's border is cut into sections by the other's border
     // (2 crossings per closed border, plus the start-vertex split).
-    expect(edges.length).toBeGreaterThanOrEqual(6);
+    expect(edges.length).toBe(6);
     expect(edges.every((e) => e.stroke?.type === 'solid')).toBe(true);
   });
 

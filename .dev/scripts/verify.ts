@@ -219,11 +219,16 @@ if (inSection('static'))
 // settings-dead-keys.yaml (only shrinks; stale entries fail).
 if (inSection('static'))
   await run('settings dead keys', ['bun', '.dev/scripts/settings-dead-keys.ts']);
-// Silent-catch gate (PLAN row 41): triaged scopes stay at zero silent
-// catch / fire-and-forget; each tranche adds its scope in
-// silent-catch.ts GATED_SCOPES. Bare scanner run measures the remainder.
+// Silent-catch gate: every package source tree stays at zero silent
+// catch / fire-and-forget (silent-catch.ts GATED_SCOPES).
 if (inSection('static'))
   await run('silent-catch gate', ['bun', '.dev/scripts/silent-catch.ts', '--gate']);
+// Highlight-surfaces gate (PLAN row 39): migrated scopes paint
+// selected/active only through data-highlight-active; each tranche
+// adds its scope in highlight-surfaces.ts GATED_SCOPES. Bare scanner
+// run measures the remainder.
+if (inSection('static'))
+  await run('highlight-surfaces gate', ['bun', '.dev/scripts/highlight-surfaces.ts', '--gate']);
 // Checklist duplicates: one item per title in every requirements
 // checklist; duplicate copies inflate parity counts and hide or
 // overclaim remaining work. Zero duplicates, dependency-free.

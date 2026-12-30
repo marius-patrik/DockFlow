@@ -142,8 +142,7 @@ met, 7/8 boxes checked — first success human run remains.
   screenshot pending.)
 - [x] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
   theme stack editor, context-menu editor) introduce themselves on first
-  open with a one-line purpose + link to help. (Phase 15,
-  .agents/notes/plans/ux-phase15.md: one shared `SurfaceIntro` — purpose, safety
+  open with a one-line purpose + link to help. (Phase 15: one shared `SurfaceIntro` — purpose, safety
   note, Help-centre tour link, dismiss-forever per surface in
   localStorage; EN/CS/SK copy; seen-state logic unit-tested 5/5.
   Headless screenshot pending.)
@@ -253,14 +252,13 @@ met, 7/8 boxes checked — first success human run remains.
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
   indicator + per-setting reset.
 - [x] **P2** Feature discovery rotation: subtle "did you know" in empty
-  states, capped frequency, never modal. (Phase 22,
-  .agents/notes/plans/ux-phase22.md: one rotating tip line in the returning-user
+  states, capped frequency, never modal. (Phase 22: one rotating tip line in the returning-user
   launchpad, at most one per calendar day and stable within the day,
   eight tips with Try-it destinations, dismiss-forever + opt-out,
   EN/CS/SK copy, pure rotation logic unit-tested 6/6. First-run
   welcome keeps picker + checklist without a tip. Headless screenshot
   pending.)
-  indicator + per-setting reset. (Phase 16, .agents/notes/plans/ux-phase16.md:
+  indicator + per-setting reset. (Phase 16:
   curated synonym map + diacritics-insensitive multi-token matcher in
   `packages/client/src/lib/settings-search/`, wired into the Settings filter, omnibar
   suggestions/submit and command palette; CS/SK headline terms included;
@@ -753,7 +751,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
   cancel plus duplicate markers in the keybindings list,
-  `.agents/notes/plans/ux-phase6.md`.)
+  .)
 - [x] **P2** Voice-control-friendly labels (visible text = accessible
   name start); switch-access scanning order sanity. (Slide level
   buttons renamed to start with visible "Level"; input labels reuse
@@ -1118,8 +1116,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   error always break through. Centre records keyed by toast id —
   loading never records, its outcome does, updates replace instead
   of duplicating, identical re-records are no-ops — and the bell
-  menu shows every retained record it counts (phase 26,
-  .agents/notes/plans/ux-phase26.md; unit tests 6/6).)
+  menu shows every retained record it counts (phase 26; unit tests 6/6).)
 - [x] **P2** OS notifications (Tauri/browser permission) for long tasks,
   opt-in, with in-app mirror. (Phase 25, .agents/notes/plans/ux-phase25.md:
   `general.osNotificationsEnabled` off by default with permission
@@ -1294,18 +1291,17 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 
 - [x] **P0** Help menu works: keyboard shortcuts, guided tour replay,
   setup checklist, what's new, about/version, report-a-problem with
-  diagnostics bundle (redacted) attached. (Phase 4, .agents/notes/plans/ux-phase4.md;
+  diagnostics bundle (redacted) attached. (Phase 4;
   help.* commands + Help centre, diagnostics unit tests 3/3.)
 - [x] **P0** Contextual help: `?` affordance on complex surfaces
   (keychain, database, diagram, profiles) opening anchored explanations.
-  (Phase 10, .agents/notes/plans/ux-phase10.md: topic registry keyed by panel
+  (Phase 10: topic registry keyed by panel
   id; `?` in the global/panel toolbar only where a topic exists,
   opening the Help centre `context` section with summary, three
   points and an Open action; `help.contextual` command + Help menu
   item; EN/CS/SK copy; unit tests 3/3.)
 - [x] **P1** Changelog/what's-new on update with deep links to changed
-  surfaces; version + build visible in About/status. (Phase 18,
-  .agents/notes/plans/ux-phase18.md: typed deep-link target per entry —
+  surfaces; version + build visible in About/status. (Phase 18: typed deep-link target per entry —
   panel / settings field / help section — resolved and validated
   before an Open button renders; About shows version + latest
   what's-new date localised, Preferences header shows version.
@@ -1318,7 +1314,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   `packages/client/src/lib/help/unseen-whats-new.ts`; unit tests 4/4 +
   ux-checklist-d). Remaining: headless screenshot.)
 - [x] **P1** In-app docs search over PRD/help content from omnibar;
-  offline-available. (Phase 21, .agents/notes/plans/ux-phase21.md: pure
+  offline-available. (Phase 21: pure
   `packages/client/src/lib/help-search/` index over shipped help content — sections,
   contextual topics, tour steps, what's-new, shortcuts cheat sheet —
   built in the active locale with English keyword synonyms, token
@@ -1361,7 +1357,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 - [x] **P0** Sign-in/up: inline validation, password strength + show
   toggle, caps-lock hint, paste-friendly OTP, error copy that
   distinguishes wrong-password/no-account/network without leaking
-  account existence beyond policy. (Phase 7, .agents/notes/plans/ux-phase7.md:
+  account existence beyond policy. (Phase 7:
   inline per-field validation with aria wiring, show/hide toggle,
   caps-lock hint, sign-up strength meter, honest error mapping with
   no existence leak — unit tests 4/4. OTP: the two-factor step is
@@ -1417,35 +1413,31 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 
 - [x] **P0** Labels always visible; required/optional marked; errors
   inline at the field + summary on submit; focus moves to first error.
-  (Phase 30, .agents/notes/plans/ux-phase30.md: pure `packages/client/src/lib/form-errors/`
+  (Phase 30: pure `packages/client/src/lib/form-errors/`
   engine + shared `FormErrorSummary`/`RequiredMark` components —
   summary lists each invalid field as a focus button, localised
   EN/CS/SK; auth dialog wired: required markers + `aria-required`,
   submit disabled only while busy so empty submits explain
   themselves, failed submit shows the summary and focuses the first
-  invalid field — unit tests 5/5. Phase 31,
-  .agents/notes/plans/ux-phase31.md: adopted in the database connection,
+  invalid field — unit tests 5/5. Phase 31: adopted in the database connection,
   create-table and SSH-host forms — pure validators, required
   markers + associated labels, submit disabled only while busy,
   failed submit summarises + focuses first error, invalid ports
   explained instead of silently defaulted; unit tests 5/5.
-  Remaining: the long tail of smaller forms. Phase 48,
-  .agents/notes/plans/ux-phase48.md: adoption wave 6 — PDF split range,
+  Remaining: the long tail of smaller forms. Phase 48: adoption wave 6 — PDF split range,
   Repository release tag (Generate notes and Publish both
   validate) and CAD branch name; visible labels, required
   markers, summary + inline error + focus-to-field; wiring pins
-  in form-adoption tests. Phase 46,
-  .agents/notes/plans/ux-phase46.md: adoption wave 4 — Keychain OTP
+  in form-adoption tests. Phase 46: adoption wave 4 — Keychain OTP
   paste-URI (blank/invalid explained, no silent no-op), Document
   create-style (visible label, missing capture explained) and
   Document new comment (visible label, blank explained); wiring
-  pins in form-adoption tests. Phase 52,
-  .agents/notes/plans/ux-phase52.md: adoption wave 10 — PCB add variant and
+  pins in form-adoption tests. Phase 52: adoption wave 10 — PCB add variant and
   add field column (visible labels; blank and duplicate explained,
   no silent duplicate variant) and 3D node-group JSON import
   (blank/invalid JSON land on the field with summary + focus);
   wiring pins in form-adoption tests, fused test file split.)
-  Phase 45, .agents/notes/plans/ux-phase45.md: adoption wave 3 — general
+  Phase 45: adoption wave 3 — general
   `validateRequiredText` engine; rename-conversation,
   branch-from-issue and create-pull-request dialogs gain visible
   labels (PR title/body were placeholder-only), required markers,
@@ -1457,7 +1449,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   inline + summary errors, focus-to-first-error, invalid port and
   missing keychain credential explained instead of a silently
   disabled Add / silent port-22 fallback. Close-out 2026-12-29
-  (TODO row 21, .agents/notes/plans/ux-forms-craft-close.md): the
+  (TODO row 21): the
   remaining silent-disabled form submits adopt the shared pattern —
   GitHub gist create/edit (visible labels, description optional,
   filename/content required, duplicate filenames explained,
@@ -1480,7 +1472,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   tests 10/10.)
 - [x] **P1** Smart defaults from context (branch name, file name, table
   name); format-on-blur with undo; unit-aware numeric inputs.
-  (Phase 32, .agents/notes/plans/ux-phase32.md: settings numeric fields are
+  (Phase 32: settings numeric fields are
   draft-until-commit — clearing no longer writes 0 — with Esc undo,
   arrow stepping, clamp/step-snap and locale formatting on commit;
   pure `packages/client/src/lib/numeric-input/` engine accepts decimal comma,
@@ -1496,24 +1488,24 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   and the repo's prefix style; Database Create table prefills
   `new_table` uniquified against the schema. Suggestions are
   selected on focus so typing replaces them, with a localised hint —
-  unit tests 14/14. Phase 34, .agents/notes/plans/ux-phase34.md: the phase
+  unit tests 14/14. Phase 34: the phase
   32 control is now the shared `NumericInput` component (Settings
   delegates); adopted in the database-connection and SSH-host port
   fields (only valid clamped ports commit) and the Document Insert
   Table columns/rows/width fields (clearing no longer writes 0) —
-  unit tests 4/4. Phase 35, .agents/notes/plans/ux-phase35.md: adoption
+  unit tests 4/4. Phase 35: adoption
   wave 2 — Document Shapes bar (width/height/rotation/outline/
   margin, bounds matching the shape normaliser), Document SmartArt
   bar (width/height) and Keychain OTP digits/period/counter now
   render the shared control; clearing a size no longer commits 0
   and clearing OTP digits no longer commits the fallback 6 —
-  adoption pins extended. Phase 36, .agents/notes/plans/ux-phase36.md:
+  adoption pins extended. Phase 36:
   adoption wave 3 — the Slide inspector `Num` helper (12 fields,
   bounds matching the old handler clamps, durations unit-aware)
   and the Vector side-panel `Num` helper shared by ten panels now
   render the shared control with `useId` field ids; clearing a
   shape width no longer collapses the shape mid-edit.
-  Phase 38, .agents/notes/plans/ux-phase38.md: adoption wave 5 — every
+  Phase 38: adoption wave 5 — every
   number-valued field in the CAD sidebar sections (CAM helpers,
   customisation preferences, electronics placement, materials,
   generative/simulation, sheet-metal stock, drawing calibration,
@@ -1521,7 +1513,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   shared control; clearing Depth/snap/decal width no longer
   commits 0 or a fallback. Optional/string fields (power W,
   max-mass filter, face index, calibration) await an
-  optional-value variant. Phase 39, .agents/notes/plans/ux-phase39.md:
+  optional-value variant. Phase 39:
   adoption wave 6 — `OptionalNumericInput` (same control, empty
   commits `null`, placeholder shows while unset) unblocks the
   legitimately-unset fields; Document Picture width/height and
@@ -1529,7 +1521,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   overlap/size/explosion and data-sheet cells render
   `NumericInput` with normaliser-matching bounds; clearing a
   picture width or data cell no longer commits mid-edit.
-  Phase 42, .agents/notes/plans/ux-phase42.md: adoption wave 9 — CAD
+  Phase 42: adoption wave 9 — CAD
   optional/panel fields: component power and the generative
   max-mass filter render `OptionalNumericInput` (empty = unset /
   no filter), face index and canvas calibration are number state
@@ -1538,14 +1530,14 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   `type="number"` remains in CAD. Remaining: PCB/Image/Video/
   Music helpers (phases 40/41 merge-pending) and the 3D sidebar
   (phase 37 merge-pending).)
-  Phase 37, .agents/notes/plans/ux-phase37.md: adoption wave 4 — the
+  Phase 37: adoption wave 4 — the
   eleven copied private `NumberField` helpers in the 3D Model
   sidebar (121 fields) are one shared component rendering the
   shared control; clearing a bevel/brush/scale field no longer
   commits 0 mid-edit.
   Remaining: the long tail of panel numeric fields (per-panel
   helpers in CAD/PCB/Image/Video/Music/Document bars).)
-  Phase 40, .agents/notes/plans/ux-phase40.md: adoption wave 7 — every
+  Phase 40: adoption wave 7 — every
   remaining raw number field in Music (automix length, creation
   start/length/fades/crossfade, offline cap MB, settings helper)
   and Video (cast seek, snapshot burst/interval/scene threshold,
@@ -1556,7 +1548,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   mid-edit, and audio delay commits through the control instead
   of an uncontrolled blur handler that could commit NaN.
   Remaining: PCB/Image helpers and the CAD optional fields.)
-  Phase 41, .agents/notes/plans/ux-phase41.md: adoption wave 8 — every
+  Phase 41: adoption wave 8 — every
   `type="number"` field in the PCB sections (copper layers 1–32,
   origins, placement helper + exact position, preferences helper,
   tune target, symbol position, zones helper) and Image sections
@@ -1566,8 +1558,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   fallback 2 and clearing a zone clearance no longer commits 0.
   Remaining: CAD optional fields (can adopt the variant) plus
   phase 37 (3D) / phase 40 (Music/Video) merging.)
-  `type="number"` remains in CAD. Phase 43,
-  .agents/notes/plans/ux-phase43.md: adoption wave 10 — Document styles
+  `type="number"` remains in CAD. Phase 43: adoption wave 10 — Document styles
   font size/space-after and header/footer start-at render
   `OptionalNumericInput` (empty = inherit/continue), Wysiwyg
   custom size/fit width/zoom, page margins, Repository wait
@@ -1579,7 +1570,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   merge-pending), the 3D sidebar (phase 37 merge-pending) and
   Illustrator/Image panel fields.)
   (phase 37 merge-pending).
-  Phase 44, .agents/notes/plans/ux-phase44.md: adoption wave 11 — Vector
+  Phase 44: adoption wave 11 — Vector
   Appearance/Type helpers, Image panel new-document + resize
   (state, not DOM reads) and the 3D transform grid render the
   shared control; clearing a stroke width, document width or
@@ -1718,14 +1709,14 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   with the per-locale pass above.)
 - [x] **P0** Dates/times/numbers/currency/file sizes localised; relative
   times with absolute tooltip; timezone shown where ambiguous.
-  (Phase 19, .agents/notes/plans/ux-phase19.md: pure Intl engine
+  (Phase 19: pure Intl engine
   `packages/client/src/lib/date-time/` — relative time with locale words for
   now/yesterday, absolute date-time always carrying its timezone,
   file sizes with locale decimal separator; `RelativeTime`
   component puts the absolute instant in the shared tooltip;
   GitHub `relativeTime`/`formatBytes` delegate so all call sites
   localise, repo list adopts the component — unit tests 8/8.
-  Phase 20, .agents/notes/plans/ux-phase20.md: number audit — pure
+  Phase 20: number audit — pure
   `packages/client/src/lib/number-format/` (`formatCount`, `formatPercentPoints`);
   every non-vendor bare `toLocaleString()` count (chat tokens,
   Repository stars/totals, database rows) now groups in the app
@@ -1810,7 +1801,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   with drop indicator, Alt+ArrowUp/Down keyboard path, hidden
   sections keep their remembered place — unit tests 10/10.)
 - [x] **P2** Window title/favicon reflect active panel + dirty state.
-  (Phase 8, .agents/notes/plans/ux-phase8.md: title `[● ]panel — workspace —
+  (Phase 8: title `[● ]panel — workspace —
   Dockflow`, theme-coloured SVG favicon with dirty dot, beforeunload
   guard while editor files are unsaved — unit tests 4/4.)
 
@@ -1993,15 +1984,17 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   per-column before → after, paged reads capped at 5,000 rows/side
   with the cap stated — `packages/client/src/lib/panel-ux/diff-rows.ts`,
   unit-tested. Scheduled exports: hourly/daily/weekly CSV schedule
-  per table from the Database menu, persisted locally, next run
-  shown in the panel, due schedules export the whole unfiltered
-  table with progress and collapse missed intervals into one run —
-  `packages/client/src/lib/panel-ux/parse-export-schedules.ts`, unit-tested.
-  Limitation, stated in the UI: schedules run while the table is
-  open in Dockflow, not server-side; a failed scheduled export
-  retries on the next 30 s check rather than being skipped, and
-  duplicate-key diff rows match in order with surplus rows reported
-  added/removed (PLAN row 48). EN/CS/SK.)
+  per table from the Database menu, persisted server-side in
+  `db_export_schedules` and run by the server runner whether or
+  not the table is open (missed intervals collapse into one run,
+  whole unfiltered table paged server-side, 32 MiB cap named on
+  refusal, latest export stored as a blob and downloadable from
+  the panel status line, failures recorded on the schedule and
+  retried after a 15-minute backoff, local-only schedules from
+  before migrate to the server once) —
+  `packages/server/src/database/export-schedules/`, unit-tested.
+  Duplicate-key diff rows match in order with surplus rows
+  reported added/removed (PLAN row 48). EN/CS/SK.)
 
 ### Diagram
 - [x] **P0** Canvas keyboard model (select/move/connect/label), zoom
@@ -2022,14 +2015,18 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   so they sync with it (`diagram.showResolvedComments`); EN/CS/SK;
   unit tests `.dev/tests/unit/diagram-gallery-comments.test.ts`; specimen
   screenshot `~/workspace/screenshots/todo-batch3-diagram-keychain/diagram-gallery-comments.png`.)
-- [x] **P2** Real-time cursors. (BroadcastChannel presence between
-  windows on the same origin: coloured pointer + name chip per peer in
-  flow space, same-document only, stale pruning; configurable
-  `diagram.realtimeCursors`/`shareCursor`/`cursorLabel`/
+- [x] **P2** Real-time cursors. (Presence between windows on the same
+  origin over BroadcastChannel and across devices over the server
+  relay (`/api/diagram/cursors/ws`, session-authenticated, one
+  ephemeral room per document, session name stamped server-side,
+  peer-bound sockets, rate-capped frames), one message shape merged
+  through a single upsert/prune path: coloured pointer + name chip
+  per peer in flow space, same-document only, stale pruning;
+  configurable `diagram.realtimeCursors`/`shareCursor`/`cursorLabel`/
   `cursorStaleSeconds`; unit tests
+  `.dev/tests/unit/diagram-cursors.test.ts` and
   `.dev/tests/unit/zerg-l-rows-75-77-79-81.test.ts`; specimen
-  `~/workspace/screenshots/zerg-l/zerg-l-specimen.png`. Cross-device
-  relay rides the same message shape when server collaboration lands.)
+  `~/workspace/screenshots/zerg-l/zerg-l-specimen.png`.)
 
 ### Agent
 - [x] **P0** Streaming state, stop/regenerate/edit, model + cost/token

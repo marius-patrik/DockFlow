@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
@@ -59,13 +60,16 @@ export function SheetCalculationSection(props: Props) {
     const wb = props.snapshot();
     if (!wb) return;
     if (!settings) setSettingsState(wb.calculation);
-    void (async () => {
-      try {
-        await action(wb);
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet calculation action',
+      (async () => {
+        try {
+          await action(wb);
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
   const patch = (next: Partial<SheetCalculation>) =>
     run(async (wb) => {

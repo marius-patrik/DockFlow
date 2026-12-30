@@ -250,7 +250,13 @@ export function SheetPanel() {
             sortSheet({
               workbook,
               range: options.range,
-              levels: [{ index: options.index, order: options.order }],
+              levels: [
+                {
+                  index: options.index,
+                  order: options.order,
+                  ...(options.customList ? { customList: options.customList } : {}),
+                },
+              ],
               hasHeaders: options.hasHeaders,
             })
           }

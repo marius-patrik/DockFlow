@@ -333,7 +333,7 @@ export function BalanceMeter({
                   duration={1000}
                 />
                 {unit && (
-                  <span className="ml-1 text-[14px] font-normal tracking-normal text-muted-foreground @md:text-[15px]">
+                  <span className="ms-1 text-[14px] font-normal tracking-normal text-muted-foreground @md:text-[15px]">
                     {unit}
                   </span>
                 )}

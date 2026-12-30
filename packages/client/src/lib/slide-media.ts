@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { makeSlideShape, type SlideDeck, type SlideShape } from './slide-model';
 
 /** Slide §3.6 Media engine (slice 14): pure classification, trim/fade,
@@ -47,7 +48,12 @@ export function classifyMediaSource(raw: string): MediaClassification {
   let url: URL;
   try {
     url = new URL(src);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'classify media source',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return { kind: 'unknown', embedUrl: '', playable: false, reason: 'Not a valid URL.' };
   }
   if (!['http:', 'https:'].includes(url.protocol)) {

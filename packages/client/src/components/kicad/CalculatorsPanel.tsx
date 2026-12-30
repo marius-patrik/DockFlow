@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { type CalculatorSetups, parseCalculatorSetups } from '@/lib/kicad/calculator-setups';
 import {
   attenuator,
   boardProperties,
@@ -25,6 +24,9 @@ import {
   twistedPair,
   viaProperties,
 } from '@/lib/kicad/calculators';
+import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import { KICAD_CALCULATOR_SETUPS_KEY } from '@/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 
 type Field = { key: string; label: string; defaultValue: string };
 type CalculatorDef = {
@@ -316,7 +318,7 @@ const CALCULATORS: CalculatorDef[] = [
   },
 ];
 
-type State = Record<string, Record<string, string>>;
+type State = CalculatorSetups;
 
 function defaultState(): State {
   return Object.fromEntries(
@@ -328,8 +330,9 @@ function defaultState(): State {
 }
 
 /**
- * Calculators sub-editor (slice 4): every §8 calculator, state persisted
- * per account in localStorage, results insertable as schematic/board text.
+ * Calculators sub-editor (slice 4): every §8 calculator, setups synced
+ * per account (Postgres settings record + local mirror), results
+ * insertable as schematic/board text.
  * Computation echoes locally via the same pure lib the server exposes.
  */
 export function CalculatorsPanel({
@@ -341,20 +344,12 @@ export function CalculatorsPanel({
 }) {
   const storageKey = `dockflow:kicad-calculators:${accountKey}`;
   const [activeId, setActiveId] = useState(CALCULATORS[0]?.id ?? '');
-  const [state, setState] = useState<State>(() => {
-    try {
-      const raw = readScopedMirror(storageKey);
-      return raw ? { ...defaultState(), ...(JSON.parse(raw) as State) } : defaultState();
-    } catch {
-      return defaultState();
-    }
-  });
+  const [state, setState] = useState<State>(() => ({
+    ...defaultState(),
+    ...readSyncedSetting(KICAD_CALCULATOR_SETUPS_KEY, storageKey, parseCalculatorSetups),
+  }));
   useEffect(() => {
-    try {
-      writeScopedMirror(storageKey, JSON.stringify(state));
-    } catch {
-      // Storage full/blocked: calculators still work for the session.
-    }
+    writeSyncedSetting(KICAD_CALCULATOR_SETUPS_KEY, storageKey, state);
   }, [state, storageKey]);
 
   const active = CALCULATORS.find((calculator) => calculator.id === activeId) ?? CALCULATORS[0];
@@ -389,9 +384,10 @@ export function CalculatorsPanel({
             type="button"
             role="option"
             aria-selected={calculator.id === activeId}
+            data-highlight-active={calculator.id === activeId || undefined}
             onClick={() => setActiveId(calculator.id)}
             className={`block w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent ${
-              calculator.id === activeId ? 'bg-accent font-medium' : ''
+              calculator.id === activeId ? 'font-medium' : ''
             }`}
           >
             {calculator.title}

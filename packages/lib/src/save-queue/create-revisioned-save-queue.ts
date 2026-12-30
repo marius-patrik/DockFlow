@@ -1,3 +1,4 @@
+import { fireAndForget } from '../caught-error/fire-and-forget';
 import type { RevisionedSaveQueue, SaveTask } from './save-queue-types';
 
 /**
@@ -31,22 +32,25 @@ export function createRevisionedSaveQueue(): RevisionedSaveQueue {
     const next = queued;
     queued = null;
     running = { revision: next.revision, generation: next.generation };
-    void (async () => {
-      let failure: unknown;
-      let failed = false;
-      try {
-        await next.task(next.revision);
-      } catch (error) {
-        failed = true;
-        failure = error;
-      }
-      running = null;
-      if (!failed && next.generation === generation && next.revision > savedRevision) {
-        savedRevision = next.revision;
-      }
-      runNext();
-      settleIdle(failed && !queued ? failure : undefined);
-    })();
+    fireAndForget(
+      'run queued save',
+      (async () => {
+        let failure: unknown;
+        let failed = false;
+        try {
+          await next.task(next.revision);
+        } catch (error) {
+          failed = true;
+          failure = error;
+        }
+        running = null;
+        if (!failed && next.generation === generation && next.revision > savedRevision) {
+          savedRevision = next.revision;
+        }
+        runNext();
+        settleIdle(failed && !queued ? failure : undefined);
+      })(),
+    );
   }
 
   return {

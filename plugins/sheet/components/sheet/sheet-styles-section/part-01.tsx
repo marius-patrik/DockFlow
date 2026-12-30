@@ -1,5 +1,6 @@
 /** Part 1 of 2 — split from ../sheet-styles-section.tsx; entry re-exports all parts. */
 
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { type CSSProperties, useMemo, useState } from 'react';
@@ -115,7 +116,7 @@ export interface Props {
   /** Slice-15 operations; see SheetStylesActions. */
   actions?: SheetStylesActions;
   /**
-   * Named-style gallery operations (.agents/notes/plans/sheet-cell-styles.md):
+   * Named-style gallery operations (.agents/notes/requirements/sheet-cell-styles.md):
    * when `catalogue` is supplied the categorised gallery with density
    * toggle renders below, driven by these server commands.
    */
@@ -227,17 +228,20 @@ export function SheetStylesSection(props: Props) {
   ) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        const result = await action(wb);
-        props.apply(result.workbook);
-        setRefresh((n) => n + 1);
-        after?.(result);
-        toast.add({ type: 'success', title: t('sheet.styles.done') });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet styles action',
+      (async () => {
+        try {
+          const result = await action(wb);
+          props.apply(result.workbook);
+          setRefresh((n) => n + 1);
+          after?.(result);
+          toast.add({ type: 'success', title: t('sheet.styles.done') });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
 
   const select = (style: CellStyleEntry) => {
@@ -590,7 +594,8 @@ export function TableStyleControls({
             size="sm"
             key={key}
             type="button"
-            className={`${btnCls} ${options[key] ? 'bg-accent' : ''}`}
+            data-highlight-active={options[key] || undefined}
+            className={btnCls}
             aria-pressed={options[key]}
             onClick={() => setOptions((prev) => ({ ...prev, [key]: !prev[key] }))}
           >

@@ -1,12 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseCss } from '../../scripts/css-rules';
 
-const css = readFileSync('packages/client/src/focus-ring.css', 'utf8');
+const sheet = parseCss(readFileSync('packages/client/src/focus-ring.css', 'utf8'));
 const entry = readFileSync('packages/client/src/index.tsx', 'utf8');
-const shell = readFileSync('packages/client/src/index.css', 'utf8');
+const shell = parseCss(readFileSync('packages/client/src/index.css', 'utf8'));
 
 describe('field focus ring (UX §8, TODO row 42)', () => {
   test('fields get the shell ring; ring-utility fields keep theirs', () => {
+    const ringRules = sheet.rules.filter(
+      (rule) => rule.declarations.outline === 'var(--ring-width) solid var(--ring)',
+    );
+    const covered = ringRules.map((rule) => rule.selector).join(' ');
     for (const field of [
       'input:not([type="hidden"])',
       'select',
@@ -14,15 +19,17 @@ describe('field focus ring (UX §8, TODO row 42)', () => {
       '[contenteditable="true"]',
       '[role="textbox"]',
       '[role="combobox"]',
-    ])
-      expect(css).toContain(field);
-    expect(css).toContain(':focus-visible:not([class*="focus-visible:ring"])');
-    expect(css).toContain('outline: var(--ring-width) solid var(--ring)');
+      ':focus-visible:not([class*="focus-visible:ring"])',
+    ]) {
+      expect(covered).toContain(field);
+    }
   });
 
   test('own-focus surfaces stay excluded', () => {
-    for (const surface of ['.dv-tab *', '.monaco-editor *', '.xterm *', '.tiptap'])
-      expect(css).toContain(surface);
+    const covered = sheet.rules.map((rule) => rule.selector).join(' ');
+    for (const surface of ['.dv-tab *', '.monaco-editor *', '.xterm *', '.tiptap']) {
+      expect(covered).toContain(`:not(${surface})`);
+    }
   });
 
   test('loaded after index.css so it wins over outline-none utilities', () => {
@@ -30,8 +37,10 @@ describe('field focus ring (UX §8, TODO row 42)', () => {
       entry.indexOf("import './index.css'"),
     );
     // The shell rule this complements still covers buttons/links/tabs.
-    expect(shell).toContain(
-      ':is(button, a, summary, [role="button"], [role="tab"], [tabindex]):focus-visible',
-    );
+    expect(
+      shell.hasSelector(
+        ':is(button, a, summary, [role="button"], [role="tab"], [tabindex]):focus-visible',
+      ),
+    ).toBe(true);
   });
 });

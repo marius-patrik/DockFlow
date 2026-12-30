@@ -174,7 +174,7 @@ export function RangeRuler({
                 <NumberRoll value={safeVal[0]} duration={380} />
                 <span className="mx-1 text-muted-foreground">–</span>
                 <NumberRoll value={safeVal[1]} duration={380} />
-                {unit && <span className="ml-1 text-muted-foreground">{unit}</span>}
+                {unit && <span className="ms-1 text-muted-foreground">{unit}</span>}
               </span>
             </div>
           </div>
@@ -196,7 +196,7 @@ export function RangeRuler({
                 </span>
                 <span style={{ display: ruler.activeThumb ? 'none' : 'inline' }}>
                   <NumberRoll value={safeVal[0]} duration={380} />
-                  {unit && <span className="ml-1 text-muted-foreground">{unit}</span>}
+                  {unit && <span className="ms-1 text-muted-foreground">{unit}</span>}
                 </span>
               </div>
             </div>
@@ -217,7 +217,7 @@ export function RangeRuler({
                 </span>
                 <span style={{ display: ruler.activeThumb ? 'none' : 'inline' }}>
                   <NumberRoll value={safeVal[1]} duration={380} />
-                  {unit && <span className="ml-1 text-muted-foreground">{unit}</span>}
+                  {unit && <span className="ms-1 text-muted-foreground">{unit}</span>}
                 </span>
               </div>
             </div>

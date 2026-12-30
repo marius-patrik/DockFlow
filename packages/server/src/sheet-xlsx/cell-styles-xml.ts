@@ -10,7 +10,7 @@ import JSZip from 'jszip';
  * post-processes its buffer with JSZip and import pre-parses the
  * same parts before ExcelJS reads values/direct formatting. The
  * exported helpers below are the minimal styles.xml primitives the
- * inject/parse passes share (.agents/notes/plans/sheet-cell-styles.md).
+ * inject/parse passes share (.agents/notes/requirements/sheet-cell-styles.md).
  */
 export function escapeXml(value: string): string {
   return value

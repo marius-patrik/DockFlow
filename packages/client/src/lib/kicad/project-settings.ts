@@ -2,7 +2,8 @@
  * KiCad project settings (slice 39, parity §1): typed views over the
  * `.kicad_pro` document — project net classes, board constraints,
  * text/graphics defaults, field name templates, pinned libraries,
- * simulation model paths and 3D model search paths. Reads are
+ * simulation model paths, 3D model search paths and the named
+ * simulation setups (`schematic.simulation_setups`). Reads are
  * junk-tolerant, writes preserve unknown keys and never mutate the
  * input project.
  */
@@ -12,6 +13,8 @@ import type { LibraryTableEntry } from './library-manager';
 import { checkLibraryIntegrity, parseLibraryTable, resolveLibraryTables } from './library-manager';
 import type { KicadProject } from './project';
 import { expandPathVariables } from './project';
+import { readProjectSimulationSetups } from './read-project-simulation-setups';
+import type { SimulationSetup } from './spice';
 
 export interface SchematicDefaults {
   textSizeMm: number;
@@ -48,6 +51,8 @@ export interface ProjectSettings {
   modelSearchPaths: string[];
   pinnedSymbolLibs: string[];
   pinnedFootprintLibs: string[];
+  /** Named simulation setups stored in the project file. */
+  simulationSetups: SimulationSetup[];
 }
 
 export const BUILTIN_FIELD_TEMPLATES = ['Reference', 'Value', 'Footprint', 'Datasheet'];
@@ -204,6 +209,7 @@ export function readProjectSettings(project: KicadProject): ProjectSettings {
     modelSearchPaths: normalizePaths(stringList(board.model_search_paths)),
     pinnedSymbolLibs: normalizePaths(stringList(libraries.pinned_symbol_libs)),
     pinnedFootprintLibs: normalizePaths(stringList(libraries.pinned_footprint_libs)),
+    simulationSetups: readProjectSimulationSetups(project),
   };
 }
 
@@ -290,6 +296,14 @@ export function writeProjectSettings(
   drawing.field_names = settings.fieldTemplates
     .filter((template) => !template.builtin)
     .map((template) => ({ name: template.name, visible: template.visible }));
+  // Setups ride the project file so they travel with the project;
+  // an empty list removes the key, every other schematic key
+  // (known or unknown) is preserved verbatim by the clone above.
+  if (settings.simulationSetups.length > 0) {
+    schematic.simulation_setups = structuredClone(settings.simulationSetups);
+  } else {
+    delete schematic.simulation_setups;
+  }
   schematic.spice_library_paths = normalizePaths(settings.spiceLibraryPaths);
   schematic.spice_external_command = settings.spiceExternalCommand;
   schematic.spice_adjust_passive_vals = settings.spiceAdjustPassiveVals;
@@ -321,6 +335,14 @@ export function validateProjectSettings(settings: ProjectSettings): string[] {
     }
   }
   if (!names.has('default')) problems.push('Default net class is missing');
+  const setupNames = new Set<string>();
+  for (const setup of settings.simulationSetups) {
+    if (!setup.name.trim()) problems.push('Simulation setup name is empty');
+    if (setupNames.has(setup.name)) {
+      problems.push(`Duplicate simulation setup "${setup.name}"`);
+    }
+    setupNames.add(setup.name);
+  }
   if (settings.constraints.minViaDrill >= settings.constraints.minViaDiameter) {
     problems.push('Minimum via drill must be smaller than minimum via diameter');
   }

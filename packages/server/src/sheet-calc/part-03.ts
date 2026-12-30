@@ -19,7 +19,12 @@ export function withComputedValues(workbook: SheetWorkbook): SheetWorkbook {
         if (!cell.f) continue;
         try {
           cell.v = calc.cellValue(sheetId, Number(rowKey), Number(colKey));
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'with computed values in sheet calc',
+            error,
+            'formula error reads as an empty cell value',
+          );
           cell.v = null;
         }
       }

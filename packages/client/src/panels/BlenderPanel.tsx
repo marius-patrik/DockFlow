@@ -14,17 +14,22 @@ import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-
 import { useSession } from '@/lib/auth-client';
 import {
   type BrushAsset,
   builtinBrushAssets,
   normalizeBrushAssets,
 } from '@/lib/blender/brush-assets';
-
+import { decideWorkspaceLayoutSync } from '@/lib/blender/decide-workspace-layout-sync';
 import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
 import type { VolumePreset } from '@/lib/blender/evaluate-volume';
+import { extractWorkspaceLayout } from '@/lib/blender/extract-workspace-layout';
+import {
+  BLENDER_LAYOUT_MIRROR_KEY,
+  defaultBlenderLayoutSettings,
+  parseBlenderLayoutSettings,
+} from '@/lib/blender/layout-settings';
 import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
 import { defaultPaintBrush, type PaintBrush, type PaintMode } from '@/lib/blender/paint';
 import type {
@@ -37,6 +42,17 @@ import type {
   Vec3,
 } from '@/lib/blender/scene-types';
 import { defaultSculptBrush, type SculptBrush } from '@/lib/blender/sculpt';
+import {
+  BLENDER_WORKSPACE_LAYOUT_MIRROR_KEY,
+  parseBlenderWorkspaceLayout,
+} from '@/lib/blender/workspace-layout-settings';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import {
+  BLENDER_LAYOUT_SETTINGS_KEY,
+  BLENDER_WORKSPACE_LAYOUT_KEY,
+} from '@/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 
 import { useTRPC } from '@/lib/trpc';
 import { BlenderObjectProperties } from './BlenderObjectProperties';
@@ -53,7 +69,15 @@ export function BlenderPanel() {
   const [sceneId, setSceneId] = useState<number | null>(null);
   const [document, setDocument] = useState<BlenderSceneDocument | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [gizmoMode, setGizmoMode] = useState<GizmoMode>('translate');
+  const [initialLayout] = useState(
+    () =>
+      readSyncedSetting(
+        BLENDER_LAYOUT_SETTINGS_KEY,
+        BLENDER_LAYOUT_MIRROR_KEY,
+        parseBlenderLayoutSettings,
+      ) ?? defaultBlenderLayoutSettings(),
+  );
+  const [gizmoMode, setGizmoMode] = useState<GizmoMode>(initialLayout.gizmoMode);
   const [editMode, setEditMode] = useState(false);
   const [sculptMode, setSculptMode] = useState(false);
   const [sculptBrush, setSculptBrush] = useState<SculptBrush>(() => defaultSculptBrush());
@@ -66,7 +90,9 @@ export function BlenderPanel() {
     startX: number;
     startValue: number;
   } | null>(null);
-  const [editSelectMode, setEditSelectMode] = useState<EditSelectMode>('face');
+  const [editSelectMode, setEditSelectMode] = useState<EditSelectMode>(
+    initialLayout.editSelectMode,
+  );
   const [editSelection, setEditSelection] = useState<EditSelection>({
     vertices: [],
     edges: [],
@@ -88,11 +114,27 @@ export function BlenderPanel() {
   const [knifeActive, setKnifeActive] = useState(false);
   const [knifePoints, setKnifePoints] = useState<Vec3[]>([]);
   const [knifeViewDirection, setKnifeViewDirection] = useState<Vec3 | null>(null);
-  const [knifeCutThrough, setKnifeCutThrough] = useState(false);
-  const [knifeSnap, setKnifeSnap] = useState<'none' | 'vertex' | 'midpoint'>('none');
-  const [knifeAngleSnap, setKnifeAngleSnap] = useState(false);
+  const [knifeCutThrough, setKnifeCutThrough] = useState(initialLayout.knifeCutThrough);
+  const [knifeSnap, setKnifeSnap] = useState<'none' | 'vertex' | 'midpoint'>(
+    initialLayout.knifeSnap,
+  );
+  const [knifeAngleSnap, setKnifeAngleSnap] = useState(initialLayout.knifeAngleSnap);
   const [knifeAxis, setKnifeAxis] = useState<0 | 1 | 2 | null>(null);
-  const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>('webgpu');
+  const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>(initialLayout.rendererKind);
+  const [restoreWorkspaceOnOpen, setRestoreWorkspaceOnOpen] = useState(
+    initialLayout.restoreWorkspaceOnOpen,
+  );
+  const [initialWorkspaceLayout] = useState(() =>
+    readSyncedSetting(
+      BLENDER_WORKSPACE_LAYOUT_KEY,
+      BLENDER_WORKSPACE_LAYOUT_MIRROR_KEY,
+      parseBlenderWorkspaceLayout,
+    ),
+  );
+  // Set by the open-scene decision; while false the account layout
+  // is frozen and scene layout changes stay in the scene.
+  const workspaceSyncBackRef = useRef(false);
+  const lastSyncedWorkspaceLayoutRef = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const saveTimer = useRef<number | null>(null);
@@ -110,33 +152,97 @@ export function BlenderPanel() {
   const paintStroke = useMutation(trpc.blender.paintStroke.mutationOptions());
   const brushAssetSave = useMutation(trpc.blender.brushAssetSave.mutationOptions());
   const brushAssetDelete = useMutation(trpc.blender.brushAssetDelete.mutationOptions());
+  const workspacesOperator = useMutation(trpc.blender.workspacesOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
+
+  // Layout subset syncs per account (Postgres settings record +
+  // local mirror); scene/selection/brush state stays out of it.
+  useEffect(() => {
+    writeSyncedSetting(BLENDER_LAYOUT_SETTINGS_KEY, BLENDER_LAYOUT_MIRROR_KEY, {
+      gizmoMode,
+      editSelectMode,
+      rendererKind,
+      knifeCutThrough,
+      knifeSnap,
+      knifeAngleSnap,
+      restoreWorkspaceOnOpen,
+    });
+  }, [
+    gizmoMode,
+    editSelectMode,
+    rendererKind,
+    knifeCutThrough,
+    knifeSnap,
+    knifeAngleSnap,
+    restoreWorkspaceOnOpen,
+  ]);
+
+  // Full workspace layout syncs per account (Postgres settings
+  // record + local mirror, epoch-guarded by writeSyncedSetting):
+  // every scene layout change writes back, so the next scene or
+  // device restores the workspace the user left. While restore is
+  // off the account layout stays frozen.
+  useEffect(() => {
+    if (!document || !workspaceSyncBackRef.current || !restoreWorkspaceOnOpen) return;
+    const layout = extractWorkspaceLayout(document);
+    if (!layout) return;
+    const json = JSON.stringify(layout);
+    if (json === lastSyncedWorkspaceLayoutRef.current) return;
+    lastSyncedWorkspaceLayoutRef.current = json;
+    writeSyncedSetting(BLENDER_WORKSPACE_LAYOUT_KEY, BLENDER_WORKSPACE_LAYOUT_MIRROR_KEY, layout);
+  }, [document, restoreWorkspaceOnOpen]);
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
   useEffect(() => {
     if (!session || sceneId !== null || list.isPending) return;
-    void (async () => {
-      try {
-        const first = list.data?.[0];
-        const scene = first
-          ? await queryClient.fetchQuery(trpc.blender.get.queryOptions({ id: first.id }))
-          : await create.mutateAsync({});
-        setSceneId(scene.id);
-        setDocument(scene.document);
-        baseUpdatedAt.current = scene.updatedAt;
-        setSelectedId(scene.document.objects[0]?.id ?? null);
-        writeScopedMirror('dockflow:blender:scene', JSON.stringify(scene));
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not open scene');
-      }
-    })();
+    fireAndForget(
+      'open blender scene',
+      (async () => {
+        try {
+          const first = list.data?.[0];
+          const fetched = first
+            ? await queryClient.fetchQuery(trpc.blender.get.queryOptions({ id: first.id }))
+            : await create.mutateAsync({});
+          // Workspace restore on reopen: the account layout goes
+          // back into the scene through the server operator (so
+          // later operators build on it), unless restore is off,
+          // the scene is newer, or there is nothing to restore.
+          const decision = decideWorkspaceLayoutSync({
+            synced: initialWorkspaceLayout,
+            scene: extractWorkspaceLayout(fetched.document),
+            restoreOnOpen: initialLayout.restoreWorkspaceOnOpen,
+          });
+          workspaceSyncBackRef.current = decision.syncBack;
+          const scene =
+            decision.action === 'restore' && initialWorkspaceLayout
+              ? (
+                  await workspacesOperator.mutateAsync({
+                    sceneId: fetched.id,
+                    operator: 'restoreLayout',
+                    source: JSON.stringify(initialWorkspaceLayout),
+                  })
+                ).scene
+              : fetched;
+          setSceneId(scene.id);
+          setDocument(scene.document);
+          baseUpdatedAt.current = scene.updatedAt;
+          setSelectedId(scene.document.objects[0]?.id ?? null);
+          writeScopedMirror('dockflow:blender:scene', JSON.stringify(scene));
+        } catch (e) {
+          setError(e instanceof Error ? e.message : 'Could not open scene');
+        }
+      })(),
+    );
   }, [
     session,
     list.isPending,
     list.data,
     sceneId,
     create.mutateAsync,
+    workspacesOperator.mutateAsync,
+    initialLayout.restoreWorkspaceOnOpen,
+    initialWorkspaceLayout,
     queryClient.fetchQuery,
     trpc.blender.get.queryOptions,
   ]);
@@ -206,11 +312,17 @@ export function BlenderPanel() {
     const asset: BrushAsset = paintMode
       ? { id: `asset:${crypto.randomUUID()}`, name, mode: paintMode, paintBrush }
       : { id: `asset:${crypto.randomUUID()}`, name, mode: 'sculpt', sculptBrush };
-    void runOperator(() => brushAssetSave.mutateAsync({ sceneId, asset }));
+    fireAndForget(
+      'run blender operator: brush asset save',
+      runOperator(() => brushAssetSave.mutateAsync({ sceneId, asset })),
+    );
   };
   const deleteBrushAsset = (assetId: string) => {
     if (sceneId === null) return;
-    void runOperator(() => brushAssetDelete.mutateAsync({ sceneId, assetId }));
+    fireAndForget(
+      'run blender operator: brush asset delete',
+      runOperator(() => brushAssetDelete.mutateAsync({ sceneId, assetId })),
+    );
   };
 
   const selectedMesh = selected ? displayMesh(selected) : null;
@@ -218,15 +330,18 @@ export function BlenderPanel() {
 
   const runMeshOperator = (operator: MeshOperator) => {
     if (sceneId === null || !selected) return;
-    void runOperator(async () => {
-      const result = await meshOperator.mutateAsync({
-        sceneId,
-        objectId: selected.id,
-        operator,
-      });
-      setEditSelection({ vertices: [], edges: [], faces: [] });
-      return result;
-    });
+    fireAndForget(
+      'run blender operator: mesh operator',
+      runOperator(async () => {
+        const result = await meshOperator.mutateAsync({
+          sceneId,
+          objectId: selected.id,
+          operator,
+        });
+        setEditSelection({ vertices: [], edges: [], faces: [] });
+        return result;
+      }),
+    );
   };
 
   const selectedEdges = (): Array<[number, number]> =>
@@ -336,22 +451,25 @@ export function BlenderPanel() {
     pointCloudPreset?: PointCloudPreset,
   ) => {
     if (sceneId === null) return;
-    void runOperator(async () => {
-      const result = await addObject.mutateAsync({
-        sceneId,
-        kind,
-        primitive,
-        curvePreset,
-        metaballPreset,
-        surfacePreset,
-        lightPreset,
-        emptyPreset,
-        volumePreset,
-        pointCloudPreset,
-      });
-      setSelectedId(result.object.id);
-      return result;
-    });
+    fireAndForget(
+      'run blender operator: add object',
+      runOperator(async () => {
+        const result = await addObject.mutateAsync({
+          sceneId,
+          kind,
+          primitive,
+          curvePreset,
+          metaballPreset,
+          surfacePreset,
+          lightPreset,
+          emptyPreset,
+          volumePreset,
+          pointCloudPreset,
+        });
+        setSelectedId(result.object.id);
+        return result;
+      }),
+    );
   };
 
   const exportScene = async () => {
@@ -377,8 +495,11 @@ export function BlenderPanel() {
     const buffer = new Uint8Array(await file.arrayBuffer());
     let binary = '';
     for (const byte of buffer) binary += String.fromCharCode(byte);
-    void runOperator(() =>
-      importGltf.mutateAsync({ sceneId, fileName: file.name, dataBase64: btoa(binary) }),
+    fireAndForget(
+      'run blender operator: import gltf',
+      runOperator(() =>
+        importGltf.mutateAsync({ sceneId, fileName: file.name, dataBase64: btoa(binary) }),
+      ),
     );
   };
 
@@ -599,40 +720,46 @@ export function BlenderPanel() {
         particleFrame={particleFrame}
         onSculptStroke={(points) => {
           if (sceneId === null || !selected) return;
-          void runOperator(() =>
-            paintMode
-              ? paintStroke.mutateAsync({
-                  sceneId,
-                  objectId: selected.id,
-                  brush: paintBrush,
-                  points,
-                })
-              : sculptStroke.mutateAsync({
-                  sceneId,
-                  objectId: selected.id,
-                  brush: sculptBrush,
-                  points,
-                }),
+          fireAndForget(
+            'run blender operator: paint stroke',
+            runOperator(() =>
+              paintMode
+                ? paintStroke.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    brush: paintBrush,
+                    points,
+                  })
+                : sculptStroke.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    brush: sculptBrush,
+                    points,
+                  }),
+            ),
           );
         }}
         onSculptLasso={(polygon, normal) => {
           if (sceneId === null || !selected) return;
-          void runOperator(() =>
-            sculptBrush.type === 'mask'
-              ? sculptMaskBy.mutateAsync({
-                  sceneId,
-                  objectId: selected.id,
-                  operator: 'lasso',
-                  polygon,
-                  normal,
-                })
-              : sculptHide.mutateAsync({
-                  sceneId,
-                  objectId: selected.id,
-                  operator: 'hideLasso',
-                  polygon,
-                  normal,
-                }),
+          fireAndForget(
+            'run blender operator: sculpt mask by',
+            runOperator(() =>
+              sculptBrush.type === 'mask'
+                ? sculptMaskBy.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    operator: 'lasso',
+                    polygon,
+                    normal,
+                  })
+                : sculptHide.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    operator: 'hideLasso',
+                    polygon,
+                    normal,
+                  }),
+            ),
           );
         }}
         knifeActive={editMode && knifeActive}
@@ -714,6 +841,13 @@ export function BlenderPanel() {
             runOperator={runOperator}
             particleFrame={particleFrame}
             setParticleFrame={setParticleFrame}
+            restoreWorkspaceOnOpen={restoreWorkspaceOnOpen}
+            onRestoreWorkspaceOnOpenChange={(value) => {
+              setRestoreWorkspaceOnOpen(value);
+              // Turning restore back on resumes write-back from the
+              // current scene layout.
+              if (value) workspaceSyncBackRef.current = true;
+            }}
           />
         )}
         {selected && (

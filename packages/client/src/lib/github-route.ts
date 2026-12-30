@@ -8,6 +8,7 @@
  * Enterprise link cannot silently open same-named github.com content.
  */
 
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { GITHUB_DOTCOM, githubWebOrigin, normalizeGithubHostname } from './github-enterprise';
 
 export type GitHubRepoTab =
@@ -128,7 +129,8 @@ export function parseGitHubUrl(raw: string, hostname?: string | null): GitHubRou
   let url: URL;
   try {
     url = new URL(raw);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('parse github url', error, 'an unparseable URL is the invalid-input outcome');
     return null;
   }
   const host = connectedHost(hostname);

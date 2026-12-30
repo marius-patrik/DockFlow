@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { ThemeVariable } from '../../../packages/client/src/lib/theme';
 import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
+import { parseCss } from '../../scripts/css-rules';
 import { GENERATED_THEME_CSS_PATH, renderThemeDefaultsCss } from '../../scripts/generate-theme-css';
+import { tsStructure } from '../../scripts/ts-structure';
 
 const read = (file: string) => readFileSync(path.join(import.meta.dir, '../../..', file), 'utf8');
 
@@ -44,14 +46,16 @@ describe('CSS defaults generated from the registry (styling engine)', () => {
   });
 
   test('the app consumes the generated defaults through index.css', () => {
-    expect(read('packages/client/src/index.tsx')).toContain("import './index.css';");
-    const indexCss = read('packages/client/src/index.css');
-    expect(indexCss).toContain('@import "./theme-defaults.generated.css";');
-    // Imported before any rule that consumes the vars, so conditional
-    // mode bundles in index.css layer on top of the defaults.
-    expect(indexCss.indexOf('@import "./theme-defaults.generated.css";')).toBeLessThan(
-      indexCss.indexOf('@theme {'),
-    );
+    expect(tsStructure(read('packages/client/src/index.tsx')).imports).toContain('./index.css');
+    const indexCss = parseCss(read('packages/client/src/index.css'));
+    // Exact import sequence: the generated defaults layer in before
+    // the sheet's own rules consume the vars.
+    expect(indexCss.imports).toEqual([
+      'tailwindcss',
+      'tw-animate-css',
+      'dockview-react/dist/styles/dockview.css',
+      './theme-defaults.generated.css',
+    ]);
   });
 
   test('index.css holds no hand-written registered default; @theme mirrors the registry', () => {

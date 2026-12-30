@@ -32,7 +32,7 @@ export interface PageNumberSettings {
 }
 
 /**
- * Insert > Header & Footer model (.agents/notes/plans/document-header-footer.md).
+ * Insert > Header & Footer model (.agents/notes/requirements/document-header-footer.md).
  * `header`/`footer`/`pageNumbers` on PageSetup stay as the synced
  * legacy summary (centre zones + enablement).
  */
@@ -48,7 +48,7 @@ export interface HeaderFooterConfig {
   pageNumber: PageNumberSettings;
 }
 
-/** Layout > Columns (.agents/notes/plans/document-layout.md). */
+/** Layout > Columns (.agents/notes/requirements/document-layout.md). */
 export interface ColumnSettings {
   count: number;
   spacingCm: number;
@@ -75,7 +75,7 @@ export interface HyphenationSettings {
   hyphenateCaps: boolean;
 }
 
-/** Word Design tab model (.agents/notes/plans/document-design.md). */
+/** Word Design tab model (.agents/notes/requirements/document-design.md). */
 export interface ThemeColours {
   text: string;
   background: string;
@@ -170,7 +170,7 @@ export interface PageSetup {
   design?: DocumentDesign | undefined;
 }
 
-/** How a section starts (.agents/notes/plans/document-sections.md, §12). */
+/** How a section starts (.agents/notes/requirements/document-sections.md, §12). */
 export type SectionStartType = 'next-page' | 'continuous' | 'even-page' | 'odd-page';
 
 /**

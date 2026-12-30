@@ -46,7 +46,7 @@ import { useTRPCClient } from '@/lib/trpc';
  * select modes, ruler, ink replay, ink formatting, Ink to
  * Shape/Math/Text (recognition server-side), shapes gallery,
  * annotation mode and floating-object properties. Engine:
- * packages/client/src/lib/document/draw.ts; contract .agents/notes/plans/document-draw.md.
+ * packages/client/src/lib/document/draw.ts; contract .agents/notes/requirements/document-draw.md.
  */
 
 type DrawTool = 'ink' | 'select' | 'lasso' | 'eraser';

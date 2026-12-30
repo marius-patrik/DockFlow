@@ -19,7 +19,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * Page Layout > Page Setup & Scale to Fit procedures (slice 16,
- * .agents/notes/plans/sheet-page-setup.md), spread into the sheet router;
+ * .agents/notes/requirements/sheet-page-setup.md), spread into the sheet router;
  * auto-project as MCP tools.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

@@ -62,7 +62,13 @@ describe('sheet cell styles', () => {
       expect(names).toContain(name);
     }
     expect(styles.every((s) => s.builtin)).toBe(true);
-    expect(new Set(styles.map((s) => s.category)).size).toBeGreaterThanOrEqual(5);
+    expect([...new Set(styles.map((s) => s.category))].sort()).toEqual([
+      'Data and Model',
+      'Good, Bad and Neutral',
+      'Number Format',
+      'Themed Cell Styles',
+      'Titles and Headings',
+    ]);
   });
 
   test('apply built-in, custom, and Normal clears', () => {

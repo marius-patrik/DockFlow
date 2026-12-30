@@ -11,12 +11,14 @@ import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { consumePendingSettingsField } from '@/lib/palette/consume-pending-settings-field';
+import { consumePendingSettingsTab } from '@/lib/palette/consume-pending-settings-tab';
 import {
-  consumePendingSettingsField,
   SETTINGS_FIELD_EVENT,
   type SettingsFieldRequest,
 } from '@/lib/palette/settings-field-request';
-import { consumePendingSettingsTab, SETTINGS_TAB_EVENT } from '@/lib/palette/settings-tab-request';
+import { SETTINGS_TAB_EVENT } from '@/lib/palette/settings-tab-request';
+import { SYNCED_SETTING_KEYS } from '@/lib/profile-sync/synced-setting-keys';
 import {
   applySettings,
   defaultValues,
@@ -63,6 +65,7 @@ import { useAppStore } from '@/store/app-store';
 export {
   ContextMenuEditor,
   LanguageServersSettings,
+  PluginsSettings,
   ProfileStackEditor,
   ThemeEditor,
 } from './lazy-editors';
@@ -185,6 +188,9 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
         'appearance.customIcons': extras['appearance.customIcons'],
         'general.contextMenu': extras['general.contextMenu'],
         'general.shellLayout': extras['general.shellLayout'] ?? null,
+        // Per-account synced panel state rides the live record, so a
+        // Preferences save never rolls back a panel's newer setups.
+        ...Object.fromEntries(SYNCED_SETTING_KEYS.map((key) => [key, extras[key]])),
       };
       const next = { ...rawNext, ...liveExtras };
       recordSettingsHistory({ ...savedValuesRef.current, ...liveExtras }, next, 'preferences');

@@ -15,6 +15,7 @@ import {
   parseConflictedFiles,
 } from '@dockflow/client/lib/github-commit-ops';
 import { githubCloneUrl } from '@dockflow/client/lib/github-enterprise';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';
@@ -96,7 +97,13 @@ async function git(
       '#!/bin/sh\ncase "$1" in *sername*) echo x-access-token ;; *) echo "$DOCKFLOW_GH_TOKEN" ;; esac\n',
       { encoding: 'utf8', mode: 0o700 },
     );
-    await writeFile(path.join(OPS_ROOT, '.gitignore'), '*\n', 'utf8').catch(() => undefined);
+    await writeFile(path.join(OPS_ROOT, '.gitignore'), '*\n', 'utf8').catch((error: unknown) => {
+      ignoreCaughtError(
+        'git in github commit ops',
+        error,
+        'create-only guard file may already exist',
+      );
+    });
   }
   return new Promise((resolve) => {
     execFile(
@@ -188,7 +195,14 @@ async function runCommitOp(
     const exists = await octokit.rest.git
       .getRef({ owner: input.owner, repo: input.repo, ref: `heads/${headBranch}` })
       .then(() => true)
-      .catch(() => false);
+      .catch((error: unknown) => {
+        ignoreCaughtError(
+          'run commit op in github commit ops',
+          error,
+          'optional remote data; the fallback renders without it',
+        );
+        return false;
+      });
     if (!exists) break;
     headBranch = branchNameForCommitOp(kind, target.sha, target.subject, String(attempt));
   }
@@ -278,7 +292,13 @@ async function runCommitOp(
       pullTitle: pull.title,
     };
   } finally {
-    await rm(workDir, { recursive: true, force: true }).catch(() => undefined);
+    await rm(workDir, { recursive: true, force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'run commit op in github commit ops',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   }
 }
 

@@ -1,5 +1,7 @@
 /** Part 1 of 1 — split from ../FlowPanel.tsx; entry re-exports all parts. */
 
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import {
   FormErrorSummary,
   focusFormField,
@@ -194,11 +196,14 @@ export function FlowPanel() {
     if (mode !== 'code' || CodeEditor) return;
     let cancelled = false;
     const load = () => {
-      void import('../DiagramCodeEditor').then((module) => {
-        if (cancelled) return;
-        if (editorFocusedRef.current) pendingEditorRef.current = module.DiagramCodeEditor;
-        else setCodeEditor(() => module.DiagramCodeEditor);
-      });
+      fireAndForget(
+        'preload diagram code editor module',
+        import('../DiagramCodeEditor').then((module) => {
+          if (cancelled) return;
+          if (editorFocusedRef.current) pendingEditorRef.current = module.DiagramCodeEditor;
+          else setCodeEditor(() => module.DiagramCodeEditor);
+        }),
+      );
     };
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(load, { timeout: 1000 });
@@ -219,9 +224,12 @@ export function FlowPanel() {
   useEffect(() => {
     if (mode !== 'visual' || VisualEditor) return;
     let cancelled = false;
-    void import('../DiagramVisualEditor').then((module) => {
-      if (!cancelled) setVisualEditor(() => module.DiagramVisualEditor);
-    });
+    fireAndForget(
+      'preload diagram visual editor module',
+      import('../DiagramVisualEditor').then((module) => {
+        if (!cancelled) setVisualEditor(() => module.DiagramVisualEditor);
+      }),
+    );
     return () => {
       cancelled = true;
     };
@@ -244,71 +252,74 @@ export function FlowPanel() {
     if (!session || !serverList.data) return;
     if (mergedFor.current === session.user.id) return;
     mergedFor.current = session.user.id;
-    void (async () => {
-      const server = serverList.data;
-      const local = diagramsRef.current;
-      const serverSignatures = new Set(server.map((d) => `${d.name}\n${d.code}`));
-      const imported: DiagramItem[] = [];
-      for (const item of local) {
-        if (item.serverId !== null) continue;
-        if (serverSignatures.has(`${item.name}\n${item.code}`)) continue;
-        // Never import the untouched seeded sample or a blank untitled.
-        if (isUntouchedSample(item) || isUntouchedBlank(item)) continue;
-        try {
-          const created = await createMutation.mutateAsync({ name: item.name, code: item.code });
-          imported.push({
-            key: item.key,
-            serverId: created.id,
-            name: created.name,
-            code: created.code,
-            updatedAt: created.updatedAt,
+    fireAndForget(
+      'merge server diagrams',
+      (async () => {
+        const server = serverList.data;
+        const local = diagramsRef.current;
+        const serverSignatures = new Set(server.map((d) => `${d.name}\n${d.code}`));
+        const imported: DiagramItem[] = [];
+        for (const item of local) {
+          if (item.serverId !== null) continue;
+          if (serverSignatures.has(`${item.name}\n${item.code}`)) continue;
+          // Never import the untouched seeded sample or a blank untitled.
+          if (isUntouchedSample(item) || isUntouchedBlank(item)) continue;
+          try {
+            const created = await createMutation.mutateAsync({ name: item.name, code: item.code });
+            imported.push({
+              key: item.key,
+              serverId: created.id,
+              name: created.name,
+              code: created.code,
+              updatedAt: created.updatedAt,
+            });
+          } catch {
+            imported.push(item);
+          }
+        }
+        for (const d of server) {
+          const localItem = local.find((item) => item.serverId === d.id);
+          if (localItem) {
+            const base = advanceSaveBase(serverBaseRef.current.get(localItem.key), d.updatedAt);
+            if (base) serverBaseRef.current.set(localItem.key, base);
+          }
+        }
+        const serverItems: DiagramItem[] = server.map((d) => ({
+          key: local.find((item) => item.serverId === d.id)?.key ?? newDiagramKey(),
+          serverId: d.id,
+          name: d.name,
+          code: d.code,
+          updatedAt: d.updatedAt,
+        }));
+        const merged = [...imported, ...serverItems].sort((a, b) =>
+          b.updatedAt.localeCompare(a.updatedAt),
+        );
+        // Keep whatever the user had open (blank untitled included); never
+        // auto-open the first/sample diagram after merge.
+        const currentLocal = local.find((item) => item.key === currentKeyRef.current);
+        let next = merged.length > 0 ? merged : local;
+        if (currentLocal && !next.some((item) => item.key === currentLocal.key)) {
+          next = [currentLocal, ...next];
+        }
+        const nextCurrent =
+          next.find((item) => item.key === currentKeyRef.current)?.key ??
+          (() => {
+            const blank = blankDiagram();
+            next = [blank, ...next];
+            return blank.key;
+          })();
+        setDiagrams(next);
+        setCurrentKey(nextCurrent);
+        persistLocal(next, nextCurrent);
+        if (imported.length > 0) {
+          toast.add({
+            title: 'Diagrams synced',
+            description: `${imported.length} local diagram(s) imported to your account.`,
           });
-        } catch {
-          imported.push(item);
         }
-      }
-      for (const d of server) {
-        const localItem = local.find((item) => item.serverId === d.id);
-        if (localItem) {
-          const base = advanceSaveBase(serverBaseRef.current.get(localItem.key), d.updatedAt);
-          if (base) serverBaseRef.current.set(localItem.key, base);
-        }
-      }
-      const serverItems: DiagramItem[] = server.map((d) => ({
-        key: local.find((item) => item.serverId === d.id)?.key ?? newDiagramKey(),
-        serverId: d.id,
-        name: d.name,
-        code: d.code,
-        updatedAt: d.updatedAt,
-      }));
-      const merged = [...imported, ...serverItems].sort((a, b) =>
-        b.updatedAt.localeCompare(a.updatedAt),
-      );
-      // Keep whatever the user had open (blank untitled included); never
-      // auto-open the first/sample diagram after merge.
-      const currentLocal = local.find((item) => item.key === currentKeyRef.current);
-      let next = merged.length > 0 ? merged : local;
-      if (currentLocal && !next.some((item) => item.key === currentLocal.key)) {
-        next = [currentLocal, ...next];
-      }
-      const nextCurrent =
-        next.find((item) => item.key === currentKeyRef.current)?.key ??
-        (() => {
-          const blank = blankDiagram();
-          next = [blank, ...next];
-          return blank.key;
-        })();
-      setDiagrams(next);
-      setCurrentKey(nextCurrent);
-      persistLocal(next, nextCurrent);
-      if (imported.length > 0) {
-        toast.add({
-          title: 'Diagrams synced',
-          description: `${imported.length} local diagram(s) imported to your account.`,
-        });
-      }
-      await queryClient.invalidateQueries({ queryKey: diagramsApi.listQueryKey });
-    })();
+        await queryClient.invalidateQueries({ queryKey: diagramsApi.listQueryKey });
+      })(),
+    );
   });
   useEffect(() => {
     void [session, serverList.data]; // trigger only: merge reads latest values
@@ -400,7 +411,10 @@ export function FlowPanel() {
           throw error;
         }
       });
-      void queue.flush().catch(() => undefined);
+      void queue.flush().catch((error) => {
+        reportCaughtError('flush diagram save queue', error);
+        return undefined;
+      });
     },
     [
       session,
@@ -575,23 +589,26 @@ export function FlowPanel() {
     setRendering(true);
     let idleId: number | null = null;
     const render = () => {
-      void (async () => {
-        try {
-          const rendered = await renderMermaidSvg(code, String(seq));
-          if (renderSeq.current === seq) {
-            hasRenderedRef.current = true;
-            setSvg(rendered);
-            setRenderError(null);
-            setRendering(false);
+      fireAndForget(
+        'render diagram',
+        (async () => {
+          try {
+            const rendered = await renderMermaidSvg(code, String(seq));
+            if (renderSeq.current === seq) {
+              hasRenderedRef.current = true;
+              setSvg(rendered);
+              setRenderError(null);
+              setRendering(false);
+            }
+          } catch (error) {
+            if (renderSeq.current === seq) {
+              hasRenderedRef.current = true;
+              setRenderError(error instanceof Error ? error.message : String(error));
+              setRendering(false);
+            }
           }
-        } catch (error) {
-          if (renderSeq.current === seq) {
-            hasRenderedRef.current = true;
-            setRenderError(error instanceof Error ? error.message : String(error));
-            setRendering(false);
-          }
-        }
-      })();
+        })(),
+      );
     };
     const timer = setTimeout(
       () => {

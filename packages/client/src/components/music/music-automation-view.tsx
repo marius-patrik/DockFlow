@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   MUSIC_AUTOMATION_EVENTS,
   MUSIC_MCP_PROMPTS,
@@ -42,9 +43,18 @@ export function MusicAutomationView() {
   const testHook = useMutation(trpc.music.testAutomationHook.mutationOptions());
 
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.music.automationHooks.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.automationEvents.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() });
+    fireAndForget(
+      'invalidate music automation hooks queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.automationHooks.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music automation events queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.automationEvents.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music playlists queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() }),
+    );
   };
   const onError = (error: { message: string }) =>
     toast.add({ type: 'error', title: error.message });

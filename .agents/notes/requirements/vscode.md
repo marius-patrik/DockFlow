@@ -102,8 +102,6 @@
 - [ ] New File / New Folder inline input with validation, rename inline (F2), delete to trash with confirm option
 - [ ] Cut/copy/paste files, duplicate via copy-paste, drag-move with modifier copy
 - [ ] Reveal in OS file manager, copy path / relative path — tab-menu copy path/relative + reveal in Explorer landed 2026-12-28 (see §6); OS file-manager reveal and Explorer-menu copy-relative remain
-- [ ] File nesting (explorer.fileNesting): patterns, expandable parent files
-- [ ] Reveal in OS file manager, copy path / relative path
 - [x] File nesting (explorer.fileNesting): patterns, expandable parent files — 2026-12-27 general `explorer.fileNesting.enabled/patterns/expand` (theme-managed, VS Code default pattern set, VS Code profile ships VS Code defaults); pure `nest-explorer-entries.ts`, twistie parent rows in Explorer
 - [ ] Exclude patterns (files.exclude, search.exclude respected separately), hide/show excluded toggle
 - [ ] Auto-reveal active file (explorer.autoReveal), follow symlinks option
@@ -402,9 +400,6 @@
 - [x] Setting `workbench.panel.defaultLocation` — 2026-12-27 slice 9 as general `general.secondaryPanelLocation` bottom/right/left/top (theme-managed; VS Code profile ships bottom)
 - [x] Setting `workbench.panel.alignment` — 2026-12-27 slice 9 long tail 8 as general `workbench.panelAlignment` justify/center/left/right (theme-managed); bottom/top secondary panel insets to 75% aligned, justify is stock full width
 - [x] Setting `workbench.statusBar.visible` — 2026-12-27 slice 9 long tail 5 as general `workbench.statusBarVisible` (theme-managed); status bar footer master switch, edit mode still shows it
-- [x] Setting `workbench.editor.showTabs` — 2026-12-27 slice 9 long tail 7 as general `workbench.editorShowTabs` multiple/single/none (theme-managed); html data attr + CSS, single keeps active + pinned, none collapses the strip
-- [x] Setting `workbench.panel.alignment` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
-- [x] Setting `workbench.statusBar.visible` — 2026-12-27 slice 9 long tail 5 as general `workbench.statusBarVisible` (theme-managed); status bar footer master switch, edit mode still shows it
 - [x] Setting `workbench.editor.showTabs` — 2026-12-27 settings batch 2 as general `workbench.editor.showTabs` multiple/single/none (theme-managed; VS Code profile ships multiple); `data-show-tabs` CSS hides inactive tabs or whole tab bars
 - [x] Setting `workbench.editor.tabSizing` — 2026-12-27 as general `editor.tabSizing` fit/shrink/fixed (theme-managed; VS Code profile ships fit as layout data)
 - [x] Setting `workbench.editor.wrapTabs` — 2026-12-27 as general `editor.wrapTabs` (theme-managed; VS Code profile ships off as layout data)
@@ -417,20 +412,13 @@
 - [x] Setting `workbench.fontAliasing` — 2026-12-27 slice 9 as general `workbench.fontAliasing` default/antialiased/none (theme-managed; VS Code profile ships antialiased); applied as shell font smoothing
 - [x] Setting `workbench.zoomLevel` — 2026-12-27 slice 9 as general `appearance.uiScale` 80-150% slider + zoom commands (theme-managed)
 - [x] Setting `window.title` — 2026-12-27 slice 9 as general `window.title` template with ${activeEditorShort}/${activeEditorMedium}/${activeEditorLong}/${rootName}/${appName} (theme-managed; VS Code profile ships its default template); re-expands on tab switch
-- [x] Setting `window.titleBarStyle` — 2026-12-27 slice 9 long tail 7 as general `window.titleBarStyle` custom/native (theme-managed); native hides the custom title bar, edit mode still shows it
 - [x] Setting `window.titleBarStyle` — 2026-12-27 settings batch 2 as general `window.titleBarStyle` custom/native (theme-managed; VS Code profile ships custom); native hides Dockflow titlebar chrome, edit mode still shows it
 - [x] Setting `window.menuBarVisibility` — 2026-12-27 slice 9 long tail 5 as general `window.menuBarVisibility` classic/compact/toggle/hidden (theme-managed); menubar element renders accordingly, Alt toggles, edit mode shows classic
 - [x] Setting `window.commandCenter` — 2026-12-27 slice 9 long tail 5 as general `window.commandCenter` (theme-managed); master switch over the placed command-centre element
 - [x] Setting `window.customTitleBarVisibility` — 2026-12-27 slice 9 long tail 6 as general `window.customTitleBarVisibility` auto/never/windowed (theme-managed); windowed hides while fullscreen, edit mode still shows it
 - [x] Setting `window.autoDetectColorScheme` — 2026-12-27 slice 9 as general `window.autoDetectColorScheme` (theme-managed); overrides Theme to follow the OS scheme
-- [x] Setting `workbench.preferredDarkColorTheme` — 2026-12-27 slice 9 long tail 8 as general `workbench.preferredDarkColorTheme` (profile id, account-level outside profile buckets); auto-detect dark activates that profile
-- [x] Setting `workbench.preferredLightColorTheme` — 2026-12-27 slice 9 long tail 8 as general `workbench.preferredLightColorTheme` (profile id, account-level outside profile buckets); auto-detect light activates that profile
-- [x] Setting `workbench.preferredDarkColorTheme` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
-- [x] Setting `workbench.preferredLightColorTheme` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
 - [x] Setting `workbench.preferredDarkColorTheme` — 2026-12-27 slice 9 long tail 8 as general `workbench.preferredDarkColorTheme` (profile id, account-level outside profile buckets); Theme System + OS dark activates that profile
 - [x] Setting `workbench.preferredLightColorTheme` — 2026-12-27 slice 9 long tail 8 as general `workbench.preferredLightColorTheme` (profile id, account-level outside profile buckets); Theme System + OS light activates that profile
-- [x] Setting `workbench.preferredDarkColorTheme` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
-- [x] Setting `workbench.preferredLightColorTheme` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
 - [x] Setting `editor.fontFamily` — 2026-12-27 slice 9 as general `editor.fontFamily` (empty = theme mono; VS Code profile mono stack in color layer); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.fontSize` — 2026-12-27 slice 9 as general `editor.fontSize` (VS Code profile ships 14 as layout data); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.fontLigatures` — 2026-12-27 slice 9 as general `editor.fontLigatures`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
@@ -480,27 +468,15 @@
 - [x] Setting `files.autoSaveDelay` — 2026-12-27 slice 9 as general `files.autoSaveDelay` ms (theme-managed); after-delay debounce
 - [x] Setting `files.exclude` — 2026-12-27 slice 9 long tail as general `files.exclude` comma-separated globs (theme-managed, VS Code profile ships **/.git,**/.DS_Store,**/node_modules); Explorer tree filter, pure `match-files-exclude` unit-tested
 - [x] Setting `files.associations` — 2026-12-27 slice 9 long tail 2 as general `files.associations` comma-separated pattern=language pairs (theme-managed); Code panel language resolution, per-file status-bar override wins, pure engines unit-tested
-- [x] Setting `files.encoding` — already implemented (settings batch 2, EditorPanel consumer); duplicate row ticked next21
-- [x] Setting `files.associations` — already implemented (settings batch 2, EditorPanel consumer); duplicate row ticked next21
 - [x] Setting `files.encoding` — 2026-12-27 slice 9 long tail 3 as general `files.encoding` (theme-managed, codec set utf8/utf8bom/utf16le/be/windows1250/1252/iso88591/2); non-UTF-8 default reads/writes with it until the encoding picker overrides
 - [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
 - [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
 - [x] Setting `files.insertFinalNewline` — 2026-12-27 slice 9 as general `files.insertFinalNewline` (theme-managed); applied on every editor save
 - [x] Setting `files.hotExit` — 2026-12-27 slice 9 long tail 3 as general `files.hotExit` off/onExit/onExitAndWindowClose (theme-managed, VS Code profile ships onExit); dirty drafts persist per path (1 MB cap) and restore on reopen/reload, cleared on save
-- [x] Setting `files.watcherExclude` — 2026-12-27 slice 9 long tail 3 as general `files.watcherExclude` comma-separated globs (theme-managed, VS Code profile ships .git/node_modules defaults); all-excluded watch broadcasts no longer invalidate Explorer/git
 - [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested
 - [x] Setting `explorer.fileNesting.enabled` — 2026-12-27 slice 9 long tail 2 as general `explorer.fileNesting.enabled` (theme-managed, VS Code profile ships true); Explorer parent file rows with collapsible nested children, auto-reveal expands
 - [x] Setting `explorer.fileNesting.patterns` — 2026-12-27 slice 9 long tail 2 as general `explorer.fileNesting.patterns` semicolon-separated parent = child globs with ${capture} (theme-managed, VS Code default table); nesting chains a.ts > a.js > a.js.map, pure engine unit-tested
-- [x] Setting `files.associations` — 2026-12-27 settings batch 2 as general `files.associations` glob->language text/JSON (theme-managed); pure `match-file-associations`, editor resolution picker override > association > detected
-- [x] Setting `files.encoding` — 2026-12-27 settings batch 2 as general `files.encoding` picker ids (theme-managed; VS Code profile ships utf8); utf8 keeps server detection, other values force default decoding
-- [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
-- [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
-- [x] Setting `files.insertFinalNewline` — 2026-12-27 slice 9 as general `files.insertFinalNewline` (theme-managed); applied on every editor save
-- [x] Setting `files.hotExit` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
 - [x] Setting `files.watcherExclude` — 2026-12-27 settings batch 4 (.agents/notes/plans/vscode-settings-batch4.md): comma-glob text setting (theme-managed; VS Code profile ships VS Code's default list); live-watch client drops matching change paths before invalidating Explorer/Source Control
-- [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested
-- [x] Setting `explorer.fileNesting.enabled` — 2026-12-27 general theme-managed key, functional in Explorer (plan `.agents/notes/plans/vscode-file-nesting.md`)
-- [x] Setting `explorer.fileNesting.patterns` — 2026-12-27 general theme-managed key, functional in Explorer (plan `.agents/notes/plans/vscode-file-nesting.md`)
 - [x] Setting `explorer.sortOrder` — 2026-12-27 slice 9 as general `explorer.sortOrder` default/filesFirst/type/modified/foldersNestsFiles (theme-managed); Explorer sorts client-side, numeric name order
 - [x] Setting `explorer.autoReveal` — 2026-12-27 slice 9 as general `explorer.autoReveal` (theme-managed); Explorer expands ancestors and scrolls to the active file
 - [x] Setting `explorer.decorations.colors` — 2026-12-27 slice 9 as general `explorer.decorationsColors` (theme-managed); Explorer names coloured by git status
@@ -524,8 +500,6 @@
 - [x] Setting `terminal.integrated.shellIntegration.enabled` — 2026-12-27 slice 9 long tail 4 as general `terminal.shellIntegration` (theme-managed, VS Code profile ships true); server prompt-hook injection for local bash/zsh/fish (OSC 633), client OSC 633/7 parsing with cwd + last-exit readout
 - [x] Setting `terminal.integrated.tabs.enabled` — already implemented (settings batch 3); duplicate row ticked next21
 - [x] Setting `git.autofetch` — 2026-12-27 slice 9 long tail 2 as general `git.autofetch` + `git.autofetchPeriod` minutes (theme-managed, VS Code profile ships true/180); Source Control silent fetch on mount + period, manual fetch keeps its toast
-- [x] Setting `terminal.integrated.tabs.enabled` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
-- [x] Setting `git.autofetch` — 2026-12-27 settings batch 2 as general `git.autofetch` + `git.autofetchPeriod` (theme-managed; VS Code profile ships true/180s); silent interval fetch while Source Control panel mounted, errors silent
 - [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer
@@ -533,7 +507,6 @@
 - [x] Setting `git.openRepositoryInParentFolders` (never/always/prompt, stock never; no parent-folder repo discovery surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
 - [x] Setting `debug.toolBarLocation` (floating/docked/commandCenter/hidden, stock floating; no debug session surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
 - [x] Setting `debug.openDebug` (never/openOnDebugBreak/openOnFirstSessionStart/openOnSessionStart, stock openOnDebugBreak; no debug session surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
-- [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3 as general `git.blameEditorDecorationEnabled` (theme-managed, default off as VS Code); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP)
 - [x] Setting `git.openRepositoryInParentFolders` — next21 settings batch 5 (.agents/notes/plans/vscode-settings-batch5.md)
 - [x] Setting `debug.toolBarLocation` — next21 settings batch 5
 - [x] Setting `debug.openDebug` — next21 settings batch 5
@@ -542,7 +515,6 @@
 - [x] Setting `telemetry.telemetryLevel` — 2026-12-27 settings batch 4: off/error/crash/all (theme-managed; stock off, VS Code profile ships all), `telemetryAllows` predicate + `data-telemetry-level`; Dockflow sends no telemetry at any level yet
 - [x] Setting `update.channel` — 2026-12-27 settings batch 4: none/stable/insider (theme-managed; VS Code profile ships stable), published as `data-update-channel`; no self-updater yet
 - [x] Setting `workbench.startupEditor` — 2026-12-27 slice 9 as general `general.startPanel` (panel opened on launch, none = empty workspace)
-- [x] Setting `workbench.welcomePage.walkthroughs.openOnInstall` — 2026-12-27 slice 9 long tail 7 as general `workbench.walkthroughsOpenOnInstall` (theme-managed); off skips onboarding picker + setup checklist in a fresh empty workspace
 - [x] Setting `workbench.welcomePage.walkthroughs.openOnInstall` — 2026-12-27 settings batch 4: boolean (theme-managed; VS Code profile ships true); gates first-run welcome extras (profile picker + setup checklist) on the empty workspace
 - [x] Setting `security.workspace.trust.enabled` — next21 settings batch 5; no trust prompt yet, resolved data contract
 - [x] Setting `remote.autoForwardPorts` — next21 settings batch 5; no forwarding yet, resolved data contract
@@ -551,9 +523,8 @@
 - [x] Setting `editor.inlineSuggest.enabled` — 2026-12-27 slice 9 as general `editor.inlineSuggestEnabled` (theme-managed); wired in `useMonacoOptions`
 - [x] Setting `workbench.secondarySideBar.defaultVisibility` — 2026-12-27 slice 9 long tail 6 as general `workbench.secondarySideBarDefaultVisibility` hidden/visible (theme-managed); restored layout wins on load, changing it shows/hides now
 - [x] Setting `workbench.editor.editorActionsLocation` — 2026-12-27 slice 9 long tail 7 as general `workbench.editorActionsLocation` default/titleBar/hidden (theme-managed); titleBar suppresses the per-panel toolbar fallback, hidden also hides the global toolbar actions
-- [x] Setting `workbench.editor.editorActionsLocation` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
 - [x] Setting `workbench.view.alwaysShowHeaderActions` — 2026-12-27 slice 9 long tail 6 as general `workbench.viewAlwaysShowHeaderActions` (theme-managed); hover-revealed view action clusters stay visible
-- [x] Setting `explorer.fileNesting.expand` — 2026-12-27 general theme-managed key, functional in Explorer (plan `.agents/notes/plans/vscode-file-nesting.md`)
+- [x] Setting `explorer.fileNesting.expand` — 2026-12-27 general theme-managed key, functional in Explorer
 - [x] Setting `explorer.incrementalNaming` — 2026-12-27 slice 9 long tail 5 as general `explorer.incrementalNaming` simple/smart/disabled (theme-managed, VS Code profile ships simple); create-dialog prefill mode
 - [x] Setting `files.simpleDialog.enable` — next21 settings batch 5; no simple dialog yet, resolved data contract
 - [x] Setting `workbench.tree.expandMode` — 2026-12-27 slice 9 long tail 5 as general `workbench.treeExpandMode` singleClick/doubleClick (theme-managed); Explorer folders, twistie always single-click
@@ -588,32 +559,32 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `sideBar.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `sideBar.border` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `sideBarTitle.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `sideBarSectionHeader.background` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `sideBarSectionHeader.foreground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `sideBarSectionHeader.border` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `sideBarSectionHeader.background` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `sideBarSectionHeader.foreground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `sideBarSectionHeader.border` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `editor.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editor.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editorLineNumber.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editorLineNumber.activeForeground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editorCursor.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editor.selectionBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `editor.inactiveSelectionBackground` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editor.wordHighlightBackground` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editor.inactiveSelectionBackground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editor.wordHighlightBackground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editor.findMatchBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editor.findMatchHighlightBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editor.lineHighlightBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `editorWhitespace.foreground` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorWhitespace.foreground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editorIndentGuide.background1` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `editorIndentGuide.activeBackground1` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorBracketMatch.background` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorBracketMatch.border` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorError.foreground` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorWarning.foreground` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorInfo.foreground` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorGutter.background` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorGutter.modifiedBackground` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorGutter.addedBackground` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorGutter.deletedBackground` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorIndentGuide.activeBackground1` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorBracketMatch.background` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorBracketMatch.border` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorError.foreground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorWarning.foreground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorInfo.foreground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorGutter.background` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorGutter.modifiedBackground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorGutter.addedBackground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorGutter.deletedBackground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `tab.activeBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `tab.inactiveBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `tab.activeForeground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -621,14 +592,14 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `tab.border` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `tab.hoverBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `tab.activeBorderTop` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `editorGroupHeader.tabsBackground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `editorGroupHeader.tabsBorder` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `editorGroupHeader.tabsBackground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `editorGroupHeader.tabsBorder` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `editorGroup.border` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `panel.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `panel.border` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `panelTitle.activeForeground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `panelTitle.inactiveForeground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `panelTitle.activeBorder` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `panelTitle.activeForeground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `panelTitle.inactiveForeground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `panelTitle.activeBorder` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `statusBar.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `statusBar.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `statusBar.border` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -637,30 +608,30 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `statusBarItem.hoverBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `titleBar.activeBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `titleBar.activeForeground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `titleBar.inactiveBackground` — 2026-12-27 next18 batch 5 (.agents/notes/plans/vscode-color-keys-batch5.md): dedicated general theme var + inactive-window title bar consumer, exact Dark Modern value
+- [x] Colour key `titleBar.inactiveBackground` — 2026-12-27 next18 batch 5: dedicated general theme var + inactive-window title bar consumer, exact Dark Modern value
 - [x] Colour key `titleBar.border` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `list.activeSelectionBackground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `list.activeSelectionForeground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `list.inactiveSelectionBackground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `list.activeSelectionBackground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `list.activeSelectionForeground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `list.inactiveSelectionBackground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `list.hoverBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `list.focusBackground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `list.highlightForeground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
-- [x] Colour key `tree.indentGuidesStroke` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
-- [x] Colour key `input.background` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `list.focusBackground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `list.highlightForeground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `tree.indentGuidesStroke` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `input.background` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `input.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `input.border` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `input.placeholderForeground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `inputOption.activeBackground` — 2026-12-27 next18 batch 5 (.agents/notes/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `input.placeholderForeground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `inputOption.activeBackground` — 2026-12-27 next18 batch 5: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `button.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `button.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `button.hoverBackground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `button.hoverBackground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `badge.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `badge.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `scrollbarSlider.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `scrollbarSlider.hoverBackground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `scrollbarSlider.activeBackground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [x] Colour key `minimap.background` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `minimapSlider.background` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `scrollbarSlider.hoverBackground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `scrollbarSlider.activeBackground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `minimap.background` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `minimapSlider.background` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `terminal.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `terminal.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `terminalCursor.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -674,44 +645,44 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `terminal.ansiWhite` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `diffEditor.insertedTextBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `diffEditor.removedTextBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `merge.currentHeaderBackground` — 2026-12-27 next18 batch 5 (.agents/notes/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `merge.incomingHeaderBackground` — 2026-12-27 next18 batch 5 (.agents/notes/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `merge.currentHeaderBackground` — 2026-12-27 next18 batch 5: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `merge.incomingHeaderBackground` — 2026-12-27 next18 batch 5: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `notifications.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `notifications.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `notificationCenterHeader.background` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `notificationCenterHeader.background` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `quickInput.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `quickInput.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `quickInputList.focusBackground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `quickInputList.focusBackground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `menu.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `menu.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `menu.selectionBackground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `menu.selectionBackground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `menu.separatorBackground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `gitDecoration.modifiedResourceForeground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
-- [x] Colour key `gitDecoration.deletedResourceForeground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
-- [x] Colour key `gitDecoration.untrackedResourceForeground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
-- [x] Colour key `gitDecoration.ignoredResourceForeground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
-- [x] Colour key `gitDecoration.conflictingResourceForeground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
-- [x] Colour key `gitDecoration.addedResourceForeground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.modifiedResourceForeground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.deletedResourceForeground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.untrackedResourceForeground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.ignoredResourceForeground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.conflictingResourceForeground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.addedResourceForeground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `breadcrumb.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `breadcrumb.foreground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
-- [x] Colour key `breadcrumb.focusForeground` — 2026-12-27 next16 batch 3 (.agents/notes/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `breadcrumb.foreground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `breadcrumb.focusForeground` — 2026-12-27 next16 batch 3: dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `editorWidget.background` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editorWidget.border` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `editorHoverWidget.background` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorSuggestWidget.background` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `editorSuggestWidget.selectedBackground` — 2026-12-27 next17 batch 4 (.agents/notes/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `peekView.border` — 2026-12-27 next18 batch 5 (.agents/notes/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `peekViewEditor.background` — 2026-12-27 next18 batch 5 (.agents/notes/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
-- [x] Colour key `peekViewResult.background` — 2026-12-27 next18 batch 5 (.agents/notes/plans/vscode-color-keys-batch5.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorHoverWidget.background` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorSuggestWidget.background` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorSuggestWidget.selectedBackground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `peekView.border` — 2026-12-27 next18 batch 5: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `peekViewEditor.background` — 2026-12-27 next18 batch 5: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `peekViewResult.background` — 2026-12-27 next18 batch 5: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `debugToolBar.background` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `testing.iconPassed` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `testing.iconFailed` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `chart.line` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `focusBorder` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `contrastBorder` — next21 colour batch 6: dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
-- [x] Colour key `selection.background` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `selection.background` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `textLink.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [x] Colour key `errorForeground` — 2026-12-27 colour keys batch 2 (.agents/notes/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `errorForeground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `descriptionForeground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)

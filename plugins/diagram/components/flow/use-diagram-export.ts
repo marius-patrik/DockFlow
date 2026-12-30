@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@dockflow/lib/clipboard';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useSetting } from '@dockflow/lib/settings';
@@ -85,7 +86,10 @@ export function useDiagramExport(options: {
   const copyCode = () => {
     if (!current) return;
     visualFlushRef.current?.();
-    void writeClipboardText(latestCodeRef.current || current.code, { source: 'Diagram code' });
+    fireAndForget(
+      'copy diagram code',
+      writeClipboardText(latestCodeRef.current || current.code, { source: 'Diagram code' }),
+    );
     toast.add({ title: 'Code copied' });
   };
 

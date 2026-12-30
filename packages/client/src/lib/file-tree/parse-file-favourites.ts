@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * `explorer.favourites` setting value (JSON array of paths, stored as
  * text so it rides the general settings system): parse defensively —
@@ -10,7 +11,12 @@ export function parseFileFavourites(value: unknown): string[] {
     if (!value.trim()) return [];
     try {
       parsed = JSON.parse(value);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse explorer favourites',
+        error,
+        'a hand-edited or legacy setting value yields no favourites',
+      );
       return [];
     }
   }

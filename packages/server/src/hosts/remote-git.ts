@@ -1,4 +1,5 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { isEnvFile } from '../workspace-path';
 import { remoteExec, remotePathExpr } from './remote-workspace';
 import { shellQuote } from './ssh-args';
@@ -78,7 +79,14 @@ export async function remoteGitLog(host: HostInfo, args: string[]) {
     'log',
     ...args,
     '--format=%H%x00%P%x00%an%x00%aI%x00%s%x1e',
-  ]).catch(() => '');
+  ]).catch((error: unknown) => {
+    ignoreCaughtError(
+      'remote git log in remote git',
+      error,
+      'optional remote data; the fallback renders without it',
+    );
+    return '';
+  });
   return out
     .split('\x1e')
     .map((r) => r.trim())

@@ -311,7 +311,7 @@ export default function FocusLens({
       </span>
       {showBadge && (
         <span
-          className="absolute bottom-[10px] right-[10px] flex items-center gap-[6px] py-[6px] px-[9px] rounded-[10px] bg-[#121214b3] backdrop-blur-[12px] font-medium text-[12px] leading-[16px] pointer-events-none"
+          className="absolute bottom-[10px] end-[10px] flex items-center gap-[6px] py-[6px] px-[9px] rounded-[10px] bg-[#121214b3] backdrop-blur-[12px] font-medium text-[12px] leading-[16px] pointer-events-none"
           aria-hidden="true"
         >
           <svg

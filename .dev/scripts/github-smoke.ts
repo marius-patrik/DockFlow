@@ -619,19 +619,20 @@ check(
   await readSources([
     '../../packages/client/src/lib/github-shell.ts',
     '../../packages/client/src/components/GitHubBrowser.tsx',
+    '../../packages/client/src/components/GitHubBrowser/use-github-browser.tsx',
     '../../packages/client/src/components/ContextProducers.tsx',
     '../../packages/client/src/components/github/repo-detail.tsx',
     '../../packages/client/src/panels/GitHubPanel.tsx',
   ]).then(
-    ([lib, browser, producers, detail, panel]) =>
+    ([lib, browser, hook, producers, detail, panel]) =>
       lib!.includes('pushRouteHistory') &&
       lib!.includes('extractGitHubRouteFromText') &&
       lib!.includes('parsePersistedRoute') &&
-      browser!.includes('github.back') &&
-      browser!.includes('github.new-issue') &&
+      hook!.includes('github.back') &&
+      hook!.includes('github.new-issue') &&
       browser!.includes('interceptPaste') &&
-      browser!.includes('repos.clone') &&
-      browser!.includes('persistedRouteKey') &&
+      hook!.includes('repos.clone') &&
+      hook!.includes('PERSISTED_ROUTE_STORAGE_KEY') &&
       producers!.includes('renderGitHubThreadContext') &&
       producers!.includes('githubPullRequest.query') &&
       detail!.includes('dockflow:github-create') &&

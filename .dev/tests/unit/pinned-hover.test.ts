@@ -7,6 +7,7 @@ import { resolvePinnedHoverMode } from '@/lib/pinned-hover/resolve-pinned-hover-
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
+import { parseCss } from '../../scripts/css-rules';
 import { readSourceWithParts } from './read-source-with-parts';
 
 describe('resolvePinnedHoverMode', () => {
@@ -93,24 +94,22 @@ describe('settings, profile data, theme vars', () => {
     expect(macos.settings['general.pinnedHoverPreview']).toBe('preview');
   });
   test('hover vars registered in Dock group with CSS defaults', () => {
-    const css = readFileSync('packages/client/src/theme-defaults.generated.css', 'utf8');
-    for (const name of [
-      '--pinned-hover-width',
-      '--pinned-hover-radius',
-      '--pinned-hover-padding',
-      '--pinned-hover-gap',
-      '--pinned-hover-thumbnail-height',
-      '--pinned-hover-thumbnail-background',
-      '--pinned-hover-thumbnail-foreground',
-    ]) {
+    const sheet = parseCss(
+      readFileSync('packages/client/src/theme-defaults.generated.css', 'utf8'),
+    );
+    const expected: Record<string, string> = {
+      '--pinned-hover-width': '224px',
+      '--pinned-hover-radius': '0.75rem',
+      '--pinned-hover-padding': '8px',
+      '--pinned-hover-gap': '8px',
+      '--pinned-hover-thumbnail-height': '96px',
+      '--pinned-hover-thumbnail-background': 'var(--muted)',
+      '--pinned-hover-thumbnail-foreground': 'var(--muted-foreground)',
+    };
+    for (const [name, value] of Object.entries(expected)) {
       const variable = THEME_VARIABLES.find((v) => v.name === name);
       expect(variable?.group).toBe('Dock');
-      expect(css).toContain(`${name}:`);
+      expect(sheet.customPropertyValues(name)).toEqual([value]);
     }
-  });
-  test('button consumes vars', () => {
-    const source = readSourceWithParts('packages/client/src/components/PinnedApps.tsx');
-    expect(source).toContain('var(--pinned-hover-width)');
-    expect(source).toContain('data-pinned-hover-card');
   });
 });

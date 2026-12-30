@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
@@ -44,6 +44,7 @@ import {
   sortSwatches,
   type VariationKind,
 } from '@/lib/illustrator/colour-system';
+import { importColourBook } from '@/lib/illustrator/import-ase-colour-book';
 import {
   type Appearance,
   newId,
@@ -137,6 +138,23 @@ export function ColourPanel({
       setLibrarySubmitted(false);
     } catch (error) {
       onStatus(error instanceof Error ? error.message : 'Import failed');
+    }
+  };
+  const colourBookInputRef = useRef<HTMLInputElement>(null);
+  const importColourBookFile = async (file: File) => {
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const result = importColourBook(doc, file.name, bytes);
+      onDoc(result.document);
+      onStatus(
+        result.added > 0
+          ? `Imported ${result.added} swatch(es) from ${file.name}`
+          : `${file.name}: every swatch is already in this document`,
+      );
+    } catch (error) {
+      onStatus(
+        `${file.name}: ${error instanceof Error ? error.message : 'colour book import failed'}`,
+      );
     }
   };
   const swatches = sortSwatches(doc.swatches, sort);
@@ -527,7 +545,32 @@ export function ColourPanel({
         <Button size="sm" variant="ghost" className={btn} onClick={submitImportLibrary}>
           Import library
         </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className={btn}
+          onClick={() => colourBookInputRef.current?.click()}
+        >
+          Import colour book (.ase/.acb/.aco)…
+        </Button>
+        <input
+          ref={colourBookInputRef}
+          type="file"
+          accept=".ase,.acb,.aco"
+          aria-label="Colour book file (.ase, .acb or .aco)"
+          className="hidden"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            // Reset so picking the same book again re-runs the import.
+            event.target.value = '';
+            if (file) void importColourBookFile(file);
+          }}
+        />
       </div>
+      <p className="text-xs text-muted-foreground">
+        Licensed colour books are import-only: supply your own .ase, .acb or .aco book file and its
+        exact spot/process definitions become swatches. Nothing licensed is bundled.
+      </p>
       <label htmlFor="illustrator-swatch-library-json" className="text-xs">
         Swatch library JSON
         <RequiredMark />

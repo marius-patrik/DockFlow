@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   collectFields,
   defaultFieldInstruction,
@@ -36,7 +37,12 @@ export function loadFieldsSettings(): FieldsSettings {
       showCodes: raw.showCodes === true,
       updateBeforePrint: raw.updateBeforePrint !== false,
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read document fields settings',
+      error,
+      'unreadable fields settings read as the defaults',
+    );
     return { shading: 'always', showCodes: false, updateBeforePrint: true };
   }
 }

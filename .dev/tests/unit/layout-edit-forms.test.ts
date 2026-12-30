@@ -135,7 +135,8 @@ describe('layout edit guarantees', () => {
 
   test('generated forms cover every real schema field and theme variable', () => {
     const fields = SETTINGS_SCHEMA.sections.flatMap((section) => section.fields);
-    expect(fields.length).toBeGreaterThan(300);
+    expect(fields.length).toBe(472);
+    expect(new Set(fields.map((field) => field.key)).size).toBe(472);
     const kinds = new Set(fields.map((field) => generatedFieldControlKind(field)));
     expect([...kinds].sort()).toEqual([
       'boolean',
@@ -191,17 +192,25 @@ describe('layout edit guarantees', () => {
   });
 
   test('every real tab setting in the schema reaches the tab inspector', () => {
-    const keys = tabSettingFields(SETTINGS_SCHEMA.sections).map((f) => f.key);
-    for (const key of [
+    expect(tabSettingFields(SETTINGS_SCHEMA.sections).map((f) => f.key)).toEqual([
       'workbench.editor.showTabs',
+      'appearance.tabDisplay',
+      'appearance.tabCloseVisibility',
+      'appearance.tabStyle',
+      'appearance.tabPlusAlignment',
+      'appearance.tabBarPosition',
+      'appearance.tabBarVisibility',
+      'editor.tabSize',
       'editor.previewTabs',
       'editor.previewTabItalic',
       'editor.pinnedTabSizing',
+      'editor.tabSizing',
       'editor.wrapTabs',
-      'appearance.tabBarPosition',
-    ]) {
-      expect(keys).toContain(key);
-    }
-    expect(keys).not.toContain('database.showInternalTables');
+      'editor.tabHeight',
+      'terminal.tabTitle',
+      'terminal.integrated.tabs.enabled',
+      'browser.tabGroups',
+      'browser.tabGroupDefaultColor',
+    ]);
   });
 });

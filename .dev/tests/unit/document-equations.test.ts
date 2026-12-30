@@ -30,7 +30,12 @@ describe('document equations (§16)', () => {
     expect(kinds.size).toBe(11);
     for (const entry of EQUATION_STRUCTURES) expect(entry.template).toContain('□');
     expect(EQUATION_STRUCTURES.filter((e) => e.kind === 'fraction').length).toBe(4);
-    expect(EQUATION_STRUCTURES.filter((e) => e.kind === 'matrix').length).toBeGreaterThanOrEqual(3);
+    expect(EQUATION_STRUCTURES.filter((e) => e.kind === 'matrix').map((e) => e.id)).toEqual([
+      'matrix-2x2',
+      'matrix-3x3',
+      'cases',
+      'column-vector',
+    ]);
   });
 
   test('symbol galleries cover the eight Word groups', () => {
@@ -44,7 +49,16 @@ describe('document equations (§16)', () => {
       'scripts',
       'geometry',
     ]);
-    for (const gallery of MATH_SYMBOL_GALLERIES) expect(gallery.symbols.length).toBeGreaterThan(5);
+    expect(MATH_SYMBOL_GALLERIES.map((gallery) => [gallery.id, gallery.symbols.length])).toEqual([
+      ['basic-math', 21],
+      ['greek', 33],
+      ['letters', 10],
+      ['operators', 12],
+      ['arrows', 9],
+      ['negated-relations', 8],
+      ['scripts', 20],
+      ['geometry', 10],
+    ]);
   });
 
   test('math autocorrect expands commands, keeps frac structure, honours options', () => {

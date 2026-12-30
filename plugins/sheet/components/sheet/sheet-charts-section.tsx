@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { SHEET_CHART_LINE_STROKE_WIDTH } from '@dockflow/lib/svg-preview-stroke-widths';
@@ -519,16 +520,19 @@ export function SheetChartsSection(props: Props) {
   const run = (action: (wb: SheetWorkbook) => Result) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        const result = await action(wb);
-        props.apply(result.workbook);
-        setRefresh((n) => n + 1);
-        toast.add({ type: 'success', title: t('sheet.charts.done') });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet charts action',
+      (async () => {
+        try {
+          const result = await action(wb);
+          props.apply(result.workbook);
+          setRefresh((n) => n + 1);
+          toast.add({ type: 'success', title: t('sheet.charts.done') });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
   const patch = (value: ChartPatch) => {
     if (chart) run((wb) => props.updateChart(wb, chart.id, value));
@@ -625,7 +629,9 @@ export function SheetChartsSection(props: Props) {
               size="sm"
               key={entry.type}
               type="button"
-              className={`${btnCls} ${type === entry.type ? 'bg-accent' : ''}`}
+              aria-pressed={type === entry.type}
+              data-highlight-active={type === entry.type || undefined}
+              className={btnCls}
               onClick={() => setType(entry.type)}
             >
               {t(`sheet.charts.types.${entry.type}`)}

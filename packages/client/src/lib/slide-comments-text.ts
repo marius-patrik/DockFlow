@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { SLIDE_FONT_SIZE } from './slide-font';
 import {
   makeSlideShape,
@@ -601,7 +602,12 @@ export function symbolFromCode(code: string): string {
   if (!trimmed || Number.isNaN(value) || value < 0 || value > 0x10ffff) return '';
   try {
     return String.fromCodePoint(value);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'render symbol from code',
+      error,
+      'an out-of-range code point renders as empty',
+    );
     return '';
   }
 }

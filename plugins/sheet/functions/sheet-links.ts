@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { formatA1Range, parseA1Range, type SheetRange } from './sheet-a1-range';
 import type {
   SheetHyperlink,
@@ -7,7 +8,7 @@ import type {
 } from './sheet-model';
 
 /**
- * Insert > Links engine (.agents/notes/plans/sheet-links-symbols.md).
+ * Insert > Links engine (.agents/notes/requirements/sheet-links-symbols.md).
  * Pure functions over SheetWorkbook; procedures run them server-side.
  * A hyperlink covers a range on one sheet; following it resolves to a
  * typed action the client performs (open URL, mail, jump, file).
@@ -292,7 +293,12 @@ function listedFromFormula(
       ref: formatA1Range(range),
       source: 'formula',
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse formula hyperlink',
+      error,
+      'an unparseable formula hyperlink is not listed',
+    );
     return null;
   }
 }

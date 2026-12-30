@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMemo, useState } from 'react';
@@ -79,15 +80,18 @@ export function SheetLinksSection(props: Props) {
   const run = (action: (wb: SheetWorkbook) => Promise<unknown>, done?: string) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        await action(wb);
-        setRefresh((n) => n + 1);
-        if (done) toast.add({ type: 'success', title: done });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet links action',
+      (async () => {
+        try {
+          await action(wb);
+          setRefresh((n) => n + 1);
+          if (done) toast.add({ type: 'success', title: done });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
 
   return (

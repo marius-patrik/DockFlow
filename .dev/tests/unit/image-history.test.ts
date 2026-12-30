@@ -43,7 +43,14 @@ describe('image history catalogue (§52)', () => {
   test('12 cases, handled/partial split, folded search', () => {
     expect(historySummary().total).toBe(12);
     expect(historySummary().handled + historySummary().partial).toBe(12);
-    expect(searchHistoryCases('SNAPSHOT').length).toBeGreaterThan(2);
+    expect(searchHistoryCases('SNAPSHOT').map((entry) => entry.id)).toEqual([
+      'snapshot-kinds',
+      'auto-snapshot-save',
+      'new-doc-duplicate',
+      'history-art-brush',
+      'purge-memory',
+      'persistence-legacy',
+    ]);
     expect(searchHistoryCases('purge').some((entry) => entry.id === 'purge-memory')).toBe(true);
     expect(searchHistoryCases('nonexistent-xyz')).toEqual([]);
   });

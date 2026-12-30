@@ -15,6 +15,7 @@ import { TrackingProperties } from '@/components/blender/TrackingProperties';
 import { WorkspacesProperties } from '@/components/blender/WorkspacesProperties';
 import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
 import type { BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 import type { BlenderRunOperator } from './BlenderPanelTypes';
 
@@ -25,6 +26,8 @@ interface Props {
   runOperator: BlenderRunOperator;
   particleFrame: number;
   setParticleFrame: Dispatch<SetStateAction<number>>;
+  restoreWorkspaceOnOpen: boolean;
+  onRestoreWorkspaceOnOpenChange: (value: boolean) => void;
 }
 
 /** Scene-level properties column (world, render, physics, …), split
@@ -36,6 +39,8 @@ export function BlenderSceneProperties({
   runOperator,
   particleFrame,
   setParticleFrame,
+  restoreWorkspaceOnOpen,
+  onRestoreWorkspaceOnOpenChange,
 }: Props) {
   const trpc = useTRPC();
   const worldOperator = useMutation(trpc.blender.worldOperator.mutationOptions());
@@ -80,16 +85,19 @@ export function BlenderSceneProperties({
             }
             onLightTreeOperator={(operator, options) => {
               if (!selected) return;
-              void runOperator(() =>
-                lightTreeOperator.mutateAsync({
-                  sceneId,
-                  objectId: selected.id,
-                  operator,
-                  ...(options?.useNodes !== undefined ? { useNodes: options.useNodes } : {}),
-                  ...(options && operator !== 'setUseNodes' && operator !== 'resetTree'
-                    ? { treeOptions: options }
-                    : {}),
-                }),
+              fireAndForget(
+                'run blender operator: light tree operator',
+                runOperator(() =>
+                  lightTreeOperator.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    operator,
+                    ...(options?.useNodes !== undefined ? { useNodes: options.useNodes } : {}),
+                    ...(options && operator !== 'setUseNodes' && operator !== 'resetTree'
+                      ? { treeOptions: options }
+                      : {}),
+                  }),
+                ),
               );
             }}
           />
@@ -417,6 +425,8 @@ export function BlenderSceneProperties({
         <div className="max-h-[45%] shrink-0 overflow-y-auto">
           <WorkspacesProperties
             document={document}
+            restoreWorkspaceOnOpen={restoreWorkspaceOnOpen}
+            onRestoreWorkspaceOnOpenChange={onRestoreWorkspaceOnOpenChange}
             onOperator={(input) =>
               void runOperator(() =>
                 workspacesOperator.mutateAsync({

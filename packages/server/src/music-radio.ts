@@ -11,6 +11,7 @@ import {
   splitIcyTitle,
   streamUrlFromPlaylist,
 } from '@dockflow/client/lib/music-radio';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -124,7 +125,7 @@ export const musicRadioProcedures = {
       .select()
       .from(musicStations)
       .where(eq(musicStations.userId, ctx.session.user.id))
-      .orderBy(desc(musicStations.createdAt))
+      .orderBy(desc(musicStations.createdAt), desc(musicStations.id))
       .limit(500);
     return sortSavedStations(rows).map((station) => ({
       ...station,
@@ -318,7 +319,13 @@ export async function handleMusicRadioStream(request: Request): Promise<Response
     });
     const location = response.headers.get('location');
     if ([301, 302, 303, 307, 308].includes(response.status) && location) {
-      await response.body?.cancel().catch(() => undefined);
+      await response.body?.cancel().catch((error: unknown) => {
+        ignoreCaughtError(
+          'handle music radio stream in music radio',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+      });
       target = new URL(location, target);
       continue;
     }

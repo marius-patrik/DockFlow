@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
@@ -88,13 +89,16 @@ export function SheetWhatIfSection(props: Props) {
   const run = (action: (wb: SheetWorkbook) => Promise<void>) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        await action(wb);
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet what if action',
+      (async () => {
+        try {
+          await action(wb);
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
   const scenarios = props.snapshot()?.scenarios ?? [];
 

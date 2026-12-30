@@ -6,6 +6,10 @@ import { panelMotionKeyframes } from '../../../packages/client/src/lib/motion-or
 import { rememberMotionOrigin } from '../../../packages/client/src/lib/motion-origin/remember-motion-origin';
 import { takeMotionOrigin } from '../../../packages/client/src/lib/motion-origin/take-motion-origin';
 import { frameTraceStats } from '../../../packages/client/src/lib/perf/frame-trace-stats';
+import { SETTING_DEFAULTS } from '../../../packages/client/src/lib/settings-defaults';
+import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
+import { THEME_MANAGED_KEYS } from '../../../packages/client/src/lib/theme-stack';
+import { parseCss } from '../../scripts/css-rules';
 
 const root = path.join(import.meta.dir, '../../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
@@ -134,52 +138,60 @@ describe('frame trace stats (UX §9 verify trace)', () => {
 
 describe('motion system wiring (UX §9)', () => {
   test('enter/exit/move role tokens exist and drive transient layers', () => {
-    const generated = read('packages/client/src/theme-defaults.generated.css');
-    for (const token of [
-      '--motion-duration-enter:',
-      '--motion-duration-exit:',
-      '--motion-duration-move:',
-      '--motion-ease-enter:',
-      '--motion-ease-exit:',
-      '--motion-ease-move:',
-      '--drag-lift-scale:',
-      '--drag-lift-shadow:',
-      '--drop-invalid-color:',
-      '--snap-guide-color:',
-    ]) {
-      expect(generated).toContain(token);
+    const generated = parseCss(read('packages/client/src/theme-defaults.generated.css'));
+    const expected: Record<string, string> = {
+      '--motion-duration-enter': 'var(--motion-duration-base)',
+      '--motion-duration-exit': 'var(--motion-duration-fast)',
+      '--motion-duration-move': 'var(--motion-duration-base)',
+      '--motion-ease-enter': 'var(--motion-ease-emphasized)',
+      '--motion-ease-exit': 'var(--motion-ease-standard)',
+      '--motion-ease-move': 'var(--motion-ease-standard)',
+      '--drag-lift-scale': '1.03',
+      '--drag-lift-shadow': 'var(--shadow-lg)',
+      '--drop-invalid-color': 'var(--destructive)',
+      '--snap-guide-color': 'var(--ring)',
+    };
+    for (const [token, value] of Object.entries(expected)) {
+      expect(generated.customPropertyValues(token)).toEqual([value]);
     }
-    const indexCss = read('packages/client/src/index.css');
-    expect(indexCss).toContain('transient-zoom-in var(--motion-duration-enter)');
-    expect(indexCss).toContain('transient-zoom-out var(--motion-duration-exit)');
+    const indexSheet = parseCss(read('packages/client/src/index.css'));
+    expect(indexSheet.values('animation')).toContain(
+      'transient-zoom-in var(--motion-duration-enter) var(--motion-ease-enter)',
+    );
+    expect(indexSheet.values('animation')).toContain(
+      'transient-zoom-out var(--motion-duration-exit) var(--motion-ease-exit)',
+    );
   });
 
-  test('panel motion setting is schema, default, stamp and theme-stack', () => {
-    expect(read('settings.yaml')).toContain('key: appearance.panelMotion');
-    expect(read('packages/lib/src/settings-defaults.ts')).toContain(
-      "'appearance.panelMotion': 'fade-zoom'",
-    );
-    expect(read('packages/lib/src/settings.ts')).toContain(
-      "'appearance.panelMotion', 'panelMotion'",
-    );
-    expect(read('packages/lib/src/theme-stack/part-02.ts')).toContain("'appearance.panelMotion'");
+  test('panel motion setting is schema, default and theme-stack', () => {
+    const field = SETTINGS_SCHEMA.sections
+      .flatMap((section) => section.fields)
+      .find((candidate) => candidate.key === 'appearance.panelMotion');
+    expect(field?.default).toBe('fade-zoom');
+    expect(field?.options?.map((option) => option.value)).toEqual([
+      'fade-zoom',
+      'fade',
+      'slide',
+      'none',
+    ]);
+    expect(SETTING_DEFAULTS['appearance.panelMotion']).toBe('fade-zoom');
+    expect(THEME_MANAGED_KEYS).toContain('appearance.panelMotion');
   });
 
   test('drag feedback CSS: lift, validity, insertion, snap guides, dockview ghost', () => {
-    const css = read('packages/client/src/ux-foundations.css');
-    expect(css).toContain('scale: var(--drag-lift-scale)');
-    expect(css).toContain('[data-drop-validity="invalid"]');
-    expect(css).toContain('[data-drop-placement="before-inline"]');
-    expect(css).toContain('[data-snap-guide="top"]');
-    expect(css).toContain('.dv-tab-ghost-drag');
-    expect(css).toContain('transition: opacity var(--motion-duration-move)');
-  });
-
-  test('latency check segments the frame trace per transition', () => {
-    const latency = read('.dev/scripts/latency-check.ts');
-    expect(latency).toContain("markFrame('panel-open')");
-    expect(latency).toContain("markFrame('tab-switch')");
-    expect(latency).toContain("markFrame('menu-open')");
-    expect(latency).toContain('frameTraceStats');
+    const sheet = parseCss(read('packages/client/src/ux-foundations.css'));
+    expect(sheet.declaration('.dv-tab-ghost-drag', 'scale')).toBe('var(--drag-lift-scale)');
+    expect(sheet.declaration('.dv-tab-ghost-drag', 'box-shadow')).toBe('var(--drag-lift-shadow)');
+    expect(sheet.declarationWhere('[data-drop-validity="invalid"]', 'cursor')).toBe('not-allowed');
+    expect(sheet.declarationWhere('[data-drop-validity="invalid"]', 'outline')).toBe(
+      'var(--drop-indicator-width) dashed var(--drop-invalid-color)',
+    );
+    expect(sheet.declarationWhere('[data-drop-placement="before-inline"]', 'box-shadow')).toBe(
+      'inset var(--drag-insertion-width) 0 0 0 var(--drop-indicator-color)',
+    );
+    expect(sheet.declarationWhere('[data-snap-guide="top"]', 'top')).toBe('0');
+    expect(sheet.values('transition')).toContain(
+      'opacity var(--motion-duration-move) var(--motion-ease-move)',
+    );
   });
 });

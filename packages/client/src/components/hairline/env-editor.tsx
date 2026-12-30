@@ -802,7 +802,7 @@ export function EnvEditor({
                       }`}
                     />
                     {isDup && (
-                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[5px] bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                      <span className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 rounded-[5px] bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
                         Duplicate
                       </span>
                     )}
@@ -831,8 +831,8 @@ export function EnvEditor({
                           placeholder="Value"
                           value={row.value}
                           onChange={(e) => updateRow(row.id, { value: e.currentTarget.value })}
-                          className={`h-8 w-full rounded-[8px] border border-border/80 bg-background pl-2.5 font-mono text-[12.5px] tracking-[-0.01em] text-foreground placeholder:text-muted-foreground/45 focus:border-foreground/30 focus:outline-none ${
-                            row.secret ? 'pr-8' : 'pr-2.5'
+                          className={`h-8 w-full rounded-[8px] border border-border/80 bg-background ps-2.5 font-mono text-[12.5px] tracking-[-0.01em] text-foreground placeholder:text-muted-foreground/45 focus:border-foreground/30 focus:outline-none ${
+                            row.secret ? 'pe-8' : 'pe-2.5'
                           }`}
                         />
                         {row.secret && (
@@ -841,7 +841,7 @@ export function EnvEditor({
                             aria-label={`Make ${row.key || 'variable'} plain text`}
                             title="Convert to plain variable"
                             onClick={() => updateRow(row.id, { secret: false })}
-                            className={`absolute right-1 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground/65 hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                            className={`absolute end-1 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground/65 hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                           >
                             <Lock className="size-3" strokeWidth={2} />
                           </button>
@@ -949,7 +949,7 @@ export function EnvEditor({
 
                 {/* Optional Prod / Prev / Dev environment scope chips */}
                 {showScopes && (
-                  <div className="flex items-center gap-1 pl-0.5">
+                  <div className="flex items-center gap-1 ps-0.5">
                     {ALL_SCOPES.map((s) => {
                       const on = activeScopes.includes(s.id);
                       return (

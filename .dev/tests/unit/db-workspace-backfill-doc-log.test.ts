@@ -11,6 +11,8 @@ import {
 import {
   WORKSPACE_BACKFILL_SQL,
   WORKSPACE_BACKFILL_TABLES,
+  WORKSPACE_OWNER_BACKFILL_SQL,
+  WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../../packages/server/src/db/workspace-backfill-sql';
 import {
   DOC_VERSION_THROTTLE_MS,
@@ -49,6 +51,9 @@ describe('workspace_id expand (row 27)', () => {
     for (const { table } of WORKSPACE_BACKFILL_TABLES) {
       expect(tables.get(table)).toContain('workspace_id');
     }
+    for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+      expect(tables.get(table)).toContain('workspace_id');
+    }
     expect(tables.get('workspaces')).toContain('kind');
     expect(tables.get('workspaces')).toContain('storage_bytes');
     expect(tables.get('doc_updates')).toContain('content_hash');
@@ -66,15 +71,45 @@ describe('workspace_id expand (row 27)', () => {
       );
       expect(WORKSPACE_BACKFILL_SQL).toContain(`${table}.workspace_id is null`);
     }
+    for (const { table, parentColumn, parentTable } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+      expect(WORKSPACE_BACKFILL_SQL).toContain(
+        `update ${table} set workspace_id = p.workspace_id from ${parentTable} p ` +
+          `where p.id = ${table}.${parentColumn}`,
+      );
+    }
     expect(WORKSPACE_BACKFILL_SQL).toContain('update workspaces w set storage_bytes');
     expect(WORKSPACE_BACKFILL_SQL).toContain('from doc_versions dv');
   });
 
   test('migration 0014 is additive and carries backfill + guards verbatim', () => {
-    expect(migration).toContain('CREATE TABLE "doc_updates"');
-    expect(migration).toContain('CREATE TABLE "doc_versions"');
-    expect(migration).toContain(WORKSPACE_BACKFILL_SQL.trim());
-    expect(migration).toContain(APPEND_ONLY_SQL.trim());
+    // Parsed segments: created tables, then the backfill and
+    // append-only SQL as the final two segment bodies, verbatim.
+    const segments = migration.split('--> statement-breakpoint').map((chunk) =>
+      chunk
+        .split('\n')
+        .filter((line) => !line.startsWith('--'))
+        .join('\n')
+        .trim(),
+    );
+    const created = segments.flatMap((body) =>
+      [...body.matchAll(/CREATE TABLE "([^"]+)"/g)].map((match) => match[1]),
+    );
+    expect(created).toEqual(['doc_updates', 'doc_versions']);
+    expect(segments.at(-2)).toBe(WORKSPACE_OWNER_BACKFILL_SQL.trim());
+    // 0016 carries the guards for the tables that existed then; the
+    // doc_snapshots guard arrived with its table in 0028.
+    const triggers = (sql: string) =>
+      [...sql.matchAll(/create trigger (\w+)/g)].map((match) => match[1]);
+    expect(triggers(migration)).toEqual(
+      APPEND_ONLY_TABLES.filter((t) => t.table !== 'doc_snapshots').map(
+        (t) => `${t.table}_append_only`,
+      ),
+    );
+    const snapshots = readFileSync(
+      path.join(root, 'packages/server/src/db/migrations/0028_doc_snapshots.sql'),
+      'utf8',
+    );
+    expect(triggers(snapshots)).toEqual(['doc_snapshots_append_only']);
   });
 });
 

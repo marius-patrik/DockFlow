@@ -795,7 +795,7 @@ function FileRow({
             <span className="truncate">{row.file.name}</span>
           </span>
           <span
-            className="ml-auto flex shrink-0 items-center gap-2 text-[12px] tabular-nums text-muted-foreground"
+            className="ms-auto flex shrink-0 items-center gap-2 text-[12px] tabular-nums text-muted-foreground"
             style={{ opacity: row.landed ? 1 : 0, transition: swap }}
           >
             <span

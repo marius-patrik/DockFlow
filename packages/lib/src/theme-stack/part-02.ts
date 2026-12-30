@@ -533,6 +533,22 @@ export function expandedProfileStack(state: ProfileState, profileId: string): St
   );
 }
 
+/**
+ * Whether every enabled stack layer's document is loaded, so resolving
+ * the stack right now applies the whole profile. A lazy built-in whose
+ * YAML chunks have not arrived yet (or a ref whose profile/layer does
+ * not exist) reports false: the shell is still rendering whatever the
+ * stored live values carry, not this stack. Disabled refs never block,
+ * and an empty stack is trivially applied. `applySettings` stamps this
+ * on `<html data-profile-applied>` so capture tooling can wait for the
+ * real profile instead of screenshotting the pre-load render.
+ */
+export function profileStackApplied(state: ProfileState): boolean {
+  return state.stack.every(
+    (ref) => !ref.enabled || findProfile(state, ref.profileId)?.layers[ref.kind] !== undefined,
+  );
+}
+
 /** Merge one layer's settings into an accumulator (per-key, themeVars deep). */
 export function mergeLayerSettings(
   target: Record<string, unknown>,

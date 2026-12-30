@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import {
   FormErrorSummary,
   focusFormField,
@@ -45,7 +46,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
   const [ref, setRef] = useState('A1');
   const [author, setAuthor] = useState('');
   const [text, setText] = useState('');
-  const [reply, setReply] = useState<Record<string, string>>({});
+  const [reply, setReply] = useState<Record<string>>({});
   const [stats, setStats] = useState<Record<string, number> | null>(null);
   const [findings, setFindings] = useState<
     { severity: string; message: string; location?: string }[] | null
@@ -342,7 +343,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault();
-                void submitAdd('addComment');
+                fireAndForget('submit sheet review comment', submitAdd('addComment'));
               }
             }}
           />

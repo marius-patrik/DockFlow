@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useTRPC } from '@/lib/trpc';
 import { CAST_STATUS, RENDERER_PROFILES } from '@/lib/video-cast';
 
@@ -38,7 +39,12 @@ export function loadCachedRenderers(): CachedRenderer[] {
         entry !== null &&
         typeof (entry as CachedRenderer).descriptionUrl === 'string',
     );
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read cached video cast renderers',
+      error,
+      'an unreadable renderer cache reads as empty; discovery repopulates it',
+    );
     return [];
   }
 }

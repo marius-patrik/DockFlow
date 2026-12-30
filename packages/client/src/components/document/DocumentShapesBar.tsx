@@ -34,7 +34,7 @@ import {
  * fill/gradient, outline/dash/arrowheads, effects, style gallery,
  * change shape, text direction/alignment/autofit/margin, alt text.
  * Engine: packages/client/src/lib/document/shapes.ts; contract
- * .agents/notes/plans/document-shapes-icons.md.
+ * .agents/notes/requirements/document-shapes-icons.md.
  */
 
 function selectedShape(editor: Editor): DocumentShape | null {

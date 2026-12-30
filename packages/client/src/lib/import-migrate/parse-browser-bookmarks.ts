@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * Browser bookmark export → importable entries (UX §1 import,
  * contract .agents/notes/plans/import-migrate.md). Accepts the
@@ -45,7 +46,12 @@ function accept(
   let parsed: URL;
   try {
     parsed = new URL(url);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse bookmark url',
+      error,
+      'a non-URL bookmark entry is skipped during import',
+    );
     return;
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
@@ -113,7 +119,12 @@ export function parseBrowserBookmarks(text: string): ImportedBookmark[] {
     try {
       const doc: unknown = JSON.parse(trimmed);
       if (isRecord(doc)) return parseChromeJson(doc);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse browser bookmarks',
+        error,
+        'a non-JSON bookmarks file imports as no bookmarks',
+      );
       return [];
     }
     return [];
