@@ -23,6 +23,11 @@ export interface BiomeIgnoreEntry {
 
 export const BIOME_IGNORE_ALLOWLIST: BiomeIgnoreEntry[] = [
   {
+    file: 'packages/client/src/lib/plugins.generated.client.ts',
+    rule: 'format',
+    reason: 'generated file, one entry per block',
+  },
+  {
     file: 'packages/client/src/colour-vision.css',
     rule: 'lint/complexity/noImportantStyles',
     reason: 'explicit accessibility choice must win over inline profile theme vars while on',
