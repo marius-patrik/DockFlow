@@ -11,7 +11,6 @@ import {
   pinnedItemsProfileUrl,
   planPinnedItemsChange,
   readSocialPreviewImageBytes,
-  resolveSocialPreviewImageUrl,
   sniffSocialPreviewFormat,
   socialPreviewContentType,
   socialPreviewDimensions,

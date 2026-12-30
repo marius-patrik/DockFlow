@@ -27,7 +27,6 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { fetchUpstream } from './fetch-upstream';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
 import { hostProcedure, protectedProcedure, providerAccessToken } from './procedure';
