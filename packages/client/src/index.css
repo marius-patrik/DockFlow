@@ -5733,3 +5733,88 @@ html[data-workspace-folder="none"] [data-shell-statusbar] {
 html[data-high-contrast="on"] :focus-visible {
   outline-color: var(--contrast-border);
 }
+
+/* VS Code §29 batch 7 consumers: debug/testing icon + chart colours
+   paint elements stamped with the matching data attribute; stock vars
+   alias core status colours, so invisible change by default. */
+[data-debug-icon="breakpoint"] {
+  color: var(--debug-icon-breakpoint);
+}
+[data-debug-icon="breakpoint-disabled"] {
+  color: var(--debug-icon-breakpoint-disabled);
+}
+[data-debug-icon="breakpoint-unverified"] {
+  color: var(--debug-icon-breakpoint-unverified);
+}
+[data-debug-icon="breakpoint-current-stackframe"] {
+  color: var(--debug-icon-breakpoint-current-stackframe);
+}
+[data-debug-icon="breakpoint-stackframe"] {
+  color: var(--debug-icon-breakpoint-stackframe);
+}
+[data-debug-icon="start"] {
+  color: var(--debug-icon-start);
+}
+[data-debug-icon="pause"] {
+  color: var(--debug-icon-pause);
+}
+[data-debug-icon="stop"] {
+  color: var(--debug-icon-stop);
+}
+[data-debug-icon="disconnect"] {
+  color: var(--debug-icon-disconnect);
+}
+[data-debug-icon="restart"] {
+  color: var(--debug-icon-restart);
+}
+[data-debug-icon="step-over"] {
+  color: var(--debug-icon-step-over);
+}
+[data-debug-icon="step-into"] {
+  color: var(--debug-icon-step-into);
+}
+[data-debug-icon="step-out"] {
+  color: var(--debug-icon-step-out);
+}
+[data-debug-icon="continue"] {
+  color: var(--debug-icon-continue);
+}
+[data-debug-icon="step-back"] {
+  color: var(--debug-icon-step-back);
+}
+[data-testing-icon="errored"] {
+  color: var(--testing-icon-errored);
+}
+[data-testing-icon="queued"] {
+  color: var(--testing-icon-queued);
+}
+[data-testing-icon="unset"] {
+  color: var(--testing-icon-unset);
+}
+[data-testing-icon="skipped"] {
+  color: var(--testing-icon-skipped);
+}
+[data-testing-run-action="run"] {
+  color: var(--testing-run-action);
+}
+[data-chart="foreground"] {
+  color: var(--chart-foreground);
+}
+[data-chart="red"] {
+  color: var(--chart-red);
+}
+[data-chart="blue"] {
+  color: var(--chart-blue);
+}
+[data-chart="yellow"] {
+  color: var(--chart-yellow);
+}
+[data-chart="orange"] {
+  color: var(--chart-orange);
+}
+[data-chart="green"] {
+  color: var(--chart-green);
+}
+[data-chart="purple"] {
+  color: var(--chart-purple);
+}

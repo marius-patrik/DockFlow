@@ -320,7 +320,7 @@
 
 - [ ] Colour themes: Dark Modern (default), Dark+, Light Modern, Light+, Dark High Contrast, Light High Contrast, plus bundled others — Light Modern headless suite on branch `agent/annie-even-80-82`: `vscode-light-modern-suite.ts` audits resolved vars for 8 Light Modern surfaces (light background, contrast floors, exact editor hex), `settings.lightModernAudit`, plus screenshot pixel-diff engine `diffScreenshots` on branch `agent/annie-even-82-86` (tolerance/threshold parameters, changed bounds, tile worst-region, mismatched/truncated frames refused by name); theme catalogue + reference-frame capture remain — catalogue partial 2026-12-29: `packages/client/src/lib/vscode-theme-catalogue.ts` (six bundled themes as data, catalogue validation, picker groups, colour-key audit vs VSCODE_COLOR_MAP, unit-tested); shipping each theme colour set as a selectable profile remains
 - [ ] Theme token colours: TextMate scopes + semantic tokens per theme, exact hex values — TextMate resolution partial: `packages/client/src/lib/vscode-textmate-scopes.ts` (comma/descendant/exclusion selectors, dotted-prefix atom match, TextMate depth/segment ranking, independent foreground/background/fontStyle cascade with empty-fontStyle reset, global-rule floor, named refusals; `settings.tokenStyle` auto-MCP, unit-tested); per-theme exact hex sets + painting Monaco from resolved rules remain
-- [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.)
+- [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.) — batch 7: debugIcon (15) + testing remainder (iconErrored/iconQueued/iconUnset/iconSkipped/runAction) + charts (foreground/red/blue/yellow/orange/green/purple) dedicated vars + consumers, exact registry values verified against microsoft/vscode source, 177 keys mapped; notebook/chat and remaining families stay open
 - [ ] workbench.colorCustomizations overrides per theme, editor.tokenColorCustomizations
 - [ ] File icon themes: Seti (default), Minimal, None; folder/file/extension/language associations, light/high-contrast variants — variant tables apply live: resolved colour mode (incl. system/scheduled) selects `light`, `appearance.increaseContrast` selects `highContrast` over it, folder resolution falls through variant→base per key like files (`resolve-icon-theme-variant.ts`, unit-tested); Seti/Minimal/None picker remains
 - [ ] Product icon themes: Default codicons, customisable via extensions
@@ -730,6 +730,33 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `textLink.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `errorForeground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `descriptionForeground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
+- [x] Colour key `debugIcon.breakpointForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.breakpointDisabledForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.breakpointUnverifiedForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.breakpointCurrentStackframeForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.breakpointStackframeForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.startForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.pauseForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.stopForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.disconnectForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.restartForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.stepOverForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.stepIntoForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.stepOutForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.continueForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.stepBackForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconErrored` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconQueued` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconUnset` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconSkipped` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.runAction` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.foreground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.red` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.blue` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.yellow` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.orange` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.green` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.purple` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 
