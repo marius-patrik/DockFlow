@@ -1,0 +1,36 @@
+/**
+ * Blender layout settings, closable subset for per-account sync:
+ * the viewport/tool layout choices that restore safely on any
+ * device (gizmo mode, edit select mode, renderer kind). Scene,
+ * selection, brushes and modal operator state stay session/scene
+ * state. Sidebar width already syncs via PanelSidebar.
+ */
+export interface BlenderLayoutSettings {
+  gizmoMode: 'translate' | 'rotate' | 'scale';
+  editSelectMode: 'vertex' | 'edge' | 'face';
+  rendererKind: 'webgpu' | 'webgl';
+}
+
+export const BLENDER_LAYOUT_MIRROR_KEY = 'dockflow:blender:layout';
+
+export function defaultBlenderLayoutSettings(): BlenderLayoutSettings {
+  return { gizmoMode: 'translate', editSelectMode: 'face', rendererKind: 'webgpu' };
+}
+
+/** Validate an unknown synced/mirrored value; null when unusable. */
+export function parseBlenderLayoutSettings(value: unknown): BlenderLayoutSettings | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const defaults = defaultBlenderLayoutSettings();
+  return {
+    gizmoMode:
+      record.gizmoMode === 'rotate' || record.gizmoMode === 'scale'
+        ? record.gizmoMode
+        : defaults.gizmoMode,
+    editSelectMode:
+      record.editSelectMode === 'vertex' || record.editSelectMode === 'edge'
+        ? record.editSelectMode
+        : defaults.editSelectMode,
+    rendererKind: record.rendererKind === 'webgl' ? 'webgl' : defaults.rendererKind,
+  };
+}

@@ -2,11 +2,9 @@ import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { compileNets, type Schematic } from '@/lib/kicad/schematic';
+import { parseSimulationSetups } from '@/lib/kicad/simulation-setups';
 import {
   acMagnitudePhase,
   BUILTIN_SPICE_MODELS,
@@ -24,6 +22,9 @@ import {
   serializeSetup,
   waveformCsv,
 } from '@/lib/kicad/spice';
+import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import { KICAD_SIMULATION_SETUPS_KEY } from '@/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 import { useTRPC } from '@/lib/trpc';
 
 type AnalysisKind = SimAnalysis['kind'];
@@ -202,19 +203,14 @@ export function SimulationPanel({
   const [sweepSummary, setSweepSummary] = useState<string[]>([]);
   const [setupName, setSetupName] = useState('Setup 1');
   const setupKey = `dockflow-kicad-sim-setups-${accountKey}`;
-  const [setups, setSetups] = useState<SimulationSetup[]>(() => {
-    try {
-      const raw = readScopedMirror(setupKey);
-      return raw ? (JSON.parse(raw) as SimulationSetup[]) : [];
-    } catch (error) {
-      ignoreCaughtError(
-        'read KiCad simulation setups',
-        error,
-        'an unreadable setup list reads as empty',
-      );
-      return [];
-    }
-  });
+  const [setups, setSetups] = useState<SimulationSetup[]>(
+    () => readSyncedSetting(KICAD_SIMULATION_SETUPS_KEY, setupKey, parseSimulationSetups) ?? [],
+  );
+  // Mount/change write migrates pre-sync mirror setups into the
+  // account settings record; equal values no-op in the writer.
+  useEffect(() => {
+    writeSyncedSetting(KICAD_SIMULATION_SETUPS_KEY, setupKey, setups);
+  }, [setups, setupKey]);
 
   const analysis = (): SimAnalysis => {
     const value = (text: string, fallback: number) => parseSpiceValue(text) ?? fallback;
@@ -342,7 +338,6 @@ export function SimulationPanel({
     };
     const next = [...setups.filter((entry) => entry.name !== setup.name), setup];
     setSetups(next);
-    writeScopedMirror(setupKey, JSON.stringify(next));
   };
 
   const restoreSetup = (setup: SimulationSetup) => {

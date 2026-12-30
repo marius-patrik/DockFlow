@@ -23,6 +23,11 @@ import {
 import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
 import type { VolumePreset } from '@/lib/blender/evaluate-volume';
+import {
+  BLENDER_LAYOUT_MIRROR_KEY,
+  defaultBlenderLayoutSettings,
+  parseBlenderLayoutSettings,
+} from '@/lib/blender/layout-settings';
 import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
 import { defaultPaintBrush, type PaintBrush, type PaintMode } from '@/lib/blender/paint';
 import type {
@@ -36,6 +41,9 @@ import type {
 } from '@/lib/blender/scene-types';
 import { defaultSculptBrush, type SculptBrush } from '@/lib/blender/sculpt';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import { BLENDER_LAYOUT_SETTINGS_KEY } from '@/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 
 import { useTRPC } from '@/lib/trpc';
 import { BlenderObjectProperties } from './BlenderObjectProperties';
@@ -52,7 +60,15 @@ export function BlenderPanel() {
   const [sceneId, setSceneId] = useState<number | null>(null);
   const [document, setDocument] = useState<BlenderSceneDocument | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [gizmoMode, setGizmoMode] = useState<GizmoMode>('translate');
+  const [initialLayout] = useState(
+    () =>
+      readSyncedSetting(
+        BLENDER_LAYOUT_SETTINGS_KEY,
+        BLENDER_LAYOUT_MIRROR_KEY,
+        parseBlenderLayoutSettings,
+      ) ?? defaultBlenderLayoutSettings(),
+  );
+  const [gizmoMode, setGizmoMode] = useState<GizmoMode>(initialLayout.gizmoMode);
   const [editMode, setEditMode] = useState(false);
   const [sculptMode, setSculptMode] = useState(false);
   const [sculptBrush, setSculptBrush] = useState<SculptBrush>(() => defaultSculptBrush());
@@ -65,7 +81,9 @@ export function BlenderPanel() {
     startX: number;
     startValue: number;
   } | null>(null);
-  const [editSelectMode, setEditSelectMode] = useState<EditSelectMode>('face');
+  const [editSelectMode, setEditSelectMode] = useState<EditSelectMode>(
+    initialLayout.editSelectMode,
+  );
   const [editSelection, setEditSelection] = useState<EditSelection>({
     vertices: [],
     edges: [],
@@ -91,7 +109,7 @@ export function BlenderPanel() {
   const [knifeSnap, setKnifeSnap] = useState<'none' | 'vertex' | 'midpoint'>('none');
   const [knifeAngleSnap, setKnifeAngleSnap] = useState(false);
   const [knifeAxis, setKnifeAxis] = useState<0 | 1 | 2 | null>(null);
-  const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>('webgpu');
+  const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>(initialLayout.rendererKind);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const saveTimer = useRef<number | null>(null);
@@ -110,6 +128,16 @@ export function BlenderPanel() {
   const brushAssetSave = useMutation(trpc.blender.brushAssetSave.mutationOptions());
   const brushAssetDelete = useMutation(trpc.blender.brushAssetDelete.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
+
+  // Layout subset syncs per account (Postgres settings record +
+  // local mirror); scene/selection/brush state stays out of it.
+  useEffect(() => {
+    writeSyncedSetting(BLENDER_LAYOUT_SETTINGS_KEY, BLENDER_LAYOUT_MIRROR_KEY, {
+      gizmoMode,
+      editSelectMode,
+      rendererKind,
+    });
+  }, [gizmoMode, editSelectMode, rendererKind]);
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.

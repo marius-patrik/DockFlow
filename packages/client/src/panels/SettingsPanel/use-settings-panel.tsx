@@ -17,6 +17,7 @@ import {
   type SettingsFieldRequest,
 } from '@/lib/palette/settings-field-request';
 import { consumePendingSettingsTab, SETTINGS_TAB_EVENT } from '@/lib/palette/settings-tab-request';
+import { SYNCED_SETTING_KEYS } from '@/lib/profile-sync/synced-setting-keys';
 import {
   applySettings,
   defaultValues,
@@ -186,6 +187,9 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
         'appearance.customIcons': extras['appearance.customIcons'],
         'general.contextMenu': extras['general.contextMenu'],
         'general.shellLayout': extras['general.shellLayout'] ?? null,
+        // Per-account synced panel state rides the live record, so a
+        // Preferences save never rolls back a panel's newer setups.
+        ...Object.fromEntries(SYNCED_SETTING_KEYS.map((key) => [key, extras[key]])),
       };
       const next = { ...rawNext, ...liveExtras };
       recordSettingsHistory({ ...savedValuesRef.current, ...liveExtras }, next, 'preferences');

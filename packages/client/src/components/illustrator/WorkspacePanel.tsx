@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   altTextAudit,
   announce,
@@ -31,7 +29,6 @@ import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
 import {
   exportPreferences,
   importPreferences,
-  normalizePreferencesStrict,
   PREFERENCE_CATALOGUE,
   type PreferenceField,
   preferenceDiff,
@@ -42,10 +39,8 @@ import {
 } from '@/lib/illustrator/preferences';
 import {
   announcementText,
-  type CustomWorkspace,
   controlPanelContents,
   DEFAULT_SHORTCUTS,
-  defaultVectorPreferences,
   deleteCustomWorkspace,
   exportShortcutSet,
   findShortcutConflicts,
@@ -57,40 +52,28 @@ import {
   WORKSPACE_PRESETS,
   type WorkspacePreset,
 } from '@/lib/illustrator/workspace';
+import {
+  defaultIllustratorWorkspaceSettings,
+  type IllustratorWorkspaceSettings,
+  parseIllustratorWorkspaceSettings,
+} from '@/lib/illustrator/workspace-settings';
+import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 const STORAGE_KEY = VECTOR_WORKSPACE_STORAGE_KEY;
 
-interface StoredState {
-  presetId: string;
-  custom: CustomWorkspace[];
-  shortcuts: Record<string, string>;
-  preferences: VectorPreferences;
-  toolbarColumns: 1 | 2;
-  toolsMode: 'basic' | 'advanced';
-}
+type StoredState = IllustratorWorkspaceSettings;
 
 function loadState(): StoredState {
-  const fallback: StoredState = {
-    presetId: 'essentials',
-    custom: [],
-    shortcuts: DEFAULT_SHORTCUTS,
-    preferences: defaultVectorPreferences(),
-    toolbarColumns: 1,
-    toolsMode: 'basic',
-  };
-  try {
-    const raw = readScopedMirror(STORAGE_KEY);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<StoredState>;
-    return {
-      ...fallback,
-      ...parsed,
-      preferences: normalizePreferencesStrict(parsed.preferences),
-    };
-  } catch {
-    return fallback;
-  }
+  return (
+    readSyncedSetting(
+      ILLUSTRATOR_WORKSPACE_SETTINGS_KEY,
+      STORAGE_KEY,
+      parseIllustratorWorkspaceSettings,
+    ) ?? defaultIllustratorWorkspaceSettings()
+  );
 }
 
 /**
@@ -98,8 +81,8 @@ function loadState(): StoredState {
  * custom workspaces, tools panel columns/basic-advanced, keyboard
  * shortcuts dialog data (rebind + conflicts + set export/import),
  * preferences, contextual Properties/Control contents, and the
- * screen-reader announcement readout. State persists in localStorage
- * (panel prefs, consistent with other panels) and applies live to
+ * screen-reader announcement readout. State syncs per account
+ * (Postgres settings record + local mirror) and applies live to
  * the sidebar tab order via onPreset.
  */
 export function WorkspacePanel({
@@ -125,12 +108,8 @@ export function WorkspacePanel({
   const selected = selection[0] ?? null;
 
   useEffect(() => {
-    try {
-      writeScopedMirror(STORAGE_KEY, JSON.stringify(state));
-      window.dispatchEvent(new Event(VECTOR_PREFERENCES_EVENT));
-    } catch {
-      // Storage full/blocked: workspace state stays session-local.
-    }
+    writeSyncedSetting(ILLUSTRATOR_WORKSPACE_SETTINGS_KEY, STORAGE_KEY, state);
+    window.dispatchEvent(new Event(VECTOR_PREFERENCES_EVENT));
   }, [state]);
 
   const applyPreset = (preset: WorkspacePreset) => {
