@@ -5,6 +5,10 @@ import {
   snapToPixelGrid,
 } from '@dockflow/client/lib/illustrator/align-system';
 import {
+  applyBlendOptions,
+  previewBlendOptions,
+} from '@dockflow/client/lib/illustrator/blend-options';
+import {
   convertSpineAnchor,
   deleteSpineAnchor,
   hitTestSpine,
@@ -17,30 +21,26 @@ import {
   spineOverlay,
 } from '@dockflow/client/lib/illustrator/blend-spine-edit';
 import {
-  applyFreeTransformBoxDrag,
-  classifyFreeTransformPoint,
-  type FreeTransformZone,
-} from '@dockflow/client/lib/illustrator/free-transform-box';
-import {
   blendAnchorHandles,
   resolveBlendToolClick,
   setBlendCorrespondence,
 } from '@dockflow/client/lib/illustrator/blend-tool';
-import {
-  applyBlendOptions,
-  previewBlendOptions,
-} from '@dockflow/client/lib/illustrator/blend-options';
-import {
-  nodeBounds,
-  normalizeDocument,
-  type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
 import {
   envelopeHandleDrag,
   envelopeHandles,
   resizeEnvelopeMesh,
   resolveEnvelopeEdit,
 } from '@dockflow/client/lib/illustrator/envelope-edit';
+import {
+  applyFreeTransformBoxDrag,
+  classifyFreeTransformPoint,
+  type FreeTransformZone,
+} from '@dockflow/client/lib/illustrator/free-transform-box';
+import {
+  nodeBounds,
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/client/lib/illustrator/model';
 import {
   applyPuppetPinEditToDocument,
   puppetPinHandles,
@@ -901,9 +901,7 @@ export const illustratorTransformProcedures = {
       const first = node.children[0];
       const last = node.children.at(-1);
       const spec =
-        first && last
-          ? materialiseSpine(node.blend, centreOf(first), centreOf(last))
-          : node.blend;
+        first && last ? materialiseSpine(node.blend, centreOf(first), centreOf(last)) : node.blend;
       if (input.mode === 'overlay') {
         return { document, overlay: spineOverlay(spec), hit: null, refusal: null };
       }

@@ -6,8 +6,8 @@ import {
   unusedBrushIds,
 } from '@dockflow/client/lib/illustrator/brushes';
 import { expandAppearance, expandSymbolInstance } from '@dockflow/client/lib/illustrator/evaluate';
-import { applyExpand, previewExpand } from '@dockflow/client/lib/illustrator/expand-dialog';
 import { expandArtwork, expandArtworkPlan } from '@dockflow/client/lib/illustrator/expand-artwork';
+import { applyExpand, previewExpand } from '@dockflow/client/lib/illustrator/expand-dialog';
 import {
   flattenTransparency,
   makeClippingMask,
