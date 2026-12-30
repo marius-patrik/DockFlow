@@ -165,15 +165,31 @@ export interface ChecklistItem {
   title: string;
   /** Nearest preceding `## ` heading, or '' before the first one. */
   section: string;
+  /**
+   * Nearest preceding `### ` heading within the section, or '' when the
+   * item sits directly under its `## ` heading. photoshop.md groups 66
+   * boxes this way (§28 menu groups, §34 verification matrices, the
+   * closing summary groups); without it those boxes report only their
+   * parent section, so a slice picking work by section cannot tell
+   * e.g. the File/Edit menu boxes from the Filter/View/Window/Help ones.
+   */
+  subsection: string;
 }
 
 export function parseChecklistItems(markdown: string): ChecklistItem[] {
   const items: ChecklistItem[] = [];
   let section = '';
+  let subsection = '';
   const lines = markdown.split('\n');
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index] ?? '';
-    if (line.startsWith('## ')) section = line.slice(3).trim();
+    if (line.startsWith('### ')) subsection = line.slice(4).trim();
+    else if (line.startsWith('## ')) {
+      section = line.slice(3).trim();
+      // A new section starts with no subsection: the previous
+      // section's last `### ` must not leak into it.
+      subsection = '';
+    }
     const match = /^- \[([ x])\] (.+)$/.exec(line);
     if (match) {
       items.push({
@@ -181,6 +197,7 @@ export function parseChecklistItems(markdown: string): ChecklistItem[] {
         checked: match[1] === 'x',
         title: (match[2] ?? '').trim(),
         section,
+        subsection,
       });
     }
   }

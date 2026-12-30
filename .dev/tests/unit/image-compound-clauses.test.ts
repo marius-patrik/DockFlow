@@ -78,7 +78,35 @@ describe('image compound clauses flip (PLAN 96, row 65 refill)', () => {
     });
     const items = parseChecklistItems(markdown);
     expect(items[0]?.section).toBe('2. Canvas, View & Navigation');
+    expect(items[0]?.subsection).toBe('');
     expect(items[2]?.checked).toBe(true);
+  });
+
+  test('subsection tracks ### groups and resets at the next ## section', () => {
+    const markdown = [
+      '- [ ] Before any heading',
+      '## 28. Menus (complete command surface)',
+      '',
+      '### File / Edit',
+      '- [ ] File: New, Open, Close',
+      '### Filter / View / Window / Help',
+      '- [ ] Filter: Last Filter, Liquify',
+      '## 29. Preferences',
+      '- [ ] Interface prefs: colour theme, canvas colour',
+      '### General',
+      '- [ ] Reset all warning dialogs',
+    ].join('\n');
+    const items = parseChecklistItems(markdown);
+    expect(items.map((item) => [item.section, item.subsection])).toEqual([
+      ['', ''],
+      ['28. Menus (complete command surface)', 'File / Edit'],
+      ['28. Menus (complete command surface)', 'Filter / View / Window / Help'],
+      // The §28 subsection must not leak into §29.
+      ['29. Preferences', ''],
+      ['29. Preferences', 'General'],
+    ]);
+    expect(items[1]?.title).toBe('File: New, Open, Close');
+    expect(items[1]?.line).toBe(4);
   });
 
   test('flip succeeds with full evidence and touches only that line', () => {
