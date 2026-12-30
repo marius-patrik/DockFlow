@@ -145,11 +145,20 @@ try {
   check('deleting a user cascades to owned tracks', trackLeft.length === 0);
 
   // --- Search permission filtering (§20) ---
+  const [ownerSearchNode] = await db
+    .insert(nodes)
+    .values(makeNode(owner.id, ownerWs.id, 'document'))
+    .returning();
+  const [otherSearchNode] = await db
+    .insert(nodes)
+    .values(makeNode(other.id, otherWs.id, 'document'))
+    .returning();
+  if (!ownerSearchNode || !otherSearchNode) throw new Error('search node seed failed');
   await db
     .insert(searchChunks)
     .values([
-      makeSearchChunk(owner.id, ownerWs.id, term),
-      makeSearchChunk(other.id, otherWs.id, term),
+      makeSearchChunk(owner.id, ownerWs.id, term, ownerSearchNode.id),
+      makeSearchChunk(other.id, otherWs.id, term, otherSearchNode.id),
     ]);
   const ownHits = await searchProjection(db, owner.id, term);
   check(

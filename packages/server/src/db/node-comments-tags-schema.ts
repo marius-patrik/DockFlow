@@ -27,7 +27,11 @@ import { workspaces } from './workspace-schema';
  * is the composite-FK target for the tenant flip), soft-deletes so a
  * thread keeps its shape, and carries `resolved_at` for review
  * threads. Author/resolver set-null on account erasure: the thread
- * survives anonymised.
+ * survives anonymised. Projected comments (rows 12–13) reconcile
+ * from per-kind editor state through `source`/`source_key` — the
+ * partial unique on `(node_id, source, source_key)` is the
+ * reconcile key — carrying the anchored `quote` and the display
+ * `author_name` snapshot from the source blob.
  *
  * `tags` are workspace-scoped definitions with canonical lowercase
  * names — one live tag per (workspace, name) — and `node_tags` is
@@ -37,6 +41,8 @@ import { workspaces } from './workspace-schema';
  * `packages/server/src/node-comments-tags.ts`, RLS in
  * `packages/server/src/db/node-comments-tags-rls-sql.ts`.
  */
+export const NODE_COMMENT_SOURCES = ['node', 'document', 'sheet'] as const;
+
 export const nodeComments = appSchema.table(
   'node_comments',
   {
@@ -48,10 +54,16 @@ export const nodeComments = appSchema.table(
       .notNull()
       .references(() => workspaces.id, { onDelete: 'cascade' }),
     authorId: text('author_id').references(() => user.id, { onDelete: 'set null' }),
+    authorName: text('author_name').notNull().default(''),
     parentCommentId: uuid('parent_comment_id').references((): AnyPgColumn => nodeComments.id, {
       onDelete: 'cascade',
     }),
     body: text('body').notNull(),
+    /** Anchored selection text for document comments. */
+    quote: text('quote').notNull().default(''),
+    source: text('source').notNull().default('node'),
+    /** Source-local comment id; reconcile key for projected comments. */
+    sourceKey: text('source_key'),
     resolvedAt: timestamp('resolved_at', { withTimezone: true }),
     resolvedBy: text('resolved_by').references(() => user.id, { onDelete: 'set null' }),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
@@ -70,7 +82,11 @@ export const nodeComments = appSchema.table(
     // Composite-FK target for (node_id, parent_comment_id) at the
     // tenant flip; also proves a parent lives on the same node.
     uniqueIndex('node_comments_node_id_id_idx').on(table.nodeId, table.id),
+    uniqueIndex('node_comments_source_key_idx')
+      .on(table.nodeId, table.source, table.sourceKey)
+      .where(sql`${table.sourceKey} is not null and ${table.deletedAt} is null`),
     check('node_comments_body_nonempty', sql`length(trim(${table.body})) > 0`),
+    check('node_comments_source', sql`${table.source} in ('node', 'document', 'sheet')`),
     check(
       'node_comments_not_own_parent',
       sql`${table.parentCommentId} is null or ${table.parentCommentId} <> ${table.id}`,

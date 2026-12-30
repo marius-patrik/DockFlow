@@ -424,8 +424,8 @@ try {
     [nodeErase, userA, wsErase],
   );
   await pool.query(
-    `insert into search_chunks (user_id, workspace_id, entity_type, entity_id, chunk_index, title, body)
-     values ($1, $2, 'document', $3, 0, 'erase', 'erase body')`,
+    `insert into search_chunks (user_id, workspace_id, node_id, chunk_index, title, body)
+     values ($1, $2, $3, 0, 'erase', 'erase body')`,
     [userA, wsErase, nodeErase],
   );
   await pool.query(

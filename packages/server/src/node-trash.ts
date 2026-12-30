@@ -370,7 +370,7 @@ async function purgeNodeIds(db: Db, rootIds: readonly string[]): Promise<NodePur
     await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
     const chunks = await tx
       .delete(searchChunks)
-      .where(inArray(searchChunks.entityId, ids))
+      .where(inArray(searchChunks.nodeId, ids))
       .returning({ id: searchChunks.id });
     const files = await tx
       .delete(fileVersions)

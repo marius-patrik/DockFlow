@@ -31,8 +31,12 @@ const WORKSPACE_SATELLITE_TABLES = [
   'conversation_participants',
   'node_shares',
   'share_links',
+  'sheet_cells',
+  'sheet_tabs',
   'node_comments',
   'tags',
+  'documents',
+  'sheets',
   'node_tags',
 ] as const;
 

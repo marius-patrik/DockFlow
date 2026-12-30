@@ -50,9 +50,13 @@ export type Blob = typeof blobs.$inferSelect;
 
 /**
  * One version of a node's bytes (database.md §1, PLAN row 19):
- * `node_id` and `workspace_id` are real FKs (migration 0072), so a
+ * `node_id` and `workspace_id` are real FKs (migration 0073), so a
  * file version cannot outlive its node or tenant. Quota charges
  * logical size per file version (contracts D9 default).
+ * One version of a node's bytes, FK to `nodes.id` + `workspaces.id`
+ * (row 13: versions reference the node identity with real integrity,
+ * cascade on purge). Quota charges logical size per file version
+ * (contracts D9 default).
  */
 export const fileVersions = appSchema.table(
   'file_versions',
@@ -98,6 +102,10 @@ export const mediaDerivatives = appSchema.table(
   'media_derivatives',
   {
     id: uuidv7PrimaryKey(),
+    // Real FK since migration 0066 (database.md §1): purging a node
+    // cascades its derivatives; orphan rows (regenerable bytes)
+    // were deleted in the migration before the FK landed. The
+    // workspace FK lands with the subtype migration (row 13).
     nodeId: uuid('node_id')
       .notNull()
       .references(() => nodes.id, { onDelete: 'cascade' }),

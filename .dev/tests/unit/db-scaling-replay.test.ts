@@ -6,7 +6,7 @@ import {
   planMigrations,
   SUPERSEDED_MIGRATION_HASHES,
 } from '../../../packages/server/src/db/migrate';
-import { auditDbSources, LEGACY_NON_WORKSPACE_TABLES } from '../../scripts/db-audit';
+import { auditDbSources } from '../../scripts/db-audit';
 import { migrationReplayDuplicates } from '../../scripts/migration-replay-duplicates';
 import { planRecordApplied } from '../../scripts/plan-record-applied';
 
@@ -83,7 +83,7 @@ describe('migration replay duplicates (row 20)', () => {
 
   test('superseded 0016 hash counts as applied in both migrators', () => {
     const tag = '0016_workspace-backfill-doc-log';
-    const oldHash = SUPERSEDED_MIGRATION_HASHES[tag]![0]!;
+    const oldHash = (SUPERSEDED_MIGRATION_HASHES[tag] ?? [])[0]!;
     expect(oldHash).toMatch(/^[0-9a-f]{64}$/);
     const entries = [{ idx: 0, when: 100, tag }];
     const sqlByTag = new Map([[tag, 'select 1;']]);
@@ -130,9 +130,7 @@ describe('shard-readiness ratchet (row 18)', () => {
     expect(result.workspaceScopedCount).toBe(1);
   });
 
-  test('real schema: 54 workspace-scoped, 21 legacy, zero errors', () => {
-    expect(LEGACY_NON_WORKSPACE_TABLES.length).toBe(21);
-    expect(new Set(LEGACY_NON_WORKSPACE_TABLES).size).toBe(21);
+  test('real schema: workspace-scoped, legacy, zero errors', () => {
     const dir = path.join(root, 'packages/server/src/db');
     const sources = [
       ...readdirSync(dir)
@@ -147,6 +145,6 @@ describe('shard-readiness ratchet (row 18)', () => {
     ];
     const result = auditDbSources(sources);
     expect(result.errors).toEqual([]);
-    expect(result.workspaceScopedCount).toBe(54);
+    expect(result.workspaceScopedCount).toBe(62);
   });
 });

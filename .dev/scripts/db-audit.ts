@@ -100,7 +100,7 @@ export const GLOBAL_TABLES: readonly string[] = [
 export const NON_WORKSPACE_EXEMPT_TABLES: readonly string[] = [...GLOBAL_TABLES, 'workspaces'];
 
 /**
- * The 21 app tables that still have no `workspace_id` since the
+ * The 20 app tables that still have no `workspace_id` since the
  * shard-readiness ratchet landed (2026-12-29, PLAN row 18). Ratchet:
  * entries are only ever removed (as the workspace_id backfill,
  * PLAN row 50, reaches them), never added — a new table without
@@ -124,7 +124,6 @@ export const LEGACY_NON_WORKSPACE_TABLES: readonly string[] = [
   'music_share_likes',
   'music_shares',
   'music_social_profiles',
-  'pdf_annotations',
   'plugin_scope_state',
   'service_keys',
   'user_settings',
@@ -152,10 +151,10 @@ function checkIdColumn(
   // (database.md §12: no sequential ids in URLs/API/MCP surfaces).
   const pkDefs = [
     ...block.matchAll(
-      /(\w+): (smallserial|serial|bigserial|integer|uuid)\('([^']+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.primaryKey\(\)/g,
+      /(\w+): (smallserial|serial|bigserial|integer|uuid)\('([^']+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.primaryKey\(\)(?:(?!\n {4}\w+:)[\s\S])*?(?=\n {4}\w+:|$)/g,
     ),
   ];
-  for (const [, , kind, column] of pkDefs) {
+  for (const [definition, , kind, column] of pkDefs) {
     if (kind === 'smallserial' || kind === 'serial' || kind === 'bigserial') {
       serialTables.add(table);
       if (!legacy.has(table)) {
@@ -177,8 +176,10 @@ function checkIdColumn(
     } else if (
       kind === 'uuid' &&
       !block.includes('uuidv7') &&
-      // Subtype PKs FK to nodes.id (UUIDv7) — the id is minted by
-      // the nodes row, never by this table (media_assets, §1).
+      // A uuid PK that is also an FK (subtype node_id -> nodes.id,
+      // documents/sheets/media_assets) inherits the parent UUIDv7
+      // identity; nothing is minted here.
+      !definition.includes('.references(') &&
       !/\.primaryKey\(\)\s*\.references\(\(\) => nodes\.id/.test(block)
     ) {
       errors.push(

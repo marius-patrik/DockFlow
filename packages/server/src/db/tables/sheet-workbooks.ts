@@ -1,7 +1,8 @@
-import { index, jsonb, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, jsonb, serial, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { appSchema } from '../namespaces';
+import { nodes } from '../nodes-schema';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
@@ -17,6 +18,9 @@ export const sheetWorkbooks = appSchema.table(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     workspaceId: workspaceIdColumn(),
+    /** Unified node identity (rows 12–13); filled in the save
+     * transaction, reconciled by maintenance for older rows. */
+    nodeId: uuid('node_id').references(() => nodes.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     workbook: jsonb('workbook').notNull(),
     schemaVersion: schemaVersionColumn(),
@@ -32,6 +36,7 @@ export const sheetWorkbooks = appSchema.table(
       table.updatedAt.desc(),
       table.id.desc(),
     ),
+    uniqueIndex('sheet_workbooks_node_idx').on(table.nodeId),
     schemaVersionCheck('sheet_workbooks', table.schemaVersion),
     jsonbSizeCheck('sheet_workbooks', table.workbook, 'document'),
   ],

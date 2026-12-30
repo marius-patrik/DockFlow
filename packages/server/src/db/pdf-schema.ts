@@ -8,12 +8,15 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
 import { appSchema } from './namespaces';
+import { nodes } from './nodes-schema';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { uuidv7ExpandColumn } from './uuidv7';
+import { workspaceIdColumn } from './workspace-id-column';
 
 /**
  * PDF annotations (highlights + sticky notes) for the PDF panel, per user.
@@ -37,6 +40,13 @@ export const pdfAnnotations = appSchema.table(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    workspaceId: workspaceIdColumn(),
+    /** Node identity for the annotated file (row 13): the writer
+     * registers the `pdf` node first, so this is NOT NULL; the
+     * migration backfills nodes for pre-existing file keys. */
+    nodeId: uuid('node_id')
+      .notNull()
+      .references(() => nodes.id, { onDelete: 'cascade' }),
     fileKey: text('file_key').notNull(),
     /** 1-based page number. */
     page: integer('page').notNull(),
@@ -61,6 +71,8 @@ export const pdfAnnotations = appSchema.table(
       table.createdAt,
       table.id,
     ),
+    index('pdf_annotations_node_idx').on(table.nodeId, table.page),
+    index('pdf_annotations_workspace_idx').on(table.workspaceId, table.userId),
     check('pdf_annotations_type', sql`${table.type} in ('highlight', 'note')`),
     schemaVersionCheck('pdf_annotations', table.schemaVersion),
     jsonbSizeCheck('pdf_annotations', table.rects, 'auxiliary'),

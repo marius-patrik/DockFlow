@@ -5,16 +5,22 @@ import { nodes } from './db/schema';
 import { keysetPage } from './keyset-page';
 import { nodeCapabilityAllows, requireNodeCapability, resolveNodeCapability } from './node-access';
 import {
+  accessibleNode,
+  assignNodeTag,
   createNodeComment,
   deleteNodeComment,
   deleteTag,
   editNodeComment,
   ensureTag,
+  getNodeComment,
   listNodeComments,
   listNodeTags,
   listWorkspaceTags,
+  type NodeAccessRole,
+  roleAtLeast,
   setNodeCommentResolved,
   tagNode,
+  unassignNodeTag,
   untagNode,
 } from './node-comments-tags';
 import {
@@ -77,6 +83,19 @@ async function ownedNode(userId: string, nodeId: string) {
   if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Node not found' });
   return row;
 }
+async function requireNodeRole(
+  db: ReturnType<typeof requireDb>,
+  userId: string,
+  nodeId: string,
+  minimum: NodeAccessRole,
+) {
+  const node = await accessibleNode(db, { userId, nodeId });
+  if (!node) throw new TRPCError({ code: 'NOT_FOUND', message: 'Node not found' });
+  if (!roleAtLeast(node.role, minimum))
+    throw new TRPCError({ code: 'FORBIDDEN', message: `Node ${minimum} role required` });
+  return node;
+}
+
 async function capableNode(
   userId: string,
   nodeId: string,
@@ -93,8 +112,11 @@ function serializeComment(row: Awaited<ReturnType<typeof listNodeComments>>[numb
     id: row.id,
     nodeId: row.nodeId,
     authorId: row.authorId,
+    authorName: row.authorName,
     parentCommentId: row.parentCommentId,
     body: row.body,
+    quote: row.quote,
+    source: row.source,
     resolvedAt: row.resolvedAt?.toISOString() ?? null,
     resolvedBy: row.resolvedBy,
     createdAt: row.createdAt.toISOString(),
@@ -304,6 +326,9 @@ export const nodesRouter = t.router({
       }
       return { nodeId: resolved.nodeId, capability: resolved.capability };
     }),
+  // Comments + tags (row 13): FK to nodes.id, one permission check
+  // (owner, workspace membership, else effective share role) for
+  // every node kind.
   comments: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
@@ -316,7 +341,8 @@ export const nodesRouter = t.router({
     .input(
       z.object({
         nodeId: z.string().uuid(),
-        body: z.string().min(1).max(10_000),
+        body: z.string().trim().min(1).max(10_000),
+        quote: z.string().max(2000).optional(),
         parentCommentId: z.string().uuid().optional(),
       }),
     )
@@ -328,7 +354,9 @@ export const nodesRouter = t.router({
           nodeId: node.nodeId,
           workspaceId: node.workspaceId,
           authorId: sessionUserId(ctx),
+          authorName: ctx.session.user.name ?? '',
           body: input.body,
+          quote: input.quote ?? '',
           parentCommentId: input.parentCommentId ?? null,
         });
         return serializeComment(row);
@@ -382,8 +410,13 @@ export const nodesRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await capableNode(sessionUserId(ctx), input.nodeId, 'comment');
+      const node = await capableNode(sessionUserId(ctx), input.nodeId, 'comment');
       const db = requireDb();
+      const comment = await getNodeComment(db, input.commentId);
+      if (!comment || comment.nodeId !== input.nodeId)
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+      if (comment.authorId !== sessionUserId(ctx) && !nodeCapabilityAllows(node.capability, 'edit'))
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Comment resolve refused' });
       const row = await setNodeCommentResolved(db, {
         commentId: input.commentId,
         nodeId: input.nodeId,
@@ -413,6 +446,27 @@ export const nodesRouter = t.router({
       const node = await capableNode(sessionUserId(ctx), input.nodeId, 'read');
       const db = requireDb();
       return listWorkspaceTags(db, node.workspaceId);
+    }),
+  assignTag: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid(), name: z.string().trim().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const node = await requireNodeRole(db, ctx.session.user.id, input.nodeId, 'editor');
+      const tag = await assignNodeTag(db, {
+        node,
+        name: input.name,
+        addedBy: ctx.session.user.id,
+      });
+      return { id: tag.id, name: tag.name, workspaceId: tag.workspaceId };
+    }),
+  unassignTag: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid(), tagId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const node = await requireNodeRole(db, ctx.session.user.id, input.nodeId, 'editor');
+      return {
+        removed: await unassignNodeTag(db, { ...input, workspaceId: node.workspaceId }),
+      };
     }),
   tagNode: protectedProcedure
     .input(

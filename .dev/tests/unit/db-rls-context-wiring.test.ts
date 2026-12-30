@@ -56,6 +56,11 @@ const TENANT_TABLES = [
   'auditEvents',
   'outboxEvents',
   'outboxDeliveries',
+  'documents',
+  'sheets',
+  'sheetTabs',
+  'sheetCells',
+  'pdfAnnotations',
 ];
 
 /** Writer file -> entry point that establishes its RLS context. */
@@ -105,12 +110,14 @@ const WRITER_AUDIT: Record<string, string> = {
   'music-residency.ts': 'procedure: protected/host middleware context',
   'music-social/share-interaction-procedures.ts': 'procedure: protected/host middleware context',
   'node-comments-tags.ts': 'helper: nodes procedures',
+  'node-subtypes.ts': 'helper: document/sheet save procedures; maintenance reconciler',
   'node-sharing.ts': 'helper: nodes procedures',
   'node-trash.ts': 'helper: nodes procedures; retention purge per-owner maintenance',
   'nodes-backfill.ts': 'maintenance: per-owner context',
   'nodes-tree.ts': 'helper: no router caller yet; caller establishes context',
   'nodes-writer.ts': 'helper: document writer procedures',
   'outbox-relay.ts': 'explicit: withSystemActor/withWorkspace',
+  'pdf/annotation-procedures.ts': 'procedure: protected/host middleware context',
   'presentations/part-01.ts': 'procedure: protected/host middleware context',
   'remote.ts': 'procedure: protected/host middleware context',
   'search-projection.ts': 'helper: search procedure + relay consumer tx',

@@ -62,7 +62,7 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
     // the same DEFAULT NULL (literal NOT NULL, writer supplies it);
     // db_export_schedules joined the contract registry with the flip.
     expect(withDefault).toEqual(
-      [...contractNames, ...defaultParentNames, 'idempotency_keys'].sort(),
+      [...contractNames, ...defaultParentNames, 'idempotency_keys', 'pdf_annotations'].sort(),
     );
     for (const table of contractNames) {
       expect(byTable.get(table)?.notNull, table).toBe(true);
