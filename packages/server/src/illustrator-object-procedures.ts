@@ -5,6 +5,7 @@ import {
   expandBrushStrokes,
 } from '@dockflow/client/lib/illustrator/brushes';
 import { expandAppearance, expandSymbolInstance } from '@dockflow/client/lib/illustrator/evaluate';
+import { applyExpand, previewExpand } from '@dockflow/client/lib/illustrator/expand-dialog';
 import {
   flattenTransparency,
   makeClippingMask,
@@ -328,6 +329,39 @@ export const illustratorObjectProcedures = {
     .mutation(async ({ input }) => ({
       document: expandAppearance(normalizeDocument(input.document), input.ids),
     })),
+  /** Object > Expand dialog (§6): preview/apply fill/stroke/gradient/mesh toggles. */
+  expandDialog: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        ids: z.array(z.string().max(200)).min(1).max(512),
+        mode: z.enum(['preview', 'apply']).default('preview'),
+        fill: z.boolean().optional(),
+        stroke: z.boolean().optional(),
+        gradient: z.boolean().optional(),
+        mesh: z.boolean().optional(),
+        gradientMode: z.enum(['mesh', 'objects']).optional(),
+        specifyObjects: z.number().finite().optional(),
+        meshRows: z.number().finite().optional(),
+        meshCols: z.number().finite().optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const fields = {
+        fill: input.fill,
+        stroke: input.stroke,
+        gradient: input.gradient,
+        mesh: input.mesh,
+        gradientMode: input.gradientMode,
+        specifyObjects: input.specifyObjects,
+        meshRows: input.meshRows,
+        meshCols: input.meshCols,
+      };
+      const document = normalizeDocument(input.document);
+      return input.mode === 'apply'
+        ? applyExpand(document, input.ids, fields)
+        : previewExpand(document, input.ids, fields);
+    }),
   flattenTransparency: protectedProcedure
     .input(
       z.object({
