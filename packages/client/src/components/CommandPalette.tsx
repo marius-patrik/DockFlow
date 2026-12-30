@@ -44,6 +44,7 @@ import {
 } from '@/lib/keybindings';
 import { labsFlagEnabled } from '@/lib/labs/labs-flag-enabled';
 import { openPanel, panelTitle } from '@/lib/layout';
+import { resolveActionShortcutHint } from '@/lib/menu/resolve-action-shortcut-hint';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import type { CommandArgument } from '@/lib/palette/command-argument';
 import { commandArgumentError } from '@/lib/palette/command-argument-error';
@@ -460,8 +461,8 @@ export function CommandPalette({
                     {path.length > 0 ? `${path.join(' › ')} › ` : ''}
                     {action.label}
                   </span>
-                  {bindingLabel(action.id) || action.shortcut ? (
-                    <ShortcutChips label={bindingLabel(action.id) || action.shortcut || ''} />
+                  {resolveActionShortcutHint(action, bindingLabel) ? (
+                    <ShortcutChips label={resolveActionShortcutHint(action, bindingLabel) ?? ''} />
                   ) : null}
                 </CommandItem>
               ))}

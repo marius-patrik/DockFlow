@@ -14,6 +14,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
+import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { resolveActionShortcutHint } from '@/lib/menu/resolve-action-shortcut-hint';
 import { partitionToolbarOverflow } from '@/lib/partition-toolbar-overflow';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { isShellElementVisible } from '@/lib/shell-layout';
@@ -45,6 +47,8 @@ const GAP_PX = 2;
 const OVERFLOW_BUTTON_PX = 30;
 
 function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel: boolean }) {
+  useKeybindingsVersion();
+  const hint = resolveActionShortcutHint(action, bindingLabel);
   const pressed = action.checked === true;
   const button = (
     <Button
@@ -67,7 +71,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
   if (action.submenu?.length) {
     return (
       <DropdownMenu>
-        <Tip content={action.label} shortcut={action.shortcut} consequence={action.consequence}>
+        <Tip content={action.label} shortcut={hint} consequence={action.consequence}>
           <DropdownMenuTrigger render={button} />
         </Tip>
         <DropdownMenuContent align="end" className="max-h-[70vh] overflow-y-auto">
@@ -77,7 +81,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
     );
   }
   return (
-    <Tip content={action.label} shortcut={action.shortcut} consequence={action.consequence}>
+    <Tip content={action.label} shortcut={hint} consequence={action.consequence}>
       {button}
     </Tip>
   );
