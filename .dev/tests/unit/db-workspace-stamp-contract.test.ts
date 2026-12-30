@@ -588,6 +588,14 @@ describe('workspace_id registry classification (row 49)', () => {
     // produces nulls outside the stamp/backfill registry.
     const alreadyNotNull = [
       'conversation_participants',
+      'documents',
+      'node_comments',
+      'node_tag_assignments',
+      'node_tags',
+      'pdf_annotations',
+      'sheet_cells',
+      'sheet_tabs',
+      'sheets',
       'doc_snapshots',
       'doc_updates',
       'doc_versions',

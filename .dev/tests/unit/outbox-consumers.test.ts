@@ -204,8 +204,7 @@ describe('blob.uploaded consumer', () => {
     expect(fake.inserted).toEqual([
       expect.objectContaining({
         userId: 'u1',
-        entityType: 'node',
-        entityId: NODE_ID,
+        nodeId: NODE_ID,
         title: 'report.pdf',
         body: 'report.pdf file application/pdf version 2',
       }),

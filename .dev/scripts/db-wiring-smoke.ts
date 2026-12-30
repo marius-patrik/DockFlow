@@ -30,6 +30,7 @@ import {
   docSnapshots,
   docUpdates,
   documentStates,
+  documents,
   docVersions,
   fileVersions,
   idempotencyKeys,
@@ -40,11 +41,18 @@ import {
   musicPlaylistItems,
   musicPlaylists,
   musicTracks,
+  nodeComments,
   nodeShares,
   nodes,
+  nodeTagAssignments,
+  nodeTags,
   outboxEvents,
+  pdfAnnotations,
   searchChunks,
   shareLinks,
+  sheetCells,
+  sheets,
+  sheetTabs,
   sheetWorkbooks,
   userSettings,
   workspaceMembers,
@@ -99,6 +107,13 @@ import { failJob } from '../../packages/server/src/jobs/fail-job';
 import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
 import {
+  accessibleNode,
+  addNodeComment,
+  assignNodeTag,
+  listNodeComments,
+  listNodeTags,
+} from '../../packages/server/src/node-comments-tags';
+import {
   createShareLink,
   effectiveNodeShareRole,
   grantNodeShare,
@@ -107,8 +122,9 @@ import {
   revokeNodeShare,
   revokeShareLink,
 } from '../../packages/server/src/node-sharing';
+import { syncDocumentSubtype, syncSheetSubtype } from '../../packages/server/src/node-subtypes';
 import { restoreNode } from '../../packages/server/src/node-trash';
-import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
+import { backfillNodes, fileNodeId, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
 import { syncNodeIdentity } from '../../packages/server/src/nodes-writer';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
@@ -826,21 +842,19 @@ try {
   );
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `untitled:${suffix}`,
+    nodeId: legacyNodeId(userId, 'document', doc.id),
     title: 'Probe doc',
     body: `searchable plaintext ${suffix}`,
   });
   const hits = await searchProjection(db as never, userId, suffix);
   check(
     'search projection finds promoted document plaintext',
-    hits.length === 1 && hits[0]?.entityType === 'document',
+    hits.length === 1 && hits[0]?.kind === 'document',
     `${hits.length}`,
   );
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `untitled:${suffix}`,
+    nodeId: legacyNodeId(userId, 'document', doc.id),
     title: '',
     body: '',
   });
@@ -1232,10 +1246,9 @@ try {
   );
 
   // --- Search projection shape (database.md §1/§23): node FK, trgm --
-  // search_chunks carries a real node_id FK (cascade on purge), the
-  // pg_trgm title index and the generated weighted tsvector; the
-  // entity_type/entity_id columns remain the projection key until
-  // every entity is node-backed.
+  // search_chunks carries node_id NOT NULL FK (cascade on purge,
+  // row 13: no polymorphic entity key), the pg_trgm title index
+  // and the generated weighted tsvector.
   const [searchNode] = await db
     .insert(nodes)
     .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'Searchable' })
@@ -1246,8 +1259,6 @@ try {
       userId,
       workspaceId: workspace.id,
       nodeId: searchNode.id,
-      entityType: 'document',
-      entityId: searchNode.id,
       chunkIndex: 0,
       title: 'quixotic title',
       body: 'plain body words',
@@ -1255,23 +1266,22 @@ try {
     {
       userId,
       workspaceId: workspace.id,
-      entityType: 'document',
-      entityId: `body-${suffix}`,
+      nodeId: legacyNodeId(userId, 'document', doc.id),
       chunkIndex: 0,
       title: 'plain heading',
       body: 'quixotic body words',
     },
   ]);
-  const ranked = await db.execute<{ entity_id: string; rank: number }>(sql`
-    select entity_id, ts_rank(search_vector, plainto_tsquery('simple', 'quixotic')) as rank
+  const ranked = await db.execute<{ node_id: string; rank: number }>(sql`
+    select node_id, ts_rank(search_vector, plainto_tsquery('simple', 'quixotic')) as rank
       from search_chunks
      where user_id = ${userId}
        and search_vector @@ plainto_tsquery('simple', 'quixotic')
      order by rank desc`);
   check(
     'search weighted tsvector ranks title (A) above body (B)',
-    ranked.rows.length === 2 && ranked.rows[0]?.entity_id === searchNode.id,
-    ranked.rows.map((row) => `${row.entity_id}:${row.rank}`).join(','),
+    ranked.rows.length === 2 && ranked.rows[0]?.node_id === searchNode.id,
+    ranked.rows.map((row) => `${row.node_id}:${row.rank}`).join(','),
   );
   const trgm = await db.execute<{ indexname: string }>(sql`
     select indexname from pg_indexes
@@ -1282,8 +1292,6 @@ try {
       userId,
       workspaceId: workspace.id,
       nodeId: '01900000-0000-7000-8000-000000000000',
-      entityType: 'document',
-      entityId: `ghost-${suffix}`,
       chunkIndex: 0,
       title: 'ghost',
       body: 'ghost body',
@@ -1318,8 +1326,6 @@ try {
     userId,
     workspaceId: workspace.id,
     nodeId: trashNode.id,
-    entityType: 'document',
-    entityId: trashNode.id,
     chunkIndex: 0,
     title: 'trashme chunk',
     body: 'trashme body',
@@ -1501,9 +1507,9 @@ try {
            1000 + g, 'user', '[{"type":"text","text":"plan"}]'::jsonb
       from generate_series(1, 2000) g`);
   await db.execute(sql`
-    insert into search_chunks (user_id, workspace_id, entity_type, entity_id, chunk_index, title, body)
+    insert into search_chunks (user_id, workspace_id, node_id, chunk_index, title, body)
     select case when g <= 5 then ${userId} else ${decoyPrefix} || (1 + g % 40) end,
-           ${workspace.id}::uuid, 'document', ${suffix} || '-chunk-' || g, 0,
+           ${workspace.id}::uuid, md5(${suffix} || '-node-' || g)::uuid, 0,
            'plan chunk ' || g,
            case when g <= 5 then 'planprobe rare term' else 'ordinary filler words' end
       from generate_series(1, 30000) g`);
@@ -1559,7 +1565,7 @@ try {
   await explainIndexed(
     'ranked search plan is an index scan, no seq scan on search_chunks',
     'search_chunks',
-    sql`select entity_id,
+    sql`select node_id,
                ts_rank(search_vector, websearch_to_tsquery('simple', 'planprobe')) as rank
           from search_chunks
          where user_id = ${userId}
@@ -2751,6 +2757,230 @@ try {
     'participants/sharing RLS policies installed (7)',
     policyRows.rows[0]?.count === 7,
     `${policyRows.rows[0]?.count} policies`,
+  );
+  // --- Node subtypes + polymorphic removal (rows 12-13, migration 0053) --
+  const [subtypeDoc] = await db
+    .insert(documentStates)
+    .values({
+      userId,
+      workspaceId: workspace.id,
+      fileKey: `untitled:subtype-${suffix}`,
+      title: 'Subtype doc',
+      mode: 'markdown',
+      sourceText: 'alpha beta gamma',
+      settings: {
+        comments: [
+          {
+            id: 'c1',
+            quote: 'alpha',
+            text: 'first comment',
+            author: 'Smoke',
+            createdAt: new Date().toISOString(),
+            resolved: false,
+          },
+        ],
+      },
+    })
+    .returning();
+  if (!subtypeDoc) throw new Error('subtype doc seed failed');
+  const subtypeDocNodeId = await db.transaction(async (tx) => {
+    const nodeId = await syncNodeIdentity(tx as never, {
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      sourceId: subtypeDoc.id,
+      name: 'Subtype doc',
+    });
+    await tx.update(documentStates).set({ nodeId }).where(eq(documentStates.id, subtypeDoc.id));
+    await syncDocumentSubtype(tx, {
+      nodeId,
+      workspaceId: workspace.id,
+      documentStateId: subtypeDoc.id,
+      mode: 'markdown',
+      content: null,
+      sourceText: 'alpha beta gamma',
+      comments: [
+        {
+          id: 'c1',
+          quote: 'alpha',
+          text: 'first comment',
+          author: 'Smoke',
+          createdAt: new Date().toISOString(),
+          resolved: false,
+        },
+      ],
+      authorId: userId,
+    });
+    return nodeId;
+  });
+  const [documentSubtype] = await db
+    .select()
+    .from(documents)
+    .where(eq(documents.nodeId, subtypeDocNodeId));
+  check(
+    'documents subtype projects plaintext + word count keyed by node_id',
+    documentSubtype?.plaintext === 'alpha beta gamma' && documentSubtype?.wordCount === 3,
+    `${documentSubtype?.wordCount}`,
+  );
+  const projectedComments = await listNodeComments(db, subtypeDocNodeId);
+  check(
+    'document comments reconcile into node_comments FK to nodes.id',
+    projectedComments.length === 1 && projectedComments[0]?.source === 'document',
+    `${projectedComments.length}`,
+  );
+  const subtypeWorkbook = {
+    id: `wb-${suffix}`,
+    name: 'Subtype sheet',
+    sheetOrder: ['tab-1'],
+    sheets: {
+      'tab-1': {
+        id: 'tab-1',
+        name: 'Data',
+        rowCount: 100,
+        columnCount: 5,
+        cellData: {
+          '0': { '0': { v: 'label' }, '1': { v: 42 }, '2': { f: '=B1*2', v: 84 } },
+        },
+      },
+    },
+  };
+  const [subtypeSheet] = await db
+    .insert(sheetWorkbooks)
+    .values({ userId, workspaceId: workspace.id, name: 'Subtype sheet', workbook: subtypeWorkbook })
+    .returning();
+  if (!subtypeSheet) throw new Error('subtype sheet seed failed');
+  const subtypeSheetNodeId = await db.transaction(async (tx) => {
+    const nodeId = await syncNodeIdentity(tx as never, {
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'sheet',
+      sourceId: subtypeSheet.id,
+      name: 'Subtype sheet',
+    });
+    await tx.update(sheetWorkbooks).set({ nodeId }).where(eq(sheetWorkbooks.id, subtypeSheet.id));
+    await syncSheetSubtype(tx, {
+      nodeId,
+      workspaceId: workspace.id,
+      sheetWorkbookId: subtypeSheet.id,
+      workbook: subtypeWorkbook,
+    });
+    return nodeId;
+  });
+  const [sheetSubtype] = await db
+    .select()
+    .from(sheets)
+    .where(eq(sheets.nodeId, subtypeSheetNodeId));
+  const subtypeTabs = await db
+    .select()
+    .from(sheetTabs)
+    .where(eq(sheetTabs.sheetNodeId, subtypeSheetNodeId));
+  const subtypeCells = await db
+    .select()
+    .from(sheetCells)
+    .where(eq(sheetCells.sheetNodeId, subtypeSheetNodeId));
+  check(
+    'sheets subtype projects tabs + sparse typed cells',
+    sheetSubtype?.tabCount === 1 &&
+      sheetSubtype?.cellCount === 3 &&
+      subtypeTabs.length === 1 &&
+      subtypeCells.find((cell) => cell.colKey === 1)?.valueNumber === 42 &&
+      subtypeCells.find((cell) => cell.colKey === 2)?.input === '=B1*2',
+    `${sheetSubtype?.tabCount}/${sheetSubtype?.cellCount}`,
+  );
+  const ownerAccess = await accessibleNode(db, { userId, nodeId: subtypeDocNodeId });
+  const foreignAccess = await accessibleNode(db, { userId: otherId, nodeId: subtypeDocNodeId });
+  check(
+    'one permission check: owner resolves, foreign user does not',
+    ownerAccess?.role === 'owner' && foreignAccess === null,
+  );
+  if (!ownerAccess) throw new Error('owner access seed failed');
+  await addNodeComment(db, {
+    node: ownerAccess,
+    authorId: userId,
+    authorName: 'Smoke',
+    body: 'direct node comment',
+  });
+  const tagOne = await assignNodeTag(db, { node: ownerAccess, name: `SmokeTag-${suffix}` });
+  const tagTwo = await assignNodeTag(db, { node: ownerAccess, name: `smoketag-${suffix}` });
+  const assignedTags = await listNodeTags(db, subtypeDocNodeId);
+  check(
+    'node tags assign case-insensitively once per workspace',
+    tagOne.id === tagTwo.id && assignedTags.length === 1,
+    `${assignedTags.length}`,
+  );
+  const pdfNodeId = fileNodeId(userId, 'pdf', `path:smoke-${suffix}.pdf`);
+  await db.insert(nodes).values({
+    id: pdfNodeId,
+    ownerId: userId,
+    workspaceId: workspace.id,
+    kind: 'pdf',
+    name: `smoke-${suffix}.pdf`,
+  });
+  const [annotation] = await db
+    .insert(pdfAnnotations)
+    .values({
+      userId,
+      workspaceId: workspace.id,
+      nodeId: pdfNodeId,
+      fileKey: `path:smoke-${suffix}.pdf`,
+      page: 1,
+      type: 'note',
+      rects: [{ x: 0, y: 0, w: 0, h: 0 }],
+      text: 'anchored',
+    })
+    .returning();
+  check('pdf annotations FK to the pdf node', annotation?.nodeId === pdfNodeId);
+  await refused('pdf annotation with unknown node_id is refused by the FK', () =>
+    db.insert(pdfAnnotations).values({
+      userId,
+      workspaceId: workspace.id,
+      nodeId: '01900000-0000-7000-8000-000000000000',
+      fileKey: `path:ghost-${suffix}.pdf`,
+      page: 1,
+      type: 'note',
+      rects: [{ x: 0, y: 0, w: 0, h: 0 }],
+    }),
+  );
+  const subtypePolicyRows = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from pg_policies where schemaname = 'public'
+      and tablename in ('documents', 'sheets', 'sheet_tabs', 'sheet_cells',
+        'node_comments', 'node_tags', 'node_tag_assignments', 'pdf_annotations')`,
+  );
+  check(
+    'subtype/satellite RLS policies installed (8)',
+    subtypePolicyRows.rows[0]?.count === 8,
+    `${subtypePolicyRows.rows[0]?.count} policies`,
+  );
+  const entityColumns = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from information_schema.columns
+      where table_name = 'search_chunks' and column_name in ('entity_type', 'entity_id')`,
+  );
+  check('search_chunks polymorphic columns are gone', entityColumns.rows[0]?.count === 0);
+  await db.delete(nodes).where(eq(nodes.id, subtypeSheetNodeId));
+  const cascadedTabs = await db
+    .select({ id: sheetTabs.id })
+    .from(sheetTabs)
+    .where(eq(sheetTabs.sheetNodeId, subtypeSheetNodeId));
+  const cascadedTags = await db
+    .select({ tagId: nodeTagAssignments.tagId })
+    .from(nodeTagAssignments)
+    .where(eq(nodeTagAssignments.nodeId, subtypeDocNodeId));
+  check(
+    'purging a sheet node cascades subtype tabs; doc tags stay until doc purge',
+    cascadedTabs.length === 0 && cascadedTags.length === 1,
+  );
+  const remainingComments = await db
+    .select({ id: nodeComments.id })
+    .from(nodeComments)
+    .where(eq(nodeComments.nodeId, subtypeDocNodeId));
+  const remainingTags = await db
+    .select({ id: nodeTags.id })
+    .from(nodeTags)
+    .where(eq(nodeTags.id, tagOne.id));
+  check(
+    'node comments and tags persist on the live doc node',
+    remainingComments.length === 2 && remainingTags.length === 1,
+    `${remainingComments.length}`,
   );
   // --- CRDT compaction + version history (§22/§10) against live PG --
   const vhNodeId = crypto.randomUUID();

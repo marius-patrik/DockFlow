@@ -48,6 +48,13 @@ describe('workspace export/erasure registry', () => {
       'conversation_participants',
       'node_shares',
       'share_links',
+      'sheet_cells',
+      'sheet_tabs',
+      'node_tag_assignments',
+      'node_comments',
+      'documents',
+      'sheets',
+      'node_tags',
       'outbox_events',
     ]);
   });
