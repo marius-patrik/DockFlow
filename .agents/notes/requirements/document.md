@@ -573,7 +573,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [x] AutoMark index from concordance file — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader — derived index + Typst list; page refs omitted (no pagination), options UI pending
 - [x] Update index; delete index — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] XE field round-trip
+- [ ] XE field round-trip — engine `xe-field.ts` (parse/serialize XE instruction incl. \b \i \r \t \f \y, named refusal on unknown/duplicate/malformed switches, indexMark conversion with named losses) unit-tested incl. seeded round-trip property; docx instrText import/export wiring remains
 
 ### Table of Authorities
 
