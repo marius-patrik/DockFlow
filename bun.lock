@@ -60,6 +60,7 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-appearance": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
@@ -184,6 +185,7 @@
         "@better-auth/passkey": "1.7.32",
         "@dockflow/client": "workspace:*",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-appearance": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-preferences": "workspace:*",
@@ -220,6 +222,15 @@
       },
       "devDependencies": {
         "@types/qrcode": "^1.5.6",
+      },
+    },
+    "plugins/appearance": {
+      "name": "@dockflow/plugin-appearance",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
       },
     },
     "plugins/diagram": {
@@ -480,6 +491,8 @@
     "@dockflow/client": ["@dockflow/client@workspace:packages/client"],
 
     "@dockflow/lib": ["@dockflow/lib@workspace:packages/lib"],
+
+    "@dockflow/plugin-appearance": ["@dockflow/plugin-appearance@workspace:plugins/appearance"],
 
     "@dockflow/plugin-diagram": ["@dockflow/plugin-diagram@workspace:plugins/diagram"],
 

@@ -1,4 +1,6 @@
+import { registerAppearanceHost } from '@dockflow/plugin-appearance/components/appearance-host/register-appearance-host';
 import { registerPreferencesHost } from '@dockflow/plugin-preferences/components/preferences-host/register-preferences-host';
+import { SettingsPanel } from '@dockflow/plugin-preferences/components/SettingsPanel';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy } from 'react';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -31,7 +33,7 @@ import './register-shell-host';
  * hover/focus prefetches them via prefetchSubEditors.
  */
 const ThemeEditor = lazy(() =>
-  import('@/components/ThemeEditor').then((module) => ({ default: module.ThemeEditor })),
+  import('@dockflow/plugin-appearance/components/ThemeEditor').then((module) => ({ default: module.ThemeEditor })),
 );
 const ProfileStackEditor = lazy(() =>
   import('@/components/ProfileStackEditor').then((module) => ({
@@ -155,7 +157,7 @@ registerPreferencesHost({
     JsonValuesView,
   },
   prefetchSubEditors: {
-    themeEditor: () => void import('@/components/ThemeEditor'),
+    themeEditor: () => void import('@dockflow/plugin-appearance/components/ThemeEditor'),
     profileEditor: () => void import('@/components/ProfileStackEditor'),
     contextMenuEditor: () => void import('@/components/ContextMenuEditor'),
     languageServers: () => void import('@/components/LanguageServersSettings'),
@@ -165,3 +167,7 @@ registerPreferencesHost({
     },
   },
 });
+
+/** The Appearance panel renders the Preferences editor with
+ * surface='appearance' through its host registry. */
+registerAppearanceHost({ SettingsEditor: SettingsPanel });

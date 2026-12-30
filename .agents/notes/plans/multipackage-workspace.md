@@ -101,7 +101,17 @@ pinned-placement, app-version, contrast helpers) moved into
 settings/plugins/wallpaper API, shell store slices, panel
 icons/titles, window-rule store and the other domains' sub-editor
 views reach the editor through a typed preferences-host registry the
-client registers before the panel loads. Issue #319.
+client registers before the panel loads; appearance tranche
+(2026-12-30) moved the Appearance panel, ThemeEditor/
+ThemeVarStructuredEditor and the theme-var-editor functions plus
+the generated theme-var usage index (generator now scans plugins/
+and writes into the plugin) into `plugins/appearance`
+(`@dockflow/plugin-appearance`, manifest + client/server entries,
+panel id `appearance` frozen) importing `@dockflow/lib/...`
+directly; the shared settings editor core stays in the Preferences
+plugin and reaches the Appearance panel through a typed
+appearance-host registry the client registers before the panel
+loads (plugins never import each other). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

@@ -1,4 +1,4 @@
-import type { ThemeVariable } from '@/lib/theme';
+import type { ThemeVariable } from '@dockflow/lib/theme';
 
 /**
  * Registry chaining ("where used", styling §X): names of variables

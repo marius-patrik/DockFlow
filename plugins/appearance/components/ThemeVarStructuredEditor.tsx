@@ -1,39 +1,39 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, X } from '@/components/AnimatedIcon';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
+import { ArrowDown, ArrowUp, Plus, X } from '@dockflow/lib/components/AnimatedIcon';
+import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
-import type { ThemeVariable } from '@/lib/theme';
-import { THEME_VARIABLES } from '@/lib/theme-registry';
-import { classifyThemeVar } from '@/lib/theme-var-editor/classify-theme-var';
-import { createDefaultShadowLayer } from '@/lib/theme-var-editor/create-default-shadow-layer';
-import { EASING_PRESETS } from '@/lib/theme-var-editor/easing-presets';
-import { FONT_FEATURES } from '@/lib/theme-var-editor/font-features';
-import { parseEasing } from '@/lib/theme-var-editor/parse-easing';
-import { FILTER_FUNCTIONS, parseFilter } from '@/lib/theme-var-editor/parse-filter';
-import { parseFontFeatures } from '@/lib/theme-var-editor/parse-font-features';
-import { parseFontStack } from '@/lib/theme-var-editor/parse-font-stack';
-import { parseLengthExpression } from '@/lib/theme-var-editor/parse-length-expression';
-import { parseShadow } from '@/lib/theme-var-editor/parse-shadow';
-import { serializeEasing } from '@/lib/theme-var-editor/serialize-easing';
-import { serializeFilter } from '@/lib/theme-var-editor/serialize-filter';
-import { serializeFontFeatures } from '@/lib/theme-var-editor/serialize-font-features';
-import { serializeFontStack } from '@/lib/theme-var-editor/serialize-font-stack';
-import { serializeLengthExpression } from '@/lib/theme-var-editor/serialize-length-expression';
-import { serializeShadow } from '@/lib/theme-var-editor/serialize-shadow';
-import type { ShadowLayer } from '@/lib/theme-var-editor/types';
+} from '@dockflow/lib/components/ui/select';
+import { Slider } from '@dockflow/lib/components/ui/slider';
+import { Switch } from '@dockflow/lib/components/ui/switch';
+import type { ThemeVariable } from '@dockflow/lib/theme';
+import { THEME_VARIABLES } from '@dockflow/lib/theme-registry';
+import { classifyThemeVar } from '../functions/theme-var-editor/classify-theme-var';
+import { createDefaultShadowLayer } from '../functions/theme-var-editor/create-default-shadow-layer';
+import { EASING_PRESETS } from '../functions/theme-var-editor/easing-presets';
+import { FONT_FEATURES } from '../functions/theme-var-editor/font-features';
+import { parseEasing } from '../functions/theme-var-editor/parse-easing';
+import { FILTER_FUNCTIONS, parseFilter } from '../functions/theme-var-editor/parse-filter';
+import { parseFontFeatures } from '../functions/theme-var-editor/parse-font-features';
+import { parseFontStack } from '../functions/theme-var-editor/parse-font-stack';
+import { parseLengthExpression } from '../functions/theme-var-editor/parse-length-expression';
+import { parseShadow } from '../functions/theme-var-editor/parse-shadow';
+import { serializeEasing } from '../functions/theme-var-editor/serialize-easing';
+import { serializeFilter } from '../functions/theme-var-editor/serialize-filter';
+import { serializeFontFeatures } from '../functions/theme-var-editor/serialize-font-features';
+import { serializeFontStack } from '../functions/theme-var-editor/serialize-font-stack';
+import { serializeLengthExpression } from '../functions/theme-var-editor/serialize-length-expression';
+import { serializeShadow } from '../functions/theme-var-editor/serialize-shadow';
+import type { ShadowLayer } from '../functions/theme-var-editor/types';
 
 /**
  * Structured editor for text/font/shadow theme variables (styling §A,

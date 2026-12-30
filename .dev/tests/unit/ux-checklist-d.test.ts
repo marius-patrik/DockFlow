@@ -21,7 +21,7 @@ import {
   recordThemeEdit,
   redoThemeEdit,
   undoThemeEdit,
-} from '../../../packages/client/src/lib/theme-var-editor/theme-edit-history';
+} from '@dockflow/plugin-appearance/functions/theme-var-editor/theme-edit-history';
 import { explainNumericCommit } from '../../../packages/lib/src/numeric-input/explain-numeric-commit';
 
 describe('numeric commit explanation (§15 never silent clamp)', () => {

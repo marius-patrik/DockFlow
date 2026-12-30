@@ -197,6 +197,10 @@
     "plugins/preferences": {
       "entry": ["components/SettingsPanel.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/appearance": {
+      "entry": ["components/AppearancePanel.tsx", "components/ThemeEditor.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

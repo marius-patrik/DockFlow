@@ -24,7 +24,7 @@ const CONVERTED_SURFACES = [
   'packages/lib/src/components/NumericInput.tsx',
   'packages/lib/src/components/PanelSidebar.tsx',
   'plugins/layout/components/ShellEditPanel.tsx',
-  'packages/client/src/components/ThemeEditor.tsx',
+  'plugins/appearance/components/ThemeEditor.tsx',
   'packages/client/src/components/WindowOverview.tsx',
   'packages/client/src/components/WorkspaceInvites.tsx',
   'plugins/layout/components/shell-edit-generated-forms.tsx',
