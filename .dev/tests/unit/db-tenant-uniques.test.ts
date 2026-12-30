@@ -30,8 +30,8 @@ import {
  * children gained `workspace_id` in the row 9 expand phase and
  * `outbox_deliveries` in migration 0033 (ADR-0039) and the
  * participants/sharing tables (migration 0052) were born carrying it,
- * so no candidate is blocked: 22 composite-ready, 2 composite-ready-system-nullable,
- * 4 missing-fk.
+ * so no candidate is blocked: 24 composite-ready, 2 composite-ready-system-nullable,
+ * 2 missing-fk.
  */
 
 interface TableInfo {
@@ -285,7 +285,7 @@ describe('tenant uniques dedupe audit (row 9)', () => {
     expect(Object.fromEntries([...kinds].sort())).toEqual({
       'cross-tenant': 28,
       'null-workspace': 35,
-      'orphan-reference': 4,
+      'orphan-reference': 2,
       'parent-mismatch': 2,
       'unique-collision': 6,
     });
@@ -384,9 +384,9 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
       dispositions.set(entry.disposition, (dispositions.get(entry.disposition) ?? 0) + 1);
     }
     expect(Object.fromEntries([...dispositions].sort())).toEqual({
-      'composite-ready': 22,
+      'composite-ready': 24,
       'composite-ready-system-nullable': 2,
-      'missing-fk': 4,
+      'missing-fk': 2,
     });
     expect(sql).toContain('ON DELETE SET NULL ("track_id")');
     expect(sql).toContain('"file_versions_workspace_id_workspaces_id_fk"');

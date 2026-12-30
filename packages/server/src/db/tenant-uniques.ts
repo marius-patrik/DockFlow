@@ -825,24 +825,24 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'cascade',
     reason: READY,
   },
-  // --- missing-fk: plain reference columns on tenant tables (4) ---
+  // --- missing-fk: plain reference columns on tenant tables (2) ---
   {
     child: 'file_versions',
     column: 'node_id',
     parent: 'nodes',
-    disposition: 'missing-fk',
-    currentFkName: null,
+    disposition: 'composite-ready',
+    currentFkName: 'file_versions_node_id_nodes_id_fk',
     onDelete: 'cascade',
-    reason: 'plain uuid, no FK yet; composite FK + workspace FK added at the flip',
+    reason: READY,
   },
   {
     child: 'media_derivatives',
     column: 'node_id',
     parent: 'nodes',
-    disposition: 'missing-fk',
-    currentFkName: null,
+    disposition: 'composite-ready',
+    currentFkName: 'media_derivatives_node_id_nodes_id_fk',
     onDelete: 'cascade',
-    reason: 'plain uuid, no FK yet; composite FK + workspace FK added at the flip',
+    reason: READY,
   },
   {
     child: 'music_history',

@@ -2,7 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { cadProjects, gitRefs, gitRepos } from '../../../packages/client/src/db/schema';
+import {
+  cadProjects,
+  fileVersions,
+  gitRefs,
+  gitRepos,
+  mediaDerivatives,
+} from '../../../packages/client/src/db/schema';
 import { extractCadProjectMetadata } from '../../../packages/server/src/cad-project-metadata';
 import {
   METADATA_RLS_POLICIES,
@@ -123,5 +129,32 @@ describe('migration 0057 carries RLS verbatim', () => {
     for (const table of ['cad_projects', 'git_refs', 'git_repos']) {
       expect(migration).toContain(`CREATE TRIGGER ${table}_set_updated_at`);
     }
+  });
+});
+
+describe('files domain FKs (§1, PLAN row 19)', () => {
+  test('file_versions and media_derivatives FK to nodes and workspaces', () => {
+    for (const table of [fileVersions, mediaDerivatives]) {
+      const config = getTableConfig(table);
+      const fkNames = config.foreignKeys.map((fk) => fk.getName()).sort();
+      expect(fkNames).toContain(`${config.name}_node_id_nodes_id_fk`);
+      expect(fkNames).toContain(`${config.name}_workspace_id_workspaces_id_fk`);
+      const nodeFk = config.foreignKeys.find((fk) => fk.getName().includes('_node_id_'));
+      const workspaceFk = config.foreignKeys.find((fk) => fk.getName().includes('_workspace_id_'));
+      expect(nodeFk?.onDelete).toBe('cascade');
+      expect(workspaceFk?.onDelete).toBe('cascade');
+    }
+  });
+
+  test('migration 0054 recovers orphan nodes before adding FKs', () => {
+    const sql = readFileSync(
+      path.join(root, 'packages/server/src/db/migrations/0058_file-versions-node-fks.sql'),
+      'utf8',
+    );
+    const recover = sql.indexOf('recovered-');
+    const addFk = sql.indexOf('file_versions_node_id_nodes_id_fk');
+    expect(recover).toBeGreaterThan(0);
+    expect(addFk).toBeGreaterThan(recover);
+    expect(sql.split('ADD CONSTRAINT')).toHaveLength(5);
   });
 });
