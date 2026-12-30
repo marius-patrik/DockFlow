@@ -33,6 +33,7 @@ import {
   setAttributes,
   upsertPrintPreset,
 } from '../../functions/illustrator/print-system';
+import { resolveVectorBlackExport } from '../../functions/illustrator/resolve-vector-black-export';
 import { useTRPCClient } from '@dockflow/lib/lib/trpc';
 import {
   Num,
@@ -122,6 +123,7 @@ export function PrepressPanel({
           document,
           preset: preset as never,
           marks: print.marks,
+          blackExport: resolveVectorBlackExport(loadVectorPreferences()),
         });
         downloadBase64(result.filename, result.base64, 'application/pdf');
       } else if (format === 'ai' || format === 'ait') {
@@ -129,10 +131,15 @@ export function PrepressPanel({
           document,
           template: format === 'ait',
           pdfCompatible: loadVectorPreferences().fileHandling.pdfCompatibility,
+          blackExport: resolveVectorBlackExport(loadVectorPreferences()),
         });
         downloadBase64(result.filename, result.base64, 'application/pdf');
       } else if (format === 'eps') {
-        const result = await client.illustrator.exportEps.mutate({ document, marks: print.marks });
+        const result = await client.illustrator.exportEps.mutate({
+          document,
+          marks: print.marks,
+          blackExport: resolveVectorBlackExport(loadVectorPreferences()),
+        });
         download(result.filename, new Blob([result.text], { type: 'application/postscript' }));
       } else if (format === 'dxf') {
         const result = await client.illustrator.exportDxf.mutate({ document });
