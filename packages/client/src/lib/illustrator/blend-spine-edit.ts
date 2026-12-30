@@ -15,9 +15,7 @@
 
 import type { Anchor, BlendSpec, Vec } from './model';
 
-export type SpineEditResult =
-  | { ok: true; spec: BlendSpec }
-  | { ok: false; reason: string };
+export type SpineEditResult = { ok: true; spec: BlendSpec } | { ok: false; reason: string };
 
 const ok = (spec: BlendSpec): SpineEditResult => ({ ok: true, spec });
 const refuse = (reason: string): SpineEditResult => ({ ok: false, reason });
@@ -124,8 +122,7 @@ export function spineOverlay(spec: BlendSpec): SpineOverlay {
       point: anchor.point,
       role: index === 0 ? 'start' : index === anchors.length - 1 ? 'end' : 'interior',
       smooth: anchor.smooth === true,
-      inHandle:
-        anchor.inHandle && dist(anchor.inHandle, anchor.point) > 0 ? anchor.inHandle : null,
+      inHandle: anchor.inHandle && dist(anchor.inHandle, anchor.point) > 0 ? anchor.inHandle : null,
       outHandle:
         anchor.outHandle && dist(anchor.outHandle, anchor.point) > 0 ? anchor.outHandle : null,
     })),
@@ -253,7 +250,12 @@ export function moveSpineHandle(
       else next.inHandle = mirrored;
     }
   }
-  return ok(withAnchors(spec, anchors.map((a, i) => (i === index ? next : a))));
+  return ok(
+    withAnchors(
+      spec,
+      anchors.map((a, i) => (i === index ? next : a)),
+    ),
+  );
 }
 
 // --- Insert / delete / convert ------------------------------------------------
@@ -291,11 +293,7 @@ export function insertSpineAnchor(
 }
 
 /** Click-to-add: insert at the curve point nearest `at`, if within tolerance. */
-export function insertSpineAnchorAtPoint(
-  spec: BlendSpec,
-  at: Vec,
-  tolerance = 6,
-): SpineEditResult {
+export function insertSpineAnchorAtPoint(spec: BlendSpec, at: Vec, tolerance = 6): SpineEditResult {
   const hit = hitTestSpine(spec, at, tolerance);
   if (!hit || hit.kind !== 'segment') {
     return refuse('no spine segment within reach of the click');
@@ -308,7 +306,12 @@ export function deleteSpineAnchor(spec: BlendSpec, index: number): SpineEditResu
   const anchors = spineAnchors(spec);
   if (!anchors[index]) return refuse(`spine anchor ${index} does not exist`);
   if (anchors.length <= 2) return refuse('a blend spine needs at least two anchors');
-  return ok(withAnchors(spec, anchors.filter((_, i) => i !== index)));
+  return ok(
+    withAnchors(
+      spec,
+      anchors.filter((_, i) => i !== index),
+    ),
+  );
 }
 
 /**
@@ -347,7 +350,12 @@ export function convertSpineAnchor(
     inHandle: sub(anchor.point, scale(unit, inLength)),
     outHandle: add(anchor.point, scale(unit, outLength)),
   };
-  return ok(withAnchors(spec, anchors.map((a, i) => (i === index ? smooth : a))));
+  return ok(
+    withAnchors(
+      spec,
+      anchors.map((a, i) => (i === index ? smooth : a)),
+    ),
+  );
 }
 
 /** Keyboard nudge of the selected anchor (handles travel, as with a drag). */
@@ -361,4 +369,3 @@ export function nudgeSpineAnchor(
   if (!anchor) return refuse(`spine anchor ${index} does not exist`);
   return moveSpineAnchor(spec, index, { x: anchor.point.x + dx, y: anchor.point.y + dy });
 }
-

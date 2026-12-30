@@ -20,7 +20,7 @@
 import type { Rect } from './artboard-view';
 import { defaultEffect } from './effect-catalog';
 import { nodeBounds, type Vec, type VectorDocument } from './model';
-import { puppetPinOrder, type PuppetPin } from './transform-system';
+import { type PuppetPin, puppetPinOrder } from './transform-system';
 
 export type { PuppetPin };
 
@@ -158,8 +158,7 @@ export function resolvePuppetPinClick(
   const hit = hitTestPuppetPin(pins, bounds, point, options.radius);
   if (hit !== null)
     return { action: options.alt ? 'delete' : 'grab', index: hit, at: null, refusal: null };
-  if (options.alt)
-    return { action: 'refuse', index: null, at: null, refusal: 'no-pin-at-point' };
+  if (options.alt) return { action: 'refuse', index: null, at: null, refusal: 'no-pin-at-point' };
   const at = {
     x: (point.x - bounds.x) / bounds.width,
     y: (point.y - bounds.y) / bounds.height,
@@ -199,9 +198,7 @@ export function applyPuppetPinEdit(pins: PuppetPin[], edit: PuppetPinEdit): Pupp
       return { pins: [...pins, pin], index: pins.length, refusal: null };
     }
     case 'clear':
-      return pins.length === 0
-        ? refuse(pins, 'no-pins')
-        : { pins: [], index: null, refusal: null };
+      return pins.length === 0 ? refuse(pins, 'no-pins') : { pins: [], index: null, refusal: null };
     case 'move':
     case 'delete':
     case 'reset':
@@ -291,8 +288,7 @@ export function applyPuppetPinEditToDocument(
     if (created.kind !== 'puppet-warp')
       return { document: doc, handles: [], index: null, refusal: 'no-puppet-warp-effect' };
     const result = applyPuppetPinEdit([], edit);
-    if (result.refusal)
-      return { document: doc, handles: [], index: null, refusal: result.refusal };
+    if (result.refusal) return { document: doc, handles: [], index: null, refusal: result.refusal };
     const withEffect = { ...created, pins: result.pins };
     return {
       document: {
