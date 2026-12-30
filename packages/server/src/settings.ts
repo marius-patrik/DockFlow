@@ -34,6 +34,7 @@ import { planBuiltinExtensionsSurface } from '@dockflow/client/lib/vscode-builti
 import { planExtensionStatusBarSurface } from '@dockflow/client/lib/vscode-extension-statusbar';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
+import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -259,44 +260,59 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension status bar items (parity §8/§14, PLAN row 49):
-   * normalise raw createStatusBarItem payloads, apply show/hide/
-   * update/dispose mutations, and lay out left/right groups by
-   * priority with named width-budget overflow. Pure computation;
-   * nothing is rendered or persisted.
+   * VS Code extension output channels (parity §9/§14, PLAN row 49):
+   * normalise raw createOutputChannel payloads, apply append/log/
+   * show/dispose operations, and project picker + panel view.
+   * Pure computation; nothing is rendered or persisted.
    */
-  extensionsStatusBar: protectedProcedure
+  extensionsOutputChannels: protectedProcedure
     .input(
       z.object({
-        items: z.array(z.unknown()).max(500),
-        mutations: z
+        channels: z.array(z.unknown()).max(500),
+        operations: z
           .array(
-            z.discriminatedUnion('type', [
-              z.object({
-                type: z.enum(['show', 'hide', 'dispose']),
-                key: z.string().max(300),
-              }),
-              z.object({
-                type: z.literal('setText'),
-                key: z.string().max(300),
-                text: z.string().max(500),
-              }),
-              z.object({
-                type: z.literal('setTooltip'),
-                key: z.string().max(300),
-                tooltip: z.string().max(2000).nullable(),
-              }),
-              z.object({
-                type: z.literal('setCommand'),
-                key: z.string().max(300),
-                command: z.unknown(),
-              }),
-            ]),
+            z.object({
+              type: z.enum([
+                'append',
+                'appendLine',
+                'replace',
+                'clear',
+                'show',
+                'hide',
+                'dispose',
+                'log',
+                'setLogLevel',
+              ]),
+              key: z.string().max(300),
+              text: z.string().max(100000).optional(),
+              message: z.string().max(100000).optional(),
+              level: z.enum(['off', 'trace', 'debug', 'info', 'warning', 'error']).optional(),
+              at: z.string().max(64).optional(),
+              preserveFocus: z.boolean().optional(),
+            }),
           )
-          .max(1000)
+          .max(10000)
           .optional(),
-        maxWidthChars: z.number().int().min(0).max(10000).optional(),
+        view: z
+          .object({
+            key: z.string().max(300).optional(),
+            filterText: z.string().max(500).optional(),
+            wrapColumns: z.number().int().min(0).max(10000).optional(),
+            lockScroll: z.boolean().optional(),
+            tailLines: z.number().int().min(0).max(100000).optional(),
+          })
+          .optional(),
+        maxLines: z.number().int().min(1).max(10000).optional(),
       }),
     )
-    .mutation(({ input }) => planExtensionStatusBarSurface(input)),
+    .mutation(({ input }) =>
+      planOutputChannelSurface({
+        channels: input.channels,
+        operations: input.operations as Parameters<
+          typeof planOutputChannelSurface
+        >[0]['operations'],
+        view: input.view,
+        maxLines: input.maxLines,
+      }),
+    ),
 });
