@@ -56,7 +56,7 @@ describe('undo matrix (UX §12)', () => {
     expect(contextMenu.calls).toContain('showUndoToast');
     expect(contextMenu.stringLiterals).toContain('context-menu-edit-undo');
     const settings = structure('plugins/preferences/components/SettingsPanel.tsx');
-    expect(settings.imports).toContain('@/lib/undo/is-undo-shortcut:isUndoShortcut');
+    expect(settings.imports).toContain('@dockflow/lib/undo/is-undo-shortcut:isUndoShortcut');
     expect(settings.calls).toContain('isUndoShortcut');
     expect(settings.jsxUsages).toContain('SettingsHistoryView onRevert={updateValue}');
     const history = structure('plugins/preferences/components/settings/SettingsHistoryView.tsx');
