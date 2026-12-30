@@ -89,6 +89,9 @@ describe('silent-catch scanner (row 41)', () => {
     expect(isGated('packages/client/src/lib/remote-servers/connect-remote-server.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/layout/core.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/workbench-options/hot-exit-draft.ts')).toBe(true);
+    expect(isGated('packages/client/src/components/agent/agent-view.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/github/explore.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/slide/use-slide-clipboard.ts')).toBe(true);
     expect(isGated('packages/server/src/index.ts')).toBe(false);
   });
 });

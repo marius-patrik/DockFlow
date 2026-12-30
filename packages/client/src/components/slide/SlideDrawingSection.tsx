@@ -4,6 +4,7 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   alignShapes,
   distributeShapes,
@@ -85,7 +86,12 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
     try {
       const raw = readScopedMirror(RECENT_KEY);
       return raw ? (JSON.parse(raw) as string[]) : [];
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read recent slide shapes',
+        error,
+        'an unreadable recent-shapes list reads as empty',
+      );
       return [];
     }
   });

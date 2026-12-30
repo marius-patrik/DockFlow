@@ -32,6 +32,7 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { codeProfileFromProfile } from '@/lib/code-profile/code-profile-from-profile';
 import { parseCodeProfile } from '@/lib/code-profile/parse-code-profile';
 import { profileFromCodeProfile } from '@/lib/code-profile/profile-from-code-profile';
@@ -100,8 +101,11 @@ export function ProfileStackEditor() {
   // complete (stack edits, export), so load them all on mount.
   const [, setBuiltinsLoaded] = useState(0);
   useEffect(() => {
-    void Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id))).then(() =>
-      setBuiltinsLoaded((n) => n + 1),
+    fireAndForget(
+      'load built-in profile layers',
+      Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id))).then(() =>
+        setBuiltinsLoaded((n) => n + 1),
+      ),
     );
   }, []);
 
@@ -164,7 +168,7 @@ export function ProfileStackEditor() {
     if (currentItem === undefined || nextItem === undefined) return;
     stack[index] = nextItem;
     stack[target] = currentItem;
-    void applyStack(stack);
+    fireAndForget('apply reordered profile stack', applyStack(stack));
   };
 
   const saveCurrentAsProfile = () => {

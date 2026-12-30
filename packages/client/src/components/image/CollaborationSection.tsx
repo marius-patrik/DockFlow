@@ -7,6 +7,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -75,7 +76,12 @@ export function CollaborationSection({
   const [queuedComments, setQueuedComments] = useState<QueuedComment[]>(() => {
     try {
       return JSON.parse(readScopedMirror(`dockflow-image-queued-comments-${doc.id}`) ?? '[]');
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read queued image comments',
+        error,
+        'an unreadable queued-comment list reads as empty',
+      );
       return [];
     }
   });
@@ -264,7 +270,12 @@ export function CollaborationSection({
   const cached = (() => {
     try {
       return JSON.parse(readScopedMirror(`dockflow-image-collab-cache-${doc.id}`) ?? 'null');
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read cached image collaboration state',
+        error,
+        'an unreadable collaboration cache reads as no cache',
+      );
       return null;
     }
   })();

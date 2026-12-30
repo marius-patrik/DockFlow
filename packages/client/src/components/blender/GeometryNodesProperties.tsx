@@ -17,6 +17,7 @@ import type {
   BlenderSceneDocument,
   Vec3,
 } from '@/lib/blender/scene-types';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Geometry Nodes section (slice 27, §9): group data-block picker,
  * searchable node add, node list with socket editors + link
@@ -173,7 +174,12 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
         object: selected,
         inputs: modifier?.type === 'geometryNodes' ? modifier.inputs : {},
       });
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'evaluate geometry node group',
+        error,
+        'an unevaluable node group reads as no preview mesh',
+      );
       return null;
     }
   }, [document, group, selected]);

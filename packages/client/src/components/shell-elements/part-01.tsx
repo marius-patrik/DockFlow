@@ -51,6 +51,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   getLastEditable,
   insertIntoEditable,
@@ -230,8 +231,11 @@ export function MenubarElement() {
         if (editable && text && !isReadOnlyEditable(editable)) {
           editable.focus();
           if (!document.execCommand('cut')) {
-            void writeClipboardText(text, { source: 'Cut' }).then(() =>
-              insertIntoEditable(editable, { text: '' }),
+            fireAndForget(
+              'cut selection to clipboard',
+              writeClipboardText(text, { source: 'Cut' }).then(() =>
+                insertIntoEditable(editable, { text: '' }),
+              ),
             );
           }
         }
@@ -253,9 +257,12 @@ export function MenubarElement() {
       onSelect: () => {
         const editable = getLastEditable();
         if (!editable || isReadOnlyEditable(editable)) return;
-        void readClipboardPayload().then((payload) => {
-          if (payload) insertIntoEditable(editable, payload);
-        });
+        fireAndForget(
+          'paste clipboard payload into editable',
+          readClipboardPayload().then((payload) => {
+            if (payload) insertIntoEditable(editable, payload);
+          }),
+        );
       },
     },
     {

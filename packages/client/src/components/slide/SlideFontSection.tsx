@@ -6,6 +6,7 @@ import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   CHAR_SPACING_PRESETS,
   type ChangeCaseMode,
@@ -32,7 +33,12 @@ function loadRecent(key: string): string[] {
   try {
     const raw = JSON.parse(readScopedMirror(key) ?? '[]');
     return Array.isArray(raw) ? raw.filter((v) => typeof v === 'string') : [];
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read recent slide fonts',
+      error,
+      'an unreadable recent-fonts list reads as empty',
+    );
     return [];
   }
 }
