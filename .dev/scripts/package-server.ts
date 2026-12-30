@@ -8,7 +8,7 @@
  *
  * Why not `bun build --compile`: compiled executables cannot resolve
  * --external packages at runtime (verified 2026-12-27: "Cannot find
- * package 'sharp' from '/$bunfs/root/..'"), and the native packages
+ * package 'sharp' from '/$bunfs/root/...'"), and the native packages
  * (watcher/sharp/dugite/ripgrep/embedded-postgres) cannot be embedded.
  * So the archive ships the platform Bun binary, the server bundle
  * with those packages external, and their full dependency closure
@@ -24,6 +24,7 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  readFileSync,
   realpathSync,
   rmSync,
   writeFileSync,
@@ -32,17 +33,6 @@ import path from 'node:path';
 import { assertArchiveComplete } from './assert-archive-complete';
 import { collectSidecarClosure } from './collect-sidecar-closure';
 import { missingArchivePaths } from './missing-archive-paths';
-
-function copyIfExists(from: string, to: string, missing: string[]): void {
-  if (!existsSync(from)) {
-    missing.push(path.relative(root, from));
-    return;
-  }
-  // Resolve a symlinked package root, but preserve symlinks inside
-  // the tree: dugite's git libexec is ~170 symlinks to one binary,
-  // and dereferencing them inflates the archive by ~700 MB.
-  cpSync(realpathSync(from), to, { recursive: true, dereference: false });
-}
 
 /** Packages kept external to the server bundle; keep in sync with
  *  the --external flags in .github/workflows/release.yml. */
@@ -118,13 +108,26 @@ export const REQUIRED_ARCHIVE_PATHS = [
 ] as const;
 
 export interface SidecarClosure {
-  /** Package names to copy from node_modules, sorted. */
+  /** Package names to copy into the archive's node_modules, sorted. */
   packages: string[];
-  /** Required packages absent from node_modules. */
+  /** Resolved on-disk directory per package in `packages`. */
+  resolved: Record<string, string>;
+  /** Required packages that could not be resolved. */
   missingRequired: string[];
 }
 
 const root = path.resolve(import.meta.dir, '../..');
+
+function copyIfExists(from: string, to: string, missing: string[]): void {
+  if (!existsSync(from)) {
+    missing.push(path.relative(root, from));
+    return;
+  }
+  // Resolve a symlinked package root, but preserve symlinks inside
+  // the tree: dugite's git libexec is ~170 symlinks to one binary,
+  // and dereferencing them inflates the archive by ~700 MB.
+  cpSync(realpathSync(from), to, { recursive: true, dereference: false });
+}
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
@@ -165,10 +168,9 @@ if (import.meta.main) {
     copyIfExists(path.join(root, from), path.join(staging, to), missing);
   }
 
-  const modulesDir = path.join(root, 'node_modules');
-  const closure = collectSidecarClosure(modulesDir, SIDECAR_PACKAGES);
+  const closure = collectSidecarClosure(path.join(root, 'packages/server'), SIDECAR_PACKAGES);
   for (const pkg of closure.packages) {
-    copyIfExists(path.join(modulesDir, pkg), path.join(staging, 'node_modules', pkg), missing);
+    copyIfExists(closure.resolved[pkg] as string, path.join(staging, 'node_modules', pkg), missing);
   }
   console.log(`package-server: sidecars copied: ${closure.packages.join(', ')}`);
   const allMissing = [...missing, ...closure.missingRequired, ...missingArchivePaths(staging)];
