@@ -131,7 +131,7 @@ jobs:
     if: >-
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON((vars.DOCKFLOW_VM_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Linux","X64","dockflow-linux"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -156,7 +156,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON((vars.DOCKFLOW_VM_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Linux","X64","dockflow-linux"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 20
     env:
       DATABASE_URL: postgres://dockflow:dockflow@127.0.0.1:5432/dockflow # test-only CI value
@@ -475,15 +475,18 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    # Typecheck/Lint/Dead code route to the desktop runner pool
-    # (3 instances) when DOCKFLOW_DESKTOP_RUNNER=true and the head
-    # is non-fork; Format stays ubuntu so all four named jobs run
-    # in parallel instead of one queueing for a fourth pool slot.
-    # Routing is a runs-on expression, not the Changes-job probe:
-    # the workflow token cannot list self-hosted runners, so the
-    # probe always reported offline and every named job fell back
-    # to ubuntu (measured 2026-12-30, pool online, 0 routed).
-    # Heavy shards stay ubuntu (postgres services, linux tools).
+    # Runner pools, sharded for max throughput (2026-12-30):
+    # desktop pool x3 (dockflow-desktop) takes Typecheck/Lint/
+    # Dead code; Linux VM pool (dockflow-linux: Percy + Annie VMs)
+    # takes Format plus the docs/static shards; ubuntu takes
+    # tests/build/smoke-container/headless matrix (postgres
+    # services, docker, browser deps). Routing is a runs-on
+    # expression gated on repo variables + non-fork head, not a
+    # Changes-job probe: the workflow token cannot list
+    # self-hosted runners, so the probe always reported offline
+    # and every named job fell back to ubuntu (measured
+    # 2026-12-30, pool online, 0 routed). Flip the variable to
+    # false to drain a pool back to ubuntu.
     runs-on: ${{ fromJSON((vars.DOCKFLOW_DESKTOP_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Windows","X64","dockflow-desktop"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
@@ -522,7 +525,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON((vars.DOCKFLOW_VM_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Linux","X64","dockflow-linux"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
