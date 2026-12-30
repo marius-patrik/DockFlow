@@ -10,8 +10,11 @@ Status: implemented. This file is the module contract code links to; parity stat
    diagram Mermaid parse/generate, keychain crypto. Fast (<5 s), always
    run in `bun run verify` (including `--quick`).
 2. **Smoke tests** (`.dev/scripts/*-smoke.ts`): subsystem round-trips that may
-   touch the filesystem/binaries (pandoc, typst, zip). Verify runs every
-   `.dev/scripts/*-smoke.ts` it finds.
+   touch the filesystem/binaries (pandoc, typst, zip). A full local
+   verify runs every `.dev/scripts/*-smoke.ts` it finds on the host;
+   in CI the identical glob (minus `client-smoke`, headless shard)
+   runs exactly once inside the app image (`smoke-container` job),
+   required by the `Verify` aggregator.
 3. **Headless flow tests** (`.dev/scripts/e2e-flow.ts`, `bun run test:e2e`):
    real browser (playwright-core + chrome-headless-shell from
    `~/workspace/tools/pwtest`, no repo dependency) against the dev

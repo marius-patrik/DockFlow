@@ -13,6 +13,10 @@
  * green CI run always includes the unit + e2e tests. --shard runs
  * one CI shard's sections (.dev/scripts/verify-shards.ts partition; the
  * code/dead-code sections run as CI's named required-check jobs).
+ * The smoke suite runs on the host in a full local verify; in CI it
+ * runs exactly once inside the app image (the smoke-container job,
+ * required by the Verify aggregator), so the CI build shard does
+ * not repeat it on the runner.
  * Nothing here
  * writes to the repo except build output (dist/) and a temp
  * screenshot. See .agents/notes/requirements/test-floor.md.
@@ -306,12 +310,26 @@ if (inSection('build') && quick) {
 // (playwright-core + dev server): it belongs to the headless section
 // below, which installs that tooling in CI. Globbing it into the
 // build shard made that job fail with playwright not found.
-const smokes = inSection('build')
-  ? globSync('.dev/scripts/*-smoke.ts', { cwd: root })
-      .filter((s) => path.basename(s) !== 'client-smoke.ts')
-      .sort()
-  : [];
-if (inSection('build') && smokes.length === 0) record('smoke tests', 'warn', 'none found');
+// Host smokes run in a full local verify (no shard / --shard=all).
+// A CI shard run leaves them to the smoke-container job, which runs
+// the identical glob inside the app image and gates via the Verify
+// aggregator (.dev/scripts/verify-aggregator.ts) — the suite runs
+// exactly once per CI run, in the container the app ships as.
+const hostSmokes = shardArg === null || shardArg === 'all';
+const smokes =
+  inSection('build') && hostSmokes
+    ? globSync('.dev/scripts/*-smoke.ts', { cwd: root })
+        .filter((s) => path.basename(s) !== 'client-smoke.ts')
+        .sort()
+    : [];
+if (inSection('build') && !hostSmokes)
+  record(
+    'smoke tests (app container)',
+    'skip',
+    'CI smoke-container job runs the suite in the app image; Verify requires it',
+  );
+if (inSection('build') && hostSmokes && smokes.length === 0)
+  record('smoke tests', 'warn', 'none found');
 for (const s of smokes) {
   await run(`smoke: ${path.basename(s)}`, ['bun', 'run', s], { timeoutMs: 300_000 });
 }
