@@ -48,7 +48,11 @@ import { externalChangeState } from '../../functions/editor/external-change-stat
 import { registerEditorActions } from '../../functions/editor-actions';
 import { editorScrollSync } from '../../functions/editor-scroll-sync/editor-scroll-sync';
 import { registerFallbackDocumentSymbols } from '../../functions/editor-symbols/register-fallback-document-symbols';
-import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '../../functions/lsp-client';
+import {
+  ensureLspClient,
+  lspServerForLanguage,
+  workspaceFileUri,
+} from '../../functions/lsp-client';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '../../functions/monaco';
 import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
 import {
