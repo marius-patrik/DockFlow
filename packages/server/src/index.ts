@@ -11,6 +11,7 @@ import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest 
 import { capRequestBody } from './cap-request-body';
 import { corsGate, withCorsHeaders } from './cors';
 import { assertRlsEnforcement } from './database/assert-rls-enforcement';
+import { startExportScheduleRunner } from './database/export-schedules/export-schedule-runner';
 import { startDbMaintenance } from './db-maintenance';
 import {
   type DiagramCursorSocketData,
@@ -166,6 +167,9 @@ function ensureWatcher(): void {
 // Nodes backfill + blob GC + idempotency expiry sweep (idempotent,
 // bounded, env-tunable; never blocks serving).
 startDbMaintenance();
+// Server scheduled table exports (PLAN row 55): due schedules run
+// whether or not the table is open; results land as blob downloads.
+startExportScheduleRunner();
 // Cross-instance cache invalidation (database.md §17); TTL bounds
 // staleness if the listener cannot connect.
 void startCacheInvalidationListener().catch((error: unknown) => {

@@ -22,6 +22,7 @@ export const INTERNAL_TABLES = new Set([
   'keychain_items',
   'github_connections',
   'db_connections',
+  'db_export_schedules',
   'clipboard_items',
   'browser_history',
   'browser_bookmarks',
