@@ -524,7 +524,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [x] TOC gallery (automatic/manual styles) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Custom TOC dialog: show page numbers, right-align, tab leader — options in References bar (style/levels/leader/hyperlinks); page numbers real in Typst PDF via #outline, editor has no pagination
 - [x] TOC levels, formats (classic, distinct, fancy, modern, simple) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] TOC options: styles mapped to levels, outline levels, table entry fields
+- [ ] TOC options: styles mapped to levels, outline levels, table entry fields — engine `toc-field.ts` (TOC/TC field parse/serialize incl. `\t` style→level, `\o`/`\u` outline levels, `\f`/`\l` table-entry fields + TC `\f`/`\l`/`\n`, entry collection with style/heading/outline/TC/caption precedence and `\b` bookmark scope, named refusal/losses) unit-tested incl. seeded round-trip property; options dialog + docx instrText wiring remain
 - [x] Update TOC (page numbers only / entire table) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Remove TOC — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] TOC hyperlinks instead of page numbers (web) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified

@@ -36,7 +36,10 @@ document state, mirror, and export paths that already exist:
 
 ## Engine (`packages/client/src/lib/document/references.ts`, pure)
 
-- Heading/TC collection, TOC entry building (levels, formats),
+- Heading/TC collection, TOC entry building (levels, formats);
+  `toc-field.ts` TOC/TC field instructions (`\t` style→level,
+  `\o`/`\u` outline levels, `\f`/`\l` table-entry fields, TC
+  `\f`/`\l`/`\n`) with entry collection and named refusal/losses.
   update = re-derive (page numbers only vs entire table is a no-op
   distinction in a derived model; both refresh).
 - Footnote/endnote collect, renumber formats (decimal, roman, letter,
