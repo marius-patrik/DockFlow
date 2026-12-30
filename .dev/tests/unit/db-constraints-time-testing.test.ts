@@ -35,7 +35,7 @@ describe('music_tracks.source CHECK (§14)', () => {
   test('schema carries the closed provenance set', () => {
     const check = getTableConfig(musicTracks).checks.find((c) => c.name === 'music_tracks_source');
     expect(check).toBeDefined();
-    expect([...MUSIC_TRACK_SOURCES].sort()).toEqual(
+    expect([...MUSIC_TRACK_SOURCES].sort() as string[]).toEqual(
       [
         'backup-restore',
         'catalogue',
@@ -58,7 +58,8 @@ describe('music_tracks.source CHECK (§14)', () => {
       path.join(root, 'packages/server/src/db/migrations/0030_music-track-source-check.sql'),
       'utf8',
     );
-    for (const source of MUSIC_TRACK_SOURCES) expect(sql).toContain(`'${source}'`);
+    const missing = MUSIC_TRACK_SOURCES.filter((source) => !sql.includes(`'${source}'`));
+    expect(missing).toEqual([]);
     expect(sql.indexOf('UPDATE "music_tracks"')).toBeLessThan(sql.indexOf('ADD CONSTRAINT'));
   });
 });
