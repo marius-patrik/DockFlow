@@ -1,6 +1,5 @@
 import sharp from 'sharp';
 import {
-  compositeFloatRgba,
   encodeDepth16,
   encodedToolPixels,
   loadLayerPixels,
@@ -12,7 +11,7 @@ import { floatTiff } from '../image-hdr';
 import type { ImageDocument, ImageLayer } from './part-01';
 import { newId } from './part-01';
 import type { Rgb } from './part-03';
-import { exportPng, layersWithSmartFiltersRendered, pngOf, rawOf, selectionAlpha } from './part-03';
+import { compositeFloatLayers, exportPng, pngOf, rawOf, selectionAlpha } from './part-03';
 
 export async function sampleColor(
   doc: ImageDocument,
@@ -127,11 +126,11 @@ export async function mergeLayers(
       pngBase64: png.toString('base64'),
     };
   }
-  // Merging float layers composites in linear float, so the merged
-  // layer keeps the deepest master depth instead of the preview;
-  // smart-filter stacks render exact-float into the merge.
-  const rendered = await layersWithSmartFiltersRendered(layers, doc.width, doc.height);
-  const rgba = await compositeFloatRgba(rendered, doc.width, doc.height);
+  // Merging float layers composites the full stack in linear float
+  // (blend modes, masks, clipping, styles, adjustment/fill layers,
+  // smart-filter stacks exact-float), so the merged layer keeps the
+  // deepest master depth instead of the preview.
+  const rgba = await compositeFloatLayers(layers, doc.width, doc.height);
   return {
     id: newId(),
     name,
@@ -393,16 +392,15 @@ export async function adjustLayer(
 }
 
 /**
- * Float TIFF export of a 32-bit document: visible layers composite in
- * linear float (normal blend, opacity, alpha). A layer's float master
- * is the source of truth and its smart-filter stack renders on that
- * master exact-float; layers without one contribute their preview
- * linearised from sRGB, so nothing visible silently vanishes. Other
- * blend modes and adjustment/fill layers export through their preview.
+ * Float TIFF export of a 32-bit document: the full layer stack
+ * composites in linear float (`compositeFloatLayers` — blend
+ * modes, masks, clipping, styles, fill opacity, adjustment/fill
+ * layers, smart-filter stacks exact-float on a master). Layers
+ * without a master contribute their preview linearised from sRGB,
+ * so nothing visible silently vanishes.
  */
 async function exportFloatTiff(doc: ImageDocument): Promise<Buffer> {
-  const rendered = await layersWithSmartFiltersRendered(doc.layers, doc.width, doc.height);
-  const rgba = await compositeFloatRgba(rendered, doc.width, doc.height);
+  const rgba = await compositeFloatLayers(doc.layers, doc.width, doc.height);
   return floatTiff(doc.width, doc.height, rgba);
 }
 
@@ -430,8 +428,7 @@ export async function exportImage(
   if ((format === 'tiff' || format === 'png') && (doc.bitDepth ?? 8) >= 16) {
     const width = Math.max(1, Math.round(doc.width * scale));
     const height = Math.max(1, Math.round(doc.height * scale));
-    const rendered = await layersWithSmartFiltersRendered(doc.layers, doc.width, doc.height);
-    const composite = await compositeFloatRgba(rendered, doc.width, doc.height);
+    const composite = await compositeFloatLayers(doc.layers, doc.width, doc.height);
     const rgba =
       scale === 1
         ? composite

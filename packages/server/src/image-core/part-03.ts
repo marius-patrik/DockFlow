@@ -4,6 +4,7 @@ import {
   depth16MasterTiff,
   encodedToolPixels,
   linearFromToolPixels,
+  linearToSrgbEncoded,
   loadLayerPixels,
   masterFields,
   masterPixels,
@@ -13,10 +14,11 @@ import {
   resampleFloatRgba,
 } from '../image-depth';
 import { applyFilterRaw } from '../image-filters';
-import { floatTiff, floatTiffInfo } from '../image-hdr';
+import { floatTiff, floatTiffInfo, srgbToLinear } from '../image-hdr';
 import type {
   AdjustmentParams,
   AdjustmentType,
+  BlendMode,
   ImageDocument,
   ImageLayer,
   ImageSelection,
@@ -25,6 +27,7 @@ import { blankPng, newId } from './part-01';
 import type { Raw } from './part-02';
 import {
   applyAdjustmentPixel,
+  blendPixelMode,
   blurredSilhouette,
   clamp255,
   compositeOver,
@@ -151,6 +154,176 @@ export async function layersWithSmartFiltersRendered(
   );
 }
 
+/**
+ * One rendered piece of a layer, in paint order: a style silhouette
+ * or overlay (`raw`, 8-bit by definition — its colour is a style
+ * parameter and its alpha derives from the masked layer alpha), or
+ * the layer pixels themselves (`raw: null`). Both compositors walk
+ * the same sequence: the preview composites the pieces in 8-bit,
+ * the float compositor linearises them and composites the layer
+ * source from its float master, so styles, fill opacity and paint
+ * order cannot drift between preview and float export.
+ */
+interface LayerStyleElement {
+  raw: Raw | null;
+  mode: BlendMode;
+  alphaScale: number;
+}
+
+async function layerStyleElements(
+  layer: ImageLayer,
+  alpha: Buffer,
+  width: number,
+  height: number,
+): Promise<LayerStyleElement[]> {
+  const elements: LayerStyleElement[] = [];
+  const styles = layer.styles;
+  const offset = (angleDeg: number, distance: number) => {
+    const rad = ((angleDeg - 90) * Math.PI) / 180;
+    return { dx: Math.round(Math.cos(rad) * distance), dy: Math.round(Math.sin(rad) * distance) };
+  };
+  if (styles?.dropShadow?.enabled) {
+    const s = styles.dropShadow;
+    const { dx, dy } = offset(s.angle, s.distance);
+    elements.push({
+      raw: await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2, s.spread),
+      mode: 'normal',
+      alphaScale: s.opacity * layer.opacity,
+    });
+  }
+  if (styles?.outerGlow?.enabled) {
+    const s = styles.outerGlow;
+    elements.push({
+      raw: await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2, s.spread),
+      mode: 'screen',
+      alphaScale: s.opacity * layer.opacity,
+    });
+  }
+  if (styles?.stroke?.enabled && styles.stroke.position !== 'inside') {
+    const s = styles.stroke;
+    const ring = await blurredSilhouette(alpha, width, height, s.color, 0, 0, 0, s.size);
+    for (let p = 0; p < width * height; p++)
+      if (s.position === 'outside')
+        ring.data[p * 4 + 3] = Math.max(0, ring.data[p * 4 + 3]! - alpha[p]!);
+    elements.push({ raw: ring, mode: 'normal', alphaScale: s.opacity * layer.opacity });
+  }
+  // Layer pixels at fill opacity; styles above/below use full opacity.
+  elements.push({
+    raw: null,
+    mode: 'normal',
+    alphaScale: layer.opacity * (layer.fillOpacity ?? 1),
+  });
+  if (styles?.colorOverlay?.enabled) {
+    const s = styles.colorOverlay;
+    const overlay = await blurredSilhouette(alpha, width, height, s.color, 0, 0, 0);
+    elements.push({
+      raw: overlay,
+      mode: s.blendMode ?? 'normal',
+      alphaScale: s.opacity * layer.opacity,
+    });
+  }
+  if (styles?.gradientOverlay?.enabled) {
+    const s = styles.gradientOverlay;
+    const data = Buffer.alloc(width * height * 4);
+    const angle = (s.angle * Math.PI) / 180;
+    const extent = Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle)) || 1;
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        let t =
+          s.style === 'radial'
+            ? Math.hypot(x - width / 2, y - height / 2) / (Math.max(width, height) / 2)
+            : (x * Math.cos(angle) + y * Math.sin(angle)) / extent;
+        t = Math.max(0, Math.min(1, s.reverse ? 1 - t : t));
+        data[i] = clamp255(s.colorA.r + (s.colorB.r - s.colorA.r) * t);
+        data[i + 1] = clamp255(s.colorA.g + (s.colorB.g - s.colorA.g) * t);
+        data[i + 2] = clamp255(s.colorA.b + (s.colorB.b - s.colorA.b) * t);
+        data[i + 3] = alpha[y * width + x]!;
+      }
+    elements.push({
+      raw: { data, width, height },
+      mode: 'normal',
+      alphaScale: s.opacity * layer.opacity,
+    });
+  }
+  if (styles?.innerShadow?.enabled) {
+    const s = styles.innerShadow;
+    const { dx, dy } = offset(s.angle, s.distance);
+    const shadow = await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2);
+    for (let p = 0; p < width * height; p++)
+      shadow.data[p * 4 + 3] = Math.min(
+        alpha[p]!,
+        Math.max(0, alpha[p]! - shadow.data[p * 4 + 3]! + 0)
+          ? alpha[p]! - Math.min(alpha[p]!, shadow.data[p * 4 + 3]!)
+          : 0,
+      );
+    elements.push({ raw: shadow, mode: 'multiply', alphaScale: s.opacity * layer.opacity });
+  }
+  if (styles?.innerGlow?.enabled) {
+    const s = styles.innerGlow;
+    const glow = await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2);
+    for (let p = 0; p < width * height; p++)
+      glow.data[p * 4 + 3] = Math.max(0, alpha[p]! - glow.data[p * 4 + 3]!);
+    elements.push({ raw: glow, mode: 'screen', alphaScale: s.opacity * layer.opacity });
+  }
+  if (styles?.satin?.enabled) {
+    const s = styles.satin;
+    const { dx, dy } = offset(s.angle, s.distance);
+    const a1 = await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2);
+    const a2 = await blurredSilhouette(alpha, width, height, s.color, -dx, -dy, s.size / 2);
+    for (let p = 0; p < width * height; p++) {
+      const v = Math.abs(a1.data[p * 4 + 3]! - a2.data[p * 4 + 3]!);
+      a1.data[p * 4 + 3] = Math.min(alpha[p]!, s.invert ? 255 - v : v);
+    }
+    elements.push({ raw: a1, mode: 'multiply', alphaScale: s.opacity * layer.opacity });
+  }
+  if (styles?.bevel?.enabled) {
+    const s = styles.bevel;
+    const { dx, dy } = offset(s.angle, Math.max(1, s.size / 2));
+    const hi = await blurredSilhouette(
+      alpha,
+      width,
+      height,
+      { r: 255, g: 255, b: 255 },
+      dx,
+      dy,
+      s.size / 2,
+    );
+    const lo = await blurredSilhouette(
+      alpha,
+      width,
+      height,
+      { r: 0, g: 0, b: 0 },
+      -dx,
+      -dy,
+      s.size / 2,
+    );
+    for (let p = 0; p < width * height; p++) {
+      hi.data[p * 4 + 3] = Math.max(0, alpha[p]! - hi.data[p * 4 + 3]!);
+      lo.data[p * 4 + 3] = Math.max(0, alpha[p]! - lo.data[p * 4 + 3]!);
+    }
+    elements.push({
+      raw: hi,
+      mode: 'screen',
+      alphaScale: s.highlightOpacity * layer.opacity * Math.min(1, s.depth),
+    });
+    elements.push({
+      raw: lo,
+      mode: 'multiply',
+      alphaScale: s.shadowOpacity * layer.opacity * Math.min(1, s.depth),
+    });
+  }
+  if (styles?.stroke?.enabled && styles.stroke.position === 'inside') {
+    const s = styles.stroke;
+    const inner = await blurredSilhouette(alpha, width, height, s.color, 0, 0, 0, 0);
+    const shrunk = await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2);
+    for (let p = 0; p < width * height; p++)
+      inner.data[p * 4 + 3] = Math.max(0, alpha[p]! - shrunk.data[p * 4 + 3]!);
+    elements.push({ raw: inner, mode: 'normal', alphaScale: s.opacity * layer.opacity });
+  }
+  return elements;
+}
+
 export async function renderLayerWithStyles(
   doc: ImageDocument,
   layer: ImageLayer,
@@ -195,145 +368,212 @@ export async function renderLayerWithStyles(
   }
   const alpha = Buffer.alloc(width * height);
   for (let p = 0; p < width * height; p++) alpha[p] = pixels.data[p * 4 + 3]!;
-  const styles = layer.styles;
-  const offset = (angleDeg: number, distance: number) => {
-    const rad = ((angleDeg - 90) * Math.PI) / 180;
-    return { dx: Math.round(Math.cos(rad) * distance), dy: Math.round(Math.sin(rad) * distance) };
-  };
-  if (styles?.dropShadow?.enabled) {
-    const s = styles.dropShadow;
-    const { dx, dy } = offset(s.angle, s.distance);
-    compositeOver(
-      out,
-      await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2, s.spread),
-      'normal',
-      s.opacity * layer.opacity,
-      clipAlpha,
-    );
+  for (const element of await layerStyleElements(layer, alpha, width, height))
+    compositeOver(out, element.raw ?? pixels, element.mode, element.alphaScale, clipAlpha);
+  return out;
+}
+
+/** 8-bit raw pixels as linear float RGBA (style pieces, previews). */
+function linearRgbaOfRaw(raw: Raw): Float32Array {
+  const rgba = new Float32Array(raw.width * raw.height * 4);
+  for (let at = 0; at < rgba.length; at += 4) {
+    for (let channel = 0; channel < 3; channel++)
+      rgba[at + channel] = srgbToLinear((raw.data[at + channel] ?? 0) / 255);
+    rgba[at + 3] = (raw.data[at + 3] ?? 0) / 255;
   }
-  if (styles?.outerGlow?.enabled) {
-    const s = styles.outerGlow;
-    compositeOver(
-      out,
-      await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2, s.spread),
-      'screen',
-      s.opacity * layer.opacity,
-      clipAlpha,
-    );
-  }
-  if (styles?.stroke?.enabled && styles.stroke.position !== 'inside') {
-    const s = styles.stroke;
-    const ring = await blurredSilhouette(alpha, width, height, s.color, 0, 0, 0, s.size);
-    for (let p = 0; p < width * height; p++)
-      if (s.position === 'outside')
-        ring.data[p * 4 + 3] = Math.max(0, ring.data[p * 4 + 3]! - alpha[p]!);
-    compositeOver(out, ring, 'normal', s.opacity * layer.opacity, clipAlpha);
-  }
-  // Layer pixels at fill opacity; styles above/below use full opacity.
-  compositeOver(out, pixels, 'normal', layer.opacity * (layer.fillOpacity ?? 1), clipAlpha);
-  if (styles?.colorOverlay?.enabled) {
-    const s = styles.colorOverlay;
-    const overlay = await blurredSilhouette(alpha, width, height, s.color, 0, 0, 0);
-    compositeOver(out, overlay, s.blendMode ?? 'normal', s.opacity * layer.opacity, clipAlpha);
-  }
-  if (styles?.gradientOverlay?.enabled) {
-    const s = styles.gradientOverlay;
-    const data = Buffer.alloc(width * height * 4);
-    const angle = (s.angle * Math.PI) / 180;
-    const extent = Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle)) || 1;
-    for (let y = 0; y < height; y++)
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4;
-        let t =
-          s.style === 'radial'
-            ? Math.hypot(x - width / 2, y - height / 2) / (Math.max(width, height) / 2)
-            : (x * Math.cos(angle) + y * Math.sin(angle)) / extent;
-        t = Math.max(0, Math.min(1, s.reverse ? 1 - t : t));
-        data[i] = clamp255(s.colorA.r + (s.colorB.r - s.colorA.r) * t);
-        data[i + 1] = clamp255(s.colorA.g + (s.colorB.g - s.colorA.g) * t);
-        data[i + 2] = clamp255(s.colorA.b + (s.colorB.b - s.colorA.b) * t);
-        data[i + 3] = alpha[y * width + x]!;
-      }
-    compositeOver(out, { data, width, height }, 'normal', s.opacity * layer.opacity, clipAlpha);
-  }
-  if (styles?.innerShadow?.enabled) {
-    const s = styles.innerShadow;
-    const { dx, dy } = offset(s.angle, s.distance);
-    const shadow = await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2);
-    for (let p = 0; p < width * height; p++)
-      shadow.data[p * 4 + 3] = Math.min(
-        alpha[p]!,
-        Math.max(0, alpha[p]! - shadow.data[p * 4 + 3]! + 0)
-          ? alpha[p]! - Math.min(alpha[p]!, shadow.data[p * 4 + 3]!)
-          : 0,
+  return rgba;
+}
+
+/**
+ * Composite linear float src over dst, honouring blend mode, alpha
+ * scale, clipping and mask. Alpha compositing is linear-light;
+ * blend maths runs in encoded float space through the same
+ * formulas as the preview (`blendPixelMode` float variant), so an
+ * in-range stack exports what the preview shows and HDR values
+ * extrapolate instead of clamping at white.
+ */
+function compositeFloatOver(
+  dst: Float32Array,
+  src: Float32Array,
+  mode: BlendMode,
+  alphaScale: number,
+  clipAlpha?: Float32Array,
+  maskAlpha?: Float32Array,
+): void {
+  for (let i = 0, p = 0; i < dst.length; i += 4, p++) {
+    let sa = Math.min(1, Math.max(0, src[i + 3] ?? 0)) * alphaScale;
+    if (clipAlpha) sa *= clipAlpha[p] ?? 0;
+    if (maskAlpha) sa *= maskAlpha[p] ?? 0;
+    if (mode === 'dissolve') {
+      // Deterministic hash dither so exports are reproducible.
+      const hash = ((p * 2654435761) >>> 0) / 4294967296;
+      sa = hash < sa ? 1 : 0;
+    }
+    if (sa <= 0) continue;
+    const da = dst[i + 3] ?? 0;
+    if (mode === 'clear') {
+      dst[i + 3] = da * (1 - sa);
+      continue;
+    }
+    if (mode === 'behind') {
+      const outA = da + sa * (1 - da);
+      if (outA <= 0) continue;
+      for (let c = 0; c < 3; c++)
+        dst[i + c] = ((dst[i + c] ?? 0) * da + (src[i + c] ?? 0) * sa * (1 - da)) / outA;
+      dst[i + 3] = outA;
+      continue;
+    }
+    const outA = sa + da * (1 - sa);
+    let blended: number[];
+    if (mode === 'normal' || mode === 'dissolve' || da <= 0) {
+      blended = [src[i] ?? 0, src[i + 1] ?? 0, src[i + 2] ?? 0];
+    } else {
+      const encoded = blendPixelMode(
+        mode,
+        [0, 1, 2].map((c) => linearToSrgbEncoded(dst[i + c] ?? 0) * 255),
+        [0, 1, 2].map((c) => linearToSrgbEncoded(src[i + c] ?? 0) * 255),
+        true,
       );
-    compositeOver(out, shadow, 'multiply', s.opacity * layer.opacity, clipAlpha);
-  }
-  if (styles?.innerGlow?.enabled) {
-    const s = styles.innerGlow;
-    const glow = await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2);
-    for (let p = 0; p < width * height; p++)
-      glow.data[p * 4 + 3] = Math.max(0, alpha[p]! - glow.data[p * 4 + 3]!);
-    compositeOver(out, glow, 'screen', s.opacity * layer.opacity, clipAlpha);
-  }
-  if (styles?.satin?.enabled) {
-    const s = styles.satin;
-    const { dx, dy } = offset(s.angle, s.distance);
-    const a1 = await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2);
-    const a2 = await blurredSilhouette(alpha, width, height, s.color, -dx, -dy, s.size / 2);
-    for (let p = 0; p < width * height; p++) {
-      const v = Math.abs(a1.data[p * 4 + 3]! - a2.data[p * 4 + 3]!);
-      a1.data[p * 4 + 3] = Math.min(alpha[p]!, s.invert ? 255 - v : v);
+      blended = encoded.map((value) => srgbToLinear(value / 255));
     }
-    compositeOver(out, a1, 'multiply', s.opacity * layer.opacity, clipAlpha);
+    for (let c = 0; c < 3; c++)
+      dst[i + c] = ((blended[c] ?? 0) * sa + (dst[i + c] ?? 0) * da * (1 - sa)) / outA;
+    dst[i + 3] = outA;
   }
-  if (styles?.bevel?.enabled) {
-    const s = styles.bevel;
-    const { dx, dy } = offset(s.angle, Math.max(1, s.size / 2));
-    const hi = await blurredSilhouette(
-      alpha,
-      width,
-      height,
-      { r: 255, g: 255, b: 255 },
-      dx,
-      dy,
-      s.size / 2,
-    );
-    const lo = await blurredSilhouette(
-      alpha,
-      width,
-      height,
-      { r: 0, g: 0, b: 0 },
-      -dx,
-      -dy,
-      s.size / 2,
-    );
-    for (let p = 0; p < width * height; p++) {
-      hi.data[p * 4 + 3] = Math.max(0, alpha[p]! - hi.data[p * 4 + 3]!);
-      lo.data[p * 4 + 3] = Math.max(0, alpha[p]! - lo.data[p * 4 + 3]!);
+}
+
+/** Enabled layer mask as per-pixel alpha multipliers; null if none. */
+async function maskAlphaOf(
+  layer: ImageLayer,
+  width: number,
+  height: number,
+): Promise<Float32Array | null> {
+  if (!layer.maskPngBase64 || layer.maskEnabled === false) return null;
+  const mask = await rawPng(layer.maskPngBase64);
+  const alpha = new Float32Array(width * height);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      alpha[y * width + x] =
+        x < mask.width && y < mask.height ? (mask.data[(y * mask.width + x) * 4] ?? 0) / 255 : 0;
+  return alpha;
+}
+
+/**
+ * A layer's float source pixels: its master (smart stack rendered
+ * exact-float) when it carries one, generated fill pixels for a
+ * fill layer, otherwise its preview linearised — smart stacks on
+ * 8-bit sources render exactly as the preview composite renders
+ * them. Mask, opacity, styles and blend apply in the compositor,
+ * never baked into the source.
+ */
+async function floatLayerSource(
+  layer: ImageLayer,
+  width: number,
+  height: number,
+): Promise<Float32Array> {
+  if (layer.kind !== 'fill') {
+    const masterRgba = smartFilteredMasterRgba(layer, width, height);
+    if (masterRgba) return masterRgba;
+    const master = masterPixels(layer);
+    if (master) {
+      if (master.width !== width || master.height !== height)
+        throw new Error(
+          `Layer float master is ${master.width}x${master.height} but the document is ` +
+            `${width}x${height} — refusing to composite a desynced layer.`,
+        );
+      return master.rgba;
     }
-    compositeOver(
-      out,
-      hi,
-      'screen',
-      s.highlightOpacity * layer.opacity * Math.min(1, s.depth),
-      clipAlpha,
-    );
-    compositeOver(
-      out,
-      lo,
-      'multiply',
-      s.shadowOpacity * layer.opacity * Math.min(1, s.depth),
-      clipAlpha,
-    );
   }
-  if (styles?.stroke?.enabled && styles.stroke.position === 'inside') {
-    const s = styles.stroke;
-    const inner = await blurredSilhouette(alpha, width, height, s.color, 0, 0, 0, 0);
-    const shrunk = await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2);
+  let pixels: Raw =
+    layer.kind === 'fill' && layer.fill
+      ? { data: fillPixels(layer, width, height), width, height }
+      : await rawPng(layer.pngBase64);
+  if (pixels.width !== width || pixels.height !== height)
+    return new Float32Array(width * height * 4);
+  for (const smartFilter of layer.smartFilters ?? []) {
+    if (!smartFilter.enabled) continue;
+    pixels = {
+      ...pixels,
+      data: applyFilterRaw(
+        pixels.data,
+        width,
+        height,
+        smartFilter.filter,
+        smartFilter.params,
+        null,
+        smartFilter.opacity,
+      ),
+    };
+  }
+  return linearRgbaOfRaw(pixels);
+}
+
+/**
+ * Float stack composite of record (merge/stamp, depth export): the
+ * same stack semantics as the preview composite — blend modes,
+ * masks, clipping, layer styles, fill opacity, adjustment and
+ * fill layers, smart-filter stacks — with layer sources taken
+ * from their float masters and alpha compositing in linear light,
+ * so HDR values survive the whole stack instead of only normal
+ * blend at full opacity.
+ */
+export async function compositeFloatLayers(
+  layers: ImageLayer[],
+  width: number,
+  height: number,
+): Promise<Float32Array> {
+  const out = new Float32Array(width * height * 4);
+  let clipBaseAlpha: Float32Array | undefined;
+  for (const layer of layers) {
+    if (!layer.visible) continue;
+    const clip = layer.clipped ? clipBaseAlpha : undefined;
+    const mask = await maskAlphaOf(layer, width, height);
+    if (layer.kind === 'adjustment' && layer.adjustment) {
+      for (let p = 0, i = 0; i < out.length; i += 4, p++) {
+        if (!out[i + 3]) continue;
+        let a = layer.opacity;
+        if (mask) a *= mask[p] ?? 0;
+        if (clip) a *= clip[p] ?? 0;
+        if (a <= 0) continue;
+        const encoded = [0, 1, 2].map((c) => linearToSrgbEncoded(out[i + c] ?? 0) * 255);
+        const adjusted = applyAdjustmentPixel(
+          layer.adjustment.type,
+          layer.adjustment.params,
+          encoded[0] ?? 0,
+          encoded[1] ?? 0,
+          encoded[2] ?? 0,
+          true,
+        );
+        for (let c = 0; c < 3; c++)
+          out[i + c] = srgbToLinear(((encoded[c] ?? 0) * (1 - a) + (adjusted[c] ?? 0) * a) / 255);
+      }
+      continue;
+    }
+    const source = await floatLayerSource(layer, width, height);
+    // Styles follow masked alpha, as in the preview composite.
+    const alpha = Buffer.alloc(width * height);
     for (let p = 0; p < width * height; p++)
-      inner.data[p * 4 + 3] = Math.max(0, alpha[p]! - shrunk.data[p * 4 + 3]!);
-    compositeOver(out, inner, 'normal', s.opacity * layer.opacity, clipAlpha);
+      alpha[p] = Math.round(
+        Math.min(1, Math.max(0, source[p * 4 + 3] ?? 0)) * (mask ? (mask[p] ?? 0) : 1) * 255,
+      );
+    const rendered = new Float32Array(width * height * 4);
+    for (const element of await layerStyleElements(layer, alpha, width, height))
+      compositeFloatOver(
+        rendered,
+        element.raw ? linearRgbaOfRaw(element.raw) : source,
+        element.mode,
+        element.alphaScale,
+        clip,
+        element.raw ? undefined : (mask ?? undefined),
+      );
+    compositeFloatOver(out, rendered, layer.blendMode, 1);
+    if (!layer.clipped) {
+      // Nearest unclipped layer becomes the clipping base above it.
+      clipBaseAlpha = new Float32Array(width * height);
+      for (let p = 0; p < width * height; p++)
+        clipBaseAlpha[p] =
+          Math.min(1, Math.max(0, source[p * 4 + 3] ?? 0)) * (mask ? (mask[p] ?? 0) : 1);
+    }
   }
   return out;
 }

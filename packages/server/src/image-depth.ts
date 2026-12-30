@@ -16,9 +16,11 @@
  * filters and retouch run the same kernels on the encoded float
  * pixels, unclamped, so a blurred or cloned HDR highlight keeps its
  * exact value instead of the clamped preview's. Smart-filter stacks
- * render the same way at composite time (image-core
- * `layersWithSmartFiltersRendered`): the float compositor and the
- * preview composite both filter the master, never the preview cache.
+ * render the same way at composite time: the float compositor
+ * (image-core `compositeFloatLayers`, full stack semantics — blend
+ * modes, masks, clipping, styles, fill opacity, adjustment/fill
+ * layers) and the preview composite both filter the master, never
+ * the preview cache.
  */
 import { deflateSync } from 'node:zlib';
 import sharp from 'sharp';
@@ -393,11 +395,12 @@ export interface CompositeLayer extends FloatMasterLayer {
 
 /**
  * Composite visible layers bottom-up in linear float (normal blend,
- * opacity, unassociated alpha). A layer's float master is its source
- * of truth; layers without one contribute their preview linearised
- * from sRGB, so nothing visible silently vanishes. Smart-filter
- * stacks render into the layer source before this composite
- * (`layersWithSmartFiltersRendered`), exact-float on a master.
+ * opacity, unassociated alpha) — the single-source primitive behind
+ * bit-depth conversion, where mask/styles/blend stay on the layer
+ * and must not bake in. A layer's float master is its source of
+ * truth; layers without one contribute their preview linearised
+ * from sRGB. The full stack composite of record is image-core
+ * `compositeFloatLayers`.
  */
 async function layerFloatRgba(
   layer: CompositeLayer,

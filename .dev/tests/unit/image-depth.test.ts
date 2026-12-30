@@ -388,3 +388,259 @@ describe('float pixel tools (PLAN 27)', () => {
     expect(exported?.rgba[5]).toBeCloseTo(2, 6);
   });
 });
+
+describe('float compositor stack semantics (PLAN 27)', () => {
+  async function solidPng(r: number, g: number, b: number, a = 255): Promise<string> {
+    const data = Buffer.from([r, g, b, a, r, g, b, a, r, g, b, a]);
+    return (
+      await sharp(data, { raw: { width: 3, height: 1, channels: 4 } })
+        .png()
+        .toBuffer()
+    ).toString('base64');
+  }
+  async function maskPng(values: number[]): Promise<string> {
+    const data = Buffer.alloc(values.length * 4);
+    values.forEach((v, p) => {
+      data[p * 4] = data[p * 4 + 1] = data[p * 4 + 2] = v;
+      data[p * 4 + 3] = 255;
+    });
+    return (
+      await sharp(data, { raw: { width: values.length, height: 1, channels: 4 } })
+        .png()
+        .toBuffer()
+    ).toString('base64');
+  }
+  const exportedRgba = async (doc: Awaited<ReturnType<typeof hdrDoc>>) =>
+    floatTiffPixels(await exportImage(doc, 'tiff'))?.rgba;
+
+  test('blend modes run encoded-float unclamped over HDR', async () => {
+    const doc = await hdrDoc();
+    const encodedHdr = linearToSrgbEncoded(4) * 255;
+    doc.layers[1] = {
+      ...doc.layers[1]!,
+      pngBase64: await solidPng(128, 128, 128),
+      blendMode: 'multiply',
+    };
+    const multiplied = await exportedRgba(doc);
+    // Multiply scales the highlight by the source's encoded value,
+    // far above multiplying the clamped preview (which caps at 128).
+    expect(multiplied?.[0]).toBeCloseTo(srgbToLinear((encodedHdr * 128) / 255 / 255), 5);
+    expect(multiplied?.[0]).toBeGreaterThan(0.75);
+    // Linear dodge adds past white instead of clamping to it.
+    doc.layers[1] = {
+      ...doc.layers[1]!,
+      pngBase64: await solidPng(255, 255, 255),
+      blendMode: 'linear-dodge',
+    };
+    const dodged = await exportedRgba(doc);
+    expect(dodged?.[8]).toBeCloseTo(srgbToLinear(2), 5);
+    expect(dodged?.[8]).toBeGreaterThan(4);
+    // Subtract goes below black; screen by black is the identity.
+    doc.layers[1] = { ...doc.layers[1]!, blendMode: 'subtract' };
+    expect((await exportedRgba(doc))?.[8]).toBeCloseTo(0, 6);
+    doc.layers[1] = { ...doc.layers[1]!, pngBase64: await solidPng(0, 0, 0), blendMode: 'screen' };
+    expect((await exportedRgba(doc))?.[0]).toBeCloseTo(4, 6);
+    // Every blend mode stays finite over HDR, HSL modes included.
+    for (const blendMode of [
+      'dissolve',
+      'darken',
+      'color-burn',
+      'linear-burn',
+      'darker-color',
+      'lighten',
+      'color-dodge',
+      'lighter-color',
+      'overlay',
+      'soft-light',
+      'hard-light',
+      'vivid-light',
+      'linear-light',
+      'pin-light',
+      'hard-mix',
+      'difference',
+      'exclusion',
+      'divide',
+      'hue',
+      'saturation',
+      'color',
+      'luminosity',
+      'behind',
+      'clear',
+    ] as const) {
+      doc.layers[1] = { ...doc.layers[1]!, pngBase64: await solidPng(200, 40, 90), blendMode };
+      const rgba = await exportedRgba(doc);
+      expect([...(rgba ?? [])].every(Number.isFinite)).toBe(true);
+    }
+  });
+
+  test('mask, fill opacity and styles composite in float', async () => {
+    const doc = await hdrDoc();
+    doc.layers[1] = {
+      ...doc.layers[1]!,
+      pngBase64: await solidPng(255, 0, 0),
+      maskPngBase64: await maskPng([0, 128, 255]),
+      maskEnabled: true,
+    };
+    const masked = await exportedRgba(doc);
+    expect(masked?.[0]).toBeCloseTo(4, 6);
+    expect(masked?.[4]).toBeCloseTo(128 / 255, 5);
+    expect(masked?.[5]).toBeCloseTo(2 * (127 / 255), 5);
+    expect(masked?.[8]).toBeCloseTo(1, 6);
+    expect(masked?.[9]).toBeCloseTo(0, 6);
+    // A disabled mask reveals the whole layer again.
+    doc.layers[1] = { ...doc.layers[1]!, maskEnabled: false };
+    expect((await exportedRgba(doc))?.[0]).toBeCloseTo(1, 6);
+
+    // Fill opacity 0 drops the HDR pixels, the colour overlay stays.
+    const styled = await hdrDoc();
+    styled.layers = [
+      {
+        ...styled.layers[0]!,
+        fillOpacity: 0,
+        styles: {
+          colorOverlay: { enabled: true, color: { r: 0, g: 0, b: 255 }, opacity: 1 },
+        },
+      },
+    ];
+    const overlaid = await exportedRgba(styled);
+    expect(overlaid?.[0]).toBeCloseTo(0, 6);
+    expect(overlaid?.[2]).toBeCloseTo(1, 6);
+    expect(overlaid?.[3]).toBeCloseTo(1, 6);
+
+    // Drop shadow renders from the masked alpha beside the HDR pixel.
+    const shadowDoc = await importImage(
+      'shadow.tiff',
+      floatTiff(3, 1, new Float32Array([4, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0])),
+    );
+    shadowDoc.layers = [
+      {
+        ...shadowDoc.layers[0]!,
+        styles: {
+          dropShadow: {
+            enabled: true,
+            color: { r: 0, g: 0, b: 0 },
+            opacity: 1,
+            angle: 90,
+            distance: 1,
+            size: 0,
+          },
+        },
+      },
+    ];
+    const shadowed = await exportedRgba(shadowDoc);
+    expect(shadowed?.[0]).toBeCloseTo(4, 6);
+    expect(shadowed?.[7]).toBeCloseTo(1, 6);
+    expect(shadowed?.[11]).toBeCloseTo(0, 6);
+  });
+
+  test('clipping, fill and adjustment layers composite in float', async () => {
+    const doc = await importImage(
+      'clip.tiff',
+      floatTiff(3, 1, new Float32Array([4, 0, 0, 1, 0, 2, 0, 0, 0, 0, 1, 1])),
+    );
+    doc.layers[1] = {
+      ...doc.layers[1]!,
+      pngBase64: await solidPng(0, 255, 0),
+      clipped: true,
+    };
+    const clipped = await exportedRgba(doc);
+    expect(clipped?.[1]).toBeCloseTo(1, 6);
+    // The transparent base pixel clips the green layer away entirely.
+    expect(clipped?.[7]).toBeCloseTo(0, 6);
+    expect(clipped?.[9]).toBeCloseTo(1, 6);
+
+    // A fill layer generates its pixels in the float composite and
+    // blends with them (multiply by green keeps green, kills red).
+    const filled = await hdrDoc();
+    filled.layers[1] = {
+      ...filled.layers[1]!,
+      kind: 'fill',
+      fill: { type: 'solid', color: { r: 0, g: 255, b: 0 } },
+      blendMode: 'multiply',
+    };
+    const fillRgba = await exportedRgba(filled);
+    expect(fillRgba?.[0]).toBeCloseTo(0, 6);
+    expect(fillRgba?.[1]).toBeCloseTo(0.5, 5);
+    expect(fillRgba?.[5]).toBeCloseTo(2, 5);
+
+    // Adjustment layers transform the HDR composite unclamped:
+    // exposure +1 doubles the encoded highlight past white, invert
+    // takes it below black.
+    const adjusted = await hdrDoc();
+    const encodedHdr = linearToSrgbEncoded(4) * 255;
+    adjusted.layers[1] = {
+      ...adjusted.layers[1]!,
+      kind: 'adjustment',
+      adjustment: { type: 'exposure', params: { exposure: 1 } },
+    };
+    const exposed = await exportedRgba(adjusted);
+    expect(exposed?.[0]).toBeCloseTo(srgbToLinear((encodedHdr * 2) / 255), 5);
+    expect(exposed?.[0]).toBeGreaterThan(4);
+    adjusted.layers[1] = {
+      ...adjusted.layers[1]!,
+      adjustment: { type: 'invert', params: {} },
+    };
+    expect((await exportedRgba(adjusted))?.[0]).toBeCloseTo(
+      srgbToLinear((255 - encodedHdr) / 255),
+      5,
+    );
+    expect((await exportedRgba(adjusted))?.[0]).toBeLessThan(0);
+  });
+
+  test('merge bakes the float stack; in-range export matches preview', async () => {
+    const doc = await hdrDoc();
+    doc.layers[1] = {
+      ...doc.layers[1]!,
+      pngBase64: await solidPng(128, 255, 128),
+      blendMode: 'multiply',
+      maskPngBase64: await maskPng([255, 128, 0]),
+      maskEnabled: true,
+    };
+    const exported = await exportedRgba(doc);
+    const merged = await mergeLayers(doc, doc.layers, 'Merged');
+    const mergedRgba = masterPixels(merged)?.rgba;
+    for (let at = 0; at < 12; at++) expect(mergedRgba?.[at]).toBeCloseTo(exported?.[at] ?? 0, 6);
+    expect(mergedRgba?.[8]).toBeCloseTo(1, 6);
+
+    // In-range stack: float export encoded back lands on the preview
+    // composite (linear alpha mixing aside, within a few counts).
+    const inRange = await importImage(
+      'in-range.tiff',
+      floatTiff(
+        3,
+        1,
+        new Float32Array([
+          srgbToLinear(180 / 255),
+          srgbToLinear(170 / 255),
+          srgbToLinear(160 / 255),
+          1,
+          srgbToLinear(180 / 255),
+          srgbToLinear(170 / 255),
+          srgbToLinear(160 / 255),
+          1,
+          srgbToLinear(180 / 255),
+          srgbToLinear(170 / 255),
+          srgbToLinear(160 / 255),
+          1,
+        ]),
+      ),
+    );
+    inRange.layers[1] = {
+      ...inRange.layers[1]!,
+      pngBase64: await solidPng(120, 130, 140),
+      blendMode: 'overlay',
+      opacity: 0.7,
+      maskPngBase64: await maskPng([200, 200, 200]),
+      maskEnabled: true,
+    };
+    const floatRgba = await exportedRgba(inRange);
+    const preview = await sharp(await exportPng(inRange))
+      .ensureAlpha()
+      .raw()
+      .toBuffer();
+    for (let channel = 0; channel < 3; channel++) {
+      const encoded = linearToSrgbEncoded(floatRgba?.[channel] ?? 0) * 255;
+      expect(Math.abs(encoded - (preview[channel] ?? 0))).toBeLessThanOrEqual(4);
+    }
+  });
+});

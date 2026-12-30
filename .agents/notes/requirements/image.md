@@ -58,7 +58,15 @@ processing on the server.
   rasterise bake the stack exact-float, and the preview composite
   clamps the float-filtered master rather than filtering the clamped
   preview cache; disabled entries and per-filter opacity blend in
-  encoded float space. TIFF export is float at 32-bit and 16-bit
+  encoded float space. The float compositor carries the full stack
+  semantics of the preview composite — blend modes (encoded-float
+  formulas, unclamped, so linear dodge adds past white and multiply
+  scales a highlight; HSL modes clamp into the display cube),
+  masks, clipping, layer styles in the same paint order, fill
+  opacity, adjustment layers (encoded-float, unclamped) and fill
+  layers — with alpha compositing in linear light, so an in-range
+  stack exports what the preview shows and HDR values survive every
+  layer kind. TIFF export is float at 32-bit and 16-bit
   integer at 16-bit, PNG export is 16-bit at either depth, and
   bit-depth conversion clamps/drops/gains masters per layer.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and
