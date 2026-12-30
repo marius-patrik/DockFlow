@@ -21,7 +21,12 @@ import type {
   CollaborationClientMessage,
   CollaborationServerMessage,
 } from '../document/collaboration-transport';
-import { endpointWsUrl } from '../remote-servers/active-endpoint';
+import {
+  endpointCredentials,
+  endpointUrl,
+  endpointWsUrl,
+} from '../remote-servers/active-endpoint';
+import { collaborationWsUrl } from './collaboration-ws-url';
 
 export interface DocumentCollaborationConnection {
   sendPresence(caret: number, selectionFrom: number, selectionTo: number, region?: string): void;
@@ -41,6 +46,10 @@ export interface ConnectDocumentCollaborationOptions {
   onStatus?: (status: 'connecting' | 'live' | 'offline') => void;
   /** Injectable for tests. */
   socketFactory?: (url: string) => WebSocket;
+  /** Injectable for tests: sticky owner lookup (database.md §22). */
+  routeFetcher?: (
+    documentId: string,
+  ) => Promise<{ isLocal: boolean; ownerUrl: string } | null>;
 }
 
 export function connectDocumentCollaboration(
@@ -60,12 +69,47 @@ export function connectDocumentCollaboration(
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
   };
 
+  let connectGeneration = 0;
   const connect = () => {
     if (closed) return;
     options.onStatus?.(attempt === 0 ? 'connecting' : 'offline');
-    const url = endpointWsUrl(
+    const generation = ++connectGeneration;
+    const localUrl = endpointWsUrl(
       `/api/document/collaboration/ws?documentId=${encodeURIComponent(options.documentId)}`,
     );
+    // Sticky owner preflight (database.md §22): ask the active
+    // instance who owns this document, then open the room websocket
+    // on the owner so presence/ops never split across instances.
+    // A failed lookup connects locally; a non-owner server refuses
+    // by name and the reconnect re-runs the lookup.
+    void (async () => {
+      let route: { isLocal: boolean; ownerUrl: string } | null = null;
+      try {
+        route = options.routeFetcher
+          ? await options.routeFetcher(options.documentId)
+          : await fetch(
+              endpointUrl(
+                `/api/document/collaboration/route?documentId=${encodeURIComponent(options.documentId)}`,
+              ),
+              { credentials: endpointCredentials() },
+            ).then(async (response) =>
+              response.ok
+                ? ((await response.json()) as { isLocal: boolean; ownerUrl: string })
+                : null,
+            );
+      } catch (error) {
+        ignoreCaughtError(
+          'collaboration route lookup',
+          error,
+          'connecting to the active endpoint; a non-owner refuses and reconnect re-routes',
+        );
+      }
+      if (closed || generation !== connectGeneration) return;
+      openSocket(collaborationWsUrl(options.documentId, route, localUrl));
+    })();
+  };
+
+  const openSocket = (url: string) => {
     socket = options.socketFactory ? options.socketFactory(url) : new WebSocket(url);
     socket.onopen = () => {
       attempt = 0;
@@ -148,6 +192,7 @@ export function connectDocumentCollaboration(
     },
     close() {
       closed = true;
+      connectGeneration += 1;
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       if (reconnectTimer) clearTimeout(reconnectTimer);
       socket?.close();

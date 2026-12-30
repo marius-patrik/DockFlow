@@ -10,6 +10,7 @@ import { handleAgentRequest } from './agent';
 import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
+import { resolveCollabRoute } from './collab-routing/resolve-collab-route';
 import { corsGate, withCorsHeaders } from './cors';
 import { assertRlsEnforcement } from './database/assert-rls-enforcement';
 import { startExportScheduleRunner } from './database/export-schedules/export-schedule-runner';
@@ -67,6 +68,10 @@ getAuth();
 // enforce refuses startup unless the app pool is the non-owner
 // NOBYPASSRLS app role; warn logs the bypass reasons and serves.
 await assertRlsEnforcement();
+// Multi-instance collaboration routing config (database.md §22):
+// malformed DOCKFLOW_COLLAB_INSTANCES refuses startup, never a
+// silently split document room.
+resolveCollabRoute('startup-check', process.env);
 for (const warning of serverConfig.warnings) console.warn(`[dockflow] ${warning}`);
 const ROOT = process.cwd();
 const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist', '.venv-litellm']);
@@ -224,11 +229,31 @@ const server = Bun.serve<SocketData>({
       return cors(capped instanceof Response ? capped : await getAuth().handler(capped));
     }
 
+    if (url.pathname === '/api/document/collaboration/route') {
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      if (!session) return cors(new Response('Sign in required', { status: 401 }));
+      const documentId = url.searchParams.get('documentId')?.trim();
+      if (!documentId) return cors(new Response('documentId required', { status: 400 }));
+      return cors(Response.json(resolveCollabRoute(documentId, process.env)));
+    }
+
     if (url.pathname === '/api/document/collaboration/ws') {
       const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) return cors(new Response('Sign in required', { status: 401 }));
       const documentId = url.searchParams.get('documentId')?.trim();
       if (!documentId) return cors(new Response('documentId required', { status: 400 }));
+      // Sticky owner only (database.md §22): a non-owner instance
+      // refuses the room and names the owner, so presence/ops for one
+      // document never split across instances.
+      const route = resolveCollabRoute(documentId, process.env);
+      if (!route.isLocal) {
+        return cors(
+          Response.json(
+            { error: 'document owned by another instance', ...route },
+            { status: 409 },
+          ),
+        );
+      }
       const upgraded = bunServer.upgrade(request, {
         data: collaborationSocketData(
           documentId,
