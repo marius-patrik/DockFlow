@@ -211,7 +211,15 @@
       "editor.action.autoFix": "alt+shift+.",
       "toggleSuggestionFocus": "mod+alt+space",
       "actions.findWithSelection": "mod+e",
-      "togglePeekWidgetFocus": "mod+k f2"
+      "togglePeekWidgetFocus": "mod+k f2",
+      "tab": "tab",
+      "outdent": "shift+tab",
+      "cancelSelection": "escape",
+      "removeSecondaryCursors": "shift+escape",
+      "acceptSelectedSuggestion": "enter",
+      "acceptAlternativeSelectedSuggestion": "shift+enter",
+      "cursorLineStartSelect": "mod+shift+a",
+      "editor.action.quickCommand": "f1"
     },
     "keybindings.whenClauses": {
       "editor.action.insertLineAfter": "editorTextFocus",
@@ -308,7 +316,15 @@
       "editor.action.autoFix": "editorTextFocus",
       "toggleSuggestionFocus": "editorTextFocus",
       "actions.findWithSelection": "editorTextFocus",
-      "togglePeekWidgetFocus": "editorTextFocus"
+      "togglePeekWidgetFocus": "editorTextFocus",
+      "tab": "editorTextFocus",
+      "outdent": "editorTextFocus",
+      "cancelSelection": "editorTextFocus",
+      "removeSecondaryCursors": "editorTextFocus",
+      "acceptSelectedSuggestion": "editorTextFocus",
+      "acceptAlternativeSelectedSuggestion": "editorTextFocus",
+      "cursorLineStartSelect": "editorTextFocus",
+      "editor.action.quickCommand": "editorTextFocus"
     }
   }
 }

@@ -53,16 +53,14 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   // listing it here too would double-register the command id.
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
-  ['cursorWordPartLeft', 'Move cursor word part left'],
-  ['cursorWordPartRight', 'Move cursor word part right'],
-  ['cursorWordPartLeftSelect', 'Select word part left'],
-  ['cursorWordPartRightSelect', 'Select word part right'],
-  ['deleteWordPartRight', 'Delete word part right'],
-  ['editor.action.organizeImports', 'Organize imports'],
-  ['editor.action.autoFix', 'Auto fix'],
-  ['toggleSuggestionFocus', 'Toggle suggestion focus'],
-  ['actions.findWithSelection', 'Find with selection'],
-  ['togglePeekWidgetFocus', 'Toggle peek widget focus'],
+  ['tab', 'Tab'],
+  ['outdent', 'Outdent'],
+  ['cancelSelection', 'Cancel selection'],
+  ['removeSecondaryCursors', 'Remove secondary cursors'],
+  ['acceptSelectedSuggestion', 'Accept selected suggestion'],
+  ['acceptAlternativeSelectedSuggestion', 'Accept alternative selected suggestion'],
+  ['cursorLineStartSelect', 'Select to line start'],
+  ['editor.action.quickCommand', 'Editor command palette'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();

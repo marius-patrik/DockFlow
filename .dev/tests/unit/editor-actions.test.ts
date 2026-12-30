@@ -42,19 +42,21 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(33);
+    expect(ids.length).toBe(31);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco ids: editor.action.* plus core command ids
-      // (cursorWordPart*, deleteWordPartRight, toggleSuggestionFocus,
-      // togglePeekWidgetFocus) and actions.find / actions.findWithSelection.
+      // Monaco ids: editor.action.* plus core command ids (tab, outdent,
+      // cancelSelection, removeSecondaryCursors, accept*Suggestion,
+      // cursorLineStartSelect) and actions.find.
       expect(
-      id.startsWith('editor.action.') ||
-        id.startsWith('actions.') ||
-        id.startsWith('cursorWordPart') ||
-        id === 'deleteWordPartRight' ||
-        id === 'toggleSuggestionFocus' ||
-        id === 'togglePeekWidgetFocus',
-    ).toBe(true);
+    id.startsWith('editor.action.') ||
+          id === 'actions.find' ||
+          id === 'tab' ||
+          id === 'outdent' ||
+          id === 'cancelSelection' ||
+          id === 'removeSecondaryCursors' ||
+          id === 'acceptSelectedSuggestion' ||
+          id === 'acceptAlternativeSelectedSuggestion' ||
+          id === 'cursorLineStartSelect',).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }
     expect(ids).toContain('editor.action.formatDocument');

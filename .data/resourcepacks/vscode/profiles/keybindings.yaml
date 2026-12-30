@@ -316,3 +316,22 @@ settings:
     toggleSuggestionFocus: editorTextFocus
     actions.findWithSelection: editorTextFocus
     togglePeekWidgetFocus: editorTextFocus
+
+    tab: tab
+    outdent: shift+tab
+    cancelSelection: escape
+    removeSecondaryCursors: shift+escape
+    acceptSelectedSuggestion: enter
+    acceptAlternativeSelectedSuggestion: shift+enter
+    cursorLineStartSelect: mod+shift+a
+    editor.action.quickCommand: f1
+  keybindings.whenClauses:
+    tab: editorTextFocus
+    outdent: editorTextFocus
+    cancelSelection: editorTextFocus
+    removeSecondaryCursors: editorTextFocus
+    acceptSelectedSuggestion: editorTextFocus
+    acceptAlternativeSelectedSuggestion: editorTextFocus
+    cursorLineStartSelect: editorTextFocus
+    editor.action.quickCommand: editorTextFocus
+
