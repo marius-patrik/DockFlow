@@ -5,6 +5,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { normalizeDocument, type VectorDocument } from '@/lib/illustrator/model';
+import { loadVectorPreferences } from '@/lib/illustrator/preferences';
 import {
   convertColorMode,
   defaultPrintSettings,
@@ -115,6 +116,7 @@ export function PrepressPanel({
         const result = await client.illustrator.exportAi.mutate({
           document,
           template: format === 'ait',
+          pdfCompatible: loadVectorPreferences().fileHandling.pdfCompatibility,
         });
         downloadBase64(result.filename, result.base64, 'application/pdf');
       } else if (format === 'eps') {
