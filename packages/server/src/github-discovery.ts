@@ -537,8 +537,8 @@ export const githubDiscoveryProcedures = {
         const bytes = await readSocialPreviewImageBytes(response.body);
         // Never trust the response MIME type: only a sniffed PNG/JPEG/GIF
         // is served back, labelled with its canonical content type.
-        const format = sniffSocialPreviewFormat(bytes);
-        if (bytes)
+        const format = bytes ? sniffSocialPreviewFormat(bytes) : null;
+        if (bytes && format)
           image = {
             contentType: socialPreviewContentType(format),
             dataBase64: Buffer.from(bytes).toString('base64'),
