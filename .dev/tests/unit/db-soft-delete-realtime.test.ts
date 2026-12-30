@@ -226,11 +226,15 @@ describe('node trash (§11)', () => {
 describe('outbox catch-up (§22)', () => {
   test('catch-up pages by id cursor and reports the next cursor', async () => {
     const capture: ChainCapture = {};
-    const db = { select: () => chain([{ id: 11 }, { id: 12 }], capture) };
+    const fakeDb = (rows: unknown[]) => {
+      const tx = { select: () => chain(rows, capture), execute: async () => ({ rows: [] }) };
+      return { ...tx, transaction: async (run: (txArg: typeof tx) => Promise<unknown>) => run(tx) };
+    };
+    const db = fakeDb([{ id: 11 }, { id: 12 }]);
     const page = await listOutboxAfter(db as never, { afterId: 10, limit: 2, userId: 'u1' });
     expect(page.events.map((event) => event.id)).toEqual([11, 12]);
     expect(page.nextCursor).toBe(12);
-    const short = { select: () => chain([{ id: 13 }]) };
+    const short = fakeDb([{ id: 13 }]);
     const shortPage = await listOutboxAfter(short as never, { afterId: 12, limit: 2 });
     expect(shortPage.nextCursor).toBeNull();
     await expect(listOutboxAfter(db as never, { afterId: -1 })).rejects.toThrow('outbox-relay:');

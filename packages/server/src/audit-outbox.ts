@@ -2,6 +2,7 @@ import { auditEvents, outboxEvents } from '@dockflow/client/db/audit-schema';
 import { sql } from 'drizzle-orm';
 import { notifyPayload } from './notify-payload';
 import type { requireDb } from './procedure';
+import { setRlsContext } from './workspace-rls';
 
 /**
  * Same-transaction audit + outbox writer (DB slice 3, issue #296).
@@ -12,6 +13,15 @@ import type { requireDb } from './procedure';
  * under the 8,000-byte NOTIFY limit. Fail-closed: empty action/topic or
  * unknown actor type throws before any insert, and secret-shaped
  * metadata/payload keys are redacted before they can reach storage.
+ *
+ * RLS context (database.md §15): the writer stamps the transaction
+ * with the context its rows need under the audit/outbox
+ * member-or-system policies (`db/audit-outbox-rls-sql.ts`) — the
+ * named user (plus workspace pin) for user/token actors, the
+ * audited system path for system actors and identity-less rows.
+ * Callers pass the verified actor identity; a user/token row naming
+ * a workspace the user is not a member of is refused by WITH CHECK
+ * under a non-owner role, by design.
  */
 
 export type AuditActorType = 'user' | 'token' | 'system';
@@ -62,6 +72,11 @@ export async function writeAuditAndOutbox(
   }
   if (!input.action.trim()) throw new Error('audit-outbox: action must not be empty');
   if (!input.topic.trim()) throw new Error('audit-outbox: topic must not be empty');
+  await setRlsContext(tx, {
+    userId: input.userId ?? null,
+    workspaceId: input.workspaceId ?? null,
+    systemActor: input.actorType === 'system' || !input.userId,
+  });
   await tx.insert(auditEvents).values({
     userId: input.userId ?? null,
     workspaceId: input.workspaceId ?? null,

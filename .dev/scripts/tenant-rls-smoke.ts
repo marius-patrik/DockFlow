@@ -16,12 +16,22 @@
  * unset principal fail-closed, `app.workspace_id` pinning to one
  * workspace (shard key), and the owner connection still bypassing
  * (expand phase: ENABLE without FORCE until the host role flip).
+ *
+ * Audit/outbox (migration 0030) ride the same suite: member rows,
+ * self rows and system rows (null user/workspace) each admit only
+ * their path — system rows and the relay claim/complete updates
+ * only under `app.system_actor = 'on'`, the delivery ledger scopes
+ * through its parent event, unset principal fail-closed.
  */
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
 import { Pool, type PoolClient } from 'pg';
+import {
+  AUDIT_OUTBOX_RLS_SQL,
+  AUDIT_OUTBOX_RLS_TABLES,
+} from '../../packages/server/src/db/audit-outbox-rls-sql';
 import { RLS_HELPERS_SQL } from '../../packages/server/src/db/rls-helpers';
 import { TENANT_RLS_SQL, TENANT_RLS_TABLES } from '../../packages/server/src/db/tenant-rls-sql';
 import { WORKSPACE_CONTRACT_TABLES } from '../../packages/server/src/db/workspace-backfill-sql';
@@ -86,11 +96,23 @@ try {
       ({ table, ownerColumn }) =>
         `create table ${table} (id serial primary key, ${ownerColumn} text not null, workspace_id uuid not null);`,
     ).join('\n')}
+    create table audit_events (
+      id bigint generated always as identity primary key,
+      user_id text, workspace_id uuid, actor_type text not null, action text not null);
+    create table outbox_events (
+      id bigint generated always as identity primary key,
+      user_id text, workspace_id uuid, topic text not null,
+      status text not null default 'pending', claimed_by text);
+    create table outbox_deliveries (
+      event_id bigint not null references outbox_events(id) on delete cascade,
+      consumer text not null, primary key (event_id, consumer));
   `);
   await pool.query(RLS_HELPERS_SQL);
   await pool.query(TENANT_RLS_SQL);
+  await pool.query(AUDIT_OUTBOX_RLS_SQL);
   // Replay-safe: the same DDL converges a second time (db:push path).
   await pool.query(TENANT_RLS_SQL);
+  await pool.query(AUDIT_OUTBOX_RLS_SQL);
 
   const catalog = await pool.query<{
     relname: string;
@@ -131,7 +153,7 @@ try {
   }
   await pool.query(`create role ${role} nologin nosuperuser nobypassrls`);
   await pool.query(
-    `grant select, insert, update, delete on ${TENANT_RLS_TABLES.join(', ')} to ${role}`,
+    `grant select, insert, update, delete on ${[...TENANT_RLS_TABLES, ...AUDIT_OUTBOX_RLS_TABLES].join(', ')} to ${role}`,
   );
   await pool.query(`grant usage, select on all sequences in schema public to ${role}`);
 
@@ -139,6 +161,7 @@ try {
     principal: string | null,
     workspace: string | null,
     run: (client: PoolClient) => Promise<T>,
+    systemActor = false,
   ): Promise<T> {
     const client = await db.connect();
     try {
@@ -147,6 +170,7 @@ try {
       if (principal) await client.query("select set_config('app.user_id', $1, true)", [principal]);
       if (workspace)
         await client.query("select set_config('app.workspace_id', $1, true)", [workspace]);
+      if (systemActor) await client.query("select set_config('app.system_actor', 'on', true)");
       const result = await run(client);
       await client.query('commit');
       return result;
@@ -225,6 +249,116 @@ try {
     return rows.rows[0]?.workspace_id;
   });
   check('member insert into own workspace succeeds', ownInsert === wsA);
+
+  // --- audit/outbox member-or-system policies (migration 0030) ---
+  const auditCatalog = await pool.query<{
+    relname: string;
+    rls: boolean;
+    forced: boolean;
+    policies: string;
+  }>(
+    `select c.relname, c.relrowsecurity as rls, c.relforcerowsecurity as forced,
+            (select count(*) from pg_policy p where p.polrelid = c.oid)::text as policies
+       from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relname = any($1)`,
+    [AUDIT_OUTBOX_RLS_TABLES],
+  );
+  check(
+    'audit/outbox/deliveries ENABLE RLS with one policy, FORCE off (expand)',
+    auditCatalog.rows.length === 3 &&
+      auditCatalog.rows.every((r) => r.rls && !r.forced && r.policies === '1'),
+    `${auditCatalog.rows.length} tables`,
+  );
+  await pool.query(
+    `insert into audit_events (user_id, workspace_id, actor_type, action) values
+       ($1, $2, 'user', 'a.ws'), ($3, $4, 'user', 'b.ws'),
+       ($1, null, 'user', 'a.self'), (null, null, 'system', 'sys.boot')`,
+    [userA, wsA, userB, wsB],
+  );
+  const seeded = await pool.query<{ id: string; topic: string }>(
+    `insert into outbox_events (user_id, workspace_id, topic) values
+       ($1, $2, 'a.ws'), ($3, $4, 'b.ws'), (null, null, 'sys.ping')
+     returning id::text as id, topic`,
+    [userA, wsA, userB, wsB],
+  );
+  const eventA = seeded.rows.find((r) => r.topic === 'a.ws')?.id;
+  const eventB = seeded.rows.find((r) => r.topic === 'b.ws')?.id;
+  const eventSys = seeded.rows.find((r) => r.topic === 'sys.ping')?.id;
+  await pool.query('insert into outbox_deliveries values ($1, $2), ($3, $2)', [
+    eventA,
+    'smoke-consumer',
+    eventB,
+  ]);
+
+  const aAudit = await asPrincipal(userA, null, async (client) => {
+    const rows = await client.query('select action from audit_events order by action');
+    return rows.rows.map((r) => r.action);
+  });
+  check(
+    'A sees own workspace + self audit rows, never B or system rows',
+    JSON.stringify(aAudit) === JSON.stringify(['a.self', 'a.ws']),
+    aAudit.join(','),
+  );
+  const unsetAudit = await asPrincipal(null, null, async (client) => {
+    const audit = await client.query('select id from audit_events');
+    const outbox = await client.query('select id from outbox_events');
+    return [audit.rowCount, outbox.rowCount];
+  });
+  check(
+    'unset principal sees zero audit/outbox rows (fail closed)',
+    unsetAudit.every((n) => n === 0),
+  );
+  const systemView = await asPrincipal(
+    null,
+    null,
+    async (client) => {
+      const audit = await client.query('select action from audit_events');
+      const claimed = await client.query(
+        "update outbox_events set status = 'claimed', claimed_by = 'smoke' where id = $1 returning id",
+        [eventSys],
+      );
+      const ledger = await client.query('select event_id from outbox_deliveries');
+      return [audit.rowCount, claimed.rowCount, ledger.rowCount];
+    },
+    true,
+  );
+  check(
+    'system path sees all audit rows, claims system event, reads ledger',
+    JSON.stringify(systemView) === JSON.stringify([4, 1, 2]),
+    systemView.join(','),
+  );
+  let systemInsertRefused = false;
+  try {
+    await asPrincipal(userA, null, async (client) => {
+      await client.query(
+        "insert into audit_events (user_id, workspace_id, actor_type, action) values (null, null, 'system', 'forged')",
+      );
+    });
+  } catch (error) {
+    systemInsertRefused = error instanceof Error && error.message.includes('row-level security');
+  }
+  check('user principal cannot forge a system audit row', systemInsertRefused);
+  const selfInsert = await asPrincipal(userA, wsA, async (client) => {
+    const rows = await client.query(
+      "insert into audit_events (user_id, workspace_id, actor_type, action) values ($1, $2, 'user', 'a.more') returning action",
+      [userA, wsA],
+    );
+    const ledger = await client.query('select event_id::text as event_id from outbox_deliveries');
+    return [rows.rows[0]?.action, ledger.rows.map((r) => r.event_id)];
+  });
+  check(
+    'member audit insert succeeds; ledger shows only own event delivery',
+    selfInsert[0] === 'a.more' && JSON.stringify(selfInsert[1]) === JSON.stringify([eventA]),
+    JSON.stringify(selfInsert),
+  );
+  const crossClaim = await asPrincipal(userA, null, async (client) => {
+    const claimed = await client.query(
+      "update outbox_events set status = 'claimed', claimed_by = 'a' where id = $1",
+      [eventB],
+    );
+    return claimed.rowCount;
+  });
+  check('user principal cannot claim another tenant outbox row', crossClaim === 0);
 
   const ownerRows = await pool.query('select id from diagrams where workspace_id = $1', [wsB]);
   check('owner connection bypasses in expand phase (no FORCE yet)', ownerRows.rowCount === 1);

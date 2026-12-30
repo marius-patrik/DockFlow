@@ -29,11 +29,11 @@ import { WORKSPACE_CONTRACT_TABLES } from './workspace-backfill-sql';
  * `setRlsWorkspaceId` in `workspace-rls.ts`), never before: forcing
  * first would deny every current writer that does not set the GUC.
  *
- * `audit_events`/`outbox_events` are deliberately absent: system and
- * token actors write rows with a null workspace, and their policy
- * (member rows plus an audited system path, §15) lands with the
- * background-job bypass decision, not as a permissive null clause
- * here.
+ * `audit_events`/`outbox_events`/`outbox_deliveries` carry their
+ * own member-or-system policies (`db/audit-outbox-rls-sql.ts`,
+ * migration 0030): system rows with a null workspace are admitted
+ * only on the audited `app.system_actor` path, never by a
+ * permissive null clause here.
  *
  * Applied by migration 0029 for production and by `db:push` after
  * drizzle-kit (which does not model these policies) so both

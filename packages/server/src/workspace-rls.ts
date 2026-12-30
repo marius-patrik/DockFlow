@@ -1,4 +1,5 @@
 import {
+  APP_SYSTEM_ACTOR_GUC,
   APP_USER_ID_GUC,
   APP_WORKSPACE_ID_GUC,
   WORKSPACE_ROLES,
@@ -89,4 +90,98 @@ export async function setRlsWorkspaceId(tx: TxExecutor, workspaceId: string): Pr
     throw new Error('RLS workspace id must be a uuid');
   }
   await tx.execute(sql`select set_config(${APP_WORKSPACE_ID_GUC}, ${id}, true)`);
+}
+
+/**
+ * Per-transaction RLS context (database.md §15): the verified
+ * principal, the optional workspace shard-key pin, and the audited
+ * system path for background jobs. `withWorkspace` /
+ * `withSystemActor` are the sanctioned entry points — tenant id
+ * comes from the verified session (or the outbox event being
+ * delivered), never from request input, and every GUC is
+ * transaction-local so a pooled connection leaks nothing.
+ */
+export interface RlsContext {
+  userId?: string | null;
+  workspaceId?: string | null;
+  systemActor?: boolean;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Mark this transaction as the audited system path
+ * (`app.system_actor = 'on'`). Audit/outbox policies admit system
+ * rows (null workspace/user) and the relay's claim/complete updates
+ * only under it; tenant-table policies ignore it, so it never widens
+ * tenant access. Background/system code only — request handlers run
+ * as their verified user via `withWorkspace`.
+ */
+export async function setRlsSystemActor(tx: TxExecutor): Promise<void> {
+  await tx.execute(sql`select set_config(${APP_SYSTEM_ACTOR_GUC}, 'on', true)`);
+}
+
+/**
+ * Apply a whole RLS context in one statement. Validation is
+ * fail-closed and happens before executing: an empty principal or a
+ * non-uuid workspace throws and sets nothing. A context naming
+ * neither a user nor the system path is refused — a transaction
+ * must say who it is.
+ */
+export async function setRlsContext(tx: TxExecutor, context: RlsContext): Promise<void> {
+  const userId = context.userId?.trim() ? context.userId.trim() : null;
+  if (context.userId != null && !userId) throw new Error('RLS user id must not be empty');
+  const workspaceId = context.workspaceId?.trim() ? context.workspaceId.trim() : null;
+  if (context.workspaceId != null && (!workspaceId || !UUID_RE.test(workspaceId))) {
+    throw new Error('RLS workspace id must be a uuid');
+  }
+  if (!userId && !context.systemActor) {
+    throw new Error('RLS context needs a user id or the system path');
+  }
+  const parts = [
+    userId ? sql`set_config(${APP_USER_ID_GUC}, ${userId}, true)` : null,
+    workspaceId ? sql`set_config(${APP_WORKSPACE_ID_GUC}, ${workspaceId}, true)` : null,
+    context.systemActor ? sql`set_config(${APP_SYSTEM_ACTOR_GUC}, 'on', true)` : null,
+  ].filter((part) => part !== null);
+  await tx.execute(sql`select ${sql.join(parts, sql`, `)}`);
+}
+
+interface TransactionalDb<Tx extends TxExecutor> {
+  transaction: <T>(run: (tx: Tx) => Promise<T>) => Promise<T>;
+}
+
+/**
+ * Run `run` in a transaction carrying the verified user's RLS
+ * context (plus the workspace pin when the work serves one
+ * workspace). This is the per-transaction GUC wiring tenant and
+ * audit/outbox policies key on; FORCE flips with the host role
+ * separation once every writer runs through here or
+ * `withSystemActor`.
+ */
+export async function withWorkspace<Tx extends TxExecutor, T>(
+  db: TransactionalDb<Tx>,
+  context: RlsContext & { userId: string },
+  run: (tx: Tx) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (tx) => {
+    await setRlsContext(tx, context);
+    return run(tx);
+  });
+}
+
+/**
+ * Run `run` in a transaction on the audited system path, optionally
+ * narrowed to one event's user/workspace (the outbox relay sets the
+ * delivered event's context so consumer effects stay inside that
+ * tenant). System GUC alone never opens tenant tables.
+ */
+export async function withSystemActor<Tx extends TxExecutor, T>(
+  db: TransactionalDb<Tx>,
+  run: (tx: Tx) => Promise<T>,
+  context: Omit<RlsContext, 'systemActor'> = {},
+): Promise<T> {
+  return db.transaction(async (tx) => {
+    await setRlsContext(tx, { ...context, systemActor: true });
+    return run(tx);
+  });
 }

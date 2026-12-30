@@ -117,10 +117,16 @@ if (import.meta.main) {
       // path too: drizzle-kit does not model them, migration 0029
       // carries the same SQL for production. Idempotent.
       const { TENANT_RLS_SQL } = await import('../../packages/server/src/db/tenant-rls-sql');
+      // Audit/outbox member-or-system policies (migration 0030)
+      // converge the same way; idempotent.
+      const { AUDIT_OUTBOX_RLS_SQL } = await import(
+        '../../packages/server/src/db/audit-outbox-rls-sql'
+      );
       await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
       await pool.query(APPEND_ONLY_SQL);
       await pool.query(TENANT_RLS_SQL);
+      await pool.query(AUDIT_OUTBOX_RLS_SQL);
       await pool.query(
         rlsEnforcementSql(
           configuredRoleNames(process.env),

@@ -43,6 +43,17 @@ export const APP_USER_ID_GUC = 'app.user_id';
 /** Transaction-local GUC narrowing RLS to one workspace (the shard key). */
 export const APP_WORKSPACE_ID_GUC = 'app.workspace_id';
 
+/**
+ * Transaction-local GUC marking the audited system path
+ * (`app.system_actor = 'on'`): background jobs (outbox relay) and
+ * system-actor audit/outbox writes set it via `setRlsSystemActor`;
+ * audit/outbox policies (`db/audit-outbox-rls-sql.ts`) admit system
+ * rows only under it. Panel SQL can never reach those tables (the
+ * panel role has no grant on internal tables), so the GUC is a
+ * forgotten-filter guard, not a privilege boundary against app code.
+ */
+export const APP_SYSTEM_ACTOR_GUC = 'app.system_actor';
+
 /** SQL fragment: the RLS principal, empty string when unset. */
 export const rlsUserId = sql`nullif(current_setting('app.user_id', true), '')`;
 

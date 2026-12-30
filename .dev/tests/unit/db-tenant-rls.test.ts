@@ -55,7 +55,7 @@ describe('tenant RLS policies (rows 9/47)', () => {
     const journal = parseMigrationJournal(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     );
-    expect(journal.at(-1)?.tag).toBe('0029_tenant_rls_policies');
+    expect(journal.map((entry) => entry.tag)).toContain('0029_tenant_rls_policies');
   });
 
   test('db:push converges the same policies after drizzle-kit', () => {
