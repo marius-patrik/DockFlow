@@ -246,6 +246,7 @@ export interface SheetApi {
   convertTableToRange: SheetWorkbookProcedure<typeof tables.convertTableToRange>;
   copy: SheetWorkbookProcedure<typeof clipboard.copyCells>;
   copyPageSetup: SheetWorkbookProcedure<typeof pageSetup.copyPageSetup>;
+  setBackgroundPicture: SheetWorkbookProcedure<typeof pageSetup.setBackgroundPicture>;
   copySheet: SheetWorkbookProcedure<typeof structure.copySheet>;
   create: (input: {
     name: string;
