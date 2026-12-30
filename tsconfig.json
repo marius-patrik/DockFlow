@@ -28,7 +28,9 @@
       "@dockflow/plugin-vector/functions/*": ["./plugins/vector/functions/*"],
       "@dockflow/plugin-vector/components/*": ["./plugins/vector/components/*"],
       "@dockflow/plugin-pcb/functions/*": ["./plugins/pcb/functions/*"],
-      "@dockflow/plugin-pcb/components/*": ["./plugins/pcb/components/*"]
+      "@dockflow/plugin-pcb/components/*": ["./plugins/pcb/components/*"],
+      "@dockflow/plugin-music/functions/*": ["./plugins/music/functions/*"],
+      "@dockflow/plugin-music/components/*": ["./plugins/music/components/*"]
     },
     "skipLibCheck": true,
     "strict": true,

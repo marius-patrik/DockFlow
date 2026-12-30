@@ -59,7 +59,7 @@ describe('endpointMediaUrl', () => {
       }
     };
     for (const dir of [
-      'packages/client/src/components/music',
+      'plugins/music/components/music',
       'packages/client/src/panels',
       'packages/client/src/hooks',
     ])

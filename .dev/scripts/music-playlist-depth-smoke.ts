@@ -10,7 +10,7 @@ import {
   playlistFolderTree,
   playlistPage,
   trashState,
-} from '../../packages/client/src/lib/music-playlist-depth';
+} from '@dockflow/plugin-music/functions/music-playlist-depth';
 import { musicPlaylistDepthProcedures } from '../../packages/server/src/music-playlist-depth';
 
 let failures = 0;

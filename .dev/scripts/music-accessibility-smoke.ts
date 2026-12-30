@@ -12,7 +12,7 @@ import {
   parseCaptions,
   parseVoiceCommand,
   scrimOpacityForContrast,
-} from '../../packages/client/src/lib/music-accessibility';
+} from '@dockflow/plugin-music/functions/music-accessibility';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

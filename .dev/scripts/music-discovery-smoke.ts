@@ -14,7 +14,7 @@ import {
   recommendTracks,
   searchMusicLibrary,
   similarArtists,
-} from '../../packages/client/src/lib/music-discovery';
+} from '@dockflow/plugin-music/functions/music-discovery';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

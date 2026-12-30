@@ -2,12 +2,12 @@ import { musicPlaylistItems, musicPlaylists } from '@dockflow/client/db/schema';
 import {
   normalizePlaylistDetails,
   recordPlaylistChange,
-} from '@dockflow/client/lib/music-playlist-depth';
+} from '@dockflow/plugin-music/functions/music-playlist-depth';
 import {
   evaluateSmartPlaylist,
   SMART_PLAYLIST_TEMPLATES,
   type SmartPlaylistRules,
-} from '@dockflow/client/lib/music-smart-playlist';
+} from '@dockflow/plugin-music/functions/music-smart-playlist';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, inArray, or } from 'drizzle-orm';
 import { z } from 'zod';

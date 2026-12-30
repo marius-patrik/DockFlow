@@ -16,8 +16,8 @@ import {
   sortWithUndo,
   trashState,
   versionDiff,
-} from '../../../packages/client/src/lib/music-playlist-depth';
-import type { ExportableTrack } from '../../../packages/client/src/lib/music-playlist-tools';
+} from '@dockflow/plugin-music/functions/music-playlist-depth';
+import type { ExportableTrack } from '@dockflow/plugin-music/functions/music-playlist-tools';
 
 let nextId = 1;
 function track(patch: Partial<ExportableTrack & { favourite?: boolean }>) {

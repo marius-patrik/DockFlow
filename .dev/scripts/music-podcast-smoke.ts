@@ -9,7 +9,7 @@ import {
   parsePodcastDirectoryResult,
   parsePodcastFeed,
   stripHtml,
-} from '../../packages/client/src/lib/music-podcast';
+} from '@dockflow/plugin-music/functions/music-podcast';
 
 assert.equal(normalizeFeedUrl('https://example.com/feed.xml'), 'https://example.com/feed.xml');
 assert.equal(normalizeFeedUrl('ftp://example.com/feed'), null);

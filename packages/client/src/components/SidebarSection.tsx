@@ -77,9 +77,11 @@ const SourceControl = lazy(() =>
   import('@/components/SourceControl').then((m) => ({ default: m.SourceControl })),
 );
 const MusicSidebarSection = lazy(() =>
-  import('@/components/music/music-sidebar-section').then((m) => ({
-    default: m.MusicSidebarSection,
-  })),
+  import('@/store/register-music-host')
+    .then(() => import('@dockflow/plugin-music/components/music/music-sidebar-section'))
+    .then((m) => ({
+      default: m.MusicSidebarSection,
+    })),
 );
 
 /**

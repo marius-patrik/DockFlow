@@ -12,7 +12,7 @@ import {
   retentionPlan,
   searchTranscript,
   speechPlaybackPlan,
-} from '../../packages/client/src/lib/music-podcast-depth';
+} from '@dockflow/plugin-music/functions/music-podcast-depth';
 import { musicPodcastDepthProcedures } from '../../packages/server/src/music-podcast-depth';
 
 let failures = 0;

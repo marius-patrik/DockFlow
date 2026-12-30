@@ -1,13 +1,4 @@
-import { endpointUrl } from './active-endpoint';
-
-/**
- * URL for server-returned media (artwork, streams): the server hands
- * back relative `/api/...` paths, which only resolve on the serving
- * origin. A paired/native client must re-point those at the active
- * server; absolute, data: and blob: URLs pass through untouched.
- * Nullish/empty stays undefined so `<img src>` never gets "".
- */
-export function endpointMediaUrl(url: string | null | undefined): string | undefined {
-  if (!url) return undefined;
-  return url.startsWith('/api/') ? endpointUrl(url) : url;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell closure for the music plugin extraction, issue #319).
+ * Import from '@dockflow/lib/remote-servers/endpoint-media-url' in new code. */
+export * from '@dockflow/lib/remote-servers/endpoint-media-url';

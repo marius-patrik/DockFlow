@@ -6,7 +6,7 @@ import {
   type MusicQueueState,
   nextQueueIndex,
   queueTiming,
-} from '../../../packages/client/src/lib/music-queue';
+} from '@dockflow/plugin-music/functions/music-queue';
 
 const item = (title: string, durationMs: number | null = 180_000): MusicQueueItem => ({
   trackId: null,

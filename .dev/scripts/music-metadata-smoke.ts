@@ -3,15 +3,15 @@ import {
   groupAlbums,
   searchLibrary,
   sortLibraryTracks,
-} from '../../packages/client/src/lib/music-library';
+} from '@dockflow/plugin-music/functions/music-library';
 import {
   commonMusicMetadata,
   groupMusicFacet,
   metadataFromFilename,
   metadataFromProbeTags,
   normalizeMusicMetadataPatch,
-} from '../../packages/client/src/lib/music-metadata';
-import { evaluateSmartPlaylist } from '../../packages/client/src/lib/music-smart-playlist';
+} from '@dockflow/plugin-music/functions/music-metadata';
+import { evaluateSmartPlaylist } from '@dockflow/plugin-music/functions/music-smart-playlist';
 
 let checks = 0;
 const check = (name: string, fn: () => void) => {

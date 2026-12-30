@@ -126,7 +126,12 @@
         "src/confirm/*.ts",
         "src/profile-sync/*.ts",
         "src/perf/*.ts",
-        "src/clipper-boolean.ts"
+        "src/clipper-boolean.ts",
+        "src/scroll/*.ts",
+        "src/resume-audio-context.ts",
+        "src/service-keys/scrobble-service.ts",
+        "src/components/ui/progress.tsx",
+        "src/components/ui/scroll-area.tsx"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -165,6 +170,16 @@
     "plugins/pcb": {
       "entry": [
         "components/KicadPanel.tsx",
+        "components/client-entry.ts",
+        "functions/server-entry.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/music": {
+      "entry": [
+        "components/MusicPanel.tsx",
+        "components/MusicStatusElement.tsx",
+        "components/music/music-sidebar-section.tsx",
         "components/client-entry.ts",
         "functions/server-entry.ts"
       ],

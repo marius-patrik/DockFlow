@@ -19,7 +19,7 @@ new procedure auto-projects as MCP.
   unseen columns appended visible; defaults reproduce the stock
   secondary line exactly.
 
-## Pure engine `packages/client/src/lib/music-settings-depth.ts`
+## Pure engine `plugins/music/functions/music-settings-depth.ts`
 
 - `parseLibraryRoots(value)` / `addLibraryRoot` / `removeLibraryRoot`
   / `toggleLibraryRoot` — junk-tolerant, validation reasons plain.

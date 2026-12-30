@@ -9,7 +9,7 @@ import {
   rankByPlays,
   searchLibrary,
   sortLibraryTracks,
-} from '../../packages/client/src/lib/music-library';
+} from '@dockflow/plugin-music/functions/music-library';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

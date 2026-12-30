@@ -217,7 +217,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   music: {
     id: 'music',
     titleKey: 'music.title',
-    loader: () => import('@/panels/MusicPanel').then((m) => ({ default: m.MusicPanel })),
+    loader: () =>
+      import('@/store/register-music-host')
+        .then(() => import('@dockflow/plugin-music/components/MusicPanel'))
+        .then((m) => ({ default: m.MusicPanel })),
     loadingLabel: 'Loading Music…',
   },
   video: {
@@ -462,7 +465,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
       () => import('@dockflow/plugin-sheet/components/SheetPanel'),
     ),
   slide: () => import('@/panels/SlidePanel'),
-  music: () => import('@/panels/MusicPanel'),
+  music: () =>
+    import('@/store/register-music-host').then(
+      () => import('@dockflow/plugin-music/components/MusicPanel'),
+    ),
   video: () => import('@/panels/VideoPanel'),
   layout: () =>
     import('@/store/register-shell-host').then(

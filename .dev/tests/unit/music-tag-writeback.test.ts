@@ -4,7 +4,7 @@ import {
   summarizeTagWritebackOutcome,
   type TagWritebackCopy,
   tagWritebackUndoEdit,
-} from '../../../packages/client/src/lib/music-tag-writeback';
+} from '../../../plugins/music/functions/music-tag-writeback';
 
 const serverCopy: TagWritebackCopy = {
   id: 'srv',

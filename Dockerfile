@@ -71,6 +71,7 @@ COPY plugins/document/package.json plugins/document/package.json
 COPY plugins/layout/package.json plugins/layout/package.json
 COPY plugins/sheet/package.json plugins/sheet/package.json
 COPY plugins/pcb/package.json plugins/pcb/package.json
+COPY plugins/music/package.json plugins/music/package.json
 # The root prepare script runs this file; the install layer has no
 # .git, so it no-ops here (git hooks are a clone-only concern) while
 # trusted dependency install scripts still run.

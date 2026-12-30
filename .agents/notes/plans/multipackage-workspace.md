@@ -100,7 +100,21 @@ kicad procedures and the CAD electronics consumer import the
 plugin functions, and the plugin carries an in-tree
 `manifest.json` (client/server entries projected into the
 generated plugin index; apply registers no kernel contributions
-until kernel panel/api services exist). Issue #319.
+until kernel panel/api services exist); music tranche (2026-12-30)
+moved the Music panel/views/sidebar/status element and the music
+functions into `plugins/music` (`@dockflow/plugin-music`) importing
+`@dockflow/lib/...` directly, with its shell closure (progress and
+scroll-area UI, prompt queue, perf/progress/scroll helpers,
+account-mirror removal, microcopy error reason, resume-audio-context,
+endpoint media URL, scrobble service) moved into `packages/lib`
+behind shims; session, the 184-procedure server music API plus the
+imperative client calls, panel navigation and the composer bridge
+reach the panel through a typed music-host registry the client
+registers before the panel/sidebar/status chunk loads (declared
+input/output wire shapes asserted against the real router types in
+the client glue), the server music procedures import the plugin
+functions, and the plugin carries a `manifest.json` projected into
+the generated plugin index. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

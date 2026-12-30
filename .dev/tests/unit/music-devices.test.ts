@@ -14,7 +14,7 @@ import {
   normalizeDeviceState,
   normalizeTransferPayload,
   sortDevices,
-} from '../../../packages/client/src/lib/music-devices';
+} from '@dockflow/plugin-music/functions/music-devices';
 
 function record(partial: Partial<MusicDeviceRecord> = {}): MusicDeviceRecord {
   return {

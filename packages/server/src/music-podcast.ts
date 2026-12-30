@@ -4,6 +4,7 @@ import {
   musicPodcastEpisodes,
   musicPodcasts,
 } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   buildOpml,
   episodeProgressState,
@@ -12,8 +13,7 @@ import {
   parseOpml,
   parsePodcastDirectoryResult,
   parsePodcastFeed,
-} from '@dockflow/client/lib/music-podcast';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-podcast';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';

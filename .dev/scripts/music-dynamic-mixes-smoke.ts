@@ -8,7 +8,7 @@ import {
   generateDynamicMix,
   generateDynamicMixes,
   type MixTrackLike,
-} from '../../packages/client/src/lib/music-dynamic-mixes';
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 import { musicDynamicMixProcedures } from '../../packages/server/src/music-dynamic-mixes';
 
 let failures = 0;

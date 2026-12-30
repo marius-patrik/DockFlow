@@ -11,12 +11,12 @@ import {
   sleepTimerExpired,
   sleepTimerFromMinutes,
   sleepTimerRemainingMs,
-} from '../../packages/client/src/lib/music-playback';
+} from '@dockflow/plugin-music/functions/music-playback';
 import {
   playbackRecoveryPlan,
   resolvePlaybackGain,
   seekBarModel,
-} from '../../packages/client/src/lib/music-playback-engine';
+} from '@dockflow/plugin-music/functions/music-playback-engine';
 import { musicPlaybackProcedures } from '../../packages/server/src/music-playback';
 
 let failures = 0;

@@ -18,7 +18,7 @@ import {
 describe('PR screenshot surface planning', () => {
   test('panel and component changes map to their surfaces, shell first', () => {
     const plan = planScreenshots([
-      'packages/client/src/components/music/music-playlist-io-view.tsx',
+      'plugins/music/components/music/music-playlist-io-view.tsx',
       'packages/client/src/components/Omnibar.tsx',
       'packages/client/src/panels/DocumentPanel.tsx',
       'packages/server/src/index.ts',

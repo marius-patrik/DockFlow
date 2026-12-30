@@ -13,8 +13,8 @@ import {
   scanDue,
   trackColumnLine,
   validateLibraryRootPath,
-} from '../../packages/client/src/lib/music-settings-depth';
-import { MUSIC_COMMANDS } from '../../packages/client/src/lib/music-shell';
+} from '@dockflow/plugin-music/functions/music-settings-depth';
+import { MUSIC_COMMANDS } from '@dockflow/plugin-music/functions/music-shell';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

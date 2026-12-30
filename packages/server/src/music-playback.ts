@@ -4,7 +4,7 @@ import {
   playbackRecoveryPlan,
   resolvePlaybackGain,
   seekBarModel,
-} from '@dockflow/client/lib/music-playback-engine';
+} from '@dockflow/plugin-music/functions/music-playback-engine';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

@@ -1,4 +1,4 @@
-import { buildShareLink, type ShareKind } from '@dockflow/client/lib/music-social';
+import { buildShareLink, type ShareKind } from '@dockflow/plugin-music/functions/music-social';
 import { shareTracks } from './share-tracks';
 import type { ShareRow } from './social-types';
 

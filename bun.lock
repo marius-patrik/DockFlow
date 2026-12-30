@@ -64,6 +64,7 @@
         "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
+        "@dockflow/plugin-music": "workspace:*",
         "@dockflow/plugin-pcb": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
@@ -186,6 +187,7 @@
         "@dockflow/lib": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
+        "@dockflow/plugin-music": "workspace:*",
         "@dockflow/plugin-pcb": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
@@ -270,6 +272,22 @@
         "@dockflow/lib": "workspace:*",
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
+      },
+    },
+    "plugins/music": {
+      "name": "@dockflow/plugin-music",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "@tanstack/react-query": "^5.108.10",
+        "jszip": "3.10.2",
+        "lucide-react": "^1.96.0",
+        "qrcode": "^1.5.4",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
+      },
+      "devDependencies": {
+        "@types/qrcode": "^1.5.6",
       },
     },
     "plugins/pcb": {
@@ -488,6 +506,8 @@
     "@dockflow/plugin-image": ["@dockflow/plugin-image@workspace:plugins/image"],
 
     "@dockflow/plugin-layout": ["@dockflow/plugin-layout@workspace:plugins/layout"],
+
+    "@dockflow/plugin-music": ["@dockflow/plugin-music@workspace:plugins/music"],
 
     "@dockflow/plugin-pcb": ["@dockflow/plugin-pcb@workspace:plugins/pcb"],
 
