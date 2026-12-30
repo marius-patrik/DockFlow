@@ -1,5 +1,5 @@
 import type { ClipboardContextProvider } from '@/lib/clipboard';
-import { ContextTarget, MenuContext } from '@/lib/context-target';
+import { type ContextTarget, type MenuContext } from '@/lib/context-target';
 
 /** One captured right-click: where, what was clicked, clipboard state. */
 export interface MenuState {

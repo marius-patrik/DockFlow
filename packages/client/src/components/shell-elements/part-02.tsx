@@ -44,7 +44,7 @@ import { useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
 import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
 import { useAppStore } from '@/store/app-store';
-import { ShellElementProps } from './part-01';
+import { type ShellElementProps } from './part-01';
 import {
   ActivePanelElement,
   DbHealthElement,

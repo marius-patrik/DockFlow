@@ -12,6 +12,7 @@ import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';
 import { allocateNodeSiblingName, liveSiblingNamesLower, lockNodeSiblingScope } from '../node-sibling-name';
 import { pdfAnnotationKeysetPage } from '../pdf-annotation-keyset-page';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
+import { fileNodeId } from '../legacy-node-id';
 
 export const annotationsRouter = t.router({
   /**

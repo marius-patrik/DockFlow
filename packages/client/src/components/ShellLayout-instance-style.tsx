@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { ShellElementInstance, ShellRegionId } from '@/lib/shell-layout';
+import { type ShellElementInstance, type ShellRegionId } from '@/lib/shell-layout';
 
 export function instanceStyle(
   instance: ShellElementInstance,

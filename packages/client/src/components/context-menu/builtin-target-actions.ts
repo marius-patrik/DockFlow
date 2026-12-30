@@ -27,7 +27,7 @@ import {
   reopenClosedEditor,
   togglePinPanelById,
 } from '@/lib/layout';
-import { ToolbarAction } from '@/lib/toolbar';
+import { type ToolbarAction } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
 
 /** Built-in actions for tab / link / image targets. */

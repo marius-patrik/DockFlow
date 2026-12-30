@@ -9,8 +9,8 @@ import { disconnectRemoteServer } from '@dockflow/plugin-remote/functions/remote
 import { moveRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/move-remote-server';
 import { planRemoteServerLogin } from '@dockflow/plugin-remote/functions/remote-servers/plan-remote-server-login';
 import {
-  RemoteServerEntry,
-  RemoteServerRegistry,
+  type RemoteServerEntry,
+  type RemoteServerRegistry,
 } from '@dockflow/lib/remote-servers/remote-server-types';
 import { removeRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/remove-remote-server';
 import { forgetKnownHostKey } from '@dockflow/plugin-remote/functions/remote-servers/ssh-login/forget-known-host-key';

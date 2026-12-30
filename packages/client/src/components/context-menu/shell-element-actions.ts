@@ -10,7 +10,7 @@ import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { humaniseSettingKey } from '@/lib/settings-search/humanise-setting-key';
 import { findShellElementInstance, SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
 import { toggleHiddenStatusItem } from '@/lib/toggle-hidden-status-item';
-import { ToolbarAction } from '@/lib/toolbar';
+import { type ToolbarAction } from '@/lib/toolbar';
 import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useAppStore } from '@/store/app-store';
 

@@ -23,14 +23,14 @@ export interface FileTreeActions {
   refresh: () => void;
 }
 
-let fileTreeActions: FileTreeActions | null = null;
+export const fileTreeActionsState: { current: FileTreeActions | null } = { current: null };
 
 /** Actions of the mounted full Files tree, for toolbar contributions. */
 export function getFileTreeActions() {
-  return fileTreeActions;
+  return fileTreeActionsState.current;
 }
 export function setFileTreeActions(actions: FileTreeActions | null) {
-  fileTreeActions = actions;
+  fileTreeActionsState.current = actions;
 }
 
 export interface FileEntry {
