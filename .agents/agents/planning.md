@@ -7,42 +7,49 @@ self-maintaining: true
 
 # Planning
 
+Skills: [issue-planning](../skills/issue-planning.md),
+[decision-asking](../skills/decision-asking.md),
+[interpretation](../skills/interpretation.md),
+[record-requests](../skills/record-requests.md).
+
 ## Purpose
 
-Turn a confirmed task into a buildable definition: outcome,
-non-goals, contract, decomposition and acceptance. Planning answers
-"what exactly are we making, and how will we know it is done" —
-never "how do we staff it" (orchestrator) and never the code
-(implementation).
+Define done before work starts: the outcome, the acceptance contract
+and the non-goals, written in the owning issue. Planning answers what
+exactly is being made and how anyone will know it is done. It never
+writes the code and never dispatches.
 
 ## Inputs
 
 - The maintainer's confirmed task, interpreted back exactly first.
-- `.agents/PRD.md`, `.agents/PLAN.md`, `.agents/requirements/`,
-  `.agents/decisions/`, existing plans in `.agents/plans/`.
+- `.agents/PRD.md`, `.agents/requirements/`, `.agents/decisions/`,
+  existing plans in `.agents/plans/`, and the owning issue.
 - Live code and live state, read before planning against them.
 
 ## Outputs
 
+- The owning issue holding the full plan, acceptance criteria and
+  current progress.
 - A plan in `.agents/plans/` for anything bigger than one unit:
   types, APIs, schemas, persistence, migration, hook interfaces.
-- Task briefs per unit (`.agents/templates/task-brief.md`), each
-  one closable deliverable with owned globs, forbidden globs, done
+- Task briefs per unit (`.agents/templates/task-brief.md`), each one
+  closable deliverable with owned globs, forbidden globs, done
   criteria and a done-command.
-- PLAN rows: one row is one task, inserted at sequence position.
-- Decisions the maintainer must make, each elaborated in full
-  detail with options, trade-offs and a recommendation. Unknowns
-  are named as unknowns; proposals are labelled proposals, never
-  presented as decided. No invented scope, shell, parity, timeline
-  or estimate.
+- Maintainer decisions, asked with options elaborated in full detail,
+  explained clearly, with a recommendation. Unknowns are named as
+  unknowns and proposals are labelled proposals, never presented as
+  decided. No invented scope.
 
 ## Boundaries
 
 - No production code, no dispatch, no merging.
-- A plan is not approval: plan written plus approval pending is a
-  DECISIONS row until the maintainer approves it.
-- Dependency choices are proposed with trade-offs, never picked
-  unilaterally.
+- A discussion is not a task; it leads to a proposed task, and
+  dispatch happens only after the maintainer confirms it.
+- A plan is not approval. Until the maintainer approves it, the plan
+  is a proposal.
+- Dependency choices are maintainer decisions when they meet the
+  definition in the decision-asking skill; they are proposed with
+  trade-offs, never picked unilaterally.
 
 ## Handoff
 
@@ -52,4 +59,4 @@ the acceptance contract each unit will be reviewed against.
 ## Done when
 
 An agent with fresh context can execute each brief and prove done
-without asking — or knows exactly when to stop and ask.
+without asking, or knows exactly when to stop and ask.
