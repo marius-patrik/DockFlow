@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import {
   calculateWorkbookNow,
   calculationStatus,
@@ -10,6 +9,7 @@ import {
 } from '../../../packages/server/src/sheet-calculation';
 import { workbookToXlsx } from '../../../packages/server/src/sheet-xlsx/workbook-to-xlsx';
 import { xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx/xlsx-to-workbook';
+import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Calc');

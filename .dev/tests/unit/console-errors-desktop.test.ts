@@ -181,10 +181,10 @@ describe('desktop console errors', () => {
     expect(advanceSaveBase(undefined, '2026-12-30T00:00:02.000Z')).toBe('2026-12-30T00:00:02.000Z');
     // Flow panel autosave is wired through the retry + re-read.
     expect(
-      structure('packages/client/src/panels/FlowPanel/part-01.tsx').calls.filter((call) =>
-        ['saveWithConflictRetry', 'advanceSaveBase', 'client.diagrams.get.query'].includes(call),
+      structure('plugins/diagram/components/FlowPanel/part-01.tsx').calls.filter((call) =>
+        ['saveWithConflictRetry', 'advanceSaveBase', 'diagramsApi.get'].includes(call),
       ),
-    ).toEqual(['advanceSaveBase', 'client.diagrams.get.query', 'saveWithConflictRetry']);
+    ).toEqual(['advanceSaveBase', 'diagramsApi.get', 'saveWithConflictRetry']);
   });
 
   test('scramjet masks its own asset paths, query strings included', () => {

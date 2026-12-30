@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createDeferredNotice } from '@/lib/sheet/create-deferred-notice';
+import { createDeferredNotice } from '@dockflow/plugin-sheet/functions/create-deferred-notice';
 
 describe('createDeferredNotice', () => {
   test('render-time calls notify once, after the render commit', () => {

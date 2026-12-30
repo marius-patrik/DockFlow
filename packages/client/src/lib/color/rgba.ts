@@ -1,6 +1,4 @@
-export interface Rgba {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/color/rgba' in new code. */
+export * from '@dockflow/lib/color/rgba';

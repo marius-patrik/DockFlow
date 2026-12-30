@@ -1,4 +1,6 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
+
+import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { MessageSquareIcon, RedoIcon, UndoIcon } from 'lucide-animated';
 import { FilePlus2, Table as TableIcon, ZoomIn } from 'lucide-react';
@@ -14,7 +16,6 @@ import {
   selectAllObjects,
   selectSimilarFormatting,
 } from '@/components/document/document-editing';
-import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
 import { VIEW_MODES, type ViewSettings } from '@/lib/document/view';
 import type { ToolbarAction } from '@/lib/toolbar';

@@ -5,7 +5,11 @@
   "workspaces": [
     "packages/client",
     "packages/lib",
-    "packages/server"
+    "packages/server",
+    "plugins/diagram",
+    "plugins/layout",
+    "plugins/document",
+    "plugins/sheet"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {
@@ -18,6 +22,7 @@
     "db:roles": "bun run .dev/scripts/db-roles.ts",
     "db:backfill-workspaces": "bun run .dev/scripts/db-workspace-backfill.ts",
     "db:audit-tenant-uniques": "bun run .dev/scripts/db-tenant-uniques-audit.ts",
+    "db:audit-indexes": "bun run .dev/scripts/db-index-audit.ts",
     "db:studio": "drizzle-kit studio",
     "dev": "bun --filter @dockflow/client dev",
     "format": "biome check --write .",
