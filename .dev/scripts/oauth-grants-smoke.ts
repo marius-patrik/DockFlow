@@ -39,11 +39,12 @@ const email = `oauth-${suffix}@test.invalid`;
 const base = 'http://127.0.0.1:3000';
 const redirectUri = 'http://127.0.0.1:8765/callback';
 const verifier = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
+const password = `Smoke-${crypto.randomUUID()}`;
 
 let userId = '';
 try {
   const signUp = await getAuth().api.signUpEmail({
-    body: { name: 'OAuth Smoke', email, password: 'oauth-smoke-password-1' },
+    body: { name: 'OAuth Smoke', email, password },
     asResponse: true,
   });
   check('sign-up creates the account', signUp.ok, `status ${signUp.status}`);

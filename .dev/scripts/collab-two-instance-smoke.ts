@@ -115,10 +115,11 @@ try {
   check('instance b healthy', await waitForHealth(originB));
 
   const email = `collab-${process.pid}@test.invalid`;
+  const password = `Smoke-${crypto.randomUUID()}`;
   const signUp = await fetch(`${originA}/api/auth/sign-up/email`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: originA },
-    body: JSON.stringify({ name: 'Collab Smoke', email, password: 'collab-smoke-password-1' }),
+    body: JSON.stringify({ name: 'Collab Smoke', email, password }),
   });
   const cookie = (signUp.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
   check('sign-up on instance a issues a session cookie', signUp.ok && cookie.length > 0);
