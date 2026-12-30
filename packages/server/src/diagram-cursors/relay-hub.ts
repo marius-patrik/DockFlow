@@ -90,6 +90,7 @@ export const diagramCursorHandlers = {
     try {
       parsed = JSON.parse(text);
     } catch {
+      // Malformed frame from a peer: drop it, keep the room open.
       return;
     }
     const cursor = parseDiagramCursorMessage(parsed);
