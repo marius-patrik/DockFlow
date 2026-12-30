@@ -391,3 +391,253 @@ export function diffScreenshots(
     worstTile,
   };
 }
+
+/**
+ * §26 geometry/typography assertions, headless half: the harness
+ * measures the rendered shell (DOM rects / computed font sizes) and
+ * this audit compares each measurement against the VS Code value.
+ * Only values the checklist pins are defaults (activity bar 48px,
+ * sidebar 300px, tab bar 35px, status bar 22px, tree row 22px;
+ * workbench 13px, editor 14px, sidebar title 11px) — title-bar and
+ * panel-header heights ride the caller's `expected` overrides, and
+ * every default is overridable so a user-customised shell audits
+ * against its own configured sizes, never a hardcoded look.
+ * Missing measurements are named failures, never skipped.
+ */
+export const VSCODE_WORKBENCH_GEOMETRY = {
+  activityBarWidth: 48,
+  sideBarWidth: 300,
+  tabBarHeight: 35,
+  statusBarHeight: 22,
+  treeRowHeight: 22,
+} as const;
+
+export const VSCODE_WORKBENCH_TYPOGRAPHY = {
+  workbenchFontSize: 13,
+  editorFontSize: 14,
+  sideBarTitleFontSize: 11,
+} as const;
+
+export type WorkbenchMetric = keyof typeof VSCODE_WORKBENCH_GEOMETRY | keyof typeof VSCODE_WORKBENCH_TYPOGRAPHY;
+
+export interface WorkbenchMetricFailure {
+  metric: string;
+  code: 'missing-measurement' | 'metric-mismatch';
+  expected: number;
+  actual: number | null;
+  message: string;
+}
+
+export interface WorkbenchMetricAudit {
+  ok: boolean;
+  checked: number;
+  failures: WorkbenchMetricFailure[];
+  metrics: Array<{
+    metric: string;
+    expected: number;
+    actual: number | null;
+    delta: number | null;
+  }>;
+}
+
+export interface WorkbenchMetricOptions {
+  /** Px a measurement may differ by and still pass. Default 0 (exact). */
+  tolerancePx?: number;
+  /** Per-metric expected overrides/additions (e.g. titleBarHeight). */
+  expected?: Record<string, number>;
+}
+
+function auditMetrics(
+  defaults: Record<string, number>,
+  measured: Record<string, number | undefined>,
+  options: WorkbenchMetricOptions,
+): WorkbenchMetricAudit {
+  const tolerance = Math.max(0, options.tolerancePx ?? 0);
+  const expected = { ...defaults, ...options.expected };
+  const failures: WorkbenchMetricFailure[] = [];
+  const metrics = Object.entries(expected).map(([metric, want]) => {
+    const actual = measured[metric];
+    if (actual === undefined || !Number.isFinite(actual)) {
+      failures.push({
+        metric,
+        code: 'missing-measurement',
+        expected: want,
+        actual: null,
+        message: `${metric}: no measurement supplied (expected ${want}px)`,
+      });
+      return { metric, expected: want, actual: null, delta: null };
+    }
+    const delta = Math.abs(actual - want);
+    if (delta > tolerance) {
+      failures.push({
+        metric,
+        code: 'metric-mismatch',
+        expected: want,
+        actual,
+        message: `${metric}: measured ${actual}px, expected ${want}px (delta ${delta}px)`,
+      });
+    }
+    return { metric, expected: want, actual, delta };
+  });
+  return { ok: failures.length === 0, checked: metrics.length, failures, metrics };
+}
+
+/** Audit measured shell geometry (px) against the VS Code values. */
+export function auditWorkbenchGeometry(
+  measured: Partial<Record<keyof typeof VSCODE_WORKBENCH_GEOMETRY, number>> &
+    Record<string, number | undefined>,
+  options: WorkbenchMetricOptions = {},
+): WorkbenchMetricAudit {
+  return auditMetrics({ ...VSCODE_WORKBENCH_GEOMETRY }, measured, options);
+}
+
+/** Audit measured font sizes (px) against the VS Code values. */
+export function auditWorkbenchTypography(
+  measured: Partial<Record<keyof typeof VSCODE_WORKBENCH_TYPOGRAPHY, number>> &
+    Record<string, number | undefined>,
+  options: WorkbenchMetricOptions = {},
+): WorkbenchMetricAudit {
+  return auditMetrics({ ...VSCODE_WORKBENCH_TYPOGRAPHY }, measured, options);
+}
+
+/** One named colour sample point in a captured frame. */
+export interface FrameColorSample {
+  /** Surface name for triage, e.g. `activityBar.background`. */
+  name: string;
+  x: number;
+  y: number;
+  /** Expected CSS colour at that point (theme hex). */
+  expected: string;
+}
+
+export interface FrameColorFailure {
+  name: string;
+  code:
+    | 'empty-frame'
+    | 'truncated-frame'
+    | 'invalid-coordinate'
+    | 'out-of-bounds'
+    | 'unparseable-expected'
+    | 'color-mismatch';
+  expected: string;
+  actual: string | null;
+  /** Max per-channel delta incl. alpha; null when unsampleable. */
+  delta: number | null;
+  message: string;
+}
+
+export interface FrameColorAudit {
+  ok: boolean;
+  checked: number;
+  failures: FrameColorFailure[];
+  samples: Array<{
+    name: string;
+    x: number;
+    y: number;
+    expected: string;
+    actual: string | null;
+    delta: number | null;
+  }>;
+}
+
+const toHex = (color: Rgba): string => {
+  const part = (channel: number): string =>
+    Math.round(Math.min(255, Math.max(0, channel)))
+      .toString(16)
+      .padStart(2, '0');
+  const rgb = `#${part(color.r)}${part(color.g)}${part(color.b)}`;
+  return color.a >= 1 ? rgb : `${rgb}${part(color.a * 255)}`;
+};
+
+/**
+ * §26 colour sampling, headless half: sample named points of a
+ * captured frame and compare each against its theme hex. Default
+ * tolerance is 0 delta, exactly as the checklist pins it; callers
+ * may widen `maxDelta` for antialiased edges. Unsampleable points
+ * (outside the frame, non-integer coordinates, unparseable expected
+ * colour, truncated/empty frame) are named failures, never passes.
+ */
+export function sampleFrameColors(
+  frame: ScreenshotFrame,
+  samples: FrameColorSample[],
+  options: { maxDelta?: number } = {},
+): FrameColorAudit {
+  const maxDelta = Math.min(255, Math.max(0, options.maxDelta ?? 0));
+  const failures: FrameColorFailure[] = [];
+  const frameError =
+    frame.width <= 0 || frame.height <= 0
+      ? ('empty-frame' as const)
+      : frame.data.length < frame.width * frame.height * 4
+        ? ('truncated-frame' as const)
+        : null;
+  const report = samples.map((sample) => {
+    const fail = (
+      code: FrameColorFailure['code'],
+      actual: string | null,
+      delta: number | null,
+      message: string,
+    ): FrameColorAudit['samples'][number] => {
+      failures.push({ name: sample.name, code, expected: sample.expected, actual, delta, message });
+      return { name: sample.name, x: sample.x, y: sample.y, expected: sample.expected, actual, delta };
+    };
+    if (frameError) {
+      return fail(frameError, null, null, `${sample.name}: frame is ${frameError.replace('-', ' ')}`);
+    }
+    if (!Number.isInteger(sample.x) || !Number.isInteger(sample.y)) {
+      return fail(
+        'invalid-coordinate',
+        null,
+        null,
+        `${sample.name}: sample point (${sample.x}, ${sample.y}) is not an integer pixel`,
+      );
+    }
+    if (sample.x < 0 || sample.y < 0 || sample.x >= frame.width || sample.y >= frame.height) {
+      return fail(
+        'out-of-bounds',
+        null,
+        null,
+        `${sample.name}: sample point (${sample.x}, ${sample.y}) outside ${frame.width}x${frame.height} frame`,
+      );
+    }
+    const want = parseCssColor(sample.expected);
+    if (!want) {
+      return fail(
+        'unparseable-expected',
+        null,
+        null,
+        `${sample.name}: expected colour "${sample.expected}" is unparseable`,
+      );
+    }
+    const offset = (sample.y * frame.width + sample.x) * 4;
+    const actualColor: Rgba = {
+      r: frame.data[offset] ?? 0,
+      g: frame.data[offset + 1] ?? 0,
+      b: frame.data[offset + 2] ?? 0,
+      a: (frame.data[offset + 3] ?? 0) / 255,
+    };
+    const actual = toHex(actualColor);
+    const delta = Math.max(
+      Math.abs(actualColor.r - want.r),
+      Math.abs(actualColor.g - want.g),
+      Math.abs(actualColor.b - want.b),
+      Math.abs(actualColor.a * 255 - want.a * 255),
+    );
+    if (delta > maxDelta) {
+      return fail(
+        'color-mismatch',
+        actual,
+        delta,
+        `${sample.name}: sampled ${actual} at (${sample.x}, ${sample.y}), expected ${sample.expected} (delta ${delta})`,
+      );
+    }
+    return {
+      name: sample.name,
+      x: sample.x,
+      y: sample.y,
+      expected: sample.expected,
+      actual,
+      delta,
+    };
+  });
+  return { ok: failures.length === 0, checked: samples.length, failures, samples: report };
+}
