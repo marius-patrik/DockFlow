@@ -1,14 +1,17 @@
-import { useEffect, useId, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   type AnimationOperator,
   type AnimationOperatorOptions,
   BUILTIN_KEYING_SETS,
   evaluateAnimation,
   normalizeAnimation,
-} from '@/lib/blender/animation';
-import type { BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/animation';
+import type {
+  BlenderObject,
+  BlenderSceneDocument,
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /** Animation section (slice 31, §13): timeline scrub/play, keyframe
  * insert, actions, NLA, drivers, markers, shape keys, bake. Edits

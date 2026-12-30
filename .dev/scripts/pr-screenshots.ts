@@ -152,7 +152,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'plugins/layout/', surfaces: ['layout'] },
   { prefix: 'plugins/document/', surfaces: ['document'] },
   { prefix: 'packages/client/src/lib/database/', surfaces: ['database'] },
-  { prefix: 'packages/client/src/lib/blender/', surfaces: ['blender'] },
+  { prefix: 'plugins/3d/functions/', surfaces: ['blender'] },
   { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'layout'] },
   { prefix: '.data/resourcepacks/', surfaces: ['shell', 'appearance'] },
   { prefix: 'packages/client/src/lib/theme', surfaces: ['shell', 'appearance'] },

@@ -1,22 +1,17 @@
-import { useId, useMemo, useState } from 'react';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { hexToLinear, linearToHex } from '@/lib/blender/materials';
+import { hexToLinear, linearToHex } from '@dockflow/plugin-3d/functions/materials';
 import type {
   BlenderObject,
   BlenderSceneDocument,
   BlenderShaderNodeTree,
   Vec3,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
 import {
   type ShaderNodeOperator,
   type ShaderNodeOperatorOptions,
   searchShaderNodes,
   shaderNodeDefFor,
   socketsCompatible,
-} from '@/lib/blender/shader-nodes';
+} from '@dockflow/plugin-3d/functions/shader-nodes';
 import {
   activeWorld,
   defaultLightTree,
@@ -25,7 +20,12 @@ import {
   evaluateWorld,
   type WorldOperator,
   type WorldOperatorOptions,
-} from '@/lib/blender/worlds';
+} from '@dockflow/plugin-3d/functions/worlds';
+import { useId, useMemo, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 /** World & light shader section (slice 26, §8): world data-block
  * picker + create/duplicate/delete/fake-user/purge, colour/

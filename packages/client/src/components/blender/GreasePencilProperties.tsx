@@ -1,6 +1,3 @@
-import { useId, useMemo, useRef, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   evaluateGreasePencil,
   GREASE_PENCIL_CATALOGUE,
@@ -8,8 +5,11 @@ import {
   type GreasePencilOperator,
   type GreasePencilOperatorOptions,
   normalizeGreasePencils,
-} from '@/lib/blender/grease-pencil';
-import type { BlenderSceneDocument, Vec3 } from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/grease-pencil';
+import type { BlenderSceneDocument, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
+import { useId, useMemo, useRef, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Grease Pencil section (slice 32, §14): preset add, draw pad

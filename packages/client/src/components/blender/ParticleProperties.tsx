@@ -1,16 +1,16 @@
-import { useId, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   evaluateParticleSystem,
   type ParticleOperator,
   type ParticleOperatorOptions,
-} from '@/lib/blender/particles';
+} from '@dockflow/plugin-3d/functions/particles';
 import type {
   BlenderObject,
   BlenderParticleSettings,
   BlenderSceneDocument,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /** Particles & Hair section (slice 28, §10): per-object system list,
  * emission/velocity/physics/render/children/hair/dynamics controls,

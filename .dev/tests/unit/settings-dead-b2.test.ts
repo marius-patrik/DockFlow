@@ -7,6 +7,18 @@ import {
   imageUiFontScale,
   imageZoomFactor,
 } from '@dockflow/plugin-image/functions/image-workspace';
+  blenderDabPressure,
+  defaultPreferences as blenderDefaults,
+  blenderDragThresholdScale,
+  blenderFontSize,
+  blenderLineWidth,
+  blenderOrbitStyle,
+  blenderPixelRatio,
+  blenderStudioLightIntensity,
+  blenderToneExposure,
+  blenderZoomToMouse,
+} from '@dockflow/plugin-3d/functions/workspaces';
+import {
   DEFAULT_PCB_PREFERENCES,
   pcbGridPositions,
 } from '@dockflow/plugin-pcb/functions/customisation';
@@ -22,18 +34,6 @@ import {
   vectorSmartGuidesEnabled,
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
 import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
-import {
-  blenderDabPressure,
-  defaultPreferences as blenderDefaults,
-  blenderDragThresholdScale,
-  blenderFontSize,
-  blenderLineWidth,
-  blenderOrbitStyle,
-  blenderPixelRatio,
-  blenderStudioLightIntensity,
-  blenderToneExposure,
-  blenderZoomToMouse,
-} from '../../../packages/client/src/lib/blender/workspaces';
 import {
   cadNewDesignDefaults,
   cadPixelRatio,

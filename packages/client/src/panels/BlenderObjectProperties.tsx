@@ -1,3 +1,12 @@
+import type { BrushAsset } from '@dockflow/plugin-3d/functions/brush-assets';
+import { metaballFamily } from '@dockflow/plugin-3d/functions/evaluate-metaball';
+import type { PaintBrush, PaintMode } from '@dockflow/plugin-3d/functions/paint';
+import type {
+  BlenderMesh,
+  BlenderObject,
+  BlenderSceneDocument,
+} from '@dockflow/plugin-3d/functions/scene-types';
+import type { SculptBrush } from '@dockflow/plugin-3d/functions/sculpt';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { EditSelection } from '@/components/blender/BlenderViewport';
@@ -17,11 +26,6 @@ import { VolumeProperties } from '@/components/blender/VolumeProperties';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Input } from '@/components/ui/input';
-import type { BrushAsset } from '@/lib/blender/brush-assets';
-import { metaballFamily } from '@/lib/blender/evaluate-metaball';
-import type { PaintBrush, PaintMode } from '@/lib/blender/paint';
-import type { BlenderMesh, BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
-import type { SculptBrush } from '@/lib/blender/sculpt';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 import type { BlenderRunOperator } from './BlenderPanelTypes';

@@ -7,8 +7,8 @@ import {
   paintStatistics,
   samplePaint,
   type VertexGroupOperator,
-} from '@dockflow/client/lib/blender/paint';
-import type { SculptDab } from '@dockflow/client/lib/blender/sculpt';
+} from '@dockflow/plugin-3d/functions/paint';
+import type { SculptDab } from '@dockflow/plugin-3d/functions/sculpt';
 import { z } from 'zod';
 import {
   paintBrushInput,

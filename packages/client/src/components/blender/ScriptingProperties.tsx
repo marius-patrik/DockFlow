@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   highlightScript,
   normalizeScripting,
   SCRIPTING_CATALOGUE,
   searchAddons,
   searchApiDocs,
-} from '@/lib/blender/scripting';
-import type { ScriptingOperatorInput } from '@/lib/blender/scripting-operators';
+} from '@dockflow/plugin-3d/functions/scripting';
+import type { ScriptingOperatorInput } from '@dockflow/plugin-3d/functions/scripting-operators';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 /** Scripting section (slice 36, §18): text editor, console, add-on

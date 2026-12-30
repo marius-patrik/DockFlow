@@ -1,9 +1,9 @@
+import type { BrushAsset, BrushAssetMode } from '@dockflow/plugin-3d/functions/brush-assets';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { BrushAsset, BrushAssetMode } from '@/lib/blender/brush-assets';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 
 /** Brush asset shelf (slice 19): per-mode saved brushes +

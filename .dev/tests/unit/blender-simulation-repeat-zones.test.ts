@@ -12,7 +12,7 @@ import {
   simulationBakeCacheStatus,
   storeSimulationBake,
   validateZoneState,
-} from '../../../packages/client/src/lib/blender/simulation-repeat-zones';
+} from '@dockflow/plugin-3d/functions/simulation-repeat-zones';
 
 const items = [
   { name: 'count', type: 'int' },

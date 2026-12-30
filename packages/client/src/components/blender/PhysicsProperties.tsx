@@ -1,6 +1,3 @@
-import { useId, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   COLLISION_SHAPES,
   evaluatePhysics,
@@ -10,13 +7,16 @@ import {
   type PhysicsOperator,
   type PhysicsOperatorOptions,
   RIGID_CONSTRAINT_TYPES,
-} from '@/lib/blender/physics';
+} from '@dockflow/plugin-3d/functions/physics';
 import type {
   BlenderForceFieldType,
   BlenderObject,
   BlenderRigidConstraintType,
   BlenderSceneDocument,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /** Physics & Simulation section (slice 29, §11): world settings,
  * rigid body for the selected object, force fields, constraints,

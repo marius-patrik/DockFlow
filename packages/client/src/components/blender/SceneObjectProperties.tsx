@@ -1,4 +1,3 @@
-import { ColorPicker } from '@/components/ColorPicker';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -7,14 +6,15 @@ import {
   defaultSpeaker,
   lightIlluminanceAt,
   speakerGainAt,
-} from '@/lib/blender/scene-objects';
+} from '@dockflow/plugin-3d/functions/scene-objects';
 import type {
   BlenderCamera,
   BlenderEmpty,
   BlenderLight,
   BlenderObject,
   BlenderSpeaker,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { ColorPicker } from '@/components/ColorPicker';
 import { NumberField } from './NumberField';
 
 /** Empty/light/camera/speaker properties (slice 12). Mutations go

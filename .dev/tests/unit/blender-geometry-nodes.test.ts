@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateModifiers } from '../../../packages/client/src/lib/blender/evaluate-modifiers';
+import { evaluateModifiers } from '@dockflow/plugin-3d/functions/evaluate-modifiers';
 import {
   applyGeometryNodeOperator,
   defaultGeometryNodeGroup,
   evaluateGeometryGroup,
   GEOMETRY_NODE_CATALOGUE,
   normalizeGeometryNodeGroups,
-} from '../../../packages/client/src/lib/blender/geometry-nodes';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+} from '@dockflow/plugin-3d/functions/geometry-nodes';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   type BlenderGeometryNode,
   type BlenderGeometryNodeGroup,
   defaultSceneDocument,
-} from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
 
 function node(
   id: string,

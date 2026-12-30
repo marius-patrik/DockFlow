@@ -1,12 +1,12 @@
-import * as Three from 'three';
-import { meshEdges } from '@/lib/blender/mesh-operators';
-import type { Vec3 } from '@/lib/blender/scene-types';
-import type { SculptDab } from '@/lib/blender/sculpt';
+import { meshEdges } from '@dockflow/plugin-3d/functions/mesh-operators';
+import type { Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
+import type { SculptDab } from '@dockflow/plugin-3d/functions/sculpt';
 import {
   blenderDabPressure,
   blenderDragThresholdScale,
   normalizeWorkspaces,
-} from '@/lib/blender/workspaces';
+} from '@dockflow/plugin-3d/functions/workspaces';
+import * as Three from 'three';
 import { type BlenderViewportProps, displayMesh } from './BlenderViewportMesh';
 
 export interface BlenderViewportPointerContext {

@@ -1,15 +1,7 @@
-import { useMutation } from '@tanstack/react-query';
-import { Box, Camera, Copy, Download, Lightbulb, Trash2, Upload, Volume2 } from 'lucide-react';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
-import type {
-  EditSelection,
-  EditSelectMode,
-  GizmoMode,
-} from '@/components/blender/BlenderViewport';
-import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
-import type { VolumePreset } from '@/lib/blender/evaluate-volume';
-import type { MeshOperator, meshStatistics } from '@/lib/blender/mesh-operators';
-import type { PaintBrush, PaintMode } from '@/lib/blender/paint';
+import type { PointCloudPreset } from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import type { VolumePreset } from '@dockflow/plugin-3d/functions/evaluate-volume';
+import type { MeshOperator, meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
+import type { PaintBrush, PaintMode } from '@dockflow/plugin-3d/functions/paint';
 import type {
   BlenderMesh,
   BlenderObject,
@@ -18,7 +10,15 @@ import type {
   LightType,
   MetaballElementType,
   PrimitiveKind,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { useMutation } from '@tanstack/react-query';
+import { Box, Camera, Copy, Download, Lightbulb, Trash2, Upload, Volume2 } from 'lucide-react';
+import type { Dispatch, RefObject, SetStateAction } from 'react';
+import type {
+  EditSelection,
+  EditSelectMode,
+  GizmoMode,
+} from '@/components/blender/BlenderViewport';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';

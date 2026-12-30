@@ -1,7 +1,3 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   type ImageOperator,
   imagePixels,
@@ -9,8 +5,8 @@ import {
   PAINT_BLEND_MODES,
   PAINT_CHANNELS,
   type PaintSlotOperator,
-} from '@/lib/blender/images';
-import { hexToLinear } from '@/lib/blender/materials';
+} from '@dockflow/plugin-3d/functions/images';
+import { hexToLinear } from '@dockflow/plugin-3d/functions/materials';
 import type {
   BlenderGeneratedImageType,
   BlenderImage,
@@ -20,7 +16,11 @@ import type {
   BlenderSceneDocument,
   Vec2,
   Vec3,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 
 /** Image data-blocks + texture paint slots (slice 23, §8):

@@ -1,12 +1,12 @@
-import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import type {
   BlenderConstraint,
   BlenderConstraintType,
   BlenderGeometryNodeGroup,
   BlenderModifier,
   BlenderObject,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { NumberField } from './NumberField';
 
 const MODIFIER_TYPES: BlenderModifier['type'][] = [

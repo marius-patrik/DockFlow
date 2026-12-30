@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import type { MetaballOperator } from '@/lib/blender/evaluate-metaball';
-import { metaballStatistics } from '@/lib/blender/evaluate-metaball';
+import type { MetaballOperator } from '@dockflow/plugin-3d/functions/evaluate-metaball';
+import { metaballStatistics } from '@dockflow/plugin-3d/functions/evaluate-metaball';
 import type {
   BlenderMetaball,
   BlenderMetaballElement,
   MetaballElementType,
   Vec3,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { NumberField } from './NumberField';
 
 /** Metaball properties (slice 8): threshold/resolution/display for

@@ -5,8 +5,8 @@ import {
   normalizeRender,
   RENDER_CATALOGUE,
   renderPlan,
-} from '@dockflow/client/lib/blender/rendering';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/rendering';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadScene, saveDocument } from './blender-scene-store';

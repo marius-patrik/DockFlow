@@ -1,8 +1,12 @@
+import type { CurveOperator } from '@dockflow/plugin-3d/functions/evaluate-curve';
+import { curveStatistics } from '@dockflow/plugin-3d/functions/evaluate-curve';
+import type {
+  BlenderCurve,
+  CurveHandleType,
+  CurveSplineType,
+} from '@dockflow/plugin-3d/functions/scene-types';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import type { CurveOperator } from '@/lib/blender/evaluate-curve';
-import { curveStatistics } from '@/lib/blender/evaluate-curve';
-import type { BlenderCurve, CurveHandleType, CurveSplineType } from '@/lib/blender/scene-types';
 import { NumberField } from './NumberField';
 
 /** Curve properties (slice 7): geometry (bevel/extrude/resolution),

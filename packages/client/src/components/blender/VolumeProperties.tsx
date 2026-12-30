@@ -1,8 +1,8 @@
+import type { VolumeOperator, VolumePreset } from '@dockflow/plugin-3d/functions/evaluate-volume';
+import { volumeSlice, volumeStatistics } from '@dockflow/plugin-3d/functions/evaluate-volume';
+import type { BlenderVolume, Vec3, VolumeDisplay } from '@dockflow/plugin-3d/functions/scene-types';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import type { VolumeOperator, VolumePreset } from '@/lib/blender/evaluate-volume';
-import { volumeSlice, volumeStatistics } from '@/lib/blender/evaluate-volume';
-import type { BlenderVolume, Vec3, VolumeDisplay } from '@/lib/blender/scene-types';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { NumberField } from './NumberField';
 

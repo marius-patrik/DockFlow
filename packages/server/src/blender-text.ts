@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { sampleSpline } from '@dockflow/client/lib/blender/evaluate-curve';
+import { sampleSpline } from '@dockflow/plugin-3d/functions/evaluate-curve';
 import {
   evaluateTextMesh,
   type ShapedTextGlyph,
@@ -7,13 +7,13 @@ import {
   textStatistics,
   textToCurve,
   wrapGlyphParagraph,
-} from '@dockflow/client/lib/blender/evaluate-text';
+} from '@dockflow/plugin-3d/functions/evaluate-text';
 import type {
   BlenderObject,
   BlenderSceneDocument,
   BlenderText,
   Vec3,
-} from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadObject, saveDocument, uniqueName } from './blender-scene-store';

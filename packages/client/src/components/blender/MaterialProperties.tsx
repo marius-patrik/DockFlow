@@ -1,11 +1,5 @@
-import { useId, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { RequiredMark } from '@/components/FormErrorSummary';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import type { BakeSettings, BakeType } from '@/lib/blender/baking';
-import type { ImageOperator, PaintSlotOperator } from '@/lib/blender/images';
+import type { BakeSettings, BakeType } from '@dockflow/plugin-3d/functions/baking';
+import type { ImageOperator, PaintSlotOperator } from '@dockflow/plugin-3d/functions/images';
 import {
   hexToLinear,
   linearToHex,
@@ -16,8 +10,11 @@ import {
   materialStatistics,
   normalizeMaterials,
   selectFacesBySlot,
-} from '@/lib/blender/materials';
-import type { NodeGroupOperator, NodeGroupOperatorOptions } from '@/lib/blender/node-groups';
+} from '@dockflow/plugin-3d/functions/materials';
+import type {
+  NodeGroupOperator,
+  NodeGroupOperatorOptions,
+} from '@dockflow/plugin-3d/functions/node-groups';
 import type {
   BlenderGeneratedImageType,
   BlenderImage,
@@ -28,8 +25,17 @@ import type {
   BlenderPrincipledBsdf,
   BlenderSceneDocument,
   Vec3,
-} from '@/lib/blender/scene-types';
-import type { ShaderNodeOperator, ShaderNodeOperatorOptions } from '@/lib/blender/shader-nodes';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import type {
+  ShaderNodeOperator,
+  ShaderNodeOperatorOptions,
+} from '@dockflow/plugin-3d/functions/shader-nodes';
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { BakeProperties } from './BakeProperties';
 import { ImagePaintProperties } from './ImagePaintProperties';
 import { ShaderNodeProperties } from './ShaderNodeProperties';

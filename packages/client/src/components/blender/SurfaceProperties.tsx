@@ -1,8 +1,8 @@
+import type { SurfaceOperator } from '@dockflow/plugin-3d/functions/evaluate-surface';
+import { surfaceStatistics } from '@dockflow/plugin-3d/functions/evaluate-surface';
+import type { BlenderSurface, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import type { SurfaceOperator } from '@/lib/blender/evaluate-surface';
-import { surfaceStatistics } from '@/lib/blender/evaluate-surface';
-import type { BlenderSurface, Vec3 } from '@/lib/blender/scene-types';
 import { NumberField } from './NumberField';
 
 /** NURBS surface properties (slice 10): U/V order, resolution,

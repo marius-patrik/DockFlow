@@ -60,6 +60,7 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-3d": "workspace:*",
         "@dockflow/plugin-appearance": "workspace:*",
         "@dockflow/plugin-code": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
@@ -192,6 +193,7 @@
         "@dockflow/lib": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
+        "@dockflow/plugin-3d": "workspace:*",
         "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
         "@dockflow/plugin-keychain": "workspace:*",
@@ -229,6 +231,17 @@
       },
       "devDependencies": {
         "@types/qrcode": "^1.5.6",
+      },
+    },
+    "plugins/3d": {
+      "name": "@dockflow/plugin-3d",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "three": "^0.180.0",
+      },
+      "devDependencies": {
+        "@types/three": "^0.180.0",
       },
     },
     "plugins/appearance": {
@@ -551,6 +564,8 @@
     "@dockflow/client": ["@dockflow/client@workspace:packages/client"],
 
     "@dockflow/lib": ["@dockflow/lib@workspace:packages/lib"],
+
+    "@dockflow/plugin-3d": ["@dockflow/plugin-3d@workspace:plugins/3d"],
 
     "@dockflow/plugin-appearance": ["@dockflow/plugin-appearance@workspace:plugins/appearance"],
 

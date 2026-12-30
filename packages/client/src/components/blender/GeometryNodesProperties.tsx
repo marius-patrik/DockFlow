@@ -1,7 +1,3 @@
-import { useId, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   evaluateGeometryGroup,
   GEOMETRY_NODE_CATALOGUE,
@@ -9,14 +5,18 @@ import {
   type GeometryNodeOperatorOptions,
   geometryNodeDefinition,
   geometryNodeGroupUsers,
-} from '@/lib/blender/geometry-nodes';
-import { primitiveMesh } from '@/lib/blender/primitive-mesh';
+} from '@dockflow/plugin-3d/functions/geometry-nodes';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import type {
   BlenderGeometrySocketValue,
   BlenderObject,
   BlenderSceneDocument,
   Vec3,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Geometry Nodes section (slice 27, §9): group data-block picker,

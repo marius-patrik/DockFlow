@@ -1,9 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import type { BlenderMesh } from '@/lib/blender/scene-types';
+import type { BlenderMesh } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   normalizeUvData,
   type UvEditOperator,
@@ -16,7 +11,12 @@ import {
   uvLayoutSvg,
   uvStatistics,
   uvTestGridSvg,
-} from '@/lib/blender/uv-unwrap';
+} from '@dockflow/plugin-3d/functions/uv-unwrap';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 /** UV editor section (slice 20): island canvas (click selects an
  * island), UV map list with active/render flags, unwrap methods,

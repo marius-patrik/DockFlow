@@ -4,37 +4,37 @@ import { blenderScenes } from '@dockflow/client/db/schema';
 import {
   defaultConstraint,
   evaluateTransform,
-} from '@dockflow/client/lib/blender/evaluate-constraints';
+} from '@dockflow/plugin-3d/functions/evaluate-constraints';
 import {
   applyCurveOperator,
   type CurveOperator,
   curveStatistics,
   defaultCurve,
-} from '@dockflow/client/lib/blender/evaluate-curve';
-import { defaultLattice } from '@dockflow/client/lib/blender/evaluate-lattice';
-import { defaultMetaball } from '@dockflow/client/lib/blender/evaluate-metaball';
+} from '@dockflow/plugin-3d/functions/evaluate-curve';
+import { defaultLattice } from '@dockflow/plugin-3d/functions/evaluate-lattice';
+import { defaultMetaball } from '@dockflow/plugin-3d/functions/evaluate-metaball';
 import {
   defaultModifier,
   evaluateModifiers,
-} from '@dockflow/client/lib/blender/evaluate-modifiers';
-import { defaultPointCloud } from '@dockflow/client/lib/blender/evaluate-point-cloud';
-import { defaultSurface } from '@dockflow/client/lib/blender/evaluate-surface';
-import { defaultText } from '@dockflow/client/lib/blender/evaluate-text';
-import { defaultVolume } from '@dockflow/client/lib/blender/evaluate-volume';
-import { exportGltf } from '@dockflow/client/lib/blender/export-gltf';
-import { importGltfObjects } from '@dockflow/client/lib/blender/import-gltf';
+} from '@dockflow/plugin-3d/functions/evaluate-modifiers';
+import { defaultPointCloud } from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import { defaultSurface } from '@dockflow/plugin-3d/functions/evaluate-surface';
+import { defaultText } from '@dockflow/plugin-3d/functions/evaluate-text';
+import { defaultVolume } from '@dockflow/plugin-3d/functions/evaluate-volume';
+import { exportGltf } from '@dockflow/plugin-3d/functions/export-gltf';
+import { importGltfObjects } from '@dockflow/plugin-3d/functions/import-gltf';
 import {
   applyMeshOperator,
   type MeshOperator,
   meshStatistics,
-} from '@dockflow/client/lib/blender/mesh-operators';
-import { primitiveMesh } from '@dockflow/client/lib/blender/primitive-mesh';
+} from '@dockflow/plugin-3d/functions/mesh-operators';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   defaultCamera,
   defaultEmpty,
   defaultLight,
   defaultSpeaker,
-} from '@dockflow/client/lib/blender/scene-objects';
+} from '@dockflow/plugin-3d/functions/scene-objects';
 import {
   type BlenderConstraint,
   type BlenderModifier,
@@ -42,7 +42,7 @@ import {
   type BlenderSceneDocument,
   defaultSceneDocument,
   identityTransform,
-} from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';

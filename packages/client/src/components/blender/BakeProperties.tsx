@@ -1,14 +1,17 @@
-import { useId, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   BAKE_TYPE_CATALOGUE,
   type BakeSettings,
   type BakeType,
   DEFAULT_BAKE_SETTINGS,
-} from '@/lib/blender/baking';
-import type { BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/baking';
+import type {
+  BlenderObject,
+  BlenderSceneDocument,
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 /** Baking (slice 24, §8): bake type/settings, target image,
  * selected-to-active + cage, bake-all with naming pattern.

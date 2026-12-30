@@ -5,7 +5,7 @@ import {
   bakeImageName,
   bakeObject,
   normalizeBakeSettings,
-} from '@dockflow/client/lib/blender/baking';
+} from '@dockflow/plugin-3d/functions/baking';
 import {
   defaultImage,
   findImage,
@@ -13,9 +13,9 @@ import {
   MAX_IMAGE_SIZE,
   setImagePixels,
   uniqueImageName,
-} from '@dockflow/client/lib/blender/images';
-import { normalizeMaterials } from '@dockflow/client/lib/blender/materials';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/images';
+import { normalizeMaterials } from '@dockflow/plugin-3d/functions/materials';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadScene, saveDocument } from './blender-scene-store';

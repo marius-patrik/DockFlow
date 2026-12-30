@@ -1,5 +1,5 @@
-import { normalizeMaterials } from '@dockflow/client/lib/blender/materials';
-import type { BlenderSceneDocument, Vec3 } from '@dockflow/client/lib/blender/scene-types';
+import { normalizeMaterials } from '@dockflow/plugin-3d/functions/materials';
+import type { BlenderSceneDocument, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   activeWorld,
   applyLightTreeOperator,
@@ -7,7 +7,7 @@ import {
   evaluateLight,
   evaluateWorld,
   normalizeWorlds,
-} from '@dockflow/client/lib/blender/worlds';
+} from '@dockflow/plugin-3d/functions/worlds';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { shaderNodeTreeInput } from './blender-materials-input';

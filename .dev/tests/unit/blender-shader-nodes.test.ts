@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultMaterial } from '../../../packages/client/src/lib/blender/materials';
+import { defaultMaterial } from '@dockflow/plugin-3d/functions/materials';
 import {
   evaluateShaderTree,
   shaderPreviewSvg,
-} from '../../../packages/client/src/lib/blender/shader-evaluate';
+} from '@dockflow/plugin-3d/functions/shader-evaluate';
 import {
   applyShaderNodeOperator,
   createShaderNode,
@@ -12,7 +12,7 @@ import {
   SHADER_NODE_CATALOGUE,
   searchShaderNodes,
   validateShaderLink,
-} from '../../../packages/client/src/lib/blender/shader-nodes';
+} from '@dockflow/plugin-3d/functions/shader-nodes';
 
 function materialWithTree() {
   const material = defaultMaterial('m', 'M');

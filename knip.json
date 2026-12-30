@@ -214,6 +214,10 @@
     "plugins/keychain": {
       "entry": ["functions/*.ts"],
       "project": ["functions/**/*.ts"]
+    },
+    "plugins/3d": {
+      "entry": ["functions/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

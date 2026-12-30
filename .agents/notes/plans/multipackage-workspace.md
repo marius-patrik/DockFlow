@@ -182,7 +182,11 @@ into `plugins/keychain` (`@dockflow/plugin-keychain`) importing
 `@dockflow/lib/...` directly; components + KeychainPanel stay in
 client importing the plugin functions, and server imports the
 service-keys/sharing functions. Client keychain inventory
-148 → 25. Issue #319.
+148 → 25. 3d functions tranche (2026-12-30) moved lib/blender
+(111 files) into `plugins/3d` (`@dockflow/plugin-3d`) importing
+`@dockflow/lib/...` directly; blender components + Blender panels
+stay in client importing the plugin functions, and server imports
+the scene functions. Client 3d inventory 156 → 45. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

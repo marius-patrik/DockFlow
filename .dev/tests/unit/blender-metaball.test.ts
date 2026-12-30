@@ -9,12 +9,12 @@ import {
   metaballFamily,
   metaballField,
   metaballStatistics,
-} from '../../../packages/client/src/lib/blender/evaluate-metaball';
+} from '@dockflow/plugin-3d/functions/evaluate-metaball';
 import type {
   BlenderObject,
   BlenderSceneDocument,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { identityTransform } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { identityTransform } from '@dockflow/plugin-3d/functions/scene-types';
 
 const analyticBallRadius = Math.sqrt(1 - Math.sqrt(0.6)); // threshold .6, stiffness 2
 

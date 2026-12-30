@@ -1,4 +1,3 @@
-import * as Three from 'three';
 import {
   cameraFrustumCorners,
   defaultCamera,
@@ -7,8 +6,13 @@ import {
   defaultSpeaker,
   emptyHelperSegments,
   lightHelperSegments,
-} from '@/lib/blender/scene-objects';
-import type { BlenderObject, BlenderSceneDocument, Vec3 } from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-objects';
+import type {
+  BlenderObject,
+  BlenderSceneDocument,
+  Vec3,
+} from '@dockflow/plugin-3d/functions/scene-types';
+import * as Three from 'three';
 
 /** Viewport helpers for empty/light/camera/speaker objects (slice
  * 12): line-segment outlines from the pure scene-objects geometry,

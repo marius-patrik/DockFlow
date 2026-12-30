@@ -7,8 +7,8 @@ import {
   evaluatePhysics,
   forceFieldAcceleration,
   normalizePhysics,
-} from '../../../packages/client/src/lib/blender/physics';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/physics';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 
 function sceneWithBody(y = 5) {
   const document = defaultSceneDocument();

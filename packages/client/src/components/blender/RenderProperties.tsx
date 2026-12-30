@@ -1,6 +1,3 @@
-import { useId, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   COMPOSITOR_CATALOGUE,
   evaluateCompositor,
@@ -9,8 +6,11 @@ import {
   type RenderOperator,
   type RenderOperatorOptions,
   renderPlan,
-} from '@/lib/blender/rendering';
-import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/rendering';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
+import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /** Rendering & Compositor section (slice 33, §15): engine/output/
  * colour settings, view-layer passes, compositor nodes, render

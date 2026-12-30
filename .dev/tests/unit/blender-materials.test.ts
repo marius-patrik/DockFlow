@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { exportGltf } from '../../../packages/client/src/lib/blender/export-gltf';
+import { exportGltf } from '@dockflow/plugin-3d/functions/export-gltf';
 import {
   applySlotOperator,
   assignFacesToSlot,
@@ -16,13 +16,13 @@ import {
   normalizeMaterials,
   selectFacesBySlot,
   uniqueMaterialName,
-} from '../../../packages/client/src/lib/blender/materials';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+} from '@dockflow/plugin-3d/functions/materials';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   type BlenderObject,
   defaultSceneDocument,
   identityTransform,
-} from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
 
 function cubeObject(): BlenderObject {
   return {

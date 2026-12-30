@@ -3,6 +3,11 @@ import {
   imageWheelZooms,
   resolveImageCanvasColour,
 } from '@dockflow/plugin-image/functions/image-workspace';
+  defaultPreferences as blenderDefaults,
+  blenderResolutionScale,
+  blenderShowGizmos,
+} from '@dockflow/plugin-3d/functions/workspaces';
+import {
   DEFAULT_PCB_PREFERENCES,
   nearestPinSnap,
   pcbTouchTargetMinHeightPx,
@@ -15,11 +20,6 @@ import {
   vectorCanvasCursor,
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
 import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
-import {
-  defaultPreferences as blenderDefaults,
-  blenderResolutionScale,
-  blenderShowGizmos,
-} from '../../../packages/client/src/lib/blender/workspaces';
 import {
   cadRecoveryIntervalMs,
   DEFAULT_CAD_PREFERENCES,

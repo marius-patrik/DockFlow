@@ -1,3 +1,7 @@
+import type {
+  BlenderObject,
+  BlenderSceneDocument,
+} from '@dockflow/plugin-3d/functions/scene-types';
 import { useMutation } from '@tanstack/react-query';
 import type { Dispatch, SetStateAction } from 'react';
 import { AnimationProperties } from '@/components/blender/AnimationProperties';
@@ -14,7 +18,6 @@ import { SequencerProperties } from '@/components/blender/SequencerProperties';
 import { TrackingProperties } from '@/components/blender/TrackingProperties';
 import { WorkspacesProperties } from '@/components/blender/WorkspacesProperties';
 import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
-import type { BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 import type { BlenderRunOperator } from './BlenderPanelTypes';

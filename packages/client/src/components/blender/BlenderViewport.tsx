@@ -1,18 +1,16 @@
-import { useEffect, useRef } from 'react';
-import * as Three from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { TransformControls } from 'three/addons/controls/TransformControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { WebGPURenderer } from 'three/webgpu';
-import { evaluateTransform } from '@/lib/blender/evaluate-constraints';
-import { sampleSpline } from '@/lib/blender/evaluate-curve';
-import { metaballBounds, metaballFamily } from '@/lib/blender/evaluate-metaball';
-import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
-import { compositePaintChannel } from '@/lib/blender/images';
-import { linearToHex, materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
-import { meshEdges } from '@/lib/blender/mesh-operators';
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
-import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
+import { evaluateTransform } from '@dockflow/plugin-3d/functions/evaluate-constraints';
+import { sampleSpline } from '@dockflow/plugin-3d/functions/evaluate-curve';
+import { metaballBounds, metaballFamily } from '@dockflow/plugin-3d/functions/evaluate-metaball';
+import { normalizePointCloud } from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import { compositePaintChannel } from '@dockflow/plugin-3d/functions/images';
+import {
+  linearToHex,
+  materialViewportParams,
+  normalizeMaterials,
+} from '@dockflow/plugin-3d/functions/materials';
+import { meshEdges } from '@dockflow/plugin-3d/functions/mesh-operators';
+import type { BlenderMesh, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
+import { effectiveMaterial } from '@dockflow/plugin-3d/functions/shader-evaluate';
 import {
   blenderFontSize,
   blenderLineWidth,
@@ -23,8 +21,14 @@ import {
   blenderToneExposure,
   blenderZoomToMouse,
   normalizeWorkspaces,
-} from '@/lib/blender/workspaces';
-import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
+} from '@dockflow/plugin-3d/functions/workspaces';
+import { activeWorld, evaluateWorld } from '@dockflow/plugin-3d/functions/worlds';
+import { useEffect, useRef } from 'react';
+import * as Three from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { WebGPURenderer } from 'three/webgpu';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   type BlenderViewportProps,

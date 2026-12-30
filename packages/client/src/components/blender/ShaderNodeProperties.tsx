@@ -1,12 +1,17 @@
-import { useId, useMemo, useState } from 'react';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { hexToLinear, linearToHex } from '@/lib/blender/materials';
-import type { NodeGroupOperator, NodeGroupOperatorOptions } from '@/lib/blender/node-groups';
-import type { BlenderMaterial, BlenderSceneDocument, Vec3 } from '@/lib/blender/scene-types';
-import { evaluateShaderTree, shaderPreviewSvg } from '@/lib/blender/shader-evaluate';
+import { hexToLinear, linearToHex } from '@dockflow/plugin-3d/functions/materials';
+import type {
+  NodeGroupOperator,
+  NodeGroupOperatorOptions,
+} from '@dockflow/plugin-3d/functions/node-groups';
+import type {
+  BlenderMaterial,
+  BlenderSceneDocument,
+  Vec3,
+} from '@dockflow/plugin-3d/functions/scene-types';
+import {
+  evaluateShaderTree,
+  shaderPreviewSvg,
+} from '@dockflow/plugin-3d/functions/shader-evaluate';
 import {
   defaultShaderTree,
   normalizeShaderTree,
@@ -15,7 +20,12 @@ import {
   searchShaderNodes,
   shaderNodeDefFor,
   socketsCompatible,
-} from '@/lib/blender/shader-nodes';
+} from '@dockflow/plugin-3d/functions/shader-nodes';
+import { useId, useMemo, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { NodeGroupProperties } from './NodeGroupProperties';
 
 /** Shader editor (slice 22, §8): searchable add menu, node list
@@ -27,7 +37,7 @@ import { NodeGroupProperties } from './NodeGroupProperties';
 interface Props {
   document: BlenderSceneDocument;
   material: BlenderMaterial;
-  images?: import('@/lib/blender/scene-types').BlenderImage[];
+  images?: import('@dockflow/plugin-3d/functions/scene-types').BlenderImage[];
   onOperator: (operator: ShaderNodeOperator, options?: ShaderNodeOperatorOptions) => void;
   onGroupOperator: (operator: NodeGroupOperator, options?: NodeGroupOperatorOptions) => void;
 }

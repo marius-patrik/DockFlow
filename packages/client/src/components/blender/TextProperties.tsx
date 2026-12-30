@@ -1,6 +1,6 @@
+import type { BlenderObject, BlenderText } from '@dockflow/plugin-3d/functions/scene-types';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
-import type { BlenderObject, BlenderText } from '@/lib/blender/scene-types';
 import { NumberField } from './NumberField';
 
 /** Text properties (slice 9): body, font, alignment, spacing,

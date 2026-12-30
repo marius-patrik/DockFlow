@@ -5,21 +5,21 @@ import {
   removeBrushAsset,
   uniqueBrushAssetName,
   upsertBrushAsset,
-} from '../../../packages/client/src/lib/blender/brush-assets';
-import { defaultPaintBrush } from '../../../packages/client/src/lib/blender/paint';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
-import type { Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/brush-assets';
+import { defaultPaintBrush } from '@dockflow/plugin-3d/functions/paint';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
+import type { Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   applySculptStroke,
   defaultSculptBrush,
   sculptPressureResponse,
   stabilizeStroke,
-} from '../../../packages/client/src/lib/blender/sculpt';
+} from '@dockflow/plugin-3d/functions/sculpt';
 import {
   brushTextureWeight,
   defaultBrushTexture,
   normalizeBrushTexture,
-} from '../../../packages/client/src/lib/blender/sculpt-texture';
+} from '@dockflow/plugin-3d/functions/sculpt-texture';
 
 const dab = (co: Vec3, normal: Vec3 = [0, 1, 0], pressure = 1) => ({ co, normal, pressure });
 

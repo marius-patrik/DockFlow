@@ -1,11 +1,11 @@
-import { useId } from 'react';
-import { NumericInput } from '@/components/NumericInput';
 import {
   BRUSH_TEXTURE_KINDS,
   BRUSH_TEXTURE_MAPPINGS,
   type BrushTexture,
   defaultBrushTexture,
-} from '@/lib/blender/sculpt-texture';
+} from '@dockflow/plugin-3d/functions/sculpt-texture';
+import { useId } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 
 /** Texture-mask controls (slice 19), shared by sculpt and paint
  * properties: procedural kinds + image upload (decoded to a

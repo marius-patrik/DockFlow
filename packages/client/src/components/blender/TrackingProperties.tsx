@@ -1,15 +1,15 @@
-import { useId, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   maskCoverage,
   normalizeTracking,
   solveReadout,
   stabilizationAt,
   TRACKING_CATALOGUE,
-} from '@/lib/blender/tracking';
-import type { TrackingOperatorInput } from '@/lib/blender/tracking-operators';
+} from '@dockflow/plugin-3d/functions/tracking';
+import type { TrackingOperatorInput } from '@dockflow/plugin-3d/functions/tracking-operators';
+import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /** Motion Tracking section (slice 35, §17): clip, tracks, solve
  * error, stabilization and mask coverage readouts. Edits run

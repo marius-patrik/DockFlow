@@ -1,17 +1,20 @@
-import { normalizeMaterials } from '@dockflow/client/lib/blender/materials';
+import { normalizeMaterials } from '@dockflow/plugin-3d/functions/materials';
 import type {
   BlenderSceneDocument,
   BlenderShaderNodeTree,
   Vec3,
-} from '@dockflow/client/lib/blender/scene-types';
-import { evaluateShaderTree, shaderPreviewSvg } from '@dockflow/client/lib/blender/shader-evaluate';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import {
+  evaluateShaderTree,
+  shaderPreviewSvg,
+} from '@dockflow/plugin-3d/functions/shader-evaluate';
 import {
   applyShaderNodeOperator,
   defaultShaderTree,
   normalizeShaderTree,
   SHADER_NODE_CATALOGUE,
   searchShaderNodes,
-} from '@dockflow/client/lib/blender/shader-nodes';
+} from '@dockflow/plugin-3d/functions/shader-nodes';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadScene, saveDocument } from './blender-scene-store';

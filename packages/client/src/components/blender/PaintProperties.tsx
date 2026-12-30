@@ -1,11 +1,4 @@
-import { useId, useState } from 'react';
-import { BrushAssetShelf } from '@/components/blender/BrushAssetShelf';
-import { BrushTextureControls } from '@/components/blender/BrushTextureControls';
-import { FalloffCurveEditor } from '@/components/blender/FalloffCurveEditor';
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import type { BrushAsset } from '@/lib/blender/brush-assets';
+import type { BrushAsset } from '@dockflow/plugin-3d/functions/brush-assets';
 import {
   DEFAULT_PALETTE,
   PAINT_BLEND_MODES,
@@ -14,8 +7,15 @@ import {
   type PaintOperator,
   paintStatistics,
   type VertexGroupOperator,
-} from '@/lib/blender/paint';
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/paint';
+import type { BlenderMesh, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
+import { useId, useState } from 'react';
+import { BrushAssetShelf } from '@/components/blender/BrushAssetShelf';
+import { BrushTextureControls } from '@/components/blender/BrushTextureControls';
+import { FalloffCurveEditor } from '@/components/blender/FalloffCurveEditor';
+import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { NumberField } from './NumberField';
 
 /** Paint properties (slice 17): vertex paint + weight paint share

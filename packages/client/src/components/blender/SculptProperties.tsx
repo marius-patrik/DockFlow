@@ -1,11 +1,5 @@
-import { useId, useState } from 'react';
-import { BrushAssetShelf } from '@/components/blender/BrushAssetShelf';
-import { BrushTextureControls } from '@/components/blender/BrushTextureControls';
-import { FalloffCurveEditor } from '@/components/blender/FalloffCurveEditor';
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import type { BrushAsset } from '@/lib/blender/brush-assets';
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
+import type { BrushAsset } from '@dockflow/plugin-3d/functions/brush-assets';
+import type { BlenderMesh, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   SCULPT_BRUSHES,
   SCULPT_FILTERS,
@@ -15,13 +9,22 @@ import {
   type SculptFilterType,
   type SculptMaskOperator,
   sculptStatistics,
-} from '@/lib/blender/sculpt';
+} from '@dockflow/plugin-3d/functions/sculpt';
 import type {
   SculptHideOperator,
   SculptMaskByOperator,
   SculptTrimMode,
-} from '@/lib/blender/sculpt-advanced';
-import { multiresStatistics, type SculptMultiresOperator } from '@/lib/blender/sculpt-multires';
+} from '@dockflow/plugin-3d/functions/sculpt-advanced';
+import {
+  multiresStatistics,
+  type SculptMultiresOperator,
+} from '@dockflow/plugin-3d/functions/sculpt-multires';
+import { useId, useState } from 'react';
+import { BrushAssetShelf } from '@/components/blender/BrushAssetShelf';
+import { BrushTextureControls } from '@/components/blender/BrushTextureControls';
+import { FalloffCurveEditor } from '@/components/blender/FalloffCurveEditor';
+import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
 import { NumberField } from './NumberField';
 
 /** Sculpt properties (slice 14): brush picker + radius/strength/

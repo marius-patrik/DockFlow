@@ -1,6 +1,3 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import {
   colorReadout,
   displayChord,
@@ -8,9 +5,12 @@ import {
   inputConflicts,
   normalizeInput,
   searchBindings,
-} from '@/lib/blender/input';
-import type { InputOperatorInput } from '@/lib/blender/input-operators';
-import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/input';
+import type { InputOperatorInput } from '@dockflow/plugin-3d/functions/input-operators';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 
 /** Input section (slice 38, §20): keymap preset + binding search/
  * rebind, conflicts, input preferences, numeric-expression tester

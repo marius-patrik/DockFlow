@@ -39,7 +39,8 @@
       "@dockflow/plugin-forge/components/*": ["./plugins/forge/components/*"],
       "@dockflow/plugin-vector/functions/*": ["./plugins/vector/functions/*"],
       "@dockflow/plugin-pcb/functions/*": ["./plugins/pcb/functions/*"],
-      "@dockflow/plugin-keychain/functions/*": ["./plugins/keychain/functions/*"]
+      "@dockflow/plugin-keychain/functions/*": ["./plugins/keychain/functions/*"],
+      "@dockflow/plugin-3d/functions/*": ["./plugins/3d/functions/*"]
     },
     "skipLibCheck": true,
     "strict": true,

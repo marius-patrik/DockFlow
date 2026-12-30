@@ -1,3 +1,31 @@
+import {
+  type BrushAsset,
+  builtinBrushAssets,
+  normalizeBrushAssets,
+} from '@dockflow/plugin-3d/functions/brush-assets';
+import type { PointCloudPreset } from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import type { SurfacePreset } from '@dockflow/plugin-3d/functions/evaluate-surface';
+import type { VolumePreset } from '@dockflow/plugin-3d/functions/evaluate-volume';
+import {
+  type MeshOperator,
+  meshEdges,
+  meshStatistics,
+} from '@dockflow/plugin-3d/functions/mesh-operators';
+import {
+  defaultPaintBrush,
+  type PaintBrush,
+  type PaintMode,
+} from '@dockflow/plugin-3d/functions/paint';
+import type {
+  BlenderObject,
+  BlenderSceneDocument,
+  EmptyDisplayType,
+  LightType,
+  MetaballElementType,
+  PrimitiveKind,
+  Vec3,
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { defaultSculptBrush, type SculptBrush } from '@dockflow/plugin-3d/functions/sculpt';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Download, Eye, EyeOff } from 'lucide-react';
@@ -25,7 +53,6 @@ import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
 import type { VolumePreset } from '@/lib/blender/evaluate-volume';
 import { extractWorkspaceLayout } from '@/lib/blender/extract-workspace-layout';
-import {
   BLENDER_LAYOUT_MIRROR_KEY,
   defaultBlenderLayoutSettings,
   parseBlenderLayoutSettings,
@@ -42,7 +69,6 @@ import type {
   Vec3,
 } from '@/lib/blender/scene-types';
 import { defaultSculptBrush, type SculptBrush } from '@/lib/blender/sculpt';
-import {
   BLENDER_WORKSPACE_LAYOUT_MIRROR_KEY,
   parseBlenderWorkspaceLayout,
 } from '@/lib/blender/workspace-layout-settings';

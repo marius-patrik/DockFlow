@@ -1,6 +1,3 @@
-import { useId, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   ARMATURE_DISPLAYS,
   type ArmatureOperator,
@@ -9,13 +6,16 @@ import {
   evaluateArmature,
   normalizeArmatures,
   SKIN_MODES,
-} from '@/lib/blender/armature';
+} from '@dockflow/plugin-3d/functions/armature';
 import type {
   BlenderBoneConstraintType,
   BlenderObject,
   BlenderSceneDocument,
   BlenderSkinMode,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /** Rigging & Armature section (slice 30, §12): bones, collections,
  * pose, pose library, constraints, skinning + weight tools.

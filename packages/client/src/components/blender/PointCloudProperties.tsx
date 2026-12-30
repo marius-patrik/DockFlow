@@ -1,11 +1,18 @@
+import type {
+  PointCloudOperator,
+  PointCloudPreset,
+} from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import { pointCloudStatistics } from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import type {
+  BlenderPointCloud,
+  PointAttributeType,
+  Vec3,
+} from '@dockflow/plugin-3d/functions/scene-types';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { PointCloudOperator, PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
-import { pointCloudStatistics } from '@/lib/blender/evaluate-point-cloud';
-import type { BlenderPointCloud, PointAttributeType, Vec3 } from '@/lib/blender/scene-types';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { NumberField } from './NumberField';
 

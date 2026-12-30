@@ -20,7 +20,8 @@
     "plugins/forge",
     "plugins/vector",
     "plugins/pcb",
-    "plugins/keychain"
+    "plugins/keychain",
+    "plugins/3d"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

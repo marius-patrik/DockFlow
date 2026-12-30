@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { exportGltf } from '../../../packages/client/src/lib/blender/export-gltf';
+import { exportGltf } from '@dockflow/plugin-3d/functions/export-gltf';
 import {
   applyImageOperator,
   applyPaintSlotOperator,
@@ -13,22 +13,19 @@ import {
   sampleImage,
   samplePaintChannel,
   setImagePixels,
-} from '../../../packages/client/src/lib/blender/images';
-import {
-  applySlotOperator,
-  defaultMaterial,
-} from '../../../packages/client/src/lib/blender/materials';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+} from '@dockflow/plugin-3d/functions/images';
+import { applySlotOperator, defaultMaterial } from '@dockflow/plugin-3d/functions/materials';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
   identityTransform,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { evaluateShaderTree } from '../../../packages/client/src/lib/blender/shader-evaluate';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { evaluateShaderTree } from '@dockflow/plugin-3d/functions/shader-evaluate';
 import {
   applyShaderNodeOperator,
   defaultShaderTree,
-} from '../../../packages/client/src/lib/blender/shader-nodes';
+} from '@dockflow/plugin-3d/functions/shader-nodes';
 
 function docWithMaterial(): BlenderSceneDocument {
   const doc = defaultSceneDocument();

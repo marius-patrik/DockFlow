@@ -1,7 +1,7 @@
+import type { MeshOperator, MeshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
 import type { EditSelection, EditSelectMode } from '@/components/blender/BlenderViewport';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import type { MeshOperator, MeshStatistics } from '@/lib/blender/mesh-operators';
 
 export interface EditModeSidebarProps {
   editSelectMode: EditSelectMode;

@@ -1,23 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultMaterial } from '../../../packages/client/src/lib/blender/materials';
+import { defaultMaterial } from '@dockflow/plugin-3d/functions/materials';
 import {
   applyNodeGroupOperator,
   expandShaderTree,
   exportNodeGroup,
   nodeGroupUsers,
   normalizeNodeGroups,
-} from '../../../packages/client/src/lib/blender/node-groups';
+} from '@dockflow/plugin-3d/functions/node-groups';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { evaluateShaderTree } from '../../../packages/client/src/lib/blender/shader-evaluate';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { evaluateShaderTree } from '@dockflow/plugin-3d/functions/shader-evaluate';
 import {
   applyShaderNodeOperator,
   defaultShaderTree,
   normalizeShaderTree,
   shaderNodeDefFor,
-} from '../../../packages/client/src/lib/blender/shader-nodes';
+} from '@dockflow/plugin-3d/functions/shader-nodes';
 
 function sceneWithMaterial(): { document: BlenderSceneDocument; materialId: string } {
   const document = defaultSceneDocument();

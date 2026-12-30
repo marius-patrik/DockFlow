@@ -1,13 +1,13 @@
-import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
-import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
-import type { VolumePreset } from '@/lib/blender/evaluate-volume';
+import type { PointCloudPreset } from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import type { SurfacePreset } from '@dockflow/plugin-3d/functions/evaluate-surface';
+import type { VolumePreset } from '@dockflow/plugin-3d/functions/evaluate-volume';
 import type {
   BlenderSceneDocument,
   EmptyDisplayType,
   LightType,
   MetaballElementType,
   PrimitiveKind,
-} from '@/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
 
 /** Shared callback contracts between BlenderPanel and its extracted
  * toolbar / properties sections. */

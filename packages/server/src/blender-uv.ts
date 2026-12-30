@@ -7,7 +7,7 @@ import {
   uvLayoutSvg,
   uvStatistics,
   uvTestGridSvg,
-} from '@dockflow/client/lib/blender/uv-unwrap';
+} from '@dockflow/plugin-3d/functions/uv-unwrap';
 import { z } from 'zod';
 import { loadObject } from './blender-scene-store';
 import { editableMesh, mutateMesh, objectRef } from './blender-sculpt';

@@ -1,17 +1,10 @@
-import { useId, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { hexToLinear, linearToHex } from '@/lib/blender/materials';
+import { hexToLinear, linearToHex } from '@dockflow/plugin-3d/functions/materials';
 import {
   exportNodeGroup,
   type NodeGroupOperator,
   type NodeGroupOperatorOptions,
   nodeGroupUsers,
-} from '@/lib/blender/node-groups';
+} from '@dockflow/plugin-3d/functions/node-groups';
 import type {
   BlenderMaterial,
   BlenderNodeGroupSocket,
@@ -19,8 +12,15 @@ import type {
   BlenderShaderNode,
   BlenderSocketType,
   Vec3,
-} from '@/lib/blender/scene-types';
-import { searchShaderNodes } from '@/lib/blender/shader-nodes';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { searchShaderNodes } from '@dockflow/plugin-3d/functions/shader-nodes';
+import { useId, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 
 /** Node groups (slice 25, §8): group data-block list with user

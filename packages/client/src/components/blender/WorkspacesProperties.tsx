@@ -1,8 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   activeWorkspace,
   normalizeWorkspaces,
@@ -11,8 +7,12 @@ import {
   searchMenus,
   statusBar,
   WORKSPACES_CATALOGUE,
-} from '@/lib/blender/workspaces';
-import type { WorkspacesOperatorInput } from '@/lib/blender/workspaces-operators';
+} from '@dockflow/plugin-3d/functions/workspaces';
+import type { WorkspacesOperatorInput } from '@dockflow/plugin-3d/functions/workspaces-operators';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /** Workspaces section (slice 37, §19): workspace tabs, editor areas
  * + regions, properties tabs, preferences, theme, favourites, pie

@@ -1,8 +1,12 @@
+import type { LatticeOperator } from '@dockflow/plugin-3d/functions/evaluate-lattice';
+import { latticeStatistics } from '@dockflow/plugin-3d/functions/evaluate-lattice';
+import type {
+  BlenderLattice,
+  LatticeInterpolation,
+  Vec3,
+} from '@dockflow/plugin-3d/functions/scene-types';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import type { LatticeOperator } from '@/lib/blender/evaluate-lattice';
-import { latticeStatistics } from '@/lib/blender/evaluate-lattice';
-import type { BlenderLattice, LatticeInterpolation, Vec3 } from '@/lib/blender/scene-types';
 import { NumberField } from './NumberField';
 
 /** Lattice properties (slice 11): U/V/W resolution (resampling

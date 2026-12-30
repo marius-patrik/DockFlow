@@ -1,16 +1,16 @@
-import { useId, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
-import type { SequencerOperator } from '@/lib/blender/sequencer';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
+import type { SequencerOperator } from '@dockflow/plugin-3d/functions/sequencer';
 import {
   evaluateSequencer,
   normalizeSequencer,
   SEQUENCER_CATALOGUE,
   sequencerPlan,
   stripEnd,
-} from '@/lib/blender/sequencer';
-import type { SequencerOperatorOptions } from '@/lib/blender/sequencer-operators';
+} from '@dockflow/plugin-3d/functions/sequencer';
+import type { SequencerOperatorOptions } from '@dockflow/plugin-3d/functions/sequencer-operators';
+import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /** Video Sequencer section (slice 34, §16): timeline strips by
  * channel, frame scrub with evaluation readout (active strips,

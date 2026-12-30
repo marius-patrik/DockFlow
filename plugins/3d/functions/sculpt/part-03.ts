@@ -1,8 +1,8 @@
 /** Part 3 of 3 — split from ../sculpt.ts; entry re-exports all parts. */
 
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types/part-01';
-import { syncMultiresAfterEdit } from '@/lib/blender/sculpt-multires';
 import { faceNormal } from '../mesh-geometry';
+import type { BlenderMesh, Vec3 } from '../scene-types/part-01';
+import { syncMultiresAfterEdit } from '../sculpt-multires';
 import type { SculptData } from './part-01';
 import { clamp, cloneSculptMesh, neighborLists, sculptDataOf } from './part-01';
 import type { SculptFaceSetOperator } from './part-02';

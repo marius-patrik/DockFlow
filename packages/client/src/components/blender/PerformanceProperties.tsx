@@ -1,11 +1,14 @@
+import {
+  normalizePerformance,
+  performanceReadout,
+} from '@dockflow/plugin-3d/functions/performance';
+import type { PerformanceOperatorInput } from '@dockflow/plugin-3d/functions/performance-operators';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { HonestProgress } from '@/components/ui/progress';
-import { normalizePerformance, performanceReadout } from '@/lib/blender/performance';
-import type { PerformanceOperatorInput } from '@/lib/blender/performance-operators';
-import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 
 /** Performance section (slice 39, §21): scene statistics, frame

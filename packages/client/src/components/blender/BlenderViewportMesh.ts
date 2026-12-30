@@ -1,21 +1,21 @@
-import * as Three from 'three';
-import { evaluateCurveMesh } from '@/lib/blender/evaluate-curve';
-import { evaluateMetaballFamilyMesh } from '@/lib/blender/evaluate-metaball';
-import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
-import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
-import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
-import { greasePencilMesh } from '@/lib/blender/grease-pencil';
-import { faceNormal } from '@/lib/blender/mesh-operators';
-import { weightToColor } from '@/lib/blender/paint';
-import { evaluateParticleSystem } from '@/lib/blender/particles';
-import { primitiveMesh } from '@/lib/blender/primitive-mesh';
+import { evaluateCurveMesh } from '@dockflow/plugin-3d/functions/evaluate-curve';
+import { evaluateMetaballFamilyMesh } from '@dockflow/plugin-3d/functions/evaluate-metaball';
+import { evaluateModifiers } from '@dockflow/plugin-3d/functions/evaluate-modifiers';
+import { evaluateSurfaceMesh } from '@dockflow/plugin-3d/functions/evaluate-surface';
+import { evaluateVolumeMesh } from '@dockflow/plugin-3d/functions/evaluate-volume';
+import { greasePencilMesh } from '@dockflow/plugin-3d/functions/grease-pencil';
+import { faceNormal } from '@dockflow/plugin-3d/functions/mesh-operators';
+import { weightToColor } from '@dockflow/plugin-3d/functions/paint';
+import { evaluateParticleSystem } from '@dockflow/plugin-3d/functions/particles';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import type {
   BlenderMesh,
   BlenderObject,
   BlenderSceneDocument,
   Vec3,
-} from '@/lib/blender/scene-types';
-import type { SculptDab } from '@/lib/blender/sculpt';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import type { SculptDab } from '@dockflow/plugin-3d/functions/sculpt';
+import * as Three from 'three';
 import { themeColorHex } from '@/lib/theme';
 export type GizmoMode = 'translate' | 'rotate' | 'scale';
 export type EditSelectMode = 'vertex' | 'edge' | 'face';
