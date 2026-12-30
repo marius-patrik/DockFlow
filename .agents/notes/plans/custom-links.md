@@ -21,7 +21,10 @@ executor; unsupported/refused registration leaves the HTTPS spelling
 as fallback. Native scheme registration (`tauri-plugin-deep-link` +
 single-instance focus/queue in `apps/native`, `dockflow` scheme in
 `tauri.conf.json`, pending-link drain into `DeepLinkHost`) is in;
-installed-app and live-browser verification remain. Copy-link
+installed-app and live-browser verification remain
+(runbook + agent-closable harness:
+[cursors-deeplinks-verification.md](cursors-deeplinks-verification.md),
+`bun run verify:cursors-deeplinks`). Copy-link
 affordances remain their slice.
 
 The setup step "Pick a profile and theme" already deep-links
