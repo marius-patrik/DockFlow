@@ -9,51 +9,41 @@ import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-
 import { omitUndefined } from '@/lib/omit-undefined';
 import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
 import { getSettingsValues } from '@/lib/settings';
-import {
-  duplicateWorkspaceSlot,
-  floatingGridRects,
-  showDesktopPlan,
-  stickyPanelsToCarry,
-  toggleStickyPanel,
-} from '@/lib/window-manager/desktop-ops';
-import {
-  adjacentDisplayZoneIndex,
-  cycleDisplayZoneLayout,
-  type DisplayZoneLayoutId,
-  displayZoneIndexForRect,
-  displayZoneRects,
-  moveRectToDisplayZone,
-} from '@/lib/window-manager/display-zones';
-import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
-import {
-  nextPresetName,
-  removeLayoutPreset,
-  renameLayoutPreset,
-  upsertLayoutPreset,
-} from '@/lib/window-manager/layout-presets';
-import {
-  removeFromScratchpad,
-  scratchpadRect,
-  scratchpadTogglePlan,
-  sendToScratchpad,
-  setScratchpadShown,
-} from '@/lib/window-manager/scratchpad';
-import { clampWindowRect } from '@/lib/window-manager/snap-rect';
-import {
-  matchWindowRule,
-  moveWindowRule,
-  replaceWindowRule,
-  upsertWindowRule,
-  type WindowRule,
-} from '@/lib/window-manager/window-rules';
+import { adjacentDisplayZoneIndex } from '@/lib/window-manager/adjacent-display-zone-index';
+import { adjacentWorkspaceId } from '@/lib/window-manager/adjacent-workspace-id';
+import { canDeleteWorkspace } from '@/lib/window-manager/can-delete-workspace';
+import { cascadeRects } from '@/lib/window-manager/cascade-rects';
+import { centreRect } from '@/lib/window-manager/centre-rect';
+import { clampWindowRect } from '@/lib/window-manager/clamp-window-rect';
+import { cycleDisplayZoneLayout } from '@/lib/window-manager/cycle-display-zone-layout';
+import { cycleIndex } from '@/lib/window-manager/cycle-index';
+import { displayZoneIndexForRect } from '@/lib/window-manager/display-zone-index-for-rect';
+import { displayZoneRects } from '@/lib/window-manager/display-zone-rects';
+import type { DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
+import { duplicateWorkspaceSlot } from '@/lib/window-manager/duplicate-workspace-slot';
+import { floatingGridRects } from '@/lib/window-manager/floating-grid-rects';
+import { matchWindowRule } from '@/lib/window-manager/match-window-rule';
+import { moveRectToDisplayZone } from '@/lib/window-manager/move-rect-to-display-zone';
+import { moveWindowRule } from '@/lib/window-manager/move-window-rule';
+import { moveWorkspaceSlot } from '@/lib/window-manager/move-workspace-slot';
+import { nextPresetName } from '@/lib/window-manager/next-preset-name';
+import { nextWorkspace } from '@/lib/window-manager/next-workspace';
+import { removeFromScratchpad } from '@/lib/window-manager/remove-from-scratchpad';
+import { removeLayoutPreset } from '@/lib/window-manager/remove-layout-preset';
+import { renameLayoutPreset } from '@/lib/window-manager/rename-layout-preset';
+import { renameWorkspaceSlot } from '@/lib/window-manager/rename-workspace-slot';
+import { replaceWindowRule } from '@/lib/window-manager/replace-window-rule';
+import { scratchpadRect } from '@/lib/window-manager/scratchpad-rect';
+import { scratchpadTogglePlan } from '@/lib/window-manager/scratchpad-toggle-plan';
+import { sendToScratchpad } from '@/lib/window-manager/send-to-scratchpad';
+import { setScratchpadShown } from '@/lib/window-manager/set-scratchpad-shown';
+import { showDesktopPlan } from '@/lib/window-manager/show-desktop-plan';
+import { stickyPanelsToCarry } from '@/lib/window-manager/sticky-panels-to-carry';
+import { toggleStickyPanel } from '@/lib/window-manager/toggle-sticky-panel';
+import { upsertLayoutPreset } from '@/lib/window-manager/upsert-layout-preset';
+import { upsertWindowRule } from '@/lib/window-manager/upsert-window-rule';
+import type { WindowRule } from '@/lib/window-manager/window-rules';
 import type { WindowRect } from '@/lib/window-manager/window-types';
-import { nextWorkspace } from '@/lib/window-manager/workspace-model';
-import {
-  adjacentWorkspaceId,
-  canDeleteWorkspace,
-  moveWorkspaceSlot,
-  renameWorkspaceSlot,
-} from '@/lib/window-manager/workspace-ops';
 import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
 import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import type { LayoutBlob } from '@/store/app-store';

@@ -11,7 +11,7 @@ import {
   LAYOUT_HISTORY_KEY,
   recordLayoutSnapshot,
 } from '@/lib/layout-history/record-layout-snapshot';
-import { recordFocus } from '@/lib/window-manager/focus-policy';
+import { recordFocus } from '@/lib/window-manager/record-focus';
 import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
 import {
   api,

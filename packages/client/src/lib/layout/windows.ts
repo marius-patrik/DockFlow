@@ -4,33 +4,29 @@
 
 import { useSyncExternalStore } from 'react';
 import { getSettingsValues, subscribeSettings, updateSettingsValues } from '@/lib/settings';
-import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
+import { applyStackingOp } from '@/lib/window-manager/apply-stacking-op';
+import { clampAutoRaiseDelayMs } from '@/lib/window-manager/clamp-auto-raise-delay-ms';
+import { clampWindowRect } from '@/lib/window-manager/clamp-window-rect';
+import { computeTilingRects } from '@/lib/window-manager/compute-tiling-rects';
+import { cycleWindowFocusMode } from '@/lib/window-manager/cycle-window-focus-mode';
+import { decideHoverFocus } from '@/lib/window-manager/decide-hover-focus';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
-import {
-  clampAutoRaiseDelayMs,
-  cycleWindowFocusMode,
-  decideHoverFocus,
-  isWindowFocusMode,
-  pruneFocusHistory,
-  stepFocusHistory,
-  type WindowFocusMode,
-} from '@/lib/window-manager/focus-policy';
-import { moveWindowRect, resizeWindowRect } from '@/lib/window-manager/resize-window-rect';
-import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
-import {
-  applyStackingOp,
-  normalizeStackingOrder,
-  type StackingOp,
-  stackingPosition,
-  stackingZIndex,
-} from '@/lib/window-manager/stacking-order';
+import type { WindowFocusMode } from '@/lib/window-manager/focus-policy';
+import { interpretWindowModeKey } from '@/lib/window-manager/interpret-window-mode-key';
+import { isWindowFocusMode } from '@/lib/window-manager/is-window-focus-mode';
+import { moveWindowRect } from '@/lib/window-manager/move-window-rect';
+import { nextWindowModeState } from '@/lib/window-manager/next-window-mode-state';
+import { normalizeStackingOrder } from '@/lib/window-manager/normalize-stacking-order';
+import { pruneFocusHistory } from '@/lib/window-manager/prune-focus-history';
+import { resizeWindowRect } from '@/lib/window-manager/resize-window-rect';
+import { snapRect } from '@/lib/window-manager/snap-rect';
+import type { StackingOp } from '@/lib/window-manager/stacking-order';
+import { stackingPosition } from '@/lib/window-manager/stacking-position';
+import { stackingZIndex } from '@/lib/window-manager/stacking-z-index';
+import { stepFocusHistory } from '@/lib/window-manager/step-focus-history';
 import { tilingLayoutToApply } from '@/lib/window-manager/tiling-setting';
-import {
-  interpretWindowModeKey,
-  nextWindowModeState,
-  type WindowModeKind,
-  type WindowModeState,
-} from '@/lib/window-manager/window-mode';
+import { tilingSplitTree } from '@/lib/window-manager/tiling-split-tree';
+import type { WindowModeKind, WindowModeState } from '@/lib/window-manager/window-mode';
 import {
   type Direction,
   type SnapZone,

@@ -29,7 +29,7 @@ import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot'
 import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';
 import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
 import { loadLocalSettings } from '@/lib/settings';
-import { parseWindowsMeta } from '@/lib/window-manager/workspace-model';
+import { parseWindowsMeta } from '@/lib/window-manager/parse-windows-meta';
 import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
 import {
   api,

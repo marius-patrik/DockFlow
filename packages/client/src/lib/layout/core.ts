@@ -10,8 +10,9 @@ import { useSyncExternalStore } from 'react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { emptyFocusHistory } from '@/lib/window-manager/focus-policy';
-import { defaultWindowsMeta, type WindowsMeta } from '@/lib/window-manager/workspace-model';
+import { defaultWindowsMeta } from '@/lib/window-manager/default-windows-meta';
+import { emptyFocusHistory } from '@/lib/window-manager/empty-focus-history';
+import type { WindowsMeta } from '@/lib/window-manager/workspace-model';
 import type { LayoutBlob } from '@/store/app-store';
 
 export type DockGroup = DockviewApi['groups'][number];

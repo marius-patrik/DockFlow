@@ -18,7 +18,7 @@ if (api) {
 export * from '@/lib/layout/panel-registry';
 export { DISPLAY_ZONE_LAYOUTS } from '@/lib/window-manager/display-zones';
 export { WINDOW_FOCUS_MODES } from '@/lib/window-manager/focus-policy';
-export { windowIndexAtPoint } from '@/lib/window-manager/resize-window-rect';
+export { windowIndexAtPoint } from '@/lib/window-manager/window-index-at-point';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
 export {

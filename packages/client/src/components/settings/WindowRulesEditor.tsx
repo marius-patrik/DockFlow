@@ -23,7 +23,9 @@ import {
   useWindowsMeta,
   type WindowRule,
 } from '@/lib/layout';
-import { matchWindowRule, SNAP_ZONES, validateWindowRule } from '@/lib/window-manager/window-rules';
+import { matchWindowRule } from '@/lib/window-manager/match-window-rule';
+import { validateWindowRule } from '@/lib/window-manager/validate-window-rule';
+import { SNAP_ZONES } from '@/lib/window-manager/window-rules';
 import type { SnapZone } from '@/lib/window-manager/window-types';
 
 const NONE = '__none__';
