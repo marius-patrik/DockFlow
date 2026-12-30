@@ -13,7 +13,14 @@ import {
   saveForWeb,
   separations,
 } from '../image-color';
-import { convertToSmartObject, mergeLayers, rasterizeLayer, selectionMask } from '../image-core';
+import {
+  convertToSmartObject,
+  layersWithSmartFiltersRendered,
+  mergeLayers,
+  rasterizeLayer,
+  selectionMask,
+} from '../image-core';
+import { convertLayerBitDepth } from '../image-depth';
 import {
   applyFilterToLayer,
   applyRetouchStroke,
@@ -53,6 +60,16 @@ export const imageProceduresPart02 = {
       if (layer.kind === 'adjustment' || layer.kind === 'fill' || layer.styles) {
         const baked = await mergeLayers(doc, [layer], layer.name);
         doc.layers[i] = { ...baked, id: layer.id };
+      } else if (layer.smartFilters?.some((filter) => filter.enabled)) {
+        // Rasterising bakes the smart stack into the layer source
+        // (exact-float on a master), keeping mask/opacity/blend.
+        const [rendered] = await layersWithSmartFiltersRendered(
+          [{ ...layer, visible: true }],
+          doc.width,
+          doc.height,
+        );
+        if (!rendered) throw new Error('smart-filter render produced no layer');
+        doc.layers[i] = { ...rasterizeLayer(rendered), visible: layer.visible };
       } else doc.layers[i] = rasterizeLayer(layer);
       return doc;
     }),
@@ -304,7 +321,18 @@ export const imageProceduresPart02 = {
   setBitDepth: protectedProcedure
     .input(idInput.extend({ bitDepth: z.union([z.literal(8), z.literal(16), z.literal(32)]) }))
     .mutation(({ ctx, input }) =>
-      mutate(ctx.session.user.id, input.id, (doc) => ({ ...doc, bitDepth: input.bitDepth })),
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        // Real conversion: masters clamp/drop/gain per layer, the
+        // document depth follows (8-bit drops masters, 16 clamps HDR
+        // into range, 32 keeps it).
+        doc.layers = await Promise.all(
+          doc.layers.map((layer) =>
+            convertLayerBitDepth(layer, input.bitDepth, doc.width, doc.height),
+          ),
+        );
+        doc.bitDepth = input.bitDepth;
+        return doc;
+      }),
     ),
   assignProfile: protectedProcedure
     .input(idInput.extend({ profile: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']) }))

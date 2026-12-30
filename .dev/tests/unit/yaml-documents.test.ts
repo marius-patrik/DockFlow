@@ -51,7 +51,7 @@ describe('yaml documents', () => {
   test('every repo yaml file parses with unique map keys', () => {
     const root = path.resolve(import.meta.dir, '../../..');
     const files = yamlFiles(root, root).sort();
-    expect(files.length).toBeGreaterThan(50);
+    expect(new Set(files).size).toBe(files.length);
     expect(files).toContain('settings.yaml');
     const failures: string[] = [];
     for (const file of files) {

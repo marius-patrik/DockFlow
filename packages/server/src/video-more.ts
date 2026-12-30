@@ -18,6 +18,7 @@ import {
   searchTranscript,
   validateClip,
 } from '@dockflow/client/lib/video-more';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -130,14 +131,28 @@ async function walkStorage(
   prefix: string,
   out: StorageEntry[],
 ): Promise<void> {
-  const items = await readdir(dir, { withFileTypes: true }).catch(() => []);
+  const items = await readdir(dir, { withFileTypes: true }).catch((error: unknown) => {
+    ignoreCaughtError(
+      'walk storage in video more',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return [];
+  });
   for (const item of items) {
     if (out.length >= 5000) return;
     const full = path.join(dir, item.name);
     const rel = `${prefix}/${item.name}`;
     if (item.isDirectory()) await walkStorage(full, kind, rel, out);
     else if (item.isFile()) {
-      const info = await stat(full).catch(() => null);
+      const info = await stat(full).catch((error: unknown) => {
+        ignoreCaughtError(
+          'items in video more',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (info) out.push({ path: rel, sizeBytes: info.size, modifiedMs: info.mtimeMs, kind });
     }
   }

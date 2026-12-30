@@ -1,5 +1,6 @@
 import {
   blobs,
+  dbExportSchedules,
   docVersions,
   fileVersions,
   mediaDerivatives,
@@ -8,7 +9,7 @@ import {
   videoLibraryItems,
   workspaceMembers,
 } from '@dockflow/client/db/schema';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { writeAuditAndOutbox } from './audit-outbox';
 import {
   assertWithinQuota,
@@ -30,7 +31,8 @@ import type { requireDb } from './procedure';
  * never be collected underneath the upload.
  *
  * GC: catalogue rows with zero derived references (file_versions +
- * doc_versions + media_derivatives + registered music/video rows)
+ * doc_versions + media_derivatives + scheduled-export downloads +
+ * registered music/video rows)
  * past the grace
  * period are deleted first, then
  * their bytes — a crash leaves dangling bytes (cheap, re-collectable
@@ -106,13 +108,18 @@ export async function uploadBlob(
 
   if (input.nodeId) {
     const [node] = await db
-      .select({ id: nodes.id, ownerId: nodes.ownerId })
+      .select({ id: nodes.id, ownerId: nodes.ownerId, workspaceId: nodes.workspaceId })
       .from(nodes)
       .where(eq(nodes.id, input.nodeId))
       .limit(1);
     if (!node) throw new BlobUploadError('NOT_FOUND', `Node ${input.nodeId} not found`);
     if (node.ownerId !== input.userId) {
       throw new BlobUploadError('FORBIDDEN', 'Node belongs to another account');
+    }
+    if (node.workspaceId !== null && node.workspaceId !== input.workspaceId) {
+      // Versioning a node into a different tenant would stamp
+      // file_versions across the workspace boundary.
+      throw new BlobUploadError('FORBIDDEN', 'Node belongs to another workspace');
     }
   }
 
@@ -158,6 +165,7 @@ export async function uploadBlob(
         .insert(nodes)
         .values({
           ownerId: input.userId,
+          workspaceId: input.workspaceId,
           kind: 'file',
           name: input.name?.trim() || sha256.slice(0, 12),
         })
@@ -165,7 +173,13 @@ export async function uploadBlob(
       if (!node) throw new BlobUploadError('CONFLICT', 'node creation failed');
       nodeId = node.id;
     } else {
-      // Serialize version allocation per node.
+      // Serialize version allocation per node, and stamp a legacy
+      // unstamped node into this workspace so inherited read access
+      // resolves for members from now on.
+      await tx
+        .update(nodes)
+        .set({ workspaceId: input.workspaceId })
+        .where(and(eq(nodes.id, nodeId), isNull(nodes.workspaceId)));
       await tx.select({ id: nodes.id }).from(nodes).where(eq(nodes.id, nodeId)).for('update');
     }
 
@@ -235,6 +249,11 @@ export async function runBlobGc(
     const rows = await db.selectDistinct({ sha256: table.blobSha }).from(table);
     for (const row of rows) referenced.add(row.sha256);
   }
+  const exportShas = await db
+    .selectDistinct({ sha256: dbExportSchedules.lastBlobSha })
+    .from(dbExportSchedules)
+    .where(sql`${dbExportSchedules.lastBlobSha} is not null`);
+  for (const row of exportShas) if (row.sha256) referenced.add(row.sha256);
   for (const table of [musicTracks, videoLibraryItems] as const) {
     const rows = await db
       .selectDistinct({ sha256: table.blobSha })
@@ -265,6 +284,7 @@ export async function runBlobGc(
             sql`not exists (select 1 from ${mediaDerivatives} where ${mediaDerivatives.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${musicTracks} where ${musicTracks.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${videoLibraryItems} where ${videoLibraryItems.blobSha} = ${sha256})`,
+            sql`not exists (select 1 from ${dbExportSchedules} where ${dbExportSchedules.lastBlobSha} = ${sha256})`,
           ),
         )
         .returning({ sha256: blobs.sha256 });

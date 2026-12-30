@@ -165,7 +165,7 @@ describe('CLI parsing + execution', () => {
     expect(() => JSON.parse(drc.stdout)).not.toThrow();
     const gerbers = executeCli({ ...base, commandLine: 'pcb export gerbers --output fab' });
     expect(gerbers.exitCode).toBe(0);
-    expect(gerbers.files.length).toBeGreaterThan(2);
+    expect(gerbers.files.length).toBe(10);
     expect(gerbers.files.every((file) => file.filename.startsWith('fab/'))).toBe(true);
     expect(executeCli({ ...base, commandLine: 'sch export bom' }).files[0]?.filename).toContain(
       '.csv',

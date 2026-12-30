@@ -32,6 +32,7 @@ import {
   WORKSPACE_BACKFILL_SQL,
   WORKSPACE_BACKFILL_TABLES,
   WORKSPACE_CONTRACT_TABLES,
+  WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../packages/server/src/db/workspace-backfill-sql';
 import { WORKSPACE_STAMP_SQL } from '../../packages/server/src/db/workspace-stamp-sql';
 
@@ -117,6 +118,15 @@ try {
          workspace_id uuid references workspaces(id))`,
     );
   }
+  for (const { table, parentColumn, fallbackOwnerColumn } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+    await query(
+      `create table ${table} (
+         id bigint generated always as identity primary key,
+         ${parentColumn} bigint,
+         ${fallbackOwnerColumn ? `${fallbackOwnerColumn} text,` : ''}
+         workspace_id uuid references workspaces(id))`,
+    );
+  }
   await query(`create table blobs (sha256 text primary key, size_bytes bigint not null)`);
   for (const table of ['file_versions', 'media_derivatives', 'doc_versions']) {
     await query(
@@ -135,6 +145,23 @@ try {
   );
   for (const { table, ownerColumn } of WORKSPACE_BACKFILL_TABLES) {
     await query(`insert into ${table} (${ownerColumn}) values ($1), ($2)`, [userA, userB]);
+  }
+  for (const {
+    table,
+    parentColumn,
+    parentTable,
+    fallbackOwnerColumn,
+  } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+    if (fallbackOwnerColumn) {
+      await query(`insert into ${table} (${fallbackOwnerColumn}) values ($1), ($2)`, [
+        userA,
+        userB,
+      ]);
+    } else {
+      await query(
+        `insert into ${table} (${parentColumn}) select id from ${parentTable} order by id limit 2`,
+      );
+    }
   }
   await query(`insert into diagrams (user_id, workspace_id) values ($1, $2)`, [userA, sharedWs]);
   await query(`insert into audit_events (user_id) values (null)`);

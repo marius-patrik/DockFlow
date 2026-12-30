@@ -11,6 +11,7 @@ import path from 'node:path';
 import { githubConnections } from '@dockflow/client/db/github-auth-schema';
 import { getDb } from '@dockflow/client/db/index';
 import { keychainVaults } from '@dockflow/client/db/keychain-schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { fetchGatewayModels } from './agent';
 import { configuredProviders } from './auth';
@@ -168,7 +169,12 @@ async function gatherFacts(userId: string | null): Promise<SetupFacts> {
         .where(eq(githubConnections.userId, userId))
         .limit(1);
       githubConnected = Boolean(row);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'gather facts in setup',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
       githubConnected = null;
     }
     try {
@@ -178,7 +184,12 @@ async function gatherFacts(userId: string | null): Promise<SetupFacts> {
         .where(eq(keychainVaults.userId, userId))
         .limit(1);
       vaultExists = Boolean(row);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'gather facts in setup',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
       vaultExists = null;
     }
   }
@@ -189,7 +200,12 @@ async function gatherFacts(userId: string | null): Promise<SetupFacts> {
       .map((name) => statSync(path.join(dir, name)).mtimeMs)
       .sort((a, b) => b - a)[0];
     if (newest) lastBackupAt = new Date(newest).toISOString();
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'gather facts in setup',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     lastBackupAt = null;
   }
   const gateway = await fetchGatewayModels(1500).catch(() => ({

@@ -1,7 +1,8 @@
 import type { ImageLayer } from '../image-core';
-import { clamp, clamp01, gaussianKernel, sampleBilinear, separable } from './part-01';
+import { clonePixels, loadLayerPixels, quantizer } from '../image-depth';
+import { clamp01, gaussianKernel, sampleBilinear, separable } from './part-01';
 import type { RetouchStroke } from './part-02';
-import { filterRaw, localMean, pngOf, rawOf } from './part-02';
+import { filterRaw, localMean } from './part-02';
 
 /**
  * Retouch stroke engine. Dabs are interpolated along the stroke like the
@@ -13,10 +14,14 @@ export async function applyRetouchStroke(
   stroke: RetouchStroke,
   mask?: Float32Array | null,
 ): Promise<ImageLayer> {
-  const raw = await rawOf(layer.pngBase64);
-  const { width: w, height: h } = raw;
-  const snapshot = Buffer.from(raw.data);
-  const data = raw.data;
+  // Encoded float master when one exists, 8-bit preview otherwise:
+  // clone/heal/liquify copy exact HDR values, dodge/burn/sponge run
+  // unclamped, and untouched pixels keep their exact master values.
+  const pixels = await loadLayerPixels(layer);
+  const { width: w, height: h } = pixels;
+  const snapshot = clonePixels(pixels.data);
+  const data = pixels.data;
+  const q = quantizer(data);
   const radius = Math.max(0.5, stroke.size / 2);
   const strength = clamp01(stroke.strength);
   const first = stroke.points[0] ?? { x: 0, y: 0 };
@@ -60,10 +65,10 @@ export async function applyRetouchStroke(
         if (a <= 0) continue;
         const i = (y * w + x) * 4;
         const blendTo = (r: number, g: number, b: number, alpha?: number) => {
-          data[i] = clamp(data[i]! * (1 - a) + r * a);
-          data[i + 1] = clamp(data[i + 1]! * (1 - a) + g * a);
-          data[i + 2] = clamp(data[i + 2]! * (1 - a) + b * a);
-          if (alpha !== undefined) data[i + 3] = clamp(data[i + 3]! * (1 - a) + alpha * a);
+          data[i] = q(data[i]! * (1 - a) + r * a);
+          data[i + 1] = q(data[i + 1]! * (1 - a) + g * a);
+          data[i + 2] = q(data[i + 2]! * (1 - a) + b * a);
+          if (alpha !== undefined) data[i + 3] = q(data[i + 3]! * (1 - a) + alpha * a);
         };
         switch (stroke.tool) {
           case 'clone':
@@ -106,8 +111,8 @@ export async function applyRetouchStroke(
             for (let c = 0; c < 3; c++)
               data[i + c] =
                 stroke.tool === 'dodge'
-                  ? clamp(data[i + c]! + (255 - data[i + c]!) * exposure)
-                  : clamp(data[i + c]! * (1 - exposure));
+                  ? q(data[i + c]! + (255 - data[i + c]!) * exposure)
+                  : q(data[i + c]! * (1 - exposure));
             break;
           }
           case 'sponge-saturate':
@@ -115,7 +120,7 @@ export async function applyRetouchStroke(
             const gray = 0.299 * data[i]! + 0.587 * data[i + 1]! + 0.114 * data[i + 2]!;
             const dir = stroke.tool === 'sponge-saturate' ? 1 : -1;
             for (let c = 0; c < 3; c++)
-              data[i + c] = clamp(data[i + c]! + (data[i + c]! - gray) * dir * a * 0.8);
+              data[i + c] = q(data[i + c]! + (data[i + c]! - gray) * dir * a * 0.8);
             break;
           }
           case 'liquify-forward':
@@ -145,10 +150,10 @@ export async function applyRetouchStroke(
             sampleBilinear(snapshot, w, h, sx, sy, px);
             // Liquify replaces pixels outright inside the brush (no alpha blend).
             const mixA = Math.max(a, falloff * (mask ? mask[y * w + x]! : 1));
-            data[i] = clamp(data[i]! * (1 - mixA) + px[0]! * mixA);
-            data[i + 1] = clamp(data[i + 1]! * (1 - mixA) + px[1]! * mixA);
-            data[i + 2] = clamp(data[i + 2]! * (1 - mixA) + px[2]! * mixA);
-            data[i + 3] = clamp(data[i + 3]! * (1 - mixA) + px[3]! * mixA);
+            data[i] = q(data[i]! * (1 - mixA) + px[0]! * mixA);
+            data[i + 1] = q(data[i + 1]! * (1 - mixA) + px[1]! * mixA);
+            data[i + 2] = q(data[i + 2]! * (1 - mixA) + px[2]! * mixA);
+            data[i + 3] = q(data[i + 3]! * (1 - mixA) + px[3]! * mixA);
             break;
           }
           case 'red-eye': {
@@ -179,7 +184,7 @@ export async function applyRetouchStroke(
       );
     prev = point;
   }
-  return { ...layer, pngBase64: await pngOf({ data, width: w, height: h }) };
+  return { ...layer, ...(await pixels.commit(data)) };
 }
 
 /**
@@ -192,9 +197,10 @@ export async function contentAwareFillLayer(
   layer: ImageLayer,
   mask: Float32Array,
 ): Promise<ImageLayer> {
-  const raw = await rawOf(layer.pngBase64);
-  const { width: w, height: h } = raw;
-  const data = raw.data;
+  const pixels = await loadLayerPixels(layer);
+  const { width: w, height: h } = pixels;
+  const data = pixels.data;
+  const q = quantizer(data);
   const unknown = new Uint8Array(w * h);
   let unknownCount = 0;
   for (let p = 0; p < w * h; p++)
@@ -257,11 +263,11 @@ export async function contentAwareFillLayer(
           for (let c = 0; c < 4; c++) acc[c]! += data[j + c]!;
           n++;
         }
-        if (n) for (let c = 0; c < 4; c++) data[i + c] = clamp(acc[c]! / n);
+        if (n) for (let c = 0; c < 4; c++) data[i + c] = q(acc[c]! / n);
       }
     }
   }
-  return { ...layer, pngBase64: await pngOf({ data, width: w, height: h }) };
+  return { ...layer, ...(await pixels.commit(data)) };
 }
 
 /**
@@ -276,10 +282,11 @@ export async function patchLayer(
   transparent = false,
 ): Promise<ImageLayer> {
   if (!offset) return contentAwareFillLayer(layer, mask);
-  const raw = await rawOf(layer.pngBase64);
-  const { width: w, height: h } = raw;
-  const snapshot = Buffer.from(raw.data);
-  const data = raw.data;
+  const pixels = await loadLayerPixels(layer);
+  const { width: w, height: h } = pixels;
+  const snapshot = clonePixels(pixels.data);
+  const data = pixels.data;
+  const q = quantizer(data);
   // Colour match from selection centroid means.
   let cx = 0;
   let cy = 0;
@@ -304,8 +311,8 @@ export async function patchLayer(
       sampleBilinear(snapshot, w, h, x + offset.x, y + offset.y, px);
       const i = (y * w + x) * 4;
       for (let c = 0; c < 3; c++)
-        data[i + c] = clamp(data[i + c]! * (1 - a) + (px[c]! + shift[c]!) * a);
-      data[i + 3] = clamp(data[i + 3]! * (1 - a) + px[3]! * a);
+        data[i + c] = q(data[i + c]! * (1 - a) + (px[c]! + shift[c]!) * a);
+      data[i + 3] = q(data[i + 3]! * (1 - a) + px[3]! * a);
     }
-  return { ...layer, pngBase64: await pngOf({ data, width: w, height: h }) };
+  return { ...layer, ...(await pixels.commit(data)) };
 }

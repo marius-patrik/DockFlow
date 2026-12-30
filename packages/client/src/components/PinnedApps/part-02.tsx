@@ -8,11 +8,9 @@ import { magnificationScaleAt } from '@/lib/dock-rail/magnification-scale-at';
 import { partitionRailOverflow } from '@/lib/dock-rail/partition-rail-overflow';
 import { resolveRailOverflow } from '@/lib/dock-rail/resolve-rail-overflow';
 import { resolveDockRecents } from '@/lib/dock-recents/resolve-dock-recents';
-import {
-  resolveDockSeparatorPlacement,
-  resolveDockSeparators,
-} from '@/lib/dock-recents/resolve-dock-separators';
-import { taskbarLabelsVisible } from '@/lib/dock-recents/resolve-taskbar-labels';
+import { resolveDockSeparatorPlacement } from '@/lib/dock-recents/resolve-dock-separator-placement';
+import { resolveDockSeparators } from '@/lib/dock-recents/resolve-dock-separators';
+import { taskbarLabelsVisible } from '@/lib/dock-recents/taskbar-labels-visible';
 import { openPanel, PANEL_IDS, type PanelId } from '@/lib/layout';
 import { useReducedMotion } from '@/lib/motion-preference';
 import {

@@ -325,7 +325,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   return (
     <motion.div
       ref={chipRef}
-      className={`group relative inline-flex h-[var(--sf-h)] w-[var(--sf-w)] items-center gap-1 rounded-[var(--sf-r)] box-border pl-[5px] pr-3 [color:var(--sf-accent)] leading-none select-none isolate [font-family:inherit] [font-size:var(--sf-fs)] [background:var(--sf-chip)] shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--sf-accent)_7%,transparent),transparent),0_2px_6px_rgb(0_0_0/6%)] data-[typing=true]:[outline:1px_solid_color-mix(in_srgb,var(--sf-accent)_45%,transparent)] data-[typing=true]:outline-offset-2 cursor-ew-resize touch-pan-y data-[typing=true]:cursor-text data-[disabled=true]:cursor-default [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:background-color_200ms_ease,box-shadow_200ms_ease] data-[dirty=true]:[box-shadow:0_0_0_1px_color-mix(in_srgb,var(--sf-accent)_55%,transparent)] data-[dirty=true]:[transition-duration:0ms] data-[typing=true]:[background:color-mix(in_srgb,currentColor_7%,var(--sf-chip))] data-[disabled=true]:opacity-50 ${className}`}
+      className={`group relative inline-flex h-[var(--sf-h)] w-[var(--sf-w)] items-center gap-1 rounded-[var(--sf-r)] box-border ps-[5px] pe-3 [color:var(--sf-accent)] leading-none select-none isolate [font-family:inherit] [font-size:var(--sf-fs)] [background:var(--sf-chip)] shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--sf-accent)_7%,transparent),transparent),0_2px_6px_rgb(0_0_0/6%)] data-[typing=true]:[outline:1px_solid_color-mix(in_srgb,var(--sf-accent)_45%,transparent)] data-[typing=true]:outline-offset-2 cursor-ew-resize touch-pan-y data-[typing=true]:cursor-text data-[disabled=true]:cursor-default [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:background-color_200ms_ease,box-shadow_200ms_ease] data-[dirty=true]:[box-shadow:0_0_0_1px_color-mix(in_srgb,var(--sf-accent)_55%,transparent)] data-[dirty=true]:[transition-duration:0ms] data-[typing=true]:[background:color-mix(in_srgb,currentColor_7%,var(--sf-chip))] data-[disabled=true]:opacity-50 ${className}`}
       data-dirty={dirty ? 'true' : 'false'}
       data-dragging={dragging ? 'true' : 'false'}
       data-typing={draft !== null ? 'true' : 'false'}
@@ -381,7 +381,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
       <input
         ref={inputRef}
         id={id}
-        className="m-0 w-full min-w-0 flex-1 cursor-[inherit] border-0 bg-transparent p-0 text-right font-medium tabular-nums outline-0 [color:inherit] [font-family:inherit] [font-size:inherit] [transition:color_120ms_ease] group-data-[typing=true]:cursor-text group-data-[over=true]:[color:color-mix(in_srgb,currentColor_55%,transparent)]"
+        className="m-0 w-full min-w-0 flex-1 cursor-[inherit] border-0 bg-transparent p-0 text-end font-medium tabular-nums outline-0 [color:inherit] [font-family:inherit] [font-size:inherit] [transition:color_120ms_ease] group-data-[typing=true]:cursor-text group-data-[over=true]:[color:color-mix(in_srgb,currentColor_55%,transparent)]"
         type="text"
         inputMode="decimal"
         role="spinbutton"

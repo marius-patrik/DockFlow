@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { extractProfileBase } from '../../../packages/client/src/lib/settings-history/extract-profile-base';
 import { parseSettingsHistory } from '../../../packages/client/src/lib/settings-history/parse-settings-history';
 import { recordSettingsChanges } from '../../../packages/client/src/lib/settings-history/record-settings-changes';
@@ -9,6 +10,26 @@ import {
 } from '../../../packages/client/src/lib/settings-history/settings-history-store';
 
 describe('settings history', () => {
+  const store = new Map<string, string>();
+  const globalRef = globalThis as Record<string, unknown>;
+  let previous: unknown;
+
+  beforeEach(() => {
+    store.clear();
+    previous = globalRef.localStorage;
+    globalRef.localStorage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+      removeItem: (key: string) => store.delete(key),
+    };
+    setCurrentAccount('alice');
+  });
+
+  afterEach(() => {
+    globalRef.localStorage = previous;
+    setCurrentAccount(null);
+  });
+
   test('records changed keys newest first with before/after and source', () => {
     const history = recordSettingsChanges(
       [],
@@ -49,16 +70,16 @@ describe('settings history', () => {
     expect(parseSettingsHistory('[{"key":"ai.token","at":"t","source":"app"}]')).toEqual([]);
   });
 
-  test('store round-trips through injected storage', () => {
-    const data = new Map<string, string>();
-    const storage = {
-      getItem: (key: string) => data.get(key) ?? null,
-      setItem: (key: string, value: string) => void data.set(key, value),
-    };
-    recordSettingsHistory({ a: 1 }, { a: 2 }, 'app', storage, 't1');
-    expect(loadSettingsHistory(storage)).toEqual([
+  test('store round-trips through the scoped mirror, isolated per account', () => {
+    recordSettingsHistory({ a: 1 }, { a: 2 }, 'app', 't1');
+    expect([...store.keys()]).toEqual(['dockflow-settings-history-v1:alice']);
+    expect(loadSettingsHistory()).toEqual([
       { key: 'a', before: 1, after: 2, at: 't1', source: 'app', layer: 'user' },
     ]);
+    setCurrentAccount('bob');
+    expect(loadSettingsHistory()).toEqual([]);
+    setCurrentAccount('alice');
+    expect(loadSettingsHistory()).toHaveLength(1);
   });
   test('layer attribution names the winning layer: default, profile, or user', () => {
     const context = {
@@ -100,20 +121,14 @@ describe('settings history', () => {
   });
 
   test('store attributes from the record profile base and legacy entries keep no layer', () => {
-    const data = new Map<string, string>();
-    const storage = {
-      getItem: (key: string) => data.get(key) ?? null,
-      setItem: (key: string, value: string) => void data.set(key, value),
-    };
     const profileState = { base: { 'appearance.density': 'compact' } };
     recordSettingsHistory(
       { 'appearance.density': 'spacious', 'appearance.profileState': profileState },
       { 'appearance.density': 'compact', 'appearance.profileState': profileState },
       'app',
-      storage,
       't1',
     );
-    expect(loadSettingsHistory(storage)[0]).toMatchObject({ layer: 'profile' });
+    expect(loadSettingsHistory()[0]).toMatchObject({ layer: 'profile' });
     expect(extractProfileBase({ 'appearance.profileState': profileState })).toEqual({
       'appearance.density': 'compact',
     });

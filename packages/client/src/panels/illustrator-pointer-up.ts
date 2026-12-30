@@ -1,3 +1,4 @@
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { convertAnchorAtPoint, editCurvaturePath } from '@/lib/illustrator/drawing';
 import { newId, translateNode } from '@/lib/illustrator/model';
 import { lassoSelect, marqueeSelect } from '@/lib/illustrator/selection';
@@ -240,7 +241,10 @@ export function useIllustratorPointerUp(prev: ReturnType<typeof useIllustratorPo
       return;
     }
     if (tool === 'shape-builder' && drag?.pen) {
-      void runShapeBuilder(drag.pen, event.altKey, event.shiftKey);
+      fireAndForget(
+        'run illustrator shape builder',
+        runShapeBuilder(drag.pen, event.altKey, event.shiftKey),
+      );
       dragRef.current = null;
       return;
     }
@@ -288,18 +292,21 @@ export function useIllustratorPointerUp(prev: ReturnType<typeof useIllustratorPo
       const width = Math.abs(end.x - drag.start.x);
       const height = Math.abs(end.y - drag.start.y);
       const start = drag.start;
-      void promptText({
-        title: width > 10 && height > 10 ? 'Area type text' : 'Type text',
-      }).then((text) => {
-        if (!text) return;
-        if (width > 10 && height > 10)
-          void addText(
-            text,
-            { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y) },
-            { mode: 'area', width, height },
-          );
-        else void addText(text, start, { mode: 'point' });
-      });
+      fireAndForget(
+        'prompt illustrator text',
+        promptText({
+          title: width > 10 && height > 10 ? 'Area type text' : 'Type text',
+        }).then((text) => {
+          if (!text) return;
+          if (width > 10 && height > 10)
+            void addText(
+              text,
+              { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y) },
+              { mode: 'area', width, height },
+            );
+          else void addText(text, start, { mode: 'point' });
+        }),
+      );
       dragRef.current = null;
     } else if (drag?.creating) {
       const end = snappedPoint(toCanvas(event));

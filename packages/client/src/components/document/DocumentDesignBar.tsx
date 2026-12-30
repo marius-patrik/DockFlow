@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { FONT_FAMILIES } from '@/lib/document/character-format';
 import {
   applyColourSet,
@@ -60,7 +61,12 @@ export function loadDefaultDesign(): DocumentDesign | null {
   try {
     const raw = readScopedMirror(DEFAULT_DESIGN_STORAGE_KEY);
     return raw ? normalizeDocumentDesign(JSON.parse(raw)) : null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read document default design',
+      error,
+      'an unreadable saved default design reads as none',
+    );
     return null;
   }
 }

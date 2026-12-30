@@ -1,8 +1,11 @@
 /** Part 3 of 3 — split from ../GitPanel.tsx; entry re-exports all parts. */
+
 import { DiffEditor } from '@monaco-editor/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import 'react-diff-view/style/index.css';
 import { PanelEmpty, PanelError, PanelLoading } from '@/components/PanelStates';
 import { HunkReview } from '@/components/source-control/HunkReview';
@@ -98,7 +101,12 @@ export function DiffView({
         enhancers: [markEdits(file.hunks, { type: 'block' })],
       });
       return { file, tokens };
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse git diff preview',
+        error,
+        'an unparseable diff renders as no preview',
+      );
       return null;
     }
   }, [diff.data]);
@@ -213,8 +221,8 @@ export function DiffView({
         title="Could not load diff"
         error={diffError}
         onRetry={() => {
-          void original.refetch();
-          void modified.refetch();
+          fireAndForget('refetch original diff', original.refetch());
+          fireAndForget('refetch modified diff', modified.refetch());
         }}
       />
     );

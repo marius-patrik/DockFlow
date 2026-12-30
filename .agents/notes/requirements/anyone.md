@@ -19,8 +19,17 @@ mechanism is to be rethought.
   `<data>/home/.ssh/{config,known_hosts,keys/}` (0700) under its
   workspace data root, every ssh spawn uses that config/known_hosts
   with `HOME` at the account home and no inherited server agent,
-  identity files resolve inside the account SSH home only, config
-  import takes the account's own config text (`Include` refused),
+  identity files resolve inside the account SSH home only
+  (symlink-resolved; a symlinked config/known_hosts/keys leaf
+  refuses), config import takes the account's own config text and
+  the config is re-validated at spawn: directives that would act on
+  the server (command execution, server-file includes, provider
+  loading, server-environment sending, server port binds, X11
+  forwarding, server-credential auth) and paths outside the account
+  tree are refused by name and line, spawn environment is an
+  allowlist with no server secrets or agent, and host
+  alias/hostname/username/proxy-jump values never parse as ssh
+  options,
   and keys are generated/listed/deleted per account with private
   material never returned (`hosts.sshConfig`/`setSshConfig`/
   `sshKeys`/`generateSshKey`/`deleteSshKey`,

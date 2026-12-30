@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   downloadEligibility,
   linkOutSearchUrl,
@@ -124,7 +125,10 @@ export function MusicRemoteSourcesView({
             type: 'success',
             title: t('music.remoteDownloaded', { title: result.title }),
           });
-          void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
+          fireAndForget(
+            'invalidate music library queries',
+            queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
+          );
         },
         onError: (error) => toast.add({ type: 'error', title: error.message }),
       },

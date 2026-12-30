@@ -36,7 +36,7 @@ describe('feature reachability (UX §2)', () => {
       contextMenu: contextPanelIds.has(id),
     }));
     expect(featureReachabilityOrphans(entries)).toEqual([]);
-    expect(entries.length).toBeGreaterThanOrEqual(24);
+    expect(entries.map((entry) => entry.id)).toEqual([...PANEL_IDS]);
     expect(contextPanelIds.size).toBe(PANEL_IDS.length);
   });
 
@@ -62,7 +62,8 @@ describe('feature reachability (UX §2)', () => {
       }),
     );
     expect(featureReachabilityOrphans(entries)).toEqual([]);
-    expect(entries.length).toBeGreaterThan(100);
+    expect(entries.length).toBe(472);
+    expect(new Set(entries.map((entry) => entry.id)).size).toBe(472);
   });
 
   test('setting reset explains itself when already at the default', () => {

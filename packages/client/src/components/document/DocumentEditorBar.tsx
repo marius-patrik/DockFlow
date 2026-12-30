@@ -4,6 +4,7 @@ import { XIcon } from 'lucide-animated';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { ProofingIssue, ProofingResult } from '@/lib/document/proofing';
 import { useTRPCClient } from '@/lib/trpc';
 
@@ -59,7 +60,7 @@ export function DocumentEditorBar({ editor, onClose }: { editor: Editor; onClose
   }, [client, editor]);
 
   useEffect(() => {
-    void run();
+    fireAndForget('run document proofing', run());
   }, [run]);
 
   const rangeOf = (issue: ProofingIssue) => {
@@ -78,7 +79,7 @@ export function DocumentEditorBar({ editor, onClose }: { editor: Editor; onClose
     const range = rangeOf(issue);
     if (!range || issue.fix === undefined) return;
     editor.chain().focus().setTextSelection(range).insertContent(issue.fix).run();
-    void run();
+    fireAndForget('run document proofing', run());
   };
 
   const visible = (result?.issues ?? []).filter((issue) => !ignored.has(issue.id));

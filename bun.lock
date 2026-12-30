@@ -185,6 +185,7 @@
         "@better-auth/passkey": "1.7.32",
         "@dockflow/client": "workspace:*",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-diagram": "workspace:*",
         "@mercuryworkshop/wisp-js": "^0.5.4",
         "@modelcontextprotocol/server": "2.6.0",
         "@noble/ciphers": "^2.5.0",

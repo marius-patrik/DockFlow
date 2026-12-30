@@ -64,7 +64,8 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           key={c.kind}
           type="button"
           aria-pressed={tr.kind === c.kind}
-          className={`${buttonClass} ${tr.kind === c.kind ? 'bg-accent font-medium' : ''}`}
+          data-highlight-active={tr.kind === c.kind || undefined}
+          className={`${buttonClass} ${tr.kind === c.kind ? 'font-medium' : ''}`}
           onClick={() => set({ kind: c.kind as TransitionKind })}
         >
           {c.label}
@@ -82,7 +83,8 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
         size="sm"
         type="button"
         aria-pressed={tr.kind === 'none'}
-        className={`${buttonClass} ${tr.kind === 'none' ? 'bg-accent font-medium' : ''}`}
+        data-highlight-active={tr.kind === 'none' || undefined}
+        className={`${buttonClass} ${tr.kind === 'none' ? 'font-medium' : ''}`}
         onClick={() => set(blankTransition())}
       >
         {t('slide.transitionNone', { defaultValue: 'None' })}
@@ -240,7 +242,9 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           variant="secondary"
           size="sm"
           type="button"
-          className={`${buttonClass} ${props.painterArmed ? 'bg-accent font-medium' : ''}`}
+          aria-pressed={props.painterArmed}
+          data-highlight-active={props.painterArmed || undefined}
+          className={`${buttonClass} ${props.painterArmed ? 'font-medium' : ''}`}
           onClick={(e) => props.onArmPainter(e.detail >= 2)}
         >
           {t('slide.transitionPainter', { defaultValue: 'Transition Painter' })}

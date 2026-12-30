@@ -1,11 +1,12 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { normalizeSectionProperties, normalizeStartType } from '@/lib/document/sections';
 
 /**
  * Section break node (Word parity §12): block atom ending a section
  * and carrying its properties (Word sectPr semantics). HTML
  * round-trips as `<div data-section-break data-properties>`.
- * Contract: .agents/notes/plans/document-sections.md.
+ * Contract: .agents/notes/requirements/document-sections.md.
  */
 export const SectionBreakNode = Node.create({
   name: 'sectionBreak',
@@ -29,7 +30,12 @@ export const SectionBreakNode = Node.create({
             return normalizeSectionProperties(
               JSON.parse(element.getAttribute('data-properties') ?? '{}'),
             );
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document section properties attribute',
+              error,
+              'malformed section properties read as the defaults',
+            );
             return {};
           }
         },

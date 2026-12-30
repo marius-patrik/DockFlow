@@ -1,4 +1,5 @@
 import { Image } from '@tiptap/extension-image';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   normalizePictureFormat,
   type PictureFormat,
@@ -10,7 +11,7 @@ import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
  * Image node with Word picture formatting (parity §3 Illustrations):
  * the `pictureFormat` attribute carries size/crop/corrections/border/
  * alt-text state; rendering derives from the pure engine so editor and
- * HTML export agree. Contract: .agents/notes/plans/document-insert-pictures.md.
+ * HTML export agree. Contract: .agents/notes/requirements/document-insert-pictures.md.
  */
 export const PictureImage = Image.extend({
   addAttributes() {
@@ -24,7 +25,12 @@ export const PictureImage = Image.extend({
           if (!raw) return null;
           try {
             return normalizePictureFormat(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document picture format attribute',
+              error,
+              'a malformed picture-format attribute reads as no format',
+            );
             return null;
           }
         },

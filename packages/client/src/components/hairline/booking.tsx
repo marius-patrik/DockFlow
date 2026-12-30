@@ -255,7 +255,7 @@ function PrintedTime({
         }
         if (p.type === 'dayPeriod') {
           return (
-            <span key="period" className="ml-[0.12em] text-[0.42em] font-medium tracking-[-0.01em]">
+            <span key="period" className="ms-[0.12em] text-[0.42em] font-medium tracking-[-0.01em]">
               <TextMorph>{p.value}</TextMorph>
             </span>
           );
@@ -785,7 +785,7 @@ export function Booking({
                     {done ? 'Confirmed' : picked !== null ? 'Your time' : 'Pick a time'}
                   </TextMorph>
                 </p>
-                <p className="mt-1 truncate pr-12 text-[15px] font-medium tracking-[-0.01em]">
+                <p className="mt-1 truncate pe-12 text-[15px] font-medium tracking-[-0.01em]">
                   <TextMorph>{dateLabel}</TextMorph>
                 </p>
                 <p className="mt-3 grid text-[clamp(40px,13cqw,52px)] font-medium leading-none tracking-[-0.045em] tabular-nums @[660px]:text-[52px]">
@@ -825,7 +825,7 @@ export function Booking({
                   {zoneLabel}
                 </p>
               </div>
-              <span className="absolute right-5 top-3">
+              <span className="absolute end-5 top-3">
                 <Stamp on={done} reduced={reduced} />
               </span>
             </div>
@@ -842,7 +842,7 @@ export function Booking({
               aria-label="Pick a time"
               className="flex flex-col px-2 pb-1.5 pt-2 outline-none @[660px]:px-3 @[660px]:pt-3"
             >
-              <div className="flex items-center justify-between gap-3 pl-1">
+              <div className="flex items-center justify-between gap-3 ps-1">
                 <h3 className="text-[15px] font-medium tracking-[-0.01em] text-foreground">
                   <TextMorph>
                     {day
@@ -852,7 +852,7 @@ export function Booking({
                         : 'Times'}
                   </TextMorph>
                 </h3>
-                <div className="-mr-1 flex items-center">
+                <div className="-me-1 flex items-center">
                   <button
                     type="button"
                     aria-label="Previous week"
@@ -934,7 +934,7 @@ export function Booking({
                 </div>
               </div>
 
-              <div className="mt-5 flex items-baseline justify-between gap-3 pl-1">
+              <div className="mt-5 flex items-baseline justify-between gap-3 ps-1">
                 <p className="text-[12.5px] text-muted-foreground">
                   <TextMorph>
                     {day ? fmt.short.format(noon(day)) : loading ? 'Finding times' : 'Times'}
@@ -984,7 +984,7 @@ export function Booking({
                     <button
                       type="button"
                       onClick={() => goWeek(1)}
-                      className={`inline-flex h-9 items-center gap-1 pl-4 pr-3 ${quiet}`}
+                      className={`inline-flex h-9 items-center gap-1 ps-4 pe-3 ${quiet}`}
                     >
                       Next week
                       <ChevronRight aria-hidden="true" className="size-4" />
@@ -1059,7 +1059,7 @@ export function Booking({
                   aria-label="Back to times"
                   disabled={busy}
                   onClick={back}
-                  className={`-ml-1.5 ${icon}`}
+                  className={`-ms-1.5 ${icon}`}
                 >
                   <ChevronLeft aria-hidden="true" className="size-[18px]" />
                 </button>
@@ -1145,11 +1145,11 @@ export function Booking({
             >
               <h3
                 id={`${baseId}-done`}
-                className="pl-1 text-[20px] font-medium tracking-[-0.02em] text-foreground"
+                className="ps-1 text-[20px] font-medium tracking-[-0.02em] text-foreground"
               >
                 You’re booked
               </h3>
-              <p className="mt-1.5 pl-1 text-[13.5px] leading-relaxed text-muted-foreground">
+              <p className="mt-1.5 ps-1 text-[13.5px] leading-relaxed text-muted-foreground">
                 {call ? (
                   <>
                     An invite is on its way to <span className="text-foreground">{call.email}</span>
@@ -1162,19 +1162,19 @@ export function Booking({
                 <dl className="mt-5 divide-y divide-border rounded-[20px] border border-border text-[13.5px]">
                   <div className="flex justify-between gap-3 px-4 py-3">
                     <dt className="text-muted-foreground">When</dt>
-                    <dd className="text-right text-foreground">
+                    <dd className="text-end text-foreground">
                       {fmt.short.format(noon(dayIn(call.start.getTime(), call.timeZone)))},{' '}
                       {timeShort(call.start.getTime())} – {timeShort(call.end.getTime())}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3 px-4 py-3">
                     <dt className="text-muted-foreground">With</dt>
-                    <dd className="text-right text-foreground">{host.name}</dd>
+                    <dd className="text-end text-foreground">{host.name}</dd>
                   </div>
                   {(call.meetingUrl || location) && (
                     <div className="flex items-center justify-between gap-3 px-4 py-3">
                       <dt className="text-muted-foreground">Where</dt>
-                      <dd className="min-w-0 text-right">
+                      <dd className="min-w-0 text-end">
                         {call.meetingUrl ? (
                           <a
                             href={call.meetingUrl}

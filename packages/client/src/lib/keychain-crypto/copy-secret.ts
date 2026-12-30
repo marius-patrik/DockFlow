@@ -1,3 +1,6 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+
 let clipboardTimer: ReturnType<typeof setTimeout> | null = null;
 
 /**
@@ -15,10 +18,19 @@ export async function copySecret(text: string, clearAfterSeconds: number): Promi
   if (clearAfterSeconds <= 0) return;
   clipboardTimer = setTimeout(() => {
     void (async () => {
-      const current = await readClipboardText({ quiet: true }).catch(() => null);
+      const current = await readClipboardText({ quiet: true }).catch((error) => {
+        ignoreCaughtError(
+          'read clipboard back before clearing',
+          error,
+          'read-back denial falls through to clearing unconditionally',
+        );
+        return null;
+      });
       if (current !== null && current !== text) return;
       // Read-back denied (null): fall through and clear anyway.
-      await writeClipboardText('', { history: false, quiet: true }).catch(() => undefined);
+      await writeClipboardText('', { history: false, quiet: true }).catch((error) => {
+        reportCaughtError('clear copied secret from clipboard', error);
+      });
     })();
   }, clearAfterSeconds * 1000);
 }

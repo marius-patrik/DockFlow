@@ -19,6 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { openPanel } from '@/lib/layout';
 import { formatCount } from '@/lib/number-format/format-count';
 import type { ShellRegionId } from '@/lib/shell-layout';
@@ -94,9 +95,15 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
 
   const applyActive = (repo: ActiveRepo) => {
     setActiveRepo(repo);
-    void queryClient.invalidateQueries(trpc.repos.pathFilter());
-    void queryClient.invalidateQueries(trpc.files.pathFilter());
-    void queryClient.invalidateQueries(trpc.git.pathFilter());
+    fireAndForget(
+      'invalidate repos queries',
+      queryClient.invalidateQueries(trpc.repos.pathFilter()),
+    );
+    fireAndForget(
+      'invalidate files queries',
+      queryClient.invalidateQueries(trpc.files.pathFilter()),
+    );
+    fireAndForget('invalidate git queries', queryClient.invalidateQueries(trpc.git.pathFilter()));
     toast.add({
       title: `Active repo: ${repo.fullName ?? repo.label}`,
       description: 'Files, Source Control and new terminals now use this repo.',

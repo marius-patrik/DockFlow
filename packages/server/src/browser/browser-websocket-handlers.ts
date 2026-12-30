@@ -1,4 +1,5 @@
 import { isBlockedHostname } from '@dockflow/client/lib/browser-blocklist';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { assertUpstreamAllowed } from './assert-upstream-allowed';
 import type { BrowserSocketData } from './browser-socket-data';
 import { wisp } from './wisp-server';
@@ -79,14 +80,17 @@ export const browserWebSocketHandlers = {
       const connection = new wisp.ServerConnection(shim, '/api/browser/wisp/', {
         wisp_version: 2,
       });
-      void (async () => {
-        try {
-          await connection.setup();
-          await connection.run();
-        } catch {
-          ws.close();
-        }
-      })();
+      fireAndForget(
+        'open in browser websocket handlers',
+        (async () => {
+          try {
+            await connection.setup();
+            await connection.run();
+          } catch {
+            ws.close();
+          }
+        })(),
+      );
     }
     // browser-ws: wait for the handshake frame {target,protocols,headers}.
   },
@@ -100,7 +104,10 @@ export const browserWebSocketHandlers = {
     }
     if (!state.handshakeDone) {
       state.handshakeDone = true;
-      void openUpstreamWebSocket(ws, state, message);
+      fireAndForget(
+        'open upstream web socket in browser websocket handlers',
+        openUpstreamWebSocket(ws, state, message),
+      );
       return;
     }
     if (state.upstreamReady && state.upstream) {

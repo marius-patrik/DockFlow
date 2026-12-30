@@ -107,9 +107,9 @@ const EFFECTS: Record<'fade' | 'blur' | 'rise', Effect> = {
 };
 
 const SHAPES: Record<'bar' | 'block' | 'underscore', string> = {
-  bar: 'ml-[0.06em] inline-block h-[1.1em] w-[max(2px,0.07em)] rounded-[1px] bg-current align-[-0.2em]',
-  block: 'ml-[0.06em] inline-block h-[1.1em] w-[0.56em] rounded-[0.06em] bg-current align-[-0.2em]',
-  underscore: 'ml-[0.06em] inline-block h-[max(2px,0.075em)] w-[0.56em] rounded-[1px] bg-current align-[-0.12em]'
+  bar: 'ms-[0.06em] inline-block h-[1.1em] w-[max(2px,0.07em)] rounded-[1px] bg-current align-[-0.2em]',
+  block: 'ms-[0.06em] inline-block h-[1.1em] w-[0.56em] rounded-[0.06em] bg-current align-[-0.2em]',
+  underscore: 'ms-[0.06em] inline-block h-[max(2px,0.075em)] w-[0.56em] rounded-[1px] bg-current align-[-0.12em]'
 };
 
 const graphemes = (value: string): string[] => {
@@ -426,7 +426,7 @@ const TextType = ({
         className={`pointer-events-none absolute left-0 top-0 whitespace-pre transition-opacity duration-200 will-change-transform ${hideCursor ? 'opacity-0' : ''} ${cursorClassName}`}
         style={customCursorColor}
       >
-        <span ref={blinkRef} className={cursorStyle === 'character' ? 'ml-1 inline-block' : 'inline-block'}>
+        <span ref={blinkRef} className={cursorStyle === 'character' ? 'ms-1 inline-block' : 'inline-block'}>
           {cursorStyle === 'character' ? cursorCharacter : <span className={SHAPES[cursorStyle] ?? SHAPES.bar} />}
         </span>
       </span>

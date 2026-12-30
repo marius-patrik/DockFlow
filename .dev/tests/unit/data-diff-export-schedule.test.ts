@@ -111,3 +111,121 @@ describe('scheduled exports (PLAN row 48)', () => {
     expect(parseExportSchedules(null)).toEqual([]);
   });
 });
+
+describe('server scheduled exports (PLAN 55)', () => {
+  test('due decision collapses missed intervals, backs off failures, respects running claims', async () => {
+    const { isExportScheduleDue } = await import(
+      '../../../packages/server/src/database/export-schedules/is-export-schedule-due'
+    );
+    const created = new Date(1_000_000);
+    const base = {
+      intervalHours: 24,
+      createdAt: created,
+      lastRunAt: null,
+      lastStatus: null,
+      updatedAt: created,
+    };
+    const dueAt = created.getTime() + 24 * 3_600_000;
+    expect(isExportScheduleDue(base, dueAt - 1)).toBe(false);
+    expect(isExportScheduleDue(base, dueAt)).toBe(true);
+    // A week late still runs once (missed intervals collapse).
+    expect(isExportScheduleDue(base, dueAt + 7 * 24 * 3_600_000)).toBe(true);
+    // Fresh failure backs off; after the backoff it retries the slot.
+    const failed = { ...base, lastStatus: 'error', updatedAt: new Date(dueAt) };
+    expect(isExportScheduleDue(failed, dueAt + 60_000)).toBe(false);
+    expect(isExportScheduleDue(failed, dueAt + 16 * 60_000)).toBe(true);
+    // A live claim blocks other instances; a stale claim re-runs.
+    const running = { ...base, lastStatus: 'running', updatedAt: new Date(dueAt) };
+    expect(isExportScheduleDue(running, dueAt + 60_000)).toBe(false);
+    expect(isExportScheduleDue(running, dueAt + 31 * 60_000)).toBe(true);
+    // Success advances the slot.
+    const done = { ...base, lastStatus: 'ok', lastRunAt: new Date(dueAt) };
+    expect(isExportScheduleDue(done, dueAt + 60_000)).toBe(false);
+  });
+
+  test('runner export pages the whole table, stores bytes, and refuses past the cap', async () => {
+    const { runExportSchedule } = await import(
+      '../../../packages/server/src/database/export-schedules/run-export-schedule'
+    );
+    const allRows = Array.from({ length: 2500 }, (_, i) => ({ id: i, name: `n${i}` }));
+    const driver = {
+      table: async () => ({
+        columns: [
+          {
+            name: 'id',
+            type: 'integer',
+            nullable: false,
+            default: null,
+            primaryKey: true,
+            foreignKey: null,
+          },
+          {
+            name: 'name',
+            type: 'text',
+            nullable: true,
+            default: null,
+            primaryKey: false,
+            foreignKey: null,
+          },
+        ],
+        indexes: [],
+      }),
+      rows: async (input: { limit: number; offset: number }) => ({
+        rows: allRows.slice(input.offset, input.offset + input.limit),
+        total: allRows.length,
+      }),
+    };
+    let stored: Uint8Array | null = null;
+    const store = {
+      put: async (bytes: Uint8Array) => {
+        stored = bytes;
+        return {
+          sha256: 'a'.repeat(64),
+          sizeBytes: bytes.byteLength,
+          storageKey: 'aa/aa/x',
+          deduped: false,
+        };
+      },
+      get: async () => stored as Uint8Array,
+      head: async () => null,
+      delete: async () => true,
+    };
+    const result = await runExportSchedule({
+      driver: driver as never,
+      store,
+      schema: 'public',
+      table: 'notes',
+      format: 'csv',
+    });
+    expect(result.rowCount).toBe(2500);
+    expect(result.fileName).toBe('notes-all.csv');
+    const text = new TextDecoder().decode(stored as unknown as Uint8Array);
+    expect(text.split('\r\n').length).toBe(2501);
+    expect(text.startsWith('id,name\r\n0,n0')).toBe(true);
+    expect(text.endsWith('2499,n2499')).toBe(true);
+
+    const json = await runExportSchedule({
+      driver: driver as never,
+      store,
+      schema: 'public',
+      table: 'notes',
+      format: 'json',
+    });
+    expect(json.rowCount).toBe(2500);
+    const parsed = JSON.parse(
+      new TextDecoder().decode(stored as unknown as Uint8Array),
+    ) as unknown[];
+    expect(parsed.length).toBe(2500);
+
+    await expect(
+      runExportSchedule({
+        driver: driver as never,
+        store,
+        schema: 'public',
+        table: 'notes',
+        format: 'csv',
+        maxBytes: 100,
+      }),
+    ).rejects.toThrow(/exceeds the 100-byte cap/);
+  });
+});

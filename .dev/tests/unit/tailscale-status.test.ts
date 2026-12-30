@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { isTailscaleVersionOutput } from '../../../packages/client/src/lib/tailscale/is-tailscale-version-output';
-import {
-  parseServeStatus,
-  parseTailscaleStatus,
-  tailscaleShareUrl,
-} from '../../../packages/client/src/lib/tailscale/parse-tailscale-status';
+import { parseServeStatus } from '../../../packages/client/src/lib/tailscale/parse-serve-status';
+import { parseTailscaleStatus } from '../../../packages/client/src/lib/tailscale/parse-tailscale-status';
+import { tailscaleShareUrl } from '../../../packages/client/src/lib/tailscale/tailscale-share-url';
 
 const status = {
   BackendState: 'Running',

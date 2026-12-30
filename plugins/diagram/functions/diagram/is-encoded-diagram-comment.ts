@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { DIAGRAM_COMMENT_PREFIX } from './diagram-comment';
 
 /** True for a well-formed encoded comment line. Malformed lookalikes
@@ -10,7 +11,12 @@ export function isEncodedDiagramComment(line: string): boolean {
     if (typeof raw !== 'object' || raw === null) return false;
     const record = raw as Record<string, unknown>;
     return typeof record.id === 'string' && typeof record.text === 'string';
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse encoded diagram comment',
+      error,
+      'a malformed lookalike line is simply not an encoded comment',
+    );
     return false;
   }
 }

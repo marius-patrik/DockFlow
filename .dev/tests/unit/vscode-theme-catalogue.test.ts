@@ -4,6 +4,7 @@ import {
   CORE_THEME_COLOR_KEYS,
   themePickerGroups,
   VSCODE_BUNDLED_THEMES,
+  type VscodeThemeEntry,
   validateThemeCatalogue,
 } from '../../../packages/client/src/lib/vscode-theme-catalogue';
 
@@ -24,9 +25,9 @@ describe('VS Code theme catalogue (PLAN 82)', () => {
   });
 
   test('named issues: missing bundled, duplicates, default rules', () => {
-    const broken = VSCODE_BUNDLED_THEMES.filter((theme) => theme.id !== 'Default Light+').map(
-      (theme) => ({ ...theme, isDefault: theme.type === 'light' }),
-    );
+    const broken: VscodeThemeEntry[] = VSCODE_BUNDLED_THEMES.filter(
+      (theme) => theme.id !== 'Default Light+',
+    ).map((theme) => ({ ...theme, isDefault: theme.type === 'light' }));
     broken.push({ ...VSCODE_BUNDLED_THEMES[0] } as (typeof VSCODE_BUNDLED_THEMES)[number]);
     const codes = validateThemeCatalogue(broken).map((issue) => issue.code);
     expect(codes).toContain('missing-bundled-theme');

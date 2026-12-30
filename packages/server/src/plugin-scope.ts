@@ -20,7 +20,13 @@ import { z } from 'zod';
 import { canAdministerAccounts } from './account-role';
 import { accountRoleFor } from './assistant';
 import { writeAuditAndOutbox } from './audit-outbox';
-import { availablePluginIds, pluginDiagnostics } from './plugin-availability';
+import {
+  availablePluginIds,
+  type PluginDiagnostic,
+  pluginCatalog,
+  pluginDiagnostics,
+  reloadPluginsForInstallState,
+} from './plugin-availability';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -77,14 +83,26 @@ async function readEnableState(db: Db | Tx, accountId: string): Promise<PluginEn
   return { install, account };
 }
 
-function presentState(state: PluginEnableState, canEditInstall: boolean) {
+function presentState(
+  state: PluginEnableState,
+  canEditInstall: boolean,
+  extraDiagnostics: readonly PluginDiagnostic[] = [],
+) {
   const available = availablePluginIds();
   return {
     available,
-    diagnostics: pluginDiagnostics(),
+    /** Manifest catalog for the available plugins, folder order. */
+    plugins: pluginCatalog(),
+    diagnostics: [...pluginDiagnostics(), ...extraDiagnostics],
     install: state.install,
     account: state.account,
+    /** Effective enable/load order for this account. */
     resolved: resolvePluginLoadOrder(available, state),
+    /** Install scope alone: the default every account starts from. */
+    installResolved: resolvePluginLoadOrder(available, {
+      install: state.install,
+      account: EMPTY_PLUGIN_SCOPE_STATE,
+    }),
     canEditInstall,
   };
 }
@@ -160,7 +178,12 @@ async function applyChange(
     });
     return readEnableState(tx, user.id);
   });
-  return presentState(state, canEditInstall);
+  // Install-scope edits re-compose the server loader now, so the
+  // returned catalog/diagnostics already show the entry running,
+  // disposed, or failed — never a silent restart-later promise.
+  const reloadDiagnostic =
+    scope === 'install' ? await reloadPluginsForInstallState(state.install) : null;
+  return presentState(state, canEditInstall, reloadDiagnostic ? [reloadDiagnostic] : []);
 }
 
 export const pluginsRouter = t.router({

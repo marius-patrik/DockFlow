@@ -1,6 +1,8 @@
 /** Extracted from ../PdfPanel.tsx (ratchet split): PDF document, page rendering and annotation state hook (part 1). Behavior preserved verbatim. */
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { focusOmnibar, useOmnibarContribution } from '@dockflow/lib/omnibar';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
@@ -67,7 +69,14 @@ async function fetchBytes(source: PdfSource, client: PdfApi): Promise<Uint8Array
       );
       if (response.ok) return new Uint8Array(await response.arrayBuffer());
       if (response.status !== 404) {
-        const body = (await response.json().catch(() => null)) as {
+        const body = (await response.json().catch((error) => {
+          ignoreCaughtError(
+            'parse pdf error response',
+            error,
+            'a non-JSON error body falls back to the status message',
+          );
+          return null;
+        })) as {
           error?: string | undefined;
         } | null;
         throw new Error(body?.error ?? `Could not open ${source.path} (${response.status})`);
@@ -90,7 +99,14 @@ async function fetchBytes(source: PdfSource, client: PdfApi): Promise<Uint8Array
     );
     if (response.ok) return new Uint8Array(await response.arrayBuffer());
     if (response.status !== 404) {
-      const body = (await response.json().catch(() => null)) as {
+      const body = (await response.json().catch((error) => {
+        ignoreCaughtError(
+          'parse pdf proxy error response',
+          error,
+          'a non-JSON error body falls back to the status message',
+        );
+        return null;
+      })) as {
         error?: string | undefined;
       } | null;
       proxyError = new Error(body?.error ?? `Proxy returned ${response.status}`);
@@ -238,9 +254,12 @@ export function usePdfViewerCore({
         pageSizes.current.set('1:0', first);
         setSizesVersion((version) => version + 1);
         setLoading(false);
-        void loadOutline(loaded.doc).then((items) => {
-          if (!cancelled) setOutline(items);
-        });
+        fireAndForget(
+          'load pdf outline',
+          loadOutline(loaded.doc).then((items) => {
+            if (!cancelled) setOutline(items);
+          }),
+        );
         // Annotations: Postgres is source of truth, mirror is the fallback.
         try {
           const rows = await pdfClient.annotationsList({ fileKey: key });
@@ -260,7 +279,7 @@ export function usePdfViewerCore({
     })();
     return () => {
       cancelled = true;
-      void destroy?.();
+      fireAndForget('destroy pdf document', destroy?.());
     };
   });
   useEffect(() => {
@@ -473,7 +492,10 @@ export function usePdfViewerCore({
     if (byPage.size === 0) return;
     const text = selection.toString().trim();
     for (const [page, rects] of byPage) {
-      void createAnnotation({ page, type: 'highlight', rects, text });
+      fireAndForget(
+        'create pdf annotation',
+        createAnnotation({ page, type: 'highlight', rects, text }),
+      );
     }
     selection.removeAllRanges();
   }, [createAnnotation, t]);
@@ -584,7 +606,7 @@ export function usePdfViewerCore({
               stepMatch(1);
             } else {
               setSearchQuery(value);
-              void runSearch(value);
+              fireAndForget('run pdf search', runSearch(value));
             }
           },
           suggestions: (query) => {
@@ -675,11 +697,25 @@ export function usePdfViewerCore({
     const root = rootRef.current;
     if (!root) return;
     if (document.fullscreenElement) {
-      await document.exitFullscreen().catch(() => undefined);
+      await document.exitFullscreen().catch((error) => {
+        ignoreCaughtError(
+          'exit pdf fullscreen',
+          error,
+          'a denied fullscreen exit leaves presentation mode as-is',
+        );
+        return undefined;
+      });
       return;
     }
     setZoomMode('fit-page');
-    await root.requestFullscreen().catch(() => undefined);
+    await root.requestFullscreen().catch((error) => {
+      ignoreCaughtError(
+        'enter pdf fullscreen',
+        error,
+        'a denied fullscreen request leaves the panel windowed',
+      );
+      return undefined;
+    });
     root.focus();
   }, []);
   return {

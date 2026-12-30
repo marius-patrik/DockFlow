@@ -1,4 +1,5 @@
 /** Music panel now-playing and primary views (split from ../MusicPanel.tsx). */
+
 import { Music2, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
 import { Suspense } from 'react';
 import { MusicAccessibilityView } from '@/components/music/music-accessibility-view';
@@ -35,6 +36,8 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { abLoopJump, advanceAbLoop } from '@/lib/music-playback';
 import {
   introSkipDue,
@@ -219,7 +222,14 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                   setTimeout(() => {
                     audio.load();
                     audio.currentTime = atSec;
-                    void audio.play().catch(() => {});
+                    void audio.play().catch((error) => {
+                      ignoreCaughtError(
+                        'retry music playback',
+                        error,
+                        'a blocked playback retry leaves playback paused',
+                      );
+                      return {};
+                    });
                   }, plan.delayMs);
                   return;
                 }
@@ -437,7 +447,7 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                     { id: playlistId, trackIds: [nowPlaying.trackId] },
                     {
                       onSuccess: () => {
-                        void invalidatePlaylists();
+                        fireAndForget('invalidate music playlists queries', invalidatePlaylists());
                         toast.add({ type: 'success', title: t('music.addedToPlaylist') });
                       },
                     },
@@ -465,7 +475,7 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
               {
                 onSuccess: () => {
                   setMetadataUndo([]);
-                  void invalidateLibrary();
+                  fireAndForget('invalidate music library queries', invalidateLibrary());
                 },
               },
             )
@@ -486,8 +496,8 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
                 onSuccess: (data) => {
                   setMetadataTracks(null);
                   setMetadataUndo(data.undo as Array<Record<string, unknown>>);
-                  void invalidateLibrary();
-                  void invalidatePlaylists();
+                  fireAndForget('invalidate music library queries', invalidateLibrary());
+                  fireAndForget('invalidate music playlists queries', invalidatePlaylists());
                 },
               },
             )
@@ -707,12 +717,18 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
               {
                 onSuccess: (data) => {
                   toast.add({ type: 'success', title: `${data.deleted} deleted` });
-                  void queryClient.invalidateQueries({
-                    queryKey: trpc.music.history.queryKey(),
-                  });
-                  void queryClient.invalidateQueries({
-                    queryKey: trpc.music.statistics.queryKey(),
-                  });
+                  fireAndForget(
+                    'invalidate music history queries',
+                    queryClient.invalidateQueries({
+                      queryKey: trpc.music.history.queryKey(),
+                    }),
+                  );
+                  fireAndForget(
+                    'invalidate music statistics queries',
+                    queryClient.invalidateQueries({
+                      queryKey: trpc.music.statistics.queryKey(),
+                    }),
+                  );
                 },
               },
             )

@@ -86,7 +86,7 @@ describe('kicad library files', () => {
     );
     const validation = validateDesignRules(bad);
     expect(validation.ok).toBe(false);
-    expect(validation.errors.length).toBeGreaterThanOrEqual(3);
+    expect(validation.errors.length).toBe(4);
   });
 
   test('.kicad_wks round-trips setup and title-block text', () => {

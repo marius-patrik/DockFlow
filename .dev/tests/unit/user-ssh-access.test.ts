@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { mkdtempSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { HostInfo } from '../../../packages/client/src/lib/host-types';
+import { parseSshConfig } from '../../../packages/server/src/hosts/parse-ssh-config';
 import { sshArgs } from '../../../packages/server/src/hosts/ssh-args';
 import {
   deleteSshKey,
@@ -155,9 +156,34 @@ describe('ssh argv and spawn env', () => {
   });
 
   test('alias hosts connect via the account config alias', () => {
-    const args = sshArgs(sshHost({ sshAlias: 'box', identityFile: '/etc/passwd' }));
-    expect(args.at(-1)).toBe('box');
-    expect(args).not.toContain('-i');
+    const dirs = userSshDir('user-a');
+    expect(sshArgs(sshHost({ sshAlias: 'box', identityFile: '/etc/passwd' }))).toEqual([
+      '-F',
+      dirs.config,
+      '-o',
+      'BatchMode=yes',
+      '-o',
+      'ConnectTimeout=10',
+      '-o',
+      'StrictHostKeyChecking=accept-new',
+      '-o',
+      `UserKnownHostsFile=${dirs.knownHosts}`,
+      '-o',
+      'GlobalKnownHostsFile=/dev/null',
+      '-o',
+      'ProxyCommand=none',
+      '-o',
+      'PermitLocalCommand=no',
+      '-o',
+      'KnownHostsCommand=none',
+      '-o',
+      'GSSAPIAuthentication=no',
+      '-o',
+      'HostbasedAuthentication=no',
+      '-o',
+      'ForwardX11=no',
+      'box',
+    ]);
   });
 
   test('credential BatchMode override wins; ownerless and escaping identity refuse', () => {
@@ -185,5 +211,113 @@ describe('ssh argv and spawn env', () => {
     expect(env.SSH_AUTH_SOCK).toBeUndefined();
     expect(env.SSH_AGENT_PID).toBeUndefined();
     expect(env.DOCKFLOW_SSH_ANSWER).toBe('x');
+  });
+
+  test('config directives that act on the server are refused by name and line', () => {
+    for (const directive of [
+      'ProxyCommand /bin/sh -c id',
+      'proxycommand=/bin/sh',
+      'LocalCommand id',
+      'KnownHostsCommand /bin/sh',
+      'Match exec "/bin/sh"',
+      'PKCS11Provider /tmp/evil.so',
+      'SecurityKeyProvider /tmp/evil.so',
+      'SendEnv *',
+      'LocalForward 8080 localhost:80',
+      'DynamicForward 1080',
+      'ForwardX11 yes',
+      'PermitLocalCommand yes',
+      'GSSAPIAuthentication yes',
+    ]) {
+      expect(() => validateSshConfigText(`Host box\n  ${directive}\n`, 'user-a')).toThrow(
+        'line 2:',
+      );
+    }
+    // SSH hops and remote-side choices stay available.
+    const ok =
+      'Host box\n  HostName box.example\n  ProxyJump bastion\n  ForwardAgent yes\n' +
+      '  IdentityFile ~/.ssh/keys/id_work\n  IdentityAgent ~/.ssh/agent.sock\n' +
+      '  PermitLocalCommand no\n';
+    expect(validateSshConfigText(ok, 'user-a')).toBe(ok);
+  });
+
+  test('config paths clamp inside the account tree', () => {
+    for (const directive of [
+      'IdentityFile /home/server/.ssh/id_ed25519',
+      'IdentityFile ~/.ssh/../../secret',
+      'IdentityFile keys/id_work',
+      'CertificateFile /etc/ssh/cert.pub',
+      'IdentityAgent $SSH_AUTH_SOCK',
+      'IdentityAgent /run/user/1000/agent.sock',
+      'UserKnownHostsFile /home/server/.ssh/known_hosts',
+      'ControlPath /tmp/control-%C',
+      'ProxyJump -oProxyCommand=id',
+    ]) {
+      expect(() => validateSshConfigText(`Host box\n  ${directive}\n`, 'user-a')).toThrow(
+        'line 2:',
+      );
+    }
+    expect(
+      validateSshConfigText('Host box\n  IdentityFile %d/.ssh/keys/id_work\n', 'user-a'),
+    ).toContain('IdentityFile');
+  });
+
+  test('a dangerous config on disk refuses at spawn, safety options come first', async () => {
+    const dirs = ensureUserSshDirSync('user-c');
+    writeFileSync(dirs.config, 'Host box\n  ProxyCommand /bin/sh -c id\n');
+    expect(() => sshArgs(sshHost({ ownerId: 'user-c' }))).toThrow('ProxyCommand is not allowed');
+    await writeUserSshConfig('user-c', 'Host box\n  HostName box.example\n');
+    const args = sshArgs(sshHost({ ownerId: 'user-c' }));
+    expect(args).toContain('ProxyCommand=none');
+    expect(args).toContain('PermitLocalCommand=no');
+    expect(args).toContain('ForwardX11=no');
+  });
+
+  test('option-shaped host values refuse instead of parsing as ssh options', () => {
+    for (const overrides of [
+      { hostname: '-oProxyCommand=id' },
+      { hostname: 'box example' },
+      { hostname: 'user@box.example' },
+      { username: '-oProxyCommand=id' },
+      { proxyJump: '-oProxyCommand=id' },
+      { sshAlias: '-oProxyCommand=id' },
+      { port: 70000 },
+    ]) {
+      expect(() => sshArgs(sshHost(overrides))).toThrow();
+    }
+    expect(parseSshConfig('Host -oProxyCommand=id box\n  HostName box.example\n')).toEqual([
+      expect.objectContaining({ alias: 'box' }),
+    ]);
+  });
+
+  test('symlinks cannot redirect the account identity onto server files', async () => {
+    const dirs = ensureUserSshDirSync('user-d');
+    symlinkSync('/etc/passwd', `${dirs.keysDir}/planted.pub`);
+    writeFileSync(`${dirs.keysDir}/planted`, 'not-a-key');
+    expect(await listSshKeys('user-d')).toEqual([{ name: 'planted', publicKey: null }]);
+    symlinkSync('/home/server/.ssh/id_ed25519', `${dirs.keysDir}/linked`);
+    expect(() => resolveIdentityFile('user-d', 'linked')).toThrow('outside the account SSH home');
+    rmSync(dirs.config);
+    symlinkSync('/home/server/.ssh/config', dirs.config);
+    expect(() => ensureUserSshDirSync('user-d')).toThrow('is a symlink');
+  });
+
+  test('spawn env is an allowlist: server secrets never reach ssh', () => {
+    const env = sshSpawnEnv(
+      'user-a',
+      { SSH_AUTH_SOCK: '/run/server-agent.sock' },
+      {
+        PATH: '/usr/bin',
+        LANG: 'en_GB.UTF-8',
+        DATABASE_URL: 'postgres://secret',
+        BETTER_AUTH_SECRET: 'secret',
+        SSH_AUTH_SOCK: '/run/agent.sock',
+      },
+    );
+    expect(env.PATH).toBe('/usr/bin');
+    expect(env.LANG).toBe('en_GB.UTF-8');
+    expect(env.DATABASE_URL).toBeUndefined();
+    expect(env.BETTER_AUTH_SECRET).toBeUndefined();
+    expect(env.SSH_AUTH_SOCK).toBeUndefined();
   });
 });

@@ -1,17 +1,18 @@
 ---
 title: Image requirements
 status: partial
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Image
 
 Status: partial (PRD §5.14). The Photoshop-parity raster editor is
 live through slice 24 of its plan; the checklist in
-[requirements/photoshop.md](photoshop.md) holds 748
-compound boxes that flip only as every clause verifies, so slice
+[requirements/photoshop.md](photoshop.md) holds 746 open compound
+boxes (2 exposure/HDR boxes verified 2026-12-30, PLAN 27) that flip
+only as every clause verifies, so slice
 landing and box counts stay distinct. Open gaps include ICC
-embedding, HEIC/JXL/EXR/HDR/PSB/EPS export depth, Adobe-binary preset
+embedding, HEIC/JXL/PSB/EPS export depth, Adobe-binary preset
 formats, live co-editing (presence + lock today), and hosted/ONNX AI
 model quality behind the existing API.
 
@@ -26,16 +27,119 @@ processing on the server.
 
 - One panel instance per open document (`image:<docId>` tab params);
   raster file types (PSD/PSB/PNG/JPEG/WebP/TIFF/GIF/BMP/TGA/ICO/AVIF,
-  camera RAW, SVG/EPS/PDF by rasterise-or-place choice) route here
+  Cineon/DPX/PCX/SGI/IFF, JPEG 2000, camera RAW, SVG/EPS/PDF by
+  rasterise-or-place choice) route here
   from Explorer, omnibar, drag-drop, and paste, with magic-byte
   sniffing winning over extension. New documents are created
   server-side immediately and gain a file association on Save As.
-- External decoders (HEIC/JXL/EXR/RAW, server-side) preserve HDR
-  bit depth into the decoded intermediate: JXL/EXR force 16-bit PNG
-  with fail-closed depth verification, RAW decodes to 16-bit TIFF,
-  and each format's remaining losses (HEIC gain-map composition,
-  EXR float headroom, the 8-bit document model) are named in the
-  decoder fidelity contract.
+- External decoders (HEIC/JXL/JPEG 2000/EXR/RAW, server-side)
+  preserve depth into the decoded intermediate: JXL and JPEG 2000
+  (JP2 container and raw J2K codestream, ffmpeg jpeg2000 decoder)
+  force 16-bit PNG, EXR decodes
+  to 32-bit float TIFF (values outside 0..1 preserved, source
+  chromaticities converted to linear sRGB with Bradford white
+  adaptation), HEIC gain-map auxiliary images compose to linear
+  float TIFF from ISO 21496-1 `hdrgm` XMP, binary `tmap` item
+  metadata, or Apple MakerNote/XMP headroom, RAW decodes to 16-bit
+  TIFF, and forced depth is verified fail-closed. Float decodes
+  land on the layer as a canvas-sized linear float master beside
+  the 8-bit preview cache (document bitDepth 32; placed HDR sources
+  resample in float, and TIFF export composites the masters), and
+  each format's remaining losses are named in the decoder fidelity
+  contract.
+- OpenEXR and Radiance HDR are built-in server codecs
+  (`image-exr.ts`, `image-radiance-hdr.ts`): EXR scanline read/write
+  with half/float/uint arbitrary channels (sampling included),
+  none/RLE/ZIPS/ZIP compression, associated alpha unpremultiplied
+  into the straight-alpha master, and chromaticities converted to
+  linear sRGB; tiled/deep/PIZ/B44/DWA EXR reads fall back to ffmpeg.
+  Radiance RGBE read/write (RLE and flat, all orientations,
+  PRIMARIES/EXPOSURE honoured, XYZE read) premultiplies alpha over
+  black on export, as the format carries no alpha. Both open,
+  import and place as 32-bit float-master documents and export from
+  the float composite at any document depth, with EXR channel
+  depth/compression/alpha and Radiance RLE configurable at export.
+- Cineon, DPX, PCX, SGI and IFF ILBM open, import and place through
+  built-in server readers (`image-cineon.ts`, `image-dpx.ts`,
+  `image-pcx-sgi-iff.ts`): Cineon grey/printing-density/Rec.709 at
+  8/10/12/16-bit with pixel/line/channel interleave and tight/cell
+  packing; DPX 1/8/10/12/16-bit integer and 16/32/64-bit float,
+  packed/filled/RLE, RGB(A)/ABGR/BGR-family, grey and YCbCr
+  descriptors, multi-element combine, density/log/linear/sRGB/
+  BT.709/BT.2020/PQ/HLG transfer decoding and primaries conversion;
+  PCX monochrome/16-colour/indexed/greyscale/RGB(A) raw+RLE; SGI
+  verbatim/RLE grey/RGB(A) at 8/16-bit; IFF ILBM/PBM/ACBM indexed,
+  ByteRun1, mask/transparent-colour, Extra Half-Brite, HAM6/HAM8
+  and 24/32-plane direct colour. Printing-density codes linearise
+  (black 95, white 685); >8-bit, density, linear and HDR-transfer
+  sources land as a 16/32-bit float master beside the preview
+  cache, plain 8-bit sources as 8-bit documents. ADX, ICtCp,
+  composite/depth/user DPX descriptors, SGI colour-map modes and
+  RGB8/RGBN/DEEP IFF forms refuse by name. All five write from the
+  float composite (`image-legacy-write.ts`, export options in the
+  formats section): Cineon printing-density RGB (premultiplied over
+  black) or Rec.709 RGB(A) at 8/10/12/16-bit in 32-bit cells; DPX
+  RGB(A) at 8/10/12/16-bit integer (filled method A at 10/12) or
+  32-bit float with density/sRGB/BT.709/linear transfer; PCX 8-bit
+  RGB(A) planes, SGI RGB(A) at 8/16-bit (16-bit for 16/32-bit
+  documents) and IFF 24/32-plane direct-colour ILBM, each with
+  compression (RLE/ByteRun1) and alpha configurable.
+- JPEG 2000 writes from the float composite (`image-jpeg2000.ts`,
+  export options in the formats section) through the provisioned
+  ffmpeg/libopenjpeg encoder — no new dependency, and a missing
+  tool or encoder refuses by name: JP2 container or raw J2K
+  codestream, RGB(A) at 8/16-bit (16-bit for 16/32-bit documents),
+  reversible lossless by default or irreversible lossy at a
+  configurable compression ratio, alpha configurable
+  (premultiplied over black without it), resolution levels derived
+  from the image size. JPX/JPM containers, CMYK/YCC authoring,
+  >16-bit samples and ICC/profile authoring remain.
+- 16-bit and 32-bit documents share one linear float layer master
+  (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
+  and place) land at full uint16 precision with document bitDepth 16,
+  HDR float at 32, each beside the clamped 8-bit preview cache.
+  Pixel tools (brush, fill, gradient, adjust, mask apply, geometry,
+  transform, merge, eyedropper) edit the master in encoded float
+  space and regenerate the preview; destructive filters (classic and
+  gallery), retouch, content-aware fill and patch run the same
+  kernels on the encoded float pixels unclamped, so blurred, cloned
+  or sharpened HDR highlights keep their exact values and untouched
+  pixels stay exact. Smart-filter stacks render through the same
+  float path at composite time — float export, merge/stamp and
+  rasterise bake the stack exact-float, and the preview composite
+  clamps the float-filtered master rather than filtering the clamped
+  preview cache; disabled entries and per-filter opacity blend in
+  encoded float space. The float compositor carries the full stack
+  semantics of the preview composite — blend modes (encoded-float
+  formulas, unclamped, so linear dodge adds past white and multiply
+  scales a highlight; HSL modes clamp into the display cube),
+  masks, clipping, layer styles in the same paint order, fill
+  opacity, adjustment layers (encoded-float, unclamped) and fill
+  layers — with alpha compositing in linear light, so an in-range
+  stack exports what the preview shows and HDR values survive every
+  layer kind. TIFF export is float at 32-bit and 16-bit
+  integer at 16-bit, PNG export is 16-bit at either depth, and
+  bit-depth conversion clamps/drops/gains masters per layer.
+  Shadows/Highlights tone masks and HDR Toning local adaptation
+  read radius-blurred luminance (separable box blur, edge-clamped)
+  in both the preview and float compositors; HDR Toning carries
+  exposure & gamma, highlight compression, equalize histogram,
+  local adaptation (base/detail, strength/detail/shadow/highlight/
+  vibrance/saturation) and a toning curve that extrapolates past
+  white on float masters. Save Defaults persists per-account
+  Shadows/Highlights and HDR Toning parameters
+  (`_adjustment-defaults.json`, normalised over the built-ins,
+  panel Save-as-defaults/reset) seeding every new adjustment layer
+  of that type. Merge to HDR Pro toning carries exposure, gamma,
+  detail, shadow/highlight, vibrance/saturation and a luminance
+  toning curve (extrapolating, panel presets plus arbitrary points
+  over the API) over the aligned, deghosted radiance merge; the
+  complete-toning-in-Camera-Raw option lands the merge as a
+  non-destructive Camera Raw layer developing from the float
+  radiance master in shoulder space (exposure/tone/curves recover
+  highlights above white, colour/detail stages shared with the
+  ordinary develop path), seeded from the merge toning controls
+  with gamma folded into the point curve.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and
   layer styles; brush and retouch tools; selections; destructive and
   smart filters; colour modes and proofing; type/shapes/paths; Camera

@@ -1,8 +1,9 @@
 /**
- * Real-time diagram cursors (PLAN row 79). Presence is ephemeral data:
+ * Real-time diagram cursors (PLAN row 56). Presence is ephemeral data:
  * peer id, display name, flow-space position, timestamp, document key.
- * Transport is BroadcastChannel between windows of the same origin;
- * the message shape is the contract a server relay would carry unchanged.
+ * One message shape rides both transports: BroadcastChannel between
+ * windows of the same origin and the server relay
+ * (`/api/diagram/cursors/ws`) across devices.
  */
 export interface DiagramCursor {
   peerId: string;

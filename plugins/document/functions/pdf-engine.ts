@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { GlobalWorkerOptions, getDocument, type PDFDocumentProxy, TextLayer } from 'pdfjs-dist';
 import type { PdfRect } from './pdf';
 
@@ -78,7 +79,12 @@ async function resolveDestPage(
       return (await doc.getPageIndex(ref as Parameters<PDFDocumentProxy['getPageIndex']>[0])) + 1;
     }
     return null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'resolve pdf destination',
+      error,
+      'an unresolvable destination reads as none',
+    );
     return null;
   }
 }
@@ -87,7 +93,8 @@ export async function loadOutline(doc: PDFDocumentProxy): Promise<PdfOutlineItem
   let raw: RawOutline[];
   try {
     raw = (await doc.getOutline()) ?? [];
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('load pdf outline', error, 'an unreadable outline reads as empty');
     return [];
   }
   const convert = async (items: RawOutline[]): Promise<PdfOutlineItem[]> =>

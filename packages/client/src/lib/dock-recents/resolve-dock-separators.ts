@@ -1,10 +1,4 @@
-export type DockSeparatorPlacement = 'before-settings' | 'before-recents' | 'both' | 'none';
-
-export function resolveDockSeparatorPlacement(value: unknown): DockSeparatorPlacement {
-  return value === 'before-recents' || value === 'both' || value === 'none'
-    ? value
-    : 'before-settings';
-}
+import { resolveDockSeparatorPlacement } from './resolve-dock-separator-placement';
 
 /**
  * Which dock separators render. A separator only renders where its

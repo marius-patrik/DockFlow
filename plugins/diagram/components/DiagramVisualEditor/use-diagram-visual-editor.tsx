@@ -307,9 +307,12 @@ export function useDiagramVisualEditor({
       edges: model.edges.filter((edge) => ids.has(edge.source) && ids.has(edge.target)),
     };
     internalClipboard.current = payload;
-    void writeClipboardText(`dockflow-diagram-selection:${JSON.stringify(payload)}`, {
-      source: 'Diagram selection',
-    });
+    fireAndForget(
+      'write diagram clipboard text',
+      writeClipboardText(`dockflow-diagram-selection:${JSON.stringify(payload)}`, {
+        source: 'Diagram selection',
+      }),
+    );
     toast.add({ title: `Copied ${payload.nodes.length} node(s)` });
   }, [currentModel, selectedNodes]);
 
@@ -320,7 +323,12 @@ export function useDiagramVisualEditor({
       if (text?.startsWith('dockflow-diagram-selection:')) {
         try {
           payload = JSON.parse(text.slice('dockflow-diagram-selection:'.length)) as typeof payload;
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'parse diagram clipboard selection',
+            error,
+            'foreign clipboard text pastes nothing',
+          );
           payload = null;
         }
       }
@@ -359,7 +367,7 @@ export function useDiagramVisualEditor({
 
   const duplicateSelection = useCallback(() => {
     copySelection();
-    void pasteSelection();
+    fireAndForget('paste diagram selection', pasteSelection());
   }, [copySelection, pasteSelection]);
 
   const groupSelection = useCallback(() => {
@@ -690,7 +698,7 @@ export function useDiagramVisualEditor({
       deleteSelection();
     } else if (mod && key === 'v') {
       event.preventDefault();
-      void pasteSelection();
+      fireAndForget('paste diagram selection', pasteSelection());
     } else if (mod && key === 'a') {
       event.preventDefault();
       setNodes((current) => current.map((node) => ({ ...node, selected: true })));

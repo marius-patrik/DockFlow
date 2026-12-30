@@ -238,7 +238,7 @@ export function EvalGrid({
                         : `Set ${setup.name} as baseline`
                     }
                     onClick={() => selectBaseline(setup.id)}
-                    className={`group flex min-w-0 cursor-pointer flex-col rounded-[12px] px-2.5 py-2 text-left transition-colors ${
+                    className={`group flex min-w-0 cursor-pointer flex-col rounded-[12px] px-2.5 py-2 text-start transition-colors ${
                       isBase ? 'bg-muted/70' : 'bg-muted/30 hover:bg-muted/55'
                     } ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                   >
@@ -326,7 +326,7 @@ export function EvalGrid({
                       <div className="grid grid-cols-1 gap-1.5 py-1 @[30rem]:grid-cols-[minmax(0,1.45fr)_repeat(3,minmax(0,1fr))] @[30rem]:items-center @[30rem]:gap-2">
                         <div
                           role="rowheader"
-                          className="min-w-0 pr-1 text-[12.5px] leading-snug text-foreground/90"
+                          className="min-w-0 pe-1 text-[12.5px] leading-snug text-foreground/90"
                           title={evalCase.prompt}
                         >
                           <span className="line-clamp-2 @[30rem]:line-clamp-1">

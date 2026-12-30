@@ -71,7 +71,7 @@ async function ownedRows(userId: string): Promise<Row[]> {
     .select()
     .from(cadDesigns)
     .where(eq(cadDesigns.userId, userId))
-    .orderBy(desc(cadDesigns.updatedAt));
+    .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id));
   return rows.filter(
     (row) => !isRecoveryRow(row) && !isCadVersionRowName(row.name) && !isCadCollabRowName(row.name),
   );

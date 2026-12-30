@@ -107,7 +107,7 @@ export const shareProcedures = t.router({
               )
             : eq(keychainShares.userId, ctx.session.user.id),
         )
-        .orderBy(desc(keychainShares.createdAt));
+        .orderBy(desc(keychainShares.createdAt), desc(keychainShares.id));
       return rows.map(shareToClient);
     }),
   revoke: protectedProcedure.input(z.object({ id: idInput })).mutation(async ({ ctx, input }) => {

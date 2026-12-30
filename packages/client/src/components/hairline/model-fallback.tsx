@@ -312,7 +312,7 @@ export function ModelFallback({
                       if (!hasDetail) return;
                       setExpandedId((prev) => (prev === hop.id ? null : hop.id));
                     }}
-                    className={`flex w-full items-center justify-between gap-3 text-left rounded-[6px] ${
+                    className={`flex w-full items-center justify-between gap-3 text-start rounded-[6px] ${
                       hasDetail ? 'cursor-pointer' : 'cursor-default'
                     } ${INTERACTION_FOCUS}`}
                   >
@@ -353,7 +353,7 @@ export function ModelFallback({
                       </div>
                     </div>
 
-                    <div className="shrink-0 text-right tabular-nums">
+                    <div className="shrink-0 text-end tabular-nums">
                       <div
                         className={`text-xs font-medium ${
                           hop.status === 'answered'
@@ -388,7 +388,7 @@ export function ModelFallback({
                       <div
                         className={`min-h-0 min-w-0 overflow-clip ${isOpen ? '' : 'pointer-events-none'}`}
                       >
-                        <div className="mt-2.5 @[24rem]:pl-[26px]">
+                        <div className="mt-2.5 @[24rem]:ps-[26px]">
                           <div className="rounded-[10px] bg-muted/55 px-3 py-2.5 font-mono text-[11px] leading-relaxed">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-muted-foreground">
                               {hop.httpStatus !== undefined ? (

@@ -6573,7 +6573,7 @@ const FpsCounter = ({ backdrop }: Pick<GlassCanvasProps, 'backdrop'>) => {
     const host = backdrop?.current || document.body;
     const label = document.createElement('span');
     label.className =
-      'pointer-events-none top-3 left-3 z-1 rounded-[7px] bg-[#111113]/70 px-2 py-0.5 text-xs leading-[18px] font-medium whitespace-nowrap text-white tabular-nums empty:hidden';
+      'pointer-events-none top-3 start-3 z-1 rounded-[7px] bg-[#111113]/70 px-2 py-0.5 text-xs leading-[18px] font-medium whitespace-nowrap text-white tabular-nums empty:hidden';
     label.style.position = host === document.body ? 'fixed' : 'absolute';
     label.dataset.glassFps = '';
     host.append(label);

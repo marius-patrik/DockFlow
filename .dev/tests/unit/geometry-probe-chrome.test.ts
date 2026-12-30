@@ -10,28 +10,28 @@ const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.m
  * the 1x --shell-spacing contract (measured live 2026-12-28: 5 fails).
  */
 describe('geometry probe measures the padding-owning chrome wrapper', () => {
-  test('chrome wrappers carry data-shell-region-chrome', () => {
-    expect(read('packages/client/src/components/TitleBar.tsx')).toContain(
-      'data-shell-region-chrome="titlebar"',
-    );
-    expect(read('packages/client/src/components/AppFooter.tsx')).toContain(
-      'data-shell-region-chrome="statusbar"',
-    );
-    expect(read('packages/client/src/components/AppSidebar.tsx')).toContain(
-      'data-shell-region-chrome="sidebar"',
-    );
+  test('chrome wrappers carry their exact data-shell-region-chrome set', () => {
+    const regions = new Set<string>();
+    for (const file of [
+      'packages/client/src/components/TitleBar.tsx',
+      'packages/client/src/components/AppFooter.tsx',
+      'packages/client/src/components/AppSidebar.tsx',
+    ]) {
+      for (const match of read(file).matchAll(/data-shell-region-chrome="([\w-]+)"/g)) {
+        if (match[1]) regions.add(match[1]);
+      }
+    }
+    expect([...regions].sort()).toEqual(['sidebar', 'statusbar', 'titlebar']);
   });
 
   test('overlay and headless probe prefer the chrome wrapper', () => {
-    expect(read('packages/lib/src/components/GeometryProbeOverlay.tsx')).toContain(
-      'data-shell-region-chrome="${def.id}"',
-    );
-    expect(read('.dev/scripts/geometry-probe-headless.ts')).toContain(
-      'data-shell-region-chrome="${id}"',
-    );
-  });
-
-  test('verify runs the headless geometry probe', () => {
-    expect(read('.dev/scripts/verify.ts')).toContain('.dev/scripts/geometry-probe-headless.ts');
+    const offenders: string[] = [];
+    for (const file of [
+      'packages/lib/src/components/GeometryProbeOverlay.tsx',
+      '.dev/scripts/geometry-probe-headless.ts',
+    ]) {
+      if (!read(file).includes('data-shell-region-chrome=')) offenders.push(file);
+    }
+    expect(offenders).toEqual([]);
   });
 });

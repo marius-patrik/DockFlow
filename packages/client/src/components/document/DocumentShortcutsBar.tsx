@@ -45,7 +45,7 @@ const ICON_SIZE = 14;
  * assignments (inline preview + print). Default-template edits write
  * the shell `keybindings.overrides` settings record; named templates
  * layer over it in localStorage. Contract:
- * .agents/notes/plans/document-keyboard-shortcuts.md.
+ * .agents/notes/requirements/document-keyboard-shortcuts.md.
  * Form follows function.
  */
 export function DocumentShortcutsBar({

@@ -388,7 +388,7 @@ function TabStrip({
         <span
           ref={line}
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-foreground"
+          className="pointer-events-none absolute bottom-0 start-0 h-[2px] rounded-full bg-foreground"
           style={{ width: 0 }}
         />
       </div>
@@ -599,7 +599,7 @@ export function PageHeader({
         {parent && (
           <div
             ref={backRef}
-            className="absolute left-3 z-[1] opacity-0 @min-[36rem]:left-4"
+            className="absolute start-3 z-[1] opacity-0 @min-[36rem]:start-4"
             inert
             style={{ top: BAR / 2 - 16 }}
           >
@@ -618,11 +618,11 @@ export function PageHeader({
         <div className="relative px-4 pb-4 pt-4 @min-[36rem]:px-6 @min-[36rem]:pt-5">
           {breadcrumbs.length > 0 && (
             <div ref={trailRef} className="mb-2 flex h-6 min-w-0 items-center">
-              <nav aria-label="Breadcrumb" className="-ml-1 hidden min-w-0 @min-[36rem]:block">
+              <nav aria-label="Breadcrumb" className="-ms-1 hidden min-w-0 @min-[36rem]:block">
                 <Trail items={breadcrumbs} linkAs={LinkAs} reduced={reduced} />
               </nav>
               {parent && (
-                <div className="-ml-1.5 min-w-0 max-w-[45%] @min-[36rem]:hidden">
+                <div className="-ms-1.5 min-w-0 max-w-[45%] @min-[36rem]:hidden">
                   <BackLink crumb={parent} linkAs={LinkAs} />
                 </div>
               )}
@@ -645,7 +645,7 @@ export function PageHeader({
             {actions.length > 0 && (
               <div
                 ref={actionsRef}
-                className={`flex shrink-0 items-center gap-2 ${breadcrumbs.length ? '@max-[36rem]:absolute @max-[36rem]:right-4 @max-[36rem]:top-2.5' : ''}`}
+                className={`flex shrink-0 items-center gap-2 ${breadcrumbs.length ? '@max-[36rem]:absolute @max-[36rem]:end-4 @max-[36rem]:top-2.5' : ''}`}
               >
                 {secondary.map(actionButton)}
                 {secondary.length > 0 && (
@@ -729,7 +729,7 @@ function BackLink({
   compact?: boolean | undefined;
 }) {
   const cls = `flex h-8 cursor-pointer items-center gap-0.5 rounded-[8px] text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
-    compact ? 'w-8 justify-center' : 'max-w-full pl-1 pr-2'
+    compact ? 'w-8 justify-center' : 'max-w-full ps-1 pe-2'
   }`;
   const body = (
     <>

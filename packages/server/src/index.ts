@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { checkDatabase } from '@dockflow/client/db/index';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { acpEventsResponse } from './acp';
@@ -11,7 +12,13 @@ import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest 
 import { capRequestBody } from './cap-request-body';
 import { corsGate, withCorsHeaders } from './cors';
 import { assertRlsEnforcement } from './database/assert-rls-enforcement';
+import { startExportScheduleRunner } from './database/export-schedules/export-schedule-runner';
 import { startDbMaintenance } from './db-maintenance';
+import {
+  type DiagramCursorSocketData,
+  diagramCursorHandlers,
+  diagramCursorSocketData,
+} from './diagram-cursors/relay-hub';
 import {
   type CollaborationSocketData,
   collaborationSocketData,
@@ -89,7 +96,8 @@ type SocketData =
     }
   | BrowserSocketData
   | LspSocketData
-  | CollaborationSocketData;
+  | CollaborationSocketData
+  | DiagramCursorSocketData;
 
 type Socket = Bun.ServerWebSocket<SocketData>;
 
@@ -160,6 +168,9 @@ function ensureWatcher(): void {
 // Nodes backfill + blob GC + idempotency expiry sweep (idempotent,
 // bounded, env-tunable; never blocks serving).
 startDbMaintenance();
+// Server scheduled table exports (PLAN row 55): due schedules run
+// whether or not the table is open; results land as blob downloads.
+startExportScheduleRunner();
 // Cross-instance cache invalidation (database.md §17); TTL bounds
 // staleness if the listener cannot connect.
 void startCacheInvalidationListener().catch((error: unknown) => {
@@ -213,6 +224,21 @@ const server = Bun.serve<SocketData>({
           documentId,
           session.user.id,
           session.user.name ?? session.user.email ?? 'Collaborator',
+        ),
+      });
+      return upgraded ? undefined : cors(new Response('WebSocket upgrade failed', { status: 400 }));
+    }
+
+    if (url.pathname === '/api/diagram/cursors/ws') {
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      if (!session) return cors(new Response('Sign in required', { status: 401 }));
+      const documentKey = url.searchParams.get('documentKey')?.trim();
+      if (!documentKey) return cors(new Response('documentKey required', { status: 400 }));
+      const upgraded = bunServer.upgrade(request, {
+        data: diagramCursorSocketData(
+          documentKey,
+          session.user.id,
+          session.user.name ?? session.user.email ?? 'Editor',
         ),
       });
       return upgraded ? undefined : cors(new Response('WebSocket upgrade failed', { status: 400 }));
@@ -456,6 +482,10 @@ const server = Bun.serve<SocketData>({
         documentCollaborationHandlers.open(ws as never);
         return;
       }
+      if (ws.data.kind === 'diagram-cursors') {
+        diagramCursorHandlers.open(ws as never);
+        return;
+      }
       if (ws.data.kind === 'lsp') {
         lspWebSocketHandlers.open(ws as never);
         return;
@@ -480,7 +510,7 @@ const server = Bun.serve<SocketData>({
               // Transient SSH failure: keep polling, next snapshot resyncs.
             }
           };
-          void poll();
+          fireAndForget('poll in index', poll());
           data.watchTimer = setInterval(() => void poll(), 3000);
         } else {
           watchSockets.add(ws);
@@ -568,8 +598,15 @@ const server = Bun.serve<SocketData>({
         documentCollaborationHandlers.message(ws as never, message as string);
         return;
       }
+      if (ws.data.kind === 'diagram-cursors') {
+        diagramCursorHandlers.message(ws as never, message as string);
+        return;
+      }
       if (ws.data.kind === 'lsp') {
-        void lspWebSocketHandlers.message(ws as never, message as string);
+        fireAndForget(
+          'message in index',
+          lspWebSocketHandlers.message(ws as never, message as string),
+        );
         return;
       }
       if (ws.data.kind === 'browser-wisp' || ws.data.kind === 'browser-ws') {
@@ -602,6 +639,10 @@ const server = Bun.serve<SocketData>({
         documentCollaborationHandlers.close(ws as never);
         return;
       }
+      if (ws.data.kind === 'diagram-cursors') {
+        diagramCursorHandlers.close(ws as never);
+        return;
+      }
       if (ws.data.kind === 'lsp') {
         lspWebSocketHandlers.close(ws as never);
         return;
@@ -618,7 +659,7 @@ const server = Bun.serve<SocketData>({
       ws.data.proc?.kill();
       ws.data.terminal?.close();
       ws.data.shellIntegrationCleanup?.();
-      void ws.data.sshCleanup?.();
+      fireAndForget('ssh cleanup in index', ws.data.sshCleanup?.());
     },
   },
 });

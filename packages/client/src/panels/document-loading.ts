@@ -8,6 +8,7 @@
 import { bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
 import { useEffect, useEffectEvent } from 'react';
 import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import {
   DEFAULT_DOCUMENT_PAGE_SETUP,
   type DocumentComment,
@@ -123,7 +124,7 @@ export function useDocumentLoading({
           setActiveStyleSetId(saved.activeStyleSetId ?? null);
         } else if (source.kind === 'untitled') {
           // Design > Set as default: new documents seed from the
-          // stored template design (.agents/notes/plans/document-design.md).
+          // stored template design (.agents/notes/requirements/document-design.md).
           const defaultDesign = loadDefaultDesign();
           if (defaultDesign) {
             setPageSetup({
@@ -139,7 +140,10 @@ export function useDocumentLoading({
           .then((result) => {
             if (!cancelled) setTools(result);
           })
-          .catch(() => undefined);
+          .catch((error) => {
+            reportCaughtError('load document tools', error);
+            return undefined;
+          });
 
         const applySavedContent = (): boolean => {
           if (!saved) return false;
@@ -160,7 +164,7 @@ export function useDocumentLoading({
             seedEditor(structuredClone(template.doc));
             setMode('wysiwyg');
             // Design > Set as default: new documents seed from the
-            // stored template design (.agents/notes/plans/document-design.md).
+            // stored template design (.agents/notes/requirements/document-design.md).
             const defaultDesign = loadDefaultDesign();
             if (defaultDesign) {
               setPageSetup({

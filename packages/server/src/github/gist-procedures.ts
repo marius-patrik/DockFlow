@@ -1,4 +1,5 @@
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
@@ -48,11 +49,25 @@ export const githubGistProcedures = {
             gist_id: input.id,
             per_page: 100,
           }),
-        ).catch(() => []),
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github gist in gist procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return [];
+        }),
         octokit.rest.gists
           .checkIsStarred({ gist_id: input.id })
           .then(() => true)
-          .catch(() => false),
+          .catch((error: unknown) => {
+            ignoreCaughtError(
+              'github gist in gist procedures',
+              error,
+              'optional remote data; the fallback renders without it',
+            );
+            return false;
+          }),
       ]);
       return {
         id: gist.id,

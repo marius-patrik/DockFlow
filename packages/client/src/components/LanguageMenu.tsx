@@ -16,6 +16,8 @@ import {
 import { SidebarMenuButton } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
 import { ensureLanguage } from '@/i18n';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   buildTranslationReportUrl,
   translationContributionUrl,
@@ -60,7 +62,13 @@ export function useAvailableLanguages(): { code: string; label: string }[] {
               window.dispatchEvent(new Event('dockflow-language-packs-changed'));
             }
           })
-          .catch(() => undefined);
+          .catch((error) => {
+            ignoreCaughtError(
+              'auto-update language pack',
+              error,
+              'a failed background update keeps the installed pack',
+            );
+          });
       }
     }
     const refresh = () => setPackLanguages(installedPackLanguages(loadLanguagePacks()));
@@ -86,7 +94,10 @@ function useChangeLanguage() {
     // Persist through settings so it syncs localStorage + account and
     // applySettings switches i18n; retitle open tabs to match.
     updateSettingsValues({ 'general.language': code });
-    void ensureLanguage(code).then(() => retitlePanels());
+    fireAndForget(
+      'switch language',
+      ensureLanguage(code).then(() => retitlePanels()),
+    );
   };
 }
 

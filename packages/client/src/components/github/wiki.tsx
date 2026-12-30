@@ -348,9 +348,11 @@ export function WikiTab({ fullName }: { fullName: string }) {
                   size="none"
                   key={entry.path}
                   type="button"
+                  data-highlight-active={entry.path === activePath || undefined}
+                  aria-current={entry.path === activePath || undefined}
                   className={cn(
                     'flex items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent',
-                    entry.path === activePath && 'bg-accent font-medium',
+                    entry.path === activePath && 'font-medium',
                   )}
                   onClick={() => openPage(entry.path)}
                 >
@@ -434,9 +436,10 @@ export function WikiTab({ fullName }: { fullName: string }) {
                     size="none"
                     key={entry.sha}
                     type="button"
+                    data-highlight-active={entry.sha === revision || undefined}
+                    aria-pressed={entry.sha === revision}
                     className={cn(
                       'flex items-baseline gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent',
-                      entry.sha === revision && 'bg-accent',
                     )}
                     onClick={() => setRevision(entry.sha)}
                   >

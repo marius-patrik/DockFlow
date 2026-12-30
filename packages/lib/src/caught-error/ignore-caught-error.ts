@@ -1,6 +1,5 @@
 /**
- * Deliberately ignore a caught error (PLAN row 65: silent-catch
- * triage). The required `reason` is the triage record: it states why
+ * Deliberately ignore a caught error (silent-catch triage). The required `reason` is the triage record: it states why
  * this failure is an expected, handled outcome rather than a defect,
  * at the call site, in reviewable form — replacing the empty catch
  * and the reason-free `.catch(() => undefined)`.

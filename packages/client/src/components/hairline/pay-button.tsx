@@ -472,7 +472,7 @@ export function PayButton({
                         type="button"
                         onClick={copy}
                         aria-label={copied ? 'Copied' : 'Copy reference'}
-                        className={`relative -mr-1.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                        className={`relative -me-1.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                       >
                         <Copy
                           aria-hidden="true"

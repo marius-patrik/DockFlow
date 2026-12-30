@@ -60,7 +60,11 @@ export const clipboardRouter = t.router({
               : undefined,
           ),
         )
-        .orderBy(desc(clipboardItems.pinned), desc(clipboardItems.updatedAt))
+        .orderBy(
+          desc(clipboardItems.pinned),
+          desc(clipboardItems.updatedAt),
+          desc(clipboardItems.id),
+        )
         .limit(input?.limit ?? 200);
       // Bound the response by bytes, not just rows: 500 rows x ~2 MB
       // payloads would otherwise be a ~1 GB JSON response. Rows are
@@ -168,7 +172,7 @@ export const clipboardRouter = t.router({
         .where(
           and(eq(clipboardItems.userId, ctx.session.user.id), eq(clipboardItems.pinned, false)),
         )
-        .orderBy(desc(clipboardItems.updatedAt));
+        .orderBy(desc(clipboardItems.updatedAt), desc(clipboardItems.id));
       const excess = rows.slice(input.limit).map((row) => row.id);
       if (excess.length > 0) {
         await db.delete(clipboardItems).where(inArray(clipboardItems.id, excess));

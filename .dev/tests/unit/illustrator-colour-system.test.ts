@@ -255,9 +255,10 @@ describe('libraries and groups', () => {
 
 describe('colour guide', () => {
   test('variations and library limiting', () => {
+    const expectedRows = { 'tints-shades': 4, 'warm-cool': 5, 'vivid-muted': 5 } as const;
     for (const kind of ['tints-shades', 'warm-cool', 'vivid-muted'] as const) {
       const rows = colourVariations('#3366cc', kind);
-      expect(rows.length).toBeGreaterThanOrEqual(4);
+      expect(rows.length).toBe(expectedRows[kind]);
       expect(rows.flat().every((c) => /^#[0-9a-f]{6}$/i.test(c))).toBe(true);
       // Rows render colour-keyed: no duplicate swatch in a row (the
       // tints/shades t=1 row used to be [base, base]).

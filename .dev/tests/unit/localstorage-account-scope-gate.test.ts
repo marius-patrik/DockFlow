@@ -27,57 +27,21 @@ import { join, relative } from 'node:path';
  *   native-update seed/rollback/snapshot).
  * - session: sessionStorage only — transient per-tab state (palette
  *   requests, pending invite token, terminal host hand-off).
- * - vendor: hairline components taking a caller-supplied storageKey
- *   prop; no app surface imports them today, so scoping would be the
- *   caller's contract if one ever does.
+ * Hairline components taking a caller-supplied storageKey prop use
+ * that prop as the scoped-mirror base key, so they need no entry.
  * - backup: export enumeration filtered by isCurrentAccountBackupKey;
  *   restore writes only entries verifyBackupRestore accepted under
  *   the same current-account check.
- * - injected: settings-history honours an explicitly injected
- *   storage (tests); the production path uses the scoped mirror.
  * - non-web: the keychain record store, not web storage.
  */
 const CLIENT_SRC = join(import.meta.dir, '../../../packages/client/src');
 const LIB_SRC = join(import.meta.dir, '../../../packages/lib/src');
 const PLUGIN_DIAGRAM = join(import.meta.dir, '../../../plugins/diagram');
 
-type Category =
-  | 'scoped'
-  | 'mechanism'
-  | 'legacy'
-  | 'device'
-  | 'session'
-  | 'vendor'
-  | 'backup'
-  | 'injected'
-  | 'non-web';
+type Category = 'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'non-web';
 
 /** [file :: receiver.op(keyExpression), category] — the audited calls. */
 const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
-  [
-    'components/GitHubBrowser/use-github-browser.tsx :: localStorage.getItem(persistedRouteKey(userId))',
-    'scoped',
-  ],
-  [
-    'components/GitHubBrowser/use-github-browser.tsx :: localStorage.setItem(persistedRouteKey(userId))',
-    'scoped',
-  ],
-  ['components/hairline/cookie-banner.tsx :: localStorage.getItem(storageKey)', 'vendor'],
-  ['components/hairline/cookie-banner.tsx :: localStorage.getItem(storageKey)', 'vendor'],
-  ['components/hairline/cookie-banner.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  ['components/hairline/float.tsx :: localStorage.getItem(key)', 'vendor'],
-  ['components/hairline/float.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  ['components/hairline/float.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  ['components/hairline/theme-toggle.tsx :: localStorage.getItem(key)', 'vendor'],
-  ['components/hairline/theme-toggle.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  [
-    'components/kicad/schematic-clipboard-store.ts :: localStorage.setItem(storageKey(accountKey))',
-    'scoped',
-  ],
-  [
-    'components/kicad/schematic-clipboard-store.ts :: localStorage.getItem(storageKey(accountKey))',
-    'scoped',
-  ],
   [
     'packages/lib/src/account-mirror/read-scoped-mirror.ts :: localStorage.getItem(key)',
     'mechanism',
@@ -209,15 +173,42 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['lib/native-update/read-update-rollback.ts :: storage.getItem(ROLLBACK_RECORD_KEY)', 'device'],
   ['lib/native-update/record-update-rollback.ts :: storage.setItem(ROLLBACK_RECORD_KEY)', 'device'],
   ['lib/native-update/restore-migration-snapshot.ts :: storage.setItem(key)', 'device'],
-  ['lib/palette/palette-open-request.ts :: sessionStorage.setItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/palette-open-request.ts :: sessionStorage.getItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/palette-open-request.ts :: sessionStorage.removeItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-field-request.ts :: sessionStorage.setItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-field-request.ts :: sessionStorage.getItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-field-request.ts :: sessionStorage.removeItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-tab-request.ts :: sessionStorage.setItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-tab-request.ts :: sessionStorage.getItem(STORAGE_KEY)', 'session'],
-  ['lib/palette/settings-tab-request.ts :: sessionStorage.removeItem(STORAGE_KEY)', 'session'],
+  [
+    'lib/palette/consume-pending-palette-query.ts :: sessionStorage.getItem(PENDING_PALETTE_QUERY_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/consume-pending-palette-query.ts :: sessionStorage.removeItem(PENDING_PALETTE_QUERY_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/consume-pending-settings-field.ts :: sessionStorage.getItem(PENDING_SETTINGS_FIELD_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/consume-pending-settings-field.ts :: sessionStorage.removeItem(PENDING_SETTINGS_FIELD_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/consume-pending-settings-tab.ts :: sessionStorage.getItem(PENDING_SETTINGS_TAB_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/consume-pending-settings-tab.ts :: sessionStorage.removeItem(PENDING_SETTINGS_TAB_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/palette-open-request.ts :: sessionStorage.setItem(PENDING_PALETTE_QUERY_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/settings-field-request.ts :: sessionStorage.setItem(PENDING_SETTINGS_FIELD_KEY)',
+    'session',
+  ],
+  [
+    'lib/palette/settings-tab-request.ts :: sessionStorage.setItem(PENDING_SETTINGS_TAB_KEY)',
+    'session',
+  ],
   ['lib/panel-states/claim-milestone.ts :: store.getItem(milestoneKey())', 'scoped'],
   ['lib/panel-states/claim-milestone.ts :: store.setItem(milestoneKey())', 'scoped'],
   [
@@ -247,14 +238,6 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   [
     'lib/remote-servers/ssh-login/known-host-keys.ts :: storage.setItem(KNOWN_HOST_KEYS_KEY)',
     'device',
-  ],
-  [
-    'packages/lib/src/settings-history/settings-history-store.ts :: storage.getItem(STORAGE_KEY)',
-    'injected',
-  ],
-  [
-    'packages/lib/src/settings-history/settings-history-store.ts :: storage.setItem(STORAGE_KEY)',
-    'injected',
   ],
   ['packages/lib/src/settings-values.ts :: localStorage.getItem(key)', 'scoped'],
   ['packages/lib/src/settings-values.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],

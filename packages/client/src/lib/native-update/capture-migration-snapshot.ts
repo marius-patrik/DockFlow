@@ -1,3 +1,4 @@
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 /**
  * Migration undo (TODO row 69): before installing an update whose
  * notes carry migration notices, snapshot every local settings mirror
@@ -28,7 +29,8 @@ export function captureMigrationSnapshot(
       const value = storage.getItem(key);
       if (value !== null) snapshot[key] = value;
     }
-  } catch {
+  } catch (error) {
+    reportCaughtError('capture migration snapshot', error);
     return {};
   }
   return snapshot;

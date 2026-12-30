@@ -1,4 +1,5 @@
 import { handleRovingKeyDown } from '@dockflow/lib/accessibility/handle-roving-key-down';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {
   BookTextIcon,
@@ -64,27 +65,30 @@ const Thumbnail = memo(function Thumbnail({
     if (!near) return;
     let cancelled = false;
     let task: { cancel: () => void; promise: Promise<unknown> } | null = null;
-    void (async () => {
-      try {
-        const page = await doc.getPage(pageNumber);
-        if (cancelled) return;
-        const viewport = page.getViewport({
-          scale: 0.25,
-          rotation: (page.rotate + rotation) % 360,
-        });
-        setAspect(viewport.height / viewport.width);
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        const context = canvas.getContext('2d');
-        if (!context) return;
-        task = page.render({ canvas, canvasContext: context, viewport });
-        await task.promise;
-      } catch {
-        // Cancelled / superseded thumbnail renders are fine.
-      }
-    })();
+    fireAndForget(
+      'render PDF sidebar thumbnail',
+      (async () => {
+        try {
+          const page = await doc.getPage(pageNumber);
+          if (cancelled) return;
+          const viewport = page.getViewport({
+            scale: 0.25,
+            rotation: (page.rotate + rotation) % 360,
+          });
+          setAspect(viewport.height / viewport.width);
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          const context = canvas.getContext('2d');
+          if (!context) return;
+          task = page.render({ canvas, canvasContext: context, viewport });
+          await task.promise;
+        } catch {
+          // Cancelled / superseded thumbnail renders are fine.
+        }
+      })(),
+    );
     return () => {
       cancelled = true;
       task?.cancel();

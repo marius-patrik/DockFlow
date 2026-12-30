@@ -4,6 +4,7 @@
  * validation, sponsor tier formatting. Shared by the server router
  * (input validation) and the account UI (inline errors before submit).
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export const SSH_KEY_TYPES = [
   'ssh-ed25519',
@@ -42,7 +43,12 @@ export function parseSshPublicKey(raw: string): ParsedSshKey | null {
     else if (type.includes('521')) bits = 521;
     else if (type.includes('384')) bits = 384;
     else if (type.includes('256')) bits = 256;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse ssh public key',
+      error,
+      'an undecodable key blob reads as no key info',
+    );
     return null;
   }
   return { type, blob, comment: commentParts.join(' '), bits };

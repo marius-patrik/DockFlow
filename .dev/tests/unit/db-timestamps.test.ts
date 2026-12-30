@@ -90,8 +90,27 @@ describe('updated_at trigger (database.md §13)', () => {
       path.join(migrationsDir, '0011_auth_timestamptz_updated_at_trigger.sql'),
       'utf8',
     );
-    expect(triggerMigration).toContain('timestamp with time zone');
-    expect(triggerMigration).toContain('dockflow_set_updated_at()');
+    // Parsed statements: every auth timestamp column converted to
+    // timestamptz, and the trigger function created exactly once.
+    const statements = triggerMigration
+      .split('--> statement-breakpoint')
+      .map((chunk) => chunk.trim())
+      .filter(Boolean);
+    const conversions = statements.flatMap((statement) => {
+      const match = statement.match(
+        /^ALTER TABLE "(\w+)" ALTER COLUMN "(\w+)" SET DATA TYPE (.+);$/,
+      );
+      return match ? [{ table: match[1], column: match[2], type: match[3] }] : [];
+    });
+    expect(conversions).toHaveLength(14);
+    expect(new Set(conversions.map((entry) => entry.type))).toEqual(
+      new Set(['timestamp with time zone']),
+    );
+    const functions = statements.flatMap((statement) => {
+      const match = statement.match(/^CREATE OR REPLACE FUNCTION (\w+)\(\)/);
+      return match ? [match[1]] : [];
+    });
+    expect(functions).toEqual(['dockflow_set_updated_at']);
     // Every registry table gets exactly one trigger across the
     // checked-in migrations: 0011 for the tables that existed then,
     // the creating migration for each table added since.

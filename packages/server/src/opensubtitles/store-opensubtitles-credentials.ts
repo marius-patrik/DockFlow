@@ -1,6 +1,6 @@
 import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
+import { encodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/encode-opensubtitles-credential';
 import { openSubtitlesConfigRecord } from '@dockflow/client/lib/service-keys/opensubtitles-config-record';
-import { encodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/opensubtitles-credential';
 import { serviceKeyHint } from '@dockflow/client/lib/service-keys/service-key-hint';
 import type { ProviderCredentials } from '@dockflow/client/lib/video-subtitles';
 import { and, eq } from 'drizzle-orm';

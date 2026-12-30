@@ -145,7 +145,7 @@ function Task({
           aria-expanded={open}
           aria-controls={listId}
           onClick={() => setOpen((o) => !o)}
-          className={`cursor-pointer group flex min-h-7 w-full items-center gap-2 rounded-md py-0.5 text-left text-[13px] ${FOCUS}`}
+          className={`cursor-pointer group flex min-h-7 w-full items-center gap-2 rounded-md py-0.5 text-start text-[13px] ${FOCUS}`}
         >
           <span
             aria-hidden="true"
@@ -160,7 +160,7 @@ function Task({
           </span>
           <ChevronDown
             aria-hidden="true"
-            className="ml-auto size-3.5 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100"
+            className="ms-auto size-3.5 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100"
             style={{
               transform: open ? 'rotate(180deg)' : 'none',
               transition: reduced ? 'none' : `transform 320ms ${EASE}, opacity 200ms`,
@@ -180,7 +180,7 @@ function Task({
             : `grid-template-rows 380ms ${EASE}, opacity ${open ? '280ms' : '140ms'} ${EASE}`,
         }}
       >
-        <ul className="min-h-0 overflow-hidden pb-1 pl-[24px]">
+        <ul className="min-h-0 overflow-hidden pb-1 ps-[24px]">
           {task.steps.map((step, i) => {
             const last = i === task.steps.length - 1;
             const live = running && last;
@@ -190,12 +190,12 @@ function Task({
                   {/* The trail: a hairline down from the task, branching to each step, the last one turning the corner. */}
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[16px] top-0 w-px bg-border"
+                    className="absolute -start-[16px] top-0 w-px bg-border"
                     style={last ? { height: 10 } : { bottom: 0 }}
                   />
                   <span
                     aria-hidden="true"
-                    className={`absolute -left-[16px] top-[3px] h-[8px] w-[9px] border-b border-border ${last ? 'rounded-bl-[5px] border-l' : ''}`}
+                    className={`absolute -start-[16px] top-[3px] h-[8px] w-[9px] border-b border-border ${last ? 'rounded-bl-[5px] border-l' : ''}`}
                   />
                   <div className="flex min-h-[26px] flex-wrap items-center gap-x-1.5 gap-y-1 py-[3px] text-[12.5px] leading-5 text-muted-foreground">
                     <span className={live ? SHEEN : ''}>{step.text}</span>

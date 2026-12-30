@@ -1,13 +1,11 @@
-import {
-  buildAudioscrobblerParams,
-  buildListenBrainzPayload,
-  type ScrobbleListen,
-} from '@dockflow/client/lib/service-keys/build-scrobble-payload';
+import { buildAudioscrobblerParams } from '@dockflow/client/lib/service-keys/build-audioscrobbler-params';
+import { buildListenBrainzPayload } from '@dockflow/client/lib/service-keys/build-listenbrainz-payload';
+import { decodeScrobbleCredential } from '@dockflow/client/lib/service-keys/decode-scrobble-credential';
 import {
   resolveScrobbleConfig,
   type ScrobbleConfig,
 } from '@dockflow/client/lib/service-keys/resolve-scrobble-config';
-import { decodeScrobbleCredential } from '@dockflow/client/lib/service-keys/scrobble-credential';
+import type { ScrobbleListen } from '@dockflow/client/lib/service-keys/scrobble-listen';
 import {
   SCROBBLE_SERVICE_INFO,
   SCROBBLE_SERVICES,

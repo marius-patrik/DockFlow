@@ -1,4 +1,5 @@
 import { accountMirrorKey } from '@/lib/account-epoch';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { FORM_RECOVERY_STORAGE_KEY, type FormRecoveryMap } from './form-recovery-types';
 import { parseFormRecovery } from './parse-form-recovery';
 import { upsertFormRecovery } from './upsert-form-recovery';
@@ -13,7 +14,12 @@ export interface FormRecoveryStorage {
 function defaultStorage(): FormRecoveryStorage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'open form recovery storage',
+      error,
+      'private-mode storage refusal disables form recovery',
+    );
     return null;
   }
 }
@@ -37,7 +43,12 @@ export function loadFormRecovery(
   try {
     const raw = storage.getItem(formRecoveryStorageKey());
     return raw === null ? {} : parseFormRecovery(JSON.parse(raw) as unknown, now);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load form recovery',
+      error,
+      'junk or unreadable storage reads as no recovered input',
+    );
     return {};
   }
 }

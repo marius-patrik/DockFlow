@@ -31,8 +31,11 @@ import { useTranslation } from 'react-i18next';
 import { Copy } from '@/components/AnimatedIcon';
 import { toast } from '@/components/ui/toast';
 import type { DensityVariant } from '@/components/WorkspaceSearch';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
 import {
@@ -47,8 +50,8 @@ import {
   type GitHubRouteHistory,
   initialRouteHistory,
   moveRouteHistory,
+  PERSISTED_ROUTE_STORAGE_KEY,
   parsePersistedRoute,
-  persistedRouteKey,
   pushRouteHistory,
   routeLabel,
   routeRepo,
@@ -147,8 +150,14 @@ export function useGitHubBrowser({
   const disconnect = useMutation(
     trpc.githubAuth.disconnect.mutationOptions({
       onSuccess: () => {
-        void queryClient.invalidateQueries(trpc.githubAuth.pathFilter());
-        void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+        fireAndForget(
+          'refresh GitHub auth queries after disconnecting',
+          queryClient.invalidateQueries(trpc.githubAuth.pathFilter()),
+        );
+        fireAndForget(
+          'refresh GitHub integration queries after disconnecting',
+          queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+        );
         toast.add({ title: 'GitHub disconnected' });
       },
       onError: (error) =>
@@ -193,7 +202,8 @@ export function useGitHubBrowser({
     [applySelection],
   );
 
-  // Last route persists per Dockflow account (panel instance only; the
+  // Last route persists per server+account via the scoped mirror
+  // (panel instance only; the
   // compact sidebar view follows selection instead of restoring).
   const restoredFor = useRef<string | null>(null);
   const skipNextPersist = useRef(false);
@@ -201,7 +211,7 @@ export function useGitHubBrowser({
     if (compact || !userId || restoredFor.current === userId) return;
     restoredFor.current = userId;
     if (selectedRepo) return;
-    const restored = parsePersistedRoute(localStorage.getItem(persistedRouteKey(userId)));
+    const restored = parsePersistedRoute(readScopedMirror(PERSISTED_ROUTE_STORAGE_KEY));
     if (restored && restored.kind !== 'home') {
       skipNextPersist.current = true;
       navigate(restored);
@@ -213,7 +223,7 @@ export function useGitHubBrowser({
       skipNextPersist.current = false;
       return;
     }
-    localStorage.setItem(persistedRouteKey(userId), JSON.stringify(route));
+    writeScopedMirror(PERSISTED_ROUTE_STORAGE_KEY, JSON.stringify(route));
   }, [compact, userId, route]);
 
   const currentRepo = routeRepo(route) ?? selectedRepo;
@@ -232,16 +242,28 @@ export function useGitHubBrowser({
   );
 
   const refresh = useCallback(() => {
-    void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+    fireAndForget(
+      'refresh GitHub integration queries',
+      queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+    );
   }, [queryClient, trpc]);
 
   const clone = useMutation(
     trpc.repos.clone.mutationOptions({
       onSuccess: (record) => {
         setActiveRepo(record.active);
-        void queryClient.invalidateQueries(trpc.repos.pathFilter());
-        void queryClient.invalidateQueries(trpc.files.pathFilter());
-        void queryClient.invalidateQueries(trpc.git.pathFilter());
+        fireAndForget(
+          'refresh repository queries after cloning',
+          queryClient.invalidateQueries(trpc.repos.pathFilter()),
+        );
+        fireAndForget(
+          'refresh file queries after cloning',
+          queryClient.invalidateQueries(trpc.files.pathFilter()),
+        );
+        fireAndForget(
+          'refresh git queries after cloning',
+          queryClient.invalidateQueries(trpc.git.pathFilter()),
+        );
         toast.add({
           title: t('repository.clonedIntoWorkspace', {
             repo: record.active.fullName ?? record.active.label,

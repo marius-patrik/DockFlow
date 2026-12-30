@@ -17,6 +17,7 @@ import {
   SPATIAL_MODES,
 } from '@dockflow/client/lib/video-audio';
 import { parseLoudnorm } from '@dockflow/client/lib/video-more';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure, protectedProcedure } from './procedure';
@@ -52,7 +53,14 @@ async function run(
 async function guarded(relPath: string): Promise<{ abs: string; rel: string }> {
   const resolved = resolveWorkspacePath(relPath);
   await assertWorkspacePathAllowed(resolved.abs, { forbidInternalDirs: true });
-  const info = await stat(resolved.abs).catch(() => null);
+  const info = await stat(resolved.abs).catch((error: unknown) => {
+    ignoreCaughtError(
+      'guarded in video audio',
+      error,
+      'best-effort teardown; the primary outcome is already decided',
+    );
+    return null;
+  });
   if (!info?.isFile())
     throw new TRPCError({ code: 'NOT_FOUND', message: `Not a file: ${relPath}` });
   return resolved;
@@ -67,7 +75,12 @@ async function formatTags(abs: string): Promise<Record<string, string>> {
   try {
     const parsed = JSON.parse(result.stdout) as { format?: { tags?: Record<string, string> } };
     return parsed.format?.tags ?? {};
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'format tags in video audio',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return {};
   }
 }
@@ -159,7 +172,13 @@ export async function scanReplayGainFile(
     await rename(temp, abs);
     return { ...result, written: true };
   } catch (cause) {
-    await rm(temp, { force: true }).catch(() => undefined);
+    await rm(temp, { force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'metadata in video audio',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
     return { ...result, error: cause instanceof Error ? cause.message : String(cause) };
   }
 }
@@ -248,7 +267,13 @@ export const videoAudioProcedures = {
           600_000,
         );
         if (remux.code !== 0) {
-          await rm(temp, { force: true }).catch(() => undefined);
+          await rm(temp, { force: true }).catch((error: unknown) => {
+            ignoreCaughtError(
+              'replay gain scan in video audio',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+          });
           results.push({ ...prior, error: `Tag write failed: ${remux.stderr.slice(0, 300)}` });
         } else {
           await rename(temp, file.abs);

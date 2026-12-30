@@ -1,5 +1,6 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   cycleAspect,
   cycleCrop,
@@ -79,13 +80,32 @@ export function useVideoWindow({
     void navigator.wakeLock
       .request('screen')
       .then((lock) => {
-        if (cancelled) void lock.release();
+        if (cancelled)
+          void lock.release().catch((error) => {
+            ignoreCaughtError(
+              'release video wake lock',
+              error,
+              'the lock may already have been released',
+            );
+          });
         else sentinel = lock;
       })
-      .catch(() => undefined);
+      .catch((error) => {
+        ignoreCaughtError(
+          'acquire video wake lock',
+          error,
+          'wake lock can be denied or unsupported; playback continues without it',
+        );
+      });
     return () => {
       cancelled = true;
-      void sentinel?.release().catch(() => undefined);
+      void sentinel?.release().catch((error) => {
+        ignoreCaughtError(
+          'release video wake lock',
+          error,
+          'the lock may already have been released',
+        );
+      });
     };
   }, [playing, windowPrefs.wakeLock]);
   useEffect(() => {
@@ -97,7 +117,13 @@ export function useVideoWindow({
         video.pause();
       } else if (!document.hidden && wasPlayingBeforeHiddenRef.current) {
         wasPlayingBeforeHiddenRef.current = false;
-        void video.play().catch(() => undefined);
+        void video.play().catch((error) => {
+          ignoreCaughtError(
+            'resume video playback',
+            error,
+            'playback can be interrupted by a pause or source change',
+          );
+        });
       }
     };
     document.addEventListener('visibilitychange', onVisibility);

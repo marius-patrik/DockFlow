@@ -1,5 +1,6 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { z } from 'zod';
 
@@ -136,7 +137,12 @@ export function loadAnnotationMirror(fileKey: string): PdfAnnotation[] {
     if (!raw) return [];
     const parsed = annotationMirrorSchema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : [];
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load pdf annotation mirror',
+      error,
+      'unreadable stored data falls back to the empty value',
+    );
     return [];
   }
 }

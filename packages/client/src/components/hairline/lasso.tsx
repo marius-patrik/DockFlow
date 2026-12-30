@@ -1145,7 +1145,7 @@ export function Lasso({
       />
       <div
         ref={chipRef}
-        className="absolute left-0 top-0 z-20 flex h-8 items-center gap-1 rounded-full bg-foreground pl-3 pr-1 text-[12.5px] font-medium text-background"
+        className="absolute left-0 top-0 z-20 flex h-8 items-center gap-1 rounded-full bg-foreground ps-3 pe-1 text-[12.5px] font-medium text-background"
         style={{
           opacity: 0,
           pointerEvents: 'none',
@@ -1162,7 +1162,7 @@ export function Lasso({
           type="button"
           aria-label="Clear selection"
           onClick={letGo}
-          className={`ml-1 grid size-6 cursor-pointer place-items-center rounded-full hover:bg-[color-mix(in_oklab,var(--background)_20%,var(--foreground))] ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+          className={`ms-1 grid size-6 cursor-pointer place-items-center rounded-full hover:bg-[color-mix(in_oklab,var(--background)_20%,var(--foreground))] ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
         >
           <X className="size-3.5" aria-hidden />
         </button>

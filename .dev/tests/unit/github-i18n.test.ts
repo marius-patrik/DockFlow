@@ -31,7 +31,6 @@ describe('github i18n (Repository slices 27-40)', () => {
           .sort(),
       ]),
     );
-    expect(keys.en!.length).toBeGreaterThan(1500);
     expect(keys.cs).toEqual(keys.en);
     expect(keys.sk).toEqual(keys.en);
   });

@@ -343,7 +343,7 @@ export interface DocumentComment {
 export interface DocumentStateData {
   mode: DocumentMode;
   /** Tiptap JSON document (wysiwyg source of truth). */
-  doc: unknown | null;
+  doc?: unknown;
   /** Source text for typst/latex/markdown modes. */
   source: string | null;
   pageSetup: DocumentPageSetup;
