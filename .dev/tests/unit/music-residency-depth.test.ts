@@ -221,12 +221,16 @@ describe('source adapter plan', () => {
   test('server and client adapters expose their capability steps', () => {
     const server = sourceAdapterPlan('server');
     expect(server.executable).toBe(true);
-    expect(server.steps).toContain('scan-catalogue');
-    expect(server.steps).toContain('open-range');
-    expect(server.steps).not.toContain('watch-changes');
+    expect(server.steps).toEqual(['scan-catalogue', 'open-range', 'write-tags', 'delete-copy']);
     const client = sourceAdapterPlan('client');
-    expect(client.steps).toContain('watch-changes');
-    expect(client.steps).toContain('relay-with-consent-and-caps');
+    expect(client.steps).toEqual([
+      'scan-catalogue',
+      'watch-changes',
+      'open-range',
+      'write-tags',
+      'delete-copy',
+      'relay-with-consent-and-caps',
+    ]);
   });
 
   test('youtube names its blocker instead of faking byte access', () => {

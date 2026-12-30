@@ -109,7 +109,7 @@ describe('kicad zones', () => {
     expect(reports[0]?.filledAreaMm2).toBeGreaterThan(1900);
     expect(reports[0]?.filledAreaMm2).toBeLessThan(2000);
     const rings = filled.zones[0]?.filledPolygons ?? [];
-    expect(rings.length).toBeGreaterThanOrEqual(3);
+    expect(rings.length).toBe(3);
     // Foreign VCC pad centre is inside a clearance hole, not copper:
     // it lies in the outer ring and in one of the hole rings.
     const containing = rings.filter((entry) => pointInPolygon([30, 20], entry.polygon));
@@ -180,7 +180,7 @@ describe('kicad zones', () => {
     ];
     expect(smoothPolygon(square, 'chamfer', 2)).toHaveLength(8);
     expect(polygonArea(smoothPolygon(square, 'chamfer', 2))).toBeLessThan(100);
-    expect(smoothPolygon(square, 'fillet', 2).length).toBeGreaterThan(8);
+    expect(smoothPolygon(square, 'fillet', 2).length).toBe(28);
     expect(smoothPolygon(square, 'none', 2)).toEqual(square);
   });
 

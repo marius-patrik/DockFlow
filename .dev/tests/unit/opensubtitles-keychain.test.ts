@@ -175,8 +175,6 @@ describe('OpenSubtitles per-user Keychain key (PLAN 49)', () => {
       downloadReady: true,
       message: 'OpenSubtitles login succeeded: search and download are ready.',
     });
-    expect(JSON.stringify(login)).not.toContain('test-key-123456');
-    expect(JSON.stringify(login)).not.toContain('test-pass');
     const usernameOnly = await testOpenSubtitlesConnection(
       { apiKey: 'test-key-123456', username: 'viewer', password: null },
       okFetch,

@@ -1,30 +1,25 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseCss } from '../../scripts/css-rules';
 
 const root = path.resolve(import.meta.dir, '../../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
+const sheet = parseCss(read('packages/client/src/scrollbars.css'));
 
 describe('scrollbars never shift layout (UX §6, row 42)', () => {
   test('scroll containers reserve a stable gutter', () => {
-    const css = read('packages/client/src/scrollbars.css');
-    expect(css).toContain('scrollbar-gutter: stable');
     for (const utility of ['.overflow-auto', '.overflow-y-auto', '.overflow-x-auto']) {
-      expect(css).toContain(utility);
+      expect(sheet.declaration(utility, 'scrollbar-gutter')).toBe('stable');
     }
   });
 
   test('hover does not widen the scrollbar', () => {
-    const css = read('packages/client/src/scrollbars.css');
-    expect(css).toMatch(
-      /\*::-webkit-scrollbar:hover \{\s*width: var\(--scrollbar-width\);\s*height: var\(--scrollbar-width\);/,
+    expect(sheet.declaration('*::-webkit-scrollbar:hover', 'width')).toBe('var(--scrollbar-width)');
+    expect(sheet.declaration('*::-webkit-scrollbar:hover', 'height')).toBe(
+      'var(--scrollbar-width)',
     );
-    expect(
-      css
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .match(/--scrollbar-[\w-]+/g)
-        ?.filter((v) => v === '--scrollbar-hover-width'),
-    ).toEqual([]);
+    expect(sheet.customProperties.has('--scrollbar-hover-width')).toBe(false);
   });
 
   test('scrollbars.css loads after index.css so overrides win', () => {
@@ -33,11 +28,11 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
       entry.indexOf("import './index.css'"),
     );
   });
+
   test('native overflow containers carry scroll-timeline edge shadows', () => {
-    const css = read('packages/client/src/scrollbars.css');
-    expect(css).toContain('@supports (animation-timeline: scroll())');
-    expect(css).toContain('animation-timeline: scroll(self y)');
-    expect(css).toContain('animation-timeline: scroll(self x)');
-    expect(css).toContain('var(--scroll-shadow-color)');
+    expect(sheet.contexts.has('@supports (animation-timeline: scroll())')).toBe(true);
+    expect(sheet.values('animation-timeline').sort()).toEqual(['scroll(self x)', 'scroll(self y)']);
+    const shadow = sheet.declaration('.scroll-shadow-top', 'background');
+    expect(shadow).toContain('var(--scroll-shadow-color)');
   });
 });

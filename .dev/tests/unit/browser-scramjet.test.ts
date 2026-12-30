@@ -9,9 +9,10 @@ import { handleBrowserRequest } from '../../../packages/server/src/browser/handl
 import { upstreamFetch } from '../../../packages/server/src/browser/upstream-fetch';
 import { PayloadTooLargeError } from '../../../packages/server/src/read-body-with-cap';
 import rsbuildConfig from '../../../rsbuild.config';
+import { tsStructure } from '../../scripts/ts-structure';
 
 const root = process.cwd();
-const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
+const structure = (file: string) => tsStructure(readFileSync(path.join(root, file), 'utf8'));
 
 describe('scramjet frame wiring', () => {
   test('frame name is non-empty, unique per tab, and sanitised', () => {
@@ -25,8 +26,10 @@ describe('scramjet frame wiring', () => {
   });
 
   test('panel iframe is named', () => {
-    const source = read('packages/client/src/components/browser/BrowserFrameContent.tsx');
-    expect(source).toContain('name={browserFrameName(tabId)}');
+    const frame = structure('packages/client/src/components/browser/BrowserFrameContent.tsx');
+    const iframes = frame.jsxUsages.filter((usage) => usage.startsWith('iframe '));
+    expect(iframes).toHaveLength(1);
+    expect(iframes[0]).toContain('name={browserFrameName(tabId)}');
   });
 });
 
@@ -53,7 +56,13 @@ describe('scramjet asset serving', () => {
     expect(ASSET_FILES['scramjet.js']!.file).toEndWith('dist/scramjet_bundled.js');
     const assetPath = path.join(root, ASSET_FILES['scramjet.js']!.file);
     if (existsSync(assetPath)) {
-      expect(readFileSync(assetPath, 'utf8')).toContain('AGFzbQ');
+      // Decode the embedded base64 runs: one must start with the
+      // wasm magic bytes (\0asm), proving the rewriter is embedded.
+      const text = readFileSync(assetPath, 'utf8');
+      const magics = [...text.matchAll(/[A-Za-z0-9+/=]{64,}/g)].map((match) =>
+        Buffer.from(match[0].slice(0, 64), 'base64').subarray(0, 4).toString('latin1'),
+      );
+      expect(magics).toContain('\0asm');
     }
   });
 
@@ -70,23 +79,27 @@ describe('scramjet asset serving', () => {
   });
 
   test('SW and inject reference the versioned bundled asset', () => {
-    const sw = read('packages/client/assets/scramjet/sw.js');
-    const inject = read('packages/client/assets/scramjet/inject.js');
-    expect(sw).toContain('/api/browser/assets/scramjet.js?v=bundled-1');
-    expect(inject).toContain('/api/browser/assets/scramjet.js?v=bundled-1');
+    for (const file of [
+      'packages/client/assets/scramjet/sw.js',
+      'packages/client/assets/scramjet/inject.js',
+    ]) {
+      expect(structure(file).stringLiterals).toContain(
+        '/api/browser/assets/scramjet.js?v=bundled-1',
+      );
+    }
   });
 
   test('SW only rebuilds profile handlers when config actually changes', () => {
     // Keepalive re-sends config every 15s; rebuilding each time wipes
     // trackedClients/history mid-load.
-    const sw = read('packages/client/assets/scramjet/sw.js');
-    expect(sw).toContain('JSON.stringify(nextConfig) !== JSON.stringify(config)');
+    const sw = structure('packages/client/assets/scramjet/sw.js');
+    expect(sw.comparisons).toContain('JSON.stringify(nextConfig) !== JSON.stringify(config)');
   });
 
   test('SW subresource errors are plain text, not an HTML page', () => {
-    const sw = read('packages/client/assets/scramjet/sw.js');
-    expect(sw).toContain("event.request.destination !== 'document'");
-    expect(sw).toContain('Dockflow browser proxy error:');
+    const sw = structure('packages/client/assets/scramjet/sw.js');
+    expect(sw.comparisons).toContain("event.request.destination !== 'document'");
+    expect(sw.templates).toContain('Dockflow browser proxy error: $' + '{}');
   });
 });
 
@@ -164,23 +177,22 @@ describe('browser fetch transport framing', () => {
   });
 
   test('server sends no metadata headers; transport parses the frame', () => {
-    const handler = read('packages/server/src/browser/handle-browser-request.ts');
-    expect(handler).toContain("'x-dockflow-frame': '1'");
-    const transport = read('packages/client/assets/scramjet/transport.js');
-    expect(transport).toContain("response.headers.get('x-dockflow-frame') === '1'");
-    expect(transport).toContain('getUint32(0, false)');
+    const handler = structure('packages/server/src/browser/handle-browser-request.ts');
+    expect(handler.stringProperties['x-dockflow-frame']).toEqual(['1']);
+    const transport = structure('packages/client/assets/scramjet/transport.js');
+    expect(transport.comparisons).toContain("response.headers.get('x-dockflow-frame') === '1'");
+    expect(transport.callArgs).toContain('view.getUint32(0, false)');
   });
 
   test('transport asset version stays in sync between SW and inject', () => {
-    const sw = read('packages/client/assets/scramjet/sw.js');
-    const inject = read('packages/client/assets/scramjet/inject.js');
-    const version = sw.match(/transport\.js\?v=(\d+)/)?.[1];
-    expect(version).toBeDefined();
-    expect(inject).toContain(`transport.js?v=${version}`);
-    expect(inject.match(/transport\.js\?v=\d+/g)).toEqual([
-      `transport.js?v=${version}`,
-      `transport.js?v=${version}`,
-    ]);
+    const versioned = (file: string) =>
+      structure(file).stringLiterals.filter((literal) =>
+        /^\/scramjet\/transport\.js\?v=\d+$/.test(literal),
+      );
+    const sw = versioned('packages/client/assets/scramjet/sw.js');
+    const inject = versioned('packages/client/assets/scramjet/inject.js');
+    expect(sw).toHaveLength(1);
+    expect(inject).toEqual(sw);
   });
 
   test('fetch failures map to graceful statuses, never 500', () => {

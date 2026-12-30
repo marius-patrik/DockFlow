@@ -38,7 +38,7 @@ describe('sculpt stroke methods (slice 18)', () => {
   test('line stroke ignores intermediate detours, curve smooths through points', () => {
     const points = [dab(-0.5), dab(0, 0.5, 0.4), dab(0.5)];
     const line = strokeDabs(brush({ strokeMethod: 'line' }), points);
-    expect(line.length).toBeGreaterThan(2);
+    expect(line.length).toBe(21);
     expect(Math.max(...line.map((d) => Math.abs(d.co[2])))).toBeLessThan(0.01);
     const curve = strokeDabs(brush({ strokeMethod: 'curve' }), points);
     expect(Math.max(...curve.map((d) => d.co[2]))).toBeGreaterThan(0.2);
@@ -134,7 +134,7 @@ describe('simplify / topology / plane brushes (slice 18)', () => {
       brush({ type: 'topology', radius: 2, detailSize: 0.3 }),
       [dab(0)],
     );
-    expect(dense.vertices.length).toBeGreaterThan(8);
+    expect(dense.vertices.length).toBe(194);
     expect(dense.sculpt?.mask).toHaveLength(dense.vertices.length);
     const collapsed = collapseShortEdges(dense, [0, 0, 0], 2, 0.35);
     expect(collapsed.vertices.length).toBeLessThan(dense.vertices.length);

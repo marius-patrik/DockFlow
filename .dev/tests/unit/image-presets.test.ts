@@ -225,8 +225,8 @@ describe('sample content and tutorials', () => {
   });
 
   test('tutorials reference real samples and state file status', () => {
+    expect(TUTORIALS.map((tutorial) => tutorial.steps.length)).toEqual([4, 4, 4, 3]);
     for (const tutorial of TUTORIALS) {
-      expect(tutorial.steps.length).toBeGreaterThan(2);
       expect(tutorial.fileStatus).toBe('in-app');
       if (tutorial.sampleId)
         expect(SAMPLE_IMAGES.some((s) => s.id === tutorial.sampleId)).toBe(true);

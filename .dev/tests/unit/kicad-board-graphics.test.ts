@@ -172,7 +172,7 @@ describe('board graphics engine (slice 25)', () => {
   test('barcodes: code39 + ean13 module encoding', () => {
     const code39 = code39Modules('A1');
     expect(code39[0]?.startsWith('1')).toBe(true);
-    expect(code39[0]?.length).toBeGreaterThan(40);
+    expect(code39[0]?.length).toBe(64);
     const ean = ean13Modules('590123412345');
     expect(ean[0]?.length).toBe(95);
     expect(ean[0]?.startsWith('101')).toBe(true);
@@ -347,9 +347,8 @@ describe('board graphics engine (slice 25)', () => {
       ['F.Cu', 'copper'],
     ]);
     // Barcode manufactures as filled module polygons + caption.
-    expect(parsed.graphics.filter((g) => g.kind === 'polygon' && g.filled).length).toBeGreaterThan(
-      5,
-    );
+    expect(parsed.graphics.filter((g) => g.kind === 'polygon' && g.filled).length).toBe(35);
+
     expect(parsed.graphics.some((g) => g.text === 'REV-A')).toBe(true);
   });
 });

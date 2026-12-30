@@ -82,19 +82,34 @@ describe('workspace_id expand (row 27)', () => {
   });
 
   test('migration 0014 is additive and carries backfill + guards verbatim', () => {
-    expect(migration).toContain('CREATE TABLE "doc_updates"');
-    expect(migration).toContain('CREATE TABLE "doc_versions"');
-    expect(migration).toContain(WORKSPACE_OWNER_BACKFILL_SQL.trim());
+    // Parsed segments: created tables, then the backfill and
+    // append-only SQL as the final two segment bodies, verbatim.
+    const segments = migration.split('--> statement-breakpoint').map((chunk) =>
+      chunk
+        .split('\n')
+        .filter((line) => !line.startsWith('--'))
+        .join('\n')
+        .trim(),
+    );
+    const created = segments.flatMap((body) =>
+      [...body.matchAll(/CREATE TABLE "([^"]+)"/g)].map((match) => match[1]),
+    );
+    expect(created).toEqual(['doc_updates', 'doc_versions']);
+    expect(segments.at(-2)).toBe(WORKSPACE_OWNER_BACKFILL_SQL.trim());
     // 0016 carries the guards for the tables that existed then; the
     // doc_snapshots guard arrived with its table in 0028.
-    for (const { table } of APPEND_ONLY_TABLES.filter((t) => t.table !== 'doc_snapshots')) {
-      expect(migration).toContain(`create trigger ${table}_append_only`);
-    }
+    const triggers = (sql: string) =>
+      [...sql.matchAll(/create trigger (\w+)/g)].map((match) => match[1]);
+    expect(triggers(migration)).toEqual(
+      APPEND_ONLY_TABLES.filter((t) => t.table !== 'doc_snapshots').map(
+        (t) => `${t.table}_append_only`,
+      ),
+    );
     const snapshots = readFileSync(
       path.join(root, 'packages/server/src/db/migrations/0028_doc_snapshots.sql'),
       'utf8',
     );
-    expect(snapshots).toContain('create trigger doc_snapshots_append_only');
+    expect(triggers(snapshots)).toEqual(['doc_snapshots_append_only']);
   });
 });
 

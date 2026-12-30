@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import {
   DENSITY_REGIONS,
   regionDensityKey,
@@ -7,12 +8,17 @@ import {
 } from '../../../packages/client/src/lib/density/resolve-region-density';
 import { SETTING_DEFAULTS } from '../../../packages/client/src/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '../../../packages/client/src/lib/theme-stack';
+import { parseCss } from '../../scripts/css-rules';
 
-const css = readFileSync(
-  new URL('../../../packages/client/src/index.css', import.meta.url),
-  'utf8',
+const css = parseCss(
+  readFileSync(new URL('../../../packages/client/src/index.css', import.meta.url), 'utf8'),
 );
-const settings = readFileSync(new URL('../../../settings.yaml', import.meta.url), 'utf8');
+const settings = parseYaml<{
+  sections: { fields: { key: string }[] }[];
+}>(readFileSync(new URL('../../../settings.yaml', import.meta.url), 'utf8'));
+const settingKeys = settings.sections.flatMap((section) =>
+  section.fields.map((field) => field.key),
+);
 
 describe('per-region density (§B)', () => {
   test('regions and keys', () => {
@@ -37,7 +43,7 @@ describe('per-region density (§B)', () => {
   test('schema, defaults and theme-managed membership', () => {
     for (const region of DENSITY_REGIONS) {
       const key = regionDensityKey(region);
-      expect(settings).toContain(`key: ${key}`);
+      expect(settingKeys).toContain(key);
       expect(SETTING_DEFAULTS[key]).toBe('inherit');
       expect(THEME_MANAGED_KEYS).toContain(key);
     }
@@ -50,21 +56,31 @@ describe('per-region density (§B)', () => {
       statusbar: '[data-shell-region-container="statusbar"]',
       main: '.dockflow-main-card',
     };
-    const surfaceAt = css.indexOf('html[data-density-agent="spacious"]');
+    const surfaceAt = css.rules.findIndex((rule) =>
+      rule.selector.includes('data-density-agent="spacious"'),
+    );
+    expect(surfaceAt).toBeGreaterThan(-1);
     for (const region of DENSITY_REGIONS) {
       for (const preset of ['compact', 'comfortable', 'spacious']) {
-        const selector = `html[data-density-region-${region}="${preset}"] ${selectors[region]} {`;
-        const at = css.indexOf(selector);
+        const selector = `html[data-density-region-${region}="${preset}"] ${selectors[region]}`;
+        const at = css.rules.findIndex((rule) => rule.selectors.includes(selector));
         expect(at).toBeGreaterThan(surfaceAt);
-        const block = css.slice(at, css.indexOf('}', at));
-        expect(block).toContain('--density-row-height:');
-        expect(block).toContain('--density-control-height:');
+        expect(css.declaration(selector, '--density-row-height')).toBeDefined();
+        expect(css.declaration(selector, '--density-control-height')).toBeDefined();
       }
     }
     // Compact sidebar rows are tighter than spacious main rows.
-    const compact = css.slice(css.indexOf('html[data-density-region-sidebar="compact"]'));
-    const spacious = css.slice(css.indexOf('html[data-density-region-main="spacious"]'));
-    expect(compact).toContain('--density-row-height: 1.75rem;');
-    expect(spacious).toContain('--density-row-height: 2.375rem;');
+    expect(
+      css.declaration(
+        'html[data-density-region-sidebar="compact"] [data-shell-region-container="sidebar"]',
+        '--density-row-height',
+      ),
+    ).toBe('1.75rem');
+    expect(
+      css.declaration(
+        'html[data-density-region-main="spacious"] .dockflow-main-card',
+        '--density-row-height',
+      ),
+    ).toBe('2.375rem');
   });
 });

@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { buttonVariants } from '../../../packages/client/src/components/ui/button';
+import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
+import { parseCss } from '../../scripts/css-rules';
 
 const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
 
@@ -12,20 +14,12 @@ describe('tree/list row density and alignment', () => {
     expect(classes).toContain('text-start');
   });
 
-  test('explorer file and folder rows both use the row system', () => {
-    expect(read('packages/client/src/components/FileTree.tsx')).toContain('variant="row"');
-    expect(read('packages/client/src/components/FileTreeNodes.tsx')).toContain('variant="row"');
-    expect(read('packages/client/src/components/SidebarSection.tsx')).toContain(
-      'data-sidebar-section-header',
-    );
-  });
-
   test('tree geometry stays configurable via theme tokens and density', () => {
-    const css = read('packages/client/src/index.css');
-    expect(css).toContain('height: var(--tree-row-height)');
-    expect(css).toContain('justify-content: flex-start');
-    expect(read('packages/client/src/lib/theme-registry/part-02.ts')).toContain(
-      "'tree-row-height'",
-    );
+    const sheet = parseCss(read('packages/client/src/index.css'));
+    expect(sheet.declaration('[data-tree-row]', 'height')).toBe('var(--tree-row-height)');
+    expect(sheet.declaration('[data-tree-row]', 'justify-content')).toBe('flex-start');
+    const variable = THEME_VARIABLES.find((candidate) => candidate.name === '--tree-row-height');
+    expect(variable?.label).toBe('Tree row height');
+    expect(variable?.dark).toBe('var(--density-row-height)');
   });
 });

@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { currentPrompt, resolvePrompt } from '../../../packages/client/src/lib/prompt/prompt-store';
 import { promptText } from '../../../packages/client/src/lib/prompt/prompt-text';
+import { tsStructure } from '../../scripts/ts-structure';
 
 describe('shared prompt dialog queue', () => {
   test('confirm resolves the entered string, empty included', async () => {
@@ -73,7 +74,7 @@ describe('shared prompt dialog queue', () => {
       { encoding: 'utf8' },
     );
     expect(scan.stdout.trim().split('\n').filter(Boolean)).toEqual([]);
-    const app = readFileSync('packages/client/src/App.tsx', 'utf8');
-    expect(app).toContain('<PromptDialogHost />');
+    const app = tsStructure(readFileSync('packages/client/src/App.tsx', 'utf8'));
+    expect(app.jsxUsages).toContain('PromptDialogHost');
   });
 });

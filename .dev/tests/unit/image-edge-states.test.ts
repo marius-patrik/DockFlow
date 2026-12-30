@@ -57,7 +57,11 @@ describe('image edge-state catalogue (§39)', () => {
     expect(edgeSummary().cases).toBe(23);
     for (const edgeCase of EDGE_CASES) expect(edgeCase.choices.length).toBeGreaterThan(0);
     expect(searchEdgeCases('truncated').some((c) => c.id === 'corrupt-psd')).toBe(true);
-    expect(searchEdgeCases('history').length).toBeGreaterThanOrEqual(3);
+    expect(searchEdgeCases('history').map((c) => c.id)).toEqual([
+      'undo-past-beginning',
+      'redo-after-edit',
+      'purge-then-history-brush',
+    ]);
   });
 
   test('PSD header validation + truncation diagnosis', async () => {

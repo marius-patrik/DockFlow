@@ -396,17 +396,19 @@ describe('logical properties audit (PLAN 54)', () => {
 
   test('ui primitives mirror under rtl: switch thumb, toast corner, inline slide-in', () => {
     const root = path.join(import.meta.dir, '..', '..', '..');
-    const read = (surface: string) => readFileSync(path.join(root, surface), 'utf8');
-    expect(read('packages/client/src/components/ui/switch.tsx')).toContain(
+    // Parsed class-token sets: exact utility tokens, not substrings.
+    const tokens = (surface: string) =>
+      new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
+    expect(tokens('packages/client/src/components/ui/switch.tsx')).toContain(
       'rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]',
     );
-    expect(read('packages/client/src/components/ui/toast.tsx')).toContain(
-      'sm:end-(--toast-offset) sm:start-auto',
-    );
-    expect(read('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
+    const toast = tokens('packages/client/src/components/ui/toast.tsx');
+    expect(toast).toContain('sm:end-(--toast-offset)');
+    expect(toast).toContain('sm:start-auto');
+    expect(tokens('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
       'rtl:data-[side=inline-end]:slide-in-from-right-2',
     );
-    expect(read('packages/client/src/components/ui/tooltip.tsx')).toContain(
+    expect(tokens('packages/client/src/components/ui/tooltip.tsx')).toContain(
       'data-[side=inline-end]:-start-1',
     );
   });

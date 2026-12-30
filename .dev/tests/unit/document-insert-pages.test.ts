@@ -36,9 +36,11 @@ describe('cover properties', () => {
 
 describe('cover page build', () => {
   test('every template builds tagged blocks ending in a page break', () => {
+    expect(COVER_TEMPLATES.map((template) => buildCoverPage(template.id, PROPS).length)).toEqual([
+      8, 8, 6, 8, 8, 7,
+    ]);
     for (const template of COVER_TEMPLATES) {
       const blocks = buildCoverPage(template.id, PROPS);
-      expect(blocks.length).toBeGreaterThan(4);
       for (const block of blocks) {
         expect(typeof block.attrs?.coverField).toBe('string');
         expect(block.attrs?.coverTemplate).toBe(template.id);
