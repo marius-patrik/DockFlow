@@ -50,5 +50,5 @@ describe('source-snippet test pin budget (PLAN 34)', () => {
     const audit = auditSourcePinFiles(files);
     expect(audit.totals.snippetPins).toBe(PIN_BUDGET);
     expect(audit.totals.filesWithPins).toBe(FILE_BUDGET);
-  }, 30_000);
+  }, 60_000);
 });

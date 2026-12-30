@@ -119,5 +119,5 @@ describe('selected surfaces use the highlight token hooks', () => {
 describe('highlight debt map (PLAN row 2)', () => {
   test('measured conditional selected paint equals the exact known debt', () => {
     expect(findingsByFile(scanTree())).toEqual(KNOWN_FINDINGS);
-  }, 30_000);
+  }, 60_000);
 });

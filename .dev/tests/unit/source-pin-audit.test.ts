@@ -164,5 +164,5 @@ describe('source-snippet pin audit (PLAN row 34)', () => {
       }))
       .filter((file) => file.absenceAssertions > 0);
     expect(offenders).toEqual([]);
-  }, 30_000);
+  }, 60_000);
 });

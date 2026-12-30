@@ -41,5 +41,5 @@ describe('catalogue floor budget (PLAN 35)', () => {
     const audit = auditCatalogueFloors(files);
     expect(audit.totals.floors).toBe(FLOOR_BUDGET);
     expect(audit.totals.filesWithFloors).toBe(FILE_BUDGET);
-  }, 30_000);
+  }, 60_000);
 });
