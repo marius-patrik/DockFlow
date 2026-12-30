@@ -19,7 +19,7 @@ import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
-import { hidesExplorerArrows } from '@/lib/vscode-format/hides-explorer-arrows';
+import { hidesExplorerArrows } from '@dockflow/plugin-code/functions/vscode-format/hides-explorer-arrows';
 import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
 import { isExcludedPath } from '@/lib/workbench-options/match-files-exclude';
 import type { NestedEntry } from '@/lib/workbench-options/nest-file-entries';

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { EDITOR_ACTION_COMMANDS } from '@/lib/editor-actions';
+import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
 import {
   bindingFor,
   conflictsFor,
@@ -14,7 +14,7 @@ import {
 } from '@/lib/keybindings';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
+import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 
 describe('command aliases', () => {
   test('alias runs target, resolves ids, appears in listCommands', () => {

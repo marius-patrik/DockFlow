@@ -13,7 +13,7 @@ import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { useMonacoOptions, useMonacoTheme } from '@dockflow/plugin-code/functions/monaco';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import type { SelectedDiff } from './part-01';

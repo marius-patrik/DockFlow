@@ -10,7 +10,7 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
-import { requestLineReveal } from '@/lib/outline';
+import { requestLineReveal } from '@dockflow/plugin-code/functions/outline';
 import { nextRenderCount, RENDER_CHUNK } from '@/lib/perf/next-render-count';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';

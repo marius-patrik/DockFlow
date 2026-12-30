@@ -57,6 +57,7 @@
     "@better-auth/passkey": "1.7.32",
     "@dockflow/client": "workspace:*",
     "@dockflow/lib": "workspace:*",
+    "@dockflow/plugin-code": "workspace:*",
     "@dockflow/plugin-diagram": "workspace:*",
     "@dockflow/plugin-image": "workspace:*",
     "@dockflow/plugin-sheet": "workspace:*",

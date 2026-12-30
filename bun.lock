@@ -60,6 +60,7 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-code": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
@@ -183,6 +184,7 @@
         "@better-auth/passkey": "1.7.32",
         "@dockflow/client": "workspace:*",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-code": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
@@ -218,6 +220,20 @@
       },
       "devDependencies": {
         "@types/qrcode": "^1.5.6",
+      },
+    },
+    "plugins/code": {
+      "name": "@dockflow/plugin-code",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "@monaco-editor/react": "^4.7.0",
+        "@tanstack/react-query": "^5.108.10",
+        "cn": "^0.5.2",
+        "lucide-react": "^1.96.0",
+        "monaco-editor": "^0.58.0",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
       },
     },
     "plugins/diagram": {
@@ -466,6 +482,8 @@
     "@dockflow/client": ["@dockflow/client@workspace:packages/client"],
 
     "@dockflow/lib": ["@dockflow/lib@workspace:packages/lib"],
+
+    "@dockflow/plugin-code": ["@dockflow/plugin-code@workspace:plugins/code"],
 
     "@dockflow/plugin-diagram": ["@dockflow/plugin-diagram@workspace:plugins/diagram"],
 

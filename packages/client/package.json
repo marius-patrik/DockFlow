@@ -54,6 +54,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@dockflow/lib": "workspace:*",
+    "@dockflow/plugin-code": "workspace:*",
     "@dockflow/plugin-diagram": "workspace:*",
     "@dockflow/plugin-document": "workspace:*",
     "@dockflow/plugin-image": "workspace:*",

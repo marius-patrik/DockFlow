@@ -4,7 +4,7 @@ import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
-} from '@/lib/workbench-options/apply-file-save-options';
+} from '@dockflow/lib/workbench-options/apply-file-save-options';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {

@@ -25,7 +25,9 @@
       "@dockflow/plugin-image/functions/*": ["./plugins/image/functions/*"],
       "@dockflow/plugin-image/components/*": ["./plugins/image/components/*"],
       "@dockflow/plugin-vector/functions/*": ["./plugins/vector/functions/*"],
-      "@dockflow/plugin-vector/components/*": ["./plugins/vector/components/*"]
+      "@dockflow/plugin-vector/components/*": ["./plugins/vector/components/*"],
+      "@dockflow/plugin-code/functions/*": ["./plugins/code/functions/*"],
+      "@dockflow/plugin-code/components/*": ["./plugins/code/components/*"]
     },
     "skipLibCheck": true,
     "strict": true,

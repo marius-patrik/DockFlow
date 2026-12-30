@@ -246,7 +246,9 @@ describe('renderPluginIndex', () => {
     );
     expect(rendered.client.indexOf('"git"')).toBeLessThan(rendered.client.indexOf('"pdf"'));
     expect(rendered.server).toContain('generatedServerPlugins');
-    expect(rendered.server).toContain('load: () => import("../../../plugins/git/functions/index")');
+    expect(rendered.server).toContain(
+      'load: () => import("../../../plugins/git/functions/index")',
+    );
     const importsOf = (module: string) =>
       [...module.matchAll(/import\("([^"]+)"\)/g)].map((match) => match[1]);
     expect(importsOf(rendered.client)).toEqual([

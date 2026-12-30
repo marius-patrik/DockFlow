@@ -4,7 +4,7 @@ import { ExpandIcon, LoaderCircleIcon } from 'lucide-animated';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { monaco, registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { monaco, registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@dockflow/plugin-code/functions/monaco';
 
 /**
  * Monaco source editor for Typst / LaTeX / Markdown modes. Typst gets a

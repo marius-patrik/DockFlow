@@ -18,8 +18,8 @@ import {
 } from '@/lib/icon-pack/resolve-icon-theme-variant';
 import { sanitizeSvg } from '@/lib/sanitize-svg';
 import { useSetting } from '@/lib/settings';
-import { ensureIconThemeFonts } from '@/lib/vscode-format/ensure-icon-theme-fonts';
 import { useAppStore } from '@/store/app-store';
+import { ensureIconThemeFonts } from '@dockflow/plugin-code/functions/vscode-format/ensure-icon-theme-fonts';
 
 export { sanitizeSvg };
 

@@ -184,7 +184,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   problems: {
     id: 'problems',
     titleKey: 'problems.title',
-    loader: () => import('@/panels/ProblemsPanel').then((m) => ({ default: m.ProblemsPanel })),
+    loader: () =>
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/ProblemsPanel'))
+        .then((m) => ({ default: m.ProblemsPanel })),
     loadingLabel: 'Loading Problems…',
   },
   remote: {
@@ -279,7 +282,9 @@ const DYNAMIC_PANEL_SOURCES = {
   },
   editorFile: {
     loader: () =>
-      import('@/panels/EditorPanel').then((module) => ({ default: module.EditorFilePanel })),
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/EditorPanel'))
+        .then((module) => ({ default: module.EditorFilePanel })),
     loadingLabel: 'Loading Monaco…',
   },
   terminalSession: {
@@ -434,7 +439,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   appearance: () => import('@/panels/AppearancePanel'),
   git: () => import('@/panels/GitPanel'),
   terminal: () => import('@/panels/TerminalPanel'),
-  problems: () => import('@/panels/ProblemsPanel'),
+  problems: () =>
+    import('@/store/register-code-host').then(
+      () => import('@dockflow/plugin-code/components/ProblemsPanel'),
+    ),
   remote: () => import('@/panels/RemotePanel'),
   data: () => import('@/panels/DatabasePanel'),
   agent: () => import('@/panels/AgentPanel'),

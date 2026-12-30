@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveTaskDependencies } from '../../../packages/client/src/lib/tasks/resolve-task-dependencies';
+import { resolveTaskDependencies } from '../../../plugins/code/functions/tasks/resolve-task-dependencies';
 
 describe('resolveTaskDependencies', () => {
   test('no dependencies: the target alone', () => {

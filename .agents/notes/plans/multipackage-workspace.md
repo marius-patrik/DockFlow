@@ -87,6 +87,20 @@ output types projected from the router) and i18n translate reach
 the panel through a vector-host registry the client registers
 before the panel loads, and the server illustrator procedures
 import the plugin functions. Issue #319.
+Code tranche (2026-12-30)
+moved the Editor/Problems panels, breadcrumbs, Testing view and the
+editor/monaco/lsp/vscode functions into `plugins/code`
+(`@dockflow/plugin-code`, manifest id `code`) importing
+`@dockflow/lib/...` directly, with its shell closure (AppSearchInput,
+scroll-area, colour helpers, editor-status, git-blame,
+icon-pack parsers, keybindings-json, sanitize-svg, workbench-options,
+workspace-search match ranges, app-search-input visibility) moved
+into `packages/lib` behind shims and the shell host gaining
+zen-mode/omnibar-visibility members; session, the files/git/lsp
+server API, shell navigation, app-store file state and file icons
+reach the panel through a typed code-host registry the client
+registers before the panel loads, and the server files/git/lsp
+procedures stay server-side. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

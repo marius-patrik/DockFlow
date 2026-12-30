@@ -5,7 +5,7 @@ import path from 'node:path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { parseBlamePorcelain } from '@/lib/git-blame/parse-blame-porcelain';
+import { parseBlamePorcelain } from '@dockflow/lib/git-blame/parse-blame-porcelain';
 import { remoteGit, remoteGitBranches, remoteGitLog, remoteGitStatus } from '../hosts/remote-git';
 import { hostProcedure } from '../procedure';
 import { isEnvFile, isInternalWorkspacePath } from '../workspace-path';

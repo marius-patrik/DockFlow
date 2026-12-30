@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { TruncatedText } from '@/components/TruncatedText';
 import { Button } from '@/components/ui/button';
 import { openBrowserTab } from '@/lib/browser-engine/open-browser-tab';
-import { editorInTabOrder } from '@/lib/editor-tab-cycle';
+import { editorInTabOrder } from '@dockflow/plugin-code/functions/editor-tab-cycle';
 import { useKeyCommand } from '@/lib/keybindings';
 import { activatePanelById, openPanel, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { cycleMruIndex } from '@/lib/mru-tabs';

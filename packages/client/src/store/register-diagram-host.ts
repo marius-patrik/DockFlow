@@ -47,7 +47,7 @@ registerDiagramHost({
   },
   useDiagramRequest: () => useAppStore((state) => state.diagramRequest),
   loadMonaco: () =>
-    import('@/lib/monaco').then((module) => ({
+    import('@dockflow/plugin-code/functions/monaco').then((module) => ({
       useMonacoTheme: module.useMonacoTheme,
       useMonacoOptions: module.useMonacoOptions,
       registerMonacoClipboard: module.registerMonacoClipboard,

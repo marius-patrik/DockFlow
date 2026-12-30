@@ -5,8 +5,8 @@ import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
   associatedLanguage,
   parseFileAssociations,
-} from '@/lib/workbench-options/match-file-associations';
-import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
+} from '@dockflow/lib/workbench-options/match-file-associations';
+import { resolveFilesEncoding } from '@dockflow/lib/workbench-options/resolve-files-encoding';
 import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
 import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';

@@ -638,7 +638,7 @@ function DocumentWorkspace({
  */
 // Code mode (Monaco) loads on first switch, keeping rich Document fast.
 const UntitledCodeEditor = lazy(() =>
-  import('./EditorPanel').then((module) => ({ default: module.UntitledCodeEditor })),
+  import('@dockflow/plugin-code/components/EditorPanel').then((module) => ({ default: module.UntitledCodeEditor })),
 );
 
 /**
