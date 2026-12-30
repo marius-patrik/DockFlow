@@ -132,7 +132,7 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '10. Direction and scope boundaries',
-    body: 'Work is tracked as GitHub issues, one task per issue with its full plan, acceptance criteria and current progress; editor parity checklist work and explicitly later work companion browser extension, hosted instance, dual licence are issues too, and approval-gated work names its blocker on its issue. This section records the',
+    body: 'Work is tracked as GitHub issues, one task per issue with its full plan, acceptance criteria and current progress; editor parity checklist work and explicitly later work companion browser extension, hosted instance, dual licence are issues too, and approval-gated work names its b',
   },
   {
     title: 'Contributing',

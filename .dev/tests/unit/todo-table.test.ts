@@ -386,5 +386,4 @@ describe('todo-table merge', () => {
     expect(out).toContain('| Item | Priority | Active | Branch | Files | Status/counts |');
     expect(out.match(/Section|Related artefacts/g) ?? []).toEqual([]);
   });
-
 });
