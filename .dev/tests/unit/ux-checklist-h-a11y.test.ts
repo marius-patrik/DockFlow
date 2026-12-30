@@ -44,7 +44,10 @@ describe('roving tabindex resolution (UX §8)', () => {
     host.document = { activeElement: items[0] };
     try {
       expect(
-        handleRovingKeyDown(event as Parameters<typeof handleRovingKeyDown>[0], '[role="tab"]'),
+        handleRovingKeyDown(
+          event as unknown as Parameters<typeof handleRovingKeyDown>[0],
+          '[role="tab"]',
+        ),
       ).toBe(true);
     } finally {
       host.document = originalDocument;
