@@ -83,10 +83,8 @@ history is the record of the past.
 
 Risk tiers (`bun .dev/scripts/risk-tier.ts`) scale review: 0 docs-only,
 1 ordinary, 2 schema/auth/deps/large, 3 gates/CI/secrets/rules.
-Capacity is load-aware with a landing WIP cap — max load means max
-landed, not max started — and heavy commands run through the
-semaphore. Desktop self-hosted runners serve named checks when online
-for non-fork heads, with hosted fallback.
+Heavy commands run through the semaphore. Desktop self-hosted runners
+serve named checks when online for non-fork heads, with hosted fallback.
 
 ## Invariants and security
 

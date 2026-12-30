@@ -413,11 +413,8 @@ Full list with mechanisms: [`.agents/requirements/gotchas.md`](requirements/gotc
   go by PR; external PRs are never auto-merged or batch-landed — the
   maintainer approves any outside PR. Opening a PR is not done.
 - **Done** = merged to `dev`, pushed, CI green on the `dev` push, cleaned
-  up, and verified live on the client. Production is capped by landing
-  rate: a new slice starts only when WIP (unmerged slice branches) is under
-  the cap in `.dev/scripts/dispatch.ts`; max load means max landed, not max
-  started. Editor parity checklist work stays in BACKLOG (PLAN rule above);
-  everything else is TODO.
+  up, and verified live on the client. Editor parity checklist work stays
+  in BACKLOG (PLAN rule above); everything else is TODO.
 - **Hygiene is automatic:** merged branches and their clean worktrees are
   deleted, superseded branches closed out, local branches always match
   GitHub — every commit pushed straight to GitHub, enforced by
@@ -436,14 +433,10 @@ human only for irreversible risk.
   review), 3 gates/CI/secrets/AGENTS/ADR/frozen tests (human-only decision,
   agent drafts). Never edit gates, CI, `.dev/tests/acceptance/` to make your own
   change pass. PR use and external-PR approval: § Landing.
-- **Capacity:** coordinators keep running at the load-aware cap (default
-  8/VM) within the PLAN section rule and the landing WIP cap, refill in the same turn a
-  slot finishes, and partition work by files so slices land without
-  colliding. `bun .dev/scripts/dispatch.ts --check --running <n>` exits 1 with
-  concrete refill assignments while below cap. Status counts are measured
-  and reconciled before quoting — every coordinator's running count,
-  exact, partitioned by coordinator; running/queued/planned/stale stay distinct and sum to
-  the total.
+- **Coordination:** partition work by files so slices land without
+  colliding. Status counts are measured and reconciled before quoting —
+  every coordinator's running count, exact, partitioned by coordinator;
+  running/queued/planned/stale stay distinct and sum to the total.
 - Heavy commands via semaphore: `bun .dev/scripts/heavy-gate.ts -- <cmd>`
   (detail: `.dev/scripts/AGENTS.md`).
 - **No ratchets, no baselines, no budgets:** defect counts are zero in CI
