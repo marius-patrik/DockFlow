@@ -89,8 +89,7 @@ try {
     const result = await pool!.query(text, params as never[]);
     return { rows: result.rows as Array<Record<string, unknown>>, rowCount: result.rowCount };
   };
-  const one = async (text: string, params?: unknown[]) =>
-    (await query(text, params)).rows[0] ?? {};
+  const one = async (text: string, params?: unknown[]) => (await query(text, params)).rows[0] ?? {};
 
   // Minimal real shape of the three realtime tables (columns exactly
   // as audit-schema.ts; FKs to user/workspaces are not under test).
@@ -151,11 +150,7 @@ try {
   stopRelay = relay.stop;
   stopCacheListener = await startCacheInvalidationListener({ reconnectMs: 200 });
 
-  await waitFor(
-    'relay listener connected',
-    async () => relay.status().listenerConnected,
-    10_000,
-  );
+  await waitFor('relay listener connected', async () => relay.status().listenerConnected, 10_000);
   const listenerBackends = async () =>
     Number(
       (
@@ -165,7 +160,11 @@ try {
         )
       ).n,
     );
-  await waitFor('both listener backends present', async () => (await listenerBackends()) >= 2, 10_000);
+  await waitFor(
+    'both listener backends present',
+    async () => (await listenerBackends()) >= 2,
+    10_000,
+  );
 
   // 1. Transactional write -> NOTIFY -> consumer, delivered + ledger.
   const startedAt = Date.now();
@@ -260,8 +259,7 @@ try {
   });
   check(
     'user-scoped cursor exact',
-    JSON.stringify(scoped.events.map((e) => e.id)) ===
-      JSON.stringify([cursorIds[1], cursorIds[3]]),
+    JSON.stringify(scoped.events.map((e) => e.id)) === JSON.stringify([cursorIds[1], cursorIds[3]]),
   );
 
   // 5. Cache-invalidation NOTIFY drops the primed entry.
@@ -306,11 +304,7 @@ try {
     20_000,
   );
   check('relay listener reconnected', relay.status().listenerConnected);
-  await waitFor(
-    'cache listener reconnected',
-    async () => (await listenerBackends()) >= 2,
-    20_000,
-  );
+  await waitFor('cache listener reconnected', async () => (await listenerBackends()) >= 2, 20_000);
   await query(`select pg_notify('dockflow_cache_invalidate', $1)`, [key]);
   await waitFor(
     'cache invalidation honoured after reconnect',
@@ -334,7 +328,9 @@ try {
   await stopCacheListener?.().catch(() => undefined);
   await pool?.end().catch(() => undefined);
   if (externalUrl && adminPool) {
-    await adminPool.query(`drop database if exists ${scratchDb} with (force)`).catch(() => undefined);
+    await adminPool
+      .query(`drop database if exists ${scratchDb} with (force)`)
+      .catch(() => undefined);
     await adminPool.end().catch(() => undefined);
   } else {
     await pg.stop().catch(() => undefined);
