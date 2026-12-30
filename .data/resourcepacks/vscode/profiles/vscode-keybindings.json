@@ -201,7 +201,17 @@
       "editor.foldLevel7": "mod+k mod+7",
       "editor.action.peekImplementation": "mod+shift+f12",
       "editor.action.inlineSuggest.showNext": "alt+]",
-      "editor.action.inlineSuggest.showPrevious": "alt+["
+      "editor.action.inlineSuggest.showPrevious": "alt+[",
+      "cursorWordPartLeft": "mod+alt+arrowleft",
+      "cursorWordPartRight": "mod+alt+arrowright",
+      "cursorWordPartLeftSelect": "mod+alt+shift+arrowleft",
+      "cursorWordPartRightSelect": "mod+alt+shift+arrowright",
+      "deleteWordPartRight": "mod+alt+delete",
+      "editor.action.organizeImports": "alt+shift+o",
+      "editor.action.autoFix": "alt+shift+.",
+      "toggleSuggestionFocus": "mod+alt+space",
+      "actions.findWithSelection": "mod+e",
+      "togglePeekWidgetFocus": "mod+k f2"
     },
     "keybindings.whenClauses": {
       "editor.action.insertLineAfter": "editorTextFocus",
@@ -288,7 +298,17 @@
       "editor.foldLevel7": "editorTextFocus",
       "editor.action.peekImplementation": "editorTextFocus",
       "editor.action.inlineSuggest.showNext": "editorTextFocus",
-      "editor.action.inlineSuggest.showPrevious": "editorTextFocus"
+      "editor.action.inlineSuggest.showPrevious": "editorTextFocus",
+      "cursorWordPartLeft": "editorTextFocus",
+      "cursorWordPartRight": "editorTextFocus",
+      "cursorWordPartLeftSelect": "editorTextFocus",
+      "cursorWordPartRightSelect": "editorTextFocus",
+      "deleteWordPartRight": "editorTextFocus",
+      "editor.action.organizeImports": "editorTextFocus",
+      "editor.action.autoFix": "editorTextFocus",
+      "toggleSuggestionFocus": "editorTextFocus",
+      "actions.findWithSelection": "editorTextFocus",
+      "togglePeekWidgetFocus": "editorTextFocus"
     }
   }
 }

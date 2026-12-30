@@ -44,10 +44,16 @@ describe('editor-action bus', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.length).toBe(33);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco ids: editor.action.* / editor.* (fold levels), plus
-      // actions.find for find.
+      // Monaco ids: editor.action.* plus core command ids
+      // (cursorWordPart*, deleteWordPartRight, toggleSuggestionFocus,
+      // togglePeekWidgetFocus) and actions.find / actions.findWithSelection.
       expect(
-      id.startsWith('editor.') || id.startsWith('actions.') || id.startsWith('cursor'),
+      id.startsWith('editor.action.') ||
+        id.startsWith('actions.') ||
+        id.startsWith('cursorWordPart') ||
+        id === 'deleteWordPartRight' ||
+        id === 'toggleSuggestionFocus' ||
+        id === 'togglePeekWidgetFocus',
     ).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }

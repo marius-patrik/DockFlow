@@ -53,16 +53,16 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   // listing it here too would double-register the command id.
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
-  ['editor.foldLevel1', 'Fold level 1'],
-  ['editor.foldLevel2', 'Fold level 2'],
-  ['editor.foldLevel3', 'Fold level 3'],
-  ['editor.foldLevel4', 'Fold level 4'],
-  ['editor.foldLevel5', 'Fold level 5'],
-  ['editor.foldLevel6', 'Fold level 6'],
-  ['editor.foldLevel7', 'Fold level 7'],
-  ['editor.action.peekImplementation', 'Peek implementations'],
-  ['editor.action.inlineSuggest.showNext', 'Show next inline suggestion'],
-  ['editor.action.inlineSuggest.showPrevious', 'Show previous inline suggestion'],
+  ['cursorWordPartLeft', 'Move cursor word part left'],
+  ['cursorWordPartRight', 'Move cursor word part right'],
+  ['cursorWordPartLeftSelect', 'Select word part left'],
+  ['cursorWordPartRightSelect', 'Select word part right'],
+  ['deleteWordPartRight', 'Delete word part right'],
+  ['editor.action.organizeImports', 'Organize imports'],
+  ['editor.action.autoFix', 'Auto fix'],
+  ['toggleSuggestionFocus', 'Toggle suggestion focus'],
+  ['actions.findWithSelection', 'Find with selection'],
+  ['togglePeekWidgetFocus', 'Toggle peek widget focus'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();
