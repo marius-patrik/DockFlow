@@ -280,6 +280,98 @@ export interface PinnedItemRef {
   private: boolean;
 }
 
+export interface PinnedItemDetail extends PinnedItemRef {
+  description: string | null;
+  stars: number | null;
+}
+
+/** Raw GraphQL `pinnedItems`/`pinnableItems` node (Repository or Gist). */
+export interface PinnedItemNode {
+  __typename: string;
+  id: string;
+  nameWithOwner?: string | undefined;
+  name?: string | undefined;
+  description: string | null;
+  stargazerCount?: number | undefined;
+  isPrivate?: boolean | undefined;
+  /** Gists carry visibility as `isPublic`, repositories as `isPrivate`. */
+  isPublic?: boolean | undefined;
+}
+
+/**
+ * Map one GraphQL node to a pinned-item ref. A gist is private exactly
+ * when `isPublic` is false — without this a secret gist read as public
+ * and passed the public-only pin rule.
+ */
+export function pinnedItemFromNode(node: PinnedItemNode): PinnedItemDetail {
+  const gist = node.__typename === 'Gist';
+  return {
+    id: node.id,
+    kind: gist ? 'gist' : 'repository',
+    label: node.nameWithOwner ?? node.name ?? node.id,
+    description: node.description,
+    stars: node.stargazerCount ?? null,
+    private: gist ? node.isPublic === false : (node.isPrivate ?? false),
+  };
+}
+
+export interface PinnedItemsState {
+  viewerCanChange: boolean;
+  remaining: number;
+  pinned: PinnedItemDetail[];
+  pinnable: PinnedItemDetail[];
+}
+
+/**
+ * Assemble live pinned state from every fetched page: null nodes drop,
+ * duplicate ids keep their first occurrence (page overlap), pinned
+ * items leave the pinnable list, and `remaining` clamps into
+ * [0, MAX_PINNED_ITEMS] so a stale GraphQL count cannot offer slots
+ * GitHub will refuse.
+ */
+export function assemblePinnedItemsState(input: {
+  viewerCanChange: boolean;
+  remaining: number;
+  pinnedNodes: Array<PinnedItemNode | null>;
+  pinnableNodes: Array<PinnedItemNode | null>;
+}): PinnedItemsState {
+  const dedupe = (nodes: Array<PinnedItemNode | null>): PinnedItemDetail[] => {
+    const seen = new Set<string>();
+    const items: PinnedItemDetail[] = [];
+    for (const node of nodes) {
+      if (!node || seen.has(node.id)) continue;
+      seen.add(node.id);
+      items.push(pinnedItemFromNode(node));
+    }
+    return items;
+  };
+  const pinned = dedupe(input.pinnedNodes);
+  const pinnedIds = new Set(pinned.map((item) => item.id));
+  return {
+    viewerCanChange: input.viewerCanChange,
+    remaining: Math.max(
+      0,
+      Math.min(MAX_PINNED_ITEMS - pinned.length, Math.trunc(input.remaining) || 0),
+    ),
+    pinned,
+    pinnable: dedupe(input.pinnableNodes).filter((item) => !pinnedIds.has(item.id)),
+  };
+}
+
+/**
+ * Next `pinnableItems` cursor, or null when paging is done. A repeated
+ * cursor ends paging instead of looping on the same page forever, so a
+ * desired item past the first 100 pinnable items is found by paging
+ * rather than refused as unknown.
+ */
+export function nextPinnableCursor(
+  pageInfo: { hasNextPage: boolean; endCursor: string | null } | null | undefined,
+  previousCursor: string | null,
+): string | null {
+  if (!pageInfo?.hasNextPage || !pageInfo.endCursor) return null;
+  return pageInfo.endCursor === previousCursor ? null : pageInfo.endCursor;
+}
+
 export interface PinnedItemsChangePlan {
   /** Always false: GraphQL reads pins but exposes no pin mutation. */
   changeSupportedViaApi: false;
@@ -289,7 +381,11 @@ export interface PinnedItemsChangePlan {
   profileUrl: string;
   toPin: PinnedItemRef[];
   toUnpin: PinnedItemRef[];
+  /** Desired pinned set in the caller's order (the order pins render). */
+  resulting: PinnedItemRef[];
   resultingCount: number;
+  /** Slots left after the change: MAX_PINNED_ITEMS - resultingCount. */
+  remainingAfter: number;
   steps: string[];
 }
 
@@ -335,6 +431,9 @@ export function planPinnedItemsChange(input: {
     .map((id) => known.get(id))
     .filter((item): item is PinnedItemRef => item != null);
   const toUnpin = input.pinned.filter((item) => !desired.has(item.id));
+  const resulting = input.desiredIds
+    .map((id) => known.get(id))
+    .filter((item): item is PinnedItemRef => item != null);
   const ok = errors.length === 0;
   return {
     changeSupportedViaApi: false,
@@ -345,7 +444,9 @@ export function planPinnedItemsChange(input: {
     profileUrl,
     toPin: ok ? toPin : [],
     toUnpin: ok ? toUnpin : [],
+    resulting: ok ? resulting : [],
     resultingCount: input.desiredIds.length,
+    remainingAfter: Math.max(0, MAX_PINNED_ITEMS - input.desiredIds.length),
     steps: ok
       ? [
           `Open ${profileUrl}`,

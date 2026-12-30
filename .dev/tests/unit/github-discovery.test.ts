@@ -1,9 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  assemblePinnedItemsState,
   isPrivateHostname,
   marketplaceQuery,
+  nextPinnableCursor,
   normaliseTopic,
   parseImportSource,
+  pinnedItemFromNode,
   pinnedItemsProfileUrl,
   planPinnedItemsChange,
   sniffSocialPreviewFormat,
@@ -156,6 +159,8 @@ describe('github discovery', () => {
     expect(plan.toPin.map((item) => item.label)).toEqual(['octo/three']);
     expect(plan.toUnpin.map((item) => item.label)).toEqual(['octo/two']);
     expect(plan.resultingCount).toBe(2);
+    expect(plan.resulting.map((item) => item.label)).toEqual(['octo/one', 'octo/three']);
+    expect(plan.remainingAfter).toBe(4);
     expect(plan.profileUrl).toBe('https://github.com/octo');
     expect(pinnedItemsProfileUrl('octo', 'ghe.example.com')).toBe('https://ghe.example.com/octo');
     expect(plan.steps.some((step) => step.includes('Customize your pins'))).toBe(true);
@@ -169,6 +174,7 @@ describe('github discovery', () => {
     expect(noop.ok).toBe(true);
     expect(noop.toPin).toEqual([]);
     expect(noop.toUnpin).toEqual([]);
+    expect(noop.resulting.map((item) => item.id)).toEqual(['R1', 'R2']);
   });
 
   test('pin/unpin plan fails closed by name', () => {
@@ -199,6 +205,74 @@ describe('github discovery', () => {
       desiredIds: ['1', '2', '3', '4', '5', '6', '7'],
     });
     expect(tooMany.ok).toBe(false);
+  });
+
+  test('pin/unpin plan handoff points at the connected GHES host', () => {
+    const plan = planPinnedItemsChange({
+      login: 'octo',
+      hostname: 'ghe.example.com',
+      viewerCanChange: true,
+      pinned: [],
+      pinnable: [{ id: 'R3', kind: 'repository', label: 'octo/three', private: false }],
+      desiredIds: ['R3'],
+    });
+    expect(plan.ok).toBe(true);
+    expect(plan.profileUrl).toBe('https://ghe.example.com/octo');
+    expect(plan.steps[0]).toBe('Open https://ghe.example.com/octo');
+  });
+
+  test('pinned state assembly maps gist visibility and dedupes pages', () => {
+    const repo = {
+      __typename: 'Repository',
+      id: 'R1',
+      nameWithOwner: 'octo/one',
+      description: null,
+      stargazerCount: 7,
+      isPrivate: false,
+    };
+    const secretGist = {
+      __typename: 'Gist',
+      id: 'G1',
+      name: 'notes',
+      description: 'secret',
+      isPublic: false,
+    };
+    expect(pinnedItemFromNode(secretGist)).toEqual({
+      id: 'G1',
+      kind: 'gist',
+      label: 'notes',
+      description: 'secret',
+      stars: null,
+      private: true,
+    });
+    const state = assemblePinnedItemsState({
+      viewerCanChange: true,
+      remaining: 99,
+      pinnedNodes: [repo, null, repo],
+      pinnableNodes: [repo, secretGist, secretGist, null],
+    });
+    expect(state.pinned.map((item) => item.id)).toEqual(['R1']);
+    expect(state.pinnable.map((item) => item.id)).toEqual(['G1']);
+    expect(state.remaining).toBe(5);
+    const refused = planPinnedItemsChange({
+      login: 'octo',
+      viewerCanChange: state.viewerCanChange,
+      pinned: state.pinned,
+      pinnable: state.pinnable,
+      desiredIds: ['G1'],
+    });
+    expect(refused.ok).toBe(false);
+    expect(refused.errors).toEqual(['Only public items can be pinned: notes.']);
+    expect(refused.resulting).toEqual([]);
+  });
+
+  test('pinnable paging follows cursors and stops on repeat or end', () => {
+    expect(nextPinnableCursor({ hasNextPage: true, endCursor: 'c2' }, null)).toBe('c2');
+    expect(nextPinnableCursor({ hasNextPage: true, endCursor: 'c3' }, 'c2')).toBe('c3');
+    expect(nextPinnableCursor({ hasNextPage: true, endCursor: 'c3' }, 'c3')).toBeNull();
+    expect(nextPinnableCursor({ hasNextPage: false, endCursor: 'c9' }, 'c3')).toBeNull();
+    expect(nextPinnableCursor({ hasNextPage: true, endCursor: null }, 'c3')).toBeNull();
+    expect(nextPinnableCursor(null, null)).toBeNull();
   });
 
   test('pinned selection rules', () => {

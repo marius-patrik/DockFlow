@@ -5,10 +5,14 @@ import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
+  assemblePinnedItemsState,
   isPrivateHostname,
   marketplaceQuery,
+  nextPinnableCursor,
   normaliseTopic,
+  type PinnedItemNode,
   parseImportSource,
+  pinnedItemsProfileUrl,
   planPinnedItemsChange,
   socialPreviewUploadPlan,
   socialPreviewUrl,
@@ -158,70 +162,88 @@ async function assertPublicHost(hostname: string): Promise<void> {
     });
 }
 
-type PinnedNode = {
-  __typename: string;
-  id: string;
-  nameWithOwner?: string;
-  name?: string | undefined;
-  description: string | null;
-  stargazerCount?: number;
-  isPrivate?: boolean;
+type PinnedProfile = {
+  viewerCanChangePinnedItems: boolean;
+  pinnedItemsRemaining: number;
+  pinnedItems: { nodes: Array<PinnedItemNode | null> };
+  pinnableItems: {
+    totalCount: number;
+    pageInfo: { hasNextPage: boolean; endCursor: string | null };
+    nodes: Array<PinnedItemNode | null>;
+  };
 };
 
-/** Live pinned/pinnable state for a user/org profile (GraphQL read). */
+/**
+ * Live pinned/pinnable state for a user/org profile (GraphQL read).
+ * `pinnableItems` pages by cursor until exhausted — a desired item
+ * past the first 100 is found, not refused as unknown — and a missing
+ * profile fails closed by name instead of dereferencing null.
+ */
 async function fetchPinnedItems(
   octokit: Awaited<ReturnType<typeof githubClient>>,
   login: string,
   org: boolean,
 ) {
   const root = org ? 'organization' : 'user';
-  const data = await runGithub(() =>
-    octokit.graphql<Record<string, unknown>>(
-      `query($login: String!) {
-        ${root}(login: $login) {
-          viewerCanChangePinnedItems
-          pinnedItemsRemaining
-          pinnedItems(first: 6) {
-            nodes {
-              __typename
-              ... on Repository { id nameWithOwner description stargazerCount isPrivate }
-              ... on Gist { id name description }
+  const nodeFields = `
+    __typename
+    ... on Repository { id nameWithOwner description stargazerCount isPrivate }
+    ... on Gist { id name description isPublic }`;
+  const pinnableNodes: Array<PinnedItemNode | null> = [];
+  let cursor: string | null = null;
+  let profile: PinnedProfile | null = null;
+  do {
+    const data = await runGithub(() =>
+      octokit.graphql<Record<string, unknown>>(
+        `query($login: String!, $cursor: String) {
+          ${root}(login: $login) {
+            viewerCanChangePinnedItems
+            pinnedItemsRemaining
+            pinnedItems(first: 6) { nodes { ${nodeFields} } }
+            pinnableItems(first: 100, after: $cursor) {
+              totalCount
+              pageInfo { hasNextPage endCursor }
+              nodes { ${nodeFields} }
             }
           }
-          pinnableItems(first: 100) {
-            nodes {
-              __typename
-              ... on Repository { id nameWithOwner description stargazerCount isPrivate }
-              ... on Gist { id name description }
-            }
-          }
-        }
-      }`,
-      { login },
-    ),
-  );
-  const profile = data[root] as {
-    viewerCanChangePinnedItems: boolean;
-    pinnedItemsRemaining: number;
-    pinnedItems: { nodes: PinnedNode[] };
-    pinnableItems: { nodes: PinnedNode[] };
-  };
-  const mapNode = (node: PinnedNode) => ({
-    id: node.id,
-    kind: node.__typename === 'Gist' ? ('gist' as const) : ('repository' as const),
-    label: node.nameWithOwner ?? node.name ?? node.id,
-    description: node.description,
-    stars: node.stargazerCount ?? null,
-    private: node.isPrivate ?? false,
-  });
-  const pinned = profile.pinnedItems.nodes.map(mapNode);
-  const pinnedIds = new Set(pinned.map((item) => item.id));
-  return {
+        }`,
+        { login, cursor },
+      ),
+    );
+    profile = data[root] as PinnedProfile | null;
+    if (!profile)
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: `No GitHub ${org ? 'organisation' : 'user'} named ${login}.`,
+      });
+    pinnableNodes.push(...profile.pinnableItems.nodes);
+    cursor = nextPinnableCursor(profile.pinnableItems.pageInfo, cursor);
+  } while (cursor);
+  return assemblePinnedItemsState({
     viewerCanChange: profile.viewerCanChangePinnedItems,
     remaining: profile.pinnedItemsRemaining,
-    pinned,
-    pinnable: profile.pinnableItems.nodes.map(mapNode).filter((item) => !pinnedIds.has(item.id)),
-  };
+    pinnedNodes: profile.pinnedItems.nodes,
+    pinnableNodes,
+  });
+}
+
+/**
+ * Connected GitHub host for profile handoffs, mirroring githubClient:
+ * a linked provider token is github.com; the stored device-flow/PAT
+ * connection carries its own (possibly GHES) hostname.
+ */
+async function githubHostname(headers: Headers, userId: string): Promise<string> {
+  try {
+    await providerAccessToken(headers, 'github');
+    return 'github.com';
+  } catch (error) {
+    ignoreCaughtError(
+      'github hostname for pinned items',
+      error,
+      'no linked provider token means the stored connection carries the host',
+    );
+    return (await getStoredGitHubConnection(userId))?.hostname ?? 'github.com';
+  }
 }
 
 export const githubDiscoveryProcedures = {
@@ -513,9 +535,14 @@ export const githubDiscoveryProcedures = {
     .input(z.object({ login: loginInput, org: z.boolean().default(false) }))
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const state = await fetchPinnedItems(octokit, input.login, input.org);
+      const [state, hostname] = await Promise.all([
+        fetchPinnedItems(octokit, input.login, input.org),
+        githubHostname(ctx.headers, ctx.session.user.id),
+      ]);
       return {
         ...state,
+        hostname,
+        profileUrl: pinnedItemsProfileUrl(input.login, hostname),
         changeSupportedViaApi: false as const,
         note: 'GitHub GraphQL exposes pinned/pinnable items but no mutation to change pins; pinning is web-only.',
       };
@@ -538,9 +565,13 @@ export const githubDiscoveryProcedures = {
     )
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const state = await fetchPinnedItems(octokit, input.login, input.org);
+      const [state, hostname] = await Promise.all([
+        fetchPinnedItems(octokit, input.login, input.org),
+        githubHostname(ctx.headers, ctx.session.user.id),
+      ]);
       const plan = planPinnedItemsChange({
         login: input.login,
+        hostname,
         viewerCanChange: state.viewerCanChange,
         pinned: state.pinned,
         pinnable: state.pinnable,

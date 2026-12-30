@@ -121,7 +121,7 @@ only with end-to-end verification.
 - [x] Import repository — slice 23 (Source Imports API retired: server mirror-clones the public HTTPS source with SSRF/DNS guard, mirror-pushes all refs into a new repo, source credentials via askpass env, default branch restored; host-access gated)
 - [x] Fork repository (into account/org, branch selection) — slice 4
 - [x] Star/unstar from list and detail — slice 4
-- [ ] Pin/unpin repositories — slice 23 shows pinned/pinnable/remaining on the profile; PLAN row 89: `githubPinnedItemsPlan` validates the desired set against live GraphQL state (viewer-can-change, max six, pinned-or-pinnable ids, public only) and returns the exact pin/unpin diff plus prepared profile handoff — GitHub GraphQL has no pin mutation, so changing pins stays web-only and no fake mutation is claimed (annotated in UI)
+- [ ] Pin/unpin repositories — slice 23 shows pinned/pinnable/remaining on the profile; PLAN row 89: `githubPinnedItemsPlan` validates the desired set against live GraphQL state (viewer-can-change, max six, pinned-or-pinnable ids, public only) and returns the exact pin/unpin diff, ordered resulting set and prepared profile handoff on the connected host (github.com/GHES); pinnable items page past the first 100 by cursor, secret gists (`isPublic: false`) refuse as private, duplicate/null nodes dedupe, remaining clamps to the six-slot cap, and a missing profile fails closed by name — GitHub GraphQL has no pin mutation, so changing pins stays web-only and no fake mutation is claimed (annotated in UI)
 - [x] Transfer repository — slice 7 (Settings → Danger zone)
 - [x] Archive/unarchive, delete repository (typed confirmation) — slice 7
 - [x] Rename, change visibility, default branch setting — slice 7
