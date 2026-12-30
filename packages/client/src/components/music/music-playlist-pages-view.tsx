@@ -39,7 +39,7 @@ function FolderRows({
               size="none"
               key={id}
               type="button"
-              className="block py-0.5 text-left text-sm hover:underline"
+              className="block py-0.5 text-start text-sm hover:underline"
               style={{ paddingLeft: (depth + 1) * 16 }}
               onClick={() => onOpen(id)}
             >
@@ -202,7 +202,7 @@ export function MusicPlaylistPagesView() {
             size="none"
             key={id}
             type="button"
-            className="flex items-center gap-1 py-0.5 text-left text-sm hover:underline"
+            className="flex items-center gap-1 py-0.5 text-start text-sm hover:underline"
             onClick={() => open(id)}
           >
             {folders.data?.playlists.find((p) => p.id === id)?.details.pinned && (
@@ -230,7 +230,7 @@ export function MusicPlaylistPagesView() {
               size="none"
               key={playlist.id}
               type="button"
-              className="block py-0.5 text-left text-sm hover:underline"
+              className="block py-0.5 text-start text-sm hover:underline"
               onClick={() => open(playlist.id)}
             >
               {playlist.name} · {playlist.access}
@@ -328,7 +328,7 @@ export function MusicPlaylistPagesView() {
             <label className="text-xs">
               {t('music.playlistDescription')}
               <input
-                className="ml-1 rounded-md border bg-background px-2 py-1 text-sm"
+                className="ms-1 rounded-md border bg-background px-2 py-1 text-sm"
                 value={description ?? details.description}
                 onChange={(event) => setDescription(event.target.value)}
               />
@@ -336,7 +336,7 @@ export function MusicPlaylistPagesView() {
             <label className="text-xs">
               {t('music.playlistFolder')}
               <input
-                className="ml-1 rounded-md border bg-background px-2 py-1 text-sm"
+                className="ms-1 rounded-md border bg-background px-2 py-1 text-sm"
                 placeholder="Rock/Slovak"
                 aria-label="Playlist folder"
                 value={folder ?? details.folder}
@@ -346,7 +346,7 @@ export function MusicPlaylistPagesView() {
             <label className="text-xs">
               {t('music.playlistCover')}
               <input
-                className="ml-1 rounded-md border bg-background px-2 py-1 text-sm"
+                className="ms-1 rounded-md border bg-background px-2 py-1 text-sm"
                 placeholder="https://…"
                 aria-label="Cover image address"
                 value={coverUrl ?? details.coverUrl ?? ''}
@@ -459,7 +459,7 @@ export function MusicPlaylistPagesView() {
                     variant="plain"
                     size="none"
                     type="button"
-                    className="min-w-0 flex-1 truncate text-left text-sm hover:underline"
+                    className="min-w-0 flex-1 truncate text-start text-sm hover:underline"
                     onClick={() =>
                       requestMusicPlayback({
                         trackIds: page.data.trackIds.slice(position),
@@ -481,7 +481,7 @@ export function MusicPlaylistPagesView() {
             <label className="text-xs">
               {t('music.artists')}
               <input
-                className="ml-1 rounded-md border bg-background px-2 py-1 text-sm"
+                className="ms-1 rounded-md border bg-background px-2 py-1 text-sm"
                 value={addArtist}
                 onChange={(event) => setAddArtist(event.target.value)}
               />
@@ -489,7 +489,7 @@ export function MusicPlaylistPagesView() {
             <label className="text-xs">
               {t('music.albums')}
               <input
-                className="ml-1 rounded-md border bg-background px-2 py-1 text-sm"
+                className="ms-1 rounded-md border bg-background px-2 py-1 text-sm"
                 value={addAlbum}
                 onChange={(event) => setAddAlbum(event.target.value)}
               />

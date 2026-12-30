@@ -350,7 +350,7 @@ export function DocumentHeaderFooterBar({
                 type="button"
                 role="option"
                 aria-selected={JSON.stringify(zones) === JSON.stringify(entry.zones)}
-                className="flex w-32 cursor-pointer flex-col gap-0.5 rounded-md border border-border px-2 py-1.5 text-left text-xs hover:bg-accent/50"
+                className="flex w-32 cursor-pointer flex-col gap-0.5 rounded-md border border-border px-2 py-1.5 text-start text-xs hover:bg-accent/50"
                 onClick={() => setZones(kind, { ...entry.zones })}
               >
                 <span className="font-medium">

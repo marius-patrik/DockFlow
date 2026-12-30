@@ -369,7 +369,7 @@ export function DocumentStylesPane({
                 variant="plain"
                 size="none"
                 type="button"
-                className="flex min-w-0 flex-1 items-baseline gap-2 px-1 py-0.5 text-left"
+                className="flex min-w-0 flex-1 items-baseline gap-2 px-1 py-0.5 text-start"
                 onClick={() => onApplyStyle(style.id, style.kind)}
               >
                 <span className="min-w-0 flex-1 truncate" style={cssTextToStyleObject(previewCss)}>

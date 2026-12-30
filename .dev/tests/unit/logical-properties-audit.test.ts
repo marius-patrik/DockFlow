@@ -337,6 +337,44 @@ const GITHUB_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/github/pr-files.tsx': 2,
 };
 
+/**
+ * Document/music/slide clusters (components/{document,music,slide},
+ * recursive) convert cluster-wide: trailing actions `ml-auto` ->
+ * `ms-auto`, row/table labels `text-left`/`pr-*` -> `text-start`/
+ * `pe-*`, indent rails `border-l-2 pl-2` -> `border-s-2 ps-2`,
+ * aside inner edges `border-l`/`border-r` -> `border-s`/`border-e`,
+ * numeric columns `text-right` -> `text-end`, and chrome corner
+ * anchors (`right-2` page badge, `left-0` shapes popover, `right-3`
+ * floating action) -> `end-2`/`start-0`/`end-3`, so `dir="rtl"`
+ * mirrors the chrome. Panels stay ungated this tranche: the
+ * strangler stacks are actively moving panel files.
+ * The exact allowance is keyed to physical mechanisms: equation
+ * justification and header/footer zones are physical left/right
+ * document APIs (DocumentSymbolsBar, WysiwygEditorPage), the
+ * drawing ruler and slide rotate handle centre with physical
+ * `left-1/2` + translate (DocumentDrawBar, SlideShapeView), the
+ * played-fill anchors to the physical timeline axis beside
+ * `style.left` ranges (music-now-playing), slide footer/table
+ * geometry is percentage canvas coordinates (SlideCanvas), the
+ * ruler tick label anchors to a physical tick (SlideParagraphSection),
+ * and the shape resize handle is the physical south-east corner
+ * (SlideShapeView).
+ */
+const CHROME_CLUSTER_DIRS = [
+  'packages/client/src/components/document',
+  'packages/client/src/components/music',
+  'packages/client/src/components/slide',
+];
+const CHROME_CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/document/DocumentDrawBar.tsx': 1,
+  'packages/client/src/components/document/DocumentSymbolsBar.tsx': 2,
+  'packages/client/src/components/document/WysiwygEditorPage.tsx': 2,
+  'packages/client/src/components/music/music-now-playing.tsx': 1,
+  'packages/client/src/components/slide/SlideCanvas.tsx': 4,
+  'packages/client/src/components/slide/SlideParagraphSection.tsx': 1,
+  'packages/client/src/components/slide/SlideShapeView/part-02.tsx': 2,
+};
+
 function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
   let count = 0;
   for (const token of source.split(/[\s"'`]+/)) {
@@ -428,6 +466,28 @@ describe('logical properties audit (PLAN 54)', () => {
       if (count > 0) actual[surface] = count;
     }
     expect(actual).toEqual(GITHUB_ALLOWANCE);
+  });
+
+  test('document/music/slide clusters hold the exact physical allowance', () => {
+    expect(
+      countPhysicalUtilities(
+        'ms-auto text-start ps-4 border-s border-e pe-2 text-end end-2 start-0',
+      ),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const dir of CHROME_CLUSTER_DIRS) {
+      const entries = readdirSync(path.join(root, dir), {
+        recursive: true,
+      }) as string[];
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual(CHROME_CLUSTER_ALLOWANCE);
   });
 
   test('ui primitives mirror under rtl: switch thumb, toast corner, inline slide-in', () => {

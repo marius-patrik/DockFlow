@@ -387,7 +387,7 @@ export function DocumentBackstageBar({
           size="none"
           type="button"
           aria-label={t('document.backstageClose', 'Close File')}
-          className="ml-auto cursor-pointer"
+          className="ms-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />
@@ -644,7 +644,7 @@ export function DocumentBackstageBar({
                     style={{
                       fontSize: previewSize === 'small' ? 4 : previewSize === 'large' ? 7 : 5,
                     }}
-                    className={`block overflow-hidden rounded-sm border border-border bg-background p-1 text-left text-muted-foreground ${thumb}`}
+                    className={`block overflow-hidden rounded-sm border border-border bg-background p-1 text-start text-muted-foreground ${thumb}`}
                   >
                     <span className="block whitespace-pre-line">
                       {templatePreviewLines(item).join('\n')}

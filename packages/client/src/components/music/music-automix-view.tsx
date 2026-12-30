@@ -162,7 +162,7 @@ export function MusicAutomixView({
                     </p>
                   )}
                   <div className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted">
-                    <span className="w-6 shrink-0 text-right text-xs text-muted-foreground">
+                    <span className="w-6 shrink-0 text-end text-xs text-muted-foreground">
                       {index + 1}
                     </span>
                     <span className="min-w-0 flex-1 truncate">
