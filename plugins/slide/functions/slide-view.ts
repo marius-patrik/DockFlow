@@ -85,7 +85,7 @@ export interface ZoomLink {
 }
 export { addGuide } from '../../../packages/client/src/lib/add-guide';
 export { addSection } from '../../../packages/client/src/lib/add-section';
-export { clampZoom } from '../../document/components/document/wysiwyg-extensions.';
+export { clampZoom } from '../../document/components/document/wysiwyg-extensions';
 export { collapseAllOutline } from '../../../packages/client/src/lib/collapse-all-outline';
 export { collapseAllSections } from '../../../packages/client/src/lib/collapse-all-sections';
 export { deleteGuide } from '../../image/functions/image-canvas';

@@ -7,9 +7,9 @@ import {
   XIcon,
 } from 'lucide-animated';
 import type { ReactNode } from 'react';
-import { HoverAnimatedIcon } from './pdf/hover-animated-icon.';
-import { PdfPage } from './pdf/PdfPage.';
-import { PdfSidebar } from './pdf/PdfSidebar.';
+import { HoverAnimatedIcon } from './pdf/hover-animated-icon';
+import { PdfPage } from './pdf/PdfPage';
+import { PdfSidebar } from './pdf/PdfSidebar';
 import '@/components/pdf/pdf.css';
 import {
   Dialog,

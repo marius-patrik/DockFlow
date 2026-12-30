@@ -8,7 +8,7 @@
  *
  * Why not `bun build --compile`: compiled executables cannot resolve
  * --external packages at runtime (verified 2026-12-27: "Cannot find
- * package 'sharp' from '/$bunfs/root/...'"), and the native packages
+ * package 'sharp' from '/$bunfs/root/..'"), and the native packages
  * (watcher/sharp/dugite/ripgrep/embedded-postgres) cannot be embedded.
  * So the archive ships the platform Bun binary, the server bundle
  * with those packages external, and their full dependency closure

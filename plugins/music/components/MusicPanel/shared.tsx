@@ -26,4 +26,4 @@ export interface Playable {
   artworkUrl?: string | null | undefined;
   url: string;
 }
-export { formatDuration } from './format-duration.';
+export { formatDuration } from './format-duration';

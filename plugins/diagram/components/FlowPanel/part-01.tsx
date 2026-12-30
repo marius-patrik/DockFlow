@@ -57,10 +57,10 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { blankDiagram } from '@/components/flow/blank-diagram';
-import { DiagramLoading } from '../flow/DiagramLoading.';
-import { DiagramCommentsDialog } from '../flow/diagram-comments-dialog.';
+import { DiagramLoading } from '../flow/DiagramLoading';
+import { DiagramCommentsDialog } from '../flow/diagram-comments-dialog';
 import type { DiagramItem } from '../flow/diagram-item';
-import { DiagramTemplateGallery } from '../flow/diagram-template-gallery.';
+import { DiagramTemplateGallery } from '../flow/diagram-template-gallery';
 import { isUntouchedBlank } from '@/components/flow/is-untouched-blank';
 import { isUntouchedSample } from '@/components/flow/is-untouched-sample';
 import { loadDiagramMode } from '../flow/load-diagram-mode';

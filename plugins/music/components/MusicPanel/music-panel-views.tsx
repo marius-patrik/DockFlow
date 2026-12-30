@@ -2,8 +2,8 @@
 
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { Disc3, ListPlus, MonitorPlay, Play, Plus, Sparkles } from 'lucide-react';
-import { MusicPlaylistView, MusicQueueView } from '../music/music-queue-playlist-views.';
-import { MusicSmartPlaylistBuilder } from '../music/music-smart-playlist.';
+import { MusicPlaylistView, MusicQueueView } from '../music/music-queue-playlist-views';
+import { MusicSmartPlaylistBuilder } from '../music/music-smart-playlist';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';

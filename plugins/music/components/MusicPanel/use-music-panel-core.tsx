@@ -1,5 +1,5 @@
-import type { MusicLibrarySection } from '../music/music-library-views.';
-import type { MusicLibraryTrack } from '../music/music-library-views.';
+import type { MusicLibrarySection } from '../music/music-library-views';
+import type { MusicLibraryTrack } from '../music/music-library-views';
 import { getMusicHost } from '../music-host/get-music-host';
 
 /** Music panel core state, queries and audio graph (split from ../MusicPanel.tsx). */

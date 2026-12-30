@@ -1,4 +1,4 @@
-import { LayoutNodeView } from './LayoutNodeView.';
+import { LayoutNodeView } from './LayoutNodeView';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Select,

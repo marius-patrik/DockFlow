@@ -1,5 +1,5 @@
-import type { PlayableStation } from '../music/music-radio-view.';
-import type { PlayableEpisode } from '../music/music-podcast-view.';
+import type { PlayableStation } from '../music/music-radio-view';
+import type { PlayableEpisode } from '../music/music-podcast-view';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {

@@ -28,6 +28,6 @@ export interface AcpViewProps {
   agent: AcpAgent | undefined;
   onPersisted: () => void;
 }
-export { applyUpdate } from './apply-update.';
-export { asRecord } from './as-record.';
-export { blocksToParts } from './blocks-to-parts.';
+export { applyUpdate } from './apply-update';
+export { asRecord } from './as-record';
+export { blocksToParts } from './blocks-to-parts';

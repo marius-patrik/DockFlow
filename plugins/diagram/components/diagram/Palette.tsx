@@ -17,4 +17,4 @@ export const SHAPE_OPTIONS: Array<{ value: ShapeKind; label: string }> = [
   { value: 'note', label: 'Note' },
   { value: 'group', label: 'Group' },
 ];
-export { Palette } from './diagram-palette.';
+export { Palette } from './diagram-palette';
