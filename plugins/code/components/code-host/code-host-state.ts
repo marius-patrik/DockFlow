@@ -15,5 +15,8 @@ export const codeHostState: { host: CodeHost } = {
     }),
     openFileInEditor: () => {},
     requestLineReveal: () => {},
+    revealInExplorer: () => {},
+    fileTypeIcon: () => null,
+    folderTypeIcon: () => null,
   },
 };

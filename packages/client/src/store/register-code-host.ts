@@ -1,17 +1,21 @@
 import { registerCodeHost } from '@dockflow/plugin-code/components/code-host/register-code-host';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { openFileInEditor } from '@/lib/layout';
+import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
+import { openFileInEditor, openPanel } from '@/lib/layout';
 import { requestLineReveal } from '@/lib/outline';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 import './register-shell-host';
 
 /**
  * Register the client shell as the Code plugin's host (session, tRPC
- * diagnostics API, editor navigation): the Problems panel lives in
- * @dockflow/plugin-code and imports @dockflow/lib directly, never the
- * client. Imported by the panel registry loader before the Problems
- * panel module, so registration happens before it renders.
+ * diagnostics API, editor navigation, Explorer reveal, file/folder
+ * icons): the Problems panel and editor chrome live in
+ * @dockflow/plugin-code and import @dockflow/lib directly, never the
+ * client. Imported by the panel registry loaders before the Problems
+ * and editor file panel modules, so registration happens before they
+ * render.
  */
 registerCodeHost({
   useSession: () => {
@@ -31,4 +35,10 @@ registerCodeHost({
   },
   openFileInEditor,
   requestLineReveal,
+  revealInExplorer: (path) => {
+    useAppStore.getState().requestExplorerReveal(path);
+    openPanel('files');
+  },
+  fileTypeIcon: FileTypeIcon,
+  folderTypeIcon: FolderTypeIcon,
 });

@@ -1,13 +1,11 @@
+import { writeClipboardText } from '@dockflow/lib/clipboard';
+import { ChevronRight } from '@dockflow/lib/components/AnimatedIcon';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
 import { Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from '@/components/AnimatedIcon';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { writeClipboardText } from '@/lib/clipboard';
-import { editorBreadcrumbSegments } from '@/lib/editor-breadcrumb-segments';
-import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
-import { openPanel } from '@/lib/layout';
-import { useAppStore } from '@/store/app-store';
+import { editorBreadcrumbSegments } from '../functions/editor-breadcrumb-segments';
+import { getCodeHost } from './code-host/get-code-host';
 
 /**
  * `breadcrumbs.enabled`: slim path bar above the code editor. Every
@@ -19,12 +17,11 @@ import { useAppStore } from '@/store/app-store';
  */
 export function EditorBreadcrumbs({ path }: { path: string }) {
   const { t } = useTranslation();
+  const host = getCodeHost();
   const segments = editorBreadcrumbSegments(path);
   if (segments.length === 0) return null;
-  const reveal = (segmentPath: string) => {
-    useAppStore.getState().requestExplorerReveal(segmentPath);
-    openPanel('files');
-  };
+  const { fileTypeIcon: FileTypeIcon, folderTypeIcon: FolderTypeIcon } = host;
+  const reveal = (segmentPath: string) => host.revealInExplorer(segmentPath);
   return (
     <nav
       data-editor-breadcrumbs

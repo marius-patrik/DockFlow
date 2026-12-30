@@ -165,7 +165,13 @@
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/code": {
-      "entry": ["components/ProblemsPanel.tsx", "functions/filter-problem-files.ts"],
+      "entry": [
+        "components/EditorBreadcrumbs.tsx",
+        "components/EditorExternalChangeBanner.tsx",
+        "components/ProblemsPanel.tsx",
+        "functions/editor-breadcrumb-segments.ts",
+        "functions/filter-problem-files.ts"
+      ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

@@ -1,6 +1,6 @@
+import { Button } from '@dockflow/lib/components/ui/button';
 import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 
 /**
  * Conflict banner for a file changed on disk under a dirty buffer

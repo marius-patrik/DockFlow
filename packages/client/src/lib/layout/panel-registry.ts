@@ -282,7 +282,9 @@ const DYNAMIC_PANEL_SOURCES = {
   },
   editorFile: {
     loader: () =>
-      import('@/panels/EditorPanel').then((module) => ({ default: module.EditorFilePanel })),
+      import('@/store/register-code-host')
+        .then(() => import('@/panels/EditorPanel'))
+        .then((module) => ({ default: module.EditorFilePanel })),
     loadingLabel: 'Loading Monaco…',
   },
   terminalSession: {

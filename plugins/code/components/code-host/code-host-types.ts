@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import type { CodeDiagnosticsResult } from '../../functions/code-diagnostics-types';
 
 /** Signed-in user the Problems panel gate needs. */
@@ -19,15 +20,24 @@ export interface CodeApi {
 
 /**
  * The client shell's half of the code surfaces, registered by the
- * client before the Problems panel loads
- * (store/register-code-host): session, server diagnostics API, and
- * the editor navigation a diagnostic click performs. Every member
- * has a signed-out/local-only default, so the panel degrades
- * before/without registration.
+ * client before the Problems panel or editor file panel loads
+ * (store/register-code-host): session, server diagnostics API, the
+ * editor navigation a diagnostic click performs, and the Explorer
+ * reveal + file/folder icons the editor breadcrumbs render (icon
+ * themes are shell-owned). Every member has a signed-out/local-only
+ * default, so the surfaces degrade before/without registration.
  */
 export interface CodeHost {
   useSession: () => { data: CodeSession | null | undefined };
   useCodeApi: () => CodeApi;
   openFileInEditor: (path: string) => void;
   requestLineReveal: (path: string, line: number) => void;
+  /** Reveal a path in Explorer and open the Explorer panel. */
+  revealInExplorer: (path: string) => void;
+  fileTypeIcon: ComponentType<{ name: string; className?: string | undefined }>;
+  folderTypeIcon: ComponentType<{
+    name?: string | undefined;
+    open?: boolean | undefined;
+    className?: string | undefined;
+  }>;
 }

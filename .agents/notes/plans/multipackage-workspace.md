@@ -97,7 +97,12 @@ shims and the shell host gaining omnibar-location members;
 session, the server `lsp.diagnostics` API and editor navigation
 reach the panel through a typed code-host registry the client
 registers before the panel loads, and the severity/text filtering
-is a pure plugin function. Issue #319.
+is a pure plugin function; code editor-chrome tranche (2026-12-30)
+moved the editor breadcrumbs + external-change banner and the
+breadcrumb-segment function into `plugins/code`, with Explorer
+reveal and the shell-owned file/folder icons reaching the
+breadcrumbs through the same code-host registry (registered before
+the editor file panel loads too). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

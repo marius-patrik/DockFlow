@@ -1,20 +1,19 @@
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
+import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
+import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
 import Editor, { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, Lock, Redo, Undo } from '@/components/AnimatedIcon';
-import { EditorBreadcrumbs } from '@/components/EditorBreadcrumbs';
-import { EditorExternalChangeBanner } from '@/components/editor-external-change-banner';
 import { buildEditorStatusItems } from '@/components/editor-status-items';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { externalChangeState } from '@/lib/editor/external-change-state';
-import { dispatchEditorAction, registerEditorActions } from '@/lib/editor-actions';
+import { registerEditorActions } from '@/lib/editor-actions';
 import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
 import {
   type CursorState,
@@ -95,16 +94,16 @@ export type MountedEditor = Parameters<
 /**
  * Publish this editor on the editor-action bus under its panel id, so
  * shell commands run Monaco actions (VS Code ids) on the active
- * editor. Unknown action ids decline instead of swallowing the key;
- * listed core commands dispatch through `editor.trigger` (see
- * `dispatchEditorAction`).
+ * editor. Unknown action ids decline instead of swallowing the key.
  */
 export function publishEditorActions(editor: MountedEditor, panelId: string) {
-  const dispose = registerEditorActions(panelId, (actionId) =>
-    dispatchEditorAction(editor, actionId, (promise) =>
-      fireAndForget('run editor action', promise),
-    ),
-  );
+  const dispose = registerEditorActions(panelId, (actionId) => {
+    const action = editor.getAction(actionId);
+    if (!action) return false;
+    editor.focus();
+    void action.run();
+    return true;
+  });
   editor.onDidDispose(dispose);
 }
 
@@ -456,20 +455,17 @@ export function RealFileEditor({ path }: { path: string }) {
   saveRef.current = () => {
     if (readonly || !dirty || save.isPending || conflict) return;
     if (formatOnSave && editorRef.current) {
-      fireAndForget(
-        'run editor action',
-        editorRef.current
-          .getAction('editor.action.formatDocument')
-          ?.run()
-          .then(() => {
-            const formatted = applyFileSaveOptions(
-              editorRef.current?.getValue() ?? content,
-              resolveFileSaveOptions(getSettingsValues()),
-            );
-            setDraft(formatted);
-            save.mutate({ path, content: formatted, encoding: fileEncoding });
-          }),
-      );
+      void editorRef.current
+        .getAction('editor.action.formatDocument')
+        ?.run()
+        .then(() => {
+          const formatted = applyFileSaveOptions(
+            editorRef.current?.getValue() ?? content,
+            resolveFileSaveOptions(getSettingsValues()),
+          );
+          setDraft(formatted);
+          save.mutate({ path, content: formatted, encoding: fileEncoding });
+        });
       return;
     }
     const transformed = applyFileSaveOptions(content, resolveFileSaveOptions(getSettingsValues()));
