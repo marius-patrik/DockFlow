@@ -1,6 +1,6 @@
 # packages/server/src — agent notes
 
-Root rules: [`../../../../.agents/AGENTS.md`](../../../../.agents/AGENTS.md) (binding).
+Root rules: [`../../../.agents/AGENTS.md`](../../../.agents/AGENTS.md) (binding).
 This file adds only server-local gotchas; keep it short, prune stale lines.
 Form follows function.
 
