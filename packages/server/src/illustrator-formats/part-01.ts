@@ -1,5 +1,4 @@
 import { paintBaseColor } from '@dockflow/client/lib/illustrator/appearance';
-import { hexToCmyk } from '@dockflow/client/lib/illustrator/colour';
 import { evaluateDocument } from '@dockflow/client/lib/illustrator/evaluate';
 import {
   nodeSubpaths,
@@ -17,6 +16,10 @@ import {
   flattenerDecision,
   normalizePrintSettings,
 } from '@dockflow/client/lib/illustrator/print-system';
+import {
+  cmykForVectorExport,
+  type VectorBlackExport,
+} from '@dockflow/client/lib/illustrator/resolve-vector-black-export';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   appendBezierCurve,
@@ -111,6 +114,8 @@ export async function renderPdf(
     markOffset?: number | undefined;
     printSettings?: ReturnType<typeof defaultPrintSettings> | undefined;
     embedPrivateData?: boolean | undefined;
+    /** Appearance of Black export preference; stock accurate. */
+    blackExport?: VectorBlackExport | undefined;
   } = {},
 ): Promise<{ bytes: Uint8Array; pages: number; notes: string[] }> {
   const preset = options.preset ?? 'illustrator-default';
@@ -130,6 +135,8 @@ export async function renderPdf(
   if (printSettings?.overprintBlack && printSettings.overprint !== 'discard')
     notes.push('Overprint black: black fills/strokes/text carry the overprint state');
   if (printSettings?.convertSpotToProcess) notes.push('Spot colours converted to process CMYK');
+  if (options.blackExport === 'rich' && useCmyk)
+    notes.push('Appearance of Black: pure black exported as rich black 60/40/40/100');
   if (printSettings?.emulsion === 'down')
     notes.push('Emulsion down: separations plates mirrored (report in print summary)');
   if (printSettings?.polarity === 'negative')
@@ -212,7 +219,10 @@ export async function renderPdf(
         const fill = node.appearance.items.find((i) => i.kind === 'fill' && i.visible);
         const color = fill ? paintBaseColor(fill.paint, doc.swatches) : null;
         const [r, g, b] = rgb01(color ?? '#000000');
-        const cmykValue = hexToCmyk(color ?? '#000000');
+        const cmykValue = cmykForVectorExport(
+          color ?? '#000000',
+          options.blackExport ?? 'accurate',
+        );
         const textOverprint = overprintFor(color ?? '#000000', fill?.overprint);
         if (textOverprint) applyState(node.appearance.opacity, undefined, true);
         page.drawText(node.text, {
@@ -239,7 +249,7 @@ export async function renderPdf(
           overprintFor(color, item.overprint),
         );
         const [r, g, b] = rgb01(color);
-        const cmykValue = hexToCmyk(color);
+        const cmykValue = cmykForVectorExport(color, options.blackExport ?? 'accurate');
         const operators = [];
         if (item.kind === 'fill') {
           operators.push(

@@ -40,6 +40,7 @@ export const illustratorFormatsProcedures = {
         marks: marksInput.optional(),
         markOffset: z.number().min(0).max(200).default(18),
         preserveEditing: z.boolean().default(false),
+        blackExport: z.enum(['accurate', 'rich']).default('accurate'),
       }),
     )
     .mutation(async ({ input }) => {
@@ -49,6 +50,7 @@ export const illustratorFormatsProcedures = {
         marks: input.marks,
         markOffset: input.markOffset,
         embedPrivateData: input.preserveEditing,
+        blackExport: input.blackExport,
       });
       return {
         filename: `${doc.name}.pdf`,
@@ -65,6 +67,7 @@ export const illustratorFormatsProcedures = {
         document: documentInput,
         pdfCompatible: z.boolean().default(true),
         template: z.boolean().default(false),
+        blackExport: z.enum(['accurate', 'rich']).default('accurate'),
       }),
     )
     .mutation(async ({ input }) => {
@@ -72,6 +75,7 @@ export const illustratorFormatsProcedures = {
       const { bytes, notes } = await renderPdf(doc, {
         preset: 'illustrator-default',
         embedPrivateData: true,
+        blackExport: input.blackExport,
       });
       return {
         filename: `${doc.name}.${input.template ? 'ait' : 'ai'}`,
@@ -152,10 +156,19 @@ export const illustratorFormatsProcedures = {
       }
     }),
   exportEps: protectedProcedure
-    .input(z.object({ document: documentInput, marks: marksInput.optional() }))
+    .input(
+      z.object({
+        document: documentInput,
+        marks: marksInput.optional(),
+        blackExport: z.enum(['accurate', 'rich']).default('accurate'),
+      }),
+    )
     .mutation(async ({ input }) => {
       const doc = normalizeDocument(input.document);
-      return { filename: `${doc.name}.eps`, text: exportEps(doc, { marks: input.marks }) };
+      return {
+        filename: `${doc.name}.eps`,
+        text: exportEps(doc, { marks: input.marks, blackExport: input.blackExport }),
+      };
     }),
   exportDxf: protectedProcedure
     .input(z.object({ document: documentInput }))

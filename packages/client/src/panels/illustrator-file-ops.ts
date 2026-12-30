@@ -11,6 +11,8 @@ import {
   type SaveOptions,
 } from '@/lib/illustrator/lifecycle';
 import { normalizeDocument, type VectorDocument } from '@/lib/illustrator/model';
+import { loadVectorPreferences } from '@/lib/illustrator/preferences';
+import { resolveVectorBlackExport } from '@/lib/illustrator/resolve-vector-black-export';
 import { promptText } from '@/lib/prompt/prompt-text';
 import type { useIllustratorPointerUp } from './illustrator-pointer-up';
 
@@ -62,10 +64,16 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
     const fromBase64 = (base64: string, type: string) =>
       saveBlob(new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type }));
     if (options.format === 'pdf') {
-      const result = await client.illustrator.exportPdf.mutate({ document: doc as never });
+      const result = await client.illustrator.exportPdf.mutate({
+        document: doc as never,
+        blackExport: resolveVectorBlackExport(loadVectorPreferences()),
+      });
       fromBase64(result.base64, 'application/pdf');
     } else if (options.format === 'eps') {
-      const result = await client.illustrator.exportEps.mutate({ document: doc as never });
+      const result = await client.illustrator.exportEps.mutate({
+        document: doc as never,
+        blackExport: resolveVectorBlackExport(loadVectorPreferences()),
+      });
       saveBlob(new Blob([result.text], { type: 'application/postscript' }));
     } else if (options.format === 'dxf') {
       const result = await client.illustrator.exportDxf.mutate({ document: doc as never });
@@ -80,6 +88,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
       const result = await client.illustrator.exportAi.mutate({
         document: doc as never,
         template: options.format === 'ait',
+        blackExport: resolveVectorBlackExport(loadVectorPreferences()),
       });
       fromBase64(result.base64, 'application/pdf');
     }
