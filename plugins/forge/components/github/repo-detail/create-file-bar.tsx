@@ -19,7 +19,7 @@ import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
-import { useFormRecovery } from '../../use-form-recovery';
+import { useFormRecovery } from '@/components/use-form-recovery';
 import { splitRepo } from '../split-repo';
 
 /** Create a text file or upload files (picker + drag-drop) with a commit. */

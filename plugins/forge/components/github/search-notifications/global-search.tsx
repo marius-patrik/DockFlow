@@ -19,7 +19,7 @@ import { validateRequiredText } from '@dockflow/lib/form-errors/validate-require
 import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark, Search } from 'lucide-react';
+import { Bookmark, CircleDot, GitCommitHorizontal, GitPullRequest, MessagesSquare, Search, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GitHubRoute } from '../../../functions/github-route';
@@ -27,6 +27,7 @@ import {
   GITHUB_SEARCH_TYPES,
   type GitHubSearchType,
   type SavedGitHubSearch,
+  parseSavedSearches,
   upsertSavedSearch,
   qualifiersForType,
 } from '../../../functions/github-search';

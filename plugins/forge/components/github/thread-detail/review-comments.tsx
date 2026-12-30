@@ -18,7 +18,7 @@ import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Check, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isOwnReviewComment, suggestionBlock } from '../../../functions/github-review-threads';
