@@ -1,14 +1,15 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { densitySeedSettings } from './density-seed-settings';
 import { GEOMETRY_DENSITIES } from './geometry-probe-headless';
 import { collectStableInput } from './geometry-probe-headless-collect-stable-input';
 import { reportResult } from './geometry-probe-headless-report-result';
 import { signInWithTestAccount } from './geometry-probe-headless-sign-in-with-test-account';
 import { parseGeometryArgs } from './parse-geometry-args';
-import { profileSeedSettings } from './visual-regression';
+import { profileSeedSettings } from './profile-seed-settings';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 
 export async function main(): Promise<void> {
   const args = parseGeometryArgs(process.argv.slice(2));

@@ -22,7 +22,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { findTestWeakening } from './ci-classify';
+import { findTestWeakening } from './find-test-weakening';
 
 const root = path.resolve(import.meta.dir, '../..');
 const argv = process.argv.slice(2);

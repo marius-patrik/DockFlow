@@ -21,7 +21,8 @@ import { resolveSwipeGesture } from '../../packages/client/src/lib/responsive/re
 import { shedStatusItems } from '../../packages/client/src/lib/responsive/shed-status-items';
 import { clampWindowRect } from '../../packages/client/src/lib/window-manager/clamp-window-rect';
 import { snapRect } from '../../packages/client/src/lib/window-manager/snap-rect';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 
 function escapeHtml(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');

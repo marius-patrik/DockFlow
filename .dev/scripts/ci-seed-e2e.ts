@@ -28,7 +28,7 @@ import { randomUUID } from 'node:crypto';
 import { hashPassword } from 'better-auth/crypto';
 import { Client } from 'pg';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
-import { parseSeedE2eArgs } from './serving-host';
+import { parseSeedE2eArgs } from './parse-seed-e2e-args';
 
 try {
   parseSeedE2eArgs(process.argv.slice(2), process.env);

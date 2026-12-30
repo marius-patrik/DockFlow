@@ -23,10 +23,8 @@ import { parseVscodeSettings } from '../../packages/client/src/lib/import-migrat
 import { serializeVscodeSettings } from '../../packages/client/src/lib/import-migrate/serialize-vscode-settings';
 import { PANEL_IDS } from '../../packages/client/src/lib/layout/panel-ids';
 import { defaultShellLayout } from '../../packages/client/src/lib/shell-layout';
-import { layoutNodeStyle } from '../../packages/lib/src/declarative-layout/layout-node-style';
-import { addLayoutElement } from '../../plugins/layout/functions/declarative-layout/edit-layout-document';
-import { layoutElementCatalogue } from '../../plugins/layout/functions/declarative-layout/layout-element-catalogue';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 
 function escapeHtml(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');

@@ -21,7 +21,6 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { classifySmokeControl } from './classify-smoke-control';
 import type { SmokeBlocker, SmokeReport } from './client-smoke-plan';
 import { dedupeBlockers } from './dedupe-blockers';
@@ -31,6 +30,8 @@ import { isSmokeBlockerError } from './is-smoke-blocker-error';
 import { isSmokeBlockerRequestFailure } from './is-smoke-blocker-request-failure';
 import { isSmokeBlockerResponse } from './is-smoke-blocker-response';
 import { orderSmokeControls } from './order-smoke-controls';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 import { smokeControlKey } from './smoke-control-key';
 import { smokeVerdict } from './smoke-verdict';
 
