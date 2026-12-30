@@ -66,6 +66,7 @@ import {
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
+import { stagedBulkInsert } from '../../packages/server/src/db/staged-bulk-insert';
 import { appendDocUpdate } from '../../packages/server/src/doc-log';
 import {
   compactDocNode,
@@ -2663,12 +2664,59 @@ try {
       vhPage2.versions[0]?.name === 'milestone' &&
       vhPage2.nextCursor === null,
   );
+  // --- Write scaling (§19): coalesced append + unlogged staging ---
+  const vhCoalesced = await db.transaction((tx) =>
+    appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('epsilon'),
+      coalesceMs: 60 * 60 * 1000,
+    }),
+  );
+  check(
+    'doc-update coalescing folds an unnamed save inside the window',
+    vhCoalesced.appended === false && vhCoalesced.coalesced === true,
+  );
+  const stagedCount = await stagedBulkInsert(
+    db as never,
+    {
+      table: 'diagrams',
+      columns: ['user_id', 'name', 'code'],
+      rows: [1, 2, 3].map((n) => ({
+        user_id: userId,
+        name: `Staged-${suffix}-${n}`,
+        code: `graph TD; A${n}-->B`,
+      })),
+      threshold: 2,
+      chunkSize: 2,
+    },
+    async () => 0,
+  );
+  const stagedRows = await db
+    .select({ name: diagrams.name })
+    .from(diagrams)
+    .where(eq(diagrams.userId, userId));
+  const stageLeft = await db.execute(
+    sql`select to_regclass('pg_temp.dockflow_stage_diagrams') as reg`,
+  );
+  check(
+    'unlogged staging lands every row and drops the staging table',
+    stagedCount === 3 &&
+      [1, 2, 3].every((n) => stagedRows.some((row) => row.name === `Staged-${suffix}-${n}`)) &&
+      (stageLeft.rows[0] as { reg: string | null }).reg === null,
+  );
   const vhCompact = await db.transaction((tx) =>
     compactDocNode(tx, {
       nodeId: vhNodeId,
       workspaceId: workspace.id,
       actorId: userId,
-      policy: { updateThreshold: 2, byteThreshold: 1_048_576, pruneUpdates: false },
+      policy: {
+        updateThreshold: 2,
+        byteThreshold: 1_048_576,
+        pruneUpdates: false,
+        docUpdateCoalesceMs: 0,
+      },
     }),
   );
   const vhLoad = await db.transaction((tx) =>
@@ -2709,7 +2757,12 @@ try {
       nodeId: vhNodeId,
       workspaceId: workspace.id,
       actorId: userId,
-      policy: { updateThreshold: 1, byteThreshold: 1_048_576, pruneUpdates: true },
+      policy: {
+        updateThreshold: 1,
+        byteThreshold: 1_048_576,
+        pruneUpdates: true,
+        docUpdateCoalesceMs: 0,
+      },
       force: true,
     }),
   );

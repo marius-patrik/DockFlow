@@ -30,12 +30,15 @@ export interface DocSnapshotPolicy {
   byteThreshold: number;
   /** Delete covered updates after snapshotting (opt-in). */
   pruneUpdates: boolean;
+  /** Coalesce unnamed doc-update appends inside this window (§19); 0 = every save. */
+  docUpdateCoalesceMs: number;
 }
 
 export const DOC_SNAPSHOT_DEFAULT_POLICY: DocSnapshotPolicy = {
   updateThreshold: 100,
   byteThreshold: 1_048_576,
   pruneUpdates: false,
+  docUpdateCoalesceMs: 0,
 };
 
 function boundedInt(value: unknown, fallback: number, min: number, max: number): number {
@@ -62,6 +65,7 @@ export function resolveDocSnapshotPolicy(
       67_108_864,
     ),
     pruneUpdates: data?.['database.docSnapshotPruneUpdates'] === true,
+    docUpdateCoalesceMs: boundedInt(data?.['database.docUpdateCoalesceMs'], 0, 0, 3_600_000),
   };
 }
 

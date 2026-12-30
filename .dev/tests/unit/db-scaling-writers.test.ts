@@ -158,3 +158,94 @@ describe('batchedInsert (§19 write scaling)', () => {
     );
   });
 });
+
+import {
+  shouldStageBulkInsert,
+  stagedBulkInsert,
+} from '../../../packages/server/src/db/staged-bulk-insert';
+import { shouldCoalesceDocUpdate } from '../../../packages/server/src/doc-log';
+
+describe('stagedBulkInsert (§19 unlogged staging)', () => {
+  test('below threshold routes to the direct insert', async () => {
+    expect(shouldStageBulkInsert(999, 1000)).toBe(false);
+    expect(shouldStageBulkInsert(1000, 1000)).toBe(true);
+    const db = { execute: async () => ({}), insert: () => ({ values: async () => {} }) };
+    const inserted = await stagedBulkInsert(
+      db as never,
+      { table: 'diagrams', columns: ['user_id'], rows: [{ user_id: 'u1' }], threshold: 10 },
+      async () => 1,
+    );
+    expect(inserted).toBe(1);
+  });
+
+  test('at threshold stages in bounded chunks then lands with one insert-select', async () => {
+    const queries: string[] = [];
+    const db = {
+      execute: async (query: unknown) => {
+        queries.push(JSON.stringify(query));
+        return {};
+      },
+      insert: () => ({ values: async () => {} }),
+    };
+    const rows = [1, 2, 3].map((n) => ({ user_id: 'u1', name: `d${n}`, code: 'x' }));
+    const inserted = await stagedBulkInsert(
+      db as never,
+      { table: 'diagrams', columns: ['user_id', 'name', 'code'], rows, threshold: 2, chunkSize: 2 },
+      async () => 0,
+    );
+    expect(inserted).toBe(3);
+    // drop, create temp, 2 staging chunks, insert-select, drop
+    expect(queries).toHaveLength(6);
+    expect(queries.join(' ')).toContain('create temp table');
+    expect(queries.join(' ')).toContain('jsonb_populate_recordset');
+  });
+
+  test('unsafe identifiers refuse with the value named', async () => {
+    const db = { execute: async () => ({}), insert: () => ({ values: async () => {} }) };
+    await expect(
+      stagedBulkInsert(
+        db as never,
+        { table: 'diagrams; drop table users', columns: ['user_id'], rows: [] },
+        async () => 0,
+      ),
+    ).rejects.toThrow('stagedBulkInsert table must be a plain identifier');
+  });
+});
+
+describe('shouldCoalesceDocUpdate (§19 coalescing)', () => {
+  const last = new Date('2026-12-30T10:00:00.000Z');
+  test('unnamed save inside the window coalesces; named and zero-window append', () => {
+    expect(
+      shouldCoalesceDocUpdate({
+        lastAppendAt: last,
+        now: new Date(last.getTime() + 500),
+        coalesceMs: 1000,
+      }),
+    ).toBe(true);
+    expect(
+      shouldCoalesceDocUpdate({
+        lastAppendAt: last,
+        now: new Date(last.getTime() + 500),
+        name: 'milestone',
+        coalesceMs: 1000,
+      }),
+    ).toBe(false);
+    expect(
+      shouldCoalesceDocUpdate({
+        lastAppendAt: last,
+        now: new Date(last.getTime() + 500),
+        coalesceMs: 0,
+      }),
+    ).toBe(false);
+    expect(
+      shouldCoalesceDocUpdate({
+        lastAppendAt: last,
+        now: new Date(last.getTime() + 1500),
+        coalesceMs: 1000,
+      }),
+    ).toBe(false);
+    expect(shouldCoalesceDocUpdate({ lastAppendAt: null, now: last, coalesceMs: 1000 })).toBe(
+      false,
+    );
+  });
+});

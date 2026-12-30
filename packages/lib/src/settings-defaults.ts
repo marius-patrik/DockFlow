@@ -228,6 +228,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'database.docSnapshotUpdateThreshold': 100,
   'database.docSnapshotByteThreshold': 1048576,
   'database.docSnapshotPruneUpdates': false,
+  'database.docUpdateCoalesceMs': 0,
+  'database.bulkImportStagingThreshold': 1000,
   'keychain.autoLockMinutes': 15,
   'keychain.clipboardClearSeconds': 30,
   'keychain.shareDefaultExpiryHours': 24,

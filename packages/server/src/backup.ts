@@ -16,6 +16,7 @@ import { eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { ensureConversationParticipant } from './conversation-participants';
 import { batchedInsert } from './db/batched-insert';
+import { stagedBulkInsert } from './db/staged-bulk-insert';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -148,6 +149,22 @@ export const backupRouter = t.router({
     const db = requireDb();
     const userId = ctx.session.user.id;
     let restored = 0;
+    // Write scaling (§19): the account's staging threshold decides
+    // when a bulk restore stages through an unlogged temp table.
+    const [settingsRow] = await db
+      .select({ data: userSettings.data })
+      .from(userSettings)
+      .where(eq(userSettings.userId, userId))
+      .limit(1);
+    const stagingThresholdRaw = (settingsRow?.data as Record<string, unknown> | undefined)?.[
+      'database.bulkImportStagingThreshold'
+    ];
+    const stagingThreshold =
+      typeof stagingThresholdRaw === 'number' &&
+      Number.isInteger(stagingThresholdRaw) &&
+      stagingThresholdRaw >= 1
+        ? stagingThresholdRaw
+        : undefined;
     if (input.settings) {
       await db
         .insert(userSettings)
@@ -193,6 +210,7 @@ export const backupRouter = t.router({
       restored += 1;
     }
     const insertNamed = async (
+      tableName: string,
       table:
         | typeof diagrams
         | typeof presentations
@@ -210,16 +228,36 @@ export const backupRouter = t.router({
           name: typeof row.name === 'string' ? row.name : 'Restored',
           [payloadKey]: row[payloadKey],
         }));
-      // Write scaling (§19): chunked multi-row insert with
-      // backpressure instead of one statement per restored row.
-      restored += await batchedInsert(db, table, values as never[]);
+      // Write scaling (§19): at/above the account threshold the
+      // restore stages through an unlogged temp table and lands
+      // with one INSERT … SELECT; below it, chunked multi-row
+      // insert with backpressure.
+      restored += await stagedBulkInsert(
+        db as never,
+        {
+          table: tableName,
+          columns: ['user_id', 'name', payloadKey],
+          rows: values.map((value) => ({
+            user_id: value.userId,
+            name: value.name,
+            [payloadKey]: value[payloadKey as keyof typeof value],
+          })),
+          threshold: stagingThreshold,
+        },
+        () => batchedInsert(db, table, values as never[]),
+      );
     };
-    await insertNamed(diagrams, input.diagrams, 'code');
-    await insertNamed(presentations, input.presentations, 'deck');
-    await insertNamed(sheetWorkbooks, input.sheetWorkbooks, 'workbook');
-    await insertNamed(illustratorDocuments, input.illustratorDocuments, 'document');
-    await insertNamed(cadDesigns, input.cadDesigns, 'document');
-    await insertNamed(blenderScenes, input.blenderScenes, 'document');
+    await insertNamed('diagrams', diagrams, input.diagrams, 'code');
+    await insertNamed('presentations', presentations, input.presentations, 'deck');
+    await insertNamed('sheet_workbooks', sheetWorkbooks, input.sheetWorkbooks, 'workbook');
+    await insertNamed(
+      'illustrator_documents',
+      illustratorDocuments,
+      input.illustratorDocuments,
+      'document',
+    );
+    await insertNamed('cad_designs', cadDesigns, input.cadDesigns, 'document');
+    await insertNamed('blender_scenes', blenderScenes, input.blenderScenes, 'document');
     for (const conversation of input.conversations ?? []) {
       if (conversation.kind === 'assistant' || conversation.kind === 'percy') continue;
       const messages = conversation.messages ?? [];

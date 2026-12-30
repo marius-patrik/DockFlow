@@ -89,14 +89,24 @@ describe('compaction policy (settings, not a gate)', () => {
         'database.docSnapshotByteThreshold': 2048,
         'database.docSnapshotPruneUpdates': true,
       }),
-    ).toEqual({ updateThreshold: 5, byteThreshold: 2048, pruneUpdates: true });
+    ).toEqual({
+      updateThreshold: 5,
+      byteThreshold: 2048,
+      pruneUpdates: true,
+      docUpdateCoalesceMs: 0,
+    });
     expect(
       resolveDocSnapshotPolicy({ 'database.docSnapshotUpdateThreshold': 0 }).updateThreshold,
     ).toBe(1);
   });
 
   test('thresholds decide, empty tail never compacts', () => {
-    const policy = { updateThreshold: 3, byteThreshold: 1000, pruneUpdates: false };
+    const policy = {
+      updateThreshold: 3,
+      byteThreshold: 1000,
+      pruneUpdates: false,
+      docUpdateCoalesceMs: 0,
+    };
     expect(shouldCompactDoc({ updatesSinceSnapshot: 0, bytesSinceSnapshot: 9999, policy })).toBe(
       false,
     );
