@@ -6,12 +6,13 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
 import {
   formatExportDuration,
   MUSIC_EXPORT_FORMATS,
   type MusicExportFormat,
 } from '@/lib/music-creation';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**
  * Music slice 13: creation tools view — trim/convert, ringtone and
@@ -47,9 +48,16 @@ const inputClass = 'rounded-md border bg-background px-2 py-1.5 text-sm';
 export function MusicCreationView() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const library = useQuery(trpc.music.library.queryOptions());
-  const playlists = useQuery(trpc.music.playlists.queryOptions());
+  const playlists = useQuery({
+    queryKey: trpc.music.playlists.queryKey(),
+    queryFn: () =>
+      fetchAllMusicPlaylistPages((cursor) =>
+        client.music.playlists.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const serverTracks = (library.data ?? []).filter((track) => track.residency === 'server');
 
   const [trackId, setTrackId] = useState<number | null>(null);

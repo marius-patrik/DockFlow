@@ -32,6 +32,7 @@ import { openBrowserTab } from '@/lib/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { buildHelpSearchIndex } from '@/lib/help-search/build-help-search-index';
 import { searchHelpEntries } from '@/lib/help-search/search-help-entries';
@@ -70,7 +71,7 @@ import {
   profileActivationPatch,
 } from '@/lib/theme-stack';
 import { flattenToolbarActions, useActiveToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 export function CommandPalette({
@@ -81,6 +82,7 @@ export function CommandPalette({
   onOpenChange: (open: boolean) => void;
 }) {
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const openFile = useAppStore((state) => state.openFile);
@@ -151,7 +153,11 @@ export function CommandPalette({
   // Conversations scope (UX §2): search Agent conversations by title
   // from the same omnibar; selecting one opens it in the Agent panel.
   const conversationSearch = useQuery({
-    ...trpc.chat.conversations.list.queryOptions(),
+    queryKey: trpc.chat.conversations.list.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.chat.conversations.list.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
     enabled: open && !argumentStep && Boolean(session) && debounced.length >= 2,
   });
 
