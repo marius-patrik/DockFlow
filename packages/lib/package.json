@@ -386,6 +386,10 @@
       "types": "./src/panel-sidebar/*.ts",
       "default": "./src/panel-sidebar/*.ts"
     },
+    "./is-control-character": {
+      "types": "./src/is-control-character.ts",
+      "default": "./src/is-control-character.ts"
+    },
     "./package.json": "./package.json"
   },
   "files": [

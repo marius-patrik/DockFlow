@@ -3,7 +3,7 @@ import {
   columnLetters,
   type SheetScenario,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
 
 /**

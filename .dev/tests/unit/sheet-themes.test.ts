@@ -4,8 +4,8 @@ import {
   officeTheme,
   type SheetWorkbook,
   sheetWorkbookSchema,
-} from '../../../packages/client/src/lib/sheet-model';
-import { themeFromXml, themeToXml } from '../../../packages/client/src/lib/sheet-theme-xml';
+} from '../../../plugins/sheet/functions/sheet-model';
+import { themeFromXml, themeToXml } from '../../../plugins/sheet/functions/sheet-theme-xml';
 import {
   applyTheme,
   applyThemeTint,
@@ -19,7 +19,7 @@ import {
   THEME_GALLERY,
   themeColorSteps,
   themeInfo,
-} from '../../../packages/client/src/lib/sheet-themes';
+} from '../../../plugins/sheet/functions/sheet-themes';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Themes');

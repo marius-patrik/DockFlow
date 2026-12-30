@@ -1,5 +1,14 @@
 /** Extracted from ../SheetPanel.tsx (ratchet split): sheet workbook state, Univer mount and file actions hook. Behavior preserved verbatim. */
 
+import type { ReviewAction } from '@dockflow/plugin-sheet/components/sheet/sheet-review-section';
+import type { SheetStructureOp } from '@dockflow/plugin-sheet/components/sheet/sheet-structure-section';
+import type { ViewAction } from '@dockflow/plugin-sheet/components/sheet/sheet-view-section';
+import { createDeferredNotice } from '@dockflow/plugin-sheet/functions/create-deferred-notice';
+import {
+  blankWorkbook,
+  type SheetWorkbook,
+  sheetWorkbookSchema,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UniverSheetsCorePreset } from '@univerjs/preset-sheets-core';
 import UniverPresetSheetsCoreEnUS from '@univerjs/preset-sheets-core/locales/en-US';
@@ -7,15 +16,10 @@ import { createUniver, LocaleType, mergeLocales } from '@univerjs/presets';
 import { Calculator, Download, FilePlus2, Save, Upload } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ReviewAction } from '@/components/sheet/sheet-review-section';
-import type { SheetStructureOp } from '@/components/sheet/sheet-structure-section';
-import type { ViewAction } from '@/components/sheet/sheet-view-section';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { createDeferredNotice } from '@/lib/sheet/create-deferred-notice';
-import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 

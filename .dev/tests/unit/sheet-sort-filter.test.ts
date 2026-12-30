@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 import {
   advancedFilter,
   applyFilter,
@@ -9,7 +9,7 @@ import {
   setAutoFilter,
   sortRange,
   textToColumns,
-} from '../../../packages/client/src/lib/sheet-sort-filter';
+} from '../../../plugins/sheet/functions/sheet-sort-filter';
 
 function fixture(): SheetWorkbook {
   const wb = blankWorkbook('Data');

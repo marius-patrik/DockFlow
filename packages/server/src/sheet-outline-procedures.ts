@@ -1,4 +1,4 @@
-import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import {
   applySubtotals,
   autoOutline,
@@ -10,7 +10,7 @@ import {
   setOutlineSettings,
   showOutlineLevel,
   ungroupRange,
-} from '@dockflow/client/lib/sheet-outline';
+} from '@dockflow/plugin-sheet/functions/sheet-outline';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

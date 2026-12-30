@@ -63,6 +63,7 @@
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
+        "@dockflow/plugin-sheet": "workspace:*",
         "@gsap/react": "^2.1.2",
         "@hugeicons/core-free-icons": "^4.3.3",
         "@hugeicons/react": "^1.1.10",
@@ -185,6 +186,7 @@
         "@better-auth/passkey": "1.7.32",
         "@dockflow/client": "workspace:*",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-sheet": "workspace:*",
         "@mercuryworkshop/wisp-js": "^0.5.4",
         "@modelcontextprotocol/server": "2.6.0",
         "@noble/ciphers": "^2.5.0",
@@ -255,6 +257,17 @@
         "@dockflow/lib": "workspace:*",
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
+      },
+    },
+    "plugins/sheet": {
+      "name": "@dockflow/plugin-sheet",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "lucide-react": "^1.96.0",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
+        "zod": "^4.6.7",
       },
     },
   },
@@ -433,6 +446,8 @@
     "@dockflow/plugin-document": ["@dockflow/plugin-document@workspace:plugins/document"],
 
     "@dockflow/plugin-layout": ["@dockflow/plugin-layout@workspace:plugins/layout"],
+
+    "@dockflow/plugin-sheet": ["@dockflow/plugin-sheet@workspace:plugins/sheet"],
 
     "@dockflow/server": ["@dockflow/server@workspace:packages/server"],
 

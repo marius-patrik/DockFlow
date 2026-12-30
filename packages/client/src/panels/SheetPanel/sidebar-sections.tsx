@@ -1,14 +1,14 @@
 /** Extracted from ../SheetPanel.tsx (ratchet split): sheet sidebar tables, outline, links, page setup, themes and audit sections. Behavior preserved verbatim. */
-import { SheetAuditSection } from '@/components/sheet/sheet-audit-section';
-import { SheetLinksSection } from '@/components/sheet/sheet-links-section';
-import { SheetOutlineSection } from '@/components/sheet/sheet-outline-section';
-import { SheetPageSetupSection } from '@/components/sheet/sheet-page-setup-section';
-import { SheetStructureSection } from '@/components/sheet/sheet-structure-section';
-import { SheetTablesSection } from '@/components/sheet/sheet-tables-section';
-import { SheetThemesSection } from '@/components/sheet/sheet-themes-section';
+import { SheetAuditSection } from '@dockflow/plugin-sheet/components/sheet/sheet-audit-section';
+import { SheetLinksSection } from '@dockflow/plugin-sheet/components/sheet/sheet-links-section';
+import { SheetOutlineSection } from '@dockflow/plugin-sheet/components/sheet/sheet-outline-section';
+import { SheetPageSetupSection } from '@dockflow/plugin-sheet/components/sheet/sheet-page-setup-section';
+import { SheetStructureSection } from '@dockflow/plugin-sheet/components/sheet/sheet-structure-section';
+import { SheetTablesSection } from '@dockflow/plugin-sheet/components/sheet/sheet-tables-section';
+import { SheetThemesSection } from '@dockflow/plugin-sheet/components/sheet/sheet-themes-section';
+import type { HyperlinkAction } from '@dockflow/plugin-sheet/functions/sheet-links';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { toast } from '@/components/ui/toast';
-import type { HyperlinkAction } from '@/lib/sheet-links';
-import type { SheetWorkbook } from '@/lib/sheet-model';
 import type { useSheetPanel } from './use-sheet-panel';
 
 export function SheetSidebarSections(

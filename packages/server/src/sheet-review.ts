@@ -5,8 +5,8 @@ import {
   type SheetNote,
   type SheetReviewSettings,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
-import { checkAccessibility } from '@dockflow/client/lib/sheet-workbook-file';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { checkAccessibility } from '@dockflow/plugin-sheet/functions/sheet-workbook-file';
 
 /**
  * Review > Comments / Notes / Statistics / Accessibility (slice 22,

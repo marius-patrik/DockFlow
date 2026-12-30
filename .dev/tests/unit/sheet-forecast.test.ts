@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import { SheetCalculator } from '../../../packages/server/src/sheet-calc';
 import {
   confidenceHalfWidth,
@@ -11,6 +10,7 @@ import {
   prepareSeries,
   resolveFit,
 } from '../../../packages/server/src/sheet-forecast';
+import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 
 const seasonal = Array.from({ length: 24 }, (_, i) => 100 + i * 2 + [0, 20, -10, 5][i % 4]!);
 

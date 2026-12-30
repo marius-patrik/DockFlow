@@ -5,8 +5,8 @@ import {
   mergeCells,
   previewNumberFormat,
   unmergeCells,
-} from '../../../packages/client/src/lib/sheet-format';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+} from '../../../plugins/sheet/functions/sheet-format';
+import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 
 function seeded(): SheetWorkbook {
   const workbook = blankWorkbook('Format');

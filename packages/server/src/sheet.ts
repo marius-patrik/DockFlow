@@ -8,22 +8,22 @@ import {
   fillRange,
   pasteCells,
   seriesFill,
-} from '@dockflow/client/lib/sheet-clipboard';
+} from '@dockflow/plugin-sheet/functions/sheet-clipboard';
 import {
   findInWorkbook,
   goToSpecial,
   replaceInWorkbook,
   resolveGoTo,
-} from '@dockflow/client/lib/sheet-find-replace';
+} from '@dockflow/plugin-sheet/functions/sheet-find-replace';
 import {
   SHEET_FUNCTION_CATEGORIES,
   searchSheetFunctions,
-} from '@dockflow/client/lib/sheet-function-catalogue';
+} from '@dockflow/plugin-sheet/functions/sheet-function-catalogue';
 import {
   blankWorkbook,
   sheetCellSchema,
   sheetWorkbookSchema,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import {
   advancedFilter,
   applyFilter,
@@ -33,14 +33,14 @@ import {
   setAutoFilter,
   sortRange,
   textToColumns,
-} from '@dockflow/client/lib/sheet-sort-filter';
+} from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
 import {
   checkAccessibility,
   checkCompatibility,
   inspectWorkbook,
   removePersonalInfo,
   validateCustomProperties,
-} from '@dockflow/client/lib/sheet-workbook-file';
+} from '@dockflow/plugin-sheet/functions/sheet-workbook-file';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';

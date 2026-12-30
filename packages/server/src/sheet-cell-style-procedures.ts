@@ -6,12 +6,12 @@ import {
   duplicateCellStyle,
   mergeCellStyles,
   upsertCellStyle,
-} from '@dockflow/client/lib/sheet-cell-styles';
+} from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
 import {
   sheetCellStyleFormatSchema,
   sheetFormatPatchSchema,
   sheetWorkbookSchema,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

@@ -1,6 +1,6 @@
-import { builtinCellStyles } from '@dockflow/client/lib/sheet-cell-styles';
-import type { SheetFormatPatch } from '@dockflow/client/lib/sheet-format';
-import { columnIndex, type SheetCellStyle } from '@dockflow/client/lib/sheet-model';
+import { builtinCellStyles } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
+import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
+import { columnIndex, type SheetCellStyle } from '@dockflow/plugin-sheet/functions/sheet-model';
 import JSZip from 'jszip';
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { applyCellFormat } from '../../../packages/client/src/lib/sheet-format';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { applyCellFormat } from '../../../plugins/sheet/functions/sheet-format';
+import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 import {
   applyCellStyle,
   applyTableStyle,
@@ -15,7 +15,7 @@ import {
   tint,
   upsertCellStyle,
   upsertTableStyle,
-} from '../../../packages/client/src/lib/sheet-styles';
+} from '../../../plugins/sheet/functions/sheet-styles';
 
 function seeded(): SheetWorkbook {
   const workbook = blankWorkbook('Styles');

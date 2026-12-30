@@ -47,7 +47,17 @@ contract, download helpers, microcopy compose-error-copy) moved
 into `packages/lib` the same way; session, the server PDF API and
 document command dispatch reach the viewer through a
 document-host registry the client registers before the Document
-panel loads, and the shell host gained openAuthDialog). Issue
+panel loads, and the shell host gained openAuthDialog); sheet
+tranche (2026-12-30) moved the sheet sidebar sections
+(components/sheet) and the sheet functions (sheet-model and the
+sheet-* engines/catalogues plus create-deferred-notice) into
+`plugins/sheet` (`@dockflow/plugin-sheet`) importing
+`@dockflow/lib/...` directly, with is-control-character moved
+into `packages/lib` outright and the remaining form-errors
+helpers moved there behind shims; the Sheet panel/hook stay client
+glue for now (session, Univer mount and the 175-procedure sheet
+tRPC namespace), importing the plugin sections/functions, and the
+server sheet procedures import the plugin functions. Issue
 #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

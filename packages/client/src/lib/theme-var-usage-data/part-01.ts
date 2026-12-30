@@ -324,7 +324,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--background': [
     {
       area: 'client',
-      count: 16,
+      count: 15,
     },
     {
       area: 'index.css',

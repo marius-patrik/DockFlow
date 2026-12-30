@@ -1,4 +1,4 @@
-import { columnLetters, type SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { type CellValue, SheetCalculator } from './sheet-calc';
 import { FormulaParser } from './sheet-formula-parser';
 

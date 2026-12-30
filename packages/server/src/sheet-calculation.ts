@@ -4,7 +4,7 @@ import {
   defaultCalculation,
   type SheetCalculation,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { directPrecedents } from './sheet-audit';
 import { type CellValue, SheetCalculator } from './sheet-calc';
 import { FormulaError } from './sheet-formula-parser';

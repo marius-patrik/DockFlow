@@ -123,7 +123,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/components/kicad/', surfaces: ['pcb'] },
   { prefix: 'packages/client/src/components/illustrator/', surfaces: ['vector'] },
   { prefix: 'packages/client/src/components/image/', surfaces: ['image'] },
-  { prefix: 'packages/client/src/components/sheet/', surfaces: ['sheet'] },
+  { prefix: 'plugins/sheet/components/sheet/', surfaces: ['sheet'] },
   { prefix: 'packages/client/src/components/slide/', surfaces: ['slide'] },
   { prefix: 'packages/client/src/components/database/', surfaces: ['database'] },
   { prefix: 'packages/client/src/components/browser/', surfaces: ['browser'] },

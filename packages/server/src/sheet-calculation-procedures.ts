@@ -1,4 +1,7 @@
-import { sheetCalculationSchema, sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import {
+  sheetCalculationSchema,
+  sheetWorkbookSchema,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 import {

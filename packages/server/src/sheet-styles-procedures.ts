@@ -1,4 +1,4 @@
-import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import {
   applyCellStyle,
   applyTableStyle,
@@ -10,7 +10,7 @@ import {
   tableStyleCatalogue,
   upsertCellStyle,
   upsertTableStyle,
-} from '@dockflow/client/lib/sheet-styles';
+} from '@dockflow/plugin-sheet/functions/sheet-styles';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 import { sheetFormatPatchSchema } from './sheet-format-procedures';
