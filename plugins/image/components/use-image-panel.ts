@@ -2,34 +2,18 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-points';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from 'react';
-import { imageChecker } from '../functions/image-workspace';
-import { getImageHost } from './image-host/get-image-host';
-
-import { useSession } from '@dockflow/lib/auth-client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   canvasGridDash,
   canvasGridSegments,
   canvasPixelGridSegments,
   resolveCanvasGridSettings,
 } from '../functions/image-canvas';
+import { imageChecker } from '../functions/image-workspace';
+import { getImageHost } from './image-host/get-image-host';
 
-import {
-  download,
-  hexToRgb,
-  renderWebGpu,
-} from './image-panel-webgpu';
+import { download, hexToRgb, renderWebGpu } from './image-panel-webgpu';
 export function useImagePanel() {
   const trpc = getImageHost().useTrpc();
   const client = getImageHost().useClient();

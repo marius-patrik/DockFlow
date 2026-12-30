@@ -1,14 +1,4 @@
-import {
-  Minus,
-  Plus,
-} from 'lucide-react';
-import {
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
+import type { ImagePanelState } from '@dockflow/plugin-image/components/use-image-panel';
 import {
   canvasAbsoluteZoom,
   canvasFitScale,
@@ -24,7 +14,10 @@ import {
   resolveNavigatorBoxColour,
 } from '@dockflow/plugin-image/functions/image-canvas';
 import { imageShowTooltips } from '@dockflow/plugin-image/functions/image-workspace';
-import type { ImagePanelState } from '@dockflow/plugin-image/components/use-image-panel';
+import { Minus, Plus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 /**
  * Navigator (§2 canvas surfaces): server composite thumbnail with the
  * visible-region view box. Dragging the box (or clicking the

@@ -1,25 +1,12 @@
 // biome-ignore-all lint/style/useNamingConvention: env var names are the fixture
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { execFile } from 'node:child_process';
-import {
-  mkdtemp,
-  readFile,
-  rm,
-  writeFile,
-} from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
-import {
-  createDocument,
-  exportImage,
-  importImage,
-} from '../../../packages/server/src/image-core';
+import { createDocument, exportImage, importImage } from '../../../packages/server/src/image-core';
 import {
   decodeExternalImage,
   decoderBin,
@@ -50,10 +37,8 @@ import {
   rec709ToLinear,
   srgbToLinear,
 } from '../../../packages/server/src/image-hdr';
-import {
-  decodeImportSource,
-  placeIntoDocument,
-} from '../../../packages/server/src/image-import';
+import { decodeImportSource, placeIntoDocument } from '../../../packages/server/src/image-import';
+
 const run = promisify(execFile);
 const has = async (bin: string) =>
   run(bin, ['-version'])

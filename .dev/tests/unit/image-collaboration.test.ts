@@ -1,13 +1,8 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   acquireLock,
   activePresence,
   addComment,
-  addGuestComment,
   addShareLink,
   addVersionEntry,
   commentSummary,
@@ -19,7 +14,6 @@ import {
   extractMentions,
   flushOfflineQueue,
   fontSyncStatus,
-  guestCommentLink,
   inviteExpired,
   licenseStockAsset,
   lockStatus,
@@ -30,8 +24,6 @@ import {
   queueOfflineOp,
   redeemableLink,
   releaseLock,
-  remotePresence,
-  replyAsGuest,
   replyToComment,
   responsiveStatus,
   rolePermissions,
@@ -45,6 +37,7 @@ import {
   upsertInvite,
   upsertPresence,
 } from '@dockflow/plugin-image/functions/image-collaboration';
+
 const now = new Date('2026-12-27T12:00:00.000Z');
 const base = () =>
   emptyCollaborationState('doc-1', 'owner-1', 'Owner@Example.com', now.toISOString());

@@ -31,13 +31,7 @@
  * format in `decoderFidelity` — never silently dropped.
  */
 import { execFile } from 'node:child_process';
-import {
-  mkdtemp,
-  readdir,
-  readFile,
-  rm,
-  writeFile,
-} from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -67,14 +61,9 @@ import {
   parseJpeg2000Container,
   recognisedIccSpace,
 } from './image-jpeg2000-boxes';
-import {
-  hlgToLinear,
-  pqToLinear,
-} from './image-legacy-shared';
-import {
-  resolveTool,
-  type ToolPathEnv,
-} from './tool-path';
+import { hlgToLinear, pqToLinear } from './image-legacy-shared';
+import { resolveTool, type ToolPathEnv } from './tool-path';
+
 const run = promisify(execFile);
 
 export type ExternalDecoderFormat = 'heic' | 'jxl' | 'jp2' | 'exr' | 'raw';

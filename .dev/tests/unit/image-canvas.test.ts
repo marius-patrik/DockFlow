@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   birdsEyeCanvasZoom,
   canvasAbsoluteZoom,
@@ -46,6 +42,7 @@ import {
   toggleCanvasExtra,
   trimAlphaBounds,
 } from '@dockflow/plugin-image/functions/image-canvas';
+
 describe('image canvas surfaces (§2, PLAN 94)', () => {
   test('zoom clamps to 0.1%–12800% and steps through Photoshop stops', () => {
     expect(clampCanvasZoom(0)).toBe(0.001);

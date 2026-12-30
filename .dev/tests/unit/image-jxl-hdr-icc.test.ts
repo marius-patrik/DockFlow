@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { deflateSync } from 'node:zlib';
-import { buildIccProfile, embedPngIcc } from '../../../packages/client/src/lib/image-colour';
 import {
   embedJxlIcc,
   encodeJxlFromPng,
@@ -13,6 +12,7 @@ import {
   pngHdrTransfer,
   stripJxlIcc,
 } from '../../../packages/server/src/image-jxl';
+import { buildIccProfile, embedPngIcc } from '../../../plugins/image/functions/image-colour';
 
 const run = promisify(execFile);
 

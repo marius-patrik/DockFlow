@@ -30,13 +30,9 @@ import {
   imageZoomFactor,
   resolveImageCanvasColour,
 } from '../functions/image-workspace';
-import {
-  fileToBase64,
-  hexToRgb,
-} from './image-panel-webgpu';
-import type { ImagePanelState } from './use-image-panel';
-} from '../functions/image-workspace';
 import { ImagePanelNavigator } from './ImagePanelNavigator';
+import { fileToBase64, hexToRgb } from './image-panel-webgpu';
+import type { ImagePanelState } from './use-image-panel';
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
   const { t } = useTranslation();
   const [showNavigator, setShowNavigator] = useState(false);
@@ -51,8 +47,6 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
     setBgColor,
     view,
     setView,
-    showGrid,
-    setShowGrid,
     editTarget,
     gradientStyle,
     feather,
