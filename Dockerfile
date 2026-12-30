@@ -66,6 +66,10 @@ COPY package.json bun.lock bunfig.toml ./
 COPY packages/client/package.json packages/client/package.json
 COPY packages/server/package.json packages/server/package.json
 COPY packages/lib/package.json packages/lib/package.json
+COPY plugins/diagram/package.json plugins/diagram/package.json
+COPY plugins/document/package.json plugins/document/package.json
+COPY plugins/layout/package.json plugins/layout/package.json
+COPY plugins/sheet/package.json plugins/sheet/package.json
 # The root prepare script runs this file; the install layer has no
 # .git, so it no-ops here (git hooks are a clone-only concern) while
 # trusted dependency install scripts still run.
