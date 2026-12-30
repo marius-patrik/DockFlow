@@ -202,7 +202,10 @@ export function DeclarativeShell(props: DeclarativeShellProps) {
             <div
               key={layoutNodeId(child, childPath)}
               className={`relative min-h-0 min-w-0 ${
-                node.container === 'overlay' ? 'pointer-events-none' : ''
+                node.container === 'overlay' ||
+                ('container' in child && child.container === 'overlay')
+                  ? 'pointer-events-none'
+                  : ''
               }`}
               style={{ gridArea: 'layout-stack' }}
             >
