@@ -1,27 +1,24 @@
-import { applyReplacement } from '@dockflow/plugin-explorer/functions/workspace-search/apply-replacement';
-import { groupSearchResults } from '@dockflow/plugin-explorer/functions/workspace-search/group-search-results';
-import { highlightSegments } from '@dockflow/plugin-explorer/functions/workspace-search/highlight-segments';
-import type {
-  SearchMatchResult,
-  WorkspaceSearchOptions,
-} from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { writeClipboardText } from '@dockflow/lib/clipboard';
+import { Copy } from '@dockflow/lib/components/AnimatedIcon';
+import { PanelError } from '@dockflow/lib/components/PanelStates';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { ctxAttrs, useContextActions } from '@dockflow/lib/context-target';
+import { nextRenderCount, RENDER_CHUNK } from '@dockflow/lib/perf/next-render-count';
+import { useSetting } from '@dockflow/lib/settings';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
-import { Copy } from '@/components/AnimatedIcon';
-import { PanelError } from '@/components/PanelStates';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useSession } from '@/lib/auth-client';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { writeClipboardText } from '@/lib/clipboard';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { FileTypeIcon } from '@/lib/file-icons';
-import { requestLineReveal } from '@/lib/outline';
-import { nextRenderCount, RENDER_CHUNK } from '@/lib/perf/next-render-count';
-import { useSetting } from '@/lib/settings';
-import { useTRPC } from '@/lib/trpc';
-import { useActiveFilePath, useAppStore } from '@/store/app-store';
+import { applyReplacement } from '../functions/workspace-search/apply-replacement';
+import { groupSearchResults } from '../functions/workspace-search/group-search-results';
+import { highlightSegments } from '../functions/workspace-search/highlight-segments';
+import type {
+  SearchMatchResult,
+  WorkspaceSearchOptions,
+} from '../functions/workspace-search/search-options';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
+import { FileTypeIcon } from './file-icons';
 
 export type DensityVariant = 'compact' | 'comfortable';
 
@@ -66,10 +63,10 @@ export function WorkspaceSearchResults({
       }
     | undefined;
 }) {
-  const trpc = useTRPC();
-  const { data: session } = useSession();
-  const openFile = useAppStore((state) => state.openFile);
-  const selectedFile = useActiveFilePath();
+  const trpc = getExplorerHost().useExplorerApi();
+  const { data: session } = getExplorerHost().useSession();
+  const openFile = getExplorerHost().useOpenFile();
+  const selectedFile = getExplorerHost().useActiveFilePath();
   const compact = density === 'compact';
   const maxResultsSetting = useSetting<number>('search.maxResults');
   const maxResults =
@@ -130,7 +127,8 @@ export function WorkspaceSearchResults({
         label: line ? `Open at line ${line}` : 'Open',
         onSelect: () => {
           openFile(path);
-          if (line) requestLineReveal(path, line, { query, options: options ?? {} });
+          if (line)
+            getExplorerHost().requestLineReveal(path, line, { query, options: options ?? {} });
         },
       },
       {
@@ -158,7 +156,7 @@ export function WorkspaceSearchResults({
 
   const open = (path: string, line: number | null) => {
     openFile(path);
-    if (line) requestLineReveal(path, line, { query, options: options ?? {} });
+    if (line) getExplorerHost().requestLineReveal(path, line, { query, options: options ?? {} });
   };
 
   const renderPreview = (result: SearchMatchResult) => {

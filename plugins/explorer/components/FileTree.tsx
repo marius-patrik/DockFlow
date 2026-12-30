@@ -1,29 +1,40 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  getFileClipboard,
+  setFileClipboard,
+  useFileClipboard,
+  writeClipboardText,
+} from '@dockflow/lib/clipboard';
+import { ChevronRight, FolderPlus, SquarePen } from '@dockflow/lib/components/AnimatedIcon';
+import { AppSearchInput } from '@dockflow/lib/components/AppSearchInput';
+import { ChunkedRows } from '@dockflow/lib/components/ChunkedRows';
+import { isUnauthorized, PanelError, SignInRequired } from '@dockflow/lib/components/PanelStates';
+import { TeachEmptyState } from '@dockflow/lib/components/panel-states/TeachEmptyState';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { ctxAttrs, useContextActions } from '@dockflow/lib/context-target';
+import { isBinaryFileName } from '@dockflow/lib/is-binary-file-name';
+import { createIntentPrefetch } from '@dockflow/lib/perf/create-intent-prefetch';
+import {
+  confirmDestructiveEnabled,
+  updateSettingsValues,
+  useSetting,
+} from '@dockflow/lib/settings';
+import { suggestFileName, suggestFolderName } from '@dockflow/lib/smart-defaults/suggest-file-name';
+import type { ToolbarAction } from '@dockflow/lib/toolbar';
+import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
+import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 import {
   isExcludedPath,
   parseFilesExclude,
 } from '@dockflow/lib/workbench-options/match-files-exclude';
 import { resolveWorkbenchOptions } from '@dockflow/lib/workbench-options/resolve-workbench-options';
-import { canDropFileEntry } from '@dockflow/plugin-explorer/functions/file-tree/can-drop-file-entry';
-import { explorerActionGroup } from '@dockflow/plugin-explorer/functions/file-tree/explorer-action-group';
-import { fileHoverPreviewLines } from '@dockflow/plugin-explorer/functions/file-tree/file-hover-preview';
-import { parseFileFavourites } from '@dockflow/plugin-explorer/functions/file-tree/parse-file-favourites';
-import { parseFileTags } from '@dockflow/plugin-explorer/functions/file-tree/parse-file-tags';
-import { resolveInlineEdit } from '@dockflow/plugin-explorer/functions/file-tree/resolve-inline-edit';
-import { setFileTags } from '@dockflow/plugin-explorer/functions/file-tree/set-file-tags';
-import { toggleFileFavourite } from '@dockflow/plugin-explorer/functions/file-tree/toggle-file-favourite';
-import { toggleFileSelection } from '@dockflow/plugin-explorer/functions/file-tree/toggle-file-selection';
-import { validateFileEntryName } from '@dockflow/plugin-explorer/functions/file-tree/validate-file-entry-name';
-import { incrementalName } from '@dockflow/plugin-preferences/functions/incremental-name';
-import { keyboardNavMatch } from '@dockflow/plugin-preferences/functions/keyboard-nav-match';
-import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
-import { parseFileNestingPatterns } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
-import { resolveIncrementalNaming } from '@dockflow/plugin-preferences/functions/resolve-incremental-naming';
-import { resolveListKeyboardNavigation } from '@dockflow/plugin-preferences/functions/resolve-list-keyboard-navigation';
-import { resolveTreeExpandMode } from '@dockflow/plugin-preferences/functions/resolve-tree-expand-mode';
-import {
-  resolveExplorerSortOrder,
-  sortExplorerEntries,
-} from '@dockflow/plugin-preferences/functions/sort-explorer-entries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
@@ -42,41 +53,18 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, FolderPlus, SquarePen } from '@/components/AnimatedIcon';
-import { AppSearchInput } from '@/components/AppSearchInput';
-import { setFileTreeActions } from '@/components/FileTreeShared';
-import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
-import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { type DensityVariant, WorkspaceSearchResults } from '@/components/WorkspaceSearch';
-import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  getFileClipboard,
-  setFileClipboard,
-  useFileClipboard,
-  writeClipboardText,
-} from '@/lib/clipboard';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { FileTypeIcon } from '@/lib/file-icons';
-import { isBinaryFileName } from '@/lib/is-binary-file-name';
-import { isMusicAudioPath } from '@/lib/music-shell';
-import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
-import { confirmDestructiveEnabled, updateSettingsValues, useSetting } from '@/lib/settings';
-import { suggestFileName, suggestFolderName } from '@/lib/smart-defaults/suggest-file-name';
-import type { ToolbarAction } from '@/lib/toolbar';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
-import { useTRPC } from '@/lib/trpc';
-import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
-import { useActiveFilePath, useAppStore } from '@/store/app-store';
-import { ChunkedRows } from './ChunkedRows';
+import { canDropFileEntry } from '../functions/file-tree/can-drop-file-entry';
+import { explorerActionGroup } from '../functions/file-tree/explorer-action-group';
+import { fileHoverPreviewLines } from '../functions/file-tree/file-hover-preview';
+import { parseFileFavourites } from '../functions/file-tree/parse-file-favourites';
+import { parseFileTags } from '../functions/file-tree/parse-file-tags';
+import { resolveInlineEdit } from '../functions/file-tree/resolve-inline-edit';
+import { setFileTags } from '../functions/file-tree/set-file-tags';
+import { toggleFileFavourite } from '../functions/file-tree/toggle-file-favourite';
+import { toggleFileSelection } from '../functions/file-tree/toggle-file-selection';
+import { validateFileEntryName } from '../functions/file-tree/validate-file-entry-name';
+import type { NestedEntry } from './explorer-host/explorer-host-types';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
 import { FileTreeDialog } from './FileTreeDialog';
 import { useFileTreeMutations } from './FileTreeMutations';
 import { DirectoryNode, NestedFileNode } from './FileTreeNodes';
@@ -87,10 +75,13 @@ import {
   groupNestedEntries,
   joinPath,
   parentOf,
+  setFileTreeActions,
   type TreeDragAndDrop,
   treeGuideStyle,
 } from './FileTreeShared';
 import { FileTreeViews } from './FileTreeViews';
+import { FileTypeIcon } from './file-icons';
+import { type DensityVariant, WorkspaceSearchResults } from './WorkspaceSearch';
 
 export { getFileTreeActions } from './FileTreeShared';
 
@@ -111,14 +102,14 @@ export function FileTree({
 }) {
   const compact = compactProp ?? density === 'compact';
   const { t, i18n } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getExplorerHost().useExplorerApi();
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
-  const openFile = useAppStore((state) => state.openFile);
-  const selectedFile = useActiveFilePath();
+  const { data: session } = getExplorerHost().useSession();
+  const openFile = getExplorerHost().useOpenFile();
+  const selectedFile = getExplorerHost().useActiveFilePath();
   // One-shot tab-menu reveal: expands/scrolls even with autoReveal
   // off, and wins over autoReveal until another editor activates.
-  const explorerRevealRequest = useAppStore((state) => state.explorerRevealRequest);
+  const explorerRevealRequest = getExplorerHost().useExplorerRevealRequest();
   const revealPath = explorerRevealRequest?.path ?? null;
   const revealNonce = explorerRevealRequest?.nonce;
   const treeRef = useRef<HTMLElement>(null);
@@ -145,7 +136,9 @@ export function FileTree({
   const [inlineEdit, setInlineEdit] = useState<InlineEdit | null>(null);
   const [inlineError, setInlineError] = useState<string | null>(null);
   const fileClipboard = useFileClipboard();
-  const sortOrder = resolveExplorerSortOrder(useSetting('explorer.sortOrder'));
+  const sortOrder = getExplorerHost().preferences.resolveExplorerSortOrder(
+    useSetting('explorer.sortOrder'),
+  );
   const confirmDelete = useSetting<boolean>('explorer.confirmDelete') !== false;
   const autoReveal = useSetting<boolean>('explorer.autoReveal') !== false;
   const autoRevealPath = revealPath ?? (autoReveal ? selectedFile : null);
@@ -170,10 +163,14 @@ export function FileTree({
     updateSettingsValues({
       'explorer.favourites': JSON.stringify(toggleFileFavourite(favourites, path)),
     });
-  const treeExpandMode = resolveTreeExpandMode(useSetting('workbench.treeExpandMode'));
+  const treeExpandMode = getExplorerHost().preferences.resolveTreeExpandMode(
+    useSetting('workbench.treeExpandMode'),
+  );
   const listHorizontalScrolling = useSetting<boolean>('workbench.listHorizontalScrolling') === true;
-  const incrementalNaming = resolveIncrementalNaming(useSetting('explorer.incrementalNaming'));
-  const listKeyboardNavigation = resolveListKeyboardNavigation(
+  const incrementalNaming = getExplorerHost().preferences.resolveIncrementalNaming(
+    useSetting('explorer.incrementalNaming'),
+  );
+  const listKeyboardNavigation = getExplorerHost().preferences.resolveListKeyboardNavigation(
     useSetting('workbench.listKeyboardNavigation'),
   );
   const navBuffer = useRef<{ text: string; timer: ReturnType<typeof setTimeout> | null }>({
@@ -183,7 +180,7 @@ export function FileTree({
   const fileNestingEnabled = useSetting<boolean>('explorer.fileNesting.enabled') === true;
   const nestingPatternSetting = useSetting('explorer.fileNesting.patterns');
   const nestingPatterns = fileNestingEnabled
-    ? parseFileNestingPatterns(nestingPatternSetting)
+    ? getExplorerHost().preferences.parseFileNestingPatterns(nestingPatternSetting)
     : null;
   const [dragPath, setDragPath] = useState<string | null>(null);
   const [dropTargetPath, setDropTargetPath] = useState<string | null>(null);
@@ -346,7 +343,7 @@ export function FileTree({
         incrementalNaming === 'disabled'
           ? ''
           : incrementalNaming === 'simple'
-            ? incrementalName(kind)
+            ? getExplorerHost().preferences.incrementalName(kind)
             : kind === 'file'
               ? suggestFileName({ activeFileName })
               : suggestFolderName();
@@ -359,7 +356,7 @@ export function FileTree({
           .then((data) => {
             const suggestion =
               incrementalNaming === 'simple'
-                ? incrementalName(kind, data.entries)
+                ? getExplorerHost().preferences.incrementalName(kind, data.entries)
                 : kind === 'file'
                   ? suggestFileName({ siblings: data.entries, activeFileName })
                   : suggestFolderName(data.entries);
@@ -412,7 +409,7 @@ export function FileTree({
     const kind = state.kind === 'create-file' ? 'file' : 'folder';
     const generic =
       incrementalNaming === 'simple'
-        ? incrementalName(kind)
+        ? getExplorerHost().preferences.incrementalName(kind)
         : kind === 'file'
           ? suggestFileName({ activeFileName })
           : suggestFolderName();
@@ -424,7 +421,7 @@ export function FileTree({
         if (dialogToken.current !== token) return;
         const suggestion =
           incrementalNaming === 'simple'
-            ? incrementalName(kind, data.entries)
+            ? getExplorerHost().preferences.incrementalName(kind, data.entries)
             : kind === 'file'
               ? suggestFileName({ siblings: data.entries, activeFileName })
               : suggestFolderName(data.entries);
@@ -527,7 +524,7 @@ export function FileTree({
       ...(entry.type === 'file'
         ? [{ id: 'file.open', label: 'Open', onSelect: () => openFile(entry.path) }]
         : []),
-      ...(entry.type === 'directory' || isMusicAudioPath(entry.path)
+      ...(entry.type === 'directory' || getExplorerHost().isMusicAudioPath(entry.path)
         ? [
             {
               id: 'file.open-in-music',
@@ -953,7 +950,7 @@ export function FileTree({
           return;
         }
         const rows = [...container.querySelectorAll<HTMLElement>('[data-explorer-path]')];
-        const index = keyboardNavMatch(
+        const index = getExplorerHost().preferences.keyboardNavMatch(
           buffer,
           rows.map((row) => row.dataset.explorerName ?? ''),
         );
@@ -1092,7 +1089,7 @@ export function FileTree({
                 {inlineEditor?.createParentPath === '' ? inlineEditor.node : null}
                 <ChunkedRows
                   rows={groupNestedEntries(
-                    sortExplorerEntries(
+                    getExplorerHost().preferences.sortExplorerEntries(
                       visibleEntries(root.data.entries),
                       sortOrder,
                       i18n.language,

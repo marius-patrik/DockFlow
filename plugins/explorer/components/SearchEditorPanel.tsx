@@ -1,29 +1,32 @@
-import { normalizeSearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/normalize-search-editor-spec';
-import type { SearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-spec';
-import { searchEditorTitle } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-title';
-import type { WorkspaceSearchOptions } from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { Search } from '@dockflow/lib/components/AnimatedIcon';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { SignInRequired } from '@dockflow/lib/components/PanelStates';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import { useSetting } from '@dockflow/lib/settings';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search } from '@/components/AnimatedIcon';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
-import { SignInRequired } from '@/components/PanelStates';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { useSetting } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import { normalizeSearchEditorSpec } from '../functions/workspace-search/normalize-search-editor-spec';
+import type { SearchEditorSpec } from '../functions/workspace-search/search-editor-spec';
+import { searchEditorTitle } from '../functions/workspace-search/search-editor-title';
+import type { WorkspaceSearchOptions } from '../functions/workspace-search/search-options';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
+import { WorkspaceSearchResults } from './WorkspaceSearch';
 
 interface SearchEditorPanelProps {
   api?: {
@@ -85,8 +88,8 @@ function Toggle({
  */
 export function SearchEditorPanel(props: SearchEditorPanelProps) {
   const { t } = useTranslation();
-  const trpc = useTRPC();
-  const { data: session } = useSession();
+  const trpc = getExplorerHost().useExplorerApi();
+  const { data: session } = getExplorerHost().useSession();
   const panelId = props.api?.id ?? 'search:default';
   const [spec, setSpec] = useState<SearchEditorSpec>(() =>
     loadStoredSpec(panelId, props.params?.spec),

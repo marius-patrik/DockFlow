@@ -41,8 +41,8 @@ describe('reserved space (CLS, UX §10)', () => {
     expect(rows.imports).toContain('@/lib/perf/virtual-window:virtualWindow');
     expect(rows.calls).toContain('virtualWindow');
     for (const file of [
-      'packages/client/src/components/FileTreeNodes.tsx',
-      'packages/client/src/components/FileTree.tsx',
+      'plugins/explorer/components/FileTreeNodes.tsx',
+      'plugins/explorer/components/FileTree.tsx',
     ]) {
       const tree = structure(file);
       expect(tree.imports.some((entry) => entry.endsWith(':ChunkedRows'))).toBe(true);

@@ -6,19 +6,19 @@
  * via ctxAttrs, so both views share one menu.
  */
 
-import { formatPreviewSize } from '@dockflow/plugin-explorer/functions/file-tree/format-preview-size';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { ctxAttrs } from '@dockflow/lib/context-target';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ctxAttrs } from '@/lib/context-target';
-import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
-import { useTRPC } from '@/lib/trpc';
+import { formatPreviewSize } from '../functions/file-tree/format-preview-size';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
 import type { FileEntry } from './FileTreeShared';
+import { FileTypeIcon, FolderTypeIcon } from './file-icons';
 
 export interface FileTreeViewsProps {
   mode: 'gallery' | 'columns';
@@ -30,7 +30,7 @@ export interface FileTreeViewsProps {
 }
 
 function useEntries(path: string, showHidden: boolean) {
-  const trpc = useTRPC();
+  const trpc = getExplorerHost().useExplorerApi();
   const query = useQuery(trpc.files.list.queryOptions(path ? { path } : {}));
   const entries = (query.data?.entries ?? []).filter(
     (entry) => showHidden || !entry.name.startsWith('.'),

@@ -1,4 +1,5 @@
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import {
   parseGithubRemote,
   pullRequestPrefill,
@@ -14,7 +15,6 @@ import { InlineAiAssist } from '@/components/InlineAiAssist';
 import { PanelEmpty } from '@/components/PanelStates';
 import { useSession } from '@/lib/auth-client';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
-import { FileTypeIcon } from '@/lib/file-icons';
 import { openPanel } from '@/lib/layout';
 import type { PanelId } from '@/lib/layout/panel-ids';
 import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';

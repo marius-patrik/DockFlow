@@ -1,35 +1,36 @@
-import { ChunkedRows } from '@/components/ChunkedRows';
-import { Button } from '@/components/ui/button';
+import { ChunkedRows } from '@dockflow/lib/components/ChunkedRows';
+import { Button } from '@dockflow/lib/components/ui/button';
+import type {
+  ExplorerSortOrder,
+  FileNestingPattern,
+  NestedEntry,
+  TreeExpandMode,
+} from './explorer-host/explorer-host-types';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
 
 /**
  * File-tree row nodes: directory (collapsible, compact-folder chains) and nested-file rows. Split from FileTree.tsx.
  */
 
-import { isExcludedPath } from '@dockflow/lib/workbench-options/match-files-exclude';
-import { fileHoverPreviewLines } from '@dockflow/plugin-explorer/functions/file-tree/file-hover-preview';
-import { compactFolderChild } from '@dockflow/plugin-preferences/functions/compact-folder-chain';
-import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
-import type { FileNestingPattern } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
-import type { TreeExpandMode } from '@dockflow/plugin-preferences/functions/resolve-tree-expand-mode';
+import { ChevronRight } from '@dockflow/lib/components/AnimatedIcon';
+import { Tip } from '@dockflow/lib/components/Tip';
 import {
-  type resolveExplorerSortOrder,
-  sortExplorerEntries,
-} from '@dockflow/plugin-preferences/functions/sort-explorer-entries';
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@dockflow/lib/components/ui/collapsible';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { ctxAttrs } from '@dockflow/lib/context-target';
+import { createIntentPrefetch } from '@dockflow/lib/perf/create-intent-prefetch';
+import { useSetting } from '@dockflow/lib/settings';
+import { hidesExplorerArrows } from '@dockflow/lib/vscode-format/hides-explorer-arrows';
+import { isExcludedPath } from '@dockflow/lib/workbench-options/match-files-exclude';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from '@/components/AnimatedIcon';
-import { Tip } from '@/components/Tip';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ctxAttrs } from '@/lib/context-target';
-import { FolderTypeIcon } from '@/lib/file-icons';
-import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
-import { useSetting } from '@/lib/settings';
-import { useTRPC } from '@/lib/trpc';
-import { hidesExplorerArrows } from '@/lib/vscode-format/hides-explorer-arrows';
+import { fileHoverPreviewLines } from '../functions/file-tree/file-hover-preview';
 import {
   type FileEntry,
   GIT_DECORATION_COLORS,
@@ -38,6 +39,7 @@ import {
   type TreeDragAndDrop,
   treeGuideStyle,
 } from './FileTreeShared';
+import { FolderTypeIcon } from './file-icons';
 
 export function DirectoryNode({
   entry,
@@ -72,7 +74,7 @@ export function DirectoryNode({
     nested?: NestedEntry<FileEntry>[],
   ) => React.ReactNode;
   onFocusEntry: (entry: FileEntry) => void;
-  sortOrder: ReturnType<typeof resolveExplorerSortOrder>;
+  sortOrder: ExplorerSortOrder;
   treeIndent: number;
   treeGuides: 'none' | 'always' | 'onHover';
   autoRevealPath: string | null;
@@ -99,7 +101,7 @@ export function DirectoryNode({
   const hideArrows = hidesExplorerArrows(
     useSetting<unknown>('appearance.vscodeIconThemeDocuments'),
   );
-  const trpc = useTRPC();
+  const trpc = getExplorerHost().useExplorerApi();
   const queryClient = useQueryClient();
   // §10 intent prefetch: dwelling on a folder row warms its listing.
   const intentPrefetch = useRef(createIntentPrefetch()).current;
@@ -126,7 +128,7 @@ export function DirectoryNode({
   // explorer.compactFolders: a lone child folder joins this row's label
   // (a/b/c) and the deepest folder owns the row, its children and drops.
   if (compactFolders && children.data) {
-    const only = compactFolderChild(visibleChildren);
+    const only = getExplorerHost().preferences.compactFolderChild(visibleChildren);
     if (only) {
       return (
         <DirectoryNode
@@ -316,7 +318,11 @@ export function DirectoryNode({
       {createNode}
       <ChunkedRows
         rows={groupNestedEntries(
-          sortExplorerEntries(visibleChildren, sortOrder, i18n.language),
+          getExplorerHost().preferences.sortExplorerEntries(
+            visibleChildren,
+            sortOrder,
+            i18n.language,
+          ),
           nestingPatterns,
         ).map(({ entry: child, nested }) => renderEntry(child, depth + 1, nested))}
       />

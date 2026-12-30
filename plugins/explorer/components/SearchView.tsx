@@ -1,28 +1,25 @@
-import { effectiveCaseSensitive } from '@dockflow/plugin-explorer/functions/workspace-search/effective-case-sensitive';
-import { filterOpenEditors } from '@dockflow/plugin-explorer/functions/workspace-search/filter-open-editors';
-import { nextSearchResultIndex } from '@dockflow/plugin-explorer/functions/workspace-search/next-search-result-index';
-import { resolveSearchSettings } from '@dockflow/plugin-explorer/functions/workspace-search/resolve-search-settings';
-import type { WorkspaceSearchOptions } from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { AppSearchInput } from '@dockflow/lib/components/AppSearchInput';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useSetting } from '@dockflow/lib/settings';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppSearchInput } from '@/components/AppSearchInput';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { toast } from '@/components/ui/toast';
-import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { openSearchEditor } from '@/lib/layout';
-import { useSetting } from '@/lib/settings';
-import { useTRPC } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
+import { effectiveCaseSensitive } from '../functions/workspace-search/effective-case-sensitive';
+import { filterOpenEditors } from '../functions/workspace-search/filter-open-editors';
+import { nextSearchResultIndex } from '../functions/workspace-search/next-search-result-index';
+import { resolveSearchSettings } from '../functions/workspace-search/resolve-search-settings';
+import type { WorkspaceSearchOptions } from '../functions/workspace-search/search-options';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
+import { WorkspaceSearchResults } from './WorkspaceSearch';
 
 const HISTORY_KEY = 'dockflow-search-history-v1';
 
@@ -81,9 +78,9 @@ function Toggle({
  */
 export function SearchView() {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getExplorerHost().useExplorerApi();
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
+  const { data: session } = getExplorerHost().useSession();
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
   const [replacement, setReplacement] = useState('');
@@ -100,7 +97,7 @@ export function SearchView() {
     seedOnFocus: useSetting('search.seedOnFocus'),
   });
   const maxResultsSetting = useSetting<number>('search.maxResults');
-  const openFiles = useAppStore((state) => state.openFiles);
+  const openFiles = getExplorerHost().useOpenFiles();
   const [include, setInclude] = useState('');
   const [exclude, setExclude] = useState(settings.exclude);
   const [useIgnoreFiles, setUseIgnoreFiles] = useState(settings.useIgnoreFiles);
@@ -375,7 +372,7 @@ export function SearchView() {
                 type="button"
                 className="rounded px-1 py-0.5 hover:bg-accent"
                 onClick={() =>
-                  openSearchEditor({
+                  getExplorerHost().openSearchEditor({
                     query,
                     caseSensitive,
                     wholeWord,

@@ -1,4 +1,5 @@
 import { resolveWorkbenchOptions } from '@dockflow/lib/workbench-options/resolve-workbench-options';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import type { IDockviewPanelHeaderProps } from 'dockview-react';
 import { Pin } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -11,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
-import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
 import { panelIconId } from '@/lib/panel-ux/panel-icon-id';

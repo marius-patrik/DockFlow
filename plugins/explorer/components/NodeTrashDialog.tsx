@@ -1,7 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { RotateCcw, Trash2 } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -9,10 +6,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { toast } from '@/components/ui/toast';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { useTRPC } from '@/lib/trpc';
+} from '@dockflow/lib/components/ui/dialog';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { RotateCcw, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
 
 /**
  * Node trash (database.md §11): every file-like kind registered in
@@ -30,7 +30,7 @@ export function NodeTrashDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getExplorerHost().useExplorerApi();
   const queryClient = useQueryClient();
   const trash = useQuery({ ...trpc.nodes.trashList.queryOptions(), enabled: open });
   const invalidate = () => queryClient.invalidateQueries(trpc.nodes.trashList.queryFilter());

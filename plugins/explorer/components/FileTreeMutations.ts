@@ -2,17 +2,15 @@
  * File-tree mutations: create/rename/delete/copy/upload, music import, clipboard + OS paste. Split from FileTree.tsx.
  */
 
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import { blobToDataUrl, getFileClipboard, setFileClipboard } from '@dockflow/lib/clipboard';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { reportBatchOutcome } from '@dockflow/lib/panel-states/report-batch-outcome';
+import { runBatch } from '@dockflow/lib/panel-states/run-batch';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/components/ui/toast';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { blobToDataUrl, getFileClipboard, setFileClipboard } from '@/lib/clipboard';
-import { openPanel } from '@/lib/layout';
-import { requestMusicPlayback } from '@/lib/music-shell';
-import { reportBatchOutcome } from '@/lib/panel-states/report-batch-outcome';
-import { runBatch } from '@/lib/panel-states/run-batch';
-import { useTRPC } from '@/lib/trpc';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
 import { type DialogState, type FileEntry, joinPath } from './FileTreeShared';
 
 export function useFileTreeMutations(deps: {
@@ -21,7 +19,7 @@ export function useFileTreeMutations(deps: {
 }) {
   const { setDialog, openFile } = deps;
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getExplorerHost().useExplorerApi();
   const queryClient = useQueryClient();
   const invalidate = async () => {
     await queryClient.invalidateQueries(trpc.files.list.queryFilter());
@@ -110,8 +108,8 @@ export function useFileTreeMutations(deps: {
       await queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
       toast.add({ type: 'success', title: t('music.shellAddedToLibrary') });
       if (play) {
-        openPanel('music');
-        requestMusicPlayback({ trackIds: result.trackIds, label: entry.name });
+        getExplorerHost().openPanel('music');
+        getExplorerHost().requestMusicPlayback({ trackIds: result.trackIds, label: entry.name });
       }
     } catch (error) {
       toast.add({

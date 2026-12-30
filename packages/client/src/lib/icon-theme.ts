@@ -20,20 +20,15 @@ import { sanitizeSvg } from '@/lib/sanitize-svg';
 import { useSetting } from '@/lib/settings';
 import { ensureIconThemeFonts } from '@/lib/vscode-format/ensure-icon-theme-fonts';
 import { useAppStore } from '@/store/app-store';
-
 export { sanitizeSvg };
-
 export interface CustomIcon {
   id: string;
   name: string;
   svg: string;
 }
-
 export interface IconMapping {
   icon: string;
   color?: string | undefined;
-}
-
 export interface IconTheme {
   uiPack: 'animated' | 'static' | 'codicons';
   filePack: 'brand' | 'generic' | 'seti';
@@ -48,8 +43,6 @@ export interface IconTheme {
   customIcons: CustomIcon[];
   /** VS Code icon-theme variant table to apply (light / highContrast). */
   variant: IconThemeVariant;
-}
-
 export function parseCustomIcons(raw: unknown): CustomIcon[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((entry): CustomIcon[] => {
@@ -64,8 +57,6 @@ export function parseCustomIcons(raw: unknown): CustomIcon[] {
       },
     ];
   });
-}
-
 export function useIconTheme(): IconTheme {
   const uiPack = useSetting<string>('appearance.uiIconPack');
   const filePack = useSetting<string>('appearance.fileIconPack');
@@ -102,8 +93,6 @@ export function useIconTheme(): IconTheme {
     customIcons: parseCustomIcons(customIcons),
     variant: resolveIconThemeVariant({ resolvedMode, increaseContrast }),
   };
-}
-
 /** Colour style for a UI icon under the active colour mode. */
 export function uiIconColorStyle(
   theme: IconTheme,
@@ -113,4 +102,7 @@ export function uiIconColorStyle(
   if (theme.uiColorMode === 'tint') return { color: theme.uiTint };
   if (theme.uiColorMode === 'monochrome') return { filter: 'grayscale(1)' };
   return {};
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell closure enabling explorer components/panel move). Import from
+ * '@dockflow/lib/icon-theme' in new code. */
+export * from '@dockflow/lib/icon-theme';

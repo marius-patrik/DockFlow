@@ -1,20 +1,19 @@
+import { FileText, FolderPlus, FolderTree, RefreshCw } from '@dockflow/lib/components/AnimatedIcon';
+import { fileSearchSuggestions, useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { FilePlus2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileText, FolderPlus, FolderTree, RefreshCw } from '@/components/AnimatedIcon';
-import { FileTree, getFileTreeActions } from '@/components/FileTree';
-import { NodeTrashDialog } from '@/components/node-trash/NodeTrashDialog';
-import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPCClient } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
+import { FileTree, getFileTreeActions } from './FileTree';
+import { NodeTrashDialog } from './NodeTrashDialog';
 
 /** Full Files tab: content is the shared file tree; tools live in the toolbar. */
 export function FileExplorerPanel() {
   const { t } = useTranslation();
-  const client = useTRPCClient();
-  const openFile = useAppStore((state) => state.openFile);
-  const recentFiles = useAppStore((state) => state.recentFiles);
+  const client = getExplorerHost().useExplorerClient();
+  const openFile = getExplorerHost().useOpenFile();
+  const recentFiles = getExplorerHost().useRecentFiles();
   const [trashOpen, setTrashOpen] = useState(false);
 
   useOmnibarContribution('files', {

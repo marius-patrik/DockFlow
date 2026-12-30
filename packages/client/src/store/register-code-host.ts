@@ -1,7 +1,7 @@
 import { registerCodeHost } from '@dockflow/plugin-code/components/code-host/register-code-host';
+import { FileTypeIcon, FolderTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
 import { openFileInEditor, openPanel } from '@/lib/layout';
 import { requestLineReveal } from '@/lib/outline';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';

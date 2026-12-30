@@ -1,4 +1,5 @@
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
+import { BrandIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import type {
   ForgeApi,
   ForgeMutationProcedure,
@@ -10,7 +11,6 @@ import { Markdown } from '@/components/agent/markdown';
 import { PanelEmpty } from '@/components/PanelStates';
 import { useSession } from '@/lib/auth-client';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
-import { BrandIcon } from '@/lib/file-icons';
 import { openPanel } from '@/lib/layout';
 import type { PanelId } from '@/lib/layout/panel-ids';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';

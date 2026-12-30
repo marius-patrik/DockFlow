@@ -1,5 +1,6 @@
 /** Part 1 of 2 — split from ../shell-elements.tsx; entry re-exports all parts. */
 
+import { getFileTreeActions } from '@dockflow/plugin-explorer/components/FileTreeShared';
 import { resolveMenuBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-menu-bar-visibility';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -32,7 +33,6 @@ import {
   Undo,
   X,
 } from '@/components/AnimatedIcon';
-import { getFileTreeActions } from '@/components/FileTree';
 import { GlobalToolbar } from '@/components/GlobalToolbar';
 import { ActivityBarOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';

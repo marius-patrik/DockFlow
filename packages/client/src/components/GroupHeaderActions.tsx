@@ -1,3 +1,4 @@
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
 import { ChevronLeft, ChevronRight, Columns2, List, PictureInPicture2, Rows2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -20,7 +21,6 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { nextTabIndex } from '@/lib/accessibility/next-tab-index';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { FileTypeIcon } from '@/lib/file-icons';
 import {
   closeSecondaryPanel,
   closeSecondarySidebar,

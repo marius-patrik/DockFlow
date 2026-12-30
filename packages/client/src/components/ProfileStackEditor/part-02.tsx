@@ -1,4 +1,6 @@
 /** Part 2 of 3 — split from ../ProfileStackEditor.tsx; entry re-exports all parts. */
+
+import { BRAND_ICONS, BrandIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { useMutation } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -37,7 +39,6 @@ import { codeProfileFromProfile } from '@/lib/code-profile/code-profile-from-pro
 import { parseCodeProfile } from '@/lib/code-profile/parse-code-profile';
 import { profileFromCodeProfile } from '@/lib/code-profile/profile-from-code-profile';
 import { serializeCodeProfile } from '@/lib/code-profile/serialize-code-profile';
-import { BRAND_ICONS, BrandIcon } from '@/lib/file-icons';
 import { buildIconPack } from '@/lib/icon-pack/build-icon-pack';
 import { mergeIconPack } from '@/lib/icon-pack/merge-icon-pack';
 import { parseIconPack } from '@/lib/icon-pack/parse-icon-pack';

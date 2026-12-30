@@ -1,11 +1,9 @@
 /**
  * Shared file-tree types and helpers (entries, dialog state, drag-and-drop wiring, nesting). Split from FileTree.tsx.
  */
-import {
-  type NestedEntry,
-  nestFileEntries,
-} from '@dockflow/plugin-preferences/functions/nest-file-entries';
-import type { FileNestingPattern } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
+
+import type { FileNestingPattern, NestedEntry } from './explorer-host/explorer-host-types';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
 
 /** Git decoration letter → dedicated theme var (§29 batch 3). */
 export const GIT_DECORATION_COLORS: Record<string, string> = {
@@ -101,7 +99,7 @@ export function groupNestedEntries(
   nestingPatterns: readonly FileNestingPattern[] | null,
 ): NestedEntry<FileEntry>[] {
   return nestingPatterns
-    ? nestFileEntries(entries, nestingPatterns)
+    ? getExplorerHost().preferences.nestFileEntries(entries, nestingPatterns)
     : entries.map((entry) => ({ entry, nested: [] }));
 }
 

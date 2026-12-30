@@ -1,4 +1,5 @@
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleHelp, Database, History, MessageSquare } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';

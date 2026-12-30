@@ -263,8 +263,15 @@
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/explorer": {
-      "entry": ["functions/**/*.ts"],
-      "project": ["functions/**/*.ts"]
+      "entry": [
+        "components/FileExplorerPanel.tsx",
+        "components/SearchEditorPanel.tsx",
+        "components/FileTree.tsx",
+        "components/SearchView.tsx",
+        "components/file-icons.tsx",
+        "functions/**/*.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

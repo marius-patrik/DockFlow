@@ -606,6 +606,26 @@
     "./use-mobile": {
       "types": "./src/use-mobile.ts",
       "default": "./src/use-mobile.ts"
+    },
+    "./sanitize-svg": {
+      "types": "./src/sanitize-svg.ts",
+      "default": "./src/sanitize-svg.ts"
+    },
+    "./icon-theme": {
+      "types": "./src/icon-theme.ts",
+      "default": "./src/icon-theme.ts"
+    },
+    "./is-binary-file-name": {
+      "types": "./src/is-binary-file-name.ts",
+      "default": "./src/is-binary-file-name.ts"
+    },
+    "./icon-pack/*": {
+      "types": "./src/icon-pack/*.ts",
+      "default": "./src/icon-pack/*.ts"
+    },
+    "./vscode-format/*": {
+      "types": "./src/vscode-format/*.ts",
+      "default": "./src/vscode-format/*.ts"
     }
   },
   "files": [

@@ -433,6 +433,24 @@ SearchEditorPanel files and lib/file-icons stay in client
 importing the plugin functions, and server imports the
 workspace-search functions. Client explorer inventory
 40 → 12.
+Explorer components/panel tranche (2026-12-30) moved the
+FileExplorerPanel and SearchEditorPanel files, the explorer
+components (FileTree cluster, SearchView, WorkspaceSearch,
+NodeTrashDialog) and lib/file-icons (12 files) into
+`plugins/explorer` importing `@dockflow/lib/...` directly,
+with the shell closure (ChunkedRows, CustomSvgIcon,
+ui/collapsible, sanitize-svg, icon-theme, icon-pack subset,
+vscode-format icon-theme subset, perf intent-prefetch/render
+chunk, panel-states batch, is-binary-file-name, color
+mix-colors) moved into `packages/lib` outright; session, the
+typed files/git/music/nodes tRPC surface, layout openers,
+editor line-reveal, music-shell playback, the app-store
+slice, plugin-preferences' explorer helpers and
+plugin-forge's monacoLanguageForPath reach the surfaces
+through a typed explorer-host registry the client registers
+before they load (panel loaders and prefetch, sidebar shell
+surface). Client explorer inventory 12 → 0: explorer is
+fully extracted.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

@@ -105,7 +105,7 @@ describe('workbench chrome settings contract', () => {
     expect(read('packages/client/src/components/AppFooter.tsx')).toContain(
       'appearance.statusbarVisible',
     );
-    const tree = read('packages/client/src/components/FileTree.tsx');
+    const tree = read('plugins/explorer/components/FileTree.tsx');
     expect(tree).toContain('workbench.treeExpandMode');
     expect(tree).toContain('workbench.listHorizontalScrolling');
     expect(tree).toContain('explorer.incrementalNaming');

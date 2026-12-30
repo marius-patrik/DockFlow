@@ -24,7 +24,6 @@ export function resolveFileIconMapping(
   const prefix = iconVariantPrefix(options?.variant);
   const lookup = (key: string) =>
     (prefix ? mappings[`${prefix}${key}`] : undefined) ?? mappings[key];
-
   const lower = name.toLowerCase();
   const path = options?.path?.replace(/\\/g, '/').toLowerCase();
   if (path) {
@@ -37,15 +36,15 @@ export function resolveFileIconMapping(
   }
   const byName = lookup(lower);
   if (byName) return byName;
-
   const segments = lower.split('.');
   for (let start = 1; start < segments.length; start++) {
     const hit = lookup(segments.slice(start).join('.'));
     if (hit) return hit;
-  }
   if (options?.languageId) {
     const hit = lookup(`language:${options.languageId.toLowerCase()}`);
-    if (hit) return hit;
-  }
   return options?.includeGeneric === false ? undefined : lookup('file');
 }
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell closure enabling explorer components/panel move). Import from
+ * '@dockflow/lib/icon-pack/resolve-file-icon-mapping' in new code. */
+export * from '@dockflow/lib/icon-pack/resolve-file-icon-mapping';

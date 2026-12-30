@@ -90,7 +90,7 @@ describe('workbench behaviour settings contract', () => {
     expect(read('packages/client/src/components/PinnedApps.tsx')).toContain(
       'workbench.activityBarCompact',
     );
-    expect(read('packages/client/src/components/FileTree.tsx')).toContain(
+    expect(read('plugins/explorer/components/FileTree.tsx')).toContain(
       'workbench.listKeyboardNavigation',
     );
     expect(read('packages/client/src/App.tsx')).toContain(

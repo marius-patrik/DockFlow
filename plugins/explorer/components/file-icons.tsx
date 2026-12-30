@@ -1,8 +1,3 @@
-import { monacoLanguageForPath } from '@dockflow/plugin-forge/functions/github-code';
-import { cn } from 'cn';
-import { File, FileCode2, FileImage, FileJson2, FileText, Folder, FolderOpen } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import {
   type SimpleIcon,
   siBiome,
@@ -41,6 +36,20 @@ import { setiColor } from '@/lib/icon-pack/seti-color';
 import { setiSvg } from '@/lib/icon-pack/seti-svg';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { sanitizeSvg, useIconTheme } from '@/lib/icon-theme';
+} from '@dockflow/lib/brand-icons';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { CustomSvgIcon } from '@dockflow/lib/components/CustomSvgIcon';
+import { legibleIconColour } from '@dockflow/lib/icon-pack/legible-icon-colour';
+import { resolveFileIconMapping } from '@dockflow/lib/icon-pack/resolve-file-icon-mapping';
+import { resolveFolderIconMapping } from '@dockflow/lib/icon-pack/resolve-folder-icon-mapping';
+import { setiColor } from '@dockflow/lib/icon-pack/seti-color';
+import { setiSvg } from '@dockflow/lib/icon-pack/seti-svg';
+import { iconSizeTokenClass } from '@dockflow/lib/icon-size-token';
+import { sanitizeSvg, useIconTheme } from '@dockflow/lib/icon-theme';
+import { cn } from 'cn';
+import { File, FileCode2, FileImage, FileJson2, FileText, Folder, FolderOpen } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { getExplorerHost } from './explorer-host/get-explorer-host';
 
 const byExtension: Record<string, SimpleIcon> = {
   ts: siTypescript,
@@ -203,7 +212,7 @@ export function FileTypeIcon({
   const lower = name.toLowerCase();
   const extension = lower.includes('.') ? (lower.split('.').pop() ?? '') : '';
   const mapping = resolveFileIconMapping(theme.fileMappings, name, {
-    languageId: monacoLanguageForPath(name),
+    languageId: getExplorerHost().monacoLanguageForPath(name),
     variant: theme.variant,
     includeGeneric: false,
   });

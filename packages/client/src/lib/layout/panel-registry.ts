@@ -83,7 +83,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'files',
     titleKey: 'files',
     loader: () =>
-      import('@/panels/FileExplorerPanel').then((m) => ({ default: m.FileExplorerPanel })),
+      import('@/store/register-explorer-host')
+        .then(() => import('@dockflow/plugin-explorer/components/FileExplorerPanel'))
+        .then((m) => ({ default: m.FileExplorerPanel })),
     loadingLabel: 'Loading Explorer…',
   },
   git: {
@@ -313,7 +315,9 @@ const DYNAMIC_PANEL_SOURCES = {
   },
   searchEditor: {
     loader: () =>
-      import('@/panels/SearchEditorPanel').then((m) => ({ default: m.SearchEditorPanel })),
+      import('@/store/register-explorer-host')
+        .then(() => import('@dockflow/plugin-explorer/components/SearchEditorPanel'))
+        .then((m) => ({ default: m.SearchEditorPanel })),
     loadingLabel: 'Loading search editor…',
   },
   editorFile: {
@@ -473,7 +477,10 @@ export const dockviewTabComponents = {
 export type { PrefetchStrategy };
 
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
-  files: () => import('@/panels/FileExplorerPanel'),
+  files: () =>
+    import('@/store/register-explorer-host').then(
+      () => import('@dockflow/plugin-explorer/components/FileExplorerPanel'),
+    ),
   settings: () =>
     import('@/store/register-preferences-host').then(
       () => import('@dockflow/plugin-preferences/components/SettingsPanel'),

@@ -1,3 +1,6 @@
+import { FileTree } from '@dockflow/plugin-explorer/components/FileTree';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
+import { SearchView } from '@dockflow/plugin-explorer/components/SearchView';
 import type { GitHubTab } from '@dockflow/plugin-forge/components/GitHubBrowser';
 import {
   type GitDiffSelection,
@@ -30,9 +33,7 @@ import {
   Search,
   X,
 } from '@/components/AnimatedIcon';
-import { FileTree } from '@/components/FileTree';
 import { PanelError } from '@/components/PanelStates';
-import { SearchView } from '@/components/SearchView';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -56,7 +57,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { TestingView } from '@/components/vscode/TestingView';
 import { useSession } from '@/lib/auth-client';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { FileTypeIcon } from '@/lib/file-icons';
 import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
 import { requestLineReveal, scanSymbols } from '@/lib/outline';
@@ -70,6 +70,7 @@ import {
 } from '@/lib/sidebar-section-state/update-sidebar-section-state';
 import { useTRPC } from '@/lib/trpc';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
+import '@/store/register-explorer-host';
 
 // Non-default sidebar views lazy-load on first selection (perf budget:
 // GitHubBrowser pulls the whole Repository component tree).
