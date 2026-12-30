@@ -128,28 +128,13 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   if (labels.length < 2 || labels.some((label) => !LABEL.test(label)) || host.length > 253) {
     throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
   }
-  // IETF special-use TLDs can never host a GHES instance: test/example/
-  // invalid (RFC 6761), local mDNS (RFC 6762), onion (RFC 7686) and alt
-  // (RFC 9476). Refuse rather than hand off sessions/security-log links
-  // (or API calls) to a name that cannot resolve to the connected host.
-  // Private-use naming such as .internal stays allowed for intranet GHES.
-  const tld = labels[labels.length - 1] ?? '';
-  if (RESERVED_TLDS.has(tld)) {
-    throw new Error(`GitHub Enterprise hostname must not use the reserved ".${tld}" domain.`);
-  }
-  // A DNS name whose last label is numeric/hex ("github.123",
-  // "github.0x7f") is not a usable host: WHATWG URL parsers treat an
-  // ends-in-a-number host as an IPv4 literal and reject the whole
-  // URL, so every derived sessions/security-log/API link would be
-  // dead. Refuse it by name instead of emitting an invalid handoff.
-  // All-numeric hosts (canonical dotted quads and their shorthand
-  // forms) are a separate case and are not decided here.
-  const lastLabel = labels[labels.length - 1] ?? '';
-  const numericLabel = /^(?:\d+|0x[0-9a-f]*)$/;
-  if (numericLabel.test(lastLabel) && !labels.every((label) => numericLabel.test(label))) {
+  // github.com (and its API host) serve only the default https port:
+  // a custom port there is not a GHES instance, and deriving GHES
+  // /api/v3 or sessions URLs on it would hand off to a wrong origin.
+  // Refuse rather than silently dropping or honouring the port.
+  if ((host === GITHUB_DOTCOM || host === 'api.github.com') && port) {
     throw new Error(
-      `GitHub Enterprise hostname "${input}" has a numeric top-level domain; ` +
-        'use a DNS hostname (expected e.g. github.example.com).',
+      `${host} does not use a custom port; remove ":${port}" or enter your GitHub Enterprise hostname.`,
     );
   }
   // api.github.com is the API host, not a web host to connect to.

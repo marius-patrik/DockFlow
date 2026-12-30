@@ -66,6 +66,30 @@ describe('normalizeGithubHostname', () => {
   });
 });
 
+describe('dotcom custom port', () => {
+  test('github.com with a non-default port is refused, never GHES', () => {
+    expect(() => normalizeGithubHostname('github.com:8443')).toThrow(/custom port/);
+    expect(() => normalizeGithubHostname('https://github.com:8443/login')).toThrow(/custom port/);
+    expect(() => isEnterpriseHostname('github.com:8443')).toThrow(/custom port/);
+    expect(() => githubSessionsUrl('github.com:8443')).toThrow(/custom port/);
+    expect(() => githubSecurityLogUrl('github.com:8443')).toThrow(/custom port/);
+    expect(() => githubApiBaseUrl('github.com:8443')).toThrow(/custom port/);
+  });
+  test('api.github.com with a non-default port is refused, not silently dropped', () => {
+    expect(() => normalizeGithubHostname('api.github.com:8443')).toThrow(/custom port/);
+    expect(() => githubSessionsUrl('api.github.com:8443')).toThrow(/custom port/);
+  });
+  test('default port and GHES custom ports still work', () => {
+    expect(normalizeGithubHostname('github.com:443')).toBe('github.com');
+    expect(normalizeGithubHostname('api.github.com:443')).toBe('github.com');
+    expect(githubSessionsUrl('github.com:443')).toBe('https://github.com/settings/sessions');
+    expect(normalizeGithubHostname('github.example.com:8443')).toBe('github.example.com:8443');
+    expect(githubSessionsUrl('github.example.com:8443')).toBe(
+      'https://github.example.com:8443/settings/sessions',
+    );
+  });
+});
+
 describe('derived URLs', () => {
   test('dotcom layout', () => {
     expect(isEnterpriseHostname('github.com')).toBe(false);
