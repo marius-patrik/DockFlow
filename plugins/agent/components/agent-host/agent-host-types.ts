@@ -220,7 +220,7 @@ export interface AgentClient {
     };
     messages: {
       append: ClientMutation<
-        { conversationId: number; role: string; parts: unknown[] },
+        { conversationId: number; role: string; parts: unknown[]; clientId?: string },
         AgentOutputs['agent']['messages']['append']
       >;
       replace: ClientMutation<
