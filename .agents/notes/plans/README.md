@@ -40,10 +40,18 @@ directory.
 
 PLAN is canonical for sequencing; this index names each live plan's
 gate and next action. Every other retained plan is a governing
-contract or a module contract code or requirements link to (complete
-index below); implemented slice plans whose behaviour the
-requirements checklists and master plans carry inline are removed,
-with references stripped in the same change.
+contract, a future plan requirements link to
+(`github-without-gh-cli.md`, `vscode-theme-format.md`,
+`vscode-format-extended.md` — no dedicated PLAN row), or a module
+contract code or requirements link to (complete index below);
+implemented slice plans whose behaviour the requirements
+checklists and master plans carry inline are removed, with
+references stripped in the same change. No retained plan is both
+implemented and unreferenced — every plan except the three future
+plans above and `uuidv7-serial-migration.md` is linked from code,
+requirements, PRD, AGENTS, or PLAN, so further retirement is
+conversion of code-linked module contracts to requirements (with
+code-link updates), not deletion.
 
 | Plan | Gate / next action |
 | --- | --- |
@@ -52,13 +60,14 @@ with references stripped in the same change.
 | [cordis-plugin-system.md](cordis-plugin-system.md) | Approved; per-app plugin extraction, then runtime `.data` drop-ins · Issue #319 |
 | [custom-links.md](custom-links.md) | Approved; copy-link affordances and installed-app verification; signed share links deferred · Issue #507 |
 | [game-dev.md](game-dev.md) | Approval deferred in DECISIONS; do not implement until approved |
-| [github-without-gh-cli.md](github-without-gh-cli.md) | Governing contract for the GitHub connection options (device flow, own OAuth app, PAT) |
+| [github-without-gh-cli.md](github-without-gh-cli.md) | Future plan requirements link to, no dedicated PLAN row; governing contract for the GitHub connection options (device flow, own OAuth app, PAT) |
 | [language-pack-format.md](language-pack-format.md) | Approved; pack payload/distribution and RTL constituents · Issue #301 |
 | [multipackage-workspace.md](multipackage-workspace.md) | Approved; strangler extraction per app · Issue #319 |
 | [museic-signing-renewal.md](museic-signing-renewal.md) | DECISIONS ceremony: renew free-team signing · Issue #253 |
 | [project-management.md](project-management.md) | Approval deferred in DECISIONS; do not implement until approved |
 | [update-and-version-switching.md](update-and-version-switching.md) | D1 implemented; D2 auto-update defaults approval in DECISIONS · Issue #218 |
-| [vscode-format-extended.md](vscode-format-extended.md) | Governing contract for VS Code format/profile parity constituents |
+| [uuidv7-serial-migration.md](uuidv7-serial-migration.md) | TODO contract phase per table (expand complete); db-audit ratchet count in PLAN · Issue #305 |
+| [vscode-format-extended.md](vscode-format-extended.md) | Future plan requirements link to, no dedicated PLAN row; governing contract for VS Code format/profile parity constituents |
 
 ## Governing entry points
 

@@ -1,6 +1,6 @@
 # VS Code theme format as Dockflow's theme format, extended
 
-Status: plan, companion to `vscode-format-extended.md`; choices D1-D7 settle with that programme. Gate: approval in DECISIONS before implementation.
+Status: plan, companion to `vscode-format-extended.md` (no dedicated PLAN row); choices D1-D7 settle with that programme. Gate: approval in DECISIONS before implementation.
 
 ## Idea in one line
 
