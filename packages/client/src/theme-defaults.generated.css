@@ -73,6 +73,13 @@
   --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
   --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
   --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
+  --editor-bracket-highlight-foreground-1: var(--editor-keyword);
+  --editor-bracket-highlight-foreground-2: var(--editor-function);
+  --editor-bracket-highlight-foreground-3: var(--editor-type);
+  --editor-bracket-highlight-foreground-4: var(--editor-string);
+  --editor-bracket-highlight-foreground-5: var(--editor-number);
+  --editor-bracket-highlight-foreground-6: var(--editor-tag);
+  --editor-bracket-highlight-unexpected-foreground: var(--destructive);
   --editor-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
   --editor-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
   --editor-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));

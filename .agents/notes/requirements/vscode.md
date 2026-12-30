@@ -628,6 +628,13 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `editorIndentGuide.activeBackground1` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editorBracketMatch.background` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editorBracketMatch.border` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorBracketHighlight.foreground1` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.foreground2` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.foreground3` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.foreground4` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.foreground5` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.foreground6` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.unexpectedBracket.foreground` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `editorError.foreground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editorWarning.foreground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editorInfo.foreground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value

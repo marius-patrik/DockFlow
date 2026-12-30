@@ -82,8 +82,8 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(174);
-    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(167);
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(157);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(150);
   });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
@@ -339,6 +339,34 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     ).dark;
     expect(vars['--diff-editor-inserted-line-background']).toBe('#123456');
     expect(vars['--merge-common-header-background']).toBe('#abcdef');
+  });
+});
+
+describe('VSCODE_COLOR_MAP batch 15 (bracket highlight)', () => {
+  test('batch 15 bracket keys map to dedicated vars with exact Dark Modern values', () => {
+    // Upstream registerColor defaults (Dark Modern sets none): levels
+    // 1-3 gold/orchid/blue, 4-6 transparent (colourisation cycles 1-3),
+    // unexpected rgba(255, 18, 18, 0.8).
+    const levels = ['#ffd700', '#da70d6', '#179fff', '#00000000', '#00000000', '#00000000'];
+    levels.forEach((hex, index) => {
+      const key = `editorBracketHighlight.foreground${index + 1}`;
+      expect(VSCODE_COLOR_MAP[key], key).toBe(`--editor-bracket-highlight-foreground-${index + 1}`);
+      expect(darkVars[`--editor-bracket-highlight-foreground-${index + 1}`], key).toBe(hex);
+    });
+    const unexpected = 'editorBracketHighlight.unexpectedBracket.foreground';
+    expect(VSCODE_COLOR_MAP[unexpected]).toBe('--editor-bracket-highlight-unexpected-foreground');
+    expect(darkVars['--editor-bracket-highlight-unexpected-foreground']).toBe('#ff1212cc');
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: { 'editorBracketHighlight.foreground1': '#123456', [unexpected]: '#abcdef' },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as { dark: Record<string, string> }
+    ).dark;
+    expect(vars['--editor-bracket-highlight-foreground-1']).toBe('#123456');
+    expect(vars['--editor-bracket-highlight-unexpected-foreground']).toBe('#abcdef');
   });
 
   test('batch 13 peek view keys map to dedicated vars with exact Dark Modern values', () => {

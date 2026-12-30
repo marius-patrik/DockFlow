@@ -30,14 +30,18 @@ export function monacoThemePalette(dark: boolean) {
   const success = hexVar('--success', '#23d18b');
   const info = hexVar('--info', '#3794ff');
   const scrollbarThumb = hexVar('--scrollbar-thumb', dark ? '#ffffff2e' : '#00000038');
+  // Bracket colourisation levels: dedicated vars default (registry) to
+  // the token vars below, so stock is unchanged; profiles (VS Code Dark
+  // Modern) set exact levels, transparent 4-6 cycling back to 1-3.
   const bracket = [
-    hexVar('--editor-keyword', '#bc3fbc'),
-    hexVar('--editor-function', '#2472c8'),
-    hexVar('--editor-type', '#11a8cd'),
-    hexVar('--editor-string', '#0dbc79'),
-    hexVar('--editor-number', '#e5e510'),
-    hexVar('--editor-tag', '#cd3131'),
+    hexVar('--editor-bracket-highlight-foreground-1', hexVar('--editor-keyword', '#bc3fbc')),
+    hexVar('--editor-bracket-highlight-foreground-2', hexVar('--editor-function', '#2472c8')),
+    hexVar('--editor-bracket-highlight-foreground-3', hexVar('--editor-type', '#11a8cd')),
+    hexVar('--editor-bracket-highlight-foreground-4', hexVar('--editor-string', '#0dbc79')),
+    hexVar('--editor-bracket-highlight-foreground-5', hexVar('--editor-number', '#e5e510')),
+    hexVar('--editor-bracket-highlight-foreground-6', hexVar('--editor-tag', '#cd3131')),
   ];
+  const bracketUnexpected = hexVar('--editor-bracket-highlight-unexpected-foreground', destructive);
   const findMatch = hexVar('--editor-find-match-background', dark ? '#515c6a' : '#a8ac94');
   const findMatchBorder = hexVar('--editor-find-match-border', highlight);
   const findMatchHighlight = hexVar(
@@ -218,6 +222,7 @@ export function monacoThemePalette(dark: boolean) {
     info,
     scrollbarThumb,
     bracket,
+    bracketUnexpected,
     diffInsert,
     diffDelete,
     diffInsertWord,
