@@ -162,6 +162,6 @@ export const profilesRouter = t.router({
           // not a profile folder; skip
         }
       }
-      return { profiles, nextCursor: page.nextCursor };
+      return { items: profiles, nextCursor: page.nextCursor };
     }),
 });
