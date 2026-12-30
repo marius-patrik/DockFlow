@@ -5998,7 +5998,7 @@ html[data-high-contrast="on"] :focus-visible {
   border-color: var(--inline-chat-border);
 }
 [data-inline-chat="shadow"] {
-  box-shadow: 0 2px 8px: var(--inline-chat-shadow);
+  box-shadow: 0 2px 8px var(--inline-chat-shadow);
 }
 [data-inline-chat="input-border"] {
   border-color: var(--inline-chat-input-border);
