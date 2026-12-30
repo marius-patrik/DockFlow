@@ -13,7 +13,8 @@ import { pathToFileURL } from 'node:url';
 import { frameTraceStats } from '../../packages/client/src/lib/perf/frame-trace-stats';
 import { latencyMedian } from '../../packages/client/src/lib/perf/latency-median';
 import type { LayoutShiftEntry } from '../../packages/client/src/lib/perf/sum-layout-shift';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const pwtest = pwtestDir();

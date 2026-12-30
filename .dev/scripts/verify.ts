@@ -26,8 +26,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { checkVersionManifests } from './check-version-manifests';
-import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts } from './collect-parity-counts';
+import { resolveChromeBin } from './resolve-chrome-bin';
 import { totalParityCounts } from './total-parity-counts';
 import { sectionsForShard, type VerifySection } from './verify-shards';
 

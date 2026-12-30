@@ -31,91 +31,17 @@
  * needed to read a public repo), so merged-ness is computed
  * locally with git ancestry, not 280 API compare calls.
  */
+
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
-
-const root = path.resolve(import.meta.dir, '../..');
-const sshConfig = path.join(homedir(), '.ssh/config');
-const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
-const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
-export const PROTECTED_BRANCHES = new Set(['dev', 'main', 'master']);
-
-export function chunk<T>(items: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
-  return out;
-}
-
-/** Branches safe to delete: merged, unprotected, no open PR. */
-export function selectDeletable(input: {
-  merged: string[];
-  openPrHeads: Set<string>;
-  current: string;
-}): string[] {
-  return input.merged.filter(
-    (b) => b && !PROTECTED_BRANCHES.has(b) && b !== input.current && !input.openPrHeads.has(b),
-  );
-}
-
-export async function pool<T, R>(
-  items: T[],
-  concurrency: number,
-  fn: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, items.length) }, async () => {
-      while (next < items.length) {
-        const i = next++;
-        results[i] = await fn(items[i] as T);
-      }
-    }),
-  );
-  return results;
-}
-
-async function run(
-  cmd: string[],
-  opts: { cwd?: string } = {},
-): Promise<{ code: number; out: string }> {
-  const proc = Bun.spawn(cmd, {
-    cwd: opts.cwd ?? root,
-    stdout: 'pipe',
-    stderr: 'pipe',
-    stdin: 'ignore',
-  });
-  const [out, err, code] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  return { code, out: out + err };
-}
-
-async function gitLines(args: string[], cwd?: string): Promise<string[]> {
-  const r = await run(['git', ...args], cwd ? { cwd } : {});
-  if (r.code !== 0) throw new Error(`git ${args.join(' ')}: ${r.out.trim()}`);
-  return r.out
-    .split('\n')
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-/** gh locally if logged in, else on the Mac (authenticated). */
-async function gh(args: string[]): Promise<{ code: number; out: string }> {
-  const local = await run(['gh', ...args]);
-  if (local.code === 0) return local;
-  const quoted = args.map((a) => `'${a.replaceAll("'", "'\\''")}'`).join(' ');
-  return run([
-    'ssh',
-    '-F',
-    sshConfig,
-    macHost,
-    `export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH; gh ${quoted}`,
-  ]);
-}
+import { chunk } from './chunk';
+import { gh } from './cleanup-branches-gh';
+import { gitLines } from './cleanup-branches-git-lines';
+import { listWorktrees } from './cleanup-branches-list-worktrees';
+import { run } from './cleanup-branches-run';
+import { pool } from './pool';
+import { selectDeletable } from './select-deletable';
 
 async function openPrHeads(): Promise<Set<string>> {
   const r = await gh([
@@ -141,27 +67,6 @@ async function openPrHeads(): Promise<Set<string>> {
       .map((s) => s.trim())
       .filter(Boolean),
   );
-}
-
-interface Worktree {
-  path: string;
-  branch: string | null;
-}
-
-async function listWorktrees(): Promise<Worktree[]> {
-  const lines = await gitLines(['worktree', 'list', '--porcelain']);
-  const out: Worktree[] = [];
-  let current: Worktree | null = null;
-  for (const line of lines) {
-    if (line.startsWith('worktree ')) {
-      if (current) out.push(current);
-      current = { path: line.slice(9), branch: null };
-    } else if (current && line.startsWith('branch ')) {
-      current.branch = line.slice(7).replace(/^refs\/heads\//, '');
-    }
-  }
-  if (current) out.push(current);
-  return out;
 }
 
 async function cleanupLocal(opts: {
@@ -312,6 +217,21 @@ async function setupGithub(): Promise<void> {
     '"default=\\(.default_branch) delete_on_merge=\\(.delete_branch_on_merge)"',
   ]);
   console.log(`github: ${verify.out.trim()}`);
+}
+
+export const root = path.resolve(import.meta.dir, '../..');
+
+export const sshConfig = path.join(homedir(), '.ssh/config');
+
+export const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
+
+const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
+
+export const PROTECTED_BRANCHES = new Set(['dev', 'main', 'master']);
+
+export interface Worktree {
+  path: string;
+  branch: string | null;
 }
 
 if (import.meta.main) {

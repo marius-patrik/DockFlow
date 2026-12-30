@@ -1,5 +1,5 @@
-import { findTestWeakening } from './ci-classify';
 import type { BundleCheck, BundleInput, EvidenceBundle } from './evidence-bundle';
+import { findTestWeakening } from './find-test-weakening';
 import { classifyRisk, TIER_GATE } from './risk-tier';
 import { scanText } from './scan-text';
 

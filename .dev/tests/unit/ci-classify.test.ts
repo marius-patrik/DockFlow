@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { findTestWeakening } from '../../scripts/ci-classify';
+import { findTestWeakening } from '../../scripts/find-test-weakening';
 
 describe('findTestWeakening', () => {
   test('catches an added skip, retry and tautological assertion', () => {

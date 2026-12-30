@@ -2,13 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  acquireIntegrationLock,
-  isAppendOnlyPath,
-  isRuleResolvedConflictPath,
-  prLandingRefusal,
-  resolveConflict,
-} from '../../scripts/landing-merge';
+import { acquireIntegrationLock } from '../../scripts/acquire-integration-lock';
+import { isAppendOnlyPath } from '../../scripts/is-append-only-path';
+import { isRuleResolvedConflictPath } from '../../scripts/is-rule-resolved-conflict-path';
+import { prLandingRefusal } from '../../scripts/pr-landing-refusal';
+import { resolveConflict } from '../../scripts/resolve-conflict';
 
 const scripts = path.resolve(import.meta.dir, '../../scripts');
 

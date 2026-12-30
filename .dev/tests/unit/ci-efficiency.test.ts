@@ -3,16 +3,12 @@ import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseYaml } from '@/lib/parse-yaml';
-import {
-  classifyCompare,
-  countOnlineRunners,
-  DESKTOP_RUNNER,
-  desktopRunner,
-  hasSymlink,
-  isDocsOnly,
-  typecheckRunner,
-  UBUNTU_RUNNER,
-} from '../../scripts/ci-changes';
+import { DESKTOP_RUNNER, typecheckRunner, UBUNTU_RUNNER } from '../../scripts/ci-changes';
+import { classifyCompare } from '../../scripts/classify-compare';
+import { countOnlineRunners } from '../../scripts/count-online-runners';
+import { desktopRunner } from '../../scripts/desktop-runner';
+import { hasSymlink } from '../../scripts/has-symlink';
+import { isDocsOnly } from '../../scripts/is-docs-only';
 import {
   NAMED_JOB_SECTIONS,
   sectionsForShard,

@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  decideUpdate,
-  formattableFiles,
-  type PullRequestSummary,
-  parseBranchCommand,
-} from '../../scripts/update-pr-branches';
+import { decideUpdate } from '../../scripts/decide-update';
+import { formattableFiles } from '../../scripts/formattable-files';
+import { parseBranchCommand } from '../../scripts/parse-branch-command';
+import type { PullRequestSummary } from '../../scripts/update-pr-branches';
 
 const repo = 'example-org/example-repo';
 const pr: PullRequestSummary = {

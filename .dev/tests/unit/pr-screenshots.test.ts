@@ -4,16 +4,12 @@ import {
   COACH_MARK_STORAGE_KEY,
 } from '../../../packages/client/src/lib/coach-marks/coach-mark-registry';
 import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed-entries';
-import {
-  COMMENT_MARKER,
-  devScreenshotPrefix,
-  MAX_SURFACES,
-  planScreenshots,
-  resolveDiffBase,
-  SIGN_IN_BUTTON_TEXT,
-  screenshotComment,
-  screenshotSummary,
-} from '../../scripts/pr-screenshots';
+import { devScreenshotPrefix } from '../../scripts/dev-screenshot-prefix';
+import { planScreenshots } from '../../scripts/plan-screenshots';
+import { COMMENT_MARKER, MAX_SURFACES, SIGN_IN_BUTTON_TEXT } from '../../scripts/pr-screenshots';
+import { resolveDiffBase } from '../../scripts/resolve-diff-base';
+import { screenshotComment } from '../../scripts/screenshot-comment';
+import { screenshotSummary } from '../../scripts/screenshot-summary';
 
 describe('PR screenshot surface planning', () => {
   test('panel and component changes map to their surfaces, shell first', () => {

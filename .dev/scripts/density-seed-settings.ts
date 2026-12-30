@@ -3,7 +3,7 @@ import {
   expandedProfileStack,
   resolveStack,
 } from '../../packages/client/src/lib/theme-stack';
-import { profileSeedSettings } from './visual-regression';
+import { profileSeedSettings } from './profile-seed-settings';
 
 /** Profile seed with an explicit density choice layered in. The seed
  * carries the profile's resolved stack as its base, exactly like a

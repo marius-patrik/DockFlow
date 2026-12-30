@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  type AuditRow,
-  ageInDays,
-  classifyOrphanBranch,
-  classifyWorktree,
-  parseWorktreePorcelain,
-  summarise,
-} from '../../scripts/worktree-audit';
+import { ageInDays } from '../../scripts/age-in-days';
+import { classifyOrphanBranch } from '../../scripts/classify-orphan-branch';
+import { classifyWorktree } from '../../scripts/classify-worktree';
+import { parseWorktreePorcelain } from '../../scripts/parse-worktree-porcelain';
+import { summarise } from '../../scripts/summarise';
+import type { AuditRow } from '../../scripts/worktree-audit';
 
 const base = {
   branch: 'agent/x',

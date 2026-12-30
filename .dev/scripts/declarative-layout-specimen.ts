@@ -15,16 +15,17 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { layoutNodeId } from '../../packages/client/src/lib/declarative-layout/layout-node-id';
+import { layoutNodeStyle } from '../../packages/lib/src/declarative-layout/layout-node-style';
+import { addLayoutElement } from '../../plugins/layout/functions/declarative-layout/edit-layout-document';
+import { layoutElementCatalogue } from '../../plugins/layout/functions/declarative-layout/layout-element-catalogue';
 import type { LayoutNode } from '../../packages/client/src/lib/declarative-layout/types';
 import { wholeShellLayoutDocument } from '../../packages/client/src/lib/declarative-layout/whole-shell-layout-document';
 import { parseVscodeSettings } from '../../packages/client/src/lib/import-migrate/parse-vscode-settings';
 import { serializeVscodeSettings } from '../../packages/client/src/lib/import-migrate/serialize-vscode-settings';
 import { PANEL_IDS } from '../../packages/client/src/lib/layout/panel-ids';
 import { defaultShellLayout } from '../../packages/client/src/lib/shell-layout';
-import { layoutNodeStyle } from '../../packages/lib/src/declarative-layout/layout-node-style';
-import { addLayoutElement } from '../../plugins/layout/functions/declarative-layout/edit-layout-document';
-import { layoutElementCatalogue } from '../../plugins/layout/functions/declarative-layout/layout-element-catalogue';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 
 function escapeHtml(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
