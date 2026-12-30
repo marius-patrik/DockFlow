@@ -52,9 +52,10 @@ import {
 } from '@dockflow/client/lib/illustrator/text';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { illustratorAccessibilityProcedures } from './illustrator-accessibility';
 import { illustratorAppearanceProcedures } from './illustrator-appearance';
 import { illustratorAutomationProcedures } from './illustrator-automation';
@@ -67,6 +68,7 @@ import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorGradientProcedures } from './illustrator-gradients';
 import { illustratorI18nProcedures } from './illustrator-i18n';
 import { documentInput, nameInput, ringsInput } from './illustrator-inputs';
+import { illustratorKeysetPage } from './illustrator-keyset-page';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
 import { illustratorLivePaintProcedures } from './illustrator-live-paint';
 import { illustratorObjectProcedures } from './illustrator-object-procedures';
@@ -150,20 +152,53 @@ const ringsToSubpaths = (rings: Ring[]): Subpath[] =>
   rings.map((ring) => ({ closed: true, anchors: ring.map(([x, y]) => ({ point: { x, y } })) }));
 
 export const illustratorRouter = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(illustratorDocuments)
-      .where(eq(illustratorDocuments.userId, ctx.session.user.id))
-      .orderBy(desc(illustratorDocuments.updatedAt), desc(illustratorDocuments.id));
-    const trashed = await trashedNodeSourceIds(db, {
-      ownerId: ctx.session.user.id,
-      kind: 'vector',
-      sourceIds: rows.map((row) => row.id),
-    });
-    return rows.filter((row) => !trashed.has(row.id)).map(toClient);
-  }),
+  list: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (updated_at, id) desc (database.md
+      // §22): no OFFSET, so concurrent saves cannot shift a page.
+      // Documents carry their full JSON, so the page cap is 100.
+      const limit = input?.limit ?? 50;
+      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
+      const cursorId = cursor ? Number(cursor.id) : null;
+      if (cursor && (!Number.isInteger(cursorId) || (cursorId as number) < 1)) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+      }
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(illustratorDocuments)
+        .where(
+          and(
+            eq(illustratorDocuments.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  lt(illustratorDocuments.updatedAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(illustratorDocuments.updatedAt, new Date(cursor.createdAt)),
+                    lt(illustratorDocuments.id, cursorId as number),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(illustratorDocuments.updatedAt), desc(illustratorDocuments.id))
+        .limit(limit + 1);
+      const trashed = await trashedNodeSourceIds(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'vector',
+        sourceIds: rows.map((row) => row.id),
+      });
+      const page = illustratorKeysetPage(rows, limit, trashed);
+      return { items: page.items.map(toClient), nextCursor: page.nextCursor };
+    }),
   create: protectedProcedure
     .input(z.object({ name: nameInput, document: documentInput }))
     .mutation(async ({ ctx, input }) => {

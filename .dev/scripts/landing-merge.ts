@@ -14,8 +14,10 @@
  * (code, YAML, JSON scalars/arrays, Markdown, delete/modify,
  * binary) stays a conflict: that tip is held, the merge is
  * aborted, and the integrator resolves it once in the batch.
- * The PLAN table is the one structured merge (todo-table.ts,
- * keyed by item), never a line union. A migration-number
+ * The PLAN table merges by item (todo-table.ts, keyed by item),
+ * never a line union, and the database requirements checklist
+ * merges semantically by checkbox title/clauses with counts
+ * recomputed (database-requirements-merge.ts). A migration-number
  * collision (parallel slices claiming the same next number) is
  * renumbered mechanically inside the merge instead of holding
  * the tip for a manual renumber round (migration-renumber.ts).
@@ -32,6 +34,11 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import {
+  isDatabaseRequirementsPath,
+  mergeDatabaseRequirements,
+} from './database-requirements-merge';
+import { mergeFileText } from './merge-file';
 import {
   isMigrationCollisionPath,
   MIGRATIONS_DIR,
@@ -69,6 +76,23 @@ export function isAppendOnlyPath(file: string): boolean {
   return (
     /^\.agents\/notes\/requests\/\d{4}-\d{2}-\d{2}\.md$/.test(file) ||
     /^packages\/client\/src\/lib\/help\/whats-new\/part-\d+\.ts$/.test(file)
+  );
+}
+
+/**
+ * Paths whose conflicts the landing rules resolve mechanically
+ * (PLAN table merge, append-only union, database checklist
+ * semantic merge, migration renumber). The land-queue forecast
+ * passes a tip conflicting only here, and a tip held only here
+ * requeues when dev advances (land-queue-state.ts) instead of
+ * waiting for a new commit on its own branch.
+ */
+export function isRuleResolvedConflictPath(file: string): boolean {
+  return (
+    isTodoPath(file) ||
+    isAppendOnlyPath(file) ||
+    isDatabaseRequirementsPath(file) ||
+    isMigrationCollisionPath(file)
   );
 }
 
@@ -129,29 +153,11 @@ export type ResolveResult =
 const conflict = (reason: string): ResolveResult => ({ kind: 'conflict', reason });
 const resolved = (text: string, via: string): ResolveResult => ({ kind: 'resolved', text, via });
 
-/** `git merge-file` over the three stages; exit > 0 means conflicts remain. */
 function mergeFile(ours: string, base: string, theirs: string): ResolveResult {
-  const dir = path.join(tmpdir(), `dockflow-land-merge-${process.pid}-${Math.random()}`);
-  mkdirSync(dir, { recursive: true });
-  try {
-    const [o, b, t] = ['ours', 'base', 'theirs'].map((n) => path.join(dir, n));
-    writeFileSync(o!, ours);
-    writeFileSync(b!, base);
-    writeFileSync(t!, theirs);
-    let out: string;
-    try {
-      out = execFileSync('git', ['merge-file', '-p', o!, b!, t!], {
-        encoding: 'utf8',
-      });
-    } catch {
-      return conflict('both sides changed the same lines differently (3-way conflict)');
-    }
-    // Exit 0 means git merged cleanly; marker-looking lines in the
-    // result are content (docs/tests quoting a conflict), kept as-is.
-    return resolved(out, '3-way merge');
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  const result = mergeFileText(ours, base, theirs);
+  return result.kind === 'resolved'
+    ? resolved(result.text, '3-way merge')
+    : conflict('both sides changed the same lines differently (3-way conflict)');
 }
 
 /** Pure additions only: every base line survives, in order, at least as often. */
@@ -244,9 +250,11 @@ function mergeJsonValues(base: unknown, ours: unknown, theirs: unknown): JsonMer
 /**
  * Resolve one conflicted file from its three stages. Only the
  * named append-only files union (pure additions on both sides);
- * the PLAN table merges by item; JSON merges structurally;
- * everything else is a plain 3-way merge. Anything that cannot
- * merge cleanly that way is a conflict for the integrator.
+ * the PLAN table merges by item; the database checklist merges
+ * by checkbox clauses with counts recomputed; JSON merges
+ * structurally; everything else is a plain 3-way merge.
+ * Anything that cannot merge cleanly that way is a conflict for
+ * the integrator.
  */
 export function resolveConflict(
   file: string,
@@ -258,6 +266,12 @@ export function resolveConflict(
   if (ours === base) return resolved(theirs, 'only theirs changed');
   if (theirs === base) return resolved(ours, 'only ours changed');
   if (isTodoPath(file)) return resolved(mergeTodoTables(ours, base, theirs), 'PLAN table merge');
+  if (isDatabaseRequirementsPath(file)) {
+    const merged = mergeDatabaseRequirements(base, ours, theirs);
+    return merged.kind === 'resolved'
+      ? resolved(merged.text, 'database checklist semantic merge')
+      : conflict(merged.reason);
+  }
   if (isAppendOnlyPath(file)) {
     if (base === '') {
       if (!file.endsWith('.md')) {
