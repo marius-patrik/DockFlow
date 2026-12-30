@@ -349,16 +349,25 @@ export function constrainSnapAngle(prefs: VectorPreferences, angle: number): num
 export const isGreeked = (prefs: VectorPreferences, fontSizePt: number): boolean =>
   prefs.type.greekingBelow > 0 && fontSizePt < prefs.type.greekingBelow;
 
-export const historyCap = (prefs: VectorPreferences): number =>
-  Math.min(
-    1000,
-    Math.max(
-      1,
-      Math.round(
-        Number.isFinite(prefs.performance.historyStates) ? prefs.performance.historyStates : 100,
-      ),
-    ),
-  );
+/** Undo/redo depth from Performance preferences (stock 100, catalogue range 1–1000). */
+export function historyCap(prefs: VectorPreferences): number {
+  const value = prefs.performance.historyStates;
+  if (!Number.isFinite(value)) return 100;
+  return Math.min(1000, Math.max(1, Math.round(value)));
+}
+
+/**
+ * Push a history entry and trim the oldest entries to the preferred
+ * depth, in place (the panel holds the stacks in refs). Trimming all
+ * excess at once means lowering the preference takes effect on the
+ * next edit, not one entry per edit.
+ */
+export function pushVectorHistory<T>(stack: T[], entry: T, prefs: VectorPreferences): T[] {
+  stack.push(entry);
+  const excess = stack.length - historyCap(prefs);
+  if (excess > 0) stack.splice(0, excess);
+  return stack;
+}
 
 /** Rich vs accurate black as CMYK percentages. */
 export function richBlack(
