@@ -20,6 +20,10 @@ import {
   updateEffect,
 } from '@dockflow/plugin-vector/functions/illustrator/effects';
 import {
+  freeDistortDialogState,
+  freeDistortEffect,
+} from '@dockflow/plugin-vector/functions/illustrator/free-distort-dialog';
+import {
   type BlendSpec,
   type EnvelopeSpec,
   type LiveEffect,
@@ -35,7 +39,6 @@ import {
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
-
 /**
  * Illustrator slice-6 procedures (parity §14/§17): live effects,
  * envelope/blend/repeat containers and the warp brush family. Spread
@@ -318,6 +321,31 @@ export const illustratorEffectsProcedures = {
         warning:
           doc.rasterEffectsResolution !== input.resolution
             ? 'Raster effects re-render at the new resolution'
+            : null,
+      };
+    }),
+  freeDistortDialog: protectedProcedure
+    .input(
+      z.object({
+        corners: z.array(z.object({ x: z.number().finite(), y: z.number().finite() })).length(4),
+        bounds: z
+          .object({
+            x: z.number().finite(),
+            y: z.number().finite(),
+            width: z.number().positive().max(1_000_000),
+            height: z.number().positive().max(1_000_000),
+          })
+          .optional(),
+        effectId: z.string().max(200).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const state = freeDistortDialogState(input.corners, input.bounds);
+      return {
+        ...state,
+        effect:
+          state.validation.ok && input.effectId
+            ? freeDistortEffect(input.corners, input.effectId)
             : null,
       };
     }),
