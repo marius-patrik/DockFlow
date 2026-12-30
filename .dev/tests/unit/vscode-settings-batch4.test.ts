@@ -2,16 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import {
-  resolveExtensionsAutoUpdate,
-  resolveIgnoreRecommendations,
-  resolveTelemetryLevel,
-  resolveUpdateChannel,
-  resolveWalkthroughsOpenOnInstall,
-  telemetryAllows,
-  watcherChangeSurvives,
-  welcomeExtrasVisible,
-} from '@/lib/workbench-options/resolve-settings-batch4';
+import { resolveExtensionsAutoUpdate } from '@/lib/workbench-options/resolve-extensions-auto-update';
+import { resolveIgnoreRecommendations } from '@/lib/workbench-options/resolve-ignore-recommendations';
+import { resolveTelemetryLevel } from '@/lib/workbench-options/resolve-telemetry-level';
+import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-update-channel';
+import { resolveWalkthroughsOpenOnInstall } from '@/lib/workbench-options/resolve-walkthroughs-open-on-install';
+import { telemetryAllows } from '@/lib/workbench-options/telemetry-allows';
+import { watcherChangeSurvives } from '@/lib/workbench-options/watcher-change-survives';
+import { welcomeExtrasVisible } from '@/lib/workbench-options/welcome-extras-visible';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaYaml from '../../../settings.yaml';
 

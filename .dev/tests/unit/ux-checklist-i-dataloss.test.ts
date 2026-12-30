@@ -6,11 +6,9 @@ import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoc
 import { capScrollbackLines } from '../../../packages/client/src/lib/terminal-scrollback/cap-scrollback-lines';
 import { parseScrollback } from '../../../packages/client/src/lib/terminal-scrollback/parse-scrollback';
 import { serializeScrollback } from '../../../packages/client/src/lib/terminal-scrollback/serialize-scrollback';
-import {
-  hotExitRestore,
-  hotExitStorageKey,
-  serializeHotExitDraft,
-} from '../../../packages/client/src/lib/workbench-options/hot-exit-draft';
+import { hotExitRestore } from '../../../packages/client/src/lib/workbench-options/hot-exit-restore';
+import { hotExitStorageKey } from '../../../packages/client/src/lib/workbench-options/hot-exit-storage-key';
+import { serializeHotExitDraft } from '../../../packages/client/src/lib/workbench-options/serialize-hot-exit-draft';
 import { isTrashEntryId } from '../../../packages/server/src/file-trash/is-trash-entry-id';
 import { isTrashExpired } from '../../../packages/server/src/file-trash/is-trash-expired';
 import { moveToTrash } from '../../../packages/server/src/file-trash/move-to-trash';

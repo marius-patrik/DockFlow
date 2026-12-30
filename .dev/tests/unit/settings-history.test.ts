@@ -1,13 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { extractProfileBase } from '../../../packages/client/src/lib/settings-history/extract-profile-base';
+import { loadSettingsHistory } from '../../../packages/client/src/lib/settings-history/load-settings-history';
 import { parseSettingsHistory } from '../../../packages/client/src/lib/settings-history/parse-settings-history';
 import { recordSettingsChanges } from '../../../packages/client/src/lib/settings-history/record-settings-changes';
+import { recordSettingsHistory } from '../../../packages/client/src/lib/settings-history/record-settings-history';
 import { resolveWinningLayer } from '../../../packages/client/src/lib/settings-history/resolve-winning-layer';
-import {
-  loadSettingsHistory,
-  recordSettingsHistory,
-} from '../../../packages/client/src/lib/settings-history/settings-history-store';
 
 describe('settings history', () => {
   const store = new Map<string, string>();

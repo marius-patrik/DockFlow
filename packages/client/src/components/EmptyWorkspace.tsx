@@ -32,8 +32,8 @@ import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { allProfiles, parseProfileState } from '@/lib/theme-stack';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
+import { useTRPC } from '@/lib/trpc';
+import { welcomeExtrasVisible } from '@/lib/workbench-options/welcome-extras-visible';
 import { useAppStore } from '@/store/app-store';
 
 /**

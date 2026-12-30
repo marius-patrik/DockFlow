@@ -1,4 +1,4 @@
-import { isExcludedPath } from './match-files-exclude';
+import { isExcludedPath } from './is-excluded-path';
 import type { FileAssociation } from './parse-file-associations';
 
 /**

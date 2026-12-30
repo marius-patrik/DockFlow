@@ -1,4 +1,4 @@
-import { csvCell } from './format-row-copy';
+import { csvCell } from './csv-cell';
 
 /** Download formats for a database grid page (UX checklist §20 Database). */
 export type RowsExportFormat = 'csv' | 'json';

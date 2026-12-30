@@ -24,8 +24,8 @@ import {
   isTerminalPanelId,
   TERMINAL_SESSION_COMPONENT,
   TERMINAL_SESSION_PREFIX,
-  terminalSessionNumber,
 } from '@/lib/terminal-sessions/is-terminal-panel-id';
+import { terminalSessionNumber } from '@/lib/terminal-sessions/terminal-session-number';
 
 export { PANEL_IDS, type PanelId };
 

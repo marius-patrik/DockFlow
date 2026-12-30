@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-settings-batch3';
+import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-editor-actions-location';
 import { resolveShowTabs as resolveEditorShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';

@@ -1,21 +1,19 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import {
-  currentEndpointEpoch,
-  endpointCredentials,
-  endpointUrl,
-  endpointWsUrl,
-  getActiveRemoteServer,
-  isCurrentEndpointEpoch,
-  onEndpointTeardown,
-  rewriteEndpointRequest,
-  serverCacheNamespace,
-  serverMirrorKey,
-  setActiveRemoteServer,
-  subscribeActiveRemoteServer,
-} from '../../../packages/client/src/lib/remote-servers/active-endpoint';
+import { currentEndpointEpoch } from '../../../packages/client/src/lib/remote-servers/current-endpoint-epoch';
+import { endpointCredentials } from '../../../packages/client/src/lib/remote-servers/endpoint-credentials';
+import { endpointUrl } from '../../../packages/client/src/lib/remote-servers/endpoint-url';
+import { endpointWsUrl } from '../../../packages/client/src/lib/remote-servers/endpoint-ws-url';
+import { getActiveRemoteServer } from '../../../packages/client/src/lib/remote-servers/get-active-remote-server';
 import { handshakeRemoteServer } from '../../../packages/client/src/lib/remote-servers/handshake-remote-server';
+import { isCurrentEndpointEpoch } from '../../../packages/client/src/lib/remote-servers/is-current-endpoint-epoch';
+import { onEndpointTeardown } from '../../../packages/client/src/lib/remote-servers/on-endpoint-teardown';
 import type { RemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/remote-server-types';
 import { resolveRemoteServerEndpoints } from '../../../packages/client/src/lib/remote-servers/resolve-remote-server-endpoints';
+import { rewriteEndpointRequest } from '../../../packages/client/src/lib/remote-servers/rewrite-endpoint-request';
+import { serverCacheNamespace } from '../../../packages/client/src/lib/remote-servers/server-cache-namespace';
+import { serverMirrorKey } from '../../../packages/client/src/lib/remote-servers/server-mirror-key';
+import { setActiveRemoteServer } from '../../../packages/client/src/lib/remote-servers/set-active-remote-server';
+import { subscribeActiveRemoteServer } from '../../../packages/client/src/lib/remote-servers/subscribe-active-remote-server';
 
 const mac: RemoteServerEntry = {
   id: 'mac',

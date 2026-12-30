@@ -1,5 +1,5 @@
+import { activeRemoteServer } from './active-remote-server';
 import { currentOriginServer } from './current-origin-server';
-import { activeRemoteServer } from './remote-server-registry-ops';
 import type { RemoteServerRegistry } from './remote-server-types';
 
 /**

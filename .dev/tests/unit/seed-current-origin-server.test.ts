@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  loadRemoteServerRegistry,
-  REMOTE_SERVER_REGISTRY_KEY,
-} from '../../../packages/client/src/lib/remote-servers/remote-server-store';
+import { loadRemoteServerRegistry } from '../../../packages/client/src/lib/remote-servers/load-remote-server-registry';
+import { REMOTE_SERVER_REGISTRY_KEY } from '../../../packages/client/src/lib/remote-servers/remote-server-store';
 import { seedCurrentOriginServer } from '../../../packages/client/src/lib/remote-servers/seed-current-origin-server';
 
 const empty = { servers: [], activeServerId: null };

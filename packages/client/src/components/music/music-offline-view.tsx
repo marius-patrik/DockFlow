@@ -21,7 +21,7 @@ import {
   summarizeCachedDownloads,
 } from '@/lib/music-offline';
 import { resolveMusicSettings } from '@/lib/music-settings';
-import { endpointCredentials } from '@/lib/remote-servers/active-endpoint';
+import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';

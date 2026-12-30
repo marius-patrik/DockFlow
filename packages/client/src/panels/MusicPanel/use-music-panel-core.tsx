@@ -35,7 +35,7 @@ import {
 import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
 import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
-import { endpointUrl } from '@/lib/remote-servers/active-endpoint';
+import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import type { Playable } from './shared';

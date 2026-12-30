@@ -7,13 +7,11 @@ import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { dismissFeatureTip } from '@/lib/feature-tips/dismiss-feature-tip';
+import { markFeatureTipShown } from '@/lib/feature-tips/mark-feature-tip-shown';
+import { optOutFeatureTips } from '@/lib/feature-tips/opt-out-feature-tips';
 import { parseFeatureTipState } from '@/lib/feature-tips/parse-feature-tip-state';
 import { pickFeatureTip } from '@/lib/feature-tips/pick-feature-tip';
-import {
-  dismissFeatureTip,
-  markFeatureTipShown,
-  optOutFeatureTips,
-} from '@/lib/feature-tips/update-feature-tip-state';
 import { bindingLabel, listCommands, runCommandById } from '@/lib/keybindings';
 import { openPanel, PANEL_IDS, type PanelId, panelTitle } from '@/lib/layout';
 import { appDiscovery } from '@/lib/personalised-start/app-discovery';

@@ -1,4 +1,5 @@
-import { isExcludedPath, parseFilesExclude } from './match-files-exclude';
+import { isExcludedPath } from './is-excluded-path';
+import { parseFilesExclude } from './parse-files-exclude';
 
 /**
  * `files.watcherExclude`: a watch broadcast invalidates queries unless

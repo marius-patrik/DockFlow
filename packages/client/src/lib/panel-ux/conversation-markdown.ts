@@ -70,14 +70,3 @@ export function conversationMarkdown(title: string, messages: ExportableMessage[
     );
   return `# ${title.trim() || 'Conversation'}\n\n${sections.join('\n\n')}${sections.length ? '\n' : ''}`;
 }
-
-export function conversationExportFilename(title: string): string {
-  const slug = title
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80);
-  return `${slug || 'conversation'}.md`;
-}

@@ -60,18 +60,17 @@ import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 import { incrementalName } from '@/lib/workbench-options/incremental-name';
+import { isExcludedPath } from '@/lib/workbench-options/is-excluded-path';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
-import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
 import type { NestedEntry } from '@/lib/workbench-options/nest-file-entries';
 import { parseFileNestingPatterns } from '@/lib/workbench-options/parse-file-nesting-patterns';
+import { parseFilesExclude } from '@/lib/workbench-options/parse-files-exclude';
+import { resolveExplorerSortOrder } from '@/lib/workbench-options/resolve-explorer-sort-order';
 import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
 import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
 import { resolveTreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
-import {
-  resolveExplorerSortOrder,
-  sortExplorerEntries,
-} from '@/lib/workbench-options/sort-explorer-entries';
+import { sortExplorerEntries } from '@/lib/workbench-options/sort-explorer-entries';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 import { ChunkedRows } from './ChunkedRows';
 import { FileTreeDialog } from './FileTreeDialog';

@@ -1,25 +1,3 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { omitUndefined } from '../omit-undefined';
-import { getActiveRemoteServer, setActiveRemoteServer } from './active-endpoint';
-import { handshakeRemoteServer, type RemoteServerHandshake } from './handshake-remote-server';
-import { activeRemoteServer } from './remote-server-registry-ops';
-import { loadRemoteServerRegistry } from './remote-server-store';
-import type { RemoteServerEntry, RemoteServerRegistry } from './remote-server-types';
-import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints';
-import { buildSshBootstrapPlan, type SshBootstrapPlan } from './ssh-login/build-ssh-bootstrap-plan';
-import { classifySshLoginResult } from './ssh-login/classify-ssh-login-result';
-import { decideHostKeyTrust } from './ssh-login/decide-host-key-trust';
-import { knownHostKeyFingerprint, trustKnownHostKey } from './ssh-login/known-host-keys';
-import { DEFAULT_SSH_LOGIN_SETTINGS, type SshLoginSettings } from './ssh-login/ssh-login-settings';
-import {
-  argvWithTrustedHostKey,
-  defaultSshRunner,
-  deriveLocalForwardPort,
-  type SshRunner,
-  tunnelFailureResult,
-} from './ssh-login/ssh-runner';
-
 /**
  * Session wiring (host-shell): picker select -> SSH probe/tunnel for
  * ssh-forward entries -> handshake -> setActiveRemoteServer -> auth
@@ -36,9 +14,28 @@ import {
  * shell runner (Tauri, ssh-runner.ts): without one the state says so
  * instead of pretending the tunnel exists. With one, the probe
  * proves the system login (`id -un`), TOFU trust is persisted per
- * server (known-host-keys.ts) before the one accept-new retry, and
+ * server (known-host-keys) before the one accept-new retry, and
  * the `ssh -N -L` tunnel lives until switch/disconnect replaces it.
  */
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { omitUndefined } from '../omit-undefined';
+import { defaultFetchSession } from './connect-remote-server-default-fetch-session';
+import { failure } from './connect-remote-server-failure';
+import { setState } from './connect-remote-server-set-state';
+import { sshFailure } from './connect-remote-server-ssh-failure';
+import { handshakeRemoteServer, type RemoteServerHandshake } from './handshake-remote-server';
+import type { RemoteServerEntry } from './remote-server-types';
+import { remoteSessionState } from './remote-session-state';
+import { setActiveRemoteServer } from './set-active-remote-server';
+import { argvWithTrustedHostKey } from './ssh-login/argv-with-trusted-host-key';
+import { buildSshBootstrapPlan, type SshBootstrapPlan } from './ssh-login/build-ssh-bootstrap-plan';
+import { classifySshLoginResult } from './ssh-login/classify-ssh-login-result';
+import { defaultSshRunner } from './ssh-login/default-ssh-runner';
+import { deriveLocalForwardPort } from './ssh-login/derive-local-forward-port';
+import { DEFAULT_SSH_LOGIN_SETTINGS, type SshLoginSettings } from './ssh-login/ssh-login-settings';
+import type { SshRunner } from './ssh-login/ssh-runner';
+import { trustKnownHostKey } from './ssh-login/trust-known-host-key';
+import { tunnelFailureResult } from './ssh-login/tunnel-failure-result';
 
 export type RemoteSessionFailureKind =
   | 'unreachable'
@@ -108,84 +105,14 @@ export interface ConnectRemoteServerDeps {
   currentOrigin?: string | null;
 }
 
-let state: RemoteSessionState = { status: 'same-origin' };
-let attempt = 0;
-let restoreAttempted = false;
-let pendingHostKey: {
-  entry: RemoteServerEntry;
-  deps: ConnectRemoteServerDeps;
-  fingerprint: string;
-} | null = null;
-/** Tunnel serving the currently active endpoint, if ssh-forward. */
-let activeTunnel: { serverId: string; runner: SshRunner } | null = null;
-/** Last successful switch, for needs-auth recheck after sign-in. */
-let lastSwitch: {
-  entry: RemoteServerEntry;
-  effective: RemoteServerEntry;
-  deps: ConnectRemoteServerDeps;
-  verifiedUsername: string | null;
-  version: string | null;
-} | null = null;
-const listeners = new Set<() => void>();
-
-export function getRemoteSessionState(): RemoteSessionState {
-  return state;
-}
-
-export function subscribeRemoteSession(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-function setState(next: RemoteSessionState): RemoteSessionState {
-  state = next;
-  for (const listener of listeners) listener();
-  return state;
-}
-
-async function defaultFetchSession(entry: RemoteServerEntry): Promise<RemoteSessionUser | null> {
-  const response = await fetch(
-    resolveRemoteServerEndpoints(entry).apiUrl('/api/auth/get-session'),
-    {
-      credentials: 'include',
-      cache: 'no-store',
-    },
-  );
-  if (response.status === 401 || response.status === 403) return null;
-  if (!response.ok) throw new Error(`Session check answered HTTP ${response.status}`);
-  const body: unknown = await response.json().catch((error) => {
-    ignoreCaughtError(
-      'parse remote session body',
-      error,
-      'a non-JSON session body reads as no signed-in user',
-    );
-    return null;
-  });
-  const user = body && typeof body === 'object' ? (body as Record<string, unknown>).user : null;
-  if (!user || typeof user !== 'object') return null;
-  const record = user as Record<string, unknown>;
-  if (typeof record.id !== 'string' || !record.id) return null;
-  return {
-    userId: record.id,
-    username: typeof record.name === 'string' && record.name ? record.name : null,
-  };
-}
-
-function failure(
-  entry: RemoteServerEntry,
-  kind: RemoteSessionFailureKind,
-  error: string,
-  retryable: boolean,
-): RemoteSessionState {
-  return setState({
-    status: 'error',
-    serverId: entry.id,
-    name: entry.name,
-    kind,
-    error,
-    retryable,
-  });
-}
+type SshBootstrapOutcome =
+  | {
+      effective: RemoteServerEntry;
+      verifiedUsername: string | null;
+      tunnel: { serverId: string; runner: SshRunner };
+    }
+  | RemoteSessionState
+  | 'stale';
 
 function classifyHandshake(
   entry: RemoteServerEntry,
@@ -199,72 +126,6 @@ function classifyHandshake(
     return failure(entry, 'unhealthy', handshake.error ?? 'Server database is unhealthy', true);
   }
   return failure(entry, 'not-dockflow', handshake.error ?? 'Not a Dockflow server', false);
-}
-
-type SshBootstrapOutcome =
-  | {
-      effective: RemoteServerEntry;
-      verifiedUsername: string | null;
-      tunnel: { serverId: string; runner: SshRunner };
-    }
-  | RemoteSessionState
-  | 'stale';
-
-function sshFailure(
-  entry: RemoteServerEntry,
-  deps: ConnectRemoteServerDeps,
-  run: { exitCode: number; stdout: string; stderr: string },
-  settings: SshLoginSettings,
-  userConfirmedFingerprint: string | undefined,
-  target: string,
-): { retryWithTrustedArgv: true; fingerprint: string } | RemoteSessionState {
-  const result = classifySshLoginResult(run);
-  if (result.status === 'ok') return failure(entry, 'unknown', 'SSH login failed', false);
-  if (result.kind === 'host-key-unknown' && result.fingerprint) {
-    const trust = decideHostKeyTrust({
-      policy: settings.strictHostKeyChecking,
-      knownFingerprint: deps.knownHostKeyFingerprint?.(entry) ?? knownHostKeyFingerprint(entry.id),
-      presentedFingerprint: result.fingerprint,
-      userConfirmed: userConfirmedFingerprint === result.fingerprint,
-    });
-    if (trust.decision === 'prompt') {
-      pendingHostKey = { entry, deps, fingerprint: result.fingerprint };
-      return setState({
-        status: 'host-key-prompt',
-        serverId: entry.id,
-        name: entry.name,
-        fingerprint: result.fingerprint,
-      });
-    }
-    if (trust.decision === 'reject-mismatch') {
-      return failure(entry, 'host-key-mismatch', trust.reason, false);
-    }
-    if (trust.decision !== 'trust-new' && trust.decision !== 'trust-known') {
-      return failure(entry, 'host-key-rejected', trust.reason, false);
-    }
-    // Trusted: persist before the accept-new retry, so the decision
-    // survives even if auth then fails.
-    if (deps.trustHostKey) deps.trustHostKey(entry, result.fingerprint, target);
-    else trustKnownHostKey({ serverId: entry.id, fingerprint: result.fingerprint, target });
-    return { retryWithTrustedArgv: true, fingerprint: result.fingerprint };
-  }
-  if (result.kind === 'host-key-mismatch') {
-    return failure(
-      entry,
-      'host-key-mismatch',
-      'Host key changed; remove the old key out of band before trusting a new one',
-      false,
-    );
-  }
-  if (result.kind === 'auth-denied') {
-    return failure(
-      entry,
-      'auth-denied',
-      'SSH authentication denied — check the SSH key/agent for this server; Dockflow never asks for a password',
-      false,
-    );
-  }
-  return failure(entry, 'unreachable', `SSH login failed (${result.kind})`, result.retryable);
 }
 
 /**
@@ -384,7 +245,7 @@ async function runSshBootstrapLeg(
   if (stale()) {
     // A newer attempt owns the session; do not leak this tunnel
     // unless it is the one already serving the active endpoint.
-    if (activeTunnel?.serverId !== entry.id) {
+    if (remoteSessionState.activeTunnel?.serverId !== entry.id) {
       await runner.stopTunnel(entry.id).catch((error) => {
         reportCaughtError('stop stale remote tunnel', error);
       });
@@ -409,16 +270,16 @@ export async function connectRemoteServer(
   deps: ConnectRemoteServerDeps = {},
   options: { userConfirmedFingerprint?: string } = {},
 ): Promise<RemoteSessionState> {
-  const myAttempt = ++attempt;
-  const stale = () => myAttempt !== attempt;
-  pendingHostKey = null;
+  const myAttempt = ++remoteSessionState.attempt;
+  const stale = () => myAttempt !== remoteSessionState.attempt;
+  remoteSessionState.pendingHostKey = null;
   setState({ status: 'connecting', serverId: entry.id, name: entry.name });
 
   let effective = entry;
   let verifiedUsername: string | null = null;
   let candidateTunnel: { serverId: string; runner: SshRunner } | null = null;
   const abandonCandidate = async () => {
-    if (candidateTunnel && activeTunnel?.serverId !== candidateTunnel.serverId) {
+    if (candidateTunnel && remoteSessionState.activeTunnel?.serverId !== candidateTunnel.serverId) {
       await candidateTunnel.runner.stopTunnel(candidateTunnel.serverId).catch((error) => {
         reportCaughtError('stop abandoned remote tunnel', error);
       });
@@ -428,7 +289,7 @@ export async function connectRemoteServer(
 
   if (entry.transport === 'ssh-forward') {
     const outcome = await runSshBootstrapLeg(entry, deps, options, stale);
-    if (outcome === 'stale') return state;
+    if (outcome === 'stale') return remoteSessionState.state;
     if (!('effective' in outcome)) return outcome;
     effective = outcome.effective;
     verifiedUsername = outcome.verifiedUsername;
@@ -440,7 +301,7 @@ export async function connectRemoteServer(
     : handshakeRemoteServer(effective, omitUndefined({ timeoutMs: deps.handshakeTimeoutMs })));
   if (stale()) {
     await abandonCandidate();
-    return state;
+    return remoteSessionState.state;
   }
   const handshakeFailure = classifyHandshake(entry, handshake);
   if (handshakeFailure) {
@@ -453,7 +314,7 @@ export async function connectRemoteServer(
     user = await (deps.fetchSession ?? defaultFetchSession)(effective);
   } catch (caught) {
     await abandonCandidate();
-    if (stale()) return state;
+    if (stale()) return remoteSessionState.state;
     return failure(
       entry,
       'unreachable',
@@ -463,19 +324,25 @@ export async function connectRemoteServer(
   }
   if (stale()) {
     await abandonCandidate();
-    return state;
+    return remoteSessionState.state;
   }
 
   // The switch itself: epoch bump + teardown handlers (auth session
   // refetch against the new origin, socket close) + provider remount
   // via useEndpointEpoch all hang off this one call. Only now is the
   // previous tunnel retired — until here it kept the old server live.
-  const previousTunnel = activeTunnel;
-  activeTunnel = candidateTunnel;
+  const previousTunnel = remoteSessionState.activeTunnel;
+  remoteSessionState.activeTunnel = candidateTunnel;
   candidateTunnel = null;
-  lastSwitch = { entry, effective, deps, verifiedUsername, version: handshake.version };
+  remoteSessionState.lastSwitch = {
+    entry,
+    effective,
+    deps,
+    verifiedUsername,
+    version: handshake.version,
+  };
   setActiveRemoteServer(effective);
-  if (previousTunnel && previousTunnel.serverId !== activeTunnel?.serverId) {
+  if (previousTunnel && previousTunnel.serverId !== remoteSessionState.activeTunnel?.serverId) {
     await previousTunnel.runner.stopTunnel(previousTunnel.serverId).catch((error) => {
       reportCaughtError('stop previous remote tunnel', error);
     });
@@ -499,101 +366,4 @@ export async function connectRemoteServer(
     verifiedUsername,
     version: handshake.version,
   });
-}
-
-/**
- * Needs-auth recheck: after signing in on the active server, ask it
- * again for a session. Stays in needs-auth (tunnel and endpoint
- * untouched) while still signed out; flips to connected once the
- * server reports a session.
- */
-export async function recheckRemoteSession(): Promise<RemoteSessionState> {
-  if (state.status !== 'needs-auth' || !lastSwitch) return state;
-  const { entry, effective, deps, verifiedUsername, version } = lastSwitch;
-  let user: RemoteSessionUser | null;
-  try {
-    user = await (deps.fetchSession ?? defaultFetchSession)(effective);
-  } catch {
-    return state;
-  }
-  if (!user || state.status !== 'needs-auth' || state.serverId !== entry.id) return state;
-  return setState({
-    status: 'connected',
-    serverId: entry.id,
-    name: entry.name,
-    userId: user.userId,
-    username: user.username,
-    verifiedUsername,
-    version,
-  });
-}
-
-/** TOFU prompt accepted: rerun the bootstrap trusting that fingerprint. */
-export async function confirmPendingHostKey(): Promise<RemoteSessionState> {
-  const pending = pendingHostKey;
-  if (!pending) return state;
-  pendingHostKey = null;
-  return connectRemoteServer(pending.entry, pending.deps, {
-    userConfirmedFingerprint: pending.fingerprint,
-  });
-}
-
-export function cancelPendingHostKey(): RemoteSessionState {
-  const pending = pendingHostKey;
-  pendingHostKey = null;
-  if (!pending) return state;
-  return failure(pending.entry, 'host-key-rejected', 'Host key not trusted', false);
-}
-
-/** Back to same-origin: epoch bump + teardown + tunnel stop. */
-export function disconnectRemoteServer(): RemoteSessionState {
-  attempt += 1;
-  pendingHostKey = null;
-  lastSwitch = null;
-  const tunnel = activeTunnel;
-  activeTunnel = null;
-  if (tunnel)
-    void tunnel.runner.stopTunnel(tunnel.serverId).catch((error) => {
-      reportCaughtError('stop remote tunnel on disconnect', error);
-    });
-  setActiveRemoteServer(null);
-  return setState({ status: 'same-origin' });
-}
-
-/**
- * Startup restore: reconnect the persisted selection once. A failed
- * restore keeps the persisted selection (retry stays possible) and
- * leaves the endpoint on same-origin with an honest error state.
- */
-export async function restorePersistedRemoteServer(
-  deps: ConnectRemoteServerDeps = {},
-  registry: RemoteServerRegistry = loadRemoteServerRegistry(),
-): Promise<RemoteSessionState> {
-  if (restoreAttempted) return state;
-  restoreAttempted = true;
-  const entry = activeRemoteServer(registry);
-  if (!entry || getActiveRemoteServer()?.id === entry.id) return state;
-  // The seeded current-origin entry IS this deployment: same-origin
-  // session handling already covers it. Connecting to it as a remote
-  // server would park a needs-auth dialog over the normal sign-in.
-  const currentOrigin =
-    deps.currentOrigin ?? (typeof location === 'undefined' ? null : location.origin);
-  if (currentOrigin && entry.origin === currentOrigin) return state;
-  return connectRemoteServer(entry, deps);
-}
-
-/** Test seam: module state is a singleton by design. */
-export function resetRemoteSessionForTests(): void {
-  attempt += 1;
-  restoreAttempted = false;
-  pendingHostKey = null;
-  lastSwitch = null;
-  const tunnel = activeTunnel;
-  activeTunnel = null;
-  if (tunnel)
-    void tunnel.runner.stopTunnel(tunnel.serverId).catch((error) => {
-      reportCaughtError('stop remote tunnel on reset', error);
-    });
-  setActiveRemoteServer(null);
-  setState({ status: 'same-origin' });
 }

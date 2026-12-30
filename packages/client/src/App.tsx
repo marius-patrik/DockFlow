@@ -47,8 +47,9 @@ import { resolveDeclarativeShell } from '@/lib/declarative-layout/resolve-declar
 import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-layout-document';
 import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
-import { endpointFetch, endpointUrl } from '@/lib/remote-servers/active-endpoint';
-import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
+import { endpointFetch } from '@/lib/remote-servers/endpoint-fetch';
+import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
+import { useEndpointEpoch } from '@/lib/remote-servers/use-endpoint-epoch';
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).

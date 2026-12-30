@@ -35,7 +35,8 @@ import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { navigateShellPanelHistory } from '@/lib/panel-history';
-import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
+import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
+import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
 import {
@@ -47,7 +48,7 @@ import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import type { AppClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
-import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
+import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-update-channel';
 import { useAppStore } from '@/store/app-store';
 
 export type ShellHelpSection =

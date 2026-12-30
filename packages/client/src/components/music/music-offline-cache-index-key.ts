@@ -1,4 +1,4 @@
-import { getActiveRemoteServerId } from '@/lib/remote-servers/active-endpoint';
+import { getActiveRemoteServerId } from '@/lib/remote-servers/get-active-remote-server-id';
 
 export function indexKey(): string {
   const serverId = getActiveRemoteServerId();

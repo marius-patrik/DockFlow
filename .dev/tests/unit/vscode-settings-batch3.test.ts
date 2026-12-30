@@ -2,15 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import {
-  hotExitPromptsOnLeave,
-  preferredThemeMode,
-  resolveEditorActionsLocation,
-  resolveHotExit,
-  resolvePanelAlignment,
-  resolvePreferredThemeName,
-  resolveTerminalTabsEnabled,
-} from '@/lib/workbench-options/resolve-settings-batch3';
+import { hotExitPromptsOnLeave } from '@/lib/workbench-options/hot-exit-prompts-on-leave';
+import { preferredThemeMode } from '@/lib/workbench-options/preferred-theme-mode';
+import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-editor-actions-location';
+import { resolveHotExit } from '@/lib/workbench-options/resolve-hot-exit';
+import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
+import { resolvePreferredThemeName } from '@/lib/workbench-options/resolve-preferred-theme-name';
+import { resolveTerminalTabsEnabled } from '@/lib/workbench-options/resolve-terminal-tabs-enabled';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaYaml from '../../../settings.yaml';
 

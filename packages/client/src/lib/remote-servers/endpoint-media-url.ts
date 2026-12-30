@@ -1,4 +1,4 @@
-import { endpointUrl } from './active-endpoint';
+import { endpointUrl } from './endpoint-url';
 
 /**
  * URL for server-returned media (artwork, streams): the server hands

@@ -24,7 +24,7 @@ import {
 import { resolveMusicSettings } from '@/lib/music-settings';
 import { autoplayPlan } from '@/lib/music-settings-depth';
 import { nextRepeatMode } from '@/lib/music-shell';
-import { endpointUrl } from '@/lib/remote-servers/active-endpoint';
+import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { resumeAudioContext } from '@/lib/resume-audio-context';
 import { getSettingsValues } from '@/lib/settings';
 import type { Playable } from './shared';

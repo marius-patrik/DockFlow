@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { readAgentDraft, writeAgentDraft } from '@/lib/agent-drafts/agent-draft-storage';
+import { readAgentDraft } from '@/lib/agent-drafts/read-agent-draft';
+import { writeAgentDraft } from '@/lib/agent-drafts/write-agent-draft';
 
 const WRITE_DEBOUNCE_MS = 300;
 

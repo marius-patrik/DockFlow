@@ -1,7 +1,8 @@
 import { passkeyClient } from '@better-auth/passkey/client';
 import { twoFactorClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
-import { endpointFetch, onEndpointTeardown } from '@/lib/remote-servers/active-endpoint';
+import { endpointFetch } from '@/lib/remote-servers/endpoint-fetch';
+import { onEndpointTeardown } from '@/lib/remote-servers/on-endpoint-teardown';
 
 /**
  * Auth follows the active remote server: the client's base URL is

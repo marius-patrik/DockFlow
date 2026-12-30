@@ -3,11 +3,9 @@ import { create } from 'zustand';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { type ContextItem, capContextItems, isSensitiveContextItem } from '@/lib/context-bus-core';
-import {
-  loadPersistedChips,
-  persistedChipsKey,
-  savePersistedChips,
-} from '@/lib/context-chips/persisted-chips-storage';
+import { loadPersistedChips } from '@/lib/context-chips/load-persisted-chips';
+import { persistedChipsKey } from '@/lib/context-chips/persisted-chips-key';
+import { savePersistedChips } from '@/lib/context-chips/save-persisted-chips';
 import type { ContextTarget } from '@/lib/context-target';
 import { openPanel } from '@/lib/layout';
 

@@ -312,14 +312,13 @@ describe('account mirror scoping (§12)', () => {
       read,
       write,
     ]);
-    expect(mirrorImports('packages/client/src/panels/illustrator-state.ts')).toEqual([
-      readClient,
-      writeClient,
-    ]);
-    expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([writeClient]);
-    expect(mirrorImports('packages/lib/src/settings-history/settings-history-store.ts')).toEqual([
-      '../account-mirror/read-scoped-mirror:readScopedMirror',
-      '../account-mirror/write-scoped-mirror:writeScopedMirror',
-    ]);
+    expect(mirrorImports('packages/client/src/panels/illustrator-state.ts')).toEqual([read, write]);
+    expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([write]);
+    expect(
+      mirrorImports('packages/client/src/lib/settings-history/load-settings-history.ts'),
+    ).toEqual([read]);
+    expect(
+      mirrorImports('packages/client/src/lib/settings-history/record-settings-history.ts'),
+    ).toEqual([write]);
   });
 });

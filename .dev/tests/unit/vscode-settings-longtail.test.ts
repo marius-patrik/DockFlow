@@ -3,7 +3,8 @@ import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-edito
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
-import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
+import { isExcludedPath } from '@/lib/workbench-options/is-excluded-path';
+import { parseFilesExclude } from '@/lib/workbench-options/parse-files-exclude';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaJsonYaml from '../../../settings.yaml';
 

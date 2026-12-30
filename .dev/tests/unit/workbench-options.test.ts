@@ -1,16 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import {
-  applyFileSaveOptions,
-  resolveFileSaveOptions,
-} from '@/lib/workbench-options/apply-file-save-options';
+import { applyFileSaveOptions } from '@/lib/workbench-options/apply-file-save-options';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
+import { resolveExplorerSortOrder } from '@/lib/workbench-options/resolve-explorer-sort-order';
+import { resolveFileSaveOptions } from '@/lib/workbench-options/resolve-file-save-options';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
-import {
-  resolveExplorerSortOrder,
-  sortExplorerEntries,
-} from '@/lib/workbench-options/sort-explorer-entries';
+import { sortExplorerEntries } from '@/lib/workbench-options/sort-explorer-entries';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaJsonYaml from '../../../settings.yaml';
 

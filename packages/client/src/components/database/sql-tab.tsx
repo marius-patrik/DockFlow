@@ -28,11 +28,12 @@ import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib
 import { formatCount } from '@/lib/number-format/format-count';
 import { classifySqlRisk } from '@/lib/panel-ux/classify-sql-risk';
 import { explainPlanSql } from '@/lib/panel-ux/explain-plan-sql';
+import { loadQueryHistoryStore } from '@/lib/panel-ux/load-query-history-store';
 import { type ExplainPlanNode, parseExplainPlan } from '@/lib/panel-ux/parse-explain-plan';
-import { loadQueryHistoryStore, saveQueryHistoryStore } from '@/lib/panel-ux/query-history-storage';
 import type { QueryHistoryStore } from '@/lib/panel-ux/query-history-types';
 import { recordQueryRun } from '@/lib/panel-ux/record-query-run';
 import { removeSavedQuery } from '@/lib/panel-ux/remove-saved-query';
+import { saveQueryHistoryStore } from '@/lib/panel-ux/save-query-history-store';
 import { savedQueryName } from '@/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '@/lib/panel-ux/sql-row-count-preview';
 import { upsertSavedQuery } from '@/lib/panel-ux/upsert-saved-query';

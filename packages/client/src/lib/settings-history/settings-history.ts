@@ -1,4 +1,3 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * Settings change history/audit (UX §15): what changed, when, and
  * by which layer, with one-click revert to the previous value.
@@ -17,50 +16,3 @@ export interface SettingsHistoryEntry {
 }
 
 export const SETTINGS_HISTORY_LIMIT = 100;
-
-export function appendSettingsHistory(
-  entries: readonly SettingsHistoryEntry[],
-  entry: SettingsHistoryEntry,
-): SettingsHistoryEntry[] {
-  const last = entries[0];
-  // Collapse a burst on one key (slider drag) into its first
-  // previous value, so revert returns to before the burst.
-  if (last && last.key === entry.key && last.layer === entry.layer) {
-    const merged = { ...entry, previous: last.previous };
-    return [merged, ...entries.slice(1)].slice(0, SETTINGS_HISTORY_LIMIT);
-  }
-  return [entry, ...entries].slice(0, SETTINGS_HISTORY_LIMIT);
-}
-
-export function parseSettingsHistory(raw: string | null): SettingsHistoryEntry[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (entry): entry is SettingsHistoryEntry =>
-          typeof entry === 'object' &&
-          entry !== null &&
-          typeof (entry as SettingsHistoryEntry).key === 'string' &&
-          typeof (entry as SettingsHistoryEntry).at === 'string' &&
-          ['user', 'profile', 'import'].includes((entry as SettingsHistoryEntry).layer),
-      )
-      .slice(0, SETTINGS_HISTORY_LIMIT);
-  } catch (error) {
-    ignoreCaughtError(
-      'parse settings history',
-      error,
-      'junk persisted history reads as an empty list',
-    );
-    return [];
-  }
-}
-
-/** Short human rendering of a settings value for the history list. */
-export function formatHistoryValue(value: unknown): string {
-  if (value === undefined) return '—';
-  const text = typeof value === 'string' ? value : JSON.stringify(value);
-  if (!text) return '—';
-  return text.length > 60 ? `${text.slice(0, 57)}…` : text;
-}

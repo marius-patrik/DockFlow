@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SettingsValues } from '@/lib/settings';
-import { loadSettingsHistory } from '@/lib/settings-history/settings-history-store';
+import { loadSettingsHistory } from '@/lib/settings-history/load-settings-history';
 import type { SettingsSurface } from '@/lib/settings-surface';
 import { isEditableTarget } from '@/lib/undo/is-editable-target';
 import { isUndoShortcut } from '@/lib/undo/is-undo-shortcut';

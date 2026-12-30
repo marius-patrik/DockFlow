@@ -1,5 +1,5 @@
 import { type CachedDownload, offlineStreamUrl } from '@/lib/music-offline';
-import { endpointUrl } from '@/lib/remote-servers/active-endpoint';
+import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { loadOfflineIndex } from './load-offline-index';
 import { cacheName } from './music-offline-cache-cache-name';
 import { saveOfflineIndex } from './save-offline-index';

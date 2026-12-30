@@ -3,11 +3,11 @@ import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { closeSocketQuietly } from '@/lib/close-socket-quietly';
-import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
-import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
+import { endpointWsUrl } from '@/lib/remote-servers/endpoint-ws-url';
+import { useEndpointEpoch } from '@/lib/remote-servers/use-endpoint-epoch';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { watchReconnectDelay } from '@/lib/watch-reconnect-delay';
-import { watcherChangeSurvives } from '@/lib/workbench-options/resolve-settings-batch4';
+import { watcherChangeSurvives } from '@/lib/workbench-options/watcher-change-survives';
 import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
 
 /** A socket must stay open this long before the backoff counter resets. */

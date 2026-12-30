@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { parsePersistedAttachments } from '../../../packages/client/src/lib/agent-attachments/parse-persisted-attachments';
-import {
-  readPersistedAttachments,
-  writePersistedAttachments,
-} from '../../../packages/client/src/lib/agent-attachments/persisted-attachments-storage';
+import { readPersistedAttachments } from '../../../packages/client/src/lib/agent-attachments/read-persisted-attachments';
+import { writePersistedAttachments } from '../../../packages/client/src/lib/agent-attachments/write-persisted-attachments';
 import { codeBlockRunCommand } from '../../../packages/client/src/lib/panel-ux/code-block-run-command';
 import { conversationMarkdown } from '../../../packages/client/src/lib/panel-ux/conversation-markdown';
 import { formatUsageLabel } from '../../../packages/client/src/lib/panel-ux/format-usage-label';

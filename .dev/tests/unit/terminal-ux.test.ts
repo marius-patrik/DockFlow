@@ -16,12 +16,11 @@ import {
   EMPTY_SHELL_INTEGRATION_STATE,
   unescapeOsc633Command,
 } from '@/lib/terminal-profiles/shell-integration-state';
-import {
-  isTerminalPanelId,
-  terminalSessionNumber,
-} from '@/lib/terminal-sessions/is-terminal-panel-id';
+import { cwdBasename } from '@/lib/terminal-sessions/cwd-basename';
+import { isTerminalPanelId } from '@/lib/terminal-sessions/is-terminal-panel-id';
 import { nextTerminalSessionId } from '@/lib/terminal-sessions/next-terminal-session-id';
-import { cwdBasename, terminalTabTitle } from '@/lib/terminal-sessions/terminal-tab-title';
+import { terminalSessionNumber } from '@/lib/terminal-sessions/terminal-session-number';
+import { terminalTabTitle } from '@/lib/terminal-sessions/terminal-tab-title';
 import { parseTerminalEnvParam } from '../../../packages/server/src/parse-terminal-env-param';
 import { resolveTerminalCwd } from '../../../packages/server/src/resolve-terminal-cwd';
 

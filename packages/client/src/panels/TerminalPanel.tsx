@@ -37,7 +37,7 @@ import { useOmnibarContribution } from '@/lib/omnibar';
 import { terminalFindMatches } from '@/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '@/lib/panel-ux/terminal-link-ranges';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
+import { endpointWsUrl } from '@/lib/remote-servers/endpoint-ws-url';
 import { useSetting } from '@/lib/settings';
 import {
   type CommandBlock,
@@ -63,10 +63,8 @@ import {
 import { parseScrollback } from '@/lib/terminal-scrollback/parse-scrollback';
 import { scrollbackStorageKey } from '@/lib/terminal-scrollback/scrollback-storage-key';
 import { serializeScrollback } from '@/lib/terminal-scrollback/serialize-scrollback';
-import {
-  isTerminalPanelId,
-  terminalSessionNumber,
-} from '@/lib/terminal-sessions/is-terminal-panel-id';
+import { isTerminalPanelId } from '@/lib/terminal-sessions/is-terminal-panel-id';
+import { terminalSessionNumber } from '@/lib/terminal-sessions/terminal-session-number';
 import { terminalTabTitle } from '@/lib/terminal-sessions/terminal-tab-title';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';

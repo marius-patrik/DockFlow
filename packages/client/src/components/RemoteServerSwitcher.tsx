@@ -25,38 +25,32 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { cancelPendingHostKey } from '@/lib/remote-servers/cancel-pending-host-key';
+import { confirmPendingHostKey } from '@/lib/remote-servers/confirm-pending-host-key';
 import {
-  cancelPendingHostKey,
-  confirmPendingHostKey,
   connectRemoteServer,
-  disconnectRemoteServer,
   type RemoteSessionState,
-  recheckRemoteSession,
-  restorePersistedRemoteServer,
 } from '@/lib/remote-servers/connect-remote-server';
 import { currentOriginServer } from '@/lib/remote-servers/current-origin-server';
+import { disconnectRemoteServer } from '@/lib/remote-servers/disconnect-remote-server';
+import { loadRemoteServerRegistry } from '@/lib/remote-servers/load-remote-server-registry';
+import { moveRemoteServer } from '@/lib/remote-servers/move-remote-server';
+import { planRemoteServerLogin } from '@/lib/remote-servers/plan-remote-server-login';
 import { probeRemoteServer } from '@/lib/remote-servers/probe-remote-server';
-import {
-  moveRemoteServer,
-  removeRemoteServer,
-  selectRemoteServer,
-  upsertRemoteServer,
-} from '@/lib/remote-servers/remote-server-registry-ops';
-import { planRemoteServerLogin } from '@/lib/remote-servers/remote-server-session';
-import {
-  loadRemoteServerRegistry,
-  saveRemoteServerRegistry,
-} from '@/lib/remote-servers/remote-server-store';
+import { recheckRemoteSession } from '@/lib/remote-servers/recheck-remote-session';
 import type {
   RemoteServerEntry,
   RemoteServerRegistry,
 } from '@/lib/remote-servers/remote-server-types';
+import { removeRemoteServer } from '@/lib/remote-servers/remove-remote-server';
+import { restorePersistedRemoteServer } from '@/lib/remote-servers/restore-persisted-remote-server';
+import { saveRemoteServerRegistry } from '@/lib/remote-servers/save-remote-server-registry';
+import { selectRemoteServer } from '@/lib/remote-servers/select-remote-server';
 import { shouldAutoOpenServerPicker } from '@/lib/remote-servers/should-auto-open-server-picker';
-import { forgetKnownHostKey } from '@/lib/remote-servers/ssh-login/known-host-keys';
-import {
-  useActiveRemoteServer,
-  useRemoteSessionState,
-} from '@/lib/remote-servers/use-active-remote-server';
+import { forgetKnownHostKey } from '@/lib/remote-servers/ssh-login/forget-known-host-key';
+import { upsertRemoteServer } from '@/lib/remote-servers/upsert-remote-server';
+import { useActiveRemoteServer } from '@/lib/remote-servers/use-active-remote-server';
+import { useRemoteSessionState } from '@/lib/remote-servers/use-remote-session-state';
 import { useAppStore } from '@/store/app-store';
 
 /**

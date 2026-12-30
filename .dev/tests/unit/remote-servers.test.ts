@@ -1,26 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { activeRemoteServer } from '../../../packages/client/src/lib/remote-servers/active-remote-server';
 import { buildSshLoginTarget } from '../../../packages/client/src/lib/remote-servers/build-ssh-login-target';
+import { loadRemoteServerRegistry } from '../../../packages/client/src/lib/remote-servers/load-remote-server-registry';
+import { moveRemoteServer } from '../../../packages/client/src/lib/remote-servers/move-remote-server';
+import { newRemoteServerSession } from '../../../packages/client/src/lib/remote-servers/new-remote-server-session';
 import { normalizeRemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/normalize-remote-server-entry';
 import { normalizeRemoteServerRegistry } from '../../../packages/client/src/lib/remote-servers/normalize-remote-server-registry';
+import { planRemoteServerLogin } from '../../../packages/client/src/lib/remote-servers/plan-remote-server-login';
 import { probeRemoteServer } from '../../../packages/client/src/lib/remote-servers/probe-remote-server';
-import {
-  activeRemoteServer,
-  moveRemoteServer,
-  removeRemoteServer,
-  selectRemoteServer,
-  upsertRemoteServer,
-} from '../../../packages/client/src/lib/remote-servers/remote-server-registry-ops';
-import {
-  newRemoteServerSession,
-  planRemoteServerLogin,
-  teardownRemoteServerSession,
-  transitionRemoteServerSession,
-} from '../../../packages/client/src/lib/remote-servers/remote-server-session';
-import {
-  loadRemoteServerRegistry,
-  saveRemoteServerRegistry,
-} from '../../../packages/client/src/lib/remote-servers/remote-server-store';
+import { removeRemoteServer } from '../../../packages/client/src/lib/remote-servers/remove-remote-server';
 import { resolveRemoteServerEndpoints } from '../../../packages/client/src/lib/remote-servers/resolve-remote-server-endpoints';
+import { saveRemoteServerRegistry } from '../../../packages/client/src/lib/remote-servers/save-remote-server-registry';
+import { selectRemoteServer } from '../../../packages/client/src/lib/remote-servers/select-remote-server';
+import { teardownRemoteServerSession } from '../../../packages/client/src/lib/remote-servers/teardown-remote-server-session';
+import { transitionRemoteServerSession } from '../../../packages/client/src/lib/remote-servers/transition-remote-server-session';
+import { upsertRemoteServer } from '../../../packages/client/src/lib/remote-servers/upsert-remote-server';
 
 const entry = {
   id: 'mac',

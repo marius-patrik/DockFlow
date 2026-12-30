@@ -1,17 +1,3 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-/**
- * `explorer.fileNesting.*`: related files nest under a parent file in
- * Explorer (e.g. `app.js` + `app.d.ts` under `app.ts`). Pure engine:
- * parse the pattern setting, then group one directory listing.
- *
- * Pattern text format (a JSON object string is also accepted; the
- * legacy `parent = child` spelling parses too, matching
- * `parse-file-nesting-patterns`, the live FileTree consumer):
- *   `*.ts: ${capture}.js, ${capture}.d.ts; package.json: package-lock.json`
- * Entries separated by `;`, child patterns comma-separated, `${capture}`
- * expands to whatever the parent pattern's `*` matched.
- */
-
 export interface FileNestingPattern {
   parent: string;
   children: string[];
@@ -39,50 +25,6 @@ export const DEFAULT_FILE_NESTING_PATTERNS =
   '*.css = ${capture}.css.map; *.scss = ${capture}.css; ' +
   '*.sass = ${capture}.css; *.less = ${capture}.css; ' +
   '.env = .env.*; *.md = ${capture}.html';
-
-function cleanPatterns(raw: Iterable<readonly [unknown, unknown]>): FileNestingPattern[] {
-  const patterns: FileNestingPattern[] = [];
-  for (const [parent, children] of raw) {
-    if (typeof parent !== 'string' || !parent.trim()) continue;
-    const list = (Array.isArray(children) ? children : [children])
-      .filter((child): child is string => typeof child === 'string')
-      .map((child) => child.trim())
-      .filter(Boolean);
-    if (list.length > 0) patterns.push({ parent: parent.trim(), children: list });
-  }
-  return patterns;
-}
-
-export function parseFileNestingPatterns(value: unknown): FileNestingPattern[] {
-  if (value && typeof value === 'object' && !Array.isArray(value)) {
-    return cleanPatterns(Object.entries(value as Record<string, unknown>));
-  }
-  if (typeof value !== 'string' || !value.trim()) return [];
-  const trimmed = value.trim();
-  if (trimmed.startsWith('{')) {
-    try {
-      const parsed: unknown = JSON.parse(trimmed);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        return cleanPatterns(Object.entries(parsed as Record<string, unknown>));
-      }
-    } catch (error) {
-      ignoreCaughtError(
-        'parse file nesting patterns',
-        error,
-        'a non-JSON nesting setting reads as no patterns',
-      );
-      return [];
-    }
-    return [];
-  }
-  return cleanPatterns(
-    trimmed.split(';').map((segment) => {
-      const sep = segment.search(/[=:]/);
-      if (sep === -1) return ['', []] as const;
-      return [segment.slice(0, sep), segment.slice(sep + 1).split(',')] as const;
-    }),
-  );
-}
 
 /** Match a name against a `*` glob; returns the capture or null. */
 function globCapture(pattern: string, name: string): string | null {

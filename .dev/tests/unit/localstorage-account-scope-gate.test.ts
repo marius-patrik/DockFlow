@@ -72,76 +72,40 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'mechanism',
   ],
   [
-    'lib/agent-attachments/persisted-attachments-storage.ts :: storage.getItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
+    'lib/agent-attachments/load-persisted-attachments.ts :: storage.getItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
     'scoped',
   ],
   [
-    'lib/agent-attachments/persisted-attachments-storage.ts :: storage.removeItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
+    'lib/agent-attachments/write-persisted-attachments.ts :: storage.removeItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
     'scoped',
   ],
   [
-    'lib/agent-attachments/persisted-attachments-storage.ts :: storage.setItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
+    'lib/agent-attachments/write-persisted-attachments.ts :: storage.setItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
     'scoped',
   ],
-  ['lib/agent-drafts/agent-draft-storage.ts :: storage.getItem(agentDraftsStorageKey())', 'scoped'],
+  ['lib/agent-drafts/load-agent-drafts.ts :: storage.getItem(agentDraftsStorageKey())', 'scoped'],
   [
-    'lib/agent-drafts/agent-draft-storage.ts :: storage.removeItem(agentDraftsStorageKey())',
+    'lib/agent-drafts/save-agent-drafts.ts :: storage.removeItem(agentDraftsStorageKey())',
     'scoped',
   ],
-  ['lib/agent-drafts/agent-draft-storage.ts :: storage.setItem(agentDraftsStorageKey())', 'scoped'],
+  ['lib/agent-drafts/save-agent-drafts.ts :: storage.setItem(agentDraftsStorageKey())', 'scoped'],
   ['lib/backup/download-backup-export.ts :: localStorage.getItem(key)', 'backup'],
   ['lib/backup/restore-backup-entries.ts :: storage.setItem(key)', 'backup'],
+  ['lib/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(key)', 'scoped'],
+  ['lib/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
+  ['lib/clipboard/load-local-clipboard-history.ts :: localStorage.setItem(key)', 'scoped'],
+  ['lib/clipboard/load-local-clipboard-history.ts :: localStorage.removeItem(LOCAL_KEY)', 'legacy'],
+  ['lib/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
+  ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.removeItem(key)', 'scoped'],
+  ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.setItem(key)', 'scoped'],
+  ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.removeItem(LOCAL_KEY)', 'legacy'],
+  ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.setItem(key)', 'scoped'],
+  ['lib/context-chips/load-persisted-chips.ts :: storage.getItem(persistedChipsKey())', 'scoped'],
   [
-    'packages/lib/src/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(key)',
+    'lib/context-chips/save-persisted-chips.ts :: storage.removeItem(persistedChipsKey())',
     'scoped',
   ],
-  [
-    'packages/lib/src/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(LOCAL_KEY)',
-    'legacy',
-  ],
-  [
-    'packages/lib/src/clipboard/load-local-clipboard-history.ts :: localStorage.setItem(key)',
-    'scoped',
-  ],
-  [
-    'packages/lib/src/clipboard/load-local-clipboard-history.ts :: localStorage.removeItem(LOCAL_KEY)',
-    'legacy',
-  ],
-  [
-    'packages/lib/src/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(LOCAL_KEY)',
-    'legacy',
-  ],
-  [
-    'packages/lib/src/clipboard/save-local-clipboard-history.ts :: localStorage.removeItem(key)',
-    'scoped',
-  ],
-  [
-    'packages/lib/src/clipboard/save-local-clipboard-history.ts :: localStorage.setItem(key)',
-    'scoped',
-  ],
-  [
-    'packages/lib/src/clipboard/save-local-clipboard-history.ts :: localStorage.removeItem(LOCAL_KEY)',
-    'legacy',
-  ],
-  [
-    'packages/lib/src/clipboard/save-local-clipboard-history.ts :: localStorage.setItem(key)',
-    'scoped',
-  ],
-  [
-    'lib/context-chips/persisted-chips-storage.ts :: storage.getItem(persistedChipsKey())',
-    'scoped',
-  ],
-  [
-    'lib/context-chips/persisted-chips-storage.ts :: storage.removeItem(persistedChipsKey())',
-    'scoped',
-  ],
-  [
-    'lib/context-chips/persisted-chips-storage.ts :: storage.setItem(persistedChipsKey())',
-    'scoped',
-  ],
-  ['lib/deep-links/pending-deep-links.ts :: storage.getItem(PENDING_DEEP_LINKS_KEY)', 'session'],
-  ['lib/deep-links/pending-deep-links.ts :: storage.removeItem(PENDING_DEEP_LINKS_KEY)', 'session'],
-  ['lib/deep-links/pending-deep-links.ts :: storage.setItem(PENDING_DEEP_LINKS_KEY)', 'session'],
+  ['lib/context-chips/save-persisted-chips.ts :: storage.setItem(persistedChipsKey())', 'scoped'],
   [
     'lib/form-recovery/form-recovery-storage.ts :: storage.getItem(formRecoveryStorageKey())',
     'scoped',
@@ -158,11 +122,11 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['lib/invite-link/pending-invite-token.ts :: storage.setItem(STORAGE_KEY)', 'session'],
   ['lib/invite-link/pending-invite-token.ts :: storage.removeItem(STORAGE_KEY)', 'session'],
   [
-    'packages/lib/src/language-pack/language-pack-registry.ts :: storage.getItem(LANGUAGE_PACK_REGISTRY_KEY)',
+    'lib/language-pack/load-language-packs.ts :: storage.getItem(LANGUAGE_PACK_REGISTRY_KEY)',
     'device',
   ],
   [
-    'packages/lib/src/language-pack/language-pack-registry.ts :: storage.setItem(LANGUAGE_PACK_REGISTRY_KEY)',
+    'lib/language-pack/save-language-packs.ts :: storage.setItem(LANGUAGE_PACK_REGISTRY_KEY)',
     'device',
   ],
   ['lib/native-update/capture-migration-snapshot.ts :: storage.getItem(key)', 'device'],
@@ -215,31 +179,31 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['lib/panel-states/claim-milestone.ts :: store.getItem(milestoneKey())', 'scoped'],
   ['lib/panel-states/claim-milestone.ts :: store.setItem(milestoneKey())', 'scoped'],
   [
-    'lib/panel-ux/query-history-storage.ts :: storage.getItem(accountMirrorKey(STORAGE_KEY))',
+    'lib/panel-ux/load-query-history-store.ts :: storage.getItem(accountMirrorKey(STORAGE_KEY))',
     'scoped',
   ],
   [
-    'lib/panel-ux/query-history-storage.ts :: storage.removeItem(accountMirrorKey(STORAGE_KEY))',
+    'lib/panel-ux/save-query-history-store.ts :: storage.removeItem(accountMirrorKey(STORAGE_KEY))',
     'scoped',
   ],
   [
-    'lib/panel-ux/query-history-storage.ts :: storage.setItem(accountMirrorKey(STORAGE_KEY))',
+    'lib/panel-ux/save-query-history-store.ts :: storage.setItem(accountMirrorKey(STORAGE_KEY))',
     'scoped',
   ],
   [
-    'lib/remote-servers/remote-server-store.ts :: storage.getItem(REMOTE_SERVER_REGISTRY_KEY)',
+    'lib/remote-servers/load-remote-server-registry.ts :: storage.getItem(REMOTE_SERVER_REGISTRY_KEY)',
     'device',
   ],
   [
-    'lib/remote-servers/remote-server-store.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
+    'lib/remote-servers/save-remote-server-registry.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
     'device',
   ],
   [
-    'lib/remote-servers/ssh-login/known-host-keys.ts :: storage.getItem(KNOWN_HOST_KEYS_KEY)',
+    'lib/remote-servers/ssh-login/load-known-host-keys.ts :: storage.getItem(KNOWN_HOST_KEYS_KEY)',
     'device',
   ],
   [
-    'lib/remote-servers/ssh-login/known-host-keys.ts :: storage.setItem(KNOWN_HOST_KEYS_KEY)',
+    'lib/remote-servers/ssh-login/known-host-keys-save.ts :: storage.setItem(KNOWN_HOST_KEYS_KEY)',
     'device',
   ],
   ['packages/lib/src/settings-values.ts :: localStorage.getItem(key)', 'scoped'],

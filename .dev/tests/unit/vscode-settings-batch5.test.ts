@@ -2,15 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import {
-  resolveAutoForwardPorts,
-  resolveDebugOpenDebug,
-  resolveDebugToolBarLocation,
-  resolveInlineAgentEnabled,
-  resolveOpenRepositoryInParentFolders,
-  resolveSimpleDialogEnable,
-  resolveWorkspaceTrustEnabled,
-} from '@/lib/workbench-options/resolve-settings-batch5';
+import { resolveAutoForwardPorts } from '@/lib/workbench-options/resolve-auto-forward-ports';
+import { resolveDebugOpenDebug } from '@/lib/workbench-options/resolve-debug-open-debug';
+import { resolveDebugToolBarLocation } from '@/lib/workbench-options/resolve-debug-tool-bar-location';
+import { resolveInlineAgentEnabled } from '@/lib/workbench-options/resolve-inline-agent-enabled';
+import { resolveOpenRepositoryInParentFolders } from '@/lib/workbench-options/resolve-open-repository-in-parent-folders';
+import { resolveSimpleDialogEnable } from '@/lib/workbench-options/resolve-simple-dialog-enable';
+import { resolveWorkspaceTrustEnabled } from '@/lib/workbench-options/resolve-workspace-trust-enabled';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaYaml from '../../../settings.yaml';
 

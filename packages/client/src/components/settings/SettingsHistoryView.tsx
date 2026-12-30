@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
-import { formatHistoryValue } from '@/lib/settings-history/settings-history';
-import { loadSettingsHistory } from '@/lib/settings-history/settings-history-store';
+import { formatHistoryValue } from '@/lib/settings-history/format-history-value';
+import { loadSettingsHistory } from '@/lib/settings-history/load-settings-history';
 import type { SettingsChange } from '@/lib/settings-history/settings-history-types';
 
 /**

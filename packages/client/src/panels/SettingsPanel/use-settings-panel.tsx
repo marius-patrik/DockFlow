@@ -30,7 +30,7 @@ import {
   saveLocalSettings,
   useSetting,
 } from '@/lib/settings';
-import { recordSettingsHistory } from '@/lib/settings-history/settings-history-store';
+import { recordSettingsHistory } from '@/lib/settings-history/record-settings-history';
 import { resolveSettingsNavGrouping } from '@/lib/settings-intent-group';
 import {
   noteSettingsServerUpdatedAt,

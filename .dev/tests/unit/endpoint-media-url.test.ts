@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { setActiveRemoteServer } from '../../../packages/client/src/lib/remote-servers/active-endpoint';
 import { endpointMediaUrl } from '../../../packages/client/src/lib/remote-servers/endpoint-media-url';
 import type { RemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/remote-server-types';
+import { setActiveRemoteServer } from '../../../packages/client/src/lib/remote-servers/set-active-remote-server';
 
 const desktop: RemoteServerEntry = {
   id: 'desktop',

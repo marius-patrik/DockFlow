@@ -8,10 +8,8 @@
  * for tests, same pattern as `detectShellKind`.
  */
 import { detectShellKind, type ShellKind } from '@/lib/detect-shell-kind';
-import {
-  resolveUpdateChannel,
-  type UpdateChannel,
-} from '@/lib/workbench-options/resolve-settings-batch4';
+import type { UpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
+import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-update-channel';
 
 export interface NativeUpdate {
   channel: Exclude<UpdateChannel, 'none'>;

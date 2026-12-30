@@ -24,11 +24,9 @@ import {
 } from '@/lib/i18n-polish/build-translation-report-url';
 import { exportLanguagePack } from '@/lib/language-pack/export-language-pack';
 import { importLanguagePack } from '@/lib/language-pack/import-language-pack';
-import {
-  installedPackLanguages,
-  installLanguagePack,
-  loadLanguagePacks,
-} from '@/lib/language-pack/language-pack-registry';
+import { installLanguagePack } from '@/lib/language-pack/install-language-pack';
+import { installedPackLanguages } from '@/lib/language-pack/installed-pack-languages';
+import { loadLanguagePacks } from '@/lib/language-pack/load-language-packs';
 import { retitlePanels } from '@/lib/layout';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';

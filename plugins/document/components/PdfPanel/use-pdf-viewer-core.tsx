@@ -29,11 +29,11 @@ import {
   type PdfSearchMatch,
   pageSize,
   searchPdf,
-} from '../../functions/pdf-engine';
-import type { PdfApi } from '../document-host/document-host-types';
-import { getDocumentHost } from '../document-host/get-document-host';
-import { wrappedAnimatedIcon } from '../pdf/animated-icon';
-import type { PdfSidebarTab } from '../pdf/PdfSidebar';
+} from '@/lib/pdf-engine';
+import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
+import { useSetting } from '@/lib/settings';
+import { type AppClient, useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 
 /**
  * PDF panel.

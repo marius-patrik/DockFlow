@@ -1,28 +1,22 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import {
-  currentEndpointEpoch,
-  endpointUrl,
-  getActiveRemoteServer,
-  onEndpointTeardown,
-} from '../../../packages/client/src/lib/remote-servers/active-endpoint';
-import {
-  cancelPendingHostKey,
-  confirmPendingHostKey,
-  connectRemoteServer,
-  disconnectRemoteServer,
-  getRemoteSessionState,
-  recheckRemoteSession,
-  resetRemoteSessionForTests,
-  restorePersistedRemoteServer,
-} from '../../../packages/client/src/lib/remote-servers/connect-remote-server';
+import { cancelPendingHostKey } from '../../../packages/client/src/lib/remote-servers/cancel-pending-host-key';
+import { confirmPendingHostKey } from '../../../packages/client/src/lib/remote-servers/confirm-pending-host-key';
+import { connectRemoteServer } from '../../../packages/client/src/lib/remote-servers/connect-remote-server';
+import { currentEndpointEpoch } from '../../../packages/client/src/lib/remote-servers/current-endpoint-epoch';
+import { disconnectRemoteServer } from '../../../packages/client/src/lib/remote-servers/disconnect-remote-server';
+import { endpointUrl } from '../../../packages/client/src/lib/remote-servers/endpoint-url';
+import { getActiveRemoteServer } from '../../../packages/client/src/lib/remote-servers/get-active-remote-server';
+import { getRemoteSessionState } from '../../../packages/client/src/lib/remote-servers/get-remote-session-state';
 import type { RemoteServerHandshake } from '../../../packages/client/src/lib/remote-servers/handshake-remote-server';
+import { onEndpointTeardown } from '../../../packages/client/src/lib/remote-servers/on-endpoint-teardown';
+import { recheckRemoteSession } from '../../../packages/client/src/lib/remote-servers/recheck-remote-session';
 import type { RemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/remote-server-types';
+import { resetRemoteSessionForTests } from '../../../packages/client/src/lib/remote-servers/reset-remote-session-for-tests';
+import { restorePersistedRemoteServer } from '../../../packages/client/src/lib/remote-servers/restore-persisted-remote-server';
 import type { SshBootstrapPlan } from '../../../packages/client/src/lib/remote-servers/ssh-login/build-ssh-bootstrap-plan';
+import { deriveLocalForwardPort } from '../../../packages/client/src/lib/remote-servers/ssh-login/derive-local-forward-port';
 import { DEFAULT_SSH_LOGIN_SETTINGS } from '../../../packages/client/src/lib/remote-servers/ssh-login/ssh-login-settings';
-import {
-  deriveLocalForwardPort,
-  type SshRunner,
-} from '../../../packages/client/src/lib/remote-servers/ssh-login/ssh-runner';
+import type { SshRunner } from '../../../packages/client/src/lib/remote-servers/ssh-login/ssh-runner';
 
 const mac: RemoteServerEntry = {
   id: 'mac',

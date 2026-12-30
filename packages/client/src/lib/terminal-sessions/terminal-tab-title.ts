@@ -1,11 +1,6 @@
-export type TerminalTabTitleMode = 'name' | 'name-cwd' | 'cwd';
+import { cwdBasename } from './cwd-basename';
 
-/** Basename of a cwd for tab titles; `/` stays `/`, trailing slashes go. */
-export function cwdBasename(cwd: string): string {
-  const trimmed = cwd.replace(/\/+$/, '');
-  if (!trimmed) return '/';
-  return trimmed.split('/').pop() ?? trimmed;
-}
+export type TerminalTabTitleMode = 'name' | 'name-cwd' | 'cwd';
 
 /**
  * Terminal tab title from the `terminal.tabTitle` setting: the session

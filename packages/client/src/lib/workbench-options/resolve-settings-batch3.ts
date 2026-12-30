@@ -1,4 +1,9 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell extraction enabling diagram components move). Import from
- * '@dockflow/lib/workbench-options/resolve-settings-batch3' in new code. */
-export * from '@dockflow/lib/workbench-options/resolve-settings-batch3';
+export type PanelAlignment = 'left' | 'center' | 'right' | 'justify';
+
+export type EditorActionsLocation = 'default' | 'titleBar' | 'hidden';
+
+export type HotExit = 'off' | 'onExit' | 'onExitAndWindowClose';
+
+export const DEFAULT_PREFERRED_DARK_THEME = 'Default Dark Modern';
+
+export const DEFAULT_PREFERRED_LIGHT_THEME = 'Default Light Modern';

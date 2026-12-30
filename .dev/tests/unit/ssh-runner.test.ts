@@ -1,18 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import { argvWithTrustedHostKey } from '../../../packages/client/src/lib/remote-servers/ssh-login/argv-with-trusted-host-key';
 import type { SshBootstrapPlan } from '../../../packages/client/src/lib/remote-servers/ssh-login/build-ssh-bootstrap-plan';
-import {
-  forgetKnownHostKey,
-  knownHostKeyFingerprint,
-  loadKnownHostKeys,
-  trustKnownHostKey,
-} from '../../../packages/client/src/lib/remote-servers/ssh-login/known-host-keys';
+import { createTauriSshRunner } from '../../../packages/client/src/lib/remote-servers/ssh-login/create-tauri-ssh-runner';
+import { deriveLocalForwardPort } from '../../../packages/client/src/lib/remote-servers/ssh-login/derive-local-forward-port';
+import { forgetKnownHostKey } from '../../../packages/client/src/lib/remote-servers/ssh-login/forget-known-host-key';
+import { knownHostKeyFingerprint } from '../../../packages/client/src/lib/remote-servers/ssh-login/known-host-key-fingerprint';
+import { loadKnownHostKeys } from '../../../packages/client/src/lib/remote-servers/ssh-login/load-known-host-keys';
 import { DEFAULT_SSH_LOGIN_SETTINGS } from '../../../packages/client/src/lib/remote-servers/ssh-login/ssh-login-settings';
-import {
-  argvWithTrustedHostKey,
-  createTauriSshRunner,
-  deriveLocalForwardPort,
-  tunnelFailureResult,
-} from '../../../packages/client/src/lib/remote-servers/ssh-login/ssh-runner';
+import { trustKnownHostKey } from '../../../packages/client/src/lib/remote-servers/ssh-login/trust-known-host-key';
+import { tunnelFailureResult } from '../../../packages/client/src/lib/remote-servers/ssh-login/tunnel-failure-result';
 
 const FP = 'SHA256:abcdefghijklmnopqrstuvwxyz0123456789ABCD';
 const FP2 = 'SHA256:ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcd';

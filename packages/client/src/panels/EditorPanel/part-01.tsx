@@ -43,24 +43,18 @@ import {
 } from '@/lib/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import {
-  applyFileSaveOptions,
-  resolveFileSaveOptions,
-} from '@/lib/workbench-options/apply-file-save-options';
+import { applyFileSaveOptions } from '@/lib/workbench-options/apply-file-save-options';
 import { associatedLanguage as associatedLanguageGlob } from '@/lib/workbench-options/associated-language';
-import {
-  hotExitEnabled,
-  hotExitRestore,
-  hotExitStorageKey,
-  legacyHotExitStorageKey,
-  serializeHotExitDraft,
-} from '@/lib/workbench-options/hot-exit-draft';
-import {
-  associatedLanguage,
-  parseFileAssociations as parseFileAssociationsText,
-} from '@/lib/workbench-options/match-file-associations';
+import { hotExitEnabled } from '@/lib/workbench-options/hot-exit-enabled';
+import { hotExitRestore } from '@/lib/workbench-options/hot-exit-restore';
+import { hotExitStorageKey } from '@/lib/workbench-options/hot-exit-storage-key';
+import { legacyHotExitStorageKey } from '@/lib/workbench-options/legacy-hot-exit-storage-key';
+import { associatedLanguage } from '@/lib/workbench-options/match-file-associations-associated-language';
+import { parseFileAssociations as parseFileAssociationsText } from '@/lib/workbench-options/match-file-associations-parse-file-associations';
 import { parseFileAssociations } from '@/lib/workbench-options/parse-file-associations';
+import { resolveFileSaveOptions } from '@/lib/workbench-options/resolve-file-save-options';
 import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
+import { serializeHotExitDraft } from '@/lib/workbench-options/serialize-hot-exit-draft';
 import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
 import { useAppStore } from '@/store/app-store';
 

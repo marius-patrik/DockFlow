@@ -21,14 +21,12 @@ import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { hidesExplorerArrows } from '@/lib/vscode-format/hides-explorer-arrows';
 import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
-import { isExcludedPath } from '@/lib/workbench-options/match-files-exclude';
+import { isExcludedPath } from '@/lib/workbench-options/is-excluded-path';
 import type { NestedEntry } from '@/lib/workbench-options/nest-file-entries';
 import type { FileNestingPattern } from '@/lib/workbench-options/parse-file-nesting-patterns';
+import type { resolveExplorerSortOrder } from '@/lib/workbench-options/resolve-explorer-sort-order';
 import type { TreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
-import {
-  type resolveExplorerSortOrder,
-  sortExplorerEntries,
-} from '@/lib/workbench-options/sort-explorer-entries';
+import { sortExplorerEntries } from '@/lib/workbench-options/sort-explorer-entries';
 import {
   type FileEntry,
   GIT_DECORATION_COLORS,

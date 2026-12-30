@@ -16,7 +16,7 @@ import type {
 } from '../document/collaboration-transport';
 import { enqueueOffline } from '../document/enqueue-offline';
 import { mergeOfflineQueue } from '../document/merge-offline-queue';
-import { endpointWsUrl } from '../remote-servers/active-endpoint';
+import { endpointWsUrl } from '../remote-servers/endpoint-ws-url';
 
 export interface DocumentCollaborationConnection {
   sendPresence(caret: number, selectionFrom: number, selectionTo: number, region?: string): void;

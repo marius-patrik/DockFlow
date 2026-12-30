@@ -1,15 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import {
-  currentEndpointEpoch,
-  getActiveRemoteServer,
-  subscribeActiveRemoteServer,
-} from './active-endpoint';
-import {
-  getRemoteSessionState,
-  type RemoteSessionState,
-  subscribeRemoteSession,
-} from './connect-remote-server';
+import { getActiveRemoteServer } from './get-active-remote-server';
 import type { RemoteServerEntry } from './remote-server-types';
+import { subscribeActiveRemoteServer } from './subscribe-active-remote-server';
 
 /** Active remote server entry, re-rendering the caller on switch. */
 export function useActiveRemoteServer(): RemoteServerEntry | null {
@@ -17,19 +9,5 @@ export function useActiveRemoteServer(): RemoteServerEntry | null {
     subscribeActiveRemoteServer,
     getActiveRemoteServer,
     getActiveRemoteServer,
-  );
-}
-
-/** Session wiring state (connecting/connected/needs-auth/error/TOFU). */
-export function useRemoteSessionState(): RemoteSessionState {
-  return useSyncExternalStore(subscribeRemoteSession, getRemoteSessionState, getRemoteSessionState);
-}
-
-/** Endpoint epoch, for keying provider trees so a switch remounts them. */
-export function useEndpointEpoch(): number {
-  return useSyncExternalStore(
-    subscribeActiveRemoteServer,
-    currentEndpointEpoch,
-    currentEndpointEpoch,
   );
 }

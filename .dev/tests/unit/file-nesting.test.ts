@@ -5,8 +5,8 @@ import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
   DEFAULT_FILE_NESTING_PATTERNS,
   nestExplorerEntries,
-  parseFileNestingPatterns,
 } from '@/lib/workbench-options/nest-explorer-entries';
+import { parseFileNestingPatterns } from '@/lib/workbench-options/nest-explorer-entries-parse-file-nesting-patterns';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaYaml from '../../../settings.yaml';
 

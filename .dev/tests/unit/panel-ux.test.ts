@@ -5,10 +5,8 @@ import { branchTitle } from '../../../packages/client/src/lib/panel-ux/branch-ti
 import { buildErDiagram } from '../../../packages/client/src/lib/panel-ux/build-er-diagram';
 import { classifyGitHubState } from '../../../packages/client/src/lib/panel-ux/classify-github-state';
 import { classifySqlRisk } from '../../../packages/client/src/lib/panel-ux/classify-sql-risk';
-import {
-  conversationExportFilename,
-  conversationMarkdown,
-} from '../../../packages/client/src/lib/panel-ux/conversation-markdown';
+import { conversationExportFilename } from '../../../packages/client/src/lib/panel-ux/conversation-export-filename';
+import { conversationMarkdown } from '../../../packages/client/src/lib/panel-ux/conversation-markdown';
 import { countdownSeconds } from '../../../packages/client/src/lib/panel-ux/countdown-seconds';
 import { dictationLocale } from '../../../packages/client/src/lib/panel-ux/dictation-locale';
 import { diffRows } from '../../../packages/client/src/lib/panel-ux/diff-rows';
@@ -27,6 +25,7 @@ import { githubCreatePrefill } from '../../../packages/client/src/lib/panel-ux/g
 import { githubQuotaNotice } from '../../../packages/client/src/lib/panel-ux/github-quota-notice';
 import { gridCellTarget } from '../../../packages/client/src/lib/panel-ux/grid-cell-target';
 import { groupConversations } from '../../../packages/client/src/lib/panel-ux/group-conversations';
+import { loadQueryHistoryStore } from '../../../packages/client/src/lib/panel-ux/load-query-history-store';
 import { nextGridCell } from '../../../packages/client/src/lib/panel-ux/next-grid-cell';
 import { nextTriageIndex } from '../../../packages/client/src/lib/panel-ux/next-triage-index';
 import { panelIconId } from '../../../packages/client/src/lib/panel-ux/panel-icon-id';
@@ -38,15 +37,12 @@ import {
   type SavedThreadFilter,
 } from '../../../packages/client/src/lib/panel-ux/parse-saved-thread-filters';
 import { permissionOptionScope } from '../../../packages/client/src/lib/panel-ux/permission-option-scope';
-import {
-  loadQueryHistoryStore,
-  saveQueryHistoryStore,
-} from '../../../packages/client/src/lib/panel-ux/query-history-storage';
 import { recordQueryRun } from '../../../packages/client/src/lib/panel-ux/record-query-run';
 import { removeExportSchedule } from '../../../packages/client/src/lib/panel-ux/remove-export-schedule';
 import { removeSavedQuery } from '../../../packages/client/src/lib/panel-ux/remove-saved-query';
 import { removeSavedThreadFilter } from '../../../packages/client/src/lib/panel-ux/remove-saved-thread-filter';
 import { rowsExportFileName } from '../../../packages/client/src/lib/panel-ux/rows-export-file-name';
+import { saveQueryHistoryStore } from '../../../packages/client/src/lib/panel-ux/save-query-history-store';
 import { savedQueryName } from '../../../packages/client/src/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '../../../packages/client/src/lib/panel-ux/sql-row-count-preview';
 import { suggestedPrompts } from '../../../packages/client/src/lib/panel-ux/suggested-prompts';

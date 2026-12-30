@@ -1,11 +1,3 @@
-/**
- * `explorer.sortOrder` ordering for Explorer entries. Pure: returns a
- * new array, never mutates the server listing. Name comparison is
- * locale-aware and numeric (`file2` before `file10`), matching VS
- * Code's default. `foldersNestsFiles` behaves like `default` here —
- * Dockflow's tree has no file nesting yet, so folders still sort
- * first; the value is accepted so profiles can carry it.
- */
 import { compareLocaleText } from '../locale-text/compare-locale-text';
 
 export interface ExplorerEntryLike {
@@ -16,15 +8,6 @@ export interface ExplorerEntryLike {
 
 export type ExplorerSortOrder =
   'default' | 'filesFirst' | 'type' | 'modified' | 'foldersNestsFiles';
-
-export function resolveExplorerSortOrder(value: unknown): ExplorerSortOrder {
-  return value === 'filesFirst' ||
-    value === 'type' ||
-    value === 'modified' ||
-    value === 'foldersNestsFiles'
-    ? value
-    : 'default';
-}
 
 function byName(a: ExplorerEntryLike, b: ExplorerEntryLike, locale: string): number {
   return compareLocaleText(a.name, b.name, locale);

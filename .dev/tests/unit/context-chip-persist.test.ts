@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import type { ContextItem } from '../../../packages/client/src/lib/context-bus-core';
+import { loadPersistedChips } from '../../../packages/client/src/lib/context-chips/load-persisted-chips';
 import { parsePersistedChips } from '../../../packages/client/src/lib/context-chips/parse-persisted-chips';
-import {
-  type ChipStorage,
-  loadPersistedChips,
-  persistedChipsKey,
-  savePersistedChips,
-} from '../../../packages/client/src/lib/context-chips/persisted-chips-storage';
+import { persistedChipsKey } from '../../../packages/client/src/lib/context-chips/persisted-chips-key';
+import type { ChipStorage } from '../../../packages/client/src/lib/context-chips/persisted-chips-storage';
+import { savePersistedChips } from '../../../packages/client/src/lib/context-chips/save-persisted-chips';
 
 const NOW = Date.parse('2026-12-28T22:00:00.000Z');
 
