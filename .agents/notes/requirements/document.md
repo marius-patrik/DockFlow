@@ -549,7 +549,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [x] Insert citation from source list — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets) — types + core fields in bar; full per-type field sets pending
 - [x] Add new placeholder source — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Source Manager: master list vs current list, copy, edit, delete, search, sort
+- [ ] Source Manager: master list vs current list, copy, edit, delete, search, sort — engine `source-manager.ts` (master/current copy with refuse/replace/keep/rename conflicts, edit with tag-rename guard, cited-source delete refusal, diacritic-insensitive token search, author/title/year/type/tag sort, master-vs-current summary) unit-tested; dialog + master-list persistence remain
 - [ ] Edit citation: pages, suppress author/year/title, prefix/suffix — engine `citation-edit.ts` (normalize/edit by index/source/all, node attrs + rendering honour options) unit-tested; References-bar controls remain
 - [ ] Convert citation to static text — engine `convertCitationsToStaticText` (selected/all, IEEE first-citation numbering, converted sources leave bibliography) unit-tested; References-bar control remains
 - [x] Bibliography gallery insert (Bibliography / Works Cited / References) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
