@@ -1,4 +1,4 @@
-import type { PartialUndefined } from '@dockflow/client/lib/omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import {
   applyDataSet,
   captureDataSet,
@@ -38,7 +38,6 @@ import {
   type TraceOptions,
   tracePixels,
 } from '@dockflow/plugin-vector/functions/illustrator/trace';
-import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';

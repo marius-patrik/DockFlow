@@ -6,7 +6,7 @@
  * text node origin. Client renders; all processing stays server-side.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import type {
   CharacterAttrs,
   ParagraphAttrs,
@@ -23,7 +23,6 @@ import {
   type ShapedGlyph,
   wrapText,
 } from '@dockflow/plugin-vector/functions/illustrator/text';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 
 export interface FontFamily {

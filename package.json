@@ -12,6 +12,8 @@
     "plugins/sheet",
     "plugins/image",
     "plugins/vector",
+    "plugins/preferences",
+    "plugins/appearance",
     "plugins/terminal"
   ],
   "license": "AGPL-3.0-only",

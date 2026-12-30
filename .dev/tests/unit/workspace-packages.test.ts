@@ -37,6 +37,8 @@ describe('workspace packages', () => {
       'plugins/sheet',
       'plugins/image',
       'plugins/vector',
+      'plugins/preferences',
+      'plugins/appearance',
       'plugins/terminal',
     ]);
     // Parsed TOML: section -> key -> value.

@@ -171,6 +171,14 @@
       "entry": ["components/IllustratorPanel.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
+    "plugins/preferences": {
+      "entry": ["components/SettingsPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/appearance": {
+      "entry": ["components/AppearancePanel.tsx", "components/ThemeEditor.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
     "plugins/terminal": {
       "entry": [
         "components/TerminalPanel.tsx",

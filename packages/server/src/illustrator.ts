@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   addUsedColorsToSwatches,
   deleteUnusedSwatches,
@@ -50,7 +50,6 @@ import {
   threadChain,
   transformDocumentText,
 } from '@dockflow/plugin-vector/functions/illustrator/text';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';

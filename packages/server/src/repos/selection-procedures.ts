@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -7,9 +8,11 @@ import {
   resolveRepoRoot,
   writeActiveRepo,
 } from '../active-repo';
+import { gitInstanceForRoot } from '../git/git-instance-for-root';
+import { parseGitForEachRef, syncGitRepoMirror } from '../git-repo-mirror';
 import { activeHost } from '../hosts/active-host';
 import { listRemoteRepos, remoteRepoExists } from '../hosts/remote-repos';
-import { hostProcedure, protectedProcedure } from '../procedure';
+import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
 
 export const selectionProcedures = {
   active: protectedProcedure.query(async ({ ctx }) => {
@@ -59,6 +62,46 @@ export const selectionProcedures = {
 
   local: hostProcedure.query(async ({ ctx }) => {
     const host = await activeHost(ctx.session.user.id);
-    return { repos: host.kind === 'ssh' ? await listRemoteRepos(host) : await listLocalRepos() };
+    if (host.kind === 'ssh') return { repos: await listRemoteRepos(host) };
+    const repos = await listLocalRepos();
+    // Git metadata mirror (database.md §1, PLAN row 17): this scan is
+    // what populates git_repos/git_refs, so later repo reads hit
+    // Postgres rows instead of shelling out. A repo whose refs cannot
+    // be read (corrupt .git) mirrors with no refs rather than failing
+    // the whole list.
+    const scanned = [];
+    for (const repo of repos.filter((entry) => entry.isGit)) {
+      const root = await resolveRepoRoot(repo.id);
+      if (!root) continue;
+      const git = gitInstanceForRoot(root);
+      let refs: ReturnType<typeof parseGitForEachRef> = [];
+      let headOid: string | null = null;
+      let defaultBranch: string | null = null;
+      try {
+        refs = parseGitForEachRef(
+          await git.raw(['for-each-ref', '--format=%(refname)%00%(objectname)']),
+        );
+        headOid = (await git.raw(['rev-parse', 'HEAD'])).trim() || null;
+        defaultBranch =
+          (await git.raw(['symbolic-ref', '--short', 'HEAD']).catch(() => '')).trim() || null;
+      } catch (error) {
+        ignoreCaughtError(
+          'git mirror scan in selection procedures',
+          error,
+          'unreadable repo mirrors with no refs; the list itself must not fail',
+        );
+      }
+      scanned.push({
+        repoId: repo.id,
+        label: repo.label,
+        storagePath: root,
+        githubFullName: repo.fullName,
+        defaultBranch,
+        headOid,
+        refs,
+      });
+    }
+    await syncGitRepoMirror(requireDb(), { ownerId: ctx.session.user.id, repos: scanned });
+    return { repos };
   }),
 };

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { findDuplicateBindings } from '@/lib/keybinding-conflict/find-duplicate-bindings';
-import { resolveBindingConflict } from '@/lib/keybinding-conflict/resolve-binding-conflict';
+import { findDuplicateBindings } from '@dockflow/plugin-preferences/functions/keybinding-conflict/find-duplicate-bindings';
+import { resolveBindingConflict } from '@dockflow/plugin-preferences/functions/keybinding-conflict/resolve-binding-conflict';
 
 describe('resolveBindingConflict', () => {
   test('replace assigns the binding and unbinds every conflict', () => {

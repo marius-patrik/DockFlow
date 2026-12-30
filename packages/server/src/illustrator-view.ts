@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   resolveContextMenu,
   validateContextMenuConfig,
@@ -24,7 +24,6 @@ import {
   savePerspectivePreset,
   VIEW_CATALOGUE,
 } from '@dockflow/plugin-vector/functions/illustrator/view-system';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

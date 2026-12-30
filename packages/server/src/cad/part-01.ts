@@ -62,6 +62,7 @@ import {
 } from '../cad-input';
 import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
 import { cadKeysetPage } from '../cad-keyset-page';
+import { syncCadProject } from '../cad-project-metadata';
 import { snapshotCadVersion } from '../cad-versioning';
 import { cadDesigns } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
@@ -182,6 +183,11 @@ export const cadProceduresPart01 = {
         sourceId: row!.id,
         name: row!.name,
       });
+      await syncCadProject(db, {
+        ownerId: ctx.session.user.id,
+        cadDesignId: row!.id,
+        document: row!.document,
+      });
       await snapshotCadVersion(ctx.session.user, row!.id, input.document as CadDesign, {
         source: 'save',
       });
@@ -218,6 +224,11 @@ export const cadProceduresPart01 = {
         kind: 'cad',
         sourceId: row.id,
         name: row.name,
+      });
+      await syncCadProject(db, {
+        ownerId: row.userId,
+        cadDesignId: row.id,
+        document: row.document,
       });
       if (input.document !== undefined) {
         await snapshotCadVersion(

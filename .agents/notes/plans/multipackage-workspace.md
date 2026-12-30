@@ -86,7 +86,32 @@ server illustrator API (64 procedures the panel calls, input/
 output types projected from the router) and i18n translate reach
 the panel through a vector-host registry the client registers
 before the panel loads, and the server illustrator procedures
-import the plugin functions.; terminal tranche (2026-12-30) moved the Terminal panel
+import the plugin functions.; preferences tranche
+(2026-12-30) moved the Preferences editor (SettingsPanel core,
+components/settings, editor functions: validation, intent groups,
+keybindings json/conflict, plugin rows, dock-preview, font-picker,
+editor preview) into `plugins/preferences`
+(`@dockflow/plugin-preferences`, manifest + client/server entries,
+panel id `settings` frozen) importing `@dockflow/lib/...` directly,
+with its shell closure (AppSearchInput, DatePicker, ui
+field/separator/switch, confirm, settings-surface/search/save-queue,
+palette settings requests, sync-conflict, undo, window-manager,
+pinned-placement, app-version, contrast helpers) moved into
+`packages/lib` behind shims; session, the server
+settings/plugins/wallpaper API, shell store slices, panel
+icons/titles, window-rule store and the other domains' sub-editor
+views reach the editor through a typed preferences-host registry the
+client registers before the panel loads; appearance tranche
+(2026-12-30) moved the Appearance panel, ThemeEditor/
+ThemeVarStructuredEditor and the theme-var-editor functions plus
+the generated theme-var usage index (generator now scans plugins/
+and writes into the plugin) into `plugins/appearance`
+(`@dockflow/plugin-appearance`, manifest + client/server entries,
+panel id `appearance` frozen) importing `@dockflow/lib/...`
+directly; the shared settings editor core stays in the Preferences
+plugin and reaches the Appearance panel through a typed
+appearance-host registry the client registers before the panel
+loads (plugins never import each other); terminal tranche (2026-12-30) moved the Terminal panel
 (TerminalPanel + command-blocks/history drawers) and the terminal
 functions (terminal-blocks/history/profiles/scrollback/sessions,
 find/link ranges, bell/screen-reader helpers) into

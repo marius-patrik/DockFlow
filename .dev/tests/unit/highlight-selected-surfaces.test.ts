@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { ToggleChips } from '../../../packages/client/src/components/github/shared';
 import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
-import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
+import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
 import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
 import {
   findingsByFile,

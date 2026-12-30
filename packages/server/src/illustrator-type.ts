@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   nodeSubpaths,
   normalizeDocument,
@@ -29,7 +29,6 @@ import {
   verticalMetrics,
   wrapExclusionSpans,
 } from '@dockflow/plugin-vector/functions/illustrator/type-system';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

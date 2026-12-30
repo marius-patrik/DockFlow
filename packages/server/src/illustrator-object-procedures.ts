@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   applyBrush,
   createBrush,
@@ -35,7 +35,6 @@ import {
   replaceSymbolInstances,
   symbolInstanceCount,
 } from '@dockflow/plugin-vector/functions/illustrator/symbols';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { documentInput, nameInput } from './illustrator-inputs';
 import { protectedProcedure } from './procedure';

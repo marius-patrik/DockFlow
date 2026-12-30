@@ -18,6 +18,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput, documentMetaInput } from './cad-input';
+import { syncCadProject } from './cad-project-metadata';
 import { cadDesigns } from './db/schema';
 import { restoreNode } from './node-trash';
 import { legacyNodeId } from './nodes-backfill';
@@ -141,6 +142,11 @@ export const cadDocumentsRouter = t.router({
         kind: 'cad',
         sourceId: row!.id,
         name: row!.name,
+      });
+      await syncCadProject(db, {
+        ownerId: ctx.session.user.id,
+        cadDesignId: row!.id,
+        document: row!.document,
       });
       return {
         id: row!.id,

@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   ACCESSIBILITY_CATALOGUE,
   accessibilityTree,
@@ -14,7 +14,6 @@ import {
   validateGuideColour,
 } from '@dockflow/plugin-vector/functions/illustrator/accessibility';
 import type { Subpath } from '@dockflow/plugin-vector/functions/illustrator/model';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

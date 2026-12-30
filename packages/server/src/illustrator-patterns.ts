@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   normalizeDocument,
   normalizePaint,
@@ -17,7 +17,6 @@ import {
   transformPatternOnly,
   updatePatternSwatch,
 } from '@dockflow/plugin-vector/functions/illustrator/patterns';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

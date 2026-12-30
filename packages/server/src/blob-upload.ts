@@ -3,8 +3,10 @@ import { writeAuditAndOutbox } from './audit-outbox';
 import {
   assertWithinQuota,
   BLOB_GC_GRACE_MS,
+  type BlobMultipartPart,
   type BlobStore,
   blobGcCandidates,
+  isSha256,
   sha256Hex,
 } from './blob-store';
 import {
@@ -19,17 +21,6 @@ import {
   videoLibraryItems,
   workspaceMembers,
 } from './db/schema';
-import { and, eq, isNull, sql } from 'drizzle-orm';
-import { writeAuditAndOutbox } from './audit-outbox';
-import {
-  assertWithinQuota,
-  BLOB_GC_GRACE_MS,
-  type BlobMultipartPart,
-  type BlobStore,
-  blobGcCandidates,
-  isSha256,
-  sha256Hex,
-} from './blob-store';
 import { type DerivativeKind, derivativeKindsForUpload } from './jobs/derivative-plan';
 import { enqueueMediaDerivative } from './jobs/enqueue-media-derivative';
 import {

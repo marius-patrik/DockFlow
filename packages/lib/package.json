@@ -431,6 +431,38 @@
       "types": "./src/perf/*.ts",
       "default": "./src/perf/*.ts"
     },
+    "./settings-search/*": {
+      "types": "./src/settings-search/*.ts",
+      "default": "./src/settings-search/*.ts"
+    },
+    "./sync-conflict/*": {
+      "types": "./src/sync-conflict/*.ts",
+      "default": "./src/sync-conflict/*.ts"
+    },
+    "./undo/*": {
+      "types": "./src/undo/*.ts",
+      "default": "./src/undo/*.ts"
+    },
+    "./window-manager/*": {
+      "types": "./src/window-manager/*.ts",
+      "default": "./src/window-manager/*.ts"
+    },
+    "./help/*": {
+      "types": "./src/help/*.ts",
+      "default": "./src/help/*.ts"
+    },
+    "./settings-surface": {
+      "types": "./src/settings-surface.ts",
+      "default": "./src/settings-surface.ts"
+    },
+    "./settings-save-queue": {
+      "types": "./src/settings-save-queue.ts",
+      "default": "./src/settings-save-queue.ts"
+    },
+    "./pinned-placement": {
+      "types": "./src/pinned-placement.ts",
+      "default": "./src/pinned-placement.ts"
+    },
     "./close-socket-quietly": {
       "types": "./src/close-socket-quietly.ts",
       "default": "./src/close-socket-quietly.ts"
@@ -454,10 +486,6 @@
     "./github-triage/*": {
       "types": "./src/github-triage/*.ts",
       "default": "./src/github-triage/*.ts"
-    },
-    "./number-format/*": {
-      "types": "./src/number-format/*.ts",
-      "default": "./src/number-format/*.ts"
     },
     "./host-types": {
       "types": "./src/host-types.ts",
@@ -578,8 +606,7 @@
     "./github-workflow-inputs": {
       "types": "./src/github-workflow-inputs.ts",
       "default": "./src/github-workflow-inputs.ts"
-    },
-    "./package.json": "./package.json"
+    }
   },
   "files": [
     "src"
