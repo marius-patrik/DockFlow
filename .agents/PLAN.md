@@ -28,7 +28,7 @@ updated: 2026-12-30
 
 **Planning:** planning and research are P1 unless a P0 category above applies. Planning is active TODO work only while the plan is being written; once the plan is written and the remaining step is the maintainer's approval, the row carries the explicit marker `Needs maintainer approval — do not implement until approved` in Status/counts, moves to DECISIONS with Active: no (priority preserved), and the merge-artefacts gate enforces that placement mechanically. On approval the approval marker comes off and the row moves to TODO, or to BACKLOG when it is editor parity checklist or explicitly later work carrying a marker above, in the same change.
 
-**Issues:** every open row links a GitHub issue in Status/counts (rows in one programme may share an issue); the issue carries `backlog` + one `section/*` label per PLAN section its rows occupy (`section/active` for TODO) + the highest `priority/*` of its rows, plus `needs-maintainer-approval` when any row is approval-gated. An open issue with no PLAN row is stale: close it done/duplicate/superseded, or add its row.
+**Issues:** every open row links a GitHub issue in Status/counts (rows in one programme may share an issue); the issue carries exactly one `section/*` label per PLAN section its rows occupy (`section/todo`, `section/backlog`, `section/decisions`) + the highest `priority/*` of its rows, plus `needs-maintainer-approval` exactly when any row is approval-gated, and its body lists its current PLAN rows. Open issues and PLAN-referenced issues are the same set: an open issue with no PLAN row is stale and closes done/duplicate/superseded with evidence, and a PLAN row never references a closed issue (reopen it or remap the row in the same change).
 
 **Updates:** every slice/agent completion, merge, new request and decision updates the owning PLAN row in the same change. The merge driver (`.dev/scripts/todo-merge-driver.ts`, `.gitattributes`) merges rows by item and renumbers 1..N, and the merge-artefacts gate enforces section placement and sequential numbers.
 
@@ -123,7 +123,7 @@ updated: 2026-12-30
 
 | 41. Production serving mode build and serve check | P1 | yes | `agent/annie-even-22-24` | `.dev/ops/ensure-stack.sh`, `.dev/ops/defaults.sh`, `.dev/ops/systemd/` | DOCKFLOW_SERVING_MODE=production builds client before touching units, API serves dist/ same-origin, setup check fails closed; live host run is the DECISIONS row · Issue #341 |
 
-| 42. Production backup restore drill in setup | P1 | no | — | `.dev/ops/ensure-stack.sh`, `.dev/ops/systemd/` | backup/restore on dev (PR #446); PITR retention positive, timer enable verified, render fails on unrendered placeholders · Issue #341 |
+| 42. Production backup restore drill in setup | P1 | no | — | `.dev/ops/ensure-stack.sh`, `.dev/ops/systemd/` | backup/restore on dev (merged PR 446); PITR retention positive, timer enable verified, render fails on unrendered placeholders · Issue #341 |
 
 | 43. Image HEIC gain-map composition | P1 | yes | `agent/annie-even-30` | `packages/server/src/image-decoders.ts`, `.dev/tests/unit/image-decoders.test.ts` | HEIC gain-map composition in decode path with fidelity contract · Issue #329 |
 
@@ -574,7 +574,7 @@ updated: 2026-12-30
 
 | 263. VS Code: Title bar parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | 1 checked 8 open · section '7. Title bar' in `.agents/notes/requirements/vscode.md` · covers: Custom title bar: window controls, menu bar (Windows/Linux) or native ; Title bar layout controls right: primary sidebar, panel, secondary sid; Window title format configurable (window.title variables: activeEditor · Editor parity checklist — BACKLOG · Issue #285 |
 
-| 264. VS Code: Status bar parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | 5 checked 3 open · section '8. Status bar' in `.agents/notes/requirements/vscode.md` · covers: Status bar 22px, Dark Modern dark #181818 (not classic blue), #cccccc ; Extension status bar items with priority ordering, alignment left/righ; Status bar colours from theme (statusBar.* incl. debugging/noFolder/of · Editor parity checklist — BACKLOG · Issue #285 |
+| 264. VS Code: Status bar parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | 5 checked 3 open · section '8. Status bar' in `.agents/notes/requirements/vscode.md` · covers: Status bar 22px, Dark Modern dark hex 181818 (not classic blue), hex cccccc ; Extension status bar items with priority ordering, alignment left/righ; Status bar colours from theme (statusBar.* incl. debugging/noFolder/of · Editor parity checklist — BACKLOG · Issue #285 |
 
 | 265. VS Code: Panel (bottom) parity | P2 | no | — | `.agents/notes/requirements/vscode.md` | 0 checked 8 open · section '9. Panel (bottom)' in `.agents/notes/requirements/vscode.md` · covers: Panel tabs: Problems, Output, Debug Console, Terminal, Ports, plus ext; Problems panel: grouped by file, severity icons, counts, filter input,; Output panel: channel picker, log levels, word wrap, clear, lock scrol · Editor parity checklist — BACKLOG · Issue #285 |
 
