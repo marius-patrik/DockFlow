@@ -345,10 +345,7 @@ export interface AutoCaptionObjectPlan {
  * The caption due for one inserted object (an editor node, or a
  * `{ type, attrs }` / `{ objectType, altText, title, name }` descriptor).
  */
-export function autoCaptionForObject(
-  object: unknown,
-  settings?: unknown,
-): AutoCaptionObjectPlan {
+export function autoCaptionForObject(object: unknown, settings?: unknown): AutoCaptionObjectPlan {
   const v = (object ?? {}) as Record<string, unknown>;
   const rawType =
     typeof (v.objectType ?? v.type) === 'string' ? String(v.objectType ?? v.type) : '';

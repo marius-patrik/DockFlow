@@ -38,7 +38,10 @@ describe('one version scheme across every manifest', () => {
       'apps/tui/Cargo.toml',
       'package.json',
       'packages/client/package.json',
+      'packages/core/package.json',
+      'packages/framework/package.json',
       'packages/lib/package.json',
+      'packages/sdk/package.json',
       'packages/server/package.json',
     ]);
     const stamped = new Set(Object.values(versions));
@@ -53,7 +56,7 @@ describe('one version scheme across every manifest', () => {
         /"packages\/[^"]+": \{\s*\n\s*"name": "[^"]+",\s*\n\s*"version": "([^"]*)"/g,
       ),
     ].map((match) => match[1]);
-    expect(lockVersions).toEqual([version, version, version]);
+    expect(lockVersions).toEqual([version, version, version, version, version, version]);
   });
 
   test('stamp discovers new packages/apps and rewrites every manifest + bun.lock', () => {

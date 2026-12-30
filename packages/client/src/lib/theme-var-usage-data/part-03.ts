@@ -116,7 +116,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--destructive': [
     {
       area: 'client',
-      count: 25,
+      count: 3,
     },
     {
       area: 'index.css',
@@ -441,10 +441,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--editor-background': [
     {
-      area: 'client',
-      count: 8,
-    },
-    {
       area: 'index.css',
       count: 1,
     },
@@ -459,18 +455,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 1,
-    },
-  ],
-  '--editor-selection': [
-    {
-      area: 'client',
-      count: 2,
-    },
-  ],
-  '--editor-widget-background': [
-    {
-      area: 'client',
-      count: 6,
     },
   ],
   '--editor-widget-border': [
@@ -495,6 +479,22 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 2,
+    },
+  ],
+  '--font-feature-settings': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--font-mono': [
+    {
+      area: 'index.css',
+      count: 3,
+    },
+    {
+      area: 'client',
+      count: 1,
     },
   ],
 };

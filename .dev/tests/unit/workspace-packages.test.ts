@@ -29,7 +29,10 @@ describe('workspace packages', () => {
   test('root declares the workspace packages and isolated linker', () => {
     expect(workspaceDirs).toEqual([
       'packages/client',
+      'packages/core',
+      'packages/framework',
       'packages/lib',
+      'packages/sdk',
       'packages/server',
       'plugins/diagram',
       'plugins/layout',

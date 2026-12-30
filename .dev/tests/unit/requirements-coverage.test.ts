@@ -36,10 +36,7 @@ describe('implemented-surface requirements', () => {
       'native-updates',
       'quality-ci',
     ]) {
-      if (
-        !indexed.has(name) ||
-        !existsSync(path.join(root, '.agents/requirements', `${name}.md`))
-      )
+      if (!indexed.has(name) || !existsSync(path.join(root, '.agents/requirements', `${name}.md`)))
         missing.push(name);
     }
     expect(missing).toEqual([]);

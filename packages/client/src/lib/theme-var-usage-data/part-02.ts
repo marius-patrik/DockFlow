@@ -34,7 +34,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--card': [
     {
       area: 'client',
-      count: 5,
+      count: 1,
     },
     {
       area: 'index.css',
