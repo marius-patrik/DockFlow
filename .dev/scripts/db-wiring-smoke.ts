@@ -30,6 +30,7 @@ import {
   fileVersions,
   idempotencyKeys,
   jobs,
+  layouts,
   mcpTokens,
   mediaDerivatives,
   musicPlaylistItems,
@@ -39,10 +40,12 @@ import {
   outboxEvents,
   searchChunks,
   sheetWorkbooks,
+  userSettings,
   workspaceMembers,
   workspaces,
 } from '../../packages/client/src/db/schema';
 import { allocateAgentSeqs, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
+import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
@@ -619,6 +622,81 @@ try {
     freshAccepted = false;
   }
   check('fresh and omitted write bases are accepted', freshAccepted);
+
+  // --- Record version (§10): settings/layouts version counter -------
+  // Insert starts at 1, each save increments atomically, a stale
+  // baseVersion gates the upsert itself (setWhere) so the newer row
+  // survives, and the positive CHECK refuses version 0.
+  const [settingsV1] = await db
+    .insert(userSettings)
+    .values({ userId, data: { 'smoke.version': 1 } })
+    .returning({ version: userSettings.version });
+  const [layoutV1] = await db
+    .insert(layouts)
+    .values({ userId, workspaceId: workspace.id, data: { smoke: 1 } })
+    .returning({ version: layouts.version });
+  check(
+    'settings/layouts rows start at version 1',
+    settingsV1?.version === 1 && layoutV1?.version === 1,
+    `settings=${settingsV1?.version} layouts=${layoutV1?.version}`,
+  );
+  const [settingsV2] = await db
+    .insert(userSettings)
+    .values({ userId, data: { 'smoke.version': 2 } })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { data: { 'smoke.version': 2 }, version: sql`${userSettings.version} + 1` },
+      setWhere: eq(userSettings.version, 1),
+    })
+    .returning({ version: userSettings.version });
+  const staleSave = await db
+    .insert(userSettings)
+    .values({ userId, data: { 'smoke.version': 99 } })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { data: { 'smoke.version': 99 }, version: sql`${userSettings.version} + 1` },
+      setWhere: eq(userSettings.version, 1),
+    })
+    .returning({ version: userSettings.version });
+  const [settingsAfterStale] = await db
+    .select({ data: userSettings.data, version: userSettings.version })
+    .from(userSettings)
+    .where(eq(userSettings.userId, userId));
+  let versionConflictCode = '';
+  try {
+    assertRecordVersionCurrent(1, settingsAfterStale?.version);
+  } catch (error) {
+    versionConflictCode = (error as { code?: string }).code ?? '';
+  }
+  check(
+    'save increments version; stale baseVersion upsert writes nothing and conflicts',
+    settingsV2?.version === 2 &&
+      staleSave.length === 0 &&
+      settingsAfterStale?.version === 2 &&
+      (settingsAfterStale.data as Record<string, unknown>)['smoke.version'] === 2 &&
+      versionConflictCode === 'CONFLICT',
+    `v2=${settingsV2?.version} staleRows=${staleSave.length} current=${settingsAfterStale?.version} code=${versionConflictCode}`,
+  );
+  const [layoutV2] = await db
+    .insert(layouts)
+    .values({ userId, workspaceId: workspace.id, data: { smoke: 2 } })
+    .onConflictDoUpdate({
+      target: layouts.userId,
+      set: { data: { smoke: 2 }, version: sql`${layouts.version} + 1` },
+      setWhere: eq(layouts.version, 1),
+    })
+    .returning({ version: layouts.version });
+  let zeroVersionRefused = false;
+  try {
+    await db.update(layouts).set({ version: 0 }).where(eq(layouts.userId, userId));
+  } catch {
+    zeroVersionRefused = true;
+  }
+  check(
+    'layout save increments version and version 0 is refused by CHECK',
+    layoutV2?.version === 2 && zeroVersionRefused,
+    `layoutV2=${layoutV2?.version} zeroRefused=${zeroVersionRefused}`,
+  );
 
   // --- Folder tree (database.md §1): recursive CTE + cycle guard -----
   const treeRootId = crypto.randomUUID();

@@ -12,7 +12,7 @@ import {
   userSettings,
 } from '@dockflow/client/db/schema';
 import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, requireDb, t } from './procedure';
 
@@ -161,6 +161,9 @@ export const backupRouter = t.router({
             data: input.settings,
             schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
             updatedAt: new Date(),
+            // §10: a restore is an update; bump the version so
+            // writers based on the pre-restore row conflict.
+            version: sql`${userSettings.version} + 1`,
           },
         });
       restored += 1;
@@ -180,6 +183,9 @@ export const backupRouter = t.router({
             data: input.layout,
             schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
             updatedAt: new Date(),
+            // §10: a restore is an update; bump the version so
+            // writers based on the pre-restore row conflict.
+            version: sql`${layouts.version} + 1`,
           },
         });
       restored += 1;

@@ -267,6 +267,13 @@
       "when": 1798608069755,
       "tag": "0037_file-version-names-brin",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798608169755,
+      "tag": "0038_record-version-settings-layouts",
+      "breakpoints": true
     }
   ]
 }

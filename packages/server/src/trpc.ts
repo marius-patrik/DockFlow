@@ -2,7 +2,7 @@ import { checkDatabase } from '@dockflow/client/db/index';
 import { layouts } from '@dockflow/client/db/schema';
 import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
 import { canonicalJson } from '@dockflow/client/lib/save-queue/canonical-json';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { acpRouter } from './acp';
 import { adminRouter } from './admin';
@@ -152,7 +152,7 @@ export const appRouter = t.router({
         .where(eq(layouts.userId, ctx.session.user.id))
         .limit(1);
       if (!row) {
-        return { data: null, updatedAt: null };
+        return { data: null, updatedAt: null, version: null };
       }
       return {
         data: readValidatedPayload(
@@ -162,6 +162,7 @@ export const appRouter = t.router({
           jsonObjectInput,
         ) as unknown,
         updatedAt: row.updatedAt.toISOString(),
+        version: row.version,
       };
     }),
     save: protectedProcedure
@@ -169,6 +170,8 @@ export const appRouter = t.router({
         z.object({
           data: jsonObjectWithinBytes(MAX_LAYOUT_BYTES),
           baseUpdatedAt: z.string().max(64).optional(),
+          /** §10 optimistic-concurrency base; conflicts when stale. */
+          baseVersion: z.number().int().min(1).optional(),
         }),
       )
       .mutation(async ({ ctx, input }) => {
@@ -178,6 +181,7 @@ export const appRouter = t.router({
             data: layouts.data,
             schemaVersion: layouts.schemaVersion,
             updatedAt: layouts.updatedAt,
+            version: layouts.version,
           })
           .from(layouts)
           .where(eq(layouts.userId, ctx.session.user.id))
@@ -193,7 +197,7 @@ export const appRouter = t.router({
         // base, and no `updatedAt` bump staling every other client's
         // base into its own 409/retry cycle.
         if (row && canonicalJson(stored) === canonicalJson(input.data)) {
-          return { updatedAt: row.updatedAt.toISOString(), conflict: null };
+          return { updatedAt: row.updatedAt.toISOString(), version: row.version, conflict: null };
         }
         // A stale base is an expected sync outcome the client turns
         // into a keep-mine/use-server choice, not an HTTP error:
@@ -201,16 +205,26 @@ export const appRouter = t.router({
         // the server copy in the same round trip.
         if (
           row &&
-          input.baseUpdatedAt &&
-          row.updatedAt.getTime() > new Date(input.baseUpdatedAt).getTime()
+          ((input.baseUpdatedAt &&
+            row.updatedAt.getTime() > new Date(input.baseUpdatedAt).getTime()) ||
+            (input.baseVersion !== undefined && row.version !== input.baseVersion))
         ) {
           return {
             updatedAt: row.updatedAt.toISOString(),
-            conflict: { data: stored as unknown, updatedAt: row.updatedAt.toISOString() },
+            version: row.version,
+            conflict: {
+              data: stored as unknown,
+              updatedAt: row.updatedAt.toISOString(),
+              version: row.version,
+            },
           };
         }
         const updatedAt = new Date();
-        await db
+        // §10: version increments atomically with the write; a named
+        // baseVersion also gates the upsert itself (setWhere), so a
+        // save landing after the pre-check returns the merge
+        // conflict instead of being clobbered.
+        const [saved] = await db
           .insert(layouts)
           .values({
             userId: ctx.session.user.id,
@@ -220,9 +234,40 @@ export const appRouter = t.router({
           })
           .onConflictDoUpdate({
             target: layouts.userId,
-            set: { data: input.data, schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION, updatedAt },
-          });
-        return { updatedAt: updatedAt.toISOString(), conflict: null };
+            set: {
+              data: input.data,
+              schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
+              updatedAt,
+              version: sql`${layouts.version} + 1`,
+            },
+            ...(input.baseVersion !== undefined
+              ? { setWhere: eq(layouts.version, input.baseVersion) }
+              : {}),
+          })
+          .returning({ version: layouts.version });
+        if (!saved) {
+          const [current] = await db
+            .select()
+            .from(layouts)
+            .where(eq(layouts.userId, ctx.session.user.id))
+            .limit(1);
+          if (!current) throw new Error('layout vanished during save');
+          return {
+            updatedAt: current.updatedAt.toISOString(),
+            version: current.version,
+            conflict: {
+              data: readValidatedPayload(
+                'layouts',
+                current.schemaVersion,
+                current.data,
+                jsonObjectInput,
+              ) as unknown,
+              updatedAt: current.updatedAt.toISOString(),
+              version: current.version,
+            },
+          };
+        }
+        return { updatedAt: updatedAt.toISOString(), version: saved.version, conflict: null };
       }),
   }),
   integrations: t.router({
