@@ -83,12 +83,10 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
  * ownership is enforced through the referencing rows. `blobs` is
  * content-addressed (DB-8) — identical bytes are one object whoever
  * uploaded them; `file_versions`/`media_derivatives` carry the
- * workspace scoping. `outbox_deliveries` is the relay's dedupe
- * ledger, scoped through its `outbox_events` FK (cascade). Entries
- * need the same justification; this is not a way to skip scoping on
- * tenant data.
+ * workspace scoping. Entries need the same justification; this is
+ * not a way to skip scoping on tenant data.
  */
-export const GLOBAL_TABLES: readonly string[] = ['blobs', 'outbox_deliveries'];
+export const GLOBAL_TABLES: readonly string[] = ['blobs'];
 
 /** Tables global by design or the shard root: no workspace_id. */
 export const NON_WORKSPACE_EXEMPT_TABLES: readonly string[] = [...GLOBAL_TABLES, 'workspaces'];
@@ -190,7 +188,9 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
   // A composite primary key / unique constraint is a btree whose
   // first column serves the same searches as a standalone index
   // (idempotency_keys PK (workspace_id, actor_id, key), service_keys
-  // unique (user_id, service)), so its first column counts as indexed.
+  // unique (user_id, service)), so its first column counts as indexed
+  // and dropping a prefix-redundant plain index keeps the
+  // FK/workspace rule met.
   const indexedFirst = new Set([
     ...[...block.matchAll(/(?:index|uniqueIndex|unique)\('[^']+'\)\s*\.on\(\s*table\.(\w+)/g)].map(
       (m) => m[1],
