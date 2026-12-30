@@ -438,7 +438,7 @@ describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
     const migration = readFileSync(
       path.resolve(
         import.meta.dir,
-        '../../../packages/server/src/db/migrations/0043_serial_pk_uuidv7_expand.sql',
+        '../../../packages/server/src/db/migrations/0045_serial_pk_uuidv7_expand.sql',
       ),
       'utf8',
     );

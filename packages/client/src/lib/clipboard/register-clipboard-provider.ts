@@ -1,12 +1,4 @@
-import { clipboardProviders } from './clipboard-providers';
-import type { ClipboardContextProvider } from './clipboard-types';
-
-export function registerClipboardProvider(
-  element: Element,
-  provider: ClipboardContextProvider,
-): () => void {
-  clipboardProviders.set(element, provider);
-  return () => {
-    if (clipboardProviders.get(element) === provider) clipboardProviders.delete(element);
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/register-clipboard-provider' in new code. */
+export * from '@dockflow/lib/clipboard/register-clipboard-provider';

@@ -925,12 +925,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -1006,21 +1000,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "browser_bookmarks_uuid_id_idx": {
-          "name": "browser_bookmarks_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -1049,12 +1028,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -1140,21 +1113,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "browser_downloads_uuid_id_idx": {
-          "name": "browser_downloads_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -1196,12 +1154,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -1289,21 +1241,6 @@
             },
             {
               "expression": "url",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "browser_history_uuid_id_idx": {
-          "name": "browser_history_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1412,12 +1349,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -1579,21 +1510,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "clipboard_items_uuid_id_idx": {
-          "name": "clipboard_items_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -2174,12 +2090,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -2287,36 +2197,6 @@
             },
             {
               "expression": "file_key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "document_states_user_idx": {
-          "name": "document_states_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "document_states_uuid_id_idx": {
-          "name": "document_states_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2715,21 +2595,6 @@
         }
       },
       "indexes": {
-        "keychain_items_user_idx": {
-          "name": "keychain_items_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "keychain_items_user_type_idx": {
           "name": "keychain_items_user_type_idx",
           "columns": [
@@ -3586,12 +3451,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -3683,21 +3542,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pdf_annotations_uuid_id_idx": {
-          "name": "pdf_annotations_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -3913,27 +3757,6 @@
           "columns": [
             {
               "expression": "node_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "search_chunks_user_entity_idx": {
-          "name": "search_chunks_user_entity_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "entity_type",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4187,12 +4010,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -4282,21 +4099,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "blender_scenes_uuid_id_idx": {
-          "name": "blender_scenes_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -4343,12 +4145,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -4439,21 +4235,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "cad_designs_uuid_id_idx": {
-          "name": "cad_designs_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -4500,12 +4281,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -4664,21 +4439,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "conversations_uuid_id_idx": {
-          "name": "conversations_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -4725,12 +4485,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -4848,21 +4602,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "db_connections_uuid_id_idx": {
-          "name": "db_connections_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -5013,21 +4752,6 @@
               "asc": true,
               "nulls": "last"
             },
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "db_export_schedules_user_idx": {
-          "name": "db_export_schedules_user_idx",
-          "columns": [
             {
               "expression": "user_id",
               "isExpression": false,
@@ -5392,21 +5116,6 @@
           "method": "btree",
           "with": {}
         },
-        "host_capability_grants_user_idx": {
-          "name": "host_capability_grants_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "host_capability_grants_granted_by_idx": {
           "name": "host_capability_grants_granted_by_idx",
           "columns": [
@@ -5471,12 +5180,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -5564,21 +5267,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "illustrator_documents_uuid_id_idx": {
-          "name": "illustrator_documents_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -5725,12 +5413,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -5854,21 +5536,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_acquisitions_uuid_id_idx": {
-          "name": "music_acquisitions_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -5915,12 +5582,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -5978,21 +5639,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_blocks_uuid_id_idx": {
-          "name": "music_blocks_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -6030,12 +5676,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "follower_id": {
           "name": "follower_id",
@@ -6093,21 +5733,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_follows_uuid_id_idx": {
-          "name": "music_follows_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -6145,12 +5770,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -6251,21 +5870,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "music_history_uuid_id_idx": {
-          "name": "music_history_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -6448,12 +6052,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -6607,21 +6205,6 @@
           "concurrently": false,
           "method": "gin",
           "with": {}
-        },
-        "music_playlists_uuid_id_idx": {
-          "name": "music_playlists_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -6680,12 +6263,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -6779,21 +6356,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_podcast_bookmarks_uuid_id_idx": {
-          "name": "music_podcast_bookmarks_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -6840,12 +6402,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "podcast_id": {
           "name": "podcast_id",
@@ -7015,21 +6571,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_podcast_episodes_uuid_id_idx": {
-          "name": "music_podcast_episodes_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -7081,12 +6622,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -7195,21 +6730,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "music_podcasts_uuid_id_idx": {
-          "name": "music_podcasts_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -7376,12 +6896,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "reporter_id": {
           "name": "reporter_id",
           "type": "text",
@@ -7460,21 +6974,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_reports_uuid_id_idx": {
-          "name": "music_reports_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -7526,12 +7025,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "share_id": {
           "name": "share_id",
@@ -7602,21 +7095,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_share_comments_uuid_id_idx": {
-          "name": "music_share_comments_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -7654,12 +7132,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "share_id": {
           "name": "share_id",
@@ -7717,21 +7189,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_share_likes_uuid_id_idx": {
-          "name": "music_share_likes_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -7769,12 +7226,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -7912,21 +7363,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_shares_uuid_id_idx": {
-          "name": "music_shares_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -8049,12 +7485,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -8236,21 +7666,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "music_stations_uuid_id_idx": {
-          "name": "music_stations_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -8297,12 +7712,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -8684,21 +8093,6 @@
           "concurrently": false,
           "method": "gin",
           "with": {}
-        },
-        "music_tracks_uuid_id_idx": {
-          "name": "music_tracks_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -8901,12 +8295,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -8993,21 +8381,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "presentations_uuid_id_idx": {
-          "name": "presentations_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -9171,12 +8544,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -9266,21 +8633,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "sheet_workbooks_uuid_id_idx": {
-          "name": "sheet_workbooks_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -9327,12 +8679,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -9464,21 +8810,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "ssh_hosts_uuid_id_idx": {
-          "name": "ssh_hosts_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -9832,12 +9163,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -10107,21 +9432,6 @@
           "concurrently": false,
           "method": "gin",
           "with": {}
-        },
-        "video_library_items_uuid_id_idx": {
-          "name": "video_library_items_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -10331,12 +9641,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -10448,21 +9752,6 @@
           "isUnique": false,
           "concurrently": false,
           "method": "gin",
-          "with": {}
-        },
-        "video_playlists_uuid_id_idx": {
-          "name": "video_playlists_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
           "with": {}
         }
       },
@@ -10972,21 +10261,6 @@
           ],
           "isUnique": true,
           "where": "\"workspaces\".\"kind\" = 'personal' and \"workspaces\".\"deleted_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "workspaces_owner_idx": {
-          "name": "workspaces_owner_idx",
-          "columns": [
-            {
-              "expression": "owner_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -11961,6 +11235,6 @@
     "schemas": {},
     "tables": {}
   },
-  "id": "0aa5f779-9ccc-4181-b0a7-762c38217136",
+  "id": "24d3fcb1-17fb-469e-a9f7-56959e3d671f",
   "prevId": "e3739e3e-3d2d-5556-b11c-5d965f595159"
 }

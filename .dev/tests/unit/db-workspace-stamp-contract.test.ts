@@ -120,7 +120,9 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
       // NOT NULL with DEFAULT NULL: insert-optional in Drizzle, the
       // stamp trigger resolves the default before NOT NULL checks.
       expect(columns.get(table), table).toMatchObject({ notNull: true, hasDefault: true });
-      expect(checks.get(table) ?? []).not.toContain(`${table}_workspace_id_not_null`);
+      expect(
+        (checks.get(table) ?? []).filter((name) => name.endsWith('_workspace_id_not_null')),
+      ).toEqual([]);
     }
     // Audit/outbox stay nullable, default-free, with exactly their
     // pre-contract checks: system actors have no workspace.
@@ -174,16 +176,18 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
     const dbPush = tsStructure(readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8'));
     // Pre-push runs the owner set (child columns may not exist yet);
     // post-push runs the full stamp+backfill including the children.
-    expect(dbPush.callArgs).toContain("import('../../packages/server/src/db/workspace-stamp-sql')");
-    expect(dbPush.callArgs).toContain(
+    expect(dbPush.callArgs.filter((arg) => arg.includes('workspace-'))).toEqual([
       "import('../../packages/server/src/db/workspace-backfill-sql')",
-    );
-    expect(dbPush.callArgs).toContain('pool.query(WORKSPACE_OWNER_STAMP_SQL)');
-    expect(dbPush.callArgs).toContain('pool.query(WORKSPACE_OWNER_BACKFILL_SQL)');
-    expect(dbPush.callArgs).toContain('pool.query(WORKSPACE_STAMP_SQL)');
-    expect(dbPush.callArgs).toContain('pool.query(WORKSPACE_BACKFILL_SQL)');
-    expect(dbPush.stringLiterals).toContain(
-      "and column_name = 'workspace_id') as has_workspace_id",
+      "import('../../packages/server/src/db/workspace-stamp-sql')",
+    ]);
+    expect(dbPush.callArgs.filter((arg) => arg.startsWith('pool.query(WORKSPACE_'))).toEqual([
+      'pool.query(WORKSPACE_BACKFILL_SQL)',
+      'pool.query(WORKSPACE_OWNER_BACKFILL_SQL)',
+      'pool.query(WORKSPACE_OWNER_STAMP_SQL)',
+      'pool.query(WORKSPACE_STAMP_SQL)',
+    ]);
+    expect(dbPush.stringLiterals.filter((literal) => literal.includes('has_workspace_id'))).toEqual(
+      ["and column_name = 'workspace_id') as has_workspace_id"],
     );
   });
 });
@@ -264,8 +268,8 @@ describe('parent-derived workspace_id expand (row 9)', () => {
       path.join(root, 'packages/server/src/db/migrations/0039_workspace_id_not_null.sql'),
       'utf8',
     );
-    expect(flip).toContain('-- contract:');
-    expect(flip).toContain(WORKSPACE_BACKFILL_SQL.trim());
+    expect(flip.split('-- contract:')).toHaveLength(2);
+    expect(flip.split(WORKSPACE_BACKFILL_SQL.trim())).toHaveLength(2);
     const contractNames = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table).sort();
     const asserted = [
       ...flip.matchAll(/RAISE EXCEPTION 'workspace_id NOT NULL flip refused: null rows in (\w+)'/g),
@@ -306,9 +310,13 @@ describe('parent-derived workspace_id expand (row 9)', () => {
       const dropAt = flip.indexOf(`conname = '${table}_workspace_id_not_null'`);
       expect(dropAt, table).toBeGreaterThan(setAt);
     }
-    // Audit/outbox are never altered: nullable by design.
-    expect(flip).not.toContain('ALTER TABLE "audit_events"');
-    expect(flip).not.toContain('ALTER TABLE "outbox_events"');
+    // Exactly the contract tables are altered: audit/outbox stay
+    // nullable by design.
+    expect(
+      [...flip.matchAll(/ALTER TABLE "(\w+)" ALTER COLUMN "workspace_id" SET NOT NULL;/g)]
+        .map((match) => match[1]!)
+        .sort(),
+    ).toEqual(contractNames);
   });
 
   test('migration 0029 adds the columns, then stamps and backfills verbatim', () => {

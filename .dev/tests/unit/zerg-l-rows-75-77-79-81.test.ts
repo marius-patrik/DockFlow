@@ -1,4 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  diagramCursorColor,
+  diagramCursorInitials,
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
+import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
+import { upsertDiagramCursor } from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
 import { assignBrowserTabGroup } from '../../../packages/client/src/lib/browser-tab-groups/assign-browser-tab-group';
 import { groupBrowserTabs } from '../../../packages/client/src/lib/browser-tab-groups/group-browser-tabs';
 import { parseBrowserTabGroups } from '../../../packages/client/src/lib/browser-tab-groups/parse-browser-tab-groups';
@@ -8,12 +14,6 @@ import { buildDockflowLink } from '../../../packages/client/src/lib/deep-links/b
 import { classifyDeepLink } from '../../../packages/client/src/lib/deep-links/classify-deep-link';
 import { parseDockflowLink } from '../../../packages/client/src/lib/deep-links/parse-dockflow-link';
 import { resolveDeepLinkConfirmation } from '../../../packages/client/src/lib/deep-links/resolve-deep-link-confirmation';
-import {
-  diagramCursorColor,
-  diagramCursorInitials,
-} from '../../../packages/client/src/lib/diagram-cursors/diagram-cursor';
-import { parseDiagramCursorMessage } from '../../../packages/client/src/lib/diagram-cursors/parse-diagram-cursor-message';
-import { upsertDiagramCursor } from '../../../packages/client/src/lib/diagram-cursors/upsert-diagram-cursor';
 import { buildCanonicalPayload } from '../../../packages/client/src/lib/language-pack/build-canonical-payload';
 import { canonicalNamespaceForKey } from '../../../packages/client/src/lib/language-pack/canonical-namespace-for-key';
 import { exportLanguagePack } from '../../../packages/client/src/lib/language-pack/export-language-pack';

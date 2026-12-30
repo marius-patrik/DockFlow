@@ -64,6 +64,7 @@ describe('i18n locale bundle reload', () => {
       'accountSecurity.passkeyElsewhere',
       'accountSecurity.passkeyElsewhere',
     );
+    // Same raw key again: the reloader must not fire twice for it.
     handler(
       ['en'],
       'translation',
@@ -117,12 +118,40 @@ describe('i18n locale bundle reload', () => {
       cs: flattenTranslations(cs as TranslationTree),
       sk: flattenTranslations(sk as TranslationTree),
     };
-    const keys = collectLiteralKeys(path.join(root, 'packages/client/src'));
+    const keys = new Set([
+      ...collectLiteralKeys(path.join(root, 'packages/client/src')),
+      ...collectLiteralKeys(path.join(root, 'plugins')),
+    ]);
     expect(keys.has('accountSecurity.passkeyElsewhere')).toBe(true);
     expect(keys.has('sheet.calculation.title')).toBe(true);
     expect(keys.has('sheet.view.title')).toBe(true);
     expect(keys.has('music.residencyFolders')).toBe(true);
-    expect(keys.size).toBeGreaterThan(5000);
+    expect([...keys].filter((key) => key.startsWith('accountSecurity.')).sort()).toEqual([
+      'accountSecurity.changeFailed',
+      'accountSecurity.changePassword',
+      'accountSecurity.confirmMismatch',
+      'accountSecurity.confirmPassword',
+      'accountSecurity.confirmRequired',
+      'accountSecurity.currentPassword',
+      'accountSecurity.currentRequired',
+      'accountSecurity.newPassword',
+      'accountSecurity.newRequired',
+      'accountSecurity.newSameAsCurrent',
+      'accountSecurity.newTooShort',
+      'accountSecurity.noPassword',
+      'accountSecurity.orWithEmail',
+      'accountSecurity.passkeyElsewhere',
+      'accountSecurity.passkeyFallback',
+      'accountSecurity.passkeyFirst',
+      'accountSecurity.passkeyInstead',
+      'accountSecurity.passkeyUnsupported',
+      'accountSecurity.passwordChanged',
+      'accountSecurity.passwordDescription',
+      'accountSecurity.passwordTitle',
+      'accountSecurity.revokeOtherSessions',
+      'accountSecurity.revokeOtherSessionsHint',
+      'accountSecurity.wrongCurrent',
+    ]);
     for (const [lng, entries] of Object.entries(flat)) {
       const unresolved = [...keys].filter(
         (key) =>

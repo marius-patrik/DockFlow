@@ -1,10 +1,10 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   columnIndex,
   columnLetters,
   type SheetScenario,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
 
 /**

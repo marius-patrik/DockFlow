@@ -1,3 +1,4 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import { NodeSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -5,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';

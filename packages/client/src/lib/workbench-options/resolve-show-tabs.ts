@@ -1,12 +1,4 @@
-/**
- * `workbench.editor.showTabs` (.agents/notes/plans/vscode-settings-batch2.md):
- * `multiple` is the stock tab bar, `single` shows only each group's
- * active tab, `none` hides tab bars entirely. Applied as
- * `data-show-tabs` on the document element; CSS lives in index.css.
- * Junk resolves to `multiple`.
- */
-export type ShowTabs = 'multiple' | 'single' | 'none';
-
-export function resolveShowTabs(value: unknown): ShowTabs {
-  return value === 'single' || value === 'none' ? value : 'multiple';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/workbench-options/resolve-show-tabs' in new code. */
+export * from '@dockflow/lib/workbench-options/resolve-show-tabs';

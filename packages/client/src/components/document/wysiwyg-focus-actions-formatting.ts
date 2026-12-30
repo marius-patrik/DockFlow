@@ -1,3 +1,4 @@
+import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { UnderlineIcon } from 'lucide-animated';
 import {
@@ -8,7 +9,6 @@ import {
   Subscript,
   Superscript,
 } from 'lucide-react';
-import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import type { ChangeCaseMode } from '@/lib/document/change-case';
 import {
   ENCLOSE_SHAPES,

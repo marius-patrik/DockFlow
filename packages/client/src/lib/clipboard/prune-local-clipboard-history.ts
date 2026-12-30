@@ -1,12 +1,4 @@
-import { clipboardHistorySize } from './clipboard-history-size';
-import { clipboardHistoryState } from './clipboard-history-state';
-
-export function pruneLocalClipboardHistory() {
-  const limit = clipboardHistorySize();
-  let unpinned = 0;
-  clipboardHistoryState.items = clipboardHistoryState.items.filter((item) => {
-    if (item.pinned) return true;
-    unpinned += 1;
-    return unpinned <= limit;
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/prune-local-clipboard-history' in new code. */
+export * from '@dockflow/lib/clipboard/prune-local-clipboard-history';

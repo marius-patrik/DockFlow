@@ -102,7 +102,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     // Panel id stays 'flow' for saved-layout / pinned / start-panel compat;
     // only the user-visible title is Diagram.
     titleKey: 'diagram',
-    loader: () => import('@/panels/FlowPanel').then((module) => ({ default: module.FlowPanel })),
+    loader: () =>
+      import('@/store/register-diagram-host')
+        .then(() => import('@dockflow/plugin-diagram/components/FlowPanel'))
+        .then((module) => ({ default: module.FlowPanel })),
     loadingLabel: 'Loading Diagram…',
   },
   data: {
@@ -133,7 +136,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   document: {
     id: 'document',
     titleKey: 'document.title',
-    loader: () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
+    loader: () =>
+      import('@/store/register-document-host')
+        .then(() => import('@/panels/DocumentPanel'))
+        .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
   image: {
@@ -151,7 +157,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   sheet: {
     id: 'sheet',
     titleKey: 'sheet.title',
-    loader: () => import('@/panels/SheetPanel').then((m) => ({ default: m.SheetPanel })),
+    loader: () =>
+      import('@/store/register-sheet-host')
+        .then(() => import('@dockflow/plugin-sheet/components/SheetPanel'))
+        .then((m) => ({ default: m.SheetPanel })),
     loadingLabel: 'Loading Sheet…',
   },
   illustrator: {
@@ -229,9 +238,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'layout',
     titleKey: 'layoutEditor.title',
     loader: () =>
-      import('@/panels/LayoutEditorPanel').then((module) => ({
-        default: module.LayoutEditorPanel,
-      })),
+      import('@/store/register-shell-host')
+        .then(() => import('@dockflow/plugin-layout/components/LayoutEditorPanel'))
+        .then((module) => ({ default: module.LayoutEditorPanel })),
     loadingLabel: 'Loading layout editor…',
   },
 };
@@ -245,11 +254,17 @@ const DYNAMIC_PANEL_SOURCES = {
     loadingLabel: 'Loading browser…',
   },
   documentFile: {
-    loader: () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentFilePanel })),
+    loader: () =>
+      import('@/store/register-document-host')
+        .then(() => import('@/panels/DocumentPanel'))
+        .then((m) => ({ default: m.DocumentFilePanel })),
     loadingLabel: 'Loading document…',
   },
   legacyDocument: {
-    loader: () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
+    loader: () =>
+      import('@/store/register-document-host')
+        .then(() => import('@/panels/DocumentPanel'))
+        .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
   searchEditor: {
@@ -418,7 +433,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   remote: () => import('@/panels/RemotePanel'),
   data: () => import('@/panels/DatabasePanel'),
   agent: () => import('@/panels/AgentPanel'),
-  flow: () => import('@/panels/FlowPanel'),
+  flow: () =>
+    import('@/store/register-diagram-host').then(
+      () => import('@dockflow/plugin-diagram/components/FlowPanel'),
+    ),
   document: () => import('@/panels/DocumentPanel'),
   browser: () => import('@/panels/BrowserPanel'),
   keychain: () => import('@/panels/KeychainPanel'),
@@ -428,11 +446,17 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   kicad: () => import('@/panels/KicadPanel'),
   cad: () => import('@/panels/CadPanel'),
   blender: () => import('@/panels/BlenderPanel'),
-  sheet: () => import('@/panels/SheetPanel'),
+  sheet: () =>
+    import('@/store/register-sheet-host').then(
+      () => import('@dockflow/plugin-sheet/components/SheetPanel'),
+    ),
   slide: () => import('@/panels/SlidePanel'),
   music: () => import('@/panels/MusicPanel'),
   video: () => import('@/panels/VideoPanel'),
-  layout: () => import('@/panels/LayoutEditorPanel'),
+  layout: () =>
+    import('@/store/register-shell-host').then(
+      () => import('@dockflow/plugin-layout/components/LayoutEditorPanel'),
+    ),
 };
 
 const prefetchedPanels = new Set<PanelId>();

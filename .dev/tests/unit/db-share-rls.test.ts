@@ -17,6 +17,13 @@ import { setRlsShareTokenHash } from '../../../packages/server/src/workspace-rls
  */
 
 const root = path.join(import.meta.dir, '..', '..', '..');
+const poolQueryConstants = (source: string): string[] =>
+  [...source.matchAll(/pool\.query\(([A-Z][A-Z0-9_]+)\)/g)].map((match) => match[1]!);
+const contextArgs = (source: string, fn: string): string[] =>
+  [...source.matchAll(new RegExp(`${fn}\\((?:db, )?\\{ ([^}]+) \\}`, 'g'))].map(
+    (match) => match[1]!,
+  );
+
 const migration = readFileSync(
   path.join(root, 'packages/server/src/db/migrations/0042_share_rls_policies.sql'),
   'utf8',
@@ -57,25 +64,28 @@ describe('share-path RLS policies (rows 9/18/47)', () => {
   });
 
   test('migration 0041 carries helpers + policies verbatim and journals cleanly', () => {
-    expect(migration).toContain(RLS_HELPERS_SQL.trim());
-    expect(migration).toContain(SHARE_RLS_SQL.trim());
+    expect(migration.split(RLS_HELPERS_SQL.trim())).toHaveLength(2);
+    expect(migration.split(SHARE_RLS_SQL.trim())).toHaveLength(2);
     const journal = parseMigrationJournal(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     );
-    expect(journal.map((entry) => entry.tag)).toContain('0042_share_rls_policies');
+    expect(journal.map((entry) => entry.tag).filter((tag) => tag.startsWith('0042_'))).toEqual([
+      '0042_share_rls_policies',
+    ]);
   });
 
   test('db:push converges share policies after audit/outbox', () => {
     const push = readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8');
-    expect(push).toContain('SHARE_RLS_SQL');
-    expect(push.indexOf('await pool.query(SHARE_RLS_SQL)')).toBeGreaterThan(
-      push.indexOf('await pool.query(AUDIT_OUTBOX_RLS_SQL)'),
-    );
+    expect(poolQueryConstants(push).slice(-3)).toEqual([
+      'TENANT_RLS_SQL',
+      'AUDIT_OUTBOX_RLS_SQL',
+      'SHARE_RLS_SQL',
+    ]);
   });
 
   test('guest openLink establishes the share-token RLS context', () => {
     const cad = readFileSync(path.join(root, 'packages/server/src/cad-collaboration.ts'), 'utf8');
-    expect(cad).toContain('runWithRlsContext({ shareTokenHash: hash(input.token) }');
+    expect(contextArgs(cad, 'runWithRlsContext')).toEqual(['shareTokenHash: hash(input.token)']);
   });
 
   test('share token hash validation is fail-closed sha256 hex', async () => {

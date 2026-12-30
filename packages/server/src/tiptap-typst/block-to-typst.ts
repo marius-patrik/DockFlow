@@ -21,7 +21,7 @@ import {
 import { normalizeDocumentShape } from '@dockflow/client/lib/document/shapes';
 import { normalizeSmartArt, smartArtToText } from '@dockflow/client/lib/document/smartart';
 import { normalizeStyleId, typstStyleFunction } from '@dockflow/client/lib/document/styles';
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
 import { nextHeadingLabel } from './active-heading-labels';
 import { getActiveDocument } from './active-references';

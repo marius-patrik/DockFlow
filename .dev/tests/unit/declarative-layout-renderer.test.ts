@@ -1,7 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { LayoutNodeView } from '../../../packages/client/src/components/declarative-layout/LayoutNodeView';
+import { layoutNodeId } from '../../../packages/client/src/lib/declarative-layout/layout-node-id';
+import { parseLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/parse-layout-document';
+import type { LayoutDocument } from '../../../packages/client/src/lib/declarative-layout/types';
+import { wholeShellLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/whole-shell-layout-document';
+import { defaultShellLayout } from '../../../packages/client/src/lib/shell-layout';
+import { layoutNodeStyle } from '../../../packages/lib/src/declarative-layout/layout-node-style';
+import {
+  panelElementId,
+  panelIdFromElementId,
+} from '../../../packages/lib/src/declarative-layout/panel-element-id';
+import { resolveLayoutProps } from '../../../packages/lib/src/declarative-layout/resolve-layout-props';
+import { LayoutNodeView } from '../../../plugins/layout/components/declarative-layout/LayoutNodeView';
 import {
   addLayoutElement,
   layoutContainerIds,
@@ -9,19 +20,8 @@ import {
   removeLayoutNode,
   restoreLayoutNode,
   setLayoutElementProps,
-} from '../../../packages/client/src/lib/declarative-layout/edit-layout-document';
-import { layoutElementCatalogue } from '../../../packages/client/src/lib/declarative-layout/layout-element-catalogue';
-import { layoutNodeId } from '../../../packages/client/src/lib/declarative-layout/layout-node-id';
-import { layoutNodeStyle } from '../../../packages/client/src/lib/declarative-layout/layout-node-style';
-import {
-  panelElementId,
-  panelIdFromElementId,
-} from '../../../packages/client/src/lib/declarative-layout/panel-element-id';
-import { parseLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/parse-layout-document';
-import { resolveLayoutProps } from '../../../packages/client/src/lib/declarative-layout/resolve-layout-props';
-import type { LayoutDocument } from '../../../packages/client/src/lib/declarative-layout/types';
-import { wholeShellLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/whole-shell-layout-document';
-import { defaultShellLayout } from '../../../packages/client/src/lib/shell-layout';
+} from '../../../plugins/layout/functions/declarative-layout/edit-layout-document';
+import { layoutElementCatalogue } from '../../../plugins/layout/functions/declarative-layout/layout-element-catalogue';
 
 function fixture(): LayoutDocument {
   return parseLayoutDocument({

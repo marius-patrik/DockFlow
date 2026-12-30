@@ -1,5 +1,9 @@
-import { columnIndex, columnLetters, type SheetWorkbook } from '@dockflow/client/lib/sheet-model';
-import { expandStructuredReferences } from '@dockflow/client/lib/sheet-tables';
+import {
+  columnIndex,
+  columnLetters,
+  type SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { expandStructuredReferences } from '@dockflow/plugin-sheet/functions/sheet-tables';
 import { type CellValue, SheetCalculator } from './sheet-calc';
 import { FormulaError, type FormulaNode, FormulaParser } from './sheet-formula-parser';
 

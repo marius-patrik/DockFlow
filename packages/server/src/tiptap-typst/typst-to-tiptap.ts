@@ -4,8 +4,8 @@ import {
   normalizeCustomStyles,
   styleCatalogue,
 } from '@dockflow/client/lib/document/styles';
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { setActiveCatalogue } from './active-catalogue';
 import { parseTypstDocument } from './parse-typst-document';
 

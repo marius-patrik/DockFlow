@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import type { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { currentRlsContext } from './current-rls-context';
 import type { NormalizedRlsContext } from './rls-context';
@@ -98,9 +99,14 @@ function deliver(
   callback?: QueryCallback,
 ): Promise<QueryResult<QueryResultRow>> {
   if (!callback) return promise;
-  promise.then(
-    (result) => callback(undefined, result),
-    (error: Error) => callback(error),
+  // Statement errors reach the callback; fireAndForget only
+  // surfaces a callback that itself throws.
+  fireAndForget(
+    'deliver RLS-wrapped query result to callback',
+    promise.then(
+      (result) => callback(undefined, result),
+      (error: Error) => callback(error),
+    ),
   );
   // pg returns undefined in callback form; callers using callbacks
   // never await the return value.
@@ -127,7 +133,9 @@ export function applyRlsContextToPool(pool: Pool): Pool {
       await rawQuery('commit');
       return result;
     } catch (error) {
-      await rawQuery('rollback').catch(() => undefined);
+      await rawQuery('rollback').catch(() => {
+        // Rollback is best-effort cleanup; the statement error above is the one that propagates.
+      });
       throw error;
     }
   }
@@ -197,7 +205,9 @@ export function applyRlsContextToPool(pool: Pool): Pool {
           await rawQuery('commit');
           return result;
         } catch (error) {
-          await rawQuery('rollback').catch(() => undefined);
+          await rawQuery('rollback').catch(() => {
+            // Rollback is best-effort cleanup; the statement error above is the one that propagates.
+          });
           throw error;
         }
       } finally {
@@ -209,14 +219,19 @@ export function applyRlsContextToPool(pool: Pool): Pool {
 
   pool.connect = ((callback?: Parameters<Pool['connect']>[0]) => {
     if (callback) {
-      originalConnect((error, client, done) => {
-        if (client) wrapClient(client);
-        (callback as (error: Error | undefined, client?: PoolClient, done?: () => void) => void)(
-          error,
-          client,
-          done,
-        );
-      });
+      // Connect errors reach the callback; fireAndForget only
+      // surfaces a callback that itself throws.
+      fireAndForget(
+        'deliver RLS-wrapped pool client to callback',
+        originalConnect((error, client, done) => {
+          if (client) wrapClient(client);
+          (callback as (error: Error | undefined, client?: PoolClient, done?: () => void) => void)(
+            error,
+            client,
+            done,
+          );
+        }),
+      );
       return undefined as unknown as Promise<PoolClient>;
     }
     return originalConnect().then(wrapClient);

@@ -1,7 +1,7 @@
 /**
  * Registry <-> CSS drift gate (.agents/notes/requirements/customization.md F8/F10).
  *
- * Theme defaults live once: `packages/client/src/lib/theme-registry.ts` (dark/light per
+ * Theme defaults live once: `packages/lib/src/theme-registry.ts` (dark/light per
  * var, drives the ThemeEditor) generates `packages/client/src/theme-defaults.generated.css`
  * (:root = dark palette, .light overrides) via
  * `.dev/scripts/generate-theme-css.ts`, imported by `packages/client/src/index.css`, which
@@ -30,7 +30,7 @@
  */
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { THEME_VARIABLES } from '../../packages/client/src/lib/theme-registry';
+import { THEME_VARIABLES } from '../../packages/lib/src/theme-registry';
 import { GENERATED_THEME_CSS_PATH, renderThemeDefaultsCss } from './generate-theme-css';
 
 const root = path.resolve(import.meta.dir, '../..');
@@ -151,7 +151,9 @@ export function measureThemeDrift(): string[] {
   ]);
   const tailwindThemeNamespace = /^--(text|font|tracking|leading)-/;
   let consumedText = '';
-  for (const file of globSync('packages/client/src/**/*.{ts,tsx,css}', { cwd: root })) {
+  for (const file of globSync('{packages/{client,lib}/src,plugins}/**/*.{ts,tsx,css}', {
+    cwd: root,
+  })) {
     if (file.includes('theme-registry') || file.includes('theme-var-usage-data')) continue;
     consumedText += readFileSync(path.join(root, file), 'utf8');
   }
@@ -182,7 +184,9 @@ export function measureThemeDrift(): string[] {
   // (--available-*) and sonner (--toast-*) set theirs at runtime.
   const defined = new Set<string>(registered);
   const consumedVars = new Set<string>();
-  for (const file of globSync('packages/client/src/**/*.{ts,tsx,css}', { cwd: root }).sort()) {
+  for (const file of globSync('{packages/{client,lib}/src,plugins}/**/*.{ts,tsx,css}', {
+    cwd: root,
+  }).sort()) {
     // Vendor consumption is not gated, but vendor definitions count:
     // index.css keyframes read --ui-from/--ui-ring that hairline
     // components set inline.

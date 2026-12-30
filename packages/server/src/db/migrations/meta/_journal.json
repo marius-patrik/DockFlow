@@ -306,8 +306,22 @@
     {
       "idx": 43,
       "version": "7",
-      "when": 1798614363969,
-      "tag": "0043_serial_pk_uuidv7_expand",
+      "when": 1798614763964,
+      "tag": "0043_drop_prefix_redundant_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798614763965,
+      "tag": "0044_workspace-slug-live-unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798614763966,
+      "tag": "0045_serial_pk_uuidv7_expand",
       "breakpoints": true
     }
   ]

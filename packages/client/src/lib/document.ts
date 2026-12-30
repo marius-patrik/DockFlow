@@ -1,11 +1,11 @@
+import { DEFAULT_PAGE_SETUP, type PageSetup } from '@dockflow/lib/document-types';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { DocumentStyle } from '@/lib/document/styles';
 import type { DocumentTemplateId } from '@/lib/document/templates';
-import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
 import type { RouterInputs } from './trpc';
 
-export { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
+export { DEFAULT_PAGE_SETUP, type PageSetup } from '@dockflow/lib/document-types';
 
 /**
  * Lightweight Document-panel shared types + handoff helpers.
@@ -14,7 +14,7 @@ export { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
  * (browser, files, omnibar) can `openDocument(...)` without pulling the
  * editors into their bundle. Processing (pdf-lib, extraction, Typst
  * serialization) is server-side; shared contract types live in
- * `@/lib/document-types`.
+ * `@dockflow/lib/document-types`.
  *
  * The Document tab replaces/merges the old PDF tab: one editor for every
  * document file type. Per-file tabs are `document:<path>`; legacy
@@ -414,18 +414,7 @@ export type PandocFormat = RouterInputs['document']['convert']['to'];
 /** Formats pandoc can read (convert output additionally includes pdf). */
 export type PandocInputFormat = RouterInputs['document']['convert']['from'];
 
-export function downloadBytes(bytes: Uint8Array, filename: string, mime: string): void {
-  const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
-export function downloadText(text: string, filename: string, mime = 'text/plain'): void {
-  downloadBytes(new TextEncoder().encode(text), filename, mime);
-}
+export { downloadBytes, downloadText } from '@dockflow/lib/download';
 
 export const EXPORT_MIME: Record<string, string> = {
   pdf: 'application/pdf',

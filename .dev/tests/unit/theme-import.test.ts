@@ -5,8 +5,8 @@ import { parseWindowsTerminalScheme } from '../../../packages/client/src/lib/the
 import { parseWindowsTheme } from '../../../packages/client/src/lib/theme-import/parse-windows-theme';
 import { parseZedTheme } from '../../../packages/client/src/lib/theme-import/parse-zed-theme';
 import { rgbToHex } from '../../../packages/client/src/lib/theme-import/rgb-to-hex';
-import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
 import { profileFromFiles } from '../../../packages/client/src/lib/theme-stack';
+import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
 
 const REGISTERED = new Set(THEME_VARIABLES.map((entry) => entry.name));
 
