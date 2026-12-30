@@ -151,6 +151,8 @@ const MAGIC: Record<string, (b: Buffer) => boolean> = {
   avif: (b) => b.subarray(4, 8).toString() === 'ftyp',
   psd: (b) => b.subarray(0, 4).toString() === '8BPS',
   bmp: (b) => b.subarray(0, 2).toString() === 'BM',
+  exr: (b) => b.length >= 4 && b.readUInt32LE(0) === 20000630,
+  hdr: (b) => b.subarray(0, 10).toString() === '#?RADIANCE',
 };
 
 export async function verifyExportMatrix() {

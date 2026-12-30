@@ -29,6 +29,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { decodeExr } from './image-exr-hdr';
 import {
   composeHeicAppleGainMap,
   composeHeicGainMap,
@@ -188,9 +189,9 @@ export interface DecoderFidelity {
 const DOWNSTREAM_FLOAT =
   'decodes land on the layer as a linear float master beside the 8-bit ' +
   'preview cache (document bitDepth 16 for 16-bit decodes, 32 for HDR ' +
-  'float); pixel tools edit the master and regenerate the preview, ' +
-  'destructive filters/retouch sync their preview edit into the master ' +
-  'by encoded-space delta, and 16-bit PNG/TIFF export encodes the ' +
+  'float); pixel tools, destructive filters and retouch edit the ' +
+  'master in encoded float space and regenerate the preview, and ' +
+  '16-bit PNG/TIFF export encodes the ' +
   'master back at full depth';
 
 const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
@@ -218,9 +219,11 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     hdrCapable: true,
     outputBitDepth: 32,
     losses: [
-      'EXR float values outside 0..1 are preserved in the 32-bit float TIFF and ' +
+      'EXR float values outside 0..1 are preserved in the 32-bit float TIFF, ' +
+        'associated alpha is unpremultiplied to the straight-alpha master, and ' +
         'source chromaticities convert to linear sRGB (scrgb), Bradford-adapted ' +
-        'when the white point differs from D65',
+        'when the white point differs from D65; scanline none/RLE/ZIP decode in ' +
+        'the built-in codec, tiled/deep/PIZ/B44/DWA fall back to ffmpeg',
       DOWNSTREAM_FLOAT,
     ],
   },
@@ -286,6 +289,13 @@ export function exrRawToFloatTiff(raw: Buffer, stderr: string, source?: Buffer):
     rgba[pixel * 4 + 1] = planes[pixel] ?? 0;
     rgba[pixel * 4 + 2] = planes[pixels + pixel] ?? 0;
     rgba[pixel * 4 + 3] = planes[pixels * 3 + pixel] ?? 1;
+  }
+  // EXR colour is associated (premultiplied by alpha); the master is
+  // straight-alpha, so unpremultiply exactly as the built-in codec does.
+  for (let pixel = 0; pixel < pixels; pixel++) {
+    const alpha = rgba[pixel * 4 + 3] ?? 1;
+    if (alpha !== 0 && alpha !== 1)
+      for (let channel = 0; channel < 3; channel++) rgba[pixel * 4 + channel]! /= alpha;
   }
   // ffmpeg passes EXR float values through unconverted (verified with
   // an AP0 file: R=1 stays R=1), so primaries conversion is ours:
@@ -411,5 +421,25 @@ export async function decodeExternalImage(
     return decoded;
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * EXR bytes to the linear float TIFF master: the built-in scanline
+ * codec first (half/float/uint channels, none/RLE/ZIP, associated
+ * alpha unpremultiplied, chromaticities to linear sRGB), ffmpeg for
+ * the shapes it names as unsupported (tiled/deep/PIZ/B44/DWA).
+ * Corrupt files refuse with the codec's own error, never a guess.
+ */
+export async function decodeExrToFloatTiff(
+  buffer: Buffer,
+  env: Record<string, string | undefined> = process.env,
+): Promise<Buffer> {
+  try {
+    const image = decodeExr(buffer);
+    return floatTiff(image.width, image.height, image.rgba);
+  } catch (e) {
+    if (!/built-in codec/.test((e as Error).message)) throw e;
+    return decodeExternalImage('exr', buffer, env);
   }
 }
