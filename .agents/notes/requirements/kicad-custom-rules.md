@@ -39,8 +39,15 @@ store.
   physical_clearance, physical_hole_clearance, text_height,
   text_thickness, thermal_relief_gap, thermal_spoke_width,
   min_resolved_spokes, disallow.
+  courtyard_clearance, diff_pair_gap, length, skew, zone_connection,
+  annular_width, hole_to_hole, physical_clearance,
+  physical_hole_clearance, text_height, text_thickness,
+  thermal_relief_gap, thermal_spoke_width, min_resolved_spokes,
+  disallow, track_angle, track_segment_length.
   Each declares its value shape: length min/opt/max (mm, unit
-  suffixes mm/mil/in parsed), count min/max, or enum
+  suffixes mm/mil/in parsed), count min/max, angle min/max (bare degrees 0–180,
+  straight = 180; a `deg` suffix is accepted and normalised away),
+  or enum
   (`zone_connection`: solid/thermal/none/thru-hole-thermal).
 - Condition language: `A.`/`B.` item properties — `Net`/`NetName`,
   `NetClass`, `Layer`, `Type` (track/via/pad/zone/footprint/graphic/text/hole),
@@ -79,6 +86,11 @@ store.
   partner segment runs within the resolved diff_pair_gap opt/min or
   the net-class gap; stated in the marker), and zone_connection
   style per zone are checked as `custom_rule` markers naming the
+  max per net/pair, via_count max per net, and zone_connection
+  style per zone, track_segment_length min/max per segment, and
+  track_angle min/max at junctions where two same-net, same-layer
+  segments share an endpoint (mid-segment T/crossing junctions are
+  not angle-checked) are checked as `custom_rule` markers naming the
   rule. Creepage is measured as the straight surface gap (the same
   geometry as clearance) — stated in the marker, never faked as a
   routed surface path.

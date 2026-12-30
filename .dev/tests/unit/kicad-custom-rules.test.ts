@@ -491,3 +491,66 @@ describe('kicad custom rules condition parity: A/B compare, wildcards, aliases',
     expect(sameMessages).not.toContain('usb width');
   });
 });
+
+describe('kicad custom rules: track angle + segment length', () => {
+  const Geometry = `(version 1)
+(rule "no sharp bends"
+  (condition "A.Type == 'track'")
+  (constraint track_angle (min 135)))
+(rule "segment bounds"
+  (condition "A.Net == 'SIG'")
+  (constraint track_segment_length (min 5mm) (max 25mm)))
+`;
+
+  test('angle parses as bare degrees, deg suffix normalises, round-trips', () => {
+    const parsed = parseCustomRules(Geometry);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.rules[0]?.constraints[0]).toEqual({ kind: 'track_angle', min: 135 });
+    expect(parsed.rules[1]?.constraints[0]).toEqual({
+      kind: 'track_segment_length',
+      min: 5,
+      max: 25,
+    });
+    const text = serializeCustomRules(parsed.rules);
+    expect(text).toContain('(constraint track_angle (min 135))');
+    expect(text).toContain('(constraint track_segment_length (min 5mm) (max 25mm))');
+    expect(parseCustomRules(text).errors).toEqual([]);
+    const deg = parseCustomRules(
+      `(version 1)\n(rule "d" (condition "A.Type == 'track'") (constraint track_angle (min 90deg) (max 180)))`,
+    );
+    expect(deg.errors).toEqual([]);
+    expect(deg.rules[0]?.constraints[0]).toEqual({ kind: 'track_angle', min: 90, max: 180 });
+    const bad = parseCustomRules(
+      `(version 1)\n(rule "b" (condition "A.Type == 'track'") (constraint track_angle (min 270)) (constraint track_segment_length (opt 10mm)))`,
+    );
+    const messages = bad.errors.map((error) => error.message).join('\n');
+    expect(messages).toContain('bare degrees 0–180');
+    expect(messages).toContain('track_segment_length takes (min …)/(max …) only');
+  });
+
+  test('DRC flags right-angle bend and out-of-bounds segments only', () => {
+    const board = emptyBoard();
+    const sig = netIdFor(board, 'SIG');
+    board.tracks.push(
+      // 20mm into a 90° bend at (30,10), then 10mm down.
+      { uuid: 's1', start: [10, 10], end: [30, 10], width: 0.25, layer: 'F.Cu', netId: sig },
+      { uuid: 's2', start: [30, 10], end: [30, 20], width: 0.25, layer: 'F.Cu', netId: sig },
+      // 135° bend at (50,10): 20mm in, diagonal out — compliant.
+      { uuid: 's3', start: [30, 30], end: [50, 30], width: 0.25, layer: 'F.Cu', netId: sig },
+      { uuid: 's4', start: [50, 30], end: [60, 40], width: 0.25, layer: 'F.Cu', netId: sig },
+      // 2mm stub (below min) and 40mm run (above max), unconnected ends.
+      { uuid: 's5', start: [10, 50], end: [12, 50], width: 0.25, layer: 'F.Cu', netId: sig },
+      { uuid: 's6', start: [10, 60], end: [50, 60], width: 0.25, layer: 'F.Cu', netId: sig },
+    );
+    const setup = defaultBoardDesignSetup();
+    setup.customRules = Geometry;
+    const custom = runDrcFull(board, setup).filter((marker) => marker.rule === 'custom_rule');
+    expect(custom.map((marker) => marker.message).sort()).toEqual([
+      'Custom rule "no sharp bends": track angle 90.0° outside 135–180° (SIG on F.Cu)',
+      'Custom rule "segment bounds": track segment length 2.000mm outside 5–25mm (SIG on F.Cu)',
+      'Custom rule "segment bounds": track segment length 40.000mm outside 5–25mm (SIG on F.Cu)',
+    ]);
+    const angle = custom.find((marker) => marker.message.includes('track angle'));
+    expect([angle?.x, angle?.y]).toEqual([30, 10]);
+  });
+});

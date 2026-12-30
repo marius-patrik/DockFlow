@@ -26,7 +26,9 @@ export type CustomConstraintKind =
   | 'thermal_relief_gap'
   | 'thermal_spoke_width'
   | 'min_resolved_spokes'
-  | 'disallow';
+  | 'disallow'
+  | 'track_angle'
+  | 'track_segment_length';
 
 export interface CustomConstraint {
   kind: CustomConstraintKind;
@@ -75,7 +77,7 @@ export interface ParsedCustomRules {
 
 export interface ConstraintSpec {
   kind: CustomConstraintKind;
-  shape: 'length' | 'count' | 'enum' | 'disallow';
+  shape: 'length' | 'count' | 'enum' | 'disallow' | 'angle';
   description: string;
   enumValues?: string[] | undefined;
 }
@@ -136,6 +138,17 @@ export const CUSTOM_RULE_CONSTRAINTS: ConstraintSpec[] = [
     shape: 'enum',
     description: 'Zone pad connection style',
     enumValues: ['solid', 'thermal', 'none', 'thru-hole-thermal'],
+  },
+  {
+    kind: 'track_angle',
+    shape: 'angle',
+    description:
+      'Angle in degrees between connected track segments (straight = 180, right angle = 90), min/max',
+  },
+  {
+    kind: 'track_segment_length',
+    shape: 'length',
+    description: 'Individual track segment length min/max',
   },
 ];
 
@@ -389,13 +402,38 @@ export function parseConstraint(node: DruNode, errors: CustomRuleError[]): Custo
       });
       continue;
     }
-    const raw = arg.args.find((entry): entry is string => typeof entry === 'string');
-    const value = raw === undefined ? null : parseRuleLength(raw);
-    if (value === null || value < 0) {
+    if (
+      arg.head === 'opt' &&
+      (spec.kind === 'track_angle' || spec.kind === 'track_segment_length')
+    ) {
       errors.push({
         line: arg.line,
         column: arg.column,
-        message: `Bad ${spec.kind} ${arg.head} value "${raw ?? ''}" (use e.g. 0.5mm, 20mil)`,
+        message: `${spec.kind} takes (min …)/(max …) only, no (opt …)`,
+      });
+      continue;
+    }
+    const raw = arg.args.find((entry): entry is string => typeof entry === 'string');
+    // Angles are bare degrees in KiCad (`(min 135)`); a `deg` suffix is
+    // accepted here and normalised away on serialize.
+    const angleMatch =
+      spec.shape === 'angle' && raw ? /^(\d+(?:\.\d+)?)(?:deg)?$/i.exec(raw) : null;
+    const value =
+      spec.shape === 'angle'
+        ? angleMatch
+          ? Number(angleMatch[1])
+          : null
+        : raw === undefined
+          ? null
+          : parseRuleLength(raw);
+    if (value === null || value < 0 || (spec.shape === 'angle' && value > 180)) {
+      errors.push({
+        line: arg.line,
+        column: arg.column,
+        message:
+          spec.shape === 'angle'
+            ? `Bad ${spec.kind} ${arg.head} value "${raw ?? ''}" (use bare degrees 0–180, e.g. 135)`
+            : `Bad ${spec.kind} ${arg.head} value "${raw ?? ''}" (use e.g. 0.5mm, 20mil)`,
       });
       continue;
     }
@@ -569,7 +607,7 @@ export function serializeCustomRules(rules: CustomRule[]): string {
         .filter((bound) => constraint[bound] !== undefined)
         .map(
           (bound) =>
-            `(${bound} ${CUSTOM_RULE_CONSTRAINTS.find((entry) => entry.kind === constraint.kind)?.shape === 'count' ? constraint[bound] : formatMm(constraint[bound] as number)})`,
+            `(${bound} ${['count', 'angle'].includes(CUSTOM_RULE_CONSTRAINTS.find((entry) => entry.kind === constraint.kind)?.shape ?? '') ? constraint[bound] : formatMm(constraint[bound] as number)})`,
         )
         .join(' ');
       lines.push(`  (constraint ${constraint.kind} ${bounds})`);
