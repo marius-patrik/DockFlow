@@ -12,6 +12,7 @@ import {
   profileActivationPatch,
   profileFolderFiles,
   profileFromFiles,
+  profileStackApplied,
   resolveStack,
   resolveThemedValues,
   snapshotProfileSettings,
@@ -650,5 +651,70 @@ describe('stack edits do not leak removed layers', () => {
     expect(resolved['appearance.theme']).toBe('scheduled');
     expect(resolved['appearance.themeScheduleLightAt']).toBe('10:00');
     expect(resolved['appearance.themeScheduleDarkAt']).toBe('22:30');
+  });
+});
+
+describe('profileStackApplied', () => {
+  const seededState = (profileId: string) => ({
+    ...EMPTY_PROFILE_STATE,
+    activeProfileId: profileId,
+    stack: THEME_LAYER_KINDS.map((kind) => ({ profileId, kind, enabled: true })),
+  });
+
+  test('empty stack is applied; a loaded seeded built-in stack is applied', () => {
+    expect(profileStackApplied(EMPTY_PROFILE_STATE)).toBe(true);
+    // beforeAll loaded every built-in, so the seeded claude stack
+    // resolves its real (light) documents.
+    const state = seededState('claude');
+    expect(profileStackApplied(state)).toBe(true);
+    expect(resolveStack(state)['appearance.theme']).toBe('light');
+  });
+
+  test('a lazy built-in whose documents have not loaded is not applied', () => {
+    const claude = BUILTIN_PROFILES.find((profile) => profile.manifest.id === 'claude');
+    if (!claude) throw new Error('claude builtin missing');
+    const loadedLayers = claude.layers;
+    claude.layers = {};
+    try {
+      expect(profileStackApplied(seededState('claude'))).toBe(false);
+    } finally {
+      claude.layers = loadedLayers;
+    }
+    expect(profileStackApplied(seededState('claude'))).toBe(true);
+  });
+
+  test('disabled refs never block; enabled refs need their document', () => {
+    const userProfile = {
+      manifest: { id: 'mine', label: 'Mine', stack: ['color' as const] },
+      layers: {
+        color: {
+          kind: 'color' as const,
+          label: 'Mine colour',
+          settings: { 'appearance.theme': 'light' },
+        },
+      },
+    };
+    const base = { ...EMPTY_PROFILE_STATE, activeProfileId: 'mine', userProfiles: [userProfile] };
+    expect(
+      profileStackApplied({
+        ...base,
+        stack: [
+          { profileId: 'mine', kind: 'color' as const, enabled: true },
+          { profileId: 'mine', kind: 'layout' as const, enabled: false },
+        ],
+      }),
+    ).toBe(true);
+    expect(
+      profileStackApplied({
+        ...base,
+        stack: [{ profileId: 'mine', kind: 'layout' as const, enabled: true }],
+      }),
+    ).toBe(false);
+    expect(
+      profileStackApplied({
+        ...base,
+        stack: [{ profileId: 'gone', kind: 'color' as const, enabled: true }],
+      }),
+    ).toBe(false);
   });
 });

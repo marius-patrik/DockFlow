@@ -3,6 +3,7 @@ import i18n, { ensureLanguage } from '@/i18n';
 import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
 import { resolveColourVisionPreset } from '@/lib/accessibility/resolve-colour-vision-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { setAccountLocale } from '@/lib/date-time/account-locale';
 import { resolveAccountLocale } from '@/lib/date-time/resolve-account-locale';
 import { resolveTimeZone } from '@/lib/date-time/resolve-time-zone';
@@ -70,7 +71,9 @@ import { nextScheduleSwitchMs } from '@/lib/theme-schedule/next-schedule-switch-
 import { resolveScheduledTheme } from '@/lib/theme-schedule/resolve-scheduled-theme';
 import {
   ensureAllBuiltinProfiles,
+  ensureStackProfiles,
   parseProfileState,
+  profileStackApplied,
   resolveThemedValues,
 } from '@/lib/theme-stack';
 import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
@@ -255,12 +258,35 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // Theme stack resolution: defaults -> stack layers -> user overrides
   // (diff vs the stack base). Everything below reads the effective values.
   const profileState = parseProfileState(rawValues['appearance.profileState']);
-  // Lazy built-in profile layers: stored live values carry the resolved
-  // look until they arrive, then re-resolve against the real documents.
-  void ensureAllBuiltinProfiles().then((loaded) => {
-    if (loaded) applySettings(rawValues);
-  });
+  // Lazy built-in profile layers: the active stack's own documents load
+  // first and re-resolve the moment they land, so a seeded/switched
+  // profile renders as itself without waiting on every built-in; the
+  // all-built-ins pass follows for snapshot repair. A failed load is
+  // surfaced, never an unhandled rejection or a silent wrong profile.
+  fireAndForget(
+    'load active profile stack',
+    ensureStackProfiles(profileState).then((loaded) => {
+      if (loaded) applySettings(rawValues);
+    }),
+  );
+  fireAndForget(
+    'load builtin profiles',
+    ensureAllBuiltinProfiles().then((loaded) => {
+      if (loaded) applySettings(rawValues);
+    }),
+  );
   const values = resolveThemedValues(rawValues, profileState);
+  // Applied-profile stamp: which profile this apply resolved, and
+  // whether its whole stack was loaded for it. Capture tooling waits
+  // on both instead of screenshotting the pre-load default render.
+  if (typeof document !== 'undefined') {
+    if (profileState.activeProfileId) {
+      document.documentElement.dataset.activeProfile = profileState.activeProfileId;
+    } else {
+      delete document.documentElement.dataset.activeProfile;
+    }
+    document.documentElement.dataset.profileApplied = String(profileStackApplied(profileState));
+  }
   const merged = mergeWithDefaults(values);
   // A patch that doesn't mention the shell layout (e.g. Settings form state
   // captured before an edit) must not wipe a stored layout.
