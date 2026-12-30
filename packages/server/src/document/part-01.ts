@@ -104,6 +104,15 @@ import {
   envelopesLabelsCatalogue,
   labelsDocumentPlan,
 } from '@dockflow/client/lib/document/mailings-envelopes-labels';
+import {
+  type CreateMergeLinkInput,
+  createMergeDataSourceLink,
+  dataSourceLinkCatalogue,
+  normalizeMergeDataSourceLink,
+  relinkMergeDataSource,
+  removeMergeData,
+  reopenMergeDocument,
+} from '@dockflow/client/lib/document/mailings-data-source';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
   canEditRestricted,
@@ -369,6 +378,49 @@ export const documentProceduresPart01 = {
     labelsPlan: protectedProcedure
       .input(z.object({ input: z.unknown() }))
       .mutation(({ input }) => labelsDocumentPlan(input.input)),
+    dataSourceCatalogue: protectedProcedure.query(() => dataSourceLinkCatalogue()),
+    createDataSourceLink: protectedProcedure
+      .input(z.object({ input: z.unknown() }))
+      .mutation(({ input }) =>
+        createMergeDataSourceLink((input.input ?? {}) as CreateMergeLinkInput),
+      ),
+    reopenMerge: protectedProcedure
+      .input(
+        z.object({
+          link: z.unknown(),
+          sourceAvailable: z.boolean().optional(),
+          currentTable: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        link: normalizeMergeDataSourceLink(input.link),
+        decision: reopenMergeDocument(input.link, {
+          sourceAvailable: input.sourceAvailable,
+          currentTable:
+            input.currentTable === undefined
+              ? undefined
+              : normalizeRecipientTable(input.currentTable),
+        }),
+      })),
+    relinkDataSource: protectedProcedure
+      .input(
+        z.object({
+          link: z.unknown(),
+          sourceKind: z.enum(['new-list', 'existing-list', 'contacts']).optional(),
+          fileName: z.string().max(500).optional(),
+          table: z.unknown(),
+        }),
+      )
+      .mutation(({ input }) =>
+        relinkMergeDataSource(input.link, {
+          sourceKind: input.sourceKind,
+          fileName: input.fileName,
+          table: normalizeRecipientTable(input.table),
+        }),
+      ),
+    removeMergeData: protectedProcedure
+      .input(z.object({ link: z.unknown(), template: z.string().max(2_000_000).optional() }))
+      .mutation(({ input }) => removeMergeData(input.link, input.template ?? '')),
   }),
   /** Dictation command parsing, identical to the Dictate bar. */
   dictation: t.router({
