@@ -50,7 +50,7 @@ import { useContextActions } from '@/lib/use-context-actions';
 import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useToolbarFocus } from '@/lib/use-toolbar-focus';
-import { MusicCommandBinding } from './shared';
+import { MusicCommandBinding } from './music-command-binding';
 import type { MusicPanelCore } from './use-music-panel-core';
 import type { MusicPanelPlayback } from './use-music-panel-playback';
 

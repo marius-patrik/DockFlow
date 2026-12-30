@@ -7,14 +7,12 @@ import type { SettingsSurface } from '@/lib/settings-surface';
 import { surfaceTitle } from '@/lib/surface-title';
 import { viewBelongsToSurface } from '@/lib/view-belongs-to-surface';
 import { useAppStore } from '@/store/app-store';
-import {
-  prefetchContextMenuEditor,
-  prefetchJsonView,
-  prefetchLanguageServers,
-  prefetchPlugins,
-  prefetchProfileEditor,
-  prefetchThemeEditor,
-} from './lazy-editors';
+import { prefetchContextMenuEditor } from './prefetch-context-menu-editor';
+import { prefetchJsonView } from './prefetch-json-view';
+import { prefetchLanguageServers } from './prefetch-language-servers';
+import { prefetchPlugins } from './prefetch-plugins';
+import { prefetchProfileEditor } from './prefetch-profile-editor';
+import { prefetchThemeEditor } from './prefetch-theme-editor';
 
 /**
  * Settings/Appearance navigation items (ratchet split from

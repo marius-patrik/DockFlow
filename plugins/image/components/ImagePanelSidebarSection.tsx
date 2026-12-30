@@ -1,7 +1,10 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Trash2 } from 'lucide-react';
-import { FILTER_CATALOGUE } from '../functions/image-filter-catalogue';
+import { NumericInput } from '@/components/numeric-input';
+import { Button } from '@/components/ui/button';
+import { FILTER_CATALOGUE } from '@/lib/image-filter-catalogue';
+import type { ImagePanelState } from '@/panels/use-image-panel';
 import { ImagePanelLayersSection } from './ImagePanelLayersSection';
 import type { ImagePanelState } from './use-image-panel';
 

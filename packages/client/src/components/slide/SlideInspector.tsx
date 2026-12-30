@@ -1,6 +1,6 @@
 import { cloneElement, isValidElement, type ReactElement, useId } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { PanelSidebar } from '@/components/PanelSidebar';
+import { NumericInput } from '@/components/numeric-input';
+import { PanelSidebar } from '@/components/panel-sidebar';
 import { SlideAnimationsSection } from '@/components/slide/SlideAnimationsSection';
 import { SlideCommentsTextSection } from '@/components/slide/SlideCommentsTextSection';
 import { SlideDesignSection } from '@/components/slide/SlideDesignSection';

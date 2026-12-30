@@ -3,7 +3,7 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useId } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { builtinPatternLibraries } from '@/lib/illustrator/builtin-pattern-libraries';
 import type { PatternMotif, PatternPaint, PatternTileType } from '@/lib/illustrator/model';

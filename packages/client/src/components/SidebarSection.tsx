@@ -27,7 +27,7 @@ import {
 } from '@/components/AnimatedIcon';
 import { FileTree } from '@/components/FileTree';
 import type { GitHubTab } from '@/components/GitHubBrowser';
-import { PanelError } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
 import { SearchView } from '@/components/SearchView';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
@@ -69,7 +69,8 @@ import { useTRPC } from '@/lib/trpc';
 import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useKeyCommand } from '@/lib/use-key-command';
 import { useSetting } from '@/lib/use-setting';
-import { useActiveFilePath, useAppStore } from '@/store/app-store';
+import { useAppStore } from '@/store/app-store';
+import { useActiveFilePath } from '@/store/use-active-file-path';
 
 // Non-default sidebar views lazy-load on first selection (perf budget:
 // GitHubBrowser pulls the whole Repository component tree).

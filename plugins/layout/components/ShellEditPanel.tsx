@@ -7,25 +7,20 @@
  * work across regions wherever the tab is docked or floating.
  */
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { handleRovingKeyDown } from '@dockflow/lib/accessibility/handle-roving-key-down';
-import { applyShellLayout } from '@dockflow/lib/apply-shell-layout';
-import {
-  Check,
-  Copy,
-  GripVertical,
-  Plus,
-  RotateCcw,
-  X,
-} from '@dockflow/lib/components/AnimatedIcon';
-import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
-import {
-  GeometryProbeOverlay,
-  type GeometryProbeReading,
-} from '@dockflow/lib/components/GeometryProbeOverlay';
-import { NumericInput } from '@dockflow/lib/components/NumericInput';
-import { Button } from '@dockflow/lib/components/ui/button';
-import { Input } from '@dockflow/lib/components/ui/input';
-import { Label } from '@dockflow/lib/components/ui/label';
+import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
+import { AllSettingsForm } from '@/components/all-settings-form';
+import { ColorPicker } from '@/components/ColorPicker';
+import { DeclarativeLayoutEditor } from '@/components/declarative-layout/DeclarativeLayoutEditor';
+import { GeometryProbeOverlay, type GeometryProbeReading } from '@/components/GeometryProbeOverlay';
+import { GeneratedSettingField } from '@/components/generated-setting-field';
+import { NumericInput } from '@/components/numeric-input';
+import { TabBarInspector } from '@/components/tab-bar-inspector';
+import { ThemeVariablesForm } from '@/components/theme-variables-form';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,

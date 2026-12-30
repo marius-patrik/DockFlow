@@ -20,8 +20,9 @@ import {
   workspaces,
 } from '../../packages/client/src/db/schema';
 import { searchChunks } from '../../packages/client/src/db/search-schema';
-import { purgeTrashedNode, trashNode } from '../../packages/server/src/node-trash';
+import { purgeTrashedNode } from '../../packages/server/src/purge-trashed-node';
 import { searchProjection } from '../../packages/server/src/search-projection';
+import { trashNode } from '../../packages/server/src/trash-node';
 import {
   factorySuffix,
   makeNode,

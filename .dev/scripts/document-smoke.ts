@@ -34,33 +34,27 @@ import { planPrintJob } from '../../packages/client/src/lib/document/plan-print-
 import { printWhatContent } from '../../packages/client/src/lib/document/print-what-content';
 import { resolveTableStyle } from '../../packages/client/src/lib/document/resolve-table-style';
 import { sortTable } from '../../packages/client/src/lib/document/sort-table';
-import {
-  convertToPdf,
-  pandocConvert,
-  toolVersions,
-  typstCompile,
-} from '../../packages/server/src/document-tools';
-import {
-  fillPdfForm,
-  listPdfFormFields,
-  mergePdfs,
-  parsePageRange,
-  pdfPageCount,
-  redactCover,
-  redactRasterized,
-  reorderPdfPages,
-  rotatePdfPage,
-  splitPdf,
-} from '../../packages/server/src/pdf-operations';
-import {
-  extractedTextToTiptap,
-  extractPdfText,
-} from '../../packages/server/src/pdf-text-extraction';
+import { convertToPdf } from '../../packages/server/src/convert-to-pdf';
+import { extractPdfText } from '../../packages/server/src/extract-pdf-text';
+import { extractedTextToTiptap } from '../../packages/server/src/extracted-text-to-tiptap';
+import { fillPdfForm } from '../../packages/server/src/fill-pdf-form';
+import { listPdfFormFields } from '../../packages/server/src/list-pdf-form-fields';
+import { mergePdfs } from '../../packages/server/src/merge-pdfs';
+import { pandocConvert } from '../../packages/server/src/pandoc-convert';
+import { parsePageRange } from '../../packages/server/src/parse-page-range';
+import { pdfPageCount } from '../../packages/server/src/pdf-page-count';
+import { redactCover } from '../../packages/server/src/redact-cover';
+import { redactRasterized } from '../../packages/server/src/redact-rasterized';
+import { reorderPdfPages } from '../../packages/server/src/reorder-pdf-pages';
+import { rotatePdfPage } from '../../packages/server/src/rotate-pdf-page';
+import { splitPdf } from '../../packages/server/src/split-pdf';
 import {
   tiptapToTypst,
   typstToTiptap,
   withTypstPreamble,
 } from '../../packages/server/src/tiptap-typst';
+import { toolVersions } from '../../packages/server/src/tool-versions';
+import { typstCompile } from '../../packages/server/src/typst-compile';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {

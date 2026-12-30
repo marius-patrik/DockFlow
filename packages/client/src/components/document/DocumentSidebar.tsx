@@ -3,9 +3,11 @@ import { BookTextIcon, LayersIcon, MessageSquareIcon, SettingsIcon } from 'lucid
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { PanelSidebar } from '@/components/PanelSidebar';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { PanelSidebar } from '@/components/panel-sidebar';
 import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

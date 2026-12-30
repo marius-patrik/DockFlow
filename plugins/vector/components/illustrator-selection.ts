@@ -23,7 +23,9 @@ import { rotateViewPoint } from '@/lib/illustrator/rotate-view-point';
 import type { PrimitiveKind, ShapeSpec } from '@/lib/illustrator/shapes';
 import { snapDrawingPointComplete } from '@/lib/illustrator/snap-drawing-point-complete';
 import { starCreationRatio } from '@/lib/illustrator/star-creation-ratio';
-import { hitNode, type Tool, type useIllustratorState } from './illustrator-state';
+import { hitNode } from './hit-node';
+import type { Tool } from './illustrator-state';
+import type { useIllustratorState } from './use-illustrator-state';
 
 /** Derived selection, appearance application, live-paint/shape-builder/shaper gestures and shape construction.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour

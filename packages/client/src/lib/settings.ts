@@ -1,7 +1,8 @@
 import { defaultValues } from '@/lib/default-values';
 import type { SettingsValues } from '@/lib/settings-values';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
-import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
+import { activeFilePathFromPanelId } from '@/store/active-file-path-from-panel-id';
+import { useAppStore } from '@/store/app-store';
 
 export { defaultValues } from '@/lib/default-values';
 export { loadLocalSettings } from '@/lib/load-local-settings';

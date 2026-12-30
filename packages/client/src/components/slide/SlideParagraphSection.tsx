@@ -2,7 +2,7 @@ import { cloneElement, isValidElement, type ReactElement, useId, useState } from
 import { useTranslation } from 'react-i18next';
 import { List, Workflow } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { canConvertToSmartArt } from '@/lib/can-convert-to-smart-art';

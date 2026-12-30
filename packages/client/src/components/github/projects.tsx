@@ -1,5 +1,5 @@
 import { KanbanSquare, Plus } from 'lucide-react';
-import { PanelError } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

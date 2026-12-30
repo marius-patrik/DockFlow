@@ -1,7 +1,7 @@
 import { Anchor, Box, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { activateComponent } from '@/lib/cad/activate-component';

@@ -10,7 +10,8 @@ import { TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Play } from '@/components/AnimatedIcon';
-import { PanelEmpty, PanelError } from '@/components/PanelStates';
+import { PanelEmpty } from '@/components/panel-empty';
+import { PanelError } from '@/components/panel-error';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {

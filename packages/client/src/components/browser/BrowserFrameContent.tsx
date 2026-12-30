@@ -2,7 +2,7 @@ import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrowserIcons } from '@/components/browser/icons';
 import { NewTabPage } from '@/components/browser/NewTabPage';
-import { PanelLoading } from '@/components/PanelStates';
+import { PanelLoading } from '@/components/panel-loading';
 import { Button } from '@/components/ui/button';
 import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
 import { type BrowserTabState, browserFrameName } from '@/lib/browser-engine';

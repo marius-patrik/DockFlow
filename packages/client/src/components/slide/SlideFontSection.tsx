@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';

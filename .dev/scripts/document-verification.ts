@@ -18,7 +18,7 @@ import { extractXmlText } from '../../packages/client/src/lib/document/extract-x
 import { fixtureCoverage } from '../../packages/client/src/lib/document/fixture-coverage';
 import { missingMarkers } from '../../packages/client/src/lib/document/missing-markers';
 import { FIXTURE_CORPUS } from '../../packages/client/src/lib/document/verification';
-import { pandocConvert } from '../../packages/server/src/document-tools';
+import { pandocConvert } from '../../packages/server/src/pandoc-convert';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {

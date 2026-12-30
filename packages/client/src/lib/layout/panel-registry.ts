@@ -8,8 +8,8 @@
 import type { IDockviewPanelProps } from 'dockview-react';
 import { type ComponentType, createElement, type FunctionComponent } from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
-import { PanelToolbar } from '@/components/GlobalToolbar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
+import { PanelToolbar } from '@/components/panel-toolbar';
 import { DOCUMENT_FILE_COMPONENT, LEGACY_PDF_FILE_COMPONENT } from '@/lib/document';
 import {
   BROWSER_PAGE_COMPONENT,
@@ -156,7 +156,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   browser: {
     id: 'browser',
     titleKey: 'browser.title',
-    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPanel })),
+    loader: () => import('@/panels/browser-panel').then((m) => ({ default: m.BrowserPanel })),
     loadingLabel: 'Loading browser…',
   },
   keychain: {
@@ -168,10 +168,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   document: {
     id: 'document',
     titleKey: 'document.title',
-    loader: () =>
-      import('@/store/register-document-host')
-        .then(() => import('@/panels/DocumentPanel'))
-        .then((m) => ({ default: m.DocumentPanel })),
+    loader: () => import('@/panels/document-panel').then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
   image: {
@@ -287,21 +284,17 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
  * app in code mode (see .agents/notes/requirements/document-code-merge.md). */
 export const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
-    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPagePanel })),
+    loader: () =>
+      import('@/panels/browser-page-panel').then((m) => ({ default: m.BrowserPagePanel })),
     loadingLabel: 'Loading browser…',
   },
   documentFile: {
     loader: () =>
-      import('@/store/register-document-host')
-        .then(() => import('@/panels/DocumentPanel'))
-        .then((m) => ({ default: m.DocumentFilePanel })),
+      import('@/panels/document-file-panel').then((m) => ({ default: m.DocumentFilePanel })),
     loadingLabel: 'Loading document…',
   },
   legacyDocument: {
-    loader: () =>
-      import('@/store/register-document-host')
-        .then(() => import('@/panels/DocumentPanel'))
-        .then((m) => ({ default: m.DocumentPanel })),
+    loader: () => import('@/panels/document-panel').then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
   searchEditor: {
@@ -367,12 +360,9 @@ export const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   remote: () => import('@/panels/RemotePanel'),
   data: () => import('@/panels/DatabasePanel'),
   agent: () => import('@/panels/AgentPanel'),
-  flow: () =>
-    import('@/store/register-diagram-host').then(
-      () => import('@dockflow/plugin-diagram/components/FlowPanel'),
-    ),
-  document: () => import('@/panels/DocumentPanel'),
-  browser: () => import('@/panels/BrowserPanel'),
+  flow: () => import('@/panels/FlowPanel'),
+  document: () => import('@/panels/document-panel'),
+  browser: () => import('@/panels/browser-panel'),
   keychain: () => import('@/panels/KeychainPanel'),
   github: () => import('@/panels/GitHubPanel'),
   illustrator: () => import('@dockflow/plugin-vector/components/IllustratorPanel'),

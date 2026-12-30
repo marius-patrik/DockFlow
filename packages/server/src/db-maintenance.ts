@@ -1,8 +1,9 @@
 import { user } from '@dockflow/client/db/auth-schema';
 import { getDb } from '@dockflow/client/db/index';
+import { backfillNodes } from './backfill-nodes';
 import { LocalBlobStore } from './blob-store';
-import { NODE_TRASH_DEFAULT_RETENTION_DAYS, purgeExpiredTrashedNodes } from './node-trash';
-import { backfillNodes } from './nodes-backfill';
+import { NODE_TRASH_DEFAULT_RETENTION_DAYS } from './node-trash';
+import { purgeExpiredTrashedNodes } from './purge-expired-trashed-nodes';
 import { registerMediaBlobs } from './register-media-blobs';
 import { runBlobGc } from './run-blob-gc';
 import { sweepExpiredIdempotencyKeys } from './sweep-expired-idempotency-keys';

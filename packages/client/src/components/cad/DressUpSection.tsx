@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { CHAMFER_MODES, FACE_SETS, FILLET_MODES } from '@/lib/cad/dress-up';
 import { resolveChamfer } from '@/lib/cad/resolve-chamfer';

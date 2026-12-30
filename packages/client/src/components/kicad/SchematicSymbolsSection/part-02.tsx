@@ -1,6 +1,6 @@
 /** Part 2 of 2 — split from ../SchematicSymbolsSection.tsx; entry re-exports all parts. */
 import { useEffect, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

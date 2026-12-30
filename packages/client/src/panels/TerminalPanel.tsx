@@ -19,7 +19,8 @@ import {
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
-import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { PanelLoading } from '@/components/panel-loading';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import i18n from '@/i18n';

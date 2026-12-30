@@ -22,29 +22,29 @@ import { appendDocUpdate } from '../append-doc-update';
 import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { compactDocNode } from '../compact-doc-node';
+import { convertToPdf } from '../convert-to-pdf';
 import {
   docSnapshotPolicyForUser,
   documentSnapshotProcedures,
 } from '../document-snapshot-procedures';
-import {
-  convertToPdf,
-  isBinaryPandocFormat,
-  missingToolMessage,
-  PANDOC_FORMATS,
-  pandocConvert,
-  toolVersions,
-  typstCompile,
-} from '../document-tools';
+import { PANDOC_FORMATS } from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteExists } from '../hosts/remote-exists';
 import { remoteReadBytes } from '../hosts/remote-read-bytes';
 import { remoteWriteBytes } from '../hosts/remote-write-bytes';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
+import { isBinaryPandocFormat } from '../is-binary-pandoc-format';
+import { missingToolMessage } from '../missing-tool-message';
+import { pandocConvert } from '../pandoc-convert';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, protectedProcedure, t } from '../procedure';
 import { requireDb } from '../require-db';
 import { resolveWorkspacePath } from '../resolve-workspace-path';
+import { syncNodeIdentity } from '../sync-node-identity';
 import { withTypstPreamble } from '../tiptap-typst';
+import { toolVersions } from '../tool-versions';
+import { trashNodeIdentity } from '../trash-node-identity';
+import { trashedNodeSourceIds } from '../trashed-node-source-ids';
+import { typstCompile } from '../typst-compile';
 import {
   assertDocumentPath,
   BINARY_EXTENSIONS,

@@ -13,7 +13,8 @@ import { reportBatchOutcome } from '@/lib/panel-states/report-batch-outcome';
 import { runBatch } from '@/lib/panel-states/run-batch';
 import { requestMusicPlayback } from '@/lib/request-music-playback';
 import { useTRPC } from '@/lib/trpc';
-import { type DialogState, type FileEntry, joinPath } from './FileTreeShared';
+import type { DialogState, FileEntry } from './FileTreeShared';
+import { joinPath } from './join-path';
 
 export function useFileTreeMutations(deps: {
   setDialog: (dialog: DialogState) => void;

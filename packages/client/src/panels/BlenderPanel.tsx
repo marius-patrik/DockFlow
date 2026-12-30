@@ -10,8 +10,10 @@ import {
   type GizmoMode,
 } from '@/components/blender/BlenderViewport';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
-import { PanelSidebar } from '@/components/PanelSidebar';
-import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
+import { PanelSidebar } from '@/components/panel-sidebar';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Button } from '@/components/ui/button';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';

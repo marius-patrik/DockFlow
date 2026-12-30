@@ -2,7 +2,7 @@
 
 import { Download, Link2, ListMusic, Plus, Search, Sparkles, Upload } from 'lucide-react';
 import { MusicSmartPlaylistTemplates } from '@/components/music/music-smart-playlist-templates';
-import { PanelSidebar } from '@/components/PanelSidebar';
+import { PanelSidebar } from '@/components/panel-sidebar';
 import { Button } from '@/components/ui/button';
 import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';

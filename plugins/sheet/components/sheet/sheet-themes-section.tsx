@@ -11,7 +11,9 @@ import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';

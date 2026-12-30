@@ -1,13 +1,3 @@
-/** Extracted from ../PdfPanel.tsx (ratchet split): PDF document, page rendering and annotation state hook (part 1). Behavior preserved verbatim. */
-
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { toast } from '@dockflow/lib/components/ui/toast';
-import { focusOmnibar, useOmnibarContribution } from '@dockflow/lib/omnibar';
-import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
-import { useSetting } from '@dockflow/lib/settings';
-import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 import { FileTextIcon } from 'lucide-animated';
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,27 +25,18 @@ import { type AppClient, useTRPCClient } from '@/lib/trpc';
 import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
 import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
-
-/**
- * PDF panel.
- *
- * - Generic panel (`pdf`): empty state with upload / URL / workspace-path
- *   openers, plus the browser handoff — it listens for
- *   `dockflow:open-pdf` ({url} | {path}).
- * - Per-file panel (`pdf:<path>`, component `pdf-file`): fixed workspace
- *   file, mirroring EditorPanel's `editor:<path>` pattern.
- *
- * Bytes come from `GET /api/pdf/file` / `GET /api/pdf/proxy`
- * (packages/server/src/pdf.ts `handlePdfRequest`) with tRPC/direct-fetch fallbacks
- * so the panel works before those routes are wired in server/index.ts.
- * Tools live in the global toolbar via toolbar contributions; the panel
- * is content-only (search bar is transient content UI).
- */
+import { clampScale } from './clamp-scale';
 
 export type ZoomMode = 'fit-width' | 'fit-page' | 'custom';
+
 export const DEFAULT_PAGE = { width: 612, height: 792 };
-export function clampScale(scale: number): number {
-  return Math.min(8, Math.max(0.1, scale));
+
+export interface NoteDraft {
+  page: number;
+  point: { x: number; y: number };
+  text: string;
+  /** Existing annotation being edited, when set. */
+  annotation?: PdfAnnotation;
 }
 
 async function fetchBytes(source: PdfSource, client: PdfApi): Promise<Uint8Array> {
@@ -122,13 +103,6 @@ async function fetchBytes(source: PdfSource, client: PdfApi): Promise<Uint8Array
   } catch (error) {
     throw proxyError ?? (error instanceof Error ? error : new Error('Could not fetch PDF'));
   }
-}
-export interface NoteDraft {
-  page: number;
-  point: { x: number; y: number };
-  text: string;
-  /** Existing annotation being edited, when set. */
-  annotation?: PdfAnnotation;
 }
 
 export function usePdfViewerCore({

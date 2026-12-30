@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { ChevronDown, ChevronUp, X } from '@/components/AnimatedIcon';
 import { AppSearchInput } from '@/components/AppSearchInput';
-import { PanelLoading } from '@/components/PanelStates';
+import { PanelLoading } from '@/components/panel-loading';
 import { KeybindingsEditor } from '@/components/settings/KeybindingsEditor';
 import { PinnedPanelsEditor } from '@/components/settings/PinnedPanelsEditor';
 import { SettingsDialogs } from '@/components/settings/SettingsDialogs';

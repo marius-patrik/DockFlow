@@ -1,8 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { PanelError } from '@/components/PanelStates';
+import { NumericInput } from '@/components/numeric-input';
+import { PanelError } from '@/components/panel-error';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

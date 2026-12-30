@@ -1,4 +1,4 @@
-import { registerEditorOpener } from '@/store/app-store';
+import { registerEditorOpener } from '@/store/register-editor-opener';
 import { globalSlot } from './core';
 import { installHoverFocus } from './install-hover-focus';
 import { openFileInEditor } from './open-file-in-editor';

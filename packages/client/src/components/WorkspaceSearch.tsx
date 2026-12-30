@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
 import { Copy } from '@/components/AnimatedIcon';
-import { PanelError } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth-client';
@@ -22,7 +22,8 @@ import type {
   SearchMatchResult,
   WorkspaceSearchOptions,
 } from '@/lib/workspace-search/search-options';
-import { useActiveFilePath, useAppStore } from '@/store/app-store';
+import { useAppStore } from '@/store/app-store';
+import { useActiveFilePath } from '@/store/use-active-file-path';
 
 export type DensityVariant = 'compact' | 'comfortable';
 

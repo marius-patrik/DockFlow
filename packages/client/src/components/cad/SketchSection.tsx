@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RequiredMark } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { autoDimension } from '@/lib/cad/auto-dimension';
 import { constraintGlyphs } from '@/lib/cad/constraint-glyphs';

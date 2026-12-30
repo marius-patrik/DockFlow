@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Download, Play } from 'lucide-react';
 import { useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { ADDITIVE_MACHINES, CUTTING_PROCESSES, type CuttingProcess } from '@/lib/cad/cam-additive';
 import type { CadCamSetup, CadDesign } from '@/lib/cad-types';

@@ -4,7 +4,8 @@ import { Link2, Lock, MessageSquare, Share2, Unlock, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CollaborationRequiredField } from '@/components/cad/collaboration-required-field';
-import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';

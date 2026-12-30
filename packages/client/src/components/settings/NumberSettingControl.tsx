@@ -1,4 +1,4 @@
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import type { SettingField } from '@/lib/settings';
 
 /**

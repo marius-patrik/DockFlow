@@ -73,13 +73,15 @@ import { workspacesProcedures } from '../blender-workspaces';
 import { worldProcedures } from '../blender-worlds';
 import { loadObject } from '../load-object';
 import { loadScene } from '../load-scene';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, t } from '../procedure';
 import { refreshAllTextMeshes } from '../refresh-all-text-meshes';
 import { refreshTextMesh } from '../refresh-text-mesh';
 import { requireDb } from '../require-db';
 import { saveDocument } from '../save-document';
+import { syncNodeIdentity } from '../sync-node-identity';
 import { toClient } from '../to-client';
+import { trashNodeIdentity } from '../trash-node-identity';
+import { trashedNodeSourceIds } from '../trashed-node-source-ids';
 import { uniqueName } from '../unique-name';
 import {
   baseMeshOf,

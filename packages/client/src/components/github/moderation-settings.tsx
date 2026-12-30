@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { PanelError } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';

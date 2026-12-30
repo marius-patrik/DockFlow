@@ -5,7 +5,7 @@
  * public API so importers are unchanged.
  */
 
-import { registerEditorOpener } from '@/store/app-store';
+import { registerEditorOpener } from '@/store/register-editor-opener';
 import { openFileInEditor } from './layout/open-file-in-editor';
 import { api } from './layout/set-api';
 

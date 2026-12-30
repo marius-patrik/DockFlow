@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { PanelError, PanelLoading } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
 import {
   Select,
   SelectContent,

@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import {
   ARMATURE_DISPLAYS,

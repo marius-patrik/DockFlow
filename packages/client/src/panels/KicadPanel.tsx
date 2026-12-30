@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import { SignInRequired } from '@/components/PanelStates';
 import { PanelSkeleton } from '@/components/panel-states/PanelSkeleton';
+import { SignInRequired } from '@/components/sign-in-required';
 import { updateBoardFromSchematic } from '@/lib/kicad/board';
 import { resolvePcbReducedMotion } from '@/lib/kicad/customisation';
 import { KicadPanelSections } from './KicadPanelSections';

@@ -50,7 +50,8 @@ import {
   saveAutoCorrectOptions,
   saveUserAutoText,
 } from '@/components/document/document-editing';
-import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
+import { OptionalNumericInput } from '@/components/optional-numeric-input';
 import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

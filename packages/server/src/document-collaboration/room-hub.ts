@@ -1,12 +1,3 @@
-/**
- * Document collaboration room hub (PLAN row 81): one room per document,
- * server-authoritative revision order. Ops arrive against a base
- * revision, transform over everything landed since, then broadcast;
- * presence and range locks share the room. Rooms are in-memory (the
- * document itself persists through the normal save path) and empty
- * rooms are dropped. Form follows function.
- */
-
 import { acquireLock } from '@dockflow/client/lib/document/acquire-lock';
 import type {
   AuthorIdentity,
@@ -21,35 +12,10 @@ import type {
 import { heartbeat } from '@dockflow/client/lib/document/heartbeat';
 import { joinPresence } from '@dockflow/client/lib/document/join-presence';
 import { leavePresence } from '@dockflow/client/lib/document/leave-presence';
-import { makeAuthor } from '@dockflow/client/lib/document/make-author';
 import { parseCollaborationClientMessage } from '@dockflow/client/lib/document/parse-collaboration-client-message';
 import { prunePresence } from '@dockflow/client/lib/document/prune-presence';
 import { releaseLock } from '@dockflow/client/lib/document/release-lock';
 import { transformAgainst } from '@dockflow/client/lib/document/transform-against';
-
-export interface CollaborationSocketData {
-  kind: 'document-collaboration';
-  documentId: string;
-  author: AuthorIdentity;
-}
-
-interface SocketLike {
-  data: CollaborationSocketData;
-  send(data: string): void;
-}
-
-interface Room {
-  revision: number;
-  history: EditOp[];
-  /** Revision of history[0]; older bases transform over all kept ops. */
-  historyBase: number;
-  presence: PresenceSession[];
-  locks: RangeLock[];
-  sockets: Set<SocketLike>;
-}
-
-const HISTORY_CAP = 1000;
-const rooms = new Map<string, Room>();
 
 function roomFor(documentId: string): Room {
   let room = rooms.get(documentId);
@@ -79,25 +45,30 @@ function broadcast(room: Room, message: CollaborationServerMessage, except?: Soc
   }
 }
 
-/** Test/ops visibility: live room count and revision. */
-export function collaborationRoomStats(): { rooms: number; revisions: Record<string, number> } {
-  return {
-    rooms: rooms.size,
-    revisions: Object.fromEntries([...rooms.entries()].map(([id, room]) => [id, room.revision])),
-  };
+export interface CollaborationSocketData {
+  kind: 'document-collaboration';
+  documentId: string;
+  author: AuthorIdentity;
 }
 
-export function collaborationSocketData(
-  documentId: string,
-  userId: string,
-  displayName: string,
-): CollaborationSocketData {
-  return {
-    kind: 'document-collaboration',
-    documentId: documentId.slice(0, 256),
-    author: makeAuthor(userId, displayName || 'Collaborator'),
-  };
+interface SocketLike {
+  data: CollaborationSocketData;
+  send(data: string): void;
 }
+
+interface Room {
+  revision: number;
+  history: EditOp[];
+  /** Revision of history[0]; older bases transform over all kept ops. */
+  historyBase: number;
+  presence: PresenceSession[];
+  locks: RangeLock[];
+  sockets: Set<SocketLike>;
+}
+
+const HISTORY_CAP = 1000;
+
+export const rooms = new Map<string, Room>();
 
 export const documentCollaborationHandlers = {
   open(ws: SocketLike): void {

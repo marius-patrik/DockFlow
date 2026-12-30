@@ -15,7 +15,7 @@ import { TextProperties } from '@/components/blender/TextProperties';
 import { UvProperties } from '@/components/blender/UvProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
 import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Input } from '@/components/ui/input';
 import type { BrushAsset } from '@/lib/blender/brush-assets';
 import { metaballFamily } from '@/lib/blender/metaball-family';

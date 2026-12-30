@@ -13,7 +13,7 @@ import { parseSmartPlaylistRules } from '@/lib/parse-smart-playlist-rules';
 import { parseSyncedLyrics } from '@/lib/parse-synced-lyrics';
 import { promptText } from '@/lib/prompt/prompt-text';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { formatDuration } from './shared';
+import { formatDuration } from './format-duration';
 import type { MusicPanelContext } from './use-music-panel';
 
 export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {

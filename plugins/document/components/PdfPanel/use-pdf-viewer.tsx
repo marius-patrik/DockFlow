@@ -27,9 +27,11 @@ import {
 import { Printer, ZoomIn, ZoomOut } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { ZOOM_STEPS } from '@/components/browser/zoom-steps';
-import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
+import { isUnauthorized } from '@/components/is-unauthorized';
+import { PanelError } from '@/components/panel-error';
 import type { PageSearchHighlight } from '@/components/pdf/PdfPage';
 import { toolbarAnimatedIcon } from '@/components/pdf/toolbar-animated-icon';
+import { SignInRequired } from '@/components/sign-in-required';
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { bytesToBase64 } from '@/lib/bytes-to-base64';

@@ -1,4 +1,4 @@
-import { RequiredMark } from '@/components/FormErrorSummary';
+import { RequiredMark } from '@/components/required-mark';
 import { Input } from '@/components/ui/input';
 import type { FormFieldError } from '@/lib/form-errors/form-error-types';
 

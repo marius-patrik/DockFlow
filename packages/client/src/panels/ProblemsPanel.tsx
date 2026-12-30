@@ -3,7 +3,10 @@ import { CircleAlert, CircleCheck, Info, RefreshCw, TriangleAlert } from 'lucide
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppSearchInput } from '@/components/AppSearchInput';
-import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { isUnauthorized } from '@/components/is-unauthorized';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { openFileInEditor } from '@/lib/layout';

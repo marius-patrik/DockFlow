@@ -1,6 +1,6 @@
 /** Extracted from ../HistorySection.tsx (ratchet split): CAD history feature list section. Behavior preserved verbatim. */
 import { Download, Plus, Trash2, Upload } from 'lucide-react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { configurationsToCsv } from '@/lib/cad/configurations-to-csv';

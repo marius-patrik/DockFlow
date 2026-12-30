@@ -3,7 +3,7 @@ import { Building2, GitFork, Link2, Lock, Star, UserMinus, UserPlus } from 'luci
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapPin } from '@/components/AnimatedIcon';
-import { PanelError } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
 import { Tip } from '@/components/Tip';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';

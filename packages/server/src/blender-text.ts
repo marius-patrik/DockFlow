@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { followPathOf } from './blender-text-follow-path-of';
 import { textInput } from './blender-text-input';
 import { shapeTextLines } from './blender-text-shape-text-lines';
-import { listFonts } from './illustrator-text';
+import { listFonts } from './list-fonts';
 import { loadObject } from './load-object';
 import { protectedProcedure } from './procedure';
 import { refreshTextMesh } from './refresh-text-mesh';

@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { alignFootprints } from '@/lib/kicad/align-footprints';
 import { arrangeCircle } from '@/lib/kicad/arrange-circle';

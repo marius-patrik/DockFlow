@@ -1,6 +1,6 @@
 import { cn } from 'cn';
 import { useId } from 'react';
-import { RequiredMark } from '@/components/FormErrorSummary';
+import { RequiredMark } from '@/components/required-mark';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 

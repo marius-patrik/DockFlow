@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { buildPhotoAlbumDeck } from '@/lib/build-photo-album-deck';

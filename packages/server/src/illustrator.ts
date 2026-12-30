@@ -69,16 +69,21 @@ import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStrokeProcedures } from './illustrator-stroke';
 import { illustratorStructureProcedures } from './illustrator-structure';
-import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { illustratorTransformProcedures } from './illustrator-transforms';
 import { illustratorTypeProcedures } from './illustrator-type';
 import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
 import { illustratorWebDepthProcedures } from './illustrator-web-depth';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
+import { layoutTextNode } from './layout-text-node';
+import { listFonts } from './list-fonts';
+import { listGlyphs } from './list-glyphs';
 import { protectedProcedure, t } from './procedure';
 import { requireDb } from './require-db';
+import { shapeTextSimple } from './shape-text-simple';
+import { syncNodeIdentity } from './sync-node-identity';
+import { trashNodeIdentity } from './trash-node-identity';
+import { trashedNodeSourceIds } from './trashed-node-source-ids';
 
 /**
  * Illustrator editor server (.agents/notes/plans/illustrator-editor.md): document

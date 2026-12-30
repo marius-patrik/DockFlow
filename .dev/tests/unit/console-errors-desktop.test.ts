@@ -5,10 +5,11 @@ import path from 'node:path';
 import { advanceSaveBase } from '../../../packages/client/src/lib/save-queue/advance-save-base';
 import { saveWithConflictRetry } from '../../../packages/client/src/lib/save-queue/save-with-conflict-retry';
 import { documentProceduresPart03 } from '../../../packages/server/src/document/part-03';
-import { DocumentToolError, missingToolMessage } from '../../../packages/server/src/document-tools';
+import { DocumentToolError } from '../../../packages/server/src/document-tools';
 import { githubPullProcedures } from '../../../packages/server/src/github/pull-procedures';
 import { githubSearchNotificationsProcedures } from '../../../packages/server/src/github-search-notifications';
 import { isMachineOwner } from '../../../packages/server/src/machine-owner';
+import { missingToolMessage } from '../../../packages/server/src/missing-tool-message';
 import { t } from '../../../packages/server/src/procedure';
 import { tsStructure } from '../../scripts/ts-structure';
 
@@ -44,14 +45,14 @@ describe('desktop console errors', () => {
     // No configured owner and no database: nobody is implicitly owner.
     expect(await isMachineOwner({ id: 'user-1', email: 'owner@example.com' })).toBe(false);
     // Owner rule lives outside assistant.ts to avoid an import cycle:
-    // both host-access and the assistant import it from machine-owner.
+    // both has-host-access and settings import it from machine-owner.
     expect(
-      structure('packages/server/src/host-access.ts').imports.filter((entry) =>
+      structure('packages/server/src/has-host-access.ts').imports.filter((entry) =>
         entry.includes('machine-owner'),
       ),
     ).toEqual(['./machine-owner:isMachineOwner']);
     expect(
-      structure('packages/server/src/assistant.ts').imports.filter((entry) =>
+      structure('packages/server/src/settings.ts').imports.filter((entry) =>
         entry.includes('machine-owner'),
       ),
     ).toEqual(['./machine-owner:isMachineOwner']);

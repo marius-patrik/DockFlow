@@ -13,8 +13,10 @@ import {
   UserRound,
 } from 'lucide-react';
 import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
-import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
+import { isUnauthorized } from '@/components/is-unauthorized';
+import { PanelEmpty } from '@/components/panel-empty';
 import { StaleDataBadge } from '@/components/panel-states/StaleDataBadge';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';

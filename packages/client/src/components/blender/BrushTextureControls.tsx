@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { defaultBrushTexture } from '@/lib/blender/default-brush-texture';
 import {
   BRUSH_TEXTURE_KINDS,

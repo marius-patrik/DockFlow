@@ -8,8 +8,8 @@ import { SchematicGraphicsSection } from '@/components/kicad/SchematicGraphicsSe
 import { SchematicHierarchySection } from '@/components/kicad/SchematicHierarchySection';
 import { SchematicSymbolsSection } from '@/components/kicad/SchematicSymbolsSection';
 import { SchematicWiringSection } from '@/components/kicad/SchematicWiringSection';
-import { PanelSidebar } from '@/components/PanelSidebar';
-import { PanelEmpty } from '@/components/PanelStates';
+import { PanelEmpty } from '@/components/panel-empty';
+import { PanelSidebar } from '@/components/panel-sidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ctxAttrs } from '@/lib/ctx-attrs';

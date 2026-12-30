@@ -4,14 +4,14 @@ import { githubClient, ownerRepoInput, runGithub } from './github';
 import { GithubProjectsFailureCache, type GithubProjectsResult } from './github-projects-errors';
 import {
   PROJECT_FIELD_FRAGMENT as FIELD_FRAGMENT,
-  mapField,
-  mapItem,
-  mapSummary,
   type RawField,
   type RawItem,
   type RawSummary,
   PROJECT_SUMMARY_FRAGMENT as SUMMARY_FRAGMENT,
 } from './github-projects-graphql';
+import { mapField } from './map-field';
+import { mapItem } from './map-item';
+import { mapSummary } from './map-summary';
 import { protectedProcedure } from './procedure';
 
 /**

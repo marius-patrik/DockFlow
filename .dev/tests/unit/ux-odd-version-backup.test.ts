@@ -103,7 +103,7 @@ describe('version history ring (§12)', () => {
     ]);
     const dialogTags = (rel: string) =>
       structure(rel).jsxTags.filter((tag) => tag === 'VersionHistoryDialog');
-    expect(dialogTags('packages/client/src/panels/DocumentPanel.tsx')).toEqual([
+    expect(dialogTags('packages/client/src/panels/DocumentPanel-document-workspace.tsx')).toEqual([
       'VersionHistoryDialog',
     ]);
     expect(dialogTags('plugins/diagram/components/FlowPanel/part-01.tsx')).toEqual([
@@ -310,7 +310,10 @@ describe('account mirror scoping (§12)', () => {
       read,
       write,
     ]);
-    expect(mirrorImports('packages/client/src/panels/illustrator-state.ts')).toEqual([read, write]);
+    expect(mirrorImports('packages/client/src/panels/use-illustrator-state.ts')).toEqual([
+      read,
+      write,
+    ]);
     expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([write]);
     expect(
       mirrorImports('packages/client/src/lib/settings-history/load-settings-history.ts'),

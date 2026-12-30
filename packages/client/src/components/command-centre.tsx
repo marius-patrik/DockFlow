@@ -7,7 +7,8 @@ import type { PanelId } from '@/lib/layout/panel-ids';
 import { resolveLocationCrumbs } from '@/lib/location/resolve-location-crumbs';
 import { openGlobalPalette } from '@/lib/open-global-palette';
 import { useSetting } from '@/lib/use-setting';
-import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
+import { activeFilePathFromPanelId } from '@/store/active-file-path-from-panel-id';
+import { useAppStore } from '@/store/app-store';
 import { usePaletteBinding } from './Omnibar-use-palette-binding';
 
 /**

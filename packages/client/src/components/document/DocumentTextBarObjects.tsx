@@ -2,7 +2,9 @@
 
 import type { Editor } from '@tiptap/react';
 import { useState } from 'react';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';

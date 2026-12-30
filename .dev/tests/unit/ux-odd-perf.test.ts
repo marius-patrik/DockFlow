@@ -41,7 +41,7 @@ describe('reserved space (CLS, UX §10)', () => {
     expect(rows.imports).toContain('@/lib/perf/virtual-window:virtualWindow');
     expect(rows.calls).toContain('virtualWindow');
     for (const file of [
-      'packages/client/src/components/FileTreeNodes.tsx',
+      'packages/client/src/components/directory-node.tsx',
       'packages/client/src/components/FileTree.tsx',
     ]) {
       const tree = structure(file);
@@ -55,7 +55,7 @@ describe('reserved space (CLS, UX §10)', () => {
       'LongWorkStatus',
     );
     for (const file of [
-      'packages/client/src/panels/DocumentPanel.tsx',
+      'packages/client/src/panels/DocumentPanel-document-workspace.tsx',
       'packages/client/src/panels/MusicPanel/music-panel-sidebar.tsx',
     ]) {
       const panel = structure(file);

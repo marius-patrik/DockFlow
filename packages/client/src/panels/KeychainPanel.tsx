@@ -2,6 +2,7 @@ import { cn } from 'cn';
 import { Dices, Folder, Link2, RotateCcw, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { AppSearchInput } from '@/components/AppSearchInput';
+import { isUnauthorized } from '@/components/is-unauthorized';
 import { AutoLockCountdown } from '@/components/keychain/auto-lock-countdown';
 import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
 import { draftFromItem } from '@/components/keychain/draft-from-item';
@@ -20,7 +21,9 @@ import { KeychainDialogs } from '@/components/keychain/keychain-dialogs';
 import { KeychainSidebar } from '@/components/keychain/keychain-sidebar';
 import { LockScreen } from '@/components/keychain/lock-screen';
 import { WatchtowerSummary } from '@/components/keychain/watchtower-summary';
-import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {

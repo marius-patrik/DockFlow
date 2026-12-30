@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 
 /**
  * Shared inspector controls for the Vector side panels. Section, heading

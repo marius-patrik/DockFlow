@@ -13,9 +13,11 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 describe('document panel split', () => {
   test('panel is under 800 lines and delegates to the extracted hooks', () => {
-    const panelText = read('packages/client/src/panels/DocumentPanel.tsx');
+    const panelText = read('packages/client/src/panels/document-panel.tsx');
+    const filePanelText = read('packages/client/src/panels/DocumentPanel-document-workspace.tsx');
     expect(panelText.split('\n').length).toBeLessThan(800);
-    const panel = tsStructure(panelText);
+    expect(filePanelText.split('\n').length).toBeLessThan(800);
+    const panel = { calls: [...tsStructure(panelText).calls, ...tsStructure(filePanelText).calls] };
     for (const hook of [
       'useDocumentLoading',
       'useDocumentSave',

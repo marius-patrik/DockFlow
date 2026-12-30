@@ -60,6 +60,8 @@ export interface ActiveRepo {
   fullName: string | null;
 }
 
+export type TabDisplay = 'icon' | 'icon-text' | 'text';
+
 interface AppState {
   /** Id of the currently active Dockview panel, mirrored from Dockview events. */
   activePanelId: string | null;
@@ -203,13 +205,9 @@ interface AppState {
  * The layout module registers how to open/focus the editor panel here, so the
  * store does not need to import the layout module (which imports the store).
  */
-let editorOpener: ((path: string, options?: { permanent?: boolean }) => void) | null = null;
-
-export function registerEditorOpener(
-  opener: ((path: string, options?: { permanent?: boolean }) => void) | null,
-) {
-  editorOpener = opener;
-}
+export const editorOpenerState: {
+  current: ((path: string, options?: { permanent?: boolean }) => void) | null;
+} = { current: null };
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -313,7 +311,7 @@ export const useAppStore = create<AppState>()(
           selectedFile: path,
           recentFiles: [path, ...state.recentFiles.filter((entry) => entry !== path)].slice(0, 20),
         }));
-        editorOpener?.(path, options);
+        editorOpenerState.current?.(path, options);
       },
       setLayoutBlob: (blob, updatedAt) =>
         set({
@@ -407,23 +405,3 @@ export const useAppStore = create<AppState>()(
     },
   ),
 );
-
-/**
- * File path of the ACTIVE panel, derived from its Dockview id
- * (`editor:<path>`, `document:<path>`, legacy `pdf:<path>`); null when
- * the active panel is not a file editor. This — not the persisted
- * `selectedFile`, which is only ever set (never cleared on tab close /
- * switch to a non-editor panel) — is what file-tree/search/outline
- * highlighting must track, so closing or switching away from a file
- * tab clears its highlight immediately.
- */
-export function activeFilePathFromPanelId(id: string | null | undefined): string | null {
-  if (!id) return null;
-  if (id.startsWith('editor:')) return id.slice('editor:'.length);
-  return documentPathFromPanelId(id);
-}
-
-/** Reactive active-file path (see activeFilePathFromPanelId). */
-export function useActiveFilePath(): string | null {
-  return useAppStore((state) => activeFilePathFromPanelId(state.activePanelId));
-}

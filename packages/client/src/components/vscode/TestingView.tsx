@@ -11,7 +11,7 @@ import {
   RefreshCw,
   X,
 } from '@/components/AnimatedIcon';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

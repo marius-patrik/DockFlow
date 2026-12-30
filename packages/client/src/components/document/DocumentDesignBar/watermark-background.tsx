@@ -1,7 +1,7 @@
 /** Extracted from ../DocumentDesignBar.tsx (ratchet split): watermark and page-background design sections. Behavior preserved verbatim. */
 
 import { HexColorPicker } from 'react-colorful';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';

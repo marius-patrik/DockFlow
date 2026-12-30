@@ -1,13 +1,6 @@
 import { PanelBottom, PanelLeft, PanelRight, PanelTop } from 'lucide-react';
-import { type ComponentType, useEffect, useState } from 'react';
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  Clock,
-  LayoutGrid,
-} from '@/components/AnimatedIcon';
+import type { ComponentType } from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { ClipboardButton } from '@/components/ClipboardButton';
 import { CommandCentre } from '@/components/command-centre';
@@ -26,166 +19,22 @@ import { SyncStatusElement } from '@/components/SyncStatusElement';
 import { ShellLanguageMenu } from '@/components/shell-language-menu';
 import { ShellOmnibar } from '@/components/shell-omnibar';
 import { ShellSettingsButton } from '@/components/shell-settings-button';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from '@/components/ui/sidebar';
-import { bindingLabel } from '@/lib/binding-label';
-import { APP_VERSION } from '@/lib/help/app-version';
-import { formatAppVersion } from '@/lib/help/format-app-version';
-import { openPanel, toggleSecondaryPanel, toggleSecondarySidebar } from '@/lib/layout';
-import type { ShellRegionId } from '@/lib/shell-layout';
-import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
-import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
-import { useSetting } from '@/lib/use-setting';
-import { useAppStore } from '@/store/app-store';
+import { ActivePanelElement } from './active-panel-element';
+import { AppVersionElement } from './app-version-element';
+import { ChevronElement } from './chevron-element';
+import { ClockElement } from './clock-element';
+import { DbHealthElement } from './db-health-element';
+import { EditLayoutButtonElement } from './edit-layout-button-element';
+import { FileTreeElement } from './file-tree-element';
+import { MenubarElement } from './menubar-element';
 import type { ShellElementProps } from './part-01';
-import {
-  ActivePanelElement,
-  DbHealthElement,
-  FileTreeElement,
-  MenubarElement,
-  PinnedListElement,
-  ToolbarActionsElement,
-  WindowTitleElement,
-} from './part-01';
-
-/** Standalone entry point into shell layout edit mode, placeable anywhere. */
-export function EditLayoutButtonElement({ region }: ShellElementProps) {
-  const setShellEditMode = useAppStore((state) => state.setShellEditMode);
-  useKeybindingsVersion();
-  const shortcut = bindingLabel('view.edit-shell-layout');
-  if (region === 'sidebar') {
-    return (
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            className="h-7"
-            tooltip={`Edit shell layout${shortcut ? ` (${shortcut})` : ''}`}
-            onClick={() => setShellEditMode(true)}
-          >
-            <LayoutGrid className="size-4" animateOnHover />
-            <span>Edit shell layout</span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    );
-  }
-  return (
-    <Tip content="Edit shell layout" shortcut={shortcut || undefined}>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="h-7 gap-(--tab-spacing) px-(--tab-spacing) text-xs whitespace-nowrap"
-        aria-label="Edit shell layout"
-        onClick={() => setShellEditMode(true)}
-      >
-        <LayoutGrid className="size-3.5" />
-        Edit layout
-      </Button>
-    </Tip>
-  );
-}
-
-/** App version readout (.agents/notes/plans/app-version-display.md): Dockflow
- *  title bar + VS Code status bar by default (layer data), format from
- *  general.appVersionFormat, click opens Settings where the version
- *  always shows. */
-export function AppVersionElement({ region }: ShellElementProps) {
-  const format = useSetting<unknown>('general.appVersionFormat');
-  const text = formatAppVersion(format, APP_VERSION);
-  if (!text) return null;
-  return (
-    <Tip content={`Dockflow ${APP_VERSION} — open Settings`}>
-      <Button
-        variant="plain"
-        size="none"
-        type="button"
-        data-app-version=""
-        onClick={() => openPanel('settings')}
-        className={`flex items-center gap-(--tab-spacing) text-xs whitespace-nowrap tabular-nums hover:text-foreground ${
-          region === 'sidebar' ? 'w-full px-(--tab-spacing) py-1' : ''
-        }`}
-      >
-        {text}
-      </Button>
-    </Tip>
-  );
-}
-
-export function ClockElement({ region }: ShellElementProps) {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return (
-    <span
-      className={`flex items-center gap-(--tab-spacing) text-xs whitespace-nowrap tabular-nums ${
-        region === 'sidebar' ? 'px-(--tab-spacing) py-1' : ''
-      }`}
-    >
-      <Clock className="size-3.5 shrink-0" />
-      {now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-    </span>
-  );
-}
-
-/** Sidebar toggle: PanelLeft when the sidebar sits left, PanelRight when
- *  it sits right (appearance.sidebarPosition, live) — same plain-lucide
- *  panel glyphs and same button geometry as the secondary panel toggle
- *  in each region (sidebar: h-7 menu row, icon-only + tooltip when
- *  collapsed; bar: size-7 icon button with Tip). */
-export function SidebarToggleElement({ region }: ShellElementProps) {
-  const { toggleSidebar, state } = useSidebar();
-  const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
-  useKeybindingsVersion();
-  const shortcut = bindingLabel('view.toggle-sidebar');
-  const Icon = sidebarPosition === 'right' ? PanelRight : PanelLeft;
-  const label = `${state === 'collapsed' ? 'Show' : 'Hide'} sidebar`;
-  if (region === 'sidebar') {
-    return (
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            className="h-7"
-            tooltip={`${label}${shortcut ? ` (${shortcut})` : ''}`}
-            aria-label="Toggle sidebar"
-            onClick={toggleSidebar}
-          >
-            <Icon className="size-4" />
-            <span>Toggle sidebar</span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    );
-  }
-  return (
-    <Tip content={label} shortcut={shortcut || undefined}>
-      <Button
-        data-sidebar="trigger"
-        data-slot="sidebar-trigger"
-        variant="ghost"
-        size="icon"
-        data-highlight-active={state !== 'collapsed' || undefined}
-        className={`size-7 text-(--titlebar-foreground) hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
-          state !== 'collapsed' ? 'bg-(--shell-accent) text-(--shell-accent-foreground)' : ''
-        }`}
-        aria-label={label}
-        aria-pressed={state !== 'collapsed'}
-        onClick={toggleSidebar}
-      >
-        <Icon className="size-4" />
-        <span className="sr-only">Toggle Sidebar</span>
-      </Button>
-    </Tip>
-  );
-}
+import { PinnedListElement } from './pinned-list-element';
+import { SecondaryPanelToggleElement } from './secondary-panel-toggle-element';
+import { SecondarySidebarToggleElement } from './secondary-sidebar-toggle-element';
+import { SidebarToggleElement } from './sidebar-toggle-element';
+import { ToolbarActionsElement } from './toolbar-actions-element';
+import { WindowTitleElement } from './window-title-element';
 
 /**
  * Secondary panel / secondary sidebar toggles: icon follows the area's
@@ -201,142 +50,12 @@ export const SECONDARY_PANEL_ICONS = {
   top: PanelTop,
 } as const;
 
-export function EdgeAreaToggleElement({
-  region,
-  name,
-  location,
-  open,
-  commandId,
-  onToggle,
-}: {
-  region: ShellRegionId;
-  /** e.g. 'secondary panel' / 'secondary sidebar' (lowercase, for labels). */
-  name: string;
-  location: keyof typeof SECONDARY_PANEL_ICONS;
-  open: boolean;
-  commandId: string;
-  onToggle: () => void;
-}) {
-  useKeybindingsVersion();
-  const shortcut = bindingLabel(commandId);
-  const Icon = SECONDARY_PANEL_ICONS[location];
-  const label = `${open ? 'Hide' : 'Show'} ${name} (${location})`;
-  if (region === 'sidebar') {
-    return (
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            className="h-7"
-            tooltip={`${label}${shortcut ? ` (${shortcut})` : ''}`}
-            isActive={open}
-            aria-pressed={open}
-            onClick={onToggle}
-          >
-            <Icon className="size-4" />
-            <span>{name.charAt(0).toUpperCase() + name.slice(1)}</span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    );
-  }
-  return (
-    <Tip content={label} shortcut={shortcut || undefined}>
-      <Button
-        variant="ghost"
-        size="icon"
-        data-highlight-active={open || undefined}
-        className="size-7"
-        aria-label={label}
-        aria-pressed={open}
-        onClick={onToggle}
-      >
-        <Icon className="size-4" />
-      </Button>
-    </Tip>
-  );
-}
-
-export function SecondaryPanelToggleElement({ region }: ShellElementProps) {
-  const enabled = useSetting<boolean>('general.secondaryPanelEnabled');
-  const location = useAppStore((state) => state.secondaryLocation);
-  const open = useAppStore((state) => state.secondaryOpen);
-  if (enabled === false) return null;
-  return (
-    <EdgeAreaToggleElement
-      region={region}
-      name="secondary panel"
-      location={location}
-      open={open}
-      commandId="view.toggle-secondary-panel"
-      onToggle={toggleSecondaryPanel}
-    />
-  );
-}
-
-export function SecondarySidebarToggleElement({ region }: ShellElementProps) {
-  const enabled = useSetting<boolean>('general.secondarySidebarEnabled');
-  const side = useAppStore((state) => state.secondarySidebarSide);
-  const open = useAppStore((state) => state.secondarySidebarOpen);
-  if (enabled === false) return null;
-  return (
-    <EdgeAreaToggleElement
-      region={region}
-      name="secondary sidebar"
-      location={side}
-      open={open}
-      commandId="view.toggle-secondary-sidebar"
-      onToggle={toggleSecondarySidebar}
-    />
-  );
-}
-
 export const CHEVRON_ICONS = {
   'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,
   'chevron-up': ChevronUp,
   'chevron-down': ChevronDown,
 } as const;
-
-/** Placeable chevron: direction from the element id, action from props
- *  (inspector-editable). Decorative by default (2026-12-28) — a
- *  chevron never collapses the sidebar unless its action is explicitly set. */
-export function ChevronElement({ instance, region }: ShellElementProps) {
-  const { toggleSidebar } = useSidebar();
-  const Icon = CHEVRON_ICONS[instance.elementId as keyof typeof CHEVRON_ICONS] ?? ChevronRight;
-  const action = resolveChevronAction(instance.props?.action);
-  const label = instance.props?.text;
-  if (action === 'none') {
-    return (
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none flex h-7 items-center gap-1 px-1.5 text-xs text-muted-foreground ${region === 'sidebar' ? 'w-full justify-start' : ''}`}
-      >
-        <Icon className="size-4 shrink-0" />
-        {label ? <span>{label}</span> : null}
-      </span>
-    );
-  }
-  const onClick =
-    action === 'toggle-sidebar'
-      ? toggleSidebar
-      : action === 'toggle-secondary-sidebar'
-        ? toggleSecondarySidebar
-        : action === 'toggle-secondary-panel'
-          ? toggleSecondaryPanel
-          : undefined;
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className={`h-7 gap-1 px-1.5 text-xs ${region === 'sidebar' ? 'w-full justify-start' : ''}`}
-      aria-label={label ?? `Chevron ${instance.elementId.replace('chevron-', '')}`}
-      onClick={onClick}
-    >
-      <Icon className="size-4 shrink-0" />
-      {label ? <span>{label}</span> : null}
-    </Button>
-  );
-}
 
 export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementProps>> = {
   'sidebar-toggle': SidebarToggleElement,

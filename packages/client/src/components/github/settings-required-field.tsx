@@ -1,4 +1,4 @@
-import { RequiredMark } from '@/components/FormErrorSummary';
+import { RequiredMark } from '@/components/required-mark';
 import { Input } from '@/components/ui/input';
 
 /** Labelled required text field with inline error (UX wave 16). */

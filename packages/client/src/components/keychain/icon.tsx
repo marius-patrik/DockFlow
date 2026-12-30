@@ -26,7 +26,8 @@ import {
   UploadIcon,
 } from 'lucide-animated';
 import type { ComponentType } from 'react';
-import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
+import type { IconProps } from '@/components/AnimatedIcon';
+import { animatedIcon } from '@/components/animated-icon';
 import type { KeychainItemType } from '@/lib/keychain-types';
 
 /**

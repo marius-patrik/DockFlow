@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { defaultShaderTree } from '@/lib/blender/default-shader-tree';

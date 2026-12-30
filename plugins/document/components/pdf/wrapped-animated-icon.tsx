@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
-import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
+import type { IconProps } from '@/components/AnimatedIcon';
+import { animatedIcon } from '@/components/animated-icon';
 import { cache, type RawIcon } from './animated-icon';
 
 export function wrappedAnimatedIcon(icon: RawIcon): ComponentType<IconProps> {

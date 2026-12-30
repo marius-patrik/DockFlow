@@ -28,20 +28,19 @@ import { z } from 'zod';
 import { jsonValueInput } from '../../bounded-json';
 import { readValidatedPayload } from '../../db/read-validated-payload';
 import { DocumentToolError } from '../../document-tools';
+import { extractPdfText } from '../../extract-pdf-text';
+import { extractedTextToTiptap } from '../../extracted-text-to-tiptap';
+import { fillPdfForm } from '../../fill-pdf-form';
 import { jsonValueWithinBytes } from '../../json-value-within-bytes';
-import {
-  fillPdfForm,
-  listPdfFormFields,
-  mergePdfs,
-  pdfPageCount,
-  redactCover,
-  redactRasterized,
-  reorderPdfPages,
-  rotatePdfPage,
-  splitPdf,
-} from '../../pdf-operations';
-import { extractedTextToTiptap, extractPdfText } from '../../pdf-text-extraction';
+import { listPdfFormFields } from '../../list-pdf-form-fields';
+import { mergePdfs } from '../../merge-pdfs';
+import { pdfPageCount } from '../../pdf-page-count';
 import { protectedProcedure, t } from '../../procedure';
+import { redactCover } from '../../redact-cover';
+import { redactRasterized } from '../../redact-rasterized';
+import { reorderPdfPages } from '../../reorder-pdf-pages';
+import { rotatePdfPage } from '../../rotate-pdf-page';
+import { splitPdf } from '../../split-pdf';
 import { tiptapToTypst, typstToTiptap, withTypstPreamble } from '../../tiptap-typst';
 
 export const MAX_FILE_BYTES = 64 * 1024 * 1024;

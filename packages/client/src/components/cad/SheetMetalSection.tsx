@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 import { CAD_FLAT_PATTERN_STROKE_WIDTH_MM } from '@/lib/cad/canvas-stroke-widths';

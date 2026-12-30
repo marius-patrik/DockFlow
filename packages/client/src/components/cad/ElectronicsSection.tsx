@@ -1,7 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { CircuitBoard, Download, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
+import { OptionalNumericInput } from '@/components/optional-numeric-input';
 import { Button } from '@/components/ui/button';
 import { ELECTRONICS_SCOPE } from '@/lib/cad/electronics';
 import type { CadDesign, CadElectronicsLink } from '@/lib/cad-types';

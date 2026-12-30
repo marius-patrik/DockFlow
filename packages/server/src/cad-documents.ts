@@ -20,16 +20,14 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput, documentMetaInput } from './cad-input';
-import { restoreNode } from './node-trash';
-import { legacyNodeId } from './nodes-backfill';
-import {
-  removeNodeIdentity,
-  syncNodeIdentity,
-  trashedNodeSourceIds,
-  trashNodeIdentity,
-} from './nodes-writer';
+import { legacyNodeId } from './legacy-node-id';
 import { protectedProcedure, t } from './procedure';
+import { removeNodeIdentity } from './remove-node-identity';
 import { requireDb } from './require-db';
+import { restoreNode } from './restore-node';
+import { syncNodeIdentity } from './sync-node-identity';
+import { trashNodeIdentity } from './trash-node-identity';
+import { trashedNodeSourceIds } from './trashed-node-source-ids';
 
 /**
  * Documents & projects procedures (Fusion parity §1): templates,

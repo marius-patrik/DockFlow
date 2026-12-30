@@ -9,10 +9,12 @@ import { FileTextIcon, FolderOpenIcon, LinkIcon, UploadIcon } from 'lucide-anima
 import { FilePlus2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { SignInRequired } from '@/components/PanelStates';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
 import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { toolbarAnimatedIcon } from '@/components/pdf/toolbar-animated-icon';
+import { RequiredMark } from '@/components/required-mark';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Button } from '@/components/ui/button';
 import {
   Empty,

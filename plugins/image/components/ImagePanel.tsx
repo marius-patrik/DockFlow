@@ -1,5 +1,6 @@
-import { PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
-import { imageUiFontScale } from '../functions/image-workspace';
+import { PanelLoading } from '@/components/panel-loading';
+import { SignInRequired } from '@/components/sign-in-required';
+import { imageUiFontScale } from '@/lib/image-workspace';
 import { ImagePanelCanvasSection } from './ImagePanelCanvasSection';
 import { ImagePanelSidebarSection } from './ImagePanelSidebarSection';
 import { useImagePanel } from './use-image-panel';

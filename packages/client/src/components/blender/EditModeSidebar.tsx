@@ -1,5 +1,5 @@
 import type { EditSelection, EditSelectMode } from '@/components/blender/BlenderViewport';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import type { MeshOperator, MeshStatistics } from '@/lib/blender/mesh-operators';
 

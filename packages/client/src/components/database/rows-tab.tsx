@@ -16,7 +16,8 @@ import {
   Search,
   SquarePen,
 } from '@/components/AnimatedIcon';
-import { PanelError, PanelLoading } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

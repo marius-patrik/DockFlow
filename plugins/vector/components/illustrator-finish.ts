@@ -28,8 +28,9 @@ import {
 import { pencilWidthPoints } from '@/lib/illustrator/pencil-width-points';
 import { recogniseShape } from '@/lib/illustrator/recognise-shape';
 import { ILLUSTRATOR_TEXT_FONT_SIZE } from '@/lib/illustrator/text';
+import { hitNode } from './hit-node';
 import type { useIllustratorSelection } from './illustrator-selection';
-import { hitNode, type Tool } from './illustrator-state';
+import type { Tool } from './illustrator-state';
 
 /** Finishing pen/curvature/freehand/drawing strokes, slice-5 and vector ops, and text creation/layout. Defined before pointer-down, which calls these handlers.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour

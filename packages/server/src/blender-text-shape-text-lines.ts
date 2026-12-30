@@ -2,7 +2,7 @@ import type { ShapedTextGlyph, ShapedTextLine } from '@dockflow/client/lib/blend
 import type { BlenderText } from '@dockflow/client/lib/blender/scene-types';
 import { wrapGlyphParagraph } from '@dockflow/client/lib/blender/wrap-glyph-paragraph';
 import { UNIT_FONT_SIZE } from './blender-text';
-import { shapeRun } from './illustrator-text';
+import { shapeRun } from './shape-run';
 
 export async function shapeTextLines(text: BlenderText): Promise<ShapedTextLine[]> {
   const character = {

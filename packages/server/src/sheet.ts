@@ -43,7 +43,6 @@ import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { delimitedToWorkbook } from './delimited-to-workbook';
 import { evaluateConditionalFormats } from './evaluate-conditional-formats';
 import { evaluateDataValidations } from './evaluate-data-validations';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
 import { hostProcedure, protectedProcedure, t } from './procedure';
 import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
@@ -69,6 +68,9 @@ import { sheetThemesProcedures } from './sheet-themes-procedures';
 import { sheetViewProcedures } from './sheet-view-procedures';
 import { sheetWhatIfProcedures } from './sheet-what-if-procedures';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
+import { syncNodeIdentity } from './sync-node-identity';
+import { trashNodeIdentity } from './trash-node-identity';
+import { trashedNodeSourceIds } from './trashed-node-source-ids';
 import { workbookFromTemplate } from './workbook-from-template';
 import { workbookToDelimited } from './workbook-to-delimited';
 

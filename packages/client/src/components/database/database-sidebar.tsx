@@ -1,7 +1,7 @@
 import { Table2 } from 'lucide-react';
 import { Eye, PanelLeftClose, Plus, RefreshCw, SquarePen } from '@/components/AnimatedIcon';
 import { AppSearchInput } from '@/components/AppSearchInput';
-import { PanelError } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {

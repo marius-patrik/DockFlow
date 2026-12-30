@@ -1,43 +1,21 @@
-/** Part 3 of 3 — split from ../GitPanel.tsx; entry re-exports all parts. */
-
+import 'react-diff-view/style/index.css';
 import { DiffEditor } from '@monaco-editor/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import 'react-diff-view/style/index.css';
-import { PanelEmpty, PanelError, PanelLoading } from '@/components/PanelStates';
+import { PanelEmpty } from '@/components/panel-empty';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
 import { HunkReview } from '@/components/source-control/HunkReview';
-import { Tip } from '@/components/Tip';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useTRPC } from '@/lib/trpc';
 import { useMonacoOptions } from '@/lib/use-monaco-options';
 import { useMonacoTheme } from '@/lib/use-monaco-theme';
 import { useSetting } from '@/lib/use-setting';
-import type { SelectedDiff } from './part-01';
-import { languageFor } from './part-01';
-
-/**
- * Selected-file badge over the diff: filename first, the muted
- * directory truncates first (flex-1/min-w-0), full path in the tooltip.
- */
-export function SelectedFileBadge({ selected }: { selected: SelectedDiff }) {
-  const name = selected.path.split('/').pop() ?? selected.path;
-  const dir = selected.path.slice(0, selected.path.length - name.length).replace(/\/$/, '');
-  const state = selected.untracked ? 'untracked' : selected.staged ? 'staged' : 'working tree';
-  return (
-    <Tip content={<span className="font-mono text-caption break-all">{selected.path}</span>}>
-      <Badge variant="outline" className="max-w-[min(36rem,60vw)] min-w-0 shrink bg-background/80">
-        <span className="min-w-0 shrink truncate">{name}</span>
-        {dir ? <span className="min-w-0 flex-1 truncate text-muted-foreground">{dir}</span> : null}
-        <span className="shrink-0">· {state}</span>
-      </Badge>
-    </Tip>
-  );
-}
+import { languageFor, type SelectedDiff } from './part-01';
 
 export function DiffView({
   selected,

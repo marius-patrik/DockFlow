@@ -233,10 +233,22 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['panels/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))', 'scoped'],
   ['panels/EditorPanel/part-01.tsx :: localStorage.setItem(hotExitStorageKey(path))', 'scoped'],
   ['panels/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))', 'scoped'],
-  ['panels/EditorPanel/part-02.tsx :: localStorage.removeItem(UNTITLED_KEY)', 'legacy'],
-  ['panels/EditorPanel/part-02.tsx :: localStorage.getItem(untitledStorageKey())', 'scoped'],
-  ['panels/EditorPanel/part-02.tsx :: localStorage.removeItem(untitledStorageKey())', 'scoped'],
-  ['panels/EditorPanel/part-02.tsx :: localStorage.setItem(untitledStorageKey())', 'scoped'],
+  [
+    'panels/EditorPanel/untitled-code-editor.tsx :: localStorage.removeItem(UNTITLED_KEY)',
+    'legacy',
+  ],
+  [
+    'panels/EditorPanel/untitled-code-editor.tsx :: localStorage.getItem(untitledStorageKey())',
+    'scoped',
+  ],
+  [
+    'panels/EditorPanel/untitled-code-editor.tsx :: localStorage.removeItem(untitledStorageKey())',
+    'scoped',
+  ],
+  [
+    'panels/EditorPanel/untitled-code-editor.tsx :: localStorage.setItem(untitledStorageKey())',
+    'scoped',
+  ],
   ['panels/KeychainPanel/use-keychain-panel.tsx :: store.removeItem(record.id)', 'non-web'],
   [
     "panels/RemotePanel/use-remote-panel.tsx :: sessionStorage.setItem('dockflow-terminal-host')",

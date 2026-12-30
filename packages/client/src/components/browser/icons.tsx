@@ -30,7 +30,8 @@ import {
   XIcon,
 } from 'lucide-animated';
 import type { ComponentType, ReactNode } from 'react';
-import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
+import type { IconProps } from '@/components/AnimatedIcon';
+import { animatedIcon } from '@/components/animated-icon';
 
 export type BrowserIcon = ComponentType<IconProps>;
 

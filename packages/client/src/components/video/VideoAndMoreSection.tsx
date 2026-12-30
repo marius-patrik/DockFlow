@@ -1,7 +1,7 @@
 import { LayoutGrid } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { evaluateProfileDefaults } from '@/lib/evaluate-profile-defaults';
 import { hdrAnalysis } from '@/lib/hdr-analysis';

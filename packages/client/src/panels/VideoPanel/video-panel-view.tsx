@@ -1,7 +1,7 @@
 /** Video panel view (split from ../VideoPanel.tsx). */
 
 import { FolderOpen, Link2 } from 'lucide-react';
-import { PanelEmpty } from '@/components/PanelStates';
+import { PanelEmpty } from '@/components/panel-empty';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';

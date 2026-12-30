@@ -18,9 +18,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, FolderPlus, SquarePen } from '@/components/AnimatedIcon';
 import { AppSearchInput } from '@/components/AppSearchInput';
-import { setFileTreeActions } from '@/components/FileTreeShared';
-import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
+import { isUnauthorized } from '@/components/is-unauthorized';
+import { PanelError } from '@/components/panel-error';
 import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
+import { setFileTreeActions } from '@/components/set-file-tree-actions';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -75,24 +77,26 @@ import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-l
 import { resolveTreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import { sortExplorerEntries } from '@/lib/workbench-options/sort-explorer-entries';
-import { useActiveFilePath, useAppStore } from '@/store/app-store';
+import { useAppStore } from '@/store/app-store';
+import { useActiveFilePath } from '@/store/use-active-file-path';
 import { ChunkedRows } from './ChunkedRows';
+import { DirectoryNode } from './directory-node';
 import { FileTreeDialog } from './FileTreeDialog';
 import { useFileTreeMutations } from './FileTreeMutations';
-import { DirectoryNode, NestedFileNode } from './FileTreeNodes';
 import {
   type DialogState,
   type FileEntry,
   GIT_DECORATION_COLORS,
-  groupNestedEntries,
-  joinPath,
-  parentOf,
   type TreeDragAndDrop,
-  treeGuideStyle,
 } from './FileTreeShared';
 import { FileTreeViews } from './FileTreeViews';
+import { groupNestedEntries } from './group-nested-entries';
+import { joinPath } from './join-path';
+import { NestedFileNode } from './nested-file-node';
+import { parentOf } from './parent-of';
+import { treeGuideStyle } from './tree-guide-style';
 
-export { getFileTreeActions } from './FileTreeShared';
+export { getFileTreeActions } from './get-file-tree-actions';
 
 /**
  * Unified file tree: ONE component behind the Files tab

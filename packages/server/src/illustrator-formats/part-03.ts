@@ -26,8 +26,9 @@ import sharp from 'sharp';
 import { z } from 'zod';
 import { convertDwgToDxf } from '../convert-dwg-to-dxf';
 import { protectedProcedure } from '../procedure';
-import { documentInput, marksInput, PDF_PRESETS, renderPdf } from './part-01';
+import { documentInput, marksInput, PDF_PRESETS } from './part-01';
 import { importPdf, printSettingsInput } from './part-02';
+import { renderPdf } from './render-pdf';
 
 export const illustratorFormatsProcedures = {
   /** Export PDF with a preset, marks/bleed, XMP (§26). */

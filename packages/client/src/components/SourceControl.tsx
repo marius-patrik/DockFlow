@@ -12,10 +12,14 @@ import {
   Plus,
   RefreshCw,
 } from '@/components/AnimatedIcon';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
 import { FormRecoveredNotice } from '@/components/form-recovered-notice';
 import { InlineAiAssist } from '@/components/InlineAiAssist';
-import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
+import { isUnauthorized } from '@/components/is-unauthorized';
+import { PanelEmpty } from '@/components/panel-empty';
+import { RequiredMark } from '@/components/required-mark';
+import { SignInRequired } from '@/components/sign-in-required';
 import { GitHubSection } from '@/components/source-control/GitHubSection';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';

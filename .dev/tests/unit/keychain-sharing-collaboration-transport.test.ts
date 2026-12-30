@@ -9,11 +9,9 @@ import { parseKeychainShareLink } from '../../../packages/client/src/lib/keychai
 import { resolveShareLimits } from '../../../packages/client/src/lib/keychain-sharing/resolve-share-limits';
 import { sealKeychainShare } from '../../../packages/client/src/lib/keychain-sharing/seal-keychain-share';
 import { sharedItemView } from '../../../packages/client/src/lib/keychain-sharing/shared-item-view';
-import {
-  collaborationRoomStats,
-  collaborationSocketData,
-  documentCollaborationHandlers,
-} from '../../../packages/server/src/document-collaboration/room-hub';
+import { collaborationRoomStats } from '../../../packages/server/src/document-collaboration/collaboration-room-stats';
+import { collaborationSocketData } from '../../../packages/server/src/document-collaboration/collaboration-socket-data';
+import { documentCollaborationHandlers } from '../../../packages/server/src/document-collaboration/room-hub';
 
 describe('keychain sharing with expiry (row 79)', () => {
   test('seal -> link -> open round-trips; key stays in the fragment', () => {

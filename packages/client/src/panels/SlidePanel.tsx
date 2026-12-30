@@ -1,5 +1,6 @@
 import { ImagePlus } from 'lucide-react';
-import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { PanelLoading } from '@/components/panel-loading';
+import { SignInRequired } from '@/components/sign-in-required';
 import { SlideCanvas } from '@/components/slide/SlideCanvas';
 import { IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';

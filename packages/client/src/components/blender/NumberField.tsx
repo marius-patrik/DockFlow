@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 
 /**
  * The one 3D Model sidebar numeric field (UX phase 37): every

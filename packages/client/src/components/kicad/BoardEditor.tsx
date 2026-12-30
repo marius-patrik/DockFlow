@@ -6,8 +6,8 @@ import { PlacementDepthSection } from '@/components/kicad/PlacementDepthSection'
 import { PlacementSection } from '@/components/kicad/PlacementSection';
 import { RoutingSection } from '@/components/kicad/RoutingSection';
 import { ZonesSection } from '@/components/kicad/ZonesSection';
-import { PanelSidebar } from '@/components/PanelSidebar';
-import { PanelEmpty } from '@/components/PanelStates';
+import { PanelEmpty } from '@/components/panel-empty';
+import { PanelSidebar } from '@/components/panel-sidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ctxAttrs } from '@/lib/ctx-attrs';

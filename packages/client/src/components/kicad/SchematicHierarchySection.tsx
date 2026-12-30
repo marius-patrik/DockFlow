@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
 import { HierarchyRequiredField } from '@/components/kicad/hierarchy-required-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

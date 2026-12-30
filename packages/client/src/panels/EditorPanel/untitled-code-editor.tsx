@@ -1,13 +1,14 @@
-/** Part 2 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
-
 import Editor from '@monaco-editor/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Save, SaveAll } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, FolderOpen, Redo, Undo } from '@/components/AnimatedIcon';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { PanelLoading } from '@/components/panel-loading';
+import { RequiredMark } from '@/components/required-mark';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -42,13 +43,7 @@ import { useSetting } from '@/lib/use-setting';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { untitledStorageKey } from '@/lib/workbench-options/untitled-storage-key';
 import { useAppStore } from '@/store/app-store';
-import {
-  publishEditorActions,
-  RealFileEditor,
-  UNTITLED_KEY,
-  useEditorOmnibar,
-  useUserSnippets,
-} from './part-01';
+import { publishEditorActions, UNTITLED_KEY, useEditorOmnibar, useUserSnippets } from './part-01';
 
 /**
  * Code mode of the unified Document app: an empty untitled buffer,
@@ -316,15 +311,4 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
       </Dialog>
     </div>
   );
-}
-
-/** Per-file editor panel (id editor:<path>, path arrives via Dockview params). */
-export function EditorFilePanel(props: { params: { path: string } }) {
-  return <RealFileEditor path={props.params.path} />;
-}
-
-/** Code panel: untitled buffer when no file tab is open. Legacy
- * `editor` panel id; the Document app hosts the same surface. */
-export function EditorPanel() {
-  return <UntitledCodeEditor panelId="editor" />;
 }

@@ -38,12 +38,13 @@ import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
-import { decodeKeysetCursor } from '../decode-keyset-cursor';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure } from '../procedure';
 import { requireDb } from '../require-db';
 import { exportDeckToPdf } from '../slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../slide-pptx';
+import { syncNodeIdentity } from '../sync-node-identity';
+import { trashNodeIdentity } from '../trash-node-identity';
+import { trashedNodeSourceIds } from '../trashed-node-source-ids';
 import { MAX_PPTX_BYTES, nameInput, toClient } from './shared';
 
 export const presentationsProceduresPart01 = {

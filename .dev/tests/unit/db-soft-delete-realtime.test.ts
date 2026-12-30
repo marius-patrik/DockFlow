@@ -10,18 +10,16 @@ import {
   searchChunks,
   sheetWorkbooks,
 } from '../../../packages/client/src/db/schema';
-import {
-  listTrashedNodes,
-  nodeTrashCutoff,
-  nodeTrashRetentionDays,
-  purgeAllTrashedNodes,
-  purgeExpiredTrashedNodes,
-  purgeTrashedNode,
-  restoreNode,
-  trashNode,
-} from '../../../packages/server/src/node-trash';
-import { legacyNodeId } from '../../../packages/server/src/nodes-backfill';
-import { listOutboxAfter } from '../../../packages/server/src/outbox-relay';
+import { legacyNodeId } from '../../../packages/server/src/legacy-node-id';
+import { listOutboxAfter } from '../../../packages/server/src/list-outbox-after';
+import { listTrashedNodes } from '../../../packages/server/src/list-trashed-nodes';
+import { nodeTrashCutoff } from '../../../packages/server/src/node-trash-cutoff';
+import { nodeTrashRetentionDays } from '../../../packages/server/src/node-trash-retention-days';
+import { purgeAllTrashedNodes } from '../../../packages/server/src/purge-all-trashed-nodes';
+import { purgeExpiredTrashedNodes } from '../../../packages/server/src/purge-expired-trashed-nodes';
+import { purgeTrashedNode } from '../../../packages/server/src/purge-trashed-node';
+import { restoreNode } from '../../../packages/server/src/restore-node';
+import { trashNode } from '../../../packages/server/src/trash-node';
 
 /**
  * PLAN rows 18 + 20 (database.md §11 soft delete, §22 realtime):
@@ -313,7 +311,7 @@ describe('kind-panel delete is trash, not hard delete (§11)', () => {
     // node-trash purge (all kinds) and the CAD documents purge /
     // recovery-snapshot discard are the explicit delete-forever
     // paths; every kind panel delete trashes the node instead.
-    const purgePaths = new Set(['node-trash.ts', 'cad-documents.ts']);
+    const purgePaths = new Set(['node-trash-purge-kind-source-rows.ts', 'cad-documents.ts']);
     const offenders: string[] = [];
     for (const file of files) {
       const rel = relative(serverSrc, file);

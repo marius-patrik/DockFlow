@@ -1,7 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Play, Plus, Square, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
+import { OptionalNumericInput } from '@/components/optional-numeric-input';
 import { Button } from '@/components/ui/button';
 import { HonestProgress } from '@/components/ui/progress';
 import { GENERATIVE_METHODS } from '@/lib/cad/generative';

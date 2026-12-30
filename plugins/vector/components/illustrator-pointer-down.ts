@@ -37,8 +37,8 @@ import { setProxyPaint } from '@/lib/illustrator/set-proxy-paint';
 import type { ShapeWidget } from '@/lib/illustrator/shape-widgets';
 import { toggleAnchorRefs } from '@/lib/illustrator/toggle-anchor-refs';
 import { promptText } from '@/lib/prompt/prompt-text';
+import { hitNode } from './hit-node';
 import type { useIllustratorFinish } from './illustrator-finish';
-import { hitNode } from './illustrator-state';
 
 /** Canvas pointer-down tool dispatch.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour

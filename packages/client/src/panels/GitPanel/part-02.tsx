@@ -12,14 +12,19 @@ import {
   RefreshCw,
 } from '@/components/AnimatedIcon';
 import 'react-diff-view/style/index.css';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { isUnauthorized, PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { isUnauthorized } from '@/components/is-unauthorized';
+import { PanelEmpty } from '@/components/panel-empty';
+import { PanelLoading } from '@/components/panel-loading';
+import { RequiredMark } from '@/components/required-mark';
 import {
   consumePendingGitDiff,
   GIT_DIFF_EVENT,
   type GitDiffSelection,
   SourceControl,
 } from '@/components/SourceControl';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -48,9 +53,11 @@ import { useSetting } from '@/lib/use-setting';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
 import { useAppStore } from '@/store/app-store';
-import { RebaseDialog, StashListDialog } from './GitDialogs';
+import { DiffView } from './diff-view';
 import type { SelectedDiff } from './part-01';
-import { DiffView, SelectedFileBadge } from './part-03';
+import { RebaseDialog } from './rebase-dialog';
+import { SelectedFileBadge } from './selected-file-badge';
+import { StashListDialog } from './stash-list-dialog';
 
 export function GitPanel() {
   const { t } = useTranslation();

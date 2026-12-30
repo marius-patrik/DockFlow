@@ -13,7 +13,8 @@ import {
   toggleDocumentObjectHidden,
 } from '@/components/document/document-editing';
 import { EditingRequiredField } from '@/components/document/editing-required-field';
-import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
 import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { type AutoCorrectOptions, BUILTIN_AUTOTEXT } from '@/lib/document/autocorrect';

@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
-import { type IconProps, useIconAnimationEnabled } from '@/components/AnimatedIcon';
+import type { IconProps } from '@/components/AnimatedIcon';
+import { useIconAnimationEnabled } from '@/components/use-icon-animation-enabled';
 import { iconSizeTokenClass } from '@/lib/icon-size-token-class';
 
 /**

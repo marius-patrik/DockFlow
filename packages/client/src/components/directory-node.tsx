@@ -1,16 +1,12 @@
-import { ChunkedRows } from '@/components/ChunkedRows';
-import { Button } from '@/components/ui/button';
-/**
- * File-tree row nodes: directory (collapsible, compact-folder chains) and nested-file rows. Split from FileTree.tsx.
- */
-
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/components/AnimatedIcon';
+import { ChunkedRows } from '@/components/ChunkedRows';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/ctx-attrs';
@@ -27,14 +23,9 @@ import type { FileNestingPattern } from '@/lib/workbench-options/parse-file-nest
 import type { resolveExplorerSortOrder } from '@/lib/workbench-options/resolve-explorer-sort-order';
 import type { TreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
 import { sortExplorerEntries } from '@/lib/workbench-options/sort-explorer-entries';
-import {
-  type FileEntry,
-  GIT_DECORATION_COLORS,
-  groupNestedEntries,
-  nestedContainsPath,
-  type TreeDragAndDrop,
-  treeGuideStyle,
-} from './FileTreeShared';
+import { type FileEntry, GIT_DECORATION_COLORS, type TreeDragAndDrop } from './FileTreeShared';
+import { groupNestedEntries } from './group-nested-entries';
+import { treeGuideStyle } from './tree-guide-style';
 
 export function DirectoryNode({
   entry,
@@ -333,45 +324,5 @@ export function DirectoryNode({
       <CollapsibleTrigger render={displayRow as React.ReactElement} />
       <CollapsibleContent className="min-w-0">{content}</CollapsibleContent>
     </Collapsible>
-  );
-}
-
-/**
- * explorer.fileNesting: a parent file row with collapsible nested
- * children. Clicking the row opens the file and toggles the children;
- * auto-reveal expands a parent hiding the active file.
- */
-export function NestedFileNode({
-  nested,
-  depth,
-  renderEntry,
-  autoRevealPath,
-  defaultOpen,
-  initialOpen = false,
-  children,
-}: {
-  nested: NestedEntry<FileEntry>[];
-  depth: number;
-  renderEntry: (
-    entry: FileEntry,
-    depth: number,
-    nested?: NestedEntry<FileEntry>[],
-  ) => React.ReactNode;
-  autoRevealPath: string | null;
-  defaultOpen?: boolean;
-  initialOpen?: boolean;
-  children: (open: boolean, toggle: () => void) => React.ReactNode;
-}) {
-  const [open, setOpen] = useState(initialOpen || (defaultOpen ?? false));
-  useEffect(() => {
-    if (autoRevealPath && nestedContainsPath(nested, autoRevealPath)) setOpen(true);
-  }, [autoRevealPath, nested]);
-  return (
-    <div className="min-w-0">
-      {children(open, () => setOpen((value) => !value))}
-      {open ? (
-        <ChunkedRows rows={nested.map((node) => renderEntry(node.entry, depth + 1, node.nested))} />
-      ) : null}
-    </div>
   );
 }

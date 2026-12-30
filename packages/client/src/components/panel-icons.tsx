@@ -23,9 +23,10 @@ import {
   Workflow,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { type IconProps, lazyAnimatedIcon } from '@/components/AnimatedIcon';
+import type { IconProps } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import { ImagePanelIcon } from '@/components/ImagePanelIcon';
+import { lazyAnimatedIcon } from '@/components/lazy-animated-icon';
 import { siGithub } from '@/lib/brand-icons';
 import { codiconName } from '@/lib/icon-pack/codicon-name';
 import { loadCodiconsCss } from '@/lib/icon-pack/load-codicons-css';

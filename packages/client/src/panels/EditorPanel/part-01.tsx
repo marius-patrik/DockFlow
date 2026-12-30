@@ -9,7 +9,10 @@ import { FilePenLine, FileText, Lock, Redo, Undo } from '@/components/AnimatedIc
 import { EditorBreadcrumbs } from '@/components/EditorBreadcrumbs';
 import { EditorExternalChangeBanner } from '@/components/editor-external-change-banner';
 import { buildEditorStatusItems } from '@/components/editor-status-items';
-import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { isUnauthorized } from '@/components/is-unauthorized';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
+import { SignInRequired } from '@/components/sign-in-required';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';

@@ -82,12 +82,8 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-update-cha
 import { resolveWalkthroughsOpenOnInstall } from '@/lib/workbench-options/resolve-walkthroughs-open-on-install';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import { resolveWorkspaceTrustEnabled } from '@/lib/workbench-options/resolve-workspace-trust-enabled';
-import {
-  activeFilePathFromPanelId,
-  type OmnibarLocation,
-  type TabDisplay,
-  useAppStore,
-} from '@/store/app-store';
+import { activeFilePathFromPanelId } from '@/store/active-file-path-from-panel-id';
+import { type OmnibarLocation, type TabDisplay, useAppStore } from '@/store/app-store';
 import { type Density, settingsListeners, settingsState, WALLPAPER_KEYS } from './settings';
 
 let systemThemeQuery: MediaQueryList | null = null;

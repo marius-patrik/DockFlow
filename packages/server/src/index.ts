@@ -15,6 +15,7 @@ import { corsGate } from './cors-gate';
 import { assertRlsEnforcement } from './database/assert-rls-enforcement';
 import { startExportScheduleRunner } from './database/export-schedules/export-schedule-runner';
 import { startDbMaintenance } from './db-maintenance';
+import { collaborationSocketData } from './document-collaboration/collaboration-socket-data';
 import {
   type DiagramCursorSocketData,
   diagramCursorHandlers,
@@ -22,7 +23,6 @@ import {
 } from './diagram-cursors/relay-hub';
 import {
   type CollaborationSocketData,
-  collaborationSocketData,
   documentCollaborationHandlers,
 } from './document-collaboration/room-hub';
 import { getAuth } from './get-auth';
@@ -48,7 +48,6 @@ import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
 import { handleOauthRequest, oauthMetadata } from './oauth/handle-oauth-request';
 import { builtInOutboxConsumers } from './outbox-consumers';
-import { startOutboxRelay } from './outbox-relay';
 import { parseTerminalArgsParam } from './parse-terminal-args-param';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
@@ -59,6 +58,7 @@ import { resolveTerminalShell } from './resolve-terminal-shell';
 import { serveWebClient } from './serve-web-client';
 import { shellIntegrationLaunch } from './shell-integration-launch';
 import { startCacheInvalidationListener } from './start-cache-invalidation-listener';
+import { startOutboxRelay } from './start-outbox-relay';
 import { startServerPlugins } from './start-server-plugins';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';

@@ -25,9 +25,14 @@ import { RowsTab } from '@/components/database/rows-tab';
 import { SqlTab } from '@/components/database/sql-tab';
 import { StructureTab } from '@/components/database/structure-tab';
 import { useInvalidateDb } from '@/components/database/use-invalidate-db';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { isUnauthorized } from '@/components/is-unauthorized';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
 import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
+import { RequiredMark } from '@/components/required-mark';
+import { SignInRequired } from '@/components/sign-in-required';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {

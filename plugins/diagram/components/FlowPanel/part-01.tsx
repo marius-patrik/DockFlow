@@ -56,7 +56,6 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { blankDiagram } from '@/components/flow/blank-diagram';
 import { DiagramLoading } from '@/components/flow/DiagramLoading';
 import { DiagramCommentsDialog } from '@/components/flow/diagram-comments-dialog';
@@ -72,6 +71,9 @@ import { saveLocalDiagrams } from '@/components/flow/save-local-diagrams';
 import { storeDiagramMode } from '@/components/flow/store-diagram-mode';
 import { useDiagramExport } from '@/components/flow/use-diagram-export';
 import { useFlowContributions } from '@/components/flow/use-flow-contributions';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
