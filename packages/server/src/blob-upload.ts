@@ -64,6 +64,8 @@ interface BlobUploadInput {
   /** Existing node to version; omitted creates a `file` node. */
   nodeId?: string | undefined;
   name?: string | undefined;
+  /** Named version label (§10); null/omitted = ordinary upload version. */
+  versionName?: string | undefined;
   contentType?: string | null | undefined;
   bytes: Uint8Array;
   /** Client-declared digest; verified against the bytes before storing. */
@@ -219,6 +221,7 @@ export async function uploadBlob(
       nodeId,
       workspaceId: input.workspaceId,
       versionNo,
+      name: input.versionName?.trim() ? input.versionName.trim() : null,
       blobSha: sha256,
       createdBy: input.userId,
     });

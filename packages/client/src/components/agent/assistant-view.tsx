@@ -22,6 +22,7 @@ import { backgroundNotificationSettings } from '@/lib/notification-preferences/n
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { useTRPCClient } from '@/lib/trpc';
+import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
 import { type Conversation, useConversationHistory } from './api';
 import { AgentComposer, ContextDestinationPicker, MessageScroll } from './composer';
@@ -81,6 +82,7 @@ export function AssistantView({
       try {
         await client.agent.messages.append.mutate({
           conversationId: conversation.id,
+          clientId: uuidv7(),
           role: 'assistant',
           parts: [{ type: 'text', text }],
         });
@@ -273,6 +275,7 @@ export function AssistantView({
     try {
       await client.agent.messages.append.mutate({
         conversationId: conversation.id,
+        clientId: uuidv7(),
         role: 'user',
         parts: [{ type: 'text', text: trimmed }],
       });

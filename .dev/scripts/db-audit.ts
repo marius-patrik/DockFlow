@@ -37,7 +37,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * The 33 tables that already had `serial('id')` PKs when the UUIDv7
+ * The 32 tables that already had `serial('id')` PKs when the UUIDv7
  * rule landed (2026-12-28). Ratchet: entries are only ever removed
  * (as tables migrate), never added — a new table with a serial PK
  * fails this audit instead of joining the list.
@@ -48,7 +48,6 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
   'browser_downloads',
   'browser_history',
   'cad_designs',
-  'chat_messages',
   'clipboard_items',
   'conversations',
   'db_connections',

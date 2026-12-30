@@ -87,7 +87,7 @@ describe('db schema sketch landed tables', () => {
     );
     expect(tableName(agentMessages)).toBe('chat_messages');
     expect(columnNames(agentMessages)).toEqual(
-      expect.arrayContaining(['conversation_id', 'seq', 'client_id']),
+      expect.arrayContaining(['conversation_id', 'sender_id', 'seq', 'client_id']),
     );
     expect(tableName(userSettings)).toBe('user_settings');
     expect(columnNames(userSettings)).toContain('schema_version');

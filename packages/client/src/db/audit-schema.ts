@@ -51,6 +51,9 @@ export const auditEvents = pgTable(
     index('audit_events_workspace_idx').on(table.workspaceId, table.createdAt.desc()),
     index('audit_events_user_created_idx').on(table.userId, table.createdAt),
     index('audit_events_entity_idx').on(table.entityType, table.entityId, table.createdAt.desc()),
+    // §6 BRIN for the append-only time axis: retention/range scans over
+    // huge history stay cheap without another full btree.
+    index('audit_events_created_brin_idx').using('brin', table.createdAt),
     check('audit_events_actor_type', sql`${table.actorType} in ('user', 'token', 'system')`),
     schemaVersionCheck('audit_events', table.schemaVersion),
     jsonbSizeCheck('audit_events', table.metadata, 'auxiliary'),
@@ -91,6 +94,7 @@ export const outboxEvents = pgTable(
     index('outbox_events_user_idx').on(table.userId),
     index('outbox_events_pending_idx').on(table.createdAt).where(sql`${table.deliveredAt} is null`),
     // Relay claim scan: due pending rows and expired leases, oldest first.
+    index('outbox_events_created_brin_idx').using('brin', table.createdAt),
     index('outbox_events_claim_idx')
       .on(table.nextAttemptAt, table.createdAt)
       .where(sql`${table.status} in ('pending', 'claimed')`),

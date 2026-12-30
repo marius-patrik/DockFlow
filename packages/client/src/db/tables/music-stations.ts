@@ -11,6 +11,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Internet radio stations per account (music slice 8): custom URLs and
@@ -19,6 +20,7 @@ export const musicStations = pgTable(
   'music_stations',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -40,6 +42,7 @@ export const musicStations = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('music_stations_uuid_id_idx').on(table.uuidId),
     index('music_stations_user_idx').on(table.userId),
     uniqueIndex('music_stations_user_source_external_unique')
       .on(table.userId, table.source, table.externalId)

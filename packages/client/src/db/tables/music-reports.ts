@@ -1,6 +1,16 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  integer,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { musicShareComments } from './music-share-comments';
 import { musicShares } from './music-shares';
 
@@ -9,6 +19,7 @@ export const musicReports = pgTable(
   'music_reports',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     reporterId: text('reporter_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -20,6 +31,7 @@ export const musicReports = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('music_reports_uuid_id_idx').on(table.uuidId),
     index('music_reports_reporter_idx').on(table.reporterId),
     index('music_reports_share_idx').on(table.shareId),
     index('music_reports_comment_idx').on(table.commentId),

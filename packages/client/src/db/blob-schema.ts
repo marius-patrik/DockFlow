@@ -60,6 +60,8 @@ export const fileVersions = pgTable(
     nodeId: uuid('node_id').notNull(),
     workspaceId: uuid('workspace_id').notNull(),
     versionNo: integer('version_no').notNull(),
+    /** Named snapshot label; null for ordinary upload versions (§10). */
+    name: text('name'),
     blobSha: text('blob_sha')
       .notNull()
       .references(() => blobs.sha256, { onDelete: 'restrict' }),
@@ -72,6 +74,10 @@ export const fileVersions = pgTable(
     index('file_versions_workspace_idx').on(table.workspaceId, table.createdAt),
     index('file_versions_created_by_idx').on(table.createdBy),
     check('file_versions_version_positive', sql`${table.versionNo} >= 1`),
+    check(
+      'file_versions_name_nonempty',
+      sql`${table.name} is null or length(btrim(${table.name})) > 0`,
+    ),
   ],
 );
 

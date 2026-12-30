@@ -162,6 +162,7 @@ export const conversationsRouter = t.router({
         await tx.insert(agentMessages).values(
           copied.map((message, index) => ({
             conversationId: row.id,
+            senderId: message.senderId,
             seq: index + 1,
             role: message.role,
             parts: message.parts,

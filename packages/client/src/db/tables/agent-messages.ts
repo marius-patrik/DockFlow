@@ -6,14 +6,14 @@ import {
   integer,
   jsonb,
   pgTable,
-  serial,
   text,
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
-import { uuidv7ExpandColumn } from '../uuidv7';
+import { uuidv7PrimaryKey } from '../uuidv7';
 import { parentWorkspaceIdColumn } from '../workspace-id-column';
 import { conversations } from './conversations';
 
@@ -22,29 +22,38 @@ import { conversations } from './conversations';
  * opaque jsonb so text/tool/reasoning parts round-trip without migrations.
  * `seq` is the per-conversation sequence (DB slice 4, #297): gapless from
  * the `conversations.last_seq` counter, allocated in the insert
- * transaction, NOT NULL since migration 0036 (legacy NULL rows were
- * backfilled gapless in id order by that migration; the runtime
- * backfill in server/agent/agent-seq.ts remains as the push-path
- * convergence for databases that predate it). History pages by keyset cursor on
- * (conversation_id, seq), never OFFSET. Serial PK is legacy
- * (database.md §12): `uuid_id` is the expand-phase UUIDv7
- * (migration 0021 backfills it from `created_at`; new rows mint it
- * app-side). The contract phase — NOT NULL, PK swap, serial drop —
- * lands only after dual-write is verified in production.
+ * transaction, NOT NULL since migration 0037. History pages by keyset
+ * cursor on (conversation_id, seq), never OFFSET.
+ *
+ * Identity (database.md §12 contract): `id` is a UUIDv7 primary key
+ * minted app-side (expand `uuid_id` in migration 0022, PK swap in the
+ * chat sender contract migration), so message ids are safe in
+ * API/MCP surfaces. `sender_id` is the authenticated actor who
+ * persisted the message — the conversation owner for user rows and
+ * for assistant/tool transcript rows the owner's client stores — set
+ * server-side from the session, never from client input, and
+ * backfilled from `conversations.user_id` for legacy rows.
+ * `client_id` is the client-minted UUIDv7 send id; the partial
+ * `UNIQUE(sender_id, client_id)` makes a retried send idempotent
+ * (the append path returns the existing row without allocating a
+ * new seq). Server-minted rows (branch copies, backup import,
+ * context-bus) carry no `client_id`.
  */
 export const agentMessages = pgTable(
   'chat_messages',
   {
-    id: serial('id').primaryKey(),
-    uuidId: uuidv7ExpandColumn(),
+    id: uuidv7PrimaryKey(),
     conversationId: integer('conversation_id')
       .notNull()
       .references(() => conversations.id, { onDelete: 'cascade' }),
     // Expand phase (row 9): parent-derived workspace, stamped from the
     // conversation by trigger; composite FK rides the NOT NULL flip.
     workspaceId: parentWorkspaceIdColumn(),
+    senderId: text('sender_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
     seq: bigint('seq', { mode: 'number' }).notNull(),
-    /** Client-minted id for idempotent send (§12); null for server rows. */
+    /** Client-minted UUIDv7 id for idempotent send (§12); null for server rows. */
     clientId: text('client_id'),
     role: text('role').notNull(),
     parts: jsonb('parts').notNull(),
@@ -53,10 +62,10 @@ export const agentMessages = pgTable(
   },
   (table) => [
     index('chat_messages_workspace_idx').on(table.workspaceId, table.conversationId),
+    index('chat_messages_sender_idx').on(table.senderId, table.conversationId),
     uniqueIndex('chat_messages_conversation_seq_idx').on(table.conversationId, table.seq),
-    uniqueIndex('chat_messages_uuid_id_idx').on(table.uuidId),
-    uniqueIndex('chat_messages_conversation_client_idx')
-      .on(table.conversationId, table.clientId)
+    uniqueIndex('chat_messages_sender_client_idx')
+      .on(table.senderId, table.clientId)
       .where(sql`${table.clientId} is not null`),
     check('chat_messages_seq_positive', sql`${table.seq} > 0`),
     schemaVersionCheck('chat_messages', table.schemaVersion),
