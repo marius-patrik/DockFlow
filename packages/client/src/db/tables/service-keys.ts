@@ -1,4 +1,4 @@
-import { index, jsonb, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import { jsonb, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
