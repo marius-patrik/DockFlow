@@ -96,7 +96,11 @@ async function run(
     }
     // Failure lines first (smoke FAILs / tsc errors sit far above the
     // tail), then the tail for context.
-    const failures = lines.filter((l) => /^(FAIL|.*\(fail\))|error TS\d+/.test(l)).slice(0, 40);
+    const failureIdx = lines
+      .map((l, i) => (/^(FAIL|.*\(fail\))|error TS\d+|^error[: ]|Unhandled/.test(l) ? i : -1))
+      .filter((i) => i >= 0)
+      .slice(0, 40);
+    const failures = failureIdx.flatMap((i) => lines.slice(Math.max(0, i - 3), i + 4));
     const shown = [...failures, ...lines.slice(-15)];
     console.log(shown.map((l) => `    ${l}`).join('\n'));
     return false;
