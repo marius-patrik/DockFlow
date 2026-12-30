@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { resolveFileIconMapping } from '@/lib/icon-pack/resolve-file-icon-mapping';
+import { unzipFiles, zipFiles } from '@/lib/profile-zip';
 import { fontGlyphIcon } from '@/lib/vscode-format/font-glyph-icon';
 import { hidesExplorerArrows } from '@/lib/vscode-format/hides-explorer-arrows';
 import { iconThemeFontFaces } from '@/lib/vscode-format/icon-theme-font-faces';
@@ -137,6 +138,84 @@ describe('VS Code icon theme documents (vscode-format-extended §1–§2)', () =
     const reimported = parseVsCodeIconTheme(exported.document, 'x.json', []);
     expect(reimported.panelMappings.files).toEqual({ icon: 'custom:mine' });
     expect(reimported.panelMappings.git).toEqual({ icon: 'brand:git' });
+  });
+
+  test('product export generates a WOFF glyph font from SVG definitions (D2)', async () => {
+    const exported = serializeVsCodeProductIconTheme({
+      customIcons: [
+        { id: 'box', name: 'Box', svg: svg('<path d="M2 2h12v12H2z"/>') },
+        {
+          id: 'check',
+          name: 'Check',
+          svg: svg(
+            '<path d="M13 4 6 11 3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+          ),
+        },
+        {
+          id: 'grad',
+          name: 'Grad',
+          svg: svg('<rect x="2" y="2" width="12" height="12" fill="url(#g)"/>'),
+        },
+      ],
+      panelIconMappings: { files: 'custom:box' },
+    });
+    const definitions = exported.document.iconDefinitions as Record<string, unknown>;
+    // Deterministic PUA codepoints in sorted id order; the gradient
+    // icon cannot become a single-colour glyph and stays SVG-only.
+    expect(definitions.box).toEqual({ fontCharacter: '\\E000', fontId: 'dockflow' });
+    expect(definitions.check).toEqual({ fontCharacter: '\\E001', fontId: 'dockflow' });
+    expect(definitions.grad).toEqual({ iconPath: './icons/grad.svg' });
+    expect(exported.warnings).toEqual([
+      'grad: gradient/pattern paint cannot become a glyph; exported as SVG only',
+    ]);
+    expect(exported.document.fonts).toEqual([
+      {
+        id: 'dockflow',
+        src: [{ path: './dockflow.woff', format: 'woff' }],
+        weight: 'normal',
+        style: 'normal',
+        size: '100%',
+      },
+    ]);
+    const woffAsset = exported.assets.find((asset) => asset.path === 'dockflow.woff');
+    if (!woffAsset) throw new Error('dockflow.woff asset');
+    const woff = Uint8Array.from(atob(woffAsset.text.split(',')[1] ?? ''), (c) => c.charCodeAt(0));
+    expect(String.fromCharCode(...woff.slice(0, 4))).toBe('wOFF');
+    const view = new DataView(woff.buffer, woff.byteOffset, woff.byteLength);
+    expect(view.getUint32(8)).toBe(woff.length);
+    const tags: string[] = [];
+    for (let i = 0; i < view.getUint16(12); i++) {
+      tags.push(String.fromCharCode(...woff.slice(44 + i * 20, 48 + i * 20)));
+    }
+    expect(tags).toContain('glyf');
+    expect(tags).toContain('cmap');
+    // Deterministic bytes, and the zip carries the real font file.
+    const again = serializeVsCodeProductIconTheme({
+      customIcons: [
+        { id: 'box', name: 'Box', svg: svg('<path d="M2 2h12v12H2z"/>') },
+        {
+          id: 'check',
+          name: 'Check',
+          svg: svg(
+            '<path d="M13 4 6 11 3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+          ),
+        },
+      ],
+      panelIconMappings: {},
+    });
+    expect(again.assets.find((asset) => asset.path === 'dockflow.woff')?.text).toBe(woffAsset.text);
+    const files: Record<string, string> = {
+      'dockflow-product-icon-theme.json': JSON.stringify(exported.document),
+    };
+    for (const asset of exported.assets) files[asset.path] = asset.text;
+    const roundTripped = await unzipFiles(zipFiles(files));
+    expect(roundTripped['dockflow.woff']).toBe(woffAsset.text);
+    // Re-import: the rich SVG form wins in Dockflow, mappings return.
+    const reimported = parseVsCodeIconTheme(exported.document, 'x.json', [
+      { name: 'dockflow.woff', text: woffAsset.text },
+    ]);
+    expect(reimported.icons.find((icon) => icon.id === 'box')?.svg).toContain('M2 2h12v12H2z');
+    expect(reimported.panelMappings.files).toEqual({ icon: 'custom:box' });
   });
 
   test('resolution: filename, longest extension, language, variant fallthrough', () => {

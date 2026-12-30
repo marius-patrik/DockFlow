@@ -1,7 +1,10 @@
 /**
  * Minimal ZIP codec for profile folder import/export — no dependency.
- * Writer: store-only (profile JSONs are tiny). Reader: store + deflate
- * (via DecompressionStream), so zips made by Finder/Explorer import too.
+ * Writer: store-only (profile JSONs are tiny); font files carried as
+ * `data:font/…;base64,…` URIs (the reader's representation) are
+ * decoded back to bytes, so generated WOFF icon fonts export as
+ * real font files. Reader: store + deflate (via
+ * DecompressionStream), so zips made by Finder/Explorer import too.
  */
 
 const CRC_TABLE = (() => {
@@ -27,7 +30,12 @@ export function zipFiles(files: Record<string, string>): Blob {
   let offset = 0;
   for (const [name, text] of Object.entries(files)) {
     const nameBytes = encoder.encode(name);
-    const data = encoder.encode(text);
+    const fontDataUri = /\.(woff2?|ttf|otf)$/i.test(name)
+      ? text.match(/^data:font\/[\w-]+;base64,([A-Za-z0-9+/=]+)$/)
+      : null;
+    const data = fontDataUri
+      ? Uint8Array.from(atob(fontDataUri[1] ?? ''), (char) => char.charCodeAt(0))
+      : encoder.encode(text);
     const crc = crc32(data);
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);
