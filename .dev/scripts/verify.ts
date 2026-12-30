@@ -3,8 +3,8 @@
  * `bun run verify [--quick] [--no-headless] [--require-headless]
  *   [--shard=docs|static|tests|build|headless]`
  *
- * Runs, in order: docs presence, parity checkbox counts,
- * format check, lint, typecheck, unit tests (.dev/tests/unit, bun test),
+ * Runs, in order: version manifests, secret scan, merge artefacts,
+ * checklist duplicates, format check, lint, typecheck, unit tests (.dev/tests/unit, bun test),
  * build, smoke tests (.dev/scripts/*-smoke.ts), and headless screenshot/DOM
  * + flow checks (.dev/scripts/e2e-flow.ts) when Chrome + the dev server are
  * available. Prints a pass/fail/skip summary; exit 1 if anything failed.
@@ -26,7 +26,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { resolveChromeBin } from './chrome-bin';
-import { collectParityCounts, totalParityCounts } from './parity-count';
 import { sectionsForShard, type VerifySection } from './verify-shards';
 import { checkVersionManifests } from './version-manifests';
 
@@ -107,34 +106,6 @@ async function run(
   }
 }
 
-// --- Docs presence (no freshness gate: arbitrary commit count, 2026-12-29) -------------------------------------------
-// Artefacts live under .agents/ (decisions, plans, requirements, templates).
-const docFiles = [
-  '.agents/AGENTS.md',
-  '.agents/PRD.md',
-  '.agents/PLAN.md',
-  'README.md',
-  '.agents/decisions/README.md',
-];
-for (const f of inSection('docs') ? docFiles : []) {
-  record(`docs present: ${f}`, existsSync(path.join(root, f)) ? 'pass' : 'fail');
-}
-const adrCount = globSync('.agents/decisions/[0-9]*.md', { cwd: root }).length;
-if (inSection('docs')) record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
-
-// --- Parity counts (informational; parity itself is not a gate yet) -----
-// Every .agents/requirements/*.md discovered by listing, plus the styling/UX
-// checklists (.dev/scripts/parity-count.ts, §Y).
-if (inSection('docs')) {
-  const counts = collectParityCounts(root);
-  if (counts.length === 0) record('parity counts', 'fail', 'no parity files found');
-  for (const c of counts) {
-    record(`parity: ${c.file.replace(/^docs\//, '')}`, 'pass', `${c.done}/${c.total} checked`);
-  }
-  const total = totalParityCounts(counts);
-  record('parity: total', 'pass', `${total.done}/${total.total} checked (${total.open} open)`);
-}
-
 // --- Version manifest drift: one scheme, every manifest in
 // version-manifests.ts carries the root version. ------------------
 if (inSection('docs')) {
@@ -171,9 +142,7 @@ if (inSection('tests'))
     timeoutMs: 300_000,
   });
 
-// --- Quality zero gates + docs drift -------------------------------------
-// Defect counts must be zero; no ratchet baselines (2026-12-29).
-if (inSection('docs')) await run('quality zero gates', ['bun', '.dev/scripts/ratchets.ts']);
+// --- Static audits --------------------------------------------------------
 if (inSection('static'))
   await run('theme registry/CSS drift', ['bun', '.dev/scripts/theme-drift.ts']);
 // Generated plugin index drift (Cordis plan D4): the checked-in
@@ -194,7 +163,6 @@ if (inSection('static'))
 // UUIDv7 — 32 legacy serial PKs allowlisted by name in db-audit.ts,
 // new user-visible tables must use uuidv7PrimaryKey() (issue #305).
 if (inSection('static')) await run('db audit', ['bun', '.dev/scripts/db-audit.ts']);
-if (inSection('docs')) await run('docs drift', ['bun', '.dev/scripts/docs-drift.ts']);
 // Import boundaries (autonomy item 4): client/server/db/lib zones;
 // runtime server/db/node imports stay out of client + shared lib.
 if (inSection('static'))

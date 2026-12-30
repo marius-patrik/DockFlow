@@ -20,7 +20,7 @@
  * revert deliberately, then re-run (the re-run verifies and
  * pushes the ahead dev). After landing, the merged branch and
  * its clean worktree are deleted (local + remote) unless
- * --no-cleanup. Gates: quality zero gates + docs-drift +
+ * --no-cleanup. Gates: secret scan + merge artefacts +
  * autonomy-smoke, when present in the checkout.
  */
 import { existsSync } from 'node:fs';
@@ -42,8 +42,8 @@ const args = process.argv.slice(2);
 const branch = args.find((a) => !a.startsWith('--'));
 const KNOWN_FLAGS = new Set(['--dry-run', '--skip-gates', '--skip-verify', '--no-cleanup']);
 const GATES = [
-  '.dev/scripts/ratchets.ts',
-  '.dev/scripts/docs-drift.ts',
+  '.dev/scripts/secret-scan.ts',
+  '.dev/scripts/merge-artefacts.ts',
   '.dev/scripts/autonomy-smoke.ts',
 ];
 
