@@ -26,11 +26,11 @@ import { normalizeProtect, type ProtectMode } from '@dockflow/plugin-document/fu
 import { getSchema } from '@tiptap/core';
 import { EditorState } from '@tiptap/pm/state';
 import { StarterKit } from '@tiptap/starter-kit';
+import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 import {
   ContentControlNode,
   contentControlProtectionPlugin,
-} from '../../../packages/client/src/components/document/content-control-extension';
-import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
+} from '../../../plugins/document/components/document/content-control-extension';
 
 const protect = (mode: ProtectMode) => normalizeProtect({ mode });
 const docWith = (...controls: unknown[]) => ({

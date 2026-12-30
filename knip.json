@@ -157,7 +157,12 @@
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/document": {
-      "entry": ["components/PdfPanel.tsx", "components/PdfTools.tsx", "functions/*.ts"],
+      "entry": [
+        "components/DocumentPanel.tsx",
+        "components/PdfPanel.tsx",
+        "components/PdfTools.tsx",
+        "functions/*.ts"
+      ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/sheet": {

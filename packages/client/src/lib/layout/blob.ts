@@ -2,15 +2,16 @@
  * Layout blob load/reset + Dockview init wiring. Split from layout.ts.
  */
 
+import {
+  DOCUMENT_APP_MODE_KEY,
+  DOCUMENT_FILE_COMPONENT,
+  documentPathFromPanelId,
+  LEGACY_PDF_FILE_COMPONENT,
+} from '@dockflow/plugin-document/functions/document';
 import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  DOCUMENT_FILE_COMPONENT,
-  documentPathFromPanelId,
-  LEGACY_PDF_FILE_COMPONENT,
-} from '@/lib/document';
 import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import {
   BROWSER_PAGE_COMPONENT,
@@ -27,7 +28,6 @@ import {
 import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
 import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot';
 import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';
-import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
 import { loadLocalSettings } from '@/lib/settings';
 import { parseWindowsMeta } from '@/lib/window-manager/workspace-model';
 import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';

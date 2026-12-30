@@ -1,4 +1,5 @@
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
+import { isDocumentPath } from '@dockflow/plugin-document/functions/document';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

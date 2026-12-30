@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { DEFAULT_PAGE_SETUP } from '@dockflow/lib/document-types';
 import { createContentControl } from '@dockflow/plugin-document/functions/content-controls';
-import { DEFAULT_PAGE_SETUP } from '../../../packages/client/src/lib/document-types';
 import {
   escapeTypst,
   parseTypstInlines,

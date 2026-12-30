@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
   classifyHref,
   collectBookmarks,
@@ -13,7 +14,6 @@ import {
   suggestBookmarkName,
   validateBookmarkName,
 } from '@dockflow/plugin-document/functions/links';
-import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const doc: TiptapNode = {
   type: 'doc',

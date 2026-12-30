@@ -348,7 +348,6 @@ const LIB_SEGMENTS = new Set([
   'progress',
   'prompt',
   'resolve-app-search-inputs.ts',
-  'resolve-document-app-mode.ts',
   'resolve-preferred-language.ts',
   'resolve-status-item-detail.ts',
   'responsive',

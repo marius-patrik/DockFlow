@@ -272,12 +272,24 @@ MarginPresetId/MARGIN_PRESETS/DocumentPageSetup/
 DEFAULT_DOCUMENT_PAGE_SETUP/pageMargins/withPageMargins/
 applyMarginPreset/marginPresetFor/wirePageSetup) moved into
 `packages/lib` as shared, with `lib/document` re-exporting the
-page-setup block; components/document (77), the Document panels
-(10), lib/document (store + tRPC-bound handoff) and
-lib/document-mirror (DocumentStateData over plugin types) stay
-in client importing the plugin functions, and server imports
-the document functions. Client document inventory 181 → 89.
-Issue #319.
+page-setup block; server imports the document functions. Client
+document inventory 181 → 89. Document components/panel tranche
+(2026-12-30) moved components/document (77), the Document panels
+(10), lib/document (handoff + command dispatch, now
+functions/document) and lib/document-mirror into
+`plugins/document` importing `@dockflow/lib/...` directly
+(shell ColorPicker/DatePicker/FormErrorSummary/MultiStep*/
+NumericInput/PanelSidebar/PanelStates/version-history-dialog/ui
+primitives, account-mirror, caught-error, confirm, date-time,
+form-errors, keybindings, omnibar, save-queue, settings,
+toolbar, version-history and content-keys already live in
+`packages/lib`); session, the typed imperative document tRPC API
+(16 procedures) plus the existing PDF API (14 procedures, 30
+counted, names asserted at registration), active panel, Monaco
+surface and the code-mode editor loader reach the panel through
+the typed document-host registry the client registers before the
+panel loads (loaders and prefetch). Client document inventory
+89 → 0. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

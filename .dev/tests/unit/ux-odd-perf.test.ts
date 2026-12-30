@@ -54,12 +54,18 @@ describe('reserved space (CLS, UX §10)', () => {
     expect(structure('plugins/forge/components/RepoSelector.tsx').jsxTags).toContain(
       'LongWorkStatus',
     );
-    for (const file of [
-      'packages/client/src/panels/DocumentPanel.tsx',
-      'packages/client/src/panels/MusicPanel/music-panel-sidebar.tsx',
-    ]) {
+    for (const [file, progressImport] of [
+      [
+        'plugins/document/components/DocumentPanel.tsx',
+        '@dockflow/lib/components/ui/progress:HonestProgress',
+      ],
+      [
+        'packages/client/src/panels/MusicPanel/music-panel-sidebar.tsx',
+        '@/components/ui/progress:HonestProgress',
+      ],
+    ] as const) {
       const panel = structure(file);
-      expect(panel.imports).toContain('@/components/ui/progress:HonestProgress');
+      expect(panel.imports).toContain(progressImport);
       expect(panel.jsxTags).toContain('HonestProgress');
     }
   });

@@ -32,7 +32,6 @@ import {
   printWhatContent,
 } from '@dockflow/plugin-document/functions/printing';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
-import { DEFAULT_PAGE_SETUP } from '../../packages/client/src/lib/document';
 import {
   convertToPdf,
   pandocConvert,
@@ -60,6 +59,7 @@ import {
   typstToTiptap,
   withTypstPreamble,
 } from '../../packages/server/src/tiptap-typst';
+import { DEFAULT_PAGE_SETUP } from '../../plugins/document/functions/document';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {

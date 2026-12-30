@@ -95,7 +95,7 @@ describe('silent-catch scanner', () => {
     expect(isGated('packages/client/src/components/cad/VersionsSection.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/sheet/sheet-view-section.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/video/use-video-window.ts')).toBe(true);
-    expect(isGated('packages/client/src/components/document/PdfTools.tsx')).toBe(true);
+    expect(isGated('plugins/document/components/PdfTools.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/music/music-residency-view.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/Omnibar.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/ui/button.tsx')).toBe(true);

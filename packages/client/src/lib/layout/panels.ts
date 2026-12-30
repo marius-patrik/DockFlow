@@ -4,7 +4,10 @@
 
 import { isTerminalPanelId } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
 import { nextTerminalSessionId } from '@dockflow/lib/terminal-sessions/next-terminal-session-id';
-import { DOCUMENT_FILE_COMPONENT, documentPanelId } from '@/lib/document';
+import {
+  DOCUMENT_FILE_COMPONENT,
+  documentPanelId,
+} from '@dockflow/plugin-document/functions/document';
 import { type EditorGroupFocusTarget, editorGroupFocusIndex } from '@/lib/editor-group-focus';
 import {
   distributePanels,

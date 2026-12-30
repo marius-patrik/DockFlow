@@ -20,7 +20,7 @@ describe('PR screenshot surface planning', () => {
     const plan = planScreenshots([
       'packages/client/src/components/music/music-playlist-io-view.tsx',
       'packages/client/src/components/Omnibar.tsx',
-      'packages/client/src/panels/DocumentPanel.tsx',
+      'plugins/document/components/DocumentPanel.tsx',
       'packages/server/src/index.ts',
       '.agents/TODO.md',
     ]);
@@ -111,7 +111,7 @@ describe('PR screenshot tour handling', () => {
     expect(
       planScreenshots(['packages/client/src/lib/coach-marks/place-coach-mark.ts']).keepTour,
     ).toBe(true);
-    expect(planScreenshots(['packages/client/src/panels/DocumentPanel.tsx']).keepTour).toBe(false);
+    expect(planScreenshots(['plugins/document/components/DocumentPanel.tsx']).keepTour).toBe(false);
   });
 
   test('seed entries mark every coach mark seen under the anonymous scoped mirror key', () => {

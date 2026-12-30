@@ -1,8 +1,12 @@
 import type { OmnibarLocation, TabDisplay } from '@dockflow/lib/shell-host/shell-host-types';
+import {
+  documentPathFromPanelId,
+  isDocumentPath,
+  openDocumentPath,
+} from '@dockflow/plugin-document/functions/document';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
-import { documentPathFromPanelId, isDocumentPath, openDocumentPath } from '@/lib/document';
 import { pushMru } from '@/lib/mru-tabs';
 import { keepPreviewOpen } from '@/lib/preview-tabs';
 import { toggleReadonlyPath } from '@/lib/readonly-editor';

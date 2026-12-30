@@ -66,10 +66,7 @@ describe('elevation scale (TODO row 41)', () => {
       ['packages/client/src/components/ShellLayout.tsx', 'data-drag-ghost'], // shadow via [data-drag-ghost] --drag-lift-shadow in ux-foundations.css
       ['packages/client/src/components/WindowModeIndicator.tsx', 'shadow-(--toast-shadow)'],
       ['packages/client/src/components/WindowOverview.tsx', 'shadow-(--dialog-shadow)'],
-      [
-        'packages/client/src/components/document/DocumentShapesBar.tsx',
-        'shadow-(--popover-shadow)',
-      ],
+      ['plugins/document/components/document/DocumentShapesBar.tsx', 'shadow-(--popover-shadow)'],
       ['plugins/diagram/components/DiagramVisualEditor.tsx', 'shadow-(--popover-shadow)'],
       ['plugins/terminal/components/TerminalPanel.tsx', 'shadow-(--popover-shadow)'],
     ];

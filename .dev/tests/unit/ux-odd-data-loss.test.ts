@@ -21,7 +21,7 @@ describe('nextSaveState (per-surface saved state, UX §12)', () => {
   });
 
   test('document, diagram and settings each show their own state', () => {
-    const documentToolbar = structure('packages/client/src/panels/document-panel-toolbar.ts');
+    const documentToolbar = structure('plugins/document/components/document-panel-toolbar.ts');
     expect(documentToolbar.identifiers).toContain('saveStatus');
     expect(
       documentToolbar.comparisons.filter((entry) => entry.startsWith('saveStatus ===')),

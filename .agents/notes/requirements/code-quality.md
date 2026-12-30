@@ -19,7 +19,7 @@ Measure and report real numbers; a nonzero count is a TODO item.
 | `packages/client/src/panels/BrowserPanel.tsx` | 919 | Tab strip / nav contributions / find bar |
 | `plugins/git/components/GitPanel/part-02.tsx` | 890 | Change list / diff / commit form |
 | `plugins/git/components/SourceControl.tsx` | 853 | Shared with Git panel; extract row + actions |
-| `packages/client/src/components/document/DocumentBackstageBar.tsx` | 846 | Backstage sections per component |
+| `plugins/document/components/document/DocumentBackstageBar.tsx` | 846 | Backstage sections per component |
 | `packages/client/src/components/video/VideoConvertSection/part-02.tsx` | 834 | Convert options per component |
 | `packages/client/src/components/slide/SlideParagraphSection.tsx` | 834 | Paragraph controls per component |
 

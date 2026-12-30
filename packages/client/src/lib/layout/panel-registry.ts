@@ -11,6 +11,11 @@ import {
   TERMINAL_SESSION_PREFIX,
   terminalSessionNumber,
 } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
+import {
+  DOCUMENT_FILE_COMPONENT,
+  documentPathFromPanelId,
+  LEGACY_PDF_FILE_COMPONENT,
+} from '@dockflow/plugin-document/functions/document';
 import type { IDockviewPanelProps } from 'dockview-react';
 import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
@@ -18,11 +23,6 @@ import { PanelToolbar } from '@/components/GlobalToolbar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import i18n from '@/i18n';
 import { createPrefetchScheduler } from '@/lib/create-prefetch-scheduler';
-import {
-  DOCUMENT_FILE_COMPONENT,
-  documentPathFromPanelId,
-  LEGACY_PDF_FILE_COMPONENT,
-} from '@/lib/document';
 import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-ids';
 import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
 import { takeMotionOrigin } from '@/lib/motion-origin/take-motion-origin';
@@ -148,7 +148,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'document.title',
     loader: () =>
       import('@/store/register-document-host')
-        .then(() => import('@/panels/DocumentPanel'))
+        .then(() => import('@dockflow/plugin-document/components/DocumentPanel'))
         .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
@@ -285,14 +285,14 @@ const DYNAMIC_PANEL_SOURCES = {
   documentFile: {
     loader: () =>
       import('@/store/register-document-host')
-        .then(() => import('@/panels/DocumentPanel'))
+        .then(() => import('@dockflow/plugin-document/components/DocumentPanel'))
         .then((m) => ({ default: m.DocumentFilePanel })),
     loadingLabel: 'Loading document…',
   },
   legacyDocument: {
     loader: () =>
       import('@/store/register-document-host')
-        .then(() => import('@/panels/DocumentPanel'))
+        .then(() => import('@dockflow/plugin-document/components/DocumentPanel'))
         .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
@@ -486,7 +486,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
     import('@/store/register-diagram-host').then(
       () => import('@dockflow/plugin-diagram/components/FlowPanel'),
     ),
-  document: () => import('@/panels/DocumentPanel'),
+  document: () =>
+    import('@/store/register-document-host').then(
+      () => import('@dockflow/plugin-document/components/DocumentPanel'),
+    ),
   browser: () => import('@/panels/BrowserPanel'),
   keychain: () =>
     import('@/store/register-keychain-host').then(

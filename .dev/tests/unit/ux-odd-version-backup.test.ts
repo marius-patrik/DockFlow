@@ -94,7 +94,7 @@ describe('version history ring (§12)', () => {
   test('document, diagram and profile surfaces record and restore versions', () => {
     const recordCalls = (rel: string) =>
       structure(rel).calls.filter((call) => call.startsWith('recordVersion'));
-    expect(recordCalls('packages/client/src/panels/document-save.ts')).toEqual([
+    expect(recordCalls('plugins/document/components/document-save.ts')).toEqual([
       "recordVersion('document')",
     ]);
     expect(recordCalls('plugins/diagram/components/FlowPanel/part-01.tsx')).toEqual([
@@ -105,7 +105,7 @@ describe('version history ring (§12)', () => {
     ]);
     const dialogTags = (rel: string) =>
       structure(rel).jsxTags.filter((tag) => tag === 'VersionHistoryDialog');
-    expect(dialogTags('packages/client/src/panels/DocumentPanel.tsx')).toEqual([
+    expect(dialogTags('plugins/document/components/DocumentPanel.tsx')).toEqual([
       'VersionHistoryDialog',
     ]);
     expect(dialogTags('plugins/diagram/components/FlowPanel/part-01.tsx')).toEqual([

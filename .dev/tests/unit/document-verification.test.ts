@@ -147,9 +147,7 @@ describe('verification §24 named-verification gate + regression selection', () 
       'document-smoke',
     );
     expect(
-      selectRegressionSuites([
-        'packages/client/src/components/document/DocumentVerificationBar.tsx',
-      ]),
+      selectRegressionSuites(['plugins/document/components/document/DocumentVerificationBar.tsx']),
     ).toContain('lint');
     expect(selectRegressionSuites(['README.md'])).toEqual([
       'document-unit',

@@ -81,7 +81,7 @@ describe('desktop console errors', () => {
     });
     // The card reads the typed result and stops polling while
     // unavailable instead of re-asking every minute.
-    const section = structure('packages/client/src/components/source-control/GitHubSection.tsx');
+    const section = structure('plugins/git/components/source-control/GitHubSection.tsx');
     expect(section.calls.filter((call) => call.startsWith('trpc.integrations.github'))).toEqual([
       'trpc.integrations.githubBranchPullRequest.queryOptions',
       'trpc.integrations.githubCreatePullRequest.mutationOptions',
@@ -130,7 +130,7 @@ describe('desktop console errors', () => {
     }
     // Client calls convert through the typed result path.
     expect(
-      structure('packages/client/src/panels/document-conversion.ts').calls.filter((call) =>
+      structure('plugins/document/components/document-conversion.ts').calls.filter((call) =>
         call.startsWith('client.document.'),
       ),
     ).toEqual([

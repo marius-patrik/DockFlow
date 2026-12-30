@@ -50,7 +50,7 @@ procedures (auto-MCP), same pattern as `insert-pages.ts`.
 - `pictureFormat` — normalize a format object (agents format pictures
   with the identical engine the UI runs).
 
-## UI — `packages/client/src/components/document/DocumentPictureBar.tsx`
+## UI — `plugins/document/components/document/DocumentPictureBar.tsx`
 
 Transient bar (find/insert-bar pattern, no in-panel toolbar), opened by
 the Insert image toolbar action (now a submenu: Picture… opens the bar):
@@ -66,7 +66,7 @@ the Insert image toolbar action (now a submenu: Picture… opens the bar):
   (server resize replaces the source, cropped areas stay in the file).
 
 The image node gains a `pictureFormat` attribute (custom Image
-extension in `packages/client/src/components/document/picture-extension.ts`):
+extension in `plugins/document/components/document/picture-extension.ts`):
 `data-picture-format` JSON in HTML, style from `pictureCssStyle`.
 Typst serializer emits `width:` from `widthCm` and the alt text;
 data-URL pictures keep the existing placeholder behaviour in Typst

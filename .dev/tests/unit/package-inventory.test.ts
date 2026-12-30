@@ -77,7 +77,7 @@ describe('package inventory over the real client tree', () => {
   test('every file is mapped and every unextracted target carries files', () => {
     const inventory = inventoryClientTree(root);
     expect(inventory.unmapped).toEqual([]);
-    expect(inventory.total).toBeGreaterThan(2700);
+    expect(inventory.total).toBeGreaterThan(2600);
     const expectedTargets = [
       'packages/client',
       'packages/lib',
@@ -88,12 +88,14 @@ describe('package inventory over the real client tree', () => {
       // appearance, diagram, forge, git, keychain, layout, pcb, sheet, terminal and vector are fully extracted:
       // appearance, diagram, forge, git, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
       // 3d, appearance, diagram, forge, git, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
+      // 3d, appearance, diagram, document, forge, git, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
       // no client file maps to them any more.
       ...PLUGIN_NAMES.filter(
         (name) =>
           name !== '3d' &&
           name !== 'appearance' &&
           name !== 'diagram' &&
+          name !== 'document' &&
           name !== 'forge' &&
           name !== 'git' &&
           name !== 'keychain' &&
