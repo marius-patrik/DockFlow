@@ -23,6 +23,7 @@ import {
 } from '@/lib/github-account';
 import type { GitHubRoute } from '@/lib/github-route';
 import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
+import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
 import { useTRPC } from '@/lib/trpc';
 import { validateGithubSessionsLinks } from '@/lib/validate-github-sessions-links';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
@@ -696,7 +697,11 @@ function SocialAccountsSection() {
 function SessionsSection({ focused }: { focused: boolean }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
-  const sessions = useQuery(trpc.integrations.githubSessions.queryOptions());
+  // Never cached: re-verify the connected host on mount/focus/reconnect
+  // so links never point at a host disconnected or replaced elsewhere.
+  const sessions = useQuery(
+    trpc.integrations.githubSessions.queryOptions(undefined, githubSessionsQueryPolicy()),
+  );
   // A failed or in-flight re-check keeps the last good handoff links
   // on screen; only a first load with nothing to show is an error.
   const view = githubSessionsViewState(sessions);
