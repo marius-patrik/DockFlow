@@ -7,5 +7,5 @@
  */
 
 /** Split into declaration parts under ./search-notifications/ so no single file is a god-file. */
-export { GlobalSearch } from './search-notifications/part-01';
-export { Notifications } from './search-notifications/part-02';
+export { GlobalSearch } from './search-notifications/global-search';
+export { Notifications } from './search-notifications/notifications';

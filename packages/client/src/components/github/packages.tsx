@@ -11,13 +11,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { filterPackages, type GitHubPackageType, PACKAGE_TYPES } from '@/lib/github-insights';
 import { useTRPC } from '@/lib/trpc';
-import {
-  githubErrorToast,
-  relativeTime,
-  selectClassName,
-  splitRepo,
-  useInvalidateGitHub,
-} from './shared';
+import { githubErrorToast } from './github-error-toast';
+import { relativeTime } from './relative-time';
+import { selectClassName } from './shared';
+import { splitRepo } from './split-repo';
+import { useInvalidateGitHub } from './use-invalidate-git-hub';
 
 /**
  * Repository Packages tab (parity slice 13): GitHub packages are

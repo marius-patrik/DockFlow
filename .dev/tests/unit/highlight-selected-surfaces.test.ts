@@ -3,7 +3,8 @@ import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/Dra
 import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { ToggleChips } from '../../../packages/client/src/components/github/shared';
+import { ToggleChips } from '../../../packages/client/src/components/github/toggle-chips';
+import { DrawingPanel } from '../../../packages/client/src/components/illustrator/DrawingPanel';
 import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
 import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
 import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';

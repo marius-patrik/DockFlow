@@ -15,9 +15,10 @@ import { ctxAttrs } from '@/lib/context-target';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
-import { ImportRepoButton } from './explore';
+import { CreateRepoButton } from './create-repo-button';
+import { ImportRepoButton } from './import-repo-button';
 import { selectClassName } from './shared';
-import { CreateRepoButton, StarToggle } from './social';
+import { StarToggle } from './star-toggle';
 
 type SortKey = 'pushed' | 'name' | 'stars' | 'forks' | 'issues';
 type VisibilityFilter = 'all' | 'public' | 'private';

@@ -5,9 +5,7 @@
  * endpoints for both.
  */
 
+export { CommentTools } from './thread-meta/comment-tools';
+export { EditThread } from './thread-meta/edit-thread';
 /** Split into declaration parts under ./thread-meta/ so no single file is a god-file. */
-export { ThreadMeta } from './thread-meta/part-01';
-export {
-  CommentTools,
-  EditThread,
-} from './thread-meta/part-02';
+export { ThreadMeta } from './thread-meta/thread-meta';

@@ -33,7 +33,11 @@ import {
   GITHUB_STL_PREVIEW_STROKE_WIDTH,
 } from '@/lib/svg-preview-stroke-widths';
 import { useTRPC } from '@/lib/trpc';
-import { formatBytes, MarkdownBody, relativeTime, splitRepo, UserChip } from './shared';
+import { formatBytes } from './format-bytes';
+import { MarkdownBody } from './markdown-body';
+import { relativeTime } from './relative-time';
+import { splitRepo } from './split-repo';
+import { UserChip } from './user-chip';
 
 const GitHubCodeEditor = lazy(() =>
   import('./code-editor').then((module) => ({ default: module.GitHubCodeEditor })),

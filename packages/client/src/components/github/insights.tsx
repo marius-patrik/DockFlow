@@ -6,7 +6,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { barHeights, PUNCH_CARD_DAYS } from '@/lib/github-insights';
 import { useTRPC } from '@/lib/trpc';
-import { relativeTime, splitRepo, UserChip } from './shared';
+import { relativeTime } from './relative-time';
+import { splitRepo } from './split-repo';
+import { UserChip } from './user-chip';
 
 /**
  * Repository Insights tab (parity slice 13): pulse, contributors,

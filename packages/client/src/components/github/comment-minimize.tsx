@@ -10,7 +10,9 @@ import {
   minimizedReasonKey,
 } from '@/lib/github-comment-minimize';
 import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast, selectClassName, useInvalidateGitHub } from './shared';
+import { githubErrorToast } from './github-error-toast';
+import { selectClassName } from './shared';
+import { useInvalidateGitHub } from './use-invalidate-git-hub';
 
 /**
  * Minimized (hidden) comment wrapper (slice 47), shared by issue/PR

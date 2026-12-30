@@ -22,13 +22,11 @@ import { parseIssueReference } from '@/lib/github-issue-relations';
 import { issueBranchName } from '@/lib/github-remote';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
-import {
-  githubErrorToast,
-  StateBadge,
-  selectClassName,
-  UserChip,
-  useInvalidateGitHub,
-} from './shared';
+import { githubErrorToast } from './github-error-toast';
+import { selectClassName } from './shared';
+import { StateBadge } from './state-badge';
+import { useInvalidateGitHub } from './use-invalidate-git-hub';
+import { UserChip } from './user-chip';
 
 /**
  * Issue relationships + development (parity slice 16): parent and

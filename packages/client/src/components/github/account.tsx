@@ -24,16 +24,15 @@ import type { GitHubRoute } from '@/lib/github-route';
 import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
 import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
 import { useTRPC } from '@/lib/trpc';
-import { CodespacesSection, CopilotSection } from './codespaces-copilot';
-import {
-  githubErrorToast,
-  relativeTime,
-  SettingsSection,
-  selectClassName,
-  ToggleRow,
-  UserChip,
-  useInvalidateGitHub,
-} from './shared';
+import { CodespacesSection } from './codespaces-section';
+import { CopilotSection } from './copilot-section';
+import { githubErrorToast } from './github-error-toast';
+import { relativeTime } from './relative-time';
+import { SettingsSection } from './settings-section';
+import { selectClassName } from './shared';
+import { ToggleRow } from './toggle-row';
+import { useInvalidateGitHub } from './use-invalidate-git-hub';
+import { UserChip } from './user-chip';
 
 /**
  * GitHub account settings (parity slice 10, .agents/notes/requirements/github.md §1):

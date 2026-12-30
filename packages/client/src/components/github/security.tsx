@@ -18,21 +18,19 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
-import { BypassRequestsSection, CodeqlSection, DependenciesSection } from './security-dependencies';
-import {
-  AdvisoriesSection,
-  SecurityPolicySection,
-  securitySeverityLabel,
-  securityStateLabel,
-} from './security-sections';
-import {
-  githubErrorToast,
-  relativeTime,
-  selectClassName,
-  splitRepo,
-  ToggleChips,
-  useInvalidateGitHub,
-} from './shared';
+import { AdvisoriesSection } from './advisories-section';
+import { BypassRequestsSection } from './bypass-requests-section';
+import { CodeqlSection } from './codeql-section';
+import { DependenciesSection } from './dependencies-section';
+import { githubErrorToast } from './github-error-toast';
+import { relativeTime } from './relative-time';
+import { SecurityPolicySection } from './security-policy-section';
+import { securitySeverityLabel } from './security-severity-label';
+import { securityStateLabel } from './security-state-label';
+import { selectClassName } from './shared';
+import { splitRepo } from './split-repo';
+import { ToggleChips } from './toggle-chips';
+import { useInvalidateGitHub } from './use-invalidate-git-hub';
 
 type AlertKind = 'dependabot' | 'code-scanning' | 'secret-scanning';
 type AlertState = 'open' | 'dismissed' | 'fixed' | 'resolved' | 'all';

@@ -21,17 +21,15 @@ import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { defaultCompareTag } from '@/lib/github-actions';
 import { useTRPC } from '@/lib/trpc';
-import {
-  formatBytes,
-  githubErrorToast,
-  MarkdownBody,
-  relativeTime,
-  saveBase64Download,
-  selectClassName,
-  splitRepo,
-  UserChip,
-  useInvalidateGitHub,
-} from './shared';
+import { formatBytes } from './format-bytes';
+import { githubErrorToast } from './github-error-toast';
+import { MarkdownBody } from './markdown-body';
+import { relativeTime } from './relative-time';
+import { saveBase64Download } from './save-base64-download';
+import { selectClassName } from './shared';
+import { splitRepo } from './split-repo';
+import { useInvalidateGitHub } from './use-invalidate-git-hub';
+import { UserChip } from './user-chip';
 
 interface ReleaseShape {
   id: number;

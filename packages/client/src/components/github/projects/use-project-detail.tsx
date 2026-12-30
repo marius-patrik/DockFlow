@@ -6,7 +6,8 @@ import { toast } from '@/components/ui/toast';
 import { boardGroupField, filterProjectItems } from '@/lib/github-projects';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast, useInvalidateGitHub } from '../shared';
+import { githubErrorToast } from '../github-error-toast';
+import { useInvalidateGitHub } from '../use-invalidate-git-hub';
 
 /**
  * GitHub Projects (ProjectV2) surfaces (parity slice 11): list for

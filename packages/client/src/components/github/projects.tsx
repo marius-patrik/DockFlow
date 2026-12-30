@@ -14,10 +14,15 @@ import {
   roadmapBuckets,
   roadmapField,
 } from '@/lib/github-projects';
-import { ProjectFieldEditor, ProjectItemCard } from './project-items';
+import { MarkdownBody } from './markdown-body';
+import { ProjectFieldEditor } from './project-field-editor';
+import { ProjectItemCard } from './project-item-card';
 import type { Navigate } from './projects/use-project-detail';
 import { useProjectDetail } from './projects/use-project-detail';
-import { MarkdownBody, relativeTime, selectClassName, ToggleChips, UserChip } from './shared';
+import { relativeTime } from './relative-time';
+import { selectClassName } from './shared';
+import { ToggleChips } from './toggle-chips';
+import { UserChip } from './user-chip';
 
 export { ProjectList } from './project-list';
 

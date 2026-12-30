@@ -13,7 +13,10 @@ import { toast } from '@/components/ui/toast';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast, relativeTime, ToggleChips, useInvalidateGitHub } from './shared';
+import { githubErrorToast } from './github-error-toast';
+import { relativeTime } from './relative-time';
+import { ToggleChips } from './toggle-chips';
+import { useInvalidateGitHub } from './use-invalidate-git-hub';
 
 /** GitHub Projects list for viewer/owner/repo scopes (parity slice 11). */
 

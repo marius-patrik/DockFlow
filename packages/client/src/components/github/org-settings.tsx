@@ -16,14 +16,12 @@ import {
   ORG_PRIVILEGE_FIELDS,
 } from '@/lib/github-org-settings';
 import { useTRPC } from '@/lib/trpc';
-import {
-  githubErrorToast,
-  relativeTime,
-  SettingsSection,
-  selectClassName,
-  ToggleRow,
-  useInvalidateGitHub,
-} from './shared';
+import { githubErrorToast } from './github-error-toast';
+import { relativeTime } from './relative-time';
+import { SettingsSection } from './settings-section';
+import { selectClassName } from './shared';
+import { ToggleRow } from './toggle-row';
+import { useInvalidateGitHub } from './use-invalidate-git-hub';
 
 /**
  * Organisation Settings tab (Repository parity slice 21): profile,

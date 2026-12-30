@@ -12,19 +12,20 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useTRPC } from '@/lib/trpc';
+import { DangerZone } from './danger-zone';
+import { DeployKeysSettings } from './deploy-keys-settings';
+import { githubErrorToast } from './github-error-toast';
+import { ModerationSettings } from './moderation-settings';
+import { PagesSettings } from './pages-settings';
+import { relativeTime } from './relative-time';
 import { ActionsAdminSections } from './settings-actions';
-import { DangerZone, DeployKeysSettings, ModerationSettings, PagesSettings } from './settings-more';
 import { SettingsRequiredField } from './settings-required-field';
-import {
-  githubErrorToast,
-  relativeTime,
-  SettingsSection,
-  selectClassName,
-  splitRepo,
-  ToggleRow,
-  UserChip,
-  useInvalidateGitHub,
-} from './shared';
+import { SettingsSection } from './settings-section';
+import { selectClassName } from './shared';
+import { splitRepo } from './split-repo';
+import { ToggleRow } from './toggle-row';
+import { useInvalidateGitHub } from './use-invalidate-git-hub';
+import { UserChip } from './user-chip';
 
 /** Repository settings / admin tab (parity slice 7, §16). */
 

@@ -22,7 +22,10 @@ import { toast } from '@/components/ui/toast';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { rewriteWikiLinks } from '@/lib/github-wiki';
 import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast, MarkdownBody, relativeTime, splitRepo } from './shared';
+import { githubErrorToast } from './github-error-toast';
+import { MarkdownBody } from './markdown-body';
+import { relativeTime } from './relative-time';
+import { splitRepo } from './split-repo';
 
 /**
  * Repository Wiki tab (slice 22). GitHub has no wiki API — the

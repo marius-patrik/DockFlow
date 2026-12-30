@@ -1,5 +1,5 @@
 import type { FormFieldError } from '@/lib/form-errors/form-error-types';
-import type { ReviewEvent } from './part-01';
+import type { ReviewEvent } from './thread-detail-types';
 
 /** Review body is required to comment/request changes; approve may omit it. */
 export function validateReviewSubmission({

@@ -28,14 +28,15 @@ import { useGitHubBrowser } from './GitHubBrowser/use-github-browser';
 import { AccountSettings } from './github/account';
 import { FileDetail } from './github/code';
 import { DiscussionDetail } from './github/discussions';
-import { ExploreView } from './github/explore';
-import { GistDetail, GistList } from './github/gists';
+import { ExploreView } from './github/explore-view';
+import { GistDetail } from './github/gist-detail';
+import { GistList } from './github/gist-list';
 import { OrgDetail, OrgList } from './github/orgs';
+import { ProfileView } from './github/profile-view';
 import { ProjectDetail, ProjectList } from './github/projects';
 import { RepoDetail } from './github/repo-detail';
 import { RepoList } from './github/repo-list';
 import { GlobalSearch, Notifications } from './github/search-notifications';
-import { ProfileView } from './github/social';
 import { IssueDetail, PullDetail } from './github/thread-detail';
 
 export type { GitHubTab } from './GitHubBrowser/use-github-browser';

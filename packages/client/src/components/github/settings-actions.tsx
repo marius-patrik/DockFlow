@@ -12,16 +12,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
-import {
-  githubErrorToast,
-  relativeTime,
-  SettingsSection,
-  selectClassName,
-  splitRepo,
-  ToggleChips,
-  ToggleRow,
-  useInvalidateGitHub,
-} from './shared';
+import { githubErrorToast } from './github-error-toast';
+import { relativeTime } from './relative-time';
+import { SettingsSection } from './settings-section';
+import { selectClassName } from './shared';
+import { splitRepo } from './split-repo';
+import { ToggleChips } from './toggle-chips';
+import { ToggleRow } from './toggle-row';
+import { useInvalidateGitHub } from './use-invalidate-git-hub';
 
 /** Actions admin: permissions, secrets, variables, environments (§7, slice 7). */
 

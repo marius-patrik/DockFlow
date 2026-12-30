@@ -17,32 +17,11 @@ import {
   viewedProgress,
 } from '@/lib/github-diff';
 import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast } from './shared';
+import { githubErrorToast } from './github-error-toast';
+import { prFileStatusLabel } from './pr-file-status-label';
+import { lineClass } from './pr-files-line-class';
 
-/**
- * Full PR diff view (Repository parity slice 20): split/unified,
- * ignore-whitespace, file tree with filter, per-file viewed
- * checkboxes synced through markFileAsViewed, collapse on viewed.
- * Rendering is pure over packages/client/src/lib/github-diff; the server owns the
- * viewed state so it matches github.com.
- */
-
-type Translate = ReturnType<typeof useTranslation>['t'];
-
-/** Localise a GitHub file-status value; unknown values pass through raw. */
-export function prFileStatusLabel(t: Translate, value: string) {
-  const known: Record<string, string> = {
-    added: 'Added',
-    modified: 'Modified',
-    removed: 'Removed',
-    renamed: 'Renamed',
-    copied: 'Copied',
-    changed: 'Changed',
-    unchanged: 'Unchanged',
-  };
-  const key = known[value];
-  return key ? t(`repository.prFiles.status${key}`) : value;
-}
+export type Translate = ReturnType<typeof useTranslation>['t'];
 
 export interface PrDiffFile {
   filename: string;
@@ -50,13 +29,6 @@ export interface PrDiffFile {
   additions: number;
   deletions: number;
   patch: string | null;
-}
-
-function lineClass(kind: DiffLine['kind']): string {
-  if (kind === 'add') return 'bg-success/10';
-  if (kind === 'delete') return 'bg-destructive/10';
-  if (kind === 'hunk') return 'bg-info/10 text-info';
-  return '';
 }
 
 function UnifiedHunk({ lines }: { lines: DiffLine[] }) {

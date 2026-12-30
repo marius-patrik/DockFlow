@@ -7,15 +7,13 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  LANGUAGE_SERVERS,
-  languageServerById,
-  languageServersForLanguage,
-} from '../../packages/server/src/lsp/registry';
-import { parseRemoteProbe } from '../../packages/server/src/lsp/resolve-remote-server';
+import { languageServerById } from '../../packages/server/src/lsp/language-server-by-id';
+import { languageServersForLanguage } from '../../packages/server/src/lsp/language-servers-for-language';
+import { parseRemoteProbe } from '../../packages/server/src/lsp/parse-remote-probe';
+import { LANGUAGE_SERVERS } from '../../packages/server/src/lsp/registry';
+import { remoteServerCommand } from '../../packages/server/src/lsp/remote-server-command';
 import { resolveServerCommand } from '../../packages/server/src/lsp/resolve-server-command';
 import { LspSession } from '../../packages/server/src/lsp/session';
-import { remoteServerCommand } from '../../packages/server/src/lsp/spawn-server';
 
 let failures = 0;
 const check = (name: string, ok: boolean, detail = '') => {
