@@ -15,22 +15,13 @@
  * guarded by the head SHA seen at listing time. Up-to-date PRs still
  * get the formatting pass. Skips drafts, forks, `no-auto-update`
  * PRs and head=`dev`/`main` (promotion back-merge via its own PR);
- * `--force` (explicit /rebase or /update-branch command) lifts the
+ * `--force` (explicit manual dispatch) lifts the
  * draft and no-auto-update skips only. Rebase conflicts abort clean,
  * label the PR `needs-rebase` and comment once; success clears it.
  */
 
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-
-export type BranchCommand = 'update' | 'rebase';
-
-export function parseBranchCommand(body: string): BranchCommand | null {
-  const first = body.trim().split(/\s+/)[0];
-  if (first === '/update-branch') return 'update';
-  if (first === '/rebase') return 'rebase';
-  return null;
-}
 
 export interface PullRequestSummary {
   number: number;
@@ -154,7 +145,7 @@ async function setNeedsRebaseLabel(pr: PullRequestSummary, needed: boolean): Pro
     await api(`/issues/${pr.number}/comments`, {
       method: 'POST',
       body: JSON.stringify({
-        body: `Auto-rebase of \`${pr.headRef}\` onto \`${pr.baseRef}\` hit conflicts and was aborted. Resolve locally: \`git fetch origin && git rebase origin/${pr.baseRef}\`, or comment \`/rebase\` to retry. PRs merge only when up to date with their base.`,
+        body: `Auto-rebase of \`${pr.headRef}\` onto \`${pr.baseRef}\` hit conflicts and was aborted. Resolve locally: \`git fetch origin && git rebase origin/${pr.baseRef}\`, PRs merge only when up to date with their base.`,
       }),
     });
   } else if (!needed && has) {

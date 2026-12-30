@@ -5,10 +5,10 @@
 # Automatic on push to dev/main: every open non-draft same-repo PR
 # targeting the pushed base whose head is behind is rebased onto the
 # base tip when conflict-free (conflicts abort, label needs-rebase).
-# No CI storm: bot pushes use GITHUB_TOKEN, which does not retrigger
-# workflows, and per-slice PRs skip CI jobs anyway (ci.yml) — the
-# dev/main push run is the proof. /update-branch, /rebase and
-# workflow_dispatch do the same for one PR on demand.
+# Bot pushes use GITHUB_TOKEN, which does not retrigger workflows;
+# the updated head is proved when the PR is marked ready / edited.
+# workflow_dispatch does the same for one PR on demand. No
+# issue_comment trigger: it fired a skipped run on every comment.
 name: Update PR branches
 
 "on":
@@ -25,8 +25,6 @@ name: Update PR branches
         description: Single PR number (overrides base)
         type: string
         default: ""
-  issue_comment:
-    types: [created]
 
 permissions:
   contents: write
@@ -44,7 +42,6 @@ concurrency:
 jobs:
   auto-update:
     name: Auto-rebase PR branches
-    if: github.event_name != 'issue_comment'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -73,32 +70,3 @@ jobs:
             bun .dev/scripts/update-pr-branches.ts --base "$BASE"
           fi
 
-  command:
-    name: /update-branch or /rebase command
-    if: >-
-      github.event_name == 'issue_comment' &&
-      github.event.issue.pull_request &&
-      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
-      (startsWith(github.event.comment.body, '/update-branch') ||
-       startsWith(github.event.comment.body, '/rebase'))
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.4
-
-      - name: Install Biome
-        run: bun install --frozen-lockfile
-
-      - name: Rebase and bot-push formatting
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.issue.number }}
-        run: bun .dev/scripts/update-pr-branches.ts --pr "$PR" --force

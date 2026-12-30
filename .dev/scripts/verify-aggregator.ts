@@ -1,6 +1,6 @@
 /** CI `Verify` aggregator entry point (`.github/workflows/ci.yml`).
- * Reads the GitHub `needs` context plus the Changes job's docs-only /
- * behind outputs from the environment and exits 1 unless
+ * Reads the GitHub `needs` context from the environment and
+ * exits 1 unless
  * evaluateVerifyAggregator passes — including the app-container smoke
  * job, which is where the smoke suite gates in CI. */
 import { evaluateVerifyAggregator } from './verify-aggregator/evaluate-verify-aggregator';
@@ -12,14 +12,10 @@ try {
   console.error('::error::Verify aggregator: NEEDS env is not valid JSON');
   process.exit(1);
 }
-const docsOnly = process.env.DOCS_ONLY === 'true';
-const behind = process.env.BEHIND === 'true';
 for (const [job, value] of Object.entries(needs)) {
   console.log(`${job}: ${value?.result ?? 'missing'}`);
 }
-console.log(`docs_only=${docsOnly} behind=${behind}`);
-
-const verdict = evaluateVerifyAggregator({ needs, docsOnly, behind });
+const verdict = evaluateVerifyAggregator({ needs });
 if (!verdict.ok) {
   for (const failure of verdict.failures) console.error(`::error::Verify: ${failure}`);
   process.exit(1);
