@@ -5,13 +5,13 @@ import {
 } from 'bun:test';
 import {
   birdsEyeCanvasZoom,
-  canvasGridDash,
-  canvasGridSegments,
-  canvasPixelGridSegments,
+  canvasAbsoluteZoom,
+  canvasFitScale,
   canvasPixelGridVisible,
   canvasScreenModeChrome,
   canvasSizeAnchorOffset,
   canvasStatusReadout,
+  canvasViewZoomForAbsolute,
   canvasVisibleRect,
   canvasZoomStep,
   checkerboardCell,
@@ -27,13 +27,18 @@ import {
   gridLinePositions,
   guideLayoutPositions,
   moveGuide,
+  navigatorPanForPoint,
+  navigatorSliderZoom,
+  navigatorThumbnailSize,
   navigatorViewBox,
+  navigatorViewZoomForBoxFraction,
+  navigatorZoomSliderPosition,
   nextCanvasScreenMode,
   normalizeCanvasExtras,
   normalizeViewRotation,
   parseCanvasZoomPercent,
   printSizeCanvasZoom,
-  resolveCanvasGridSettings,
+  resolveNavigatorBoxColour,
   revealAllBounds,
   rulerReading,
   scrubbyCanvasZoom,
@@ -244,100 +249,76 @@ describe('image canvas surfaces (§2, PLAN 94)', () => {
   });
 });
 
-describe('image canvas grid overlay (§2, PLAN 63)', () => {
-  test('grid settings resolve from guidesGridSlices preferences with stock fallbacks', () => {
-    expect(resolveCanvasGridSettings(undefined)).toEqual({
-      colour: '#c8c8c8',
-      style: 'lines',
-      everyPx: 25,
-      subdivisions: 4,
+describe('image navigator surface (§2, PLAN 63)', () => {
+  test('navigator fit scale and absolute/view zoom convert both ways', () => {
+    const doc = { width: 1000, height: 500 };
+    const viewport = { width: 800, height: 800 };
+    expect(canvasFitScale(doc, viewport)).toBe(0.8);
+    // Fit view (zoom 1) shows the document at 80% absolute.
+    expect(canvasAbsoluteZoom(1, 0.8)).toBe(0.8);
+    expect(canvasViewZoomForAbsolute(1, 0.8)).toBe(1.25);
+    expect(canvasAbsoluteZoom(canvasViewZoomForAbsolute(2, 0.8), 0.8)).toBe(2);
+    expect(canvasViewZoomForAbsolute(1000, 0.8)).toBe(128);
+  });
+
+  test('navigator thumbnail keeps document aspect inside its box', () => {
+    expect(
+      navigatorThumbnailSize({ width: 1000, height: 500 }, { width: 192, height: 192 }),
+    ).toEqual({
+      width: 192,
+      height: 96,
     });
     expect(
-      resolveCanvasGridSettings({
-        guidesGridSlices: {
-          gridColour: '#00ff00',
-          gridStyle: 'dashed',
-          gridlineEveryPx: 50,
-          subdivisions: 5,
-        },
-      }),
-    ).toEqual({ colour: '#00ff00', style: 'dashed', everyPx: 50, subdivisions: 5 });
-    expect(
-      resolveCanvasGridSettings({
-        guidesGridSlices: {
-          gridColour: 'red',
-          gridStyle: 'wavy',
-          gridlineEveryPx: 99999,
-          subdivisions: 0,
-        },
-      }),
-    ).toEqual({ colour: '#c8c8c8', style: 'lines', everyPx: 1000, subdivisions: 1 });
-    expect(canvasGridDash('lines', true)).toEqual([]);
-    expect(canvasGridDash('dashed', true)).toEqual([6, 4]);
-    expect(canvasGridDash('dashed', false)).toEqual([3, 3]);
-    expect(canvasGridDash('dots', false)).toEqual([1, 3]);
+      navigatorThumbnailSize({ width: 500, height: 1000 }, { width: 192, height: 192 }),
+    ).toEqual({
+      width: 96,
+      height: 192,
+    });
   });
 
-  test('grid segments clip to the visible rect and mark major lines', () => {
-    const doc = { width: 200, height: 100 };
-    const segments = canvasGridSegments(
-      doc,
-      { everyPx: 50, subdivisions: 2 },
-      { x: 40, y: 0, width: 90, height: 100 },
-      1,
+  test('navigator drag centres the pointed document point', () => {
+    const doc = { width: 1000, height: 500 };
+    // Centre point needs no pan; a point left of centre pans right.
+    expect(navigatorPanForPoint(doc, 2, { x: 500, y: 250 })).toEqual({ panX: 0, panY: 0 });
+    expect(navigatorPanForPoint(doc, 2, { x: 250, y: 250 })).toEqual({ panX: 500, panY: 0 });
+    // Out-of-document pointers clamp to the edge, never beyond.
+    expect(navigatorPanForPoint(doc, 1, { x: -50, y: 9999 })).toEqual({ panX: 500, panY: -250 });
+    // The centred point is the middle of the visible rect it produces.
+    const pan = navigatorPanForPoint(doc, 2, { x: 250, y: 125 });
+    const visible = canvasVisibleRect(doc, { width: 400, height: 400 }, 2, pan);
+    expect(visible.x + visible.width / 2).toBe(250);
+    expect(visible.y + visible.height / 2).toBe(125);
+  });
+
+  test('navigator view-box resize zooms to the dragged fraction', () => {
+    const doc = { width: 1000, height: 500 };
+    const viewport = { width: 800, height: 800 };
+    // Whole document visible = fit view zoom 1; half width doubles it.
+    expect(navigatorViewZoomForBoxFraction(doc, viewport, 1)).toBe(1);
+    expect(navigatorViewZoomForBoxFraction(doc, viewport, 0.5)).toBe(2);
+    expect(navigatorViewZoomForBoxFraction(doc, viewport, 0.25)).toBe(4);
+    // Dragging past the thumbnail never zooms out beyond fit.
+    expect(navigatorViewZoomForBoxFraction(doc, viewport, 2)).toBe(1);
+  });
+
+  test('navigator zoom slider is logarithmic and round-trips', () => {
+    expect(navigatorSliderZoom(0)).toBe(0.001);
+    expect(navigatorSliderZoom(1)).toBe(128);
+    expect(navigatorZoomSliderPosition(0.001)).toBe(0);
+    expect(navigatorZoomSliderPosition(128)).toBe(1);
+    for (const zoom of [0.01, 0.5, 1, 4, 32]) {
+      expect(navigatorSliderZoom(navigatorZoomSliderPosition(zoom))).toBeCloseTo(zoom, 10);
+    }
+    // Equal travel, equal ratio: midpoint is the geometric mean.
+    expect(navigatorSliderZoom(0.5)).toBeCloseTo(Math.sqrt(0.001 * 128), 10);
+  });
+
+  test('navigator box colour follows the guides preference, junk falls back', () => {
+    expect(resolveNavigatorBoxColour({ guidesGridSlices: { guideColour: '#00ffff' } })).toBe(
+      '#00ffff',
     );
-    const vertical = segments.filter((segment) => segment.x1 === segment.x2);
-    expect(vertical.map((segment) => [segment.x1, segment.major])).toEqual([
-      [50, true],
-      [75, false],
-      [100, true],
-      [125, false],
-    ]);
-    expect(vertical[0]).toEqual({ x1: 50, y1: 0, x2: 50, y2: 100, major: true });
-    const horizontal = segments.filter((segment) => segment.y1 === segment.y2);
-    expect(horizontal.map((segment) => [segment.y1, segment.major])).toEqual([
-      [25, false],
-      [50, true],
-      [75, false],
-    ]);
-    expect(horizontal[0]?.x1).toBe(40);
-    expect(horizontal[0]?.x2).toBe(130);
-  });
-
-  test('grid density guard drops minor lines, then the whole grid, as zoom falls', () => {
-    const doc = { width: 1000, height: 1000 };
-    const visible = { x: 0, y: 0, width: 1000, height: 1000 };
-    const settings = { everyPx: 25, subdivisions: 4 };
-    const full = canvasGridSegments(doc, settings, visible, 1);
-    expect(full.some((segment) => !segment.major)).toBe(true);
-    const majorOnly = canvasGridSegments(doc, settings, visible, 0.2);
-    expect(majorOnly.length).toBeGreaterThan(0);
-    expect(majorOnly.every((segment) => segment.major)).toBe(true);
-    expect(canvasGridSegments(doc, settings, visible, 0.05)).toEqual([]);
-    expect(canvasGridSegments(doc, settings, { x: 2000, y: 0, width: 10, height: 10 }, 1)).toEqual(
-      [],
-    );
-  });
-
-  test('pixel grid draws per-pixel lines only above 500% and refuses junk spans', () => {
-    const doc = { width: 100, height: 80 };
-    const visible = { x: 10.2, y: 5.6, width: 3.5, height: 2.5 };
-    expect(canvasPixelGridSegments(doc, visible, 5)).toEqual([]);
-    const segments = canvasPixelGridSegments(doc, visible, 6);
-    expect(segments).toEqual([
-      { x1: 11, y1: 5.6, x2: 11, y2: 8.1, major: false },
-      { x1: 12, y1: 5.6, x2: 12, y2: 8.1, major: false },
-      { x1: 13, y1: 5.6, x2: 13, y2: 8.1, major: false },
-      { x1: 10.2, y1: 6, x2: 13.7, y2: 6, major: false },
-      { x1: 10.2, y1: 7, x2: 13.7, y2: 7, major: false },
-      { x1: 10.2, y1: 8, x2: 13.7, y2: 8, major: false },
-    ]);
-    expect(
-      canvasPixelGridSegments(
-        { width: 9000, height: 10 },
-        { x: 0, y: 0, width: 9000, height: 10 },
-        6,
-      ),
-    ).toEqual([]);
+    expect(resolveNavigatorBoxColour({ guidesGridSlices: { guideColour: 'red' } })).toBe('#ff0000');
+    expect(resolveNavigatorBoxColour(undefined)).toBe('#ff0000');
+    expect(resolveNavigatorBoxColour(null)).toBe('#ff0000');
   });
 });

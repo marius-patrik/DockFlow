@@ -7,11 +7,11 @@ import {
   Blend,
   Brush,
   Circle,
+  Compass,
   Droplet,
   Eraser,
   Hand,
   Lasso,
-  LayoutGrid,
   PaintBucket,
   Pipette,
   RectangleHorizontal,
@@ -19,6 +19,7 @@ import {
   Sun,
   Waves,
 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clampCanvasZoom } from '../functions/image-canvas';
 import {
@@ -34,8 +35,11 @@ import {
   hexToRgb,
 } from './image-panel-webgpu';
 import type { ImagePanelState } from './use-image-panel';
+} from '../functions/image-workspace';
+import { ImagePanelNavigator } from './ImagePanelNavigator';
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
   const { t } = useTranslation();
+  const [showNavigator, setShowNavigator] = useState(false);
   const {
     trpc,
     queryClient,
@@ -132,15 +136,15 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
             </Button>
           </Tip>
         ))}
-        <Tip content={imageShowTooltips(imagePrefs) ? "Toggle grid (Ctrl+')" : null} side="right">
+        <Tip content={imageShowTooltips(imagePrefs) ? 'Toggle navigator' : null} side="right">
           <Button
             size="icon"
-            variant={showGrid ? 'default' : 'ghost'}
-            aria-label="Toggle grid"
-            aria-pressed={showGrid}
-            onClick={() => setShowGrid((shown) => !shown)}
+            variant={showNavigator ? 'default' : 'ghost'}
+            aria-label="Toggle navigator"
+            aria-pressed={showNavigator}
+            onClick={() => setShowNavigator((shown) => !shown)}
           >
-            <LayoutGrid className="size-4" />
+            <Compass className="size-4" />
           </Button>
         </Tip>
         <ColorPicker value={color} onChange={setColor} label="Foreground colour" />
@@ -391,6 +395,7 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
             />
           </>
         )}
+        {doc && showNavigator && <ImagePanelNavigator state={state} />}
         {error && (
           <div className="absolute bottom-2 start-2 rounded bg-destructive px-2 py-1 text-xs text-white">
             {error}
