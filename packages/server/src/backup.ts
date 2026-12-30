@@ -229,6 +229,7 @@ export const backupRouter = t.router({
         await db.insert(agentMessages).values(
           messages.map((message, index) => ({
             conversationId: row.id,
+            senderId: userId,
             seq: index + 1,
             role: message.role,
             parts: message.parts as never,

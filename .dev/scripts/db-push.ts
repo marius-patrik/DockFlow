@@ -176,6 +176,30 @@ if (import.meta.main) {
       if (seqShape.rows[0]?.has_seq && seqShape.rows[0]?.has_counter) {
         await pool.query(DB_PUSH_CHAT_SEQ_BACKFILL_SQL);
       }
+      // Chat sender/UUIDv7 contract convergence (database.md §12,
+      // migration 0039): a database still carrying the expand shape
+      // (serial id + uuid_id, no sender_id) runs the contract
+      // statements — sender backfill from the conversation owner,
+      // uuid backfill, PK swap — before drizzle-kit pushes, so the
+      // push diff is empty for chat_messages instead of a type-change
+      // prompt over live rows. Fresh databases skip (push creates the
+      // contract shape directly); contracted ones skip (sender_id
+      // already present). The serving host updates schema via
+      // db:push, so this is its migration path for the contract.
+      const chatShape = await pool.query(
+        `select exists (select 1 from information_schema.columns
+           where table_schema = 'public' and table_name = 'chat_messages'
+             and column_name = 'uuid_id') as has_uuid_id,
+          exists (select 1 from information_schema.columns
+           where table_schema = 'public' and table_name = 'chat_messages'
+             and column_name = 'sender_id') as has_sender_id`,
+      );
+      if (chatShape.rows[0]?.has_uuid_id && !chatShape.rows[0]?.has_sender_id) {
+        const { chatSenderContractSql } = await import(
+          '../../packages/server/src/db/chat-sender-contract-sql'
+        );
+        await pool.query(chatSenderContractSql().join(';\n'));
+      }
     }
     const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'push', ...process.argv.slice(2)], {
       stdin: 'inherit',

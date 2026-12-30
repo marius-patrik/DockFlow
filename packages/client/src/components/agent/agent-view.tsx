@@ -34,6 +34,7 @@ import { backgroundNotificationSettings } from '@/lib/notification-preferences/n
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
 import {
   type Conversation,
@@ -274,6 +275,7 @@ function AgentConversation({
       if (pending.kind === 'append') {
         await client.agent.messages.append.mutate({
           conversationId: conversation.id,
+          clientId: uuidv7(),
           role: 'user',
           parts: pending.userParts,
         });
@@ -281,6 +283,7 @@ function AgentConversation({
         if (assistantParts.length > 0 && (textOfParts(finished.parts) || !isAbort)) {
           await client.agent.messages.append.mutate({
             conversationId: conversation.id,
+            clientId: uuidv7(),
             role: 'assistant',
             parts: assistantParts,
           });

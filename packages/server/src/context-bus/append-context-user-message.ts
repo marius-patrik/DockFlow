@@ -7,10 +7,11 @@ import { requireDb } from '../procedure';
 
 export async function appendContextUserMessage(
   conversationId: number,
+  senderId: string,
   message: string,
   rendered: string,
   items: ContextItem[],
-): Promise<number> {
+): Promise<string> {
   const db = requireDb();
   const text = rendered ? `${message}\n\n${rendered}` : message;
   const row = await db.transaction(async (tx) => {
@@ -20,6 +21,7 @@ export async function appendContextUserMessage(
       .insert(agentMessages)
       .values({
         conversationId,
+        senderId,
         seq,
         role: 'user',
         parts: [

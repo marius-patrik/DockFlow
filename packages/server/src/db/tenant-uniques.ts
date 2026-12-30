@@ -122,8 +122,8 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   },
   {
     table: 'chat_messages',
-    name: 'chat_messages_conversation_client_idx',
-    columns: ['conversation_id', 'client_id'],
+    name: 'chat_messages_sender_client_idx',
+    columns: ['sender_id', 'client_id'],
     disposition: 'parent-scoped',
     reason: PARENT,
     partialWhere: 'client_id is not null',
@@ -223,13 +223,6 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   {
     table: 'video_bookmarks',
     name: 'video_bookmarks_uuid_id_idx',
-    columns: ['uuid_id'],
-    disposition: 'global-identity',
-    reason: GLOBAL,
-  },
-  {
-    table: 'chat_messages',
-    name: 'chat_messages_uuid_id_idx',
     columns: ['uuid_id'],
     disposition: 'global-identity',
     reason: GLOBAL,

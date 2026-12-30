@@ -133,7 +133,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     // The promote candidate is a non-unique index today, by design.
     derived.push('nodes_live_parent_lower_name_idx');
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
-    expect(UNIQUE_INVENTORY).toHaveLength(51);
+    expect(UNIQUE_INVENTORY).toHaveLength(50);
   });
 
   test('inventory columns and partial predicates match the schema', () => {
@@ -161,7 +161,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     }
     expect(Object.fromEntries([...counts].sort())).toEqual({
       'composite-pk': 5,
-      'global-identity': 14,
+      'global-identity': 13,
       'owner-pk': 7,
       'parent-scoped': 10,
       'promote-to-unique': 1,

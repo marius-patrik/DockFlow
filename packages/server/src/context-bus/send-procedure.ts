@@ -65,6 +65,7 @@ export const sendContextProcedure = protectedProcedure
       }
       const messageId = await appendContextUserMessage(
         conversationId,
+        user.id,
         input.message,
         rendered,
         items,
@@ -76,6 +77,7 @@ export const sendContextProcedure = protectedProcedure
     if (input.destination.kind === 'acp') {
       const messageId = await appendContextUserMessage(
         conversationId,
+        user.id,
         input.message,
         rendered,
         items,
@@ -103,6 +105,7 @@ export const sendContextProcedure = protectedProcedure
     // POST /api/agent (regenerate) so tokens render live.
     const messageId = await appendContextUserMessage(
       conversationId,
+      user.id,
       input.message,
       rendered,
       items,

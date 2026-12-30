@@ -365,12 +365,15 @@ try {
   await db.insert(agentMessages).values([
     {
       conversationId: conversation.id,
+      senderId: userId,
+      clientId: '01900000-0000-7000-8000-000000000001',
       seq: 1,
       role: 'user',
       parts: [{ type: 'text', text: 'one' }],
     },
     {
       conversationId: conversation.id,
+      senderId: userId,
       seq: 2,
       role: 'assistant',
       parts: [{ type: 'text', text: 'two' }],
@@ -381,6 +384,7 @@ try {
     const next = await allocateAgentSeq(tx, conversation.id);
     await tx.insert(agentMessages).values({
       conversationId: conversation.id,
+      senderId: userId,
       seq: next,
       role: 'user',
       parts: [{ type: 'text', text: 'three' }],
@@ -397,6 +401,35 @@ try {
     JSON.stringify(seqs) === '[1,2,3]',
     JSON.stringify(seqs),
   );
+  // Chat identity contract (§12): UUIDv7 PK + sender_id +
+  // UNIQUE(sender_id, client_id) idempotent send, live on Postgres.
+  const [seeded] = await db
+    .select({ id: agentMessages.id, senderId: agentMessages.senderId })
+    .from(agentMessages)
+    .where(eq(agentMessages.conversationId, conversation.id))
+    .orderBy(asc(agentMessages.seq))
+    .limit(1);
+  check(
+    'chat message id is UUIDv7 and sender is the owner',
+    seeded !== undefined &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(seeded.id) &&
+      seeded.senderId === userId,
+    JSON.stringify(seeded),
+  );
+  let duplicateRefused = false;
+  try {
+    await db.insert(agentMessages).values({
+      conversationId: conversation.id,
+      senderId: userId,
+      clientId: '01900000-0000-7000-8000-000000000001',
+      seq: 99,
+      role: 'user',
+      parts: [{ type: 'text', text: 'retry' }],
+    });
+  } catch {
+    duplicateRefused = true;
+  }
+  check('duplicate (sender_id, client_id) send is refused by Postgres', duplicateRefused);
   check(
     'history counts as read, new seq continues the counter',
     cursors.ensured.lastSeq === 2 && cursors.ensured.lastReadSeq === 2 && cursors.next === 3,
@@ -948,14 +981,16 @@ try {
              ${workspace.id}::uuid, 'plan-conv-' || g, 'chat',
              now() - (g || ' seconds')::interval
         from generate_series(1, 20000) g
-      returning id
+      returning id, user_id
     )
-    insert into chat_messages (conversation_id, seq, role, parts)
-    select id, s, 'user', '[{"type":"text","text":"plan"}]'::jsonb
+    insert into chat_messages (id, conversation_id, sender_id, seq, role, parts)
+    select md5(${suffix} || '-msg-' || id || '-' || s)::uuid, id, user_id, s, 'user',
+           '[{"type":"text","text":"plan"}]'::jsonb
       from convs cross join generate_series(1, 2) s`);
   await db.execute(sql`
-    insert into chat_messages (conversation_id, seq, role, parts)
-    select ${conversation.id}, 1000 + g, 'user', '[{"type":"text","text":"plan"}]'::jsonb
+    insert into chat_messages (id, conversation_id, sender_id, seq, role, parts)
+    select md5(${suffix} || '-hot-msg-' || g)::uuid, ${conversation.id}, ${userId},
+           1000 + g, 'user', '[{"type":"text","text":"plan"}]'::jsonb
       from generate_series(1, 2000) g`);
   await db.execute(sql`
     insert into search_chunks (user_id, workspace_id, entity_type, entity_id, chunk_index, title, body)
