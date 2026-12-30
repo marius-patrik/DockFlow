@@ -1,5 +1,12 @@
-import { colorToRgba01, paintBaseColor, rgba01ToHex } from './appearance';
-import { type EffectBounds, subpathsBounds } from './effects';
+import {
+  colorToRgba01,
+  paintBaseColor,
+  rgba01ToHex,
+} from './appearance';
+import {
+  type EffectBounds,
+  subpathsBounds,
+} from './effects';
 import {
   type Appearance,
   type BlendSpec,
@@ -23,7 +30,6 @@ import {
   translateMatrix,
 } from './path-ops';
 import { warpPoint } from './warp-effect';
-
 /**
  * Live containers (parity §14): Envelope Distort, Blend and Repeat.
  * Each is a group carrying a spec; children stay editable and
@@ -495,7 +501,9 @@ export function repeatTransforms(spec: RepeatSpec, bounds: EffectBounds): Matrix
     return matrices;
   }
   if (spec.mode === 'mirror') {
-    const rad = (spec.angle * Math.PI) / 180;
+    // Offset displaces the axis along its normal (angle + 90°); displacing
+    // along the axis direction would leave the reflection line unchanged.
+    const rad = ((spec.angle + 90) * Math.PI) / 180;
     const axisPoint = {
       x: centre.x + Math.cos(rad) * spec.mirrorOffset,
       y: centre.y + Math.sin(rad) * spec.mirrorOffset,
