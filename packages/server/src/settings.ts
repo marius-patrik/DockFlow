@@ -31,6 +31,7 @@ import { planExtensionActivation } from '@dockflow/client/lib/vscode-extension-h
 import { planWebviewPanel } from '@dockflow/client/lib/vscode-extension-webview';
 import { planExtensionSettingsSurface } from '@dockflow/client/lib/vscode-extension-settings';
 import { planBuiltinExtensionsSurface } from '@dockflow/client/lib/vscode-builtin-extensions';
+import { planExtensionStatusBarSurface } from '@dockflow/client/lib/vscode-extension-statusbar';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { TRPCError } from '@trpc/server';
@@ -258,36 +259,44 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code marketplace trust (parity §14, PLAN row 49): normalise
-   * raw marketplace listings, assess publisher verification /
-   * lookalikes / policy gates, select stable vs pre-release
-   * versions, plan channel switches, and build rating/downloads
-   * display rows. Pure computation; nothing is fetched or persisted.
+   * VS Code extension status bar items (parity §8/§14, PLAN row 49):
+   * normalise raw createStatusBarItem payloads, apply show/hide/
+   * update/dispose mutations, and lay out left/right groups by
+   * priority with named width-budget overflow. Pure computation;
+   * nothing is rendered or persisted.
    */
-  extensionsMarketplaceTrust: protectedProcedure
+  extensionsStatusBar: protectedProcedure
     .input(
       z.object({
-        listings: z.array(z.unknown()).max(500),
-        query: z
-          .object({
-            channel: z.enum(['stable', 'prerelease']).optional(),
-            verifiedOnly: z.boolean().optional(),
-            minRating: z.number().min(0).max(5).optional(),
-            sort: z.enum(['downloads', 'rating', 'trust', 'name']).optional(),
-            knownPublishers: z.array(z.string().max(200)).max(500).optional(),
-            blockedPublishers: z.array(z.string().max(200)).max(500).optional(),
-            requireVerifiedPublisher: z.boolean().optional(),
-          })
+        items: z.array(z.unknown()).max(500),
+        mutations: z
+          .array(
+            z.discriminatedUnion('type', [
+              z.object({
+                type: z.enum(['show', 'hide', 'dispose']),
+                key: z.string().max(300),
+              }),
+              z.object({
+                type: z.literal('setText'),
+                key: z.string().max(300),
+                text: z.string().max(500),
+              }),
+              z.object({
+                type: z.literal('setTooltip'),
+                key: z.string().max(300),
+                tooltip: z.string().max(2000).nullable(),
+              }),
+              z.object({
+                type: z.literal('setCommand'),
+                key: z.string().max(300),
+                command: z.unknown(),
+              }),
+            ]),
+          )
+          .max(1000)
           .optional(),
-        switchRequest: z
-          .object({
-            id: z.string().max(200),
-            installedVersion: z.string().max(100),
-            installedPrerelease: z.boolean(),
-            to: z.enum(['stable', 'prerelease']),
-          })
-          .optional(),
+        maxWidthChars: z.number().int().min(0).max(10000).optional(),
       }),
     )
-    .mutation(({ input }) => planMarketplaceTrustSurface(input)),
+    .mutation(({ input }) => planExtensionStatusBarSurface(input)),
 });
