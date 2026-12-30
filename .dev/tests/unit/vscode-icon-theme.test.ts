@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { resolveFileIconMapping } from '@/lib/icon-pack/resolve-file-icon-mapping';
+import { fontGlyphIcon } from '@/lib/vscode-format/font-glyph-icon';
+import { hidesExplorerArrows } from '@/lib/vscode-format/hides-explorer-arrows';
+import { iconThemeFontFaces } from '@/lib/vscode-format/icon-theme-font-faces';
 import { parseVsCodeIconTheme } from '@/lib/vscode-format/parse-vscode-icon-theme';
 import { serializeVsCodeFileIconTheme } from '@/lib/vscode-format/serialize-vscode-file-icon-theme';
 import { serializeVsCodeProductIconTheme } from '@/lib/vscode-format/serialize-vscode-product-icon-theme';
@@ -197,5 +200,41 @@ describe('VS Code icon theme documents (vscode-format-extended §1–§2)', () =
         Object.keys(extensions).sort(),
       );
     }
+  });
+  test('font glyphs render when the theme font file is selected (PLAN 29)', () => {
+    const fontUri = 'data:font/woff;base64,d09GRg==';
+    const theme = parseVsCodeIconTheme(fileTheme, 'fixture.json', [
+      ...assets,
+      { name: 'seti.woff', text: fontUri },
+    ]);
+    const glyph = theme.icons.find((icon) => icon.id === 'glyph');
+    expect(glyph?.svg).toContain('font-family="\'dockflow-vscode-seti\'"');
+    expect(glyph?.svg).toContain('&#xe001;');
+    expect(glyph?.svg).toContain('fill="#519aba"');
+    expect(theme.preserved.some((entry) => entry.includes('font glyph'))).toBe(false);
+    // The font is stored once in the preserved document and registers
+    // as a font face; re-import without the font file still renders.
+    const faces = iconThemeFontFaces({ file: theme.document });
+    expect(faces).toEqual([
+      { family: 'dockflow-vscode-seti', dataUri: fontUri, weight: 'normal', style: 'normal' },
+    ]);
+    const reimported = parseVsCodeIconTheme(theme.document, 'fixture.json', assets);
+    expect(reimported.icons.some((icon) => icon.id === 'glyph')).toBe(true);
+  });
+
+  test('glyph icon builder and hidesExplorerArrows are junk-tolerant', () => {
+    expect(fontGlyphIcon({ fontCharacter: '\\ea83', fontId: 'codicon' })).toContain('&#xea83;');
+    expect(fontGlyphIcon({ fontCharacter: 'ab', fontId: 'codicon' })).toBeNull();
+    expect(
+      fontGlyphIcon({ fontCharacter: 'x', fontId: 'f', fontColor: 'red;evil', fontSize: '150%' }),
+    ).toContain('fill="currentColor"');
+    expect(hidesExplorerArrows({ file: { hidesExplorerArrows: true } })).toBe(true);
+    expect(hidesExplorerArrows({ file: { hidesExplorerArrows: false } })).toBe(false);
+    expect(hidesExplorerArrows(null)).toBe(false);
+    expect(
+      iconThemeFontFaces({
+        file: { dockflow: { fontFaces: { x: 'data:text/html;base64,AA==' } } },
+      }),
+    ).toEqual([]);
   });
 });
