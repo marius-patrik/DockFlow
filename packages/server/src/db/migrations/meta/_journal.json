@@ -288,6 +288,13 @@
       "when": 1798608369755,
       "tag": "0042_browser-bookmarks-keyset-index",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798608469755,
+      "tag": "0043_clipboard-keyset-index",
+      "breakpoints": true
     }
   ]
 }

@@ -49,7 +49,15 @@ export const clipboardItems = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('clipboard_items_user_idx').on(table.userId, table.updatedAt),
+    // Trailing pinned/updated_at/id desc makes the pinned-first
+    // keyset page (§22) an index-ordered scan with the tie-break
+    // included, in the order the list already used.
+    index('clipboard_items_user_idx').on(
+      table.userId,
+      table.pinned.desc(),
+      table.updatedAt.desc(),
+      table.id.desc(),
+    ),
     uniqueIndex('clipboard_items_user_hash_unique').on(table.userId, table.hash),
     // Retention prune scans unpinned rows oldest-first, selecting id
     // only: partial + trailing id keeps it index-only (§6).

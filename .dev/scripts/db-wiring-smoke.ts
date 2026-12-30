@@ -78,6 +78,7 @@ import { enqueueWorkspaceErasure } from '../../packages/server/src/jobs/enqueue-
 import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-workspace-export';
 import { failJob } from '../../packages/server/src/jobs/fail-job';
 import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
+import { listClipboardItems } from '../../packages/server/src/list-clipboard-items';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
@@ -2390,6 +2391,103 @@ try {
     'browser bookmarks malformed cursor fails closed',
     malformedBookmarkCursor === 'Invalid pagination cursor',
     malformedBookmarkCursor,
+  );
+  // Clipboard page on (pinned, updated_at, id) desc: pinned rows
+  // first even when older, equal updated_at tie-breaks on id,
+  // the byte bound cuts a page before the row limit and the
+  // cursor resumes at the cut row.
+  const clipSeed: [boolean, number][] = [
+    [true, 8],
+    [true, 1],
+    [true, 1],
+    [false, 9],
+    [false, 6],
+    [false, 6],
+    [false, 5],
+  ];
+  const seededClips = await db
+    .insert(clipboardItems)
+    .values(
+      clipSeed.map(([pinned, hours], i) => ({
+        userId,
+        kind: 'text',
+        text: `keyset clip ${i} ${'x'.repeat(20)}`,
+        preview: `keyset clip ${i}`,
+        pinned,
+        hash: `keyset-clip-${suffix}-${i}`,
+        createdAt: new Date(keysetBase + hours * 3_600_000),
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await db.insert(clipboardItems).values({
+    userId: otherId,
+    kind: 'text',
+    text: 'other clip',
+    preview: 'other clip',
+    pinned: true,
+    hash: `keyset-clip-other-${suffix}`,
+    updatedAt: new Date(keysetBase + 10 * 3_600_000),
+  });
+  const expectedClips = [...seededClips]
+    .sort(
+      (a, b) =>
+        Number(b.pinned) - Number(a.pinned) ||
+        b.updatedAt.getTime() - a.updatedAt.getTime() ||
+        b.id - a.id,
+    )
+    .map((row) => row.id);
+  const walkedClips: number[] = [];
+  let clipCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await listClipboardItems(db, userId, { cursor: clipCursor, limit: 2 });
+    walkedClips.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    clipCursor = page.nextCursor;
+  }
+  check(
+    'clipboard keyset walk: every row once, pinned-first (pinned,updated_at,id) order',
+    JSON.stringify(walkedClips) === JSON.stringify(expectedClips),
+    walkedClips.join(','),
+  );
+  const exactClips = await listClipboardItems(db, userId, { limit: seededClips.length });
+  check(
+    'clipboard exact page size closes with null nextCursor',
+    exactClips.items.length === seededClips.length && exactClips.nextCursor === null,
+  );
+  // ~34-byte texts, 70-byte cap: two rows per page despite limit 500.
+  const byteWalked: number[] = [];
+  let byteCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await listClipboardItems(db, userId, {
+      cursor: byteCursor,
+      limit: 500,
+      maxBytes: 70,
+    });
+    byteWalked.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    byteCursor = page.nextCursor;
+  }
+  check(
+    'clipboard byte bound cuts pages and cursor resumes at the cut row',
+    JSON.stringify(byteWalked) === JSON.stringify(expectedClips),
+    byteWalked.join(','),
+  );
+  const searchedClips = await listClipboardItems(db, userId, { query: 'keyset clip 4' });
+  check(
+    'clipboard search narrows before paging',
+    searchedClips.items.length === 1 && searchedClips.nextCursor === null,
+  );
+  let malformedClipCursor = '';
+  try {
+    await listClipboardItems(db, userId, { cursor: 'not-a-cursor', limit: 2 });
+  } catch (error) {
+    malformedClipCursor = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'clipboard malformed cursor fails closed',
+    malformedClipCursor === 'Invalid pagination cursor',
+    malformedClipCursor,
   );
 } finally {
   await db

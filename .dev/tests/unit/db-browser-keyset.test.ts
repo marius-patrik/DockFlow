@@ -126,10 +126,9 @@ describe('browser keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.at(-1)).toMatchObject({
-      idx: 42,
-      tag: '0042_browser-bookmarks-keyset-index',
-    });
+    expect(
+      journal.entries.find((entry) => entry.tag === '0042_browser-bookmarks-keyset-index'),
+    ).toMatchObject({ idx: 42 });
   });
 
   test('router exposes cursor input and { items, nextCursor } shape', () => {
