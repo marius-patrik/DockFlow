@@ -6,7 +6,7 @@ No new dependencies, no profile special cases.
 ## Model
 
 `music_playlists` gains `details jsonb` (db:push on merge), junk-repaired
-by `normalizePlaylistDetails` in `packages/client/src/lib/music-playlist-depth.ts`:
+by `normalizePlaylistDetails` in `plugins/music/functions/music-playlist-depth.ts`:
 
 - `description`, `coverUrl` (http(s)/data:image only)
 - `folder` — nested path (`Rock/Slovak`), segments trimmed/capped
@@ -20,7 +20,7 @@ by `normalizePlaylistDetails` in `packages/client/src/lib/music-playlist-depth.t
 Old rows parse to defaults. Existing procedures keep working;
 `playlists` excludes trashed rows and sorts pinned first.
 
-## Engine (`packages/client/src/lib/music-playlist-depth.ts`, pure)
+## Engine (`plugins/music/functions/music-playlist-depth.ts`, pure)
 
 - `normalizePlaylistDetails`, `normalizeFolderPath`
 - `playlistFolderTree(playlists)` — nested folders with counts

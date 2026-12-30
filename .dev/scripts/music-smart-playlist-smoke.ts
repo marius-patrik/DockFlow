@@ -6,7 +6,7 @@ import {
   parseSmartPlaylistRules,
   SMART_PLAYLIST_TEMPLATES,
   type SmartTrackLike,
-} from '../../packages/client/src/lib/music-smart-playlist';
+} from '@dockflow/plugin-music/functions/music-smart-playlist';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

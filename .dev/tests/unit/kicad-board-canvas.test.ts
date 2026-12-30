@@ -12,7 +12,7 @@ import {
   screenToBoard,
   swapLayerPair,
   zoomAtPoint,
-} from '../../../packages/client/src/lib/kicad/board-canvas';
+} from '@dockflow/plugin-pcb/functions/board-canvas';
 
 const view = { x: 30, y: 40, scale: 6 };
 

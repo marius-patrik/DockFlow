@@ -140,7 +140,7 @@ describe('filterOpenEditors', () => {
   });
 });
 
-import { findMatchRanges } from '../../../packages/client/src/lib/workspace-search/find-match-ranges';
+import { findMatchRanges } from '@dockflow/lib/workspace-search/find-match-ranges';
 import { normalizeSearchEditorSpec } from '../../../packages/client/src/lib/workspace-search/normalize-search-editor-spec';
 import { parseRemoteSearchOutput } from '../../../packages/client/src/lib/workspace-search/parse-remote-search-output';
 import { parseRipgrepSearchOutput } from '../../../packages/client/src/lib/workspace-search/parse-ripgrep-search-output';

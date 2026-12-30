@@ -10,13 +10,13 @@ import {
   musicSocialProfiles,
   musicTracks,
 } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   buildActivityFeed,
   normalizeComment,
   type ShareKind,
   shareCardSvg,
-} from '@dockflow/client/lib/music-social';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-social';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import sharp from 'sharp';

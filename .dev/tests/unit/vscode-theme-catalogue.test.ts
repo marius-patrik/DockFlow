@@ -6,7 +6,7 @@ import {
   VSCODE_BUNDLED_THEMES,
   type VscodeThemeEntry,
   validateThemeCatalogue,
-} from '../../../packages/client/src/lib/vscode-theme-catalogue';
+} from '@dockflow/plugin-code/functions/vscode-theme-catalogue';
 
 describe('VS Code theme catalogue (PLAN 82)', () => {
   test('bundled catalogue is the six VS Code themes, Dark Modern default', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { VSCODE_COLOR_MAP } from '../../../packages/client/src/lib/vscode-color-map';
+import { VSCODE_COLOR_MAP } from '@dockflow/lib/vscode-color-map';
 import {
   auditLightModernSurfaces,
   auditWorkbenchGeometry,
@@ -10,7 +10,7 @@ import {
   relativeLuminance,
   type ScreenshotFrame,
   sampleFrameColors,
-} from '../../../packages/client/src/lib/vscode-light-modern-suite';
+} from '@dockflow/plugin-code/functions/vscode-light-modern-suite';
 
 const varsFor = (values: Record<string, string>): Record<string, string> =>
   Object.fromEntries(

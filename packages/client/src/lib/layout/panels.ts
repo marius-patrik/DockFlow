@@ -2,13 +2,16 @@
  * Panel operations: close/pin/float/split/open panel, editor/document/search opens. Split from layout.ts.
  */
 
-import { DOCUMENT_FILE_COMPONENT, documentPanelId } from '@/lib/document';
-import { type EditorGroupFocusTarget, editorGroupFocusIndex } from '@/lib/editor-group-focus';
+import {
+  type EditorGroupFocusTarget,
+  editorGroupFocusIndex,
+} from '@dockflow/plugin-code/functions/editor-group-focus';
 import {
   distributePanels,
   type EditorGroupLayoutId,
   editorGroupLayoutPreset,
-} from '@/lib/editor-group-layout';
+} from '@dockflow/plugin-code/functions/editor-group-layout';
+import { DOCUMENT_FILE_COMPONENT, documentPanelId } from '@/lib/document';
 import {
   EDITOR_FILE_COMPONENT,
   EDITOR_FILE_TAB,

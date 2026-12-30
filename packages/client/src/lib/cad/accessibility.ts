@@ -11,10 +11,17 @@
  * music-accessibility (one implementation app-wide).
  */
 
+import {
+  contrastRatio,
+  hexToRgb,
+  reducedMotionDecision,
+} from '@dockflow/plugin-music/functions/music-accessibility';
 import type { CadAccessibilityState, CadDesign } from '../cad-types';
-import { contrastRatio, hexToRgb, reducedMotionDecision } from '../music-accessibility';
 
-export { nextListIndex, typeaheadIndex } from '../music-accessibility';
+export {
+  nextListIndex,
+  typeaheadIndex,
+} from '@dockflow/plugin-music/functions/music-accessibility';
 
 export type CadLocale = 'en' | 'cs' | 'sk';
 

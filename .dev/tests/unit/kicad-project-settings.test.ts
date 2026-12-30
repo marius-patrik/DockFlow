@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultNetClass } from '../../../packages/client/src/lib/kicad/board-setup';
+import { defaultNetClass } from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   defaultProject,
   parseProject,
   serializeProject,
-} from '../../../packages/client/src/lib/kicad/project';
+} from '@dockflow/plugin-pcb/functions/project';
 import {
   addFieldTemplate,
   libraryTablesView,
@@ -18,8 +18,8 @@ import {
   upsertNetClass,
   validateProjectSettings,
   writeProjectSettings,
-} from '../../../packages/client/src/lib/kicad/project-settings';
-import { readProjectSimulationSetups } from '../../../packages/client/src/lib/kicad/read-project-simulation-setups';
+} from '@dockflow/plugin-pcb/functions/project-settings';
+import { readProjectSimulationSetups } from '@dockflow/plugin-pcb/functions/read-project-simulation-setups';
 
 describe('kicad project settings (slice 39)', () => {
   test('defaults round-trip through .kicad_pro text', () => {

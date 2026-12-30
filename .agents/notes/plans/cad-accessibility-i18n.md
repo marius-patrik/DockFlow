@@ -33,7 +33,7 @@ and caps alt text, drops non-string record values.
 
 No DOM; panel, server procedures and tests share it. Contrast maths,
 colour-blind palettes and the roving-list keyboard model are reused
-from `packages/client/src/lib/music-accessibility.ts` (one implementation app-wide).
+from `plugins/music/functions/music-accessibility.ts` (one implementation app-wide).
 
 - State descriptors: every modelling state (fully/under-constrained,
   redundant, conflicting, error, warning, suppressed, hidden, driven)

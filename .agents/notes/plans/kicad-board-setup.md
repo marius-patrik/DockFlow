@@ -17,7 +17,7 @@ Existing fields gain panel editors: `layerTypes`, `userLayerNames`,
 epsilonR/lossTangent), `copperFinish`, `maskColour`, `silkColour`,
 `origin`, `auxOrigin`, `gridOrigin`.
 
-## Engine `packages/client/src/lib/kicad/board-appearance.ts` (pure)
+## Engine `plugins/pcb/functions/board-appearance.ts` (pure)
 
 - `BOARD_THEMES` catalogue (KiCad default, dark, light, high-contrast,
   colourblind-safe) + `exportBoardTheme` / `parseBoardTheme` JSON

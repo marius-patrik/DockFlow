@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { editorGroupFocusIndex } from '@dockflow/plugin-code/functions/editor-group-focus';
+import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { parse as parseYaml } from 'yaml';
-import { editorGroupFocusIndex } from '@/lib/editor-group-focus';
-import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
 const ORDINALS = ['Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
 

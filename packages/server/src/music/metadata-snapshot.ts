@@ -1,7 +1,7 @@
 import {
   type MetadataFieldMap,
   normalizeExtendedMetadata,
-} from '@dockflow/client/lib/music-metadata-depth/index';
+} from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import type { probeAudio } from './probe-audio';
 
 type ProbeResult = NonNullable<Awaited<ReturnType<typeof probeAudio>>>;

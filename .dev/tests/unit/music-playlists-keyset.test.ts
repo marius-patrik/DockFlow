@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { fetchAllMusicPlaylistPages } from '../../../packages/client/src/lib/fetch-all-music-playlist-pages';
-import { normalizePlaylistDetails } from '../../../packages/client/src/lib/music-playlist-depth';
+import { fetchAllMusicPlaylistPages } from '@dockflow/plugin-music/functions/fetch-all-music-playlist-pages';
+import { normalizePlaylistDetails } from '@dockflow/plugin-music/functions/music-playlist-depth';
 import { decodeKeysetCursor } from '../../../packages/server/src/decode-keyset-cursor';
 import { musicPlaylistsKeysetPage } from '../../../packages/server/src/music-playlists-keyset-page';
 

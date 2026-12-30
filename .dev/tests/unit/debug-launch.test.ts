@@ -4,7 +4,7 @@ import {
   parseLaunchFile,
   resolveLaunch,
   substituteLaunchVariables,
-} from '../../../packages/client/src/lib/debug-launch';
+} from '@dockflow/plugin-code/functions/debug-launch';
 
 const launchJson = {
   version: '0.2.0',

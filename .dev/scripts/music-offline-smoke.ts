@@ -15,7 +15,7 @@ import {
   planEviction,
   portableExportPaths,
   summarizeCachedDownloads,
-} from '../../packages/client/src/lib/music-offline';
+} from '@dockflow/plugin-music/functions/music-offline';
 import {
   musicOfflineProcedures,
   transcodeCacheFile,

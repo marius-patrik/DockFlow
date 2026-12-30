@@ -6,7 +6,7 @@ Scope: the Accessibility & input section of `.agents/notes/requirements/music.md
 (9 boxes). No new dependencies; no profile special cases — every
 surface below is general customisation/data usable by all profiles.
 
-## Pure engine — `packages/client/src/lib/music-accessibility.ts`
+## Pure engine — `plugins/music/functions/music-accessibility.ts`
 
 - `MusicAccessibilityPrefs` + `parseAccessibilityPrefs(raw)`:
   junk-tolerant localStorage prefs (`dockflow.music.accessibility`):

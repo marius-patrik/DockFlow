@@ -6,7 +6,7 @@ import {
   queueSummary,
   queueTiming,
   returnToContextIndex,
-} from '@dockflow/client/lib/music-queue-depth';
+} from '@dockflow/plugin-music/functions/music-queue-depth';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

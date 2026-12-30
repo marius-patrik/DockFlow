@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { currentPrompt, resolvePrompt } from '../../../packages/client/src/lib/prompt/prompt-store';
-import { promptText } from '../../../packages/client/src/lib/prompt/prompt-text';
+import { currentPrompt, resolvePrompt } from '@dockflow/lib/prompt/prompt-store';
+import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { tsStructure } from '../../scripts/ts-structure';
 
 describe('shared prompt dialog queue', () => {

@@ -4,7 +4,7 @@ import {
   emptyBoard,
   parseBoard,
   serializeBoard,
-} from '../../../packages/client/src/lib/kicad/board';
+} from '@dockflow/plugin-pcb/functions/board';
 import {
   copyZoneSettings,
   createZone,
@@ -21,7 +21,7 @@ import {
   type ZoneClipper,
   zoneDrc,
   zoneManager,
-} from '../../../packages/client/src/lib/kicad/zones';
+} from '@dockflow/plugin-pcb/functions/zones';
 
 const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';
 const clipperModule = (await import(clipperSpecifier)) as {

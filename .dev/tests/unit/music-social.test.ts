@@ -12,7 +12,7 @@ import {
   shareCardSvg,
   topArtists,
   wrapCardText,
-} from '../../../packages/client/src/lib/music-social';
+} from '@dockflow/plugin-music/functions/music-social';
 
 const TOKEN = 'AbCdEfGhIjKlMnOpQrStUv';
 

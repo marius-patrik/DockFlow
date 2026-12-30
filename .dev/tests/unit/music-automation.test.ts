@@ -4,7 +4,7 @@ import {
   parseSmartPlaylistRequest,
   summariseNowPlaying,
   validateWebhookUrl,
-} from '../../../packages/client/src/lib/music-automation';
+} from '@dockflow/plugin-music/functions/music-automation';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 
 describe('parseSmartPlaylistRequest', () => {

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { parseYaml } from '@/lib/parse-yaml';
-import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
-import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
   associatedLanguage,
   parseFileAssociations,
-} from '@/lib/workbench-options/match-file-associations';
-import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
+} from '@dockflow/lib/workbench-options/match-file-associations';
+import { resolveFilesEncoding } from '@dockflow/lib/workbench-options/resolve-files-encoding';
+import { parseYaml } from '@/lib/parse-yaml';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
 import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';

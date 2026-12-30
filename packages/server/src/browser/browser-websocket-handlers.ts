@@ -1,5 +1,5 @@
-import { isBlockedHostname } from '@dockflow/client/lib/browser-blocklist';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { isBlockedHostname } from '@dockflow/plugin-browser/functions/browser-blocklist';
 import { assertUpstreamAllowed } from './assert-upstream-allowed';
 import type { BrowserSocketData } from './browser-socket-data';
 import { wisp } from './wisp-server';

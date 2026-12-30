@@ -9,7 +9,7 @@ import {
   preloadDecision,
   scanProgress,
   searchMusicIndex,
-} from '../../../packages/client/src/lib/music-performance';
+} from '@dockflow/plugin-music/functions/music-performance';
 import { scrollTopForIndex } from '../../../packages/client/src/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '../../../packages/client/src/lib/perf/virtual-window';
 

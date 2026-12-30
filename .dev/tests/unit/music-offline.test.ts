@@ -11,7 +11,7 @@ import {
   portableExportPaths,
   sanitizePathSegment,
   summarizeCachedDownloads,
-} from '../../../packages/client/src/lib/music-offline';
+} from '@dockflow/plugin-music/functions/music-offline';
 
 const tracks = [
   {

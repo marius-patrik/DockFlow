@@ -19,7 +19,7 @@ import {
   wheelView,
   zoomAtPoint,
   zoomPercent,
-} from '@dockflow/client/lib/kicad/schematic-canvas';
+} from '@dockflow/plugin-pcb/functions/schematic-canvas';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

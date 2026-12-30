@@ -12,7 +12,7 @@ import {
   serializeLyricsLrc,
   shareLyricSnippet,
   sidecarLyricsName,
-} from '../../../packages/client/src/lib/music-lyrics-depth';
+} from '@dockflow/plugin-music/functions/music-lyrics-depth';
 
 const ENHANCED = [
   '[ti:Test Song]',

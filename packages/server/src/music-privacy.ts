@@ -27,6 +27,7 @@ import {
   musicStations,
   musicTracks,
 } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   buildMusicDataExport,
   MUSIC_RATE_LIMITS,
@@ -35,8 +36,7 @@ import {
   REMOTE_SOURCE_LICENCES,
   TokenBucket,
   validateMusicUpload,
-} from '@dockflow/client/lib/music-privacy';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-privacy';
 import { TRPCError } from '@trpc/server';
 import { eq, inArray, ne } from 'drizzle-orm';
 import { z } from 'zod';

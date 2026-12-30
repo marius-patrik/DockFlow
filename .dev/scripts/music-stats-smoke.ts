@@ -5,7 +5,7 @@ import {
   type MusicHistoryEntryLike,
   type MusicStatsTrackLike,
   musicListeningStats,
-} from '../../packages/client/src/lib/music-stats';
+} from '@dockflow/plugin-music/functions/music-stats';
 
 const now = new Date('2026-12-27T20:00:00').getTime();
 const at = (daysAgo: number, hour: number) => {

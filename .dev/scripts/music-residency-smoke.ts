@@ -8,7 +8,7 @@ import {
   normalizeManifest,
   residencyUsage,
   resolvePlaybackLocation,
-} from '../../packages/client/src/lib/music-residency';
+} from '@dockflow/plugin-music/functions/music-residency';
 import { musicResidencyProcedures } from '../../packages/server/src/music-residency';
 
 let failures = 0;

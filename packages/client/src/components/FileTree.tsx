@@ -1,3 +1,4 @@
+import { isMusicAudioPath } from '@dockflow/plugin-music/functions/music-shell';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
@@ -51,7 +52,6 @@ import { toggleFileFavourite } from '@/lib/file-tree/toggle-file-favourite';
 import { toggleFileSelection } from '@/lib/file-tree/toggle-file-selection';
 import { validateFileEntryName } from '@/lib/file-tree/validate-file-entry-name';
 import { isBinaryFileName } from '@/lib/is-binary-file-name';
-import { isMusicAudioPath } from '@/lib/music-shell';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { confirmDestructiveEnabled, updateSettingsValues, useSetting } from '@/lib/settings';
 import { suggestFileName, suggestFolderName } from '@/lib/smart-defaults/suggest-file-name';

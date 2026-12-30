@@ -6,7 +6,7 @@ import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/schematic';
 import {
   addBusEntry,
   addWire,
@@ -25,7 +25,7 @@ import {
   snapEndpoint,
   toggleJunction,
   toggleNoConnect,
-} from '../../../packages/client/src/lib/kicad/schematic-wiring';
+} from '@dockflow/plugin-pcb/functions/schematic-wiring';
 
 function base(): Schematic {
   const schematic = emptySchematic();

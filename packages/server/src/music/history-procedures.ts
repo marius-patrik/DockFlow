@@ -3,7 +3,7 @@ import {
   exportMusicHistory,
   filterMusicHistory,
   MUSIC_STATS_PERIODS,
-} from '@dockflow/client/lib/music-stats';
+} from '@dockflow/plugin-music/functions/music-stats';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';

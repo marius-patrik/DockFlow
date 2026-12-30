@@ -6,7 +6,7 @@ import {
   musicShares,
   musicSocialProfiles,
 } from '@dockflow/client/db/schema';
-import { parseSocialPrivacy, topArtists } from '@dockflow/client/lib/music-social';
+import { parseSocialPrivacy, topArtists } from '@dockflow/plugin-music/functions/music-social';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, or } from 'drizzle-orm';
 import { z } from 'zod';

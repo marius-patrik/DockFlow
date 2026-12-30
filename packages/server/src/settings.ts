@@ -1,17 +1,17 @@
 import { workspaceMembers } from '@dockflow/client/db/workspace-schema';
-import {
-  launchPickerEntries,
-  parseLaunchFile,
-  resolveLaunch,
-} from '@dockflow/client/lib/debug-launch';
 import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
 import {
   clearIgnoredExtensionUpdate,
   ignoreExtensionUpdate,
   planExtensionUpdates,
 } from '@dockflow/client/lib/vscode-extension-updates';
-import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
+import {
+  launchPickerEntries,
+  parseLaunchFile,
+  resolveLaunch,
+} from '@dockflow/plugin-code/functions/debug-launch';
+import { auditLightModernSurfaces } from '@dockflow/plugin-code/functions/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';

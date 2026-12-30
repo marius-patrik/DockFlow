@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { type Board, emptyBoard } from '../../../packages/client/src/lib/kicad/board';
-import { boardWithRefilledZones } from '../../../packages/client/src/lib/kicad/board-with-refilled-zones';
-import { refillZonesForHook } from '../../../packages/client/src/lib/kicad/refill-zones-for-hook';
-import { shouldRefillZones } from '../../../packages/client/src/lib/kicad/should-refill-zones';
-import { createZone } from '../../../packages/client/src/lib/kicad/zones';
+import { type Board, emptyBoard } from '@dockflow/plugin-pcb/functions/board';
+import { boardWithRefilledZones } from '@dockflow/plugin-pcb/functions/board-with-refilled-zones';
+import { refillZonesForHook } from '@dockflow/plugin-pcb/functions/refill-zones-for-hook';
+import { shouldRefillZones } from '@dockflow/plugin-pcb/functions/should-refill-zones';
+import { createZone } from '@dockflow/plugin-pcb/functions/zones';
 
 const filled = [
   {

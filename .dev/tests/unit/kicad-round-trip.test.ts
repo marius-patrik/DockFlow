@@ -8,7 +8,7 @@ import {
   semanticDiff,
   svgStructureDiff,
   upgradeReport,
-} from '../../../packages/client/src/lib/kicad/round-trip';
+} from '@dockflow/plugin-pcb/functions/round-trip';
 
 describe('kicad round-trip fidelity (§14)', () => {
   test('detects every file kind, version and KiCad major', () => {

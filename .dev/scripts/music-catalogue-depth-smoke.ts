@@ -11,7 +11,7 @@ import {
   parseMusicBrainzRelease,
   parseWishlist,
   wishlistStatus,
-} from '../../packages/client/src/lib/music-catalogue-depth';
+} from '@dockflow/plugin-music/functions/music-catalogue-depth';
 import { musicCatalogueDepthProcedures } from '../../packages/server/src/music-catalogue-depth';
 
 let failures = 0;

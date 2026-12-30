@@ -1,7 +1,7 @@
 import {
   buildRadioQueue,
   planStreamRecording,
-} from '../../packages/client/src/lib/music-radio-depth';
+} from '@dockflow/plugin-music/functions/music-radio-depth';
 import { musicRadioDepthProcedures } from '../../packages/server/src/music-radio-depth';
 
 const picks = buildRadioQueue(

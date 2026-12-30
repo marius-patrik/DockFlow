@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   checkArchiveEntries,
   safeArchivePath,
-} from '../../../packages/client/src/lib/kicad/project-archive';
+} from '@dockflow/plugin-pcb/functions/project-archive';
 import {
   addRecentProject,
   BUILTIN_TEMPLATES,
@@ -16,7 +16,7 @@ import {
   templateById,
   templatesByCategory,
   toggleRecentPin,
-} from '../../../packages/client/src/lib/kicad/project-templates';
+} from '@dockflow/plugin-pcb/functions/project-templates';
 
 describe('kicad project templates', () => {
   test('built-in gallery covers shield, HAT, Eurocard and fab categories', () => {

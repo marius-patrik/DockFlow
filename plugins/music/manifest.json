@@ -1,0 +1,9 @@
+{
+  "id": "music",
+  "title": "Music",
+  "version": "0.1.6241",
+  "clientEntry": "components/client-entry.ts",
+  "serverEntry": "functions/server-entry.ts",
+  "inject": [],
+  "permissions": ["db:music_tracks", "db:music_playlists", "fs:workspace", "net", "shell"]
+}

@@ -7,8 +7,8 @@ import {
   MIX_MOODS,
   type MixOptions,
   tasteProfile,
-} from '@dockflow/client/lib/music-dynamic-mixes';
-import { normalizePlaylistDetails } from '@dockflow/client/lib/music-playlist-depth';
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
+import { normalizePlaylistDetails } from '@dockflow/plugin-music/functions/music-playlist-depth';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';

@@ -9,7 +9,7 @@
 import {
   matchPlaylistEntries,
   parsePlaylistFile,
-} from '../../packages/client/src/lib/music-playlist-io';
+} from '@dockflow/plugin-music/functions/music-playlist-io';
 import {
   dedupeTrackIds,
   exportPlaylistPls,
@@ -18,7 +18,7 @@ import {
   mergeTrackIds,
   playlistStats,
   sortPlaylistTracks,
-} from '../../packages/client/src/lib/music-playlist-tools';
+} from '@dockflow/plugin-music/functions/music-playlist-tools';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

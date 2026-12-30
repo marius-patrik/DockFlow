@@ -3,7 +3,7 @@ import {
   locationsForTrack,
   resolvePlaybackLocation,
   withClientStateRef,
-} from '../../../packages/client/src/lib/music-residency';
+} from '@dockflow/plugin-music/functions/music-residency';
 import {
   clientSourceCapability,
   clientStorageEstimate,
@@ -19,7 +19,7 @@ import {
   resolveServerQuotaBytes,
   serverQuotaPlan,
   sourceAdapterPlan,
-} from '../../../packages/client/src/lib/music-residency-depth';
+} from '@dockflow/plugin-music/functions/music-residency-depth';
 
 describe('client source capability', () => {
   test('file system access with indexeddb persists and rescans', () => {

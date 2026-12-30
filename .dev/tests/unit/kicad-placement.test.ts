@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, instantiateFootprint } from '../../../packages/client/src/lib/kicad/board';
+import { emptyBoard, instantiateFootprint } from '@dockflow/plugin-pcb/functions/board';
 import {
   alignFootprints,
   arrangeCircle,
@@ -13,7 +13,7 @@ import {
   nextReference,
   setFootprintPosition,
   setFootprintsLocked,
-} from '../../../packages/client/src/lib/kicad/placement';
+} from '@dockflow/plugin-pcb/functions/placement';
 
 function boardWith(refs: Array<[string, number, number]>) {
   const board = emptyBoard();
