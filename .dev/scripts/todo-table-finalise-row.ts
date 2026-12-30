@@ -10,6 +10,11 @@ export function finaliseRow(
   sectionHint: PlanSection,
 ): MergedTodoRow {
   // Approval/backlog marker rows are never active work.
-  if (todoRowNeedsMaintainerApproval(cells) || todoRowIsBacklog(cells)) cells[2] = 'no';
+  if (
+    todoRowNeedsMaintainerApproval(cells) ||
+    todoRowNotAgentClosable(cells) ||
+    todoRowIsBacklog(cells)
+  )
+    cells[2] = 'no';
   return { first, section: todoSectionForRow(cells, sectionHint), cells };
 }

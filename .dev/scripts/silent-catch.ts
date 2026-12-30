@@ -40,7 +40,7 @@ export function isGated(rawFile: string): boolean {
   return GATED_SCOPES.some((scope) => file === scope || file.startsWith(scope));
 }
 
-interface Token {
+export interface Token {
   value: string;
   line: number; // 1-based
   start: number;
@@ -240,7 +240,7 @@ function bracketMatches(tokens: Token[]): Map<number, number> {
   return matches;
 }
 
-const SURFACING_NAME = /^(report|log|capture|warn|error|notify|toast)/i;
+export const SURFACING_NAME = /^(report|log|capture|warn|error|notify|toast)/i;
 
 /** True when the token range surfaces the failure: throw or a log call. */
 function surfaces(tokens: Token[], from: number, to: number): boolean {

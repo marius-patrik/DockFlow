@@ -6,6 +6,7 @@ export function zoneOf(file: string): Zone {
     return 'client';
   if (rel.startsWith('packages/server/src/')) return 'server';
   if (rel.startsWith('packages/lib/src/')) return 'core';
+  if (/^plugins\/[^/]+\//.test(rel)) return 'plugin';
   const match = rel.match(/^packages\/client\/src\/(components|panels|store|hooks|i18n|db|lib)\//);
   if (!match) return 'other';
   if (match[1] === 'db') return 'db';

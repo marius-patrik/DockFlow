@@ -4,6 +4,7 @@ import { todoFileForRow } from './todo-file-for-row';
 import { todoItemKey } from './todo-item-key';
 import { todoRowIsBacklog } from './todo-row-is-backlog';
 import { todoRowNeedsMaintainerApproval } from './todo-row-needs-maintainer-approval';
+import { todoRowNotAgentClosable } from './todo-row-not-agent-closable';
 import { todoSectionForRow } from './todo-section-for-row';
 import {
   PLAN_OPEN_BOX_CAP,
@@ -236,11 +237,13 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
           findings.push({
             // Approval-marker rows awaiting the owner live in DECISIONS,
             // never TODO/BACKLOG (2026-12-28 16:58 CET).
-            rule: todoRowNeedsMaintainerApproval(normalized)
-              ? 'todo-approval-not-in-decisions'
-              : todoRowIsBacklog(normalized)
-                ? 'todo-backlog-not-in-backlog'
-                : 'todo-wrong-file',
+            rule: todoRowNotAgentClosable(normalized)
+              ? 'todo-gated-not-in-decisions'
+              : todoRowNeedsMaintainerApproval(normalized)
+                ? 'todo-approval-not-in-decisions'
+                : todoRowIsBacklog(normalized)
+                  ? 'todo-backlog-not-in-backlog'
+                  : 'todo-wrong-file',
             path: filePath,
             line,
             detail: `row ${num} (${normalized[1]}) belongs in PLAN ## ${homeSection} per the section rule`,

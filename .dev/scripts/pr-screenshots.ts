@@ -96,7 +96,7 @@ export const COMMENT_MARKER = '<!-- dockflow-pr-screenshots -->';
  * docs map to nothing — except this mechanism's own files, which map
  * to shell so the PR that changes screenshot capture proves itself.
  */
-const RULES: { prefix: string; surfaces: string[] }[] = [
+export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: '.github/workflows/pr-screenshots.yml', surfaces: ['shell'] },
   { prefix: '.dev/scripts/pr-screenshots.ts', surfaces: ['shell'] },
   { prefix: 'plugins/appearance/', surfaces: ['appearance'] },
@@ -165,6 +165,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'plugins/image/', surfaces: ['image'] },
   { prefix: 'plugins/cad/', surfaces: ['cad'] },
   { prefix: 'plugins/browser/', surfaces: ['browser'] },
+  { prefix: 'plugins/music/', surfaces: ['music'] },
   { prefix: 'plugins/slide/', surfaces: ['slide'] },
   { prefix: 'plugins/remote/', surfaces: ['remote'] },
   { prefix: 'plugins/explorer/', surfaces: ['explorer'] },
@@ -200,7 +201,7 @@ export interface ScreenshotPlan {
   keepTour: boolean;
 }
 
-const TOUR_FILES = [
+export const TOUR_FILES = [
   'packages/client/src/components/CoachMarks.tsx',
   'packages/client/src/lib/coach-marks/',
 ];

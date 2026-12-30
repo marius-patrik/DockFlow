@@ -118,8 +118,8 @@ describe('mutation testing adapter (ADR-0038)', () => {
     // them (primitives directly, solveSketch directly and via the
     // server planegcs wrapper). Dropping it would leave every CAD
     // mutant surviving untested while the score still reports.
-    expect(mutationConfig().mutate).toContain('packages/client/src/lib/cad/solve-sketch.ts');
-    expect(mutationConfig().mutate).toContain('packages/client/src/lib/cad/planegcs-primitives.ts');
+    expect(mutationConfig().mutate).toContain('plugins/cad/functions/solve-sketch.ts');
+    expect(mutationConfig().mutate).toContain('plugins/cad/functions/planegcs-primitives.ts');
     expect(MUTATION_TEST_FILES).toContain('./.dev/tests/unit/planegcs-primitives.test.ts');
     const cadImports = (
       await Bun.file(new URL('.dev/tests/unit/planegcs-primitives.test.ts', root)).text()
@@ -127,10 +127,10 @@ describe('mutation testing adapter (ADR-0038)', () => {
       .split('\n')
       .filter((line) => line.startsWith('import '));
     expect(cadImports).toContain(
-      "import { planegcsPrimitives } from '../../../packages/client/src/lib/cad/planegcs-primitives';",
+      "import { planegcsPrimitives } from '@dockflow/plugin-cad/functions/planegcs-primitives';",
     );
     expect(cadImports).toContain(
-      "import { measureDimension, solveSketch } from '../../../packages/client/src/lib/cad/solve-sketch';",
+      "import { measureDimension, solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';",
     );
   });
 });
