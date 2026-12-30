@@ -59,6 +59,18 @@ export const GATED_SCOPES: string[] = [
   'packages/client/src/lib/clipboard/',
   'packages/client/src/lib/document/',
   'packages/client/src/lib/palette/',
+  'packages/client/src/lib/backup/',
+  'packages/client/src/lib/browser-permissions/',
+  'packages/client/src/lib/coach-marks/',
+  'packages/client/src/lib/deep-links/',
+  'packages/client/src/lib/file-tree/',
+  'packages/client/src/lib/os-notifications/',
+  'packages/client/src/lib/panel-states/',
+  'packages/client/src/lib/save-queue/',
+  'packages/client/src/lib/switcher/',
+  'packages/client/src/lib/sync-conflict/',
+  'packages/client/src/lib/tasks/',
+  'packages/client/src/lib/workspace-search/',
 ];
 
 const EXCLUDED = [

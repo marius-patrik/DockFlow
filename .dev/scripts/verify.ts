@@ -253,6 +253,12 @@ if (inSection('static'))
 // silent-catch.ts GATED_SCOPES. Bare scanner run measures the remainder.
 if (inSection('static'))
   await run('silent-catch gate', ['bun', '.dev/scripts/silent-catch.ts', '--gate']);
+// Highlight-surfaces gate (PLAN row 39): migrated scopes paint
+// selected/active only through data-highlight-active; each tranche
+// adds its scope in highlight-surfaces.ts GATED_SCOPES. Bare scanner
+// run measures the remainder.
+if (inSection('static'))
+  await run('highlight-surfaces gate', ['bun', '.dev/scripts/highlight-surfaces.ts', '--gate']);
 // Checklist duplicates: one item per title in every requirements
 // checklist; duplicate copies inflate parity counts and hide or
 // overclaim remaining work. Zero duplicates, dependency-free.

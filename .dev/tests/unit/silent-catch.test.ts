@@ -79,6 +79,10 @@ describe('silent-catch scanner (row 41)', () => {
   test('gated scopes match by path prefix', () => {
     expect(isGated('packages/client/src/lib/clipboard/sync-clipboard-add.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/document/links.ts')).toBe(true);
+    expect(isGated('packages/client/src/lib/switcher/load-recent-entities.ts')).toBe(true);
+    expect(isGated('packages/client/src/lib/save-queue/create-revisioned-save-queue.ts')).toBe(
+      true,
+    );
     expect(isGated('packages/server/src/index.ts')).toBe(false);
   });
 });
