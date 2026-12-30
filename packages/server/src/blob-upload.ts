@@ -17,6 +17,8 @@ import {
   blobGcCandidates,
   sha256Hex,
 } from './blob-store';
+import { type DerivativeKind, derivativeKindsForUpload } from './jobs/derivative-plan';
+import { enqueueMediaDerivative } from './jobs/enqueue-media-derivative';
 import type { requireDb } from './procedure';
 
 /**
@@ -25,7 +27,11 @@ import type { requireDb } from './procedure';
  * Upload: membership check → quota check → bytes to the store
  * (content-addressed, deduped) → one transaction inserting the
  * catalogue row (dedup on conflict), the next `file_versions` row for
- * the node, and the audit/outbox event. A per-sha advisory lock
+ * the node, the audit/outbox event, and the derivative jobs the
+ * upload plan calls for (thumbnail/waveform/proxy, §9) — so a
+ * derivative is queued exactly when the version it describes
+ * commits, and a rolled-back upload queues nothing. A per-sha
+ * advisory lock
  * serializes upload against GC so a blob being re-referenced can
  * never be collected underneath the upload.
  *
@@ -61,6 +67,8 @@ interface BlobUploadInput {
   expectedSha256?: string | undefined;
   /** Logical quota for the workspace; null/omitted = counted, not enforced. */
   quotaBytes?: number | null | undefined;
+  /** Correlates the audit row and queued derivative jobs to the request. */
+  requestId?: string | null | undefined;
 }
 
 interface BlobUploadResult {
@@ -70,6 +78,8 @@ interface BlobUploadResult {
   deduped: boolean;
   nodeId: string;
   versionNo: number;
+  /** Derivative jobs queued in the upload transaction (empty for non-media). */
+  derivativeJobs: { kind: DerivativeKind; jobId: number; deduped: boolean }[];
 }
 
 async function lockBlobSha(tx: { execute: Db['execute'] }, sha256: string): Promise<void> {
@@ -104,9 +114,10 @@ export async function uploadBlob(
     throw new BlobUploadError('FORBIDDEN', 'Workspace membership required to upload blobs');
   }
 
+  let existingNodeName: string | null = null;
   if (input.nodeId) {
     const [node] = await db
-      .select({ id: nodes.id, ownerId: nodes.ownerId })
+      .select({ id: nodes.id, ownerId: nodes.ownerId, name: nodes.name })
       .from(nodes)
       .where(eq(nodes.id, input.nodeId))
       .limit(1);
@@ -114,6 +125,7 @@ export async function uploadBlob(
     if (node.ownerId !== input.userId) {
       throw new BlobUploadError('FORBIDDEN', 'Node belongs to another account');
     }
+    existingNodeName = node.name;
   }
 
   const [usage] = await db
@@ -181,6 +193,21 @@ export async function uploadBlob(
       blobSha: sha256,
       createdBy: input.userId,
     });
+    const derivativeJobs: BlobUploadResult['derivativeJobs'] = [];
+    for (const kind of derivativeKindsForUpload({
+      contentType: input.contentType,
+      name: input.name ?? existingNodeName,
+    })) {
+      const queued = await enqueueMediaDerivative(tx, {
+        nodeId,
+        workspaceId: input.workspaceId,
+        userId: input.userId,
+        sourceSha: sha256,
+        derivativeKind: kind,
+        requestId: input.requestId ?? null,
+      });
+      derivativeJobs.push({ kind, jobId: queued.id, deduped: queued.deduped });
+    }
     await writeAuditAndOutbox(tx, {
       userId: input.userId,
       actorType: 'user',
@@ -188,7 +215,14 @@ export async function uploadBlob(
       action: 'blob.uploaded',
       entityType: 'node',
       entityId: nodeId,
-      metadata: { sha256, sizeBytes: put.sizeBytes, versionNo, deduped: put.deduped },
+      metadata: {
+        sha256,
+        sizeBytes: put.sizeBytes,
+        versionNo,
+        deduped: put.deduped,
+        derivativeKinds: derivativeJobs.map((job) => job.kind),
+      },
+      requestId: input.requestId ?? null,
       topic: 'blob.uploaded',
       payload: { workspaceId: input.workspaceId, nodeId, sha256, versionNo },
     });
@@ -199,6 +233,7 @@ export async function uploadBlob(
       deduped: put.deduped,
       nodeId,
       versionNo,
+      derivativeJobs,
     };
   });
 }

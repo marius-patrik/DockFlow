@@ -10,6 +10,7 @@
  *
  * Run: DATABASE_URL=postgres://… bun run .dev/scripts/db-wiring-smoke.ts
  */
+import { spawnSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -222,8 +223,10 @@ try {
   });
   createdShas.push(upload1.sha256);
   check(
-    'upload creates file node at version 1',
-    upload1.versionNo === 1 && upload1.sizeBytes === bytes.byteLength,
+    'upload creates file node at version 1 and queues no derivative for text',
+    upload1.versionNo === 1 &&
+      upload1.sizeBytes === bytes.byteLength &&
+      upload1.derivativeJobs.length === 0,
   );
   const upload2 = await uploadBlob(db, store, {
     userId,
@@ -1131,6 +1134,14 @@ try {
     .where(eq(mediaDerivatives.nodeId, imageUpload.nodeId));
   const [derivativeAgainRow] = await db.select().from(jobs).where(eq(jobs.id, derivativeAgain.id));
   check(
+    'image upload queues its thumbnail job in the upload transaction, manual enqueue dedupes',
+    imageUpload.derivativeJobs.length === 1 &&
+      imageUpload.derivativeJobs[0]?.kind === 'thumbnail' &&
+      derivativeJob.deduped &&
+      derivativeJob.id === imageUpload.derivativeJobs[0]?.jobId,
+    `job=${imageUpload.derivativeJobs[0]?.jobId}`,
+  );
+  check(
     'worker produces thumbnail derivative blob, re-run is an idempotent no-op',
     derivativeRows.length === 1 &&
       derivative?.kind === 'thumbnail' &&
@@ -1141,6 +1152,169 @@ try {
       derivativeRowsAfter.length === 1 &&
       derivativeAgainRow?.status === 'completed',
     `job=${derivativeJob.id} derivative=${derivative?.blobSha.slice(0, 12)}`,
+  );
+
+  // --- Upload-flow derivatives: version refresh, waveform, proxy ---
+  const pngBytesV2 = new Uint8Array(
+    await sharp({
+      create: { width: 32, height: 32, channels: 3, background: { r: 10, g: 160, b: 40 } },
+    })
+      .png()
+      .toBuffer(),
+  );
+  const imageUploadV2 = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    nodeId: imageUpload.nodeId,
+    name: 'smoke.png',
+    contentType: 'image/png',
+    bytes: pngBytesV2,
+  });
+  createdShas.push(imageUploadV2.sha256);
+  await runWorker();
+  const refreshedRows = await db
+    .select()
+    .from(mediaDerivatives)
+    .where(eq(mediaDerivatives.nodeId, imageUpload.nodeId));
+  const refreshed = refreshedRows[0];
+  if (refreshed) createdShas.push(refreshed.blobSha);
+  const refreshedMeta = (refreshed?.metadata ?? {}) as Record<string, unknown>;
+  check(
+    'new node version queues a refresh and the thumbnail follows the new source',
+    imageUploadV2.versionNo === 2 &&
+      imageUploadV2.derivativeJobs.length === 1 &&
+      !imageUploadV2.derivativeJobs[0]?.deduped &&
+      refreshedRows.length === 1 &&
+      refreshedMeta.sourceSha === imageUploadV2.sha256 &&
+      refreshedMeta.width === 32,
+    `job=${imageUploadV2.derivativeJobs[0]?.jobId} source=${String(refreshedMeta.sourceSha).slice(0, 12)}`,
+  );
+
+  const wavSampleRate = 16_000;
+  const wavBytes = new Uint8Array(44 + wavSampleRate * 2);
+  {
+    const view = new DataView(wavBytes.buffer);
+    const ascii = (offset: number, text: string) => {
+      for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+    };
+    ascii(0, 'RIFF');
+    view.setUint32(4, 36 + wavSampleRate * 2, true);
+    ascii(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, wavSampleRate, true);
+    view.setUint32(28, wavSampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    ascii(36, 'data');
+    view.setUint32(40, wavSampleRate * 2, true);
+    for (let i = 0; i < wavSampleRate; i++) {
+      view.setInt16(
+        44 + i * 2,
+        Math.round(Math.sin((2 * Math.PI * 440 * i) / wavSampleRate) * 20_000),
+        true,
+      );
+    }
+  }
+  const audioUpload = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    name: 'smoke.wav',
+    contentType: 'audio/wav',
+    bytes: wavBytes,
+  });
+  createdShas.push(audioUpload.sha256);
+  await runWorker();
+  const waveformRows = await db
+    .select()
+    .from(mediaDerivatives)
+    .where(eq(mediaDerivatives.nodeId, audioUpload.nodeId));
+  const waveform = waveformRows[0];
+  if (waveform) createdShas.push(waveform.blobSha);
+  const waveformJson = waveform
+    ? (JSON.parse(new TextDecoder().decode(await store.get(waveform.blobSha))) as {
+        buckets?: number;
+        peaks?: number[];
+      })
+    : null;
+  const [waveformJobRow] = audioUpload.derivativeJobs[0]
+    ? await db.select().from(jobs).where(eq(jobs.id, audioUpload.derivativeJobs[0].jobId))
+    : [];
+  check(
+    'audio upload queues waveform job and worker stores 240-peak JSON derivative',
+    audioUpload.derivativeJobs.length === 1 &&
+      audioUpload.derivativeJobs[0]?.kind === 'waveform' &&
+      waveformJobRow?.status === 'completed' &&
+      waveformRows.length === 1 &&
+      waveform?.kind === 'waveform' &&
+      waveformJson?.buckets === 240 &&
+      waveformJson.peaks?.length === 240 &&
+      Math.max(...(waveformJson.peaks ?? [0])) === 1,
+    `job=${audioUpload.derivativeJobs[0]?.jobId} derivative=${waveform?.blobSha.slice(0, 12)}`,
+  );
+
+  const videoFixture = spawnSync(
+    process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg',
+    [
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc=size=640x360:rate=15:duration=1',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:duration=1',
+      '-c:v',
+      'libx264',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:a',
+      'aac',
+      '-shortest',
+      '-movflags',
+      '+frag_keyframe+empty_moov+default_base_moof',
+      '-f',
+      'mp4',
+      'pipe:1',
+    ],
+    { maxBuffer: 32 * 1024 * 1024 },
+  );
+  if (videoFixture.status !== 0) throw new Error('ffmpeg video fixture failed');
+  const videoUpload = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    name: 'smoke.mp4',
+    contentType: 'video/mp4',
+    bytes: new Uint8Array(videoFixture.stdout),
+  });
+  createdShas.push(videoUpload.sha256);
+  await runWorker();
+  const proxyRows = await db
+    .select()
+    .from(mediaDerivatives)
+    .where(eq(mediaDerivatives.nodeId, videoUpload.nodeId));
+  const proxy = proxyRows[0];
+  if (proxy) createdShas.push(proxy.blobSha);
+  const proxyBytes = proxy ? await store.get(proxy.blobSha) : new Uint8Array();
+  const [proxyBlobRow] = proxy
+    ? await db.select().from(blobs).where(eq(blobs.sha256, proxy.blobSha))
+    : [];
+  const [proxyJobRow] = videoUpload.derivativeJobs[0]
+    ? await db.select().from(jobs).where(eq(jobs.id, videoUpload.derivativeJobs[0].jobId))
+    : [];
+  check(
+    'video upload queues proxy job and worker stores fragmented MP4 derivative',
+    videoUpload.derivativeJobs.length === 1 &&
+      videoUpload.derivativeJobs[0]?.kind === 'proxy' &&
+      proxyJobRow?.status === 'completed' &&
+      proxyRows.length === 1 &&
+      proxy?.kind === 'proxy' &&
+      proxyBlobRow?.contentType === 'video/mp4' &&
+      new TextDecoder().decode(proxyBytes.slice(4, 8)) === 'ftyp',
+    `job=${videoUpload.derivativeJobs[0]?.jobId} derivative=${proxy?.blobSha.slice(0, 12)} bytes=${proxyBytes.byteLength}`,
   );
 
   const refusedErasure = await enqueueWorkspaceErasure(db, {

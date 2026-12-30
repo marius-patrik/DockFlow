@@ -32,8 +32,11 @@ export interface DerivativeProducer {
  * as blobs, catalogued in `media_derivatives` under the
  * (node, kind, recipe) unique — that unique plus the enqueue
  * dedupe key makes execution idempotent. An existing derivative
- * row, an erased workspace, or a purged node completes as a
- * no-op; a missing/corrupt source blob or unregistered producer
+ * row for the same source sha, an erased workspace, or a purged
+ * node completes as a no-op; a row left by an older version of
+ * the node is replaced in place, so derivatives always describe
+ * the latest uploaded source. A missing/corrupt source blob or
+ * unregistered producer
  * throws and dead-letters with the reason. No audit row: the
  * derivative row is the record, and the bytes are regenerable
  * from the source by construction.
@@ -64,7 +67,7 @@ export function createMediaDerivativeHandler(producers: readonly DerivativeProdu
         throw new Error(`job ${job.id} (${job.kind}): payload.recipeVersion must be >= 1`);
       }
       const [existing] = await context.db
-        .select({ id: mediaDerivatives.id })
+        .select({ id: mediaDerivatives.id, metadata: mediaDerivatives.metadata })
         .from(mediaDerivatives)
         .where(
           and(
@@ -74,7 +77,8 @@ export function createMediaDerivativeHandler(producers: readonly DerivativeProdu
           ),
         )
         .limit(1);
-      if (existing) return;
+      const existingSourceSha = (existing?.metadata as Record<string, unknown> | null)?.sourceSha;
+      if (existing && existingSourceSha === sourceSha) return;
       const [workspace] = await context.db
         .select({ id: workspaces.id })
         .from(workspaces)
@@ -114,12 +118,17 @@ export function createMediaDerivativeHandler(producers: readonly DerivativeProdu
             recipeVersion,
             metadata: { sourceSha, ...(produced.metadata ?? {}) },
           })
-          .onConflictDoNothing({
+          .onConflictDoUpdate({
             target: [
               mediaDerivatives.nodeId,
               mediaDerivatives.kind,
               mediaDerivatives.recipeVersion,
             ],
+            set: {
+              workspaceId,
+              blobSha: put.sha256,
+              metadata: { sourceSha, ...(produced.metadata ?? {}) },
+            },
           });
       });
     },

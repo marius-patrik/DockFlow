@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
 import sharp from 'sharp';
 import { evaluateDbAlerts } from '../../../packages/server/src/database/evaluate-db-alerts';
+import { audioWaveformProducer } from '../../../packages/server/src/jobs/audio-waveform-producer';
 import { builtInJobHandlers } from '../../../packages/server/src/jobs/built-in-job-handlers';
+import { derivativeKindsForUpload } from '../../../packages/server/src/jobs/derivative-plan';
 import { enqueueJob } from '../../../packages/server/src/jobs/enqueue-job';
 import { jobBackoffMs } from '../../../packages/server/src/jobs/fail-job';
 import { imageThumbnailProducer } from '../../../packages/server/src/jobs/image-thumbnail-producer';
@@ -15,6 +18,7 @@ import { createMediaDerivativeHandler } from '../../../packages/server/src/jobs/
 import { resolveJobWorkerConfig } from '../../../packages/server/src/jobs/resolve-job-worker-config';
 import { runJobsOnce } from '../../../packages/server/src/jobs/run-jobs-once';
 import { validateJobHandlers } from '../../../packages/server/src/jobs/validate-job-handlers';
+import { videoProxyProducer } from '../../../packages/server/src/jobs/video-proxy-producer';
 import { workspaceErasureHandler } from '../../../packages/server/src/jobs/workspace-erasure-handler';
 import { workspaceExportHandler } from '../../../packages/server/src/jobs/workspace-export-handler';
 
@@ -23,7 +27,8 @@ import { workspaceExportHandler } from '../../../packages/server/src/jobs/worksp
  * 7/8/16): pure halves — retry backoff shape, fail-closed enqueue
  * validation before any insert, the queue-depth alerts, handler
  * registration, worker config, the worker loop against a fake
- * store, handler payload validation, and the thumbnail recipe.
+ * store, handler payload validation, the upload derivative plan,
+ * and the thumbnail/waveform/proxy recipes.
  * Claim/dedupe/settle and handler execution against real
  * PostgreSQL run in `.dev/scripts/db-wiring-smoke.ts`.
  */
@@ -228,6 +233,126 @@ describe('jobs worker', () => {
       imageThumbnailProducer.produce({
         sourceBytes: new Uint8Array(png),
         sourceSha: 'a'.repeat(64),
+        recipeVersion: 2,
+      }),
+    ).rejects.toThrow('recipe v2 is not implemented');
+  });
+});
+
+/** One second of 440 Hz sine as a 16-bit mono WAV, built in-test. */
+function sineWavBytes(sampleRate = 16_000): Uint8Array {
+  const samples = sampleRate;
+  const bytes = new Uint8Array(44 + samples * 2);
+  const view = new DataView(bytes.buffer);
+  const ascii = (offset: number, text: string) => {
+    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+  };
+  ascii(0, 'RIFF');
+  view.setUint32(4, 36 + samples * 2, true);
+  ascii(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  ascii(36, 'data');
+  view.setUint32(40, samples * 2, true);
+  for (let i = 0; i < samples; i++) {
+    view.setInt16(
+      44 + i * 2,
+      Math.round(Math.sin((2 * Math.PI * 440 * i) / sampleRate) * 20_000),
+      true,
+    );
+  }
+  return bytes;
+}
+
+describe('upload derivative plan and producers', () => {
+  test('plan maps media types, falls back to extension, queues nothing else', () => {
+    expect(derivativeKindsForUpload({ contentType: 'image/png' })).toEqual(['thumbnail']);
+    expect(derivativeKindsForUpload({ contentType: 'audio/mpeg; codecs=mp3' })).toEqual([
+      'waveform',
+    ]);
+    expect(derivativeKindsForUpload({ contentType: 'VIDEO/MP4' })).toEqual(['proxy']);
+    expect(
+      derivativeKindsForUpload({ contentType: 'application/octet-stream', name: 'a.FLAC' }),
+    ).toEqual(['waveform']);
+    expect(derivativeKindsForUpload({ name: 'clip.webm' })).toEqual(['proxy']);
+    expect(derivativeKindsForUpload({ contentType: 'text/plain', name: 'a.png' })).toEqual([]);
+    expect(derivativeKindsForUpload({ contentType: 'application/pdf' })).toEqual([]);
+    expect(derivativeKindsForUpload({})).toEqual([]);
+  });
+
+  test('waveform recipe v1 produces 240 normalised peaks as JSON', async () => {
+    const produced = await audioWaveformProducer.produce({
+      sourceBytes: sineWavBytes(),
+      sourceSha: 'b'.repeat(64),
+      recipeVersion: 1,
+    });
+    expect(produced.contentType).toBe('application/json');
+    const parsed = JSON.parse(new TextDecoder().decode(produced.bytes)) as {
+      buckets: number;
+      durationSeconds: number;
+      peaks: number[];
+    };
+    expect(parsed.buckets).toBe(240);
+    expect(parsed.peaks).toHaveLength(240);
+    expect(Math.max(...parsed.peaks)).toBe(1);
+    expect(parsed.durationSeconds).toBeGreaterThan(0.9);
+    expect(parsed.durationSeconds).toBeLessThan(1.1);
+    await expect(
+      audioWaveformProducer.produce({
+        sourceBytes: sineWavBytes(),
+        sourceSha: 'b'.repeat(64),
+        recipeVersion: 2,
+      }),
+    ).rejects.toThrow('recipe v2 is not implemented');
+  });
+
+  test('proxy recipe v1 produces a playable fragmented MP4 inside 720p', async () => {
+    const fixture = spawnSync(
+      process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg',
+      [
+        '-v',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'testsrc=size=640x360:rate=15:duration=1',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=440:duration=1',
+        '-c:v',
+        'libx264',
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'aac',
+        '-shortest',
+        '-movflags',
+        '+frag_keyframe+empty_moov+default_base_moof',
+        '-f',
+        'mp4',
+        'pipe:1',
+      ],
+      { maxBuffer: 32 * 1024 * 1024 },
+    );
+    expect(fixture.status).toBe(0);
+    const produced = await videoProxyProducer.produce({
+      sourceBytes: new Uint8Array(fixture.stdout),
+      sourceSha: 'c'.repeat(64),
+      recipeVersion: 1,
+    });
+    expect(produced.contentType).toBe('video/mp4');
+    expect(new TextDecoder().decode(produced.bytes.slice(4, 8))).toBe('ftyp');
+    expect(produced.bytes.byteLength).toBeGreaterThan(1_000);
+    await expect(
+      videoProxyProducer.produce({
+        sourceBytes: new Uint8Array(fixture.stdout),
+        sourceSha: 'c'.repeat(64),
         recipeVersion: 2,
       }),
     ).rejects.toThrow('recipe v2 is not implemented');

@@ -75,6 +75,7 @@ export const blobsRouter = t.router({
           bytes,
           expectedSha256: input.expectedSha256,
           quotaBytes: workspaceQuotaBytes(),
+          requestId: ctx.requestId ?? null,
         });
       } catch (error) {
         if (error instanceof BlobUploadError) {
