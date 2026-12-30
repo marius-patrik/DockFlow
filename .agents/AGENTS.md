@@ -16,12 +16,11 @@ Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`
 
 ## Stack
 
-Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; the agent VM has none), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY). Workspace packages: `packages/client/` (`@dockflow/client`, the web client in `packages/client/src/`)  `packages/server/` (`@dockflow/server`, the API server in `packages/server/src/`) and `packages/lib/` (`@dockflow/lib`, shared contracts/facades; `@dockflow/lib/plugin` is the Cordis plugin facade, `cordis` exact-pinned there only), Bun workspaces from the root `package.json` with the isolated linker (`bunfig.toml`); cross-package imports go through the package names (`@dockflow/client/lib/…`, `@dockflow/server/db/…`, `@dockflow/server/trpc` type-only from the client), never relative paths across the package boundary. Feature libraries (icons, virtual/table, React Flow, git, mermaid, AI/ACP, Scramjet, document, keychain) are declared in the owning package's `package.json`. Vendor UI: Hairline `packages/client/src/components/hairline/`, React Bits `packages/client/src/components/react-bits/` (both lint-exempt). Binaries in `~/workspace/tools/`. Dev-only trees live under `.dev/`: `.dev/tests/`, `.dev/scripts/` (dev/CI tooling + host-admin exceptions) and `.dev/ops/` (checkout deployment, not shipped); runtime code the server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
+Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; the agent VM has none), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY). Workspace packages: `packages/client/` (`@dockflow/client`, the web client in `packages/client/src/`)  `packages/server/` (`@dockflow/server`, the API server in `packages/server/src/`) and `packages/lib/` (`@dockflow/lib`, shared contracts/facades; `@dockflow/lib/plugin` is the Cordis plugin facade, `cordis` exact-pinned there only), Bun workspaces from the root `package.json` with the isolated linker (`bunfig.toml`); cross-package imports go through the package names (`@dockflow/client/lib/…`, `@dockflow/client/db/…`, `@dockflow/server/trpc` type-only from the client), never relative paths across the package boundary. Feature libraries (icons, virtual/table, React Flow, git, mermaid, AI/ACP, Scramjet, document, keychain) are declared in the owning package's `package.json`. Vendor UI: Hairline `packages/client/src/components/hairline/`, React Bits `packages/client/src/components/react-bits/` (both lint-exempt). Binaries in `~/workspace/tools/`. Dev-only trees live under `.dev/`: `.dev/tests/`, `.dev/scripts/` (dev/CI tooling + host-admin exceptions) and `.dev/ops/` (checkout deployment, not shipped); runtime code the server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
 
 ## Binding rules
 
-- **This codebase is entirely the agents'**: do anything to
-  make it better; never be scared to delete or rewrite anything. No legacy
+- **Never be scared to delete or rewrite anything.** No legacy
   preservation for its own sake — if a rewrite is cleaner, rewrite.
 - **Everything configurable**: ultracustomizable is the
   goal — every visual/behavioural value (theme vars, shell layout,
@@ -163,9 +162,8 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   One highlight token: every active/selected/highlighted surface (tab,
   sidebar, menu, command, segmented, activity, group, status) defaults to
   `--highlight-fill`/`--highlight-foreground` (hover = 10% highlight mix);
-  no surface-specific active background, bar or solid pill (gates
-  `.dev/tests/unit/highlight-token.test.ts` registry vars +
-  `.dev/scripts/highlight-surfaces.ts --gate` surface tranches).
+  no surface-specific active background, bar or solid pill (gate
+  `.dev/tests/unit/highlight-token.test.ts`).
 - One button system: every app button is the canonical `Button`
   (`packages/client/src/components/ui/button.tsx`, variants default/outline/secondary/
   ghost/destructive/link/row/plain, `--button-radius`); raw `<button>`
@@ -232,7 +230,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
 
 ## Performance (lag/input latency first, load second)
 
-Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame gaps/CLS, initial bundle sizes in `bun run verify`); no budgets: § Autonomy & gates. Every planned latency sample must be observed — a missing target, an unmounted shell, a panel host that did not render selected, or a keystroke that never applied fails the measurement instead of shrinking the median (`.dev/scripts/summarise-latency-samples.ts`). Headless geometry asserts shell spacing per profile (junctions on the token, main-card inset, dock offset, rail pitch; `.dev/scripts/geometry-probe-headless.ts`) and the e2e flow asserts every panel renders from its own host, never from its title in the shell (`.dev/scripts/e2e-panels.ts` `panelRenderVerdict`). Panel open is instant from idle-prefetched chunk, skeleton immediately otherwise; shell interactive fast. Heavy editors stay out of the initial chunk (architectural zero, gated).
+Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame gaps/CLS, initial bundle sizes in `bun run verify`); no budgets: § Gates. Panel open is instant from idle-prefetched chunk, skeleton immediately otherwise; shell interactive fast. Heavy editors stay out of the initial chunk (architectural zero, gated).
 
 - **Dragging writes DOM per frame, commits once**: every drag (windows/tabs/splitters via Dockview, rails, panel sidebars, floating omnibar, lists) goes through `packages/client/src/lib/drag/begin-pointer-drag.ts` — pointer capture, rAF-coalesced moves writing transform/CSS-var/width straight to the DOM, one settings/state/persist commit on release, `html[data-dragging]` dropping transitions/backdrop-blur/iframe hit-tests. Never `updateSettingsValues`, `setState`, or localStorage per pointermove; Dockview layout-change sync is rAF-coalesced in `layout/blob.ts`.
 - **Interaction latency beats load time.** Shell re-renders stay off the keystroke path: subscriptions are per-key/per-slice (`useSetting` snapshots the value, Zustand selectors select primitives), list rows memoized (chat messages), server search debounced, typing state local.
@@ -240,7 +238,7 @@ Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame g
 - **Barrel imports are guilty until proven tree-shaken.** `simple-icons` pulls its whole icon set — use the `packages/client/src/lib/brand-icons.ts` subset (gate `.dev/tests/unit/brand-icons-subset.test.ts`). `lucide-animated` is a barrel without `sideEffects:false` (rspack rule in rsbuild.config.ts marks it). Check any new icon/component library the same way before adopting.
 - **Tailwind scans vendor dirs by default** — hairline/react-bits are `@source not` in index.css with explicit `@source` lines for used hairline components; add a line when adopting another (gate `.dev/tests/unit/tailwind-vendor-source.test.ts`: reachable class-bearing vendor files and explicit `@source` lines stay in sync).
 - Query defaults: staleTime 30 s, no refetch-on-focus; live surfaces opt in explicitly. Server does processing (rule above); client echoes optimistically and reconciles diffs.
-- Dev: Rsbuild eager-compiles panel chunks at start (`lazyCompilation: false`, tabs open instantly) + `buildCache` (config change needs dev restart). Measure headlessly (`~/workspace/tools/pwtest/perf.mjs`) before/after; report numbers, not vibes.
+- Dev: Rsbuild `lazyCompilation` + `buildCache` (config change needs dev restart). Measure headlessly (`~/workspace/tools/pwtest/perf.mjs`) before/after; report numbers, not vibes.
 
 ## Gotchas
 
@@ -367,7 +365,7 @@ Full list with mechanisms: [`.agents/requirements/gotchas.md`](requirements/gotc
 
 ## Landing
 
-- **Branches:** `dev` = integration, direct-push; `main` = promotion only
+- **Branches:** `dev` = integration; `main` = promotion only
   (PR `dev` -> `main` on demand, strict up-to-date + full required checks,
   admins incl.; no other merges to `main`). `dev` protection: no PR
   requirement, no strict up-to-date, no required status checks;
@@ -379,55 +377,31 @@ Full list with mechanisms: [`.agents/requirements/gotchas.md`](requirements/gotc
   no shared checkout). One agent = one slot/worktree/branch/port/schema. Related things belong on the same branch: a branch is one related change with atomic commits on it, merged when done — not a branch per row, theme, checkbox or micro-slice. Related commits go on the same branch because they are related, full stop; branch count is merge debt. Follow-up commits for the same related change stack on its branch instead of opening a new one.
   Direct `dev`/`main` commits are blocked by `.dev/scripts/worktree-guard.ts` +
   `.githooks/pre-commit` (escape `DOCKFLOW_ALLOW_MAIN_COMMIT=1`).
-- **Max efficiency = rows closed/hour at high first-pass landing**, never agent count. Frozen closable batch (`bun run efficiency batch`), collision partition by domain/files (one Percy + one Annie coordinator, existing claims override), claims outside PLAN (`bun run efficiency claim/checkpoint/release`), slices do not edit PLAN — integrator updates PLAN once per landed batch. Slice contract: one closable unit, checkpoint at 30–45m, `bun run preflight -- --push` (biome/rules/targeted tests/conflict forecast) before push. WIP follows landing quality (`bun run efficiency metrics`: rows/h, first-pass, held age, slice/branch median, rework, CI, TODO delta; 16 only at ≥90% first-pass and held ≤2, else 10/6). Daemon parallel-forecasts conflicts, serial-merges clean tips, auto-biome-fixes the batch, held reasons lead with the first real error; queued/held tips contained in a queued descendant stack absorb into it instead of claiming twice. A dead/wedged daemon (stale heartbeat) respawns via the watchdog in land-queue status and efficiency metrics, not only at post-commit enqueue. Red dev pauses non-fix landing at the first failed CI job and clears only on a green run on the head or a superseded red head whose replacement stays inconclusive (cancelled/no run) past grace; gh query failure re-queries and clears nothing. Migration-number collisions renumber mechanically at merge (`.dev/scripts/migration-renumber.ts`): the incoming block shifts after dev's last migration with journal, snapshots and tag references rewritten, never a manual renumber round. The database requirements checklist (`.agents/requirements/database.md`) merges semantically at merge (`.dev/scripts/database-requirements-merge.ts`): checkbox lines keyed by title, evidence clauses union, header counts recomputed from the merged boxes; only a true same-box disagreement (opposite checked states, rival `remains:` clauses, delete/modify, prose conflicts) holds. A tip held only on rule-resolved paths (PLAN, append-only union, database checklist, migration renumber) requeues once per dev advance instead of waiting for a new commit on its branch.
-- **Integrator batch-merges locally, automated:** coordinators dispatch
-  subagents; the land-queue daemon (`.dev/scripts/land-queue.ts`,
-  `bun run land:queue`) is the single integrator for `dev` — post-commit
-  enqueues every pushed slice branch and ensures the daemon, which claims
-  batches under a claim lock, merges ready slice branches into `dev`
-  locally, serially, 3-way (ort;
-  conflicts resolved once in the batch; union only for append-only files
-  plus the structured PLAN/database-checklist merges, never line-dedupe code), verifies once per batch (batch preflight;
-  targeted tests run in each slice's `preflight --push`, and a batch that
-  changes a status from status-only to implemented updates the stale status
-  assertions in the same batch), then pushes `dev` directly. CI runs the
-  full verify sections on the `dev` push;
-  a red `dev` is fixed forward immediately. Own batcher/integrator, no
-  vendor merge queue.
+- **Max efficiency = rows closed/hour at high first-pass landing**, never agent count. Frozen closable batch (`bun run efficiency batch`), collision partition by domain/files (one Percy + one Annie coordinator, existing claims override), claims outside PLAN (`bun run efficiency claim/checkpoint/release`). Slice contract: one closable unit, checkpoint at 30–45m, `bun run preflight -- --push` (biome/rules/targeted tests/conflict forecast) before push. WIP follows landing quality (`bun run efficiency metrics`: rows/h, first-pass, held age, slice/branch median, rework, CI, TODO delta; 16 only at ≥90% first-pass and held ≤2, else 10/6). Migration-number collisions renumber mechanically at merge (`.dev/scripts/migration-renumber.ts`): the incoming block shifts after dev's last migration with journal, snapshots and tag references rewritten, never a manual renumber round. The database requirements checklist (`.agents/requirements/database.md`) merges semantically at merge (`.dev/scripts/database-requirements-merge.ts`): checkbox lines keyed by title, evidence clauses union, header counts recomputed from the merged boxes; only a true same-box disagreement (opposite checked states, rival `remains:` clauses, delete/modify, prose conflicts) holds.
 - **Dependent/related streams are GitHub's native stacked PRs**
   (2026-12-28, reaffirmed 2026-12-30): it is a native GitHub feature —
   use it, do not build wrapper tooling around it. A slice that needs
   unlanded work opens its PR with base = its parent branch, not `dev`
   (`dispatch.ts --stack-on <parent-branch>`); stacks come from stacks
   and branches, so several dev streams run in parallel, each PR's diff
-  scoped to its own slice. Merge bottom-up: only a stack root (base
-  `dev`) is landable, explicitly enqueued with queue-state proof
-  (pushed is not queued); the land queue serves stacks, merging roots
-  serially into `dev` — it does not replace stacks with loose branches.
-  When a root merges and its branch is deleted, GitHub retargets its
-  children to `dev`; the next layer is then the root and is enqueued.
+  scoped to its own slice. Merge bottom-up. When a root merges and
+  its branch is deleted, GitHub retargets its
+  children to `dev`; the next layer is then the root.
   Never land or auto-merge a child over its open parent (auto-merge on
   a child merges it into the parent branch). Related things belong on
   the same branch — one related change, atomic commits, merged when
   done; a new branch/PR is for a new stream or a dependent layer, not
   a row, theme, checkbox or micro-slice. `dev`->`main` promotion,
   external contributions and risky schema/auth/deps/gate changes also
-  go by PR; external PRs are never auto-merged or batch-landed — the
+  go by PR; external PRs are never auto-merged — the
   maintainer approves any outside PR. Opening a PR is not done.
 - **Done** = merged to `dev`, pushed, CI green on the `dev` push, cleaned
   up, and verified live on the client. Editor parity checklist work stays
   in BACKLOG (PLAN rule above); everything else is TODO.
-- **Hygiene is automatic:** merged branches and their clean worktrees are
-  deleted, superseded branches closed out, local branches always match
-  GitHub — every commit pushed straight to GitHub, enforced by
-  `.githooks/post-commit` + `bun run github:sync` exit-failure on mismatch.
-  PLAN rows are reconciled in the merged tree (merge driver renumbers;
-  § Rules, PLAN bullet).
 
-## Autonomy & gates
+## Gates
 
-Plan: `.agents/plans/autonomy.md`. Bottleneck is
-verification/integration: deterministic gates first, LLM review second,
+Bottleneck is verification/integration: deterministic gates first, LLM review second,
 human only for irreversible risk.
 
 - Risk tiers (`bun .dev/scripts/risk-tier.ts` on your change): 0 docs-only,
