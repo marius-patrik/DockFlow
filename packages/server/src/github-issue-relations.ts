@@ -1,6 +1,7 @@
 import {
   convertedDiscussionBody,
   normaliseLinkedPullRequests,
+  planIssueToDiscussionConversion,
   subIssueProgress,
 } from '@dockflow/client/lib/github-issue-relations';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
@@ -459,11 +460,37 @@ export const githubIssueRelationsProcedures = {
         runGithub(() => octokit.rest.issues.get({ ...base, issue_number: input.number })),
         runGithub(() => octokit.rest.repos.get(base)),
       ]);
-      if (issue.pull_request) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'A pull request cannot be converted to a discussion',
-        });
+      // Fail-closed preflight (PLAN row 91): no native convert API
+      // exists, so refuse PRs, locked issues, disabled Discussions
+      // and foreign category ids before creating anything.
+      const categories = await runGithub(() =>
+        octokit.graphql<{
+          repository: {
+            hasDiscussionsEnabled: boolean;
+            discussionCategories: { nodes: Array<{ id: string } | null> };
+          } | null;
+        }>(
+          `query($owner: String!, $name: String!) {
+            repository(owner: $owner, name: $name) {
+              hasDiscussionsEnabled
+              discussionCategories(first: 100) { nodes { id } }
+            }
+          }`,
+          { owner: input.owner, name: input.repo },
+        ),
+      );
+      const plan = planIssueToDiscussionConversion({
+        isPullRequest: Boolean(issue.pull_request),
+        locked: Boolean(issue.locked),
+        discussionsEnabled: categories.repository?.hasDiscussionsEnabled ?? false,
+        categoryId: input.categoryId,
+        categoryIds: (categories.repository?.discussionCategories.nodes ?? [])
+          .filter((node) => node != null)
+          .map((node) => node.id),
+        commentCount: issue.comments,
+      });
+      if (!plan.ok) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: plan.errors.join(' ') });
       }
       const created = await runGithub(() =>
         octokit.graphql<{
@@ -525,6 +552,6 @@ export const githubIssueRelationsProcedures = {
       } catch {
         warnings.push('Could not close the original issue');
       }
-      return { discussion, warnings };
+      return { discussion, warnings, plan };
     }),
 };

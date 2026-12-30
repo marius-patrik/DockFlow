@@ -240,7 +240,14 @@ export function RenderProperties({ document, onOperator }: Props) {
         <Button size="sm" variant="outline" onClick={() => onOperator('queueJob')}>
           Queue render job
         </Button>
-        <Button size="sm" variant="outline" onClick={() => onOperator('advanceJob')}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={
+            !settings.jobs.some((job) => job.status === 'queued' || job.status === 'running')
+          }
+          onClick={() => onOperator('advanceJob')}
+        >
           Advance job
         </Button>
         <Button size="sm" variant="outline" onClick={() => onOperator('addSlot')}>

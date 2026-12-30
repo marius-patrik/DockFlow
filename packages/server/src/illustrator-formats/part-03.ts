@@ -19,6 +19,7 @@ import {
   separations,
 } from '@dockflow/client/lib/illustrator/prepress';
 import { normalizePrintSettings } from '@dockflow/client/lib/illustrator/print-system';
+import { encodeBmp, encodeTga } from '@dockflow/client/lib/illustrator/raster-codecs';
 import { exportSvg, importSvg } from '@dockflow/client/lib/illustrator/svg';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import JSZip from 'jszip';
@@ -171,12 +172,12 @@ export const illustratorFormatsProcedures = {
         base64: gzipSync(Buffer.from(exportSvg(doc))).toString('base64'),
       };
     }),
-  /** Raster export (§26): PNG/JPEG/TIFF/WebP/GIF at scale or DPI. */
+  /** Raster export (§26): PNG/JPEG/TIFF/WebP/GIF/BMP/TGA at scale or DPI. */
   exportRaster: protectedProcedure
     .input(
       z.object({
         document: documentInput,
-        format: z.enum(['png', 'jpeg', 'tiff', 'webp', 'gif']).default('png'),
+        format: z.enum(['png', 'jpeg', 'tiff', 'webp', 'gif', 'bmp', 'tga']).default('png'),
         scale: z.number().min(0.1).max(16).default(2),
         quality: z.number().int().min(1).max(100).default(90),
         transparent: z.boolean().default(true),
@@ -190,6 +191,24 @@ export const illustratorFormatsProcedures = {
         width,
       });
       if (!input.transparent) pipeline = pipeline.flatten({ background: '#ffffff' });
+      if (input.format === 'bmp' || input.format === 'tga') {
+        // sharp has no BMP/TGA encoder: raw RGBA through the pure codec.
+        const { data, info } = await pipeline
+          .ensureAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const image = { width: info.width, height: info.height, rgba: new Uint8Array(data) };
+        const encoded =
+          input.format === 'bmp'
+            ? encodeBmp(image, { alpha: input.transparent })
+            : encodeTga(image, { alpha: input.transparent, rle: true });
+        return {
+          filename: `${doc.name}.${input.format}`,
+          base64: Buffer.from(encoded).toString('base64'),
+          width: info.width,
+          height: info.height,
+        };
+      }
       const bytes =
         input.format === 'png'
           ? await pipeline.png().toBuffer()

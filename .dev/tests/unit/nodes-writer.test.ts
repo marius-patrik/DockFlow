@@ -4,6 +4,8 @@ import {
   planNodeIdentity,
   removeNodeIdentity,
   syncNodeIdentity,
+  trashedNodeSourceIds,
+  trashNodeIdentity,
 } from '../../../packages/server/src/nodes-writer';
 
 /**
@@ -72,7 +74,56 @@ describe('nodes writer execution (#298)', () => {
     });
     expect(id).toBe(legacyNodeId('u1', 'diagram', 7));
     expect(calls.values).toMatchObject({ id, ownerId: 'u1', kind: 'diagram', name: 'Flow' });
-    expect(calls.conflict).toMatchObject({ set: { name: 'Flow', deletedAt: null } });
+    // Sync never clears a trash stamp: only restore un-trashes.
+    expect(calls.conflict).toMatchObject({ set: { name: 'Flow' } });
+    expect((calls.conflict as { set: Record<string, unknown> }).set.deletedAt).toBeUndefined();
+  });
+
+  test('trash upserts the identity stamped deleted, keeping the source row', async () => {
+    const calls: { values?: unknown; conflict?: unknown } = {};
+    const db = {
+      insert: () => ({
+        values: (values: unknown) => {
+          calls.values = values;
+          return {
+            onConflictDoUpdate: (conflict: unknown) => {
+              calls.conflict = conflict;
+              return Promise.resolve();
+            },
+          };
+        },
+      }),
+    };
+    const now = new Date('2026-12-30T00:00:00Z');
+    const id = await trashNodeIdentity(
+      db as never,
+      { ownerId: 'u1', kind: 'sheet', sourceId: 42, name: 'Budget' },
+      now,
+    );
+    expect(id).toBe(legacyNodeId('u1', 'sheet', 42));
+    expect(calls.values).toMatchObject({ id, kind: 'sheet', name: 'Budget', deletedAt: now });
+    expect(calls.conflict).toMatchObject({ set: { name: 'Budget', updatedAt: now } });
+  });
+
+  test('trashed source ids map node rows back to kind source ids', async () => {
+    const trashedId = legacyNodeId('u1', 'diagram', 7);
+    const db = {
+      select: () => ({
+        from: () => ({
+          where: () => Promise.resolve([{ id: trashedId }]),
+        }),
+      }),
+    };
+    expect(
+      await trashedNodeSourceIds(db as never, {
+        ownerId: 'u1',
+        kind: 'diagram',
+        sourceIds: [7, 8],
+      }),
+    ).toEqual(new Set([7]));
+    expect(
+      await trashedNodeSourceIds(db as never, { ownerId: 'u1', kind: 'diagram', sourceIds: [] }),
+    ).toEqual(new Set());
   });
 
   test('remove deletes by deterministic id and reports the outcome', async () => {

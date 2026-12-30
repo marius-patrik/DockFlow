@@ -1,0 +1,84 @@
+# Nightly mutation testing (autonomy plan, ADR-0038 proposed).
+#
+# Gated on package presence: while `@stryker-mutator/core` is absent
+# from package.json (dependency approval pending), the scheduled run
+# reports the honest not-installed state and claims no score; a
+# manual dispatch in that state fails closed (exit 2 from the
+# adapter), because dispatching is an explicit request to run it.
+# Once the dependency is approved and installed, the same workflow
+# runs Stryker against stryker.config.json and uploads the JSON
+# report. The score is reported, never gated (no thresholds).
+name: Mutation testing
+
+"on":
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-testing
+  cancel-in-progress: false
+
+jobs:
+  mutation:
+    name: Mutation testing (Stryker)
+    runs-on: ubuntu-24.04
+    # Command runner reruns the scoped test command per mutant; the
+    # bound is an operational ceiling, not a score gate.
+    timeout-minutes: 240
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          # Keep in sync with BUN_VERSION in ci.yml.
+          bun-version: 1.4.4
+
+      - name: Detect Stryker dependency
+        id: detect
+        run: |
+          installed=$(bun -e "const p = await Bun.file('package.json').json(); console.log(Boolean(p.devDependencies?.['@stryker-mutator/core'] ?? p.dependencies?.['@stryker-mutator/core']))")
+          echo "installed=$installed" >> "$GITHUB_OUTPUT"
+          echo "Stryker installed: $installed"
+
+      - name: Report not-installed state (approval pending)
+        if: steps.detect.outputs.installed != 'true'
+        run: |
+          echo "::warning::Stryker not installed: @stryker-mutator/core dependency approval needed (ADR-0038). No mutation score is claimed."
+          {
+            echo "## Mutation testing: not installed"
+            echo ""
+            echo "\`@stryker-mutator/core\` is not in package.json; dependency approval is pending (ADR-0038)."
+            echo "Config is ready in \`stryker.config.json\`. No mutation score is claimed."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Manual dispatch requested a run that cannot happen yet; failing closed."
+            exit 2
+          fi
+
+      - name: Set up Node (Stryker runtime)
+        if: steps.detect.outputs.installed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        if: steps.detect.outputs.installed == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Run mutation testing
+        if: steps.detect.outputs.installed == 'true'
+        run: bun run test:mutation
+
+      - name: Upload mutation report
+        if: steps.detect.outputs.installed == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: reports/mutation/mutation.json
+          if-no-files-found: ignore

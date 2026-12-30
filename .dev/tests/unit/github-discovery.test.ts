@@ -4,6 +4,8 @@ import {
   marketplaceQuery,
   normaliseTopic,
   parseImportSource,
+  pinnedItemsProfileUrl,
+  planPinnedItemsChange,
   sniffSocialPreviewFormat,
   socialPreviewSettingsUrl,
   socialPreviewUploadPlan,
@@ -132,6 +134,71 @@ describe('github discovery', () => {
     expect(parseImportSource('git@gitlab.com:a/b.git')).toBeNull();
     expect(parseImportSource('https://gitlab.com/')).toBeNull();
     expect(parseImportSource('not a url')).toBeNull();
+  });
+
+  test('pin/unpin plan diffs desired set against live state', () => {
+    const pinned = [
+      { id: 'R1', kind: 'repository' as const, label: 'octo/one', private: false },
+      { id: 'R2', kind: 'repository' as const, label: 'octo/two', private: false },
+    ];
+    const pinnable = [
+      { id: 'R3', kind: 'repository' as const, label: 'octo/three', private: false },
+    ];
+    const plan = planPinnedItemsChange({
+      login: 'octo',
+      viewerCanChange: true,
+      pinned,
+      pinnable,
+      desiredIds: ['R1', 'R3'],
+    });
+    expect(plan.ok).toBe(true);
+    expect(plan.changeSupportedViaApi).toBe(false);
+    expect(plan.toPin.map((item) => item.label)).toEqual(['octo/three']);
+    expect(plan.toUnpin.map((item) => item.label)).toEqual(['octo/two']);
+    expect(plan.resultingCount).toBe(2);
+    expect(plan.profileUrl).toBe('https://github.com/octo');
+    expect(pinnedItemsProfileUrl('octo', 'ghe.example.com')).toBe('https://ghe.example.com/octo');
+    expect(plan.steps.some((step) => step.includes('Customize your pins'))).toBe(true);
+    const noop = planPinnedItemsChange({
+      login: 'octo',
+      viewerCanChange: true,
+      pinned,
+      pinnable,
+      desiredIds: ['R1', 'R2'],
+    });
+    expect(noop.ok).toBe(true);
+    expect(noop.toPin).toEqual([]);
+    expect(noop.toUnpin).toEqual([]);
+  });
+
+  test('pin/unpin plan fails closed by name', () => {
+    const base = { login: 'octo', pinned: [], pinnable: [] };
+    const noPermission = planPinnedItemsChange({
+      ...base,
+      viewerCanChange: false,
+      desiredIds: [],
+    });
+    expect(noPermission.ok).toBe(false);
+    expect(noPermission.errors[0]).toContain('cannot change pinned items');
+    const unknown = planPinnedItemsChange({ ...base, viewerCanChange: true, desiredIds: ['Rx'] });
+    expect(unknown.ok).toBe(false);
+    expect(unknown.errors[0]).toContain('not pinned or pinnable');
+    expect(unknown.toPin).toEqual([]);
+    const priv = planPinnedItemsChange({
+      login: 'octo',
+      viewerCanChange: true,
+      pinned: [],
+      pinnable: [{ id: 'Rp', kind: 'repository', label: 'octo/secret', private: true }],
+      desiredIds: ['Rp'],
+    });
+    expect(priv.ok).toBe(false);
+    expect(priv.errors[0]).toContain('Only public items');
+    const tooMany = planPinnedItemsChange({
+      ...base,
+      viewerCanChange: true,
+      desiredIds: ['1', '2', '3', '4', '5', '6', '7'],
+    });
+    expect(tooMany.ok).toBe(false);
   });
 
   test('pinned selection rules', () => {

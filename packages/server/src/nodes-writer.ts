@@ -1,5 +1,5 @@
 import { nodes } from '@dockflow/client/db/schema';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';
 import type { requireDb } from './procedure';
 
@@ -14,11 +14,16 @@ import type { requireDb } from './procedure';
  * Identity is the deterministic `legacyNodeId(owner, kind, sourceId)`,
  * so writer and backfill converge on the same row and both are
  * idempotent. Sync is an upsert: create inserts version 1, a later
- * sync (rename/save) updates name + `updated_at`, clears any trash
- * stamp (a live document is a live node) and bumps `version` — the
- * optimistic-concurrency counter for the node. Delete removes the
- * identity row with the document; trash/restore UX layers on
- * `deleted_at` when it lands.
+ * sync (rename/save) updates name + `updated_at` and bumps `version`
+ * — the optimistic-concurrency counter for the node. Sync never
+ * clears a trash stamp: a trashed document stays trashed until the
+ * owner restores it from the Trash dialog (`node-trash.ts`), so a
+ * save or open of a trashed row cannot silently resurrect it.
+ * Kind-panel delete trashes the identity row (`trashNodeIdentity`)
+ * and keeps the source row; hard delete is the node purge, which
+ * removes the source row with the identity (`node-trash.ts`).
+ * `removeNodeIdentity` remains for explicit purge paths that delete
+ * the source row themselves (CAD purge).
  */
 
 type Db = ReturnType<typeof requireDb>;
@@ -62,7 +67,6 @@ export async function syncNodeIdentity(db: Db, input: NodeIdentityInput): Promis
       set: {
         name: planned.name,
         ...(planned.workspaceId ? { workspaceId: planned.workspaceId } : {}),
-        deletedAt: null,
         updatedAt: now,
         version: sql`${nodes.version} + 1`,
       },
@@ -84,4 +88,62 @@ export async function removeNodeIdentity(
     .where(and(eq(nodes.id, id), eq(nodes.ownerId, input.ownerId)))
     .returning({ id: nodes.id });
   return deleted.length > 0;
+}
+
+/**
+ * Trash the identity row for a kind-panel delete (database.md §11):
+ * the source row stays, `deleted_at` stamps the node, and kind lists
+ * filter it out via `trashedNodeSourceIds`. Upsert, so a document
+ * whose identity row was never backfilled still lands in the bin
+ * with its current name. Re-trashing keeps the first stamp.
+ */
+export async function trashNodeIdentity(
+  db: Db,
+  input: NodeIdentityInput,
+  now: Date = new Date(),
+): Promise<string> {
+  const planned = planNodeIdentity(input);
+  await db
+    .insert(nodes)
+    .values({ ...planned, deletedAt: now, createdAt: now, updatedAt: now })
+    .onConflictDoUpdate({
+      target: nodes.id,
+      set: {
+        name: planned.name,
+        deletedAt: sql`coalesce(${nodes.deletedAt}, ${now})`,
+        updatedAt: now,
+        version: sql`${nodes.version} + 1`,
+      },
+      setWhere: eq(nodes.ownerId, input.ownerId),
+    });
+  return planned.id as string;
+}
+
+/**
+ * Which of `sourceIds` are currently trashed for this owner + kind.
+ * Kind lists subtract these so a trashed document disappears from its
+ * panel while its source row survives for restore/purge.
+ */
+export async function trashedNodeSourceIds(
+  db: Db,
+  input: { ownerId: string; kind: NodeBackfillKind; sourceIds: readonly number[] },
+): Promise<Set<number>> {
+  if (input.sourceIds.length === 0) return new Set();
+  const byNodeId = new Map(
+    input.sourceIds.map((sourceId) => [
+      legacyNodeId(input.ownerId, input.kind, sourceId),
+      sourceId,
+    ]),
+  );
+  const rows = await db
+    .select({ id: nodes.id })
+    .from(nodes)
+    .where(
+      and(
+        eq(nodes.ownerId, input.ownerId),
+        inArray(nodes.id, [...byNodeId.keys()]),
+        isNotNull(nodes.deletedAt),
+      ),
+    );
+  return new Set(rows.flatMap((row) => byNodeId.get(row.id) ?? []));
 }

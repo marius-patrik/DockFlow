@@ -9,6 +9,9 @@
  *   bun .dev/scripts/app-version.ts           print the current version
  *   bun .dev/scripts/app-version.ts --write   stamp every manifest
  *                                        (version-manifests.ts)
+ *   bun .dev/scripts/app-version.ts --check   gate: every manifest
+ *                                        carries the one semver-sum
+ *                                        version; exit 1 naming drift
  *
  * The stamp is the release/promotion snapshot for packaged builds
  * without a .git directory; the live client/server always derive the
@@ -19,7 +22,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { versionForCommitCount } from '../../packages/client/src/lib/help/version-for-commit-count';
-import { stampVersionManifests } from './version-manifests';
+import { checkVersionManifests, stampVersionManifests } from './version-manifests';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -49,6 +52,17 @@ export function currentAppVersion(cwd: string = root): string {
 }
 
 if (import.meta.main) {
+  if (process.argv.includes('--check')) {
+    const check = checkVersionManifests(root);
+    if (check.problems.length > 0) {
+      for (const problem of check.problems) console.error(`version check: ${problem}`);
+      process.exit(1);
+    }
+    console.log(
+      `version check ok: ${Object.keys(check.versions).length} manifests at ${check.version}`,
+    );
+    process.exit(0);
+  }
   const version = currentAppVersion();
   if (process.argv.includes('--write')) {
     const stamped = stampVersionManifests(root, version);

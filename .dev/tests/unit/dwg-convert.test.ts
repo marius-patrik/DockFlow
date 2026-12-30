@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { importDxf } from '../../../packages/client/src/lib/illustrator/formats';
 import {
   convertDwgToDxf,
   DwgConvertError,
@@ -10,6 +12,22 @@ import {
 } from '../../../packages/server/src/dwg-convert';
 
 const DWG = Buffer.from('AC1032 fake dwg payload');
+
+/** Committed real DWG fixture (provenance: ../fixtures/dwg/README.md);
+ * DOCKFLOW_DWG_FIXTURE points the harness at another real DWG. */
+const FIXTURE =
+  process.env.DOCKFLOW_DWG_FIXTURE ??
+  path.join(import.meta.dir, '..', 'fixtures', 'dwg', 'libredwg-line-2013.dwg');
+
+/** The resolved dwg2dxf is runnable: an existing managed/env path, or
+ * the bare name found on PATH. */
+function dwg2dxfAvailable(): boolean {
+  const bin = dwg2dxfBin();
+  if (existsSync(bin)) return true;
+  return (process.env.PATH ?? '')
+    .split(path.delimiter)
+    .some((dir) => dir && existsSync(path.join(dir, bin)));
+}
 
 async function fakeBin(script: string): Promise<{ bin: string; cleanup: () => Promise<void> }> {
   const dir = await mkdtemp(path.join(tmpdir(), 'dockflow-dwg-test-'));
@@ -29,8 +47,8 @@ describe('dwg-convert (row 57 LibreDWG)', () => {
 
   test('bin resolution: env wins, PATH fallback', () => {
     expect(dwg2dxfBin('/opt/dwg2dxf')).toBe('/opt/dwg2dxf');
-    expect(dwg2dxfBin(undefined, () => false)).toBe('dwg2dxf');
-    expect(dwg2dxfBin(undefined, (c) => c.endsWith('tools/libredwg/dwg2dxf'))).toEndWith(
+    expect(dwg2dxfBin('', () => false)).toBe('dwg2dxf');
+    expect(dwg2dxfBin('', (c) => c.endsWith('tools/libredwg/dwg2dxf'))).toEndWith(
       'tools/libredwg/dwg2dxf',
     );
   });
@@ -72,17 +90,24 @@ describe('dwg-convert (row 57 LibreDWG)', () => {
       await cleanup();
     }
   });
-  // Row 69: real-file verification runs when a real DWG fixture and the
-  // provisioned dwg2dxf binary are present (DOCKFLOW_DWG_FIXTURE=/path.dwg);
-  // without them the missing-binary test above is the honest evidence.
-  test.skipIf(!process.env.DOCKFLOW_DWG_FIXTURE)(
-    'real DWG file converts to DXF with entities',
+  // Real-file verification through the real convertDwgToDxf API and
+  // the DXF importer it feeds. Runs wherever dwg2dxf is provisioned
+  // (CI provisions it and sets DOCKFLOW_DWG_FIXTURE to the committed
+  // fixture); an explicitly set fixture with no binary fails instead
+  // of skipping, so a broken provisioning step cannot pass silently.
+  test.skipIf(!dwg2dxfAvailable() && !process.env.DOCKFLOW_DWG_FIXTURE)(
+    'real DWG file converts to DXF with entities and imports',
     async () => {
-      const bytes = await readFile(process.env.DOCKFLOW_DWG_FIXTURE as string);
+      const bytes = await readFile(FIXTURE);
       expect(isDwgBytes(bytes)).toBe(true);
       const dxf = await convertDwgToDxf(bytes);
       expect(dxf).toContain('SECTION');
       expect(dxf).toContain('ENTITIES');
+      expect(dxf).toContain('LINE');
+      const imported = importDxf(dxf, 'libredwg-line-2013');
+      expect(imported.report.format).toBe('dxf');
+      expect(imported.report.objects).toBeGreaterThanOrEqual(1);
+      expect(imported.document.nodes.length).toBeGreaterThanOrEqual(1);
     },
   );
 });

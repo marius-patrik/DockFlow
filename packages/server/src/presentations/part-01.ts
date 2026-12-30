@@ -45,7 +45,7 @@ import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
-import { removeNodeIdentity, syncNodeIdentity } from '../nodes-writer';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';
 import { exportDeckToPdf } from '../slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../slide-pptx';
@@ -59,21 +59,28 @@ export const presentationsProceduresPart01 = {
       .from(presentations)
       .where(eq(presentations.userId, ctx.session.user.id))
       .orderBy(desc(presentations.updatedAt));
+    const trashed = await trashedNodeSourceIds(db, {
+      ownerId: ctx.session.user.id,
+      kind: 'slide',
+      sourceIds: rows.map((row) => row.id),
+    });
     return sortRecentPresentations(
-      rows.map((r) => {
-        const deck = slideDeckSchema.parse(r.deck);
-        const info = slideDeckInfo(deck);
-        return {
-          id: r.id,
-          name: r.name,
-          createdAt: r.createdAt.toISOString(),
-          updatedAt: r.updatedAt.toISOString(),
-          pinned: deck.pinned,
-          final: deck.final,
-          slideCount: info.slideCount,
-          sizeBytes: info.sizeBytes,
-        };
-      }),
+      rows
+        .filter((row) => !trashed.has(row.id))
+        .map((r) => {
+          const deck = slideDeckSchema.parse(r.deck);
+          const info = slideDeckInfo(deck);
+          return {
+            id: r.id,
+            name: r.name,
+            createdAt: r.createdAt.toISOString(),
+            updatedAt: r.updatedAt.toISOString(),
+            pinned: deck.pinned,
+            final: deck.final,
+            slideCount: info.slideCount,
+            sizeBytes: info.sizeBytes,
+          };
+        }),
     );
   }),
   get: protectedProcedure
@@ -162,19 +169,22 @@ export const presentationsProceduresPart01 = {
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      const deleted = await db
-        .delete(presentations)
+      const [row] = await db
+        .select({ id: presentations.id, name: presentations.name })
+        .from(presentations)
         .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
-        .returning({ id: presentations.id });
-      if (deleted.length === 0) {
+        .limit(1);
+      if (!row) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
       }
-      await removeNodeIdentity(db, {
+      // Delete = trash (database.md §11); purge hard-deletes.
+      await trashNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'slide',
-        sourceId: input.id,
+        sourceId: row.id,
+        name: row.name,
       });
-      return { deleted: true };
+      return { deleted: true, trashed: true };
     }),
   templates: protectedProcedure
     .input(z.object({ query: z.string().max(200).default('') }).prefault({}))
@@ -344,10 +354,15 @@ export const presentationsProceduresPart01 = {
       .from(presentations)
       .where(eq(presentations.userId, ctx.session.user.id));
     const unpinned = rows.filter((r) => !slideDeckSchema.parse(r.deck).pinned);
+    // Clearing recents trashes the decks (database.md §11) instead of
+    // hard-deleting them; pinned decks stay live.
     for (const row of unpinned) {
-      await db
-        .delete(presentations)
-        .where(and(eq(presentations.id, row.id), eq(presentations.userId, ctx.session.user.id)));
+      await trashNodeIdentity(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'slide',
+        sourceId: row.id,
+        name: row.name,
+      });
     }
     return { removed: unpinned.length, keptPinned: rows.length - unpinned.length };
   }),

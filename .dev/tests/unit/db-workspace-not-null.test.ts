@@ -1,0 +1,104 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { getTableColumns, getTableName } from 'drizzle-orm';
+import * as schema from '../../../packages/client/src/db/schema';
+import {
+  WORKSPACE_BACKFILL_TABLES,
+  WORKSPACE_CONTRACT_TABLES,
+} from '../../../packages/server/src/db/workspace-backfill-sql';
+import { WORKSPACE_STAMP_SQL } from '../../../packages/server/src/db/workspace-stamp-sql';
+import { hasContractMarker, migrationGateFailures } from '../../scripts/db-migration-safety';
+
+/**
+ * DB workspace_id NOT NULL flip (PLAN row 21, issue #322): the
+ * serving host reported zero nulls, migration 0026 landed DEFAULT
+ * NULL first (Drizzle keeps `workspaceId` insert-optional under
+ * `.notNull()`), and migration 0027 flipped the 24 contract tables
+ * to literal NOT NULL. This gate proves the flipped state: every
+ * contract column is NOT NULL + DEFAULT NULL, audit/outbox stay
+ * nullable and default-free, every workspace-owned table has a
+ * stamp trigger resolving an omitted/null `workspace_id` to the
+ * row owner's personal workspace, and 0026/0027 journal in order.
+ */
+
+const root = path.join(import.meta.dir, '..', '..', '..');
+const contractNames = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table).sort();
+
+function workspaceIdColumns(): Map<string, { notNull: boolean; hasDefault: boolean }> {
+  const byTable = new Map<string, { notNull: boolean; hasDefault: boolean }>();
+  for (const value of Object.values(schema)) {
+    try {
+      const columns = getTableColumns(value as never);
+      const workspaceId = Object.values(columns).find(
+        (column) => (column as { name: string }).name === 'workspace_id',
+      ) as { notNull: boolean; hasDefault: boolean } | undefined;
+      if (workspaceId) byTable.set(getTableName(value as never), workspaceId);
+    } catch {
+      // Non-table exports (validators, constants) are not tables.
+    }
+  }
+  return byTable;
+}
+
+describe('workspace_id NOT NULL flip (row 21)', () => {
+  test('contract columns carry DEFAULT NULL, audit/outbox stay default-free', () => {
+    const byTable = workspaceIdColumns();
+    const withDefault = [...byTable.entries()]
+      .filter(([, column]) => column.hasDefault)
+      .map(([table]) => table)
+      .sort();
+    expect(withDefault).toEqual(contractNames);
+    for (const table of contractNames) {
+      expect(byTable.get(table)?.notNull, table).toBe(true);
+    }
+    expect(byTable.get('audit_events')?.notNull).toBe(false);
+    expect(byTable.get('outbox_events')?.notNull).toBe(false);
+    expect(byTable.get('audit_events')?.hasDefault).toBe(false);
+    expect(byTable.get('outbox_events')?.hasDefault).toBe(false);
+  });
+
+  test('stamp triggers cover every workspace-owned table exactly', () => {
+    const triggered = [...WORKSPACE_STAMP_SQL.matchAll(/create trigger (\w+)_stamp_workspace_id/g)]
+      .map((match) => match[1]!)
+      .sort();
+    expect(triggered).toEqual(WORKSPACE_BACKFILL_TABLES.map(({ table }) => table).sort());
+  });
+
+  test('migration 0026 sets only the default, on contract tables exactly', () => {
+    const migration = readFileSync(
+      path.join(root, 'packages/server/src/db/migrations/0026_workspace-id-default-null.sql'),
+      'utf8',
+    );
+    const defaulted = [
+      ...migration.matchAll(/ALTER TABLE "(\w+)" ALTER COLUMN "workspace_id" SET DEFAULT null;/g),
+    ]
+      .map((match) => match[1]!)
+      .sort();
+    expect(defaulted).toEqual(contractNames);
+    const notNullAlters = [
+      ...migration.matchAll(/ALTER TABLE "\w+" ALTER COLUMN "workspace_id" SET NOT NULL;/g),
+    ];
+    expect(notNullAlters).toEqual([]);
+    expect(migrationGateFailures(migration)).toEqual([]);
+  });
+
+  test('migration 0027 flip passes the migration safety gate', () => {
+    const flip = readFileSync(
+      path.join(root, 'packages/server/src/db/migrations/0027_workspace_id_not_null.sql'),
+      'utf8',
+    );
+    expect(hasContractMarker(flip)).toBe(true);
+    expect(migrationGateFailures(flip)).toEqual([]);
+    const journal = JSON.parse(
+      readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
+    ) as { entries: { idx: number; tag: string }[] };
+    const tags = journal.entries.map((entry) => entry.tag);
+    expect(tags.indexOf('0027_workspace_id_not_null')).toBe(
+      tags.indexOf('0026_workspace-id-default-null') + 1,
+    );
+    expect(journal.entries.map((entry) => entry.idx)).toEqual(
+      journal.entries.map((_, index) => index),
+    );
+  });
+});

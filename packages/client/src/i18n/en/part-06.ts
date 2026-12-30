@@ -234,6 +234,22 @@ export default {
       historyCleared_few: 'Watch history cleared ({{count}} items).',
       historyCleared_many: 'Watch history cleared ({{count}} items).',
       historyCleared_other: 'Watch history cleared ({{count}} items).',
+      providerChecking: 'Checking subtitle provider…',
+      providerSourceUser: 'your Keychain key',
+      providerReadyDownload: 'Subtitle provider ready for search and download ({{source}}).',
+      providerReadySearch:
+        'Subtitle provider ready for search ({{source}}); add username and password for downloads.',
+      providerNotConfigured:
+        'Subtitle provider not configured: add your own OpenSubtitles API key below or in Keychain → Service keys. Local subtitles work without it.',
+      providerApiKey: 'OpenSubtitles API key',
+      providerUsername: 'OpenSubtitles username',
+      providerPassword: 'OpenSubtitles password',
+      providerSave: 'Save provider key',
+      providerClear: 'Remove provider key',
+      providerSaved: 'Subtitle provider key saved to your Keychain.',
+      providerCleared: 'Subtitle provider key removed.',
+      providerHint:
+        'Stored encrypted per account in Keychain → Service keys and never shown again. Search needs the API key; downloads also need the account username and password.',
       redactPreview: 'Paste a stream URL to preview redaction…',
     },
     performance: {
