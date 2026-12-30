@@ -8,6 +8,7 @@ import {
 import { insertPageBreak } from '@/components/document/DocumentInsertBar';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { growFontSize, normalizeCharacterFormat } from '@/lib/document/character-format';
 import {
@@ -302,19 +303,32 @@ export function runDocumentShortcut(slug: string, ctx: ShortcutActionContext): b
     // Editing
     case 'cut': {
       const { from, to } = editor.state.selection;
-      void navigator.clipboard?.writeText(editor.state.doc.textBetween(from, to, '\n'));
+      void navigator.clipboard
+        ?.writeText(editor.state.doc.textBetween(from, to, '\n'))
+        .catch((error) => {
+          reportCaughtError('copy cut document selection to clipboard', error);
+        });
       chain().deleteSelection().run();
       return true;
     }
     case 'copy': {
       const { from, to } = editor.state.selection;
-      void navigator.clipboard?.writeText(editor.state.doc.textBetween(from, to, '\n'));
+      void navigator.clipboard
+        ?.writeText(editor.state.doc.textBetween(from, to, '\n'))
+        .catch((error) => {
+          reportCaughtError('copy document selection to clipboard', error);
+        });
       return true;
     }
     case 'paste':
-      void navigator.clipboard?.readText().then((text) => {
-        if (text) insertText(editor, text);
-      });
+      void navigator.clipboard
+        ?.readText()
+        .then((text) => {
+          if (text) insertText(editor, text);
+        })
+        .catch((error) => {
+          reportCaughtError('paste into document', error);
+        });
       return true;
     case 'undo':
       chain().undo().run();

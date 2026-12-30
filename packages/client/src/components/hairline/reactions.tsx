@@ -224,7 +224,7 @@ const Chip = React.memo(function Chip({
       }}
     >
       <span className="min-w-0 [clip-path:inset(-8px_-3px)]">
-        <span className="flex w-max py-0.5 pr-1.5">
+        <span className="flex w-max py-0.5 pe-1.5">
           <button
             ref={button}
             type="button"
@@ -233,7 +233,7 @@ const Chip = React.memo(function Chip({
             aria-describedby={tipId}
             tabIndex={leaving ? -1 : undefined}
             onClick={() => onToggle(emoji)}
-            className={`inline-flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-full pl-2 pr-2.5 text-[13px] font-medium tabular-nums will-change-transform ${INTERACTION_PRESS} ${INTERACTION_FOCUS} ${
+            className={`inline-flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-full ps-2 pe-2.5 text-[13px] font-medium tabular-nums will-change-transform ${INTERACTION_PRESS} ${INTERACTION_FOCUS} ${
               mine
                 ? 'bg-[color-mix(in_oklab,var(--foreground)_11%,var(--background))] text-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_15%,var(--background))]'
                 : 'bg-background text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:bg-accent hover:text-foreground'

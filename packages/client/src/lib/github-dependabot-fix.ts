@@ -5,6 +5,7 @@
  * plainly (never a silent no-op) when the manifest kind is
  * unsupported or the package is not a direct entry (transitive).
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export type ManifestBump =
   { ok: true; content: string; from: string; to: string } | { ok: false; reason: string };
@@ -26,7 +27,8 @@ function bumpJsonManifest(
   let parsed: Record<string, unknown>;
   try {
     parsed = JSON.parse(content) as Record<string, unknown>;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('bump json manifest', error, 'unparseable JSON is the invalid-input outcome');
     return { ok: false, reason: 'Manifest is not valid JSON.' };
   }
   for (const section of sections) {

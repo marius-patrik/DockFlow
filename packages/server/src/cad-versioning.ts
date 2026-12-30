@@ -17,6 +17,7 @@ import {
   parseCadVersionRowName,
 } from '@dockflow/client/lib/cad/versioning';
 import type { CadDesign, CadVersionInfo } from '@dockflow/client/lib/cad-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
@@ -427,7 +428,14 @@ export const cadVersioningRouter = t.router({
     const statuses = cadReferenceStatus(design, latestByDesignId);
     const names = new Map<number, string>();
     for (const status of statuses) {
-      const target = await liveRow(ctx.session.user.id, status.designId).catch(() => null);
+      const target = await liveRow(ctx.session.user.id, status.designId).catch((error: unknown) => {
+        ignoreCaughtError(
+          'references in cad versioning',
+          error,
+          'optional status query; the fallback reports unknown',
+        );
+        return null;
+      });
       names.set(status.designId, target?.name ?? `Design ${status.designId}`);
     }
     return {

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { SAMPLE_WORKSPACE_DIR } from './build-sample-files';
 import type { SampleMarker } from './sample-marker';
 
@@ -18,7 +19,12 @@ export function parseSampleMarker(raw: string | null): SampleMarker | null {
           : null,
       tableCreated: parsed.tableCreated === true,
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse sample workspace marker',
+      error,
+      'a corrupt marker reads as no sample workspace',
+    );
     return null;
   }
 }

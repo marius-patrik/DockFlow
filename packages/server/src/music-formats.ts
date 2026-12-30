@@ -22,6 +22,7 @@ import {
   transcodePlan,
   transcodeProfile,
 } from '@dockflow/client/lib/music-formats';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -88,7 +89,12 @@ async function probeFormat(file: string): Promise<ProbeInfo | null> {
         : null,
       chapters: normaliseChapters(parsed.chapters),
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'number in music formats',
+      error,
+      'unparseable track metadata reads as absent',
+    );
     return null;
   }
 }

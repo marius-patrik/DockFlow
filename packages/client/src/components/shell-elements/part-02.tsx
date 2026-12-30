@@ -245,7 +245,7 @@ export function EdgeAreaToggleElement({
         variant="ghost"
         size="icon"
         data-highlight-active={open || undefined}
-        className={`size-7 ${open ? 'bg-accent text-accent-foreground' : ''}`}
+        className="size-7"
         aria-label={label}
         aria-pressed={open}
         onClick={onToggle}

@@ -8,6 +8,7 @@ import {
   type VectorNode,
 } from '@dockflow/client/lib/illustrator/model';
 import { parseXmp } from '@dockflow/client/lib/illustrator/prepress';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   decodePDFRawStream,
   PDFArray,
@@ -62,7 +63,12 @@ export async function importPdf(
     .map((stream) => {
       try {
         return new TextDecoder('latin1').decode(decodePDFRawStream(stream).decode());
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'collect in illustrator formats',
+          error,
+          'malformed or absent input is an expected validation outcome',
+        );
         return '';
       }
     })

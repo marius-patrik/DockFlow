@@ -1,4 +1,6 @@
 /** Minimal context surface resumeAudioContext needs (testable without WebAudio). */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+
 export interface ResumableAudioContext {
   state: AudioContextState;
   resume(): Promise<void>;
@@ -17,6 +19,13 @@ export interface ResumableAudioContext {
  */
 export function resumeAudioContext(context: ResumableAudioContext | null | undefined): boolean {
   if (!context || context.state === 'closed' || context.state === 'running') return false;
-  void context.resume().catch(() => undefined);
+  void context.resume().catch((error) => {
+    ignoreCaughtError(
+      'resume audio context',
+      error,
+      'autoplay policy or a closing context leaves playback state observable on the element',
+    );
+    return undefined;
+  });
   return true;
 }

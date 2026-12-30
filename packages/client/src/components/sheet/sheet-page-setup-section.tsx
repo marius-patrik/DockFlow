@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { SheetPageSetup, SheetPaperSize, SheetWorkbook } from '@/lib/sheet-model';
 import {
   type MarginPreset,
@@ -69,16 +70,19 @@ export function SheetPageSetupSection(props: Props) {
   const run = (action: (wb: SheetWorkbook) => Promise<{ workbook: SheetWorkbook }>) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        const result = await action(wb);
-        props.apply(result.workbook);
-        setRefresh((n) => n + 1);
-        toast.add({ type: 'success', title: t('sheet.pageSetup.done') });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet page setup action',
+      (async () => {
+        try {
+          const result = await action(wb);
+          props.apply(result.workbook);
+          setRefresh((n) => n + 1);
+          toast.add({ type: 'success', title: t('sheet.pageSetup.done') });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
   const patch = (value: PageSetupPatch) => run((wb) => props.setPageSetup(wb, value));
   const number = (value: string) => {

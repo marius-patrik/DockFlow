@@ -1,3 +1,4 @@
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   cloneAppearance,
   paintBaseColor,
@@ -360,7 +361,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
     } else if (tool === 'width') {
       widthToolDown(point, event);
     } else if (tool === 'live-paint') {
-      void livePaintClick(point);
+      fireAndForget('live paint click', livePaintClick(point));
     } else if (tool === 'live-paint-select') {
       livePaintSelectClick(point);
     } else if (tool === 'pencil' || tool === 'shaper' || tool === 'shape-builder') {
@@ -673,15 +674,21 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
     } else if (tool === 'type-path') {
       const hit = hitNode(doc, point);
       if (hit) {
-        void promptText({ title: 'Type on path text' }).then((text) => {
-          if (text) void addTextOnPath(text, hit);
-        });
+        fireAndForget(
+          'prompt illustrator text',
+          promptText({ title: 'Type on path text' }).then((text) => {
+            if (text) void addTextOnPath(text, hit);
+          }),
+        );
       } else setStatus('Type on a Path: click a path or shape');
     } else if (tool === 'type-vertical') {
       const at = snappedPoint(point);
-      void promptText({ title: 'Vertical type text' }).then((text) => {
-        if (text) void addText(text, at, { mode: 'vertical' });
-      });
+      fireAndForget(
+        'prompt illustrator text',
+        promptText({ title: 'Vertical type text' }).then((text) => {
+          if (text) void addText(text, at, { mode: 'vertical' });
+        }),
+      );
     } else if (tool === 'text') {
       dragRef.current = { start: snappedPoint(point), creating: 'text-area' };
     } else {

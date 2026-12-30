@@ -337,7 +337,7 @@ export default function TrimRange({
       style={{ background: surfaceColor, color: inkColor, opacity: disabled ? 0.48 : 1 }}
     >
       {(showTimes || playable) && (
-        <div className="flex items-center min-h-[34px] gap-[clamp(7px,3cqw,12px)] pt-[5px] pr-[12px] pb-[12px] pl-[6px] text-[clamp(11px,4cqw,14px)] leading-none font-[510] tracking-[-0.025em]">
+        <div className="flex items-center min-h-[34px] gap-[clamp(7px,3cqw,12px)] pt-[5px] pe-[12px] pb-[12px] ps-[6px] text-[clamp(11px,4cqw,14px)] leading-none font-[510] tracking-[-0.025em]">
           {playable && (
             <motion.button
               type="button"
@@ -386,7 +386,7 @@ export default function TrimRange({
                   <span style={{ color: active === 1 ? accentColor : undefined }}>{clock(finish, precision)}</span>
                 </div>
                 <motion.span
-                  className="ml-auto inline-flex items-center gap-[5px] text-[0.94em] font-[550] origin-right"
+                  className="ms-auto inline-flex items-center gap-[5px] text-[0.94em] font-[550] origin-right"
                   style={{ color: accentColor }}
                   initial={false}
                   animate={{ scale: !reduced && active !== null ? 1.04 : 1 }}

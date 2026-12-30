@@ -1,6 +1,7 @@
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Extension, Node } from '@tiptap/react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   addRepeatingItem,
   CONTENT_CONTROL_CATALOGUE,
@@ -26,7 +27,12 @@ import { normalizeProtect } from '@/lib/document/review';
 function loadProtect() {
   try {
     return normalizeProtect(JSON.parse(readScopedMirror('dockflow-document-protect') ?? '{}'));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read document protect settings',
+      error,
+      'unreadable protect settings read as the defaults',
+    );
     return normalizeProtect({});
   }
 }
@@ -214,7 +220,12 @@ export const ContentControlNode = Node.create({
           if (!raw) return null;
           try {
             return normalizeContentControl(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document content control attribute',
+              error,
+              'a malformed content-control attribute reads as no control',
+            );
             return null;
           }
         },

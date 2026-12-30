@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { PANEL_TUTORIALS, type TutorialProgress } from './panel-tutorials';
 
 /** Parse stored progress, keeping only known panels and steps. */
@@ -14,7 +15,12 @@ export function parseTutorialProgress(raw: string | null): TutorialProgress {
       progress[tutorial.panelId] = tutorial.stepIds.filter((id) => done.has(id));
     }
     return progress;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse tutorial progress',
+      error,
+      'junk storage reads as no tutorial progress',
+    );
     return {};
   }
 }

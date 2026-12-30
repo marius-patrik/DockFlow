@@ -6,6 +6,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import i18n from '@/i18n';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { Board } from '@/lib/kicad/board';
@@ -71,7 +72,12 @@ export function BoardSetupSection({
     let clearance = 0.5;
     try {
       clearance = parseLengthMm(classClearance, setup.units);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse net class clearance',
+        error,
+        'invalid clearance text leaves the board setup unchanged',
+      );
       return;
     }
     onSetup({

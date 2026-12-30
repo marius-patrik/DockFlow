@@ -358,7 +358,7 @@ export function PricingCalculator({
                   duration={dragging ? 300 : 600}
                 />
                 {unit && (
-                  <span className="ml-1 font-normal text-muted-foreground">
+                  <span className="ms-1 font-normal text-muted-foreground">
                     {unit.split(' ').slice(-1)[0]}
                   </span>
                 )}

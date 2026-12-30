@@ -392,7 +392,7 @@ export function DonutChart({
                       onPointerLeave={(e) => e.pointerType === 'mouse' && point(null)}
                       onFocus={() => point(a.id)}
                       onBlur={() => point(null)}
-                      className={`flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2 text-left text-[12.5px] transition-[background-color,opacity] duration-200 hover:bg-accent @md:text-[13px] ${FOCUS}`}
+                      className={`flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2 text-start text-[12.5px] transition-[background-color,opacity] duration-200 hover:bg-accent @md:text-[13px] ${FOCUS}`}
                       style={{
                         opacity: a.shown ? (current && current.id !== a.id ? 0.55 : 1) : 0.45,
                       }}
@@ -418,7 +418,7 @@ export function DonutChart({
                           duration={900}
                         />
                       </span>
-                      <span className="w-10 text-right text-[11.5px] tabular-nums text-muted-foreground @md:text-[12px]">
+                      <span className="w-10 text-end text-[11.5px] tabular-nums text-muted-foreground @md:text-[12px]">
                         <NumberRoll
                           value={visible ? a.share : 0}
                           format={{ style: 'percent' }}

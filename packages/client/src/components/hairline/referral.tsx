@@ -417,7 +417,7 @@ export function Referral({
 
           {/* Your link, inset into the pass. */}
           <div
-            className="mt-4 flex h-10 items-center gap-2 rounded-full pl-4 pr-1"
+            className="mt-4 flex h-10 items-center gap-2 rounded-full ps-4 pe-1"
             style={{
               background: mix('black', 14),
               boxShadow: `inset 0 1px 0 ${mix('black', 12)}, inset 0 0 0 1px ${mix('var(--primary-foreground)', 10)}`,

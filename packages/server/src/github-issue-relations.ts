@@ -5,6 +5,7 @@ import {
   subIssueProgress,
 } from '@dockflow/client/lib/github-issue-relations';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { bodyInput, githubClient, mapUser, ownerRepoInput, runGithub } from './github';
@@ -157,7 +158,12 @@ async function relationsGraphql(
       ),
     );
     return data.repository;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'data in github issue relations',
+      error,
+      'optional remote data; the fallback renders without it',
+    );
     return null;
   }
 }
@@ -190,7 +196,12 @@ async function organisationIssueTypes(octokit: Octokit, owner: string): Promise<
     return (data.organization?.issueTypes?.nodes ?? []).filter(
       (node): node is IssueTypeNode => node !== null && node.isEnabled,
     );
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'data in github issue relations',
+      error,
+      'optional remote data; the fallback renders without it',
+    );
     return [];
   }
 }
@@ -208,7 +219,14 @@ export const githubIssueRelationsProcedures = {
         }),
       )
         .then((items) => items.slice(0, 200).map(mapIssueRef))
-        .catch(() => [] as IssueRef[]),
+        .catch((error: unknown) => {
+          ignoreCaughtError(
+            'github issue relations',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return [] as IssueRef[];
+        }),
       octokit.rest.issues
         .getParent({ ...base, issue_number: input.number })
         .then(({ data }) => mapIssueRef(data))

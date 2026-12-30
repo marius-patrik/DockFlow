@@ -15,6 +15,7 @@ import {
   MUSIC_PERFORMANCE_BUDGETS,
   scanProgress,
 } from '@dockflow/client/lib/music-performance';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, count, desc, eq, ilike, or } from 'drizzle-orm';
 import sharp from 'sharp';
@@ -48,12 +49,26 @@ const pageCache = new BoundedCache<string, CachedPage>(
 async function artworkCacheEntries(): Promise<
   Array<{ file: string; bytes: number; mtimeMs: number }>
 > {
-  const names = await readdir(ARTWORK_CACHE_DIR).catch(() => [] as string[]);
+  const names = await readdir(ARTWORK_CACHE_DIR).catch((error: unknown) => {
+    ignoreCaughtError(
+      'artwork cache entries in music performance',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return [] as string[];
+  });
   const entries = [];
   for (const name of names) {
     if (!name.endsWith('.webp')) continue;
     const file = path.join(ARTWORK_CACHE_DIR, name);
-    const info = await stat(file).catch(() => null);
+    const info = await stat(file).catch((error: unknown) => {
+      ignoreCaughtError(
+        'names in music performance',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return null;
+    });
     if (info) entries.push({ file, bytes: info.size, mtimeMs: info.mtimeMs });
   }
   return entries;
@@ -65,7 +80,13 @@ async function pruneArtworkCache(): Promise<void> {
   let total = entries.reduce((sum, entry) => sum + entry.bytes, 0);
   for (const entry of entries) {
     if (total <= MUSIC_PERFORMANCE_BUDGETS.artworkCacheMaxBytes) break;
-    await rm(entry.file, { force: true }).catch(() => {});
+    await rm(entry.file, { force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'entries in music performance',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
     total -= entry.bytes;
   }
 }
@@ -181,9 +202,22 @@ export const musicPerformanceProcedures = {
       }
       const hash = createHash('sha256').update(track.artworkUrl).digest('hex');
       const file = path.join(ARTWORK_CACHE_DIR, `${hash}-${input.size}.webp`);
-      const hit = await stat(file).catch(() => null);
+      const hit = await stat(file).catch((error: unknown) => {
+        ignoreCaughtError(
+          'artwork thumbnail in music performance',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (hit) {
-        await utimes(file, new Date(), new Date()).catch(() => {});
+        await utimes(file, new Date(), new Date()).catch((error: unknown) => {
+          ignoreCaughtError(
+            'artwork thumbnail in music performance',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+        });
         const bytes = await Bun.file(file).arrayBuffer();
         return {
           dataUrl: `data:image/webp;base64,${Buffer.from(bytes).toString('base64')}`,
@@ -249,7 +283,14 @@ export const musicPerformanceProcedures = {
     .mutation(async ({ ctx, input }) => {
       const { abs } = resolveWorkspacePath(input.path);
       await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-      const info = await stat(abs).catch(() => null);
+      const info = await stat(abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'scan host folder in music performance',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+        return null;
+      });
       if (!info?.isDirectory()) {
         throw new TRPCError({ code: 'NOT_FOUND', message: `Folder not found: ${input.path}` });
       }
@@ -275,7 +316,13 @@ export const musicPerformanceProcedures = {
             message: error instanceof Error ? error.message : String(error),
           });
         } finally {
-          await rm(staging, { recursive: true, force: true }).catch(() => {});
+          await rm(staging, { recursive: true, force: true }).catch((error: unknown) => {
+            ignoreCaughtError(
+              'scan host folder in music performance',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+          });
         }
       }
       const nextOffset =

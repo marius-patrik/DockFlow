@@ -5,6 +5,7 @@ import {
   isSensitiveContextItem,
   renderContextItems,
 } from '@dockflow/client/lib/context-bus-core';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { activeRepoRoot } from '../active-repo';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
@@ -27,7 +28,14 @@ export async function prepareContextItems(
     if (item.kind === 'file' && !item.body && item.ref?.path) {
       const { abs, rel } = resolveWorkspacePath(item.ref.path, root);
       await assertWorkspacePathAllowed(abs, { root });
-      const info = await stat(abs).catch(() => null);
+      const info = await stat(abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'prepare context items',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (!info?.isFile()) {
         throw new TRPCError({ code: 'NOT_FOUND', message: `File not found: ${rel}` });
       }

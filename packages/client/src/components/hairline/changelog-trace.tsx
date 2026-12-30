@@ -484,8 +484,8 @@ export function ChangelogTrace({
                   >
                     <div className="min-h-0 overflow-hidden">
                       <Arrive reduced={reduced}>
-                        <article className="grid grid-cols-[11px_1fr] gap-x-5 pb-12 pl-4 @[36rem]:grid-cols-[104px_11px_1fr] @[36rem]:gap-x-6 @[36rem]:pl-0">
-                          <div className="hidden pt-0.5 text-right @[36rem]:block">
+                        <article className="grid grid-cols-[11px_1fr] gap-x-5 pb-12 ps-4 @[36rem]:grid-cols-[104px_11px_1fr] @[36rem]:gap-x-6 @[36rem]:ps-0">
+                          <div className="hidden pt-0.5 text-end @[36rem]:block">
                             <When
                               date={e.date}
                               locales={locales}
@@ -553,7 +553,7 @@ export function ChangelogTrace({
                               </a>
                             </h3>
                             {e.body && (
-                              <div className="mt-2 text-[14px] leading-relaxed text-muted-foreground [&_li]:mt-1 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
+                              <div className="mt-2 text-[14px] leading-relaxed text-muted-foreground [&_li]:mt-1 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:ps-5">
                                 {e.body}
                               </div>
                             )}
@@ -572,7 +572,7 @@ export function ChangelogTrace({
             </ol>
 
             {hiddenOlder > 0 && (
-              <div className="pl-[47px] @[36rem]:pl-[163px]">
+              <div className="ps-[47px] @[36rem]:ps-[163px]">
                 <button
                   type="button"
                   aria-expanded={showAll}

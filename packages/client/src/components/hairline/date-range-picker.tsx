@@ -498,7 +498,7 @@ export function DateRangePicker({
           if (!isOpen) focusGrid.current = true;
           request(!isOpen);
         }}
-        className={`cursor-pointer inline-flex h-9 max-w-full items-center gap-2 rounded-full border border-border pl-3 pr-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-accent ${isOpen ? 'bg-accent' : 'bg-background'} ${FOCUS}`}
+        className={`cursor-pointer inline-flex h-9 max-w-full items-center gap-2 rounded-full border border-border ps-3 pe-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-accent ${isOpen ? 'bg-accent' : 'bg-background'} ${FOCUS}`}
       >
         <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         <TextMorph className="truncate tabular-nums">{label(committed)}</TextMorph>
@@ -542,7 +542,7 @@ export function DateRangePicker({
               <div
                 role="group"
                 aria-label="Presets"
-                className="relative -mx-2 flex gap-1 overflow-x-auto px-2 pb-2 pr-8 [mask-image:linear-gradient(to_right,transparent,black_10px,black_calc(100%_-_32px),transparent)] [scrollbar-width:none] @min-[390px]:mx-0 @min-[390px]:flex-col @min-[390px]:overflow-visible @min-[390px]:border-r @min-[390px]:border-border @min-[390px]:px-0 @min-[390px]:pb-0 @min-[390px]:pr-2 @min-[390px]:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+                className="relative -mx-2 flex gap-1 overflow-x-auto px-2 pb-2 pe-8 [mask-image:linear-gradient(to_right,transparent,black_10px,black_calc(100%_-_32px),transparent)] [scrollbar-width:none] @min-[390px]:mx-0 @min-[390px]:flex-col @min-[390px]:overflow-visible @min-[390px]:border-e @min-[390px]:border-border @min-[390px]:px-0 @min-[390px]:pb-0 @min-[390px]:pe-2 @min-[390px]:[mask-image:none] [&::-webkit-scrollbar]:hidden"
               >
                 <span
                   aria-hidden="true"
@@ -566,7 +566,7 @@ export function DateRangePicker({
                     type="button"
                     aria-pressed={i === presetIndex}
                     onClick={() => choose(p)}
-                    className={`cursor-pointer relative h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-left text-[12.5px] transition-colors duration-200 @min-[390px]:rounded-[10px] @min-[390px]:px-2.5 ${FOCUS} ${
+                    className={`cursor-pointer relative h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-start text-[12.5px] transition-colors duration-200 @min-[390px]:rounded-[10px] @min-[390px]:px-2.5 ${FOCUS} ${
                       i === presetIndex
                         ? 'font-medium text-foreground'
                         : 'text-muted-foreground hover:text-foreground'
@@ -585,7 +585,7 @@ export function DateRangePicker({
                   aria-label="Previous month"
                   disabled={prevOff}
                   onClick={() => step(-1)}
-                  className={`cursor-pointer disabled:cursor-default -ml-1 flex size-8 items-center justify-center rounded-full text-foreground transition-opacity hover:bg-accent disabled:pointer-events-none disabled:opacity-30 ${FOCUS}`}
+                  className={`cursor-pointer disabled:cursor-default -ms-1 flex size-8 items-center justify-center rounded-full text-foreground transition-opacity hover:bg-accent disabled:pointer-events-none disabled:opacity-30 ${FOCUS}`}
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
@@ -597,7 +597,7 @@ export function DateRangePicker({
                   aria-label="Next month"
                   disabled={nextOff}
                   onClick={() => step(1)}
-                  className={`cursor-pointer disabled:cursor-default -mr-1 flex size-8 items-center justify-center rounded-full text-foreground transition-opacity hover:bg-accent disabled:pointer-events-none disabled:opacity-30 ${FOCUS}`}
+                  className={`cursor-pointer disabled:cursor-default -me-1 flex size-8 items-center justify-center rounded-full text-foreground transition-opacity hover:bg-accent disabled:pointer-events-none disabled:opacity-30 ${FOCUS}`}
                 >
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </button>
@@ -738,7 +738,7 @@ export function DateRangePicker({
           </div>
 
           {/* The range as it stands, morphing while you pick, and the way out. */}
-          <div className="flex items-center justify-between gap-3 border-t border-border py-2 pl-3.5 pr-2">
+          <div className="flex items-center justify-between gap-3 border-t border-border py-2 ps-3.5 pe-2">
             <div className="min-w-0 leading-tight">
               <p className="truncate text-[12.5px] font-medium tabular-nums text-foreground">
                 <TextMorph>{band ? label(band) : placeholder}</TextMorph>

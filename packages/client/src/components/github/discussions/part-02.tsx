@@ -247,13 +247,14 @@ export function DiscussionDetail({
             key={group.content}
             type="button"
             aria-pressed={group.viewerHasReacted}
+            data-highlight-active={group.viewerHasReacted || undefined}
             disabled={react.isPending}
             onClick={() =>
               react.mutate({ subjectId, content: group.content, add: !group.viewerHasReacted })
             }
             className={cn(
               'rounded-full border border-border px-2 py-0.5 text-xs hover:bg-accent',
-              group.viewerHasReacted && 'bg-accent font-medium',
+              group.viewerHasReacted && 'font-medium',
             )}
           >
             {group.emoji} {group.count}
@@ -294,6 +295,7 @@ export function DiscussionDetail({
           size="default"
           type="button"
           aria-pressed={item.viewerHasUpvoted}
+          data-highlight-active={item.viewerHasUpvoted || undefined}
           aria-label={t(
             item.viewerHasUpvoted
               ? 'repository.discussion.removeUpvote'
@@ -303,7 +305,7 @@ export function DiscussionDetail({
           onClick={() => upvote.mutate({ subjectId: item.id, add: !item.viewerHasUpvoted })}
           className={cn(
             'inline-flex items-center gap-0.5 rounded-full border border-border px-2 py-0.5 hover:bg-accent',
-            item.viewerHasUpvoted && 'bg-accent font-medium text-accent-foreground',
+            item.viewerHasUpvoted && 'font-medium',
           )}
         >
           <ArrowUp className="size-3" /> {item.upvotes}
@@ -529,6 +531,7 @@ export function DiscussionDetail({
                   size="default"
                   type="button"
                   aria-pressed={data.viewerHasUpvoted}
+                  data-highlight-active={data.viewerHasUpvoted || undefined}
                   aria-label={
                     data.viewerHasUpvoted
                       ? t('repository.discussion.removeUpvote')
@@ -538,7 +541,7 @@ export function DiscussionDetail({
                   onClick={() => upvote.mutate({ subjectId: data.id, add: !data.viewerHasUpvoted })}
                   className={cn(
                     'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 hover:bg-accent',
-                    data.viewerHasUpvoted && 'bg-accent font-medium text-accent-foreground',
+                    data.viewerHasUpvoted && 'font-medium',
                   )}
                 >
                   <ArrowUp className="size-3" /> {data.upvotes}
@@ -594,6 +597,7 @@ export function DiscussionDetail({
                         key={label.id}
                         type="button"
                         aria-pressed={selected}
+                        data-highlight-active={selected || undefined}
                         onClick={() =>
                           setLabelDraft(
                             selected
@@ -603,7 +607,7 @@ export function DiscussionDetail({
                         }
                         className={cn(
                           'rounded-full border px-2 py-0.5 text-xs hover:bg-accent',
-                          selected && 'bg-accent font-medium',
+                          selected && 'font-medium',
                         )}
                         style={{ borderColor: `#${label.color}` }}
                       >

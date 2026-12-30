@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { normalizeMcpTokenScopes } from './normalize-mcp-token-scopes';
 import type { McpToolClass } from './types';
 
@@ -19,7 +20,12 @@ export function mcpScopeDenial(
   let scopes: string[];
   try {
     scopes = normalizeMcpTokenScopes(session?.mcpScopes);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'mcp scope denial',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return 'MCP token scopes are missing or invalid; mint a new token with explicit scopes';
   }
   const required = toolClass === 'read' ? 'read' : toolClass === 'write' ? 'write' : 'delete';

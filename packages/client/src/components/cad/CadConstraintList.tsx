@@ -1,6 +1,5 @@
 import { cn } from 'cn';
 import { Trash2 } from 'lucide-react';
-
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -11,6 +10,7 @@ import {
   type CadSolveResult,
   constraintEntityIndexes,
 } from '@/lib/cad-types';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { CONSTRAINT_GLYPHS, parseDimensionInput } from '@/panels/CadToolbarContext';
 
 /** Constraint list + dimension editing, extracted from CadPanel
@@ -81,10 +81,13 @@ export function CadConstraintList({
                     onBlur={(event) => {
                       const value = parseDimensionInput(event.target.value);
                       if (value === null || sketch?.kind !== 'sketch') return;
-                      void applySketch(
-                        sketch.entities,
-                        sketchConstraints.map((c) =>
-                          c.id === constraint.id && 'value' in c ? { ...c, value } : c,
+                      fireAndForget(
+                        'apply cad sketch dimension edit',
+                        applySketch(
+                          sketch.entities,
+                          sketchConstraints.map((c) =>
+                            c.id === constraint.id && 'value' in c ? { ...c, value } : c,
+                          ),
                         ),
                       );
                     }}
@@ -96,10 +99,15 @@ export function CadConstraintList({
                     aria-label="Toggle driven dimension"
                     onClick={() => {
                       if (sketch?.kind !== 'sketch') return;
-                      void applySketch(
-                        sketch.entities,
-                        sketchConstraints.map((c) =>
-                          c.id === constraint.id && 'value' in c ? { ...c, driven: !c.driven } : c,
+                      fireAndForget(
+                        'apply cad sketch driven toggle',
+                        applySketch(
+                          sketch.entities,
+                          sketchConstraints.map((c) =>
+                            c.id === constraint.id && 'value' in c
+                              ? { ...c, driven: !c.driven }
+                              : c,
+                          ),
                         ),
                       );
                     }}
@@ -115,9 +123,12 @@ export function CadConstraintList({
                 aria-label={`Delete ${constraint.kind} constraint`}
                 onClick={() => {
                   if (sketch?.kind !== 'sketch') return;
-                  void applySketch(
-                    sketch.entities,
-                    sketchConstraints.filter((c) => c.id !== constraint.id),
+                  fireAndForget(
+                    'apply cad sketch constraint deletion',
+                    applySketch(
+                      sketch.entities,
+                      sketchConstraints.filter((c) => c.id !== constraint.id),
+                    ),
                   );
                 }}
               >

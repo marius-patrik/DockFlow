@@ -5,6 +5,7 @@
  * grammar, watch-room state machine with drift correction, and
  * hardware-encoder status parsing. No I/O; server and panel share it.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export const SOUT_DESTINATION_KINDS = ['hls', 'http', 'push'] as const;
 
@@ -31,7 +32,12 @@ export function parseSoutDestination(
   let parsed: URL;
   try {
     parsed = new URL(url);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse sout destination',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return { ok: false, reason: 'Not a valid URL' };
   }
   const scheme = parsed.protocol.replace(':', '');

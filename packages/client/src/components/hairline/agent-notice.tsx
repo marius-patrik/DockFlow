@@ -284,7 +284,7 @@ export function AgentNotice({
                 )}
                 {kind === 'offline' && (
                   <Reveal show={retrying} reduced={reduced}>
-                    <span className="ml-1.5 inline-flex items-center gap-1.5 text-foreground/70">
+                    <span className="ms-1.5 inline-flex items-center gap-1.5 text-foreground/70">
                       <span
                         aria-hidden="true"
                         className={`size-1.5 rounded-full bg-amber-500 motion-reduce:animate-none ${retrying ? 'animate-[ui-breathe_1.4s_ease-in-out_infinite]' : ''}`}
@@ -336,7 +336,7 @@ export function AgentNotice({
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2 pl-7 @[36rem]:pl-0">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 ps-7 @[36rem]:ps-0">
             {(kind === 'error' || kind === 'offline') && onRetry && (
               <StatusButton
                 variant="outline"

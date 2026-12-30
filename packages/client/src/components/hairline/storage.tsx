@@ -264,7 +264,7 @@ export function Storage({
           <Scene>
             <PackSprite mode={mode} reduced={reduced} />
           </Scene>
-          <p className="absolute left-3.5 top-3 z-10 text-[12.5px] font-medium text-primary-foreground/85">
+          <p className="absolute start-3.5 top-3 z-10 text-[12.5px] font-medium text-primary-foreground/85">
             <TextMorph>{mood}</TextMorph>
           </p>
         </div>
@@ -298,7 +298,7 @@ export function Storage({
             {(kinds.length ? kinds : [{ id: 'used', label: 'Used', bytes: used }]).map((k, i) => (
               <span
                 key={k.id}
-                className="h-full shrink-0 first:rounded-l-full"
+                className="h-full shrink-0 first:rounded-s-full"
                 style={{
                   width: `${(Math.min(k.bytes, limit) / Math.max(1, limit)) * 100 * (kinds.length && total > used ? used / total : 1)}%`,
                   background: k.color ?? CHART[i % CHART.length],

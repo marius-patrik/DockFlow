@@ -10,6 +10,8 @@
  * The official KiCad library index (nicknames + URIs) is bundled as
  * data; library contents load from file, directory, URL or git source.
  */
+
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { EditableFootprint } from './footprint-editor';
 import { atom, childLists, headOf, list, parseSexpr, scalarAt, serializeSexpr, str } from './sexpr';
 import type { EditableSymbol } from './symbol-editor';
@@ -530,7 +532,12 @@ export function parsePcmRepository(text: string): { packages: PcmPackage[]; erro
   let raw: unknown;
   try {
     raw = JSON.parse(text);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse pcm repository',
+      error,
+      'invalid JSON is reported to the user in the errors list',
+    );
     return { packages: [], errors: ['Repository metadata is not valid JSON'] };
   }
   const list = (raw as { packages?: unknown[] })?.packages;

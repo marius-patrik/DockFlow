@@ -390,7 +390,7 @@ export function HoverPlate() {
 /* ── rows ─────────────────────────────────────────────────── */
 
 const ROW =
-  'as-focus group/row relative flex w-full cursor-pointer items-center rounded-[var(--as-r)] text-left text-[13px] font-medium tracking-[-0.005em] outline-none transition-colors duration-150 [-webkit-tap-highlight-color:transparent] touch-manipulation';
+  'as-focus group/row relative flex w-full cursor-pointer items-center rounded-[var(--as-r)] text-start text-[13px] font-medium tracking-[-0.005em] outline-none transition-colors duration-150 [-webkit-tap-highlight-color:transparent] touch-manipulation';
 // Labels fade with a plain transition: driven by a spring, 40 of them would be restyled on every frame.
 const LABEL_FADE = 'opacity var(--as-label-ms, 200ms) ease-out';
 const LABEL: React.CSSProperties = { opacity: 'var(--as-label, 1)', transition: LABEL_FADE };
@@ -460,7 +460,7 @@ function NavRow({ item, active, onPick, linkAs, tip }: RowProps & { tip: TipHand
       data-row={item.id}
       data-hover=""
       aria-current={active ? 'page' : undefined}
-      className={`${ROW} h-[var(--as-row)] shrink-0 pr-2.5 ${active ? 'text-[var(--as-ink)]' : 'text-[var(--as-ink-2)] hover:text-[var(--as-ink)]'}`}
+      className={`${ROW} h-[var(--as-row)] shrink-0 pe-2.5 ${active ? 'text-[var(--as-ink)]' : 'text-[var(--as-ink-2)] hover:text-[var(--as-ink)]'}`}
     >
       {active && <Fill />}
       <span className="relative flex w-8 shrink-0 justify-center">
@@ -468,16 +468,16 @@ function NavRow({ item, active, onPick, linkAs, tip }: RowProps & { tip: TipHand
         {item.work && (
           <WorkMark
             work={item.work}
-            className="absolute -right-0.5 -top-1 rounded-full bg-[var(--as-ground)]"
+            className="absolute -end-0.5 -top-1 rounded-full bg-[var(--as-ground)]"
           />
         )}
       </span>
-      <span className="min-w-0 flex-1 truncate pl-1.5" style={LABEL}>
+      <span className="min-w-0 flex-1 truncate ps-1.5" style={LABEL}>
         {item.label}
       </span>
       {item.meta !== undefined && (
         <span
-          className={`pl-2 text-[12px] tabular-nums ${active ? 'text-[var(--as-ink-2)]' : 'text-[var(--as-ink-3)]'}`}
+          className={`ps-2 text-[12px] tabular-nums ${active ? 'text-[var(--as-ink-2)]' : 'text-[var(--as-ink-3)]'}`}
           style={LABEL}
         >
           {item.meta}
@@ -585,12 +585,12 @@ function GroupRow({ item, active, onPick, linkAs, group }: RowProps & { group: A
               setMode('rest');
             }
           }}
-          className="h-full w-full rounded-[var(--as-r)] bg-[var(--as-fill)] pl-[38px] pr-2.5 text-[13px] font-medium tracking-[-0.005em] text-[var(--as-ink)] outline-none"
+          className="h-full w-full rounded-[var(--as-r)] bg-[var(--as-fill)] ps-[38px] pe-2.5 text-[13px] font-medium tracking-[-0.005em] text-[var(--as-ink)] outline-none"
         />
       ) : mode === 'gone' ? (
         <div
           role="status"
-          className="flex h-full items-center pl-[38px] pr-1 text-[13px] text-[var(--as-ink-3)]"
+          className="flex h-full items-center ps-[38px] pe-1 text-[13px] text-[var(--as-ink-3)]"
         >
           <svg
             viewBox="0 0 16 16"
@@ -625,13 +625,13 @@ function GroupRow({ item, active, onPick, linkAs, group }: RowProps & { group: A
             data-row={item.id}
             aria-current={active ? 'page' : undefined}
             onDoubleClick={group.onRename ? () => setMode('name') : undefined}
-            className={`${ROW} h-full pl-[38px] ${mode === 'more' ? 'pr-[88px] [@media(hover:none)]:bg-[var(--as-hover)]' : 'pr-2.5'} ${active || work ? 'text-[var(--as-ink)]' : 'text-[var(--as-ink-2)] hover:text-[var(--as-ink)]'}`}
+            className={`${ROW} h-full ps-[38px] ${mode === 'more' ? 'pe-[88px] [@media(hover:none)]:bg-[var(--as-hover)]' : 'pe-2.5'} ${active || work ? 'text-[var(--as-ink)]' : 'text-[var(--as-ink-2)] hover:text-[var(--as-ink)]'}`}
           >
             {mark && (
               <span
                 key={work.state === 'running' ? work.note : work.state}
                 aria-hidden="true"
-                className="absolute left-0 flex w-8 justify-center"
+                className="absolute start-0 flex w-8 justify-center"
                 style={{ animation: `as-hop 320ms ${EASE_OUT}` }}
               >
                 {mark}
@@ -649,7 +649,7 @@ function GroupRow({ item, active, onPick, linkAs, group }: RowProps & { group: A
             </span>
             {(note || item.meta !== undefined) && mode === 'rest' && (
               <span
-                className={`${acts ? 'as-meta' : ''} shrink-0 pl-2 text-[11.5px] font-normal tabular-nums ${active ? 'text-[var(--as-ink-2)]' : 'text-[var(--as-ink-3)]'} transition-opacity duration-100`}
+                className={`${acts ? 'as-meta' : ''} shrink-0 ps-2 text-[11.5px] font-normal tabular-nums ${active ? 'text-[var(--as-ink-2)]' : 'text-[var(--as-ink-3)]'} transition-opacity duration-100`}
               >
                 <TextMorph>{String(note ?? item.meta)}</TextMorph>
               </span>
@@ -668,7 +668,7 @@ function GroupRow({ item, active, onPick, linkAs, group }: RowProps & { group: A
             )}
           </Tag>
           {acts && (
-            <span className="absolute right-[3px] top-1/2 flex -translate-y-1/2">
+            <span className="absolute end-[3px] top-1/2 flex -translate-y-1/2">
               {mode === 'more' ? (
                 <>
                   {group.onRename && (
@@ -741,7 +741,7 @@ function GroupRows({
 }) {
   if (!group.items.length)
     return (
-      <p className="py-1.5 pl-[38px] pr-3 text-[12.5px] leading-[18px] text-[var(--as-ink-3)]">
+      <p className="py-1.5 ps-[38px] pe-3 text-[12.5px] leading-[18px] text-[var(--as-ink-3)]">
         {group.empty ?? 'Nothing here yet.'}
       </p>
     );
@@ -1212,7 +1212,7 @@ export function AppShell({
           <div
             aria-hidden="true"
             data-edge=""
-            className="absolute inset-y-0 left-0 z-20 w-3"
+            className="absolute inset-y-0 start-0 z-20 w-3"
             onPointerEnter={(e) => e.pointerType === 'mouse' && setPeek(true)}
             onPointerLeave={endPeek}
           />
@@ -1243,7 +1243,7 @@ export function AppShell({
           {/* It starts as the icon's own square and opens to the right, over whatever is there. */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-0 flex items-center whitespace-nowrap rounded-[var(--as-r)] bg-[var(--as-peek)] pl-[38px] pr-3 text-[13px] font-medium tracking-[-0.005em] text-[var(--as-ink)]"
+            className="pointer-events-none absolute start-3 top-0 flex items-center whitespace-nowrap rounded-[var(--as-r)] bg-[var(--as-peek)] ps-[38px] pe-3 text-[13px] font-medium tracking-[-0.005em] text-[var(--as-ink)]"
             style={{
               height: tip.h,
               transform: `translateY(${tip.y}px)`,
@@ -1275,10 +1275,10 @@ export function AppShell({
                       onClick={() => setMenu(menu === 'workspace' ? null : 'workspace')}
                       {...tips(place?.name ?? '')}
                       data-hover=""
-                      className={`${ROW} h-11 pr-2`}
+                      className={`${ROW} h-11 pe-2`}
                     >
                       <span className="flex w-8 shrink-0 justify-center">{place?.logo}</span>
-                      <span className="min-w-0 flex-1 pl-1.5" style={LABEL}>
+                      <span className="min-w-0 flex-1 ps-1.5" style={LABEL}>
                         <TextMorph
                           truncate
                           animateWidth={false}
@@ -1316,10 +1316,10 @@ export function AppShell({
                           closeMenu();
                         }}
                         data-hover=""
-                        className={`${ROW} h-11 pr-2`}
+                        className={`${ROW} h-11 pe-2`}
                       >
                         <span className="flex w-8 shrink-0 justify-center">{w.logo}</span>
-                        <span className="min-w-0 flex-1 pl-1.5" style={LABEL}>
+                        <span className="min-w-0 flex-1 ps-1.5" style={LABEL}>
                           <span className="block truncate text-[13.5px] font-semibold leading-[17px] tracking-[-0.01em]">
                             {w.name}
                           </span>
@@ -1339,7 +1339,7 @@ export function AppShell({
                   aria-label="Close the sidebar"
                   aria-expanded={true}
                   onClick={() => setDrawer(false)}
-                  className={`${TOGGLE} -mr-1.5 size-11`}
+                  className={`${TOGGLE} -me-1.5 size-11`}
                 >
                   <Icon name="fold" size={20} />
                 </button>
@@ -1358,13 +1358,13 @@ export function AppShell({
                   data-row={primary.id}
                   aria-current={primary.id && primary.id === current ? 'page' : undefined}
                   data-hover=""
-                  className={`${ROW} isolate h-[var(--as-row)] pr-2.5`}
+                  className={`${ROW} isolate h-[var(--as-row)] pe-2.5`}
                 >
                   {primary.id && primary.id === current && <Fill />}
                   <span className="flex w-8 shrink-0 justify-center">
                     <Icon name="add" />
                   </span>
-                  <span className="min-w-0 flex-1 truncate pl-1.5" style={LABEL}>
+                  <span className="min-w-0 flex-1 truncate ps-1.5" style={LABEL}>
                     {primary.label}
                   </span>
                   {primary.shortcut && !narrow && (
@@ -1383,12 +1383,12 @@ export function AppShell({
                   onClick={onSearch}
                   {...tips('Search')}
                   data-hover=""
-                  className={`${ROW} h-[var(--as-row)] pr-2.5 text-[var(--as-ink-2)] hover:text-[var(--as-ink)]`}
+                  className={`${ROW} h-[var(--as-row)] pe-2.5 text-[var(--as-ink-2)] hover:text-[var(--as-ink)]`}
                 >
                   <span className="flex w-8 shrink-0 justify-center">
                     <Icon name="search" />
                   </span>
-                  <span className="min-w-0 flex-1 truncate pl-1.5" style={LABEL}>
+                  <span className="min-w-0 flex-1 truncate ps-1.5" style={LABEL}>
                     Search
                   </span>
                   {!narrow && (
@@ -1434,13 +1434,13 @@ export function AppShell({
                       }
                       {...tips(group.label)}
                       data-hover=""
-                      className={`${ROW} h-[var(--as-row)] pr-2.5 ${lit && !(rail && inside) ? 'bg-[var(--as-hover)]' : ''} ${lit ? 'text-[var(--as-ink)]' : 'text-[var(--as-ink-3)] hover:text-[var(--as-ink)]'}`}
+                      className={`${ROW} h-[var(--as-row)] pe-2.5 ${lit && !(rail && inside) ? 'bg-[var(--as-hover)]' : ''} ${lit ? 'text-[var(--as-ink)]' : 'text-[var(--as-ink-3)] hover:text-[var(--as-ink)]'}`}
                     >
                       {rail && inside && <Fill />}
                       <span className="relative flex w-8 shrink-0 justify-center">
                         {drawIcon(group.icon, lit)}
                         <span
-                          className="absolute -right-0.5 -top-1 rounded-full bg-[var(--as-under)] p-px"
+                          className="absolute -end-0.5 -top-1 rounded-full bg-[var(--as-under)] p-px"
                           style={{
                             scale: raised ? '1' : '0',
                             transition: `scale 300ms ${EASE_OUT}`,
@@ -1449,7 +1449,7 @@ export function AppShell({
                           {raised && <WorkMark work={raised} className="!size-3" />}
                         </span>
                       </span>
-                      <span className="min-w-0 flex-1 truncate pl-1.5" style={LABEL}>
+                      <span className="min-w-0 flex-1 truncate ps-1.5" style={LABEL}>
                         {group.label}
                       </span>
                       <Icon
@@ -1488,12 +1488,12 @@ export function AppShell({
                   onClick={toggle}
                   {...tips(foldLabel)}
                   data-hover=""
-                  className={`${ROW} h-[var(--as-row)] pr-2.5 text-[var(--as-ink-3)] hover:text-[var(--as-ink)]`}
+                  className={`${ROW} h-[var(--as-row)] pe-2.5 text-[var(--as-ink-3)] hover:text-[var(--as-ink)]`}
                 >
                   <span className="flex w-8 shrink-0 justify-center">
                     <Icon name="fold" active={folded} />
                   </span>
-                  <span className="min-w-0 flex-1 truncate pl-1.5" style={LABEL}>
+                  <span className="min-w-0 flex-1 truncate ps-1.5" style={LABEL}>
                     {foldLabel}
                   </span>
                   <kbd className="font-[inherit] text-[11.5px]" style={LABEL}>
@@ -1513,10 +1513,10 @@ export function AppShell({
                     onClick={() => setMenu(menu === 'user' ? null : 'user')}
                     {...tips(user.name)}
                     data-hover=""
-                    className={`${ROW} h-11 pr-2`}
+                    className={`${ROW} h-11 pe-2`}
                   >
                     <UserFace user={user} />
-                    <span className="min-w-0 flex-1 pl-1.5" style={LABEL}>
+                    <span className="min-w-0 flex-1 ps-1.5" style={LABEL}>
                       <span className="block truncate leading-[17px]">{user.name}</span>
                       {user.detail && (
                         <span className="block truncate text-[11.5px] font-normal leading-[15px] text-[var(--as-ink-2)]">
@@ -1562,7 +1562,7 @@ export function AppShell({
                     type="button"
                     {...tips(item.label)}
                     data-hover=""
-                    className={`${ROW} h-[var(--as-row)] pr-2.5 text-[var(--as-ink-2)] hover:text-[var(--as-ink)]`}
+                    className={`${ROW} h-[var(--as-row)] pe-2.5 text-[var(--as-ink-2)] hover:text-[var(--as-ink)]`}
                     onClick={() => {
                       hideTip();
                       item.onSelect();
@@ -1571,7 +1571,7 @@ export function AppShell({
                     }}
                   >
                     <span className="flex w-8 shrink-0 justify-center">{item.icon}</span>
-                    <span className="min-w-0 flex-1 truncate pl-1.5" style={LABEL}>
+                    <span className="min-w-0 flex-1 truncate ps-1.5" style={LABEL}>
                       {item.label}
                     </span>
                     {item.meta && (
@@ -1614,7 +1614,7 @@ export function AppShell({
                   <span className="flex w-8 shrink-0 justify-center">
                     {drawIcon(panelGroup.icon, true)}
                   </span>
-                  <span className="truncate pl-1.5">{panelGroup.label}</span>
+                  <span className="truncate ps-1.5">{panelGroup.label}</span>
                 </h2>
                 <GroupRows group={panelGroup} current={current} onPick={pick} linkAs={linkAs} />
               </div>
@@ -1719,7 +1719,7 @@ export function AppShellPage({
   const { away, narrow, open, opener, work } = useAppShell();
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-[52px] shrink-0 items-center pl-5 pr-3 @max-[759px]/as:pl-3">
+      <header className="flex h-[52px] shrink-0 items-center ps-5 pe-3 @max-[759px]/as:ps-3">
         <button
           ref={opener}
           type="button"
@@ -1740,7 +1740,7 @@ export function AppShellPage({
           {work && away && (
             <WorkMark
               work={work}
-              className="absolute right-1.5 top-1.5 rounded-full bg-[var(--as-sheet)] ring-2 ring-[var(--as-sheet)]"
+              className="absolute end-1.5 top-1.5 rounded-full bg-[var(--as-sheet)] ring-2 ring-[var(--as-sheet)]"
             />
           )}
         </button>

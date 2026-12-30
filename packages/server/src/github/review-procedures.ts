@@ -5,6 +5,7 @@ import {
   parseSuggestion,
 } from '@dockflow/client/lib/github-review-threads';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';
@@ -167,7 +168,14 @@ export const githubReviewProcedures = {
       octokit.rest.users
         .getAuthenticated()
         .then(({ data: viewer }) => viewer.login)
-        .catch(() => null),
+        .catch((error: unknown) => {
+          ignoreCaughtError(
+            'github review comments in review procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        }),
     ]);
     const minimized = await fetchCommentMinimizedStates(
       (query, variables) => runGithub(() => octokit.graphql(query, variables)),

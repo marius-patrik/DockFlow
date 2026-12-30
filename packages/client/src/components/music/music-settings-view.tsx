@@ -6,6 +6,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { OFFLINE_QUALITIES } from '@/lib/music-offline';
 import {
   deleteCustomEqPreset,
@@ -98,12 +99,15 @@ export function MusicSettingsView({
       }
       writeScopedMirror('dockflow.music.lastRootScanMs', String(Date.now()));
       toast.add({ type: 'success', title: t('music.settingsScanDone', { count: imported }) });
-      void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
+      fireAndForget(
+        'invalidate music library queries',
+        queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
+      );
     } catch (error) {
       toast.add({ type: 'error', title: error instanceof Error ? error.message : String(error) });
     } finally {
       setScanning(null);
-      void checkRoot(path);
+      fireAndForget('check music library root', checkRoot(path));
     }
   };
 

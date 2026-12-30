@@ -1,4 +1,5 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { activeRepoRoot } from '../active-repo';
 import { effectiveHost } from '../hosts/effective-host';
 import { type InstallResult, installLanguageServer } from './install-server';
@@ -120,7 +121,14 @@ export async function languageServerStatuses(userId: string): Promise<LanguageSe
       if (host.kind === 'local') {
         workspaceRoot = await activeRepoRoot(userId);
       } else {
-        const probe = await probeRemoteServer(host, definition).catch(() => null);
+        const probe = await probeRemoteServer(host, definition).catch((error: unknown) => {
+          ignoreCaughtError(
+            'language server statuses in host',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        });
         workspaceRoot = probe?.workspaceRoot ?? host.defaultPath ?? '~';
         remoteResolved = probe?.resolved ?? null;
       }

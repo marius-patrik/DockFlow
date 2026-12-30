@@ -68,19 +68,19 @@ const variantStyles = {
 const sizeStyles = {
   sm: {
     height: 'h-7 text-[12px] rounded-full',
-    actionPad: 'pl-3 pr-2 gap-1.5',
+    actionPad: 'ps-3 pe-2 gap-1.5',
     triggerPad: 'px-2',
     iconSize: 13,
   },
   md: {
     height: 'h-9 text-[13px] rounded-full',
-    actionPad: 'pl-4 pr-2.5 gap-2',
+    actionPad: 'ps-4 pe-2.5 gap-2',
     triggerPad: 'px-2.5',
     iconSize: 14,
   },
   lg: {
     height: 'h-10 text-[14px] rounded-full',
-    actionPad: 'pl-5 pr-3 gap-2.5',
+    actionPad: 'ps-5 pe-3 gap-2.5',
     triggerPad: 'px-3',
     iconSize: 16,
   },
@@ -285,7 +285,7 @@ export function SplitButton({
         disabled={inert}
         onClick={handleActionClick}
         aria-busy={loading || undefined}
-        className={`relative inline-flex items-center justify-center whitespace-nowrap rounded-l-full font-medium transition-colors duration-200 cursor-pointer disabled:cursor-default ${s.actionPad} ${v.action} ${INTERACTION_FOCUS}`}
+        className={`relative inline-flex items-center justify-center whitespace-nowrap rounded-s-full font-medium transition-colors duration-200 cursor-pointer disabled:cursor-default ${s.actionPad} ${v.action} ${INTERACTION_FOCUS}`}
       >
         {/* The slot opens for an icon or the spinner; they trade places through a blur. */}
         <span
@@ -328,7 +328,7 @@ export function SplitButton({
         aria-label={menuLabel}
         aria-haspopup="menu"
         aria-expanded={mounted && phase !== 'closing'}
-        className={`relative inline-flex items-center justify-center rounded-r-full transition-colors duration-200 cursor-pointer disabled:cursor-default ${s.triggerPad} ${v.trigger} ${INTERACTION_FOCUS}`}
+        className={`relative inline-flex items-center justify-center rounded-e-full transition-colors duration-200 cursor-pointer disabled:cursor-default ${s.triggerPad} ${v.trigger} ${INTERACTION_FOCUS}`}
       >
         <ChevronDown
           size={s.iconSize}
@@ -406,7 +406,7 @@ export function SplitButton({
                     closeMenu(true);
                     item.onSelect();
                   }}
-                  className={`relative z-10 flex h-8 w-full items-center gap-2 rounded-[7px] px-2.5 text-[13px] font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 select-none text-left outline-none ${
+                  className={`relative z-10 flex h-8 w-full items-center gap-2 rounded-[7px] px-2.5 text-[13px] font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 select-none text-start outline-none ${
                     isDestructive
                       ? isSelected
                         ? 'text-red-600 dark:text-red-400 font-semibold'

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { getSettingsValues } from '@/lib/settings';
 import { mediaSessionMetadata, mediaSessionPosition } from '@/lib/video-extensions';
 import {
@@ -238,11 +240,17 @@ export function useVideoPlayback({
     });
     if (action === 'restart') {
       seekTo(0);
-      void videoRef.current?.play();
+      void videoRef.current?.play().catch((error) => {
+        ignoreCaughtError(
+          'restart video playback',
+          error,
+          'playback can be interrupted by a pause or source change',
+        );
+      });
     } else if (action === 'next') playNextRef.current();
     else if (action === 'library') {
       setOpened(null);
-      void destroyEngines();
+      fireAndForget('destroy video playback engines', destroyEngines());
     } else if (action === 'stop') videoRef.current?.pause();
   }, [
     destroyEngines,
@@ -261,7 +269,13 @@ export function useVideoPlayback({
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      void video.play();
+      void video.play().catch((error) => {
+        ignoreCaughtError(
+          'play video',
+          error,
+          'playback can be interrupted by a pause or source change',
+        );
+      });
       showOsd('Play');
     } else {
       video.pause();

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { Board } from '@/lib/kicad/board';
 import {
   applyForwardAnnotation,
@@ -132,7 +133,10 @@ export function BoardSyncSection(props: Props) {
           size="sm"
           variant="ghost"
           onClick={() => {
-            void navigator.clipboard?.writeText(syncReportText(report, 'forward'));
+            fireAndForget(
+              'copy KiCad change report',
+              Promise.resolve(navigator.clipboard?.writeText(syncReportText(report, 'forward'))),
+            );
             setNotice('Change report copied');
           }}
         >

@@ -1,5 +1,6 @@
 import { lstat, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { createTrashEntry } from './create-trash-entry';
 import { movePath } from './move-path';
 import { trashPayloadPath } from './trash-payload-path';
@@ -27,7 +28,13 @@ export async function moveToTrash(input: {
     await rm(path.join(trashRootForUser(input.userId), meta.id), {
       recursive: true,
       force: true,
-    }).catch(() => undefined);
+    }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'move to trash',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
     throw error;
   }
   return meta;

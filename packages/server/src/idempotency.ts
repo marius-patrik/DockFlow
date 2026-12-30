@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { idempotencyKeys } from '@dockflow/client/db/idempotency-schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { and, eq, lte, sql } from 'drizzle-orm';
 import type { requireDb } from './procedure';
 
@@ -249,7 +251,12 @@ function responseEnvelope(result: unknown): StoredResponseEnvelope {
   let text: string | undefined;
   try {
     text = JSON.stringify(result ?? null);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'response envelope in idempotency',
+      error,
+      'unserialisable result is stored without a replay body',
+    );
     text = undefined;
   }
   if (text === undefined || Buffer.byteLength(text, 'utf8') > IDEMPOTENCY_MAX_RESPONSE_BYTES) {
@@ -297,7 +304,9 @@ export async function runIdempotent<T>(
       try {
         result = await execute();
       } catch (error) {
-        await store.release(claim).catch(() => undefined);
+        await store.release(claim).catch((error: unknown) => {
+          reportCaughtError('run idempotent in idempotency', error);
+        });
         throw error;
       }
       const completed = await store.complete(claim, responseEnvelope(result));

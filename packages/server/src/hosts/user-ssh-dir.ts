@@ -1,6 +1,7 @@
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { chmod, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { userWorkspaceRoot } from '../user-workspace-data';
 
 /**
@@ -142,13 +143,27 @@ export interface SshKeyInfo {
 /** Key names + public keys only; private material never leaves the server. */
 export async function listSshKeys(userId: string): Promise<SshKeyInfo[]> {
   const dirs = ensureUserSshDirSync(userId);
-  const entries = await readdir(dirs.keysDir).catch(() => [] as string[]);
+  const entries = await readdir(dirs.keysDir).catch((error: unknown) => {
+    ignoreCaughtError(
+      'list ssh keys in user ssh dir',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return [] as string[];
+  });
   const keys: SshKeyInfo[] = [];
   for (const entry of entries.sort()) {
     if (entry.endsWith('.pub')) continue;
     const publicKey = await readFile(path.join(dirs.keysDir, `${entry}.pub`), 'utf8')
       .then((text) => text.trim())
-      .catch(() => null);
+      .catch((error: unknown) => {
+        ignoreCaughtError(
+          'entries in user ssh dir',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
     keys.push({ name: entry, publicKey });
   }
   return keys;

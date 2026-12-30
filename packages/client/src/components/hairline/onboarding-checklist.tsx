@@ -353,7 +353,7 @@ export function OnboardingChecklist({
                     onClick={() =>
                       setPicked(open ? (task.id === firstOpen ? '__none__' : null) : task.id)
                     }
-                    className={`cursor-pointer flex w-full items-center gap-3 rounded-[14px] px-2.5 py-2.5 text-left ${FOCUS}`}
+                    className={`cursor-pointer flex w-full items-center gap-3 rounded-[14px] px-2.5 py-2.5 text-start ${FOCUS}`}
                   >
                     {/* An open ring that becomes a filled, drawn check. */}
                     <span
@@ -400,7 +400,7 @@ export function OnboardingChecklist({
                     }}
                   >
                     <div className="min-h-0 overflow-hidden">
-                      <div className="pb-3 pl-[42px] pr-3">
+                      <div className="pb-3 ps-[42px] pe-3">
                         {task.description && (
                           <p className="text-[12.5px] leading-relaxed text-muted-foreground">
                             {task.description}

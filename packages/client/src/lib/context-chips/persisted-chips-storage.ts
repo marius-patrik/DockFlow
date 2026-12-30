@@ -1,4 +1,5 @@
 import { accountMirrorKey } from '@/lib/account-epoch';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { ContextItem } from '@/lib/context-bus-core';
 import { parsePersistedChips } from './parse-persisted-chips';
 
@@ -22,7 +23,12 @@ export interface ChipStorage {
 function defaultStorage(): ChipStorage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'open chip storage',
+      error,
+      'private-mode storage refusal leaves chips in-memory only',
+    );
     return null;
   }
 }
@@ -40,7 +46,12 @@ export function loadPersistedChips(
   try {
     const raw = storage.getItem(persistedChipsKey());
     return raw === null ? [] : parsePersistedChips(JSON.parse(raw) as unknown, now);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load persisted chips',
+      error,
+      'junk or unreadable storage reads as no persisted chips',
+    );
     return [];
   }
 }

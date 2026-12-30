@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { setCurrentAccount } from '@/lib/account-epoch';
 import { buildBackupExport } from '@/lib/backup/build-backup-export';
 import { verifyBackupRestore } from '@/lib/backup/verify-backup-restore';
 import { appendVersion } from '@/lib/version-history/append-version';
@@ -82,9 +83,10 @@ describe('chat trash (§12)', () => {
 
 describe('workspace backup (§12)', () => {
   test('export carries the server section; verify surfaces it for restore', () => {
+    setCurrentAccount('alice');
     const backup = buildBackupExport(
       [
-        ['dockflow-settings', '{"a":1}'],
+        ['dockflow-settings:alice', '{"a":1}'],
         ['dockflow-token', 'secret'],
       ],
       new Date('2026-12-29T00:00:00Z'),
@@ -97,6 +99,7 @@ describe('workspace backup (§12)', () => {
       expect(verified.server?.diagrams).toHaveLength(1);
       expect(verified.entries).toHaveLength(1);
     }
+    setCurrentAccount(null);
   });
 
   test('server export is owner-scoped and excludes credential tables', () => {

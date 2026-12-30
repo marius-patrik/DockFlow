@@ -5,6 +5,7 @@ import { preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { REVIEW_AUTHOR_KEY, TRACK_CHANGES_KEY } from '@/components/document/DocumentReviewBar';
 import type { EditingRange } from '@/components/document/document-editing';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import {
   type AutoCorrectOptions,
   autoCorrectBeforeCursor,
@@ -183,7 +184,10 @@ export function useWysiwygEditorInstance({
         event.preventDefault();
         void (async () => {
           for (const file of files) {
-            const node = await preparePictureNode(trpcClientRef.current, file).catch(() => null);
+            const node = await preparePictureNode(trpcClientRef.current, file).catch((error) => {
+              reportCaughtError('prepare pasted document picture', error);
+              return null;
+            });
             if (!node) continue;
             view.dispatch(view.state.tr.replaceSelectionWith(view.state.schema.nodeFromJSON(node)));
             view.focus();
@@ -200,7 +204,10 @@ export function useWysiwygEditorInstance({
         const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
         void (async () => {
           for (const file of files) {
-            const node = await preparePictureNode(trpcClientRef.current, file).catch(() => null);
+            const node = await preparePictureNode(trpcClientRef.current, file).catch((error) => {
+              reportCaughtError('prepare dropped document picture', error);
+              return null;
+            });
             if (!node) continue;
             const pos = at?.pos ?? view.state.selection.from;
             view.dispatch(view.state.tr.insert(pos, view.state.schema.nodeFromJSON(node)));

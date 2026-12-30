@@ -1,4 +1,5 @@
 import { Table } from '@tiptap/extension-table';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { arrangeCssStyle, isDefaultArrange, normalizeObjectArrange } from '@/lib/document/arrange';
 
 /**
@@ -19,7 +20,12 @@ export const ArrangeTable = Table.extend({
           try {
             const arrange = normalizeObjectArrange(JSON.parse(raw));
             return isDefaultArrange(arrange) ? null : arrange;
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document table arrange attribute',
+              error,
+              'a malformed arrange attribute reads as the default arrange',
+            );
             return null;
           }
         },

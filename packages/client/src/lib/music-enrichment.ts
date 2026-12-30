@@ -10,6 +10,7 @@
  * the account's own play history. No new dependencies; every external
  * source is free and keyless, with attribution carried in the results.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export interface EnrichmentTrack {
   id: number;
@@ -505,7 +506,12 @@ export function parseFollowedArtists(raw: string | null): FollowedArtist[] {
         since: entry.since,
       }))
       .slice(0, 200);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse followed artists',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return [];
   }
 }

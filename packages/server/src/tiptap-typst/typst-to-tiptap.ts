@@ -5,6 +5,7 @@ import {
   styleCatalogue,
 } from '@dockflow/client/lib/document/styles';
 import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { setActiveCatalogue } from './active-catalogue';
 import { parseTypstDocument } from './parse-typst-document';
 
@@ -18,7 +19,12 @@ export function typstToTiptap(source: string): {
   if (marker) {
     try {
       styles = normalizeCustomStyles(JSON.parse(marker[1] ?? ''));
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'typst to tiptap',
+        error,
+        'malformed or absent input is an expected validation outcome',
+      );
       styles = [];
     }
   }

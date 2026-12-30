@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   arrangeCssStyle,
   isDefaultArrange,
@@ -22,7 +23,12 @@ export function arrangeAttribute() {
         try {
           const arrange = normalizeObjectArrange(JSON.parse(raw));
           return isDefaultArrange(arrange) ? null : arrange;
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'parse document object arrange attribute',
+            error,
+            'a malformed arrange attribute reads as the default arrange',
+          );
           return null;
         }
       },

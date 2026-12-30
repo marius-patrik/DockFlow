@@ -5,6 +5,7 @@
 import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   DOCUMENT_FILE_COMPONENT,
   documentPathFromPanelId,
@@ -309,7 +310,12 @@ export function stepLayoutArrangement(direction: -1 | 1): string | null {
   let history = parseLayoutHistory(null);
   try {
     history = parseLayoutHistory(readScopedMirror(LAYOUT_HISTORY_KEY));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read layout history',
+      error,
+      'unreadable history reads as nothing to step through',
+    );
     return null;
   }
   const stepped = stepLayoutHistory(history, direction);
@@ -317,7 +323,12 @@ export function stepLayoutArrangement(direction: -1 | 1): string | null {
   let blob: unknown;
   try {
     blob = JSON.parse(stepped.entry);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse layout history entry',
+      error,
+      'a corrupt history entry reads as nothing to step to',
+    );
     return null;
   }
   if (!loadLayout(blob)) return null;

@@ -225,7 +225,7 @@ const CallChip: React.FC<CallChipProps> = ({
       <span
         hidden={!showTimer}
         ref={timerRef}
-        className="relative min-w-[7ch] text-[0.9em] text-right tabular-nums opacity-65"
+        className="relative min-w-[7ch] text-[0.9em] text-end tabular-nums opacity-65"
         aria-hidden="true"
       >
         0 ms

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type {
   RemoteServerAuthMethod,
   RemoteServerEntry,
@@ -26,7 +27,12 @@ function origin(value: unknown): string | null {
   let url: URL;
   try {
     url = new URL(raw);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'normalize remote server origin',
+      error,
+      'a malformed stored origin drops the entry',
+    );
     return null;
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;

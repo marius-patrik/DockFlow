@@ -10,6 +10,7 @@ import {
   normalizeGreasePencils,
 } from '@/lib/blender/grease-pencil';
 import type { BlenderSceneDocument, Vec3 } from '@/lib/blender/scene-types';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Grease Pencil section (slice 32, §14): preset add, draw pad
  * (pointer capture → server stroke), brushes, layers, materials,
@@ -39,7 +40,12 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
     if (!gp) return null;
     try {
       return evaluateGreasePencil(structuredClone(document), frame, gp.id);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'evaluate grease pencil drawing',
+        error,
+        'an unevaluable drawing reads as no preview',
+      );
       return null;
     }
   }, [document, frame, gp]);

@@ -228,7 +228,7 @@ function ScopeChip({
         }}
       >
         <span className="min-w-0 overflow-clip">
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="mr-1 size-3.5">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="me-1 size-3.5">
             <path
               d="M3.5 8.5 6.5 11.5 12.5 4.5"
               stroke="currentColor"
@@ -360,7 +360,7 @@ function DraftFace({
         <p
           ref={lineRef}
           id={`${id}-line`}
-          className={`mr-auto min-w-0 text-[11.5px] ${draft.error ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}
+          className={`me-auto min-w-0 text-[11.5px] ${draft.error ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}
         >
           {line}
         </p>
@@ -620,7 +620,7 @@ const Row = React.memo(function Row({
               </span>
             </span>
             {(canRoll || canRevoke) && (
-              <div className="-mr-1 flex items-center">
+              <div className="-me-1 flex items-center">
                 {canRoll && !expires && (
                   <ConfirmAction
                     tone="default"
@@ -678,7 +678,7 @@ const Row = React.memo(function Row({
               <div className="pt-3">
                 <SecretBlock key={kept} secret={kept} reduced={reduced} blockRef={blockRef} />
                 <div className="mt-2.5 flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
-                  <p className="mr-auto text-[11.5px] text-muted-foreground">
+                  <p className="me-auto text-[11.5px] text-muted-foreground">
                     Copy it now. You won&rsquo;t see it again.
                   </p>
                   <div className="flex items-center gap-1">

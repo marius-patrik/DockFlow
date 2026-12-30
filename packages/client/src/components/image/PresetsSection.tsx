@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import type { PresetContentType, ThumbnailSize } from '@/lib/image-presets';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
@@ -74,8 +75,8 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
   }, [state]);
 
   const refresh = () => {
-    void content.refetch();
-    void catalogue.refetch();
+    fireAndForget('refresh image preset content', content.refetch());
+    fireAndForget('refresh image preset catalogue', catalogue.refetch());
   };
   const op = useMutation(
     trpc.image.presetContentOp.mutationOptions({

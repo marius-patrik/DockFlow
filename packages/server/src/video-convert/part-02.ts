@@ -17,6 +17,8 @@ import {
   parseSoutDestination,
   type TeeSlave,
 } from '@dockflow/client/lib/video-sout';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure } from '../procedure';
@@ -162,7 +164,14 @@ export const videoConvertProcedures = {
         }
         await Bun.file(listFile)
           .delete()
-          .catch(() => null);
+          .catch((error: unknown) => {
+            ignoreCaughtError(
+              'merge in video convert',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+            return null;
+          });
         await finishJob(job, code, out.abs);
       });
       return publicJob(job);
@@ -417,47 +426,50 @@ export const videoConvertProcedures = {
         input.sapAnnounce && sapTarget?.ok
           ? startSapAnnouncer(job, sapTarget.destination, input.sapName, input.ttl)
           : null;
-      void (async () => {
-        const args = [
-          '-hide_banner',
-          '-loglevel',
-          'error',
-          '-nostats',
-          '-progress',
-          'pipe:2',
-          '-y',
-          '-re',
-          '-i',
-          abs,
-          ...encode,
-        ];
-        if (slaves.length === 1 && slaves[0]!.format === 'hls') {
-          args.push(
-            '-f',
-            'hls',
-            '-hls_time',
-            '4',
-            '-hls_segment_type',
-            'fmp4',
-            '-hls_flags',
-            'independent_segments+delete_segments',
-            '-hls_list_size',
-            '10',
-            slaves[0]!.target,
-          );
-        } else if (slaves.length === 1) {
-          args.push('-f', slaves[0]!.format, slaves[0]!.target);
-        } else {
-          // Tee slaves (matroska especially) need global headers or
-          // the slave header write fails and the recording is empty.
-          args.push('-flags', '+global_header', '-f', 'tee', buildTeeOutput(slaves));
-        }
-        const code = await runFfmpeg(job, args, null, true);
-        stopSap?.();
-        if (tokenEntry) tokenEntry.done = true;
-        await finishJob(job, job.status === 'cancelled' ? 0 : code, null);
-        if (job.status === 'cancelled') job.status = 'done';
-      })();
+      fireAndForget(
+        'sout start in video convert',
+        (async () => {
+          const args = [
+            '-hide_banner',
+            '-loglevel',
+            'error',
+            '-nostats',
+            '-progress',
+            'pipe:2',
+            '-y',
+            '-re',
+            '-i',
+            abs,
+            ...encode,
+          ];
+          if (slaves.length === 1 && slaves[0]!.format === 'hls') {
+            args.push(
+              '-f',
+              'hls',
+              '-hls_time',
+              '4',
+              '-hls_segment_type',
+              'fmp4',
+              '-hls_flags',
+              'independent_segments+delete_segments',
+              '-hls_list_size',
+              '10',
+              slaves[0]!.target,
+            );
+          } else if (slaves.length === 1) {
+            args.push('-f', slaves[0]!.format, slaves[0]!.target);
+          } else {
+            // Tee slaves (matroska especially) need global headers or
+            // the slave header write fails and the recording is empty.
+            args.push('-flags', '+global_header', '-f', 'tee', buildTeeOutput(slaves));
+          }
+          const code = await runFfmpeg(job, args, null, true);
+          stopSap?.();
+          if (tokenEntry) tokenEntry.done = true;
+          await finishJob(job, job.status === 'cancelled' ? 0 : code, null);
+          if (job.status === 'cancelled') job.status = 'done';
+        })(),
+      );
       return publicJob(job);
     }),
   jobs: hostProcedure.query(({ ctx }) =>
@@ -515,7 +527,14 @@ export async function handleSoutRequest(request: Request): Promise<Response | nu
     const filePath = entry.file;
     const range = request.headers.get('range');
     if (entry.done && range) {
-      const info = await stat(filePath).catch(() => null);
+      const info = await stat(filePath).catch((error: unknown) => {
+        ignoreCaughtError(
+          'handle sout request in video convert',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (!info) return Response.json({ error: 'stream not ready' }, { status: 404 });
       const rangeMatch = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
       if (rangeMatch) {
@@ -544,7 +563,14 @@ export async function handleSoutRequest(request: Request): Promise<Response | nu
       async pull(controller) {
         for (;;) {
           if (cancelled) return;
-          const info = await stat(filePath).catch(() => null);
+          const info = await stat(filePath).catch((error: unknown) => {
+            ignoreCaughtError(
+              'handle sout request in video convert',
+              error,
+              'absent or unreadable path is the expected probe outcome',
+            );
+            return null;
+          });
           const size = info?.size ?? 0;
           if (size > offset) {
             const chunk = new Uint8Array(

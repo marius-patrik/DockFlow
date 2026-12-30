@@ -8,6 +8,7 @@ import {
   normalizeGenre,
   splitArtists,
 } from '@dockflow/client/lib/music-metadata-depth/index';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { mediaContentType } from '../blob-register-media';
 import { LocalBlobStore } from '../blob-store';
@@ -31,9 +32,23 @@ async function storeImageFile(file: string | undefined) {
   if (!file) return null;
   const bytes = await Bun.file(file)
     .arrayBuffer()
-    .catch(() => null);
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'store image file in import audio file',
+        error,
+        'unreadable media is an expected probe outcome',
+      );
+      return null;
+    });
   if (!bytes) return null;
-  return storeArtworkBytes(new Uint8Array(bytes)).catch(() => null);
+  return storeArtworkBytes(new Uint8Array(bytes)).catch((error: unknown) => {
+    ignoreCaughtError(
+      'store image file in import audio file',
+      error,
+      'unreadable media is an expected probe outcome',
+    );
+    return null;
+  });
 }
 
 export async function importAudioFile(
