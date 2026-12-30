@@ -1,6 +1,6 @@
 # packages/client/src/lib — agent notes
 
-Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
+Root rules: [`../../../../.agents/AGENTS.md`](../../../../.agents/AGENTS.md) (binding).
 This file adds only lib-local gotchas; keep it short.
 
 Form follows function.

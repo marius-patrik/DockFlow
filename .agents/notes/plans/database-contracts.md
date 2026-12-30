@@ -1,6 +1,6 @@
 # Plan + contract: database contracts (nodes, workspaces, RLS, JSONB, migrations, outbox, search, blobs)
 
-Status: governing contract, built slice by slice (§13); remaining DB wiring is PLAN TODO rows 3-13, 20, 22-23.
+Status: governing contract, built slice by slice (§13); remaining DB wiring is in PLAN TODO.
 Positive statements only; this file is the contract the code is built
 against and is updated in the same change whenever reality moves.
 Evidence base: deep-research report

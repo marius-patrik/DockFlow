@@ -1,6 +1,6 @@
 # Anyone: per-user SSH access + invite flow — plan & contract
 
-Status: implementing (PLAN row 30, issue #275). Requirements:
+Status: implementing (PLAN TODO, issue #275). Requirements:
 `.agents/notes/requirements/anyone.md`. Host transport contract:
 `.agents/notes/plans/ssh-hosts.md`. Signed share links stay deferred
 (DECISIONS); host login is the gate, invite links work as well.
