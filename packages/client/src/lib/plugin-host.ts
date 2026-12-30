@@ -35,6 +35,12 @@ export function clientPluginContext(): PluginContext | null {
 }
 
 export async function startClientPlugins(): Promise<PluginIndexDiagnostic[]> {
+  // Signed out there is no account scope to compose against, and
+  // plugins.state is protected — don't fire a request that can only
+  // 401 into the shell console.
+  const { authClient } = await import('./auth-client');
+  const session = await authClient.getSession().catch(() => null);
+  if (!session?.data) return [];
   const client = createTRPCClient<AppRouter>({
     links: [
       httpBatchLink({

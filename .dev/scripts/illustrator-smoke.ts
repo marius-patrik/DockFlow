@@ -991,10 +991,10 @@ check(
 
 // Slice 7: formats + prepress.
 const { exportDxf, exportEps, importDxf, importEps } = await import(
-  '../../packages/client/src/lib/illustrator/formats'
+  '@dockflow/plugin-vector/functions/illustrator/formats'
 );
 const { separations, preflight, planPrintPages, defaultPrintSettings } = await import(
-  '../../packages/client/src/lib/illustrator/prepress'
+  '@dockflow/plugin-vector/functions/illustrator/prepress'
 );
 const slice7Doc = createDocument('Slice 7');
 slice7Doc.colorMode = 'cmyk';
@@ -1120,10 +1120,10 @@ check(
 
 // Slice 8: trace, perspective, variables, graphs, actions, script.
 const { tracePixels, defaultTraceOptions } = await import(
-  '../../packages/client/src/lib/illustrator/trace'
+  '@dockflow/plugin-vector/functions/illustrator/trace'
 );
 const { createGraph, playAction, runScript, captureDataSet, applyDataSet } = await import(
-  '../../packages/client/src/lib/illustrator/automation'
+  '@dockflow/plugin-vector/functions/illustrator/automation'
 );
 const { illustratorAutomationProcedures } = await import(
   '../../packages/server/src/illustrator-automation'
@@ -1198,10 +1198,10 @@ check(
 // Slice 9: 3D effects, web/export, workspaces, accessibility.
 const { evaluateThreeD } = await import('@dockflow/plugin-vector/functions/illustrator/three-d');
 const { defaultEffect: defaultEffect9 } = await import(
-  '../../packages/client/src/lib/illustrator/effect-catalog'
+  '@dockflow/plugin-vector/functions/illustrator/effect-catalog'
 );
 const { planArtboardExports, quantizePalette, slicesFromGuides } = await import(
-  '../../packages/client/src/lib/illustrator/web-export'
+  '@dockflow/plugin-vector/functions/illustrator/web-export'
 );
 const { illustratorWebProcedures } = await import('../../packages/server/src/illustrator-web');
 check(
@@ -1281,7 +1281,7 @@ check(
 // Slice 11: selection & path editing.
 const selection11 = await import('@dockflow/plugin-vector/functions/illustrator/selection');
 const selectionTransform11 = await import(
-  '../../packages/client/src/lib/illustrator/selection-transform'
+  '@dockflow/plugin-vector/functions/illustrator/selection-transform'
 );
 const { illustratorSelectionProcedures } = await import(
   '../../packages/server/src/illustrator-selection'
