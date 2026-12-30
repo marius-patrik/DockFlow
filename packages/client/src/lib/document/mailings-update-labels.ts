@@ -16,7 +16,6 @@
  * With `advanceRecord: false` every label receives the bare body,
  * which is the full-page-of-the-same-label shape.
  */
-import { matchFields, normalizeRecipientTable, type RecipientTable, renderMerge } from './mailings';
 
 export interface LabelCellRef {
   row: number;
@@ -111,60 +110,4 @@ export function updateLabels(
     }),
   );
   return { status: 'updated', grid: nextGrid, source, body, updated, alreadyCurrent };
-}
-
-/**
- * Render a label grid against a recipient table: cells consume
- * included records in reading order; a leading Next Record marker
- * advances to the next record before rendering that cell. Cells
- * past the last record render empty and are named in `exhausted`.
- */
-export function renderLabelGrid(
-  gridInput: unknown,
-  rawTable: RecipientTable,
-): {
-  grid: string[][];
-  used: LabelCellRef[];
-  exhausted: LabelCellRef[];
-  skipped: number[];
-} {
-  const grid = normalizeGrid(gridInput);
-  const table = normalizeRecipientTable(rawTable);
-  const included = table.records
-    .map((record, index) => ({ record, index }))
-    .filter(({ index }) => table.included[index]);
-  const mapping = matchFields(table.fields);
-  const used: LabelCellRef[] = [];
-  const exhausted: LabelCellRef[] = [];
-  const skipped: number[] = [];
-  let cursor = 0;
-  const rendered = grid.map((row, rowIndex) =>
-    row.map((cell, columnIndex) => {
-      const trimmed = cell.replace(/^\s+/, '');
-      const marker = KNOWN_MARKERS.find((candidate) => trimmed.startsWith(candidate));
-      if (marker) {
-        cursor++;
-        const body = trimmed.slice(marker.length).replace(/^\r?\n/, '');
-        const entry = included[cursor];
-        if (!entry) {
-          exhausted.push({ row: rowIndex, column: columnIndex });
-          return '';
-        }
-        used.push({ row: rowIndex, column: columnIndex });
-        const text = renderMerge(body, entry.record, { mapping, recordNumber: cursor + 1 });
-        if (text === null) skipped.push(entry.index);
-        return text ?? '';
-      }
-      const entry = included[cursor];
-      if (!entry) {
-        exhausted.push({ row: rowIndex, column: columnIndex });
-        return '';
-      }
-      used.push({ row: rowIndex, column: columnIndex });
-      const text = renderMerge(cell, entry.record, { mapping, recordNumber: cursor + 1 });
-      if (text === null) skipped.push(entry.index);
-      return text ?? '';
-    }),
-  );
-  return { grid: rendered, used, exhausted, skipped };
 }
