@@ -1,3 +1,6 @@
+import { classifyDestructiveSql } from '@dockflow/plugin-database/functions/classify-destructive-sql';
+import type { Engine, Row } from '@dockflow/plugin-database/functions/database-types';
+import { formatValue } from '@dockflow/plugin-database/functions/format-value';
 import Editor from '@monaco-editor/react';
 import { useMutation } from '@tanstack/react-query';
 import { flexRender } from '@tanstack/react-table';
@@ -23,7 +26,6 @@ import {
 } from '@/components/ui/table';
 import i18n from '@/i18n';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { classifyDestructiveSql } from '@/lib/database/classify-destructive-sql';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { formatCount } from '@/lib/number-format/format-count';
 import { classifySqlRisk } from '@/lib/panel-ux/classify-sql-risk';
@@ -39,9 +41,7 @@ import { upsertSavedQuery } from '@/lib/panel-ux/upsert-saved-query';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import type { Engine, Row } from './database-types';
 import { ExplainPlanView } from './explain-plan-view';
-import { formatValue } from './format-value';
 import { useInvalidateDb } from './use-invalidate-db';
 
 interface QueryResult {

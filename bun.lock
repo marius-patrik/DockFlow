@@ -66,6 +66,7 @@
         "@dockflow/plugin-browser": "workspace:*",
         "@dockflow/plugin-cad": "workspace:*",
         "@dockflow/plugin-code": "workspace:*",
+        "@dockflow/plugin-database": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
@@ -327,6 +328,13 @@
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
         "react-i18next": "^18.0.5",
+      },
+    },
+    "plugins/database": {
+      "name": "@dockflow/plugin-database",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
       },
     },
     "plugins/diagram": {
@@ -741,6 +749,8 @@
     "@dockflow/plugin-cad": ["@dockflow/plugin-cad@workspace:plugins/cad"],
 
     "@dockflow/plugin-code": ["@dockflow/plugin-code@workspace:plugins/code"],
+
+    "@dockflow/plugin-database": ["@dockflow/plugin-database@workspace:plugins/database"],
 
     "@dockflow/plugin-diagram": ["@dockflow/plugin-diagram@workspace:plugins/diagram"],
 

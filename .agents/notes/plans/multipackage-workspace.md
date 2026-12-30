@@ -475,6 +475,16 @@ before they load (panel loaders and prefetch, App MCP host
 loader, forge host glue for the shared Markdown renderer).
 Client agent inventory 19 → 0: agent is fully extracted.
 Issue #319.
+Database functions tranche (2026-12-30) moved the database
+functions (lib/database plus the pure component .ts files:
+types, column types, draft/format/parse value, mutation
+toast, connection/create-table draft validation) into
+`plugins/database` (`@dockflow/plugin-database`) importing
+`@dockflow/lib/...` directly (form-errors, toast already
+live in `packages/lib`); the database components, the
+use-invalidate-db hook and the DatabasePanel file stay in
+client importing the plugin functions. Client database
+inventory 27 → 16.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

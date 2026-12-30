@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { nextDiagramSelection } from '@dockflow/plugin-diagram/functions/diagram/next-diagram-selection';
 import { formatCountdown } from '@dockflow/plugin-keychain/functions/keychain-vault/format-countdown';
-import { classifyDestructiveSql } from '../../../packages/client/src/lib/database/classify-destructive-sql';
-import { rowsToCsv } from '../../../packages/client/src/lib/database/rows-to-csv';
+import { classifyDestructiveSql } from '../../../plugins/database/functions/classify-destructive-sql';
+import { rowsToCsv } from '../../../plugins/database/functions/rows-to-csv';
 import { canDropFileEntry } from '../../../plugins/explorer/functions/file-tree/can-drop-file-entry';
 import { toggleFileSelection } from '../../../plugins/explorer/functions/file-tree/toggle-file-selection';
 import { validateFileEntryName } from '../../../plugins/explorer/functions/file-tree/validate-file-entry-name';

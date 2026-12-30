@@ -145,7 +145,7 @@
     "zod": "^4.6.7",
     "zustand": "^5.1.1",
     "@dockflow/plugin-git": "workspace:*",
-    "@dockflow/plugin-forge": "workspace:*"
+    "@dockflow/plugin-forge": "workspace:*",
     "@dockflow/plugin-forge": "workspace:*",
     "@dockflow/plugin-pcb": "workspace:*",
     "@dockflow/plugin-keychain": "workspace:*",
@@ -158,7 +158,8 @@
     "@dockflow/plugin-remote": "workspace:*",
     "@dockflow/plugin-explorer": "workspace:*",
     "@dockflow/plugin-agent": "workspace:*",
-    "@dockflow/plugin-vector": "workspace:*"
+    "@dockflow/plugin-vector": "workspace:*",
+    "@dockflow/plugin-database": "workspace:*"
   },
   "devDependencies": {
     "@dockflow/server": "workspace:*",

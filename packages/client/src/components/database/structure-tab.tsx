@@ -1,3 +1,9 @@
+import type {
+  ConfirmState,
+  Engine,
+  NewColumn,
+} from '@dockflow/plugin-database/functions/database-types';
+import { mutationToast } from '@dockflow/plugin-database/functions/mutation-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { KeyRound, Link2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -33,8 +39,6 @@ import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { ColumnFields } from './column-fields';
 import { ConfirmDialog } from './confirm-dialog';
-import type { ConfirmState, Engine, NewColumn } from './database-types';
-import { mutationToast } from './mutation-toast';
 import { useInvalidateDb } from './use-invalidate-db';
 
 export function StructureTab({

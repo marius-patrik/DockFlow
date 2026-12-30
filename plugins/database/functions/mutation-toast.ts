@@ -1,4 +1,4 @@
-import { toast } from '@/components/ui/toast';
+import { toast } from '@dockflow/lib/components/ui/toast';
 
 export function mutationToast<T>(label: string, invalidate: () => Promise<unknown>) {
   return {

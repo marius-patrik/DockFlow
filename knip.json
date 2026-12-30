@@ -218,6 +218,7 @@
     "plugins/vector": {
       "entry": ["components/IllustratorPanel.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
     "plugins/pcb": {
       "entry": ["components/KicadPanel.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
@@ -285,6 +286,10 @@
         "functions/**/*.ts"
       ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/database": {
+      "entry": ["functions/**/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

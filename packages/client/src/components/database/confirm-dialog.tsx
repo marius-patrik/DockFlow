@@ -1,3 +1,4 @@
+import type { ConfirmState } from '@dockflow/plugin-database/functions/database-types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -8,7 +9,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import type { ConfirmState } from './database-types';
 
 export function ConfirmDialog({
   confirm,

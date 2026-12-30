@@ -1,5 +1,5 @@
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import type { FormFieldError } from '@/lib/form-errors/form-error-types';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import type { FormFieldError } from '@dockflow/lib/form-errors/form-error-types';
 
 /**
  * Create-table validation (UX phase 31): the table name, then every

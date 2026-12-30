@@ -35,7 +35,7 @@
       "@dockflow/plugin-git/functions/*": ["./plugins/git/functions/*"],
       "@dockflow/plugin-git/components/*": ["./plugins/git/components/*"],
       "@dockflow/plugin-forge/functions/*": ["./plugins/forge/functions/*"],
-      "@dockflow/plugin-forge/components/*": ["./plugins/forge/components/*"]
+      "@dockflow/plugin-forge/components/*": ["./plugins/forge/components/*"],
       "@dockflow/plugin-forge/components/*": ["./plugins/forge/components/*"],
       "@dockflow/plugin-vector/functions/*": ["./plugins/vector/functions/*"],
       "@dockflow/plugin-pcb/functions/*": ["./plugins/pcb/functions/*"],
@@ -48,7 +48,8 @@
       "@dockflow/plugin-remote/functions/*": ["./plugins/remote/functions/*"],
       "@dockflow/plugin-explorer/functions/*": ["./plugins/explorer/functions/*"],
       "@dockflow/plugin-agent/functions/*": ["./plugins/agent/functions/*"],
-      "@dockflow/plugin-agent/components/*": ["./plugins/agent/components/*"]
+      "@dockflow/plugin-agent/components/*": ["./plugins/agent/components/*"],
+      "@dockflow/plugin-database/functions/*": ["./plugins/database/functions/*"]
     },
     "skipLibCheck": true,
     "strict": true,

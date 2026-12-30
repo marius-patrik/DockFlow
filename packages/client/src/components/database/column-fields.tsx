@@ -1,3 +1,9 @@
+import { COLUMN_TYPES } from '@dockflow/plugin-database/functions/column-types';
+import type {
+  ColumnType,
+  Engine,
+  NewColumn,
+} from '@dockflow/plugin-database/functions/database-types';
 import { RequiredMark } from '@/components/FormErrorSummary';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -9,8 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { COLUMN_TYPES } from './column-types';
-import type { ColumnType, Engine, NewColumn } from './database-types';
 
 export function ColumnFields({
   engine,

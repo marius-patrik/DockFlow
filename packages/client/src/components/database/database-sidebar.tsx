@@ -1,3 +1,7 @@
+import type {
+  SavedConnection,
+  TableEntry,
+} from '@dockflow/plugin-database/functions/database-types';
 import { Table2 } from 'lucide-react';
 import { Eye, PanelLeftClose, Plus, RefreshCw, SquarePen } from '@/components/AnimatedIcon';
 import { AppSearchInput } from '@/components/AppSearchInput';
@@ -19,7 +23,6 @@ import { formatCount } from '@/lib/number-format/format-count';
 import { databaseConnectionState } from '@/lib/panel-ux/database-connection-state';
 import { filterSchemaEntries } from '@/lib/panel-ux/filter-schema-entries';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
-import type { SavedConnection, TableEntry } from './database-types';
 
 export function DatabaseSidebar({
   width,

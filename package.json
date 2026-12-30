@@ -16,7 +16,7 @@
     "plugins/terminal",
     "plugins/appearance",
     "plugins/git",
-    "plugins/forge"
+    "plugins/forge",
     "plugins/forge",
     "plugins/vector",
     "plugins/pcb",
@@ -29,7 +29,8 @@
     "plugins/slide",
     "plugins/remote",
     "plugins/explorer",
-    "plugins/agent"
+    "plugins/agent",
+    "plugins/database"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

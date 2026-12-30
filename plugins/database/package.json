@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "@dockflow/lib": "workspace:*"
+  },
+  "exports": {
+    "./functions/*": {
+      "default": "./functions/*.ts",
+      "types": "./functions/*.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "functions"
+  ],
+  "license": "AGPL-3.0-only",
+  "name": "@dockflow/plugin-database",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.1.6241"
+}
