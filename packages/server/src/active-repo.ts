@@ -6,7 +6,7 @@ import { WORKSPACE_ROOT } from './workspace-path';
 
 /**
  * Active repo: the workspace context Files / Git / GitHub / Terminal
- * operate on (.agents/notes/requirements/repo-selector.md). Persisted per account in
+ * operate on (.agents/requirements/repo-selector.md). Persisted per account in
  * `data/active-repo/<userId>.json`; ids are validated against an
  * allowlist of roots, client-supplied paths are never accepted.
  */

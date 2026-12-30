@@ -29,7 +29,7 @@ export const PATTERNS: Record<string, RegExp> = {
   silentDisabledSubmits: /disabled=\{[^}]*\.trim\(\)/g,
   rawNumberInputs: /type="number"/g,
   eslintDisable: /eslint-disable/g,
-  // Customisation audit (.agents/notes/requirements/customization.md): styling goes
+  // Customisation audit (.agents/requirements/customization.md): styling goes
   // through theme vars/settings/profile layers. Tailwind palette classes
   // bypass every profile; profile-identity branches are forbidden
   // outright (hard rule) — both counts must be zero.

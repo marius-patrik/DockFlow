@@ -36,7 +36,7 @@ import { LayoutNodeView } from './LayoutNodeView';
  * account in `general.declarativeLayout` (localStorage + Postgres
  * settings sync); until the first edit the tree is seeded from
  * the current shell config + placement settings, losslessly.
- * Contract: .agents/notes/plans/declarative-layout.md
+ * Contract: .agents/plans/declarative-layout.md
  */
 
 function seedsFromSettings(): WholeShellSeeds {

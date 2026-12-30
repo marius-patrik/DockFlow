@@ -17,7 +17,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub pull-request merge readiness (parity slice 15,
- * .agents/notes/requirements/github.md §6; contract .agents/notes/plans/github-client.md):
+ * .agents/requirements/github.md §6; contract .agents/plans/github-client.md):
  * mergeability + conflicts guidance, update branch, auto-merge and
  * merge queue (GraphQL — REST has no endpoints for either), CODEOWNERS
  * owners for the changed files + required-review state from branch

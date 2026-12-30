@@ -5,7 +5,7 @@ import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7PrimaryKey } from '../uuidv7';
 
 /**
- * Per-user service API keys (.agents/notes/requirements/service-keys.md):
+ * Per-user service API keys (.agents/requirements/service-keys.md):
  * one row per (account, service). `valueEncrypted` is AES-256-GCM
  * ciphertext (shared encryptPassword helper, same custody as GitHub
  * connection tokens) decrypted only server-side at call time; `hint`

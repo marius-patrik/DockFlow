@@ -15,7 +15,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * Organisation settings procedures (Repository parity slice 21,
- * .agents/notes/requirements/github.md §12): profile + member privileges
+ * .agents/requirements/github.md §12): profile + member privileges
  * (GET/PATCH /orgs/{org}), organisation Actions permissions /
  * allowed-actions / workflow-token defaults, the audit log (raw
  * route — Octokit has no method), and SAML/SSO state display

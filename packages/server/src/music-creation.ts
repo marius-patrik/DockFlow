@@ -21,7 +21,7 @@ import { z } from 'zod';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**
- * Music slice 13: DJ creation tools (.agents/notes/plans/music-app.md).
+ * Music slice 13: DJ creation tools (.agents/plans/music-app.md).
  * Server-side ffmpeg renders over owned, server-resident tracks:
  * trim/convert with fades + loudness normalisation, sample/ringtone
  * clips (optionally saved back to the library), and

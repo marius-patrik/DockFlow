@@ -1,6 +1,6 @@
 /**
  * Verify a signed host update manifest before trusting it
- * (`.agents/notes/plans/update-and-version-switching.md`, D1).
+ * (`.agents/plans/update-and-version-switching.md`, D1).
  *
  *   bun .dev/scripts/verify-host-update-manifest.ts \
  *     --manifest host-manifest.json \

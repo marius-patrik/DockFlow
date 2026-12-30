@@ -1,7 +1,7 @@
 /**
  * Pure validation for keychain bridge requests: host normalisation,
  * public-suffix awareness, autofill host matching, and passkey rpId
- * binding. Contract: .agents/notes/requirements/browser-keychain-trust-boundary.md
+ * binding. Contract: .agents/requirements/browser-keychain-trust-boundary.md
  */
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 

@@ -8,7 +8,7 @@ import type { TiptapNode } from '@/lib/document-types';
  * caption, citation, bibliography, index mark/index, authority
  * mark/table. Entries are derived in the References bar and at
  * Typst export; nodes carry options/records only.
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 const jsonAttr = (name: string, fallback: unknown) => ({

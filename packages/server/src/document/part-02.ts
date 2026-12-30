@@ -140,7 +140,7 @@ import { hostProcedure, protectedProcedure, t } from '../procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 
 export const documentProceduresPart02 = {
-  /** Content controls (.agents/notes/requirements/document-content-controls.md); pure. */
+  /** Content controls (.agents/requirements/document-content-controls.md); pure. */
   contentControls: t.router({
     catalogue: protectedProcedure.query(() => contentControlCatalogue()),
     normalize: protectedProcedure
@@ -186,7 +186,7 @@ export const documentProceduresPart02 = {
         };
       }),
   }),
-  /** Insert > Pages cover gallery (.agents/notes/requirements/document-insert-pages.md). */
+  /** Insert > Pages cover gallery (.agents/requirements/document-insert-pages.md). */
   insert: t.router({
     coverTemplates: protectedProcedure.query(() => COVER_TEMPLATES),
     coverPage: protectedProcedure
@@ -217,7 +217,7 @@ export const documentProceduresPart02 = {
         );
         return { properties, blocks: buildCoverPage(input.templateId, properties) };
       }),
-    /** Insert > Tables (.agents/notes/requirements/document-insert-tables.md). */
+    /** Insert > Tables (.agents/requirements/document-insert-tables.md). */
     table: protectedProcedure
       .input(
         z.object({
@@ -258,7 +258,7 @@ export const documentProceduresPart02 = {
           autoFit: 'window',
         }),
       })),
-    /** Insert > Illustrations > Pictures (.agents/notes/requirements/document-insert-pictures.md). */
+    /** Insert > Illustrations > Pictures (.agents/requirements/document-insert-pictures.md). */
     pictureFormats: protectedProcedure.query(() => PICTURE_FORMATS),
     picturePrepare: protectedProcedure
       .input(
@@ -287,7 +287,7 @@ export const documentProceduresPart02 = {
     pictureFormat: protectedProcedure
       .input(z.object({ format: z.unknown() }))
       .mutation(({ input }) => ({ format: normalizePictureFormat(input.format) })),
-    /** Insert > Links (.agents/notes/requirements/document-links.md). */
+    /** Insert > Links (.agents/requirements/document-links.md). */
     hyperlink: protectedProcedure
       .input(
         z.object({
@@ -344,7 +344,7 @@ export const documentProceduresPart02 = {
           })),
         };
       }),
-    /** Insert > Illustrations > Shapes & Icons (.agents/notes/requirements/document-shapes-icons.md). */
+    /** Insert > Illustrations > Shapes & Icons (.agents/requirements/document-shapes-icons.md). */
     shapeCatalogue: protectedProcedure.query(() => ({
       categories: SHAPE_CATEGORIES,
       shapes: SHAPE_CATALOGUE,
@@ -361,7 +361,7 @@ export const documentProceduresPart02 = {
     icons: protectedProcedure
       .input(z.object({ query: z.string().max(200).optional() }))
       .query(({ input }) => ({ icons: searchIcons(input.query ?? '') })),
-    /** Insert > Illustrations > SmartArt (.agents/notes/requirements/document-smartart.md). */
+    /** Insert > Illustrations > SmartArt (.agents/requirements/document-smartart.md). */
     smartArtCatalogue: protectedProcedure.query(() => ({
       categories: SMARTART_CATEGORIES,
       layouts: SMARTART_LAYOUTS,
@@ -382,7 +382,7 @@ export const documentProceduresPart02 = {
           shapes: smartArtToShapes(smartart),
         };
       }),
-    /** Insert > Illustrations > Charts (.agents/notes/requirements/document-charts.md). */
+    /** Insert > Illustrations > Charts (.agents/requirements/document-charts.md). */
     chartCatalogue: protectedProcedure.query(() => ({
       categories: CHART_CATEGORIES,
       types: CHART_TYPES,
@@ -438,7 +438,7 @@ export const documentProceduresPart02 = {
         const refreshed = normalizeChart({ ...chart, ...parsed, hiddenCategories: [] });
         return { chart: refreshed, svg: chartSvg(refreshed), source: rel };
       }),
-    /** Insert > Header & Footer (.agents/notes/requirements/document-header-footer.md). */
+    /** Insert > Header & Footer (.agents/requirements/document-header-footer.md). */
     headerFooterCatalogue: protectedProcedure.query(() => ({
       headers: HEADER_GALLERY,
       footers: FOOTER_GALLERY,
@@ -470,7 +470,7 @@ export const documentProceduresPart02 = {
           typst: headerFooterTypst(config, (text) => text),
         };
       }),
-    /** Insert > Text (.agents/notes/requirements/document-insert-text.md). */
+    /** Insert > Text (.agents/requirements/document-insert-text.md). */
     textCatalogue: protectedProcedure.query(() => ({
       textBoxes: TEXT_BOX_GALLERY,
       wordArt: WORDART_GALLERY,
@@ -568,7 +568,7 @@ export const documentProceduresPart02 = {
           })),
         };
       }),
-    /** Insert > Symbols (.agents/notes/requirements/document-symbols.md). */
+    /** Insert > Symbols (.agents/requirements/document-symbols.md). */
     symbolCatalogue: protectedProcedure.query(() => ({
       fonts: SYMBOL_FONTS,
       subsets: SYMBOL_SUBSETS,
@@ -628,7 +628,7 @@ export const documentProceduresPart02 = {
         ),
       })),
   }),
-  /** Tables full feature set (.agents/notes/requirements/document-tables.md). */
+  /** Tables full feature set (.agents/requirements/document-tables.md). */
   tables: t.router({
     styles: protectedProcedure.query(() => TABLE_STYLES),
     properties: protectedProcedure

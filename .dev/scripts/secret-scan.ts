@@ -1,5 +1,5 @@
 /**
- * Secret scan (.agents/notes/plans/autonomy.md item 11): deterministic,
+ * Secret scan (.agents/plans/autonomy.md item 11): deterministic,
  * no-dependency gate against committing credentials — the check that
  * must pass before any push, especially the public DockFlow repo.
  *
@@ -192,7 +192,7 @@ function scanTracked(root: string): { findings: SecretFinding[]; scanned: number
     if (!existsSync(full)) continue;
     const stat = statSync(full);
     // Tracked symlinks can point at directories (root `docs` ->
-    // `.agents/notes/requirements`); only regular files carry scannable content.
+    // `.agents/requirements`); only regular files carry scannable content.
     if (!stat.isFile() || stat.size > MAX_BYTES) continue;
     scanned++;
     findings.push(...scanText(file, readFileSync(full, 'utf8')));

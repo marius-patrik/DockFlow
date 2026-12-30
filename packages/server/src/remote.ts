@@ -35,7 +35,7 @@ import {
 
 /**
  * Remote: managed Tailscale client + peer→SSH-host bridge
- * (.agents/notes/plans/remote-tailscale.md, ADR-0032). SSH host CRUD stays in
+ * (.agents/plans/remote-tailscale.md, ADR-0032). SSH host CRUD stays in
  * hosts.*; the Remote panel presents both. Host-access gated,
  * auto-projected as MCP tools.
  */

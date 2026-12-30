@@ -9,7 +9,7 @@ import type {
   Vec3,
 } from './scene-types';
 
-/** Metaball evaluation (slice 8, .agents/notes/plans/blender-editor.md §5):
+/** Metaball evaluation (slice 8, .agents/plans/blender-editor.md §5):
  * implicit field summed over elements, polygonised with marching
  * tetrahedra. Authoritative on the server; the viewport echoes the
  * same evaluation locally. Field of one element at normalised

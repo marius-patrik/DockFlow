@@ -1,6 +1,6 @@
 /**
  * VS Code `settings.json` key mapping, one table both directions
- * (contract .agents/notes/plans/vscode-format-extended.md §3):
+ * (contract .agents/plans/vscode-format-extended.md §3):
  * VS Code keys keep their names where Dockflow uses the same key;
  * where the names differ the row below is the bijection; every
  * other Dockflow-only key exports under `dockflow.*` and imports

@@ -37,7 +37,7 @@ import type { ShadowLayer } from '@/lib/theme-var-editor/types';
 
 /**
  * Structured editor for text/font/shadow theme variables (styling §A,
- * .agents/notes/requirements/styling-structured-editors.md): keyword selects, shadow
+ * .agents/requirements/styling-structured-editors.md): keyword selects, shadow
  * layers, font stacks, easing curves, filter amounts, OpenType
  * toggles and length expressions — with a Raw toggle so every CSS
  * value stays expressible. Colour/length/number vars keep their

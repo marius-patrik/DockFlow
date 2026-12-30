@@ -34,7 +34,7 @@ import { DocumentTextBarObjects } from './DocumentTextBarObjects';
  * Quick Parts / Building Blocks Organizer, WordArt, drop cap,
  * signature line, date & time, embedded objects, horizontal line.
  * Engine: packages/client/src/lib/document/insert-text.ts; contract
- * .agents/notes/requirements/document-insert-text.md.
+ * .agents/requirements/document-insert-text.md.
  */
 
 export type DocumentTextTab =

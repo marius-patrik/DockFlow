@@ -1,6 +1,6 @@
 /**
  * `window.customTitleBarVisibility` resolved with the stock fallback
- * (.agents/notes/plans/vscode-workbench-behaviour.md): `auto` shows the title
+ * (.agents/plans/vscode-workbench-behaviour.md): `auto` shows the title
  * bar, `never` hides it, `windowed` hides it while fullscreen.
  * Junk/missing values resolve to `auto`.
  */

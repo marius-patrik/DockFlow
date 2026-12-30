@@ -15,7 +15,7 @@ import {
  * Tiptap JSON document; the caption itself is the existing
  * `documentCaption` node, so numbering stays derived by
  * `collectCaptions` and no second caption model exists.
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 export const AUTO_CAPTION_OBJECT_TYPES = [

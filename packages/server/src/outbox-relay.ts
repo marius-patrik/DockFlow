@@ -10,7 +10,7 @@ import { withSystemActor, withWorkspace } from './workspace-rls';
 
 /**
  * Transactional outbox relay (DB slice 3, issue #296;
- * .agents/notes/plans/database-design.md): claims due `outbox_events`
+ * .agents/plans/database-design.md): claims due `outbox_events`
  * rows under a lease (`FOR UPDATE SKIP LOCKED`, so concurrent relays
  * partition the queue), delivers each event to every registered
  * consumer for its topic, and only then marks it delivered —

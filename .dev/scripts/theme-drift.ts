@@ -1,5 +1,5 @@
 /**
- * Registry <-> CSS drift gate (.agents/notes/requirements/customization.md F8/F10).
+ * Registry <-> CSS drift gate (.agents/requirements/customization.md F8/F10).
  *
  * Theme defaults live once: `packages/lib/src/theme-registry.ts` (dark/light per
  * var, drives the ThemeEditor) generates `packages/client/src/theme-defaults.generated.css`

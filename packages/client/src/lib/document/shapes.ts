@@ -4,7 +4,7 @@
  * junk-repair normalisation, deterministic SVG rendering, style
  * gallery presets and icon search. Pure — shared by the editor
  * Shapes bar, the shape node view and the server document.insert.*
- * procedures (auto-MCP). Contract: .agents/notes/requirements/document-shapes-icons.md.
+ * procedures (auto-MCP). Contract: .agents/requirements/document-shapes-icons.md.
  */
 
 export const SHAPE_CATEGORIES = [

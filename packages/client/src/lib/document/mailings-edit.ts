@@ -1,6 +1,6 @@
 /**
  * Document §8 Mailings — Edit Recipient List
- * (.agents/notes/requirements/document-mailings.md).
+ * (.agents/requirements/document-mailings.md).
  * Pure and junk-tolerant: Word's Filter and Sort dialog over a
  * RecipientTable — the full operator set (equal / not equal / less /
  * greater / less-or-equal / greater-or-equal / blank / not blank /

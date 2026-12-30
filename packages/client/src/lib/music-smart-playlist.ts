@@ -1,6 +1,6 @@
 /**
  * Pure smart-playlist logic for the Music panel (slice 5,
- * .agents/notes/plans/music-app.md): rule model, diacritics-insensitive
+ * .agents/plans/music-app.md): rule model, diacritics-insensitive
  * evaluation over library tracks enriched with play history, limit
  * selection and built-in templates. Shared by the server (live
  * evaluation, auto-MCP), the panel rule builder (preview) and

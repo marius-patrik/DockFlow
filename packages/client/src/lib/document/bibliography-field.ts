@@ -33,7 +33,7 @@ import { normalizeSource, parseAuthor } from './references';
  * GUID/LCID and unmapped fields are named on the way to a record, and
  * the placeholder flag is named on the way back. Anything that cannot
  * round-trip exactly refuses by name (`field: null` / `part: null`).
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 export const BIBLIOGRAPHY_NAMESPACE =

@@ -1,6 +1,6 @@
 /**
  * Sketch smooth (G2) / curvature constraint engine (Fusion parity §3,
- * .agents/notes/requirements/fusion360.md "Smooth (G2 curvature
+ * .agents/requirements/fusion360.md "Smooth (G2 curvature
  * continuity, spline joins)" and "Curvature constraint (equal curvature
  * at join)"). Pure: each side of a join is described by the parametric
  * end state of its curve — endpoint, first derivative and second

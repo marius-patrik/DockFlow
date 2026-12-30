@@ -736,7 +736,7 @@ assert(
 console.log('sheet slice17 smoke: all ok');
 
 // Slice 15: Home Styles cell styles.
-// Home Styles: named cell styles core (.agents/notes/requirements/sheet-cell-styles.md).
+// Home Styles: named cell styles core (.agents/requirements/sheet-cell-styles.md).
 import {
   applyCellStyle as applyCellStyle15,
   applyCellStyle as applyNamedCellStyle,
@@ -801,7 +801,7 @@ import {
   console.log('sheet slice15 smoke: all ok');
 }
 
-// Home Styles: cell styles core (.agents/notes/requirements/sheet-cell-styles.md).
+// Home Styles: cell styles core (.agents/requirements/sheet-cell-styles.md).
 let wbStyles = blankWorkbook('CellStyles');
 wbStyles.sheets[wbStyles.sheetOrder[0]!]!.cellData = {
   '0': { '0': { v: 'x', t: 1 }, '1': { v: 2, t: 2 } },

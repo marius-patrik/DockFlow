@@ -53,7 +53,7 @@ import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-pa
  * media server, Chromecast/AirPlay status. Auto-MCP via video.*.
  * Device access is host-gated; every device URL passes the stream
  * SSRF guard (LAN allowed for host users, metadata never).
- * Contract: .agents/notes/plans/video-cast-dlna.md.
+ * Contract: .agents/plans/video-cast-dlna.md.
  */
 
 const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';

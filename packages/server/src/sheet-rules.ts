@@ -3,7 +3,7 @@ import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functi
 import { type CellValue, SheetCalculator } from './sheet-calc';
 import { FormulaParser } from './sheet-formula-parser';
 
-/** Conditional-format + data-validation evaluation (server, .agents/notes/plans/sheet-app.md). */
+/** Conditional-format + data-validation evaluation (server, .agents/plans/sheet-app.md). */
 
 function cellsIn(
   calc: SheetCalculator,

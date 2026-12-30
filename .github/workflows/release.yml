@@ -1,5 +1,5 @@
 # Release assets for all platforms, server + client
-# (.agents/notes/requirements/release-assets.md). One version scheme: semver
+# (.agents/requirements/release-assets.md). One version scheme: semver
 # parts sum to the commit count, never resetting; tag v<count>.
 # Dispatch from main for a real release, or push a v<count> tag.
 name: Release
@@ -203,7 +203,7 @@ jobs:
       - name: Stamp version (semver parts sum to commit count)
         run: bun .dev/scripts/release-version.ts --stamp
       # Signing is opt-in via secrets; absent secrets = unsigned build
-      # (honest gaps in .agents/notes/requirements/release-assets.md).
+      # (honest gaps in .agents/requirements/release-assets.md).
       - name: Import Apple signing certificate (when configured)
         if: runner.os == 'macOS'
         shell: bash

@@ -41,7 +41,7 @@ describe('docs-only classification', () => {
   test('all-Markdown change is docs-only', () => {
     expect(isDocsOnly(['.agents/PLAN.md'])).toBe(true);
     expect(
-      isDocsOnly(['README.md', '.agents/notes/plans/x.md', 'packages/client/src/lib/AGENTS.md']),
+      isDocsOnly(['README.md', '.agents/plans/x.md', 'packages/client/src/lib/AGENTS.md']),
     ).toBe(true);
   });
 

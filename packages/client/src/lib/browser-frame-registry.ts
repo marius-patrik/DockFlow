@@ -4,7 +4,7 @@
  * page only when its `event.source` is one of these windows, and the
  * panel-known navigated URL registered here is the authoritative page
  * identity (payload url/origin/host fields are advisory).
- * Contract: .agents/notes/requirements/browser-keychain-trust-boundary.md
+ * Contract: .agents/requirements/browser-keychain-trust-boundary.md
  */
 
 export interface RegisteredBrowserFrame {

@@ -4,7 +4,7 @@ import { SEARCH_EMBEDDING_DIMENSIONS } from './db/search-embedding-sql';
 
 /**
  * Search projection writer + query (PLAN row 23, issue #299;
- * `.agents/notes/plans/database-design.md` D8 / slice 7).
+ * `.agents/plans/database-design.md` D8 / slice 7).
  * `replaceSearchChunks` re-projects one entity inside the caller's
  * transaction: delete-then-insert, so a rolled-back business write never
  * leaves stale chunks and a committed one never misses them. The same

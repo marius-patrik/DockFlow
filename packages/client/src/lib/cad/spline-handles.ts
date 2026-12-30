@@ -1,6 +1,6 @@
 /**
  * Spline tangent handles (Fusion parity §3,
- * .agents/notes/requirements/fusion360.md "Spline handles: tangent
+ * .agents/requirements/fusion360.md "Spline handles: tangent
  * magnitude/direction drag"). Pure: given a fit-point spline whose
  * points carry tangent handles, resolve a handle drag (magnitude and
  * direction), a handle-mode change and the sampled curve, so a canvas

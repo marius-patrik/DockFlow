@@ -6,7 +6,7 @@
  * opaque input; selection masking and smart-filter opacity are applied by
  * applyFilterRaw in image-filters.ts, which delegates here.
  * Artistic/sketch/texture results are deterministic approximations of
- * Adobe's proprietary algorithms (contract: .agents/notes/plans/image-filter-verification.md).
+ * Adobe's proprietary algorithms (contract: .agents/plans/image-filter-verification.md).
  */
 
 export type { GalleryFilterId } from './image-filter-gallery/part-01';

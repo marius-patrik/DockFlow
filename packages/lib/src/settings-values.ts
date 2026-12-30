@@ -194,7 +194,7 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
     // ('fill') instead of propagating into the form/validation.
   }
   // Settings are per profile: a legacy global record seeds the active
-  // profile's snapshot from its current values (.agents/notes/plans/
+  // profile's snapshot from its current values (.agents/plans/
   // settings-per-profile.md). Every load path passes through here.
   return migrateLegacyProfileSettings(merged);
 }
@@ -210,7 +210,7 @@ export interface StoredSettings {
 
 /**
  * The local mirror belongs to one account
- * (`dockflow-settings:<userId|anonymous>`, .agents/notes/requirements/async-ownership.md):
+ * (`dockflow-settings:<userId|anonymous>`, .agents/requirements/async-ownership.md):
  * switching account swaps to that account's copy, so one account's
  * settings never render for — or sync into — the next. The legacy
  * unkeyed copy migrates once: the first signed-in account claims it.

@@ -3,7 +3,7 @@ import { vscodeKeyForDockflowKey } from './vscode-settings-key-map';
 
 /**
  * Dockflow settings → VS Code `settings.json` (contract
- * .agents/notes/plans/vscode-format-extended.md §3). VS Code keys
+ * .agents/plans/vscode-format-extended.md §3). VS Code keys
  * keep their names, renamed keys map back through the shared
  * table, Dockflow-only keys travel under `dockflow.*`, and keys
  * preserved from an earlier import (unknown/extension/language

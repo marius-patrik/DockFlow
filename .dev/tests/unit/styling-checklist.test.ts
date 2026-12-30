@@ -5,7 +5,7 @@ import path from 'node:path';
 describe('styling checklist', () => {
   test('no duplicate checklist items (checked/open fusion guard)', () => {
     const text = readFileSync(
-      path.join(import.meta.dir, '../../../.agents/notes/requirements/styling-engine.md'),
+      path.join(import.meta.dir, '../../../.agents/requirements/styling-engine.md'),
       'utf8',
     );
     const titles = [...text.matchAll(/^- \[(?:x| )\] (.+)$/gm)].map((m) =>

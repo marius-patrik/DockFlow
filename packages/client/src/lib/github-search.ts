@@ -1,6 +1,6 @@
 /**
  * Pure helpers for GitHub global search + notifications (parity slice 9,
- * .agents/notes/requirements/github.md §11-12). Query construction, qualifier help,
+ * .agents/requirements/github.md §11-12). Query construction, qualifier help,
  * saved-search persistence shape, notification grouping/filtering.
  * Server traffic lives in packages/server/src/github-search-notifications.ts.
  */

@@ -16,7 +16,7 @@ import {
  * the child-index path of its reference so the editor can jump the
  * cursor to it. The pane/bar rendering consumes this model; it is not
  * part of this slice.
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 export type NoteFilter = 'any' | NoteKind;

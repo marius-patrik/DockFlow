@@ -1,6 +1,6 @@
 /**
  * Pure resumable chunked-upload logic for the server music library
- * (PLAN 68, .agents/notes/requirements/music.md "Resumable chunked
+ * (PLAN 68, .agents/requirements/music.md "Resumable chunked
  * upload to server library with progress/cancel"): chunk planning with
  * hash dedupe, ack-based resume/progress accounting and the session
  * state machine (start/pause/resume/cancel/fail). Transport (bytes on

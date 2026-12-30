@@ -7,7 +7,7 @@ import type { LayoutNode } from './types';
  * default is the shell spacing token owning container gaps, the
  * one-owner spacing rule. Pure record out — the React renderer
  * applies it verbatim.
- * Contract: .agents/notes/plans/declarative-layout.md
+ * Contract: .agents/plans/declarative-layout.md
  */
 export function layoutNodeStyle(node: LayoutNode): Record<string, string | number> {
   const style: Record<string, string | number> = {};

@@ -9,7 +9,7 @@ import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
 
 /**
- * Settings → Language Servers (.agents/notes/plans/lsp.md slice 5): registry
+ * Settings → Language Servers (.agents/plans/lsp.md slice 5): registry
  * browser over `lsp.servers` — detected source/version, live state,
  * diagnostics totals, stderr tail, explicit managed install,
  * restart/stop. Same host-access-gated procedures agents use via MCP;

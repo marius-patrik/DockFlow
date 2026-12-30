@@ -1,6 +1,6 @@
 /**
  * Document §8 Mailings — envelopes & labels depth
- * (.agents/notes/requirements/document-mailings.md).
+ * (.agents/requirements/document-mailings.md).
  * Pure and junk-tolerant: envelope options (size, delivery/return
  * fonts and positions, omit-return, print feed), return-address
  * default from user info, add-envelope section plan, label options

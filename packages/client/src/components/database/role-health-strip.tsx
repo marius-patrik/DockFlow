@@ -25,7 +25,7 @@ const STATUS_ICONS = {
 
 /**
  * One-line migrator/app role-separation readout for the built-in Postgres
- * (.agents/notes/requirements/database.md §5). Visibility is adjustable from the panel
+ * (.agents/requirements/database.md §5). Visibility is adjustable from the panel
  * View menu (persisted by DatabasePanel); refresh rides the panel Refresh
  * action via query invalidation. Host-access users only — the server
  * refuses others and the strip simply stays hidden.

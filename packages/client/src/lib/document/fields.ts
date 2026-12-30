@@ -1,7 +1,7 @@
 /**
  * Document fields engine (Word parity §11): field catalogue, instruction
  * parser, evaluator, format switches, and document-JSON update.
- * Contract: .agents/notes/requirements/document-fields.md. Pure; context is injected.
+ * Contract: .agents/requirements/document-fields.md. Pure; context is injected.
  */
 
 export type {

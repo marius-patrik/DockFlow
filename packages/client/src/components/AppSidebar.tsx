@@ -11,7 +11,7 @@ import { resolveShellSidebar } from '@/lib/shell-sidebar/resolve-shell-sidebar';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * The primary shell sidebar (.agents/notes/plans/one-shell-sidebar.md):
+ * The primary shell sidebar (.agents/plans/one-shell-sidebar.md):
  * pinned rail section (activity-bar placement) + shell-layout content
  * column, positioned/sized via appearance.sidebar*. The secondary tab
  * sidebar is independent (own side/width) and opening it never closes

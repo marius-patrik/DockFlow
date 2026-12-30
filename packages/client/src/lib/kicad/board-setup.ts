@@ -1,5 +1,5 @@
 /**
- * Board setup engine (slice 9, .agents/notes/plans/kicad-editor.md §2.2/§9):
+ * Board setup engine (slice 9, .agents/plans/kicad-editor.md §2.2/§9):
  * copper/technical layer sets, physical stackup with fab presets, net
  * classes with pattern + membership assignment, global design-rule
  * constraints, predefined sizes, per-field unit parsing, expanded DRC

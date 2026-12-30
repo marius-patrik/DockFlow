@@ -6,7 +6,7 @@ import {
 
 /**
  * Client-side validation of the sessions / security-log handoff
- * (PLAN row 58, .agents/notes/requirements/github.md §1).
+ * (PLAN row 58, .agents/requirements/github.md §1).
  *
  * Listing and revoking sessions are web-only (GitHub has no
  * user-token API), so the account section renders two external

@@ -5,7 +5,7 @@ import { callDockflowTool } from './call-tool';
 import { searchTools } from './registry';
 
 /**
- * Agent consumption of the MCP registry (.agents/notes/plans/mcp-app-api.md):
+ * Agent consumption of the MCP registry (.agents/plans/mcp-app-api.md):
  * two meta-tools over the same registry/gates/session, because 200+
  * tool schemas per request would swamp small gateway models.
  */

@@ -1,6 +1,6 @@
 /**
  * Error classification for the sessions / security-log handoff
- * (PLAN row 58, .agents/notes/requirements/github.md §1).
+ * (PLAN row 58, .agents/requirements/github.md §1).
  *
  * The handoff query fails in two very different ways. "GitHub is
  * not connected" (the server's PRECONDITION_FAILED from

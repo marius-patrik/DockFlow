@@ -35,7 +35,7 @@ import { WORKSPACE_ROOT } from './workspace-path';
 
 /**
  * GitHub discovery procedures (Repository parity slice 23,
- * .agents/notes/requirements/github.md §2): Explore (trending approximation +
+ * .agents/requirements/github.md §2): Explore (trending approximation +
  * featured topics), topics browse, Marketplace (Actions/apps via
  * repository search — GitHub has no Marketplace API), repository
  * import (the Source Imports API is retired, so the server

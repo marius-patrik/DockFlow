@@ -24,7 +24,7 @@ import { SheetWhatIfSection } from './sheet/sheet-what-if-section';
 
 /**
  * Sheet panel: Univer renders the grid; calculation, xlsx conversion and
- * persistence run on the server (.agents/notes/plans/sheet-app.md). Tools live in
+ * persistence run on the server (.agents/plans/sheet-app.md). Tools live in
  * the global toolbar, per shell rules.
  */
 export function SheetPanel() {

@@ -26,7 +26,7 @@ const INTERNAL_ROOT_DIRS = new Set(['data', '.git', '.postgres-data']);
 /**
  * Internal root directories for a workspace root. `data/` and
  * `.postgres-data/` are Dockflow app internals only in the Dockflow
- * root; in another repo (active-repo switching, .agents/notes/plans/
+ * root; in another repo (active-repo switching, .agents/plans/
  * repo-selector.md) they are ordinary project folders. `.git/` is
  * internal everywhere (config can embed credentialed remote URLs).
  */

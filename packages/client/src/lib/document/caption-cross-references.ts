@@ -12,7 +12,7 @@ import { type Caption, collectCaptions, foldText, noteMark, walkNodes } from './
  * or reports the reference broken by name when its caption is gone.
  * Anchor identity: a caption node's stable `id` attr when present
  * (survives renumbering), else the positional label+number anchor.
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 export const CAPTION_CROSS_REFERENCE_MODES = [

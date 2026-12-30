@@ -1,11 +1,11 @@
 /**
  * Slice 20 (§35): the complete Photoshop filter catalogue as data — every
- * filter named in .agents/notes/requirements/photoshop.md §35, grouped as Photoshop groups
+ * filter named in .agents/requirements/photoshop.md §35, grouped as Photoshop groups
  * them, with the default parameters the verification probe and the panel
  * apply with. Client-safe (no server imports); the engines live in
  * packages/server/src/image-filters.ts (45 classic) and
  * packages/server/src/image-filter-gallery.ts (68 gallery). Contract:
- * .agents/notes/plans/image-filter-verification.md.
+ * .agents/plans/image-filter-verification.md.
  */
 
 export interface FilterDefaults {

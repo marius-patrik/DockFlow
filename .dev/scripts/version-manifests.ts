@@ -3,7 +3,7 @@
  * package or app is stamped automatically: root, `packages/*` and
  * `apps/*` package.json, `packages/*` and `apps/*` Cargo.toml, and
  * every `apps/*` Tauri config. One
- * scheme everywhere (.agents/notes/plans/commit-count-versioning.md):
+ * scheme everywhere (.agents/plans/commit-count-versioning.md):
  * semver parts sum to the total commit count. Stamping also rewrites
  * the workspace versions recorded in bun.lock, so a committed stamp
  * keeps `bun install --frozen-lockfile` green. `app-version.ts

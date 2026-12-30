@@ -1,6 +1,6 @@
 /**
  * Contact-set push-apart solving (Fusion parity §8,
- * .agents/notes/requirements/fusion360.md "Contact sets: components
+ * .agents/requirements/fusion360.md "Contact sets: components
  * collide and push during drag/motion"). Interference/clearance
  * detection already reports overlaps; this is the missing half:
  * given component bounds and the contact sets they belong to,

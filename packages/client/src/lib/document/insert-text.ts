@@ -6,7 +6,7 @@
  * formats, embedded objects and horizontal lines. Pure — shared by
  * the editor Text bar, the text-object node view and the server
  * document.insert.* procedures (auto-MCP).
- * Contract: .agents/notes/requirements/document-insert-text.md.
+ * Contract: .agents/requirements/document-insert-text.md.
  */
 
 export type { DocumentTextObject } from './insert-text/part-01';

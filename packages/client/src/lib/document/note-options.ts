@@ -18,7 +18,7 @@ import {
  * consumers. Separator text is note-separators.ts, styles are
  * note-styles.ts; this module owns placement and numbering only.
  *
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 export const FOOTNOTE_LOCATIONS = ['page-bottom', 'below-text'] as const;

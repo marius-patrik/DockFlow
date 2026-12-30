@@ -1,6 +1,6 @@
 /**
  * Query policy for the sessions / security-log handoff
- * (PLAN row 58, .agents/notes/requirements/github.md §1).
+ * (PLAN row 58, .agents/requirements/github.md §1).
  *
  * The handoff names the connected GitHub host and links to the pages
  * where sessions are revoked, so it must never be served from the

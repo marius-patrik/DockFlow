@@ -1,6 +1,6 @@
 /**
  * Pure helpers for GitHub repository-home completion (parity slice 18,
- * .agents/notes/requirements/github.md §3/§10): GeoJSON + STL previews, in-file symbol
+ * .agents/requirements/github.md §3/§10): GeoJSON + STL previews, in-file symbol
  * extraction, and code-search jump-to-line resolution. No I/O —
  * unit-tested in .dev/tests/unit/github-repo-home.test.ts. Rendering is
  * client-side SVG over these projections; all GitHub traffic stays

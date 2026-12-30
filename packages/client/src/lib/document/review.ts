@@ -1,5 +1,5 @@
 /**
- * Document Review engine (Word parity §9, .agents/notes/requirements/document-review.md):
+ * Document Review engine (Word parity §9, .agents/requirements/document-review.md):
  * word-count statistics, thesaurus, threaded comments, tracked revisions,
  * document compare/combine, proofing dictionaries and restrict-editing.
  * Pure functions; the panel and server procedures share this module.

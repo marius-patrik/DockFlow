@@ -12,7 +12,7 @@ import { foldText, normalizeIndexMark } from './references';
  * followed (or preceded) by a matching mark is reported as skipped,
  * never double-marked. Index entries stay derived by
  * collectIndexMarks/buildIndex in references.ts.
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 const str = (value: unknown, max = 500): string =>

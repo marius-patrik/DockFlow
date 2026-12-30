@@ -6,7 +6,7 @@ import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Illustrator artwork documents, per user. `document` is the scene
- * model (.agents/notes/plans/illustrator-editor.md §2) as jsonb. */
+ * model (.agents/plans/illustrator-editor.md §2) as jsonb. */
 export const illustratorDocuments = pgTable(
   'illustrator_documents',
   {

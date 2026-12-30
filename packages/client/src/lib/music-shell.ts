@@ -1,5 +1,5 @@
 /**
- * Music shell integration (.agents/notes/plans/music-app.md slice 21): the
+ * Music shell integration (.agents/plans/music-app.md slice 21): the
  * now-playing snapshot the shell reads (status-bar element, toolbar),
  * the transport command catalogue registered in the central keybinding
  * registry (rebindable, palette-visible), omnibar library suggestions,

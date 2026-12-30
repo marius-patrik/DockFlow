@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 
 /**
- * Insert > Tables procedures (slice 13, .agents/notes/requirements/sheet-tables.md),
+ * Insert > Tables procedures (slice 13, .agents/requirements/sheet-tables.md),
  * spread into the sheet router; auto-project as MCP tools.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

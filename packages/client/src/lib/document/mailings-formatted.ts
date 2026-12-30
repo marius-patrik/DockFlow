@@ -18,7 +18,7 @@ import { collectSections, normalizeSectionProperties, normalizeStartType } from 
 
 /**
  * Document §8 Mailings — merge to a new document preserving formatting
- * and sections per record (.agents/notes/requirements/document.md §8,
+ * and sections per record (.agents/requirements/document.md §8,
  * "Merge to new document preserves formatting/sections per record").
  *
  * The main document is Tiptap JSON. Each included recipient gets a deep

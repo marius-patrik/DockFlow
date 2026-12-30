@@ -2,7 +2,7 @@
  * Generated forms for shell layout edit mode: every settings-schema
  * field and every registered theme variable, rendered from the schema
  * so new entries are editable with no editor code change.
- * Contract: .agents/notes/requirements/layout-edit-everything.md
+ * Contract: .agents/requirements/layout-edit-everything.md
  */
 
 import { RotateCcw } from '@dockflow/lib/components/AnimatedIcon';
