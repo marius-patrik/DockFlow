@@ -32,13 +32,18 @@ processing on the server.
   server-side immediately and gain a file association on Save As.
 - External decoders (HEIC/JXL/EXR/RAW, server-side) preserve HDR
   into the decoded intermediate: JXL forces 16-bit PNG, EXR decodes
-  to 32-bit float TIFF (values outside 0..1 preserved), HEIC
-  gain-map auxiliary images compose to linear float TIFF when ISO
-  21496-1 `hdrgm` metadata accompanies them, RAW decodes to 16-bit
-  TIFF, forced depth is verified fail-closed, and each format's
-  remaining losses (gain maps without `hdrgm` metadata, EXR
-  chromaticities carried as linear sRGB, the 8-bit document model)
-  are named in the decoder fidelity contract.
+  to 32-bit float TIFF (values outside 0..1 preserved, source
+  chromaticities converted to linear sRGB with Bradford white
+  adaptation), HEIC gain-map auxiliary images compose to linear
+  float TIFF from ISO 21496-1 `hdrgm` XMP, binary `tmap` item
+  metadata, or Apple MakerNote/XMP headroom, RAW decodes to 16-bit
+  TIFF, and forced depth is verified fail-closed. Float decodes
+  land on the layer as a canvas-sized linear float master beside
+  the 8-bit preview cache (document bitDepth 32; placed HDR sources
+  resample in float, and TIFF export composites the masters), and
+  each format's remaining losses (16-bit depth spent at import,
+  pixel tools operating on the preview cache) are named in the
+  decoder fidelity contract.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and
   layer styles; brush and retouch tools; selections; destructive and
   smart filters; colour modes and proofing; type/shapes/paths; Camera

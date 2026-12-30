@@ -220,6 +220,11 @@ export interface ImageLayer {
   opacity: number;
   blendMode: BlendMode;
   pngBase64: string;
+  /** Linear float master (32-bit TIFF, base64, canvas-sized) for HDR
+   * layers: values outside 0..1 live here; pngBase64 is the 8-bit
+   * preview cache the editing tools operate on. Document bitDepth is
+   * 32 when any layer carries one. */
+  floatTiffBase64?: string | undefined;
   /** Generative layer state (slice 8): prompt, seed, variations. */
   generative?: GenerativeParams | undefined;
   maskPngBase64?: string | null | undefined;

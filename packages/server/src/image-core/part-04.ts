@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { compositeFloatLayers, floatTiffPixels, srgbToLinear } from '../image-hdr';
 import type { ImageDocument, ImageLayer } from './part-01';
 import { newId } from './part-01';
 import type { Rgb } from './part-03';
@@ -309,6 +310,37 @@ export async function adjustLayer(
   return { ...layer, pngBase64: await pngOf(data, info.width, info.height) };
 }
 
+/**
+ * Float TIFF export of a 32-bit document: visible layers composite in
+ * linear float (normal blend, opacity, alpha). A layer's float master
+ * is the source of truth; layers without one contribute their preview
+ * linearised from sRGB, so nothing visible silently vanishes. Other
+ * blend modes and adjustment/fill layers export through their preview.
+ */
+export async function exportFloatTiff(doc: ImageDocument): Promise<Buffer> {
+  const layers: { rgba: Float32Array; opacity: number }[] = [];
+  for (const layer of doc.layers) {
+    if (!layer.visible) continue;
+    const master = layer.floatTiffBase64
+      ? floatTiffPixels(Buffer.from(layer.floatTiffBase64, 'base64'))
+      : null;
+    if (master && master.width === doc.width && master.height === doc.height) {
+      layers.push({ rgba: master.rgba, opacity: layer.opacity });
+      continue;
+    }
+    const { data, info } = await rawOf(layer.pngBase64);
+    const rgba = new Float32Array(doc.width * doc.height * 4);
+    for (let pixel = 0; pixel < doc.width * doc.height; pixel++) {
+      if (info.width !== doc.width || info.height !== doc.height) break;
+      for (let channel = 0; channel < 3; channel++)
+        rgba[pixel * 4 + channel] = srgbToLinear((data[pixel * 4 + channel] ?? 0) / 255);
+      rgba[pixel * 4 + 3] = (data[pixel * 4 + 3] ?? 0) / 255;
+    }
+    layers.push({ rgba, opacity: layer.opacity });
+  }
+  return compositeFloatLayers(layers, doc.width, doc.height);
+}
+
 export type ExportFormat = 'png' | 'jpeg' | 'webp' | 'tiff' | 'gif' | 'avif';
 export async function exportImage(
   doc: ImageDocument,
@@ -325,6 +357,7 @@ export async function exportImage(
   if (format === 'jpeg')
     return pipeline.flatten({ background: '#ffffff' }).jpeg({ quality }).toBuffer();
   if (format === 'webp') return pipeline.webp({ quality }).toBuffer();
+  if (format === 'tiff' && doc.bitDepth === 32 && scale === 1) return exportFloatTiff(doc);
   if (format === 'tiff') return pipeline.tiff({ quality }).toBuffer();
   if (format === 'gif') return pipeline.gif().toBuffer();
   if (format === 'avif') return pipeline.avif({ quality }).toBuffer();

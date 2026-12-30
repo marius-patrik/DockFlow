@@ -1,6 +1,7 @@
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import sharp from 'sharp';
 import { applyFilterRaw } from '../image-filters';
+import { floatTiffInfo } from '../image-hdr';
 import type {
   AdjustmentParams,
   AdjustmentType,
@@ -447,12 +448,18 @@ export async function importImage(name: string, buffer: Buffer): Promise<ImageDo
   const width = meta.width ?? 1,
     height = meta.height ?? 1;
   const png = await sharp(buffer).ensureAlpha().png().toBuffer();
+  // A 32-bit float TIFF (the HDR decoder intermediate) opens as a
+  // 32-bit document: the float bytes are the Background layer master,
+  // the PNG above is its clamped 8-bit preview cache.
+  const float = floatTiffInfo(buffer);
+  const isFloat = float?.bitsPerSample === 32 && float?.sampleFormat === 3;
   return {
     id: newId(),
     name,
     width,
     height,
     updatedAt: new Date().toISOString(),
+    ...(isFloat ? { bitDepth: 32 as const } : {}),
     layers: [
       {
         id: newId(),
@@ -461,6 +468,7 @@ export async function importImage(name: string, buffer: Buffer): Promise<ImageDo
         opacity: 1,
         blendMode: 'normal',
         pngBase64: png.toString('base64'),
+        ...(isFloat ? { floatTiffBase64: buffer.toString('base64') } : {}),
       },
       {
         id: newId(),

@@ -35,6 +35,7 @@ import {
   openPsd,
 } from './image-core';
 import { decodeExternalImage, needsExternalDecoder } from './image-decoders';
+import { floatTiff, floatTiffInfo, floatTiffPixels, renderFloatPlaced } from './image-hdr';
 
 const run = promisify(execFile);
 const MAX_BYTES = 64 * 1024 * 1024;
@@ -44,6 +45,9 @@ export interface DecodedSource {
   width: number;
   height: number;
   format: string;
+  /** Linear float master (32-bit TIFF) when the decode preserved HDR;
+   * png is then the clamped 8-bit preview cache. */
+  floatTiff?: Buffer | undefined;
   rasteriseNote?: string | undefined;
   embeddedProfile?: string | null | undefined;
 }
@@ -104,6 +108,7 @@ export async function decodeImportSource(
     throw new Error(decision.message);
   let png: Buffer;
   let note: string | undefined;
+  let floatMaster: Buffer | undefined;
   if (format === 'pdf') {
     png = await rasterisePdf(buffer, rasterise);
     note = rasterisePlan('pdf', rasterise).note;
@@ -127,7 +132,11 @@ export async function decodeImportSource(
   } else if (needsExternalDecoder(format)) {
     const decoded = await decodeExternalImage(format, buffer);
     png = await sharp(decoded).ensureAlpha().png().toBuffer();
-    note = `${format.toUpperCase()} decoded server-side (row 56).`;
+    const float = floatTiffInfo(decoded);
+    if (float?.bitsPerSample === 32 && float?.sampleFormat === 3) floatMaster = decoded;
+    note =
+      `${format.toUpperCase()} decoded server-side (row 56)` +
+      (floatMaster ? '; HDR preserved as a linear float layer master.' : '.');
   } else {
     png = await sharp(buffer).ensureAlpha().png().toBuffer();
   }
@@ -140,6 +149,7 @@ export async function decodeImportSource(
     width: meta.width ?? 1,
     height: meta.height ?? 1,
     format,
+    floatTiff: floatMaster,
     rasteriseNote: note,
     embeddedProfile: sourceMeta?.icc ? 'embedded-icc' : null,
   };
@@ -188,6 +198,18 @@ async function renderPlaced(
   ).toString('base64');
 }
 
+/** Canvas-sized float master for a placed HDR source, or undefined. */
+function placedFloatMaster(
+  doc: { width: number; height: number },
+  source: DecodedSource,
+  rect: { x: number; y: number; width: number; height: number; rotation: number },
+): string | undefined {
+  if (!source.floatTiff) return undefined;
+  const pixels = floatTiffPixels(source.floatTiff);
+  if (!pixels) return undefined;
+  return floatTiff(doc.width, doc.height, renderFloatPlaced(pixels, doc, rect)).toString('base64');
+}
+
 export interface PlaceInput {
   name: string;
   buffer: Buffer;
@@ -212,6 +234,7 @@ export async function placeIntoDocument(
     blendMode: 'normal',
     kind: 'smart',
     pngBase64: await renderPlaced(doc, source, rect),
+    floatTiffBase64: placedFloatMaster(doc, source, rect),
     smartSourcePngBase64: source.png.toString('base64'),
     placed: {
       linked: input.linked === true,
@@ -225,6 +248,7 @@ export async function placeIntoDocument(
       profileAssumption: input.profileAssumption,
     },
   };
+  if (layer.floatTiffBase64) doc.bitDepth = 32;
   doc.layers.push(layer);
   return layer;
 }
@@ -242,6 +266,8 @@ export async function replacePlacedContents(
   if (!layer.placed) throw new Error('Layer is not a placed smart object');
   const source = await decodeImportSource(name, buffer, rasterise);
   layer.pngBase64 = await renderPlaced(doc, source, layer.placed.rect);
+  layer.floatTiffBase64 = placedFloatMaster(doc, source, layer.placed.rect);
+  if (layer.floatTiffBase64) doc.bitDepth = 32;
   layer.smartSourcePngBase64 = source.png.toString('base64');
   layer.placed = {
     ...layer.placed,
@@ -288,6 +314,7 @@ export async function loadFilesIntoStack(
       blendMode: 'normal',
       kind: planned.smart ? 'smart' : 'raster',
       pngBase64: await renderPlaced(doc, entry.source, planned.rect),
+      floatTiffBase64: placedFloatMaster(doc, entry.source, planned.rect),
       smartSourcePngBase64: planned.smart ? entry.source.png.toString('base64') : undefined,
       placed: {
         linked: false,
@@ -299,6 +326,7 @@ export async function loadFilesIntoStack(
       },
     });
   }
+  if (doc.layers.some((layer) => layer.floatTiffBase64)) doc.bitDepth = 32;
   return doc;
 }
 

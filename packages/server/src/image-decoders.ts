@@ -15,8 +15,10 @@
  * 32-bit float TIFF via planar `gbrapf32le` rawvideo (float values
  * outside 0..1 survive; ffmpeg's TIFF encoder has no float format,
  * so `image-hdr.ts` writes the TIFF), RAW to 16-bit TIFF, and HEIC
- * gain-map auxiliary images compose into linear float TIFF when
- * ISO 21496-1 `hdrgm` metadata accompanies them. Forced output
+ * gain-map auxiliary images compose into linear float TIFF from
+ * ISO 21496-1 `hdrgm` XMP, binary `tmap` item metadata, or Apple
+ * MakerNote/XMP headroom, and EXR chromaticities convert to linear
+ * sRGB. Forced output
  * depth is verified fail-closed. Remaining losses are named per
  * format in `decoderFidelity` — never silently dropped.
  */
@@ -25,7 +27,21 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { composeHeicGainMap, floatTiff, floatTiffInfo, parseGainMapXmp } from './image-hdr';
+import {
+  composeHeicAppleGainMap,
+  composeHeicGainMap,
+  convertPrimariesToSrgb,
+  extractHeifItemData,
+  floatTiff,
+  floatTiffInfo,
+  type GainMapMetadata,
+  heifBrands,
+  parseAppleGainMapXmp,
+  parseAppleMakerNoteHeadroom,
+  parseExrChromaticities,
+  parseGainMapXmp,
+  parseTmapMetadata,
+} from './image-hdr';
 import { resolveTool, type ToolPathEnv } from './tool-path';
 
 const run = promisify(execFile);
@@ -56,8 +72,16 @@ const PLANS: Record<ExternalDecoderFormat, DecoderPlan> = {
     managedDir: 'libheif',
     envVar: 'DOCKFLOW_HEIF_CONVERT',
     // --with-aux also writes auxiliary images (HDR gain map),
-    // --with-xmp the XMP carrying hdrgm gain-map metadata.
-    args: (input, output) => ['--with-aux', '--with-xmp', '--no-colons', input, output],
+    // --with-xmp the XMP carrying hdrgm/Apple gain-map metadata,
+    // --with-exif the EXIF carrying the Apple MakerNote headroom.
+    args: (input, output) => [
+      '--with-aux',
+      '--with-xmp',
+      '--with-exif',
+      '--no-colons',
+      input,
+      output,
+    ],
     outputName: 'decoded.png',
     outputBitDepth: null,
   },
@@ -159,9 +183,11 @@ export interface DecoderFidelity {
   losses: string[];
 }
 
-const DOWNSTREAM_8BIT =
-  'the image document model downstream is 8-bit RGBA, so preserved depth ' +
-  'is spent at import until the document carries 16-bit layers';
+const DOWNSTREAM_FLOAT =
+  'float decodes land on the layer as a linear float master (document ' +
+  'bitDepth 32) beside the 8-bit preview cache; 16-bit decodes still ' +
+  'spend their depth at import, and pixel editing tools operate on ' +
+  'the preview cache, not the float master';
 
 const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
   heic: {
@@ -169,35 +195,36 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     hdrCapable: true,
     outputBitDepth: null,
     losses: [
-      'gain-map auxiliary images compose to linear float TIFF when ISO 21496-1 ' +
-        'hdrgm metadata accompanies them; gain maps without that metadata ' +
-        '(Apple MakerNote headroom, tmap-only) decode as the SDR base image',
+      'gain-map auxiliary images compose to linear float TIFF from ISO 21496-1 ' +
+        'hdrgm XMP, binary tmap item metadata, or Apple MakerNote/XMP headroom; ' +
+        'a gain map whose base already holds the HDR rendition decodes as that base',
       'output depth follows the libheif PNG writer when no gain map composes ' +
         '(no depth flag exists)',
-      DOWNSTREAM_8BIT,
+      DOWNSTREAM_FLOAT,
     ],
   },
   jxl: {
     format: 'jxl',
     hdrCapable: true,
     outputBitDepth: 16,
-    losses: [DOWNSTREAM_8BIT],
+    losses: [DOWNSTREAM_FLOAT],
   },
   exr: {
     format: 'exr',
     hdrCapable: true,
     outputBitDepth: 32,
     losses: [
-      'EXR float values outside 0..1 are preserved in the 32-bit float TIFF; ' +
-        'source chromaticities are carried as linear sRGB (scrgb), not converted',
-      DOWNSTREAM_8BIT,
+      'EXR float values outside 0..1 are preserved in the 32-bit float TIFF and ' +
+        'source chromaticities convert to linear sRGB (scrgb), Bradford-adapted ' +
+        'when the white point differs from D65',
+      DOWNSTREAM_FLOAT,
     ],
   },
   raw: {
     format: 'raw',
     hdrCapable: true,
     outputBitDepth: 16,
-    losses: [DOWNSTREAM_8BIT],
+    losses: [DOWNSTREAM_FLOAT],
   },
 };
 
@@ -236,7 +263,7 @@ export function ffmpegStreamDimensions(stderr: string): { width: number; height:
  * Byte count must match the Stream dimensions exactly — a mismatch
  * refuses rather than guessing a shape for HDR pixels.
  */
-export function exrRawToFloatTiff(raw: Buffer, stderr: string): Buffer {
+export function exrRawToFloatTiff(raw: Buffer, stderr: string, source?: Buffer): Buffer {
   const dimensions = ffmpegStreamDimensions(stderr);
   if (!dimensions)
     throw new Error('EXR decode via ffmpeg reported no stream dimensions — refusing to guess.');
@@ -256,6 +283,13 @@ export function exrRawToFloatTiff(raw: Buffer, stderr: string): Buffer {
     rgba[pixel * 4 + 2] = planes[pixels + pixel] ?? 0;
     rgba[pixel * 4 + 3] = planes[pixels * 3 + pixel] ?? 1;
   }
+  // ffmpeg passes EXR float values through unconverted (verified with
+  // an AP0 file: R=1 stays R=1), so primaries conversion is ours:
+  // chromaticities from the source header, Rec.709/D65 when absent.
+  if (source) {
+    const chromaticities = parseExrChromaticities(source);
+    if (chromaticities) convertPrimariesToSrgb(rgba, chromaticities);
+  }
   const tiff = floatTiff(width, height, rgba);
   const info = floatTiffInfo(tiff);
   if (info?.bitsPerSample !== 32 || info?.sampleFormat !== 3)
@@ -265,25 +299,52 @@ export function exrRawToFloatTiff(raw: Buffer, stderr: string): Buffer {
 
 /**
  * HEIC gain-map composition: when libheif wrote a gain-map auxiliary
- * PNG and the XMP carries hdrgm metadata for an SDR base, compose to
- * linear float TIFF. Without that metadata the SDR base PNG is the
- * decode (named loss in the fidelity contract).
+ * PNG and gain-map metadata accompanies it — ISO 21496-1 `hdrgm` XMP
+ * first, then the binary `tmap` item, then Apple headroom from XMP
+ * or the MakerNote — compose to linear float TIFF. Metadata claiming
+ * a gain map with no auxiliary image refuses rather than silently
+ * dropping the HDR rendition; a base that already holds the HDR
+ * rendition decodes as itself.
  */
-async function composeHeicIfGainMap(dir: string, basePng: Buffer): Promise<Buffer> {
+async function composeHeicIfGainMap(dir: string, basePng: Buffer, source: Buffer): Promise<Buffer> {
   const files = await readdir(dir);
   const xmpName = files.find((f) => f.endsWith('.xmp'));
-  if (!xmpName) return basePng;
-  const metadata = parseGainMapXmp(await readFile(join(dir, xmpName), 'utf8'));
-  if (!metadata || metadata.baseRenditionIsHdr) return basePng;
+  const xmp = xmpName ? await readFile(join(dir, xmpName), 'utf8') : '';
+  let metadata: GainMapMetadata | null = xmp ? parseGainMapXmp(xmp) : null;
+  if (!metadata) {
+    const tmap = extractHeifItemData(source, 'tmap');
+    if (tmap) metadata = parseTmapMetadata(tmap);
+    else if (heifBrands(source).includes('tmap'))
+      throw new Error(
+        'HEIC declares the tmap brand but no tmap item data could be extracted — ' +
+          'refusing to silently drop the HDR rendition.',
+      );
+  }
+  let appleHeadroom: number | null = null;
+  if (!metadata) {
+    appleHeadroom = parseAppleGainMapXmp(xmp).headroom;
+    if (appleHeadroom === null) {
+      const exifName = files.find((f) => f.endsWith('.exif'));
+      const exif = exifName
+        ? await readFile(join(dir, exifName))
+        : extractHeifItemData(source, 'Exif');
+      if (exif) appleHeadroom = parseAppleMakerNoteHeadroom(exif);
+    }
+  }
+  if (!metadata && appleHeadroom === null) return basePng;
+  if (metadata?.baseRenditionIsHdr) return basePng;
   const aux = files.filter((f) => f.endsWith('.png') && f !== 'decoded.png');
   const gainName =
     aux.find((f) => f.toLowerCase().includes('gain')) ?? (aux.length === 1 ? aux[0] : undefined);
   if (!gainName)
     throw new Error(
-      'HEIC carries hdrgm gain-map metadata but heif-convert wrote no gain-map ' +
-        'auxiliary image — refusing to silently drop the HDR rendition.',
+      'HEIC carries gain-map metadata but heif-convert wrote no identifiable ' +
+        'gain-map auxiliary image — refusing to silently drop the HDR rendition.',
     );
-  const composed = await composeHeicGainMap(basePng, await readFile(join(dir, gainName)), metadata);
+  const gainPng = await readFile(join(dir, gainName));
+  const composed = metadata
+    ? await composeHeicGainMap(basePng, gainPng, metadata)
+    : await composeHeicAppleGainMap(basePng, gainPng, appleHeadroom ?? 1);
   const info = floatTiffInfo(composed);
   if (info?.bitsPerSample !== 32 || info?.sampleFormat !== 3)
     throw new Error(
@@ -333,9 +394,9 @@ export async function decodeExternalImage(
       if (!produced) throw new Error('RAW decode via dcraw_emu produced no TIFF output.');
       return await readFile(join(dir, produced));
     }
-    if (format === 'exr') return exrRawToFloatTiff(await readFile(output), stderr);
+    if (format === 'exr') return exrRawToFloatTiff(await readFile(output), stderr, buffer);
     const decoded = await readFile(output);
-    if (format === 'heic') return await composeHeicIfGainMap(dir, decoded);
+    if (format === 'heic') return await composeHeicIfGainMap(dir, decoded, buffer);
     if (plan.outputBitDepth !== null && pngBitDepth(decoded) !== plan.outputBitDepth)
       throw new Error(
         `${format.toUpperCase()} decode via ${plan.tool} produced ` +
