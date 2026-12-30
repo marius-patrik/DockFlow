@@ -1,14 +1,23 @@
 import { user } from '@dockflow/client/db/auth-schema';
 import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
+import { WORKSPACE_ROLES, type WorkspaceRole } from '@dockflow/client/db/workspace-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { Session } from '../auth';
 import { requireDb } from '../procedure';
+import { workspaceRoleAtLeast } from '../workspace-rls';
+import { liveWorkspaceRole } from './live-workspace-role';
 import { hashMcpToken, mcpTokenFromHeader } from './token-secret';
 
 type UserRow = typeof user.$inferSelect;
 
-function bearerSession(row: UserRow, sessionId: string, mcpScopes?: unknown): Session {
+interface TokenBinding {
+  mcpScopes?: unknown;
+  mcpWorkspaceId?: string;
+  mcpWorkspaceRole?: string;
+}
+
+function bearerSession(row: UserRow, sessionId: string, binding: TokenBinding = {}): Session {
   return {
     user: row,
     session: {
@@ -21,7 +30,10 @@ function bearerSession(row: UserRow, sessionId: string, mcpScopes?: unknown): Se
       ipAddress: null,
       userAgent: 'dockflow-mcp',
     },
-    ...(mcpScopes === undefined ? {} : { mcpScopes }),
+    ...(binding.mcpScopes === undefined ? {} : { mcpScopes: binding.mcpScopes }),
+    ...(binding.mcpWorkspaceId === undefined
+      ? {}
+      : { mcpWorkspaceId: binding.mcpWorkspaceId, mcpWorkspaceRole: binding.mcpWorkspaceRole }),
   } as unknown as Session;
 }
 
@@ -40,10 +52,33 @@ async function userSessionForToken(request: Request): Promise<Session | null> {
     .limit(1);
   if (!token) return null;
   if (token.expiresAt && token.expiresAt.getTime() <= Date.now()) return null;
+  // Workspace binding (database.md §22): a bound token dies with the
+  // membership — removal, or a role below the mint-time snapshot,
+  // refuses authentication outright. callDockflowTool re-checks live
+  // on every call, so mid-session loss denies the next call too.
+  if (token.workspaceId !== null) {
+    if (
+      !token.workspaceRole ||
+      !(WORKSPACE_ROLES as readonly string[]).includes(token.workspaceRole)
+    ) {
+      return null;
+    }
+    const liveRole = await liveWorkspaceRole(token.userId, token.workspaceId);
+    if (!liveRole || !workspaceRoleAtLeast(liveRole, token.workspaceRole as WorkspaceRole)) {
+      return null;
+    }
+  } else if (token.workspaceRole !== null) {
+    return null;
+  }
   const [row] = await db.select().from(user).where(eq(user.id, token.userId)).limit(1);
   if (!row) return null;
   await db.update(mcpTokens).set({ lastUsedAt: new Date() }).where(eq(mcpTokens.id, token.id));
-  return bearerSession(row, `mcp-token:${token.id}`, token.scopes);
+  return bearerSession(row, `mcp-token:${token.id}`, {
+    mcpScopes: token.scopes,
+    ...(token.workspaceId && token.workspaceRole
+      ? { mcpWorkspaceId: token.workspaceId, mcpWorkspaceRole: token.workspaceRole }
+      : {}),
+  });
 }
 
 /**
