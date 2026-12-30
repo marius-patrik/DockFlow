@@ -3982,16 +3982,16 @@ try {
   );
   check(
     'dockflow_legacy_node_id matches legacyNodeId',
-    (twinRows.rows[0] as { id: string }).id === legacyNodeId(creatorId, 'diagram', 42),
+    (twinRows.rows[0] as { id: string }).id === legacyNodeId(userId: creatorId, 'diagram', 42),
   );
   await db.insert(user).values({
-    id: creatorId,
+    id: userId: creatorId,
     name: 'DB Creator',
     email: `${creatorId}@test.invalid`,
     emailVerified: true,
   });
   const creatorCtx = {
-    session: { user: { id: creatorId, email: 'creator@example.com' } },
+    session: { user: { id: userId: creatorId, email: 'creator@example.com' } },
     headers: new Headers(),
   } as never;
   const walkCreator = async (
@@ -4017,7 +4017,7 @@ try {
     .insert(diagrams)
     .values(
       diagramSeed.map((hours, i) => ({
-        creatorId,
+        userId: creatorId,
         name: `keyset diagram ${i}`,
         code: 'graph TD',
         updatedAt: new Date(keysetBase + hours * 3_600_000),
@@ -4025,13 +4025,13 @@ try {
     )
     .returning();
   await db.insert(diagrams).values({
-    creatorId: otherId,
+    userId: otherId,
     name: 'other diagram',
     code: 'graph TD',
     updatedAt: new Date(keysetBase + 10 * 3_600_000),
   });
   await trashNodeIdentity(db, {
-    ownerId: creatorId,
+    ownerId: userId: creatorId,
     kind: 'diagram',
     sourceId: seededDiagrams[2]?.id,
     name: seededDiagrams[2]?.name,
@@ -4078,7 +4078,7 @@ try {
     .insert(presentations)
     .values(
       slideSeed.map(([pinned, hours], i) => ({
-        creatorId,
+        userId: creatorId,
         name: `keyset deck ${i}`,
         deck: { ...blankDeck(), pinned },
         updatedAt: new Date(keysetBase + hours * 3_600_000),
@@ -4117,7 +4117,7 @@ try {
     .insert(cadDesigns)
     .values(
       cadSeed.map(([name, hours, trashedAt]) => ({
-        creatorId,
+        userId: creatorId,
         name,
         document: {
           version: 1,
@@ -4130,7 +4130,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: creatorId,
+    ownerId: userId: creatorId,
     kind: 'cad',
     sourceId: seededCad[6]?.id,
     name: seededCad[6]?.name,
@@ -4146,7 +4146,7 @@ try {
     .insert(documentStates)
     .values(
       [9, 6, 6, 1].map((hours, i) => ({
-        creatorId,
+        userId: creatorId,
         fileKey: `untitled:keyset-${suffix}-${i}`,
         title: `keyset doc ${i}`,
         mode: 'wysiwyg',
@@ -4155,7 +4155,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: creatorId,
+    ownerId: userId: creatorId,
     kind: 'document',
     sourceId: seededDocs[1]?.id,
     name: seededDocs[1]?.title,
@@ -4175,7 +4175,7 @@ try {
     .insert(sheetWorkbooks)
     .values(
       [9, 6, 1].map((hours, i) => ({
-        creatorId,
+        userId: creatorId,
         name: `keyset sheet ${i}`,
         workbook: {},
         updatedAt: new Date(keysetBase + hours * 3_600_000),
@@ -4183,7 +4183,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: creatorId,
+    ownerId: userId: creatorId,
     kind: 'sheet',
     sourceId: seededSheets[0]?.id,
     name: seededSheets[0]?.name,
@@ -4200,7 +4200,7 @@ try {
     .insert(illustratorDocuments)
     .values(
       [9, 6, 1].map((hours, i) => ({
-        creatorId,
+        userId: creatorId,
         name: `keyset vector ${i}`,
         document: {},
         updatedAt: new Date(keysetBase + hours * 3_600_000),
@@ -4208,7 +4208,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: creatorId,
+    ownerId: userId: creatorId,
     kind: 'vector',
     sourceId: seededVectors[1]?.id,
     name: seededVectors[1]?.name,
@@ -4225,7 +4225,7 @@ try {
     .insert(blenderScenes)
     .values(
       [9, 6, 1].map((hours, i) => ({
-        creatorId,
+        userId: creatorId,
         name: `keyset scene ${i}`,
         document: { objects: [] },
         updatedAt: new Date(keysetBase + hours * 3_600_000),
@@ -4233,7 +4233,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: creatorId,
+    ownerId: userId: creatorId,
     kind: 'blender',
     sourceId: seededScenes[2]?.id,
     name: seededScenes[2]?.name,
@@ -4253,13 +4253,13 @@ try {
     .insert(dbConnections)
     .values(
       ['beta', 'alpha', 'alpha', 'gamma', 'alpha'].map((name) => ({
-        creatorId,
+        userId: creatorId,
         name,
         engine: 'postgres',
       })),
     )
     .returning();
-  await db.insert(dbConnections).values({ creatorId: otherId, name: 'alpha', engine: 'postgres' });
+  await db.insert(dbConnections).values({ userId: otherId, name: 'alpha', engine: 'postgres' });
   const expectedConnections = [...seededConnections]
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id - b.id))
     .map((row) => row.id);
@@ -4360,7 +4360,7 @@ try {
   const vaultId = crypto.randomUUID();
   await db.insert(keychainVaults).values({
     id: vaultId,
-    creatorId,
+    userId: creatorId,
     kdfSalt: 'c2FsdA==',
     kdfParams: { algorithm: 'argon2id', t: 3, m: 65536, p: 1, dkLen: 32, version: 1 },
     wrappedKey: 'd3JhcA==',
@@ -4373,7 +4373,7 @@ try {
     itemTitles.map((title, index) => ({
       id: itemIds[index]!,
       vaultId,
-      creatorId,
+      userId: creatorId,
       type: 'login',
       title,
       encryptedPayload: 'AAAA',
@@ -4383,7 +4383,7 @@ try {
   const otherVaultId = crypto.randomUUID();
   await db.insert(keychainVaults).values({
     id: otherVaultId,
-    creatorId: otherId,
+    userId: otherId,
     kdfSalt: 'c2FsdA==',
     kdfParams: { algorithm: 'argon2id', t: 3, m: 65536, p: 1, dkLen: 32, version: 1 },
     wrappedKey: 'd3JhcA==',
@@ -4393,7 +4393,7 @@ try {
   await db.insert(keychainItems).values({
     id: itemIds[5]!,
     vaultId: otherVaultId,
-    creatorId: otherId,
+    userId: otherId,
     type: 'login',
     title: 'alpha',
     encryptedPayload: 'AAAA',
@@ -4434,7 +4434,7 @@ try {
   await db.insert(keychainShares).values(
     shareTimes.map((createdAt, index) => ({
       id: shareIds[index]!,
-      creatorId,
+      userId: creatorId,
       itemId: index === 2 ? itemIds[0]! : itemIds[1]!,
       tokenHash: `smoke-${suffix}-${index}`,
       title: 'alpha',
@@ -4497,7 +4497,7 @@ try {
     .insert(pdfAnnotations)
     .values([
       {
-        creatorId,
+        userId: creatorId,
         fileKey: 'smoke.pdf',
         page: 2,
         type: 'note',
@@ -4505,7 +4505,7 @@ try {
         createdAt: new Date('2026-12-30T10:00:00Z'),
       },
       {
-        creatorId,
+        userId: creatorId,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4513,7 +4513,7 @@ try {
         createdAt: new Date('2026-12-30T11:00:00Z'),
       },
       {
-        creatorId,
+        userId: creatorId,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'highlight',
@@ -4521,7 +4521,7 @@ try {
         createdAt: new Date('2026-12-30T11:00:00Z'),
       },
       {
-        creatorId,
+        userId: creatorId,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4529,7 +4529,7 @@ try {
         createdAt: new Date('2026-12-30T09:00:00Z'),
       },
       {
-        creatorId,
+        userId: creatorId,
         fileKey: 'other.pdf',
         page: 1,
         type: 'note',
@@ -4537,7 +4537,7 @@ try {
         createdAt: new Date('2026-12-30T08:00:00Z'),
       },
       {
-        creatorId: otherId,
+        userId: otherId,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4610,13 +4610,13 @@ try {
   const videoBookmarkRows = await db
     .insert(videoBookmarks)
     .values([
-      { creatorId, path: 'smoke.mkv', positionSec: 60, name: 'mid' },
-      { creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-a' },
-      { creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-b' },
-      { creatorId, path: 'smoke.mkv', positionSec: 90, name: 'late' },
-      { creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-c' },
-      { creatorId: otherId, path: 'smoke.mkv', positionSec: 30, name: 'other' },
-      { creatorId, path: 'other.mkv', positionSec: 10, name: 'other-file' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 60, name: 'mid' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-a' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-b' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 90, name: 'late' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-c' },
+      { userId: otherId, path: 'smoke.mkv', positionSec: 30, name: 'other' },
+      { userId: creatorId, path: 'other.mkv', positionSec: 10, name: 'other-file' },
     ])
     .returning();
   const expectedVideoBookmarks = videoBookmarkRows
@@ -4649,18 +4649,18 @@ try {
   const trashRows = await db
     .insert(conversations)
     .values([
-      { creatorId, title: 'trash-2h', kind: 'chat', deletedAt: new Date(Date.now() - 2 * hour) },
-      { creatorId, title: 'trash-1h-a', kind: 'chat', deletedAt: new Date(Date.now() - hour) },
-      { creatorId, title: 'trash-1h-b', kind: 'chat', deletedAt: new Date(Date.now() - hour) },
-      { creatorId, title: 'trash-4h', kind: 'chat', deletedAt: new Date(Date.now() - 4 * hour) },
+      { userId: creatorId, title: 'trash-2h', kind: 'chat', deletedAt: new Date(Date.now() - 2 * hour) },
+      { userId: creatorId, title: 'trash-1h-a', kind: 'chat', deletedAt: new Date(Date.now() - hour) },
+      { userId: creatorId, title: 'trash-1h-b', kind: 'chat', deletedAt: new Date(Date.now() - hour) },
+      { userId: creatorId, title: 'trash-4h', kind: 'chat', deletedAt: new Date(Date.now() - 4 * hour) },
       {
-        creatorId,
+        userId: creatorId,
         title: 'trash-expired',
         kind: 'chat',
         deletedAt: new Date(Date.now() - 40 * 24 * hour),
       },
-      { creatorId: otherId, title: 'trash-other', kind: 'chat', deletedAt: new Date() },
-      { creatorId, title: 'live', kind: 'chat' },
+      { userId: otherId, title: 'trash-other', kind: 'chat', deletedAt: new Date() },
+      { userId: creatorId, title: 'live', kind: 'chat' },
     ])
     .returning();
   // The two 1h rows may land a millisecond apart; expected
