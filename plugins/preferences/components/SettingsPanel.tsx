@@ -12,6 +12,12 @@ import { isUndoShortcut } from '@dockflow/lib/undo/is-undo-shortcut';
 import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { KeybindingsEditor } from './KeybindingsEditor';
+import {
+  ContextMenuEditor,
+  LanguageServersSettings,
+  ProfileStackEditor,
+  ThemeEditor,
+} from './lazy-editors';
 import { PinnedPanelsEditor } from './PinnedPanelsEditor';
 import { getPreferencesHost } from './preferences-host/get-preferences-host';
 import { SettingsDialogs } from './SettingsDialogs';
@@ -21,15 +27,15 @@ import { SettingsNav } from './SettingsNav';
 import { PluginsSettings, useSettingsPanel } from './use-settings-panel';
 import { WindowRulesEditor } from './WindowRulesEditor';
 
-const _JsonValuesView = lazy(() => getPreferencesHost().loadJsonValuesView());
+const JsonValuesView = lazy(() => getPreferencesHost().loadJsonValuesView());
 
-const _HostAccessAdmin = lazy(() => getPreferencesHost().loadHostAccessAdmin());
+const HostAccessAdmin = lazy(() => getPreferencesHost().loadHostAccessAdmin());
 
-const _AccountErasure = lazy(() => getPreferencesHost().loadAccountErasure());
+const AccountErasure = lazy(() => getPreferencesHost().loadAccountErasure());
 
-const _WorkspaceInvites = lazy(() => getPreferencesHost().loadWorkspaceInvites());
+const WorkspaceInvites = lazy(() => getPreferencesHost().loadWorkspaceInvites());
 
-const _RemoteServerSettings = lazy(() => getPreferencesHost().loadRemoteServerSettings());
+const RemoteServerSettings = lazy(() => getPreferencesHost().loadRemoteServerSettings());
 
 function ViewFallback({ label }: { label: string }) {
   return <PanelLoading label={label} />;
@@ -44,17 +50,6 @@ function ViewFallback({ label }: { label: string }) {
 export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsSurface } = {}) {
   const host = getPreferencesHost();
   const showSearchInput = useAppSearchInputVisible();
-  const {
-    ThemeEditor,
-    ProfileStackEditor,
-    ContextMenuEditor,
-    LanguageServersSettings,
-    HostAccessAdmin,
-    AccountErasure,
-    WorkspaceInvites,
-    RemoteServerSettings,
-    JsonValuesView,
-  } = host.subEditors;
   const core = useSettingsPanel(surface);
   const {
     t,
