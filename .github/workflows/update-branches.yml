@@ -69,4 +69,3 @@ jobs:
           else
             bun .dev/scripts/update-pr-branches.ts --base "$BASE"
           fi
-
