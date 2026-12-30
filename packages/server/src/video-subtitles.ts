@@ -11,21 +11,26 @@ import {
   mergeProviderCredentials,
   normalizeLanguage,
   openSubtitlesHash,
-  type ProviderSubtitleResult,
   parseSubtitleText,
   providerConfigStatus,
   rankAutoLoadCandidates,
-  rankProviderResults,
   SUBTITLE_CHARSETS,
   validateCues,
 } from '@dockflow/client/lib/video-subtitles';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { downloadOpenSubtitles } from './opensubtitles/download-opensubtitles';
+import {
+  OpenSubtitlesAccountRequiredError,
+  OpenSubtitlesNotConfiguredError,
+  OpenSubtitlesProviderError,
+} from './opensubtitles/provider-request';
 import {
   legacyOpenSubtitlesFile,
   readOpenSubtitlesUserCredentials,
 } from './opensubtitles/read-opensubtitles-credentials';
 import { resolveOpenSubtitlesCredentials } from './opensubtitles/resolve-opensubtitles-credentials';
+import { searchOpenSubtitles } from './opensubtitles/search-opensubtitles';
 import { storeOpenSubtitlesCredentials } from './opensubtitles/store-opensubtitles-credentials';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -120,27 +125,26 @@ async function writeUserCredentials(
   await rm(legacyOpenSubtitlesFile(userId), { force: true });
 }
 
-async function providerFetch(
-  userId: string,
-  pathname: string,
-  init: RequestInit = {},
-): Promise<Response> {
-  const { apiKey: key } = await resolveOpenSubtitlesCredentials(userId);
-  if (!key)
-    throw new TRPCError({
-      code: 'PRECONDITION_FAILED',
-      message:
-        'Subtitle provider is not configured: add your own OpenSubtitles API key in Keychain → Service keys or Video → Subtitles (free key from opensubtitles.com). Local/auto-load subtitles work without it.',
+/**
+ * Provider failures surface honestly: not-configured and
+ * account-required are preconditions the user can fix in Keychain,
+ * a rejected key/account is UNAUTHORIZED, anything else names the
+ * provider status. No secret ever rides in the message.
+ */
+function providerTrpcError(error: unknown): TRPCError {
+  if (
+    error instanceof OpenSubtitlesNotConfiguredError ||
+    error instanceof OpenSubtitlesAccountRequiredError
+  )
+    return new TRPCError({ code: 'PRECONDITION_FAILED', message: error.message });
+  if (error instanceof OpenSubtitlesProviderError)
+    return new TRPCError({
+      code: error.status === 401 || error.status === 403 ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR',
+      message: error.message,
     });
-  return fetch(`https://api.opensubtitles.com/api/v1${pathname}`, {
-    ...init,
-    headers: {
-      'Api-Key': key,
-      'Content-Type': 'application/json',
-      'User-Agent': 'Dockflow v1.0',
-      ...(init.headers ?? {}),
-    },
-    signal: AbortSignal.timeout(20_000),
+  return new TRPCError({
+    code: 'INTERNAL_SERVER_ERROR',
+    message: 'Could not reach the subtitle provider; try again shortly.',
   });
 }
 
@@ -373,52 +377,18 @@ export const videoSubtitleProcedures = {
           code: 'BAD_REQUEST',
           message: 'Give a title query or a media file.',
         });
-      const params = new URLSearchParams({ order_by: 'download_count', order_direction: 'desc' });
-      if (input.query.trim()) params.set('query', input.query.trim());
-      if (hash) params.set('moviehash', hash);
-      const languages = input.languages
-        .map((l) => normalizeLanguage(l))
-        .filter(Boolean) as string[];
-      if (languages.length) params.set('languages', languages.join(','));
-      const response = await providerFetch(ctx.session.user.id, `/subtitles?${params.toString()}`);
-      if (!response.ok)
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: `Subtitle provider search failed (${response.status}).`,
+      const credentials = await resolveOpenSubtitlesCredentials(ctx.session.user.id);
+      try {
+        const results = await searchOpenSubtitles(credentials, {
+          query: input.query,
+          hash,
+          languages: input.languages,
+          preferSdh: input.preferSdh,
         });
-      const body = (await response.json()) as {
-        data?: Array<{
-          attributes?: {
-            language?: string;
-            release?: string;
-            download_count?: number;
-            ratings?: number;
-            hearing_impaired?: boolean;
-            foreign_parts_only?: boolean;
-            moviehash_match?: boolean;
-            files?: Array<{ file_id?: number }>;
-          };
-        }>;
-      };
-      const results: ProviderSubtitleResult[] = (body.data ?? [])
-        .map((entry) => {
-          const attrs = entry.attributes ?? {};
-          return {
-            fileId: attrs.files?.[0]?.file_id ?? 0,
-            language: attrs.language ?? null,
-            release: attrs.release ?? '',
-            downloads: attrs.download_count ?? 0,
-            rating: attrs.ratings ?? 0,
-            hearingImpaired: attrs.hearing_impaired === true,
-            foreignPartsOnly: attrs.foreign_parts_only === true,
-            hashMatch: attrs.moviehash_match === true,
-          };
-        })
-        .filter((result) => result.fileId > 0);
-      return {
-        hash,
-        results: rankProviderResults(results, languages, input.preferSdh).slice(0, 50),
-      };
+        return { hash, results };
+      } catch (error) {
+        throw providerTrpcError(error);
+      }
     }),
 
   /** Provider download → saved alongside media (account login required). */
@@ -432,48 +402,14 @@ export const videoSubtitleProcedures = {
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const { username, password } = await resolveOpenSubtitlesCredentials(ctx.session.user.id);
-      if (!username || !password)
-        throw new TRPCError({
-          code: 'PRECONDITION_FAILED',
-          message:
-            'Subtitle download needs your OpenSubtitles account: add username + password in Keychain → Service keys or Video → Subtitles.',
-        });
-      const login = await providerFetch(ctx.session.user.id, '/login', {
-        method: 'POST',
-        body: JSON.stringify({ username, password }),
-      });
-      if (!login.ok)
-        throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Subtitle provider login failed.' });
-      const { token } = (await login.json()) as { token?: string };
-      const download = await providerFetch(ctx.session.user.id, '/download', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token ?? ''}` },
-        body: JSON.stringify({ file_id: input.fileId }),
-      });
-      if (!download.ok)
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: `Subtitle provider download failed (${download.status}; daily quota may be exhausted).`,
-        });
-      const { link, file_name: fileName } = (await download.json()) as {
-        link?: string;
-        file_name?: string;
-      };
-      if (!link || !/^https:\/\//.test(link))
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: 'Provider returned no download link.',
-        });
-      const fileResponse = await fetch(link, { signal: AbortSignal.timeout(30_000) });
-      if (!fileResponse.ok)
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: 'Subtitle file fetch failed.',
-        });
-      const bytes = new Uint8Array(await fileResponse.arrayBuffer());
-      if (bytes.byteLength > MAX_SUBTITLE_BYTES)
-        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Downloaded subtitle is too large.' });
+      const credentials = await resolveOpenSubtitlesCredentials(ctx.session.user.id);
+      let downloaded: Awaited<ReturnType<typeof downloadOpenSubtitles>>;
+      try {
+        downloaded = await downloadOpenSubtitles(credentials, input.fileId);
+      } catch (error) {
+        throw providerTrpcError(error);
+      }
+      const { bytes, fileName } = downloaded;
       const decoded = decodeSubtitleBytes(bytes, null);
       const format = detectSubtitleFormat(fileName ?? 'subtitle.srt', decoded.text) ?? 'srt';
       const cues = parseSubtitleText(decoded.text, format);

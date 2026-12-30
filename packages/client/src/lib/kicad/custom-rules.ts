@@ -9,6 +9,8 @@
  */
 
 export type {
+  CustomRule,
+  CustomRuleSeverity,
   RuleItem,
   RuleItemType,
 } from './custom-rules/part-01';
@@ -18,6 +20,7 @@ export {
   CONDITION_PROPERTIES,
   CUSTOM_RULE_CONSTRAINTS,
   CUSTOM_RULES_EXAMPLE,
+  DISALLOW_KINDS,
   emptyRuleItem,
   parseCustomRules,
   serializeCustomRules,

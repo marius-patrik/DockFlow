@@ -54,6 +54,12 @@ const HostAccessAdmin = lazy(() =>
   })),
 );
 
+const AccountErasure = lazy(() =>
+  import('@/components/AccountErasure').then((module) => ({
+    default: module.AccountErasure,
+  })),
+);
+
 const WorkspaceInvites = lazy(() =>
   import('@/components/WorkspaceInvites').then((module) => ({
     default: module.WorkspaceInvites,
@@ -275,6 +281,12 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
           <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Suspense fallback={<ViewFallback label="Loading host access…" />}>
               <HostAccessAdmin />
+            </Suspense>
+          </div>
+        ) : tab === 'account' ? (
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+            <Suspense fallback={<ViewFallback label="Loading account…" />}>
+              <AccountErasure />
             </Suspense>
           </div>
         ) : tab === 'remote-servers' ? (

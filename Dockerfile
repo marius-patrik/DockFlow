@@ -13,7 +13,11 @@ FROM oven/bun:1.4.4
 #   libheif-examples, libraw-bin            HEIC + camera RAW decode
 #     (the Debian packages .dev/scripts/provision-tools.ts names)
 #   ghostscript, python3                    illustrator/PDF, KiCad scripts
-#   fontconfig + DejaVu/Liberation          document/image rendering fonts
+#   fontconfig + Noto/DejaVu/Liberation     document/image rendering fonts;
+#     Noto is the server type engine's default family (illustrator-text.ts
+#     registry paths noto/NotoSans-*.ttf) — without fonts-noto-core shaping
+#     silently falls back to DejaVu, whose diacritic contours extrude to a
+#     non-manifold mesh (blender-smoke text check, same note in ci.yml)
 # Pandoc + Typst are pinned release downloads, matching
 # .dev/ops/ensure-stack.sh (versions in .dev/ops/defaults.sh; pandoc
 # also in packages/server/src/document-tools.ts PANDOC_VERSION) —
@@ -30,7 +34,7 @@ RUN set -eu; \
       git openssh-client ripgrep unzip \
       ffmpeg ngspice libheif-examples libraw-bin \
       ghostscript python3 \
-      fontconfig fonts-dejavu-core fonts-liberation; \
+      fontconfig fonts-noto-core fonts-dejavu-core fonts-liberation; \
     case "$TARGETARCH" in \
       amd64) pandoc_arch=linux-amd64; typst_target=x86_64-unknown-linux-musl ;; \
       arm64) pandoc_arch=linux-arm64; typst_target=aarch64-unknown-linux-musl ;; \
