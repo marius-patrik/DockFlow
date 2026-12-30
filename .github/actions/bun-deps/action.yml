@@ -26,10 +26,19 @@ inputs:
 runs:
   using: composite
   steps:
+    # Linux VM pool runners ship Bun on PATH and sit behind an
+    # egress proxy that refuses setup-bun's release download
+    # (407, measured 2026-12-30); use the installed Bun there.
     - name: Set up Bun
+      if: runner.environment == 'github-hosted' || runner.os == 'Windows'
       uses: oven-sh/setup-bun@v2
       with:
         bun-version: ${{ inputs.bun-version }}
+
+    - name: Verify installed Bun (Linux self-hosted)
+      if: runner.environment != 'github-hosted' && runner.os != 'Windows'
+      shell: bash
+      run: bun --version
 
     - name: Restore node_modules cache
       if: runner.environment == 'github-hosted'
