@@ -18,20 +18,33 @@ export interface MigrationFinding {
     | 'drop-table'
     | 'drop-column'
     | 'rename'
+    | 'rename-suspect'
     | 'add-column-not-null-no-default'
     | 'set-not-null'
     | 'alter-column-type'
-    | 'create-index-nonconcurrent';
+    | 'create-index-nonconcurrent'
+    | 'data-insert';
   /** contract = breaks the previous app version; review = lock risk. */
   severity: 'contract' | 'review';
   statement: string;
 }
 
 const CONTRACT_MARKER = /^\s*--\s*contract:/im;
+const DATA_MIGRATION_MARKER = /^\s*--\s*data-migration:/im;
 
 /** True when the migration carries its contract justification. */
 export function hasContractMarker(sql: string): boolean {
   return CONTRACT_MARKER.test(sql);
+}
+
+/**
+ * True when the migration declares its INSERTs as a data migration
+ * (backfill of existing rows). Seed/reference data lives in seed
+ * scripts, never in schema migrations (database.md §5), so an
+ * undeclared INSERT is treated as seed data smuggled into DDL.
+ */
+export function hasDataMigrationMarker(sql: string): boolean {
+  return DATA_MIGRATION_MARKER.test(sql);
 }
 
 function statements(sql: string): string[] {
@@ -50,6 +63,8 @@ function statements(sql: string): string[] {
 /** Classify every statement of one migration file. */
 export function analyzeMigrationSql(sql: string): MigrationFinding[] {
   const findings: MigrationFinding[] = [];
+  const droppedColumns = new Map<string, string[]>();
+  const addedColumns = new Map<string, string[]>();
   for (const statement of statements(sql)) {
     const normalized = statement.replace(/\s+/g, ' ');
     const push = (kind: MigrationFinding['kind'], severity: MigrationFinding['severity']) =>
@@ -77,18 +92,60 @@ export function analyzeMigrationSql(sql: string): MigrationFinding[] {
       // finding makes the reviewer confirm which case this is.
       push('create-index-nonconcurrent', 'review');
     }
+    if (/^insert into\b/i.test(normalized)) push('data-insert', 'review');
+    const drop = normalized.match(
+      /^alter table (?:only )?"?([a-z0-9_]+)"? drop column (?:if exists )?"?([a-z0-9_]+)"?/i,
+    );
+    if (drop) {
+      const table = (drop[1] as string).toLowerCase();
+      droppedColumns.set(table, [...(droppedColumns.get(table) ?? []), drop[2] as string]);
+    }
+    const add = normalized.match(
+      /^alter table (?:only )?"?([a-z0-9_]+)"? add column (?:if not exists )?"?([a-z0-9_]+)"?/i,
+    );
+    if (add) {
+      const table = (add[1] as string).toLowerCase();
+      addedColumns.set(table, [...(addedColumns.get(table) ?? []), add[2] as string]);
+    }
+  }
+  // Rename safety (database.md §5): dropping a column and adding one
+  // on the same table in a single migration is exactly what a
+  // generator emits for a rename it failed to recognise — the old
+  // column's data dies. A real rename is hand-written
+  // (RENAME COLUMN, itself a contract finding); a deliberate
+  // drop+add says so in the contract marker.
+  for (const [table, dropped] of droppedColumns) {
+    const added = addedColumns.get(table);
+    if (!added) continue;
+    findings.push({
+      kind: 'rename-suspect',
+      severity: 'contract',
+      statement:
+        `${table}: drops ${dropped.join(', ')} and adds ${added.join(', ')} ` +
+        'in one migration — hand-write RENAME COLUMN if this is a rename',
+    });
   }
   return findings;
 }
 
 /**
  * Gate for one migration: contract findings require the contract
- * marker; review findings are reported, not blocking. Returns the
- * blocking findings (empty = pass).
+ * marker; review findings are reported, not blocking. From
+ * migration 0035 on, INSERTs additionally require the
+ * `-- data-migration:` marker (seed/reference data stays in seed
+ * scripts, database.md §5; earlier migrations predate the rule and
+ * are already applied everywhere). Returns the blocking findings
+ * (empty = pass).
  */
-export function migrationGateFailures(sql: string): MigrationFinding[] {
-  const contract = analyzeMigrationSql(sql).filter((finding) => finding.severity === 'contract');
-  return hasContractMarker(sql) ? [] : contract;
+export function migrationGateFailures(sql: string, fileIdx?: number): MigrationFinding[] {
+  const findings = analyzeMigrationSql(sql);
+  const blocking = hasContractMarker(sql)
+    ? []
+    : findings.filter((finding) => finding.severity === 'contract');
+  if (fileIdx !== undefined && fileIdx >= 35 && !hasDataMigrationMarker(sql)) {
+    blocking.push(...findings.filter((finding) => finding.kind === 'data-insert'));
+  }
+  return blocking;
 }
 
 export interface MigrationReplayDuplicate {
@@ -220,7 +277,7 @@ if (import.meta.main) {
         console.log(`${file}: ${finding.severity} ${finding.kind} — ${finding.statement}`);
       }
     }
-    const blocking = migrationGateFailures(sql);
+    const blocking = migrationGateFailures(sql, idx);
     if (idx >= 14 && blocking.length > 0) {
       failures += blocking.length;
       console.error(

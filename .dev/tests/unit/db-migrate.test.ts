@@ -78,8 +78,12 @@ describe('packaged migrator planning', () => {
       }),
     );
     expect(url.username).toBe('migrator');
+    // Same session contract as the checkout migrator: lock_timeout
+    // fails a queued ACCESS EXCLUSIVE fast, row_security=off makes
+    // data migrations error instead of silently updating 0 rows.
     expect(url.searchParams.get('options')).toBe(
-      '-c TimeZone=UTC -c application_name=dockflow-migrator',
+      '-c TimeZone=UTC -c application_name=dockflow-migrator ' +
+        '-c lock_timeout=5000 -c row_security=off',
     );
     expect(() => migratorConnectionString({})).toThrow('set MIGRATION_DATABASE_URL');
   });

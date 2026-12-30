@@ -106,9 +106,58 @@ describe('expand-contract migration safety (#337)', () => {
   test('checked-in migrations from 0014 pass the gate', () => {
     const dir = path.join(root, 'packages/server/src/db/migrations');
     for (const file of readdirSync(dir).filter((name) => name.endsWith('.sql'))) {
-      if (Number.parseInt(file.slice(0, 4), 10) < 14) continue;
-      expect(migrationGateFailures(readFileSync(path.join(dir, file), 'utf8')), file).toEqual([]);
+      const idx = Number.parseInt(file.slice(0, 4), 10);
+      if (idx < 14) continue;
+      expect(migrationGateFailures(readFileSync(path.join(dir, file), 'utf8'), idx), file).toEqual(
+        [],
+      );
     }
+  });
+
+  test('drop+add on one table is flagged as a rename suspect', () => {
+    const sql = [
+      'ALTER TABLE "music_tracks" DROP COLUMN "location";--> statement-breakpoint',
+      'ALTER TABLE "music_tracks" ADD COLUMN "path" text;',
+    ].join('\n');
+    const kinds = analyzeMigrationSql(sql).map((finding) => finding.kind);
+    expect(kinds).toContain('rename-suspect');
+    expect(migrationGateFailures(sql).map((finding) => finding.kind)).toContain('rename-suspect');
+    // Hand-written rename + contract marker is the sanctioned path.
+    const renamed =
+      '-- contract: hand-written rename, previous release reads neither name\n' +
+      'ALTER TABLE "music_tracks" RENAME COLUMN "location" TO "path";';
+    expect(migrationGateFailures(renamed)).toEqual([]);
+    // Drop on one table + add on another is not a rename suspect.
+    const unrelated = [
+      'ALTER TABLE "music_tracks" DROP COLUMN "location";--> statement-breakpoint',
+      'ALTER TABLE "video_items" ADD COLUMN "path" text;',
+    ].join('\n');
+    expect(analyzeMigrationSql(unrelated).map((finding) => finding.kind)).toEqual(['drop-column']);
+  });
+
+  test('seed INSERTs in migrations from 0035 need the data-migration marker', () => {
+    const seed = 'INSERT INTO "reference_data" ("id", "name") VALUES (1, \'x\');';
+    expect(migrationGateFailures(seed, 35).map((finding) => finding.kind)).toEqual(['data-insert']);
+    const backfill = `-- data-migration: backfill personal workspaces for existing users\n${seed}`;
+    expect(migrationGateFailures(backfill, 35)).toEqual([]);
+    // Pre-rule migrations are already applied everywhere; review only.
+    expect(migrationGateFailures(seed, 34)).toEqual([]);
+  });
+
+  test('0035 backfills legacy seqs before SET NOT NULL via a validated check', () => {
+    const sql = readFileSync(
+      path.join(root, 'packages/server/src/db/migrations/0035_chat-seq-not-null.sql'),
+      'utf8',
+    );
+    const backfillAt = sql.indexOf('WHERE m.seq IS NULL');
+    const notValidAt = sql.indexOf('ADD CONSTRAINT "chat_messages_seq_not_null"');
+    const validateAt = sql.indexOf('VALIDATE CONSTRAINT "chat_messages_seq_not_null"');
+    const setNotNullAt = sql.indexOf('ALTER COLUMN "seq" SET NOT NULL');
+    expect(backfillAt).toBeGreaterThan(-1);
+    expect(notValidAt).toBeGreaterThan(backfillAt);
+    expect(validateAt).toBeGreaterThan(notValidAt);
+    expect(setNotNullAt).toBeGreaterThan(validateAt);
+    expect(migrationGateFailures(sql, 35)).toEqual([]);
   });
 });
 

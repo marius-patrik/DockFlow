@@ -119,14 +119,20 @@ export function splitMigrationStatements(sql: string): string[] {
  * `DATABASE_URL`, in UTC with a stable `application_name` — the
  * same session contract as the checkout migrator
  * (`packages/client/src/db/migrator-url.ts`, which the raw archive
- * file cannot import).
+ * file cannot import). `lock_timeout` makes a queued ACCESS
+ * EXCLUSIVE fail fast instead of blocking the app behind it, and
+ * `row_security=off` makes data migrations error instead of
+ * silently updating zero rows under RLS (database.md §5/§15) —
+ * identical to the checkout migrator's PGOPTIONS contract.
  */
 export function migratorConnectionString(env: Record<string, string | undefined>): string {
   const base = env.MIGRATION_DATABASE_URL?.trim() || env.DATABASE_URL?.trim();
   if (!base) throw new Error('set MIGRATION_DATABASE_URL or DATABASE_URL to migrate');
   const url = new URL(base);
   const existing = url.searchParams.get('options');
-  const required = '-c TimeZone=UTC -c application_name=dockflow-migrator';
+  const required =
+    '-c TimeZone=UTC -c application_name=dockflow-migrator ' +
+    '-c lock_timeout=5000 -c row_security=off';
   url.searchParams.set('options', existing ? `${existing} ${required}` : required);
   return url.toString();
 }
