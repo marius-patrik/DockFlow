@@ -5,13 +5,14 @@
  * executes and stores, identical replay returns the stored result
  * without re-executing, key reuse for a different request
  * conflicts, an expired claim executes fresh, a failed execution
- * releases its claim, and keys on reads/secret tools refuse. The
+ * releases its claim, keys on reads/secret tools refuse, and every
+ * stored claim is scoped to the actor's personal workspace. The
  * tRPC router here is a counting stand-in mutation; the middleware,
  * store and MCP call path are the production ones.
  *
  * Run: DATABASE_URL=postgres://… bun run .dev/scripts/idempotency-api-smoke.ts
  */
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { user } from '../../packages/client/src/db/auth-schema';
 import { idempotencyKeys } from '../../packages/client/src/db/idempotency-schema';
 import { getDb } from '../../packages/client/src/db/index';
@@ -182,6 +183,22 @@ try {
       crossReplay.ok &&
       commandIdOf(crossReplay) === 'from-trpc',
     JSON.stringify(crossReplay),
+  );
+
+  // --- Workspace scoping: claims land in the personal workspace -------
+  const scopedRows = await db
+    .select({ workspaceId: idempotencyKeys.workspaceId, key: idempotencyKeys.key })
+    .from(idempotencyKeys)
+    .where(eq(idempotencyKeys.actorId, userId));
+  const personalRows = await db.execute<{ id: string }>(
+    sql`select id from workspaces where owner_id = ${userId} and kind = 'personal' and deleted_at is null`,
+  );
+  check(
+    'every stored claim is scoped to the actor personal workspace',
+    scopedRows.length > 0 &&
+      personalRows.rows.length === 1 &&
+      scopedRows.every((row) => row.workspaceId === personalRows.rows[0]?.id),
+    JSON.stringify({ scopedRows, personal: personalRows.rows }),
   );
 
   // --- Refusals: read tool, secret tool, blank key --------------------

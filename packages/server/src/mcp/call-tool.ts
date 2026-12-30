@@ -9,6 +9,7 @@ import {
   idempotencyRefusalReason,
   runIdempotent,
 } from '../idempotency';
+import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import type { Context } from '../procedure';
 import { resolveRequestId } from '../request-id';
 import { confirmationGate } from './confirmation-gate';
@@ -138,6 +139,9 @@ export async function callDockflowTool(
       const run = await runIdempotent(
         createIdempotencyStore(db),
         {
+          // Same workspace scope as the tRPC surface (the actor's
+          // personal workspace), so cross-transport replay matches.
+          workspaceId: await ensurePersonalWorkspaceId(db, actor.userId),
           actorId: actor.userId,
           key: idempotencyKey,
           requestHash: hashIdempotentProcedureRequest(tool.path, input),

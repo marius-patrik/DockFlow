@@ -119,7 +119,7 @@ describe('db schema sketch landed tables', () => {
     );
     expect(tableName(idempotencyKeys)).toBe('idempotency_keys');
     expect(columnNames(idempotencyKeys)).toEqual(
-      expect.arrayContaining(['actor_id', 'key', 'request_hash', 'status']),
+      expect.arrayContaining(['workspace_id', 'actor_id', 'key', 'request_hash', 'status']),
     );
     expect(tableName(mcpTokens)).toBe('mcp_tokens');
     expect(columnNames(mcpTokens)).toEqual(

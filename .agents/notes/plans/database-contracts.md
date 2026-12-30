@@ -462,8 +462,9 @@ audit_events(id bigint identity PK, workspace_id uuid,
   metadata jsonb, request_id text, created_at)
   INDEX (workspace_id, created_at DESC)
   INDEX (entity_type, entity_id, created_at DESC)
-idempotency_keys(actor_id text, key text, request_hash text,
-  response jsonb, expires_at, PRIMARY KEY (actor_id, key))
+idempotency_keys(workspace_id uuid FK, actor_id text, key text,
+  request_hash text, response jsonb, expires_at,
+  PRIMARY KEY (workspace_id, actor_id, key))
 api_tokens(id uuid PK, user_id text FK, workspace_id uuid FK,
   name text, token_hash text UNIQUE, prefix text, scopes text[],
   expires_at, revoked_at, last_used_at, created_at)
@@ -502,8 +503,11 @@ api_tokens(id uuid PK, user_id text FK, workspace_id uuid FK,
   idempotency key (`_idempotencyKey` tool argument /
   `Idempotency-Key` tRPC header, claimed generically in
   `mcp/call-tool.ts` + `procedure.ts`, executor
-  `packages/server/src/idempotency.ts`); `(actor_id, key)` uniqueness
-  (actor = account) + `request_hash` over procedure path + canonical
+  `packages/server/src/idempotency.ts`); `(workspace_id, actor_id,
+  key)` uniqueness (actor = account; both surfaces resolve the
+  actor's personal workspace until an active-workspace context
+  exists, so the same key in another workspace is an independent
+  claim) + `request_hash` over procedure path + canonical
   input, mismatch = typed conflict, identical replay returns the
   stored response without re-executing, in-flight duplicates refuse,
   failed executions release the claim, secret-bearing responses are

@@ -225,6 +225,13 @@
       "when": 1798594700000,
       "tag": "0031_jobs_queue",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798594800000,
+      "tag": "0032_idempotency-workspace-scope",
+      "breakpoints": true
     }
   ]
 }

@@ -315,6 +315,7 @@ try {
   const now = new Date();
   await db.insert(idempotencyKeys).values([
     {
+      workspaceId: personalId,
       actorId: userId,
       key: `expired-${suffix}`,
       requestHash: 'a'.repeat(64),
@@ -324,6 +325,7 @@ try {
       expiresAt: new Date(now.getTime() - 60_000),
     },
     {
+      workspaceId: personalId,
       actorId: userId,
       key: `live-${suffix}`,
       requestHash: 'b'.repeat(64),

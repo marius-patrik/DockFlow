@@ -116,9 +116,9 @@ const workspaceTables = new Set(
 );
 
 describe('tenant uniques inventory completeness (row 9)', () => {
-  test('measured schema shape: 70 tables, 38 workspace-carrying', () => {
-    expect(tables.size).toBe(70);
-    expect(workspaceTables.size).toBe(38);
+  test('measured schema shape: 71 tables, 40 workspace-carrying', () => {
+    expect(tables.size).toBe(71);
+    expect(workspaceTables.size).toBe(40);
   });
 
   test('every unique and owner/composite PK is classified exactly once', () => {
@@ -133,7 +133,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     // The promote candidate is a non-unique index today, by design.
     derived.push('nodes_live_parent_lower_name_idx');
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
-    expect(UNIQUE_INVENTORY).toHaveLength(49);
+    expect(UNIQUE_INVENTORY).toHaveLength(50);
   });
 
   test('inventory columns and partial predicates match the schema', () => {
@@ -161,7 +161,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     }
     expect(Object.fromEntries([...counts].sort())).toEqual({
       'composite-pk': 5,
-      'global-identity': 13,
+      'global-identity': 14,
       'owner-pk': 7,
       'parent-scoped': 10,
       'promote-to-unique': 1,
