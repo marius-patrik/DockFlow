@@ -16,12 +16,8 @@
  */
 
 import { buildBundle } from './build-bundle';
-import { findTestWeakening } from './find-test-weakening';
+import { parseNumstat } from './evidence-bundle-parse-numstat';
 import { formatBundle } from './format-bundle';
-import { git } from './git';
-import { parseNumstat } from './hotspot-rank-parse-numstat';
-import { classifyRisk, TIER_GATE } from './risk-tier';
-import { scanText } from './scan-text';
 
 export interface BundleFile {
   path: string;
@@ -57,6 +53,14 @@ export interface EvidenceBundle {
   tierReasons: string[];
   checks: BundleCheck[];
   mergeReady: boolean;
+}
+
+function git(args: string[]): string {
+  const proc = Bun.spawnSync(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
+  if (proc.exitCode !== 0) {
+    throw new Error(`git ${args.join(' ')} failed: ${proc.stderr.toString().trim()}`);
+  }
+  return proc.stdout.toString();
 }
 
 if (import.meta.main) {

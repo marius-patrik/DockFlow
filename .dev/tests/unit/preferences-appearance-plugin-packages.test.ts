@@ -19,7 +19,7 @@ describe.each([
     const raw: unknown = JSON.parse(
       readFileSync(join(root, 'plugins', id, 'manifest.json'), 'utf8'),
     );
-    const parsed = parsePluginManifest(raw);
+    const parsed = parsePluginManifest(raw, 'in-tree');
     expect(parsed.error).toBeNull();
     expect(parsed.manifest?.id).toBe(id);
     expect(parsed.manifest?.title).toBe(title);

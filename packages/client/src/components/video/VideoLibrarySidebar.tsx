@@ -36,7 +36,7 @@ import { VideoSessionSection } from '@/components/video/VideoSessionSection';
 import { VideoCastSection } from '@/components/video/video-cast-section';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { parseIdList } from '@/lib/parse-id-list';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useSetting } from '@/lib/use-setting';
 import type { RemoteCommand } from '@/lib/video-extensions';
 import { VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';

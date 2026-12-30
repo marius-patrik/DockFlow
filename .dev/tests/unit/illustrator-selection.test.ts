@@ -47,7 +47,7 @@ import { setSelectionTransform } from '@dockflow/plugin-vector/functions/illustr
 import { showAll } from '@dockflow/plugin-vector/functions/illustrator/show-all';
 import { smartSnap } from '@dockflow/plugin-vector/functions/illustrator/smart-snap';
 import { unlockAll } from '@dockflow/plugin-vector/functions/illustrator/unlock-all';
-import { zoomToSelection } from '../../../packages/server/src/zoom-to-selection';
+import { zoomToSelection } from '@dockflow/plugin-vector/functions/illustrator/zoom-to-selection';
 
 const rect = (id: string, x: number, y: number, fill = '#e03131'): VectorNode => ({
   kind: 'shape',

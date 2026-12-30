@@ -1,4 +1,4 @@
-import type { Token } from './merge-artefacts';
+import type { Token } from './silent-catch';
 import { isConstant } from './silent-catch-is-constant';
 
 export function statementIsConstantFallback(tokens: Token[], from: number, to: number): boolean {

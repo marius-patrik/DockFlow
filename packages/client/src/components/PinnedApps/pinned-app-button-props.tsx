@@ -1,4 +1,5 @@
 import type { PanelId } from '@/lib/layout';
+import type { usePinnedDragReorder } from './use-pinned-drag-reorder';
 
 export interface PinnedAppButtonProps {
   id: PanelId;

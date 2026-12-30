@@ -63,6 +63,14 @@ const RepoSelector = lazy(() =>
     .then((m) => ({ default: m.RepoSelector })),
 );
 
+// Music status loads with the music plugin (host registration first),
+// keeping the music tree out of the shell's initial bundle.
+const MusicStatusElement = lazy(() =>
+  import('@/store/register-music-host')
+    .then(() => import('@dockflow/plugin-music/components/MusicStatusElement'))
+    .then((m) => ({ default: m.MusicStatusElement })),
+);
+
 /** Standalone entry point into shell layout edit mode, placeable anywhere. */
 export function EditLayoutButtonElement({ region }: ShellElementProps) {
   const setShellEditMode = useAppStore((state) => state.setShellEditMode);
