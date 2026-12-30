@@ -1,6 +1,6 @@
+import { countdownSeconds } from '@dockflow/lib/panel-ux/countdown-seconds';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { countdownSeconds } from '@/lib/panel-ux/countdown-seconds';
 
 /** Live auto-lock countdown (§20 Keychain); hidden when auto-lock is off. */
 export function AutoLockCountdown({ deadlineMs }: { deadlineMs: number | null }) {

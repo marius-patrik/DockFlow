@@ -1,15 +1,15 @@
+import { RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { countdownSeconds } from '@dockflow/lib/panel-ux/countdown-seconds';
 import { copySecret, passwordStrength } from '@dockflow/plugin-keychain/functions/keychain-crypto';
 import { cn } from 'cn';
 import { type ReactNode, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RequiredMark } from '@/components/FormErrorSummary';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { countdownSeconds } from '@/lib/panel-ux/countdown-seconds';
 import { Check, Copy, Eye, EyeOff } from './icon';
 
 /** Copy-to-clipboard button; secrets auto-clear after the setting's delay. */

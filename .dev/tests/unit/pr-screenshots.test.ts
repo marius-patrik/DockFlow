@@ -99,7 +99,7 @@ describe('PR screenshot comment', () => {
 describe('PR screenshot tour handling', () => {
   test('keychain component changes capture the keychain surface', () => {
     const plan = planScreenshots([
-      'packages/client/src/components/keychain/item-editor.tsx',
+      'plugins/keychain/components/item-editor.tsx',
       'packages/client/src/components/GlobalToolbar.tsx',
     ]);
     expect(plan.surfaces.map((surface) => surface.id)).toEqual(['shell', 'keychain']);

@@ -1,3 +1,11 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { writeClipboardText } from '@dockflow/lib/clipboard';
+import { useContextActions } from '@dockflow/lib/context-target';
+import { useKeyCommand } from '@dockflow/lib/keybindings';
+import { useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { confirmDestructiveEnabled } from '@dockflow/lib/settings';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import {
   type DecryptedItem,
   KEYCHAIN_ITEM_TYPES,
@@ -19,17 +27,9 @@ import {
   ShieldCheck,
   SquarePen,
   Upload,
-} from '@/components/keychain/icon';
-import type { ItemDraft } from '@/components/keychain/item-editor';
-import { TYPE_LABELS } from '@/components/keychain/type-labels';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { writeClipboardText } from '@/lib/clipboard';
-import { useContextActions } from '@/lib/context-target';
-import { useKeyCommand } from '@/lib/keybindings';
-import { useOmnibarContribution } from '@/lib/omnibar';
-import { confirmDestructiveEnabled } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useAppStore } from '@/store/app-store';
+} from './icon';
+import type { ItemDraft } from './item-editor';
+import { TYPE_LABELS } from './type-labels';
 
 export interface KeychainContributionsProps {
   unlocked: boolean;
@@ -287,7 +287,7 @@ export function useKeychainContributions(props: KeychainContributionsProps) {
     ],
   });
 
-  const keychainActive = () => useAppStore.getState().activePanelId === 'keychain';
+  const keychainActive = () => getShellHost().activePanelId() === 'keychain';
   useKeyCommand({
     id: 'keychain.lock',
     label: t('keychain.lockNow', { defaultValue: 'Lock vault' }),

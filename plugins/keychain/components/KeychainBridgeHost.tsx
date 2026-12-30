@@ -1,3 +1,14 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@dockflow/lib/components/ui/alert-dialog';
 import {
   buildFillPayload,
   detectSaveCandidate,
@@ -34,20 +45,7 @@ import type {
 import { useVaultStore } from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { respondToCredentialsRequest, sendBrowserCommand } from '@/lib/browser-bridge';
-import { findBrowserFrameByIframe, findBrowserFrameBySource } from '@/lib/browser-frame-registry';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { useTRPCClient } from '@/lib/trpc';
+import { getKeychainHost } from './keychain-host/get-keychain-host';
 import { PasskeyConfirmDialog, type PasskeyConfirmRequest } from './passkey-confirm';
 import { SaveLoginPrompt } from './save-login-prompt';
 
@@ -101,7 +99,7 @@ function bufferFieldToBase64Url(value: unknown): string | null {
 
 export function KeychainBridgeHost() {
   const { t } = useTranslation();
-  const client = useTRPCClient();
+  const client = getKeychainHost().useKeychainClient();
   const unlocked = useVaultStore((state) => state.status === 'unlocked' && state.vaultKey !== null);
   const [passkeyPending, setPasskeyPending] = useState<PendingPasskey | null>(null);
   const [savePending, setSavePending] = useState<PendingSave | null>(null);
@@ -237,7 +235,7 @@ export function KeychainBridgeHost() {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       if (!isKeychainBridgeMessage(event.data)) return;
-      const frame = findBrowserFrameBySource(event.source);
+      const frame = getKeychainHost().findBrowserFrameBySource(event.source);
       if (!frame) return;
       const { id, kind, request } = event.data;
       const source = event.source as Window;
@@ -258,11 +256,11 @@ export function KeychainBridgeHost() {
         iframe?: HTMLIFrameElement | null;
       } | null;
       if (!detail || typeof detail.id !== 'string') return;
-      const frame = findBrowserFrameByIframe(detail.iframe);
+      const frame = getKeychainHost().findBrowserFrameByIframe(detail.iframe);
       if (!frame) return;
       const id = detail.id;
       const respond: Respond = (ok, result, error) =>
-        respondToCredentialsRequest(frame.iframe, id, {
+        getKeychainHost().respondToCredentialsRequest(frame.iframe, id, {
           result: ok ? result : undefined,
           error: ok ? undefined : { name: 'NotAllowedError', message: error ?? 'Denied' },
         });
@@ -354,7 +352,7 @@ export function KeychainBridgeHost() {
         iframe?: HTMLIFrameElement | null;
       } | null;
       if (!detail || busyRef.current) return;
-      const frame = findBrowserFrameByIframe(detail.iframe);
+      const frame = getKeychainHost().findBrowserFrameByIframe(detail.iframe);
       if (!frame) return;
       const page = trustedPageUrl(frame.url);
       const state = useVaultStore.getState();
@@ -393,7 +391,7 @@ export function KeychainBridgeHost() {
           const fill = result as ReturnType<typeof buildFillPayload>;
           fireAndForget(
             'autofill credentials in browser page',
-            sendBrowserCommand(frame.iframe, 'autofill', {
+            getKeychainHost().sendBrowserCommand(frame.iframe, 'autofill', {
               fields: autofillFieldSpecs(prompt, fill.username, fill.password),
             }),
           );

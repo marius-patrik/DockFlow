@@ -10,7 +10,6 @@ import {
   conversationExportFilename,
   conversationMarkdown,
 } from '../../../packages/client/src/lib/panel-ux/conversation-markdown';
-import { countdownSeconds } from '../../../packages/client/src/lib/panel-ux/countdown-seconds';
 import { dictationLocale } from '../../../packages/client/src/lib/panel-ux/dictation-locale';
 import { diffRows } from '../../../packages/client/src/lib/panel-ux/diff-rows';
 import { erEdges } from '../../../packages/client/src/lib/panel-ux/er-edges';
@@ -54,6 +53,7 @@ import { upsertExportSchedule } from '../../../packages/client/src/lib/panel-ux/
 import { upsertSavedQuery } from '../../../packages/client/src/lib/panel-ux/upsert-saved-query';
 import { upsertSavedThreadFilter } from '../../../packages/client/src/lib/panel-ux/upsert-saved-thread-filter';
 import { wholeTableExportFileName } from '../../../packages/client/src/lib/panel-ux/whole-table-export-file-name';
+import { countdownSeconds } from '../../../packages/lib/src/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../../plugins/diagram/functions/diagram-snap-guides';
 import { classifyGitHubState } from '../../../plugins/forge/functions/classify-github-state';
 import { githubCreatePrefill } from '../../../plugins/forge/functions/github-create-prefill';

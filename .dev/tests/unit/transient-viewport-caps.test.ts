@@ -59,7 +59,7 @@ describe('transient surfaces fit the viewport (UX §11)', () => {
   });
 
   test('menu/select min-width floors yield to available width', () => {
-    expect(viewportCaps('packages/client/src/components/ui/dropdown-menu.tsx')).toEqual([
+    expect(viewportCaps('packages/lib/src/components/ui/dropdown-menu.tsx')).toEqual([
       'max-h-(--available-height)',
       'max-w-(--available-width)',
       'min-w-[min(10rem,var(--available-width))]',

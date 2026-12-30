@@ -1,3 +1,4 @@
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   type OtpCodeVerdict,
   verifyOtpCode,
@@ -5,7 +6,6 @@ import {
 import type { OtpSecretConfig } from '@dockflow/plugin-keychain/functions/keychain-types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { EditField } from './fields';
 
 /**

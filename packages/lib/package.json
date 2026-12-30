@@ -518,6 +518,10 @@
     "./document-page-setup": {
       "types": "./src/document-page-setup.ts",
       "default": "./src/document-page-setup.ts"
+    },
+    "./progress/*": {
+      "types": "./src/progress/*.ts",
+      "default": "./src/progress/*.ts"
     }
   },
   "files": [

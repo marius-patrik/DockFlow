@@ -86,15 +86,19 @@ const HelpCenterDialog = lazy(() =>
 // Keychain bridge host: owns every page→vault request; lazy so vault
 // crypto stays out of the shell chunk.
 const KeychainBridgeHost = lazy(() =>
-  import('@/components/keychain/KeychainBridgeHost').then((m) => ({
-    default: m.KeychainBridgeHost,
-  })),
+  import('@/store/register-keychain-host')
+    .then(() => import('@dockflow/plugin-keychain/components/KeychainBridgeHost'))
+    .then((m) => ({
+      default: m.KeychainBridgeHost,
+    })),
 );
 // Keychain share recipient: `#keychain-share=…` links open signed out.
 const KeychainShareRedeemHost = lazy(() =>
-  import('@/components/keychain/keychain-share-redeem-host').then((m) => ({
-    default: m.KeychainShareRedeemHost,
-  })),
+  import('@/store/register-keychain-host')
+    .then(() => import('@dockflow/plugin-keychain/components/keychain-share-redeem-host'))
+    .then((m) => ({
+      default: m.KeychainShareRedeemHost,
+    })),
 );
 
 import { preferredProfileForScheme } from '@dockflow/plugin-preferences/functions/preferred-profile-for-scheme';

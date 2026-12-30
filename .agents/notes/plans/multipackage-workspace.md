@@ -195,10 +195,25 @@ comes from the lib shell host. Client pcb inventory 51 → 0.
 Keychain functions tranche
 (2026-12-30) moved lib/keychain* + lib/service-keys (123 files)
 into `plugins/keychain` (`@dockflow/plugin-keychain`) importing
-`@dockflow/lib/...` directly; components + KeychainPanel stay in
-client importing the plugin functions, and server imports the
+`@dockflow/lib/...` directly, and server imports the
 service-keys/sharing functions. Client keychain inventory
-148 → 25. 3d functions tranche (2026-12-30) moved lib/blender
+148 → 25. Keychain panel tranche (2026-12-30) moved the Keychain
+panel + components (components/keychain 22 files, KeychainPanel +
+service-keys section + panel hook) into `plugins/keychain`
+importing `@dockflow/lib/...` directly (shell components
+AppSearchInput/Tip/FormErrorSummary/NumericInput/PanelStates/ui,
+account-mirror, clipboard, confirm, context-target, keybindings,
+omnibar, settings, toolbar), with ui alert-dialog/dropdown-menu/
+progress, the progress resolvers and panel-ux countdown-seconds
+moved into `packages/lib` behind shims and vault-password-change
+validation into the plugin functions; session, the typed
+serviceKeys tRPC API (list query, 5 mutations, pathFilter), the
+imperative vault/items/hibp/shares client (17 procedures by router
+name, names asserted at registration) and the Browser-panel bridge
++ frame registry reach the panel through a typed keychain-host
+registry the client registers before the panel, bridge host or
+share-redeem host loads, and the active panel comes from the lib
+shell host. Client keychain inventory 25 → 0. 3d functions tranche (2026-12-30) moved lib/blender
 (111 files) into `plugins/3d` (`@dockflow/plugin-3d`) importing
 `@dockflow/lib/...` directly; blender components + Blender panels
 stay in client importing the plugin functions, and server imports

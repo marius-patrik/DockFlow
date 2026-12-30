@@ -1,19 +1,19 @@
-import { parseOtpInput } from '@dockflow/plugin-keychain/functions/keychain-otp';
-import type { OtpSecretConfig } from '@dockflow/plugin-keychain/functions/keychain-types';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { FormErrorSummary, focusFormField } from '@dockflow/lib/components/FormErrorSummary';
+import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Label } from '@dockflow/lib/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+} from '@dockflow/lib/components/ui/select';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { parseOtpInput } from '@dockflow/plugin-keychain/functions/keychain-otp';
+import type { OtpSecretConfig } from '@dockflow/plugin-keychain/functions/keychain-types';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { EditField } from './fields';
 import { OtpCodeView, OtpQrTools } from './otp-code';
 import { OtpTestCode } from './otp-test-code';

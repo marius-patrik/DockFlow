@@ -1,3 +1,11 @@
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@dockflow/lib/components/ui/dropdown-menu';
 import {
   KEYCHAIN_ITEM_TYPES,
   type KeychainItemType,
@@ -11,24 +19,9 @@ import { cn } from 'cn';
 import { KeyRound, Trash2 } from 'lucide-react';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
-import {
-  FolderOpen,
-  Heart,
-  ItemTypeIcon,
-  LayoutGrid,
-  Lock,
-  Plus,
-} from '@/components/keychain/icon';
-import { TYPE_LABELS } from '@/components/keychain/type-labels';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { countKeychainCategory } from './count-keychain-category';
+import { FolderOpen, Heart, ItemTypeIcon, LayoutGrid, Lock, Plus } from './icon';
+import { TYPE_LABELS } from './type-labels';
 
 export interface KeychainSidebarProps {
   records: VaultItemRecord[];

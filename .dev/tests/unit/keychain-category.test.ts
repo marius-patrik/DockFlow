@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { VaultItemRecord } from '@dockflow/plugin-keychain/functions/keychain-types';
-import { countKeychainCategory } from '../../../packages/client/src/components/keychain/count-keychain-category';
+import { countKeychainCategory } from '../../../plugins/keychain/components/count-keychain-category';
 
 function record(partial: Partial<VaultItemRecord>): VaultItemRecord {
   return {

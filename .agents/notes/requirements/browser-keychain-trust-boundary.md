@@ -43,7 +43,7 @@ lands. Positive contract: this document states what the system does.
   travel only through the same-origin document dispatch or an
   origin-pinned `postMessage`.
 
-## Keychain bridge contract (`packages/client/src/components/keychain/KeychainBridgeHost.tsx`)
+## Keychain bridge contract (`plugins/keychain/components/KeychainBridgeHost.tsx`)
 
 - The host mounts once in the shell (lazy chunk) and owns every
   page→vault request: legacy `dockflow-keychain` postMessages and

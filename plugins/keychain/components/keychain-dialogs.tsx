@@ -1,12 +1,3 @@
-import type {
-  DecryptedItem,
-  VaultItemRecord,
-} from '@dockflow/plugin-keychain/functions/keychain-types';
-import type { ImportedItem } from '@dockflow/plugin-keychain/functions/keychain-vault';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ImportExportDialog } from '@/components/keychain/import-export';
-import { PasswordGeneratorDialog } from '@/components/keychain/password-generator';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,8 +7,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+} from '@dockflow/lib/components/ui/alert-dialog';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -25,13 +16,22 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from '@dockflow/lib/components/ui/dialog';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
+import type {
+  DecryptedItem,
+  VaultItemRecord,
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import type { ImportedItem } from '@dockflow/plugin-keychain/functions/keychain-vault';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   VAULT_PASSWORD_MIN_LENGTH,
   validateVaultPasswordChange,
-} from '@/lib/auth-form/validate-vault-password-change';
+} from '../functions/validate-vault-password-change';
+import { ImportExportDialog } from './import-export';
+import { PasswordGeneratorDialog } from './password-generator';
 
 export interface KeychainDialogsProps {
   generatorOpen: boolean;

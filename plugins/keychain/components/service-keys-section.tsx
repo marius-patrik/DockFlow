@@ -1,3 +1,15 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@dockflow/lib/components/ui/select';
+import { Switch } from '@dockflow/lib/components/ui/switch';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import { encodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functions/service-keys/encode-opensubtitles-credential';
 import { encodeScrobbleCredential } from '@dockflow/plugin-keychain/functions/service-keys/encode-scrobble-credential';
 import { normalizeServiceKeyValue } from '@dockflow/plugin-keychain/functions/service-keys/normalize-service-key-value';
@@ -8,36 +20,13 @@ import {
   isScrobbleService,
   SCROBBLE_SERVICE_INFO,
 } from '@dockflow/plugin-keychain/functions/service-keys/scrobble-service';
-import {
-  AI_PROVIDER_PRESETS,
-  type ServiceKeyService,
-} from '@dockflow/plugin-keychain/functions/service-keys/service-key-types';
+import { AI_PROVIDER_PRESETS } from '@dockflow/plugin-keychain/functions/service-keys/service-key-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, KeyRound, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { toast } from '@/components/ui/toast';
-import { useTRPC } from '@/lib/trpc';
-
-interface ServiceKeyStatus {
-  service: ServiceKeyService;
-  configured: boolean;
-  connected: boolean;
-  hint: string | null;
-  config: Record<string, unknown>;
-  updatedAt: string | null;
-}
+import { getKeychainHost } from './keychain-host/get-keychain-host';
+import type { ServiceKeyStatus } from './keychain-host/keychain-host-types';
 
 /**
  * Keychain → Service keys (.agents/notes/requirements/service-keys.md):
@@ -48,7 +37,7 @@ interface ServiceKeyStatus {
  */
 export function ServiceKeysSection() {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getKeychainHost().useKeychainApi();
   const list = useQuery(trpc.keychain.serviceKeys.list.queryOptions());
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
@@ -74,7 +63,7 @@ export function ServiceKeysSection() {
 
 function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getKeychainHost().useKeychainApi();
   const queryClient = useQueryClient();
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);

@@ -13,7 +13,7 @@
  * `navigator.credentials.create/get` in a page and forwards requests to
  * the Dockflow parent frame via postMessage. The parent must show a user
  * confirmation dialog (vault unlocked) before creating/signing — see
- * `components/keychain/passkey-confirm.tsx`. Transport (which frame, which
+ * `plugins/keychain/components/passkey-confirm.tsx`. Transport (which frame, which
  * origin) is the browser integration's job; the protocol is documented in
  * the integration notes.
  */

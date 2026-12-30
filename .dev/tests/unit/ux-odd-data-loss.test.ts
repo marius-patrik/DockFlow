@@ -67,7 +67,7 @@ describe('undo matrix (UX §12)', () => {
 
 describe('destructive confirmations (UX §12)', () => {
   test('vault deletion requires typed confirmation', () => {
-    const panel = structure('packages/client/src/panels/KeychainPanel/use-keychain-panel.tsx');
+    const panel = structure('plugins/keychain/components/use-keychain-panel.tsx');
     expect(panel.identifiers).toContain('requireTypedText');
     expect(panel.calls).toContain("t('dataLoss.deleteVaultAction')");
     expect(panel.memberChains).toContain('client.keychain.vault.delete.mutate');

@@ -1,10 +1,10 @@
+import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { HonestProgress } from '@dockflow/lib/components/ui/progress';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { HonestProgress } from '@/components/ui/progress';
 import { StrengthMeter } from './fields';
 import { Key, LockKeyhole, ShieldCheck } from './icon';
 

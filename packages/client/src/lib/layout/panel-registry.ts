@@ -137,7 +137,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   keychain: {
     id: 'keychain',
     titleKey: 'keychain.title',
-    loader: () => import('@/panels/KeychainPanel').then((m) => ({ default: m.KeychainPanel })),
+    loader: () =>
+      import('@/store/register-keychain-host')
+        .then(() => import('@dockflow/plugin-keychain/components/KeychainPanel'))
+        .then((m) => ({ default: m.KeychainPanel })),
     loadingLabel: 'Loading keychain…',
   },
   document: {
@@ -477,7 +480,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
     ),
   document: () => import('@/panels/DocumentPanel'),
   browser: () => import('@/panels/BrowserPanel'),
-  keychain: () => import('@/panels/KeychainPanel'),
+  keychain: () =>
+    import('@/store/register-keychain-host').then(
+      () => import('@dockflow/plugin-keychain/components/KeychainPanel'),
+    ),
   github: () =>
     import('@/store/register-forge-host').then(
       () => import('@dockflow/plugin-forge/components/GitHubPanel'),

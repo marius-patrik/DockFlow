@@ -1,3 +1,16 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@dockflow/lib/components/ui/dialog';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { Slider } from '@dockflow/lib/components/ui/slider';
+import { Switch } from '@dockflow/lib/components/ui/switch';
+import { Tabs, TabsList, TabsTrigger } from '@dockflow/lib/components/ui/tabs';
 import {
   DEFAULT_GENERATOR_OPTIONS,
   type GeneratorOptions,
@@ -7,19 +20,6 @@ import {
 import { Dices } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CopyButton, StrengthMeter } from './fields';
 import { RefreshCw } from './icon';
 

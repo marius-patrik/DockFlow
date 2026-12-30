@@ -215,8 +215,13 @@
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/keychain": {
-      "entry": ["functions/*.ts"],
-      "project": ["functions/**/*.ts"]
+      "entry": [
+        "components/KeychainPanel.tsx",
+        "components/KeychainBridgeHost.tsx",
+        "components/keychain-share-redeem-host.tsx",
+        "functions/*.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/3d": {
       "entry": ["functions/*.ts"],

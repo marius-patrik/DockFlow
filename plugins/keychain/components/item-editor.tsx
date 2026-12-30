@@ -1,3 +1,13 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Label } from '@dockflow/lib/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@dockflow/lib/components/ui/select';
+import { Switch } from '@dockflow/lib/components/ui/switch';
 import { defaultOtpConfig } from '@dockflow/plugin-keychain/functions/keychain-otp';
 import type {
   CardPayload,
@@ -15,16 +25,6 @@ import type {
 import { Dices } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { BreachWarning } from './breach-warning';
 import { CreationGuidance } from './creation-guidance';
 import { EditField, EditTextArea, SecretField, StrengthMeter } from './fields';

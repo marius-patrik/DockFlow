@@ -1,3 +1,27 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { AppSearchInput } from '@dockflow/lib/components/AppSearchInput';
+import {
+  isUnauthorized,
+  PanelError,
+  PanelLoading,
+  SignInRequired,
+} from '@dockflow/lib/components/PanelStates';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@dockflow/lib/components/ui/empty';
+import { ctxAttrs } from '@dockflow/lib/context-target';
+import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
+import { formatAbsoluteDateTime } from '@dockflow/lib/date-time/format-absolute-date-time';
+import { confirmDestructiveEnabled } from '@dockflow/lib/settings';
+import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
+import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 import { vaultHealth } from '@dockflow/plugin-keychain/functions/keychain-guidance/vault-health';
 import type {
   LoginPayload,
@@ -7,43 +31,16 @@ import type { KeychainCategory } from '@dockflow/plugin-keychain/functions/keych
 import { cn } from 'cn';
 import { Dices, Folder, Link2, RotateCcw, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { AppSearchInput } from '@/components/AppSearchInput';
-import { AutoLockCountdown } from '@/components/keychain/auto-lock-countdown';
-import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
-import {
-  ITEM_TYPE_ICONS,
-  ItemTypeIcon,
-  Key,
-  Plus,
-  ShieldCheck,
-  SquarePen,
-  Upload,
-} from '@/components/keychain/icon';
-import { draftFromItem, ItemEditor, ItemView } from '@/components/keychain/item-editor';
-import { KeychainDialogs } from '@/components/keychain/keychain-dialogs';
-import { KeychainSidebar } from '@/components/keychain/keychain-sidebar';
-import { LockScreen } from '@/components/keychain/lock-screen';
-import { WatchtowerSummary } from '@/components/keychain/watchtower-summary';
-import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ctxAttrs } from '@/lib/context-target';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
-import { confirmDestructiveEnabled } from '@/lib/settings';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
-import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
-import { ServiceKeysSection } from './KeychainPanel/service-keys-section';
-import { useKeychainPanel } from './KeychainPanel/use-keychain-panel';
+import { AutoLockCountdown } from './auto-lock-countdown';
+import { countKeychainCategory } from './count-keychain-category';
+import { ITEM_TYPE_ICONS, ItemTypeIcon, Key, Plus, ShieldCheck, SquarePen, Upload } from './icon';
+import { draftFromItem, ItemEditor, ItemView } from './item-editor';
+import { KeychainDialogs } from './keychain-dialogs';
+import { KeychainSidebar } from './keychain-sidebar';
+import { LockScreen } from './lock-screen';
+import { ServiceKeysSection } from './service-keys-section';
+import { useKeychainPanel } from './use-keychain-panel';
+import { WatchtowerSummary } from './watchtower-summary';
 
 /**
  * Keychain panel: zero-knowledge password manager.

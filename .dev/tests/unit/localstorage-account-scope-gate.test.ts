@@ -38,6 +38,12 @@ const CLIENT_SRC = join(import.meta.dir, '../../../packages/client/src');
 const LIB_SRC = join(import.meta.dir, '../../../packages/lib/src');
 const PLUGIN_DIAGRAM = join(import.meta.dir, '../../../plugins/diagram');
 const PLUGIN_TERMINAL = join(import.meta.dir, '../../../plugins/terminal');
+const PLUGIN_KEYCHAIN = join(import.meta.dir, '../../../plugins/keychain');
+const PLUGIN_DOCUMENT = join(import.meta.dir, '../../../plugins/document');
+const PLUGIN_FORGE = join(import.meta.dir, '../../../plugins/forge');
+const PLUGIN_PCB = join(import.meta.dir, '../../../plugins/pcb');
+const PLUGIN_SHEET = join(import.meta.dir, '../../../plugins/sheet');
+const PLUGIN_VECTOR = join(import.meta.dir, '../../../plugins/vector');
 
 type Category = 'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'non-web';
 
@@ -60,10 +66,13 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'mechanism',
   ],
   [
-    'lib/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(accountMirrorKey(baseKey))',
+    'packages/lib/src/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(accountMirrorKey(baseKey))',
     'mechanism',
   ],
-  ['lib/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(baseKey)', 'mechanism'],
+  [
+    'packages/lib/src/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(baseKey)',
+    'mechanism',
+  ],
   [
     'packages/lib/src/account-mirror/write-scoped-mirror.ts :: localStorage.setItem(accountMirrorKey(baseKey))',
     'mechanism',
@@ -144,15 +153,15 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['lib/deep-links/pending-deep-links.ts :: storage.removeItem(PENDING_DEEP_LINKS_KEY)', 'session'],
   ['lib/deep-links/pending-deep-links.ts :: storage.setItem(PENDING_DEEP_LINKS_KEY)', 'session'],
   [
-    'lib/form-recovery/form-recovery-storage.ts :: storage.getItem(formRecoveryStorageKey())',
+    'packages/lib/src/form-recovery/form-recovery-storage.ts :: storage.getItem(formRecoveryStorageKey())',
     'scoped',
   ],
   [
-    'lib/form-recovery/form-recovery-storage.ts :: storage.removeItem(formRecoveryStorageKey())',
+    'packages/lib/src/form-recovery/form-recovery-storage.ts :: storage.removeItem(formRecoveryStorageKey())',
     'scoped',
   ],
   [
-    'lib/form-recovery/form-recovery-storage.ts :: storage.setItem(formRecoveryStorageKey())',
+    'packages/lib/src/form-recovery/form-recovery-storage.ts :: storage.setItem(formRecoveryStorageKey())',
     'scoped',
   ],
   ['lib/invite-link/pending-invite-token.ts :: storage.getItem(STORAGE_KEY)', 'session'],
@@ -213,8 +222,8 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'lib/palette/settings-tab-request.ts :: sessionStorage.setItem(PENDING_SETTINGS_TAB_KEY)',
     'session',
   ],
-  ['lib/panel-states/claim-milestone.ts :: store.getItem(milestoneKey())', 'scoped'],
-  ['lib/panel-states/claim-milestone.ts :: store.setItem(milestoneKey())', 'scoped'],
+  ['packages/lib/src/panel-states/claim-milestone.ts :: store.getItem(milestoneKey())', 'scoped'],
+  ['packages/lib/src/panel-states/claim-milestone.ts :: store.setItem(milestoneKey())', 'scoped'],
   [
     'lib/panel-ux/query-history-storage.ts :: storage.getItem(accountMirrorKey(STORAGE_KEY))',
     'scoped',
@@ -274,7 +283,7 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['panels/EditorPanel/part-02.tsx :: localStorage.getItem(untitledStorageKey())', 'scoped'],
   ['panels/EditorPanel/part-02.tsx :: localStorage.removeItem(untitledStorageKey())', 'scoped'],
   ['panels/EditorPanel/part-02.tsx :: localStorage.setItem(untitledStorageKey())', 'scoped'],
-  ['panels/KeychainPanel/use-keychain-panel.tsx :: store.removeItem(record.id)', 'non-web'],
+  ['plugins/keychain/components/use-keychain-panel.tsx :: store.removeItem(record.id)', 'non-web'],
   [
     "panels/RemotePanel/use-remote-panel.tsx :: sessionStorage.setItem('dockflow-terminal-host')",
     'session',
@@ -341,7 +350,7 @@ function rawStorageCalls(contents: Map<string, string>): string[] {
 
 describe('localStorage account scoping gate (row 38)', () => {
   // The gate follows the strangler extraction: shell code in
-  // packages/lib and the diagram/terminal plugins are audited under their real
+  // packages/lib and the diagram/terminal/keychain/document/forge/pcb/sheet/vector plugins are audited under their real
   // paths, client files keep their client-relative keys.
   const contents = new Map<string, string>();
   for (const [root, prefix] of [
@@ -349,6 +358,12 @@ describe('localStorage account scoping gate (row 38)', () => {
     [LIB_SRC, 'packages/lib/src/'],
     [PLUGIN_DIAGRAM, 'plugins/diagram/'],
     [PLUGIN_TERMINAL, 'plugins/terminal/'],
+    [PLUGIN_KEYCHAIN, 'plugins/keychain/'],
+    [PLUGIN_DOCUMENT, 'plugins/document/'],
+    [PLUGIN_FORGE, 'plugins/forge/'],
+    [PLUGIN_PCB, 'plugins/pcb/'],
+    [PLUGIN_SHEET, 'plugins/sheet/'],
+    [PLUGIN_VECTOR, 'plugins/vector/'],
   ] as const) {
     for (const file of sourceFiles(root)) {
       contents.set(prefix + relative(root, file), readFileSync(file, 'utf8'));

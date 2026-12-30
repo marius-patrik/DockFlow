@@ -1,5 +1,15 @@
 /** Extracted from ../KeychainPanel.tsx (ratchet split): keychain state, vault actions and contributions hook. Behavior preserved verbatim. */
 
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { clearClipboardHistory } from '@dockflow/lib/clipboard';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
+import { celebrateMilestone } from '@dockflow/lib/panel-states/celebrate-milestone';
+import { getSettingsValues, useSetting } from '@dockflow/lib/settings';
 import {
   createVault,
   decryptItemPayload,
@@ -67,11 +77,14 @@ import { type ImportedItem, useKeychainSearch, useVaultStore } from '@/lib/keych
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPCClient } from '@/lib/trpc';
+import type { ItemDraft } from './item-editor';
+import { getKeychainHost } from './keychain-host/get-keychain-host';
+import { useKeychainContributions } from './use-keychain-contributions';
 
 export function useKeychainPanel() {
   const { t } = useTranslation();
-  const { data: session, isPending: sessionPending } = useSession();
-  const client = useTRPCClient();
+  const { data: session, isPending: sessionPending } = getKeychainHost().useSession();
+  const client = getKeychainHost().useKeychainClient();
   const store = useVaultStore();
   const { status, vault, vaultKey, records, items } = store;
 

@@ -2139,7 +2139,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   the reported fields, dismiss suppresses the host for the session;
   confirm copy EN/CS/SK; unit tests 4/4. Passkey confirmation
   names RP + account + origin, Deny is the default, locked vault
-  blocks approval — `packages/client/src/components/keychain/passkey-confirm.tsx`;
+  blocks approval — `plugins/keychain/components/passkey-confirm.tsx`;
   specimen screenshot
   `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
 - [x] **P2** Watchtower-style health dashboard. (Health strip above
