@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (79 tables incl. Better Auth, 49 carrying `workspace_id`):
+ * schema (82 tables incl. Better Auth, 52 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -63,7 +63,7 @@ const USER = 'no workspace_id on this table; the account is the tenant unit';
 const OWNER_PK = 'one row per account by design; workspace flip does not change cardinality';
 
 export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
-  // --- rekey-workspace: the per-tenant uniques proper (4) ---
+  // --- rekey-workspace: the per-tenant uniques proper (5) ---
   {
     table: 'document_states',
     name: 'document_states_user_file_idx',
@@ -101,6 +101,16 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: REKEY,
     newName: 'search_chunks_workspace_entity_chunk_idx',
     newColumns: ['workspace_id', 'entity_type', 'entity_id', 'chunk_index'],
+  },
+  {
+    table: 'git_repos',
+    name: 'git_repos_owner_repo_idx',
+    columns: ['owner_id', 'repo_id'],
+    disposition: 'rekey-workspace',
+    reason: REKEY,
+    newName: 'git_repos_workspace_repo_idx',
+    newColumns: ['workspace_id', 'repo_id'],
+    callSites: ['packages/server/src/git-repo-mirror.ts onConflict target nodeId'],
   },
   // --- promote-to-unique: live sibling names (§1) ---
   {
@@ -204,6 +214,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'parent-scoped',
     reason: PARENT,
     partialWhere: 'revoked_at is null and subject_workspace_id is not null',
+  },
+  {
+    table: 'cad_projects',
+    name: 'cad_projects_cad_design_idx',
+    columns: ['cad_design_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
   },
   // --- global-identity ---
   {
@@ -699,6 +716,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'composite-pk',
     reason: PARENT,
   },
+  {
+    table: 'git_refs',
+    name: 'git_refs:pk(repo_node_id,name)',
+    columns: ['repo_node_id', 'name'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
 ];
 
 /**
@@ -725,6 +749,8 @@ export interface TenantFkInventoryEntry {
   child: string;
   column: string;
   parent: string;
+  /** Parent key column; `id` unless the parent is a node subtype. */
+  parentColumn?: string;
   disposition: TenantFkDisposition;
   /** Existing single-column FK name; null when no FK exists yet. */
   currentFkName: string | null;
@@ -949,6 +975,44 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'cascade',
     reason:
       'workspace binding is optional on mcp_tokens (null = account-wide token, oauth_grant_id null with it); MATCH SIMPLE composite FK plus retained single-column grant FK, OAuth-minted tokens always carry the grant workspace',
+  },
+  // --- composite-ready: CAD/git metadata, migration 0057 (4) ---
+  {
+    child: 'cad_projects',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'cad_projects_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'cad_projects',
+    column: 'cad_design_id',
+    parent: 'cad_designs',
+    disposition: 'composite-ready',
+    currentFkName: 'cad_projects_cad_design_id_cad_designs_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'git_repos',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'git_repos_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'git_refs',
+    column: 'repo_node_id',
+    parent: 'git_repos',
+    parentColumn: 'node_id',
+    disposition: 'composite-ready',
+    currentFkName: 'git_refs_repo_node_id_git_repos_node_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
   },
   // --- blocked-child-no-workspace: outbox MATCH undecided (1) ---
   // --- composite-ready-system-nullable: ADR-0039 (1) ---
