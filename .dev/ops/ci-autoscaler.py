@@ -44,14 +44,14 @@ def spawn():
     dest = os.path.join(os.path.dirname(TEMPLATE.rstrip("/\\")), "runner-instances", name)
     shutil.copytree(TEMPLATE, dest, ignore=shutil.ignore_patterns(
         "_work", "_diag", ".credentials*", ".runner", ".env", "runner-instances"))
-    cfg = "config.cmd" if WINDOWS else "./config.sh"
+    cfg = os.path.join(dest, "config.cmd") if WINDOWS else "./config.sh"
     r = subprocess.run([cfg, "--unattended", "--ephemeral", "--url", f"https://github.com/{REPO}",
                         "--token", token, "--name", name, "--labels", LABEL, "--replace"],
                        cwd=dest, capture_output=True, text=True)
     if r.returncode != 0:
         print(f"config failed {name}: {r.stdout[-300:]} {r.stderr[-300:]}", flush=True)
         shutil.rmtree(dest, ignore_errors=True); return
-    run = "run.cmd" if WINDOWS else "./run.sh"
+    run = os.path.join(dest, "run.cmd") if WINDOWS else "./run.sh"
     proc = subprocess.Popen([run], cwd=dest, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     children[name] = (proc, time.time(), dest)
     print(f"spawned {name} pid={proc.pid} running={len(children)}/{CAPACITY}", flush=True)
