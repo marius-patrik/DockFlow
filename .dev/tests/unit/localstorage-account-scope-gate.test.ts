@@ -42,14 +42,6 @@ type Category =
 
 /** [file :: receiver.op(keyExpression), category] — the audited calls. */
 const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
-  [
-    'components/kicad/schematic-clipboard-store.ts :: localStorage.setItem(storageKey(accountKey))',
-    'scoped',
-  ],
-  [
-    'components/kicad/schematic-clipboard-store.ts :: localStorage.getItem(storageKey(accountKey))',
-    'scoped',
-  ],
   ['lib/account-mirror/read-scoped-mirror.ts :: localStorage.getItem(key)', 'mechanism'],
   ['lib/account-mirror/read-scoped-mirror.ts :: localStorage.getItem(adoptable)', 'mechanism'],
   ['lib/account-mirror/read-scoped-mirror.ts :: localStorage.setItem(key)', 'mechanism'],
