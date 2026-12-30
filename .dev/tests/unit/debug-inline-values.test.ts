@@ -26,12 +26,17 @@ describe('debug inline values (PLAN 45)', () => {
       enabled: false,
       reason: 'mode-off',
     });
-    expect(inlineValuesGate('on', { stopped: false })).toEqual({ enabled: false, reason: 'not-stopped' });
+    expect(inlineValuesGate('on', { stopped: false })).toEqual({
+      enabled: false,
+      reason: 'not-stopped',
+    });
     expect(inlineValuesGate('auto', { stopped: true })).toEqual({
       enabled: false,
       reason: 'adapter-unsupported',
     });
-    expect(inlineValuesGate('auto', { stopped: true, adapterSupportsInlineValues: true }).enabled).toBe(true);
+    expect(
+      inlineValuesGate('auto', { stopped: true, adapterSupportsInlineValues: true }).enabled,
+    ).toBe(true);
     expect(inlineValuesGate('on', { stopped: true }).enabled).toBe(true);
   });
 
@@ -40,7 +45,12 @@ describe('debug inline values (PLAN 45)', () => {
     const junk = sanitizeInlineValuesSettings('nope');
     expect(junk.settings).toEqual(DEFAULT_INLINE_VALUES_SETTINGS);
     expect(junk.issues.map((i) => i.code)).toEqual(['invalid-settings']);
-    const restored = sanitizeInlineValuesSettings({ mode: 'sometimes', maxPerLine: 99, maxValueLength: 1, hoverEnabled: false });
+    const restored = sanitizeInlineValuesSettings({
+      mode: 'sometimes',
+      maxPerLine: 99,
+      maxValueLength: 1,
+      hoverEnabled: false,
+    });
     expect(restored.settings.mode).toBe('auto');
     expect(restored.settings.maxPerLine).toBe(12);
     expect(restored.settings.maxValueLength).toBe(8);
@@ -50,7 +60,10 @@ describe('debug inline values (PLAN 45)', () => {
   });
 
   test('value formatting collapses, quotes empty and truncates', () => {
-    expect(formatInlineValue('  a\n  b\tc ', 48)).toEqual({ displayValue: 'a b c', truncated: false });
+    expect(formatInlineValue('  a\n  b\tc ', 48)).toEqual({
+      displayValue: 'a b c',
+      truncated: false,
+    });
     expect(formatInlineValue('', 48)).toEqual({ displayValue: '""', truncated: false });
     const long = formatInlineValue('x'.repeat(60), 10);
     expect(long.truncated).toBe(true);
@@ -162,9 +175,16 @@ describe('debug inline values (PLAN 45)', () => {
 
   test('hover plan refuses disabled/running/no-frame by name, else DAP request', () => {
     const base = { lineText: 'count + total', column: 2 };
-    expect(planHoverEvaluation({ ...base, settings: { hoverEnabled: false }, stopped: true, frameId: 7 }).issues[0]?.code).toBe('hover-disabled');
-    expect(planHoverEvaluation({ ...base, stopped: false, frameId: 7 }).issues[0]?.code).toBe('not-stopped');
-    expect(planHoverEvaluation({ ...base, stopped: true, frameId: null }).issues[0]?.code).toBe('no-frame');
+    expect(
+      planHoverEvaluation({ ...base, settings: { hoverEnabled: false }, stopped: true, frameId: 7 })
+        .issues[0]?.code,
+    ).toBe('hover-disabled');
+    expect(planHoverEvaluation({ ...base, stopped: false, frameId: 7 }).issues[0]?.code).toBe(
+      'not-stopped',
+    );
+    expect(planHoverEvaluation({ ...base, stopped: true, frameId: null }).issues[0]?.code).toBe(
+      'no-frame',
+    );
     const plan = planHoverEvaluation({ ...base, stopped: true, frameId: 7 });
     expect(plan.request).toEqual({ expression: 'count', frameId: 7, context: 'hover' });
     expect(plan.issues).toEqual([]);
@@ -178,7 +198,12 @@ describe('debug inline values (PLAN 45)', () => {
     expect(hoverCacheGet(cache, 's1', 7, 'count')?.value).toBe('4');
     expect(hoverCacheGet(cache, 's1', 8, 'count')).toBeNull();
     expect(hoverCacheGet(cache, 's2', 7, 'count')).toBeNull();
-    const stepped = hoverCachePut(cache, { sessionId: 's1', frameId: 8, expression: 'total', value: '9' });
+    const stepped = hoverCachePut(cache, {
+      sessionId: 's1',
+      frameId: 8,
+      expression: 'total',
+      value: '9',
+    });
     expect(stepped.entries.map((e) => e.expression)).toEqual(['total']);
     expect(hoverCacheInvalidate(stepped)).toEqual(emptyHoverCache());
   });
