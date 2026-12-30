@@ -25,3 +25,19 @@ labels. Panel: Mailings bar (wizard steps, recipients,
 fields, preview navigation, envelopes/labels). No new dependencies,
 no profile special cases. Email sending/print are status-only
 (no mail transport in Dockflow); merged output is documents/text.
+
+Envelopes & labels depth engine
+`packages/client/src/lib/document/mailings-envelope-labels.ts` (pure,
+junk-tolerant, millimetres): envelope options normalisation (size,
+delivery/return fonts and explicit-or-auto positions, omit-return,
+feed method + clockwise rotation) with named option issues, envelope
+layout boxes, return-address default composed from user info,
+add-envelope section plan (envelope section at document start, body
+section follows), label-options catalogue lookup by vendor/product,
+custom label geometry (page size, printer type, margins, label size,
+horizontal/vertical pitch, columns/rows) with named fit issues and
+conversion to a catalogue label size only when it fits, label
+placements across pages including a partial-sheet start cell,
+update-labels propagation of the first label/template to every cell,
+and a new-document-from-labels pagination plan. Dialogs, rendering
+and printing remain with the panel/print layers.

@@ -603,7 +603,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [x] Insert merge field (list, database fields)
 - [x] Highlight merge fields toggle
 - [x] Match fields dialog
-- [ ] Update labels (propagate to all labels)
+- [ ] Update labels (propagate to all labels) — partial: `propagateLabelTemplate` engine in `mailings-envelope-labels.ts`, unit-tested; bar wiring remains
 - [x] Preview results; first/prev/next/last record navigation
 - [ ] Find recipient in preview; auto-check for errors (simulate merge, error report)
 - [ ] Rules (engine complete 2026-12-30: `mailings-rules.ts` Ask/Fill-in/Set Bookmark+Ref/Merge Sequence #/Next Record/Next Record If layered over If…Then…Else/Merge Record #/Skip Record If, `document.mailings.prompts`+`mergeWithRules` auto-MCP, unit-tested; panel rule-insert menu + Ask/Fill-in prompt dialog remain): Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
@@ -617,13 +617,13 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ### Envelopes & Labels
 
-- [ ] Envelopes dialog (partial 2026-12-27: size catalogue + return/delivery insert; print feed remains): delivery/return address, omit return
-- [ ] Envelope options: size, font, print position/feed method
-- [ ] Add envelope to document (section at start)
-- [ ] Labels dialog (partial 2026-12-27: Avery catalogue + sheet insert; single-label/custom remains in engine only): address, full page of same label / single label (row/column)
-- [ ] Label options: vendor, product number, label dimensions, printer type
-- [ ] New document from labels; custom label sizes
-- [ ] Return address default from user info
+- [ ] Envelopes dialog (partial: size catalogue + return/delivery insert; envelope-options/layout engine `mailings-envelope-labels.ts` with omit-return, fonts, positions, feed method/rotation, unit-tested; dialog + print feed remain): delivery/return address, omit return
+- [ ] Envelope options: size, font, print position/feed method — partial: `normalizeEnvelopeOptions`/`envelopeLayout` engine, unit-tested; dialog remains
+- [ ] Add envelope to document (section at start) — partial: `envelopeSectionPlan` engine, unit-tested; editor insertion remains
+- [ ] Labels dialog (partial: Avery catalogue + sheet insert; placements engine with partial-sheet start cell + single-label row/column in `mailings-envelope-labels.ts`, unit-tested; dialog remains): address, full page of same label / single label (row/column)
+- [ ] Label options: vendor, product number, label dimensions, printer type — partial: `findLabelOptions` lookup + custom-label printer type/dimensions engine, unit-tested; dialog remains
+- [ ] New document from labels; custom label sizes — partial: `labelsDocumentPlan` pagination + `normalizeCustomLabel`/`customLabelIssues` geometry engine, unit-tested; document creation remains
+- [ ] Return address default from user info — partial: `returnAddressDefault` engine, unit-tested; user-info wiring remains
 
 ## 9. Review
 
