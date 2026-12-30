@@ -47,8 +47,10 @@ describe('migrator session (database.md §13/§21)', () => {
       }),
     );
     expect(url.username).toBe('migrator');
+    // Same session contract as the packaged migrator (§5).
     expect(url.searchParams.get('options')).toBe(
-      '-c TimeZone=UTC -c application_name=dockflow-migrator',
+      '-c TimeZone=UTC -c application_name=dockflow-migrator ' +
+        '-c lock_timeout=5000 -c row_security=off',
     );
   });
 
