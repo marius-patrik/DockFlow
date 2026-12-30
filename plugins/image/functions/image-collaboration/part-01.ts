@@ -70,6 +70,15 @@ export interface MentionNotification {
   readAt: string | null;
 }
 
+/** Remote selection outline as canvas fractions (0..1), resize-proof
+ * like comment pins; normalised by normalizePresenceRect. */
+export interface PresenceRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface PresenceEntry {
   userId: string;
   name: string;
