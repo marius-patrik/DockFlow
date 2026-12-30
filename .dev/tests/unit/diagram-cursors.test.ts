@@ -193,6 +193,101 @@ describe('diagram cursor server relay (PLAN 56)', () => {
     relay.close();
     delete (globalThis as Record<string, unknown>).window;
   });
+
+  test('oversized peer/document ids are refused, boundary ids parse', () => {
+    expect(
+      parseDiagramCursorMessage({ kind: 'cursor', ...cursor({ peerId: 'p'.repeat(129) }) }),
+    ).toBeNull();
+    expect(
+      parseDiagramCursorMessage({ kind: 'cursor', ...cursor({ documentKey: 'd'.repeat(513) }) }),
+    ).toBeNull();
+    expect(
+      parseDiagramCursorMessage({ kind: 'cursor', ...cursor({ peerId: 'p'.repeat(128) }) })
+        ?.peerId.length,
+    ).toBe(128);
+  });
+
+  test('frames sent while connecting flush latest-only on open; reconnect re-announces', async () => {
+    const { connectDiagramCursorRelay } = await import(
+      '../../../packages/client/src/lib/diagram-cursors/connect-diagram-cursor-relay'
+    );
+    interface Fake {
+      readyState: number;
+      sent: string[];
+      closes: number;
+      onopen: null | (() => void);
+      onmessage: null | ((event: { data: string }) => void);
+      onclose: null | (() => void);
+      onerror: null | (() => void);
+      send: (frame: string) => void;
+      close: () => void;
+    }
+    const sockets: Fake[] = [];
+    (globalThis as Record<string, unknown>).window = {
+      location: { origin: 'http://localhost:5173' },
+    };
+    const relay = connectDiagramCursorRelay({
+      documentKey: 'doc-1',
+      onCursor: () => {},
+      reconnectBaseMs: 5,
+      socketFactory: () => {
+        const fake: Fake = {
+          readyState: 0,
+          sent: [],
+          closes: 0,
+          onopen: null,
+          onmessage: null,
+          onclose: null,
+          onerror: null,
+          send: (frame) => fake.sent.push(frame),
+          close: () => {
+            fake.closes += 1;
+          },
+        };
+        sockets.push(fake);
+        return fake as unknown as WebSocket;
+      },
+    });
+    // Two moves while CONNECTING: only the latest position flushes.
+    relay.send('cursor', cursor({ x: 1 }));
+    relay.send('cursor', cursor({ x: 2 }));
+    const first = sockets[0] as Fake;
+    expect(first.sent).toEqual([]);
+    first.readyState = 1;
+    first.onopen?.();
+    expect(first.sent.length).toBe(1);
+    expect((JSON.parse(first.sent[0] as string) as Record<string, unknown>).x).toBe(2);
+
+    // Drop + reconnect: last cursor re-announces with a fresh stamp,
+    // and a late error from the superseded socket cannot close the new one.
+    first.readyState = 3;
+    first.onclose?.();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(sockets.length).toBe(2);
+    const second = sockets[1] as Fake;
+    first.onerror?.();
+    expect(second.closes).toBe(0);
+    second.readyState = 1;
+    second.onopen?.();
+    expect(second.sent.length).toBe(1);
+    const reannounced = JSON.parse(second.sent[0] as string) as Record<string, unknown>;
+    expect(reannounced.kind).toBe('cursor');
+    expect(reannounced.x).toBe(2);
+    expect(reannounced.updatedAt as number).toBeGreaterThan(1000);
+
+    // A leave clears re-announce: next reconnect stays silent.
+    relay.send('leave', cursor());
+    expect(second.sent.length).toBe(2);
+    second.readyState = 3;
+    second.onclose?.();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    const third = sockets[2] as Fake;
+    third.readyState = 1;
+    third.onopen?.();
+    expect(third.sent).toEqual([]);
+    relay.close();
+    delete (globalThis as Record<string, unknown>).window;
+  });
 });
 
 describe('diagram cursor hardening (PLAN row 22)', () => {
