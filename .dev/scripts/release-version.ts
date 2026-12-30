@@ -42,6 +42,7 @@ export interface ReleaseVersion {
 export function releaseVersionFromCommitCount(
   commitCount: number,
   baseVersion: string,
+  channel: 'stable' | 'dev' = 'stable',
 ): ReleaseVersion {
   if (!Number.isInteger(commitCount) || commitCount <= 0) {
     throw new Error(`commit count must be a positive integer, got ${commitCount}`);
@@ -56,11 +57,11 @@ export function releaseVersionFromCommitCount(
         'increment major/minor so the remainder drops',
     );
   }
-  return { commitCount, version, tag: `v${commitCount}` };
+  return { commitCount, version, tag: channel === 'dev' ? `v${commitCount}-dev` : `v${commitCount}` };
 }
 
 export function parseReleaseTag(tag: string): number | null {
-  const match = /^v([0-9]+)$/.exec(tag.trim());
+  const match = /^v([0-9]+)(?:-dev)?$/.exec(tag.trim());
   return match ? Number(match[1]) : null;
 }
 
@@ -79,16 +80,18 @@ if (import.meta.main) {
   const baseVersion = (
     JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as { version: string }
   ).version;
+  const channel = args.includes('--dev') ? 'dev' : 'stable';
   const release = releaseVersionFromCommitCount(
     Number(git(['rev-list', '--count', 'HEAD'])),
     baseVersion,
+    channel,
   );
   const sha = git(['rev-parse', 'HEAD']);
 
   const checkTagAt = args.indexOf('--check-tag');
   if (checkTagAt !== -1) {
     const tag = args[checkTagAt + 1] ?? '';
-    if (parseReleaseTag(tag) !== release.commitCount) {
+    if (parseReleaseTag(tag) !== release.commitCount || tag !== release.tag) {
       console.error(
         `release-version: tag ${tag || '(missing)'} does not match commit count ${release.tag}`,
       );
