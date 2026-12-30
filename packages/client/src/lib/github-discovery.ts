@@ -6,6 +6,7 @@
  * unit-tested in .dev/tests/unit/github-discovery.test.ts.
  */
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { GITHUB_DOTCOM, normalizeGithubHostname } from './github-enterprise';
 
 export type TrendingWindow = 'day' | 'week' | 'month';
 
@@ -68,9 +69,53 @@ export function topicSearchQuery(topic: string): string {
   return `topic:${normaliseTopic(topic)}`;
 }
 
-/** OpenGraph social-preview image URL for a repository. */
+/** OpenGraph social-preview image URL for a github.com repository. */
 export function socialPreviewUrl(owner: string, repo: string): string {
   return `https://opengraph.githubassets.com/1/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+}
+
+/**
+ * Resolve the social-preview image URL the server may fetch (PLAN
+ * row 60). The GraphQL `openGraphImageUrl` is canonical when present,
+ * but it is still remote-supplied input to a server-side fetch, so it
+ * is accepted only as credential-free HTTPS on the connected host or
+ * a GitHub image host — anything else resolves to null (no image)
+ * rather than being fetched or silently replaced. Without a
+ * canonical URL, the generated-image fallback exists only on
+ * github.com: for a GitHub Enterprise host there is no known
+ * generated endpoint, and guessing the github.com one would leak the
+ * enterprise owner/repo names to github.com and show a wrong image,
+ * so enterprise resolves to null until GraphQL supplies the URL.
+ */
+export function resolveSocialPreviewImageUrl(input: {
+  canonicalUrl?: string | null | undefined;
+  owner: string;
+  repo: string;
+  hostname?: string | undefined;
+}): string | null {
+  const hostname = normalizeGithubHostname(input.hostname);
+  if (input.canonicalUrl) {
+    let url: URL;
+    try {
+      url = new URL(input.canonicalUrl);
+    } catch (error) {
+      ignoreCaughtError(
+        'parse social preview canonical url',
+        error,
+        'an unparseable canonical URL resolves to no image',
+      );
+      return null;
+    }
+    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    const host = url.host.toLowerCase();
+    const allowed =
+      host === hostname ||
+      host === 'opengraph.githubassets.com' ||
+      host.endsWith('.githubusercontent.com') ||
+      (hostname === GITHUB_DOTCOM && host === GITHUB_DOTCOM);
+    return allowed ? url.toString() : null;
+  }
+  return hostname === GITHUB_DOTCOM ? socialPreviewUrl(input.owner, input.repo) : null;
 }
 
 /**
@@ -260,13 +305,20 @@ export function validateSocialPreviewImage(
   return { ok: errors.length === 0, errors, warnings };
 }
 
-/** Repository settings page carrying the Social preview section. */
+/**
+ * Repository settings page carrying the Social preview section, on
+ * the connected host (github.com or GHES). The hostname is normalised
+ * through the enterprise engine, so a value carrying credentials, a
+ * path or a private/loopback literal is refused instead of being
+ * interpolated into the handoff URL.
+ */
 export function socialPreviewSettingsUrl(
   owner: string,
   repo: string,
   hostname = 'github.com',
 ): string {
-  return `https://${hostname}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/settings`;
+  const host = normalizeGithubHostname(hostname);
+  return `https://${host}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/settings`;
 }
 
 export interface SocialPreviewUploadPlan {

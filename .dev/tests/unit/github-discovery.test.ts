@@ -10,6 +10,7 @@ import {
   pinnedItemFromNode,
   pinnedItemsProfileUrl,
   planPinnedItemsChange,
+  resolveSocialPreviewImageUrl,
   sniffSocialPreviewFormat,
   socialPreviewContentType,
   socialPreviewDimensions,
@@ -164,6 +165,66 @@ describe('github discovery', () => {
     expect(plan.steps[0]).toContain('https://github.com/octo/hello/settings');
     expect(plan.steps.some((step) => step.includes('Upload an image'))).toBe(true);
     expect(socialPreviewUploadPlan('octo', 'hello').validation).toBeNull();
+  });
+
+  test('social preview handoff targets the connected enterprise host', () => {
+    const plan = socialPreviewUploadPlan('octo', 'hello', undefined, 'github.example.com');
+    expect(plan.settingsUrl).toBe('https://github.example.com/octo/hello/settings');
+    expect(plan.steps[0]).toContain('https://github.example.com/octo/hello/settings');
+    // Hostname input is normalised, never interpolated raw.
+    expect(socialPreviewSettingsUrl('octo', 'hello', 'https://GitHub.Example.com/')).toBe(
+      'https://github.example.com/octo/hello/settings',
+    );
+    expect(() => socialPreviewSettingsUrl('octo', 'hello', 'user@evil.example.com')).toThrow(
+      'without credentials',
+    );
+    expect(() => socialPreviewSettingsUrl('octo', 'hello', '127.0.0.1')).toThrow(
+      'loopback or private',
+    );
+  });
+
+  test('social preview image url resolves per connected host, fail-closed', () => {
+    // github.com without a canonical URL keeps the generated fallback.
+    expect(resolveSocialPreviewImageUrl({ owner: 'octo', repo: 'hello' })).toBe(
+      'https://opengraph.githubassets.com/1/octo/hello',
+    );
+    // Enterprise without a canonical URL never guesses the github.com
+    // endpoint (wrong image + owner/repo leak to github.com).
+    expect(
+      resolveSocialPreviewImageUrl({
+        owner: 'octo',
+        repo: 'hello',
+        hostname: 'github.example.com',
+      }),
+    ).toBeNull();
+    // Canonical GraphQL URLs on GitHub image hosts / the connected
+    // enterprise host are accepted verbatim.
+    expect(
+      resolveSocialPreviewImageUrl({
+        canonicalUrl: 'https://repository-images.githubusercontent.com/123/abc',
+        owner: 'octo',
+        repo: 'hello',
+      }),
+    ).toBe('https://repository-images.githubusercontent.com/123/abc');
+    expect(
+      resolveSocialPreviewImageUrl({
+        canonicalUrl: 'https://github.example.com/octo/hello/social-preview.png',
+        owner: 'octo',
+        repo: 'hello',
+        hostname: 'github.example.com',
+      }),
+    ).toBe('https://github.example.com/octo/hello/social-preview.png');
+    // A canonical URL anywhere else is not fetched and not replaced.
+    for (const canonicalUrl of [
+      'https://evil.example.com/x.png',
+      'http://opengraph.githubassets.com/1/octo/hello',
+      'https://user:pass@opengraph.githubassets.com/1/octo/hello',
+      'https://169.254.169.254/latest/meta-data',
+      'not a url',
+    ])
+      expect(
+        resolveSocialPreviewImageUrl({ canonicalUrl, owner: 'octo', repo: 'hello' }),
+      ).toBeNull();
   });
 
   test('private hostnames refused', () => {

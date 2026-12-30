@@ -16,8 +16,8 @@ import {
   planPinnedItemsChange,
   sniffSocialPreviewFormat,
   socialPreviewContentType,
+  resolveSocialPreviewImageUrl,
   socialPreviewUploadPlan,
-  socialPreviewUrl,
   trendingQuery,
 } from '@dockflow/client/lib/github-discovery';
 import { githubCloneUrl } from '@dockflow/client/lib/github-enterprise';
@@ -470,10 +470,21 @@ export const githubDiscoveryProcedures = {
    * there is no REST/GraphQL upload call, so the response carries
    * the prepared web-settings handoff (`uploadPlan`) instead of
    * pretending an upload endpoint exists. GraphQL failure leaves
-   * `usesCustomImage` null (unknown), never guessed.
+   * `usesCustomImage` null (unknown), never guessed. The connected
+   * host (github.com or GHES) drives both the settings handoff and
+   * the image URL: an enterprise repo never falls back to the
+   * github.com generated-image endpoint.
    */
   githubSocialPreview: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+    // Mirror githubClient's host choice: a linked provider token is
+    // github.com; the stored device-flow connection carries its host.
+    let hostname = 'github.com';
+    try {
+      await providerAccessToken(ctx.headers, 'github');
+    } catch {
+      hostname = (await getStoredGitHubConnection(ctx.session.user.id))?.hostname ?? hostname;
+    }
     let canonicalUrl: string | null = null;
     let usesCustomImage: boolean | null = null;
     try {
@@ -501,10 +512,19 @@ export const githubDiscoveryProcedures = {
       canonicalUrl = null;
       usesCustomImage = null;
     }
-    const url = canonicalUrl ?? socialPreviewUrl(input.owner, input.repo);
+    const url = resolveSocialPreviewImageUrl({
+      canonicalUrl,
+      owner: input.owner,
+      repo: input.repo,
+      hostname,
+    });
     let image: { contentType: string; dataBase64: string } | null = null;
     try {
-      const response = await fetch(url, { redirect: 'follow' });
+      if (!url) throw new Error('No fetchable social-preview image URL for this host.');
+      const response = await fetch(url, {
+        redirect: 'follow',
+        signal: AbortSignal.timeout(10_000),
+      });
       const declaredLength = Number(response.headers.get('content-length'));
       if (response.ok && !(declaredLength > 2 * 1024 * 1024)) {
         const bytes = new Uint8Array(await response.arrayBuffer());
@@ -525,9 +545,10 @@ export const githubDiscoveryProcedures = {
       );
       image = null;
     }
-    const uploadPlan = socialPreviewUploadPlan(input.owner, input.repo);
+    const uploadPlan = socialPreviewUploadPlan(input.owner, input.repo, undefined, hostname);
     return {
       url,
+      hostname,
       image,
       usesCustomImage,
       uploadSupportedViaApi: uploadPlan.uploadSupportedViaApi,
