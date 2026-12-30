@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { decideWorkspaceLayoutSync } from '@/lib/blender/decide-workspace-layout-sync';
+import { extractWorkspaceLayout } from '@/lib/blender/extract-workspace-layout';
 import { parseBlenderLayoutSettings } from '@/lib/blender/layout-settings';
+import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
+import { parseBlenderWorkspaceLayout } from '@/lib/blender/workspace-layout-settings';
+import { defaultWorkspaces, restoreLayout, serializeLayout } from '@/lib/blender/workspaces';
 import { parseIllustratorWorkspaceSettings } from '@/lib/illustrator/workspace-settings';
 import { adoptUnscopedSimulationSetups } from '@/lib/kicad/adopt-unscoped-simulation-setups';
 import { parseCalculatorSetups } from '@/lib/kicad/calculator-setups';
@@ -128,6 +133,7 @@ describe('per-account synced panel state', () => {
         knifeCutThrough: true,
         knifeSnap: 'midpoint',
         knifeAngleSnap: true,
+        restoreWorkspaceOnOpen: false,
       }),
     ).toEqual({
       gizmoMode: 'rotate',
@@ -136,6 +142,7 @@ describe('per-account synced panel state', () => {
       knifeCutThrough: true,
       knifeSnap: 'midpoint',
       knifeAngleSnap: true,
+      restoreWorkspaceOnOpen: false,
     });
     // Values synced before the knife settings existed keep defaults.
     expect(parseBlenderLayoutSettings({ gizmoMode: 'spin', knifeSnap: 'grid' })).toEqual({
@@ -145,6 +152,8 @@ describe('per-account synced panel state', () => {
       knifeCutThrough: false,
       knifeSnap: 'none',
       knifeAngleSnap: false,
+      // Records synced before the toggle existed restore by default.
+      restoreWorkspaceOnOpen: true,
     });
     expect(parseBlenderLayoutSettings(null)).toBeNull();
   });
@@ -172,5 +181,90 @@ describe('per-account synced panel state', () => {
     expect(parsed?.shadows).toBe(false);
     expect(parseView3dPresentation([1, 2])).toBeNull();
     expect(parseView3dPresentation(null)).toBeNull();
+  });
+
+  test('Blender workspace layout parses canonical, rejects empty/corrupt copies', () => {
+    const state = defaultWorkspaces();
+    state.activeWorkspaceId = 'sculpting';
+    state.favouritesMode = 'sculpt';
+    state.preferences.fontSize = 99;
+    state.revision = 7;
+    const parsed = parseBlenderWorkspaceLayout(state);
+    expect(parsed?.activeWorkspaceId).toBe('sculpting');
+    expect(parsed?.favouritesMode).toBe('sculpt');
+    expect(parsed?.preferences.fontSize).toBe(32);
+    expect(parsed?.revision).toBe(7);
+    expect(parsed?.workspaces.length).toBe(state.workspaces.length);
+    expect(parsed?.workspaces[0]?.areas.length).toBeGreaterThan(0);
+    // A copy with no workspaces never masks a good mirror.
+    expect(parseBlenderWorkspaceLayout({ workspaces: [] })).toBeNull();
+    expect(parseBlenderWorkspaceLayout('layout')).toBeNull();
+    expect(parseBlenderWorkspaceLayout(null)).toBeNull();
+  });
+
+  test('Blender workspace layout extraction drops scene/session state', () => {
+    const document = { objects: [], workspaces: defaultWorkspaces() } as BlenderSceneDocument;
+    const layout = extractWorkspaceLayout(document);
+    expect(layout?.activeWorkspaceId).toBe('layout');
+    expect(layout && 'studioLights' in layout).toBe(false);
+    expect(layout && 'status' in layout).toBe(false);
+    expect(layout && 'history' in layout).toBe(false);
+    expect(extractWorkspaceLayout({ objects: [] } as BlenderSceneDocument)).toBeNull();
+  });
+
+  test('Blender workspace restore decision: seed, restore, scene-newer, frozen', () => {
+    const synced = parseBlenderWorkspaceLayout({ ...defaultWorkspaces(), revision: 5 });
+    const olderScene = parseBlenderWorkspaceLayout({
+      ...defaultWorkspaces(),
+      revision: 2,
+      activeWorkspaceId: 'sculpting',
+    });
+    const newerScene = parseBlenderWorkspaceLayout({
+      ...defaultWorkspaces(),
+      revision: 9,
+      activeWorkspaceId: 'sculpting',
+    });
+    const sameScene = parseBlenderWorkspaceLayout({ ...defaultWorkspaces(), revision: 3 });
+    expect(synced && olderScene && newerScene && sameScene).toBeTruthy();
+    if (!synced || !olderScene || !newerScene || !sameScene) return;
+    expect(
+      decideWorkspaceLayoutSync({ synced: null, scene: olderScene, restoreOnOpen: true }),
+    ).toEqual({
+      action: 'seed',
+      syncBack: true,
+    });
+    expect(decideWorkspaceLayoutSync({ synced, scene: olderScene, restoreOnOpen: true })).toEqual({
+      action: 'restore',
+      syncBack: true,
+    });
+    expect(decideWorkspaceLayoutSync({ synced, scene: null, restoreOnOpen: true })).toEqual({
+      action: 'restore',
+      syncBack: true,
+    });
+    // Edited while the panel was closed: scene wins, writes back.
+    expect(decideWorkspaceLayoutSync({ synced, scene: newerScene, restoreOnOpen: true })).toEqual({
+      action: 'scene-newer',
+      syncBack: true,
+    });
+    expect(decideWorkspaceLayoutSync({ synced, scene: sameScene, restoreOnOpen: true })).toEqual({
+      action: 'in-sync',
+      syncBack: true,
+    });
+    // Toggle off freezes the account layout: no restore, no write-back.
+    expect(decideWorkspaceLayoutSync({ synced, scene: olderScene, restoreOnOpen: false })).toEqual({
+      action: 'keep-scene',
+      syncBack: false,
+    });
+  });
+
+  test('Blender layout serialize/restore round-trips favourites mode', () => {
+    const state = defaultWorkspaces();
+    state.activeWorkspaceId = 'shading';
+    state.favouritesMode = 'paint';
+    const target = { objects: [], workspaces: defaultWorkspaces() } as BlenderSceneDocument;
+    const result = restoreLayout(target, serializeLayout(state));
+    expect(result.ok).toBe(true);
+    expect(target.workspaces?.activeWorkspaceId).toBe('shading');
+    expect(target.workspaces?.favouritesMode).toBe('paint');
   });
 });

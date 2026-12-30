@@ -2,7 +2,9 @@
  * Blender layout settings, closable subset for per-account sync:
  * the viewport/tool layout choices that restore safely on any
  * device (gizmo mode, edit select mode, renderer kind, knife tool
- * settings). Scene, selection, brushes and modal operator state
+ * settings, restore-workspace-on-open toggle). The full workspace
+ * layout syncs separately (workspace-layout-settings). Scene,
+ * selection, brushes and modal operator state
  * stay session/scene state. Sidebar width already syncs via
  * PanelSidebar.
  */
@@ -13,6 +15,8 @@ export interface BlenderLayoutSettings {
   knifeCutThrough: boolean;
   knifeSnap: 'none' | 'vertex' | 'midpoint';
   knifeAngleSnap: boolean;
+  /** Restore the account workspace layout when a scene opens. */
+  restoreWorkspaceOnOpen: boolean;
 }
 
 export const BLENDER_LAYOUT_MIRROR_KEY = 'dockflow:blender:layout';
@@ -25,6 +29,7 @@ export function defaultBlenderLayoutSettings(): BlenderLayoutSettings {
     knifeCutThrough: false,
     knifeSnap: 'none',
     knifeAngleSnap: false,
+    restoreWorkspaceOnOpen: true,
   };
 }
 
@@ -49,5 +54,7 @@ export function parseBlenderLayoutSettings(value: unknown): BlenderLayoutSetting
         ? record.knifeSnap
         : defaults.knifeSnap,
     knifeAngleSnap: record.knifeAngleSnap === true,
+    // Records synced before the toggle existed restore by default.
+    restoreWorkspaceOnOpen: record.restoreWorkspaceOnOpen !== false,
   };
 }

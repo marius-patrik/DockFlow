@@ -20,9 +20,11 @@ import {
   builtinBrushAssets,
   normalizeBrushAssets,
 } from '@/lib/blender/brush-assets';
+import { decideWorkspaceLayoutSync } from '@/lib/blender/decide-workspace-layout-sync';
 import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
 import type { VolumePreset } from '@/lib/blender/evaluate-volume';
+import { extractWorkspaceLayout } from '@/lib/blender/extract-workspace-layout';
 import {
   BLENDER_LAYOUT_MIRROR_KEY,
   defaultBlenderLayoutSettings,
@@ -40,9 +42,16 @@ import type {
   Vec3,
 } from '@/lib/blender/scene-types';
 import { defaultSculptBrush, type SculptBrush } from '@/lib/blender/sculpt';
+import {
+  BLENDER_WORKSPACE_LAYOUT_MIRROR_KEY,
+  parseBlenderWorkspaceLayout,
+} from '@/lib/blender/workspace-layout-settings';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
-import { BLENDER_LAYOUT_SETTINGS_KEY } from '@/lib/profile-sync/synced-setting-keys';
+import {
+  BLENDER_LAYOUT_SETTINGS_KEY,
+  BLENDER_WORKSPACE_LAYOUT_KEY,
+} from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 
 import { useTRPC } from '@/lib/trpc';
@@ -112,6 +121,20 @@ export function BlenderPanel() {
   const [knifeAngleSnap, setKnifeAngleSnap] = useState(initialLayout.knifeAngleSnap);
   const [knifeAxis, setKnifeAxis] = useState<0 | 1 | 2 | null>(null);
   const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>(initialLayout.rendererKind);
+  const [restoreWorkspaceOnOpen, setRestoreWorkspaceOnOpen] = useState(
+    initialLayout.restoreWorkspaceOnOpen,
+  );
+  const [initialWorkspaceLayout] = useState(() =>
+    readSyncedSetting(
+      BLENDER_WORKSPACE_LAYOUT_KEY,
+      BLENDER_WORKSPACE_LAYOUT_MIRROR_KEY,
+      parseBlenderWorkspaceLayout,
+    ),
+  );
+  // Set by the open-scene decision; while false the account layout
+  // is frozen and scene layout changes stay in the scene.
+  const workspaceSyncBackRef = useRef(false);
+  const lastSyncedWorkspaceLayoutRef = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const saveTimer = useRef<number | null>(null);
@@ -129,6 +152,7 @@ export function BlenderPanel() {
   const paintStroke = useMutation(trpc.blender.paintStroke.mutationOptions());
   const brushAssetSave = useMutation(trpc.blender.brushAssetSave.mutationOptions());
   const brushAssetDelete = useMutation(trpc.blender.brushAssetDelete.mutationOptions());
+  const workspacesOperator = useMutation(trpc.blender.workspacesOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
 
   // Layout subset syncs per account (Postgres settings record +
@@ -141,8 +165,32 @@ export function BlenderPanel() {
       knifeCutThrough,
       knifeSnap,
       knifeAngleSnap,
+      restoreWorkspaceOnOpen,
     });
-  }, [gizmoMode, editSelectMode, rendererKind, knifeCutThrough, knifeSnap, knifeAngleSnap]);
+  }, [
+    gizmoMode,
+    editSelectMode,
+    rendererKind,
+    knifeCutThrough,
+    knifeSnap,
+    knifeAngleSnap,
+    restoreWorkspaceOnOpen,
+  ]);
+
+  // Full workspace layout syncs per account (Postgres settings
+  // record + local mirror, epoch-guarded by writeSyncedSetting):
+  // every scene layout change writes back, so the next scene or
+  // device restores the workspace the user left. While restore is
+  // off the account layout stays frozen.
+  useEffect(() => {
+    if (!document || !workspaceSyncBackRef.current || !restoreWorkspaceOnOpen) return;
+    const layout = extractWorkspaceLayout(document);
+    if (!layout) return;
+    const json = JSON.stringify(layout);
+    if (json === lastSyncedWorkspaceLayoutRef.current) return;
+    lastSyncedWorkspaceLayoutRef.current = json;
+    writeSyncedSetting(BLENDER_WORKSPACE_LAYOUT_KEY, BLENDER_WORKSPACE_LAYOUT_MIRROR_KEY, layout);
+  }, [document, restoreWorkspaceOnOpen]);
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
@@ -153,9 +201,29 @@ export function BlenderPanel() {
       (async () => {
         try {
           const first = list.data?.[0];
-          const scene = first
+          const fetched = first
             ? await queryClient.fetchQuery(trpc.blender.get.queryOptions({ id: first.id }))
             : await create.mutateAsync({});
+          // Workspace restore on reopen: the account layout goes
+          // back into the scene through the server operator (so
+          // later operators build on it), unless restore is off,
+          // the scene is newer, or there is nothing to restore.
+          const decision = decideWorkspaceLayoutSync({
+            synced: initialWorkspaceLayout,
+            scene: extractWorkspaceLayout(fetched.document),
+            restoreOnOpen: initialLayout.restoreWorkspaceOnOpen,
+          });
+          workspaceSyncBackRef.current = decision.syncBack;
+          const scene =
+            decision.action === 'restore' && initialWorkspaceLayout
+              ? (
+                  await workspacesOperator.mutateAsync({
+                    sceneId: fetched.id,
+                    operator: 'restoreLayout',
+                    source: JSON.stringify(initialWorkspaceLayout),
+                  })
+                ).scene
+              : fetched;
           setSceneId(scene.id);
           setDocument(scene.document);
           baseUpdatedAt.current = scene.updatedAt;
@@ -172,6 +240,9 @@ export function BlenderPanel() {
     list.data,
     sceneId,
     create.mutateAsync,
+    workspacesOperator.mutateAsync,
+    initialLayout.restoreWorkspaceOnOpen,
+    initialWorkspaceLayout,
     queryClient.fetchQuery,
     trpc.blender.get.queryOptions,
   ]);
@@ -770,6 +841,13 @@ export function BlenderPanel() {
             runOperator={runOperator}
             particleFrame={particleFrame}
             setParticleFrame={setParticleFrame}
+            restoreWorkspaceOnOpen={restoreWorkspaceOnOpen}
+            onRestoreWorkspaceOnOpenChange={(value) => {
+              setRestoreWorkspaceOnOpen(value);
+              // Turning restore back on resumes write-back from the
+              // current scene layout.
+              if (value) workspaceSyncBackRef.current = true;
+            }}
           />
         )}
         {selected && (
