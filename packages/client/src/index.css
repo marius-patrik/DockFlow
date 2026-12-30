@@ -6134,3 +6134,74 @@ html[data-high-contrast="on"] :focus-visible {
   color: var(--symbol-icon-variable-foreground);
 }
 
+
+
+/* VS Code §29 batch 12 consumers: settings editor colours paint
+   elements stamped with the matching data attribute (section headers,
+   modified indicator, dropdown/checkbox/text/number controls, rows);
+   stock vars carry the upstream registry defaults or alias the core
+   var the upstream default references. */
+[data-settings-header] {
+  color: var(--settings-header-foreground);
+}
+[data-settings-header]:hover {
+  color: var(--settings-header-hover-foreground);
+}
+[data-settings-modified-indicator] {
+  border-left-color: var(--settings-modified-item-indicator);
+}
+[data-settings-header-container] {
+  border-color: var(--settings-header-border);
+}
+[data-settings-sash] {
+  border-color: var(--settings-sash-border);
+}
+[data-settings-dropdown] {
+  background-color: var(--settings-dropdown-background);
+}
+[data-settings-dropdown] {
+  color: var(--settings-dropdown-foreground);
+}
+[data-settings-dropdown] {
+  border-color: var(--settings-dropdown-border);
+}
+[data-settings-dropdown-list] {
+  border-color: var(--settings-dropdown-list-border);
+}
+[data-settings-checkbox] {
+  background-color: var(--settings-checkbox-background);
+}
+[data-settings-checkbox] {
+  color: var(--settings-checkbox-foreground);
+}
+[data-settings-checkbox] {
+  border-color: var(--settings-checkbox-border);
+}
+[data-settings-text-input] {
+  background-color: var(--settings-text-input-background);
+}
+[data-settings-text-input] {
+  color: var(--settings-text-input-foreground);
+}
+[data-settings-text-input] {
+  border-color: var(--settings-text-input-border);
+}
+[data-settings-number-input] {
+  background-color: var(--settings-number-input-background);
+}
+[data-settings-number-input] {
+  color: var(--settings-number-input-foreground);
+}
+[data-settings-number-input] {
+  border-color: var(--settings-number-input-border);
+}
+[data-settings-row][data-focused="true"] {
+  background-color: var(--settings-focused-row-background);
+}
+[data-settings-row]:hover {
+  background-color: var(--settings-row-hover-background);
+}
+[data-settings-row][data-focused="true"] {
+  border-color: var(--settings-focused-row-border);
+}
+

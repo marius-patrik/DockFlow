@@ -863,6 +863,27 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `symbolIcon.typeParameterForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `symbolIcon.unitForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `symbolIcon.variableForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.headerForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.settingsHeaderHoverForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.modifiedItemIndicator` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.headerBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.sashBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.dropdownBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.dropdownForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.dropdownBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.dropdownListBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.checkboxBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.checkboxForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.checkboxBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.textInputBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.textInputForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.textInputBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.numberInputBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.numberInputForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.numberInputBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.focusedRowBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.rowHoverBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.focusedRowBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 

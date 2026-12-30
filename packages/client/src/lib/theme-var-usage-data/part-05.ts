@@ -501,4 +501,94 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--settings-checkbox-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-checkbox-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-checkbox-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-dropdown-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-dropdown-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-dropdown-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-dropdown-list-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-focused-row-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-focused-row-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-header-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-header-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-header-hover-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-modified-item-indicator': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-number-input-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-number-input-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
 };

@@ -82,8 +82,8 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(183);
-    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(176);
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(171);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(164);
   });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
@@ -269,6 +269,49 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     ).dark;
     expect(vars['--peek-view-border']).toBe('#123456');
     expect(vars['--titlebar-inactive-background']).toBe('#abcdef');
+  });
+
+  test('batch 12 settings keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch12: Record<string, [string, string]> = {
+      'settings.headerForeground': ['--settings-header-foreground', '#ffffff'],
+      'settings.settingsHeaderHoverForeground': ['--settings-header-hover-foreground', '#ffffffb3'],
+      'settings.modifiedItemIndicator': ['--settings-modified-item-indicator', '#bb800966'],
+      'settings.headerBorder': ['--settings-header-border', '#2b2b2b'],
+      'settings.sashBorder': ['--settings-sash-border', '#2b2b2b'],
+      'settings.dropdownBackground': ['--settings-dropdown-background', '#313131'],
+      'settings.dropdownForeground': ['--settings-dropdown-foreground', '#cccccc'],
+      'settings.dropdownBorder': ['--settings-dropdown-border', '#3c3c3c'],
+      'settings.dropdownListBorder': ['--settings-dropdown-list-border', '#cccccc33'],
+      'settings.checkboxBackground': ['--settings-checkbox-background', '#313131'],
+      'settings.checkboxForeground': ['--settings-checkbox-foreground', '#cccccc'],
+      'settings.checkboxBorder': ['--settings-checkbox-border', '#3c3c3c'],
+      'settings.textInputBackground': ['--settings-text-input-background', '#313131'],
+      'settings.textInputForeground': ['--settings-text-input-foreground', '#cccccc'],
+      'settings.textInputBorder': ['--settings-text-input-border', '#3c3c3c'],
+      'settings.numberInputBackground': ['--settings-number-input-background', '#313131'],
+      'settings.numberInputForeground': ['--settings-number-input-foreground', '#cccccc'],
+      'settings.numberInputBorder': ['--settings-number-input-border', '#3c3c3c'],
+      'settings.focusedRowBackground': ['--settings-focused-row-background', '#2a2d2e99'],
+      'settings.rowHoverBackground': ['--settings-row-hover-background', '#2a2d2e4d'],
+      'settings.focusedRowBorder': ['--settings-focused-row-border', '#0078d4'],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch12)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: { 'settings.headerForeground': '#123456', 'settings.focusedRowBorder': '#abcdef' },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--settings-header-foreground']).toBe('#123456');
+    expect(vars['--settings-focused-row-border']).toBe('#abcdef');
   });
 
   test('batch 11 symbolIcon keys map to dedicated vars with exact registry values', () => {

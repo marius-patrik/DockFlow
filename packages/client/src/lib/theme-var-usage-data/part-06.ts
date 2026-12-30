@@ -495,4 +495,40 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--settings-number-input-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-row-hover-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-sash-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-text-input-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-text-input-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--settings-text-input-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
 };

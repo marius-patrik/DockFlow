@@ -246,6 +246,27 @@
   --symbol-icon-type-parameter-foreground: var(--foreground);
   --symbol-icon-unit-foreground: var(--foreground);
   --symbol-icon-variable-foreground: #75beff;
+  --settings-header-foreground: #e7e7e7;
+  --settings-header-hover-foreground: color-mix(in srgb, var(--settings-header-foreground) 70%, transparent);
+  --settings-modified-item-indicator: #0c7d9d;
+  --settings-header-border: var(--border);
+  --settings-sash-border: var(--border);
+  --settings-dropdown-background: #3c3c3c;
+  --settings-dropdown-foreground: #f0f0f0;
+  --settings-dropdown-border: #3c3c3c;
+  --settings-dropdown-list-border: color-mix(in srgb, var(--editor-widget-foreground) 20%, transparent);
+  --settings-checkbox-background: #3c3c3c;
+  --settings-checkbox-foreground: #f0f0f0;
+  --settings-checkbox-border: #3c3c3c;
+  --settings-text-input-background: #3c3c3c;
+  --settings-text-input-foreground: var(--foreground);
+  --settings-text-input-border: transparent;
+  --settings-number-input-background: #3c3c3c;
+  --settings-number-input-foreground: var(--foreground);
+  --settings-number-input-border: transparent;
+  --settings-focused-row-background: color-mix(in srgb, var(--accent) 60%, transparent);
+  --settings-row-hover-background: color-mix(in srgb, var(--accent) 30%, transparent);
+  --settings-focused-row-border: var(--ring);
   --titlebar-height: 2.5rem;
   --statusbar-height: 2rem;
   --sidebar-width-icon: 3rem;
@@ -1044,6 +1065,16 @@
   --symbol-icon-interface-foreground: #007acc;
   --symbol-icon-method-foreground: #652d90;
   --symbol-icon-variable-foreground: #007acc;
+  --settings-header-foreground: #444444;
+  --settings-modified-item-indicator: #66afe0;
+  --settings-dropdown-background: #ffffff;
+  --settings-dropdown-foreground: var(--foreground);
+  --settings-dropdown-border: #cecece;
+  --settings-checkbox-background: #ffffff;
+  --settings-checkbox-foreground: var(--foreground);
+  --settings-checkbox-border: #cecece;
+  --settings-text-input-background: #ffffff;
+  --settings-number-input-background: #ffffff;
   /* Highlight */
   --highlight-fill: color-mix(in oklch, var(--highlight-color) 20%, transparent);
   /* Charts */
