@@ -159,4 +159,25 @@ describe('DeclarativeShell renderer (PLAN 27 slice 3)', () => {
     expect(html).toContain('data-layout-panel-element="terminal"');
     expect(html).toContain('MAIN');
   });
+
+  test('overlay wrappers never shield the shell; overlay elements stay clickable', () => {
+    const document = parseLayoutDocument({
+      kind: 'layout',
+      version: 1,
+      root: {
+        container: 'overlay',
+        id: 'overlay-layer',
+        children: [
+          { element: 'notifications', id: 'notifications' },
+          { element: 'clock', id: 'clock' },
+        ],
+      },
+    });
+    const html = render(document);
+    // Marker wrappers are full-size and empty: pointer-events-none, or
+    // the topmost one intercepts every click meant for the shell.
+    expect(html).not.toContain('relative min-h-0 min-w-0 pointer-events-auto');
+    expect(html).toContain('pointer-events-auto relative flex min-w-0 items-center');
+    expect(html).toContain('EL:clock');
+  });
 });
