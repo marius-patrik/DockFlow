@@ -34,10 +34,11 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
+  inspectSocialPreviewCandidate,
   MARKETPLACE_CATEGORIES,
   parseImportSource,
   type SocialPreviewValidation,
-  sniffSocialPreviewFormat,
+  socialPreviewDownloadExtension,
   TRENDING_WINDOWS,
   type TrendingWindow,
   topicSearchQuery,
@@ -561,12 +562,15 @@ export function SocialPreviewSection({ fullName }: { fullName: string }) {
   } | null>(null);
   const checkFile = async (file: File) => {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    let width: number | undefined;
-    let height: number | undefined;
+    // Format + dimensions come from the file header itself, and a bitmap
+    // decode must also succeed: a header-only/truncated file that cannot
+    // decode stays dimension-less so validation refuses it.
+    const inspected = inspectSocialPreviewCandidate(bytes);
+    let { width, height } = inspected;
     try {
       const bitmap = await createImageBitmap(file);
-      width = bitmap.width;
-      height = bitmap.height;
+      width ??= bitmap.width;
+      height ??= bitmap.height;
       bitmap.close();
     } catch (error) {
       ignoreCaughtError(
@@ -579,12 +583,7 @@ export function SocialPreviewSection({ fullName }: { fullName: string }) {
     }
     setCandidate({
       name: file.name,
-      validation: validateSocialPreviewImage({
-        format: sniffSocialPreviewFormat(bytes),
-        byteLength: bytes.length,
-        width,
-        height,
-      }),
+      validation: validateSocialPreviewImage({ ...inspected, width, height }),
     });
   };
   return (
@@ -606,7 +605,9 @@ export function SocialPreviewSection({ fullName }: { fullName: string }) {
             onClick={() => {
               const link = document.createElement('a');
               link.href = `data:${preview.data?.image?.contentType};base64,${preview.data?.image?.dataBase64}`;
-              link.download = `${repo}-social-preview.png`;
+              link.download = `${repo}-social-preview.${socialPreviewDownloadExtension(
+                preview.data?.image?.contentType ?? 'image/png',
+              )}`;
               link.click();
             }}
           >

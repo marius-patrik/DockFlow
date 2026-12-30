@@ -14,6 +14,8 @@ import {
   parseImportSource,
   pinnedItemsProfileUrl,
   planPinnedItemsChange,
+  sniffSocialPreviewFormat,
+  socialPreviewContentType,
   socialPreviewUploadPlan,
   socialPreviewUrl,
   trendingQuery,
@@ -502,13 +504,18 @@ export const githubDiscoveryProcedures = {
     const url = canonicalUrl ?? socialPreviewUrl(input.owner, input.repo);
     let image: { contentType: string; dataBase64: string } | null = null;
     try {
-      const response = await fetchUpstream(url, { maxBytes: 2 * 1024 * 1024 });
-      if (response.status >= 200 && response.status < 300) {
-        image = {
-          contentType:
-            response.headers.find(([name]) => name === 'content-type')?.[1] ?? 'image/png',
-          dataBase64: Buffer.from(response.body).toString('base64'),
-        };
+      const response = await fetch(url, { redirect: 'follow' });
+      const declaredLength = Number(response.headers.get('content-length'));
+      if (response.ok && !(declaredLength > 2 * 1024 * 1024)) {
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        // Never trust the response MIME type: only a sniffed PNG/JPEG/GIF
+        // is served back, labelled with its canonical content type.
+        const format = sniffSocialPreviewFormat(bytes);
+        if (format && bytes.length <= 2 * 1024 * 1024)
+          image = {
+            contentType: socialPreviewContentType(format),
+            dataBase64: Buffer.from(bytes).toString('base64'),
+          };
       }
     } catch (error) {
       ignoreCaughtError(

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   assemblePinnedItemsState,
+  inspectSocialPreviewCandidate,
   isPrivateHostname,
   marketplaceQuery,
   nextPinnableCursor,
@@ -10,6 +11,9 @@ import {
   pinnedItemsProfileUrl,
   planPinnedItemsChange,
   sniffSocialPreviewFormat,
+  socialPreviewContentType,
+  socialPreviewDimensions,
+  socialPreviewDownloadExtension,
   socialPreviewSettingsUrl,
   socialPreviewUploadPlan,
   socialPreviewUrl,
@@ -59,6 +63,61 @@ describe('github discovery', () => {
     expect(sniffSocialPreviewFormat(new TextEncoder().encode('GIF87a....'))).toBe('gif');
     expect(sniffSocialPreviewFormat(new TextEncoder().encode('RIFF....WEBP'))).toBeNull();
     expect(sniffSocialPreviewFormat(new Uint8Array([]))).toBeNull();
+  });
+
+  test('social preview dimensions parsed from PNG/GIF/JPEG headers', () => {
+    const png = new Uint8Array(24);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+    png.set(new TextEncoder().encode('IHDR'), 12);
+    new DataView(png.buffer).setUint32(16, 1280);
+    new DataView(png.buffer).setUint32(20, 640);
+    expect(socialPreviewDimensions(png)).toEqual({ width: 1280, height: 640 });
+    expect(validateSocialPreviewImage(inspectSocialPreviewCandidate(png)).ok).toBe(true);
+
+    const gif = new Uint8Array(10);
+    gif.set(new TextEncoder().encode('GIF89a'));
+    new DataView(gif.buffer).setUint16(6, 640, true);
+    new DataView(gif.buffer).setUint16(8, 320, true);
+    expect(socialPreviewDimensions(gif)).toEqual({ width: 640, height: 320 });
+
+    // APP0 segment, then DHT (not a frame), then progressive SOF2.
+    const jpeg = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xc4, 0x00, 0x04, 0x00, 0x00, 0xff,
+      0xc2, 0x00, 0x0b, 0x08, 0x02, 0x80, 0x05, 0x00, 0x01, 0x01, 0x11, 0x00,
+    ]);
+    expect(socialPreviewDimensions(jpeg)).toEqual({ width: 1280, height: 640 });
+    expect(inspectSocialPreviewCandidate(jpeg).format).toBe('jpeg');
+  });
+
+  test('social preview validation fails closed on unreadable dimensions', () => {
+    const truncatedPng = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    expect(socialPreviewDimensions(truncatedPng)).toBeNull();
+    const verdict = validateSocialPreviewImage(inspectSocialPreviewCandidate(truncatedPng));
+    expect(verdict.ok).toBe(false);
+    expect(verdict.errors.some((error) => error.includes('dimensions could not be read'))).toBe(
+      true,
+    );
+    // Start-of-scan before any start-of-frame: no dimensions to trust.
+    expect(
+      socialPreviewDimensions(new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0x00, 0x08])),
+    ).toBeNull();
+    expect(socialPreviewDimensions(new Uint8Array([0xff, 0xd8, 0xff, 0xff, 0xff]))).toBeNull();
+    for (const candidate of [
+      { format: 'png' as const, byteLength: 1000 },
+      { format: 'png' as const, byteLength: 1000, width: Number.NaN, height: 640 },
+      { format: 'png' as const, byteLength: 1000, width: 1280.5, height: 640 },
+      { format: 'png' as const, byteLength: 1000.5, width: 1280, height: 640 },
+    ])
+      expect(validateSocialPreviewImage(candidate).ok).toBe(false);
+  });
+
+  test('social preview content type and download extension are canonical', () => {
+    expect(socialPreviewContentType('png')).toBe('image/png');
+    expect(socialPreviewContentType('jpeg')).toBe('image/jpeg');
+    expect(socialPreviewContentType('gif')).toBe('image/gif');
+    expect(socialPreviewDownloadExtension('image/jpeg')).toBe('jpg');
+    expect(socialPreviewDownloadExtension('image/gif')).toBe('gif');
+    expect(socialPreviewDownloadExtension('text/html')).toBe('png');
   });
 
   test('social preview validation accepts a documented-good image', () => {
