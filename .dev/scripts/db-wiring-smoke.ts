@@ -3982,16 +3982,16 @@ try {
   );
   check(
     'dockflow_legacy_node_id matches legacyNodeId',
-    (twinRows.rows[0] as { id: string }).id === legacyNodeId(userId: creatorId, 'diagram', 42),
+    (twinRows.rows[0] as { id: string }).id === legacyNodeId(creatorId, 'diagram', 42),
   );
   await db.insert(user).values({
-    id: userId: creatorId,
+    id: creatorId,
     name: 'DB Creator',
     email: `${creatorId}@test.invalid`,
     emailVerified: true,
   });
   const creatorCtx = {
-    session: { user: { id: userId: creatorId, email: 'creator@example.com' } },
+    session: { user: { id: creatorId, email: 'creator@example.com' } },
     headers: new Headers(),
   } as never;
   const walkCreator = async (
@@ -4031,7 +4031,7 @@ try {
     updatedAt: new Date(keysetBase + 10 * 3_600_000),
   });
   await trashNodeIdentity(db, {
-    ownerId: userId: creatorId,
+    ownerId: creatorId,
     kind: 'diagram',
     sourceId: seededDiagrams[2]?.id,
     name: seededDiagrams[2]?.name,
@@ -4130,7 +4130,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: userId: creatorId,
+    ownerId: creatorId,
     kind: 'cad',
     sourceId: seededCad[6]?.id,
     name: seededCad[6]?.name,
@@ -4155,7 +4155,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: userId: creatorId,
+    ownerId: creatorId,
     kind: 'document',
     sourceId: seededDocs[1]?.id,
     name: seededDocs[1]?.title,
@@ -4183,7 +4183,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: userId: creatorId,
+    ownerId: creatorId,
     kind: 'sheet',
     sourceId: seededSheets[0]?.id,
     name: seededSheets[0]?.name,
@@ -4208,7 +4208,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: userId: creatorId,
+    ownerId: creatorId,
     kind: 'vector',
     sourceId: seededVectors[1]?.id,
     name: seededVectors[1]?.name,
@@ -4233,7 +4233,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: userId: creatorId,
+    ownerId: creatorId,
     kind: 'blender',
     sourceId: seededScenes[2]?.id,
     name: seededScenes[2]?.name,
@@ -4649,10 +4649,30 @@ try {
   const trashRows = await db
     .insert(conversations)
     .values([
-      { userId: creatorId, title: 'trash-2h', kind: 'chat', deletedAt: new Date(Date.now() - 2 * hour) },
-      { userId: creatorId, title: 'trash-1h-a', kind: 'chat', deletedAt: new Date(Date.now() - hour) },
-      { userId: creatorId, title: 'trash-1h-b', kind: 'chat', deletedAt: new Date(Date.now() - hour) },
-      { userId: creatorId, title: 'trash-4h', kind: 'chat', deletedAt: new Date(Date.now() - 4 * hour) },
+      {
+        userId: creatorId,
+        title: 'trash-2h',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - 2 * hour),
+      },
+      {
+        userId: creatorId,
+        title: 'trash-1h-a',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - hour),
+      },
+      {
+        userId: creatorId,
+        title: 'trash-1h-b',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - hour),
+      },
+      {
+        userId: creatorId,
+        title: 'trash-4h',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - 4 * hour),
+      },
       {
         userId: creatorId,
         title: 'trash-expired',
