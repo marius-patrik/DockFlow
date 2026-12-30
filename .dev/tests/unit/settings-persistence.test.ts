@@ -5,7 +5,9 @@ import { SETTING_KEY_ALIASES } from '@/lib/setting-key-aliases';
 import {
   clearSettingsServerUpdatedAt,
   noteSettingsServerUpdatedAt,
+  noteSettingsServerVersion,
   settingsServerUpdatedAt,
+  settingsServerVersion,
 } from '@/lib/settings-save-queue';
 import { isCalendarDate, validateSettings } from '@/lib/settings-validation';
 import schemaYaml from '../../../settings.yaml';
@@ -58,10 +60,25 @@ describe('settingsServerUpdatedAt precondition', () => {
     expect(settingsServerUpdatedAt()).toBe('2026-12-28T00:00:00.000Z');
   });
 
+  test('record version only moves forward; unknown values never rewind it', () => {
+    expect(settingsServerVersion()).toBeUndefined();
+    noteSettingsServerVersion(null);
+    noteSettingsServerVersion(undefined);
+    expect(settingsServerVersion()).toBeUndefined();
+    noteSettingsServerVersion(4);
+    noteSettingsServerVersion(2);
+    noteSettingsServerVersion(null);
+    expect(settingsServerVersion()).toBe(4);
+    noteSettingsServerVersion(5);
+    expect(settingsServerVersion()).toBe(5);
+  });
+
   test('clear resets the precondition for an account/server switch', () => {
     noteSettingsServerUpdatedAt('2026-12-28T00:00:00.000Z');
+    noteSettingsServerVersion(9);
     clearSettingsServerUpdatedAt();
     expect(settingsServerUpdatedAt()).toBeNull();
+    expect(settingsServerVersion()).toBeUndefined();
     noteSettingsServerUpdatedAt('2026-01-01T00:00:00.000Z');
     expect(settingsServerUpdatedAt()).toBe('2026-01-01T00:00:00.000Z');
   });

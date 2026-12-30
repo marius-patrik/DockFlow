@@ -33,6 +33,7 @@ import {
   fileVersions,
   idempotencyKeys,
   jobs,
+  layouts,
   mcpTokens,
   mediaDerivatives,
   musicPlaylistItems,
@@ -42,10 +43,12 @@ import {
   outboxEvents,
   searchChunks,
   sheetWorkbooks,
+  userSettings,
   workspaceMembers,
   workspaces,
 } from '../../packages/client/src/db/schema';
 import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
+import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
@@ -57,6 +60,7 @@ import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcil
 import { appendDocUpdate } from '../../packages/server/src/doc-log';
 import {
   compactDocNode,
+  docSnapshotStatus,
   loadDocSnapshotTail,
   resolveDocSnapshotPolicy,
 } from '../../packages/server/src/doc-snapshot';
@@ -80,6 +84,10 @@ import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
 import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
 import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
+import { listNodeVersions } from '../../packages/server/src/version-history/list-node-versions';
+import { pruneNodeVersions } from '../../packages/server/src/version-history/prune-node-versions';
+import { restoreDocVersion } from '../../packages/server/src/version-history/restore-doc-version';
+import { restoreFileVersion } from '../../packages/server/src/version-history/restore-file-version';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -776,6 +784,81 @@ try {
     freshAccepted = false;
   }
   check('fresh and omitted write bases are accepted', freshAccepted);
+
+  // --- Record version (§10): settings/layouts version counter -------
+  // Insert starts at 1, each save increments atomically, a stale
+  // baseVersion gates the upsert itself (setWhere) so the newer row
+  // survives, and the positive CHECK refuses version 0.
+  const [settingsV1] = await db
+    .insert(userSettings)
+    .values({ userId, data: { 'smoke.version': 1 } })
+    .returning({ version: userSettings.version });
+  const [layoutV1] = await db
+    .insert(layouts)
+    .values({ userId, workspaceId: workspace.id, data: { smoke: 1 } })
+    .returning({ version: layouts.version });
+  check(
+    'settings/layouts rows start at version 1',
+    settingsV1?.version === 1 && layoutV1?.version === 1,
+    `settings=${settingsV1?.version} layouts=${layoutV1?.version}`,
+  );
+  const [settingsV2] = await db
+    .insert(userSettings)
+    .values({ userId, data: { 'smoke.version': 2 } })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { data: { 'smoke.version': 2 }, version: sql`${userSettings.version} + 1` },
+      setWhere: eq(userSettings.version, 1),
+    })
+    .returning({ version: userSettings.version });
+  const staleSave = await db
+    .insert(userSettings)
+    .values({ userId, data: { 'smoke.version': 99 } })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { data: { 'smoke.version': 99 }, version: sql`${userSettings.version} + 1` },
+      setWhere: eq(userSettings.version, 1),
+    })
+    .returning({ version: userSettings.version });
+  const [settingsAfterStale] = await db
+    .select({ data: userSettings.data, version: userSettings.version })
+    .from(userSettings)
+    .where(eq(userSettings.userId, userId));
+  let versionConflictCode = '';
+  try {
+    assertRecordVersionCurrent(1, settingsAfterStale?.version);
+  } catch (error) {
+    versionConflictCode = (error as { code?: string }).code ?? '';
+  }
+  check(
+    'save increments version; stale baseVersion upsert writes nothing and conflicts',
+    settingsV2?.version === 2 &&
+      staleSave.length === 0 &&
+      settingsAfterStale?.version === 2 &&
+      (settingsAfterStale.data as Record<string, unknown>)['smoke.version'] === 2 &&
+      versionConflictCode === 'CONFLICT',
+    `v2=${settingsV2?.version} staleRows=${staleSave.length} current=${settingsAfterStale?.version} code=${versionConflictCode}`,
+  );
+  const [layoutV2] = await db
+    .insert(layouts)
+    .values({ userId, workspaceId: workspace.id, data: { smoke: 2 } })
+    .onConflictDoUpdate({
+      target: layouts.userId,
+      set: { data: { smoke: 2 }, version: sql`${layouts.version} + 1` },
+      setWhere: eq(layouts.version, 1),
+    })
+    .returning({ version: layouts.version });
+  let zeroVersionRefused = false;
+  try {
+    await db.update(layouts).set({ version: 0 }).where(eq(layouts.userId, userId));
+  } catch {
+    zeroVersionRefused = true;
+  }
+  check(
+    'layout save increments version and version 0 is refused by CHECK',
+    layoutV2?.version === 2 && zeroVersionRefused,
+    `layoutV2=${layoutV2?.version} zeroRefused=${zeroVersionRefused}`,
+  );
 
   // --- Folder tree (database.md §1): recursive CTE + cycle guard -----
   const treeRootId = crypto.randomUUID();
@@ -2174,6 +2257,209 @@ try {
     .from(mcpTokens)
     .where(eq(mcpTokens.id, `tok-${suffix}`));
   check('deleting a workspace cascades its bound api tokens', boundTokensLeft.length === 0);
+
+  // --- CRDT compaction + version history (§22/§10) against live PG --
+  const vhNodeId = crypto.randomUUID();
+  await db.insert(nodes).values({
+    id: vhNodeId,
+    ownerId: userId,
+    workspaceId: workspace.id,
+    kind: 'document',
+    name: `VersionHistory-${suffix}`,
+  });
+  const vhPayload = (text: string) =>
+    JSON.stringify({ title: 'VH', mode: 'rich', content: null, sourceText: text });
+  const vhBase = Date.now() - 60 * 60 * 1000;
+  await db.transaction(async (tx) => {
+    await appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('alpha'),
+      now: new Date(vhBase),
+    });
+    await appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('beta'),
+      name: 'milestone',
+      now: new Date(vhBase + 1000),
+    });
+    await appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('gamma'),
+      now: new Date(vhBase + 31 * 60 * 1000),
+    });
+    await appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('delta'),
+      now: new Date(vhBase + 62 * 60 * 1000),
+    });
+  });
+  const vhList = await db.transaction((tx) =>
+    listNodeVersions(tx, { kind: 'doc', nodeId: vhNodeId, workspaceId: workspace.id, limit: 2 }),
+  );
+  check(
+    'doc version list is newest-first keyset with named milestone',
+    vhList.versions.length === 2 && vhList.versions[0]?.versionNo === 4 && vhList.nextCursor === 3,
+  );
+  const vhPage2 = await db.transaction((tx) =>
+    listNodeVersions(tx, {
+      kind: 'doc',
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      limit: 2,
+      beforeVersionNo: vhList.nextCursor ?? undefined,
+    }),
+  );
+  check(
+    'doc version keyset second page reaches the named version',
+    vhPage2.versions.map((v) => v.versionNo).join(',') === '2,1' &&
+      vhPage2.versions[0]?.name === 'milestone' &&
+      vhPage2.nextCursor === null,
+  );
+  const vhCompact = await db.transaction((tx) =>
+    compactDocNode(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      policy: { updateThreshold: 2, byteThreshold: 1_048_576, pruneUpdates: false },
+    }),
+  );
+  const vhLoad = await db.transaction((tx) =>
+    loadDocSnapshotTail(tx, { nodeId: vhNodeId, tailLimit: 10 }),
+  );
+  const vhStatus = await db.transaction((tx) => docSnapshotStatus(tx, vhNodeId));
+  check(
+    'CRDT compaction snapshots state + plaintext, tail loads after it',
+    vhCompact.compacted &&
+      vhLoad.snapshot?.plaintext === 'delta' &&
+      vhLoad.tail.length === 0 &&
+      vhStatus.snapshots === 1 &&
+      vhStatus.updatesSinceSnapshot === 0,
+  );
+  await db.transaction(async (tx) => {
+    await appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('epsilon'),
+      now: new Date(vhBase + 63 * 60 * 1000),
+    });
+  });
+  const vhRestore = await db.transaction((tx) =>
+    restoreDocVersion(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      versionNo: 2,
+    }),
+  );
+  check(
+    'doc restore records a new named version with the old payload',
+    vhRestore.versionNo === 5 && vhRestore.payload === vhPayload('beta'),
+  );
+  const vhPruneCompact = await db.transaction((tx) =>
+    compactDocNode(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      policy: { updateThreshold: 1, byteThreshold: 1_048_576, pruneUpdates: true },
+      force: true,
+    }),
+  );
+  const vhLoadAfterPrune = await db.transaction((tx) =>
+    loadDocSnapshotTail(tx, { nodeId: vhNodeId, tailLimit: 10 }),
+  );
+  check(
+    'opt-in compaction prune removes covered updates, snapshot stays loadable',
+    vhPruneCompact.compacted &&
+      vhPruneCompact.prunedUpdates >= 5 &&
+      vhLoadAfterPrune.snapshot?.plaintext === 'beta' &&
+      vhLoadAfterPrune.tail.length === 0,
+  );
+  const vhPrune = await db.transaction((tx) =>
+    pruneNodeVersions(tx, {
+      kind: 'doc',
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      keepLatestUnnamed: 1,
+    }),
+  );
+  const vhAfterPrune = await db.transaction((tx) =>
+    listNodeVersions(tx, { kind: 'doc', nodeId: vhNodeId, workspaceId: workspace.id, limit: 50 }),
+  );
+  const vhPruneAgain = await db.transaction((tx) =>
+    pruneNodeVersions(tx, {
+      kind: 'doc',
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      keepLatestUnnamed: 1,
+    }),
+  );
+  check(
+    'doc prune keeps named + newest unnamed, credits bytes, idempotent',
+    vhPrune.prunedVersionNos.length > 0 &&
+      vhPrune.creditedBytes > 0 &&
+      vhAfterPrune.versions.some((v) => v.name === 'milestone') &&
+      vhAfterPrune.versions.some((v) => v.name === 'Restored v2') &&
+      vhPruneAgain.prunedVersionNos.length === 0,
+  );
+  const vhFile = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    name: `vh-${suffix}.txt`,
+    bytes: new TextEncoder().encode(`vh one ${suffix}`),
+    versionName: 'first',
+  });
+  createdShas.push(vhFile.sha256);
+  const vhFile2 = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    nodeId: vhFile.nodeId,
+    bytes: new TextEncoder().encode(`vh two ${suffix}`),
+  });
+  createdShas.push(vhFile2.sha256);
+  const vhFileRestore = await db.transaction((tx) =>
+    restoreFileVersion(tx, {
+      nodeId: vhFile.nodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      versionNo: 1,
+    }),
+  );
+  const vhFileList = await db.transaction((tx) =>
+    listNodeVersions(tx, {
+      kind: 'file',
+      nodeId: vhFile.nodeId,
+      workspaceId: workspace.id,
+      limit: 50,
+    }),
+  );
+  check(
+    'file restore is a new named version pointing at the restored blob',
+    vhFileRestore.versionNo === 3 &&
+      vhFileRestore.blobSha === vhFile.sha256 &&
+      vhFileList.versions[0]?.name === 'Restored v1' &&
+      vhFileList.versions.at(-1)?.name === 'first',
+  );
+  const brinRows = await db.execute(sql`
+    select indexname, indexdef from pg_indexes
+    where indexname in ('audit_events_created_brin_idx','outbox_events_created_brin_idx','doc_updates_created_brin_idx')`);
+  check(
+    'BRIN indexes exist on append-only time axes (§6)',
+    brinRows.rows.length === 3 &&
+      brinRows.rows.every((row) =>
+        String((row as { indexdef: string }).indexdef).includes('USING brin'),
+      ),
+  );
 
   // --- Observability snapshot (database.md §21) against live PG -----
   const snapshot = await collectDbObservability({
