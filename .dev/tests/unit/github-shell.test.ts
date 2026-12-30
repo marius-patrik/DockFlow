@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { GitHubRoute } from '../../../packages/client/src/lib/github-route';
+import type { GitHubRoute } from '../../../plugins/forge/functions/github-route';
 import {
   canMoveRouteHistory,
   extractGitHubRouteFromText,
@@ -12,7 +12,7 @@ import {
   renderGitHubThreadContext,
   routeLabel,
   routeRepo,
-} from '../../../packages/client/src/lib/github-shell';
+} from '../../../plugins/forge/functions/github-shell';
 
 const home: GitHubRoute = { kind: 'home' };
 const repo: GitHubRoute = { kind: 'repo', repo: 'a/b', tab: 'issues' };

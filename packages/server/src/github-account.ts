@@ -4,6 +4,11 @@ import {
   parseSshPublicKey,
 } from '@dockflow/client/lib/github-account';
 import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
+} from '@dockflow/plugin-forge/functions/github-account';
+import {
+  githubSecurityLogUrl,
+  githubSessionsUrl,
+} from '@dockflow/plugin-forge/functions/github-enterprise';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from './github';
 import { protectedProcedure } from './procedure';

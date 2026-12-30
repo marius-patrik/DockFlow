@@ -7,7 +7,7 @@ import {
   parseMarkdownTemplate,
   parseTemplateConfig,
   renderIssueFormBody,
-} from '../../../packages/client/src/lib/github-thread-discovery';
+} from '../../../plugins/forge/functions/github-thread-discovery';
 
 describe('thread search query', () => {
   test('issue filters compile to search syntax, spaces quoted', () => {

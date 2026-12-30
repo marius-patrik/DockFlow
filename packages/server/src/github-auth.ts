@@ -3,6 +3,9 @@ import { createHash } from 'node:crypto';
 import { access, chmod, constants, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { githubConnections } from '@dockflow/client/db/github-auth-schema';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   GITHUB_DOTCOM,
   githubApiBaseUrl,
@@ -16,6 +19,8 @@ import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { resolveGithubStoredHostname } from '@dockflow/client/lib/resolve-github-stored-hostname';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-forge/functions/github-enterprise';
+import { normalizeGithubPat } from '@dockflow/plugin-forge/functions/github-pat/normalize-github-pat';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { decryptPassword, encryptPassword } from './db-drivers';

@@ -1,5 +1,5 @@
 import { PanelBottom, PanelLeft, PanelRight, PanelTop } from 'lucide-react';
-import { type ComponentType, useEffect, useState } from 'react';
+import { type ComponentType, lazy, Suspense, useEffect, useState } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
@@ -17,7 +17,6 @@ import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
-import { RepoSelector } from '@/components/RepoSelector';
 import { ShellSettingsButton } from '@/components/SettingsButton';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SyncStatusElement } from '@/components/SyncStatusElement';
@@ -54,6 +53,14 @@ import {
   ToolbarActionsElement,
   WindowTitleElement,
 } from './part-01';
+
+// Repo selector loads with the forge plugin (host registration first),
+// keeping the Repository tree out of the shell's initial bundle.
+const RepoSelector = lazy(() =>
+  import('@/store/register-forge-host')
+    .then(() => import('@dockflow/plugin-forge/components/RepoSelector'))
+    .then((m) => ({ default: m.RepoSelector })),
+);
 
 /** Standalone entry point into shell layout edit mode, placeable anywhere. */
 export function EditLayoutButtonElement({ region }: ShellElementProps) {
@@ -346,7 +353,11 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   menubar: () => <MenubarElement />,
   'host-switcher': () => <HostSwitcher />,
   'remote-server-switcher': () => <RemoteServerSwitcher />,
-  'repo-selector': ({ region }) => <RepoSelector region={region} />,
+  'repo-selector': ({ region }) => (
+    <Suspense fallback={null}>
+      <RepoSelector region={region} />
+    </Suspense>
+  ),
   'location-switcher': () => <LocationSwitcher />,
   omnibar: ({ region }) => <ShellOmnibar region={region} />,
   'command-centre': () => <CommandCentre />,

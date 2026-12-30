@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { githubCloneUrl } from '@dockflow/client/lib/github-enterprise';
+import { githubCloneUrl } from '@dockflow/plugin-forge/functions/github-enterprise';
 import { TRPCError } from '@trpc/server';
 import { CLONES_DIR, resolveRepoRoot, writeActiveRepo } from '../active-repo';
 import { activeHost } from '../hosts/active-host';

@@ -1,3 +1,4 @@
+import { monacoLanguageForPath } from '@dockflow/plugin-forge/functions/github-code';
 import { cn } from 'cn';
 import { File, FileCode2, FileImage, FileJson2, FileText, Folder, FolderOpen } from 'lucide-react';
 import { useEffect, useState } from 'react';

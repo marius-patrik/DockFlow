@@ -15,7 +15,8 @@
     "plugins/code",
     "plugins/terminal",
     "plugins/appearance",
-    "plugins/git"
+    "plugins/git",
+    "plugins/forge"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

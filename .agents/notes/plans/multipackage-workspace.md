@@ -138,7 +138,26 @@ mutationOptions, router shapes asserted at registration),
 navigation, context bus, Monaco theme/options, forge remote
 parsing and the shell-owned empty-state/inline-AI/file-icon
 components reach the panel through a typed git-host registry the
-client registers before the panel loads. Issue #319.
+client registers before the panel loads; forge tranche
+(2026-12-30) moved the Repository panel, GitHub browser/connect
+dialog, repo selector/icon, the github component tree and the
+github functions (route/shell/remote/search/security/triage/pat
+plus the panel-ux github helpers and connect step id) into
+`plugins/forge` (`@dockflow/plugin-forge`) importing
+`@dockflow/lib/...` directly, with the shell closure (multi-step
+progress/summary + flow helpers, relative time, panel-state
+badges, ui avatar/command/input-group/tabs, date-time file-size/
+relative, number-format count, panel-ux triage/filter helpers,
+prompt queue, file-name smart default) moved into `packages/lib`
+behind shims; session, the typed integrations/githubAuth/repos
+tRPC API (330 procedures, queryOptions/mutationOptions/pathFilter,
+every router shape asserted at registration), navigation, context
+bus, Monaco theme/options/clipboard, the active-repo store slice
+and the shell-owned empty-state/Markdown/brand-icon components
+reach the panel through a typed forge-host registry the client
+registers before the panel, sidebar, connect dialog or repo
+selector loads, and the server github procedures import the plugin
+functions. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

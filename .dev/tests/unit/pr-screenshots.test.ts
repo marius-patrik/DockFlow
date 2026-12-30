@@ -60,7 +60,7 @@ describe('PR screenshot surface planning', () => {
     const plan = planScreenshots([
       'packages/client/src/panels/FileExplorerPanel.tsx',
       'plugins/git/components/GitPanel.tsx',
-      'packages/client/src/panels/GitHubPanel.tsx',
+      'plugins/forge/components/GitHubPanel.tsx',
       'plugins/diagram/components/FlowPanel.tsx',
       'packages/client/src/panels/DatabasePanel.tsx',
       'packages/client/src/panels/ChatPanel.tsx',

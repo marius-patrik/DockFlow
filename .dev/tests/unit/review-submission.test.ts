@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { validateReviewSubmission } from '../../../packages/client/src/components/github/thread-detail/validate-review-submission';
+import { validateReviewSubmission } from '../../../plugins/forge/components/github/thread-detail/validate-review-submission';
 
 const base = { fieldId: 'review-summary', label: 'Review summary', message: 'required-msg' };
 

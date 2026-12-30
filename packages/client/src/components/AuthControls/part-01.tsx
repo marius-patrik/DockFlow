@@ -8,7 +8,9 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 // GitHub connect dialog loads on first open (perf budget).
 export const GitHubConnectDialog = lazy(() =>
-  import('@/components/GitHubConnectDialog').then((m) => ({ default: m.GitHubConnectDialog })),
+  import('@/store/register-forge-host')
+    .then(() => import('@dockflow/plugin-forge/components/GitHubConnectDialog'))
+    .then((m) => ({ default: m.GitHubConnectDialog })),
 );
 export const TwoFactorDialog = lazy(() =>
   import('@/components/TwoFactorDialog').then((m) => ({ default: m.TwoFactorDialog })),

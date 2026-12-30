@@ -65,6 +65,7 @@
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
+        "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
@@ -117,7 +118,6 @@
         "cbor-x": "^1.6.12",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
-        "cmdk": "^1.1.1",
         "cn": "^0.5.2",
         "date-fns": "^4.4.0",
         "dockview": "^8.11.1",
@@ -165,6 +165,7 @@
         "@base-ui/react": "^1.10.0",
         "@standard-schema/spec": "1.1.0",
         "class-variance-authority": "^0.7.1",
+        "cmdk": "^1.1.1",
         "cn": "^0.5.2",
         "cordis": "4.0.0-rc.16",
         "i18next": "^27.2.17",
@@ -189,6 +190,7 @@
         "@dockflow/lib": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
+        "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
@@ -276,6 +278,22 @@
     },
     "plugins/image": {
       "name": "@dockflow/plugin-image",
+    "plugins/forge": {
+      "name": "@dockflow/plugin-forge",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "@monaco-editor/react": "^4.7.0",
+        "@tanstack/react-query": "^5.108.10",
+        "cn": "^0.5.2",
+        "lucide-react": "^1.96.0",
+        "monaco-editor": "^0.58.0",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
+      },
+    },
+    "plugins/git": {
+      "name": "@dockflow/plugin-git",
       "version": "0.1.6241",
       "dependencies": {
         "@dockflow/lib": "workspace:*",
@@ -513,6 +531,8 @@
     "@dockflow/plugin-document": ["@dockflow/plugin-document@workspace:plugins/document"],
 
     "@dockflow/plugin-image": ["@dockflow/plugin-image@workspace:plugins/image"],
+    "@dockflow/plugin-forge": ["@dockflow/plugin-forge@workspace:plugins/forge"],
+
     "@dockflow/plugin-git": ["@dockflow/plugin-git@workspace:plugins/git"],
 
     "@dockflow/plugin-layout": ["@dockflow/plugin-layout@workspace:plugins/layout"],

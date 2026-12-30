@@ -1,11 +1,11 @@
-import { NOT_MINIMIZED } from '@dockflow/client/lib/github-comment-minimize';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { NOT_MINIMIZED } from '@dockflow/plugin-forge/functions/github-comment-minimize';
 import {
   fetchReviewThreadState,
   normalizeReviewCommentReactions,
   parseSuggestion,
-} from '@dockflow/client/lib/github-review-threads';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-forge/functions/github-review-threads';
 import { z } from 'zod';
 import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';

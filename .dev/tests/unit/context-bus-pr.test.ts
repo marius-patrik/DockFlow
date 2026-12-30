@@ -5,7 +5,7 @@ import {
   parseGithubRemote,
   pullRequestPrefill,
   summariseChecks,
-} from '../../../packages/client/src/lib/github-remote';
+} from '../../../plugins/forge/functions/github-remote';
 
 describe('parseGithubRemote', () => {
   test('https, ssh and scp forms', () => {

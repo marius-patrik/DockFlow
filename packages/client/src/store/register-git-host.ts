@@ -1,3 +1,7 @@
+import {
+  parseGithubRemote,
+  pullRequestPrefill,
+} from '@dockflow/plugin-forge/functions/github-remote';
 import type {
   GitApi,
   GitMutationProcedure,
@@ -11,7 +15,6 @@ import { useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { FileTypeIcon } from '@/lib/file-icons';
-import { parseGithubRemote, pullRequestPrefill } from '@/lib/github-remote';
 import { openPanel } from '@/lib/layout';
 import type { PanelId } from '@/lib/layout/panel-ids';
 import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';

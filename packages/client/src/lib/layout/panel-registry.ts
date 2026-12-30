@@ -98,7 +98,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   github: {
     id: 'github',
     titleKey: 'github',
-    loader: () => import('@/panels/GitHubPanel').then((m) => ({ default: m.GitHubPanel })),
+    loader: () =>
+      import('@/store/register-forge-host')
+        .then(() => import('@dockflow/plugin-forge/components/GitHubPanel'))
+        .then((module) => ({ default: module.GitHubPanel })),
     loadingLabel: 'Loading Repository…',
   },
   flow: {
@@ -472,7 +475,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   document: () => import('@/panels/DocumentPanel'),
   browser: () => import('@/panels/BrowserPanel'),
   keychain: () => import('@/panels/KeychainPanel'),
-  github: () => import('@/panels/GitHubPanel'),
+  github: () =>
+    import('@/store/register-forge-host').then(
+      () => import('@dockflow/plugin-forge/components/GitHubPanel'),
+    ),
   illustrator: () => import('@dockflow/plugin-vector/components/IllustratorPanel'),
   image: () => import('@dockflow/plugin-image/components/ImagePanel'),
   kicad: () => import('@/panels/KicadPanel'),

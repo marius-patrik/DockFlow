@@ -1,3 +1,4 @@
+import type { GitHubTab } from '@dockflow/plugin-forge/components/GitHubBrowser';
 import {
   type GitDiffSelection,
   requestGitDiff,
@@ -30,7 +31,6 @@ import {
   X,
 } from '@/components/AnimatedIcon';
 import { FileTree } from '@/components/FileTree';
-import type { GitHubTab } from '@/components/GitHubBrowser';
 import { PanelError } from '@/components/PanelStates';
 import { SearchView } from '@/components/SearchView';
 import { Tip } from '@/components/Tip';
@@ -74,7 +74,9 @@ import { useActiveFilePath, useAppStore } from '@/store/app-store';
 // Non-default sidebar views lazy-load on first selection (perf budget:
 // GitHubBrowser pulls the whole Repository component tree).
 const GitHubBrowser = lazy(() =>
-  import('@/components/GitHubBrowser').then((m) => ({ default: m.GitHubBrowser })),
+  import('@/store/register-forge-host')
+    .then(() => import('@dockflow/plugin-forge/components/GitHubBrowser'))
+    .then((m) => ({ default: m.GitHubBrowser })),
 );
 const SourceControl = lazy(() =>
   import('@/store/register-git-host')

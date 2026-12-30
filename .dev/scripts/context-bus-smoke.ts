@@ -1,15 +1,15 @@
 import { singleHunkPatch, splitFileDiff } from '../../packages/client/src/lib/diff-hunks';
 import {
-  issueBranchName,
-  parseGithubRemote,
-  pullRequestPrefill,
-} from '../../packages/client/src/lib/github-remote';
-import {
   capContextItems,
   isSensitiveContextItem,
   makeContextItem,
   renderContextItems,
 } from '../../packages/lib/src/context-bus-core';
+import {
+  issueBranchName,
+  parseGithubRemote,
+  pullRequestPrefill,
+} from '../../plugins/forge/functions/github-remote';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {

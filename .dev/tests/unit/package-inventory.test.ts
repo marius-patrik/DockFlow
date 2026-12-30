@@ -83,12 +83,13 @@ describe('package inventory over the real client tree', () => {
       'packages/lib',
       'packages/server',
       'resourcepacks/dockflow',
-      // appearance, diagram, git, layout, sheet and terminal are fully extracted:
+      // appearance, diagram, forge, git, layout, sheet and terminal are fully extracted:
       // no client file maps to them any more.
       ...PLUGIN_NAMES.filter(
         (name) =>
           name !== 'appearance' &&
           name !== 'diagram' &&
+          name !== 'forge' &&
           name !== 'git' &&
           name !== 'layout' &&
           name !== 'sheet' &&

@@ -89,7 +89,8 @@
     "simple-git": "^4.3.0",
     "vscode-languageserver-protocol": "^3.18.7",
     "zod": "^4.6.7",
-    "@dockflow/plugin-git": "workspace:*"
+    "@dockflow/plugin-git": "workspace:*",
+    "@dockflow/plugin-forge": "workspace:*"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6"

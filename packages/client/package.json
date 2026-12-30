@@ -110,7 +110,6 @@
     "cbor-x": "^1.6.12",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
     "dockview": "^8.11.1",
@@ -145,7 +144,8 @@
     "vgpu": "^0.3.1",
     "zod": "^4.6.7",
     "zustand": "^5.1.1",
-    "@dockflow/plugin-git": "workspace:*"
+    "@dockflow/plugin-git": "workspace:*",
+    "@dockflow/plugin-forge": "workspace:*"
   },
   "devDependencies": {
     "@dockflow/server": "workspace:*",

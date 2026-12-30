@@ -51,7 +51,7 @@ describe('reserved space (CLS, UX §10)', () => {
   });
 
   test('long tasks show honest progress, never a fabricated percent', () => {
-    expect(structure('packages/client/src/components/RepoSelector.tsx').jsxTags).toContain(
+    expect(structure('plugins/forge/components/RepoSelector.tsx').jsxTags).toContain(
       'LongWorkStatus',
     );
     for (const file of [

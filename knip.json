@@ -194,6 +194,15 @@
     "plugins/git": {
       "entry": ["components/GitPanel.tsx", "components/SourceControl.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/forge": {
+      "entry": [
+        "components/GitHubPanel.tsx",
+        "components/GitHubBrowser.tsx",
+        "components/GitHubConnectDialog.tsx",
+        "components/RepoSelector.tsx"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

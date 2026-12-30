@@ -71,7 +71,7 @@ describe('shared highlight/radius tokens', () => {
       '--popover-radius',
       '--radius',
     ]);
-    const tabs = 'packages/client/src/components/ui/tabs.tsx';
+    const tabs = 'packages/lib/src/components/ui/tabs.tsx';
     expect(tokensOf(tabs, /rounded-\((--[a-z-]+)\)/g)).toEqual([
       '--segmented-radius',
       '--segmented-trigger-radius',

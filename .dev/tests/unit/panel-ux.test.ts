@@ -5,7 +5,6 @@ import { terminalLinkRanges } from '@dockflow/plugin-terminal/functions/terminal
 import { appendDictation } from '../../../packages/client/src/lib/panel-ux/append-dictation';
 import { branchTitle } from '../../../packages/client/src/lib/panel-ux/branch-title';
 import { buildErDiagram } from '../../../packages/client/src/lib/panel-ux/build-er-diagram';
-import { classifyGitHubState } from '../../../packages/client/src/lib/panel-ux/classify-github-state';
 import { classifySqlRisk } from '../../../packages/client/src/lib/panel-ux/classify-sql-risk';
 import {
   conversationExportFilename,
@@ -25,8 +24,6 @@ import {
   ROW_COPY_FORMATS,
 } from '../../../packages/client/src/lib/panel-ux/format-row-copy';
 import { formatRowsExport } from '../../../packages/client/src/lib/panel-ux/format-rows-export';
-import { githubCreatePrefill } from '../../../packages/client/src/lib/panel-ux/github-create-prefill';
-import { githubQuotaNotice } from '../../../packages/client/src/lib/panel-ux/github-quota-notice';
 import { gridCellTarget } from '../../../packages/client/src/lib/panel-ux/grid-cell-target';
 import { groupConversations } from '../../../packages/client/src/lib/panel-ux/group-conversations';
 import { nextGridCell } from '../../../packages/client/src/lib/panel-ux/next-grid-cell';
@@ -58,6 +55,9 @@ import { upsertSavedQuery } from '../../../packages/client/src/lib/panel-ux/upse
 import { upsertSavedThreadFilter } from '../../../packages/client/src/lib/panel-ux/upsert-saved-thread-filter';
 import { wholeTableExportFileName } from '../../../packages/client/src/lib/panel-ux/whole-table-export-file-name';
 import { diagramSnapGuides } from '../../../plugins/diagram/functions/diagram-snap-guides';
+import { classifyGitHubState } from '../../../plugins/forge/functions/classify-github-state';
+import { githubCreatePrefill } from '../../../plugins/forge/functions/github-create-prefill';
+import { githubQuotaNotice } from '../../../plugins/forge/functions/github-quota-notice';
 
 describe('panel UX helpers (§20)', () => {
   test('triage keys move, clamp at ends, jump Home/End', () => {

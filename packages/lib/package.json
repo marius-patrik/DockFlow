@@ -478,6 +478,26 @@
     "./context-bus-core": {
       "types": "./src/context-bus-core.ts",
       "default": "./src/context-bus-core.ts"
+    },
+    "./components/panel-states/*": {
+      "types": "./src/components/panel-states/*.tsx",
+      "default": "./src/components/panel-states/*.tsx"
+    },
+    "./multi-step-flow/*": {
+      "types": "./src/multi-step-flow/*.ts",
+      "default": "./src/multi-step-flow/*.ts"
+    },
+    "./number-format/*": {
+      "types": "./src/number-format/*.ts",
+      "default": "./src/number-format/*.ts"
+    },
+    "./panel-ux/*": {
+      "types": "./src/panel-ux/*.ts",
+      "default": "./src/panel-ux/*.ts"
+    },
+    "./prompt/*": {
+      "types": "./src/prompt/*.ts",
+      "default": "./src/prompt/*.ts"
     }
   },
   "files": [
@@ -500,6 +520,7 @@
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.5",
     "react-resizable-panels": "^4.28.1",
-    "yaml": "2.9.1"
+    "yaml": "2.9.1",
+    "cmdk": "^1.1.1"
   }
 }

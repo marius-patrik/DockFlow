@@ -7,7 +7,7 @@ import {
   STARTER_WORKFLOWS,
   summariseWorkflowYaml,
   validateWorkflowYaml,
-} from '../../../packages/client/src/lib/github-actions';
+} from '../../../plugins/forge/functions/github-actions';
 
 describe('starter workflows', () => {
   test('every starter is a valid workflow file', () => {

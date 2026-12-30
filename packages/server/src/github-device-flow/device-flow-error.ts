@@ -1,4 +1,4 @@
-import { githubDeviceUrl } from '@dockflow/client/lib/github-enterprise';
+import { githubDeviceUrl } from '@dockflow/plugin-forge/functions/github-enterprise';
 
 /**
  * Last meaningful `gh` output line as the user-facing flow error,

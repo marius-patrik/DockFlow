@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { githubPatCreateUrl } from '../../../packages/client/src/lib/github-pat/github-pat-create-url';
-import { normalizeGithubPat } from '../../../packages/client/src/lib/github-pat/normalize-github-pat';
 import { aiProviderConfigRecord } from '../../../packages/client/src/lib/service-keys/ai-provider-config-record';
 import { buildAudioscrobblerParams } from '../../../packages/client/src/lib/service-keys/build-audioscrobbler-params';
 import { buildListenBrainzPayload } from '../../../packages/client/src/lib/service-keys/build-listenbrainz-payload';
@@ -22,6 +20,8 @@ import { isServiceKeyService } from '../../../packages/client/src/lib/service-ke
 import type { OpenSubtitlesFetch } from '../../../packages/server/src/opensubtitles/provider-request';
 import { testOpenSubtitlesConnection } from '../../../packages/server/src/opensubtitles/test-opensubtitles-connection';
 import { signAudioscrobblerParams } from '../../../packages/server/src/scrobble/sign-audioscrobbler-params';
+import { githubPatCreateUrl } from '../../../plugins/forge/functions/github-pat/github-pat-create-url';
+import { normalizeGithubPat } from '../../../plugins/forge/functions/github-pat/normalize-github-pat';
 
 describe('service key catalogue', () => {
   test('known services resolve, unknown names are refused', () => {

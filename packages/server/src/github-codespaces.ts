@@ -4,7 +4,7 @@ import {
   validateCopilotUsernames,
   validateCreateCodespace,
   validateIdleTimeout,
-} from '@dockflow/client/lib/github-codespaces-copilot';
+} from '@dockflow/plugin-forge/functions/github-codespaces-copilot';
 import { z } from 'zod';
 import { githubClient, runGithub } from './github';
 import { sealGitHubSecret } from './github-sealed-box';
