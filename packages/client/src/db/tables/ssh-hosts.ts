@@ -1,6 +1,16 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  integer,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
 
 /** SSH host registry (.agents/notes/plans/ssh-hosts.md). Key/agent auth only. */
@@ -8,6 +18,7 @@ export const sshHosts = pgTable(
   'ssh_hosts',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -27,6 +38,7 @@ export const sshHosts = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('ssh_hosts_uuid_id_idx').on(table.uuidId),
     index('ssh_hosts_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('ssh_hosts', table.workspaceId),
     index('ssh_hosts_user_idx').on(table.userId),

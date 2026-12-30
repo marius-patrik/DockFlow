@@ -11,6 +11,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
 import { musicPodcasts } from './music-podcasts';
 
@@ -20,6 +21,7 @@ export const musicPodcastEpisodes = pgTable(
   'music_podcast_episodes',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     podcastId: integer('podcast_id')
       .notNull()
       .references(() => musicPodcasts.id, { onDelete: 'cascade' }),
@@ -43,6 +45,7 @@ export const musicPodcastEpisodes = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('music_podcast_episodes_uuid_id_idx').on(table.uuidId),
     uniqueIndex('music_podcast_episodes_podcast_guid_unique').on(table.podcastId, table.guid),
     index('music_podcast_episodes_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('music_podcast_episodes', table.workspaceId),

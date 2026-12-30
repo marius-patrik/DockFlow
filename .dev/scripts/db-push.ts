@@ -117,9 +117,18 @@ if (import.meta.main) {
         '../../packages/server/src/db/workspace-backfill-sql'
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
+      // Serial-PK UUIDv7 expand convergence (issue #305): the push adds
+      // the uuid_id columns/indexes, but only migration 0036 backfills
+      // existing rows and installs the mint trigger — a push-only host
+      // must land the same state, or its pre-expand rows stay null and
+      // the contract phase can never verify zero nulls. Idempotent.
+      const { uuidv7ExpandConvergenceSql } = await import(
+        '../../packages/client/src/db/uuidv7-expand-sql'
+      );
       await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
       await pool.query(APPEND_ONLY_SQL);
+      await pool.query(uuidv7ExpandConvergenceSql());
       await pool.query(
         rlsEnforcementSql(
           configuredRoleNames(process.env),

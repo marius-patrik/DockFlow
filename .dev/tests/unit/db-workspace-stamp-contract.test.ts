@@ -404,6 +404,11 @@ describe('workspace_id registry classification (row 49)', () => {
     // the owner chose (mcp_tokens null = account-wide token), never a
     // tenant stamp — backfilling it would silently bind every token.
     for (const table of ['mcp_tokens']) classified.set(table, false);
+    // Writer-stamped tables: workspace_id is stamped explicitly by the
+    // writer plus a stamp trigger in the creating migration, so they
+    // deliberately stay out of the backfill registry SQL carried
+    // verbatim by applied migrations (db-export-schedules.ts).
+    for (const table of ['db_export_schedules']) classified.set(table, false);
 
     const seen = new Map<string, boolean>();
     for (const value of Object.values(schema)) {

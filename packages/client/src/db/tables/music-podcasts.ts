@@ -1,5 +1,6 @@
-import { index, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
 
 /** Podcast subscriptions per account (music slice 9): RSS/Atom feeds
@@ -8,6 +9,7 @@ export const musicPodcasts = pgTable(
   'music_podcasts',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -23,6 +25,7 @@ export const musicPodcasts = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('music_podcasts_uuid_id_idx').on(table.uuidId),
     index('music_podcasts_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('music_podcasts', table.workspaceId),
     index('music_podcasts_user_idx').on(table.userId),

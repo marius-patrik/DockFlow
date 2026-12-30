@@ -43,3 +43,111 @@ export function uuidv7ExpandSql(table: string, createdAtColumn = 'created_at'): 
     `CREATE UNIQUE INDEX IF NOT EXISTS "${table}_uuid_id_idx" ON "${table}" ("uuid_id");`,
   ].join('\n');
 }
+
+/**
+ * Every legacy serial-PK table (the db-audit ratchet,
+ * `.dev/scripts/db-audit.ts` LEGACY_SERIAL_TABLES — a unit test pins
+ * the two lists equal) with the timestamp column its backfill mints
+ * UUIDv7s from. `video_bookmarks` (0014), `chat_messages` (0022) and
+ * `diagrams` (0023) expanded first; migration 0036 expands the
+ * remaining 30 and re-runs the idempotent backfill + mint trigger
+ * over all 33, so a host that converged by `db:push` (column added,
+ * existing rows still null) fills its nulls too.
+ */
+export const UUIDV7_EXPAND_TABLES: readonly { table: string; timestampColumn: string }[] = [
+  'blender_scenes',
+  'browser_bookmarks',
+  'browser_downloads',
+  'browser_history',
+  'cad_designs',
+  'chat_messages',
+  'clipboard_items',
+  'conversations',
+  'db_connections',
+  'diagrams',
+  'document_states',
+  'illustrator_documents',
+  'music_acquisitions',
+  'music_blocks',
+  'music_follows',
+  'music_history',
+  'music_playlists',
+  'music_podcast_bookmarks',
+  'music_podcast_episodes',
+  'music_podcasts',
+  'music_reports',
+  'music_share_comments',
+  'music_share_likes',
+  'music_shares',
+  'music_stations',
+  'music_tracks',
+  'pdf_annotations',
+  'presentations',
+  'sheet_workbooks',
+  'ssh_hosts',
+  'video_bookmarks',
+  'video_library_items',
+  'video_playlists',
+].map((table) => ({
+  table,
+  // music_history has no created_at; played_at is its row time.
+  timestampColumn: table === 'music_history' ? 'played_at' : 'created_at',
+}));
+
+/**
+ * Full expand convergence for all 33 tables, as statements: the
+ * `dockflow_private.mint_uuid_id()` trigger function, then per table
+ * the expand SQL above plus a BEFORE INSERT trigger that mints
+ * `uuid_id` when the writer left it null. The trigger is the
+ * dual-write guarantee: app writes already mint via
+ * `uuidv7ExpandColumn()`, and raw/seed/previous-version inserts
+ * cannot produce a fresh null either, so the contract phase's
+ * zero-null check converges instead of chasing writers. An explicit
+ * `uuid_id` is preserved untouched. Idempotent throughout; run by
+ * migration 0036 and by `bun run db:push` after the schema push, so
+ * both convergence paths land the same state.
+ */
+export function uuidv7ExpandConvergenceStatements(): string[] {
+  const statements = [
+    'CREATE SCHEMA IF NOT EXISTS dockflow_private',
+    'GRANT USAGE ON SCHEMA dockflow_private TO PUBLIC',
+    [
+      'CREATE OR REPLACE FUNCTION dockflow_private.mint_uuid_id() RETURNS trigger',
+      'LANGUAGE plpgsql',
+      'SET search_path = public, pg_temp',
+      'AS $$',
+      'DECLARE',
+      '  hex text;',
+      'BEGIN',
+      '  IF NEW.uuid_id IS NOT NULL THEN',
+      '    RETURN NEW;',
+      '  END IF;',
+      "  hex := lpad(to_hex((extract(epoch from clock_timestamp()) * 1000)::bigint), 12, '0')",
+      "    || substr(replace(gen_random_uuid()::text, '-', ''), 13, 20);",
+      '  NEW.uuid_id := (',
+      "    substr(hex, 1, 8) || '-' || substr(hex, 9, 4) || '-7' || substr(hex, 14, 3)",
+      "    || '-' || substr('89ab', 1 + floor(random() * 4)::int, 1) || substr(hex, 18, 3)",
+      "    || '-' || substr(hex, 21, 12)",
+      '  )::uuid;',
+      '  RETURN NEW;',
+      'END;',
+      '$$',
+    ].join('\n'),
+  ];
+  for (const { table, timestampColumn } of UUIDV7_EXPAND_TABLES) {
+    statements.push(
+      ...uuidv7ExpandSql(table, timestampColumn)
+        .split(';\n')
+        .map((statement) => statement.replace(/;$/, '')),
+      `DROP TRIGGER IF EXISTS "${table}_mint_uuid_id" ON "${table}"`,
+      `CREATE TRIGGER "${table}_mint_uuid_id" BEFORE INSERT ON "${table}" ` +
+        'FOR EACH ROW EXECUTE FUNCTION dockflow_private.mint_uuid_id()',
+    );
+  }
+  return statements;
+}
+
+/** The convergence statements as one multi-statement SQL string. */
+export function uuidv7ExpandConvergenceSql(): string {
+  return `${uuidv7ExpandConvergenceStatements().join(';\n')};\n`;
+}
