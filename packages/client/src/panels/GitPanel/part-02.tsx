@@ -675,7 +675,7 @@ export function GitPanel() {
             stay with this wrapper. */}
         {/* min-h-0 so the column cannot exceed the panel height and
             clip SourceControl's last row at the bottom edge. */}
-        <div className="flex min-h-0 w-72 shrink-0 flex-col border-r border-border">
+        <div className="flex min-h-0 w-72 shrink-0 flex-col border-e border-border">
           <SourceControl
             density="comfortable"
             selected={selected}
@@ -687,7 +687,7 @@ export function GitPanel() {
         </div>
 
         <div className="relative flex min-w-0 flex-1 flex-col">
-          <div className="absolute top-2 right-2 z-10 flex items-center gap-2">
+          <div className="absolute top-2 end-2 z-10 flex items-center gap-2">
             {selected ? <SelectedFileBadge selected={selected} /> : null}
           </div>
           <div className="min-h-0 flex-1">

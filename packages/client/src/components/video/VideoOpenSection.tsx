@@ -129,7 +129,7 @@ export function VideoOpenSection({
             size="sm"
             key={entry.path}
             type="button"
-            className="flex w-full items-center gap-2 px-2 py-1 text-left text-sm hover:bg-accent"
+            className="flex w-full items-center gap-2 px-2 py-1 text-start text-sm hover:bg-accent"
             onClick={() => setFolder(entry.path)}
           >
             <Folder className="size-4 shrink-0" />
@@ -252,7 +252,7 @@ export function VideoOpenSection({
                 type="button"
                 aria-current={index === queueIndex || undefined}
                 data-highlight-active={index === queueIndex || undefined}
-                className={`flex w-full px-2 py-1 text-left text-sm hover:bg-accent ${index === queueIndex ? 'font-medium' : ''}`}
+                className={`flex w-full px-2 py-1 text-start text-sm hover:bg-accent ${index === queueIndex ? 'font-medium' : ''}`}
                 onClick={() => onPlayQueueIndex(index)}
               >
                 <span className="truncate">{item.title}</span>
@@ -286,7 +286,7 @@ export function VideoOpenSection({
                 variant="ghost"
                 size="default"
                 type="button"
-                className="min-w-0 flex-1 truncate px-1 py-0.5 text-left hover:bg-accent"
+                className="min-w-0 flex-1 truncate px-1 py-0.5 text-start hover:bg-accent"
                 onClick={() => onPlayRecent(item)}
               >
                 {item.title}

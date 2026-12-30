@@ -399,7 +399,7 @@ export function AssemblySection({
                   })
                 }
               />
-              <span className="w-10 text-right">{joint.values[0].toFixed(0)}</span>
+              <span className="w-10 text-end">{joint.values[0].toFixed(0)}</span>
               <label className="flex items-center gap-1">
                 <input
                   type="checkbox"

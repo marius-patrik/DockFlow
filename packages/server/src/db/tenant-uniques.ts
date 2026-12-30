@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (69 tables incl. Better Auth, 37 carrying `workspace_id`):
+ * schema (72 tables incl. Better Auth, 42 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -62,7 +62,7 @@ const USER = 'no workspace_id on this table; the account is the tenant unit';
 const OWNER_PK = 'one row per account by design; workspace flip does not change cardinality';
 
 export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
-  // --- rekey-workspace: the per-tenant uniques proper (3) ---
+  // --- rekey-workspace: the per-tenant uniques proper (4) ---
   {
     table: 'document_states',
     name: 'document_states_user_file_idx',
@@ -91,6 +91,15 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: REKEY,
     newName: 'search_chunks_workspace_entity_chunk_idx',
     newColumns: ['workspace_id', 'entity_type', 'entity_id', 'chunk_index'],
+  },
+  {
+    table: 'db_export_schedules',
+    name: 'db_export_schedules_unique_idx',
+    columns: ['user_id', 'schema_name', 'table_name', 'format', 'connection_id'],
+    disposition: 'rekey-workspace',
+    reason: REKEY,
+    newName: 'db_export_schedules_workspace_unique_idx',
+    newColumns: ['workspace_id', 'schema_name', 'table_name', 'format', 'connection_id'],
   },
   // --- promote-to-unique: live sibling names (§1) ---
   {
@@ -254,6 +263,15 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: GLOBAL,
   },
   {
+    table: 'jobs',
+    name: 'jobs_dedupe_active_idx',
+    columns: ['dedupe_key'],
+    disposition: 'global-identity',
+    reason:
+      'active-job dedupe coalesces enqueue globally by design; workspace_id is nullable for system jobs',
+    partialWhere: "dedupe_key is not null and status in ('pending', 'running')",
+  },
+  {
     table: 'plugin_scope_state',
     name: 'plugin_scope_state_install_idx',
     columns: ['scope'],
@@ -395,10 +413,10 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   // --- composite-pk ---
   {
     table: 'idempotency_keys',
-    name: 'idempotency_keys:pk(actor_id,key)',
-    columns: ['actor_id', 'key'],
+    name: 'idempotency_keys:pk(workspace_id,actor_id,key)',
+    columns: ['workspace_id', 'actor_id', 'key'],
     disposition: 'composite-pk',
-    reason: 'actor-scoped idempotency key',
+    reason: 'already tenant-leading: workspace + actor scoped idempotency key',
   },
   {
     table: 'music_playlist_items',
@@ -461,7 +479,7 @@ export interface TenantFkInventoryEntry {
 const READY = 'child and parent both carry workspace_id; swap to composite FK at the flip';
 
 export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
-  // --- composite-ready (6) ---
+  // --- composite-ready (7) ---
   {
     child: 'nodes',
     column: 'parent_id',
@@ -513,6 +531,15 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     parent: 'nodes',
     disposition: 'composite-ready',
     currentFkName: 'doc_snapshots_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'db_export_schedules',
+    column: 'connection_id',
+    parent: 'db_connections',
+    disposition: 'composite-ready',
+    currentFkName: 'db_export_schedules_connection_id_db_connections_id_fk',
     onDelete: 'cascade',
     reason: READY,
   },

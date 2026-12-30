@@ -148,7 +148,7 @@ export function SlideInspector(props: SlideInspectorProps) {
       id="slide-inspector"
       side="right"
       defaultWidth={240}
-      className="flex flex-col gap-4 overflow-y-auto border-l p-3 text-sm"
+      className="flex flex-col gap-4 overflow-y-auto border-s p-3 text-sm"
     >
       <SlideFileSection
         deck={deck}

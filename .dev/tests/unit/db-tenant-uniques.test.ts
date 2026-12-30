@@ -116,9 +116,9 @@ const workspaceTables = new Set(
 );
 
 describe('tenant uniques inventory completeness (row 9)', () => {
-  test('measured schema shape: 70 tables, 39 workspace-carrying', () => {
-    expect(tables.size).toBe(70);
-    expect(workspaceTables.size).toBe(39);
+  test('measured schema shape: 72 tables, 42 workspace-carrying', () => {
+    expect(tables.size).toBe(72);
+    expect(workspaceTables.size).toBe(42);
   });
 
   test('every unique and owner/composite PK is classified exactly once', () => {
@@ -133,7 +133,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     // The promote candidate is a non-unique index today, by design.
     derived.push('nodes_live_parent_lower_name_idx');
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
-    expect(UNIQUE_INVENTORY).toHaveLength(49);
+    expect(UNIQUE_INVENTORY).toHaveLength(51);
   });
 
   test('inventory columns and partial predicates match the schema', () => {
@@ -161,11 +161,11 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     }
     expect(Object.fromEntries([...counts].sort())).toEqual({
       'composite-pk': 5,
-      'global-identity': 13,
+      'global-identity': 14,
       'owner-pk': 7,
       'parent-scoped': 10,
       'promote-to-unique': 1,
-      'rekey-workspace': 3,
+      'rekey-workspace': 4,
       'tenant-defining': 2,
       'user-scoped': 8,
     });
@@ -191,7 +191,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       (entry) => `${entry.child}.${entry.column}`,
     );
     expect(classified.sort()).toEqual(derived.sort());
-    expect(TENANT_FK_INVENTORY).toHaveLength(18);
+    expect(TENANT_FK_INVENTORY).toHaveLength(19);
   });
 
   test('FK inventory matches schema reality per disposition', () => {
@@ -215,6 +215,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     }
     expect(TENANT_FK_PARENTS).toEqual([
       'conversations',
+      'db_connections',
       'music_playlists',
       'music_podcast_episodes',
       'music_podcasts',
@@ -227,6 +228,8 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     expect(TENANT_FLIP_TABLES).toEqual([
       'chat_messages',
       'conversations',
+      'db_connections',
+      'db_export_schedules',
       'doc_snapshots',
       'doc_updates',
       'doc_versions',
@@ -260,11 +263,11 @@ describe('tenant uniques dedupe audit (row 9)', () => {
       kinds.set(check.kind, (kinds.get(check.kind) ?? 0) + 1);
     }
     expect(Object.fromEntries([...kinds].sort())).toEqual({
-      'cross-tenant': 17,
-      'null-workspace': 24,
+      'cross-tenant': 18,
+      'null-workspace': 26,
       'orphan-reference': 4,
       'parent-mismatch': 2,
-      'unique-collision': 4,
+      'unique-collision': 5,
     });
     const ids = TENANT_AUDIT_CHECKS.map((check) => check.id);
     expect(new Set(ids).size).toBe(ids.length);

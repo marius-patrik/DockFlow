@@ -11,7 +11,7 @@ import { WORKSPACE_CONTRACT_TABLES } from '../../../packages/server/src/db/works
 
 /**
  * Tenant-table RLS expand (PLAN rows 9/47, database.md §2/§15/§19):
- * every contract table (workspace_id NOT NULL since migration 0033)
+ * every contract table (workspace_id NOT NULL since migration 0038)
  * gets ENABLE RLS plus a membership policy that fails closed on an
  * unset principal and pins to `app.workspace_id` when set — the
  * shard-key context. FORCE stays off until the host role flip and
@@ -22,7 +22,7 @@ import { WORKSPACE_CONTRACT_TABLES } from '../../../packages/server/src/db/works
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const migration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0034_tenant_rls_policies.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0039_tenant_rls_policies.sql'),
   'utf8',
 );
 
@@ -50,12 +50,12 @@ describe('tenant RLS policies (rows 9/47)', () => {
     // role is bound while the owner path still writes.
   });
 
-  test('migration 0034 carries the builder SQL verbatim and journals cleanly', () => {
+  test('migration 0039 carries the builder SQL verbatim and journals cleanly', () => {
     expect(migration).toContain(TENANT_RLS_SQL.trim());
     const journal = parseMigrationJournal(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     );
-    expect(journal.map((entry) => entry.tag)).toContain('0034_tenant_rls_policies');
+    expect(journal.map((entry) => entry.tag)).toContain('0039_tenant_rls_policies');
   });
 
   test('db:push converges the same policies after drizzle-kit', () => {

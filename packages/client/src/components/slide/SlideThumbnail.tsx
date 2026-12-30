@@ -41,7 +41,7 @@ export function SlideThumbnail(props: SlideThumbnailProps) {
       type="button"
       draggable
       aria-pressed={multiSelected ?? false}
-      className={`rounded-md border p-1 text-left ${active || multiSelected ? 'border-[var(--ring)]' : ''} ${multiSelected ? 'bg-accent/60' : ''} ${s.hidden ? 'opacity-50' : ''}`}
+      className={`rounded-md border p-1 text-start ${active || multiSelected ? 'border-[var(--ring)]' : ''} ${multiSelected ? 'bg-accent/60' : ''} ${s.hidden ? 'opacity-50' : ''}`}
       onClick={(e) => onSelect(i, e)}
       onContextMenu={(e) => {
         e.preventDefault();

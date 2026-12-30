@@ -284,19 +284,19 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
             <p className="mb-2 text-sm font-medium">{t('music.metadataConflicts')}</p>
             {detail.data?.conflicts.length ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="w-full text-start text-sm">
                   <thead>
                     <tr className="text-muted-foreground">
-                      <th className="py-1 pr-3 font-normal">{t('music.metadataField')}</th>
-                      <th className="py-1 pr-3 font-normal">{t('music.metadataDatabase')}</th>
+                      <th className="py-1 pe-3 font-normal">{t('music.metadataField')}</th>
+                      <th className="py-1 pe-3 font-normal">{t('music.metadataDatabase')}</th>
                       <th className="py-1 font-normal">{t('music.metadataFile')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {detail.data.conflicts.map((conflict) => (
                       <tr key={conflict.field} className="border-t">
-                        <td className="py-1 pr-3">{conflict.field}</td>
-                        <td className="max-w-56 truncate py-1 pr-3">
+                        <td className="py-1 pe-3">{conflict.field}</td>
+                        <td className="max-w-56 truncate py-1 pe-3">
                           {displayValue(conflict.databaseValue)}
                         </td>
                         <td className="max-w-56 truncate py-1">
@@ -610,12 +610,12 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
             <li key={node.path.join('/')}>
               {node.name} <span className="text-muted-foreground">({node.count})</span>
               {node.children.length > 0 && (
-                <ul className="ml-4">
+                <ul className="ms-4">
                   {node.children.map((child) => (
                     <li key={child.path.join('/')}>
                       {child.name} <span className="text-muted-foreground">({child.count})</span>
                       {child.children.length > 0 && (
-                        <ul className="ml-4">
+                        <ul className="ms-4">
                           {child.children.map((leaf) => (
                             <li key={leaf.path.join('/')}>
                               {leaf.name}{' '}

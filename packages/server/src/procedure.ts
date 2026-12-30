@@ -14,6 +14,7 @@ import {
   runIdempotent,
 } from './idempotency';
 import { mapDbError } from './map-db-error';
+import { ensurePersonalWorkspaceId } from './personal-workspace';
 
 export interface Context {
   session: Session | null;
@@ -128,9 +129,13 @@ export const protectedProcedure = t.procedure
     if (meta?.hostAccess) await requireHostAccess(ctx.session.user.id);
     const input = await getRawInput();
     try {
+      const db = requireDb();
       const run = await runIdempotent(
-        createIdempotencyStore(requireDb()),
+        createIdempotencyStore(db),
         {
+          // Workspace scope for the claim: the actor's personal
+          // workspace until an active-workspace context exists.
+          workspaceId: await ensurePersonalWorkspaceId(db, ctx.session.user.id),
           actorId: ctx.session.user.id,
           key,
           requestHash: hashIdempotentProcedureRequest(path, input),

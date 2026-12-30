@@ -23,7 +23,7 @@ import { tsStructure } from '../../scripts/ts-structure';
  * DB slice 5 contract phase (PLAN row 21, issue #322): the stamp
  * trigger fills a null `workspace_id` from the row owner's personal
  * workspace on every workspace-owned table, contract tables carry a
- * literal `SET NOT NULL` + `DEFAULT NULL` (migration 0033, gated on
+ * literal `SET NOT NULL` + `DEFAULT NULL` (migration 0038, gated on
  * the serving host reporting zero nulls across all 27 workspace
  * tables), and the backfill job reports convergence. Cross-tenant behaviour (each row stamps
  * its own owner's workspace, explicit shared workspaces preserved,
@@ -259,9 +259,9 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     }
   });
 
-  test('migration 0033 backfills, asserts zero nulls, then flips', () => {
+  test('migration 0038 backfills, asserts zero nulls, then flips', () => {
     const flip = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0033_workspace_id_not_null.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0038_workspace_id_not_null.sql'),
       'utf8',
     );
     expect(flip).toContain('-- contract:');
@@ -477,15 +477,29 @@ describe('workspace_id registry classification (row 49)', () => {
       'doc_updates',
       'doc_versions',
       'file_versions',
+      'idempotency_keys',
       'media_derivatives',
       'workspace_invites',
       'workspace_members',
     ];
+    // System tables with a nullable workspace_id by design (jobs:
+    // system jobs belong to no tenant, FK set-null on erasure;
+    // mcp_tokens: null binding = account-wide token, cascade on
+    // workspace delete) are neither backfilled nor stamped; writers
+    // supply it or leave null.
+    const systemNullable = ['jobs', 'mcp_tokens'];
+    // Self-stamped contract tables created after the registry froze
+    // (db_export_schedules: writer stamps the owner's personal
+    // workspace, its creating migration carries the stamp trigger +
+    // not-null CHECK, so no backfill can ever be owed).
+    const selfStamped = ['db_export_schedules'];
     const classified = new Map<string, boolean>();
+    for (const table of systemNullable) classified.set(table, false);
+    for (const table of selfStamped) classified.set(table, false);
     for (const { table } of WORKSPACE_BACKFILL_TABLES) classified.set(table, false);
     // Parent-derived children (row 9 expand) backfill from their parent.
     for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) classified.set(table, false);
-    // Contract tables flipped to literal NOT NULL (migration 0033).
+    // Contract tables flipped to literal NOT NULL (migration 0038).
     for (const { table } of WORKSPACE_CONTRACT_TABLES) classified.set(table, true);
     classified.set('audit_events', false);
     classified.set('outbox_events', false);
@@ -497,6 +511,10 @@ describe('workspace_id registry classification (row 49)', () => {
     // the owner chose (mcp_tokens null = account-wide token), never a
     // tenant stamp — backfilling it would silently bind every token.
     for (const table of ['mcp_tokens']) classified.set(table, false);
+    // db_export_schedules (0032, born with stamp trigger + not-null
+    // CHECK) joined the contract registry and flipped to literal
+    // NOT NULL with the rest in migration 0038 — classified true
+    // via WORKSPACE_CONTRACT_TABLES above.
 
     const seen = new Map<string, boolean>();
     for (const value of Object.values(schema)) {

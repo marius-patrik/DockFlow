@@ -480,26 +480,19 @@ export function assignProfile(doc: ImageDocument, profile: WorkingProfile): Imag
   return { ...doc, profile };
 }
 
-/** Convert = transform pixels so appearance is preserved in the new space. */
-export async function convertToProfile(
+/**
+ * Transform every layer pixel (and fill colour) through a per-pixel
+ * RGB function over the 8-bit backing store.
+ */
+export async function convertDocPixels(
   doc: ImageDocument,
-  profile: WorkingProfile,
-  intent: RenderingIntent = 'relative',
+  fn: (rgb: [number, number, number]) => [number, number, number],
 ): Promise<ImageDocument> {
-  const from = doc.profile ?? 'srgb';
-  if (from === profile) return doc;
   const layers: ImageLayer[] = [];
   for (const layer of doc.layers) {
     const raw = await rawOfPng(layer.pngBase64);
     for (let i = 0; i < raw.data.length; i += 4) {
-      const [r, g, b] = convertPixelProfile(
-        raw.data[i]!,
-        raw.data[i + 1]!,
-        raw.data[i + 2]!,
-        from,
-        profile,
-        intent,
-      );
+      const [r, g, b] = fn([raw.data[i]!, raw.data[i + 1]!, raw.data[i + 2]!]);
       raw.data[i] = r;
       raw.data[i + 1] = g;
       raw.data[i + 2] = b;
@@ -510,21 +503,28 @@ export async function convertToProfile(
           color: Object.fromEntries(
             ['r', 'g', 'b'].map((ch, j) => [
               ch,
-              convertPixelProfile(
-                layer.fill!.color.r,
-                layer.fill!.color.g,
-                layer.fill!.color.b,
-                from,
-                profile,
-                intent,
-              )[j],
+              fn([layer.fill!.color.r, layer.fill!.color.g, layer.fill!.color.b])[j],
             ]),
           ) as { r: number; g: number; b: number },
         }
       : layer.fill;
     layers.push(omitUndefined({ ...layer, fill, pngBase64: await pngBase64Of(raw) }));
   }
-  return { ...doc, layers, profile };
+  return { ...doc, layers };
+}
+
+/** Convert = transform pixels so appearance is preserved in the new space. */
+export async function convertToProfile(
+  doc: ImageDocument,
+  profile: WorkingProfile,
+  intent: RenderingIntent = 'relative',
+): Promise<ImageDocument> {
+  const from = doc.profile ?? 'srgb';
+  if (from === profile) return doc;
+  const converted = await convertDocPixels(doc, ([r, g, b]) =>
+    convertPixelProfile(r, g, b, from, profile, intent),
+  );
+  return { ...converted, profile };
 }
 
 /** Soft proof: simulate CMYK (or another working space) + gamut warning. */

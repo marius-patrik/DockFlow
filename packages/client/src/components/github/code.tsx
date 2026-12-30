@@ -128,7 +128,7 @@ export function FileDetail({
             {data.truncated ? t('repository.code.truncated') : ''}
           </span>
         ) : null}
-        <span className="ml-auto flex flex-wrap items-center gap-1">
+        <span className="ms-auto flex flex-wrap items-center gap-1">
           {(['preview', 'code', 'raw', 'blame', 'history'] as FileMode[]).map((value) => (
             <Button
               key={value}
@@ -568,7 +568,7 @@ function CsvPreview({ text, delimiter }: { text: string; delimiter: ',' | '\t' }
             {head.map((cell) => (
               <th
                 key={`h-${cell}`}
-                className="border border-border bg-muted/50 px-2 py-1 text-left font-semibold"
+                className="border border-border bg-muted/50 px-2 py-1 text-start font-semibold"
               >
                 {cell}
               </th>

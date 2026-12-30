@@ -13,7 +13,7 @@
  *    version (null) converge on the next run; the stamp trigger
  *    (`workspace-stamp-sql.ts`) fills new writes at insert, so no
  *    writer can produce a fresh null. Contract tables below carry a
- *    literal `SET NOT NULL` (migration 0033, after the serving host
+ *    literal `SET NOT NULL` (migration 0038, after the serving host
  *    reported zero nulls across all 27 workspace tables); this
  *    backfill stays as the idempotent convergence path.
  * 3. Parent-derived children (row 9 expand phase,
@@ -65,7 +65,7 @@ export const WORKSPACE_BACKFILL_TABLES: ReadonlyArray<{
 /**
  * Contract tables: owner column is NOT NULL, so every row belongs to
  * exactly one personal workspace and `workspace_id` must end non-null
- * (literal `SET NOT NULL` since migration 0033).
+ * (literal `SET NOT NULL` since migration 0038).
  * `audit_events`/`outbox_events` stay nullable by design: system/token
  * actors have no user, and workspace erasure set-nulls the trail.
  */

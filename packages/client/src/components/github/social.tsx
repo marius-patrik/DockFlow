@@ -75,7 +75,7 @@ function RepoRows({
           size="default"
           key={repo.fullName}
           type="button"
-          className="grid min-w-0 gap-0.5 rounded-md px-2 py-1.5 text-left hover:bg-accent"
+          className="grid min-w-0 gap-0.5 rounded-md px-2 py-1.5 text-start hover:bg-accent"
           onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
         >
           <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
@@ -128,7 +128,7 @@ function UserRows({
           size="default"
           key={user.login}
           type="button"
-          className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+          className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent"
           onClick={() => navigate({ kind: 'profile', login: user.login })}
         >
           <Avatar className="size-6 rounded-full">
@@ -239,7 +239,7 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
               <Button
                 size="sm"
                 variant={info.viewerIsFollowing ? 'outline' : 'default'}
-                className="ml-auto"
+                className="ms-auto"
                 disabled={setFollowing.isPending}
                 onClick={() =>
                   setFollowing.mutate({ login: info.login, follow: !info.viewerIsFollowing })

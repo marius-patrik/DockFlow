@@ -15,13 +15,14 @@ import { hasContractMarker, migrationGateFailures } from '../../scripts/db-migra
  * DB workspace_id NOT NULL flip (PLAN row 21, issue #322): the
  * serving host reported zero nulls, migration 0026 landed DEFAULT
  * NULL first (Drizzle keeps `workspaceId` insert-optional under
- * `.notNull()`), and migration 0033 flipped the 25 contract tables
+ * `.notNull()`), and migration 0038 flipped the 25 contract tables
  * to literal NOT NULL. This gate proves the flipped state: every
  * contract column is NOT NULL + DEFAULT NULL, audit/outbox stay
  * nullable and default-free, every workspace-owned table has a
  * stamp trigger resolving an omitted/null `workspace_id` to the
- * row owner's personal workspace, and the flip journals after the
- * db_export_schedules creation (0032) it also flips.
+ * row owner's personal workspace, and the flip journals after
+ * dev's 0037 (renumbered from 0033 at merge; it also flips
+ * db_export_schedules, created in 0032).
  */
 
 const root = path.join(import.meta.dir, '..', '..', '..');
@@ -51,7 +52,10 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
       .filter(([, column]) => column.hasDefault)
       .map(([table]) => table)
       .sort();
-    expect(withDefault).toEqual([...contractNames, ...parentNames].sort());
+    // idempotency_keys is a post-registry contract column carrying
+    // the same DEFAULT NULL (literal NOT NULL, writer supplies it);
+    // db_export_schedules joined the contract registry with the flip.
+    expect(withDefault).toEqual([...contractNames, ...parentNames, 'idempotency_keys'].sort());
     for (const table of contractNames) {
       expect(byTable.get(table)?.notNull, table).toBe(true);
     }
@@ -81,7 +85,7 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
       .map((match) => match[1]!)
       .sort();
     // db_export_schedules is created in 0032, after this migration;
-    // its DEFAULT NULL + NOT NULL land in the 0033 flip.
+    // its DEFAULT NULL + NOT NULL land in the 0038 flip.
     expect(defaulted).toEqual(contractNames.filter((table) => table !== 'db_export_schedules'));
     const notNullAlters = [
       ...migration.matchAll(/ALTER TABLE "\w+" ALTER COLUMN "workspace_id" SET NOT NULL;/g),
@@ -90,9 +94,9 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
     expect(migrationGateFailures(migration)).toEqual([]);
   });
 
-  test('migration 0033 flip passes the migration safety gate', () => {
+  test('migration 0038 flip passes the migration safety gate', () => {
     const flip = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0033_workspace_id_not_null.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0038_workspace_id_not_null.sql'),
       'utf8',
     );
     expect(hasContractMarker(flip)).toBe(true);
@@ -101,8 +105,8 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     ) as { entries: { idx: number; tag: string }[] };
     const tags = journal.entries.map((entry) => entry.tag);
-    expect(tags.indexOf('0033_workspace_id_not_null')).toBe(
-      tags.indexOf('0032_db_export_schedules') + 1,
+    expect(tags.indexOf('0038_workspace_id_not_null')).toBe(
+      tags.indexOf('0037_chat-seq-not-null') + 1,
     );
     expect(journal.entries.map((entry) => entry.idx)).toEqual(
       journal.entries.map((_, index) => index),

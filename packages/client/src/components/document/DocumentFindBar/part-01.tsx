@@ -436,7 +436,7 @@ export function FindResults({ results, current, onJump }: FindResultsProps) {
           role="option"
           aria-selected={index === current}
           data-highlight-active={index === current || undefined}
-          className={`block w-full truncate rounded px-1 py-0.5 text-left text-xs ${
+          className={`block w-full truncate rounded px-1 py-0.5 text-start text-xs ${
             index === current ? 'font-medium' : 'hover:bg-accent/50'
           }`}
           onClick={() => onJump(index)}

@@ -17,7 +17,67 @@
  */
 export const DB_PUSH_PRE_PUSH_EXTENSION_SQL = 'CREATE EXTENSION IF NOT EXISTS pg_trgm';
 
-/** Refusal reason for a production env, or null when push may run. */
+/**
+ * Legacy chat seq convergence, run before the push (migration 0036
+ * carries the same backfill for the migrate path): the schema now
+ * declares `chat_messages.seq` NOT NULL, so a push against a
+ * database with pre-seq NULL rows must fill them gapless in id
+ * order first or drizzle-kit fails the ALTER. Idempotent — a
+ * database with no NULL seqs updates nothing.
+ */
+export const DB_PUSH_CHAT_SEQ_BACKFILL_SQL = `
+WITH legacy AS (
+  SELECT
+    m.id,
+    m.conversation_id,
+    row_number() OVER (PARTITION BY m.conversation_id ORDER BY m.id) AS rn,
+    greatest(
+      c.last_seq,
+      coalesce(
+        (SELECT max(x.seq) FROM "chat_messages" x WHERE x.conversation_id = m.conversation_id),
+        0
+      )
+    ) AS base
+  FROM "chat_messages" m
+  JOIN "conversations" c ON c.id = m.conversation_id
+  WHERE m.seq IS NULL
+),
+filled AS (
+  UPDATE "chat_messages" m
+  SET seq = legacy.base + legacy.rn
+  FROM legacy
+  WHERE m.id = legacy.id
+  RETURNING m.conversation_id, m.seq
+)
+UPDATE "conversations" c
+SET
+  last_seq = greatest(c.last_seq, filled_max.max_seq),
+  last_read_seq = greatest(c.last_read_seq, filled_max.max_seq)
+FROM (
+  SELECT conversation_id, max(seq) AS max_seq FROM filled GROUP BY conversation_id
+) filled_max
+WHERE c.id = filled_max.conversation_id`;
+
+/** True for loopback / unix-socket database hosts (local dev only). */
+export function isLocalDbHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  return (
+    host === '' ||
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host === '::1' ||
+    /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)
+  );
+}
+
+/**
+ * Refusal reason when push may not run, or null when it may.
+ * Push is local-dev only (database.md §5): production envs refuse
+ * outright, and a non-loopback target refuses unless the operator
+ * explicitly overrides with DOCKFLOW_DB_PUSH_ALLOW_REMOTE=1 — a
+ * remote database gets reviewed migrations, never an unreviewed
+ * schema diff with no migration record.
+ */
 export function dbPushRefusal(env: Record<string, string | undefined>): string | null {
   const marker =
     env.NODE_ENV === 'production'
@@ -25,11 +85,27 @@ export function dbPushRefusal(env: Record<string, string | undefined>): string |
       : env.DOCKFLOW_ENV === 'production'
         ? 'DOCKFLOW_ENV=production'
         : null;
-  if (!marker) return null;
+  if (marker) {
+    return (
+      `db:push refused (${marker}): production schema changes use reviewed ` +
+      'migrations only — bun run db:generate, review the SQL, then ' +
+      'bun run db:migrate (expand-contract, #337).'
+    );
+  }
+  const target = env.MIGRATION_DATABASE_URL?.trim() || env.DATABASE_URL?.trim();
+  if (!target || env.DOCKFLOW_DB_PUSH_ALLOW_REMOTE === '1') return null;
+  let hostname: string;
+  try {
+    hostname = new URL(target).hostname;
+  } catch {
+    return 'db:push refused: database URL is not parseable; refusing to guess the target.';
+  }
+  if (isLocalDbHost(hostname)) return null;
   return (
-    `db:push refused (${marker}): production schema changes use reviewed ` +
-    'migrations only — bun run db:generate, review the SQL, then ' +
-    'bun run db:migrate (expand-contract, #337).'
+    `db:push refused: target host "${hostname}" is not local — push is ` +
+    'local-dev only; remote databases use reviewed migrations ' +
+    '(bun run db:generate, review, bun run db:migrate). Set ' +
+    'DOCKFLOW_DB_PUSH_ALLOW_REMOTE=1 only for a deliberate remote dev push.'
   );
 }
 
@@ -86,6 +162,20 @@ if (import.meta.main) {
         await pool.query(WORKSPACE_OWNER_STAMP_SQL);
         await pool.query(WORKSPACE_OWNER_BACKFILL_SQL);
       }
+      // Chat seq NOT NULL convergence (migration 0036): fill legacy
+      // NULL seqs before drizzle-kit alters the column. Guarded to
+      // databases that already carry both tables + the counter.
+      const seqShape = await pool.query(
+        `select exists (select 1 from information_schema.columns
+           where table_schema = 'public' and table_name = 'chat_messages'
+             and column_name = 'seq') as has_seq,
+          exists (select 1 from information_schema.columns
+           where table_schema = 'public' and table_name = 'conversations'
+             and column_name = 'last_seq') as has_counter`,
+      );
+      if (seqShape.rows[0]?.has_seq && seqShape.rows[0]?.has_counter) {
+        await pool.query(DB_PUSH_CHAT_SEQ_BACKFILL_SQL);
+      }
     }
     const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'push', ...process.argv.slice(2)], {
       stdin: 'inherit',
@@ -118,15 +208,15 @@ if (import.meta.main) {
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
       // Tenant-table RLS policies (rows 9/47) converge on the push
-      // path too: drizzle-kit does not model them, migration 0034
+      // path too: drizzle-kit does not model them, migration 0039
       // carries the same SQL for production. Idempotent.
       const { TENANT_RLS_SQL } = await import('../../packages/server/src/db/tenant-rls-sql');
-      // Audit/outbox member-or-system policies (migration 0035)
+      // Audit/outbox member-or-system policies (migration 0040)
       // converge the same way; idempotent.
       const { AUDIT_OUTBOX_RLS_SQL } = await import(
         '../../packages/server/src/db/audit-outbox-rls-sql'
       );
-      // Share-path policies (migration 0036: CAD collaboration
+      // Share-path policies (migration 0041: CAD collaboration
       // guest/member) converge the same way; idempotent. The
       // SECURITY DEFINER share helpers ride RLS_HELPERS_SQL above.
       const { SHARE_RLS_SQL } = await import('../../packages/server/src/db/share-rls-sql');

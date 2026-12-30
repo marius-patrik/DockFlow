@@ -295,7 +295,7 @@ export function VideoCastSection({
                   size="sm"
                   key={item.id}
                   type="button"
-                  className="block w-full truncate text-left hover:bg-accent"
+                  className="block w-full truncate text-start hover:bg-accent"
                   onClick={() => browse.mutate({ descriptionUrl: activeUrl, objectId: item.id })}
                 >
                   {item.title}
@@ -307,7 +307,7 @@ export function VideoCastSection({
                   size="sm"
                   key={item.id}
                   type="button"
-                  className="block w-full truncate text-left hover:bg-accent"
+                  className="block w-full truncate text-start hover:bg-accent"
                   onClick={() => onPlayUrl(item.resourceUrl as string)}
                 >
                   {item.title}

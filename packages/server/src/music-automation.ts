@@ -23,7 +23,7 @@ import { listMusicDevices, queueMusicDeviceCommand } from './music-devices';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
 
 /**
- * Music slice 23: MCP & automation (.agents/notes/plans/music-mcp-automation.md).
+ * Music slice 23: MCP & automation (.agents/notes/requirements/music-mcp-automation.md).
  * Agent-grade playback control, natural-language smart playlists and
  * webhook hooks over the same procedures the panel uses; every
  * procedure auto-projects as an MCP tool. Webhook subscriptions and

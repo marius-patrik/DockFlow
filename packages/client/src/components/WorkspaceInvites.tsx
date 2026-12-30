@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
+import { WorkspaceDataActions } from '@/components/WorkspaceDataActions';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
@@ -318,6 +319,7 @@ export function WorkspaceInvites() {
 
       {selected ? (
         <>
+          <WorkspaceDataActions workspace={selected} />
           <section className="grid gap-2">
             <h3 className="text-sm font-medium">
               {t('workspaces.members')} · {selected.name}

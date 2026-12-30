@@ -1,5 +1,6 @@
 import {
   blobs,
+  clipboardItems,
   dbExportSchedules,
   docVersions,
   fileVersions,
@@ -18,6 +19,8 @@ import {
   blobGcCandidates,
   sha256Hex,
 } from './blob-store';
+import { type DerivativeKind, derivativeKindsForUpload } from './jobs/derivative-plan';
+import { enqueueMediaDerivative } from './jobs/enqueue-media-derivative';
 import type { requireDb } from './procedure';
 
 /**
@@ -26,13 +29,17 @@ import type { requireDb } from './procedure';
  * Upload: membership check → quota check → bytes to the store
  * (content-addressed, deduped) → one transaction inserting the
  * catalogue row (dedup on conflict), the next `file_versions` row for
- * the node, and the audit/outbox event. A per-sha advisory lock
+ * the node, the audit/outbox event, and the derivative jobs the
+ * upload plan calls for (thumbnail/waveform/proxy, §9) — so a
+ * derivative is queued exactly when the version it describes
+ * commits, and a rolled-back upload queues nothing. A per-sha
+ * advisory lock
  * serializes upload against GC so a blob being re-referenced can
  * never be collected underneath the upload.
  *
  * GC: catalogue rows with zero derived references (file_versions +
  * doc_versions + media_derivatives + scheduled-export downloads +
- * registered music/video rows)
+ * registered music/video rows + clipboard image copies)
  * past the grace
  * period are deleted first, then
  * their bytes — a crash leaves dangling bytes (cheap, re-collectable
@@ -63,6 +70,8 @@ interface BlobUploadInput {
   expectedSha256?: string | undefined;
   /** Logical quota for the workspace; null/omitted = counted, not enforced. */
   quotaBytes?: number | null | undefined;
+  /** Correlates the audit row and queued derivative jobs to the request. */
+  requestId?: string | null | undefined;
 }
 
 interface BlobUploadResult {
@@ -72,6 +81,8 @@ interface BlobUploadResult {
   deduped: boolean;
   nodeId: string;
   versionNo: number;
+  /** Derivative jobs queued in the upload transaction (empty for non-media). */
+  derivativeJobs: { kind: DerivativeKind; jobId: number; deduped: boolean }[];
 }
 
 async function lockBlobSha(tx: { execute: Db['execute'] }, sha256: string): Promise<void> {
@@ -106,9 +117,15 @@ export async function uploadBlob(
     throw new BlobUploadError('FORBIDDEN', 'Workspace membership required to upload blobs');
   }
 
+  let existingNodeName: string | null = null;
   if (input.nodeId) {
     const [node] = await db
-      .select({ id: nodes.id, ownerId: nodes.ownerId, workspaceId: nodes.workspaceId })
+      .select({
+        id: nodes.id,
+        ownerId: nodes.ownerId,
+        name: nodes.name,
+        workspaceId: nodes.workspaceId,
+      })
       .from(nodes)
       .where(eq(nodes.id, input.nodeId))
       .limit(1);
@@ -116,6 +133,7 @@ export async function uploadBlob(
     if (node.ownerId !== input.userId) {
       throw new BlobUploadError('FORBIDDEN', 'Node belongs to another account');
     }
+    existingNodeName = node.name;
     if (node.workspaceId !== null && node.workspaceId !== input.workspaceId) {
       // Versioning a node into a different tenant would stamp
       // file_versions across the workspace boundary.
@@ -123,11 +141,20 @@ export async function uploadBlob(
     }
   }
 
-  const [usage] = await db
-    .select({ used: sql<number>`coalesce(sum(${blobs.sizeBytes}), 0)` })
-    .from(fileVersions)
-    .innerJoin(blobs, eq(blobs.sha256, fileVersions.blobSha))
-    .where(eq(fileVersions.workspaceId, input.workspaceId));
+  // Quota charges the same logical sum storage reconciliation
+  // maintains (§9/D9): file versions + media derivatives + doc
+  // versions. Counting file versions alone let derivative/doc bytes
+  // grow past the quota unchecked.
+  const usageRows = await db.execute(sql`
+    select
+      coalesce((select sum(b.size_bytes) from file_versions fv
+        join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = ${input.workspaceId}), 0)
+      + coalesce((select sum(b.size_bytes) from media_derivatives md
+        join blobs b on b.sha256 = md.blob_sha where md.workspace_id = ${input.workspaceId}), 0)
+      + coalesce((select sum(b.size_bytes) from doc_versions dv
+        join blobs b on b.sha256 = dv.blob_sha where dv.workspace_id = ${input.workspaceId}), 0)
+      as used`);
+  const usage = usageRows.rows[0] as { used: string | number } | undefined;
   assertWithinQuota({
     usedBytes: Number(usage?.used ?? 0),
     addBytes: input.bytes.byteLength,
@@ -195,6 +222,21 @@ export async function uploadBlob(
       blobSha: sha256,
       createdBy: input.userId,
     });
+    const derivativeJobs: BlobUploadResult['derivativeJobs'] = [];
+    for (const kind of derivativeKindsForUpload({
+      contentType: input.contentType,
+      name: input.name ?? existingNodeName,
+    })) {
+      const queued = await enqueueMediaDerivative(tx, {
+        nodeId,
+        workspaceId: input.workspaceId,
+        userId: input.userId,
+        sourceSha: sha256,
+        derivativeKind: kind,
+        requestId: input.requestId ?? null,
+      });
+      derivativeJobs.push({ kind, jobId: queued.id, deduped: queued.deduped });
+    }
     await writeAuditAndOutbox(tx, {
       userId: input.userId,
       actorType: 'user',
@@ -202,7 +244,14 @@ export async function uploadBlob(
       action: 'blob.uploaded',
       entityType: 'node',
       entityId: nodeId,
-      metadata: { sha256, sizeBytes: put.sizeBytes, versionNo, deduped: put.deduped },
+      metadata: {
+        sha256,
+        sizeBytes: put.sizeBytes,
+        versionNo,
+        deduped: put.deduped,
+        derivativeKinds: derivativeJobs.map((job) => job.kind),
+      },
+      requestId: input.requestId ?? null,
       topic: 'blob.uploaded',
       payload: { workspaceId: input.workspaceId, nodeId, sha256, versionNo },
     });
@@ -213,6 +262,7 @@ export async function uploadBlob(
       deduped: put.deduped,
       nodeId,
       versionNo,
+      derivativeJobs,
     };
   });
 }
@@ -261,6 +311,11 @@ export async function runBlobGc(
       .where(sql`${table.blobSha} is not null`);
     for (const row of rows) if (row.sha256) referenced.add(row.sha256);
   }
+  const clipboardRefs = await db
+    .selectDistinct({ sha256: clipboardItems.imageBlobSha })
+    .from(clipboardItems)
+    .where(sql`${clipboardItems.imageBlobSha} is not null`);
+  for (const row of clipboardRefs) if (row.sha256) referenced.add(row.sha256);
   const candidates = blobGcCandidates({
     catalogue,
     referencedShas: referenced,
@@ -284,6 +339,7 @@ export async function runBlobGc(
             sql`not exists (select 1 from ${mediaDerivatives} where ${mediaDerivatives.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${musicTracks} where ${musicTracks.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${videoLibraryItems} where ${videoLibraryItems.blobSha} = ${sha256})`,
+            sql`not exists (select 1 from ${clipboardItems} where ${clipboardItems.imageBlobSha} = ${sha256})`,
             sql`not exists (select 1 from ${dbExportSchedules} where ${dbExportSchedules.lastBlobSha} = ${sha256})`,
           ),
         )

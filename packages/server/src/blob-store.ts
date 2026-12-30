@@ -32,11 +32,27 @@ export interface BlobHead {
   storageKey: string;
 }
 
+export interface BlobPresignedGet {
+  url: string;
+  /** ISO instant the URL stops working. */
+  expiresAt: string;
+}
+
 export interface BlobStore {
   put(bytes: Uint8Array): Promise<BlobPutResult>;
+  /** Register an existing file's bytes (stream-hashed, deduped). */
+  putFile(sourcePath: string): Promise<BlobPutResult>;
   get(sha256: string): Promise<Uint8Array>;
   head(sha256: string): Promise<BlobHead | null>;
   delete(sha256: string): Promise<boolean>;
+  /**
+   * Short-lived direct-transfer URL for one object, when the store
+   * is object storage (S3/R2/MinIO, `s3-blob-store.ts`). The local
+   * filesystem store has no URL to give and omits this; callers fall
+   * back to capped in-band bytes. Knowing the URL is the grant, so
+   * minting stays behind the same owner/membership checks as `get`.
+   */
+  presignGet?(sha256: string): Promise<BlobPresignedGet>;
 }
 
 const SHA256_RE = /^[0-9a-f]{64}$/;

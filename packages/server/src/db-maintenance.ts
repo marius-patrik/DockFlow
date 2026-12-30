@@ -1,16 +1,20 @@
 import { user } from '@dockflow/client/db/auth-schema';
 import { getDb } from '@dockflow/client/db/index';
 import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
+import { backfillClipboardImages } from './backfill-clipboard-images';
 import { registerMediaBlobs } from './blob-register-media';
-import { LocalBlobStore } from './blob-store';
 import { runBlobGc } from './blob-upload';
+import { reconcileWorkspaceStorage } from './db/reconcile-workspace-storage';
 import { sweepExpiredIdempotencyKeys } from './idempotency';
 import { NODE_TRASH_DEFAULT_RETENTION_DAYS, purgeExpiredTrashedNodes } from './node-trash';
 import { backfillNodes } from './nodes-backfill';
+import { resolveBlobStore } from './s3-blob-store';
 
 /**
  * Periodic database maintenance (DB wiring): nodes backfill for
- * existing document types, blob GC, the idempotency expiry sweep,
+ * existing document types, clipboard image bytes into blob storage,
+ * workspace storage reconciliation (§9 quota), blob GC, the
+ * idempotency expiry sweep,
  * the trashed-node retention purge (database.md §11). Each
  * job is idempotent and bounded, so overlapping ticks
  * and multiple server instances are safe; a failing job logs and
@@ -30,6 +34,8 @@ import { backfillNodes } from './nodes-backfill';
 interface DbMaintenanceResult {
   nodesInserted: number;
   mediaRegistered: number;
+  clipboardImagesMoved: number;
+  storageCorrected: number;
   blobsDeleted: number;
   idempotencyDeleted: number;
   nodesPurged: number;
@@ -43,6 +49,8 @@ async function runDbMaintenance(
   const result: DbMaintenanceResult = {
     nodesInserted: 0,
     mediaRegistered: 0,
+    clipboardImagesMoved: 0,
+    storageCorrected: 0,
     blobsDeleted: 0,
     idempotencyDeleted: 0,
     nodesPurged: 0,
@@ -78,7 +86,7 @@ async function runDbMaintenance(
     let missing = 0;
     for (const ownerId of ownerIds) {
       const registered = await asOwner(ownerId, () =>
-        registerMediaBlobs(db, new LocalBlobStore(), { ownerId }),
+        registerMediaBlobs(db, resolveBlobStore(), { ownerId }),
       );
       result.mediaRegistered += registered.registered;
       music += registered.byKind.music.registered;
@@ -95,8 +103,31 @@ async function runDbMaintenance(
     console.error('[db-maintenance] media blob registration failed:', error);
   }
   try {
+    // Before GC: legacy clipboard data URLs move into the blob
+    // store and gain their GC reference in the same pass (§9).
+    const moved = await backfillClipboardImages(db, resolveBlobStore());
+    result.clipboardImagesMoved = moved.moved;
+    if (moved.moved > 0 || moved.skipped > 0) {
+      log(
+        `[db-maintenance] clipboard images moved to blobs ${moved.moved}` +
+          (moved.skipped > 0 ? `, ${moved.skipped} unparseable left in place` : ''),
+      );
+    }
+  } catch (error) {
+    console.error('[db-maintenance] clipboard image backfill failed:', error);
+  }
+  try {
+    const reconciled = await reconcileWorkspaceStorage(db);
+    result.storageCorrected = reconciled.corrected;
+    if (reconciled.corrected > 0) {
+      log(`[db-maintenance] workspace storage_bytes corrected on ${reconciled.corrected} rows`);
+    }
+  } catch (error) {
+    console.error('[db-maintenance] workspace storage reconcile failed:', error);
+  }
+  try {
     const gc = await runWithRlsContext({ systemActor: true }, () =>
-      runBlobGc(db, new LocalBlobStore()),
+      runBlobGc(db, resolveBlobStore()),
     );
     result.blobsDeleted = gc.deletedRows;
     if (gc.deletedRows > 0) {

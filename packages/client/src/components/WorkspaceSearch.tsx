@@ -182,10 +182,10 @@ export function WorkspaceSearchResults({
         key={`${side}-${entry.line}`}
         className={cn(
           'w-full truncate font-mono text-xs text-[var(--search-context-foreground,var(--muted-foreground))] opacity-70',
-          !grouped && 'pl-6',
+          !grouped && 'ps-6',
         )}
       >
-        <span className="mr-1.5 opacity-70">{entry.line}</span>
+        <span className="me-1.5 opacity-70">{entry.line}</span>
         {entry.preview}
       </span>
     ));
@@ -213,7 +213,7 @@ export function WorkspaceSearchResults({
           data-search-result
           onClick={() => open(result.path, result.line)}
           className={cn(
-            'flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md px-2 text-left hover:bg-accent',
+            'flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md px-2 text-start hover:bg-accent',
             compact ? 'py-1' : 'py-1.5',
           )}
         >
@@ -230,7 +230,7 @@ export function WorkspaceSearchResults({
                 <span className="min-w-0 truncate text-xs text-muted-foreground">{dir}</span>
               ) : null}
               {result.line ? (
-                <span className="ml-auto shrink-0 font-mono text-mini text-muted-foreground">
+                <span className="ms-auto shrink-0 font-mono text-mini text-muted-foreground">
                   :{result.line}
                 </span>
               ) : null}
@@ -241,10 +241,10 @@ export function WorkspaceSearchResults({
             <span
               className={cn(
                 'w-full truncate font-mono text-xs text-muted-foreground',
-                !grouped && 'pl-6',
+                !grouped && 'ps-6',
               )}
             >
-              {result.line ? <span className="mr-1.5 opacity-70">{result.line}</span> : null}
+              {result.line ? <span className="me-1.5 opacity-70">{result.line}</span> : null}
               {renderPreview(result)}
             </span>
           ) : null}
@@ -269,7 +269,7 @@ export function WorkspaceSearchResults({
                   replaced = null;
                 }
                 return replaced !== null && replaced !== result.preview ? (
-                  <span className="w-full truncate pl-6 font-mono text-xs text-muted-foreground">
+                  <span className="w-full truncate ps-6 font-mono text-xs text-muted-foreground">
                     <span aria-hidden="true">→ </span>
                     <span className="line-through opacity-60">{result.preview}</span>{' '}
                     <span className="text-foreground">{replaced}</span>
@@ -285,7 +285,7 @@ export function WorkspaceSearchResults({
             type="button"
             aria-label="Replace this match"
             onClick={() => replacePreview.onReplaceSingle?.(result)}
-            className="absolute top-0.5 right-6 hidden rounded px-1 text-caption text-muted-foreground hover:bg-accent group-hover:block"
+            className="absolute top-0.5 end-6 hidden rounded px-1 text-caption text-muted-foreground hover:bg-accent group-hover:block"
           >
             Replace
           </Button>
@@ -297,7 +297,7 @@ export function WorkspaceSearchResults({
             type="button"
             aria-label="Dismiss match"
             onClick={() => onDismiss(`${result.path}:${result.line ?? ''}`)}
-            className="absolute top-0.5 right-0.5 hidden rounded px-1 text-xs text-muted-foreground hover:bg-accent group-hover:block"
+            className="absolute top-0.5 end-0.5 hidden rounded px-1 text-xs text-muted-foreground hover:bg-accent group-hover:block"
           >
             ×
           </Button>
@@ -354,14 +354,14 @@ export function WorkspaceSearchResults({
                 size="none"
                 type="button"
                 onClick={() => open(group.path, group.matches[0]?.line ?? null)}
-                className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm"
+                className="flex min-w-0 flex-1 items-center gap-1.5 text-start text-sm"
               >
                 <FileTypeIcon name={name} />
                 <span className="min-w-0 truncate font-medium">{name}</span>
                 {dir ? (
                   <span className="min-w-0 truncate text-xs text-muted-foreground">{dir}</span>
                 ) : null}
-                <span className="ml-auto shrink-0 rounded-full bg-muted px-1.5 text-mini text-muted-foreground">
+                <span className="ms-auto shrink-0 rounded-full bg-muted px-1.5 text-mini text-muted-foreground">
                   {group.matches.length}
                 </span>
               </Button>
@@ -379,7 +379,7 @@ export function WorkspaceSearchResults({
               ) : null}
             </div>
             {collapsedPaths?.has(group.path) ? null : (
-              <div className="pl-6">{group.matches.map(renderMatch)}</div>
+              <div className="ps-6">{group.matches.map(renderMatch)}</div>
             )}
           </div>
         );

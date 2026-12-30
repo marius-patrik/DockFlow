@@ -143,6 +143,21 @@ users may arrive from go in `TRUSTED_ORIGINS` (legacy
 `4000` — if you move the client port, move `PUBLIC_URL` and the
 tunnel ports with it.
 
+## Postgres observability preload
+
+The compose deployment and the embedded cluster (`bun run
+db:embedded`) both start Postgres with `pg_stat_statements` +
+sampled `auto_explain` preloaded and `log_min_duration_statement`
+on the `DATABASE_SLOW_QUERY_LOG_MS` threshold (default 1000ms) —
+one shared flag set in
+`packages/server/src/db/observability-postgres-flags.ts`. On an
+external/managed Postgres, set
+`shared_preload_libraries=pg_stat_statements,auto_explain` (plus
+the same `auto_explain.*` sampling settings) in the server config
+and restart it; until then `db.observability` alerts that
+`pg_stat_statements` is not enabled and statement ranking stays
+empty. Everything else serves normally without it.
+
 ## RLS enforcement (app non-owner role)
 
 Workspace row-level security only binds a non-owner, `NOBYPASSRLS`

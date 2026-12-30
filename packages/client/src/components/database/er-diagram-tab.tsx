@@ -125,7 +125,7 @@ export function ErDiagramTab({
                   variant="plain"
                   size="none"
                   type="button"
-                  className="flex h-7 w-full items-center truncate border-b border-border px-2 text-left text-xs font-semibold hover:bg-accent"
+                  className="flex h-7 w-full items-center truncate border-b border-border px-2 text-start text-xs font-semibold hover:bg-accent"
                   onClick={() => onSelectTable(node.name)}
                 >
                   {node.name}
@@ -139,7 +139,7 @@ export function ErDiagramTab({
                   {column.primaryKey ? <KeyRound className="size-3 shrink-0" /> : null}
                   {column.foreignKey ? <Link2 className="size-3 shrink-0" /> : null}
                   <span className="truncate">{column.name}</span>
-                  <span className="ml-auto truncate text-muted-foreground">{column.type}</span>
+                  <span className="ms-auto truncate text-muted-foreground">{column.type}</span>
                 </div>
               ))}
             </div>

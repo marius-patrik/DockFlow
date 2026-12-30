@@ -161,7 +161,7 @@ export function AppSidebar() {
       }`}
     >
       {sidebarEdit.badge === 'hidden' ? (
-        <span className="pointer-events-none absolute top-1 right-1 z-30 rounded bg-primary px-1.5 py-0.5 text-mini font-medium text-primary-foreground">
+        <span className="pointer-events-none absolute top-1 end-1 z-30 rounded bg-primary px-1.5 py-0.5 text-mini font-medium text-primary-foreground">
           Sidebar hidden — shown for editing
         </span>
       ) : null}

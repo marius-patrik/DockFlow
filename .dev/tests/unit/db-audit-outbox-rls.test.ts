@@ -20,7 +20,7 @@ import { parseMigrationJournal } from '../../../packages/server/src/db/migrate';
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const migration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0035_audit_outbox_rls_system_path.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0040_audit_outbox_rls_system_path.sql'),
   'utf8',
 );
 
@@ -60,12 +60,12 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
     // while the owner path still writes.
   });
 
-  test('migration 0035 carries the builder SQL verbatim and journals cleanly', () => {
+  test('migration 0040 carries the builder SQL verbatim and journals cleanly', () => {
     expect(migration).toContain(AUDIT_OUTBOX_RLS_SQL.trim());
     const journal = parseMigrationJournal(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     );
-    expect(journal.map((entry) => entry.tag)).toContain('0035_audit_outbox_rls_system_path');
+    expect(journal.map((entry) => entry.tag)).toContain('0040_audit_outbox_rls_system_path');
   });
 
   test('db:push converges the same policies after the tenant policies', () => {

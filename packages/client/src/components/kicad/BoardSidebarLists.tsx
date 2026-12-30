@@ -49,7 +49,7 @@ export function BoardSidebarLists({
               size="none"
               type="button"
               onClick={() => copper.includes(layer.name) && onActiveLayer(layer.name)}
-              className={cn('flex-1 text-left', activeLayer === layer.name && 'font-semibold')}
+              className={cn('flex-1 text-start', activeLayer === layer.name && 'font-semibold')}
             >
               {layer.name}
             </Button>
@@ -65,7 +65,7 @@ export function BoardSidebarLists({
           onClick={() => onPlacing(libId)}
           aria-pressed={placing === libId}
           data-highlight-active={placing === libId || undefined}
-          className="rounded-md px-2 py-1 text-left text-xs hover:bg-accent"
+          className="rounded-md px-2 py-1 text-start text-xs hover:bg-accent"
         >
           {libId}
         </Button>
@@ -82,7 +82,7 @@ export function BoardSidebarLists({
             onClick={() => onHighlightNet(highlightNet === net.id ? null : net.id, net.name)}
             aria-pressed={highlightNet === net.id}
             data-highlight-active={highlightNet === net.id || undefined}
-            className="rounded-md px-2 py-1 text-left text-xs hover:bg-accent"
+            className="rounded-md px-2 py-1 text-start text-xs hover:bg-accent"
           >
             {net.name} · {nest.filter((line) => line.netId === net.id).length} unrouted
           </Button>

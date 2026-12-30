@@ -1,4 +1,5 @@
 /** Part 2 of 4 — split from ../image-core.ts; entry re-exports all parts. */
+import { buildIccProfile, embedPsdIcc } from '@dockflow/client/lib/image-colour';
 import { type Layer as PsdLayer, writePsdBuffer } from 'ag-psd';
 import sharp from 'sharp';
 import type {
@@ -13,7 +14,7 @@ import { exportPng } from './part-03';
 
 export async function savePsd(
   doc: ImageDocument,
-  options: { psb?: boolean } = {},
+  options: { psb?: boolean; embedProfile?: boolean } = {},
 ): Promise<Buffer> {
   const children: PsdLayer[] = [];
   for (const layer of doc.layers) {
@@ -38,7 +39,7 @@ export async function savePsd(
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  return writePsdBuffer(
+  const psd = writePsdBuffer(
     {
       width: doc.width,
       height: doc.height,
@@ -47,6 +48,10 @@ export async function savePsd(
     },
     { psb: options.psb ?? false },
   );
+  // Embed the document space as image resource 1039, like a
+  // Photoshop save; configurable off at export.
+  if (options.embedProfile === false) return psd;
+  return Buffer.from(embedPsdIcc(new Uint8Array(psd), buildIccProfile(doc.profile ?? 'srgb')));
 }
 
 /** Slice 3: non-destructive stack compositor. Sequential raw compositing:

@@ -165,7 +165,7 @@ export function ZonesSection({
                 variant="plain"
                 size="none"
                 type="button"
-                className={`min-w-0 flex-1 truncate text-left ${zone?.uuid === entry.uuid ? 'font-semibold' : ''}`}
+                className={`min-w-0 flex-1 truncate text-start ${zone?.uuid === entry.uuid ? 'font-semibold' : ''}`}
                 onClick={() => setSelectedUuid(entry.uuid)}
               >
                 {entry.name || entry.net || 'Zone'} · {entry.layers.join('+')} · P{entry.priority}

@@ -58,7 +58,7 @@ export function VideoHomeSection({
                 variant="ghost"
                 size="default"
                 type="button"
-                className="min-w-0 flex-1 truncate text-left hover:bg-accent"
+                className="min-w-0 flex-1 truncate text-start hover:bg-accent"
                 onClick={() => onPlay(item.path, item.positionSec)}
               >
                 {item.title}

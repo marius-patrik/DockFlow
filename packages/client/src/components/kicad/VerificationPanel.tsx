@@ -66,7 +66,7 @@ export function VerificationPanel() {
       {fixtures.data ? (
         <div>
           <h3 className="font-medium">Fixture corpus</h3>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc ps-5">
             {fixtures.data.map((fixture) => (
               <li key={fixture.name}>
                 {fixture.name} ({fixture.bytes} bytes) — {fixture.verifies}
@@ -90,7 +90,7 @@ export function VerificationPanel() {
             </div>
           ))}
           <h3 className="pt-2 font-medium">Golden outputs</h3>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc ps-5">
             {run.data.golden.map((entry) => (
               <li key={entry.name}>
                 {entry.name} #{entry.actualHash} {entry.match ? '(match)' : '(DIFFERS)'}

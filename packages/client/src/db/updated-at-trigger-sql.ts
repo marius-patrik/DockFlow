@@ -26,6 +26,7 @@ export const UPDATED_AT_TABLES = [
   'github_connections',
   'host_capability_grants',
   'illustrator_documents',
+  'jobs',
   'keychain_items',
   'keychain_vaults',
   'layouts',

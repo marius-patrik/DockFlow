@@ -196,7 +196,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
           <RequiredMark />
         </label>
         <div className="relative min-w-0">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 start-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             id={queryFieldId}
             value={spec.query}
@@ -206,12 +206,12 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
               if (event.key === 'Enter') submitSearch();
             }}
             placeholder={t('searchInWorkspace')}
-            className="h-8 pr-20 pl-7 text-sm"
+            className="h-8 pe-20 ps-7 text-sm"
             aria-required
             aria-invalid={queryError ? true : undefined}
             aria-describedby={queryError ? `${queryFieldId}-error` : undefined}
           />
-          <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-0.5">
+          <div className="absolute top-1/2 end-1 flex -translate-y-1/2 items-center gap-0.5">
             <Toggle
               label="Aa"
               title={t('searchView.matchCase')}
@@ -282,7 +282,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
             {t('searchEditor.rerun')}
           </Button>
           {query.length >= 2 && !search.isPending ? (
-            <span className="ml-auto text-caption text-[var(--search-results-info-foreground,var(--muted-foreground))]">
+            <span className="ms-auto text-caption text-[var(--search-results-info-foreground,var(--muted-foreground))]">
               {t('searchView.summary', { count: matchCount, files: fileCount })}
               {search.data?.truncated ? ' (truncated)' : ''}
             </span>

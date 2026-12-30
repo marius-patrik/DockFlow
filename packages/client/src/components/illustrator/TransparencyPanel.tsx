@@ -53,9 +53,7 @@ export function TransparencyPanel({
                   onDoc(setTransparency(doc, ids, { opacity: Number(e.target.value) / 100 }))
                 }
               />
-              <span className="w-9 text-right">
-                {Math.round(selected.appearance.opacity * 100)}%
-              </span>
+              <span className="w-9 text-end">{Math.round(selected.appearance.opacity * 100)}%</span>
             </span>
           </label>
           <Sel

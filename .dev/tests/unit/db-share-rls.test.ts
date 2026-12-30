@@ -18,7 +18,7 @@ import { setRlsShareTokenHash } from '../../../packages/server/src/workspace-rls
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const migration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0036_share_rls_policies.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0041_share_rls_policies.sql'),
   'utf8',
 );
 
@@ -56,13 +56,13 @@ describe('share-path RLS policies (rows 9/18/47)', () => {
     expect(RLS_HELPERS_SQL).toContain("(l ->> 'revokedAt') is null");
   });
 
-  test('migration 0036 carries helpers + policies verbatim and journals cleanly', () => {
+  test('migration 0041 carries helpers + policies verbatim and journals cleanly', () => {
     expect(migration).toContain(RLS_HELPERS_SQL.trim());
     expect(migration).toContain(SHARE_RLS_SQL.trim());
     const journal = parseMigrationJournal(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     );
-    expect(journal.map((entry) => entry.tag)).toContain('0036_share_rls_policies');
+    expect(journal.map((entry) => entry.tag)).toContain('0041_share_rls_policies');
   });
 
   test('db:push converges share policies after audit/outbox', () => {

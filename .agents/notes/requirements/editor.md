@@ -98,7 +98,7 @@ processing on the server.
 - Requirements: [`vscode.md`](vscode.md)
 - Plans: [`../plans/lsp.md`](../plans/lsp.md),
   [`../plans/vscode-workbench-behaviour.md`](../plans/vscode-workbench-behaviour.md),
-  [`../plans/global-toolbar.md`](../plans/global-toolbar.md)
+  [`../requirements/global-toolbar.md`](../requirements/global-toolbar.md)
 - Decisions: [`../decisions/0031-lsp-host-editor-and-agents.md`](../decisions/0031-lsp-host-editor-and-agents.md),
   [`../decisions/0007-hook-contribution-systems.md`](../decisions/0007-hook-contribution-systems.md),
   [`../decisions/0008-omnibar-contributions.md`](../decisions/0008-omnibar-contributions.md),

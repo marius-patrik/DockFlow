@@ -3,7 +3,7 @@ import { WORKSPACE_CONTRACT_TABLES } from './workspace-backfill-sql';
 /**
  * Tenant-table RLS policies (PLAN rows 9/47, database.md §2/§15,
  * issue #322). The 25 contract tables carry `workspace_id NOT NULL`
- * (migration 0033, after the row 21 flip), so every tenant row names
+ * (migration 0038, after the row 21 flip), so every tenant row names
  * exactly one workspace and Postgres can refuse cross-tenant access
  * itself instead of trusting every query's owner filter.
  *
@@ -31,11 +31,11 @@ import { WORKSPACE_CONTRACT_TABLES } from './workspace-backfill-sql';
  *
  * `audit_events`/`outbox_events`/`outbox_deliveries` carry their
  * own member-or-system policies (`db/audit-outbox-rls-sql.ts`,
- * migration 0035): system rows with a null workspace are admitted
+ * migration 0040): system rows with a null workspace are admitted
  * only on the audited `app.system_actor` path, never by a
  * permissive null clause here.
  *
- * Applied by migration 0034 for production and by `db:push` after
+ * Applied by migration 0039 for production and by `db:push` after
  * drizzle-kit (which does not model these policies) so both
  * convergence paths land the same state. Idempotent: drop-if-exists
  * then create, guarded per table so a partial schema converges.

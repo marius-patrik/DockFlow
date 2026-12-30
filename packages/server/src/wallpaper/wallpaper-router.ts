@@ -1,9 +1,9 @@
 import { blobs } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { LocalBlobStore } from '../blob-store';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { protectedProcedure, requireDb, t } from '../procedure';
+import { resolveBlobStore } from '../s3-blob-store';
 import { MAX_WALLPAPER_UPLOAD_BYTES, processWallpaperImage } from './process-wallpaper-image';
 
 /**
@@ -41,7 +41,7 @@ export const wallpaperRouter = t.router({
           message: error instanceof Error ? error.message : 'Wallpaper image could not be read',
         });
       }
-      const stored = await new LocalBlobStore().put(processed.bytes);
+      const stored = await resolveBlobStore().put(processed.bytes);
       const db = requireDb();
       await db
         .insert(blobs)

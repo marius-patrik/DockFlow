@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { blobs, musicTracks, videoLibraryItems } from '@dockflow/client/db/schema';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
-import type { LocalBlobStore } from './blob-store';
+import type { BlobStore } from './blob-store';
 import type { requireDb } from './procedure';
 
 /**
@@ -60,7 +60,7 @@ function isMissingFile(error: unknown): boolean {
 
 export async function registerMediaBlobs(
   db: Db,
-  store: LocalBlobStore,
+  store: BlobStore,
   options: { limit?: number; ownerId?: string } = {},
 ): Promise<MediaRegistrationResult> {
   const limit = options.limit ?? 50;
@@ -84,7 +84,7 @@ export async function registerMediaBlobs(
   ): Promise<void> => {
     result.scanned += 1;
     result.byKind[kind].scanned += 1;
-    let put: Awaited<ReturnType<LocalBlobStore['putFile']>>;
+    let put: Awaited<ReturnType<BlobStore['putFile']>>;
     try {
       put = await store.putFile(sourcePath);
     } catch (error) {

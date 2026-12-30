@@ -226,7 +226,7 @@ export function MusicPagesView() {
               type="button"
               data-jump-index={index}
               onClick={() => setPage({ kind: 'artist', name: group.name })}
-              className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-muted"
+              className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-start text-sm hover:bg-muted"
             >
               {group.artworkUrl ? (
                 <img
@@ -285,7 +285,7 @@ export function MusicPagesView() {
               size="none"
               key={entry.album}
               type="button"
-              className="block text-left text-sm hover:underline"
+              className="block text-start text-sm hover:underline"
               onClick={() =>
                 setPage({ kind: 'album', album: entry.album, artist: artist.data?.artist ?? '' })
               }
@@ -360,7 +360,7 @@ export function MusicPagesView() {
                 size="none"
                 key={`${entry.artist}-${entry.album}`}
                 type="button"
-                className="block text-left text-sm hover:underline"
+                className="block text-start text-sm hover:underline"
                 onClick={() => setPage({ kind: 'album', album: entry.album, artist: entry.artist })}
               >
                 {entry.album} — {entry.artist}
@@ -382,7 +382,7 @@ export function MusicPagesView() {
             <thead>
               <tr>
                 {columns.map((column) => (
-                  <th key={column} className="px-2 py-1 text-left text-xs text-muted-foreground">
+                  <th key={column} className="px-2 py-1 text-start text-xs text-muted-foreground">
                     {t(`music.pagesColumn_${column}`)}
                   </th>
                 ))}

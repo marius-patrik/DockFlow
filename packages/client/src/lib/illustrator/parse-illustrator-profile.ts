@@ -28,6 +28,8 @@ export function parseIllustratorProfile(
   try {
     parsed = JSON.parse(json) as unknown;
   } catch {
+    // Unparseable JSON is an invalid profile, not an error: null
+    // leaves the live settings untouched (see header).
     return null;
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;

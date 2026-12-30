@@ -198,7 +198,7 @@ export function ProjectSettingsSection({
       </div>
       {notice ? <p className="text-muted-foreground">{notice}</p> : null}
       {problems.length ? (
-        <ul className="list-disc pl-5 text-destructive">
+        <ul className="list-disc ps-5 text-destructive">
           {problems.map((problem) => (
             <li key={problem}>{problem}</li>
           ))}

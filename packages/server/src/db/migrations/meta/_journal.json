@@ -236,29 +236,64 @@
     {
       "idx": 33,
       "version": "7",
-      "when": 1798607569756,
-      "tag": "0033_workspace_id_not_null",
+      "when": 1798613863964,
+      "tag": "0033_rls_enforcement_refresh",
       "breakpoints": true
     },
     {
       "idx": 34,
       "version": "7",
-      "when": 1798607569757,
-      "tag": "0034_tenant_rls_policies",
+      "when": 1798613963964,
+      "tag": "0034_jobs_queue",
       "breakpoints": true
     },
     {
       "idx": 35,
       "version": "7",
-      "when": 1798607569758,
-      "tag": "0035_audit_outbox_rls_system_path",
+      "when": 1798614063964,
+      "tag": "0035_idempotency-workspace-scope",
       "breakpoints": true
     },
     {
       "idx": 36,
       "version": "7",
-      "when": 1798607569759,
-      "tag": "0036_share_rls_policies",
+      "when": 1798614163964,
+      "tag": "0036_clipboard-image-blobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798614263964,
+      "tag": "0037_chat-seq-not-null",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798614263965,
+      "tag": "0038_workspace_id_not_null",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798614263966,
+      "tag": "0039_tenant_rls_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798614263967,
+      "tag": "0040_audit_outbox_rls_system_path",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798614263968,
+      "tag": "0041_share_rls_policies",
       "breakpoints": true
     }
   ]

@@ -112,7 +112,7 @@ flows. Health is `GET /api/health` locally and on the serving host.
 - Plans: [database-design](../plans/database-design.md),
   [database-contracts](../plans/database-contracts.md),
   [mcp-app-api](../plans/mcp-app-api.md),
-  [async-ownership](../plans/async-ownership.md),
+  [async-ownership](../requirements/async-ownership.md),
   [data-folder](../plans/data-folder.md)
 - Requirements: [database.md](database.md)
 - Sibling contracts: [auth.md](auth.md), [security.md](security.md),

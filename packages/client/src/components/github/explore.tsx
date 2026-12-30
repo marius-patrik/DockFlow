@@ -78,7 +78,7 @@ function DiscoveryRepoRows({
           key={repo.id}
           type="button"
           onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
-          className="rounded-md px-2 py-1.5 text-left hover:bg-accent"
+          className="rounded-md px-2 py-1.5 text-start hover:bg-accent"
         >
           <span className="block truncate text-sm font-medium">{repo.fullName}</span>
           {repo.description ? (
@@ -401,12 +401,12 @@ function TopicsTab({ navigate }: { navigate: Navigate }) {
   return (
     <div className="grid gap-2">
       <div className="relative px-3 pt-2">
-        <Search className="pointer-events-none absolute top-1/2 left-5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute top-1/2 start-5 size-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('repository.discovery.searchTopics')}
-          className="h-7 pl-7 text-xs"
+          className="h-7 ps-7 text-xs"
         />
       </div>
       {topics.isPending ? (
@@ -432,7 +432,7 @@ function TopicsTab({ navigate }: { navigate: Navigate }) {
                   type: 'repositories',
                 })
               }
-              className="rounded-md px-2 py-1.5 text-left hover:bg-accent"
+              className="rounded-md px-2 py-1.5 text-start hover:bg-accent"
             >
               <span className="flex items-center gap-1.5 text-sm font-medium">
                 <Tag className="size-3.5 text-muted-foreground" />
@@ -529,7 +529,7 @@ export function ExploreView({
           <Compass className="size-4" /> {t('repository.exploreGitHub')}
         </h2>
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="ml-3 w-fit">
+          <TabsList className="ms-3 w-fit">
             <TabsTrigger value="trending">{t('repository.discovery.trending')}</TabsTrigger>
             <TabsTrigger value="topics">{t('repository.discovery.topics')}</TabsTrigger>
             <TabsTrigger value="marketplace">{t('repository.discovery.marketplace')}</TabsTrigger>
