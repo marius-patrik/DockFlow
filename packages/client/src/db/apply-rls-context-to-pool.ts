@@ -98,7 +98,7 @@ function deliver(
   callback?: QueryCallback,
 ): Promise<QueryResult<QueryResultRow>> {
   if (!callback) return promise;
-  promise.then(
+  void promise.then(
     (result) => callback(undefined, result),
     (error: Error) => callback(error),
   );
@@ -213,7 +213,7 @@ export function applyRlsContextToPool(pool: Pool): Pool {
 
   pool.connect = ((callback?: Parameters<Pool['connect']>[0]) => {
     if (callback) {
-      originalConnect((error, client, done) => {
+      void originalConnect((error, client, done) => {
         if (client) wrapClient(client);
         (callback as (error: Error | undefined, client?: PoolClient, done?: () => void) => void)(
           error,

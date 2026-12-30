@@ -146,18 +146,26 @@ describe('tenant writer audit', () => {
   });
 
   test('entry points establish the context; pools stamp it', () => {
-    const procedure = readFileSync(path.join(root, 'packages/server/src/procedure.ts'), 'utf8');
-    expect(procedure).toContain('runWithRlsContext({ userId: session.user.id }');
-    const index = readFileSync(path.join(root, 'packages/server/src/index.ts'), 'utf8');
-    expect(index).toContain('runWithRlsContext({ userId: session.user.id }');
-    const maintenance = readFileSync(
-      path.join(root, 'packages/server/src/db-maintenance.ts'),
-      'utf8',
-    );
-    expect(maintenance).toContain('runWithRlsContext({ userId: ownerId, systemActor: true }');
-    const dbIndex = readFileSync(path.join(root, 'packages/client/src/db/index.ts'), 'utf8');
-    expect(dbIndex).toContain('applyRlsContextToPool(makePool(connectionString))');
-    expect(dbIndex).toContain("applyRlsContextToPool(makePool(connectionString, 'dockflow-read'))");
+    const contextArgs = (source: string): string[] =>
+      [...source.matchAll(/runWithRlsContext\(\{ ([^}]+) \}/g)].map((match) => match[1]!);
+    const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
+    expect(contextArgs(read('packages/server/src/procedure.ts'))).toEqual([
+      'userId: session.user.id',
+    ]);
+    expect(contextArgs(read('packages/server/src/index.ts'))).toEqual([
+      'userId: session.user.id',
+      'userId: session.user.id',
+    ]);
+    expect(contextArgs(read('packages/server/src/db-maintenance.ts'))).toEqual([
+      'userId: ownerId, systemActor: true',
+      'systemActor: true',
+      'systemActor: true',
+    ]);
+    expect(
+      [
+        ...read('packages/client/src/db/index.ts').matchAll(/applyRlsContextToPool\(([^)]+)\)/g),
+      ].map((match) => match[1]),
+    ).toEqual(['makePool(connectionString', "makePool(connectionString, 'dockflow-read'"]);
   });
 });
 
