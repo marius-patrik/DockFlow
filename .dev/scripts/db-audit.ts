@@ -187,11 +187,16 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       /(\w+): (?:text|integer|uuid)\('(\w+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.references\(/g,
     ),
   ].map((m) => m[1]);
-  const indexedFirst = new Set(
-    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\s*\.on\(\s*table\.(\w+)/g)].map(
+  // A composite primary key / unique constraint is a btree whose
+  // first column serves the same searches as a standalone index
+  // (idempotency_keys PK (workspace_id, actor_id, key), service_keys
+  // unique (user_id, service)), so its first column counts as indexed.
+  const indexedFirst = new Set([
+    ...[...block.matchAll(/(?:index|uniqueIndex|unique)\('[^']+'\)\s*\.on\(\s*table\.(\w+)/g)].map(
       (m) => m[1],
     ),
-  );
+    ...[...block.matchAll(/primaryKey\(\{\s*columns:\s*\[\s*table\.(\w+)/g)].map((m) => m[1]),
+  ]);
   const pkCols = new Set(
     [
       ...block.matchAll(
