@@ -1,6 +1,6 @@
-import { autoCorrectText } from '@dockflow/plugin-document/functions/auto-correct-text';
-import { inkToShape } from '@dockflow/plugin-document/functions/ink-to-shape';
-import { replayDurationMs } from '@dockflow/plugin-document/functions/replay-duration-ms';
+import { autoCorrectText } from '@dockflow/plugin-slide/functions/auto-correct-text';
+import { inkToShape } from '@dockflow/plugin-slide/functions/ink-to-shape';
+import { replayDurationMs } from '@dockflow/plugin-slide/functions/replay-duration-ms';
 import JSZip from 'jszip';
 import { alignShapeToSlide } from '../../packages/client/src/lib/align-shape-to-slide';
 import { alignShapes } from '../../packages/client/src/lib/align-shapes';

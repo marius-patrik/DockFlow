@@ -1,11 +1,13 @@
 /** Moved to plugins/music/functions/video-open.ts (plugin-owned engine); re-exported for client/.dev importers. */
 export {
+  PLAYLIST_EXTENSIONS,
+  RECENT_CAP,
+  VIDEO_FILE_EXTENSIONS,
+} from '@dockflow/plugin-music/functions/video-open';
+export type {
   OpenWithOptions,
   PastedSource,
-  PLAYLIST_EXTENSIONS,
   PlaylistEntry,
   QueueItem,
-  RECENT_CAP,
   RecentMedia,
-  VIDEO_FILE_EXTENSIONS,
 } from '@dockflow/plugin-music/functions/video-open';

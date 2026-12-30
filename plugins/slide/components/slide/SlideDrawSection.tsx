@@ -1,7 +1,7 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { inkToShape } from '@dockflow/plugin-document/functions/ink-to-shape';
-import { replayDurationMs } from '@dockflow/plugin-document/functions/replay-duration-ms';
+import { inkToShape } from '../../functions/ink-to-shape';
+import { replayDurationMs } from '../../functions/replay-duration-ms';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isInk } from '../../functions/is-ink';
