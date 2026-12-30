@@ -1,15 +1,7 @@
 import { sql } from 'drizzle-orm';
-import {
-  boolean,
-  check,
-  index,
-  pgTable,
-  serial,
-  text,
-  timestamp,
-  uniqueIndex,
-} from 'drizzle-orm/pg-core';
+import { boolean, check, index, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { appSchema } from './namespaces';
 import { uuidv7ExpandColumn } from './uuidv7';
 
 /**
@@ -27,7 +19,7 @@ import { uuidv7ExpandColumn } from './uuidv7';
  * Sensitive copies (keychain secrets, password fields) are never recorded
  * by the client, so they never reach this table.
  */
-export const clipboardItems = pgTable(
+export const clipboardItems = appSchema.table(
   'clipboard_items',
   {
     id: serial('id').primaryKey(),

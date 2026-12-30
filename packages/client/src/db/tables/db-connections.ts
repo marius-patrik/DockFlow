@@ -4,19 +4,19 @@ import {
   check,
   index,
   integer,
-  pgTable,
   serial,
   text,
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Saved external database connections (Postgres/MySQL/SQLite), per user.
  *  Passwords are AES-256-GCM encrypted server-side, never sent to clients. */
-export const dbConnections = pgTable(
+export const dbConnections = appSchema.table(
   'db_connections',
   {
     id: serial('id').primaryKey(),

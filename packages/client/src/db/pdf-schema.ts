@@ -4,7 +4,6 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
   serial,
   text,
   timestamp,
@@ -12,6 +11,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
+import { appSchema } from './namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { uuidv7ExpandColumn } from './uuidv7';
 
@@ -29,7 +29,7 @@ import { uuidv7ExpandColumn } from './uuidv7';
  * `rotation` degrees; the client re-projects them when the view rotates.
  * For sticky notes `rects` holds a single zero-size anchor point.
  */
-export const pdfAnnotations = pgTable(
+export const pdfAnnotations = appSchema.table(
   'pdf_annotations',
   {
     id: serial('id').primaryKey(),

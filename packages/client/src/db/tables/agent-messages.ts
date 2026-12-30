@@ -5,13 +5,13 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
   text,
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7PrimaryKey } from '../uuidv7';
 import { parentWorkspaceIdColumn } from '../workspace-id-column';
@@ -39,7 +39,7 @@ import { conversations } from './conversations';
  * new seq). Server-minted rows (branch copies, backup import,
  * context-bus) carry no `client_id`.
  */
-export const agentMessages = pgTable(
+export const agentMessages = appSchema.table(
   'chat_messages',
   {
     id: uuidv7PrimaryKey(),

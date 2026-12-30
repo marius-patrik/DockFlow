@@ -9,8 +9,8 @@ import { WORKSPACE_BACKFILL_TABLES } from './db/workspace-backfill-sql';
  * drift apart: every workspace-owned table from the backfill contract
  * plus the satellite tables outside that registry (plain-uuid
  * `workspace_id` with no FK yet, so a workspace delete would orphan
- * them, and the participants/sharing tables born workspace-scoped
- * in migration 0052).
+ * them, the participants/sharing tables born workspace-scoped
+ * in migration 0052, and the node comments/tags tables of 0067).
  * `audit_events` is exported but never hard-deleted here: its
  * `workspace_id` FK set-nulls on workspace delete, so the trail
  * survives erasure without retaining tenant rows. `outbox_events`
@@ -31,6 +31,9 @@ const WORKSPACE_SATELLITE_TABLES = [
   'conversation_participants',
   'node_shares',
   'share_links',
+  'node_comments',
+  'tags',
+  'node_tags',
 ] as const;
 
 /** Every table carrying this workspace's rows, export and erasure alike. */

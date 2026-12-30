@@ -1,6 +1,7 @@
-import { jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { jsonb, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { recordVersionCheck, recordVersionColumn } from '../record-version';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
@@ -9,7 +10,7 @@ import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
  * panel from the `settings.yaml` schema at the project root). Stored as
  * opaque jsonb so the schema can evolve without migrations.
  */
-export const userSettings = pgTable(
+export const userSettings = appSchema.table(
   'user_settings',
   {
     userId: text('user_id')

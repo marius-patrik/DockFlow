@@ -162,9 +162,7 @@ describe('video bookmarks + conversations trash keyset pagination (§22)', () =>
   test('client callers walk every page via fetchAllKeysetPages under the same keys', () => {
     const sidebar = read('packages/client/src/components/video/VideoLibrarySidebar.tsx');
     expect(sidebar).toContain('queryKey: trpc.video.bookmarks.queryKey({ path: currentPath })');
-    expect(sidebar).toContain(
-      'fetchAllKeysetPages((cursor) =>',
-    );
+    expect(sidebar).toContain('fetchAllKeysetPages((cursor) =>');
     const playlist = read('packages/client/src/components/video/VideoPlaylistSection.tsx');
     expect(playlist).toContain(
       'queryKey: trpc.video.bookmarks.queryKey({ path: props.currentPath })',
@@ -172,9 +170,7 @@ describe('video bookmarks + conversations trash keyset pagination (§22)', () =>
     expect(playlist).toContain('client.video.bookmarks.query({');
     const panel = read('packages/client/src/panels/AgentPanel.tsx');
     expect(panel).toContain('queryKey: trpc.agent.conversations.trash.queryKey()');
-    expect(panel).toContain(
-      'fetchAllKeysetPages((cursor) =>',
-    );
+    expect(panel).toContain('fetchAllKeysetPages((cursor) =>');
   });
 
   test('MCP classification: both lists are read queries', () => {
@@ -208,10 +204,9 @@ describe('video bookmarks + conversations trash keyset pagination (§22)', () =>
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.at(-1)).toMatchObject({
-      idx: 63,
-      tag: '0063_video-bookmarks-keyset-index',
-    });
+    expect(
+      journal.entries.find((entry) => entry.tag === '0063_video-bookmarks-keyset-index'),
+    ).toMatchObject({ idx: 63 });
     const snapshot = JSON.parse(
       read('packages/server/src/db/migrations/meta/0063_snapshot.json'),
     ) as { prevId: string };

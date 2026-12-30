@@ -47,7 +47,7 @@ export function resolvePoolConfig(
       application_name: env.DATABASE_APPLICATION_NAME?.trim() || 'dockflow-app',
       statement_timeout: envInt(env, 'DATABASE_STATEMENT_TIMEOUT_MS', 30_000),
       idle_in_transaction_session_timeout: envInt(env, 'DATABASE_IDLE_TX_TIMEOUT_MS', 60_000),
-      options: '-c TimeZone=UTC',
+      options: '-c TimeZone=UTC -c search_path=app,auth,system,public,pg_temp',
     },
   };
 }

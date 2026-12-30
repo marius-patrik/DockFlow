@@ -1,9 +1,10 @@
-import { boolean, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 
 /** Music social profile + per-surface privacy (music slice 17).
  *  Everything defaults private; each surface opts in separately. */
-export const musicSocialProfiles = pgTable('music_social_profiles', {
+export const musicSocialProfiles = appSchema.table('music_social_profiles', {
   userId: text('user_id')
     .primaryKey()
     .references(() => user.id, { onDelete: 'cascade' }),

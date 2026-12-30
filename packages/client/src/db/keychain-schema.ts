@@ -1,17 +1,9 @@
 import { sql } from 'drizzle-orm';
-import {
-  boolean,
-  check,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-} from 'drizzle-orm/pg-core';
+import { boolean, check, index, integer, jsonb, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbGinIndex } from './jsonb-gin-index';
 import { jsonbSizeCheck } from './jsonb-size-check';
+import { appSchema } from './namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 
 /**
@@ -27,7 +19,7 @@ import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
  * Ids are client-generated UUIDs: item ids are bound into the AEAD AAD
  * before the row exists, and imports keep stable ids.
  */
-export const keychainVaults = pgTable(
+export const keychainVaults = appSchema.table(
   'keychain_vaults',
   {
     id: text('id').primaryKey(),
@@ -55,7 +47,7 @@ export const keychainVaults = pgTable(
   ],
 );
 
-export const keychainItems = pgTable(
+export const keychainItems = appSchema.table(
   'keychain_items',
   {
     id: text('id').primaryKey(),
@@ -103,7 +95,7 @@ export const keychainItems = pgTable(
  * lookup token (never the token), expiry, view cap/count and revoke
  * state — a DB leak yields neither secrets nor usable links.
  */
-export const keychainShares = pgTable(
+export const keychainShares = appSchema.table(
   'keychain_shares',
   {
     id: text('id').primaryKey(),

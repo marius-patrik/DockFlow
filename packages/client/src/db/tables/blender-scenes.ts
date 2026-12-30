@@ -1,13 +1,14 @@
-import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, jsonb, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Blender editor scenes, per user. `document` is the authoritative
  * scene document (.agents/notes/plans/blender-editor.md §2) as jsonb. */
-export const blenderScenes = pgTable(
+export const blenderScenes = appSchema.table(
   'blender_scenes',
   {
     id: serial('id').primaryKey(),

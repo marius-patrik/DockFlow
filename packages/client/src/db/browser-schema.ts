@@ -6,7 +6,6 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
   serial,
   text,
   timestamp,
@@ -14,6 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
+import { appSchema } from './namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { uuidv7ExpandColumn } from './uuidv7';
 
@@ -24,7 +24,7 @@ import { uuidv7ExpandColumn } from './uuidv7';
  * Private/incognito tabs never write history or session rows.
  */
 
-export const browserHistory = pgTable(
+export const browserHistory = appSchema.table(
   'browser_history',
   {
     id: serial('id').primaryKey(),
@@ -49,7 +49,7 @@ export const browserHistory = pgTable(
   ],
 );
 
-export const browserBookmarks = pgTable(
+export const browserBookmarks = appSchema.table(
   'browser_bookmarks',
   {
     id: serial('id').primaryKey(),
@@ -74,7 +74,7 @@ export const browserBookmarks = pgTable(
   ],
 );
 
-export const browserDownloads = pgTable(
+export const browserDownloads = appSchema.table(
   'browser_downloads',
   {
     id: serial('id').primaryKey(),
@@ -119,7 +119,7 @@ export const browserDownloads = pgTable(
  * opaque jsonb array of {id,url,title,private:false} — private tabs are
  * excluded by the client and re-filtered by the server.
  */
-export const browserSessions = pgTable(
+export const browserSessions = appSchema.table(
   'browser_sessions',
   {
     userId: text('user_id')

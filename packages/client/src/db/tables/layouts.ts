@@ -1,6 +1,7 @@
-import { index, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, jsonb, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { recordVersionCheck, recordVersionColumn } from '../record-version';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { workspaceIdColumn } from '../workspace-id-column';
@@ -10,7 +11,7 @@ import { workspaceIdColumn } from '../workspace-id-column';
  * client produces (Dockview `api.toJSON()` wrapped with a version), stored
  * as-is so the layout format can evolve without migrations.
  */
-export const layouts = pgTable(
+export const layouts = appSchema.table(
   'layouts',
   {
     userId: text('user_id')

@@ -1,10 +1,11 @@
-import { index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, integer, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { parentWorkspaceIdColumn } from '../workspace-id-column';
 import { sshHosts } from './ssh-hosts';
 
 /** Selected host per user; hostId null = Local (the default). */
-export const userActiveHost = pgTable(
+export const userActiveHost = appSchema.table(
   'user_active_host',
   {
     userId: text('user_id')

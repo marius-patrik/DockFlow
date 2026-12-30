@@ -26,14 +26,14 @@ create or replace function dockflow_private.has_workspace_role(
 language plpgsql
 stable
 security definer
-set search_path = public, pg_temp
+set search_path = app, auth, system, public, pg_temp
 as $$
 begin
   if p_workspace_id is null or p_user_id is null or p_user_id = '' then
     return false;
   end if;
   return exists (
-    select 1 from public.workspace_members m
+    select 1 from app.workspace_members m
     where m.workspace_id = p_workspace_id
       and m.user_id = p_user_id
       and (p_roles is null or m.role = any (p_roles))
@@ -72,10 +72,10 @@ create or replace function dockflow_private.cad_design_owner(
 language plpgsql
 stable
 security definer
-set search_path = public, pg_temp
+set search_path = app, auth, system, public, pg_temp
 as $$
 begin
-  return (select d.user_id from public.cad_designs d where d.id = p_design_id);
+  return (select d.user_id from app.cad_designs d where d.id = p_design_id);
 end;
 $$;
 
@@ -85,10 +85,10 @@ create or replace function dockflow_private.cad_row_owner(
 language plpgsql
 stable
 security definer
-set search_path = public, pg_temp
+set search_path = app, auth, system, public, pg_temp
 as $$
 begin
-  return (select d.user_id from public.cad_designs d where d.id = p_id);
+  return (select d.user_id from app.cad_designs d where d.id = p_id);
 end;
 $$;
 
@@ -98,10 +98,10 @@ create or replace function dockflow_private.cad_row_workspace(
 language plpgsql
 stable
 security definer
-set search_path = public, pg_temp
+set search_path = app, auth, system, public, pg_temp
 as $$
 begin
-  return (select d.workspace_id from public.cad_designs d where d.id = p_id);
+  return (select d.workspace_id from app.cad_designs d where d.id = p_id);
 end;
 $$;
 
@@ -114,7 +114,7 @@ create or replace function dockflow_private.cad_share_role(
 language plpgsql
 stable
 security definer
-set search_path = public, pg_temp
+set search_path = app, auth, system, public, pg_temp
 as $$
 declare
   v_owner text;
@@ -124,16 +124,16 @@ begin
   if p_design_id is null or p_user_id is null or p_user_id = '' then
     return null;
   end if;
-  select d.user_id into v_owner from public.cad_designs d where d.id = p_design_id;
+  select d.user_id into v_owner from app.cad_designs d where d.id = p_design_id;
   if v_owner is null then
     return null;
   end if;
   if v_owner = p_user_id then
     return 'admin';
   end if;
-  select lower(u.email) into v_email from public."user" u where u.id = p_user_id;
+  select lower(u.email) into v_email from auth."user" u where u.id = p_user_id;
   select s ->> 'role' into v_role
-  from public.cad_designs c,
+  from app.cad_designs c,
        jsonb_array_elements(
          case when jsonb_typeof(c.document -> 'shares') = 'array'
               then c.document -> 'shares' else '[]'::jsonb end) s
@@ -155,7 +155,7 @@ create or replace function dockflow_private.cad_link_role(
 language plpgsql
 stable
 security definer
-set search_path = public, pg_temp
+set search_path = app, auth, system, public, pg_temp
 as $$
 declare
   v_role text;
@@ -164,7 +164,7 @@ begin
     return null;
   end if;
   select l ->> 'role' into v_role
-  from public.cad_designs c,
+  from app.cad_designs c,
        jsonb_array_elements(
          case when jsonb_typeof(c.document -> 'links') = 'array'
               then c.document -> 'links' else '[]'::jsonb end) l

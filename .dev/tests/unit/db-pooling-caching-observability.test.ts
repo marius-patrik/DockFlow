@@ -24,7 +24,9 @@ describe('pool config (§16/§13/§21)', () => {
     expect(resolved.pool.statement_timeout).toBe(30_000);
     expect(resolved.pool.idle_in_transaction_session_timeout).toBe(60_000);
     expect(resolved.pool.application_name).toBe('dockflow-app');
-    expect(resolved.pool.options).toBe('-c TimeZone=UTC');
+    expect(resolved.pool.options).toBe(
+      '-c TimeZone=UTC -c search_path=app,auth,system,public,pg_temp',
+    );
     expect(resolved.slowLogMs).toBe(1000);
   });
 
@@ -42,7 +44,9 @@ describe('pool config (§16/§13/§21)', () => {
     expect(resolved.max).toBe(4);
     expect(resolved.pool.application_name).toBe('dockflow-app-2');
     expect(resolved.slowLogMs).toBe(-1);
-    expect(resolved.pool.options).toBe('-c TimeZone=UTC');
+    expect(resolved.pool.options).toBe(
+      '-c TimeZone=UTC -c search_path=app,auth,system,public,pg_temp',
+    );
   });
 
   test('budget counts pool + listener per instance plus reserves', () => {

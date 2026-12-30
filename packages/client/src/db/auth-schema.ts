@@ -1,16 +1,8 @@
 import { relations, sql } from 'drizzle-orm';
-import {
-  boolean,
-  check,
-  index,
-  integer,
-  pgTable,
-  text,
-  timestamp,
-  uniqueIndex,
-} from 'drizzle-orm/pg-core';
+import { boolean, check, index, integer, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { authSchema } from './namespaces';
 
-export const user = pgTable(
+export const user = authSchema.table(
   'user',
   {
     id: text('id').primaryKey(),
@@ -44,7 +36,7 @@ export const user = pgTable(
   ],
 );
 
-export const session = pgTable(
+export const session = authSchema.table(
   'session',
   {
     id: text('id').primaryKey(),
@@ -63,7 +55,7 @@ export const session = pgTable(
   (table) => [index('session_userId_idx').on(table.userId)],
 );
 
-export const account = pgTable(
+export const account = authSchema.table(
   'account',
   {
     id: text('id').primaryKey(),
@@ -87,7 +79,7 @@ export const account = pgTable(
   (table) => [index('account_userId_idx').on(table.userId)],
 );
 
-export const verification = pgTable(
+export const verification = authSchema.table(
   'verification',
   {
     id: text('id').primaryKey(),
@@ -124,7 +116,7 @@ export const accountRelations = relations(account, ({ one }) => ({
   }),
 }));
 
-export const twoFactor = pgTable(
+export const twoFactor = authSchema.table(
   'two_factor',
   {
     id: text('id').primaryKey(),
@@ -145,7 +137,7 @@ export const twoFactor = pgTable(
 
 // Better Auth passkey plugin (.agents/notes/requirements/passkeys.md). Additive;
 // created by db:push on merge even when PASSKEY_* env is unset.
-export const passkey = pgTable(
+export const passkey = authSchema.table(
   'passkey',
   {
     id: text('id').primaryKey(),
