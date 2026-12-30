@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { workbookToXlsx } from '../../../packages/server/src/sheet-xlsx/workbook-to-xlsx';
+import { xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx/xlsx-to-workbook';
 import {
   blankWorkbook,
   type SheetWorkbook,
@@ -20,8 +22,6 @@ import {
   setPrintArea,
   setPrintTitles,
 } from '../../../plugins/sheet/functions/sheet-page-setup';
-import { workbookToXlsx } from '../../../packages/server/src/sheet-xlsx/workbook-to-xlsx';
-import { xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx/xlsx-to-workbook';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('PageSetup');
