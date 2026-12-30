@@ -7,10 +7,11 @@ import {
   workspaces,
 } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNull, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { writeAuditAndOutbox } from './audit-outbox';
 import { isSha256 } from './blob-store';
+import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { hasHostCapability, listCapabilityGrants } from './host-capability';
 import { INVITE_SIGNUP_GRANT_TTL_MS, recordInviteSignupGrant } from './invite-signup-grant';
 import { enqueueWorkspaceErasure } from './jobs/enqueue-workspace-erasure';
@@ -30,6 +31,7 @@ import {
   validateWorkspaceInviteInput,
   workspaceInviteRejection,
 } from './workspace-invites';
+import { workspaceKeysetPage } from './workspace-keyset-page';
 import {
   setRlsInviteTokenHash,
   setRlsUserId,
@@ -78,6 +80,27 @@ async function requireRole(
 }
 
 const workspaceIdInput = z.object({ workspaceId: z.string().uuid() });
+
+/**
+ * Keyset page input shared by the workspace list APIs
+ * (database.md §22): caller-configurable page size, opaque cursor
+ * from the previous page's `nextCursor`, never OFFSET.
+ */
+const keysetPageInput = {
+  cursor: z.string().min(1).max(512).optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+};
+
+/** Malformed cursors fail closed, never restart at page one. */
+function decodeWorkspaceCursor(value: string | undefined): { createdAt: Date; id: string } | null {
+  if (!value) return null;
+  try {
+    const decoded = decodeKeysetCursor(value);
+    return { createdAt: new Date(decoded.createdAt), id: decoded.id };
+  } catch {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+  }
+}
 
 /** Audit-tied export artefacts for one workspace, newest first. */
 async function loadExportArtefacts(
@@ -172,52 +195,97 @@ export const workspacesRouter = t.router({
       });
     }),
 
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    return db.transaction(async (tx) => {
-      await setRlsUserId(tx, ctx.session.user.id);
-      return tx
-        .select({
-          id: workspaces.id,
-          ownerId: workspaces.ownerId,
-          name: workspaces.name,
-          slug: workspaces.slug,
-          kind: workspaces.kind,
-          role: workspaceMembers.role,
-          createdAt: workspaces.createdAt,
-        })
-        .from(workspaces)
-        .innerJoin(
-          workspaceMembers,
-          and(
-            eq(workspaceMembers.workspaceId, workspaces.id),
-            eq(workspaceMembers.userId, ctx.session.user.id),
-          ),
-        )
-        .where(isNull(workspaces.deletedAt))
-        .orderBy(asc(workspaces.createdAt), asc(workspaces.slug));
-    });
-  }),
+  list: protectedProcedure
+    .input(z.object(keysetPageInput).optional())
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (created_at, id) asc (database.md
+      // §22): no OFFSET, so concurrent creates cannot shift a page.
+      const limit = input?.limit ?? 50;
+      const cursor = decodeWorkspaceCursor(input?.cursor);
+      const db = requireDb();
+      const rows = await db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        return tx
+          .select({
+            id: workspaces.id,
+            ownerId: workspaces.ownerId,
+            name: workspaces.name,
+            slug: workspaces.slug,
+            kind: workspaces.kind,
+            role: workspaceMembers.role,
+            createdAt: workspaces.createdAt,
+          })
+          .from(workspaces)
+          .innerJoin(
+            workspaceMembers,
+            and(
+              eq(workspaceMembers.workspaceId, workspaces.id),
+              eq(workspaceMembers.userId, ctx.session.user.id),
+            ),
+          )
+          .where(
+            and(
+              isNull(workspaces.deletedAt),
+              cursor
+                ? or(
+                    gt(workspaces.createdAt, cursor.createdAt),
+                    and(eq(workspaces.createdAt, cursor.createdAt), gt(workspaces.id, cursor.id)),
+                  )
+                : undefined,
+            ),
+          )
+          .orderBy(asc(workspaces.createdAt), asc(workspaces.id))
+          .limit(limit + 1);
+      });
+      return workspaceKeysetPage(rows, limit, (row) => ({
+        createdAt: row.createdAt.toISOString(),
+        id: row.id,
+      }));
+    }),
 
-  members: protectedProcedure.input(workspaceIdInput).query(async ({ ctx, input }) => {
-    const db = requireDb();
-    return db.transaction(async (tx) => {
-      await setRlsUserId(tx, ctx.session.user.id);
-      await requireRole(tx, input.workspaceId, ctx.session.user.id, 'member');
-      return tx
-        .select({
-          userId: workspaceMembers.userId,
-          role: workspaceMembers.role,
-          name: user.name,
-          email: user.email,
-          joinedAt: workspaceMembers.createdAt,
-        })
-        .from(workspaceMembers)
-        .innerJoin(user, eq(user.id, workspaceMembers.userId))
-        .where(eq(workspaceMembers.workspaceId, input.workspaceId))
-        .orderBy(asc(workspaceMembers.createdAt), asc(user.email));
-    });
-  }),
+  members: protectedProcedure
+    .input(workspaceIdInput.extend(keysetPageInput))
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (created_at, user_id) asc: the member
+      // primary key makes the tuple unique inside one workspace.
+      const limit = input.limit ?? 50;
+      const cursor = decodeWorkspaceCursor(input.cursor);
+      const db = requireDb();
+      const rows = await db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await requireRole(tx, input.workspaceId, ctx.session.user.id, 'member');
+        return tx
+          .select({
+            userId: workspaceMembers.userId,
+            role: workspaceMembers.role,
+            name: user.name,
+            email: user.email,
+            joinedAt: workspaceMembers.createdAt,
+          })
+          .from(workspaceMembers)
+          .innerJoin(user, eq(user.id, workspaceMembers.userId))
+          .where(
+            and(
+              eq(workspaceMembers.workspaceId, input.workspaceId),
+              cursor
+                ? or(
+                    gt(workspaceMembers.createdAt, cursor.createdAt),
+                    and(
+                      eq(workspaceMembers.createdAt, cursor.createdAt),
+                      gt(workspaceMembers.userId, cursor.id),
+                    ),
+                  )
+                : undefined,
+            ),
+          )
+          .orderBy(asc(workspaceMembers.createdAt), asc(workspaceMembers.userId))
+          .limit(limit + 1);
+      });
+      return workspaceKeysetPage(rows, limit, (row) => ({
+        createdAt: row.joinedAt.toISOString(),
+        id: row.userId,
+      }));
+    }),
 
   createInvite: protectedProcedure
     .input(
@@ -276,28 +344,51 @@ export const workspacesRouter = t.router({
       return { ...invite, token };
     }),
 
-  listInvites: protectedProcedure.input(workspaceIdInput).query(async ({ ctx, input }) => {
-    const db = requireDb();
-    return db.transaction(async (tx) => {
-      await setRlsUserId(tx, ctx.session.user.id);
-      await requireRole(tx, input.workspaceId, ctx.session.user.id, 'admin');
-      return tx
-        .select({
-          id: workspaceInvites.id,
-          email: workspaceInvites.email,
-          role: workspaceInvites.role,
-          createdBy: workspaceInvites.createdBy,
-          expiresAt: workspaceInvites.expiresAt,
-          acceptedAt: workspaceInvites.acceptedAt,
-          acceptedBy: workspaceInvites.acceptedBy,
-          revokedAt: workspaceInvites.revokedAt,
-          createdAt: workspaceInvites.createdAt,
-        })
-        .from(workspaceInvites)
-        .where(eq(workspaceInvites.workspaceId, input.workspaceId))
-        .orderBy(asc(workspaceInvites.createdAt), asc(workspaceInvites.id));
-    });
-  }),
+  listInvites: protectedProcedure
+    .input(workspaceIdInput.extend(keysetPageInput))
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (created_at, id) asc (database.md §22).
+      const limit = input.limit ?? 50;
+      const cursor = decodeWorkspaceCursor(input.cursor);
+      const db = requireDb();
+      const rows = await db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await requireRole(tx, input.workspaceId, ctx.session.user.id, 'admin');
+        return tx
+          .select({
+            id: workspaceInvites.id,
+            email: workspaceInvites.email,
+            role: workspaceInvites.role,
+            createdBy: workspaceInvites.createdBy,
+            expiresAt: workspaceInvites.expiresAt,
+            acceptedAt: workspaceInvites.acceptedAt,
+            acceptedBy: workspaceInvites.acceptedBy,
+            revokedAt: workspaceInvites.revokedAt,
+            createdAt: workspaceInvites.createdAt,
+          })
+          .from(workspaceInvites)
+          .where(
+            and(
+              eq(workspaceInvites.workspaceId, input.workspaceId),
+              cursor
+                ? or(
+                    gt(workspaceInvites.createdAt, cursor.createdAt),
+                    and(
+                      eq(workspaceInvites.createdAt, cursor.createdAt),
+                      gt(workspaceInvites.id, cursor.id),
+                    ),
+                  )
+                : undefined,
+            ),
+          )
+          .orderBy(asc(workspaceInvites.createdAt), asc(workspaceInvites.id))
+          .limit(limit + 1);
+      });
+      return workspaceKeysetPage(rows, limit, (row) => ({
+        createdAt: row.createdAt.toISOString(),
+        id: row.id,
+      }));
+    }),
 
   revokeInvite: protectedProcedure
     .input(workspaceIdInput.extend({ inviteId: z.string().uuid() }))
