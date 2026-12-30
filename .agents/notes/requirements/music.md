@@ -181,7 +181,7 @@ discovery and listening history, for anyone.
 - [ ] Copy/move server -> client folder (FSA/Tauri write, queued until device online) (slice 44: queue-for-device plan validated; write execution remains)
 - [ ] Delete server copies keeping client originals (and vice versa), confirmation-gated (slice 44: `music.deleteCopyPlan` only-copy confirmation gate; execution remains)
 - [x] Per-device source registry (each device registers its own folders, named devices) — `music.deviceSources` derives device/source/track/missing/last-seen registry; panel lists this device's folders (slice 44)
-- [ ] Tag write-back through client handle and to server objects, undoable
+- [ ] Tag write-back through client handle and to server objects, undoable — per-copy plan engine (`planTagWriteback` + `music.tagWritebackPlan`: field diff with named unknown/invalid refusals, server copy-on-write remux vs client transient-remux + handle-write strategies, stale-file/permission/offline/read-only gates with queueable flags, undo restore fields + outcome summary, unit-tested); server remux exists in metadata procedures, client-handle byte execution + panel wiring remain
 - [ ] Server quota/usage per account; client storage estimate display (slice 34: usage per kind + quota accounting + client estimate in Residency view; quota setting wiring pending)
 - [ ] Unified source abstraction (scan/openRange/watch/writeTags capabilities) for client/server/remote (slice 34: capability descriptors; slice 44: executable client scan/play adapter; server/remote adapters pending)
 
