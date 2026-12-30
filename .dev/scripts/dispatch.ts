@@ -15,11 +15,11 @@
  * branches, independent streams landing bottom-up. Default for any
  * task that needs unlanded work; dev is only for independent work.
  *
- * Related things belong on the same branch (2026-12-30): one branch
- * per row/theme with atomic commits stacked on it, never a branch
- * per checkbox or micro-slice. Dispatch reuses the row/theme branch
- * for follow-ups and related constituents; branch count is merge
- * debt.
+ * Related things belong on the same branch (2026-12-30): a branch
+ * is one related change with atomic commits on it, merged when
+ * done — not a branch per row, theme, checkbox or micro-slice.
+ * Related commits go on the same branch because they are related,
+ * full stop; branch count is merge debt.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

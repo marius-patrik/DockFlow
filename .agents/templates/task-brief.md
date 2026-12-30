@@ -42,7 +42,7 @@ exactly when to stop and ask. See `.agents/notes/plans/autonomy.md`.
  bun test ./.dev/tests/unit/<x>.test.ts && bun .dev/scripts/<x>-smoke.ts>
 
 ## Scope & stop rule
-- Branch: Related things belong on the same branch: one branch per row/theme with atomic commits stacked on it, never a branch per checkbox or micro-slice; branch count is merge debt. Follow-ups and related constituents stack atomic commits on the row/theme branch.
+- Branch: Related things belong on the same branch: a branch is one related change with atomic commits on it, merged when done — not a branch per row, theme, checkbox or micro-slice. Related commits go on the same branch because they are related, full stop; branch count is merge debt. Follow-up commits for the same related change stack on its branch.
 - Scope: one closable unit from the frozen batch; checkpoint commit + report at 30–45m (`bun run efficiency checkpoint --branch <branch>`); claim outside PLAN before coding, slices never edit PLAN.
 - Pre-push: `bun run preflight -- --push` green (biome/rules/targeted tests/conflict forecast).
 - Landing: commit + push branch; integrator lands to direct-push
