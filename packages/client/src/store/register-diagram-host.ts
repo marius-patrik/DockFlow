@@ -43,10 +43,13 @@ registerDiagramHost({
     );
   },
   useDiagramRequest: () => useAppStore((state) => state.diagramRequest),
-  loadMonaco: () =>
-    import('@dockflow/plugin-code/functions/monaco').then((module) => ({
-      useMonacoTheme: module.useMonacoTheme,
-      useMonacoOptions: module.useMonacoOptions,
-      registerMonacoClipboard: module.registerMonacoClipboard,
-    })),
+  loadMonaco: async () => {
+    const [{ useMonacoTheme }, { useMonacoOptions }, { registerMonacoClipboard }] =
+      await Promise.all([
+        import('@/lib/use-monaco-theme'),
+        import('@/lib/use-monaco-options'),
+        import('@/lib/register-monaco-clipboard'),
+      ]);
+    return { useMonacoTheme, useMonacoOptions, registerMonacoClipboard };
+  },
 });

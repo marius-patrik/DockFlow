@@ -1,8 +1,9 @@
+import { highlightSegments } from '@/lib/highlight-segments';
 /** Part 1 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
 
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { type CSSProperties, createElement, type ReactElement } from 'react';
-import { highlightSegments } from '../../../functions/slide-editing';
+
 import { characterCss } from '../../../functions/slide-font';
 import {
   histogramBins,
@@ -277,8 +278,19 @@ export function ChartView({ shape }: { shape: SlideShape }) {
   );
 }
 
-const ICON_ELEMENTS = new Set(['path', 'circle', 'ellipse', 'rect']);
-const ICON_ATTRIBUTES = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'width', 'height']);
+export const ICON_ELEMENTS = new Set(['path', 'circle', 'ellipse', 'rect']);
+export const ICON_ATTRIBUTES = new Set([
+  'd',
+  'cx',
+  'cy',
+  'r',
+  'rx',
+  'ry',
+  'x',
+  'y',
+  'width',
+  'height',
+]);
 
 /**
  * Render built-in catalogue icon markup as React elements through an

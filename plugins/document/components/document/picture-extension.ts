@@ -1,10 +1,8 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Image } from '@tiptap/extension-image';
-import {
-  normalizePictureFormat,
-  type PictureFormat,
-  pictureCssStyle,
-} from '../../functions/picture-format';
+import { normalizePictureFormat } from '../../functions/normalize-picture-format';
+import { pictureCssStyle } from '../../functions/picture-css-style';
+import type { PictureFormat } from '../../functions/picture-format';
 import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**

@@ -6,14 +6,13 @@ import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { KanbanSquare, Plus } from 'lucide-react';
-import {
-  boardGroupField,
-  groupItemsBySingleSelect,
-  parseSingleSelectOptions,
-  projectProgress,
-  roadmapBuckets,
-  roadmapField,
-} from '../../functions/github-projects';
+import { boardGroupField } from '@/lib/board-group-field';
+import { groupItemsBySingleSelect } from '@/lib/group-items-by-single-select';
+import { parseSingleSelectOptions } from '@/lib/parse-single-select-options';
+import { projectProgress } from '@/lib/project-progress';
+import { roadmapBuckets } from '@/lib/roadmap-buckets';
+import { roadmapField } from '@/lib/roadmap-field';
+
 import { ProjectFieldEditor, ProjectItemCard } from './project-items';
 import type { Navigate } from './projects/use-project-detail';
 import { useProjectDetail } from './projects/use-project-detail';

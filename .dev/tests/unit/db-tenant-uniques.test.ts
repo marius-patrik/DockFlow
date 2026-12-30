@@ -413,11 +413,13 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
     // name drops; the retained MATCH SIMPLE FK is not in the set.
     const dropped = [...sql.matchAll(/DROP CONSTRAINT IF EXISTS "([^"]+)"/g)]
       .map((match) => match[1])
+      .filter((name): name is string => name !== undefined)
       .sort();
     const expectedDropped = TENANT_FK_INVENTORY.filter(
       (entry) => entry.disposition !== 'composite-ready-system-nullable' && entry.currentFkName,
     )
       .map((entry) => entry.currentFkName)
+      .filter((name): name is string => name !== undefined)
       .sort();
     expect(dropped).toEqual(expectedDropped);
     expect(sql).toContain('ON DELETE SET NULL ("track_id")');

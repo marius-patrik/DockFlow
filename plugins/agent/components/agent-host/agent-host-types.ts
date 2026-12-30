@@ -89,8 +89,8 @@ export interface AgentOutputs {
   agent: {
     models: AgentGatewayModels;
     conversations: {
-      list: AgentConversationRow[];
-      trash: AgentConversationRow[];
+      list: { items: AgentConversationRow[]; nextCursor: string | null };
+      trash: { items: AgentConversationRow[]; nextCursor: string | null };
       create: AgentConversationRow;
       rename: unknown;
       delete: unknown;
@@ -180,6 +180,14 @@ export interface AgentApi {
 export interface AgentClient {
   agent: {
     conversations: {
+      list: ClientQuery<
+        { limit?: number; cursor?: string },
+        AgentOutputs['agent']['conversations']['list']
+      >;
+      trash: ClientQuery<
+        { limit?: number; cursor?: string },
+        AgentOutputs['agent']['conversations']['trash']
+      >;
       create: ClientMutation<
         {
           kind: AgentConversationKind;
@@ -206,7 +214,7 @@ export interface AgentClient {
     };
     messages: {
       append: ClientMutation<
-        { conversationId: number; role: string; parts: unknown[] },
+        { conversationId: number; role: string; parts: unknown[]; clientId?: string },
         AgentOutputs['agent']['messages']['append']
       >;
       replace: ClientMutation<

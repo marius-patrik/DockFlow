@@ -52,9 +52,9 @@ import type { GitHubRoute } from '../../functions/github-route';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { selectClassName, splitRepo } from './shared';
 
-type Navigate = (route: GitHubRoute) => void;
+export type Navigate = (route: GitHubRoute) => void;
 
-interface DiscoveryRepo {
+export interface DiscoveryRepo {
   id: number;
   fullName: string;
   description: string | null;

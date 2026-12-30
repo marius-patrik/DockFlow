@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
   collectNotes,
   DEFAULT_NOTE_OPTIONS,

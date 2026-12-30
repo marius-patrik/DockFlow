@@ -1,3 +1,4 @@
+import { base64ToBytes } from '@/lib/base64-to-bytes';
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
 
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
@@ -11,7 +12,7 @@ import type {
   PageSetup,
 } from '../functions/document';
 import type { outlineFromDoc } from '../functions/document-outline';
-import { base64ToBytes, type PdfSource } from '../functions/pdf';
+import type { PdfSource } from '../functions/pdf';
 import type { PDFDocumentProxy } from '../functions/pdf-engine';
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';
 import {

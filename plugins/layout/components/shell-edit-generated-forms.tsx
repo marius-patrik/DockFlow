@@ -1,3 +1,5 @@
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
+import { useMemo, useState } from 'react';
 /**
  * Generated forms for shell layout edit mode: every settings-schema
  * field and every registered theme variable, rendered from the schema

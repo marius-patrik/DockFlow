@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { documentNodeText } from './links';
 import { normalizeTocOptions, slugify, type TocOptions, walkNodes } from './references';
 

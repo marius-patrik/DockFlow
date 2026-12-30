@@ -1,4 +1,4 @@
-import type { RemoteServerRegistry } from './remote-server-types';
+import type { RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
 
 /** Selecting an unknown id is a no-op; null deselects (logged out). */
 export function selectRemoteServer(

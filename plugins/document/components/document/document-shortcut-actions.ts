@@ -7,6 +7,8 @@ import { getSettingsValues, updateSettingsValues } from '@dockflow/lib/settings'
 import { runToolbarAction } from '@dockflow/lib/toolbar';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
+import { adjacentBrowseTarget } from '../../functions/adjacent-browse-target';
+import { browseTargets } from '../../functions/browse-targets';
 import { growFontSize, normalizeCharacterFormat } from '../../functions/character-format';
 import {
   hangingIndentAfter,
@@ -14,12 +16,7 @@ import {
   wordBoundaryOffset,
 } from '../../functions/keyboard-shortcuts';
 import { normalizeParagraphFormat } from '../../functions/paragraph-format';
-import {
-  adjacentBrowseTarget,
-  browseTargets,
-  type ViewMode,
-  type ViewSettings,
-} from '../../functions/view';
+import type { ViewMode, ViewSettings } from '../../functions/view';
 import { navigateField, unlinkSelectedField, updateAllEditorFields } from './DocumentFieldsBar';
 import { insertPageBreak } from './DocumentInsertBar';
 

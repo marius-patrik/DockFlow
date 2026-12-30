@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { normalizeCaption } from './normalize-caption';
 import { noteMark } from './note-mark';
 import type { Caption } from './references';

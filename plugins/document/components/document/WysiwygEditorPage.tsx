@@ -1,3 +1,7 @@
+import type { immersiveTransform } from '../../functions/immersive-transform';
+import type { outlineEntries } from '../../functions/outline-entries';
+import { rulerTicks } from '../../functions/ruler-ticks';
+import type { statusStats } from '../../functions/status-stats';
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -13,14 +17,7 @@ import {
 import type { PageSetup } from '../../functions/document';
 import { headerFooterConfig, resolveHeaderFooter } from '../../functions/header-footer';
 import { resolveLayout } from '../../functions/layout';
-import {
-  type immersiveTransform,
-  type outlineEntries,
-  rulerTicks,
-  type statusStats,
-  VIEW_MODES,
-  type ViewSettings,
-} from '../../functions/view';
+import { VIEW_MODES, type ViewSettings } from '../../functions/view';
 import { clampZoom, PAPER_WIDTH_CM } from './wysiwyg-extensions';
 
 interface WysiwygEditorPageProps {

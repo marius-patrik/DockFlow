@@ -1,3 +1,5 @@
+import { missingRequiredFields } from '@/lib/missing-required-fields';
+import { renderIssueFormBody } from '@/lib/render-issue-form-body';
 /** Part 2 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -25,11 +27,7 @@ import { type File, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GitHubRoute } from '../../../functions/github-route';
-import {
-  type GitHubTemplate,
-  missingRequiredFields,
-  renderIssueFormBody,
-} from '../../../functions/github-thread-discovery';
+import type { GitHubTemplate } from '../../../functions/github-thread-discovery';
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { selectClassName, splitRepo } from '../shared';
 import { TemplateFormFields } from '../thread-discovery';

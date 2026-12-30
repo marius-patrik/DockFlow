@@ -8,35 +8,37 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { addPen } from '../../functions/add-pen';
+import { applyInkToShape } from '../../functions/apply-ink-to-shape';
+import { defaultDocumentDrawing } from '../../functions/default-document-drawing';
+import { defaultDocumentShape } from '../../functions/default-document-shape';
 import {
-  addPen,
-  applyInkToShape,
   type DocumentDrawing,
   DRAWING_WRAPS,
-  defaultDocumentDrawing,
-  drawingSvg,
   ERASER_MODES,
   type EraserMode,
-  eraseInk,
-  formatInk,
   INK_EFFECTS,
   type InkEffect,
   type InkPoint,
   type InkStroke,
-  lassoSelect,
-  moveInk,
-  normalizeDocumentDrawing,
-  normalizePenSet,
   PEN_KINDS,
   type PenDefinition,
   type PenKind,
-  removePen,
-  replayDurationMs,
-  replayStrokes,
-  snapToRuler,
   strokeBounds,
 } from '../../functions/draw';
-import { defaultDocumentShape, SHAPE_CATALOGUE, shapeSvg } from '../../functions/shapes';
+import { drawingSvg } from '../../functions/drawing-svg';
+import { eraseInk } from '../../functions/erase-ink';
+import { formatInk } from '../../functions/format-ink';
+import { lassoSelect } from '../../functions/lasso-select';
+import { moveInk } from '../../functions/move-ink';
+import { normalizeDocumentDrawing } from '../../functions/normalize-document-drawing';
+import { normalizePenSet } from '../../functions/normalize-pen-set';
+import { removePen } from '../../functions/remove-pen';
+import { replayDurationMs } from '../../functions/replay-duration-ms';
+import { replayStrokes } from '../../functions/replay-strokes';
+import { shapeSvg } from '../../functions/shape-svg';
+import { SHAPE_CATALOGUE } from '../../functions/shapes';
+import { snapToRuler } from '../../functions/snap-to-ruler';
 import { getDocumentHost } from '../document-host/get-document-host';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 

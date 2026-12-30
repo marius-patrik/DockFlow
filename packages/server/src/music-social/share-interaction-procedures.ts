@@ -161,8 +161,9 @@ export const musicSocialShareInteractionProcedures = {
             source: 'shared',
           })
           .returning();
-        byKey.set(keyOf(snapshot.title, snapshot.artist), inserted?.id);
-        ids.push(inserted?.id);
+        if (!inserted) throw new Error('inserted write returned no row');
+        byKey.set(keyOf(snapshot.title, snapshot.artist), inserted.id);
+        ids.push(inserted.id);
         added++;
       }
       let playlistId: number | null = null;
@@ -171,7 +172,8 @@ export const musicSocialShareInteractionProcedures = {
           .insert(musicPlaylists)
           .values({ userId: me, name: row.title, trackIds: ids })
           .returning();
-        playlistId = playlist?.id;
+        if (!playlist) throw new Error('playlist write returned no row');
+        playlistId = playlist.id;
       }
       return { added, reused: ids.length - added, playlistId, trackIds: ids };
     }),

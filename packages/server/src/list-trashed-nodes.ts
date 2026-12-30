@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNotNull, lt, or } from 'drizzle-orm';
 import { nodes } from './db/schema';
 import { type Db, NODE_TRASH_LIST_MAX, type TrashedNode } from './node-trash';
 import { requireOwner } from './node-trash-require-owner';
@@ -6,7 +6,7 @@ import { requireOwner } from './node-trash-require-owner';
 /** The owner's trash, most recently trashed first, bounded. */
 export async function listTrashedNodes(
   db: Db,
-  input: { ownerId: string; limit?: number },
+  input: { ownerId: string; limit?: number; cursor?: { deletedAt: Date; id: string } | null },
 ): Promise<TrashedNode[]> {
   requireOwner(input.ownerId);
   const limit = Math.min(
@@ -24,7 +24,18 @@ export async function listTrashedNodes(
       updatedAt: nodes.updatedAt,
     })
     .from(nodes)
-    .where(and(eq(nodes.ownerId, input.ownerId), isNotNull(nodes.deletedAt)))
+    .where(
+      and(
+        eq(nodes.ownerId, input.ownerId),
+        isNotNull(nodes.deletedAt),
+        input.cursor
+          ? or(
+              lt(nodes.deletedAt, input.cursor.deletedAt),
+              and(eq(nodes.deletedAt, input.cursor.deletedAt), gt(nodes.id, input.cursor.id)),
+            )
+          : undefined,
+      ),
+    )
     .orderBy(desc(nodes.deletedAt), asc(nodes.id))
     .limit(limit);
   return rows.flatMap((row) =>

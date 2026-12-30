@@ -49,7 +49,13 @@ export function planPinnedItemsChange(input: {
     profileUrl,
     toPin: ok ? toPin : [],
     toUnpin: ok ? toUnpin : [],
+    resulting: ok
+      ? input.desiredIds
+          .map((id) => known.get(id))
+          .filter((item): item is PinnedItemRef => item != null)
+      : [],
     resultingCount: input.desiredIds.length,
+    remainingAfter: Math.max(0, 6 - input.desiredIds.length),
     steps: ok
       ? [
           `Open ${profileUrl}`,

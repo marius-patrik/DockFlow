@@ -1,3 +1,15 @@
+import { createDeckFromTemplate } from '@/lib/create-deck-from-template';
+import { duplicateShape } from '@/lib/duplicate-shape';
+import { duplicateSlide } from '@/lib/duplicate-slide';
+import { groupMemberIds } from '@/lib/group-member-ids';
+import { isInk } from '@/lib/is-ink';
+import { jumpToSlideNumber } from '@/lib/jump-to-slide-number';
+import { makeGalleryShape } from '@/lib/make-gallery-shape';
+import { moveInk } from '@/lib/move-ink';
+import { resizeInk } from '@/lib/resize-ink';
+import { selectAllShapeIds } from '@/lib/select-all-shape-ids';
+import { shouldOfferRecovery } from '@/lib/should-offer-recovery';
+import { showKeyAction } from '@/lib/show-key-action';
 /** Extracted from ../SlidePanel.tsx (ratchet split): slide editing, clipboard and canvas actions hook (part 2). Behavior preserved verbatim. */
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
@@ -6,21 +18,18 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { paragraphAlignForKeyEvent } from '@dockflow/lib/paragraph-align-for-key-event';
 import { useEffect } from 'react';
 import { applyFormat } from '../../functions/slide-clipboard';
-import { groupMemberIds, makeGalleryShape } from '../../functions/slide-drawing';
-import { selectAllShapeIds } from '../../functions/slide-editing';
-import { shouldOfferRecovery } from '../../functions/slide-file';
+
 import { SLIDE_FONT_SIZE, stepFontSize } from '../../functions/slide-font';
-import { isInk, moveInk, resizeInk } from '../../functions/slide-ink';
+
 import {
   blankDeck,
   makeSlideShape,
   type SlideShape,
   slideDeckSchema,
 } from '../../functions/slide-model';
-import { duplicateShape, duplicateSlide } from '../../functions/slide-operations';
+
 import { shiftListLevels } from '../../functions/slide-paragraph';
-import { jumpToSlideNumber, showKeyAction } from '../../functions/slide-show';
-import { createDeckFromTemplate } from '../../functions/slide-templates';
+
 import { persistSlideDeck } from '../slide/persist-slide-deck';
 import { useSlideClipboard } from '../slide/use-slide-clipboard';
 import { useSlideContributions } from '../slide/use-slide-contributions';

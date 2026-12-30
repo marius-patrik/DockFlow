@@ -24,7 +24,8 @@ import { cn } from 'cn';
 import { BookOpen, History, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { rewriteWikiLinks } from '../../functions/github-wiki';
+import { rewriteWikiLinks } from '@/lib/rewrite-wiki-links';
+
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { githubErrorToast, MarkdownBody, relativeTime, splitRepo } from './shared';
 

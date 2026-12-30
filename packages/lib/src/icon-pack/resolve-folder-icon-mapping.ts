@@ -11,12 +11,16 @@ export function resolveFolderIconMapping(
   mappings: Record<string, IconPackMapping>,
   name: string | undefined,
   open: boolean | undefined,
+  variant?: 'light' | 'highContrast' | null | undefined,
 ): IconPackMapping | undefined {
+  const prefix = variant ? `${variant.toLowerCase()}:` : '';
+  const lookup = (key: string) =>
+    (prefix ? mappings[`${prefix}${key}`] : undefined) ?? mappings[key];
   const lower = name?.trim().toLowerCase();
   if (lower) {
-    if (open && mappings[`folder-open:${lower}`]) return mappings[`folder-open:${lower}`];
-    if (mappings[`folder:${lower}`]) return mappings[`folder:${lower}`];
+    if (open && lookup(`folder-open:${lower}`)) return lookup(`folder-open:${lower}`);
+    if (lookup(`folder:${lower}`)) return lookup(`folder:${lower}`);
   }
-  if (open && mappings['folder-open']) return mappings['folder-open'];
-  return mappings.folder;
+  if (open && lookup('folder-open')) return lookup('folder-open');
+  return lookup('folder');
 }

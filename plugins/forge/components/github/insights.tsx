@@ -4,7 +4,8 @@ import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { barHeights, PUNCH_CARD_DAYS } from '../../functions/github-insights';
+import { barHeights } from '@/lib/bar-heights';
+import { PUNCH_CARD_DAYS } from '../../functions/github-insights';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { relativeTime, splitRepo, UserChip } from './shared';
 

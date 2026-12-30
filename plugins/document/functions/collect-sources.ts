@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { normalizeSource } from './normalize-source';
 import type { SourceRecord } from './references';
 import { walkNodes } from './walk-nodes';

@@ -6,15 +6,15 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { canRunMacro } from '../../functions/can-run-macro';
+import { createMacro } from '../../functions/create-macro';
+import { defaultTrustCenter } from '../../functions/default-trust-center';
+import { deleteMacro } from '../../functions/delete-macro';
+import { deserializeMacroLibrary } from '../../functions/deserialize-macro-library';
 import {
   AUTO_MACRO_NAMES,
-  canRunMacro,
-  createMacro,
   DOCUMENT_EVENTS,
   type DocumentMacro,
-  defaultTrustCenter,
-  deleteMacro,
-  deserializeMacroLibrary,
   MACRO_SECURITY_LEVELS,
   MACRO_STEP_KINDS,
   type MacroDebugSession,
@@ -24,23 +24,23 @@ import {
   type MacroStep,
   type MacroStore,
   OFFICE_SCRIPTS_STATUS,
-  organizerTransfer,
-  pauseRecording,
-  recordStep,
-  resumeRecording,
-  runMacro,
-  serializeMacroLibrary,
-  setRelativeReferences,
-  startDebugSession,
-  startRecording,
-  stepInto,
-  stopRecording,
   type TrustCenter,
-  upsertMacro,
   VBA_STATUS,
-  validateMacroName,
-  validateMacroStep,
 } from '../../functions/macros';
+import { organizerTransfer } from '../../functions/organizer-transfer';
+import { pauseRecording } from '../../functions/pause-recording';
+import { recordStep } from '../../functions/record-step';
+import { resumeRecording } from '../../functions/resume-recording';
+import { runMacro } from '../../functions/run-macro';
+import { serializeMacroLibrary } from '../../functions/serialize-macro-library';
+import { setRelativeReferences } from '../../functions/set-relative-references';
+import { startDebugSession } from '../../functions/start-debug-session';
+import { startRecording } from '../../functions/start-recording';
+import { stepInto } from '../../functions/step-into';
+import { stopRecording } from '../../functions/stop-recording';
+import { upsertMacro } from '../../functions/upsert-macro';
+import { validateMacroName } from '../../functions/validate-macro-name';
+import { validateMacroStep } from '../../functions/validate-macro-step';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 export const MACROS_SETTINGS_KEY = 'dockflow-document-macros';

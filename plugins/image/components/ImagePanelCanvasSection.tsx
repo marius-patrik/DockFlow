@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ImagePanelNavigator } from '@/panels/ImagePanelNavigator';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
   const { t } = useTranslation();

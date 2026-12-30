@@ -1,3 +1,5 @@
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
+import { templatePreviewBlocks } from '../functions/template-preview-blocks';
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
 
 import {
@@ -24,12 +26,8 @@ import { FilePlus2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DOCUMENT_EXTENSIONS, type DocumentSource, isDocumentPath } from '../functions/document';
-import { bytesToBase64 } from '../functions/pdf';
-import {
-  DOCUMENT_TEMPLATES,
-  type DocumentTemplateId,
-  templatePreviewBlocks,
-} from '../functions/templates';
+
+import { DOCUMENT_TEMPLATES, type DocumentTemplateId } from '../functions/templates';
 import { getDocumentHost } from './document-host/get-document-host';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from './pdf/animated-icon';
 

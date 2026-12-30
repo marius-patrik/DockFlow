@@ -61,7 +61,7 @@ import { writeClipboardText } from '@/lib/clipboard';
 import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useContextActions } from '@/lib/use-context-actions';
 import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
 import { useSetting } from '@/lib/use-setting';

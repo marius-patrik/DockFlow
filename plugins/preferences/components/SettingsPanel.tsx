@@ -9,8 +9,10 @@ import type { SettingsSurface } from '@dockflow/lib/settings-surface';
 import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { isEditableTarget } from '@dockflow/lib/undo/is-editable-target';
 import { isUndoShortcut } from '@dockflow/lib/undo/is-undo-shortcut';
+import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { KeybindingsEditor } from './KeybindingsEditor';
+import { LanguageServersSettings } from './LanguageServersSettings';
 import { PinnedPanelsEditor } from './PinnedPanelsEditor';
 import { getPreferencesHost } from './preferences-host/get-preferences-host';
 import { SettingsDialogs } from './SettingsDialogs';
@@ -20,15 +22,14 @@ import { SettingsNav } from './SettingsNav';
 import { PluginsSettings, useSettingsPanel } from './use-settings-panel';
 import { WindowRulesEditor } from './WindowRulesEditor';
 
-const _JsonValuesView = lazy(() => getPreferencesHost().loadJsonValuesView());
-
-const _HostAccessAdmin = lazy(() => getPreferencesHost().loadHostAccessAdmin());
-
-const _AccountErasure = lazy(() => getPreferencesHost().loadAccountErasure());
-
-const _WorkspaceInvites = lazy(() => getPreferencesHost().loadWorkspaceInvites());
-
-const _RemoteServerSettings = lazy(() => getPreferencesHost().loadRemoteServerSettings());
+const ThemeEditor = lazy(() => getPreferencesHost().loadThemeEditor());
+const ProfileStackEditor = lazy(() => getPreferencesHost().loadProfileStackEditor());
+const ContextMenuEditor = lazy(() => getPreferencesHost().loadContextMenuEditor());
+const JsonValuesView = lazy(() => getPreferencesHost().loadJsonValuesView());
+const HostAccessAdmin = lazy(() => getPreferencesHost().loadHostAccessAdmin());
+const AccountErasure = lazy(() => getPreferencesHost().loadAccountErasure());
+const WorkspaceInvites = lazy(() => getPreferencesHost().loadWorkspaceInvites());
+const RemoteServerSettings = lazy(() => getPreferencesHost().loadRemoteServerSettings());
 
 function ViewFallback({ label }: { label: string }) {
   return <PanelLoading label={label} />;
@@ -41,19 +42,7 @@ function ViewFallback({ label }: { label: string }) {
  * On sign-in the newer copy (by updatedAt) wins.
  */
 export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsSurface } = {}) {
-  const host = getPreferencesHost();
-  const showSearchInput = host.useShowSearchInput();
-  const {
-    ThemeEditor,
-    ProfileStackEditor,
-    ContextMenuEditor,
-    LanguageServersSettings,
-    HostAccessAdmin,
-    AccountErasure,
-    WorkspaceInvites,
-    RemoteServerSettings,
-    JsonValuesView,
-  } = host.subEditors;
+  const showSearchInput = useAppSearchInputVisible();
   const core = useSettingsPanel(surface);
   const {
     t,

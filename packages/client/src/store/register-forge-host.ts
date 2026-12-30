@@ -1,10 +1,5 @@
 import { Markdown } from '@dockflow/plugin-agent/components/agent/markdown';
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
-import {
-  registerMonacoClipboard,
-  useMonacoOptions,
-  useMonacoTheme,
-} from '@dockflow/plugin-code/functions/monaco';
 import { BrandIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import type {
   ForgeApi,
@@ -13,12 +8,16 @@ import type {
 } from '@dockflow/plugin-forge/components/forge-host/forge-host-types';
 import { registerForgeHost } from '@dockflow/plugin-forge/components/forge-host/register-forge-host';
 import { useMemo } from 'react';
-import { PanelEmpty } from '@/components/PanelStates';
+import { PanelEmpty } from '@/components/panel-empty';
 import { useSession } from '@/lib/auth-client';
-import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
+import { makeContextItem } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout';
 import type { PanelId } from '@/lib/layout/panel-ids';
+import { registerMonacoClipboard } from '@/lib/register-monaco-clipboard';
+import { sendItemsToComposer } from '@/lib/send-items-to-composer';
 import { type RouterInputs, type RouterOutputs, useTRPC } from '@/lib/trpc';
+import { useMonacoOptions } from '@/lib/use-monaco-options';
+import { useMonacoTheme } from '@/lib/use-monaco-theme';
 import { useAppStore } from './app-store';
 import './register-agent-host';
 import './register-shell-host';

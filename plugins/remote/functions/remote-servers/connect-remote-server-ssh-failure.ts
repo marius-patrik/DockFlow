@@ -1,7 +1,7 @@
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 import type { ConnectRemoteServerDeps, RemoteSessionState } from './connect-remote-server';
 import { failure } from './connect-remote-server-failure';
 import { setState } from './connect-remote-server-set-state';
-import type { RemoteServerEntry } from './remote-server-types';
 import { remoteSessionState } from './remote-session-state';
 import { classifySshLoginResult } from './ssh-login/classify-ssh-login-result';
 import { decideHostKeyTrust } from './ssh-login/decide-host-key-trust';

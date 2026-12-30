@@ -1,3 +1,7 @@
+import { normalizeReactionGroups } from '@/lib/normalize-reaction-groups';
+import { pollPercent } from '@/lib/poll-percent';
+import { CommentCard } from '../comment-card';
+import { CommentComposer } from '../comment-composer';
 /** Part 2 of 2 — split from ../discussions.tsx; entry re-exports all parts. */
 
 import {
@@ -20,7 +24,7 @@ import { cn } from 'cn';
 import { ArrowLeft, ArrowUp, CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { normalizeReactionGroups, pollPercent } from '../../../functions/github-discussion';
+
 import type { GitHubRoute } from '../../../functions/github-route';
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { CommentMinimize } from '../comment-minimize';

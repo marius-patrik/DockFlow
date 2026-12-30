@@ -1,10 +1,12 @@
+import { boardGroupField } from '@/lib/board-group-field';
+import { filterProjectItems } from '@/lib/filter-project-items';
 /** Extracted from ../projects.tsx (ratchet split): GitHub project detail data, filtering and actions hook. Behavior preserved verbatim. */
 
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { boardGroupField, filterProjectItems } from '../../../functions/github-projects';
+
 import type { GitHubRoute } from '../../../functions/github-route';
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { githubErrorToast, useInvalidateGitHub } from '../shared';

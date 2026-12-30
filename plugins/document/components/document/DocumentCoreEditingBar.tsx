@@ -3,14 +3,11 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  autoFormatAsYouType,
-  detectSmartTags,
-  renderFormattingMarks,
-  SPECIAL_CHARACTERS,
-  SQUIGGLE_STYLES,
-  wordCountWordRules,
-} from '../../functions/core-editing';
+import { autoFormatAsYouType } from '../../functions/auto-format-as-you-type';
+import { SPECIAL_CHARACTERS, SQUIGGLE_STYLES } from '../../functions/core-editing';
+import { detectSmartTags } from '../../functions/detect-smart-tags';
+import { renderFormattingMarks } from '../../functions/render-formatting-marks';
+import { wordCountWordRules } from '../../functions/word-count-word-rules';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /**

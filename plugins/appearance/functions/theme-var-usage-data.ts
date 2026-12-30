@@ -6,16 +6,16 @@
  * files under ./theme-var-usage-data/ so no generated file is a
  * god-file.
  */
-import { THEME_VAR_USAGE_PART as part01 } from './theme-var-usage-data/part-01';
-import { THEME_VAR_USAGE_PART as part02 } from './theme-var-usage-data/part-02';
-import { THEME_VAR_USAGE_PART as part03 } from './theme-var-usage-data/part-03';
-import { THEME_VAR_USAGE_PART as part04 } from './theme-var-usage-data/part-04';
-import { THEME_VAR_USAGE_PART as part05 } from './theme-var-usage-data/part-05';
-import { THEME_VAR_USAGE_PART as part06 } from './theme-var-usage-data/part-06';
-import { THEME_VAR_USAGE_PART as part07 } from './theme-var-usage-data/part-07';
-import { THEME_VAR_USAGE_PART as part08 } from './theme-var-usage-data/part-08';
-import { THEME_VAR_USAGE_PART as part09 } from './theme-var-usage-data/part-09';
-import { THEME_VAR_USAGE_PART as part10 } from './theme-var-usage-data/part-10';
+import { THEME_VAR_USAGE_PART as part01 } from '@dockflow/lib/theme-var-usage-data/part-01';
+import { THEME_VAR_USAGE_PART as part02 } from '@dockflow/lib/theme-var-usage-data/part-02';
+import { THEME_VAR_USAGE_PART as part03 } from '@dockflow/lib/theme-var-usage-data/part-03';
+import { THEME_VAR_USAGE_PART as part04 } from '@dockflow/lib/theme-var-usage-data/part-04';
+import { THEME_VAR_USAGE_PART as part05 } from '@dockflow/lib/theme-var-usage-data/part-05';
+import { THEME_VAR_USAGE_PART as part06 } from '@dockflow/lib/theme-var-usage-data/part-06';
+import { THEME_VAR_USAGE_PART as part07 } from '@dockflow/lib/theme-var-usage-data/part-07';
+import { THEME_VAR_USAGE_PART as part08 } from '@dockflow/lib/theme-var-usage-data/part-08';
+import { THEME_VAR_USAGE_PART as part09 } from '@dockflow/lib/theme-var-usage-data/part-09';
+import { THEME_VAR_USAGE_PART as part10 } from '@dockflow/lib/theme-var-usage-data/part-10';
 
 export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> = {
   ...part01,

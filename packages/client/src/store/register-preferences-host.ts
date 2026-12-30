@@ -165,9 +165,10 @@ registerPreferencesHost({
         default: module.RemoteServerSettings,
       })),
   loadJsonValuesView: async () => {
-    const [{ default: Editor }, { useMonacoOptions, useMonacoTheme }] = await Promise.all([
+    const [{ default: Editor }, { useMonacoOptions }, { useMonacoTheme }] = await Promise.all([
       import('@monaco-editor/react'),
-      import('@dockflow/plugin-code/functions/monaco'),
+      import('@/lib/use-monaco-options'),
+      import('@/lib/use-monaco-theme'),
     ]);
     return {
       default: function JsonValuesView({ values }: { values: Record<string, unknown> }) {

@@ -2,7 +2,7 @@
  * Secondary edge areas (panel + sidebar tab area): area definitions, open-target resolution, dock-area state helpers. Split from layout.ts; public API re-exported there.
  */
 
-import { loadLocalSettings } from '@/lib/settings';
+import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { type SecondaryPanelLocation, useAppStore } from '@/store/app-store';
 import { clampEdgeSize } from './clamp-edge-size';
 import type { EdgeAreaId } from './core';
@@ -33,6 +33,15 @@ import { isSecondaryLocation } from './is-secondary-location';
 // open intent preserved; its store location + setting are updated so
 // the UI tells the truth). A straight side-swap routes the panel
 // through bottom temporarily, since the sidebar cannot go there.
+
+/** Persist a flipped location after a side conflict. Merges into the
+ * stored settings record, NOT updateSettingsValues' in-memory snapshot:
+ * conflict resolution can run during initLayout, before applySettings
+ * has loaded the user's values into that snapshot (it still holds
+ * defaults), and merging into defaults would wipe their settings. */
+function persistSetting(key: string, value: string) {
+  updateSettingsValues({ ...loadLocalSettings().values, [key]: value });
+}
 
 export const SECONDARY_GROUP_ID = 'dockflow-secondary';
 

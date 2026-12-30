@@ -5,6 +5,7 @@ import {
   nodeSubpaths,
   normalizeDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
+import type { VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model/model-entities';
 import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
 import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/paint-base-color';
 import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';
@@ -19,14 +20,33 @@ import {
   type VectorBlackExport,
 } from '@dockflow/plugin-vector/functions/illustrator/resolve-vector-black-export';
 import {
+  appendBezierCurve,
+  closePath,
+  cmyk,
   decodePDFRawStream,
+  LineCapStyle,
+  LineJoinStyle,
+  lineTo,
+  moveTo,
   PDFDocument,
   PDFName,
   PDFNumber,
+  PDFOperator,
+  PDFOperatorNames,
   PDFRawStream,
   PDFString,
+  popGraphicsState,
+  pushGraphicsState,
   rgb,
   StandardFonts,
+  setDashPattern,
+  setFillingCmykColor,
+  setFillingRgbColor,
+  setLineCap,
+  setLineJoin,
+  setLineWidth,
+  setStrokingCmykColor,
+  setStrokingRgbColor,
 } from 'pdf-lib';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from '../json-object-within-bytes';
@@ -224,7 +244,7 @@ async function _renderPdf(
         );
         const [r, g, b] = rgb01(color);
         const cmykValue = cmykForVectorExport(color, options.blackExport ?? 'accurate');
-        const operators = [];
+        const operators: PDFOperator[] = [];
         if (item.kind === 'fill') {
           operators.push(
             useCmyk

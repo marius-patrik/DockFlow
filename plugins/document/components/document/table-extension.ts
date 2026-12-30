@@ -1,6 +1,8 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Table } from '@tiptap/extension-table';
-import { arrangeCssStyle, isDefaultArrange, normalizeObjectArrange } from '../../functions/arrange';
+import { arrangeCssStyle } from '../../functions/arrange-css-style';
+import { isDefaultArrange } from '../../functions/is-default-arrange';
+import { normalizeObjectArrange } from '../../functions/normalize-object-arrange';
 
 /**
  * Table node with the shared Arrange state (Word parity §6): wrap,

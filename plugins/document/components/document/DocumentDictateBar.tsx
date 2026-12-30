@@ -6,13 +6,11 @@ import type { Editor } from '@tiptap/react';
 import { MicIcon, MicOffIcon, XIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  type DictationSegment,
-  defaultDictationLanguage,
-  dictationCommandHelp,
-  dictationLanguages,
-  parseDictation,
-} from '../../functions/dictation';
+import { defaultDictationLanguage } from '../../functions/default-dictation-language';
+import type { DictationSegment } from '../../functions/dictation';
+import { dictationCommandHelp } from '../../functions/dictation-command-help';
+import { dictationLanguages } from '../../functions/dictation-languages';
+import { parseDictation } from '../../functions/parse-dictation';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /**

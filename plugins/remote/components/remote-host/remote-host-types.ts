@@ -67,6 +67,16 @@ export interface RemoteAdminUser {
 export interface RemoteHostsList {
   hosts: HostInfo[];
   activeId: 'local' | number;
+  nextCursor: string | null;
+}
+
+/** Imperative hosts.list client for keyset paging (fetchAllHostPages). */
+export interface RemoteClient {
+  hosts: {
+    list: {
+      query: (input: { limit: number; cursor?: string }) => Promise<RemoteHostsList>;
+    };
+  };
 }
 
 /** hosts.sshConfig / setSshConfig answer. */
@@ -342,6 +352,7 @@ export interface RemoteVaultState {
 export interface RemoteHost {
   useSession: () => { data: RemoteSession | null | undefined; isPending: boolean };
   useRemoteApi: () => RemoteApi;
+  useClient: () => RemoteClient;
   openPanel: (id: string) => void;
   useHostSwitcherPlaced: () => boolean;
   setAuthDialogOpen: (open: boolean) => void;

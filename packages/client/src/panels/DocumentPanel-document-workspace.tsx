@@ -7,6 +7,7 @@ import type { WysiwygApi } from '@dockflow/plugin-document/components/document/W
 import { useDocumentCommands } from '@dockflow/plugin-document/components/document-commands';
 import { useDocumentConversion } from '@dockflow/plugin-document/components/document-conversion';
 import { useDocumentExport } from '@dockflow/plugin-document/components/document-export';
+import { getDocumentHost } from '@dockflow/plugin-document/components/document-host/get-document-host';
 import { useDocumentLoading } from '@dockflow/plugin-document/components/document-loading';
 import { useDocumentPanelToolbar } from '@dockflow/plugin-document/components/document-panel-toolbar';
 import { useDocumentSave } from '@dockflow/plugin-document/components/document-save';
@@ -47,7 +48,6 @@ import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
-import { useTRPCClient } from '@/lib/trpc';
 import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
 import { useSetting } from '@/lib/use-setting';
 import { emptyDoc } from './DocumentPanel-empty-doc';
@@ -63,8 +63,7 @@ export function DocumentWorkspace({
 }) {
   const { t } = useTranslation();
   const { data: session } = useSession();
-  const trpcClient = useTRPCClient();
-  const client = trpcClient;
+  const client = getDocumentHost().useDocumentApi();
   const defaultModeSetting = useSetting<unknown>('document.defaultMode');
   const autosaveSetting = useSetting<unknown>('document.autosave');
   const autosaveIntervalSetting = useSetting<unknown>('document.autosaveInterval');

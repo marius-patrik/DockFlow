@@ -16,7 +16,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { defaultSecurityPolicy, SECURITY_POLICY_PATHS } from '../../functions/github-security';
+import { defaultSecurityPolicy } from '@/lib/default-security-policy';
+import { SECURITY_POLICY_PATHS } from '../../functions/github-security';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {
   githubErrorToast,
@@ -38,7 +39,7 @@ import {
  * the githubSecurity* procedures (packages/server/src/github-security.ts).
  */
 
-const STATE_KEYS: Record<string, string> = {
+export const STATE_KEYS: Record<string, string> = {
   open: 'repository.security.stateOpen',
   dismissed: 'repository.security.stateDismissed',
   fixed: 'repository.security.stateFixed',
@@ -59,7 +60,7 @@ export function securityStateLabel(t: (key: string) => string, value: string): s
   return key ? t(key) : value;
 }
 
-const SEVERITY_KEYS: Record<string, string> = {
+export const SEVERITY_KEYS: Record<string, string> = {
   critical: 'repository.security.severityCritical',
   high: 'repository.security.severityHigh',
   medium: 'repository.security.severityMedium',
@@ -306,7 +307,7 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
   );
 }
 
-const ECOSYSTEMS = [
+export const ECOSYSTEMS = [
   'npm',
   'pip',
   'maven',
@@ -322,7 +323,7 @@ const ECOSYSTEMS = [
   'other',
 ] as const;
 
-type AdvisoryStateFilter = 'all' | 'draft' | 'triage' | 'published' | 'closed';
+export type AdvisoryStateFilter = 'all' | 'draft' | 'triage' | 'published' | 'closed';
 
 export function AdvisoriesSection({ fullName }: { fullName: string }) {
   const { t } = useTranslation();

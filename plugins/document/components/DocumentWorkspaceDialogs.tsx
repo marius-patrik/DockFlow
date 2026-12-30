@@ -19,6 +19,7 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { useState } from 'react';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import {
   applyMarginPreset,
   type DocumentComment,
@@ -39,11 +40,11 @@ import {
   pandocFormatForExtension,
   withPageMargins,
 } from '../functions/document';
-import { bytesToBase64 } from '../functions/pdf';
 import type { PDFDocumentProxy } from '../functions/pdf-engine';
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';
 import type { DocumentStyle } from '../functions/styles';
-import type { tiptapStatistics } from '../functions/templates';
+import type { tiptapStatistics } from '../functions/tiptap-statistics';
+
 import type { SourceMode } from './DocumentPanel';
 import type { DocumentApi } from './document-host/document-host-types';
 

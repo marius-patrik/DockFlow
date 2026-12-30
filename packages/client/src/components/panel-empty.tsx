@@ -17,11 +17,11 @@ export function PanelEmpty({
   shortcutHint,
   children,
 }: {
-  kind?: EmptyStateKind;
+  kind?: EmptyStateKind | undefined;
   title: string;
   description?: string | undefined;
   /** Keyboard shortcut that performs the primary action, e.g. "⌘N". */
-  shortcutHint?: string;
+  shortcutHint?: string | undefined;
   children?: ReactNode;
 }) {
   return (

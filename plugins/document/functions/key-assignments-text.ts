@@ -1,4 +1,4 @@
-import { detectShellKind, type ShellKind } from '../detect-shell-kind';
+import { detectShellKind, type ShellKind } from '@dockflow/lib/detect-shell-kind';
 import { effectiveBinding } from './effective-binding';
 import { formatShortcutBinding } from './format-shortcut-binding';
 import {

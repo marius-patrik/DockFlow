@@ -1,3 +1,5 @@
+import { buildKeychainShareLink } from '../functions/keychain-sharing/build-keychain-share-link';
+import { sealKeychainShare } from '../functions/keychain-sharing/seal-keychain-share';
 /** Extracted from ../KeychainPanel.tsx (ratchet split): keychain state, vault actions and contributions hook. Behavior preserved verbatim. */
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
@@ -25,10 +27,7 @@ import {
   unlockVault,
   unlockVaultWithRecoveryKey,
 } from '@dockflow/plugin-keychain/functions/keychain-crypto';
-import {
-  buildKeychainShareLink,
-  sealKeychainShare,
-} from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share';
+
 import {
   type DecryptedItem,
   emptyPayload,
@@ -101,9 +100,7 @@ export function useKeychainPanel() {
     try {
       const [vaultRecord, itemRecords] = await Promise.all([
         client.keychain.vault.get.query(),
-        fetchAllKeysetPages((cursor) =>
-          client.keychain.items.list.query(cursor ? { cursor } : undefined),
-        ),
+        fetchAllKeysetPages((cursor) => client.keychain.items.list.query(cursor ? { cursor } : {})),
       ]);
       useVaultStore.getState().setVault(vaultRecord);
       useVaultStore.getState().setRecords(itemRecords);

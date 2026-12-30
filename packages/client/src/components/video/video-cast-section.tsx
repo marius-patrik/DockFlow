@@ -28,7 +28,7 @@ export function VideoCastSection({
   const [seekSec, setSeekSec] = useState(0);
 
   const library = useQuery(trpc.video.library.queryOptions({}));
-  const currentItem = (library.data ?? []).find((item) => item.path === currentPath) ?? null;
+  const currentItem = (library.data?.items ?? []).find((item) => item.path === currentPath) ?? null;
   const shareStatus = useQuery(trpc.video.dlnaShareStatus.queryOptions());
 
   const discover = useMutation(

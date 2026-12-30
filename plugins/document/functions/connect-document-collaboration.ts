@@ -1,3 +1,5 @@
+import { enqueueOffline } from './enqueue-offline';
+import { mergeOfflineQueue } from './merge-offline-queue';
 /**
  * Document collaboration client transport (PLAN row 81): websocket to
  * the server room with reconnect/backoff, configurable heartbeat,
@@ -9,20 +11,16 @@
  */
 
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { endpointWsUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import {
+  endpointCredentials,
+  endpointUrl,
+  endpointWsUrl,
+} from '@dockflow/lib/remote-servers/active-endpoint';
+import type { EditOp, OfflineQueue, PresenceSession, RangeLock } from './collaboration';
 import type {
   CollaborationClientMessage,
   CollaborationServerMessage,
-} from '../document/collaboration-transport';
-import { endpointCredentials, endpointUrl } from '../remote-servers/active-endpoint';
-import {
-  type EditOp,
-  enqueueOffline,
-  mergeOfflineQueue,
-  type OfflineQueue,
-  type PresenceSession,
-  type RangeLock,
-} from './collaboration';
+} from './collaboration-transport';
 import { collaborationWsUrl } from './collaboration-ws-url';
 
 export interface DocumentCollaborationConnection {

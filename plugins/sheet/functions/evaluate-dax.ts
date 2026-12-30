@@ -1,6 +1,7 @@
 import { daxReferences } from './dax-references';
 import {
   type DataModel,
+  type DataModelCalculatedColumn,
   type DataModelData,
   type DataModelRelationship,
   type DaxContext,

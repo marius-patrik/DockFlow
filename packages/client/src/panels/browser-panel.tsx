@@ -1,3 +1,4 @@
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
 import { BrowserBookmarksBar } from '@dockflow/plugin-browser/components/browser/BrowserBookmarksBar';
 import { BrowserClearDataDialog } from '@dockflow/plugin-browser/components/browser/BrowserClearDataDialog';
@@ -22,6 +23,7 @@ import { settingString } from '@dockflow/plugin-browser/components/browser/setti
 import { useBrowserAddress } from '@dockflow/plugin-browser/components/browser/use-browser-address';
 import { useBrowserKeybindings } from '@dockflow/plugin-browser/components/browser/use-browser-keybindings';
 import { useBrowserPageEvents } from '@dockflow/plugin-browser/components/browser/use-browser-page-events';
+import { getBrowserHost } from '@dockflow/plugin-browser/components/browser-host/get-browser-host';
 import {
   type BrowserTabState,
   browserPanelId,
@@ -89,7 +91,6 @@ import { promptText } from '@/lib/prompt/prompt-text';
 import { registerBrowserFrame } from '@/lib/register-browser-frame';
 import { sendBrowserCommand } from '@/lib/send-browser-command';
 import { syncBrowserKeybindings } from '@/lib/sync-browser-keybindings';
-import { useTRPCClient } from '@/lib/trpc';
 import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
 import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
 import { useSetting } from '@/lib/use-setting';
@@ -99,8 +100,7 @@ import { useAppStore } from '@/store/app-store';
 export function BrowserPanel(props: BrowserPanelProps) {
   const { t } = useTranslation();
   const { data: session, isPending: sessionPending } = useSession();
-  const client = useTRPCClient();
-  const api = client.browser;
+  const api = getBrowserHost().useBrowserApi();
   const queryClient = useQueryClient();
 
   const panelId = props.api?.id ?? 'browser';
@@ -183,17 +183,22 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const enabled = Boolean(session);
   const historyQuery = useQuery({
     queryKey: ['browser', 'history'],
-    queryFn: () => api.history.list.query({ limit: 200 }),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        api.history.list.query(cursor ? { cursor, limit: 200 } : { limit: 200 }),
+      ),
     enabled,
   });
   const bookmarksQuery = useQuery({
     queryKey: ['browser', 'bookmarks'],
-    queryFn: () => api.bookmarks.list.query(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) => api.bookmarks.list.query(cursor ? { cursor } : undefined)),
     enabled,
   });
   const downloadsQuery = useQuery({
     queryKey: ['browser', 'downloads'],
-    queryFn: () => api.downloads.list.query(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) => api.downloads.list.query(cursor ? { cursor } : undefined)),
     enabled,
   });
   const sessionQuery = useQuery({
@@ -853,6 +858,12 @@ export function BrowserPanel(props: BrowserPanelProps) {
             onRemoveDownload={(id) =>
               void api.downloads.remove.mutate({ id }).then(() => invalidate('downloads'))
             }
+            hasMoreHistory={false}
+            onLoadMoreHistory={() => {}}
+            hasMoreBookmarks={false}
+            onLoadMoreBookmarks={() => {}}
+            hasMoreDownloads={false}
+            onLoadMoreDownloads={() => {}}
             onClearHistory={() => {
               if (confirmDestructiveEnabled()) setClearHistoryConfirm(true);
               else void api.history.clear.mutate().then(() => invalidate('history'));

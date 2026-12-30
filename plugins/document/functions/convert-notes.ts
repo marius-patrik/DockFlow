@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import type { NoteKind } from './references';
 import { cloneDoc } from './references-clone-doc';
 import { str } from './references-str';

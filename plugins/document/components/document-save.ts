@@ -1,3 +1,4 @@
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 /**
  * Document save/autosave, extracted from DocumentPanel (god-file
  * ratchet split, TODO row 28); behaviour unchanged. Mirror + account
@@ -19,7 +20,7 @@ import {
   wirePageSetup,
 } from '../functions/document';
 import { nodePlainText } from '../functions/document-outline';
-import { bytesToBase64 } from '../functions/pdf';
+
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';
 import type { DocumentStyle } from '../functions/styles';
 import type { SaveStatus, SourceMode } from './DocumentPanel';

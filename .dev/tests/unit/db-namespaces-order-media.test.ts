@@ -302,7 +302,9 @@ describe('media assets (row 16)', () => {
     const text = new TextDecoder().decode(produced.bytes);
     expect(text).toContain('#EXTM3U');
     expect(produced.extraBlobs?.length).toBeGreaterThan(0);
-    expect(produced.metadata?.segments?.length).toBe(produced.extraBlobs?.length);
+    expect((produced.metadata?.segments as unknown[] | undefined)?.length).toBe(
+      produced.extraBlobs?.length,
+    );
     await expect(
       hlsProducer.produce({
         sourceBytes: new Uint8Array(fixture.stdout),

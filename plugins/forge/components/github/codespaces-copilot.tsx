@@ -107,7 +107,7 @@ export function copilotPolicyLabel(
   return key ? tOrPolicy(`repository.copilot.${key}`) : policy;
 }
 
-const SECRET_ERROR_KEYS: Array<[string, string]> = [
+export const SECRET_ERROR_KEYS: Array<[string, string]> = [
   ['Secret name is required.', 'secretRequired'],
   ['Secret name is too long.', 'secretTooLong'],
   ['must not start with a digit', 'secretInvalid'],

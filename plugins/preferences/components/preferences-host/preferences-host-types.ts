@@ -47,11 +47,13 @@ export interface PreferencesClientQuery<Input, Output> {
 export interface SettingsRecordAnswer {
   data: Record<string, unknown> | null;
   updatedAt: string | null;
+  version: number | null;
 }
 
 /** settings.save answer: the new base stamp. */
 export interface SettingsSaveAnswer {
   updatedAt: string;
+  version: number;
 }
 
 /** admin.status answer fields the panel reads (host-access gating). */
@@ -105,7 +107,11 @@ export interface PreferencesApi {
   settings: {
     get: PreferencesQueryProcedure<void, SettingsRecordAnswer>;
     save: PreferencesMutationProcedure<
-      { data: SettingsValues; baseUpdatedAt: string | undefined },
+      {
+        data: SettingsValues;
+        baseUpdatedAt: string | undefined;
+        baseVersion?: number | null | undefined;
+      },
       SettingsSaveAnswer
     >;
   };

@@ -188,9 +188,10 @@ export const musicPlaylistIoProcedures = {
           .insert(musicPlaylists)
           .values({ userId, name, trackIds, kind: 'manual' })
           .returning();
+        if (!row) throw new Error('row write returned no row');
         created.push({
-          id: row?.id,
-          name: row?.name,
+          id: row.id,
+          name: row.name,
           total: playlist.entries.length,
           matchedCount: trackIds.length,
           unmatchedCount: playlist.entries.length - matchedIds.length,

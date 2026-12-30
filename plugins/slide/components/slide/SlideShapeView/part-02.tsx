@@ -1,20 +1,17 @@
+import { fillCss } from '@/lib/fill-css';
+import { galleryShape } from '@/lib/gallery-shape';
+import { paragraphRangeAt } from '@/lib/paragraph-range-at';
+import { shapeEffectCss } from '@/lib/shape-effect-css';
+import { shapeTransform3d } from '@/lib/shape-transform3d';
+import { smartCutSpacing } from '@/lib/smart-cut-spacing';
+import { smartPasteSpacing } from '@/lib/smart-paste-spacing';
+import { wordRangeAt } from '@/lib/word-range-at';
 /** Part 2 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
 
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import type { CSSProperties } from 'react';
-import {
-  fillCss,
-  galleryShape,
-  shapeEffectCss,
-  shapeTransform3d,
-} from '../../../functions/slide-drawing';
-import {
-  paragraphRangeAt,
-  smartCutSpacing,
-  smartPasteSpacing,
-  wordRangeAt,
-} from '../../../functions/slide-editing';
+
 import { characterCss, SLIDE_FONT_SIZE } from '../../../functions/slide-font';
 import {
   autoFitHeightIn,

@@ -3,14 +3,14 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { checkCompatibility } from '../../functions/check-compatibility';
 import {
-  checkCompatibility,
   DOCUMENT_FORMATS,
   FILE_FORMATS_STATUS,
-  formatById,
   IMAGE_DPI_TARGETS,
-  scanDocumentFeatures,
 } from '../../functions/file-formats';
+import { formatById } from '../../functions/format-by-id';
+import { scanDocumentFeatures } from '../../functions/scan-document-features';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /**

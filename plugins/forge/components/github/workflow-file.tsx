@@ -22,7 +22,9 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { FileCode2, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { summariseWorkflowYaml, validateWorkflowYaml } from '../../functions/github-actions';
+import { summariseWorkflowYaml } from '@/lib/summarise-workflow-yaml';
+import { validateWorkflowYaml } from '@/lib/validate-workflow-yaml';
+
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { githubErrorToast, relativeTime, splitRepo, useInvalidateGitHub } from './shared';
 

@@ -1,3 +1,6 @@
+import { Plus } from '@dockflow/lib/components/AnimatedIcon';
+import { isOwnReviewComment } from '@/lib/is-own-review-comment';
+import { suggestionBlock } from '@/lib/suggestion-block';
 /** Part 1 of 2 — split from ../thread-detail.tsx; entry re-exports all parts. */
 
 import {
@@ -18,10 +21,10 @@ import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Check, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isOwnReviewComment, suggestionBlock } from '../../../functions/github-review-threads';
+
 import type { GitHubRoute } from '../../../functions/github-route';
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { CommentMinimize } from '../comment-minimize';

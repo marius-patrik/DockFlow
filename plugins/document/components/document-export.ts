@@ -1,3 +1,7 @@
+import { base64ToBytes } from '@/lib/base64-to-bytes';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
+import { checkCompatibility } from '../functions/check-compatibility';
+import { scanDocumentFeatures } from '../functions/scan-document-features';
 /**
  * Document export/upload, extracted from DocumentPanel (god-file
  * ratchet split, TODO row 28); behaviour unchanged.
@@ -20,12 +24,8 @@ import {
   type PandocFormat,
   type PandocInputFormat,
 } from '../functions/document';
-import {
-  checkCompatibility,
-  type FidelityFeature,
-  scanDocumentFeatures,
-} from '../functions/file-formats';
-import { base64ToBytes, bytesToBase64 } from '../functions/pdf';
+import type { FidelityFeature } from '../functions/file-formats';
+
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';
 import type { DocumentStyle } from '../functions/styles';
 import type { SourceMode } from './DocumentPanel';

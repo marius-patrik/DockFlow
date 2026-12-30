@@ -6,16 +6,12 @@ import { cn } from 'cn';
 import { ChevronDown, ChevronRight, FileDiff, Folder } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  buildDiffTree,
-  type DiffLine,
-  type DiffTreeNode,
-  filterWhitespaceOnly,
-  parsePatch,
-  splitRows,
-  type ViewedState,
-  viewedProgress,
-} from '../../functions/github-diff';
+import { buildDiffTree } from '@/lib/build-diff-tree';
+import { filterWhitespaceOnly } from '@/lib/filter-whitespace-only';
+import { parsePatch } from '@/lib/parse-patch';
+import { splitRows } from '@/lib/split-rows';
+import { viewedProgress } from '@/lib/viewed-progress';
+import type { DiffLine, DiffTreeNode, ViewedState } from '../../functions/github-diff';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { githubErrorToast } from './shared';
 
@@ -27,7 +23,7 @@ import { githubErrorToast } from './shared';
  * viewed state so it matches github.com.
  */
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+export type Translate = ReturnType<typeof useTranslation>['t'];
 
 /** Localise a GitHub file-status value; unknown values pass through raw. */
 export function prFileStatusLabel(t: Translate, value: string) {

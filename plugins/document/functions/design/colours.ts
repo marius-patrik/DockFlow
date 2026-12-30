@@ -1,4 +1,4 @@
-import type { ThemeColours } from '../../document-types';
+import type { ThemeColours } from '@dockflow/lib/document-types';
 
 export const colours = (
   text: string,

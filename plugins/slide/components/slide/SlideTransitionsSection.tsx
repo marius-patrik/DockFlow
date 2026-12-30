@@ -2,23 +2,20 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { applyTransitionToAll } from '@/lib/apply-transition-to-all';
+import { applyTransitionToSection } from '@/lib/apply-transition-to-section';
+import { blankTransition } from '@/lib/blank-transition';
+import { morphPairing } from '@/lib/morph-pairing';
+import { normalizeTransition } from '@/lib/normalize-transition';
+import { transitionInfo } from '@/lib/transition-info';
+import { transitionSummary } from '@/lib/transition-summary';
 import type {
   Slide,
   SlideDeck,
   SlideTransition,
   TransitionKind,
 } from '../../functions/slide-model';
-import {
-  applyTransitionToAll,
-  applyTransitionToSection,
-  blankTransition,
-  morphPairing,
-  normalizeTransition,
-  TRANSITION_CATALOGUE,
-  TRANSITION_SOUNDS,
-  transitionInfo,
-  transitionSummary,
-} from '../../functions/slide-transitions';
+import { TRANSITION_CATALOGUE, TRANSITION_SOUNDS } from '../../functions/slide-transitions';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

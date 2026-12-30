@@ -5,32 +5,31 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { applyBackgroundFill } from '@/lib/apply-background-fill';
+import { applyColorVariant } from '@/lib/apply-color-variant';
+import { applyDesignIdea } from '@/lib/apply-design-idea';
+import { applyEffectVariant } from '@/lib/apply-effect-variant';
+import { applyFontVariant } from '@/lib/apply-font-variant';
+import { applyThemeScope } from '@/lib/apply-theme-scope';
+import { backgroundCss } from '@/lib/background-css';
+import { designIdeas } from '@/lib/design-ideas';
+import { resetSlideBackground } from '@/lib/reset-slide-background';
+import { resizeDeck } from '@/lib/resize-deck';
+import { saveCustomTheme } from '@/lib/slide-design-save-custom-theme';
+import { themeToXml } from '@/lib/slide-design-theme-to-xml';
+import { withThemeColors } from '@/lib/with-theme-colors';
+import { backgroundStyleFill } from '../../functions/background-style-fill';
 import {
-  applyBackgroundFill,
-  applyColorVariant,
-  applyDesignIdea,
-  applyEffectVariant,
-  applyFontVariant,
-  applyThemeScope,
   BACKGROUND_PATTERNS,
   BACKGROUND_STYLES,
   BACKGROUND_TEXTURES,
-  backgroundCss,
-  backgroundStyleFill,
   COLOR_VARIANTS,
   DESIGN_THEMES,
-  designIdeas,
   EFFECT_VARIANTS,
   FONT_VARIANTS,
   type ResizeMode,
-  resetSlideBackground,
-  resizeDeck,
   SLIDE_SIZE_PRESETS,
-  saveCustomTheme,
   THEME_COLOR_SLOTS,
-  themeColors,
-  themeToXml,
-  withThemeColors,
 } from '../../functions/slide-design';
 import type {
   Slide,
@@ -38,6 +37,7 @@ import type {
   SlideDeck,
   SlideShape,
 } from '../../functions/slide-model';
+import { themeColors } from '../../functions/theme-colors';
 import { getSlideHost } from '../slide-host/get-slide-host';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';

@@ -1,3 +1,5 @@
+import { expandAutoText } from '../../functions/expand-auto-text';
+import { extendRangeAt } from '../../functions/extend-range-at';
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
@@ -7,7 +9,7 @@ import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useRef } from 'react';
-import { EXTEND_LEVELS, expandAutoText, extendRangeAt } from '../../functions/autocorrect';
+import { EXTEND_LEVELS } from '../../functions/autocorrect';
 import { type ChangeCaseMode, changeCase } from '../../functions/change-case';
 import { growFontSize, normalizeCharacterFormat } from '../../functions/character-format';
 import { normalizeParagraphFormat } from '../../functions/paragraph-format';

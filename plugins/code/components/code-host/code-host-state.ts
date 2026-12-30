@@ -8,7 +8,18 @@ const unregistered = (): never => {
  * consumer shares the single registered host). */
 export const codeHostState: { host: CodeHost } = {
   host: {
-    useSession: () => ({ data: null }),
+    useSession: () => ({ data: null, isPending: false }),
+    useTrpc: unregistered,
+    useClient: unregistered,
+    useOpenFile: () => () => {},
+    useRecentFiles: () => [],
+    useDirtyFiles: () => ({}),
+    useReadonlyFile: () => false,
+    toggleReadonlyFile: () => null,
+    setDirtyFile: () => {},
+    editorPanelId: (path) => `editor:${path}`,
+    closePanelById: () => {},
+    openPanel: () => {},
     useCodeApi: () => ({
       diagnosticsQueryKey: ['code-host-unregistered'],
       fetchDiagnostics: unregistered,

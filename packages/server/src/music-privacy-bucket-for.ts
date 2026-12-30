@@ -1,4 +1,4 @@
-import { MUSIC_RATE_LIMITS, TokenBucket } from '@dockflow/client/lib/music-privacy';
+import { MUSIC_RATE_LIMITS, TokenBucket } from '@dockflow/plugin-music/functions/music-privacy';
 import { buckets } from './music-privacy';
 
 export function bucketFor(provider: string): TokenBucket {

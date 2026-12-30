@@ -9,7 +9,7 @@ import {
   serializeClipboardPayload,
 } from '../../functions/slide-clipboard';
 
-const MODE_LABELS: Record<PasteMode, string> = {
+export const MODE_LABELS: Record<PasteMode, string> = {
   'keep-source': 'Keep source formatting',
   'destination-theme': 'Use destination theme',
   picture: 'Picture',

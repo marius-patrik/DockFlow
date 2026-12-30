@@ -51,11 +51,8 @@ import type { GitDiffSelection } from '../functions/git-diff-request';
 import { applyOptimisticStage } from '../functions/git-status/apply-optimistic-stage';
 import { GitHubSection } from './source-control/GitHubSection';
 
-export {
-  consumePendingGitDiff,
-  GIT_DIFF_EVENT,
-  type GitDiffSelection,
-} from '../functions/git-diff-request';
+export { consumePendingGitDiff } from '@/lib/consume-pending-git-diff';
+export { GIT_DIFF_EVENT, type GitDiffSelection } from '../functions/git-diff-request';
 
 import { useKeyCommand } from '@dockflow/lib/keybindings';
 import { celebrateMilestone } from '@dockflow/lib/panel-states/celebrate-milestone';

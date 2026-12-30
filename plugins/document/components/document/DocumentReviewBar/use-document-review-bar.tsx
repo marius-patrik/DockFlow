@@ -1,3 +1,9 @@
+import { adjacentRevisionIndex } from '../../../functions/adjacent-revision-index';
+import { applyProofingAction } from '../../../functions/apply-proofing-action';
+import { normalizeProofingSession } from '../../../functions/normalize-proofing-session';
+import { normalizeProtectionSession } from '../../../functions/normalize-protection-session';
+import { normalizeTrackDisplay } from '../../../functions/normalize-track-display';
+import { runProofingCheck } from '../../../functions/run-proofing-check';
 /** Extracted from ../DocumentReviewBar.tsx (ratchet split): document review comments, tracking and proofing hook. Behavior preserved verbatim. */
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
@@ -22,17 +28,11 @@ import {
   thesaurusLookup,
   wordCountStats,
 } from '../../../functions/review';
-import {
-  adjacentRevisionIndex,
-  applyProofingAction,
-  normalizeProofingSession,
-  normalizeProtectionSession,
-  normalizeTrackDisplay,
-  type ProofingAction,
-  type ProofingSessionOptions,
-  type ProtectionSession,
-  runProofingCheck,
-  type TrackChangesDisplay,
+import type {
+  ProofingAction,
+  ProofingSessionOptions,
+  ProtectionSession,
+  TrackChangesDisplay,
 } from '../../../functions/review-session';
 
 export const TRACK_CHANGES_KEY = 'dockflow-document-track-changes';

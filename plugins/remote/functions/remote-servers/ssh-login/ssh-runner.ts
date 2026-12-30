@@ -66,7 +66,7 @@ export function argvWithTrustedHostKey(argv: string[]): string[] {
   );
 }
 
-type TauriInvoke = (command: string, args: Record<string, unknown>) => Promise<unknown>;
+export type TauriInvoke = (command: string, args: Record<string, unknown>) => Promise<unknown>;
 
 function isRunResult(value: unknown): value is SshRunResult {
   if (!value || typeof value !== 'object') return false;

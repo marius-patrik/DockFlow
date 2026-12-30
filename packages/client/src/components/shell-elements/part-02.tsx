@@ -1,3 +1,4 @@
+import { MusicStatusElement } from '@dockflow/plugin-music/components/MusicStatusElement';
 import { ShellSettingsButton } from '@dockflow/plugin-preferences/components/SettingsButton';
 import { HostSwitcher } from '@dockflow/plugin-remote/components/HostSwitcher';
 import { RemoteServerSwitcher } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';

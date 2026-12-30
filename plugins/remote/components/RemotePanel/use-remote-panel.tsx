@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 export function useRemotePanel() {
   const { t } = useTranslation();
   const trpc = getRemoteHost().useRemoteApi();
+  const client = getRemoteHost().useClient();
   const queryClient = useQueryClient();
   const { data: session } = getRemoteHost().useSession();
   const [authKey, setAuthKey] = useState('');

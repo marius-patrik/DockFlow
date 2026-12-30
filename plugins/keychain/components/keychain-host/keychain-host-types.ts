@@ -146,7 +146,10 @@ export interface KeychainClient {
       delete: KeychainClientMutation<void, unknown>;
     };
     items: {
-      list: KeychainClientQuery<void, VaultItemRecord[]>;
+      list: KeychainClientQuery<
+        { cursor?: string; limit?: number } | undefined,
+        { items: VaultItemRecord[]; nextCursor: string | null }
+      >;
       create: KeychainClientMutation<KeychainInput, VaultItemRecord>;
       update: KeychainClientMutation<KeychainInput, VaultItemRecord>;
       restore: KeychainClientMutation<KeychainInput, VaultItemRecord>;
@@ -159,7 +162,10 @@ export interface KeychainClient {
       range: KeychainClientQuery<{ prefix: string }, HibpRangeAnswer>;
     };
     shares: {
-      list: KeychainClientQuery<void, KeychainShareListItem[]>;
+      list: KeychainClientQuery<
+        { cursor?: string; limit?: number } | undefined,
+        { items: KeychainShareListItem[]; nextCursor: string | null }
+      >;
       create: KeychainClientMutation<KeychainInput, KeychainShareRecord>;
       revoke: KeychainClientMutation<KeychainInput, unknown>;
       redeem: KeychainClientMutation<{ token: string }, ShareRedeemAnswer>;
@@ -198,7 +204,15 @@ export interface KeychainHost {
   sendBrowserCommand: <T = unknown>(
     iframe: HTMLIFrameElement | null,
     command: string,
-    payload?: Record<string, unknown> & { fields?: unknown[] },
+    payload?: Record<string, unknown> & {
+      fields?: Array<{
+        selector?: string;
+        autocomplete?: string;
+        name?: string | undefined;
+        type?: string | undefined;
+        value: string;
+      }>;
+    },
     timeoutMs?: number,
   ) => Promise<T | null>;
   /** Answer a 'credentials-request' event from a proxied document. */

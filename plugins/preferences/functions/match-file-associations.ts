@@ -13,7 +13,7 @@ export interface FileAssociation {
   language: string;
 }
 
-const KNOWN_LANGUAGES: ReadonlySet<string> = new Set(EDITOR_LANGUAGES);
+export const KNOWN_LANGUAGES: ReadonlySet<string> = new Set(EDITOR_LANGUAGES);
 
 export function parseFileAssociations(value: unknown): FileAssociation[] {
   const entries: [string, unknown][] = [];

@@ -5,6 +5,8 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
+import { detectProofingLanguage } from '../../functions/detect-proofing-language';
+import { normalizeReadAloud } from '../../functions/normalize-read-aloud';
 import {
   compareDocuments,
   extractMentions,
@@ -14,18 +16,13 @@ import {
   type ProtectSettings,
   visibleRevisions,
 } from '../../functions/review';
-import {
-  authorColour,
-  detectProofingLanguage,
-  normalizeReadAloud,
-  PROOFING_LANGUAGES,
-  type ProofingLanguage,
-  settleComparedRevision,
-  splitReadAloudSentences,
-  startProtection,
-  stopProtection,
-  translateGlossary,
-} from '../../functions/review-session';
+import { PROOFING_LANGUAGES, type ProofingLanguage } from '../../functions/review-session';
+import { authorColour } from '../../functions/review-session-author-colour';
+import { settleComparedRevision } from '../../functions/settle-compared-revision';
+import { splitReadAloudSentences } from '../../functions/split-read-aloud-sentences';
+import { startProtection } from '../../functions/start-protection';
+import { stopProtection } from '../../functions/stop-protection';
+import { translateGlossary } from '../../functions/translate-glossary';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 import { paragraphsOf, useDocumentReviewBar } from './DocumentReviewBar/use-document-review-bar';
 

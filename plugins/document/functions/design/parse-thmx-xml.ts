@@ -1,4 +1,4 @@
-import type { DocumentDesign } from '../../document-types';
+import type { DocumentDesign } from '@dockflow/lib/document-types';
 import { DEFAULT_DOCUMENT_DESIGN } from './design-catalogue';
 import { THEME_COLOUR_SLOTS } from './design-storage';
 import { normalizeDocumentDesign } from './normalize-document-design';

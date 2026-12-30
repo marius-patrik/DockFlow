@@ -9,11 +9,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Package, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  filterPackages,
-  type GitHubPackageType,
-  PACKAGE_TYPES,
-} from '../../functions/github-insights';
+import { filterPackages } from '@/lib/filter-packages';
+import { type GitHubPackageType, PACKAGE_TYPES } from '../../functions/github-insights';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {
   githubErrorToast,

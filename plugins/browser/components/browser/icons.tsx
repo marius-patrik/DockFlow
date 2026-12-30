@@ -87,7 +87,7 @@ export function toolbarIcon(Icon: BrowserIcon): ComponentType<{ className?: stri
   };
 }
 
-interface BrowserIconButtonProps {
+export interface BrowserIconButtonProps {
   icon: BrowserIcon;
   label: string;
   onClick?: () => void;

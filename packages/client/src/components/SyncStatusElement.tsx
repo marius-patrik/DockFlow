@@ -1,3 +1,4 @@
+import { noteSettingsServerVersion } from '@dockflow/lib/settings-save-queue';
 /**
  * sync-status shell element (.agents/requirements/setup-state.md): saved /
  * syncing / offline / conflict for account sync (layout + settings).

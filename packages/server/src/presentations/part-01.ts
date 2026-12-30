@@ -125,13 +125,14 @@ export const presentationsProceduresPart01 = {
         .insert(presentations)
         .values({ userId: ctx.session.user.id, name: input.name, deck: input.deck })
         .returning();
+      if (!row) throw new Error('row write returned no row');
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'slide',
-        sourceId: row?.id,
-        name: row?.name,
+        sourceId: row.id,
+        name: row.name,
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   update: protectedProcedure
     .input(

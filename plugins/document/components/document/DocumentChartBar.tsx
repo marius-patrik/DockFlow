@@ -6,26 +6,26 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { addChartCategory } from '../../functions/add-chart-category';
+import { addChartSeries } from '../../functions/add-chart-series';
+import { applyChartQuickLayout } from '../../functions/apply-chart-quick-layout';
+import { changeChartType } from '../../functions/change-chart-type';
 import {
-  addChartCategory,
-  addChartSeries,
-  applyChartQuickLayout,
   CHART_CATEGORIES,
   CHART_COLOUR_SCHEMES,
   CHART_QUICK_LAYOUTS,
   CHART_STYLES,
   CHART_TYPES,
   type ChartCategory,
-  changeChartType,
   type DocumentChart,
-  defaultChart,
-  normalizeChart,
-  parseChartDataText,
-  removeChartCategory,
-  removeChartSeries,
-  setChartCell,
 } from '../../functions/chart';
 import { chartSvg } from '../../functions/chart-svg';
+import { defaultChart } from '../../functions/default-chart';
+import { normalizeChart } from '../../functions/normalize-chart';
+import { parseChartDataText } from '../../functions/parse-chart-data-text';
+import { removeChartCategory } from '../../functions/remove-chart-category';
+import { removeChartSeries } from '../../functions/remove-chart-series';
+import { setChartCell } from '../../functions/set-chart-cell';
 import { getDocumentHost } from '../document-host/get-document-host';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 

@@ -31,7 +31,7 @@ export const SECTION_START_TYPES: SectionStartType[] = [
   'odd-page',
 ];
 
-const PAPERS = ['a4', 'us-letter', 'a5', 'a3'] as const;
+export const PAPERS = ['a4', 'us-letter', 'a5', 'a3'] as const;
 
 function num(value: unknown, min: number, max: number): number | undefined {
   return typeof value === 'number' && Number.isFinite(value)
@@ -360,14 +360,14 @@ export function sectionTypstClause(section: DocumentSection): string {
   return lines.join('\n');
 }
 
-const TWIPS_PER_CM = 567;
-const DOCX_TYPE: Record<SectionStartType, string> = {
+export const TWIPS_PER_CM = 567;
+export const DOCX_TYPE: Record<SectionStartType, string> = {
   'next-page': 'nextPage',
   continuous: 'continuous',
   'even-page': 'evenPage',
   'odd-page': 'oddPage',
 };
-const DOCX_FORMAT: Record<string, string> = {
+export const DOCX_FORMAT: Record<string, string> = {
   decimal: 'decimal',
   'roman-lower': 'lowerRoman',
   'roman-upper': 'upperRoman',
