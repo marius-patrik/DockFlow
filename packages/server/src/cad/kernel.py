@@ -222,6 +222,33 @@ def plane_frame(feature):
             vec_cross(x_axis, vec_sub(points[2], points[0])), "plane normal"
         )
         return origin, x_axis, vec_cross(normal, x_axis), normal
+    if mode == "tangent":
+        # Tangent to a cylindrical face: origin is the tangent point,
+        # normal radial, y along the axis, x circumferential. Mirrors
+        # resolveTangentPlane (lib/cad/solid-tangent-plane.ts) exactly,
+        # including the deterministic angle-0 reference radial.
+        cyl = feature.get("tangentCylinder")
+        if not cyl:
+            raise ValueError("tangent plane needs a tangentCylinder")
+        centre = tuple(float(v) for v in cyl.get("centre", [0, 0, 0]))
+        axis = vec_norm(
+            tuple(float(v) for v in cyl.get("axis", [0, 0, 1])),
+            "tangent cylinder axis",
+        )
+        radius = float(cyl.get("radius", 0))
+        if radius <= 0:
+            raise ValueError("tangent cylinder radius must be positive")
+        helper = (0.0, 0.0, 1.0) if abs(axis[2]) < 0.9 else (1.0, 0.0, 0.0)
+        dot = sum(helper[i] * axis[i] for i in range(3))
+        reference = vec_norm(
+            tuple(helper[i] - dot * axis[i] for i in range(3)),
+            "tangent plane reference radial",
+        )
+        normal = vec_rotate(reference, axis, float(cyl.get("angleDeg", 0)))
+        if cyl.get("flip"):
+            normal = tuple(-component for component in normal)
+        origin = tuple(centre[i] + radius * normal[i] for i in range(3))
+        return origin, vec_cross(axis, normal), axis, normal
     x_axis, y_axis, normal = BASE_FRAMES[feature.get("basePlane", "XY")]
     offset = float(feature.get("offset", 0))
     if mode == "midplane":

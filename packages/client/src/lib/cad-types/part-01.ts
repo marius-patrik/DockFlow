@@ -559,9 +559,22 @@ export interface CadSplitFeature extends CadSolidFeatureBase {
  * solid. Planes host sketches (`planeId`); all three kinds are returned
  * in the recompute result for display and agent inspection.
  */
+/** Cylindrical face a tangent construction plane touches (parity §4). */
+export interface CadTangentCylinder {
+  /** A point on the cylinder axis. */
+  centre: [number, number, number];
+  /** Cylinder axis direction (normalised at resolve/recompute). */
+  axis: [number, number, number];
+  radius: number;
+  /** Angle around the axis from the deterministic reference radial. */
+  angleDeg: number;
+  /** Plane on the opposite side, normal outward there. */
+  flip?: boolean | undefined;
+}
+
 export interface CadConstructionPlaneFeature extends CadSolidFeatureBase {
   kind: 'constructionPlane';
-  mode: 'offset' | 'angle' | 'three-points' | 'midplane';
+  mode: 'offset' | 'angle' | 'three-points' | 'midplane' | 'tangent';
   basePlane: 'XY' | 'XZ' | 'YZ';
   /** Offset along the base-plane normal (midplane: first face offset). */
   offset: number;
@@ -574,6 +587,8 @@ export interface CadConstructionPlaneFeature extends CadSolidFeatureBase {
   points?:
     | [[number, number, number], [number, number, number], [number, number, number]]
     | undefined;
+  /** Tangent mode: the cylindrical face the plane touches. */
+  tangentCylinder?: CadTangentCylinder | undefined;
   visible?: boolean | undefined;
 }
 

@@ -44,6 +44,7 @@ import { cadPatternRouter } from '../cad-pattern';
 import { cadSketchRouter } from '../cad-sketch';
 import { cadSolidRouter } from '../cad-solid';
 import { cadSurfaceRouter } from '../cad-surface';
+import { cadTangentPlaneRouter } from '../cad-tangent-plane';
 import { cadVersioningRouter } from '../cad-versioning';
 import { cadViewportRouter } from '../cad-viewport';
 import { protectedProcedure } from '../procedure';
@@ -277,8 +278,8 @@ export const cadProceduresPart04 = {
       ),
   }),
   modify: cadModifyRouter,
-  /** Emboss / deboss onto a cylindrical face (§4): catalogue, resolution. */
-  emboss: cadEmbossRouter,
+  /** Tangent construction plane (§4): catalogue, frame resolution. */
+  tangentPlane: cadTangentPlaneRouter,
   /** Surface depth (§5): catalogue, resolution, continuity analysis. */
 
   /** Surface depth (§5): catalogue, resolution, continuity analysis. */

@@ -335,7 +335,7 @@
 - [x] Pipe primitive (path, section diameter, hollow option)
 - [x] Construction plane: offset from face/plane
 - [x] Construction plane: at angle to face/edge
-- [ ] Construction plane: tangent to cylindrical face (slice 5: offset/angle/three-points/midplane planes host sketches via planeId; tangent pending)
+- [x] Construction plane: tangent to cylindrical face — `mode: 'tangent'` with `tangentCylinder` (axis point/direction, radius, angle around axis, flip), arbitrary axis, frame x circumferential / y axial / normal radial matching the tangent-cylinder sketch host for Z cylinders; `lib/cad/solid-tangent-plane.ts` resolution + `cad.tangentPlane.*`, Construct toolbar entry naming the latest cylinder primitive, hosts sketches via `planeId`; kernel-verified: r10 cylinder + tangent-plane sketch pad 8×10×3 = +240 mm³ exact, bbox x max 13 (click-picked face pending, cylinder named numerically)
 - [x] Construction plane: through two edges / three points
 - [x] Construction plane: midplane between two faces
 - [x] Construction axis: through cylinder/cone, two points, edge, face normal

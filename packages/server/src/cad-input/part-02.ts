@@ -306,13 +306,22 @@ export const featureInput = z.discriminatedUnion('kind', [
   z.object({
     ...solidBase,
     kind: z.literal('constructionPlane'),
-    mode: z.enum(['offset', 'angle', 'three-points', 'midplane']),
+    mode: z.enum(['offset', 'angle', 'three-points', 'midplane', 'tangent']),
     basePlane: z.enum(['XY', 'XZ', 'YZ']),
     offset: num,
     offset2: num.optional(),
     angle: num.optional(),
     rotationAxis: z.enum(['x', 'y', 'z']).optional(),
     points: z.tuple([vec3, vec3, vec3]).optional(),
+    tangentCylinder: z
+      .object({
+        centre: vec3,
+        axis: vec3,
+        radius: num,
+        angleDeg: num,
+        flip: z.boolean().optional(),
+      })
+      .optional(),
     visible: z.boolean().optional(),
   }),
   z.object({
