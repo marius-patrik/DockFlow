@@ -11,9 +11,10 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { confirmDestructiveEnabled } from '@/lib/settings';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type AccountRole = 'owner' | 'admin' | 'member';
 
@@ -29,9 +30,16 @@ type AccountRole = 'owner' | 'admin' | 'member';
 export function HostAccessAdmin() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const status = useQuery(trpc.admin.status.queryOptions());
-  const users = useQuery(trpc.admin.users.queryOptions());
+  const users = useQuery({
+    queryKey: trpc.admin.users.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.admin.users.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const invalidate = () => {
     fireAndForget(
       'invalidate admin users queries',
