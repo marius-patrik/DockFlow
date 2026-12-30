@@ -1,7 +1,14 @@
 import { Node } from '@tiptap/react';
 import { normalizeCitationOptions } from '@/lib/document/citation-edit';
-import { collectCaptions, collectNotes, normalizeTocOptions } from '@/lib/document/references';
+import {
+  collectCaptions,
+  collectNotes,
+  formatCitation,
+  normalizeSource,
+  normalizeTocOptions,
+} from '@/lib/document/references';
 import type { TiptapNode } from '@/lib/document-types';
+import { omitUndefined } from '@/lib/omit-undefined';
 
 /**
  * Reference nodes (Word parity §7): TOC, footnote/endnote reference,

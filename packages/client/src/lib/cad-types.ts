@@ -58,6 +58,8 @@ export type {
   CadSolveResult,
   CadSurfaceExtensionType,
   CadSurfaceKeep,
+  CadSweepFeature,
+  CadSweepOrientation,
   CadTangentCylinder,
   CadThreadSpec,
   CadToolShape,

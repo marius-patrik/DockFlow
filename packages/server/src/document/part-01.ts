@@ -320,9 +320,7 @@ export const documentProceduresPart01 = {
       }),
     checkErrors: protectedProcedure
       .input(z.object({ template: z.string().max(2_000_000), table: z.unknown() }))
-      .mutation(({ input }) =>
-        checkMerge(input.template, normalizeRecipientTable(input.table)),
-      ),
+      .mutation(({ input }) => checkMerge(input.template, normalizeRecipientTable(input.table))),
     findRecipient: protectedProcedure
       .input(
         z.object({
@@ -348,9 +346,7 @@ export const documentProceduresPart01 = {
               ? -1
               : reversed.findIndex((doc) => doc.index === input.from);
           const hit = findInPreview(reversed, input.query, startAfter);
-          return hit
-            ? { position: documents.length - 1 - hit.position, index: hit.index }
-            : null;
+          return hit ? { position: documents.length - 1 - hit.position, index: hit.index } : null;
         }
         const startAfter =
           input.from === undefined || input.from < 0
@@ -403,12 +399,15 @@ export const documentProceduresPart01 = {
         }),
       )
       .mutation(({ input }) => {
-        const result = updateLabels(input.grid, {
-          source: input.source
-            ? { row: input.source.row - 1, column: input.source.column - 1 }
-            : undefined,
-          nextRecordMarker: input.marker === 'braces' ? '{{NextRecord}}' : '«Next Record»',
-        });
+        const result = updateLabels(
+          input.grid,
+          omitUndefined({
+            source: input.source
+              ? { row: input.source.row - 1, column: input.source.column - 1 }
+              : undefined,
+            nextRecordMarker: input.marker === 'braces' ? '{{NextRecord}}' : '«Next Record»',
+          }),
+        );
         return {
           ...result,
           rendered:
@@ -446,18 +445,23 @@ export const documentProceduresPart01 = {
         const table = normalizeRecipientTable(input.table);
         const range = mailingsRange(input.selection, table);
         if (input.mode === 'print')
-          return planFinishMergePrint(input.template, table, {
-            range,
-            copies: input.copies,
-          });
+          return planFinishMergePrint(
+            input.template,
+            table,
+            omitUndefined({ range, copies: input.copies }),
+          );
         if (input.mode === 'email')
           return {
-            ...planFinishMergeEmail(input.template, table, {
-              range,
-              toField: input.toField,
-              subject: input.subject,
-              format: input.format,
-            }),
+            ...planFinishMergeEmail(
+              input.template,
+              table,
+              omitUndefined({
+                range,
+                toField: input.toField,
+                subject: input.subject,
+                format: input.format,
+              }),
+            ),
             attachmentName: input.attachmentName ?? null,
           };
         const plan = planFinishMergePrint(input.template, table, { range, copies: 1 });
@@ -499,11 +503,14 @@ export const documentProceduresPart01 = {
         }),
       )
       .mutation(({ input }) =>
-        editRecipients(normalizeRecipientTable(input.table), {
-          conditions: input.conditions,
-          sort: input.sort,
-          excludeDuplicates: input.excludeDuplicates,
-        }),
+        editRecipients(
+          normalizeRecipientTable(input.table),
+          omitUndefined({
+            conditions: input.conditions?.map((condition) => omitUndefined(condition)),
+            sort: input.sort?.map((key) => omitUndefined(key)),
+            excludeDuplicates: input.excludeDuplicates,
+          }),
+        ),
       ),
     envelopesLabelsCatalogue: protectedProcedure.query(() => envelopesLabelsCatalogue()),
     envelopePlan: protectedProcedure
@@ -534,13 +541,16 @@ export const documentProceduresPart01 = {
       )
       .mutation(({ input }) => ({
         link: normalizeMergeDataSourceLink(input.link),
-        decision: reopenMergeDocument(input.link, {
-          sourceAvailable: input.sourceAvailable,
-          currentTable:
-            input.currentTable === undefined
-              ? undefined
-              : normalizeRecipientTable(input.currentTable),
-        }),
+        decision: reopenMergeDocument(
+          input.link,
+          omitUndefined({
+            sourceAvailable: input.sourceAvailable,
+            currentTable:
+              input.currentTable === undefined
+                ? undefined
+                : normalizeRecipientTable(input.currentTable),
+          }),
+        ),
       })),
     relinkDataSource: protectedProcedure
       .input(
@@ -552,11 +562,14 @@ export const documentProceduresPart01 = {
         }),
       )
       .mutation(({ input }) =>
-        relinkMergeDataSource(input.link, {
-          sourceKind: input.sourceKind,
-          fileName: input.fileName,
-          table: normalizeRecipientTable(input.table),
-        }),
+        relinkMergeDataSource(
+          input.link,
+          omitUndefined({
+            sourceKind: input.sourceKind,
+            fileName: input.fileName,
+            table: normalizeRecipientTable(input.table),
+          }),
+        ),
       ),
     removeMergeData: protectedProcedure
       .input(z.object({ link: z.unknown(), template: z.string().max(2_000_000).optional() }))

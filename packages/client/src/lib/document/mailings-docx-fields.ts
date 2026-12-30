@@ -166,12 +166,16 @@ export function parseMailMergeFieldInstruction(value: unknown): ParseFieldResult
     const name = positional.join(' ').trim();
     if (!name) return { ok: false, reason: 'mergefield-missing-name' };
     const field: Extract<MailMergeField, { kind: 'mergefield' }> = { kind: 'mergefield', name };
-    if (arg('b') !== undefined) field.before = arg('b');
-    if (arg('f') !== undefined) field.after = arg('f');
+    const beforeValue = arg('b');
+    if (beforeValue !== undefined) field.before = beforeValue;
+    const afterValue = arg('f');
+    if (afterValue !== undefined) field.after = afterValue;
     if (switches.has('m')) field.mapped = true;
     if (switches.has('v')) field.vertical = true;
-    if (arg('@') !== undefined) field.datePicture = arg('@');
-    if (arg('#') !== undefined) field.numericPicture = arg('#');
+    const datePictureValue = arg('@');
+    if (datePictureValue !== undefined) field.datePicture = datePictureValue;
+    const numericPictureValue = arg('#');
+    if (numericPictureValue !== undefined) field.numericPicture = numericPictureValue;
     const format = switches.get('*');
     if (format?.length) field.format = format;
     return { ok: true, field };
@@ -186,11 +190,15 @@ export function parseMailMergeFieldInstruction(value: unknown): ParseFieldResult
     }
     if (positional.length) return { ok: false, reason: 'addressblock-unexpected-argument' };
     const field: Extract<MailMergeField, { kind: 'addressblock' }> = { kind: 'addressblock' };
-    if (arg('c') !== undefined) field.countryCode = arg('c');
+    const countryCodeValue = arg('c');
+    if (countryCodeValue !== undefined) field.countryCode = countryCodeValue;
     if (switches.has('d')) field.omitCountry = true;
-    if (arg('e') !== undefined) field.excludedCountry = arg('e');
-    if (arg('f') !== undefined) field.format = arg('f');
-    if (arg('l') !== undefined) field.languageId = arg('l');
+    const excludedCountryValue = arg('e');
+    if (excludedCountryValue !== undefined) field.excludedCountry = excludedCountryValue;
+    const formatValue = arg('f');
+    if (formatValue !== undefined) field.format = formatValue;
+    const languageIdValue = arg('l');
+    if (languageIdValue !== undefined) field.languageId = languageIdValue;
     return { ok: true, field };
   }
 
@@ -203,9 +211,12 @@ export function parseMailMergeFieldInstruction(value: unknown): ParseFieldResult
     }
     if (positional.length) return { ok: false, reason: 'greetingline-unexpected-argument' };
     const field: Extract<MailMergeField, { kind: 'greetingline' }> = { kind: 'greetingline' };
-    if (arg('e') !== undefined) field.fallback = arg('e');
-    if (arg('f') !== undefined) field.format = arg('f');
-    if (arg('l') !== undefined) field.languageId = arg('l');
+    const fallbackValue = arg('e');
+    if (fallbackValue !== undefined) field.fallback = fallbackValue;
+    const formatValue = arg('f');
+    if (formatValue !== undefined) field.format = formatValue;
+    const languageIdValue = arg('l');
+    if (languageIdValue !== undefined) field.languageId = languageIdValue;
     return { ok: true, field };
   }
 
