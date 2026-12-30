@@ -59,10 +59,10 @@ describe('per-account synced panel state', () => {
   test('KiCad simulation setups validate entry shape', () => {
     const setup = {
       name: 'Setup 1',
-      analysis: { kind: 'op' },
+      analysis: { kind: 'op' as const },
       models: [],
-      probes: [{ kind: 'voltage', net: 'OUT' }],
-      optionsPreset: 'default',
+      probes: [{ kind: 'voltage' as const, net: 'OUT' }],
+      optionsPreset: 'default' as const,
       directives: [],
     };
     expect(parseSimulationSetups([setup])).toEqual([setup]);
@@ -73,10 +73,10 @@ describe('per-account synced panel state', () => {
   test('KiCad simulation setups scope per project with unscoped adoption', () => {
     const setup = (name: string) => ({
       name,
-      analysis: { kind: 'op' },
+      analysis: { kind: 'op' as const },
       models: [],
       probes: [],
-      optionsPreset: 'default',
+      optionsPreset: 'default' as const,
       directives: [],
     });
     // Per-project map round-trips; a corrupt bucket rejects the map.
@@ -231,13 +231,16 @@ describe('per-account synced panel state', () => {
   });
 
   test('Blender workspace layout extraction drops scene/session state', () => {
-    const document = { objects: [], workspaces: defaultWorkspaces() } as BlenderSceneDocument;
+    const document = {
+      objects: [],
+      workspaces: defaultWorkspaces(),
+    } as unknown as BlenderSceneDocument;
     const layout = extractWorkspaceLayout(document);
     expect(layout?.activeWorkspaceId).toBe('layout');
     expect(layout && 'studioLights' in layout).toBe(false);
     expect(layout && 'status' in layout).toBe(false);
     expect(layout && 'history' in layout).toBe(false);
-    expect(extractWorkspaceLayout({ objects: [] } as BlenderSceneDocument)).toBeNull();
+    expect(extractWorkspaceLayout({ objects: [] } as unknown as BlenderSceneDocument)).toBeNull();
   });
 
   test('Blender workspace restore decision: seed, restore, scene-newer, frozen', () => {
@@ -289,7 +292,10 @@ describe('per-account synced panel state', () => {
     const state = defaultWorkspaces();
     state.activeWorkspaceId = 'shading';
     state.favouritesMode = 'paint';
-    const target = { objects: [], workspaces: defaultWorkspaces() } as BlenderSceneDocument;
+    const target = {
+      objects: [],
+      workspaces: defaultWorkspaces(),
+    } as unknown as BlenderSceneDocument;
     const result = restoreLayout(target, serializeLayout(state));
     expect(result.ok).toBe(true);
     expect(target.workspaces?.activeWorkspaceId).toBe('shading');

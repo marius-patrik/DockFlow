@@ -166,7 +166,7 @@ describe('profiles + db connections keyset pagination (§22)', () => {
     expect(classifyTool('db.connections.list', 'query')).toBe('read');
   });
 
-  test('connections are backed by a (user, name, id) index, migration 0045', () => {
+  test('connections are backed by a (user, name, id) index, migration 0051', () => {
     const index = getTableConfig(dbConnections).indexes.find(
       (entry) => entry.config.name === 'db_connections_user_idx',
     );
@@ -176,7 +176,7 @@ describe('profiles + db connections keyset pagination (§22)', () => {
       'id',
     ]);
     const migration = read(
-      'packages/server/src/db/migrations/0045_db-connections-keyset-index.sql',
+      'packages/server/src/db/migrations/0051_db-connections-keyset-index.sql',
     );
     expect(migration).toContain(
       'CREATE INDEX "db_connections_user_idx" ON "db_connections" USING btree ("user_id","name","id")',
@@ -184,15 +184,15 @@ describe('profiles + db connections keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.find((entry) => entry.idx === 45)).toMatchObject({
-      idx: 45,
-      tag: '0045_db-connections-keyset-index',
+    expect(journal.entries.find((entry) => entry.idx === 51)).toMatchObject({
+      idx: 51,
+      tag: '0051_db-connections-keyset-index',
     });
     const snapshot = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0045_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0051_snapshot.json'),
     ) as { prevId: string };
     const previous = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0044_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0050_snapshot.json'),
     ) as { id: string };
     expect(snapshot.prevId).toBe(previous.id);
   });

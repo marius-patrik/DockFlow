@@ -1,7 +1,4 @@
-import { clipboardManagerState } from './clipboard-manager-state';
-
-export function getLastEditable(): HTMLElement | null {
-  return clipboardManagerState.lastEditable && document.contains(clipboardManagerState.lastEditable)
-    ? clipboardManagerState.lastEditable
-    : null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/get-last-editable' in new code. */
+export * from '@dockflow/lib/clipboard/get-last-editable';

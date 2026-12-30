@@ -1,7 +1,7 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import { XIcon } from 'lucide-animated';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { FIXTURE_CORPUS, fixtureCoverage } from '@/lib/document/verification';
 
@@ -29,7 +29,7 @@ export function DocumentVerificationBar({ onClose }: { onClose: () => void }) {
           size="none"
           type="button"
           aria-label={t('document.verificationClose', 'Close verification')}
-          className="ml-auto cursor-pointer"
+          className="ms-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />

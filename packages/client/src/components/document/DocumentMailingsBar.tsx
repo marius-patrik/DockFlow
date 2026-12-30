@@ -1,10 +1,10 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MultiStepProgress } from '@/components/MultiStepProgress';
 import { MultiStepSummary } from '@/components/MultiStepSummary';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -121,7 +121,7 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             {i + 1}. {stepLabels[s]}
           </Button>
         ))}
-        <span className="ml-auto" />
+        <span className="ms-auto" />
         <Button
           size="sm"
           variant="ghost"

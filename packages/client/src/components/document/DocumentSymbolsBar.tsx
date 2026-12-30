@@ -1,10 +1,10 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SymbolsRequiredField } from '@/components/document/symbols-required-field';
 import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
@@ -439,7 +439,7 @@ export function DocumentSymbolsBar({
               <span className="w-6 text-center text-base">
                 {entry.char.trim() ? entry.char : '␣'}
               </span>
-              <span className="flex-1 text-left">{entry.name}</span>
+              <span className="flex-1 text-start">{entry.name}</span>
               <span className="text-muted-foreground">{entry.autoCorrect ?? entry.shortcut}</span>
             </Button>
           ))}
@@ -711,7 +711,7 @@ export function DocumentSymbolsBar({
                     }}
                   >
                     {candidate.symbol}
-                    <span className="ml-1 text-xs text-muted-foreground">
+                    <span className="ms-1 text-xs text-muted-foreground">
                       {Math.round(candidate.score * 100)}%
                     </span>
                   </Button>

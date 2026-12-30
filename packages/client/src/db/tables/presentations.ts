@@ -2,7 +2,7 @@ import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-c
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Slide presentations, per user. `deck` is the SlideDeck model jsonb. */
 export const presentations = pgTable(
@@ -21,7 +21,6 @@ export const presentations = pgTable(
   },
   (table) => [
     index('presentations_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('presentations', table.workspaceId),
     // (user, updated_at, id) desc: the keyset page order (§22);
     // pinned-first sorts on the deck JSON ahead of it.
     index('presentations_user_updated_idx').on(

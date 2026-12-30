@@ -184,7 +184,7 @@ export function VideoLibrarySidebar({
               size="sm"
               key={item.id}
               type="button"
-              className="block w-full truncate rounded px-2 py-1 text-left text-sm hover:bg-accent"
+              className="block w-full truncate rounded px-2 py-1 text-start text-sm hover:bg-accent"
               onClick={() => onPlay(item.path, item.positionSec)}
             >
               {item.title}
@@ -206,7 +206,7 @@ export function VideoLibrarySidebar({
               variant="plain"
               size="none"
               type="button"
-              className="min-w-0 flex-1 truncate text-left"
+              className="min-w-0 flex-1 truncate text-start"
               onClick={() => onPlay(item.path, item.watched ? 0 : item.positionSec)}
             >
               {item.title}
@@ -263,7 +263,7 @@ export function VideoLibrarySidebar({
                 size="sm"
                 key={item.id}
                 type="button"
-                className="block w-full truncate pl-3 text-left text-sm hover:bg-accent"
+                className="block w-full truncate ps-3 text-start text-sm hover:bg-accent"
                 onClick={() => onPlay(item.path, 0)}
               >
                 {item.title}
@@ -334,7 +334,7 @@ export function VideoLibrarySidebar({
                 variant="ghost"
                 size="default"
                 type="button"
-                className="flex-1 text-left hover:bg-accent"
+                className="flex-1 text-start hover:bg-accent"
                 onClick={() => onSeek(bookmark.positionSec)}
               >
                 {bookmark.name ||

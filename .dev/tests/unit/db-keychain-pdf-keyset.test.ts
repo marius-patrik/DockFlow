@@ -212,9 +212,11 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     expect(panel).toContain(
       'fetchAllKeysetItems((cursor) => client.keychain.shares.list.query({ cursor }))',
     );
-    const viewer = read('packages/client/src/panels/PdfPanel/use-pdf-viewer-core.tsx');
+    const viewer = read('packages/client/src/store/register-document-host.ts');
     expect(viewer).toContain('fetchAllKeysetItems((cursor) =>');
-    expect(viewer).toContain('pdfClient.pdf.annotations.list.query({ fileKey: key, cursor })');
+    expect(viewer).toContain(
+      'client.pdf.annotations.list.query({ fileKey: input.fileKey, cursor })',
+    );
   });
 
   test('MCP classification: keychain stays gated, pdf annotations read', () => {
@@ -223,7 +225,7 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     expect(classifyTool('pdf.annotations.list', 'query')).toBe('read');
   });
 
-  test('keyset indexes in schema, migration 0046, journal and snapshot chain', () => {
+  test('keyset indexes in schema, migration 0052, journal and snapshot chain', () => {
     const columnsOf = (table: never, name: string) =>
       getTableConfig(table)
         .indexes.find((entry) => entry.config.name === name)
@@ -246,7 +248,7 @@ describe('keychain + pdf keyset pagination (§22)', () => {
       'id',
     ]);
     const migration = read(
-      'packages/server/src/db/migrations/0046_keychain-pdf-keyset-indexes.sql',
+      'packages/server/src/db/migrations/0052_keychain-pdf-keyset-indexes.sql',
     );
     expect(migration).toContain(
       'CREATE INDEX "keychain_items_user_idx" ON "keychain_items" USING btree ("user_id","title","id")',
@@ -260,15 +262,15 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.find((entry) => entry.idx === 46)).toMatchObject({
-      idx: 46,
-      tag: '0046_keychain-pdf-keyset-indexes',
+    expect(journal.entries.find((entry) => entry.idx === 52)).toMatchObject({
+      idx: 52,
+      tag: '0052_keychain-pdf-keyset-indexes',
     });
     const snapshot = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0046_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0052_snapshot.json'),
     ) as { prevId: string };
     const previous = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0045_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0051_snapshot.json'),
     ) as { id: string };
     expect(snapshot.prevId).toBe(previous.id);
   });

@@ -91,7 +91,7 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
           else importImage.mutate({ name: file.name, dataBase64 });
         }}
       />
-      <div className="flex w-12 flex-col items-center gap-1 overflow-y-auto border-r p-1">
+      <div className="flex w-12 flex-col items-center gap-1 overflow-y-auto border-e p-1">
         {(
           [
             ['brush', Brush, 'Brush (B)'],
@@ -376,7 +376,7 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
           </>
         )}
         {error && (
-          <div className="absolute bottom-2 left-2 rounded bg-destructive px-2 py-1 text-xs text-white">
+          <div className="absolute bottom-2 start-2 rounded bg-destructive px-2 py-1 text-xs text-white">
             {error}
           </div>
         )}

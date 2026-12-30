@@ -269,7 +269,7 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
           <DetailSection doc={doc} />
           <InteractiveSection doc={doc} />
           <MetadataSection doc={doc} />
-          <ColourSection doc={doc} />
+          <ColourSection doc={doc} onDone={invalidate} />
           <SelectionSection doc={doc} />
           <LayersSection doc={doc} />
           <TransformSection doc={doc} />

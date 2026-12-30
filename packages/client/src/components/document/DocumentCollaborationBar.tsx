@@ -1,9 +1,9 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DatePicker } from '@/components/DatePicker';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -291,7 +291,7 @@ export function DocumentCollaborationBar({
           size="none"
           type="button"
           aria-label={t('document.collabClose', 'Close collaboration')}
-          className="ml-auto cursor-pointer"
+          className="ms-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />

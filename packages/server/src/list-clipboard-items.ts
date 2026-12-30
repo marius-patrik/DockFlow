@@ -21,7 +21,7 @@ export const CLIPBOARD_PAGE_MAX_BYTES = 8 * 1024 * 1024;
  * Clipboard history list with keyset pagination on
  * `(pinned, updated_at, id)` (database.md §22), backed by
  * `clipboard_items_user_idx (user_id, pinned DESC,
- * updated_at DESC, id DESC)` (migration 0043 widens it).
+ * updated_at DESC, id DESC)` (migration 0049 widens it).
  * Directions keep the order the list already had: pinned
  * first, updated_at descending (re-copy bumps it), id
  * descending inside one timestamp. Resume is strictly after
@@ -78,19 +78,19 @@ export async function listClipboardItems(
     .orderBy(desc(clipboardItems.pinned), desc(clipboardItems.updatedAt), desc(clipboardItems.id))
     .limit(limit + 1);
   const page = clipboardKeysetPage(
-    rows.map(({ item, imageContentType, imageSizeBytes }) => {
+    rows.map(({ item, imageContentType, imageSizeBytes }) => ({
+      ...item,
+      imageContentType,
+      imageSizeBytes,
+    })),
+    limit,
+    (row) => {
       // Blob images travel as base64 data URLs on the wire.
       const imageBytes =
-        item.imageDataUrl?.length ??
-        (imageSizeBytes ? Math.ceil((imageSizeBytes * 4) / 3) + 32 : 0);
-      return {
-        ...item,
-        imageContentType,
-        imageSizeBytes,
-        sizeBytes: (item.text?.length ?? 0) + (item.html?.length ?? 0) + imageBytes,
-      };
-    }),
-    limit,
+        row.imageDataUrl?.length ??
+        (row.imageSizeBytes ? Math.ceil((row.imageSizeBytes * 4) / 3) + 32 : 0);
+      return (row.text?.length ?? 0) + (row.html?.length ?? 0) + imageBytes;
+    },
     input.maxBytes ?? CLIPBOARD_PAGE_MAX_BYTES,
   );
   return {

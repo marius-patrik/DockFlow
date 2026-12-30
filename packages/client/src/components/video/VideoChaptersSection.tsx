@@ -135,7 +135,7 @@ export function VideoChaptersSection() {
         variant="plain"
         size="none"
         type="button"
-        className="text-left text-xs underline"
+        className="text-start text-xs underline"
         onClick={addMarker}
       >
         {t('video.chapters.addSkip')}

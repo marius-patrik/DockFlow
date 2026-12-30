@@ -1,7 +1,7 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import { XIcon } from 'lucide-animated';
 import { HexColorPicker } from 'react-colorful';
 import { NumericInput } from '@/components/NumericInput';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
@@ -116,7 +116,7 @@ export function DocumentDesignBar({
   return (
     <div className="border-b bg-muted/30 px-4 py-3">
       <div className="mb-2 flex flex-wrap items-center gap-1">
-        <span className="mr-2 text-sm font-semibold">{t('document.design', 'Design')}</span>
+        <span className="me-2 text-sm font-semibold">{t('document.design', 'Design')}</span>
         {TABS.map((id) => (
           <Button
             key={id}
@@ -289,7 +289,7 @@ export function DocumentDesignBar({
                   key={field}
                   type="button"
                   onClick={() => setColourField(field)}
-                  className={`flex items-center gap-2 rounded px-2 py-1 text-left text-sm ${colourField === field ? 'bg-muted' : ''}`}
+                  className={`flex items-center gap-2 rounded px-2 py-1 text-start text-sm ${colourField === field ? 'bg-muted' : ''}`}
                 >
                   <span
                     className="size-4 rounded border"

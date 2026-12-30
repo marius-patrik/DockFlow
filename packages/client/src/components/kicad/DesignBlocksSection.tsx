@@ -154,7 +154,7 @@ export function DesignBlocksSection(props: Props) {
             variant="plain"
             size="none"
             type="button"
-            className="min-w-0 flex-1 truncate text-left"
+            className="min-w-0 flex-1 truncate text-start"
             onClick={() => setSelectedBlockId(block.id)}
           >
             {block.name} · {block.symbols.length} · {block.scope}

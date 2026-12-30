@@ -502,7 +502,7 @@ export function GenerativeSection({
                     key={outcome.id}
                     type="button"
                     aria-label={`${outcome.materialName} · ${outcome.method}`}
-                    className={`rounded-md border p-1 text-left text-xs ${
+                    className={`rounded-md border p-1 text-start text-xs ${
                       detail?.id === outcome.id ? 'border-primary' : 'border-border'
                     }`}
                     onClick={() => setDetailId(outcome.id)}

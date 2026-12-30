@@ -1,6 +1,6 @@
 {
-  "id": "318c34da-a3a1-4e65-8900-b1afff66215c",
-  "prevId": "82a51c2e-71e0-4a5f-b48f-c3a690c1a90e",
+  "id": "4653e2a8-a249-4352-8978-5989ea285979",
+  "prevId": "f5135d46-a568-48b4-a195-7ce1f8c8221c",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1036,12 +1036,6 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
             }
           ],
           "isUnique": false,
@@ -1152,12 +1146,6 @@
             },
             {
               "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1493,22 +1481,10 @@
               "nulls": "last"
             },
             {
-              "expression": "pinned",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
               "expression": "updated_at",
               "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -2296,18 +2272,6 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
-            },
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
             }
           ],
           "isUnique": false,
@@ -4543,14 +4507,8 @@
             {
               "expression": "updated_at",
               "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -4689,14 +4647,8 @@
             {
               "expression": "updated_at",
               "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -5072,18 +5024,6 @@
           "columns": [
             {
               "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "name",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5507,14 +5447,8 @@
             {
               "expression": "updated_at",
               "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -5799,14 +5733,8 @@
             {
               "expression": "updated_at",
               "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -5884,13 +5812,6 @@
           "notNull": true,
           "default": 1
         },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",
@@ -5957,10 +5878,6 @@
         "layouts_data_size_cap": {
           "name": "layouts_data_size_cap",
           "value": "\"layouts\".\"data\" is null or pg_column_size(\"layouts\".\"data\") <= 4194304"
-        },
-        "layouts_version_positive": {
-          "name": "layouts_version_positive",
-          "value": "\"layouts\".\"version\" >= 1"
         }
       },
       "isRLSEnabled": false
@@ -8972,14 +8889,8 @@
             {
               "expression": "updated_at",
               "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -9231,14 +9142,8 @@
             {
               "expression": "updated_at",
               "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -9597,13 +9502,6 @@
           "notNull": true,
           "default": 1
         },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",
@@ -9635,10 +9533,6 @@
         "user_settings_data_size_cap": {
           "name": "user_settings_data_size_cap",
           "value": "\"user_settings\".\"data\" is null or pg_column_size(\"user_settings\".\"data\") <= 1048576"
-        },
-        "user_settings_version_positive": {
-          "name": "user_settings_version_positive",
-          "value": "\"user_settings\".\"version\" >= 1"
         }
       },
       "isRLSEnabled": false

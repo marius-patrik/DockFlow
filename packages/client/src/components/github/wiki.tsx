@@ -297,13 +297,13 @@ export function WikiTab({ fullName }: { fullName: string }) {
 
   return (
     <div className="flex min-h-0 flex-1" onClickCapture={interceptWikiLinks}>
-      <aside className="flex w-60 shrink-0 flex-col gap-2 border-r border-border p-2">
+      <aside className="flex w-60 shrink-0 flex-col gap-2 border-e border-border p-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-2 left-2 size-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-2 start-2 size-4 text-muted-foreground" />
           <Input
             aria-label={t('repository.wiki.searchWiki')}
             placeholder={t('repository.wiki.searchWikiPlaceholder')}
-            className="pl-8"
+            className="ps-8"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -324,7 +324,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
                     size="default"
                     key={hit.path}
                     type="button"
-                    className="rounded-md px-2 py-1.5 text-left hover:bg-accent"
+                    className="rounded-md px-2 py-1.5 text-start hover:bg-accent"
                     onClick={() => openPage(hit.path)}
                   >
                     <span className="block truncate text-sm font-medium">{hit.title}</span>
@@ -351,7 +351,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
                   data-highlight-active={entry.path === activePath || undefined}
                   aria-current={entry.path === activePath || undefined}
                   className={cn(
-                    'flex items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent',
+                    'flex items-center gap-1.5 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent',
                     entry.path === activePath && 'font-medium',
                   )}
                   onClick={() => openPage(entry.path)}
@@ -439,7 +439,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
                     data-highlight-active={entry.sha === revision || undefined}
                     aria-pressed={entry.sha === revision}
                     className={cn(
-                      'flex items-baseline gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent',
+                      'flex items-baseline gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent',
                     )}
                     onClick={() => setRevision(entry.sha)}
                   >

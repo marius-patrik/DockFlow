@@ -1,8 +1,8 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import { XIcon } from 'lucide-animated';
 import { Keyboard, Play, Printer, RotateCcw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -384,11 +384,11 @@ export function DocumentShortcutsBar({
               const overridden = isShortcutOverridden(shortcut, overrides);
               return (
                 <tr key={shortcut.id} className="border-b border-border/50">
-                  <td className="py-0.5 pr-2">{shortcutLabel(shortcut, i18n.language)}</td>
-                  <td className="py-0.5 pr-2 text-muted-foreground">
+                  <td className="py-0.5 pe-2">{shortcutLabel(shortcut, i18n.language)}</td>
+                  <td className="py-0.5 pe-2 text-muted-foreground">
                     {categoryLabel(shortcut.category)}
                   </td>
-                  <td className="py-0.5 pr-2">
+                  <td className="py-0.5 pe-2">
                     <Button
                       variant="outline"
                       size="default"
@@ -404,7 +404,7 @@ export function DocumentShortcutsBar({
                           : t('document.shortcutsUnassigned', 'Unassigned')}
                     </Button>
                     {binding ? (
-                      <span className="ml-1 text-muted-foreground">
+                      <span className="ms-1 text-muted-foreground">
                         (
                         {platform === 'windows'
                           ? `${t('document.shortcutsMac', 'macOS')}: ${macBinding(binding)}`
@@ -413,12 +413,12 @@ export function DocumentShortcutsBar({
                       </span>
                     ) : null}
                     {overridden ? (
-                      <span className="ml-1 text-muted-foreground">
+                      <span className="ms-1 text-muted-foreground">
                         ({t('document.shortcutsCustom', 'custom')})
                       </span>
                     ) : null}
                     {conflictIds.has(shortcut.id) ? (
-                      <span className="ml-1 text-destructive">
+                      <span className="ms-1 text-destructive">
                         {t('document.shortcutsConflict', 'Conflict')}
                       </span>
                     ) : null}

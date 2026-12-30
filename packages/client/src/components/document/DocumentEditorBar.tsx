@@ -1,8 +1,8 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { ProofingIssue, ProofingResult } from '@/lib/document/proofing';
@@ -135,7 +135,7 @@ export function DocumentEditorBar({ editor, onClose }: { editor: Editor; onClose
             variant="plain"
             size="none"
             type="button"
-            className="min-w-0 flex-1 truncate text-left hover:underline"
+            className="min-w-0 flex-1 truncate text-start hover:underline"
             onClick={() => select(issue)}
           >
             {issue.message} <span className="opacity-60">…{issue.excerpt}…</span>

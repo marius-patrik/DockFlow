@@ -1,4 +1,7 @@
-import { type SheetWorkbook, sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import {
+  type SheetWorkbook,
+  sheetWorkbookSchema,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { TRPCError } from '@trpc/server';
 import { ownedWorkbook } from './owned-workbook';
 

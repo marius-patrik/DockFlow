@@ -12,7 +12,7 @@ export const BROWSER_BOOKMARKS_PAGE_MAX = 500;
  * Browser bookmarks list with keyset pagination on
  * `(sort_order, id)` (database.md §22), backed by
  * `browser_bookmarks_user_idx (user_id, sort_order, id DESC)`
- * (migration 0042 widens it with the trailing id). Directions
+ * (migration 0048 widens it with the trailing id). Directions
  * keep the order the list already had: sort_order ascending
  * (explicit order first), id descending inside one sort_order
  * (newest first, where the old created_at-desc tie-break put

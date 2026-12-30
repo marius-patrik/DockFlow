@@ -1,4 +1,6 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
+
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { HexColorPicker } from 'react-colorful';
@@ -49,7 +51,6 @@ import {
   saveUserAutoText,
 } from '@/components/document/document-editing';
 import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
@@ -756,7 +757,7 @@ export function WysiwygEditorBars({
           <Button
             size="sm"
             variant="secondary"
-            className="absolute right-3 top-2 z-10 h-6 px-2 text-xs shadow"
+            className="absolute end-3 top-2 z-10 h-6 px-2 text-xs shadow"
             onClick={() => setLayoutTab('arrange')}
           >
             {t('document.arrangeLayoutOptions', 'Layout Options')}

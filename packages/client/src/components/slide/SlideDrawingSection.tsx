@@ -714,7 +714,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                 type="button"
                 aria-current={selected?.id === row.id || undefined}
                 data-highlight-active={selected?.id === row.id || undefined}
-                className={`flex-1 truncate rounded border px-2 py-1 text-left ${selected?.id === row.id ? 'font-medium' : ''}`}
+                className={`flex-1 truncate rounded border px-2 py-1 text-start ${selected?.id === row.id ? 'font-medium' : ''}`}
                 onClick={() => props.onSelectShapes(groupMemberIds(slide.shapes, row.id))}
               >
                 {row.name}

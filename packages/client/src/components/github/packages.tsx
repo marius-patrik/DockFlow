@@ -176,7 +176,7 @@ export function PackagesTab({ fullName }: { fullName: string }) {
                     variant="row"
                     size="sm"
                     type="button"
-                    className="flex w-full min-w-0 items-center gap-2 px-3 py-2 text-left hover:bg-accent"
+                    className="flex w-full min-w-0 items-center gap-2 px-3 py-2 text-start hover:bg-accent"
                     onClick={() =>
                       setSelected(
                         isSelected
@@ -197,7 +197,7 @@ export function PackagesTab({ fullName }: { fullName: string }) {
                           ? t('repository.packages.visibilityPrivate')
                           : pkg.visibility}
                     </Badge>
-                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                    <span className="ms-auto shrink-0 text-xs text-muted-foreground">
                       {t('repository.packages.updatedFrom', {
                         repo: pkg.repository ?? owner,
                         time: relativeTime(pkg.updatedAt),
@@ -266,7 +266,7 @@ export function PackagesTab({ fullName }: { fullName: string }) {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="ml-auto text-destructive"
+                            className="ms-auto text-destructive"
                             onClick={() => setConfirmDelete(selected.name)}
                           >
                             <Trash2 className="size-3.5" /> {t('repository.packages.deletePackage')}
@@ -300,7 +300,7 @@ export function PackagesTab({ fullName }: { fullName: string }) {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="ml-auto h-6 text-xs"
+                                className="ms-auto h-6 text-xs"
                                 disabled={restoreVersion.isPending}
                                 onClick={() =>
                                   restoreVersion.mutate({
@@ -317,7 +317,7 @@ export function PackagesTab({ fullName }: { fullName: string }) {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="ml-auto h-6 text-xs text-destructive"
+                                className="ms-auto h-6 text-xs text-destructive"
                                 disabled={deleteVersion.isPending}
                                 onClick={() =>
                                   deleteVersion.mutate({

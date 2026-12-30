@@ -1,9 +1,9 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { jumpToBlock } from '@/components/document/DocumentViewBar';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
@@ -312,7 +312,7 @@ export function DocumentAccessibilityBar({
                     variant="plain"
                     size="none"
                     type="button"
-                    className="text-left font-medium underline-offset-2 hover:underline focus-visible:outline-(length:--ring-width)"
+                    className="text-start font-medium underline-offset-2 hover:underline focus-visible:outline-(length:--ring-width)"
                     onClick={() => {
                       if (issue.blockIndex >= 0) jumpToBlock(editor, issue.blockIndex);
                     }}
@@ -333,7 +333,7 @@ export function DocumentAccessibilityBar({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="ml-1 h-5 px-1 text-xs"
+                      className="ms-1 h-5 px-1 text-xs"
                       onClick={() => fixHeader(issue.path)}
                     >
                       {t('document.a11yFixHeader', 'Designate header row')}
@@ -427,7 +427,7 @@ export function DocumentAccessibilityBar({
                       variant="plain"
                       size="none"
                       type="button"
-                      className="text-left text-xs underline-offset-2 hover:underline focus-visible:outline-(length:--ring-width)"
+                      className="text-start text-xs underline-offset-2 hover:underline focus-visible:outline-(length:--ring-width)"
                       style={{ paddingLeft: `${heading.depth * 12}px` }}
                       onClick={() => jumpToBlock(editor, heading.blockIndex)}
                     >
@@ -441,7 +441,7 @@ export function DocumentAccessibilityBar({
           <h3 className="mt-1 text-xs font-medium">
             {t('document.a11yReadingOrder', 'Reading order')}
           </h3>
-          <ol className="flex list-decimal flex-col pl-4 text-xs text-muted-foreground">
+          <ol className="flex list-decimal flex-col ps-4 text-xs text-muted-foreground">
             {order.slice(0, 30).map((entry) => (
               <li key={`${entry.blockIndex}-${entry.kind}-${entry.label}`}>
                 {entry.label}

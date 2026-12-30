@@ -242,7 +242,7 @@ export function VideoMetadataSection({
               size="sm"
               key={item.id}
               type="button"
-              className={`rounded px-1 py-2 text-left text-xs hover:bg-accent ${item.missing ? 'opacity-50' : ''}`}
+              className={`rounded px-1 py-2 text-start text-xs hover:bg-accent ${item.missing ? 'opacity-50' : ''}`}
               onClick={() => setSelectedPath(item.path)}
               onDoubleClick={() => onPlay(item.path, 0)}
             >
@@ -264,7 +264,7 @@ export function VideoMetadataSection({
               size="sm"
               key={item.id}
               type="button"
-              className={`block w-full truncate rounded px-2 py-1 text-left text-sm hover:bg-accent ${item.missing ? 'opacity-50' : ''}`}
+              className={`block w-full truncate rounded px-2 py-1 text-start text-sm hover:bg-accent ${item.missing ? 'opacity-50' : ''}`}
               onClick={() => setSelectedPath(item.path)}
               onDoubleClick={() => onPlay(item.path, 0)}
             >

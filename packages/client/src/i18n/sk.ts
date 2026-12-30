@@ -25,6 +25,7 @@ import part17c from './sk/part-17c';
 import part18 from './sk/part-18';
 import part19 from './sk/part-19';
 import part20 from './sk/part-20';
+import part21 from './sk/part-21';
 
 export default mergeLocaleParts(
   part01,
@@ -51,4 +52,5 @@ export default mergeLocaleParts(
   part18,
   part19,
   part20,
+  part21,
 );

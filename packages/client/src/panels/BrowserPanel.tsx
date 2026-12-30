@@ -1,3 +1,4 @@
+import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +22,6 @@ import { settingString } from '@/components/browser/setting-string';
 import { useBrowserAddress } from '@/components/browser/use-browser-address';
 import { useBrowserKeybindings } from '@/components/browser/use-browser-keybindings';
 import { useBrowserPageEvents } from '@/components/browser/use-browser-page-events';
-import { ZOOM_STEPS } from '@/components/browser/zoom-steps';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Progress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';

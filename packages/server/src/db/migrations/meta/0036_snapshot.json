@@ -1,6 +1,6 @@
 {
-  "id": "00ec94a7-14e4-458d-97f7-42701b34ffeb",
-  "prevId": "b631d0e9-ff06-40ea-9b14-9a7af73199eb",
+  "id": "b631d0e9-ff06-40ea-9b14-9a7af73199eb",
+  "prevId": "952f80fa-5dce-4a01-8e74-ddb4bca052db",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -4206,7 +4206,7 @@
           "name": "seq",
           "type": "bigint",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "client_id": {
           "name": "client_id",
@@ -4348,7 +4348,7 @@
       "checkConstraints": {
         "chat_messages_seq_positive": {
           "name": "chat_messages_seq_positive",
-          "value": "\"chat_messages\".\"seq\" > 0"
+          "value": "\"chat_messages\".\"seq\" is null or \"chat_messages\".\"seq\" > 0"
         },
         "chat_messages_schema_version_positive": {
           "name": "chat_messages_schema_version_positive",

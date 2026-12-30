@@ -193,7 +193,7 @@ describe('creator keyset pagination (§22)', () => {
   test('client callers walk all pages under the list query key', () => {
     const callers: [string, string][] = [
       ['packages/client/src/components/LocationSwitcher.tsx', 'client.diagrams.list.query'],
-      ['packages/client/src/panels/FlowPanel/part-01.tsx', 'client.diagrams.list.query'],
+      ['packages/client/src/store/register-diagram-host.ts', 'client.diagrams.list.query'],
       [
         'packages/client/src/components/slide/SlideFileSection.tsx',
         'client.presentations.list.query',
@@ -204,7 +204,7 @@ describe('creator keyset pagination (§22)', () => {
       ],
       ['packages/client/src/panels/BlenderPanel.tsx', 'client.blender.list.query'],
       ['packages/client/src/panels/CadPanel.tsx', 'client.cad.list.query'],
-      ['packages/client/src/panels/SheetPanel/use-sheet-panel.tsx', 'client.sheet.list.query'],
+      ['packages/client/src/store/register-sheet-host.ts', 'client.sheet.list.query'],
       ['packages/client/src/panels/illustrator-state.ts', 'client.illustrator.list.query'],
     ];
     for (const [file, call] of callers) {
@@ -228,7 +228,7 @@ describe('creator keyset pagination (§22)', () => {
     }
   });
 
-  test('lists are backed by (user, updated_at, id) indexes, migration 0044', () => {
+  test('lists are backed by (user, updated_at, id) indexes, migration 0050', () => {
     const tables: [Parameters<typeof getTableConfig>[0], string][] = [
       [diagrams, 'diagrams_user_updated_idx'],
       [sheetWorkbooks, 'sheet_workbooks_user_updated_idx'],
@@ -238,7 +238,7 @@ describe('creator keyset pagination (§22)', () => {
       [cadDesigns, 'cad_designs_user_updated_idx'],
       [documentStates, 'document_states_user_idx'],
     ];
-    const migration = read('packages/server/src/db/migrations/0044_creator-keyset-indexes.sql');
+    const migration = read('packages/server/src/db/migrations/0050_creator-keyset-indexes.sql');
     for (const [table, name] of tables) {
       const index = getTableConfig(table).indexes.find((entry) => entry.config.name === name);
       expect(index?.config.columns.map((column) => (column as { name: string }).name)).toEqual([
@@ -257,15 +257,15 @@ describe('creator keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.find((entry) => entry.idx === 44)).toMatchObject({
-      idx: 44,
-      tag: '0044_creator-keyset-indexes',
+    expect(journal.entries.find((entry) => entry.idx === 50)).toMatchObject({
+      idx: 50,
+      tag: '0050_creator-keyset-indexes',
     });
     const snapshot = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0044_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0050_snapshot.json'),
     ) as { prevId: string };
     const previous = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0043_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0049_snapshot.json'),
     ) as { id: string };
     expect(snapshot.prevId).toBe(previous.id);
   });

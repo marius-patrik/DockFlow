@@ -585,12 +585,12 @@ export function CollaborationSection({
                       </Button>
                     </div>
                     {c.replies.map((r) => (
-                      <div key={r.id} className="pl-4 opacity-80">
+                      <div key={r.id} className="ps-4 opacity-80">
                         {r.authorName}: {r.body}
                       </div>
                     ))}
                     {replyTo === c.id && (
-                      <div className="pl-4">
+                      <div className="ps-4">
                         <CollabRequiredField
                           id="image-collab-reply-body"
                           label="Reply"

@@ -26,9 +26,8 @@ directory.
   the record, and current counts live in the parity checklist and
   PLAN, never in slice-time status lines. An implemented module
   contract that code links is requirements, not a plan: it lives in
-  `.agents/notes/requirements/` beside the owning checklist (the
-  Sheet and Document families are converted; code links the
-  requirements file),
+  `.agents/notes/requirements/` beside the owning checklist (the Sheet, Document and implemented module-contract families
+  are converted; code links the requirements file),
   kept current in the same change as behaviour. Governing
   contracts and app master plans stay here while they govern
   future work.
@@ -39,7 +38,7 @@ directory.
 ## Live plans (PLAN rows)
 
 Row numbers are PLAN positions at the last index update
-(2026-12-30, 164 plans retained); PLAN is canonical when
+(2026-12-30, 125 plans retained); PLAN is canonical when
 they move. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
@@ -50,16 +49,13 @@ references stripped in the same change.
 | --- | --- |
 | [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | 22, 52 |
 | [autonomy.md](autonomy.md) | 30 |
-| [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) | 93 |
 | [cordis-plugin-system.md](cordis-plugin-system.md) | 3, 5, 33 |
 | [custom-links.md](custom-links.md) | 48, 103 |
 | [game-dev.md](game-dev.md) | 110-117 |
 | [github-without-gh-cli.md](github-without-gh-cli.md) | 4 |
 | [language-pack-format.md](language-pack-format.md) | 45 |
-| [layout-edit-everything.md](layout-edit-everything.md) | 25 |
 | [multipackage-workspace.md](multipackage-workspace.md) | 33 |
 | [museic-signing-renewal.md](museic-signing-renewal.md) | 49 |
-| [passkeys.md](passkeys.md) | 54 |
 | [project-management.md](project-management.md) | 109 |
 | [update-and-version-switching.md](update-and-version-switching.md) | 96 |
 | [vscode-format-extended.md](vscode-format-extended.md) | 26 |
@@ -68,13 +64,10 @@ references stripped in the same change.
 
 - Database: [database-design.md](database-design.md),
   [database-contracts.md](database-contracts.md)
-- Shell: [global-toolbar.md](global-toolbar.md),
-  [desktop-tiling.md](desktop-tiling.md),
+- Shell: [desktop-tiling.md](desktop-tiling.md),
   [vscode-profile.md](vscode-profile.md),
   [settings-per-profile.md](settings-per-profile.md)
-- Quality and release: [test-floor.md](test-floor.md),
-  [autonomy.md](autonomy.md),
-  [release-assets.md](release-assets.md),
+- Quality and release: [autonomy.md](autonomy.md),
   [commit-count-versioning.md](commit-count-versioning.md)
 - App masters: [music-app.md](music-app.md),
   [sheet-app.md](sheet-app.md), [slide-app.md](slide-app.md),
@@ -99,25 +92,17 @@ only by leaving the directory (retention rule above).
 
 [app-version-display.md](app-version-display.md)
 
-### async (1)
-
-[async-ownership.md](async-ownership.md)
-
 ### autonomy (1)
 
 [autonomy.md](autonomy.md)
 
-### blender (7)
+### blender (4)
 
-[blender-animation.md](blender-animation.md), [blender-armature.md](blender-armature.md), [blender-editor.md](blender-editor.md), [blender-geometry-nodes.md](blender-geometry-nodes.md), [blender-grease-pencil.md](blender-grease-pencil.md), [blender-particles.md](blender-particles.md), [blender-physics.md](blender-physics.md)
+[blender-animation.md](blender-animation.md), [blender-armature.md](blender-armature.md), [blender-editor.md](blender-editor.md), [blender-grease-pencil.md](blender-grease-pencil.md)
 
-### browser (1)
+### cad (11)
 
-[browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md)
-
-### cad (18)
-
-[cad-accessibility-i18n.md](cad-accessibility-i18n.md), [cad-bodies.md](cad-bodies.md), [cad-draft-combine.md](cad-draft-combine.md), [cad-dress-up.md](cad-dress-up.md), [cad-export.md](cad-export.md), [cad-form-sculpting.md](cad-form-sculpting.md), [cad-form.md](cad-form.md), [cad-history-depth.md](cad-history-depth.md), [cad-hole-thread.md](cad-hole-thread.md), [cad-import.md](cad-import.md), [cad-patterns.md](cad-patterns.md), [cad-sketch-dimensions.md](cad-sketch-dimensions.md), [cad-sketch-geometry.md](cad-sketch-geometry.md), [cad-sketch-planes.md](cad-sketch-planes.md), [cad-surface-depth.md](cad-surface-depth.md), [cad-surfaces.md](cad-surfaces.md), [cad-viewport-interaction.md](cad-viewport-interaction.md), [cad-viewport.md](cad-viewport.md)
+[cad-accessibility-i18n.md](cad-accessibility-i18n.md), [cad-bodies.md](cad-bodies.md), [cad-draft-combine.md](cad-draft-combine.md), [cad-dress-up.md](cad-dress-up.md), [cad-form.md](cad-form.md), [cad-history-depth.md](cad-history-depth.md), [cad-hole-thread.md](cad-hole-thread.md), [cad-patterns.md](cad-patterns.md), [cad-surface-depth.md](cad-surface-depth.md), [cad-surfaces.md](cad-surfaces.md), [cad-viewport-interaction.md](cad-viewport-interaction.md)
 
 ### ci (1)
 
@@ -167,10 +152,6 @@ only by leaving the directory (retention rule above).
 
 [github-client.md](github-client.md), [github-codespaces-copilot.md](github-codespaces-copilot.md), [github-dependabot-fix.md](github-dependabot-fix.md), [github-without-gh-cli.md](github-without-gh-cli.md)
 
-### global (1)
-
-[global-toolbar.md](global-toolbar.md)
-
 ### host (1)
 
 [host-access.md](host-access.md)
@@ -191,21 +172,13 @@ only by leaving the directory (retention rule above).
 
 [import-migrate.md](import-migrate.md)
 
-### kicad (11)
+### kicad (8)
 
-[kicad-board-canvas.md](kicad-board-canvas.md), [kicad-board-navigation.md](kicad-board-navigation.md), [kicad-board-setup.md](kicad-board-setup.md), [kicad-board-sync.md](kicad-board-sync.md), [kicad-custom-rules.md](kicad-custom-rules.md), [kicad-design-rule-settings.md](kicad-design-rule-settings.md), [kicad-editor.md](kicad-editor.md), [kicad-placement-depth.md](kicad-placement-depth.md), [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md), [kicad-schematic-editor.md](kicad-schematic-editor.md), [kicad-view3d-models.md](kicad-view3d-models.md)
+[kicad-board-canvas.md](kicad-board-canvas.md), [kicad-board-navigation.md](kicad-board-navigation.md), [kicad-board-setup.md](kicad-board-setup.md), [kicad-board-sync.md](kicad-board-sync.md), [kicad-editor.md](kicad-editor.md), [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md), [kicad-schematic-editor.md](kicad-schematic-editor.md), [kicad-view3d-models.md](kicad-view3d-models.md)
 
 ### language (1)
 
 [language-pack-format.md](language-pack-format.md)
-
-### layout (1)
-
-[layout-edit-everything.md](layout-edit-everything.md)
-
-### login (1)
-
-[login-2fa.md](login-2fa.md)
 
 ### lsp (1)
 
@@ -215,10 +188,6 @@ only by leaving the directory (retention rule above).
 
 [mcp-app-api.md](mcp-app-api.md)
 
-### motion (1)
-
-[motion-and-focus.md](motion-and-focus.md)
-
 ### multipackage (1)
 
 [multipackage-workspace.md](multipackage-workspace.md)
@@ -227,17 +196,13 @@ only by leaving the directory (retention rule above).
 
 [museic-signing-renewal.md](museic-signing-renewal.md)
 
-### music (21)
+### music (17)
 
-[music-accessibility.md](music-accessibility.md), [music-acquisition.md](music-acquisition.md), [music-app.md](music-app.md), [music-browsing-depth.md](music-browsing-depth.md), [music-catalogue-depth.md](music-catalogue-depth.md), [music-dynamic-mixes.md](music-dynamic-mixes.md), [music-formats.md](music-formats.md), [music-library-health.md](music-library-health.md), [music-library-sources.md](music-library-sources.md), [music-lyrics-depth.md](music-lyrics-depth.md), [music-mcp-automation.md](music-mcp-automation.md), [music-metadata-depth.md](music-metadata-depth.md), [music-performance.md](music-performance.md), [music-playback-engine.md](music-playback-engine.md), [music-playlist-depth.md](music-playlist-depth.md), [music-podcast-depth.md](music-podcast-depth.md), [music-privacy.md](music-privacy.md), [music-remote-sources.md](music-remote-sources.md), [music-residency-depth.md](music-residency-depth.md), [music-residency.md](music-residency.md), [music-settings-depth.md](music-settings-depth.md)
+[music-acquisition.md](music-acquisition.md), [music-app.md](music-app.md), [music-browsing-depth.md](music-browsing-depth.md), [music-catalogue-depth.md](music-catalogue-depth.md), [music-dynamic-mixes.md](music-dynamic-mixes.md), [music-formats.md](music-formats.md), [music-library-sources.md](music-library-sources.md), [music-lyrics-depth.md](music-lyrics-depth.md), [music-metadata-depth.md](music-metadata-depth.md), [music-playback-engine.md](music-playback-engine.md), [music-playlist-depth.md](music-playlist-depth.md), [music-podcast-depth.md](music-podcast-depth.md), [music-privacy.md](music-privacy.md), [music-remote-sources.md](music-remote-sources.md), [music-residency-depth.md](music-residency-depth.md), [music-residency.md](music-residency.md), [music-settings-depth.md](music-settings-depth.md)
 
 ### one (1)
 
 [one-shell-sidebar.md](one-shell-sidebar.md)
-
-### passkeys (1)
-
-[passkeys.md](passkeys.md)
 
 ### photoshop (1)
 
@@ -247,61 +212,33 @@ only by leaving the directory (retention rule above).
 
 [project-management.md](project-management.md)
 
-### release (1)
-
-[release-assets.md](release-assets.md)
-
 ### remote (3)
 
 [remote-host-shell.md](remote-host-shell.md), [remote-server-login.md](remote-server-login.md), [remote-tailscale.md](remote-tailscale.md)
-
-### repo (1)
-
-[repo-selector.md](repo-selector.md)
-
-### server (1)
-
-[server-processing-phase-1.md](server-processing-phase-1.md)
-
-### service (1)
-
-[service-keys.md](service-keys.md)
 
 ### settings (2)
 
 [settings-cleanup.md](settings-cleanup.md), [settings-per-profile.md](settings-per-profile.md)
 
-### setup (2)
+### setup (1)
 
-[setup-panel-redesign.md](setup-panel-redesign.md), [setup-state.md](setup-state.md)
+[setup-panel-redesign.md](setup-panel-redesign.md)
 
 ### sheet (1)
 
 [sheet-app.md](sheet-app.md)
 
-### slide (5)
+### slide (3)
 
-[slide-app.md](slide-app.md), [slide-record.md](slide-record.md), [slide-review.md](slide-review.md), [slide-show.md](slide-show.md), [slide-transitions.md](slide-transitions.md)
+[slide-app.md](slide-app.md), [slide-record.md](slide-record.md), [slide-review.md](slide-review.md)
 
 ### ssh (1)
 
 [ssh-hosts.md](ssh-hosts.md)
 
-### streaming (1)
+### styling (5)
 
-[streaming-caps.md](streaming-caps.md)
-
-### styling (8)
-
-[styling-geometry-probe.md](styling-geometry-probe.md), [styling-icon-pack.md](styling-icon-pack.md), [styling-layer-diff.md](styling-layer-diff.md), [styling-minimize-effect.md](styling-minimize-effect.md), [styling-profile-inheritance.md](styling-profile-inheritance.md), [styling-ratchet-gate.md](styling-ratchet-gate.md), [styling-structured-editors.md](styling-structured-editors.md), [styling-theme-import.md](styling-theme-import.md)
-
-### test (1)
-
-[test-floor.md](test-floor.md)
-
-### typed (1)
-
-[typed-trpc-boundaries.md](typed-trpc-boundaries.md)
+[styling-icon-pack.md](styling-icon-pack.md), [styling-layer-diff.md](styling-layer-diff.md), [styling-profile-inheritance.md](styling-profile-inheritance.md), [styling-ratchet-gate.md](styling-ratchet-gate.md), [styling-theme-import.md](styling-theme-import.md)
 
 ### update (1)
 
@@ -315,9 +252,9 @@ only by leaving the directory (retention rule above).
 
 [ux-p0-phase1.md](ux-p0-phase1.md), [ux-phase12.md](ux-phase12.md), [ux-phase14.md](ux-phase14.md), [ux-phase17.md](ux-phase17.md), [ux-phase23.md](ux-phase23.md), [ux-phase24.md](ux-phase24.md), [ux-phase25.md](ux-phase25.md), [ux-phase27.md](ux-phase27.md), [ux-phase29.md](ux-phase29.md), [ux-phase33.md](ux-phase33.md), [ux-phase5.md](ux-phase5.md), [ux-phase9.md](ux-phase9.md)
 
-### video (5)
+### video (3)
 
-[video-cast-dlna.md](video-cast-dlna.md), [video-disc-navigation.md](video-disc-navigation.md), [video-extensions-control.md](video-extensions-control.md), [video-player.md](video-player.md), [video-sout-watch.md](video-sout-watch.md)
+[video-cast-dlna.md](video-cast-dlna.md), [video-player.md](video-player.md), [video-sout-watch.md](video-sout-watch.md)
 
 ### vscode (17)
 

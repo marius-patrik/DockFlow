@@ -94,7 +94,7 @@ export function AnalysisSection({
               size="sm"
               key={state.entryId}
               type="button"
-              className="block w-full rounded px-1 text-left text-xs hover:bg-accent"
+              className="block w-full rounded px-1 text-start text-xs hover:bg-accent"
               onClick={() => jump.mutate({ id: doc.id, steps: state.steps })}
             >
               {state.label}
@@ -107,7 +107,7 @@ export function AnalysisSection({
               size="sm"
               key={state.entryId}
               type="button"
-              className="block w-full rounded px-1 text-left text-xs opacity-60 hover:bg-accent"
+              className="block w-full rounded px-1 text-start text-xs opacity-60 hover:bg-accent"
               onClick={() => jump.mutate({ id: doc.id, steps: state.steps })}
             >
               {state.label}

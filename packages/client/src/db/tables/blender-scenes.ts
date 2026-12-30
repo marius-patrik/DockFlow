@@ -2,7 +2,7 @@ import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-c
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Blender editor scenes, per user. `document` is the authoritative
  * scene document (.agents/notes/plans/blender-editor.md §2) as jsonb. */
@@ -22,7 +22,6 @@ export const blenderScenes = pgTable(
   },
   (table) => [
     index('blender_scenes_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('blender_scenes', table.workspaceId),
     // (user, updated_at, id) desc: the keyset page order (§22).
     index('blender_scenes_user_updated_idx').on(
       table.userId,

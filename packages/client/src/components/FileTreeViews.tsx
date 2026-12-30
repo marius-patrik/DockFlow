@@ -98,7 +98,7 @@ function GalleryView(props: FileTreeViewsProps) {
         variant="plain"
         size="none"
         type="button"
-        className="flex min-w-0 flex-col items-start gap-1 text-left"
+        className="flex min-w-0 flex-col items-start gap-1 text-start"
         onClick={() =>
           entry.type === 'directory' ? setCurrentPath(entry.path) : props.onOpenFile(entry.path)
         }
@@ -108,7 +108,7 @@ function GalleryView(props: FileTreeViewsProps) {
         ) : (
           <FileTypeIcon name={entry.name} />
         )}
-        <span className="w-full min-w-0 truncate text-left text-sm">{entry.name}</span>
+        <span className="w-full min-w-0 truncate text-start text-sm">{entry.name}</span>
         <span className="text-caption text-muted-foreground">
           {entry.type === 'directory' ? 'Folder' : formatPreviewSize(entry.size)}
         </span>
@@ -174,7 +174,7 @@ function Column({
 }) {
   const { entries, isPending } = useEntries(path, props.showHidden);
   return (
-    <div className="flex w-56 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border p-1">
+    <div className="flex w-56 shrink-0 flex-col gap-0.5 overflow-y-auto border-e border-border p-1">
       {isPending ? (
         <Skeleton className="h-16" />
       ) : (
@@ -193,7 +193,7 @@ function Column({
               variant="plain"
               size="none"
               type="button"
-              className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm"
+              className="flex min-w-0 flex-1 items-center gap-1.5 text-start text-sm"
               onClick={() =>
                 entry.type === 'directory'
                   ? onSelectFolder(entry.path)
@@ -205,7 +205,7 @@ function Column({
               ) : (
                 <FileTypeIcon name={entry.name} />
               )}
-              <span className="min-w-0 flex-1 truncate text-left">{entry.name}</span>
+              <span className="min-w-0 flex-1 truncate text-start">{entry.name}</span>
               {entry.type === 'directory' ? (
                 <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
               ) : null}

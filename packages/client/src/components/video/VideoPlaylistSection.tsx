@@ -390,7 +390,7 @@ export function VideoPlaylistSection(props: {
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 truncate text-left"
+                className="min-w-0 flex-1 truncate text-start"
                 onClick={() => props.onPlayQueueIndex(index)}
               >
                 {item.title}
@@ -508,7 +508,7 @@ export function VideoPlaylistSection(props: {
                   variant="plain"
                   size="none"
                   type="button"
-                  className="min-w-0 flex-1 truncate text-left"
+                  className="min-w-0 flex-1 truncate text-start"
                   onClick={() => {
                     setSelectedRow(row);
                     setMetaTitle(row.title);
@@ -731,7 +731,7 @@ export function VideoPlaylistSection(props: {
               type="button"
               aria-current={index === currentChapter || undefined}
               data-highlight-active={index === currentChapter || undefined}
-              className={`flex px-2 py-1 text-left text-sm hover:bg-accent ${index === currentChapter ? 'font-medium' : ''}`}
+              className={`flex px-2 py-1 text-start text-sm hover:bg-accent ${index === currentChapter ? 'font-medium' : ''}`}
               onClick={() => props.onSeek(chapter.startSec)}
             >
               <span className="min-w-0 flex-1 truncate">
@@ -786,7 +786,7 @@ export function VideoPlaylistSection(props: {
             variant="ghost"
             size="default"
             type="button"
-            className="flex-1 truncate px-1 py-0.5 text-left hover:bg-accent"
+            className="flex-1 truncate px-1 py-0.5 text-start hover:bg-accent"
             onClick={() => props.onSeek(bookmark.positionSec)}
           >
             {bookmark.name || formatDuration(bookmark.positionSec)}

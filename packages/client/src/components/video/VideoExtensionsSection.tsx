@@ -373,7 +373,7 @@ export function VideoExtensionsSection({
               size="default"
               key={item.url}
               type="button"
-              className="flex items-center gap-2 truncate rounded px-2 py-1 text-left text-sm hover:bg-accent"
+              className="flex items-center gap-2 truncate rounded px-2 py-1 text-start text-sm hover:bg-accent"
               onClick={() => onPlayUrl(item.url)}
             >
               <Play className="size-3 shrink-0" /> {item.title}

@@ -1,8 +1,8 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import { XIcon } from 'lucide-animated';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OptionalNumericInput } from '@/components/NumericInput';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -350,7 +350,7 @@ export function DocumentHeaderFooterBar({
                 type="button"
                 role="option"
                 aria-selected={JSON.stringify(zones) === JSON.stringify(entry.zones)}
-                className="flex w-32 cursor-pointer flex-col gap-0.5 rounded-md border border-border px-2 py-1.5 text-left text-xs hover:bg-accent/50"
+                className="flex w-32 cursor-pointer flex-col gap-0.5 rounded-md border border-border px-2 py-1.5 text-start text-xs hover:bg-accent/50"
                 onClick={() => setZones(kind, { ...entry.zones })}
               >
                 <span className="font-medium">

@@ -272,7 +272,7 @@ export function KeychainPanel() {
           setDraft(null);
         }}
         className={cn(
-          'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
+          'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
           selectedId === record.id &&
             'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)',
         )}
@@ -310,7 +310,7 @@ export function KeychainPanel() {
         />
       ) : null}
 
-      <section className="flex w-72 shrink-0 flex-col border-r border-border">
+      <section className="flex w-72 shrink-0 flex-col border-e border-border">
         <div className="shrink-0 p-2 pb-1">
           {showSearchInput || search.query ? (
             <AppSearchInput

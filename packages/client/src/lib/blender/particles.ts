@@ -1,7 +1,7 @@
 /** Particles & Hair engine (slice 28, parity §10). Pure +
  * deterministic: server evaluation is authoritative, the client runs
  * the same code as viewport echo. Contract:
- * .agents/notes/plans/blender-particles.md. */
+ * .agents/notes/requirements/blender-particles.md. */
 
 /** Split into declaration parts under ./particles/ so no single file is a god-file. */
 export {

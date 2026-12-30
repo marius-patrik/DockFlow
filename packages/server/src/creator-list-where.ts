@@ -8,7 +8,7 @@ import type { NodeBackfillKind } from './nodes-backfill';
  * Shared WHERE for the creator lists (database.md §22):
  * owner scope, trashed identity rows anti-joined in SQL
  * before paging (the deterministic node id is computed by
- * `dockflow_legacy_node_id`, migration 0044 — a kind-panel
+ * `dockflow_legacy_node_id`, migration 0050 — a kind-panel
  * delete stamps `nodes.deleted_at` and the row leaves the
  * list without a post-fetch filter), and the keyset resume
  * strictly after the cursor tuple in the measured

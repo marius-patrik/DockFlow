@@ -1,6 +1,6 @@
 /**
  * Music slice 24 pure logic: accessibility & input
- * (.agents/notes/plans/music-accessibility.md). Prefs, colour-blind-safe
+ * (.agents/notes/requirements/music-accessibility.md). Prefs, colour-blind-safe
  * palettes, WCAG contrast maths, keyboard list model, EN/CS/SK voice
  * command parsing and caption parsing (WebVTT/SRT/Podcasting 2.0
  * transcript JSON/plain). No DOM here so the panel, the server

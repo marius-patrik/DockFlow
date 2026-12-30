@@ -58,7 +58,7 @@ function fetchPage(cursor: string | undefined, limit: number, maxBytes = 1_000_0
         decoded.pinned ? !row.pinned || afterTuple(row) : !row.pinned && afterTuple(row),
       )
     : rows;
-  return clipboardKeysetPage(visible.slice(0, limit + 1), limit, maxBytes);
+  return clipboardKeysetPage(visible.slice(0, limit + 1), limit, (row) => row.sizeBytes, maxBytes);
 }
 
 describe('clipboard keyset pagination (§22)', () => {
@@ -95,7 +95,10 @@ describe('clipboard keyset pagination (§22)', () => {
     const page = fetchPage(undefined, rows.length);
     expect(page.items).toHaveLength(rows.length);
     expect(page.nextCursor).toBeNull();
-    expect(clipboardKeysetPage([], 3, 100)).toEqual({ items: [], nextCursor: null });
+    expect(clipboardKeysetPage([], 3, (row: Row) => row.sizeBytes, 100)).toEqual({
+      items: [],
+      nextCursor: null,
+    });
     const end = encodeClipboardCursor({
       pinned: false,
       updatedAt: '2026-12-30T05:00:00.000Z',
@@ -124,7 +127,7 @@ describe('clipboard keyset pagination (§22)', () => {
       { id: 9, pinned: true, updatedAt: at('2026-12-30T08:00:00Z'), sizeBytes: 999 },
       { id: 8, pinned: false, updatedAt: at('2026-12-30T07:00:00Z'), sizeBytes: 1 },
     ];
-    const page = clipboardKeysetPage(big, 500, 10);
+    const page = clipboardKeysetPage(big, 500, (row) => row.sizeBytes, 10);
     expect(page.items.map((row) => row.id)).toEqual([9]);
     expect(page.nextCursor).not.toBeNull();
   });
@@ -158,7 +161,7 @@ describe('clipboard keyset pagination (§22)', () => {
     expect(stuck).toEqual([1, 1]);
   });
 
-  test('list is backed by the (user, pinned, updated_at, id) index, migration 0043', () => {
+  test('list is backed by the (user, pinned, updated_at, id) index, migration 0049', () => {
     const index = getTableConfig(clipboardItems).indexes.find(
       (entry) => entry.config.name === 'clipboard_items_user_idx',
     );
@@ -168,7 +171,7 @@ describe('clipboard keyset pagination (§22)', () => {
       'updated_at',
       'id',
     ]);
-    const migration = read('packages/server/src/db/migrations/0043_clipboard-keyset-index.sql');
+    const migration = read('packages/server/src/db/migrations/0049_clipboard-keyset-index.sql');
     expect(migration).toContain(
       'CREATE INDEX "clipboard_items_user_idx" ON "clipboard_items" USING btree ("user_id","pinned" DESC,"updated_at" DESC,"id" DESC)',
     );
@@ -176,13 +179,13 @@ describe('clipboard keyset pagination (§22)', () => {
       entries: { idx: number; tag: string }[];
     };
     expect(journal.entries).toContainEqual(
-      expect.objectContaining({ idx: 43, tag: '0043_clipboard-keyset-index' }),
+      expect.objectContaining({ idx: 49, tag: '0049_clipboard-keyset-index' }),
     );
     const snapshot = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0043_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0049_snapshot.json'),
     ) as { prevId: string };
     const previous = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0042_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0048_snapshot.json'),
     ) as { id: string };
     expect(snapshot.prevId).toBe(previous.id);
   });
@@ -196,6 +199,6 @@ describe('clipboard keyset pagination (§22)', () => {
       'desc(clipboardItems.pinned), desc(clipboardItems.updatedAt), desc(clipboardItems.id)',
     );
     const sync = read('packages/client/src/components/ClipboardSync.tsx');
-    expect(sync).toContain('fetchAllKeysetItems');
+    expect(sync).toContain('fetchAllClipboardItems');
   });
 });

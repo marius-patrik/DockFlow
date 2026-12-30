@@ -93,7 +93,7 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
           variant="plain"
           size="none"
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          className="flex min-w-0 flex-1 items-center gap-2 text-start"
           onClick={() => props.onNavigate(url)}
           onAuxClick={(event) => {
             if (event.button === 1) props.onOpenInNewTab(url);
@@ -162,12 +162,12 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
           />
         </div>
         <div className="relative">
-          <BrowserIcons.search className="size-3.5 pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 opacity-50" />
+          <BrowserIcons.search className="size-3.5 pointer-events-none absolute top-1/2 start-2 -translate-y-1/2 opacity-50" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('browser.searchSidebar')}
-            className="h-7 pl-7 text-xs"
+            className="h-7 ps-7 text-xs"
           />
         </div>
       </div>
@@ -233,7 +233,7 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
                       variant="plain"
                       size="none"
                       type="button"
-                      className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                      className="flex min-w-0 flex-1 items-center gap-2 text-start"
                       onClick={() => {
                         props.onToggleRead(entry.url, true);
                         props.onNavigate(entry.url);

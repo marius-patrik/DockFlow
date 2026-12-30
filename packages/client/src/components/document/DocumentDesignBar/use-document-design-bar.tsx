@@ -147,7 +147,7 @@ export function useDocumentDesignBar({
 
   const preview = (colours: ThemeColours, heading: string, body: string, name: string) => (
     <span
-      className="block rounded border bg-white p-2 text-left"
+      className="block rounded border bg-white p-2 text-start"
       style={{ background: colours.background }}
     >
       <span
@@ -189,7 +189,7 @@ export function useDocumentDesignBar({
       aria-label={label}
       aria-pressed={checked}
       onClick={onSelect}
-      className={`min-w-0 rounded-md p-1 text-left ${checked ? 'ring-2 ring-primary' : 'hover:bg-muted'}`}
+      className={`min-w-0 rounded-md p-1 text-start ${checked ? 'ring-2 ring-primary' : 'hover:bg-muted'}`}
     >
       {content}
     </Button>

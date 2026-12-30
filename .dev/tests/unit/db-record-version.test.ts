@@ -10,13 +10,13 @@ import { assertRecordVersionCurrent } from '../../../packages/server/src/assert-
 /**
  * database.md §10 last box: `version int` optimistic-concurrency
  * counter on editable current-state rows (settings/layouts/metadata),
- * incremented per update, stale base conflicts (migration 0038).
+ * incremented per update, stale base conflicts (migration 0046).
  */
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 const migration = read(
-  'packages/server/src/db/migrations/0038_record-version-settings-layouts.sql',
+  'packages/server/src/db/migrations/0046_record-version-settings-layouts.sql',
 );
 const databaseMd = read('.agents/notes/requirements/database.md');
 
@@ -52,7 +52,7 @@ describe('version column on settings/layouts/metadata (§10)', () => {
       expect(version.default).toBe(1);
     }
   });
-  test('migration 0038 adds the column + positive check to both tables', () => {
+  test('migration 0046 adds the column + positive check to both tables', () => {
     expect(migration).toContain(
       'ALTER TABLE "user_settings" ADD COLUMN "version" integer DEFAULT 1 NOT NULL',
     );
@@ -75,6 +75,6 @@ describe('version column on settings/layouts/metadata (§10)', () => {
   });
   test('§10 box is ticked with the evidence', () => {
     expect(databaseMd).toContain('- [x] `version int` column incremented on update');
-    expect(databaseMd).toContain('migration `0038`');
+    expect(databaseMd).toContain('migration `0046`');
   });
 });

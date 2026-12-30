@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "dockview-react/dist/styles/dockview.css";
-/* Registered theme-var defaults, generated from packages/client/src/lib/theme-registry.ts
+/* Registered theme-var defaults, generated from packages/lib/src/theme-registry.ts
    (bun run theme:css). index.css keeps only derived/unregistered vars and
    conditional mode bundles on top of these defaults. */
 @import "./theme-defaults.generated.css";
@@ -18,6 +18,12 @@
 @source "./components/hairline/streaming-answer.tsx";
 @source "./components/hairline/text-morph.tsx";
 @source "./components/hairline/tool-call.tsx";
+/* Shell components extracted to @dockflow/lib: scan their classes. */
+@source "../../lib/src/components";
+@source "../../../plugins/diagram/components";
+@source "../../../plugins/layout/components";
+@source "../../../plugins/document/components";
+@source "../../../plugins/sheet/components";
 
 @custom-variant dark (&:is(.dark *));
 /* shadcn Base UI components style orientation via data-horizontal:/data-vertical:
@@ -4775,7 +4781,7 @@ html[data-toast-motion="none"] [data-slot="toast"][data-ending-style] {
     scale(var(--scale));
 }
 
-/* --- Motion + focus (.agents/notes/plans/motion-and-focus.md) -----------------------
+/* --- Motion + focus (.agents/notes/requirements/motion-and-focus.md) -----------------------
    appearance.motion stamps html[data-motion]: system follows the OS
    reduced-motion query, full always animates, reduced/off collapse every
    duration app-wide (vendor included) so state changes land instantly on

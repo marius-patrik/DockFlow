@@ -1,4 +1,6 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
+
+import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import {
   AlignCenterIcon,
@@ -25,7 +27,6 @@ import {
 } from 'lucide-react';
 import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
 import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
-import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import {
   BULLET_STYLES,
   BULLET_SYMBOLS,

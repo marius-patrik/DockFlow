@@ -178,7 +178,7 @@ export function BranchesTab({
               <span className="font-mono text-caption text-muted-foreground">
                 {branch.sha.slice(0, 7)}
               </span>
-              <span className="ml-auto flex shrink-0 gap-1">
+              <span className="ms-auto flex shrink-0 gap-1">
                 <Button size="sm" variant="ghost" onClick={() => setProtectionBranch(branch.name)}>
                   <ShieldCheck className="size-3.5" /> {t('repository.refs.protection')}
                 </Button>
@@ -479,7 +479,7 @@ export function CommitsTab({
             size="default"
             key={commit.sha}
             type="button"
-            className="flex min-w-0 items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+            className="flex min-w-0 items-start gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent"
             onClick={() => setSelected(commit.sha)}
           >
             <GitCommitHorizontal className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

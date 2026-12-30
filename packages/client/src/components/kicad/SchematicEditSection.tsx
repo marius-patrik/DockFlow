@@ -157,7 +157,7 @@ export function SchematicEditSection(props: Props) {
           size="default"
           key={`${hit.kind}-${hit.uuid}-${hit.matchedField}`}
           type="button"
-          className="rounded-md px-2 py-1 text-left hover:bg-accent"
+          className="rounded-md px-2 py-1 text-start hover:bg-accent"
           onClick={() => {
             props.onSelect([hit.uuid], hit.uuid);
             props.onCentre(hit.x, hit.y);

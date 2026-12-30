@@ -267,7 +267,7 @@ export function ImportMigrateCard() {
         ) : null}
       </div>
       {preview ? (
-        <div className="flex w-full flex-col gap-1.5 text-left" data-import-preview="">
+        <div className="flex w-full flex-col gap-1.5 text-start" data-import-preview="">
           {preview.kind === 'settings' ? (
             <>
               <p className="text-xs font-medium">

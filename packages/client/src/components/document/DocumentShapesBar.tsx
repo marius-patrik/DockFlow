@@ -1,10 +1,10 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
@@ -158,7 +158,7 @@ export function DocumentShapesBar({
           onClick={() => setColourField(colourField === field ? null : field)}
         />
         {colourField === field ? (
-          <span className="absolute top-8 left-0 z-20 rounded-md border border-border bg-popover p-2 shadow-(--popover-shadow)">
+          <span className="absolute top-8 start-0 z-20 rounded-md border border-border bg-popover p-2 shadow-(--popover-shadow)">
             <HexColorPicker color={shape[field]} onChange={(value) => patch({ [field]: value })} />
           </span>
         ) : null}

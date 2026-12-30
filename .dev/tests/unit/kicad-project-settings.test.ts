@@ -144,10 +144,10 @@ describe('kicad project settings (slice 39)', () => {
   test('simulation setups round-trip through .kicad_pro, unknown keys preserved', () => {
     const setup = {
       name: 'Transient 85C',
-      analysis: { kind: 'tran', step: 1e-6, stop: 0.01 },
+      analysis: { kind: 'tran' as const, step: 1e-6, stop: 0.01 },
       models: [{ reference: 'D1', modelName: '1N4148', params: 'AREA=2' }],
-      probes: [{ kind: 'voltage', net: 'OUT' }],
-      optionsPreset: 'accurate',
+      probes: [{ kind: 'voltage' as const, net: 'OUT' }],
+      optionsPreset: 'accurate' as const,
       directives: ['.temp 85'],
     };
     const project = defaultProject('demo');
@@ -177,10 +177,10 @@ describe('kicad project settings (slice 39)', () => {
   test('project-file simulation setups are junk-tolerant and name-unique', () => {
     const valid = (name: string, directive: string) => ({
       name,
-      analysis: { kind: 'op' },
+      analysis: { kind: 'op' as const },
       models: [],
       probes: [],
-      optionsPreset: 'default',
+      optionsPreset: 'default' as const,
       directives: [directive],
     });
     const project = parseProject(

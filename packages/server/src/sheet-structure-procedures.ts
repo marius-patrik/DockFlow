@@ -1,4 +1,4 @@
-import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import {
   clearRange,
   copySheet,
@@ -17,7 +17,7 @@ import {
   setRowHeight,
   setSheetHidden,
   setSheetTabColor,
-} from '@dockflow/client/lib/sheet-structure';
+} from '@dockflow/plugin-sheet/functions/sheet-structure';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

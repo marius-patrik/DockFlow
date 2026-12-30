@@ -40,6 +40,11 @@ describe('RLS definer functions and views (§15)', () => {
       expect(matched, `${file}: every SECURITY DEFINER pins search_path`).toBe(rawCount);
     }
     expect(definers.map((entry) => entry.name).sort()).toEqual([
+      'dockflow_private.cad_link_role',
+      'dockflow_private.cad_row_design_id',
+      'dockflow_private.cad_row_owner',
+      'dockflow_private.cad_row_workspace',
+      'dockflow_private.cad_share_role',
       'dockflow_private.has_workspace_role',
       'dockflow_private.stamp_workspace_id',
       'dockflow_private.stamp_workspace_id_from_parent',

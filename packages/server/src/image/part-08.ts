@@ -85,6 +85,7 @@ import {
   lutLayerPng,
   saveAccessibilityPrefs,
 } from '../image-formats';
+import { loadColourPolicy } from '../image-icc';
 import { listFonts } from '../image-type-shape';
 import { protectedProcedure } from '../procedure';
 import { collabFor, idInput, load, mutate, store } from './shared';
@@ -436,7 +437,20 @@ export const imageProceduresPart08 = {
         jp2Alpha: z.boolean().optional(),
         jp2Lossless: z.boolean().optional(),
         jp2CompressionRatio: z.number().gt(1).max(1000).optional(),
-        jp2Container: z.enum(['jp2', 'j2k']).optional(),
+        jp2Container: z.enum(['jp2', 'jpx', 'j2k']).optional(),
+        jp2ColourSpace: z
+          .enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3', 'sycc', 'cmyk'])
+          .optional(),
+        jp2EmbedProfile: z.boolean().optional(),
+        jp2ResolutionDpi: z.number().min(1).max(100_000).optional(),
+        jp2CmykGcr: z.number().min(0).max(1).optional(),
+        jp2CmykInkLimit: z.number().gt(0).max(4).optional(),
+        iccEmbed: z.boolean().optional(),
+        iccSpace: z.enum(['document', 'srgb', 'adobe-rgb', 'prophoto', 'display-p3']).optional(),
+        jxlLossless: z.boolean().optional(),
+        jxlQuality: z.number().int().min(1).max(100).optional(),
+        jxlAlpha: z.boolean().optional(),
+        jxlEffort: z.number().int().min(1).max(9).optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
@@ -464,19 +478,46 @@ export const imageProceduresPart08 = {
           lossless: input.jp2Lossless,
           compressionRatio: input.jp2CompressionRatio,
           container: input.jp2Container,
+          colourSpace: input.jp2ColourSpace,
+          embedProfile: input.jp2EmbedProfile,
+          resolutionDpi: input.jp2ResolutionDpi,
+          cmykGcr: input.jp2CmykGcr,
+          cmykInkLimit: input.jp2CmykInkLimit,
+        },
+        { embed: input.iccEmbed, space: input.iccSpace },
+        {
+          lossless: input.jxlLossless,
+          quality: input.jxlQuality,
+          alpha: input.jxlAlpha,
+          effort: input.jxlEffort,
         },
       );
     }),
   importFormat: protectedProcedure
-    .input(z.object({ name: z.string().min(1).max(255), dataBase64: z.string().max(64_000_000) }))
+    .input(
+      z.object({
+        name: z.string().min(1).max(255),
+        dataBase64: z.string().max(64_000_000),
+        profileAction: z.enum(['use-embedded', 'convert', 'assign', 'discard']).optional(),
+        workingSpace: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']).optional(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       let imported: Awaited<ReturnType<typeof importDocumentFormat>>;
       try {
-        imported = await importDocumentFormat(input.name, Buffer.from(input.dataBase64, 'base64'));
+        imported = await importDocumentFormat(input.name, Buffer.from(input.dataBase64, 'base64'), {
+          profileAction: input.profileAction,
+          workingSpaceId: input.workingSpace,
+          policy: await loadColourPolicy(ctx.session.user.id),
+        });
       } catch (e) {
         throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
       }
-      return { doc: await store(ctx.session.user.id, imported.doc), format: imported.format };
+      return {
+        doc: await store(ctx.session.user.id, imported.doc),
+        format: imported.format,
+        profile: imported.profile,
+      };
     }),
   fidelityReport: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
     const doc = await load(ctx.session.user.id, input.id);

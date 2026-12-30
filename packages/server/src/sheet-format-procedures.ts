@@ -4,13 +4,16 @@ import {
   mergeCells,
   previewNumberFormat,
   unmergeCells,
-} from '@dockflow/client/lib/sheet-format';
-import { sheetFormatPatchSchema, sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-format';
+import {
+  sheetFormatPatchSchema,
+  sheetWorkbookSchema,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 
 /** Re-exported for sheet-styles-procedures; canonical schema lives in sheet-model. */
-export { sheetFormatPatchSchema } from '@dockflow/client/lib/sheet-model';
+export { sheetFormatPatchSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /**
  * Home Font/Alignment/Number formatting procedures (slice 11,

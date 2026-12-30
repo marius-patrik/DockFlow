@@ -236,92 +236,148 @@
     {
       "idx": 33,
       "version": "7",
-      "when": 1798607669755,
-      "tag": "0033_jobs_queue",
+      "when": 1798613863964,
+      "tag": "0033_rls_enforcement_refresh",
       "breakpoints": true
     },
     {
       "idx": 34,
       "version": "7",
-      "when": 1798607769755,
-      "tag": "0034_idempotency-workspace-scope",
+      "when": 1798613963964,
+      "tag": "0034_jobs_queue",
       "breakpoints": true
     },
     {
       "idx": 35,
       "version": "7",
-      "when": 1798607869755,
-      "tag": "0035_clipboard-image-blobs",
+      "when": 1798614063964,
+      "tag": "0035_idempotency-workspace-scope",
       "breakpoints": true
     },
     {
       "idx": 36,
       "version": "7",
-      "when": 1798607969755,
-      "tag": "0036_chat-seq-not-null",
+      "when": 1798614163964,
+      "tag": "0036_clipboard-image-blobs",
       "breakpoints": true
     },
     {
       "idx": 37,
       "version": "7",
-      "when": 1798608069755,
-      "tag": "0037_file-version-names-brin",
+      "when": 1798614263964,
+      "tag": "0037_chat-seq-not-null",
       "breakpoints": true
     },
     {
       "idx": 38,
       "version": "7",
-      "when": 1798608169755,
-      "tag": "0038_record-version-settings-layouts",
+      "when": 1798614363964,
+      "tag": "0038_jobs-updated-at-rls-refresh",
       "breakpoints": true
     },
     {
       "idx": 39,
       "version": "7",
-      "when": 1798608269755,
-      "tag": "0039_browser-downloads-keyset-index",
+      "when": 1798614363965,
+      "tag": "0039_workspace_id_not_null",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798614363966,
+      "tag": "0040_tenant_rls_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798614363967,
+      "tag": "0041_audit_outbox_rls_system_path",
       "breakpoints": true
     },
     {
       "idx": 42,
       "version": "7",
-      "when": 1798608369755,
-      "tag": "0042_browser-bookmarks-keyset-index",
+      "when": 1798614363968,
+      "tag": "0042_share_rls_policies",
       "breakpoints": true
     },
     {
       "idx": 43,
       "version": "7",
-      "when": 1798608469755,
-      "tag": "0043_clipboard-keyset-index",
+      "when": 1798614763964,
+      "tag": "0043_drop_prefix_redundant_indexes",
       "breakpoints": true
     },
     {
       "idx": 44,
       "version": "7",
-      "when": 1798608569755,
-      "tag": "0044_creator-keyset-indexes",
+      "when": 1798614763965,
+      "tag": "0044_workspace-slug-live-unique",
       "breakpoints": true
     },
     {
       "idx": 45,
       "version": "7",
-      "when": 1798608669755,
-      "tag": "0045_db-connections-keyset-index",
+      "when": 1798614763966,
+      "tag": "0045_file-version-names-brin",
       "breakpoints": true
     },
     {
       "idx": 46,
       "version": "7",
-      "when": 1798608769755,
-      "tag": "0046_keychain-pdf-keyset-indexes",
+      "when": 1798614763967,
+      "tag": "0046_record-version-settings-layouts",
       "breakpoints": true
     },
     {
       "idx": 47,
       "version": "7",
-      "when": 1798608869755,
-      "tag": "0047_video-bookmarks-keyset-index",
+      "when": 1798614763968,
+      "tag": "0047_browser-downloads-keyset-index",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798614763969,
+      "tag": "0048_browser-bookmarks-keyset-index",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798614763970,
+      "tag": "0049_clipboard-keyset-index",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798614763971,
+      "tag": "0050_creator-keyset-indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798614763972,
+      "tag": "0051_db-connections-keyset-index",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798614763973,
+      "tag": "0052_keychain-pdf-keyset-indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798614763974,
+      "tag": "0053_video-bookmarks-keyset-index",
       "breakpoints": true
     }
   ]

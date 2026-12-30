@@ -53,8 +53,8 @@ canvas and Mermaid rendering with the rest of the shell.
 ## Links
 
 - [PRD §5.7](../../PRD.md)
-- Plans: [async ownership / save queue](../plans/async-ownership.md),
-  [global toolbar](../plans/global-toolbar.md)
+- Plans: [async ownership / save queue](../requirements/async-ownership.md),
+  [global toolbar](../requirements/global-toolbar.md)
 - Decisions: [0021 interactive diagram (React Flow)](../decisions/0021-interactive-diagram-react-flow.md),
   [0027 save queue and account epoch](../decisions/0027-async-ownership-save-queue-account-epoch.md),
   [0007 hook/contribution systems](../decisions/0007-hook-contribution-systems.md)

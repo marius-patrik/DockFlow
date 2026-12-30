@@ -13,7 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { nodes } from './nodes-schema';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from './workspace-id-column';
+import { workspaceIdColumn } from './workspace-id-column';
 
 /**
  * DB slice 7 foundation (PLAN row 120, issue #299): unified full-text
@@ -58,7 +58,6 @@ export const searchChunks = pgTable(
   },
   (table) => [
     index('search_chunks_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('search_chunks', table.workspaceId),
     uniqueIndex('search_chunks_entity_chunk_idx').on(
       table.userId,
       table.entityType,
@@ -70,7 +69,6 @@ export const searchChunks = pgTable(
     // the extension ships in the same migration as this index.
     index('search_chunks_title_trgm_gin_idx').using('gin', table.title.op('gin_trgm_ops')),
     index('search_chunks_node_idx').on(table.nodeId),
-    index('search_chunks_user_entity_idx').on(table.userId, table.entityType),
     check('search_chunks_chunk_index_nonnegative', sql`${table.chunkIndex} >= 0`),
     check('search_chunks_body_nonempty', sql`length(${table.body}) > 0`),
   ],

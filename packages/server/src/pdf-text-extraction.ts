@@ -1,4 +1,4 @@
-import type { ExtractedPdfPage } from '@dockflow/client/lib/document-types';
+import type { ExtractedPdfPage } from '@dockflow/lib/document-types';
 import { getDocument, type PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 export type { ExtractedPdfPage };
@@ -6,7 +6,7 @@ export type { ExtractedPdfPage };
 /**
  * Server-side PDF text extraction (pdf.js legacy build under Bun),
  * behind `document.pdf.extractText`
- * (.agents/notes/plans/server-processing-phase-1.md). Page rendering and search
+ * (.agents/notes/requirements/server-processing-phase-1.md). Page rendering and search
  * highlighting stay client-side in packages/client/src/lib/pdf-engine.ts.
  */
 

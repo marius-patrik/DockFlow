@@ -1,11 +1,4 @@
-import { toast } from '@/components/ui/toast';
-
-export function deniedToast(action: string) {
-  toast.add({
-    title: `Clipboard ${action} blocked`,
-    description:
-      action === 'paste'
-        ? 'The browser denied clipboard access. Use ⌘V / Ctrl+V instead.'
-        : 'The browser denied clipboard access.',
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/denied-toast' in new code. */
+export * from '@dockflow/lib/clipboard/denied-toast';

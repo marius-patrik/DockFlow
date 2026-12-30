@@ -14,6 +14,12 @@
  *   bun run efficiency claims [--json]
  *   bun run efficiency metrics [--hours 4] [--json]
  *
+ * Metrics is a land-queue watchdog point: when a daemon was
+ * running here and died or stopped heartbeating, metrics
+ * respawns it (land-queue watchdog) before reporting, so
+ * landing recovers between commits, not only at the next
+ * post-commit enqueue. An absent daemon is not first-started.
+ *
  * Claims and metric baselines live in the git common dir, shared by
  * every worktree on this VM and never committed. Annie's VM reports
  * exact running/claims to Percy; Percy is the single integrator and
@@ -337,6 +343,16 @@ async function main(): Promise<number> {
     path.isAbsolute(common) ? common : path.resolve(root, common),
     'dockflow-land-queue/state.json',
   );
+  const daemonFile = path.join(path.dirname(queueFile), 'daemon.json');
+  if (existsSync(daemonFile)) {
+    const watchdog = Bun.spawn(['bun', path.join(root, '.dev/scripts/land-queue.ts'), 'watchdog'], {
+      cwd: root,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      env: process.env,
+    });
+    await watchdog.exited;
+  }
   const queue = readJson<{
     entries: {
       branch: string;

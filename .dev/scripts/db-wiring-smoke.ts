@@ -59,7 +59,7 @@ import {
 } from '../../packages/client/src/db/schema';
 import { blankDeck } from '../../packages/client/src/lib/slide-model';
 import { agentRouter } from '../../packages/server/src/agent/agent-router';
-import { allocateAgentSeqs, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
+import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
 import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
@@ -73,6 +73,7 @@ import { listBrowserHistory } from '../../packages/server/src/browser/list-brows
 import { cadRouter } from '../../packages/server/src/cad';
 import { databaseRouter } from '../../packages/server/src/database';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
+import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import { diagramsRouter } from '../../packages/server/src/diagrams';
 import { appendDocUpdate } from '../../packages/server/src/doc-log';
@@ -399,29 +400,31 @@ try {
     keysLeft.length === 1 && keysLeft[0]?.key === `live-${suffix}`,
   );
 
-  // --- Chat seq (31): legacy NULL seq backfill + allocation -----------
+  // --- Chat seq (31): NOT NULL seq + counter allocation ----------------
+  // seq is NOT NULL since migration 0037 (legacy NULL rows backfilled
+  // there); every insert carries a seq allocated from last_seq.
   const [conversation] = await db
     .insert(conversations)
-    .values({ userId, title: 'Legacy', kind: 'chat' })
+    .values({ userId, title: 'Legacy', kind: 'chat', lastSeq: 2, lastReadSeq: 2 })
     .returning();
   if (!conversation) throw new Error('conversation seed failed');
   await db.insert(agentMessages).values([
     {
       conversationId: conversation.id,
-      seq: null,
+      seq: 1,
       role: 'user',
       parts: [{ type: 'text', text: 'one' }],
     },
     {
       conversationId: conversation.id,
-      seq: null,
+      seq: 2,
       role: 'assistant',
       parts: [{ type: 'text', text: 'two' }],
     },
   ]);
   const cursors = await db.transaction(async (tx) => {
     const ensured = await ensureAgentSeq(tx, conversation.id);
-    const [next] = await allocateAgentSeqs(tx, conversation.id, 1);
+    const next = await allocateAgentSeq(tx, conversation.id);
     await tx.insert(agentMessages).values({
       conversationId: conversation.id,
       seq: next,
@@ -436,12 +439,12 @@ try {
     .where(eq(agentMessages.conversationId, conversation.id));
   const seqs = messages.map((m) => m.seq).sort((a, b) => (a ?? 0) - (b ?? 0));
   check(
-    'legacy messages backfill gapless seqs in id order',
+    'messages carry gapless seqs in order',
     JSON.stringify(seqs) === '[1,2,3]',
     JSON.stringify(seqs),
   );
   check(
-    'legacy history counts as read, new seq continues the counter',
+    'history counts as read, new seq continues the counter',
     cursors.ensured.lastSeq === 2 && cursors.ensured.lastReadSeq === 2 && cursors.next === 3,
   );
 
@@ -1141,7 +1144,94 @@ try {
            and search_vector @@ websearch_to_tsquery('simple', 'planprobe')
          order by rank desc limit 20`,
   );
+  // EXPLAIN ANALYZE on the same seeded volume (§6): the executed
+  // plan carries actual rows/time and stays an index scan.
+  const explainAnalyze = async (name: string, relation: string, query: ReturnType<typeof sql>) => {
+    const result = await db.execute<{ 'QUERY PLAN': Array<Record<string, unknown>> }>(
+      sql`explain (analyze, format json) ${query}`,
+    );
+    const entry = result.rows[0]?.['QUERY PLAN']?.[0];
+    const plan = entry?.Plan as PlanNode & { 'Actual Rows'?: number };
+    const flat = plan ? flattenPlan(plan) : [];
+    const seqScan = flat.some(
+      (node) => node['Node Type'] === 'Seq Scan' && node['Relation Name'] === relation,
+    );
+    const indexes = flat
+      .filter((node) => node['Node Type'].includes('Index Scan'))
+      .map((node) => node['Index Name'] ?? node['Node Type']);
+    check(
+      name,
+      !seqScan && indexes.length > 0 && typeof plan?.['Actual Rows'] === 'number',
+      `${indexes.join(',')} actualRows=${plan?.['Actual Rows']} ` +
+        `execMs=${Number(entry?.['Execution Time'] ?? 0).toFixed(2)}`,
+    );
+  };
+  await explainAnalyze(
+    'folder list EXPLAIN ANALYZE is an executed index scan on seeded volume',
+    'nodes',
+    sql`select id, name, updated_at from nodes
+         where owner_id = ${userId} and parent_id = ${planFolder.id}::uuid
+           and deleted_at is null
+         order by updated_at desc limit 50`,
+  );
+  await explainAnalyze(
+    'conversation sidebar EXPLAIN ANALYZE is an executed index scan on seeded volume',
+    'conversations',
+    sql`select id, title, updated_at from conversations
+         where user_id = ${userId} and deleted_at is null
+         order by updated_at desc, id desc limit 50`,
+  );
   await db.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
+
+  // --- Index audit (§6): redundant/unused/extension verdicts -------
+  // Scratch table with a prefix-redundant index, a cold index and a
+  // sole-FK-support index; the audit must flag exactly the prefix,
+  // watch-or-drop the cold one by stats window, exempt the FK one,
+  // and find zero redundant indexes in the real schema.
+  await db.execute(sql`drop table if exists index_audit_probe`);
+  await db.execute(sql`
+    create table index_audit_probe (
+      id bigint generated always as identity primary key,
+      user_id text not null,
+      file_key text not null,
+      node_id uuid references nodes(id) on delete cascade,
+      created_at timestamptz not null default now()
+    )`);
+  await db.execute(sql`create index index_audit_probe_user_idx on index_audit_probe (user_id)`);
+  await db.execute(
+    sql`create unique index index_audit_probe_user_file_idx on index_audit_probe (user_id, file_key)`,
+  );
+  await db.execute(sql`create index index_audit_probe_node_idx on index_audit_probe (node_id)`);
+  await db.execute(sql`create index index_audit_probe_cold_idx on index_audit_probe (created_at)`);
+  const indexAudit = await collectIndexAudit({
+    query: async (text) => {
+      const result = await db.execute(sql.raw(text));
+      return { rows: result.rows as Array<Record<string, unknown>> };
+    },
+  });
+  check(
+    'index audit flags the scratch prefix index as the only redundant index',
+    indexAudit.redundant.length === 1 &&
+      indexAudit.redundant[0]?.name === 'index_audit_probe_user_idx' &&
+      indexAudit.redundant[0]?.coveredBy === 'index_audit_probe_user_file_idx' &&
+      indexAudit.redundant[0]?.kind === 'prefix',
+    indexAudit.redundant.map((verdict) => verdict.name).join(',') || 'none',
+  );
+  const coldVerdict = indexAudit.unused.find(
+    (verdict) => verdict.name === 'index_audit_probe_cold_idx',
+  );
+  check(
+    'index audit names the cold index with its stats-window verdict',
+    coldVerdict !== undefined && coldVerdict.reason.length > 0,
+    coldVerdict ? `${coldVerdict.status}: ${coldVerdict.reason}` : 'missing',
+  );
+  check(
+    'index audit exempts sole FK support and reports pg_trgm in use',
+    indexAudit.unused.every((verdict) => verdict.name !== 'index_audit_probe_node_idx') &&
+      indexAudit.extensions.find((entry) => entry.mechanism === 'pg_trgm')?.status === 'in-use',
+    indexAudit.extensions.map((entry) => `${entry.mechanism}=${entry.status}`).join(' '),
+  );
+  await db.execute(sql`drop table index_audit_probe`);
 
   // --- Job queue (database.md §1/§19/§23): dedupe, claim, settle ----
   const jobKind = `smoke-job-${suffix}`;

@@ -6,7 +6,7 @@ import {
   setClipboardAccount,
   setClipboardSyncHandler,
 } from '@/lib/clipboard';
-import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
+import { fetchAllClipboardItems } from '@/lib/clipboard/fetch-all-clipboard-items';
 import { useTRPCClient } from '@/lib/trpc';
 
 /** Account sync wiring for clipboard history. Kept separate from the
@@ -19,7 +19,7 @@ export function ClipboardSync() {
 
   useEffect(() => {
     // Mirror ownership follows the account: swap history to this
-    // account's copy before any sync (.agents/notes/plans/async-ownership.md).
+    // account's copy before any sync (.agents/notes/requirements/async-ownership.md).
     const epoch = setCurrentAccount(userId);
     setClipboardAccount(userId);
     if (!userId) {
@@ -56,7 +56,11 @@ export function ClipboardSync() {
     });
     if (loadedFor.current !== userId) {
       loadedFor.current = userId;
-      fetchAllKeysetItems((cursor) => client.clipboard.list.query({ limit: 500, cursor }))
+      // Page through the whole server history (keyset cursor,
+      // database.md §22) so sync is not capped at the first page.
+      fetchAllClipboardItems((cursor) =>
+        client.clipboard.list.query({ limit: 500, ...(cursor ? { cursor } : {}) }),
+      )
         .then((rows) => {
           mergeServerClipboard(
             rows.map((row) => ({

@@ -1,10 +1,10 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import { BookTextIcon, LayersIcon, MessageSquareIcon, SettingsIcon } from 'lucide-animated';
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelSidebar } from '@/components/PanelSidebar';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -153,7 +153,7 @@ export function DocumentSidebar({
                 size="sm"
                 key={`${entry.blockIndex}-${entry.text}`}
                 type="button"
-                className="flex w-full items-center rounded-md px-2 py-1 text-left text-xs hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
+                className="flex w-full items-center rounded-md px-2 py-1 text-start text-xs hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
                 style={{ paddingLeft: `${0.5 + (entry.level - 1) * 0.75}rem` }}
                 onClick={() => onOutlineJump(entry)}
               >
@@ -188,7 +188,7 @@ export function DocumentSidebar({
                   {t('document.newComment', 'New comment')}
                 </span>
                 {pendingQuote ? (
-                  <blockquote className="border-l-2 border-border pl-2 text-caption italic opacity-70">
+                  <blockquote className="border-s-2 border-border ps-2 text-caption italic opacity-70">
                     {pendingQuote.slice(0, 160)}
                   </blockquote>
                 ) : null}
@@ -268,7 +268,7 @@ export function DocumentSidebar({
                     variant="outline"
                     size="default"
                     type="button"
-                    className="border-l-2 border-border pl-2 text-left text-caption italic opacity-70 hover:opacity-100"
+                    className="border-s-2 border-border ps-2 text-start text-caption italic opacity-70 hover:opacity-100"
                     onClick={() => onCommentJump(comment)}
                   >
                     {comment.quote.slice(0, 160)}

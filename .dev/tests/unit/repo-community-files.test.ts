@@ -42,7 +42,7 @@ describe('repo community files', () => {
     } else {
       // No licence file: README must not imply reuse rights by
       // naming a licence that does not exist.
-      expect(readme.headings).not.toContain('Licence');
+      expect(readme.headings.filter((heading) => heading === 'Licence')).toEqual([]);
     }
   });
 

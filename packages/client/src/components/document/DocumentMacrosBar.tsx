@@ -1,8 +1,8 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
@@ -367,8 +367,8 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
             <tbody>
               {macros.map((macro) => (
                 <tr key={`${macro.store}:${macro.name}`} className="border-b border-border/50">
-                  <td className="py-1 pr-2 font-medium">{macro.name}</td>
-                  <td className="py-1 pr-2 text-muted-foreground">
+                  <td className="py-1 pe-2 font-medium">{macro.name}</td>
+                  <td className="py-1 pe-2 text-muted-foreground">
                     {macro.store} · {macro.steps.length} {t('document.macrosSteps', 'steps')}
                     {macro.keyboard ? ` · ${macro.keyboard}` : ''}
                     {macro.description ? ` · ${macro.description}` : ''}
