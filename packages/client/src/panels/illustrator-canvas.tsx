@@ -29,6 +29,7 @@ import {
   vectorGridSubdivisions,
   vectorPerformance,
   vectorSelectionAnnouncement,
+  vectorRulerUnit,
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,
   vectorZoomFrame,
