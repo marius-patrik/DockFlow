@@ -1,8 +1,3 @@
-import { pluginScopeState } from '@dockflow/client/db/schema';
-import {
-  assertReadableSchemaVersion,
-  CURRENT_PAYLOAD_SCHEMA_VERSION,
-} from '@dockflow/client/db/schema-version';
 import {
   applyPluginScopeChange,
   EMPTY_PLUGIN_SCOPE_STATE,
@@ -20,6 +15,8 @@ import { z } from 'zod';
 import { canAdministerAccounts } from './account-role';
 import { accountRoleFor } from './assistant';
 import { writeAuditAndOutbox } from './audit-outbox';
+import { pluginScopeState } from './db/schema';
+import { assertReadableSchemaVersion, CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
 import {
   availablePluginIds,
   type PluginDiagnostic,

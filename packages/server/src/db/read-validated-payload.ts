@@ -1,9 +1,9 @@
+import type { z } from 'zod';
 import {
   type PayloadMigrator,
   PayloadSchemaVersionError,
   readVersionedPayload,
-} from '@dockflow/client/db/schema-version';
-import type { z } from 'zod';
+} from './schema-version';
 
 /**
  * Zod validation on read for versioned JSONB payloads (database.md §3):

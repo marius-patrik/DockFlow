@@ -1,16 +1,4 @@
 import {
-  musicBlocks,
-  musicFollows,
-  musicHistory,
-  musicPlaylists,
-  musicReports,
-  musicShareComments,
-  musicShareLikes,
-  musicShares,
-  musicSocialProfiles,
-  musicTracks,
-} from '@dockflow/client/db/schema';
-import {
   buildActivityFeed,
   normalizeComment,
   type ShareKind,
@@ -21,6 +9,18 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import sharp from 'sharp';
 import { z } from 'zod';
+import {
+  musicBlocks,
+  musicFollows,
+  musicHistory,
+  musicPlaylists,
+  musicReports,
+  musicShareComments,
+  musicShareLikes,
+  musicShares,
+  musicSocialProfiles,
+  musicTracks,
+} from '../db/schema';
 import { fetchUpstream } from '../fetch-upstream';
 import { protectedProcedure, requireDb } from '../procedure';
 import { requireTupleCursor } from '../require-keyset-cursor';

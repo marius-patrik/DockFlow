@@ -11,7 +11,7 @@ import { user } from './auth-schema';
  * is only ever decrypted server-side and never sent to clients.
  * `scopes` is the comma-separated scope list GitHub reports for the
  * token (x-oauth-scopes header). Integration: re-exported from
- * packages/client/src/db/schema.ts; run `bun run db:push` to create the table.
+ * packages/server/src/db/schema.ts; run `bun run db:push` to create the table.
  */
 export const githubConnections = pgTable('github_connections', {
   userId: text('user_id')

@@ -2,7 +2,7 @@ import {
   workspaceInvites,
   workspaceMembers,
   workspaces,
-} from '@dockflow/client/db/workspace-schema';
+} from './db/workspace-schema';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { writeAuditAndOutbox } from './audit-outbox';
 import { consumeInviteSignupGrant, restoreInviteSignupGrant } from './invite-signup-grant';

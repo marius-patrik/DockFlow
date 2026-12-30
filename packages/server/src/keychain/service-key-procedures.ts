@@ -1,4 +1,3 @@
-import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
 import { aiProviderConfigRecord } from '@dockflow/client/lib/service-keys/ai-provider-config-record';
 import { decodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/decode-opensubtitles-credential';
 import { decodeScrobbleCredential } from '@dockflow/client/lib/service-keys/decode-scrobble-credential';
@@ -23,6 +22,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { serviceKeys } from '../db/tables/service-keys';
 import { decryptPassword, encryptPassword } from '../db-drivers';
 import { removeLegacyOpenSubtitlesFile } from '../opensubtitles/remove-legacy-opensubtitles-file';
 import { resolveOpenSubtitlesCredentials } from '../opensubtitles/resolve-opensubtitles-credentials';

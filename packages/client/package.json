@@ -13,10 +13,6 @@
       "types": "./src/lib/*.ts",
       "default": "./src/lib/*.ts"
     },
-    "./db/*": {
-      "types": "./src/db/*.ts",
-      "default": "./src/db/*.ts"
-    },
     "./components/*": {
       "types": "./src/components/*.tsx",
       "default": "./src/components/*.tsx"

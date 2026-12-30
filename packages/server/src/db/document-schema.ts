@@ -13,7 +13,7 @@ import { workspaceIdColumn } from './workspace-id-column';
  * copy (autosaved alongside); this row is what lets an untitled/uploaded
  * document and its comments/page setup survive across devices.
  *
- * Kept in its own module like pdf-schema.ts; `packages/client/src/db/schema.ts`
+ * Kept in its own module like pdf-schema.ts; `packages/server/src/db/schema.ts`
  * re-exports it (see /tmp/document-integration.md) so drizzle-kit picks
  * the table up for migrations.
  *

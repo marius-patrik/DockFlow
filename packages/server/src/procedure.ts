@@ -1,7 +1,7 @@
-import { getDb } from '@dockflow/client/db/index';
-import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import { initTRPC, TRPCError } from '@trpc/server';
 import { getAuth, type Session } from './auth';
+import { getDb } from './db/index';
+import { runWithRlsContext } from './db/run-with-rls-context';
 import { fetchUpstream } from './fetch-upstream';
 import { requireHostAccess } from './host-access';
 import {

@@ -1,6 +1,4 @@
 import path from 'node:path';
-import { checkDatabase } from '@dockflow/client/db/index';
-import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
@@ -16,6 +14,8 @@ import { resolveCollabRoute } from './collab-routing/resolve-collab-route';
 import { corsGate, withCorsHeaders } from './cors';
 import { assertRlsEnforcement } from './database/assert-rls-enforcement';
 import { startExportScheduleRunner } from './database/export-schedules/export-schedule-runner';
+import { checkDatabase } from './db/index';
+import { runWithRlsContext } from './db/run-with-rls-context';
 import { startDbMaintenance } from './db-maintenance';
 import {
   type DiagramCursorSocketData,

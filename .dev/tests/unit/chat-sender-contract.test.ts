@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
-import { agentMessages } from '../../../packages/client/src/db/tables/agent-messages';
 import { isUuidv7 } from '../../../packages/client/src/lib/is-uuidv7';
 import { uuidv7 } from '../../../packages/client/src/lib/uuidv7';
 import { chatSenderContractSql } from '../../../packages/server/src/db/chat-sender-contract-sql';
+import { agentMessages } from '../../../packages/server/src/db/tables/agent-messages';
 import { tsStructure } from '../../scripts/ts-structure';
 
 /**

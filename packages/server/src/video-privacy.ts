@@ -1,7 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
 import {
   ratingLocked,
   redactStreamUrl,
@@ -11,6 +10,7 @@ import {
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { videoLibraryItems } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**

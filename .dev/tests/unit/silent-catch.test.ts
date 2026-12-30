@@ -107,7 +107,7 @@ describe('silent-catch scanner', () => {
     expect(isGated('packages/server/src/music/library-procedures.ts')).toBe(true);
     expect(isGated('packages/client/src/hooks/shell-view-commands.ts')).toBe(true);
     expect(isGated('packages/client/src/App.tsx')).toBe(true);
-    expect(isGated('packages/client/src/db/index.ts')).toBe(true);
+    expect(isGated('packages/server/src/db/index.ts')).toBe(true);
     expect(isGated('packages/lib/src/plugin/load-plugin-entry.ts')).toBe(true);
   });
 });

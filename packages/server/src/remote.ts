@@ -1,6 +1,5 @@
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { sshHosts } from '@dockflow/client/db/schema';
 import { isTailscaleVersionOutput } from '@dockflow/client/lib/tailscale/is-tailscale-version-output';
 import { keyExpiryState } from '@dockflow/client/lib/tailscale/key-expiry-state';
 import { parseBugReport } from '@dockflow/client/lib/tailscale/parse-bug-report';
@@ -21,6 +20,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { sshHosts } from './db/schema';
 import { decryptPassword } from './db-drivers/decrypt-password';
 import { encryptPassword } from './db-drivers/encrypt-password';
 import { hostProcedure, requireDb, t } from './procedure';

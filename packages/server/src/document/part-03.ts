@@ -1,7 +1,6 @@
 /** document router procedures, part 3 of 3 — merged by ../document.ts. */
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { documentStates } from '@dockflow/client/db/document-schema';
 import {
   abstractNumXml,
   applyNumberingValue,
@@ -23,6 +22,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
+import { documentStates } from '../db/document-schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { appendDocUpdate } from '../doc-log';
 import { compactDocNode } from '../doc-snapshot';

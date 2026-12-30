@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { blobs } from '@dockflow/client/db/blob-schema';
-import { docUpdates, docVersions } from '@dockflow/client/db/doc-log-schema';
 import { desc, eq, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
+import { blobs } from './db/blob-schema';
+import { docUpdates, docVersions } from './db/doc-log-schema';
 
 /**
  * Append-only document history writer (database.md §4, PLAN row 25).

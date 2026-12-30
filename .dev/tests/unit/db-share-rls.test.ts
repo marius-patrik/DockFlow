@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { validateRlsContext } from '../../../packages/client/src/db/validate-rls-context';
 import { parseMigrationJournal } from '../../../packages/server/src/db/migrate';
 import { RLS_HELPERS_SQL } from '../../../packages/server/src/db/rls-helpers';
 import { SHARE_RLS_POLICIES, SHARE_RLS_SQL } from '../../../packages/server/src/db/share-rls-sql';
+import { validateRlsContext } from '../../../packages/server/src/db/validate-rls-context';
 import { setRlsShareTokenHash } from '../../../packages/server/src/workspace-rls';
 
 /**

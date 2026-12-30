@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { videoBookmarks, videoLibraryItems, videoPlaylists } from '@dockflow/client/db/schema';
 import {
   browseLibrary,
   describeStream,
@@ -26,6 +25,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { videoBookmarks, videoLibraryItems, videoPlaylists } from './db/schema';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
 import { scanVideoLibraryFolder } from './video-library';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';

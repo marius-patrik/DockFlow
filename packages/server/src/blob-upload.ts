@@ -1,3 +1,12 @@
+import { and, eq, isNull, sql } from 'drizzle-orm';
+import { writeAuditAndOutbox } from './audit-outbox';
+import {
+  assertWithinQuota,
+  BLOB_GC_GRACE_MS,
+  type BlobStore,
+  blobGcCandidates,
+  sha256Hex,
+} from './blob-store';
 import {
   blobs,
   clipboardItems,
@@ -9,7 +18,7 @@ import {
   nodes,
   videoLibraryItems,
   workspaceMembers,
-} from '@dockflow/client/db/schema';
+} from './db/schema';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { writeAuditAndOutbox } from './audit-outbox';
 import {

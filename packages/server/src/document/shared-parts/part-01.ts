@@ -1,6 +1,5 @@
 /** Part 1 of 2 — split from ../shared.ts; entry re-exports all parts. */
 import path from 'node:path';
-import type { documentStates } from '@dockflow/client/db/document-schema';
 import { BORDER_ART } from '@dockflow/client/lib/document/design';
 import { applyStyleSet } from '@dockflow/client/lib/document/style-sets/apply-style-set';
 import { BUILTIN_STYLE_SETS } from '@dockflow/client/lib/document/style-sets/builtin-style-sets';
@@ -26,6 +25,7 @@ import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '@dockflow/l
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonValueInput, jsonValueWithinBytes } from '../../bounded-json';
+import type { documentStates } from '../../db/document-schema';
 import { readValidatedPayload } from '../../db/read-validated-payload';
 import { DocumentToolError } from '../../document-tools';
 import {

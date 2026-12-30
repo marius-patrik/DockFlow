@@ -2,7 +2,6 @@ import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, chmod, constants, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { githubConnections } from '@dockflow/client/db/github-auth-schema';
 import {
   GITHUB_DOTCOM,
   githubApiBaseUrl,
@@ -18,6 +17,7 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { githubConnections } from './db/github-auth-schema';
 import { decryptPassword, encryptPassword } from './db-drivers';
 import { fetchUpstream } from './fetch-upstream';
 import { deviceFlowError } from './github-device-flow/device-flow-error';

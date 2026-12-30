@@ -1,8 +1,3 @@
-import { userSettings } from '@dockflow/client/db/schema';
-import {
-  assertReadableSchemaVersion,
-  CURRENT_PAYLOAD_SCHEMA_VERSION,
-} from '@dockflow/client/db/schema-version';
 import {
   launchPickerEntries,
   parseLaunchFile,
@@ -24,6 +19,8 @@ import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { isMachineOwner } from './assistant';
 import { jsonObjectInput, jsonObjectWithinBytes } from './bounded-json';
 import { readValidatedPayload } from './db/read-validated-payload';
+import { userSettings } from './db/schema';
+import { assertReadableSchemaVersion, CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
 import { notifyPayload } from './notify-payload';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
 import { protectedProcedure, requireDb, t } from './procedure';

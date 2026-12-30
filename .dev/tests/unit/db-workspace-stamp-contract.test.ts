@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns, getTableName } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import * as schema from '../../../packages/client/src/db/schema';
+import * as schema from '../../../packages/server/src/db/schema';
 import { runWorkspaceBackfill } from '../../../packages/server/src/db/workspace-backfill-job';
 import {
   WORKSPACE_BACKFILL_SQL,

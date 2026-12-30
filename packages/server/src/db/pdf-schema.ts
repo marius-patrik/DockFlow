@@ -19,7 +19,7 @@ import { uuidv7ExpandColumn } from './uuidv7';
  * PDF annotations (highlights + sticky notes) for the PDF panel, per user.
  *
  * Kept in its own module so the PDF feature can land independently;
- * `packages/client/src/db/schema.ts` re-exports this file (see /tmp/pdf-integration.md)
+ * `packages/server/src/db/schema.ts` re-exports this file (see /tmp/pdf-integration.md)
  * so drizzle-kit picks the table up for migrations.
  *
  * `fileKey` identifies the document: `path:<project-relative path>` for

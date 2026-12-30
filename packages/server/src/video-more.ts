@@ -1,6 +1,5 @@
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
 import {
   buildClipArgs,
   detectSkipSegments,
@@ -22,6 +21,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { videoLibraryItems } from './db/schema';
 import { hostProcedure, requireDb } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 

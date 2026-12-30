@@ -1,4 +1,8 @@
-import { keychainItems, keychainVaults } from '@dockflow/client/db/keychain-schema';
+import { eq, inArray, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import { ensureConversationParticipant } from './conversation-participants';
+import { batchedInsert } from './db/batched-insert';
+import { keychainItems, keychainVaults } from './db/keychain-schema';
 import {
   agentMessages,
   blenderScenes,
@@ -10,12 +14,8 @@ import {
   presentations,
   sheetWorkbooks,
   userSettings,
-} from '@dockflow/client/db/schema';
-import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
-import { eq, inArray, sql } from 'drizzle-orm';
-import { z } from 'zod';
-import { ensureConversationParticipant } from './conversation-participants';
-import { batchedInsert } from './db/batched-insert';
+} from './db/schema';
+import { CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
 import { stagedBulkInsert } from './db/staged-bulk-insert';
 import { protectedProcedure, requireDb, t } from './procedure';
 

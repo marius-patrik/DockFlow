@@ -1,6 +1,5 @@
 /** cad router procedures, part 1 of 4 — merged by ../cad.ts. */
 
-import { cadDesigns } from '@dockflow/client/db/schema';
 import { explodeAssembly } from '@dockflow/client/lib/cad/assembly';
 import { enrichBodyResults } from '@dockflow/client/lib/cad/bodies';
 import { isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
@@ -64,6 +63,7 @@ import {
 import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
 import { cadKeysetPage } from '../cad-keyset-page';
 import { snapshotCadVersion } from '../cad-versioning';
+import { cadDesigns } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';

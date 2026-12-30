@@ -1,11 +1,11 @@
 import { hostname } from 'node:os';
-import { type OutboxEvent, outboxDeliveries, outboxEvents } from '@dockflow/client/db/audit-schema';
-import { createDirectClient } from '@dockflow/client/db/create-direct-client';
-import { getDb } from '@dockflow/client/db/index';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
+import { type OutboxEvent, outboxDeliveries, outboxEvents } from './db/audit-schema';
+import { createDirectClient } from './db/create-direct-client';
+import { getDb } from './db/index';
 import { withSystemActor, withWorkspace } from './workspace-rls';
 
 /**

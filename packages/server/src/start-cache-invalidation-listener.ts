@@ -1,6 +1,6 @@
-import { createDirectClient } from '@dockflow/client/db/create-direct-client';
-import { resolveDirectClientConfig } from '@dockflow/client/db/resolve-direct-client-config';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { createDirectClient } from './db/create-direct-client';
+import { resolveDirectClientConfig } from './db/resolve-direct-client-config';
 import { settingsCache } from './settings-cache';
 
 /**

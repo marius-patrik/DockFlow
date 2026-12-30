@@ -4,7 +4,7 @@
  * variant `10`, remaining bits random. Ids minted in the same
  * millisecond sort by their random bits, not by creation order.
  * Shared by the client send path (chat `client_id`) and the DB
- * layer (`packages/client/src/db/uuidv7.ts` column helpers).
+ * layer (`packages/server/src/db/uuidv7.ts` column helpers).
  */
 export interface Uuidv7Options {
   /** Milliseconds since the Unix epoch; defaults to `Date.now()`. */

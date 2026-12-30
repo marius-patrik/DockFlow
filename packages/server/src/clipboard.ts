@@ -1,10 +1,10 @@
-import { blobs, clipboardItems } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, inArray, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import type { BlobStore } from './blob-store';
 import { clipboardItemInput } from './clipboard-item-input';
 import { clipboardKeysetPage } from './clipboard-keyset-page';
+import { blobs, clipboardItems } from './db/schema';
 import { decodeClipboardCursor } from './decode-clipboard-cursor';
 import { parseClipboardImageDataUrl } from './parse-clipboard-image-data-url';
 import { protectedProcedure, requireDb, t } from './procedure';

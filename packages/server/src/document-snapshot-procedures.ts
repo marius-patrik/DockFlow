@@ -1,9 +1,9 @@
-import { nodes } from '@dockflow/client/db/nodes-schema';
-import { userSettings } from '@dockflow/client/db/schema';
-import { workspaceMembers } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { nodes } from './db/nodes-schema';
+import { userSettings } from './db/schema';
+import { workspaceMembers } from './db/workspace-schema';
 import {
   compactDocNode,
   docSnapshotStatus,

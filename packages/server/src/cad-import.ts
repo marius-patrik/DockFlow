@@ -1,4 +1,3 @@
-import { cadDesigns } from '@dockflow/client/db/schema';
 import {
   analyseMesh,
   CAD_IMPORT_FORMATS,
@@ -33,6 +32,7 @@ import JSZip from 'jszip';
 import { z } from 'zod';
 import { designInput } from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import { cadDesigns } from './db/schema';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**

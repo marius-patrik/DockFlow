@@ -1,5 +1,5 @@
-import { musicBlocks } from '@dockflow/client/db/schema';
 import { and, eq, or } from 'drizzle-orm';
+import { musicBlocks } from '../db/schema';
 import type { Db } from './social-types';
 
 export async function blockedPair(db: Db, a: string, b: string): Promise<boolean> {

@@ -10,16 +10,16 @@
  * db-migration-replay-smoke.ts; backup restore is backup-drill.ts.
  */
 import { and, eq, sql } from 'drizzle-orm';
-import { user } from '../../packages/client/src/db/auth-schema';
-import { getDb } from '../../packages/client/src/db/index';
-import { nodes } from '../../packages/client/src/db/nodes-schema';
+import { user } from '../../packages/server/src/db/auth-schema';
+import { getDb } from '../../packages/server/src/db/index';
+import { nodes } from '../../packages/server/src/db/nodes-schema';
 import {
   agentMessages,
   conversations,
   musicTracks,
   workspaces,
-} from '../../packages/client/src/db/schema';
-import { searchChunks } from '../../packages/client/src/db/search-schema';
+} from '../../packages/server/src/db/schema';
+import { searchChunks } from '../../packages/server/src/db/search-schema';
 import { purgeTrashedNode, trashNode } from '../../packages/server/src/node-trash';
 import { searchProjection } from '../../packages/server/src/search-projection';
 import {

@@ -9,7 +9,7 @@ import {
   nodes,
   searchChunks,
   sheetWorkbooks,
-} from '../../../packages/client/src/db/schema';
+} from '../../../packages/server/src/db/schema';
 import {
   listTrashedNodes,
   nodeTrashCutoff,

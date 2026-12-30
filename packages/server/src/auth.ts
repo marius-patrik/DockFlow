@@ -1,13 +1,13 @@
 import { sign } from 'node:crypto';
 import { passkey } from '@better-auth/passkey';
-import * as authSchema from '@dockflow/client/db/auth-schema';
-import { getDb } from '@dockflow/client/db/index';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError } from 'better-auth/api';
 import { twoFactor } from 'better-auth/plugins';
 import { count } from 'drizzle-orm';
 import { acceptInviteForNewUser } from './accept-invite-signup';
+import * as authSchema from './db/auth-schema';
+import { getDb } from './db/index';
 import { decideSignupAllowed } from './decide-signup-allowed';
 import { peekInviteSignupGrant } from './invite-signup-grant';
 import { type PasskeyConfig, resolvePasskeyConfig } from './resolve-passkey-config';
