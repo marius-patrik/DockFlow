@@ -1,5 +1,3 @@
-import type { LibraryRoot } from '@dockflow/plugin-music/functions/music-settings-depth';
-
-export function removeLibraryRoot(roots: readonly LibraryRoot[], path: string): LibraryRoot[] {
-  return roots.filter((root) => root.path !== path);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/remove-library-root.
+ * Import from '@dockflow/lib/remove-library-root' in new code. */
+export * from '@dockflow/lib/remove-library-root';

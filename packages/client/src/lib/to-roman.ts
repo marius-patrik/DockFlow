@@ -1,14 +1,3 @@
-import { ROMAN } from '@dockflow/plugin-slide/functions/slide-paragraph';
-
-export function toRoman(n: number): string {
-  if (n <= 0) return String(n);
-  let rest = n;
-  let out = '';
-  for (const [value, glyph] of ROMAN) {
-    while (rest >= value) {
-      out += glyph;
-      rest -= value;
-    }
-  }
-  return out;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/to-roman.
+ * Import from '@dockflow/lib/to-roman' in new code. */
+export * from '@dockflow/lib/to-roman';

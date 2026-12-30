@@ -1,4 +1,21 @@
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { artworkPalette } from '@dockflow/lib/artwork-palette';
+import { bassEnergy } from '@dockflow/lib/bass-energy';
+import { beatPulse } from '@dockflow/lib/beat-pulse';
+import { frameLevels } from '@dockflow/lib/frame-levels';
+import { lyricsOffsetKey } from '@dockflow/lib/lyrics-offset-key';
+import { parseLyricsOffsets } from '@dockflow/lib/parse-lyrics-offsets';
+import { parseVisualizerPrefs } from '@dockflow/lib/parse-visualizer-prefs';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { getSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { spectrumBars } from '@dockflow/lib/spectrum-bars';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { withLyricsOffset } from '@dockflow/lib/with-lyrics-offset';
+import {
+  type ArtworkPalette,
+  VISUALIZER_MODES,
+  VISUALIZER_PRESETS,
+  type VisualizerPrefs,
+} from '@dockflow/plugin-music/functions/music-visualizer';
 import {
   Disc3,
   Heart,
@@ -22,23 +39,6 @@ import {
 import { activeLyricIndex, parseSyncedLyrics } from '../../functions/music-library';
 import { seekBarModel } from '../../functions/music-playback-engine';
 import { resolveMusicSettings, visualizerModeForDefault } from '../../functions/music-settings';
-import {
-  type ArtworkPalette,
-  artworkPalette,
-  bassEnergy,
-  beatPulse,
-  frameLevels,
-  lyricsOffsetKey,
-  parseLyricsOffsets,
-  parseVisualizerPrefs,
-  spectrumBars,
-  VISUALIZER_MODES,
-  VISUALIZER_PRESETS,
-  type VisualizerPrefs,
-  withLyricsOffset,
-} from '@/lib/music-visualizer';
-import { getSettingsValues, useSetting } from '@/lib/settings';
-import { withContentKeys } from '@/lib/with-content-keys';
 
 export interface NowPlayingTrack {
   trackId?: number | null | undefined;

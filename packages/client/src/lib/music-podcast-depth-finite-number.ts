@@ -1,4 +1,3 @@
-export function finiteNumber(value: unknown): number | null {
-  const num = typeof value === 'string' ? Number(value) : value;
-  return typeof num === 'number' && Number.isFinite(num) ? num : null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/music-podcast-depth-finite-number.
+ * Import from '@dockflow/lib/music-podcast-depth-finite-number' in new code. */
+export * from '@dockflow/lib/music-podcast-depth-finite-number';

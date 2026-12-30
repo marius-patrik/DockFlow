@@ -1,15 +1,3 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { type DataValidation } from '@dockflow/plugin-sheet/functions/sheet-rule-edits';
-import { withSheet } from './sheet-rule-edits-with-sheet';
-
-export function addDataValidation(
-  workbook: SheetWorkbook,
-  sheetId: string,
-  rule: DataValidation,
-): SheetWorkbook {
-  const sheet = workbook.sheets[sheetId];
-  if (!sheet) return workbook;
-  return withSheet(workbook, sheetId, {
-    dataValidations: [...sheet.dataValidations, rule],
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/add-data-validation.
+ * Import from '@dockflow/lib/add-data-validation' in new code. */
+export * from '@dockflow/lib/add-data-validation';

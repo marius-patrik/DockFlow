@@ -1,16 +1,15 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { defaultDeviceName } from '@dockflow/lib/default-device-name';
+import { detectDeviceKind } from '@dockflow/lib/detect-device-kind';
+import { isMusicDeviceId } from '@dockflow/plugin-music/functions/is-music-device-id';
+import type {
+  MusicDeviceCommand,
+  MusicDeviceState,
+} from '@dockflow/plugin-music/functions/music-devices';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { defaultDeviceName } from '@/lib/default-device-name';
-import { detectDeviceKind } from '@/lib/detect-device-kind';
-import { isMusicDeviceId } from '@/lib/is-music-device-id';
-import type { MusicDeviceCommand, MusicDeviceState } from '@/lib/music-devices';
-import { useTRPC } from '@/lib/trpc';
 
 export interface MusicDeviceHandlers {
   play: () => void;

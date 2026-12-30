@@ -1,6 +1,4 @@
-import type { ToolCallStatus } from '@/components/hairline/tool-call';
-
-export function acpToolStatus(status: unknown): ToolCallStatus {
+export function acpToolStatus(status: unknown): AgentToolCallStatus {
   switch (status) {
     case 'completed':
       return 'done';

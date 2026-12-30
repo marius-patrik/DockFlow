@@ -3,17 +3,11 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
+import type { EnergyArc } from '@dockflow/plugin-music/functions/music-automix';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play, Save, Shuffle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/numeric-input';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import type { EnergyArc } from '@/lib/music-automix';
-import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 12: automix view — generates a harmonic DJ set from the

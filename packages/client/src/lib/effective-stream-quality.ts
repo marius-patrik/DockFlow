@@ -1,9 +1,3 @@
-import { isMeteredConnection } from './is-metered-connection';
-import type { MusicQuality, MusicSettings, NetworkState } from '@dockflow/plugin-music/functions/music-settings';
-
-export function effectiveStreamQuality(
-  settings: MusicSettings,
-  network: NetworkState | null | undefined,
-): MusicQuality {
-  return isMeteredConnection(network) ? settings.meteredStreamQuality : settings.streamQuality;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/effective-stream-quality.
+ * Import from '@dockflow/lib/effective-stream-quality' in new code. */
+export * from '@dockflow/lib/effective-stream-quality';

@@ -1,7 +1,6 @@
-import { Node } from '@tiptap/react';
-import { normalizeCitationOptions } from '@/lib/document/citation-edit';
 import type { TiptapNode } from '@dockflow/lib/document-types';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { normalizeCitationOptions } from '@dockflow/plugin-document/functions/citation-edit';
 import {
   CITATION_STYLES,
   type CitationStyle,
@@ -11,6 +10,7 @@ import {
   normalizeSource,
   normalizeTocOptions,
 } from '@dockflow/plugin-document/functions/references';
+import { Node } from '@tiptap/react';
 
 /**
  * Reference nodes (Word parity §7): TOC, footnote/endnote reference,

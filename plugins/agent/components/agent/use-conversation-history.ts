@@ -1,6 +1,6 @@
+import { useTRPC } from '@dockflow/lib/trpc';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { useTRPC } from '@/lib/trpc';
 import type { StoredMessage } from './api';
 import { mirrorMessages } from './mirror-messages';
 import { mirroredMessages } from './mirrored-messages';

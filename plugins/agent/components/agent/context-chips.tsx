@@ -1,7 +1,7 @@
+import { X } from '@dockflow/lib/components/AnimatedIcon';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { renderContextItems, useContextBus } from '@dockflow/lib/context-bus';
 import { useEffect, useState } from 'react';
-import { X } from '@/components/AnimatedIcon';
-import { Button } from '@/components/ui/button';
-import { renderContextItems, useContextBus } from '@/lib/context-bus';
 
 /** Context-bus chips: label, kind, remove, expand exact rendered preview. */
 export function ContextChips() {

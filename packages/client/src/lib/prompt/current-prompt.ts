@@ -1,6 +1,2 @@
-import { type PromptRequest } from './prompt-store';
-import { queue } from '@dockflow/server/video-convert/part-01';
-
-export function currentPrompt(): PromptRequest | null {
-  return queue[0] ?? null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/prompt/prompt-store. */
+export { currentPrompt } from '@dockflow/lib/prompt/prompt-store';

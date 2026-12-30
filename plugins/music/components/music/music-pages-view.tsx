@@ -1,8 +1,4 @@
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
-import { useQuery } from '@tanstack/react-query';
-import { Folder, Play } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
 import {
   alphabetJumpIndex,
   applyFilterChips,
@@ -12,11 +8,12 @@ import {
   type FolderNode,
   parseGridDensity,
   parseVisibleColumns,
-} from '@/lib/music-browsing-depth';
-import { requestMusicPlayback } from '@/lib/music-shell';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { useTRPC } from '@/lib/trpc';
+} from '@dockflow/plugin-music/functions/music-browsing-depth';
+import { requestMusicPlayback } from '@dockflow/plugin-music/functions/music-shell';
+import { useQuery } from '@tanstack/react-query';
+import { Folder, Play } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type PageRef =
   | { kind: 'artist'; name: string }

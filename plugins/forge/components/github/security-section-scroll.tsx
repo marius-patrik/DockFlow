@@ -1,4 +1,4 @@
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 
 export function SecuritySectionScroll({ children }: { children: React.ReactNode }) {
   return (

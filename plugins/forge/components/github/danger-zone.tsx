@@ -1,21 +1,23 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import { Button } from '@/components/ui/button';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { useTRPC } from '@/lib/trpc';
+} from '@dockflow/lib/components/ui/dialog';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { useTRPC } from '@dockflow/lib/trpc';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { githubErrorToast } from './github-error-toast';
 import { splitRepo } from './split-repo';
 import { useInvalidateGitHub } from './use-invalidate-git-hub';

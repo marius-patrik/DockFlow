@@ -1,6 +1,6 @@
+import { passwordStrength } from '@dockflow/plugin-keychain/functions/keychain-crypto';
 import { cn } from 'cn';
 import { useTranslation } from 'react-i18next';
-import { passwordStrength } from '@/lib/keychain-crypto';
 import { STRENGTH_COLORS } from './fields';
 
 /** zxcvbn strength meter (score 0–4) with warning/suggestions. */

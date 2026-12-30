@@ -1,5 +1,3 @@
-import { PDF_HIGHLIGHT_COLORS } from '@dockflow/plugin-document/functions/pdf';
-
-export function highlightColorCss(color: string): string {
-  return PDF_HIGHLIGHT_COLORS[color] ?? PDF_HIGHLIGHT_COLORS.yellow ?? '';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/highlight-color-css.
+ * Import from '@dockflow/lib/highlight-color-css' in new code. */
+export * from '@dockflow/lib/highlight-color-css';

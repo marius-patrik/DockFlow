@@ -1,12 +1,14 @@
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
 import { allGraphicStyles } from '../../../functions/illustrator/all-graphic-styles';
 import { GRAPHIC_STYLE_LIBRARIES } from '../../../functions/illustrator/appearance-stack';
 import { applyGraphicStyleToNodes } from '../../../functions/illustrator/apply-graphic-style-to-nodes';

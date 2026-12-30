@@ -1,7 +1,7 @@
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { GitFork, Star } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import type { DiscoveryRepo, Navigate } from './explore';
 
 export function DiscoveryRepoRows({

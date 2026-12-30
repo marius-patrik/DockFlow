@@ -5,6 +5,7 @@ import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-erro
 import { isUnauthorized, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Progress } from '@dockflow/lib/components/ui/progress';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { listActiveBindings, useKeybindingsVersion } from '@dockflow/lib/keybindings';
 import { useOmnibarContribution } from '@dockflow/lib/omnibar';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
@@ -12,6 +13,39 @@ import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/a
 import { confirmDestructiveEnabled, useSetting } from '@dockflow/lib/settings';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
+import { BrowserBookmarksBar } from '@dockflow/plugin-browser/components/browser/BrowserBookmarksBar';
+import { BrowserClearDataDialog } from '@dockflow/plugin-browser/components/browser/BrowserClearDataDialog';
+import { BrowserClearHistoryDialog } from '@dockflow/plugin-browser/components/browser/BrowserClearHistoryDialog';
+import {
+  BrowserDownloadShelf,
+  type ShelfDownload,
+} from '@dockflow/plugin-browser/components/browser/BrowserDownloadShelf';
+import { BrowserFindBar } from '@dockflow/plugin-browser/components/browser/BrowserFindBar';
+import { BrowserFrameContent } from '@dockflow/plugin-browser/components/browser/BrowserFrameContent';
+import {
+  BrowserSidebar,
+  type BrowserSidebarTab,
+} from '@dockflow/plugin-browser/components/browser/BrowserSidebar';
+import { BrowserSitePermissionsDialog } from '@dockflow/plugin-browser/components/browser/BrowserSitePermissionsDialog';
+import { BrowserTabGroupsBar } from '@dockflow/plugin-browser/components/browser/BrowserTabGroupsBar';
+import type { BrowserPanelProps } from '@dockflow/plugin-browser/components/browser/browser-panel-props';
+import { buildBrowserToolbarContributions } from '@dockflow/plugin-browser/components/browser/build-browser-toolbar-contributions';
+import { BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
+import { settingBool } from '@dockflow/plugin-browser/components/browser/setting-bool';
+import { settingString } from '@dockflow/plugin-browser/components/browser/setting-string';
+import { useBrowserAddress } from '@dockflow/plugin-browser/components/browser/use-browser-address';
+import { useBrowserKeybindings } from '@dockflow/plugin-browser/components/browser/use-browser-keybindings';
+import { useBrowserPageEvents } from '@dockflow/plugin-browser/components/browser/use-browser-page-events';
+import {
+  displayUrl,
+  faviconUrlFor,
+  isPdfUrl,
+  normalizeOmniboxInput,
+  unproxiedUrl,
+} from '@dockflow/plugin-browser/functions/browser-url';
+import { parseSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/parse-site-zoom';
+import { recordSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/record-site-zoom';
+import { resolveSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/resolve-site-zoom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,79 +89,6 @@ import { groupBrowserTabs } from '../functions/browser-tab-groups/group-browser-
 import { parseBrowserTabGroups } from '../functions/browser-tab-groups/parse-browser-tab-groups';
 import { removeBrowserTabGroup } from '../functions/browser-tab-groups/remove-browser-tab-group';
 import { upsertBrowserTabGroup } from '../functions/browser-tab-groups/upsert-browser-tab-group';
-import {
-  displayUrl,
-  faviconUrlFor,
-  isPdfUrl,
-  normalizeOmniboxInput,
-  unproxiedUrl,
-} from '@dockflow/plugin-browser/functions/browser-url';
-import { parseSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/parse-site-zoom';
-import { recordSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/record-site-zoom';
-import { resolveSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/resolve-site-zoom';
-import { isDocumentPath } from '@dockflow/plugin-document/functions/document';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { BrowserBookmarksBar } from '@/components/browser/BrowserBookmarksBar';
-import { BrowserClearDataDialog } from '@/components/browser/BrowserClearDataDialog';
-import { BrowserClearHistoryDialog } from '@/components/browser/BrowserClearHistoryDialog';
-import {
-  BrowserDownloadShelf,
-  type ShelfDownload,
-} from '@/components/browser/BrowserDownloadShelf';
-import { BrowserFindBar } from '@/components/browser/BrowserFindBar';
-import { BrowserFrameContent } from '@/components/browser/BrowserFrameContent';
-import { BrowserSidebar, type BrowserSidebarTab } from '@/components/browser/BrowserSidebar';
-import { BrowserSitePermissionsDialog } from '@/components/browser/BrowserSitePermissionsDialog';
-import { BrowserTabGroupsBar } from '@/components/browser/BrowserTabGroupsBar';
-import type { BrowserPanelProps } from '@/components/browser/browser-panel-props';
-import { buildBrowserToolbarContributions } from '@/components/browser/build-browser-toolbar-contributions';
-import { BrowserIcons } from '@/components/browser/icons';
-import { settingBool } from '@/components/browser/setting-bool';
-import { settingString } from '@/components/browser/setting-string';
-import { useBrowserAddress } from '@/components/browser/use-browser-address';
-import { useBrowserKeybindings } from '@/components/browser/use-browser-keybindings';
-import { useBrowserPageEvents } from '@/components/browser/use-browser-page-events';
-import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
-import { Progress } from '@/components/ui/progress';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { isDocumentPath } from '@/lib/document';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
-import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
-import { useOmnibarContribution } from '@/lib/omnibar';
-import { promptText } from '@/lib/prompt/prompt-text';
-import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
-import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPCClient } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
-import { parseSiteZoom } from '../functions/browser-zoom/parse-site-zoom';
-import { recordSiteZoom } from '../functions/browser-zoom/record-site-zoom';
-import { resolveSiteZoom } from '../functions/browser-zoom/resolve-site-zoom';
-import { BrowserBookmarksBar } from './browser/BrowserBookmarksBar';
-import { BrowserClearDataDialog } from './browser/BrowserClearDataDialog';
-import { BrowserClearHistoryDialog } from './browser/BrowserClearHistoryDialog';
-import { BrowserDownloadShelf, type ShelfDownload } from './browser/BrowserDownloadShelf';
-import { BrowserFindBar } from './browser/BrowserFindBar';
-import { BrowserFrameContent } from './browser/BrowserFrameContent';
-import { BrowserSidebar, type BrowserSidebarTab } from './browser/BrowserSidebar';
-import { BrowserSitePermissionsDialog } from './browser/BrowserSitePermissionsDialog';
-import { BrowserTabGroupsBar } from './browser/BrowserTabGroupsBar';
-import type { BrowserPanelProps } from './browser/browser-panel-props';
-import { buildBrowserToolbarContributions } from './browser/build-browser-toolbar-contributions';
-import { BrowserIcons } from './browser/icons';
-import { settingBool } from './browser/setting-bool';
-import { settingString } from './browser/setting-string';
-import { useBrowserAddress } from './browser/use-browser-address';
-import { useBrowserKeybindings } from './browser/use-browser-keybindings';
-import { useBrowserPageEvents } from './browser/use-browser-page-events';
 import { getBrowserHost } from './browser-host/get-browser-host';
 
 /**

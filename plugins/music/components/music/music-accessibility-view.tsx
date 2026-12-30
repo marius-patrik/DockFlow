@@ -1,18 +1,16 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
-import { Mic, MicOff } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { isColourblindPalette } from '@/lib/is-colourblind-palette';
+import { isColourblindPalette } from '@dockflow/lib/is-colourblind-palette';
+import { parseVoiceCommand } from '@dockflow/lib/parse-voice-command';
 import {
   COLOURBLIND_PALETTES,
   type MusicAccessibilityPrefs,
   type MusicPaletteId,
   type MusicVoiceCommand,
-} from '@/lib/music-accessibility';
-import { parseVoiceCommand } from '@/lib/parse-voice-command';
+} from '@dockflow/plugin-music/functions/music-accessibility';
+import { Mic, MicOff } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Music slice 24: Accessibility section — prefs (announcements,

@@ -9,13 +9,6 @@ import { validateRequiredText } from '@dockflow/lib/form-errors/validate-require
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import { Button } from '@/components/ui/button';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
@@ -50,7 +43,6 @@ const mb = (bytes: number) =>
 export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
-  const trpc = getImageHost().useImageApi();
   const state = useQuery(trpc.image.workspaceState.queryOptions());
   const perf = useQuery(trpc.image.performanceReadout.queryOptions({ id: doc.id }));
   const home = useQuery(trpc.image.homeScreen.queryOptions({}));

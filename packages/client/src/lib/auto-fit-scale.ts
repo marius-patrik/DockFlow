@@ -1,10 +1,3 @@
-import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-import { estimateTextHeightIn } from './estimate-text-height-in';
-
-/** Font scale factor for AutoFit shrink (1 when it already fits). */
-export function autoFitScale(shape: SlideShape): number {
-  if (shape.autoFit !== 'shrink') return 1;
-  const needed = estimateTextHeightIn(shape);
-  if (needed <= shape.h || needed <= 0) return 1;
-  return Math.max(0.3, shape.h / needed);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/auto-fit-scale.
+ * Import from '@dockflow/lib/auto-fit-scale' in new code. */
+export * from '@dockflow/lib/auto-fit-scale';

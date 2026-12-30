@@ -1,6 +1,3 @@
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { normalizeHeaderFooter } from '@/lib/document/header-footer';
-import { CONTRACT_PAPER_CM, normalizeColumns, normalizeLineNumbers } from '@/lib/document/layout';
 import type {
   HeaderFooterConfig,
   PageSetup,
@@ -10,8 +7,12 @@ import type {
   TiptapNode,
 } from '@dockflow/lib/document-types';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { normalizeHeaderFooter } from './header-footer';
-import { CONTRACT_PAPER_CM, normalizeColumns, normalizeLineNumbers } from './layout';
+import {
+  CONTRACT_PAPER_CM,
+  normalizeColumns,
+  normalizeLineNumbers,
+} from '@dockflow/plugin-document/functions/document/layout';
+import { normalizeHeaderFooter } from '@dockflow/plugin-document/functions/header-footer';
 
 /**
  * Sections, Headers & Footers engine (.agents/requirements/document-sections.md,

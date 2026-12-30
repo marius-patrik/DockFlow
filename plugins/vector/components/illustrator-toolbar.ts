@@ -1,4 +1,4 @@
-import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { expandAppearance } from '../functions/illustrator/evaluate';
 import { makeClippingMask } from '../functions/illustrator/make-clipping-mask';
 import { makeOpacityMask } from '../functions/illustrator/make-opacity-mask';

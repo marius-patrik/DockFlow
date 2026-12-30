@@ -1,4 +1,4 @@
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { blankDiagram } from './blank-diagram';
 import type { DiagramItem } from './diagram-item';
 import { LOCAL_KEY } from './diagram-storage';

@@ -1,5 +1,5 @@
-import type { ShapeKind } from '@/lib/diagram-model';
-import { DIAGRAM_PALETTE_GLYPH_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
+import { DIAGRAM_PALETTE_GLYPH_STROKE_WIDTH } from '@dockflow/lib/svg-preview-stroke-widths';
+import type { ShapeKind } from '@dockflow/plugin-diagram/functions/diagram-model';
 import { ShapeSvg } from './ShapeSvg';
 
 export function PaletteGlyph({ shape }: { shape: ShapeKind }) {

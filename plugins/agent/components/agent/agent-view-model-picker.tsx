@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Input } from '@/components/ui/input';
+import { Input } from '@dockflow/lib/components/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@dockflow/lib/components/ui/select';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { GatewayModels } from './agent-view';
 
 export function ModelPicker({

@@ -1,17 +1,13 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { parseFollowedArtists } from '@dockflow/lib/parse-followed-artists';
+import { toggleFollowedArtist } from '@dockflow/lib/toggle-followed-artist';
+import type { FollowedArtist } from '@dockflow/plugin-music/functions/music-enrichment';
 import { useQuery } from '@tanstack/react-query';
 import { Bell, BookOpen, Check, Play, Search, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import type { FollowedArtist } from '@/lib/music-enrichment';
-import { parseFollowedArtists } from '@/lib/parse-followed-artists';
-import { toggleFollowedArtist } from '@/lib/toggle-followed-artist';
-import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 16: Enrichment view — artist pages (bio/image from

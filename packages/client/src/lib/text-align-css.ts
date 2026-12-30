@@ -1,8 +1,3 @@
-import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function textAlignCss(shape: SlideShape): Record<string, string | undefined> {
-  return {
-    textAlign: shape.align === 'distributed' ? 'justify' : shape.align,
-    textAlignLast: shape.align === 'distributed' ? 'justify' : undefined,
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/text-align-css.
+ * Import from '@dockflow/lib/text-align-css' in new code. */
+export * from '@dockflow/lib/text-align-css';

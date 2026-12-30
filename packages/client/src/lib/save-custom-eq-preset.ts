@@ -1,14 +1,3 @@
-import { clampEqGains } from '@/lib/clamp-eq-gains';
-import { EQ_PRESETS } from '@dockflow/plugin-music/functions/music-playback';
-import type { CustomEqPreset } from '@dockflow/plugin-music/functions/music-settings';
-
-export function saveCustomEqPreset(
-  presets: readonly CustomEqPreset[],
-  name: string,
-  gains: readonly number[],
-): CustomEqPreset[] {
-  const trimmed = name.trim().slice(0, 60);
-  if (!trimmed || trimmed.toLowerCase() in EQ_PRESETS) return [...presets];
-  const rest = presets.filter((p) => p.name.toLowerCase() !== trimmed.toLowerCase());
-  return [...rest, { name: trimmed, gains: clampEqGains(gains) }].slice(-32);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/save-custom-eq-preset.
+ * Import from '@dockflow/lib/save-custom-eq-preset' in new code. */
+export * from '@dockflow/lib/save-custom-eq-preset';

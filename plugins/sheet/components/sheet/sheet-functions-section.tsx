@@ -1,12 +1,13 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { parseA1Range } from '@dockflow/lib/parse-a1-range';
+import {
+  SHEET_FUNCTION_CATEGORIES,
+  searchSheetFunctions,
+} from '@dockflow/plugin-sheet/functions/sheet-function-catalogue';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { parseA1Range } from '@/lib/parse-a1-range';
-import { SHEET_FUNCTION_CATEGORIES, searchSheetFunctions } from '@/lib/sheet-function-catalogue';
-import type { SheetWorkbook } from '@/lib/sheet-model';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';

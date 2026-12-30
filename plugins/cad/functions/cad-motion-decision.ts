@@ -1,4 +1,4 @@
-import { reducedMotionDecision } from '@/lib/reduced-motion-decision';
+import { reducedMotionDecision } from '@dockflow/lib/reduced-motion-decision';
 import type { CadAccessibilityState } from './cad-types';
 
 /**

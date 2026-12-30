@@ -1,12 +1,12 @@
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@dockflow/lib/components/ui/dialog';
+import { useTranslation } from 'react-i18next';
 
 export function ConfirmDialog({
   title,

@@ -42,7 +42,6 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
     recognised: boolean;
   } | null>(null);
   const [rememberProfile, setRememberProfile] = useState(false);
-  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [linked, setLinked] = useState(false);

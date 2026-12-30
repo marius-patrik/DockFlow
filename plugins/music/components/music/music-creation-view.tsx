@@ -3,17 +3,15 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
+import { formatExportDuration } from '@dockflow/lib/format-export-duration';
+import {
+  MUSIC_EXPORT_FORMATS,
+  type MusicExportFormat,
+} from '@dockflow/plugin-music/functions/music-creation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Disc3, Download, Scissors } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/numeric-input';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { formatExportDuration } from '@/lib/format-export-duration';
-import { MUSIC_EXPORT_FORMATS, type MusicExportFormat } from '@/lib/music-creation';
-import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 13: creation tools view — trim/convert, ringtone and

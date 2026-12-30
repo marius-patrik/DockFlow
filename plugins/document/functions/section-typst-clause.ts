@@ -1,5 +1,5 @@
-import { CONTRACT_PAPER_CM } from '@/lib/document/layout';
-import { normalizeColumns } from '@/lib/document/normalize-columns';
+import { CONTRACT_PAPER_CM } from '@dockflow/plugin-document/functions/layout';
+import { normalizeColumns } from '@dockflow/plugin-document/functions/normalize-columns';
 import type { DocumentSection } from './sections';
 
 /** Typst clause that opens a section (setup + start break). */

@@ -20,9 +20,6 @@ import {
   sendBrowserCommand,
   syncBrowserKeybindings,
 } from '../../functions/browser-bridge';
-import { openBrowserTab } from '../../functions/browser-engine';
-import type { SitePermissions } from '../../functions/browser-permissions/site-permission-keys';
-import { faviconUrlFor, hostnameOf } from '../../functions/browser-url';
 import type { BrowserApi } from '../browser-host/browser-host-types';
 import type { BrowserPanelProps } from './browser-panel-props';
 

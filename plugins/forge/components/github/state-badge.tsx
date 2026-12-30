@@ -1,6 +1,6 @@
+import { Badge } from '@dockflow/lib/components/ui/badge';
 import { cn } from 'cn';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
 
 export function StateBadge({ state, draft }: { state: string; draft?: boolean }) {
   const { t } = useTranslation();

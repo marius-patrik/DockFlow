@@ -1,22 +1,19 @@
+import { addConditionalFormat } from '@dockflow/lib/add-conditional-format';
+import { addDataValidation } from '@dockflow/lib/add-data-validation';
+import { clearConditionalFormats } from '@dockflow/lib/clear-conditional-formats';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { createNamesFromTopRow } from '@dockflow/lib/create-names-from-top-row';
+import { formatA1Range } from '@dockflow/lib/format-a1-range';
+import { parseA1Range } from '@dockflow/lib/parse-a1-range';
+import { removeConditionalFormat } from '@dockflow/lib/remove-conditional-format';
+import { removeDataValidation } from '@dockflow/lib/remove-data-validation';
+import { removeDefinedName } from '@dockflow/lib/remove-defined-name';
+import { upsertDefinedName } from '@dockflow/lib/upsert-defined-name';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { addConditionalFormat } from '@/lib/add-conditional-format';
-import { addDataValidation } from '@/lib/add-data-validation';
-import { clearConditionalFormats } from '@/lib/clear-conditional-formats';
-import { createNamesFromTopRow } from '@/lib/create-names-from-top-row';
-import { formatA1Range } from '@/lib/format-a1-range';
-import { parseA1Range } from '@/lib/parse-a1-range';
-import { removeConditionalFormat } from '@/lib/remove-conditional-format';
-import { removeDataValidation } from '@/lib/remove-data-validation';
-import { removeDefinedName } from '@/lib/remove-defined-name';
-import type { SheetWorkbook } from '@/lib/sheet-model';
-import { upsertDefinedName } from '@/lib/upsert-defined-name';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const btnCls =

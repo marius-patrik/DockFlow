@@ -1,8 +1,4 @@
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, ExternalLink, Globe, Play } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
 import {
   downloadEligibility,
   linkOutSearchUrl,
@@ -10,8 +6,11 @@ import {
   REMOTE_SOURCES,
   type RemoteSourceId,
   type RemoteTrack,
-} from '@/lib/music-remote-sources';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+} from '@dockflow/plugin-music/functions/music-remote-sources';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Download, ExternalLink, Globe, Play } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export interface PlayableRemoteTrack {
   title: string;

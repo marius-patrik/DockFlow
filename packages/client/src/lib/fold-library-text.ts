@@ -1,5 +1,3 @@
-/** Lowercase + strip diacritics so "yzomandias" matches "Yzomandias" and
- *  Czech/Slovak titles match without accents. */
-export function foldLibraryText(value: string): string {
-  return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-music/functions/fold-library-text.
+ * Import from '@dockflow/plugin-music/functions/fold-library-text' in new code. */
+export * from '@dockflow/plugin-music/functions/fold-library-text';

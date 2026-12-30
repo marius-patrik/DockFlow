@@ -1,4 +1,4 @@
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import type { DiagramItem } from './diagram-item';
 import { LOCAL_KEY } from './diagram-storage';
 

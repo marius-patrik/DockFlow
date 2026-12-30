@@ -2,6 +2,7 @@ import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { TeachEmptyState } from '@dockflow/lib/components/panel-states/TeachEmptyState';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import type { ImagePanelState } from '@dockflow/plugin-image/components/use-image-panel';
 import { clampCanvasZoom } from '@dockflow/plugin-image/functions/image-canvas';
 import {
   imageCanvasCursor,
@@ -30,22 +31,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { clampCanvasZoom } from '../functions/image-canvas';
-import {
-  imageCanvasCursor,
-  imageClampPan,
-  imageShowTooltips,
-  imageWheelZooms,
-  imageZoomFactor,
-  resolveImageCanvasColour,
-} from '../functions/image-workspace';
-import { ColorPicker } from '@/components/ColorPicker';
-import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import type { ImagePanelState } from '@/panels/use-image-panel';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
-import type { ImagePanelState } from './use-image-panel';
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
   const { t } = useTranslation();
   const [showNavigator, setShowNavigator] = useState(false);

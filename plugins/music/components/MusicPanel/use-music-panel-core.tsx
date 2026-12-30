@@ -2,7 +2,19 @@ import { getMusicHost } from '../music-host/get-music-host';
 
 /** Music panel core state, queries and audio graph (split from ../MusicPanel.tsx). */
 
+import { effectiveStreamQuality } from '@dockflow/lib/effective-stream-quality';
+import { lyricsSourcePlan } from '@dockflow/lib/lyrics-source-plan';
+import { parseLibraryRoots } from '@dockflow/lib/parse-library-roots';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { scanDue } from '@dockflow/lib/scan-due';
+import { getSettingsValues } from '@dockflow/lib/settings';
+import type {
+  MusicFocusTarget,
+  MusicPlaybackRequest,
+} from '@dockflow/plugin-music/functions/music-shell';
+import type { MusicStatsPeriod } from '@dockflow/plugin-music/functions/music-stats';
+import { musicStreamUrl } from '@dockflow/plugin-music/functions/music-stream-url';
+import { resolveMusicSettings } from '@dockflow/plugin-music/functions/resolve-music-settings';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,17 +34,6 @@ import {
 } from '../../functions/music-playback';
 import { dspSpec, resolvePlaybackGain } from '../../functions/music-playback-engine';
 import { emptyQueue, type MusicQueueItem, type MusicQueueState } from '../../functions/music-queue';
-import {
-  effectiveStreamQuality,
-  lyricsSourcePlan,
-  musicStreamUrl,
-  resolveMusicSettings,
-} from '@/lib/music-settings';
-import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
-import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
-import type { MusicStatsPeriod } from '@/lib/music-stats';
-import { getSettingsValues } from '@/lib/settings';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import type { Playable } from './shared';
 
 export function useMusicPanelCore() {

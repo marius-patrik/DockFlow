@@ -1,5 +1,3 @@
-import type { MusicFocusTarget } from './music-shell';
-
-export function musicTargetPayload(target: MusicFocusTarget): Record<string, string> {
-  return { id: target.id, label: target.label, 'track-ids': target.trackIds.join(',') };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-music/functions/music-target-payload.
+ * Import from '@dockflow/plugin-music/functions/music-target-payload' in new code. */
+export * from '@dockflow/plugin-music/functions/music-target-payload';

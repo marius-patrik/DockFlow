@@ -1,19 +1,21 @@
+import { PanelError } from '@dockflow/lib/components/PanelStates';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import {
+  codespaceCanStart,
+  codespaceCanStop,
+  machineLabel,
+  parseOwnerRepo,
+  validateCodespaceSecretName,
+} from '@dockflow/lib/github-codespaces-copilot';
+import { useTRPC } from '@dockflow/lib/trpc';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Cloud, ExternalLink, Play, Plus, Square, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PanelError } from '@/components/panel-error';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { codespaceCanStart } from '@/lib/codespace-can-start';
-import { codespaceCanStop } from '@/lib/codespace-can-stop';
-import { machineLabel } from '@/lib/machine-label';
-import { parseOwnerRepo } from '@/lib/parse-owner-repo';
-import { useTRPC } from '@/lib/trpc';
-import { validateCodespaceSecretName } from '@/lib/validate-codespace-secret-name';
 import { codespaceSecretErrorLabel } from './codespace-secret-error-label';
 import { codespaceStateLabel } from './codespace-state-label';
 import { githubErrorToast } from './github-error-toast';

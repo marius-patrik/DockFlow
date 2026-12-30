@@ -1,4 +1,4 @@
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { type AgentMirror, EMPTY_MIRROR, MIRROR_KEY } from './api';
 
 export function loadMirror(): AgentMirror {

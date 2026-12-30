@@ -1,4 +1,4 @@
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import type { RemoteSessionState } from './connect-remote-server';
 import { setState } from './connect-remote-server-set-state';
 import { remoteSessionState } from './remote-session-state';

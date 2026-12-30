@@ -1,7 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { cn } from 'cn';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import {
   Check,
   ChevronDown,
@@ -10,19 +8,14 @@ import {
   Play,
   RefreshCw,
   X,
-} from '@/components/AnimatedIcon';
-import { NumericInput } from '@/components/numeric-input';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
-import { openPanel } from '@/lib/layout';
-import { omitUndefined } from '@/lib/omit-undefined';
-import { requestLineReveal } from '@/lib/request-line-reveal';
-import { useTRPC } from '@/lib/trpc';
+} from '@dockflow/lib/components/AnimatedIcon';
+import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { requestLineReveal } from '@dockflow/lib/request-line-reveal';
 import {
   buildTestCommand,
   buildTestOutputLines,
@@ -46,15 +39,6 @@ import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  Play,
-  RefreshCw,
-  X,
-} from '@/components/AnimatedIcon';
 import { getCodeHost } from '../code-host/get-code-host';
 
 const PREFS_KEY = 'dockflow-vscode-testing-prefs-v1';

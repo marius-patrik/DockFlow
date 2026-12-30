@@ -1,9 +1,8 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { commonMusicMetadata } from '@dockflow/plugin-music/functions/common-music-metadata';
 import { Star, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { commonMusicMetadata } from '@/lib/common-music-metadata';
 import {
   MUSIC_METADATA_FIELDS,
   type MusicMetadataField,

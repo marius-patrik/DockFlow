@@ -3,10 +3,6 @@ import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { NumericInput } from '@/components/numeric-input';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 const hexToRgb = (hex: string) => {
@@ -32,7 +28,6 @@ export function TypeShapeSection({
   onDone: () => void;
 }) {
   const trpc = getImageHost().useTrpc();
-  const trpc = getImageHost().useImageApi();
   const onSuccess = { onSuccess: onDone };
   const addText = useMutation(trpc.image.addTextLayer.mutationOptions(onSuccess));
   const updateText = useMutation(trpc.image.updateText.mutationOptions(onSuccess));

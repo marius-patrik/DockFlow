@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next';
 import type {
   CardPayload,
   DecryptedItem,
@@ -9,7 +8,8 @@ import type {
   OtpPayload,
   OtpSecretConfig,
   PasskeyPayload,
-} from '@/lib/keychain-types';
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import { useTranslation } from 'react-i18next';
 import { OtpCodeView } from './otp-code-view';
 import { SecretField } from './secret-field';
 

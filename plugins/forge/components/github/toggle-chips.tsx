@@ -1,5 +1,5 @@
+import { Button } from '@dockflow/lib/components/ui/button';
 import { cn } from 'cn';
-import { Button } from '@/components/ui/button';
 
 /** Segmented toggle used for list filters (own/starred, alert kinds, …). */
 export function ToggleChips<T extends string>({

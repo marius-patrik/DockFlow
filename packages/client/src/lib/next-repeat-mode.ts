@@ -1,3 +1,3 @@
-export function nextRepeatMode(mode: 'off' | 'all' | 'one'): 'off' | 'all' | 'one' {
-  return mode === 'off' ? 'all' : mode === 'all' ? 'one' : 'off';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/next-repeat-mode.
+ * Import from '@dockflow/lib/next-repeat-mode' in new code. */
+export * from '@dockflow/lib/next-repeat-mode';

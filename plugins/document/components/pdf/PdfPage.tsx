@@ -1,13 +1,12 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { highlightColorCss } from '@dockflow/lib/highlight-color-css';
+import { rotateRect } from '@dockflow/lib/rotate-rect';
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/hover-animated-icon';
+import type { PdfAnnotation, PdfRect } from '@dockflow/plugin-document/functions/pdf';
+import { type PDFDocumentProxy, TextLayer } from '@dockflow/plugin-document/functions/pdf-engine';
 import { MessageSquareIcon } from 'lucide-animated';
 import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
-import { Button } from '@/components/ui/button';
-import { highlightColorCss } from '@/lib/highlight-color-css';
-import type { PdfAnnotation, PdfRect } from '@/lib/pdf';
-import { type PDFDocumentProxy, TextLayer } from '@/lib/pdf-engine';
-import { rotateRect } from '@/lib/rotate-rect';
 
 export interface PageSearchHighlight {
   rect: PdfRect;

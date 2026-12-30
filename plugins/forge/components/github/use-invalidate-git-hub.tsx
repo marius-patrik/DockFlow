@@ -1,6 +1,6 @@
+import { useTRPC } from '@dockflow/lib/trpc';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { useTRPC } from '@/lib/trpc';
 
 /** Refetch every GitHub query after a mutation (one cache namespace). */
 export function useInvalidateGitHub(): () => void {

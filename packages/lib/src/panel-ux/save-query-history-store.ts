@@ -1,4 +1,4 @@
-import { accountMirrorKey } from '@/lib/account-mirror-key';
+import { accountMirrorKey } from '../account-epoch';
 import { type QueryHistoryStorage, STORAGE_KEY } from './query-history-storage';
 import { defaultStorage } from './query-history-storage-default-storage';
 import type { QueryHistoryStore } from './query-history-types';

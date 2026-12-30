@@ -1,11 +1,10 @@
-import { Plus, Sparkles, X } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import { Button } from '@/components/ui/button';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import {
   SMART_FIELDS,
   SMART_OPERATORS,
@@ -13,7 +12,10 @@ import {
   type SmartOperator,
   type SmartPlaylistRules,
   type SmartRule,
-} from '@/lib/music-smart-playlist';
+} from '@dockflow/plugin-music/functions/music-smart-playlist';
+import { Plus, Sparkles, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BOOL_FIELDS, type SmartPlaylistBuilderProps, TEXT_FIELDS } from './music-smart-playlist';
 
 function defaultRule(): SmartRule {

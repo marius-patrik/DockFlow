@@ -1,4 +1,4 @@
-import { SignInRequired } from '@/components/sign-in-required';
+import { SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { MusicPanelContent } from './MusicPanel/music-panel-content';
 import { MusicPanelSidebar } from './MusicPanel/music-panel-sidebar';
 import { MusicPanelViews } from './MusicPanel/music-panel-views';

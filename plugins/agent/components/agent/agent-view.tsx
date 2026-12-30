@@ -19,23 +19,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { useContextBus } from '@/lib/context-bus';
-import { openPanel } from '@/lib/layout/panels';
-import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
-import { quoteMessage } from '@/lib/panel-ux/quote-message';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { uuidv7 } from '@/lib/uuidv7';
-import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/components/ui/select';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
 import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
 import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { uuidv7 } from '@dockflow/lib/uuidv7';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import { CircleAlert } from 'lucide-react';

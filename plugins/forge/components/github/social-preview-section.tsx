@@ -1,14 +1,16 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import type { SocialPreviewValidation } from '@dockflow/lib/github-discovery';
+import {
+  sniffSocialPreviewFormat,
+  validateSocialPreviewImage,
+} from '@dockflow/lib/github-discovery';
+import { useTRPC } from '@dockflow/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { Download, ExternalLink, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { SocialPreviewValidation } from '@/lib/github-discovery';
-import { sniffSocialPreviewFormat } from '@/lib/sniff-social-preview-format';
-import { useTRPC } from '@/lib/trpc';
-import { validateSocialPreviewImage } from '@/lib/validate-social-preview-image';
 import { splitRepo } from './split-repo';
 
 /** Social-preview image for the repo-home sidebar (PLAN row 92). */

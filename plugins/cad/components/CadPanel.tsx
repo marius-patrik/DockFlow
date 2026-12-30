@@ -11,12 +11,12 @@ import {
   formatCadLength,
   normalizeCustomisation,
 } from '@dockflow/plugin-cad/functions/customisation';
+import { fetchAllCadPages } from '@dockflow/plugin-cad/functions/fetch-all-cad-pages';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Box, ChevronDown, ChevronUp, Eye, EyeOff, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllCadPages } from '@/lib/fetch-all-cad-pages';
 import {
   cadAnnouncement,
   normalizeCadAccessibility,

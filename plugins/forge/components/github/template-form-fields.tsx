@@ -1,7 +1,7 @@
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import type { GitHubTemplate, TemplateField } from '@dockflow/lib/github-thread-discovery';
 import { useTranslation } from 'react-i18next';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import type { GitHubTemplate, TemplateField } from '@/lib/github-thread-discovery';
 import { selectClassName } from './shared';
 
 function FormField({

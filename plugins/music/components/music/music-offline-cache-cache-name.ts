@@ -1,4 +1,4 @@
-import { getActiveRemoteServerId } from '@/lib/remote-servers/get-active-remote-server-id';
+import { getActiveRemoteServerId } from '@dockflow/lib/remote-servers/active-endpoint';
 
 // surface under another. Same-origin keeps the legacy names.
 export function cacheName(): string {

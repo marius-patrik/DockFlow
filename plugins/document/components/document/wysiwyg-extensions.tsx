@@ -1,19 +1,18 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { findEditorMatches } from '@dockflow/plugin-document/components/document/DocumentFindBar';
+import { insertPageBreak } from '@dockflow/plugin-document/components/document/DocumentInsertBar';
+import type { PageSetup } from '@dockflow/plugin-document/functions/document';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, Extension, Mark } from '@tiptap/react';
 import type { ReactNode } from 'react';
-import { findEditorMatches } from '@/components/document/DocumentFindBar';
-import { insertPageBreak } from '@/components/document/DocumentInsertBar';
-import type { PageSetup } from '@/lib/document';
 import {
   characterFormatStyle,
   growFontSize,
   normalizeCharacterFormat,
 } from '../../functions/character-format';
-import type { PageSetup } from '../../functions/document';
 import { DEFAULT_FIND_OPTIONS } from '../../functions/find-replace';
 import { listFormatStyle, normalizeListFormat } from '../../functions/list-format';
 import {
@@ -27,8 +26,6 @@ import {
   normalizeStyleId,
   paragraphStyleCss,
 } from '../../functions/styles';
-import { findEditorMatches } from './DocumentFindBar';
-import { insertPageBreak } from './DocumentInsertBar';
 
 export const PAPER_WIDTH_CM: Record<PageSetup['paper'], number> = {
   a4: 21,

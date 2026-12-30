@@ -3,6 +3,15 @@ import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mir
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import {
+  distributeColumnWidths,
+  evaluateTableFormula,
+  normalizeTableProperties,
+  resolveTableStyle,
+  sortTable,
+  type TableProperties,
+  tableStyleGallery,
+} from '@dockflow/plugin-document/functions/tables';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useState } from 'react';
@@ -19,24 +28,6 @@ import {
   tableBlockToText,
   textToTableRows,
 } from '../../functions/insert-tables';
-import {
-  distributeColumnWidths,
-  evaluateTableFormula,
-  normalizeTableProperties,
-  resolveTableStyle,
-  sortTable,
-  type TableProperties,
-  tableStyleGallery,
-} from '@/lib/document/tables';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /**

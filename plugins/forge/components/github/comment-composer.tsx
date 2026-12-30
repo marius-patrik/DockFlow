@@ -1,20 +1,24 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import type { SavedReply } from '@dockflow/lib/github-issue-relations';
+import {
+  parseSavedReplies,
+  removeSavedReply,
+  upsertSavedReply,
+} from '@dockflow/lib/github-issue-relations';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { SavedReply } from '@/lib/github-issue-relations';
-import { parseSavedReplies } from '@/lib/parse-saved-replies';
-import { removeSavedReply } from '@/lib/remove-saved-reply';
-import { upsertSavedReply } from '@/lib/upsert-saved-reply';
 import { SAVED_REPLIES_KEY, selectClassName } from './shared';
 
 export function CommentComposer({

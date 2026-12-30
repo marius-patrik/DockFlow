@@ -1,6 +1,7 @@
 /** Extracted from ../PdfPanel.tsx (ratchet split): PDF search, forms and toolbar actions hook (part 2). Behavior preserved verbatim. */
 
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@dockflow/lib/clipboard';
 import { isUnauthorized, PanelError, SignInRequired } from '@dockflow/lib/components/PanelStates';
@@ -8,6 +9,16 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { useKeyCommand } from '@dockflow/lib/keybindings';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
+import type { PageSearchHighlight } from '@dockflow/plugin-document/components/pdf/PdfPage';
+import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/toolbar-animated-icon';
+import {
+  OPEN_PDF_EVENT,
+  PDF_HIGHLIGHT_COLORS,
+  type PdfAnnotation,
+  type PdfCommandAction,
+} from '@dockflow/plugin-document/functions/pdf';
+import { registerPdfCommandHandler } from '@dockflow/plugin-document/functions/register-pdf-command-handler';
+import { runPdfCommand } from '@dockflow/plugin-document/functions/run-pdf-command';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -26,28 +37,6 @@ import {
 } from 'lucide-animated';
 import { Printer, ZoomIn, ZoomOut } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
-import { ZOOM_STEPS } from '@/components/browser/zoom-steps';
-import { isUnauthorized } from '@/components/is-unauthorized';
-import { PanelError } from '@/components/panel-error';
-import type { PageSearchHighlight } from '@/components/pdf/PdfPage';
-import { toolbarAnimatedIcon } from '@/components/pdf/toolbar-animated-icon';
-import { SignInRequired } from '@/components/sign-in-required';
-import { toast } from '@/components/ui/toast';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { writeClipboardText } from '@/lib/clipboard';
-import { runDocumentCommand } from '@/lib/document';
-import {
-  OPEN_PDF_EVENT,
-  PDF_HIGHLIGHT_COLORS,
-  type PdfAnnotation,
-  type PdfCommandAction,
-} from '@/lib/pdf';
-import { registerPdfCommandHandler } from '@/lib/register-pdf-command-handler';
-import { runPdfCommand } from '@/lib/run-pdf-command';
-import { useKeyCommand } from '@/lib/use-key-command';
-import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
 
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {

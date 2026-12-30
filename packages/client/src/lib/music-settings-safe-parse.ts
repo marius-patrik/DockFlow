@@ -1,14 +1,3 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-
-export function safeParse(raw: string): unknown {
-  try {
-    return JSON.parse(raw);
-  } catch (error) {
-    ignoreCaughtError(
-      'parse music settings json',
-      error,
-      'unparseable JSON is the invalid-input outcome',
-    );
-    return null;
-  }
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/music-settings-safe-parse.
+ * Import from '@dockflow/lib/music-settings-safe-parse' in new code. */
+export * from '@dockflow/lib/music-settings-safe-parse';

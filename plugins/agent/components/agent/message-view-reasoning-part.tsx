@@ -1,4 +1,4 @@
-import { Brain, ChevronRight } from '@/components/AnimatedIcon';
+import { Brain, ChevronRight } from '@dockflow/lib/components/AnimatedIcon';
 import { Markdown } from './markdown';
 
 export function ReasoningPart({

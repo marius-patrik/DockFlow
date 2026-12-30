@@ -1,12 +1,12 @@
-import { CONTRACT_PAPER_CM } from '@/lib/document/layout';
-import { normalizeColumns } from '@/lib/document/normalize-columns';
-import { normalizeHeaderFooter } from '@/lib/document/normalize-header-footer';
 import type {
   HeaderFooterConfig,
   PageSetup,
   SectionProperties,
   SectionStartType,
-} from '@/lib/document-types';
+} from '@dockflow/lib/document-types';
+import { CONTRACT_PAPER_CM } from '@dockflow/plugin-document/functions/layout';
+import { normalizeColumns } from '@dockflow/plugin-document/functions/normalize-columns';
+import { normalizeHeaderFooter } from '@dockflow/plugin-document/functions/normalize-header-footer';
 import { normalizeSectionProperties } from './normalize-section-properties';
 import { DOCX_FORMAT, DOCX_TYPE, TWIPS_PER_CM } from './sections';
 

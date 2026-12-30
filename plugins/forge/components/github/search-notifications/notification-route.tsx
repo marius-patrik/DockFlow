@@ -1,4 +1,4 @@
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 
 export function notificationRoute(item: {
   subjectType: string;

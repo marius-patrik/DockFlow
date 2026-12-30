@@ -1,9 +1,9 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { useTRPCClient } from '@dockflow/lib/trpc';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTRPCClient } from '@/lib/trpc';
 import type { ExportPanelProps } from './export-panel-state';
 
 export function useExportPanel(props: ExportPanelProps) {

@@ -1,4 +1,7 @@
-import type { SmartField, SmartPlaylistRules } from '@/lib/music-smart-playlist';
+import type {
+  SmartField,
+  SmartPlaylistRules,
+} from '@dockflow/plugin-music/functions/music-smart-playlist';
 
 export const TEXT_FIELDS = new Set<SmartField>([
   'title',

@@ -15,7 +15,6 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * shows per-tool pass/fail evidence. Everything via image.* (auto-MCP). */
 export function ToolInventorySection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
-  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const inventory = useQuery(trpc.image.toolInventory.queryOptions(query ? { query } : undefined));

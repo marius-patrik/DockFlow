@@ -1,4 +1,4 @@
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import type { AgentDraftStorage } from './agent-draft-storage';
 import { defaultStorage } from './agent-draft-storage-default-storage';
 import type { AgentDraftMap } from './agent-draft-types';

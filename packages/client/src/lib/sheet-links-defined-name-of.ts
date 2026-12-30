@@ -1,8 +1,3 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-
-export function definedNameOf(workbook: SheetWorkbook, target: string): string | null {
-  const found = workbook.definedNames.find(
-    (d) => d.name.toLowerCase() === target.replace(/^#/, '').trim().toLowerCase(),
-  );
-  return found ? found.name : null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/sheet-links-defined-name-of.
+ * Import from '@dockflow/lib/sheet-links-defined-name-of' in new code. */
+export * from '@dockflow/lib/sheet-links-defined-name-of';

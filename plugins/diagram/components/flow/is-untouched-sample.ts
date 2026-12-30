@@ -1,4 +1,7 @@
-import { DEFAULT_DIAGRAM_CODE, DEFAULT_DIAGRAM_NAME } from '@/lib/mermaid-lang';
+import {
+  DEFAULT_DIAGRAM_CODE,
+  DEFAULT_DIAGRAM_NAME,
+} from '@dockflow/plugin-diagram/functions/mermaid-lang';
 import type { DiagramItem } from './diagram-item';
 
 export function isUntouchedSample(item: DiagramItem): boolean {

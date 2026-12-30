@@ -1,4 +1,4 @@
-import { toast } from '@/components/ui/toast';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import type { Translate } from './refs-types';
 
 export function requestFailed(t: Translate) {

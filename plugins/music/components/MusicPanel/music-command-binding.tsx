@@ -1,6 +1,9 @@
+import { useKeyCommand } from '@dockflow/lib/keybindings';
+import type {
+  MUSIC_COMMANDS,
+  MusicShellCommand,
+} from '@dockflow/plugin-music/functions/music-shell';
 import { useTranslation } from 'react-i18next';
-import type { MUSIC_COMMANDS, MusicShellCommand } from '@/lib/music-shell';
-import { useKeyCommand } from '@/lib/use-key-command';
 
 export function MusicCommandBinding({
   def,

@@ -5,25 +5,22 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { addLayoutElement } from '@/lib/declarative-layout/add-layout-element';
-import { collectLayoutDiagnostics } from '@/lib/declarative-layout/collect-layout-diagnostics';
-import { layoutContainerIds } from '@/lib/declarative-layout/layout-container-ids';
-import { layoutElementCatalogue } from '@/lib/declarative-layout/layout-element-catalogue';
-import { moveLayoutNode } from '@/lib/declarative-layout/move-layout-node';
-import { parseLayoutDocument } from '@/lib/declarative-layout/parse-layout-document';
-import { removeLayoutNode } from '@/lib/declarative-layout/remove-layout-node';
-import { restoreLayoutNode } from '@/lib/declarative-layout/restore-layout-node';
-import type { LayoutDocument } from '@/lib/declarative-layout/types';
+} from '@dockflow/lib/components/ui/select';
+import { parseLayoutDocument } from '@dockflow/lib/declarative-layout/parse-layout-document';
+import type { LayoutDocument } from '@dockflow/lib/declarative-layout/types';
 import {
   type WholeShellSeeds,
   wholeShellLayoutDocument,
-} from '@/lib/declarative-layout/whole-shell-layout-document';
-import { getSettingsValues } from '@/lib/get-settings-values';
-import { PANEL_IDS } from '@/lib/layout/panel-ids';
-import { updateSettingsValues } from '@/lib/update-settings-values';
-import { useSetting } from '@/lib/use-setting';
-import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/declarative-layout/whole-shell-layout-document';
+import { PANEL_IDS } from '@dockflow/lib/panel-ids';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { addLayoutElement } from '@dockflow/plugin-layout/functions/declarative-layout/add-layout-element';
+import { collectLayoutDiagnostics } from '@dockflow/plugin-layout/functions/declarative-layout/collect-layout-diagnostics';
+import { layoutContainerIds } from '@dockflow/plugin-layout/functions/declarative-layout/layout-container-ids';
+import { layoutElementCatalogue } from '@dockflow/plugin-layout/functions/declarative-layout/layout-element-catalogue';
+import { moveLayoutNode } from '@dockflow/plugin-layout/functions/declarative-layout/move-layout-node';
+import { removeLayoutNode } from '@dockflow/plugin-layout/functions/declarative-layout/remove-layout-node';
+import { restoreLayoutNode } from '@dockflow/plugin-layout/functions/declarative-layout/restore-layout-node';
 
 /**
  * Declarative layout edit mode: the whole-shell tree rendered by

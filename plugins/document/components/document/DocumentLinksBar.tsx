@@ -1,10 +1,6 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import type { TiptapNode } from '@dockflow/lib/document-types';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   CROSS_REFERENCE_MODES,
   CROSS_REFERENCE_TYPES,
@@ -23,15 +19,12 @@ import {
   suggestBookmarkName,
   TARGET_FRAMES,
   validateBookmarkName,
-} from '@/lib/document/links';
-import { collectAllCrossReferenceTargets } from '@/lib/document/references';
+} from '@dockflow/plugin-document/functions/links';
+import { collectAllCrossReferenceTargets } from '@dockflow/plugin-document/functions/references';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import type { TiptapNode } from '@/lib/document-types';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /**

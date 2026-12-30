@@ -5,23 +5,14 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { parseScanCheckpoint } from '@dockflow/lib/parse-scan-checkpoint';
 import { resolveProgress } from '@dockflow/lib/perf/resolve-progress';
+import { MUSIC_PERFORMANCE_BUDGETS } from '@dockflow/plugin-music/functions/music-performance';
+import { scanProgress } from '@dockflow/plugin-music/functions/music-performance-scan-progress';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Gauge, Search, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { MUSIC_PERFORMANCE_BUDGETS } from '@/lib/music-performance';
-import { scanProgress } from '@/lib/music-performance-scan-progress';
-import { parseScanCheckpoint } from '@/lib/parse-scan-checkpoint';
-import { resolveProgress } from '@/lib/perf/resolve-progress';
-import { useTRPC } from '@/lib/trpc';
 
 const CHECKPOINT_KEY = 'dockflow.music.scanCheckpoint';
 

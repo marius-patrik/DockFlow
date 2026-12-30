@@ -1,4 +1,9 @@
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { clearQueuedItems } from '@dockflow/lib/clear-queued-items';
+import { parseQueueDepthPrefs } from '@dockflow/lib/parse-queue-depth-prefs';
+import { queueSummary } from '@dockflow/lib/queue-summary';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { returnToContextIndex } from '@dockflow/lib/return-to-context-index';
+import type { MusicQueueDepthPrefs } from '@dockflow/plugin-music/functions/music-queue-depth';
 import {
   ChevronDown,
   ChevronUp,
@@ -25,13 +30,6 @@ import {
   removeQueueItem,
   shuffleQueue,
 } from '../../functions/music-queue';
-import {
-  clearQueuedItems,
-  type MusicQueueDepthPrefs,
-  parseQueueDepthPrefs,
-  queueSummary,
-  returnToContextIndex,
-} from '@/lib/music-queue-depth';
 
 export function formatMusicDuration(ms: number | null | undefined): string {
   if (!ms) return '';

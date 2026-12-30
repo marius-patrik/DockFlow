@@ -1,4 +1,4 @@
-import type { HeaderFooterConfig, PageSetup } from '@/lib/document-types';
+import type { HeaderFooterConfig, PageSetup } from '@dockflow/lib/document-types';
 import { normalizeHeaderFooter } from './normalize-header-footer';
 
 /** Write a config into a page setup, syncing the legacy summary fields. */

@@ -1,10 +1,3 @@
-import { type MusicShellCommand } from './music-shell';
-import { musicShellState } from '@dockflow/plugin-music/functions/music-shell';
-
-/** Panel registers its transport handler; returns an unregister fn. */
-export function registerMusicShellHandler(next: (command: MusicShellCommand) => void): () => void {
-  musicShellState.handler = next;
-  return () => {
-    if (musicShellState.handler === next) musicShellState.handler = null;
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-music/functions/register-music-shell-handler.
+ * Import from '@dockflow/plugin-music/functions/register-music-shell-handler' in new code. */
+export * from '@dockflow/plugin-music/functions/register-music-shell-handler';

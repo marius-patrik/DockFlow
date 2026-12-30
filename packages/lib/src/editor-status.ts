@@ -1,5 +1,3 @@
-import { languageDisplayName } from '@dockflow/client/lib/language-display-name';
-
 export interface CursorState {
   line: number;
   column: number;

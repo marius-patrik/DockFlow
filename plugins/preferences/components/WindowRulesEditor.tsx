@@ -17,7 +17,6 @@ import {
   matchWindowRule,
   SNAP_ZONES,
   validateWindowRule,
-  type WindowRule,
 } from '@dockflow/lib/window-manager/window-rules';
 import type { SnapZone } from '@dockflow/lib/window-manager/window-types';
 import { memo, useState } from 'react';

@@ -18,9 +18,12 @@
  *           (AppRouter) and stay legal.
  *   server  no import (runtime or type) of client zones.
  *   db      no import of client zones (server/ is its own package).
- *   core    no import (runtime or type) of client/server/db zones and
- *           no runtime node: specifiers or bun — lib never depends on the apps
- *           (multipackage plan); client/server may import core.
+ *   core    no import (runtime or type) of client/db zones, no runtime
+ *           import of server, and no runtime node: specifiers or bun —
+ *           lib never depends on the apps (multipackage plan);
+ *           client/server may import core. Type-only server imports are
+ *           the tRPC contract (AppRouter in @dockflow/lib/trpc), erased
+ *           at runtime exactly as in the client zone.
  *   plugin  plugins/<name>/ (@dockflow/plugin-<name>): no import of
  *           client/server/db/lib zones, no runtime node:/bun, and no
  *           import of another plugin — cooperation is typed Cordis
@@ -151,7 +154,11 @@ export function checkFile(rawFile: string, text: string): Violation[] {
   for (const ref of extractImports(text)) {
     const target = targetZone(file, ref.specifier);
     const runtimeBad = !ref.typeOnly && (RUNTIME_FORBIDDEN[zone]?.includes(target) ?? false);
-    const anyBad = ANY_FORBIDDEN[zone]?.includes(target) ?? false;
+    const anyBad =
+      (ANY_FORBIDDEN[zone]?.includes(target) ?? false) &&
+      // Type-only server import from core is the tRPC contract, erased
+      // at runtime (same allowance the client zone already has).
+      !(zone === 'core' && ref.typeOnly && target === 'server');
     const typeDbBad = zone === 'client' && ref.typeOnly && target === 'db';
     const ownPlugin = file.match(/^plugins\/([^/]+)\//)?.[1];
     const targetPlugin =

@@ -1,9 +1,9 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useTRPC } from '@dockflow/lib/trpc';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from '../github-error-toast';
 import { selectClassName } from '../shared';
 import { splitRepo } from '../split-repo';

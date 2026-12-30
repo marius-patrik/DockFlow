@@ -1,4 +1,4 @@
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import {
   type AgentMirror,
   MAX_MIRRORED_FILE_URL,

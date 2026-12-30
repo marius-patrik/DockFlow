@@ -1,10 +1,9 @@
-import { githubApiBaseUrl } from '@dockflow/lib/github-enterprise';
 import { resolveGithubConnectionHostname } from '@dockflow/client/lib/resolve-github-connection-hostname';
+import { githubApiBaseUrl } from '@dockflow/lib/github-enterprise';
 import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { getStoredGitHubConnection } from '../github-auth';
 import { providerAccessToken } from '../provider-access-token';
-import { githubApiBaseUrl } from '@dockflow/client/lib/github-api-base-url';
 
 /**
  * GitHub client (contract: .agents/plans/github-client.md). Octokit for

@@ -10,21 +10,13 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from '@/components/ui/empty';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { useContextBus } from '@/lib/context-bus';
-import { openPanel } from '@/lib/layout/panels';
-import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
-import { quoteMessage } from '@/lib/panel-ux/quote-message';
-import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
-import { useTRPCClient } from '@/lib/trpc';
-import { uuidv7 } from '@/lib/uuidv7';
-import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/components/ui/empty';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
 import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
+
 import { removeOptimisticMessage } from '@dockflow/lib/perf/remove-optimistic-message';
+import { uuidv7 } from '@dockflow/lib/uuidv7';
 import { CircleAlert } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -1,4 +1,4 @@
-import { getActiveRemoteServerId } from '@/lib/remote-servers/get-active-remote-server-id';
+import { getActiveRemoteServerId } from '@dockflow/lib/remote-servers/active-endpoint';
 
 export function indexKey(): string {
   const serverId = getActiveRemoteServerId();

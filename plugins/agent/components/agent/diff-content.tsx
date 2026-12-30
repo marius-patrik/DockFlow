@@ -1,6 +1,6 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useMemo } from 'react';
 import { Diff, Hunk, parseDiff } from 'react-diff-view';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Synthesise a single-hunk unified diff from old/new text (LCS lines). */
 function unifiedDiff(path: string, oldText: string, newText: string): string {

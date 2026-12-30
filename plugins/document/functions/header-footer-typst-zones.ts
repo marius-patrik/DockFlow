@@ -1,4 +1,4 @@
-import type { HeaderFooterConfig, HeaderFooterZones } from '@/lib/document-types';
+import type { HeaderFooterConfig, HeaderFooterZones } from '@dockflow/lib/document-types';
 import { typstZoneContent } from './header-footer-typst-zone-content';
 
 export function typstZones(

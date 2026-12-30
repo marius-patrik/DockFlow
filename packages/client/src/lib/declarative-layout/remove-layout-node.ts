@@ -1,16 +1,3 @@
-import { locateInDocument } from './edit-layout-document-locate-in-document';
-import { rebuild } from './edit-layout-document-rebuild';
-import type { LayoutDocument } from './types';
-
-/** Remove a node into `detached`, preserved for restore. */
-export function removeLayoutNode(document: LayoutDocument, nodeId: string): LayoutDocument {
-  const source = locateInDocument(document, nodeId);
-  if (source.parent === null) throw new Error('layout edit: the root cannot be removed');
-  const root = rebuild(document.root, '$.root', source.path, () => null);
-  if (!root) throw new Error('layout edit: root removed');
-  return {
-    ...document,
-    root,
-    detached: [...(document.detached ?? []), source.node],
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-layout/functions/declarative-layout/remove-layout-node.
+ * Import from '@dockflow/plugin-layout/functions/declarative-layout/remove-layout-node' in new code. */
+export * from '@dockflow/plugin-layout/functions/declarative-layout/remove-layout-node';

@@ -1,1 +1,3 @@
-export const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
+import { getPreferencesHost } from './preferences-host/get-preferences-host';
+
+export const prefetchContextMenuEditor = () => void getPreferencesHost().loadContextMenuEditor();

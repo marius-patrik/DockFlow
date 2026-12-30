@@ -1,7 +1,6 @@
 import { ArrowDown, ArrowUp } from '@dockflow/lib/components/AnimatedIcon';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { useTranslation } from 'react-i18next';
 import type {
   DormantPluginChoice,
   PluginDiagnosticFact,

@@ -1,6 +1,6 @@
+import { Check } from '@dockflow/lib/components/AnimatedIcon';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { Circle, ListTodo, LoaderCircle } from 'lucide-react';
-import { Check } from '@/components/AnimatedIcon';
-import { withContentKeys } from '@/lib/with-content-keys';
 import { asRecord } from './message-view-as-record';
 import { asString } from './message-view-as-string';
 

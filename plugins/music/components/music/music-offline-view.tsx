@@ -1,24 +1,23 @@
+import { collectionRef } from '@dockflow/lib/collection-ref';
+import { connectionAllowsDownload } from '@dockflow/lib/connection-allows-download';
+import { formatOfflineBytes } from '@dockflow/lib/format-offline-bytes';
+import { isOfflineQuality } from '@dockflow/lib/is-offline-quality';
+import { planEviction } from '@dockflow/lib/plan-eviction';
 import { endpointCredentials } from '@dockflow/lib/remote-servers/active-endpoint';
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { getSettingsValues } from '@dockflow/lib/settings';
+import { summarizeCachedDownloads } from '@dockflow/lib/summarize-cached-downloads';
+import {
+  type CachedDownload,
+  OFFLINE_QUALITIES,
+  type OfflineQuality,
+  type OfflineScopeKind,
+} from '@dockflow/plugin-music/functions/music-offline';
+import { resolveMusicSettings } from '@dockflow/plugin-music/functions/resolve-music-settings';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, HardDrive, QrCode, Trash2, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  type CachedDownload,
-  collectionRef,
-  connectionAllowsDownload,
-  formatOfflineBytes,
-  isOfflineQuality,
-  OFFLINE_QUALITIES,
-  type OfflineQuality,
-  type OfflineScopeKind,
-  planEviction,
-  summarizeCachedDownloads,
-} from '@/lib/music-offline';
-import { resolveMusicSettings } from '@/lib/music-settings';
-import { getSettingsValues } from '@/lib/settings';
-import { useTRPC } from '@/lib/trpc';
 import {
   clearOfflineCache,
   downloadToOfflineCache,

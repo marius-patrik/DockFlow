@@ -1,8 +1,2 @@
-import { listeners } from './prompt-store';
-
-export function subscribePrompts(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/prompt/prompt-store. */
+export { subscribePrompts } from '@dockflow/lib/prompt/prompt-store';

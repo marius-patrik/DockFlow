@@ -1,6 +1,6 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import type { GitHubRoute } from '@/lib/github-route';
 
 export function BackBar({
   fullName,

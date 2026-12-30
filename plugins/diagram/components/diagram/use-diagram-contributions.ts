@@ -2,14 +2,14 @@ import { Copy, Redo, Undo } from '@dockflow/lib/components/AnimatedIcon';
 import { useContextActions } from '@dockflow/lib/context-target';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
+import type {
+  DEdge,
+  DNode,
+  VisualPrefs,
+} from '@dockflow/plugin-diagram/components/diagram/diagram-types';
+import { isTypingTarget } from '@dockflow/plugin-diagram/components/diagram/is-typing-target';
 import { CopyPlus, Group, Trash2, Ungroup, WandSparkles } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
-import { Copy, Redo, Undo } from '@/components/AnimatedIcon';
-import type { DEdge, DNode, VisualPrefs } from '@/components/diagram/diagram-types';
-import { isTypingTarget } from '@/components/diagram/is-typing-target';
-import { useContextActions } from '@/lib/use-context-actions';
-import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
-import { useToolbarFocus } from '@/lib/use-toolbar-focus';
 
 export interface DiagramContributionsParams {
   nodes: DNode[];

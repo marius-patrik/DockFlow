@@ -1,5 +1,7 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { isWirelessOutput } from '@dockflow/lib/is-wireless-output';
+import type { MusicDeviceKind } from '@dockflow/plugin-music/functions/music-devices';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Car,
@@ -17,11 +19,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { isWirelessOutput } from '@/lib/is-wireless-output';
-import type { MusicDeviceKind } from '@/lib/music-devices';
-import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 18: Devices & remote control view — every signed-in

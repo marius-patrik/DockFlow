@@ -1,16 +1,16 @@
+import { PanelError } from '@dockflow/lib/components/PanelStates';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { filterLogLines } from '@dockflow/lib/panel-ux/filter-log-lines';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
+import { useTRPC } from '@dockflow/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { Download, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PanelError } from '@/components/panel-error';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import i18n from '@/i18n';
-import { formatCount } from '@/lib/number-format/format-count';
-import { filterLogLines } from '@/lib/panel-ux/filter-log-lines';
-import { useTRPC } from '@/lib/trpc';
 import { saveBase64Download } from '../save-base64-download';
 import { splitRepo } from '../split-repo';
 import { actionsStatusLabel } from './actions-status-label';
@@ -108,7 +108,7 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
                 <span className="text-xs text-muted-foreground" role="status">
                   {t('repository.actions.logMatchCount', {
                     count: filteredLog.matchCount,
-                    total: formatCount(filteredLog.totalLines, i18n.language),
+                    total: formatCount(filteredLog.totalLines, getShellHost().language()),
                   })}
                 </span>
                 <Button size="sm" variant="ghost" onClick={() => setLogSearch('')}>
