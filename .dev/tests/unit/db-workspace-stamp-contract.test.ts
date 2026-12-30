@@ -219,7 +219,7 @@ describe('parent-derived workspace_id expand (row 9)', () => {
         const config = getTableConfig(value as never);
         byTable.set(getTableName(value as never), {
           columns: config.columns.map((column) => column.name),
-          indexes: config.indexes.map((index) => index.config.name),
+          indexes: config.indexes.map((index) => index.config.name ?? ''),
         });
       } catch {
         // Non-table exports are not tables.

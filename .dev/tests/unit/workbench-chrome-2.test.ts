@@ -12,7 +12,7 @@ import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schem
 import schemaJsonYaml from '../../../settings.yaml';
 import { parseCss } from '../../scripts/css-rules';
 
-const schemaJson: any = parseYaml(schemaJsonYaml);
+const schemaJson = parseYaml<{ sections: { id: string }[] }>(schemaJsonYaml);
 
 const KEYS = [
   'window.titleBarStyle',
@@ -47,7 +47,7 @@ describe('workbench chrome 2 resolvers', () => {
 
 describe('workbench chrome 2 settings contract', () => {
   test('schema fields, stock defaults, theme-managed, workspace keys', () => {
-    expect(schemaJson.sections.map((section: any) => section.id)).toEqual(
+    expect(schemaJson.sections.map((section) => section.id)).toEqual(
       SETTINGS_SCHEMA.sections.map((section) => section.id),
     );
     const fields = new Map(

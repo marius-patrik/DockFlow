@@ -61,6 +61,7 @@ describe('dangerousSettingChange', () => {
     ).toEqual({
       'browser.allowLocalNetwork': 126,
       'clipboard.persist': 142,
+      'database.docSnapshotPruneUpdates': 119,
       'database.showInternalTables': 173,
       'general.confirmCloseDirty': 86,
       'general.confirmDestructive': 111,
