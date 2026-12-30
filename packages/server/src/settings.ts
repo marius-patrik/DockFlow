@@ -26,6 +26,7 @@ import {
   planExtensionUninstall,
   resolveExtensionEnablement,
 } from '@dockflow/client/lib/vscode-extension-lifecycle';
+import { buildExtensionDetailPage } from '@dockflow/client/lib/vscode-extension-detail';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
@@ -252,92 +253,54 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension lifecycle (parity §14, PLAN row 49): resolve
-   * effective enablement (workspace override over global over
-   * default), optionally apply one install/uninstall/enable/disable
-   * action, and plan installs (dependencies + packs) and an
-   * uninstall (dependents named). Pure computation; no extension
-   * host, nothing downloads, installs or runs.
+   * VS Code extension detail page (parity §14, PLAN row 49): build
+   * the canonical detail model (header, tabs, contribution summary,
+   * dependency/pack status, `@ext:` settings link, offered actions,
+   * version picker) from one extension payload plus installed
+   * state. Pure computation; no marketplace fetch, download,
+   * install or extension host.
    */
-  extensionsLifecycle: protectedProcedure
+  extensionsDetail: protectedProcedure
     .input(
       z.object({
-        installed: z
+        id: z.string().max(200),
+        displayName: z.string().max(200).optional(),
+        description: z.string().max(2000).optional(),
+        version: z.string().max(100).optional(),
+        categories: z.array(z.string().max(100)).max(50).optional(),
+        keywords: z.array(z.string().max(100)).max(50).optional(),
+        license: z.string().max(100).optional(),
+        repository: z.string().max(500).optional(),
+        homepage: z.string().max(500).optional(),
+        readme: z.string().max(100000).optional(),
+        changelog: z.string().max(100000).optional(),
+        extensionDependencies: z.array(z.string().max(200)).max(100).optional(),
+        extensionPack: z.array(z.string().max(200)).max(100).optional(),
+        contributes: z
+          .record(z.string().max(100), z.array(z.string().max(200)).max(500))
+          .optional(),
+        configurationKeys: z.array(z.string().max(200)).max(500).optional(),
+        versions: z
           .array(
             z.object({
-              id: z.string().max(200),
-              version: z.string().max(100).optional(),
-              builtin: z.boolean().optional(),
-              enabled: z.boolean().optional(),
-              extensionDependencies: z.array(z.string().max(200)).max(100).optional(),
-              extensionPack: z.array(z.string().max(200)).max(100).optional(),
+              version: z.string().max(100),
+              prerelease: z.boolean().optional(),
+              publishedAt: z.string().max(50).optional(),
             }),
           )
-          .max(1000),
-        workspaceOverrides: z.record(z.string().max(200), z.boolean()).optional(),
-        action: z
+          .max(200)
+          .optional(),
+        rating: z.number().optional(),
+        installCount: z.number().optional(),
+        installed: z
           .object({
-            kind: z.enum([
-              'install',
-              'uninstall',
-              'enable',
-              'disable',
-              'enable-workspace',
-              'disable-workspace',
-              'clear-workspace-override',
-            ]),
-            id: z.string().max(200),
             version: z.string().max(100).optional(),
+            enabled: z.boolean().optional(),
             builtin: z.boolean().optional(),
-            extensionDependencies: z.array(z.string().max(200)).max(100).optional(),
-            extensionPack: z.array(z.string().max(200)).max(100).optional(),
           })
           .optional(),
-        installPlan: z
-          .object({
-            requested: z.array(z.string().max(200)).max(100),
-            catalogue: z
-              .array(
-                z.object({
-                  id: z.string().max(200),
-                  version: z.string().max(100).optional(),
-                  builtin: z.boolean().optional(),
-                  enabled: z.boolean().optional(),
-                  extensionDependencies: z.array(z.string().max(200)).max(100).optional(),
-                  extensionPack: z.array(z.string().max(200)).max(100).optional(),
-                }),
-              )
-              .max(1000),
-          })
-          .optional(),
-        uninstallPlanId: z.string().max(200).optional(),
+        installedIds: z.array(z.string().max(200)).max(1000).optional(),
       }),
     )
-    .mutation(({ input }) => {
-      const workspaceOverrides = input.workspaceOverrides ?? {};
-      const actionResult = input.action
-        ? applyExtensionAction({ installed: input.installed, workspaceOverrides }, input.action)
-        : null;
-      const state = actionResult?.state ?? { installed: input.installed, workspaceOverrides };
-      const resolved = resolveExtensionEnablement(state.installed, state.workspaceOverrides);
-      return {
-        action: actionResult
-          ? { applied: actionResult.applied, issues: actionResult.issues }
-          : null,
-        state,
-        extensions: resolved.extensions,
-        issues: resolved.issues,
-        counts: extensionEnablementCounts(resolved.extensions),
-        installPlan: input.installPlan
-          ? planExtensionInstall(
-              input.installPlan.requested,
-              input.installPlan.catalogue,
-              state.installed,
-            )
-          : null,
-        uninstallPlan: input.uninstallPlanId
-          ? planExtensionUninstall(input.uninstallPlanId, state.installed)
-          : null,
-      };
-    }),
+    .mutation(({ input }) => buildExtensionDetailPage(input)),
 });
