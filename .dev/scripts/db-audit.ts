@@ -186,11 +186,15 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       /(\w+): (?:text|integer|uuid)\('(\w+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.references\(/g,
     ),
   ].map((m) => m[1]);
-  const indexedFirst = new Set(
-    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\s*\.on\(\s*table\.(\w+)/g)].map(
+  // A composite primaryKey/unique is an index starting with its first
+  // column too (idempotency_keys PK, service_keys unique), so dropping
+  // the prefix-redundant plain index keeps the FK/workspace rule met.
+  const indexedFirst = new Set([
+    ...[...block.matchAll(/(?:index|uniqueIndex|unique)\('[^']+'\)\s*\.on\(\s*table\.(\w+)/g)].map(
       (m) => m[1],
     ),
-  );
+    ...[...block.matchAll(/primaryKey\(\{\s*columns:\s*\[\s*table\.(\w+)/g)].map((m) => m[1]),
+  ]);
   const pkCols = new Set(
     [
       ...block.matchAll(
