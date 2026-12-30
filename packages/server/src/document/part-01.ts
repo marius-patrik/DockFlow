@@ -83,6 +83,10 @@ import {
   collectMergePrompts,
   runMergeWithRules,
 } from '@dockflow/client/lib/document/mailings-rules';
+import {
+  checkMergeErrors,
+  findRecipientInPreview,
+} from '@dockflow/client/lib/document/mailings-check';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
   canEditRestricted,
@@ -185,6 +189,27 @@ export const documentProceduresPart01 = {
           answers: input.answers,
           fillIns: input.fillIns,
         }),
+      ),
+    checkErrors: protectedProcedure
+      .input(z.object({ template: z.string().max(2_000_000), table: z.unknown() }))
+      .mutation(({ input }) =>
+        checkMergeErrors(input.template, normalizeRecipientTable(input.table)),
+      ),
+    findRecipient: protectedProcedure
+      .input(
+        z.object({
+          table: z.unknown(),
+          query: z.string().max(500),
+          from: z.number().int().min(-1).max(4999).optional(),
+          direction: z.enum(['next', 'previous']).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        findRecipientInPreview(
+          normalizeRecipientTable(input.table),
+          input.query,
+          omitUndefined({ from: input.from, direction: input.direction }),
+        ),
       ),
     envelope: protectedProcedure
       .input(
