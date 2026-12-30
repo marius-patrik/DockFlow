@@ -155,7 +155,7 @@ describe('DB test factories (§20)', () => {
     const workspaces = [makeWorkspace('u1'), makeWorkspace('u1')];
     expect(workspaces[0]?.slug).not.toBe(workspaces[1]?.slug);
     expect(makeTrack('u1', 'w1').source).toBe('catalogue');
-    expect(makeSearchChunk('u1', 'w1', 'term').body).toContain('term');
+    expect(makeSearchChunk('u1', 'w1', 'term', 'node-1').body).toContain('term');
     expect(factorySuffix('x')).not.toBe(factorySuffix('x'));
   });
 

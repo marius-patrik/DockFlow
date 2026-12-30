@@ -44,9 +44,11 @@ import {
 } from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from '../hosts/remote-source';
+import { syncDocumentSubtype } from '../node-subtypes';
 import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
+import { replaceSearchChunks } from '../search-projection';
 import { withTypstPreamble } from '../tiptap-typst';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import {
@@ -273,6 +275,25 @@ export const documentProceduresPart03 = {
             kind: 'document',
             sourceId: row.id,
             name: values.title || 'Untitled document',
+          });
+          await tx.update(documentStates).set({ nodeId }).where(eq(documentStates.id, row.id));
+          const subtype = await syncDocumentSubtype(tx, {
+            nodeId,
+            workspaceId,
+            documentStateId: row.id,
+            mode: values.mode,
+            content: values.content,
+            sourceText: values.sourceText,
+            comments: input.state.comments,
+            authorId: ctx.session.user.id,
+            now: updatedAt,
+          });
+          await replaceSearchChunks(tx, {
+            userId: ctx.session.user.id,
+            nodeId,
+            workspaceId,
+            title: values.title || 'Untitled document',
+            body: subtype.plaintext,
           });
           await appendDocUpdate(tx, {
             nodeId,

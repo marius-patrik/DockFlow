@@ -55,6 +55,7 @@ describe('live-only partial uniques (§11)', () => {
     expect(checked.sort()).toEqual([
       'conversations.conversations_uuid_id_idx',
       'node_comments.node_comments_node_id_id_idx',
+      'node_comments.node_comments_source_key_idx',
       'nodes.nodes_live_parent_lower_name_idx',
       'nodes.nodes_workspace_id_id_idx',
       'tags.tags_live_workspace_name_idx',

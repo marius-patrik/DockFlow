@@ -16,6 +16,7 @@ import { appSchema } from './namespaces';
 import { nodes } from './nodes-schema';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { uuidv7PrimaryKey } from './uuidv7';
+import { workspaces } from './workspace-schema';
 
 /**
  * Content-addressed blob catalogue (DB-8, database-contracts §10):
@@ -48,18 +49,21 @@ export const blobs = appSchema.table(
 export type Blob = typeof blobs.$inferSelect;
 
 /**
- * One version of a node's bytes. `node_id` / `workspace_id` become FKs
- * when the nodes (DB-4) and workspaces (DB-2) tables land on dev;
- * until then they are plain UUID columns validated app-side, matching
- * the foundation-slice pattern of the other DB slices. Quota charges
- * logical size per file version (contracts D9 default).
+ * One version of a node's bytes, FK to `nodes.id` + `workspaces.id`
+ * (row 13: versions reference the node identity with real integrity,
+ * cascade on purge). Quota charges logical size per file version
+ * (contracts D9 default).
  */
 export const fileVersions = appSchema.table(
   'file_versions',
   {
     id: uuidv7PrimaryKey(),
-    nodeId: uuid('node_id').notNull(),
-    workspaceId: uuid('workspace_id').notNull(),
+    nodeId: uuid('node_id')
+      .notNull()
+      .references(() => nodes.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
     versionNo: integer('version_no').notNull(),
     /** Named snapshot label; null for ordinary upload versions (§10). */
     name: text('name'),
@@ -96,11 +100,14 @@ export const mediaDerivatives = appSchema.table(
     id: uuidv7PrimaryKey(),
     // Real FK since migration 0066 (database.md §1): purging a node
     // cascades its derivatives; orphan rows (regenerable bytes)
-    // were deleted in the migration before the FK landed.
+    // were deleted in the migration before the FK landed. The
+    // workspace FK lands with the subtype migration (row 13).
     nodeId: uuid('node_id')
       .notNull()
       .references(() => nodes.id, { onDelete: 'cascade' }),
-    workspaceId: uuid('workspace_id').notNull(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
     kind: text('kind').notNull(),
     blobSha: text('blob_sha')
       .notNull()

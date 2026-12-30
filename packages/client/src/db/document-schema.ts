@@ -1,7 +1,8 @@
-import { index, jsonb, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, jsonb, serial, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
 import { appSchema } from './namespaces';
+import { nodes } from './nodes-schema';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { uuidv7ExpandColumn } from './uuidv7';
 import { workspaceIdColumn } from './workspace-id-column';
@@ -30,6 +31,11 @@ export const documentStates = appSchema.table(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     workspaceId: workspaceIdColumn(),
+    /** Unified node identity (rows 12–13); filled in the save
+     * transaction once the deterministic node row exists, reconciled
+     * by maintenance for pre-subtype rows. `fileKey` stays the
+     * external file locator natural key, never a join reference. */
+    nodeId: uuid('node_id').references(() => nodes.id, { onDelete: 'cascade' }),
     fileKey: text('file_key').notNull(),
     title: text('title').notNull().default(''),
     /** 'wysiwyg' | 'typst' | 'latex' | 'markdown' | 'pdf' */
@@ -48,6 +54,7 @@ export const documentStates = appSchema.table(
     uniqueIndex('document_states_uuid_id_idx').on(table.uuidId),
     index('document_states_workspace_idx').on(table.workspaceId, table.userId),
     uniqueIndex('document_states_user_file_idx').on(table.userId, table.fileKey),
+    uniqueIndex('document_states_node_idx').on(table.nodeId),
     // (user, updated_at, id) desc: the keyset page order (§22).
     index('document_states_user_idx').on(table.userId, table.updatedAt.desc(), table.id.desc()),
     schemaVersionCheck('document_states', table.schemaVersion),

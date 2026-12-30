@@ -90,11 +90,15 @@ describe('node comments/tags schema shape (§1)', () => {
     expect(config.checks.map((c) => c.name).sort()).toEqual([
       'node_comments_body_nonempty',
       'node_comments_not_own_parent',
+      'node_comments_source',
     ]);
     const workspace = config.columns.find((c) => c.name === 'workspace_id');
     expect(workspace?.notNull).toBe(true);
     const uniques = config.indexes.filter((i) => i.config.unique);
-    expect(uniques.map((i) => i.config.name)).toEqual(['node_comments_node_id_id_idx']);
+    expect(uniques.map((i) => i.config.name).sort()).toEqual([
+      'node_comments_node_id_id_idx',
+      'node_comments_source_key_idx',
+    ]);
   });
 
   test('tags: one live canonical name per workspace', () => {

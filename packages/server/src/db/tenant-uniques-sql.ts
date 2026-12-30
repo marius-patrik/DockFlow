@@ -66,11 +66,17 @@ function assertionSql(): string[] {
 }
 
 function parentUniqueSql(): string[] {
-  return TENANT_FK_PARENTS.map(
-    (table) =>
-      `CREATE UNIQUE INDEX IF NOT EXISTS ${q(`${table}_workspace_id_id_idx`)} ` +
-      `ON ${q(table)} ("workspace_id", "id");${BP}`,
-  );
+  const parents = new Map<string, string>();
+  for (const entry of TENANT_FK_INVENTORY) {
+    parents.set(`${entry.parent}.${entry.parentColumn ?? 'id'}`, entry.parentColumn ?? 'id');
+  }
+  return [...parents.entries()].map(([key, column]) => {
+    const table = key.slice(0, key.length - column.length - 1);
+    return (
+      `CREATE UNIQUE INDEX IF NOT EXISTS ${q(`${table}_workspace_id_${column}_idx`)} ` +
+      `ON ${q(table)} ("workspace_id", ${q(column)});${BP}`
+    );
+  });
 }
 
 function compositeFkName(entry: TenantFkInventoryEntry): string {
@@ -105,7 +111,7 @@ function compositeFkSql(): string[] {
         entry.child,
         compositeFkName(entry),
         `"workspace_id", ${q(entry.column)}`,
-        `${q(entry.parent)} ("workspace_id", "id")`,
+        `${q(entry.parent)} ("workspace_id", ${q(entry.parentColumn ?? 'id')})`,
         actions,
       ),
     );
@@ -116,18 +122,6 @@ function compositeFkSql(): string[] {
         `ALTER TABLE ${q(entry.child)} DROP CONSTRAINT IF EXISTS ${q(entry.currentFkName)};${BP}`,
       );
     }
-  }
-  // file_versions / media_derivatives also lack the workspace FK itself.
-  for (const child of ['file_versions', 'media_derivatives']) {
-    statements.push(
-      ...addFkSql(
-        child,
-        `${child}_workspace_id_workspaces_id_fk`,
-        '"workspace_id"',
-        '"workspaces" ("id")',
-        'ON DELETE CASCADE',
-      ),
-    );
   }
   return statements;
 }

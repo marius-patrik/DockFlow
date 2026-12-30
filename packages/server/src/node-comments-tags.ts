@@ -1,12 +1,14 @@
-import { nodeComments, nodeTags, tags } from '@dockflow/client/db/schema';
+import { nodeComments, nodes, nodeTags, tags } from '@dockflow/client/db/schema';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
-import type { NodeAccessDb } from './node-access';
+import { type NodeAccessDb, resolveNodeCapability } from './node-access';
 
 /**
  * Node comments + tags mechanism (database.md §1): row mechanics for
  * `node_comments`, `tags` and `node_tags`, all FK'd to `nodes.id`.
  * Authorization is the caller's single check
- * (`node-access.ts` `requireNodeCapability`); this module proves the
+ * (`node-access.ts` `requireNodeCapability`, exposed here as
+ * `accessibleNode`/`roleAtLeast` for the rows 12–13 surfaces); this
+ * module proves the
  * structural invariants the schema cannot spell alone — a reply's
  * parent lives on the same node, a tag applied to a node belongs to
  * the node's workspace, tag names are canonical before they reach
@@ -49,6 +51,12 @@ export interface CreateNodeCommentInput {
   authorId: string;
   body: string;
   parentCommentId?: string | null;
+  /** Display-name snapshot for projected/direct comments (rows 12–13). */
+  authorName?: string;
+  /** Anchored selection text for document comments. */
+  quote?: string;
+  source?: 'node' | 'document' | 'sheet';
+  sourceKey?: string | null;
 }
 
 export async function createNodeComment(db: NodeAccessDb, input: CreateNodeCommentInput) {
@@ -73,8 +81,12 @@ export async function createNodeComment(db: NodeAccessDb, input: CreateNodeComme
       nodeId: input.nodeId,
       workspaceId: input.workspaceId,
       authorId: input.authorId,
+      authorName: input.authorName ?? '',
       parentCommentId: input.parentCommentId ?? null,
       body,
+      quote: input.quote ?? '',
+      source: input.source ?? 'node',
+      sourceKey: input.sourceKey ?? null,
     })
     .returning();
   if (!row) throw new Error('node comment insert returned nothing');
@@ -280,4 +292,116 @@ export async function deleteTag(
     )
     .returning({ id: tags.id });
   return rows.length > 0;
+}
+
+export type NodeAccessRole = 'viewer' | 'commenter' | 'editor' | 'owner';
+
+const ROLE_RANK: Record<NodeAccessRole, number> = {
+  viewer: 1,
+  commenter: 2,
+  editor: 3,
+  owner: 4,
+};
+
+export function roleAtLeast(role: NodeAccessRole | null, minimum: NodeAccessRole): boolean {
+  return role !== null && ROLE_RANK[role] >= ROLE_RANK[minimum];
+}
+
+export interface AccessibleNode {
+  id: string;
+  ownerId: string;
+  workspaceId: string;
+  kind: string;
+  name: string;
+  role: NodeAccessRole;
+}
+
+/**
+ * The single node permission check in the rows 12–13 shape: owner,
+ * workspace membership and effective share role, strongest wins
+ * (`resolveNodeCapability`), with the node's kind/name attached.
+ */
+export async function accessibleNode(
+  db: NodeAccessDb,
+  input: { userId: string; nodeId: string },
+): Promise<AccessibleNode | null> {
+  const resolved = await resolveNodeCapability(db, input);
+  if (!resolved?.capability) return null;
+  const [node] = await db
+    .select({ kind: nodes.kind, name: nodes.name })
+    .from(nodes)
+    .where(and(eq(nodes.id, input.nodeId), isNull(nodes.deletedAt)))
+    .limit(1);
+  if (!node) return null;
+  return {
+    id: resolved.nodeId,
+    ownerId: resolved.ownerId,
+    workspaceId: resolved.workspaceId,
+    kind: node.kind,
+    name: node.name,
+    role: resolved.capability,
+  };
+}
+
+/** Direct node comment with author-name snapshot + anchored quote. */
+export async function addNodeComment(
+  db: NodeAccessDb,
+  input: {
+    node: AccessibleNode;
+    authorId: string;
+    authorName: string;
+    body: string;
+    quote?: string;
+  },
+) {
+  return createNodeComment(db, {
+    nodeId: input.node.id,
+    workspaceId: input.node.workspaceId,
+    authorId: input.authorId,
+    authorName: input.authorName,
+    body: input.body,
+    quote: input.quote ?? '',
+    source: 'node',
+  });
+}
+
+export async function getNodeComment(db: NodeAccessDb, commentId: string) {
+  const [row] = await db.select().from(nodeComments).where(eq(nodeComments.id, commentId)).limit(1);
+  return row ?? null;
+}
+
+/** Assign by name (case-insensitive per workspace), creating the tag. */
+export async function assignNodeTag(
+  db: NodeAccessDb,
+  input: { node: AccessibleNode; name: string; addedBy?: string },
+) {
+  const tag = await ensureTag(db, {
+    workspaceId: input.node.workspaceId,
+    name: input.name,
+    createdBy: input.addedBy ?? input.node.ownerId,
+  });
+  await tagNode(db, {
+    nodeId: input.node.id,
+    workspaceId: input.node.workspaceId,
+    tagId: tag.id,
+    addedBy: input.addedBy ?? input.node.ownerId,
+  });
+  return tag;
+}
+
+export async function unassignNodeTag(
+  db: NodeAccessDb,
+  input: { nodeId: string; tagId: string; workspaceId?: string },
+) {
+  const deleted = await db
+    .delete(nodeTags)
+    .where(
+      and(
+        eq(nodeTags.nodeId, input.nodeId),
+        eq(nodeTags.tagId, input.tagId),
+        input.workspaceId ? eq(nodeTags.workspaceId, input.workspaceId) : undefined,
+      ),
+    )
+    .returning({ tagId: nodeTags.tagId });
+  return deleted.length > 0;
 }

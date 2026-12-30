@@ -46,13 +46,17 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import type { AuditOutboxTx } from './audit-outbox';
 import { creatorKeysetPage } from './creator-keyset-page';
 import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
 import { creatorListWhere } from './creator-list-where';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { decodeCreatorCursor } from './decode-creator-cursor';
+import { type SheetWorkbookLike, syncSheetSubtype } from './node-subtypes';
 import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
+import { ensurePersonalWorkspaceId } from './personal-workspace';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { replaceSearchChunks } from './search-projection';
 import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
 import { sheetAuditProcedures } from './sheet-audit-procedures';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
@@ -98,6 +102,41 @@ async function ownedWorkbook(userId: string, id: number) {
     .limit(1);
   if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Workbook not found' });
   return row;
+}
+
+/** Save-transaction tail: node identity + subtype projection + search. */
+async function syncSheetSave(
+  tx: AuditOutboxTx,
+  input: {
+    userId: string;
+    workspaceId: string;
+    workbookId: number;
+    name: string;
+    workbook: SheetWorkbookLike;
+  },
+) {
+  const nodeId = await syncNodeIdentity(tx, {
+    ownerId: input.userId,
+    workspaceId: input.workspaceId,
+    kind: 'sheet',
+    sourceId: input.workbookId,
+    name: input.name,
+  });
+  await tx.update(sheetWorkbooks).set({ nodeId }).where(eq(sheetWorkbooks.id, input.workbookId));
+  const subtype = await syncSheetSubtype(tx, {
+    nodeId,
+    workspaceId: input.workspaceId,
+    sheetWorkbookId: input.workbookId,
+    workbook: input.workbook,
+  });
+  await replaceSearchChunks(tx, {
+    userId: input.userId,
+    nodeId,
+    workspaceId: input.workspaceId,
+    title: input.name,
+    body: subtype.searchBody,
+  });
+  return nodeId;
 }
 
 function assertXlsxPath(rel: string) {
@@ -156,17 +195,22 @@ export const sheetRouter = t.router({
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
       const workbook = input.workbook ?? blankWorkbook(input.name);
-      const [row] = await db
-        .insert(sheetWorkbooks)
-        .values({ userId: ctx.session.user.id, name: input.name, workbook })
-        .returning();
-      await syncNodeIdentity(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'sheet',
-        sourceId: row!.id,
-        name: row!.name,
+      const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
+      const row = await db.transaction(async (tx) => {
+        const [inserted] = await tx
+          .insert(sheetWorkbooks)
+          .values({ userId: ctx.session.user.id, workspaceId, name: input.name, workbook })
+          .returning();
+        await syncSheetSave(tx, {
+          userId: ctx.session.user.id,
+          workspaceId,
+          workbookId: inserted!.id,
+          name: inserted!.name,
+          workbook,
+        });
+        return inserted!;
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   update: protectedProcedure
     .input(
@@ -192,22 +236,29 @@ export const sheetRouter = t.router({
         if (!check.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: check.error });
         input.workbook = { ...input.workbook, customProperties: check.properties };
       }
-      const [row] = await db
-        .update(sheetWorkbooks)
-        .set({
-          name: input.name ?? current.name,
-          workbook: input.workbook ?? current.workbook,
-          updatedAt: new Date(),
-        })
-        .where(eq(sheetWorkbooks.id, input.id))
-        .returning();
-      await syncNodeIdentity(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'sheet',
-        sourceId: row!.id,
-        name: row!.name,
+      const workspaceId =
+        current.workspaceId ?? (await ensurePersonalWorkspaceId(db, ctx.session.user.id));
+      const row = await db.transaction(async (tx) => {
+        const [updated] = await tx
+          .update(sheetWorkbooks)
+          .set({
+            name: input.name ?? current.name,
+            workbook: input.workbook ?? current.workbook,
+            workspaceId,
+            updatedAt: new Date(),
+          })
+          .where(eq(sheetWorkbooks.id, input.id))
+          .returning();
+        await syncSheetSave(tx, {
+          userId: ctx.session.user.id,
+          workspaceId,
+          workbookId: updated!.id,
+          name: updated!.name,
+          workbook: sheetWorkbookSchema.parse(updated!.workbook),
+        });
+        return updated!;
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   delete: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -246,11 +297,22 @@ export const sheetRouter = t.router({
       const workbook = withComputedValues(await xlsxToWorkbook(bytes, input.name));
       if (!input.save) return { id: null, name: input.name, workbook };
       const db = requireDb();
-      const [row] = await db
-        .insert(sheetWorkbooks)
-        .values({ userId: ctx.session.user.id, name: input.name, workbook })
-        .returning();
-      return toClient(row!);
+      const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
+      const row = await db.transaction(async (tx) => {
+        const [inserted] = await tx
+          .insert(sheetWorkbooks)
+          .values({ userId: ctx.session.user.id, workspaceId, name: input.name, workbook })
+          .returning();
+        await syncSheetSave(tx, {
+          userId: ctx.session.user.id,
+          workspaceId,
+          workbookId: inserted!.id,
+          name: inserted!.name,
+          workbook,
+        });
+        return inserted!;
+      });
+      return toClient(row);
     }),
   exportXlsx: protectedProcedure
     .input(

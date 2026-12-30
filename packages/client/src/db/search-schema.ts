@@ -54,9 +54,11 @@ export const searchChunks = systemSchema.table(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     workspaceId: workspaceIdColumn(),
-    nodeId: uuid('node_id').references(() => nodes.id, { onDelete: 'cascade' }),
-    entityType: text('entity_type').notNull(),
-    entityId: text('entity_id').notNull(),
+    /** The indexed entity is a node (row 13): no polymorphic
+     * (entity_type, entity_id) key; kind reads through `nodes`. */
+    nodeId: uuid('node_id')
+      .notNull()
+      .references(() => nodes.id, { onDelete: 'cascade' }),
     chunkIndex: integer('chunk_index').notNull(),
     title: text('title').notNull().default(''),
     body: text('body').notNull(),
@@ -69,12 +71,7 @@ export const searchChunks = systemSchema.table(
   },
   (table) => [
     index('search_chunks_workspace_idx').on(table.workspaceId, table.userId),
-    uniqueIndex('search_chunks_entity_chunk_idx').on(
-      table.userId,
-      table.entityType,
-      table.entityId,
-      table.chunkIndex,
-    ),
+    uniqueIndex('search_chunks_node_chunk_idx').on(table.userId, table.nodeId, table.chunkIndex),
     index('search_chunks_vector_gin_idx').using('gin', table.searchVector),
     // pg_trgm fuzzy filename/title search (quick-open, typo tolerance);
     // the extension ships in the same migration as this index.
