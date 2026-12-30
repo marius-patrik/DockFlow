@@ -1,4 +1,8 @@
 import {
+  blendReleaseAvailability,
+  releaseBlend,
+} from '@dockflow/plugin-vector/functions/illustrator/blend-release';
+import {
   defaultBlend,
   defaultEnvelope,
   defaultRepeat,
@@ -349,4 +353,14 @@ export const illustratorEffectsProcedures = {
             : null,
       };
     }),
+  /** Object > Blend > Release availability: label, counts, named reason. */
+  blendReleaseAvailability: protectedProcedure
+    .input(z.object({ document: documentInput, ids: idsInput }))
+    .mutation(async ({ input }) =>
+      blendReleaseAvailability(normalizeDocument(input.document), input.ids),
+    ),
+  /** Object > Blend > Release: sources (and custom spine) restored. */
+  releaseBlend: protectedProcedure
+    .input(z.object({ document: documentInput, ids: idsInput }))
+    .mutation(async ({ input }) => releaseBlend(normalizeDocument(input.document), input.ids)),
 };
