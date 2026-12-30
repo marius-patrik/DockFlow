@@ -86,7 +86,7 @@ server illustrator API (64 procedures the panel calls, input/
 output types projected from the router) and i18n translate reach
 the panel through a vector-host registry the client registers
 before the panel loads, and the server illustrator procedures
-import the plugin functions.; preferences tranche
+import the plugin functions; preferences tranche
 (2026-12-30) moved the Preferences editor (SettingsPanel core,
 components/settings, editor functions: validation, intent groups,
 keybindings json/conflict, plugin rows, dock-preview, font-picker,
@@ -132,6 +132,58 @@ its client shim deleted — and rewrote every consumer (client,
 server, .dev) to `@dockflow/lib/...`, so the server no longer
 imports helpers through `@dockflow/client`; import-boundaries
 holds at 0 violations. Issue #319.
+Code tranche (2026-12-30)
+moved the Editor/Problems panels, breadcrumbs, Testing view and the
+editor/monaco/lsp/vscode functions into `plugins/code`
+(`@dockflow/plugin-code`, manifest id `code`) importing
+`@dockflow/lib/...` directly, with its shell closure (AppSearchInput,
+scroll-area, colour helpers, editor-status, git-blame,
+icon-pack parsers, keybindings-json, sanitize-svg, workbench-options,
+workspace-search match ranges, app-search-input visibility) moved
+into `packages/lib` behind shims and the shell host gaining
+zen-mode/omnibar-visibility members; session, the files/git/lsp
+server API, shell navigation, app-store file state and file icons
+reach the panel through a typed code-host registry the client
+registers before the panel loads, and the server files/git/lsp
+procedures stay server-side; browser tranche (2026-12-30) moved the
+Browser panel, browser components and browser engine/url/permissions
+functions into `plugins/browser` (`@dockflow/plugin-browser`,
+manifest id `browser`) importing `@dockflow/lib/...` directly, with
+its shell closure (alert-dialog/progress/switch ui primitives,
+account-mirror removal, fetch-all-keyset-pages, microcopy
+personality, prompt text/store) moved into `packages/lib` behind
+shims; session, the server browser API, shell navigation and the
+app-store selected-file state reach the panel through a typed
+browser-host registry the client registers before the panel loads,
+and the server browser procedures stay server-side. Issue #319.
+Pcb tranche (2026-12-30)
+moved the KiCad panel/components and the kicad functions into
+`plugins/pcb` (`@dockflow/plugin-pcb`) importing
+`@dockflow/lib/...` directly, with its shell closure (profile-sync
+read/write/resolve, number-format percent points, PanelSkeleton +
+loading explanation) moved into `packages/lib` behind shims;
+session, the server kicad API, the imperative view3d client and
+browser tab opening reach the panel through a typed pcb-host
+registry the client registers before the panel loads, the server
+kicad procedures and the CAD electronics consumer import the
+plugin functions, and the plugin carries an in-tree
+`manifest.json` (client/server entries projected into the
+generated plugin index; apply registers no kernel contributions
+until kernel panel/api services exist); music tranche (2026-12-30)
+moved the Music panel/views/sidebar/status element and the music
+functions into `plugins/music` (`@dockflow/plugin-music`) importing
+`@dockflow/lib/...` directly, with its shell closure (progress and
+scroll-area UI, prompt queue, perf/progress/scroll helpers,
+account-mirror removal, microcopy error reason, resume-audio-context,
+endpoint media URL, scrobble service) moved into `packages/lib`
+behind shims; session, the 184-procedure server music API plus the
+imperative client calls, panel navigation and the composer bridge
+reach the panel through a typed music-host registry the client
+registers before the panel/sidebar/status chunk loads (declared
+input/output wire shapes asserted against the real router types in
+the client glue), the server music procedures import the plugin
+functions, and the plugin carries a `manifest.json` projected into
+the generated plugin index. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

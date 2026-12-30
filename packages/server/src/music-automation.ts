@@ -1,6 +1,9 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import {
   buildAutomationEvent,
   MUSIC_AUTOMATION_EVENTS,
@@ -9,11 +12,8 @@ import {
   parseSmartPlaylistRequest,
   summariseNowPlaying,
   validateWebhookUrl,
-} from '@dockflow/client/lib/music-automation';
-import { evaluateSmartPlaylist } from '@dockflow/client/lib/music-smart-playlist';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+} from '@dockflow/plugin-music/functions/music-automation';
+import { evaluateSmartPlaylist } from '@dockflow/plugin-music/functions/music-smart-playlist';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
@@ -282,7 +282,9 @@ export const musicAutomationProcedures = {
           .map((id) => byId.get(id))
           .filter((row): row is typeof musicTracks.$inferSelect => Boolean(row));
       } else if (input.query.trim()) {
-        const { searchMusicLibrary } = await import('@dockflow/client/lib/music-discovery');
+        const { searchMusicLibrary } = await import(
+          '@dockflow/plugin-music/functions/music-discovery'
+        );
         const { toDiscoveryTrack } = await import('./music-discovery');
         const library = await db.select().from(musicTracks).where(eq(musicTracks.userId, userId));
         const result = searchMusicLibrary(library.map(toDiscoveryTrack), [], input.query, {

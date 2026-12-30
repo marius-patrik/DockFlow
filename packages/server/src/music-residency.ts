@@ -16,10 +16,10 @@ import {
   type TrackLocation,
   unifyLibraryRows,
   withStoredLocations,
-} from '@dockflow/client/lib/music-residency';
-import { planTagWriteback } from '@dockflow/client/lib/music-tag-writeback';
-import { planTransientTranscode } from '@dockflow/client/lib/music-transient-transcode';
-import { planChunkedUpload, uploadProgress } from '@dockflow/client/lib/music-upload';
+} from '@dockflow/plugin-music/functions/music-residency';
+import { planTagWriteback } from '@dockflow/plugin-music/functions/music-tag-writeback';
+import { planTransientTranscode } from '@dockflow/plugin-music/functions/music-transient-transcode';
+import { planChunkedUpload, uploadProgress } from '@dockflow/plugin-music/functions/music-upload';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

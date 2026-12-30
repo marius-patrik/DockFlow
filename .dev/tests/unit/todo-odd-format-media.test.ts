@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { codeProfileFromProfile } from '@dockflow/plugin-code/functions/code-profile/code-profile-from-profile';
+import { parseCodeProfile } from '@dockflow/plugin-code/functions/code-profile/parse-code-profile';
+import { profileFromCodeProfile } from '@dockflow/plugin-code/functions/code-profile/profile-from-code-profile';
+import { serializeCodeProfile } from '@dockflow/plugin-code/functions/code-profile/serialize-code-profile';
 import {
   detectFormat,
   formatByExtension,
 } from '@dockflow/plugin-image/functions/image-access-formats';
-import { codeProfileFromProfile } from '../../../packages/client/src/lib/code-profile/code-profile-from-profile';
-import { parseCodeProfile } from '../../../packages/client/src/lib/code-profile/parse-code-profile';
-import { profileFromCodeProfile } from '../../../packages/client/src/lib/code-profile/profile-from-code-profile';
-import { serializeCodeProfile } from '../../../packages/client/src/lib/code-profile/serialize-code-profile';
 import {
   generateImageWithProvider,
   imageAiProviderStatus,
@@ -144,11 +144,11 @@ describe('image AI provider wiring (row 67)', () => {
   });
 });
 
-describe('Stryker mutation testing adapter (PLAN row 33)', () => {
-  test('absent dep reports approval needed with ready config, no fake score', () => {
+describe('Stryker mutation testing adapter (ADR-0038)', () => {
+  test('absent dep reports the missing package with ready config, no fake score', () => {
     const status = mutationTestingStatus({ devDependencies: {} });
     expect(status.installed).toBe(false);
-    expect(status.detail).toContain('dependency approval needed');
+    expect(status.detail).toContain('@stryker-mutator/core is missing');
     expect(status.config.mutate).toContain('packages/client/src/lib/cad/solve-sketch.ts');
   });
 

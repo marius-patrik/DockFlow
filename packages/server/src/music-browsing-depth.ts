@@ -7,7 +7,7 @@ import {
   composerPage,
   folderTree,
   genrePage,
-} from '@dockflow/client/lib/music-browsing-depth';
+} from '@dockflow/plugin-music/functions/music-browsing-depth';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { musicHistory, musicTracks } from './db/schema';

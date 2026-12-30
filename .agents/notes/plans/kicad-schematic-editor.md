@@ -3,7 +3,7 @@
 Contract for §2 canvas/navigation/selection/find/inspector depth.
 No new dependencies, no profile special cases.
 
-## Engine (`packages/client/src/lib/kicad/schematic-editor.ts`, pure)
+## Engine (`plugins/pcb/functions/schematic-editor.ts`, pure)
 
 - Item model: every schematic item has uuid + kind
   (`symbol|wire|label|junction|noConnect`) + axis-aligned bounds

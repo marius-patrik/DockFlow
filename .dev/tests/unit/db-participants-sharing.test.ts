@@ -136,7 +136,13 @@ describe('migration 0052 carries backfill + RLS verbatim', () => {
     // The RLS block rides the migration verbatim as one DO-block
     // statement, normalised exactly (position-independent: later
     // trigger/privilege statements follow it).
-    expect(migrationStatements).toContain(normalizeSql(NODE_SHARING_RLS_SQL));
+    // Namespaces (migration 0064) moved these tables to app; the
+    // historical 0052 migration carries the public-qualified form.
+    const historicalRlsSql = NODE_SHARING_RLS_SQL.replace(
+      /app\.(conversation_participants|node_shares|share_links)/g,
+      'public.$1',
+    ).replaceAll("schemaname = 'app'", "schemaname = 'public'");
+    expect(migrationStatements).toContain(normalizeSql(historicalRlsSql));
     const policyNames = [
       ...normalizeSql(NODE_SHARING_RLS_SQL).matchAll(/create policy (\w+)/g),
     ].map((match) => match[1]);

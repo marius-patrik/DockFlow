@@ -90,6 +90,9 @@ describe('package inventory over the real client tree', () => {
       // diagram, layout, vector, appearance and terminal are fully
       // extracted into plugins/ and the db schema moved to
       // packages/server: no client file maps to them any more.
+      // diagram, layout, sheet, code, browser, pcb and music are fully
+      // extracted into
+      // plugins/: no client file maps to them any more.
       ...PLUGIN_NAMES.filter(
         (name) =>
           name !== 'diagram' &&
@@ -97,6 +100,11 @@ describe('package inventory over the real client tree', () => {
           name !== 'vector' &&
           name !== 'appearance' &&
           name !== 'terminal',
+        name !== 'sheet' &&
+          name !== 'code' &&
+          name !== 'browser' &&
+          name !== 'pcb' &&
+          name !== 'music',
       ).map((name) => `plugins/${name}`),
     ].sort();
     expect(Object.keys(inventory.counts).sort()).toEqual(expectedTargets);

@@ -1,3 +1,4 @@
+import { normalizeGithubHostname } from '../github-enterprise';
 import { DOCKFLOW_PAT_SCOPES } from './dockflow-pat-scopes';
 
 /**

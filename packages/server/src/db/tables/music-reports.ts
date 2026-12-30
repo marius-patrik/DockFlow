@@ -1,21 +1,13 @@
 import { sql } from 'drizzle-orm';
-import {
-  check,
-  index,
-  integer,
-  pgTable,
-  serial,
-  text,
-  timestamp,
-  uniqueIndex,
-} from 'drizzle-orm/pg-core';
+import { check, index, integer, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { musicShareComments } from './music-share-comments';
 import { musicShares } from './music-shares';
 
 /** Reports on shares/comments for owner review (music slice 17). */
-export const musicReports = pgTable(
+export const musicReports = appSchema.table(
   'music_reports',
   {
     id: serial('id').primaryKey(),

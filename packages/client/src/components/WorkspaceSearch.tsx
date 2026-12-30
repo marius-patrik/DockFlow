@@ -1,4 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { requestLineReveal } from '@dockflow/plugin-code/functions/outline';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
@@ -10,7 +11,6 @@ import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
-import { requestLineReveal } from '@/lib/outline';
 import { nextRenderCount, RENDER_CHUNK } from '@/lib/perf/next-render-count';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
@@ -62,7 +62,7 @@ export function WorkspaceSearchResults({
   replacePreview?:
     | {
         replacement: string;
-        onReplaceSingle?: (result: SearchMatchResult) => void | undefined;
+        onReplaceSingle?: (result: SearchMatchResult) => undefined | undefined;
       }
     | undefined;
 }) {

@@ -12,7 +12,7 @@ import {
   TokenBucket,
   validateClientRelPath,
   validateMusicUpload,
-} from '../../packages/client/src/lib/music-privacy';
+} from '@dockflow/plugin-music/functions/music-privacy';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

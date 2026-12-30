@@ -1,5 +1,6 @@
-import { bigint, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { bigint, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { authSchema } from './namespaces';
 
 /**
  * GitHub connection (gh device flow, personal access token, or own
@@ -13,7 +14,7 @@ import { user } from './auth-schema';
  * token (x-oauth-scopes header). Integration: re-exported from
  * packages/server/src/db/schema.ts; run `bun run db:push` to create the table.
  */
-export const githubConnections = pgTable('github_connections', {
+export const githubConnections = authSchema.table('github_connections', {
   userId: text('user_id')
     .primaryKey()
     .references(() => user.id, { onDelete: 'cascade' }),

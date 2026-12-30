@@ -98,7 +98,7 @@ try {
   await pool.query(rlsEnforcementSql(roleNames));
   const forced = await pool.query<{ relname: string; relforcerowsecurity: boolean }>(
     `select relname, relforcerowsecurity from pg_class
-      where relnamespace = 'public'::regnamespace
+      where relnamespace in (select oid from pg_namespace where nspname in ('app','auth','system'))
         and relname in ('workspaces', 'workspace_members', 'workspace_invites')`,
   );
   check(

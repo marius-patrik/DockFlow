@@ -4,12 +4,12 @@ import {
   doublePrecision,
   index,
   integer,
-  pgTable,
   text,
   timestamp,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { appSchema } from '../namespaces';
 import { nodes } from '../nodes-schema';
 import { workspaces } from '../workspace-schema';
 import { cadDesigns } from './cad-designs';
@@ -28,7 +28,7 @@ import { cadDesigns } from './cad-designs';
 export const CAD_PROJECT_UNITS = ['mm', 'cm', 'm', 'in', 'ft'] as const;
 export type CadProjectUnits = (typeof CAD_PROJECT_UNITS)[number];
 
-export const cadProjects = pgTable(
+export const cadProjects = appSchema.table(
   'cad_projects',
   {
     nodeId: uuid('node_id')

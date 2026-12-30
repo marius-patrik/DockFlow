@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, index, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { appSchema } from './namespaces';
 import { nodes } from './nodes-schema';
 import { uuidv7PrimaryKey } from './uuidv7';
 import { workspaces } from './workspace-schema';
@@ -24,7 +25,7 @@ export type NodeShareRole = (typeof NODE_SHARE_ROLES)[number];
 export const SHARE_LINK_ROLES = ['viewer', 'commenter', 'editor'] as const;
 export type ShareLinkRole = (typeof SHARE_LINK_ROLES)[number];
 
-export const nodeShares = pgTable(
+export const nodeShares = appSchema.table(
   'node_shares',
   {
     id: uuidv7PrimaryKey(),
@@ -75,7 +76,7 @@ export const nodeShares = pgTable(
 
 export type NodeShare = typeof nodeShares.$inferSelect;
 
-export const shareLinks = pgTable(
+export const shareLinks = appSchema.table(
   'share_links',
   {
     id: uuidv7PrimaryKey(),

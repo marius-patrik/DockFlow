@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { BoardSidebarLists } from '@dockflow/plugin-pcb/components/kicad/BoardSidebarLists';
+import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
+import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
 import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
 import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { ToggleChips } from '../../../packages/client/src/components/github/shared';
-import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
-import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
-import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
 import { KNOWN_FINDINGS } from '../../scripts/highlight-surfaces';
 import { findingsByFile } from '../../scripts/highlight-surfaces-findings-by-file';
 import { isGated } from '../../scripts/highlight-surfaces-is-gated';

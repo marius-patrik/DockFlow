@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { check, index, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { appSchema } from '../namespaces';
 import { workspaces } from '../workspace-schema';
 import { gitRepos } from './git-repos';
 
@@ -12,7 +13,7 @@ import { gitRepos } from './git-repos';
 export const GIT_REF_KINDS = ['branch', 'tag', 'remote', 'other'] as const;
 export type GitRefKind = (typeof GIT_REF_KINDS)[number];
 
-export const gitRefs = pgTable(
+export const gitRefs = appSchema.table(
   'git_refs',
   {
     repoNodeId: uuid('repo_node_id')

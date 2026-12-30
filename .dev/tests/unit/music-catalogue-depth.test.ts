@@ -10,7 +10,7 @@ import {
   parseMusicBrainzRelease,
   parseWishlist,
   wishlistStatus,
-} from '../../../packages/client/src/lib/music-catalogue-depth';
+} from '@dockflow/plugin-music/functions/music-catalogue-depth';
 
 describe('catalogue providers', () => {
   test('discogs needs token, others ready', () => {

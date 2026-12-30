@@ -18,7 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { fetchAllDiagramPages } from '@/lib/fetch-all-diagram-pages';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { resolveLocationSwitcherIconPosition } from '@/lib/location-switcher-icon-position';
@@ -79,14 +79,11 @@ export function LocationSwitcher({ embedded = false }: { embedded?: boolean } = 
     ...trpc.files.search.queryOptions({ query: debounced }),
     enabled: open && Boolean(session) && debounced.length >= 2,
   });
+  // Keyset list (§22): walk every page, same query key.
   const serverDiagrams = useQuery({
     queryKey: trpc.diagrams.list.queryKey(),
-    // Page through every diagram (keyset cursor, database.md §22)
-    // so the switcher is never capped at the first page.
     queryFn: () =>
-      fetchAllDiagramPages((cursor) =>
-        client.diagrams.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
-      ),
+      fetchAllKeysetItems((cursor) => client.diagrams.list.query({ limit: 500, cursor })),
     enabled: open && Boolean(session),
   });
   const tables = useQuery({

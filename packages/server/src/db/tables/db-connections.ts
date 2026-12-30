@@ -4,19 +4,19 @@ import {
   check,
   index,
   integer,
-  pgTable,
   serial,
   text,
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Saved external database connections (Postgres/MySQL/SQLite), per user.
  *  Passwords are AES-256-GCM encrypted server-side, never sent to clients. */
-export const dbConnections = pgTable(
+export const dbConnections = appSchema.table(
   'db_connections',
   {
     id: serial('id').primaryKey(),
@@ -40,7 +40,8 @@ export const dbConnections = pgTable(
   (table) => [
     uniqueIndex('db_connections_uuid_id_idx').on(table.uuidId),
     index('db_connections_workspace_idx').on(table.workspaceId, table.userId),
-    index('db_connections_user_idx').on(table.userId),
+    // Keyset list order (database.md §22): (name, id) asc per user.
+    index('db_connections_user_idx').on(table.userId, table.name, table.id),
     check('db_connections_engine', sql`${table.engine} in ('postgres', 'mysql', 'sqlite')`),
   ],
 );

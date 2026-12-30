@@ -5,7 +5,6 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
   text,
   timestamp,
   uniqueIndex,
@@ -13,6 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
+import { appSchema } from './namespaces';
 import { nodes } from './nodes-schema';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { uuidv7PrimaryKey } from './uuidv7';
@@ -30,7 +30,7 @@ import { workspaces } from './workspace-schema';
  * for the local store; registered legacy bytes keep their current key
  * until re-homed).
  */
-export const blobs = pgTable(
+export const blobs = appSchema.table(
   'blobs',
   {
     sha256: text('sha256').primaryKey(),
@@ -50,11 +50,11 @@ export type Blob = typeof blobs.$inferSelect;
 
 /**
  * One version of a node's bytes (database.md §1, PLAN row 19):
- * `node_id` and `workspace_id` are real FKs (migration 0058), so a
+ * `node_id` and `workspace_id` are real FKs (migration 0072), so a
  * file version cannot outlive its node or tenant. Quota charges
  * logical size per file version (contracts D9 default).
  */
-export const fileVersions = pgTable(
+export const fileVersions = appSchema.table(
   'file_versions',
   {
     id: uuidv7PrimaryKey(),
@@ -94,7 +94,7 @@ export type FileVersion = typeof fileVersions.$inferSelect;
  * a recipe bump supersedes by inserting the next version, never by
  * mutating bytes in place.
  */
-export const mediaDerivatives = pgTable(
+export const mediaDerivatives = appSchema.table(
   'media_derivatives',
   {
     id: uuidv7PrimaryKey(),

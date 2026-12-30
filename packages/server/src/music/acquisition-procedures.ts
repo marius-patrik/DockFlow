@@ -1,4 +1,5 @@
 import { stat } from 'node:fs/promises';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   acquisitionGate,
   classifyAcquisitionLink,
@@ -6,8 +7,7 @@ import {
   resolveImportTarget,
   scoreYoutubeCandidates,
   youtubeEmbedLocation,
-} from '@dockflow/client/lib/music-acquisition';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-acquisition';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';

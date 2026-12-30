@@ -1,3 +1,4 @@
-/** Strangler shim: canonical implementation lives in @dockflow/plugin-preferences/functions/keybindings-json/normalize-vscode-key
- * (preferences extraction, row 63, issue #319). Import from '@dockflow/plugin-preferences/functions/keybindings-json/normalize-vscode-key' in new code. */
-export * from '@dockflow/plugin-preferences/functions/keybindings-json/normalize-vscode-key';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (code plugin extraction closure, issue #319). Import from
+ * '@dockflow/lib/keybindings-json/normalize-vscode-key' in new code. */
+export * from '@dockflow/lib/keybindings-json/normalize-vscode-key';

@@ -5,7 +5,7 @@ import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/schematic';
 import {
   addSheet,
   addSheetPin,
@@ -21,7 +21,7 @@ import {
   sheetTree,
   syncSheetPins,
   updateSheet,
-} from '../../../packages/client/src/lib/kicad/schematic-hierarchy';
+} from '@dockflow/plugin-pcb/functions/schematic-hierarchy';
 
 function resistor(uuid: string, reference: string, x = 50.8, y = 50.8) {
   return { uuid, libId: 'Device:R', reference, value: '10k', footprint: '', x, y, angle: 0 };

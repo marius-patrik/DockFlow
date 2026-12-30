@@ -5,7 +5,7 @@ import {
   hasEditorActions,
   registerEditorActions,
   runEditorAction,
-} from '@/lib/editor-actions';
+} from '@dockflow/plugin-code/functions/editor-actions';
 
 describe('editor-action bus', () => {
   test('register, run on the named panel only, dispose', () => {

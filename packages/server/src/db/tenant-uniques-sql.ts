@@ -124,7 +124,7 @@ function compositeFkSql(): string[] {
     }
   }
   // file_versions / media_derivatives workspace FKs landed in
-  // migration 0058; the guarded add below is a replay no-op there.
+  // migration 0072; the guarded add below is a replay no-op there.
   for (const child of ['file_versions', 'media_derivatives']) {
     statements.push(
       ...addFkSql(

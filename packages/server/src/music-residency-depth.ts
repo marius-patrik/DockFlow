@@ -1,11 +1,11 @@
-import { validateClientRelPath } from '@dockflow/client/lib/music-privacy';
+import { validateClientRelPath } from '@dockflow/plugin-music/functions/music-privacy';
 import {
   CLIENT_STATE_REF_PROVIDER,
   clientStateRef,
   locationsForTrack,
   resolvePlaybackLocation,
   withClientStateRef,
-} from '@dockflow/client/lib/music-residency';
+} from '@dockflow/plugin-music/functions/music-residency';
 import {
   clientSourceCapability,
   copyMovePlan,
@@ -13,7 +13,7 @@ import {
   deviceRegistryFromTracks,
   planClientManifestSync,
   recoveryActionsFor,
-} from '@dockflow/client/lib/music-residency-depth';
+} from '@dockflow/plugin-music/functions/music-residency-depth';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

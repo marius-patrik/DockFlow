@@ -15,7 +15,7 @@ import {
   rollupStatus,
   shouldContinuousRun,
   sortTestTree,
-} from '@/lib/vscode-testing';
+} from '@dockflow/plugin-code/functions/vscode-testing';
 
 const MATCHES = [
   { path: '.dev/tests/unit/a.test.ts', line: 3, preview: "describe('alpha', () => {" },

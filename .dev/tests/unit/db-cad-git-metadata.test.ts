@@ -26,7 +26,7 @@ import { parseGitForEachRef } from '../../../packages/server/src/git-repo-mirror
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const migration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0057_cad-git-metadata.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0071_cad-git-metadata.sql'),
   'utf8',
 );
 
@@ -118,7 +118,7 @@ describe('metadata schema shape (§1)', () => {
   });
 });
 
-describe('migration 0057 carries RLS verbatim', () => {
+describe('migration 0071 carries RLS verbatim', () => {
   test('RLS convergence SQL appears exactly once', () => {
     expect(migration.split(METADATA_RLS_SQL.trim())).toHaveLength(2);
     expect(METADATA_RLS_POLICIES).toHaveLength(3);
@@ -146,15 +146,16 @@ describe('files domain FKs (§1, PLAN row 19)', () => {
     }
   });
 
-  test('migration 0054 recovers orphan nodes before adding FKs', () => {
+  test('migration 0072 recovers orphan nodes before adding FKs', () => {
     const sql = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0058_file-versions-node-fks.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0072_file-versions-node-fks.sql'),
       'utf8',
     );
     const recover = sql.indexOf('recovered-');
     const addFk = sql.indexOf('file_versions_node_id_nodes_id_fk');
     expect(recover).toBeGreaterThan(0);
     expect(addFk).toBeGreaterThan(recover);
-    expect(sql.split('ADD CONSTRAINT')).toHaveLength(5);
+    // 3 adds: media_derivatives node FK already landed in 0066.
+    expect(sql.split('ADD CONSTRAINT')).toHaveLength(4);
   });
 });

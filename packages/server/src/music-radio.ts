@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   dedupeRadioStations,
   isHlsStream,
@@ -9,8 +10,7 @@ import {
   sortSavedStations,
   splitIcyTitle,
   streamUrlFromPlaylist,
-} from '@dockflow/client/lib/music-radio';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-radio';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';

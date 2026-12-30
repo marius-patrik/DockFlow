@@ -4,20 +4,6 @@
  * router as `kicad.placement.*`, auto-projected as MCP tools.
  */
 
-import { resolveNetClass } from '@dockflow/client/lib/kicad/board-setup';
-import {
-  alignFootprints,
-  arrangeCircle,
-  arrangeGrid,
-  arrayFootprint,
-  distributeFootprints,
-  dragFootprintWithConnectedTracks,
-  duplicateFootprint,
-  footprintBounds,
-  nextReference,
-  setFootprintPosition,
-  setFootprintsLocked,
-} from '@dockflow/client/lib/kicad/placement';
 import {
   copyGroup,
   courtyardHalos,
@@ -33,6 +19,20 @@ import {
   updateGroup,
 } from '@dockflow/client/lib/kicad/placement-depth';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { resolveNetClass } from '@dockflow/plugin-pcb/functions/board-setup';
+import {
+  alignFootprints,
+  arrangeCircle,
+  arrangeGrid,
+  arrayFootprint,
+  distributeFootprints,
+  dragFootprintWithConnectedTracks,
+  duplicateFootprint,
+  footprintBounds,
+  nextReference,
+  setFootprintPosition,
+  setFootprintsLocked,
+} from '@dockflow/plugin-pcb/functions/placement';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { setupInput, toSetup } from './kicad-setup';

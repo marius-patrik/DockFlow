@@ -1,10 +1,10 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   analyzePcm,
   type LoudnessResult,
   parseLoudnormJson,
   type TrackAnalysis,
-} from '@dockflow/client/lib/music-analysis';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-analysis';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
@@ -179,7 +179,7 @@ async function runAnalysisQueue(userId: string, trackIds: number[], job: Analysi
       .from(musicTracks)
       .where(and(eq(musicTracks.id, trackId), eq(musicTracks.userId, userId)))
       .limit(1);
-    if (!track || track.residency !== 'server' || !track.location) {
+    if (track?.residency !== 'server' || !track.location) {
       job.skipped++;
       job.done++;
       continue;

@@ -1,6 +1,7 @@
-import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, jsonb, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
+import { appSchema } from './namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { uuidv7ExpandColumn } from './uuidv7';
 import { workspaceIdColumn } from './workspace-id-column';
@@ -20,7 +21,7 @@ import { workspaceIdColumn } from './workspace-id-column';
  * `fileKey` = `path:<project-relative path>` | `url:<sha256>` |
  * `untitled:<id>` (see `documentFileKey` in packages/client/src/lib/document.ts).
  */
-export const documentStates = pgTable(
+export const documentStates = appSchema.table(
   'document_states',
   {
     id: serial('id').primaryKey(),
@@ -47,6 +48,8 @@ export const documentStates = pgTable(
     uniqueIndex('document_states_uuid_id_idx').on(table.uuidId),
     index('document_states_workspace_idx').on(table.workspaceId, table.userId),
     uniqueIndex('document_states_user_file_idx').on(table.userId, table.fileKey),
+    // (user, updated_at, id) desc: the keyset page order (§22).
+    index('document_states_user_idx').on(table.userId, table.updatedAt.desc(), table.id.desc()),
     schemaVersionCheck('document_states', table.schemaVersion),
     jsonbSizeCheck('document_states', table.content, 'document'),
     jsonbSizeCheck('document_states', table.settings, 'metadata'),

@@ -20,6 +20,7 @@ import {
 } from '@dockflow/lib/github-shell';
 import { classifyGitHubState } from '@dockflow/lib/panel-ux/classify-github-state';
 import { githubQuotaNotice } from '@dockflow/lib/panel-ux/github-quota-notice';
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -55,7 +56,6 @@ import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { openBrowserTab } from '@/lib/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';

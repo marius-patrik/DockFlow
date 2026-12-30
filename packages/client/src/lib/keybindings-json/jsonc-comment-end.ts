@@ -1,3 +1,4 @@
-/** Strangler shim: canonical implementation lives in @dockflow/plugin-preferences/functions/keybindings-json/jsonc-comment-end
- * (preferences extraction, row 63, issue #319). Import from '@dockflow/plugin-preferences/functions/keybindings-json/jsonc-comment-end' in new code. */
-export * from '@dockflow/plugin-preferences/functions/keybindings-json/jsonc-comment-end';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (code plugin extraction closure, issue #319). Import from
+ * '@dockflow/lib/keybindings-json/jsonc-comment-end' in new code. */
+export * from '@dockflow/lib/keybindings-json/jsonc-comment-end';

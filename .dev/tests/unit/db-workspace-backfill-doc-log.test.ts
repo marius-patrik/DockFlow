@@ -105,7 +105,7 @@ describe('workspace_id expand (row 27)', () => {
           '',
         )
         .split('\n')
-        .filter((line) => !line.includes('db_export_schedules'))
+        .filter((line) => !line.includes('db_export_schedules') && !line.includes('media_assets'))
         .join('\n');
     expect(segments.at(-2)).toBe(preExport(WORKSPACE_OWNER_BACKFILL_SQL).trim());
     // 0016 carries the guards for the tables that existed then; the

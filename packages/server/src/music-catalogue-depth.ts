@@ -7,7 +7,7 @@ import {
   parseMusicBrainzRelease,
   parseWishlist,
   wishlistStatus,
-} from '@dockflow/client/lib/music-catalogue-depth';
+} from '@dockflow/plugin-music/functions/music-catalogue-depth';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';

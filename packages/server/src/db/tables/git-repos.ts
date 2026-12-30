@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, index, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { nodes } from '../nodes-schema';
 import { workspaces } from '../workspace-schema';
 
@@ -14,7 +15,7 @@ import { workspaces } from '../workspace-schema';
  * allowlisted selector id (`local:<name>` / `clone:<owner>/<repo>`);
  * one mirror row per (owner, repo_id).
  */
-export const gitRepos = pgTable(
+export const gitRepos = appSchema.table(
   'git_repos',
   {
     nodeId: uuid('node_id')

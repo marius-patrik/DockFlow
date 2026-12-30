@@ -8,7 +8,8 @@ import { loadSettingsHistory } from '@dockflow/lib/settings-history/settings-his
 import type { SettingsSurface } from '@dockflow/lib/settings-surface';
 import { isEditableTarget } from '@dockflow/lib/undo/is-editable-target';
 import { isUndoShortcut } from '@dockflow/lib/undo/is-undo-shortcut';
-import { Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import type { SettingsValues } from '@/lib/settings';
 import { getPreferencesHost } from './preferences-host/get-preferences-host';
 import { PluginsSettings } from './SettingsPanel/lazy-editors';
 import { useSettingsPanel } from './SettingsPanel/use-settings-panel';
@@ -19,6 +20,51 @@ import { SettingsForm } from './settings/SettingsForm';
 import { SettingsHistoryView } from './settings/SettingsHistoryView';
 import { SettingsNav } from './settings/SettingsNav';
 import { WindowRulesEditor } from './settings/WindowRulesEditor';
+
+const _JsonValuesView = lazy(async () => {
+  const [{ default: Editor }, { useMonacoOptions, useMonacoTheme }] = await Promise.all([
+    import('@monaco-editor/react'),
+    import('@dockflow/plugin-code/functions/monaco'),
+  ]);
+  return {
+    default: function JsonValuesView({ values }: { values: SettingsValues }) {
+      const monacoTheme = useMonacoTheme();
+      const monacoOptions = useMonacoOptions({ readOnly: true });
+      return (
+        <Editor
+          language="json"
+          theme={monacoTheme}
+          value={JSON.stringify(values, null, 2)}
+          options={monacoOptions}
+        />
+      );
+    },
+  };
+});
+
+const _HostAccessAdmin = lazy(() =>
+  import('@/components/HostAccessAdmin').then((module) => ({
+    default: module.HostAccessAdmin,
+  })),
+);
+
+const _AccountErasure = lazy(() =>
+  import('@/components/AccountErasure').then((module) => ({
+    default: module.AccountErasure,
+  })),
+);
+
+const _WorkspaceInvites = lazy(() =>
+  import('@/components/WorkspaceInvites').then((module) => ({
+    default: module.WorkspaceInvites,
+  })),
+);
+
+const _RemoteServerSettings = lazy(() =>
+  import('@/components/RemoteServerSwitcher').then((module) => ({
+    default: module.RemoteServerSettings,
+  })),
+);
 
 function ViewFallback({ label }: { label: string }) {
   return <PanelLoading label={label} />;

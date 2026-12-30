@@ -16,8 +16,8 @@ import {
   templateGallery,
   titleBlockDiff,
 } from '@dockflow/client/lib/kicad/project-home';
-import { normalizePageSetup } from '@dockflow/client/lib/kicad/schematic-graphics';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { normalizePageSetup } from '@dockflow/plugin-pcb/functions/schematic-graphics';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
-import { fetchAllPresentationPages } from '@/lib/fetch-all-presentation-pages';
-import { inspectSlideDeck, slideDeckInfo, sortRecentPresentations } from '@/lib/slide-file';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
+import { inspectSlideDeck, slideDeckInfo } from '@/lib/slide-file';
 import type { SlideDeck } from '@/lib/slide-model';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
@@ -44,14 +44,11 @@ export function SlideFileSection(props: SlideFileSectionProps) {
   const [showInspector, setShowInspector] = useState(false);
   const info = slideDeckInfo(deck);
   const findings = inspectSlideDeck(deck);
+  // Keyset list (§22): walk every page, same query key.
   const list = useQuery({
     queryKey: trpc.presentations.list.queryKey(),
-    queryFn: async () =>
-      sortRecentPresentations(
-        await fetchAllPresentationPages((cursor) =>
-          client.presentations.list.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
-        ),
-      ),
+    queryFn: () =>
+      fetchAllKeysetItems((cursor) => client.presentations.list.query({ limit: 500, cursor })),
   });
   const saveAs = useMutation(trpc.presentations.saveAs.mutationOptions());
   const clean = useMutation(trpc.presentations.clean.mutationOptions());

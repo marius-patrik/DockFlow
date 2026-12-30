@@ -14,7 +14,7 @@ import {
   normalizeDeviceName,
   normalizeDeviceState,
   sortDevices,
-} from '@dockflow/client/lib/music-devices';
+} from '@dockflow/plugin-music/functions/music-devices';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';

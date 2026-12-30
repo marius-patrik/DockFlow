@@ -1,7 +1,7 @@
 import { cn } from 'cn';
 import type { ReactNode } from 'react';
-import { Search } from '../components/AnimatedIcon';
-import { Input } from '../components/ui/input';
+import { Search } from './AnimatedIcon';
+import { Input } from './ui/input';
 
 /**
  * The one app search/filter input: same icon, inset, height (the

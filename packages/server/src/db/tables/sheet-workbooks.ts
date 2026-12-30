@@ -1,13 +1,14 @@
-import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, jsonb, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Sheet workbooks, per user. `workbook` is the SheetWorkbook snapshot
  * (.agents/notes/plans/sheet-app.md) as jsonb; calculation/xlsx run server-side. */
-export const sheetWorkbooks = pgTable(
+export const sheetWorkbooks = appSchema.table(
   'sheet_workbooks',
   {
     id: serial('id').primaryKey(),
@@ -25,7 +26,12 @@ export const sheetWorkbooks = pgTable(
   (table) => [
     uniqueIndex('sheet_workbooks_uuid_id_idx').on(table.uuidId),
     index('sheet_workbooks_workspace_idx').on(table.workspaceId, table.userId),
-    index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22).
+    index('sheet_workbooks_user_updated_idx').on(
+      table.userId,
+      table.updatedAt.desc(),
+      table.id.desc(),
+    ),
     schemaVersionCheck('sheet_workbooks', table.schemaVersion),
     jsonbSizeCheck('sheet_workbooks', table.workbook, 'document'),
   ],

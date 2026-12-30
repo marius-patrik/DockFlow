@@ -125,7 +125,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   browser: {
     id: 'browser',
     titleKey: 'browser.title',
-    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPanel })),
+    loader: () =>
+      import('@/store/register-browser-host')
+        .then(() => import('@dockflow/plugin-browser/components/BrowserPanel'))
+        .then((m) => ({ default: m.BrowserPanel })),
     loadingLabel: 'Loading browser…',
   },
   keychain: {
@@ -188,7 +191,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   problems: {
     id: 'problems',
     titleKey: 'problems.title',
-    loader: () => import('@/panels/ProblemsPanel').then((m) => ({ default: m.ProblemsPanel })),
+    loader: () =>
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/ProblemsPanel'))
+        .then((m) => ({ default: m.ProblemsPanel })),
     loadingLabel: 'Loading Problems…',
   },
   remote: {
@@ -206,7 +212,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   kicad: {
     id: 'kicad',
     titleKey: 'kicad',
-    loader: () => import('@/panels/KicadPanel').then((m) => ({ default: m.KicadPanel })),
+    loader: () =>
+      import('@/store/register-pcb-host')
+        .then(() => import('@dockflow/plugin-pcb/components/KicadPanel'))
+        .then((m) => ({ default: m.KicadPanel })),
     loadingLabel: 'Loading PCB…',
   },
   cad: {
@@ -218,7 +227,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   music: {
     id: 'music',
     titleKey: 'music.title',
-    loader: () => import('@/panels/MusicPanel').then((m) => ({ default: m.MusicPanel })),
+    loader: () =>
+      import('@/store/register-music-host')
+        .then(() => import('@dockflow/plugin-music/components/MusicPanel'))
+        .then((m) => ({ default: m.MusicPanel })),
     loadingLabel: 'Loading Music…',
   },
   video: {
@@ -261,7 +273,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
  * app in code mode (see .agents/notes/requirements/document-code-merge.md). */
 const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
-    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPagePanel })),
+    loader: () =>
+      import('@/store/register-browser-host')
+        .then(() => import('@dockflow/plugin-browser/components/BrowserPanel'))
+        .then((m) => ({ default: m.BrowserPagePanel })),
     loadingLabel: 'Loading browser…',
   },
   documentFile: {
@@ -285,7 +300,9 @@ const DYNAMIC_PANEL_SOURCES = {
   },
   editorFile: {
     loader: () =>
-      import('@/panels/EditorPanel').then((module) => ({ default: module.EditorFilePanel })),
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/EditorPanel'))
+        .then((module) => ({ default: module.EditorFilePanel })),
     loadingLabel: 'Loading Monaco…',
   },
   terminalSession: {
@@ -452,7 +469,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
     import('@/store/register-terminal-host').then(
       () => import('@dockflow/plugin-terminal/components/TerminalPanel'),
     ),
-  problems: () => import('@/panels/ProblemsPanel'),
+  problems: () =>
+    import('@/store/register-code-host').then(
+      () => import('@dockflow/plugin-code/components/ProblemsPanel'),
+    ),
   remote: () => import('@/panels/RemotePanel'),
   data: () => import('@/panels/DatabasePanel'),
   agent: () => import('@/panels/AgentPanel'),
@@ -461,12 +481,18 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
       () => import('@dockflow/plugin-diagram/components/FlowPanel'),
     ),
   document: () => import('@/panels/DocumentPanel'),
-  browser: () => import('@/panels/BrowserPanel'),
+  browser: () =>
+    import('@/store/register-browser-host').then(
+      () => import('@dockflow/plugin-browser/components/BrowserPanel'),
+    ),
   keychain: () => import('@/panels/KeychainPanel'),
   github: () => import('@/panels/GitHubPanel'),
   illustrator: () => import('@dockflow/plugin-vector/components/IllustratorPanel'),
   image: () => import('@dockflow/plugin-image/components/ImagePanel'),
-  kicad: () => import('@/panels/KicadPanel'),
+  kicad: () =>
+    import('@/store/register-pcb-host').then(
+      () => import('@dockflow/plugin-pcb/components/KicadPanel'),
+    ),
   cad: () => import('@/panels/CadPanel'),
   blender: () => import('@/panels/BlenderPanel'),
   sheet: () =>
@@ -474,7 +500,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
       () => import('@dockflow/plugin-sheet/components/SheetPanel'),
     ),
   slide: () => import('@/panels/SlidePanel'),
-  music: () => import('@/panels/MusicPanel'),
+  music: () =>
+    import('@/store/register-music-host').then(
+      () => import('@dockflow/plugin-music/components/MusicPanel'),
+    ),
   video: () => import('@/panels/VideoPanel'),
   layout: () =>
     import('@/store/register-shell-host').then(

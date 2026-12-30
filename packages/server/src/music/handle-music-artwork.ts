@@ -1,4 +1,4 @@
-import { normalizeExtendedMetadata } from '@dockflow/client/lib/music-metadata-depth/index';
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { and, eq } from 'drizzle-orm';
 import { getAuth } from '../auth';
 import { musicTracks } from '../db/schema';

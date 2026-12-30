@@ -13,7 +13,7 @@ export const GITHUB_DOTCOM = 'github.com';
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 /** IETF special-use TLDs that can never be a GHES host (see below). */
-const _RESERVED_TLDS = new Set(['test', 'example', 'invalid', 'local', 'onion', 'alt']);
+const RESERVED_TLDS = new Set(['test', 'example', 'invalid', 'local', 'onion', 'alt']);
 
 /** Private/loopback/reserved literal IPs are never a GHES host (SSRF guard). */
 function isPrivateIpLiteral(host: string): boolean {
@@ -44,7 +44,7 @@ function isPrivateIpLiteral(host: string): boolean {
  * DNS names would walk straight past the private-IP guard above and
  * point the sessions/security-log handoff at loopback.
  */
-function _isNonCanonicalNumericHost(labels: string[]): boolean {
+function isNonCanonicalNumericHost(labels: string[]): boolean {
   if (!labels.every((label) => /^(?:0x[0-9a-f]+|\d+)$/.test(label))) return false;
   return !(
     labels.length === 4 &&
@@ -103,7 +103,19 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   if (host === 'localhost' || host.endsWith('.localhost') || isPrivateIpLiteral(host)) {
     throw new Error('GitHub Enterprise hostname must not be a loopback or private address.');
   }
-  if (labels.length < 2 || labels.some((label) => !LABEL.test(label)) || host.length > 253) {
+  const labels = host.split('.');
+  const tld = labels[labels.length - 1] ?? '';
+  if (RESERVED_TLDS.has(tld)) {
+    throw new Error(
+      `"${input}" uses the reserved ".${tld}" domain, which can never be a GitHub Enterprise host.`,
+    );
+  }
+  if (
+    labels.length < 2 ||
+    labels.some((label) => !LABEL.test(label)) ||
+    host.length > 253 ||
+    isNonCanonicalNumericHost(labels)
+  ) {
     throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
   }
   // github.com (and its API host) serve only the default https port:
@@ -196,16 +208,34 @@ export function resolveGithubSessionsLinks(input: {
   };
 }
 
+
+// Clone URLs are handed to git (clone, wiki sync, import mirror-push),
+// so owner/repo must each be exactly one URL path segment: a separator,
+// dot segment, query/fragment marker or percent-escape in either would
+// silently retarget the URL at a different path on the connected host.
+// Owner allows '_' for Enterprise Managed User logins (user_shortcode);
+// repo allows the '.'/'_'/'-' GitHub permits (incl. the '.github' repo),
+// but never a '.git' suffix, which the builder appends itself.
+const CLONE_OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,98}[A-Za-z0-9])?$/;
+const CLONE_REPO = /^[A-Za-z0-9_.-]{1,100}$/;
+
+function assertCloneSegments(owner: string, repo: string): void {
+  if (!CLONE_OWNER.test(owner)) throw new Error('Invalid GitHub repository owner.');
+  if (!CLONE_REPO.test(repo) || !/[A-Za-z0-9]/.test(repo) || /\.git$/i.test(repo)) {
+    throw new Error('Invalid GitHub repository name.');
+  }
+}
+
 /** HTTPS clone URL for owner/repo on the connected host. */
 export function githubCloneUrl(hostname: string, owner: string, repo: string): string {
   assertCloneSegments(owner, repo);
-  return `${githubWebOrigin(hostname)}/${clonePath(owner, repo)}.git`;
+  return `${githubWebOrigin(hostname)}/${owner}/${repo}.git`;
 }
 
 /** Wiki clone URL (<repo>.wiki.git) on the connected host. */
 export function githubWikiCloneUrl(hostname: string, owner: string, repo: string): string {
   assertCloneSegments(owner, repo);
-  return `${githubWebOrigin(hostname)}/${clonePath(owner, repo)}.wiki.git`;
+  return `${githubWebOrigin(hostname)}/${owner}/${repo}.wiki.git`;
 }
 
 /** Human label for UI: "github.com" or "GitHub Enterprise (host)". */

@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   type ExtendedMusicMetadata,
   filenameFromMetadata,
@@ -11,8 +12,7 @@ import {
   normalizeGenre,
   parseMusicBrainzRecordingSearch,
   splitArtists,
-} from '@dockflow/client/lib/music-metadata-depth/index';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';

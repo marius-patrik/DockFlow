@@ -8,13 +8,13 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, rm, stat, utimes } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   ARTWORK_THUMBNAIL_SIZES,
   BoundedCache,
   MUSIC_PERFORMANCE_BUDGETS,
   scanProgress,
-} from '@dockflow/client/lib/music-performance';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-performance';
 import { TRPCError } from '@trpc/server';
 import { and, asc, count, desc, eq, gt, ilike, lt, or } from 'drizzle-orm';
 import sharp from 'sharp';

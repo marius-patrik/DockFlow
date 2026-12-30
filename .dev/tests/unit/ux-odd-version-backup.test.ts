@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
-import { removeScopedMirror } from '../../../packages/client/src/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 import { buildBackupExport } from '../../../packages/client/src/lib/backup/build-backup-export';
 import { verifyBackupRestore } from '../../../packages/client/src/lib/backup/verify-backup-restore';
@@ -244,6 +244,7 @@ describe('workspace backup (§12)', () => {
       './db/keychain-schema:keychainItems',
       './db/keychain-schema:keychainVaults',
       './db/schema-version:CURRENT_PAYLOAD_SCHEMA_VERSION',
+      './db/schema:DEFAULT_LAYOUT_NAME',
       './db/schema:agentMessages',
       './db/schema:blenderScenes',
       './db/schema:cadDesigns',
@@ -258,9 +259,13 @@ describe('workspace backup (§12)', () => {
       './procedure:protectedProcedure',
       './procedure:requireDb',
       './procedure:t',
+      './settings-rows/read-user-setting-values:readUserSettingValues',
+      './settings-rows/read-user-settings:readUserSettings',
+      './settings-rows/write-user-settings:writeUserSettings',
+      './upsert-named-layout:upsertNamedLayout',
+      'drizzle-orm:asc',
       'drizzle-orm:eq',
       'drizzle-orm:inArray',
-      'drizzle-orm:sql',
       'zod:z',
     ]);
     expect(
@@ -312,10 +317,7 @@ describe('account mirror scoping (§12)', () => {
       read,
       write,
     ]);
-    expect(mirrorImports('packages/client/src/panels/illustrator-state.ts')).toEqual([
-      readClient,
-      writeClient,
-    ]);
+    expect(mirrorImports('plugins/vector/components/illustrator-state.ts')).toEqual([read, write]);
     expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([writeClient]);
     expect(mirrorImports('packages/lib/src/settings-history/settings-history-store.ts')).toEqual([
       '../account-mirror/read-scoped-mirror:readScopedMirror',

@@ -1,11 +1,12 @@
 /**
  * Opaque keyset cursor for the clipboard history list
- * (database.md §22): the `(pinned, updated_at, id)` sort tuple of
- * the last row of a page, base64url JSON. Pinned rides in the
- * tuple because the list orders pinned-first; without it a cursor
- * minted on the last pinned row would resume inside the unpinned
- * rows at the wrong place. The cursor carries no authority — the
- * query still scopes to the caller.
+ * (database.md §22): the `(pinned, updated_at, id)` tuple of the
+ * last row of a page, base64url JSON. Pinned rides in the tuple
+ * because the list orders pinned-first, then updated_at desc
+ * (re-copy bumps it), then id desc; without pinned a cursor
+ * minted on the last pinned row would resume inside the
+ * unpinned rows at the wrong place. No authority — the query
+ * still scopes to the caller.
  */
 export interface ClipboardCursor {
   pinned: boolean;

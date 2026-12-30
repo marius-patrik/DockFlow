@@ -13,7 +13,7 @@ import {
   planLyricsSave,
   romaniseLyrics,
   shareLyricSnippet,
-} from '../../packages/client/src/lib/music-lyrics-depth';
+} from '@dockflow/plugin-music/functions/music-lyrics-depth';
 import { musicLyricsDepthProcedures } from '../../packages/server/src/music-lyrics-depth';
 
 let failures = 0;

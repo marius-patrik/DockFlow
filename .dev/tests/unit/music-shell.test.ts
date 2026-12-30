@@ -20,7 +20,7 @@ import {
   requestMusicPlayback,
   runMusicShellCommand,
   subscribeMusicNowPlaying,
-} from '@/lib/music-shell';
+} from '@dockflow/plugin-music/functions/music-shell';
 
 const tracks = [
   { id: 1, title: 'Co Ty Oči??', artist: 'Yzomandias', album: 'J. Eden' },

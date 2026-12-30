@@ -12,7 +12,7 @@ import {
   reducedMotionDecision,
   scrimOpacityForContrast,
   typeaheadIndex,
-} from '../../../packages/client/src/lib/music-accessibility';
+} from '@dockflow/plugin-music/functions/music-accessibility';
 
 describe('music accessibility prefs', () => {
   test('defaults and junk repair', () => {

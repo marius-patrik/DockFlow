@@ -16,8 +16,8 @@ import {
   sortWithUndo,
   trashState,
   versionDiff,
-} from '@dockflow/client/lib/music-playlist-depth';
-import { PLAYLIST_SORT_FIELDS } from '@dockflow/client/lib/music-playlist-tools';
+} from '@dockflow/plugin-music/functions/music-playlist-depth';
+import { PLAYLIST_SORT_FIELDS } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

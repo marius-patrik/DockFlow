@@ -1,4 +1,5 @@
-import { similarArtists } from '@dockflow/client/lib/music-discovery';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { similarArtists } from '@dockflow/plugin-music/functions/music-discovery';
 import {
   artistLibrarySummary,
   commonsImageUrl,
@@ -17,8 +18,7 @@ import {
   parseWikidataArtist,
   pickMusicBrainzArtist,
   trackPopularity,
-} from '@dockflow/client/lib/music-enrichment';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-enrichment';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { musicHistory, musicTracks } from './db/schema';

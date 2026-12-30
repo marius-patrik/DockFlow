@@ -4,7 +4,7 @@ import {
   matchNowPlayingArtwork,
   planStreamRecording,
   type RadioCandidate,
-} from '../../../packages/client/src/lib/music-radio-depth';
+} from '@dockflow/plugin-music/functions/music-radio-depth';
 
 const t = (
   id: number,

@@ -4,7 +4,7 @@ import {
   planStreamRecording,
   RADIO_MOODS,
   type RadioCandidate,
-} from '@dockflow/client/lib/music-radio-depth';
+} from '@dockflow/plugin-music/functions/music-radio-depth';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { musicTracks } from './db/schema';

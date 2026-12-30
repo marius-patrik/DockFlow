@@ -20,7 +20,7 @@ export function mutationTestingStatus(packageJson: unknown, probe?: MutationProb
   const installed = state === 'ready' || state === 'declared-unverified';
   const detail =
     state === 'not-declared'
-      ? 'Stryker not installed: dependency approval needed (@stryker-mutator/core, ADR-0038). Config is ready in stryker.config.json; no mutation score is claimed.'
+      ? 'Stryker not installed: @stryker-mutator/core is missing from package.json (ADR-0038). Config is ready in stryker.config.json; no mutation score is claimed.'
       : state === 'declared-not-installed'
         ? `Stryker declared (${declaredVersion}) but not present in node_modules; run bun install --frozen-lockfile. Failing closed: no registry fetch, no mutation score is claimed.`
         : 'Stryker installed; run via bun run test:mutation (heavy-gate it locally).';

@@ -1,5 +1,4 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import '@xterm/xterm/css/xterm.css';
 import {
   readClipboardText,
   registerClipboardProvider,

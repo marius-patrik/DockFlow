@@ -5,8 +5,8 @@ import {
   instantiateFootprint,
   parseBoard,
   serializeBoard,
-} from '../../../packages/client/src/lib/kicad/board';
-import { editableFromBoardFootprint } from '../../../packages/client/src/lib/kicad/footprint-editor';
+} from '@dockflow/plugin-pcb/functions/board';
+import { editableFromBoardFootprint } from '@dockflow/plugin-pcb/functions/footprint-editor';
 import {
   copyGroup,
   courtyardHalos,
@@ -18,7 +18,7 @@ import {
   setItemsLocked,
   swapFootprint,
   updateFootprintsFromLibrary,
-} from '../../../packages/client/src/lib/kicad/placement-depth';
+} from '@dockflow/plugin-pcb/functions/placement-depth';
 
 function fixture() {
   const board = emptyBoard();

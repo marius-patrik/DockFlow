@@ -6,7 +6,6 @@
  * `kicad.schematicHierarchy.*`, auto-MCP.
  */
 
-import { parseSchematic } from '@dockflow/client/lib/kicad/schematic';
 import {
   addSheet,
   addSheetPin,
@@ -27,6 +26,7 @@ import {
   updateSheet,
 } from '@dockflow/client/lib/kicad/schematic-hierarchy';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { parseSchematic } from '@dockflow/plugin-pcb/functions/schematic';
 import { z } from 'zod';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

@@ -1,7 +1,7 @@
 import {
   evaluateSmartPlaylist,
   parseSmartPlaylistRules,
-} from '@dockflow/client/lib/music-smart-playlist';
+} from '@dockflow/plugin-music/functions/music-smart-playlist';
 import { enrichedLibraryTracks } from './enriched-library-tracks';
 
 /** Resolve a playlist row to its current track ids; smart playlists

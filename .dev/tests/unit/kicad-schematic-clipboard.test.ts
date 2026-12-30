@@ -4,7 +4,7 @@ import {
   emptySchematic,
   type PlacedSymbol,
   type Schematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/schematic';
 import {
   clipboardCounts,
   clipboardToText,
@@ -13,8 +13,8 @@ import {
   dragSelection,
   parseClipboardText,
   pasteClipboard,
-} from '../../../packages/client/src/lib/kicad/schematic-clipboard';
-import type { SymbolDef } from '../../../packages/client/src/lib/kicad/symbol-library';
+} from '@dockflow/plugin-pcb/functions/schematic-clipboard';
+import type { SymbolDef } from '@dockflow/plugin-pcb/functions/symbol-library';
 
 function symbol(partial: Partial<PlacedSymbol>): PlacedSymbol {
   return {

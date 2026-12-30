@@ -1,15 +1,7 @@
 import { sql } from 'drizzle-orm';
-import {
-  boolean,
-  check,
-  index,
-  pgTable,
-  serial,
-  text,
-  timestamp,
-  uniqueIndex,
-} from 'drizzle-orm/pg-core';
+import { boolean, check, index, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { appSchema } from './namespaces';
 import { uuidv7ExpandColumn } from './uuidv7';
 
 /**
@@ -27,7 +19,7 @@ import { uuidv7ExpandColumn } from './uuidv7';
  * Sensitive copies (keychain secrets, password fields) are never recorded
  * by the client, so they never reach this table.
  */
-export const clipboardItems = pgTable(
+export const clipboardItems = appSchema.table(
   'clipboard_items',
   {
     id: serial('id').primaryKey(),
@@ -52,7 +44,15 @@ export const clipboardItems = pgTable(
   },
   (table) => [
     uniqueIndex('clipboard_items_uuid_id_idx').on(table.uuidId),
-    index('clipboard_items_user_idx').on(table.userId, table.updatedAt),
+    // Trailing pinned/updated_at/id desc makes the pinned-first
+    // keyset page (§22) an index-ordered scan with the tie-break
+    // included, in the order the list already used.
+    index('clipboard_items_user_idx').on(
+      table.userId,
+      table.pinned.desc(),
+      table.updatedAt.desc(),
+      table.id.desc(),
+    ),
     uniqueIndex('clipboard_items_user_hash_unique').on(table.userId, table.hash),
     // Retention prune scans unpinned rows oldest-first, selecting id
     // only: partial + trailing id keeps it index-only (§6).

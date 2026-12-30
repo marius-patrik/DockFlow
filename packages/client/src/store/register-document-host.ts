@@ -2,7 +2,7 @@ import { registerDocumentHost } from '@dockflow/plugin-document/components/docum
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { runDocumentCommand } from '@/lib/document';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { useTRPCClient } from '@/lib/trpc';
 import './register-shell-host';
 
@@ -24,15 +24,10 @@ registerDocumentHost({
       () => ({
         readFile: (input: { path: string }) => client.pdf.readFile.query(input),
         upload: (input: { name: string; dataBase64: string }) => client.pdf.upload.mutate(input),
-        // Page through every annotation (database.md §22) so the
-        // viewer sees the whole file, not the first page.
+        // Keyset list (§22): walk every page for the viewer's full set.
         annotationsList: (input: { fileKey: string }) =>
-          fetchAllKeysetPages((cursor) =>
-            client.pdf.annotations.list.query({
-              fileKey: input.fileKey,
-              limit: 200,
-              ...(cursor ? { cursor } : {}),
-            }),
+          fetchAllKeysetItems((cursor) =>
+            client.pdf.annotations.list.query({ fileKey: input.fileKey, cursor }),
           ),
         annotationsCreate: (input: {
           fileKey: string;

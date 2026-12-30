@@ -6,6 +6,20 @@
  */
 
 import {
+  defaultDesignRuleSettings,
+  designRuleSettingsReport,
+  FALLBACK_DELAY_PS_PER_MM,
+  netDelayPs,
+  normalizeDesignRuleSettings,
+  resolveNetDisplay,
+  resolveTeardropSettings,
+  resolveTuningProfile,
+  resolveViaProtection,
+  VIA_PROTECTION_FIELDS,
+  validateDesignRuleSettings,
+} from '@dockflow/client/lib/kicad/design-rule-settings';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import {
   addStackupCopperLayer,
   applyBoardTheme,
   applyLayerPreset,
@@ -25,8 +39,8 @@ import {
   saveLayerPreset,
   themeColours,
   updateStackupEntry,
-} from '@dockflow/client/lib/kicad/board-appearance';
-import { drcReport, runDrcFull } from '@dockflow/client/lib/kicad/board-drc';
+} from '@dockflow/plugin-pcb/functions/board-appearance';
+import { drcReport, runDrcFull } from '@dockflow/plugin-pcb/functions/board-drc';
 import {
   applyStackupPreset,
   type BoardDesignSetup,
@@ -46,7 +60,7 @@ import {
   stackupThicknessMm,
   TECHNICAL_LAYERS,
   validateBoardDesignSetup,
-} from '@dockflow/client/lib/kicad/board-setup';
+} from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   boardRuleItems,
   CONDITION_FUNCTIONS,
@@ -58,21 +72,7 @@ import {
   parseCustomRules,
   resolveCustomConstraints,
   serializeCustomRules,
-} from '@dockflow/client/lib/kicad/custom-rules';
-import {
-  defaultDesignRuleSettings,
-  designRuleSettingsReport,
-  FALLBACK_DELAY_PS_PER_MM,
-  netDelayPs,
-  normalizeDesignRuleSettings,
-  resolveNetDisplay,
-  resolveTeardropSettings,
-  resolveTuningProfile,
-  resolveViaProtection,
-  VIA_PROTECTION_FIELDS,
-  validateDesignRuleSettings,
-} from '@dockflow/client/lib/kicad/design-rule-settings';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
+} from '@dockflow/plugin-pcb/functions/custom-rules';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';

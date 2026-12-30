@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { normalizePcbPreferences } from '../../../packages/client/src/lib/kicad/customisation';
+import { normalizePcbPreferences } from '@dockflow/plugin-pcb/functions/customisation';
 import {
   coordinateReadout,
   cursorGeometry,
@@ -15,7 +15,7 @@ import {
   wheelView,
   zoomAtPoint,
   zoomPercent,
-} from '../../../packages/client/src/lib/kicad/schematic-canvas';
+} from '@dockflow/plugin-pcb/functions/schematic-canvas';
 
 const view = { x: 40, y: 40, scale: 4 };
 const viewport = { width: 800, height: 600 };

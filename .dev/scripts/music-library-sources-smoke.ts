@@ -11,7 +11,7 @@ import {
   planChunkedUpload,
   planIncrementalScan,
   validateRemoteSource,
-} from '../../packages/client/src/lib/music-library-sources';
+} from '@dockflow/plugin-music/functions/music-library-sources';
 import { musicLibrarySourceProcedures } from '../../packages/server/src/music-library-sources';
 
 let failures = 0;

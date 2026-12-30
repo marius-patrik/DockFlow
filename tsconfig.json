@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
@@ -31,7 +32,15 @@
       "@dockflow/plugin-appearance/functions/*": ["./plugins/appearance/functions/*"],
       "@dockflow/plugin-appearance/components/*": ["./plugins/appearance/components/*"],
       "@dockflow/plugin-terminal/functions/*": ["./plugins/terminal/functions/*"],
-      "@dockflow/plugin-terminal/components/*": ["./plugins/terminal/components/*"]
+      "@dockflow/plugin-terminal/components/*": ["./plugins/terminal/components/*"],
+      "@dockflow/plugin-code/functions/*": ["./plugins/code/functions/*"],
+      "@dockflow/plugin-code/components/*": ["./plugins/code/components/*"],
+      "@dockflow/plugin-browser/functions/*": ["./plugins/browser/functions/*"],
+      "@dockflow/plugin-browser/components/*": ["./plugins/browser/components/*"],
+      "@dockflow/plugin-pcb/functions/*": ["./plugins/pcb/functions/*"],
+      "@dockflow/plugin-pcb/components/*": ["./plugins/pcb/components/*"],
+      "@dockflow/plugin-music/functions/*": ["./plugins/music/functions/*"],
+      "@dockflow/plugin-music/components/*": ["./plugins/music/components/*"]
     },
     "skipLibCheck": true,
     "strict": true,

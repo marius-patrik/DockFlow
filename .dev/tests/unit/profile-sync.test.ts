@@ -1,4 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import { adoptUnscopedSimulationSetups } from '@dockflow/plugin-pcb/functions/adopt-unscoped-simulation-setups';
+import { parseCalculatorSetups } from '@dockflow/plugin-pcb/functions/calculator-setups';
+import { mergeSimulationSetups } from '@dockflow/plugin-pcb/functions/merge-simulation-setups';
+import { parseSimulationSetups } from '@dockflow/plugin-pcb/functions/simulation-setups';
+import {
+  parseSimulationSetupsByProject,
+  UNSCOPED_SIMULATION_SETUPS_KEY,
+} from '@dockflow/plugin-pcb/functions/simulation-setups-by-project';
+import { parseSimulationSetupsInProjectFile } from '@dockflow/plugin-pcb/functions/simulation-setups-project-file-settings';
+import { parseView3dPresentation } from '@dockflow/plugin-pcb/functions/view3d-presentation-settings';
+import { withSimulationSetupsForProject } from '@dockflow/plugin-pcb/functions/with-simulation-setups-for-project';
+import { parseZoneRefillPolicy } from '@dockflow/plugin-pcb/functions/zone-refill-policy-settings';
 import { parseIllustratorWorkspaceSettings } from '@dockflow/plugin-vector/functions/illustrator/workspace-settings';
 import { decideWorkspaceLayoutSync } from '@/lib/blender/decide-workspace-layout-sync';
 import { extractWorkspaceLayout } from '@/lib/blender/extract-workspace-layout';
@@ -6,18 +18,6 @@ import { parseBlenderLayoutSettings } from '@/lib/blender/layout-settings';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
 import { parseBlenderWorkspaceLayout } from '@/lib/blender/workspace-layout-settings';
 import { defaultWorkspaces, restoreLayout, serializeLayout } from '@/lib/blender/workspaces';
-import { adoptUnscopedSimulationSetups } from '@/lib/kicad/adopt-unscoped-simulation-setups';
-import { parseCalculatorSetups } from '@/lib/kicad/calculator-setups';
-import { mergeSimulationSetups } from '@/lib/kicad/merge-simulation-setups';
-import { parseSimulationSetups } from '@/lib/kicad/simulation-setups';
-import {
-  parseSimulationSetupsByProject,
-  UNSCOPED_SIMULATION_SETUPS_KEY,
-} from '@/lib/kicad/simulation-setups-by-project';
-import { parseSimulationSetupsInProjectFile } from '@/lib/kicad/simulation-setups-project-file-settings';
-import { parseView3dPresentation } from '@/lib/kicad/view3d-presentation-settings';
-import { withSimulationSetupsForProject } from '@/lib/kicad/with-simulation-setups-for-project';
-import { parseZoneRefillPolicy } from '@/lib/kicad/zone-refill-policy-settings';
 import { resolveSyncedValue } from '@/lib/profile-sync/resolve-synced-value';
 import { SYNCED_SETTING_KEYS } from '@/lib/profile-sync/synced-setting-keys';
 import { mergeWithDefaults } from '@/lib/settings-values';

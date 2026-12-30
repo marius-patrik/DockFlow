@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { nodes } from './db/schema';
 import {
   allocateNodeSiblingName,
@@ -116,7 +116,7 @@ export async function removeNodeIdentity(
 /**
  * Trash the identity row for a kind-panel delete (database.md §11):
  * the source row stays, `deleted_at` stamps the node, and kind lists
- * filter it out via `trashedNodeSourceIds`. Upsert, so a document
+ * anti-join it in SQL (`creator-list-where.ts`). Upsert, so a document
  * whose identity row was never backfilled still lands in the bin
  * with its current name. Re-trashing keeps the first stamp.
  */
@@ -140,33 +140,4 @@ export async function trashNodeIdentity(
       setWhere: eq(nodes.ownerId, input.ownerId),
     });
   return planned.id as string;
-}
-
-/**
- * Which of `sourceIds` are currently trashed for this owner + kind.
- * Kind lists subtract these so a trashed document disappears from its
- * panel while its source row survives for restore/purge.
- */
-export async function trashedNodeSourceIds(
-  db: Db,
-  input: { ownerId: string; kind: NodeBackfillKind; sourceIds: readonly number[] },
-): Promise<Set<number>> {
-  if (input.sourceIds.length === 0) return new Set();
-  const byNodeId = new Map(
-    input.sourceIds.map((sourceId) => [
-      legacyNodeId(input.ownerId, input.kind, sourceId),
-      sourceId,
-    ]),
-  );
-  const rows = await db
-    .select({ id: nodes.id })
-    .from(nodes)
-    .where(
-      and(
-        eq(nodes.ownerId, input.ownerId),
-        inArray(nodes.id, [...byNodeId.keys()]),
-        isNotNull(nodes.deletedAt),
-      ),
-    );
-  return new Set(rows.flatMap((row) => byNodeId.get(row.id) ?? []));
 }

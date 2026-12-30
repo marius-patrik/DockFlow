@@ -6,12 +6,12 @@
  * Every procedure auto-projects as an MCP tool.
  */
 import { stat } from 'node:fs/promises';
-import { filterExplicit } from '@dockflow/client/lib/music-settings';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { filterExplicit } from '@dockflow/plugin-music/functions/music-settings';
 import {
   rankSimilarTracks,
   validateLibraryRootPath,
-} from '@dockflow/client/lib/music-settings-depth';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-settings-depth';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';

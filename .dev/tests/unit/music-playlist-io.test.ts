@@ -5,7 +5,7 @@ import {
   normalizeForMatch,
   parsePlaylistFile,
   resolvePlaylistLocation,
-} from '../../../packages/client/src/lib/music-playlist-io';
+} from '@dockflow/plugin-music/functions/music-playlist-io';
 import {
   dedupeTrackIds,
   exportPlaylistPls,
@@ -14,7 +14,7 @@ import {
   mergeTrackIds,
   playlistStats,
   sortPlaylistTracks,
-} from '../../../packages/client/src/lib/music-playlist-tools';
+} from '@dockflow/plugin-music/functions/music-playlist-tools';
 
 const library = [
   {

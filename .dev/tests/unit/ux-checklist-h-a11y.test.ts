@@ -179,7 +179,7 @@ describe('input labels (UX §8)', () => {
         "aria-label={t('video.playbackDepth.loop')}",
       ],
       [
-        'packages/client/src/components/music/music-social-view.tsx',
+        'plugins/music/components/music/music-social-view.tsx',
         "aria-label={t('a11y.visibility')}",
       ],
       ['packages/client/src/components/image/OptionsSection.tsx', 'aria-label={field.label}'],

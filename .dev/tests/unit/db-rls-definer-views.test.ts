@@ -45,10 +45,12 @@ describe('RLS definer functions and views (§15)', () => {
       'dockflow_private.cad_row_owner',
       'dockflow_private.cad_row_workspace',
       'dockflow_private.cad_share_role',
+      'dockflow_private.ensure_media_asset',
       'dockflow_private.has_workspace_role',
       'dockflow_private.propagate_workspace_id_to_children',
       'dockflow_private.stamp_workspace_id',
       'dockflow_private.stamp_workspace_id_from_parent',
+      'dockflow_private.sync_media_asset',
     ]);
   });
 

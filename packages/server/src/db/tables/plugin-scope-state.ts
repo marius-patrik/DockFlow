@@ -1,7 +1,8 @@
 import { sql } from 'drizzle-orm';
-import { check, jsonb, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, jsonb, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7PrimaryKey } from '../uuidv7';
 
@@ -18,7 +19,7 @@ import { uuidv7PrimaryKey } from '../uuidv7';
  * absent folders stay in `data` so re-adding a folder restores
  * its stored choice.
  */
-export const pluginScopeState = pgTable(
+export const pluginScopeState = appSchema.table(
   'plugin_scope_state',
   {
     id: uuidv7PrimaryKey(),

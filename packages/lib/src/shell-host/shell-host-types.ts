@@ -33,6 +33,10 @@ export interface ShellHost {
   setSelectedShellInstance: (instanceId: string | null) => void;
   subscribeSelectedShellInstance: (listener: (instanceId: string | null) => void) => () => void;
   setShellEditMode: (edit: boolean) => void;
+  zenMode: () => boolean;
+  subscribeZenMode: (listener: (zenMode: boolean) => void) => () => void;
+  omnibarVisible: () => boolean;
+  subscribeOmnibarVisible: (listener: () => void) => () => void;
   openAuthDialog: () => void;
   language: () => string | undefined;
   ensureLanguage: (code: string) => Promise<void> | void;

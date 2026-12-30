@@ -1,14 +1,17 @@
 /**
- * Opaque keyset cursor for `pdf.annotations.list` (database.md
- * §22): the `(page, created_at, id)` ascending sort tuple of the
- * last returned annotation, base64url JSON. The list pages with
- * `WHERE (page, created_at, id) > cursor` instead of OFFSET, so a
- * concurrent annotation cannot shift a page. The cursor carries
- * no authority — the query still scopes to the caller and file.
+ * Opaque keyset cursor for the pdf annotations list
+ * (database.md §22): annotations page in
+ * `(page, created_at, id)` asc — the order the list already
+ * used, id breaking same-page same-instant ties. Base64url
+ * JSON; no authority — the query still scopes to the caller
+ * and the requested file.
  */
 export interface PdfAnnotationCursor {
+  /** Page sort key of the last returned annotation. */
   page: number;
+  /** ISO `created_at` sort key of the last returned annotation. */
   createdAt: string;
+  /** Unique tie-break id of the last returned annotation. */
   id: number;
 }
 

@@ -1,5 +1,6 @@
-import { index, integer, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, integer, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
@@ -10,7 +11,7 @@ import { workspaceIdColumn } from '../workspace-id-column';
  * NOT NULL, PK swap, serial drop — lands only after dual-write is
  * verified in production.
  */
-export const videoBookmarks = pgTable(
+export const videoBookmarks = appSchema.table(
   'video_bookmarks',
   {
     id: serial('id').primaryKey(),
@@ -25,7 +26,12 @@ export const videoBookmarks = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('video_bookmarks_user_path_idx').on(table.userId, table.path),
+    index('video_bookmarks_user_path_idx').on(
+      table.userId,
+      table.path,
+      table.positionSec,
+      table.id,
+    ),
     uniqueIndex('video_bookmarks_uuid_id_idx').on(table.uuidId),
     index('video_bookmarks_workspace_idx').on(table.workspaceId, table.userId),
   ],

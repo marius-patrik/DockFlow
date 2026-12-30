@@ -1,8 +1,13 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Client } from 'pg';
+import {
+  applyMigration,
+  assertMigratorRole,
+  parseMigrationJournal,
+  planMigrations,
+} from '../../packages/server/src/db/migrate';
 import { migratorUrl } from '../../packages/server/src/db/migrator-url';
-import { migratorChildEnv } from './migrator-child-env';
 import { migratorLockSql } from './migrator-lock-sql';
 import { planRecordApplied } from './plan-record-applied';
 
@@ -13,11 +18,17 @@ import { planRecordApplied } from './plan-record-applied';
  * with `application_name=dockflow-migrator` (`migratorUrl`), the same
  * session contract drizzle-kit gets from `drizzle.config.ts`.
  *
- * Every migration runs with `lock_timeout` (a queued ACCESS EXCLUSIVE
- * must fail fast, never block the app behind it) and
- * `row_security=off` (data migrations as the BYPASSRLS migrator error
- * instead of silently updating zero rows), passed to the drizzle-kit
- * child session via PGOPTIONS (database-contracts §7).
+ * The checkout migrator applies the same journal through the same
+ * code as the packaged archive migrator
+ * (`packages/server/src/db/migrate.ts`): transactional migrations
+ * commit DDL + journal row together, `-- dockflow:non-transactional`
+ * migrations run idempotent CREATE/DROP INDEX CONCURRENTLY outside
+ * a transaction (database.md §5). Session contract via
+ * `migratorUrl`: `lock_timeout` (a queued ACCESS EXCLUSIVE fails
+ * fast, never blocks the app) and `row_security=off` (data
+ * migrations as the BYPASSRLS migrator error instead of silently
+ * updating zero rows). Under `DATABASE_RLS_ENFORCEMENT=enforce` it
+ * refuses to run as the app role.
  *
  * `--record-applied-through <tag>` is the baseline adoption step for a
  * database whose schema was converged by `db:push` (the serving host):
@@ -64,7 +75,7 @@ async function recordAppliedThrough(client: Client, throughTag: string): Promise
     existingHashes: existing.rows.map((row) => row.hash),
   });
   const present = await client.query<{ tablename: string }>(
-    "select tablename from pg_tables where schemaname = 'public'",
+    "select tablename from pg_tables where schemaname in ('app','auth','system','public')",
   );
   const presentTables = new Set(present.rows.map((row) => row.tablename));
   const missing = plan.requiredTables.filter((table) => !presentTables.has(table));
@@ -106,15 +117,37 @@ if (import.meta.main) {
       await client.query(migratorLockSql().unlock).catch(() => undefined);
       process.exit(0);
     }
-    const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'migrate', ...args], {
-      stdin: 'inherit',
-      stdout: 'inherit',
-      stderr: 'inherit',
-      env: migratorChildEnv(process.env),
-    });
-    const code = await proc.exited;
+    const entries = parseMigrationJournal(
+      readFileSync(path.join(MIGRATIONS_DIR, 'meta/_journal.json'), 'utf8'),
+    );
+    const sqlByTag = new Map(
+      entries.map((entry) => [
+        entry.tag,
+        readFileSync(path.join(MIGRATIONS_DIR, `${entry.tag}.sql`), 'utf8'),
+      ]),
+    );
+    await client.query('create schema if not exists drizzle');
+    await client.query(
+      'create table if not exists drizzle.__drizzle_migrations ' +
+        '(id serial primary key, hash text not null, created_at bigint)',
+    );
+    const applied = await client.query<{ hash: string }>(
+      'select hash from drizzle.__drizzle_migrations',
+    );
+    const pending = planMigrations(entries, sqlByTag, new Set(applied.rows.map((row) => row.hash)));
+    await assertMigratorRole(client, process.env);
+    for (const migration of pending) {
+      try {
+        await applyMigration(client, migration);
+      } catch (error) {
+        throw new Error(`migration ${migration.tag} failed: ${String(error)}`);
+      }
+      console.log(`db:migrate: applied ${migration.tag}`);
+    }
+    console.log(
+      `db:migrate: ${pending.length} applied, ${entries.length - pending.length} already present`,
+    );
     await client.query(migratorLockSql().unlock).catch(() => undefined);
-    process.exit(code);
   } finally {
     await client.end().catch(() => undefined);
   }

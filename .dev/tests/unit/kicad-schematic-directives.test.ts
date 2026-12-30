@@ -5,7 +5,7 @@ import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/schematic';
 import {
   autoPlaceRemainingUnits,
   classifySchematicText,
@@ -17,9 +17,9 @@ import {
   swapPins,
   swappablePinGroups,
   updateNetClassDirective,
-} from '../../../packages/client/src/lib/kicad/schematic-directives';
-import { placeSymbolUnit } from '../../../packages/client/src/lib/kicad/schematic-symbols';
-import { BUILTIN_SYMBOLS } from '../../../packages/client/src/lib/kicad/symbol-library';
+} from '@dockflow/plugin-pcb/functions/schematic-directives';
+import { placeSymbolUnit } from '@dockflow/plugin-pcb/functions/schematic-symbols';
+import { BUILTIN_SYMBOLS } from '@dockflow/plugin-pcb/functions/symbol-library';
 
 const def = (libId: string) => {
   const found = BUILTIN_SYMBOLS.find((symbol) => symbol.libId === libId);

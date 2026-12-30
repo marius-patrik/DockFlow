@@ -8,8 +8,8 @@ import {
   analyzePcm,
   camelotCompatible,
   parseLoudnormJson,
-} from '../../packages/client/src/lib/music-analysis';
-import { evaluateSmartPlaylist } from '../../packages/client/src/lib/music-smart-playlist';
+} from '@dockflow/plugin-music/functions/music-analysis';
+import { evaluateSmartPlaylist } from '@dockflow/plugin-music/functions/music-smart-playlist';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
