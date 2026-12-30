@@ -79,6 +79,10 @@ import {
   runMerge,
   validateRecipients,
 } from '@dockflow/client/lib/document/mailings';
+import {
+  collectMergePrompts,
+  runMergeWithRules,
+} from '@dockflow/client/lib/document/mailings-rules';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
   canEditRestricted,
@@ -159,6 +163,29 @@ export const documentProceduresPart01 = {
     merge: protectedProcedure
       .input(z.object({ template: z.string().max(2_000_000), table: z.unknown() }))
       .mutation(({ input }) => runMerge(input.template, normalizeRecipientTable(input.table))),
+    prompts: protectedProcedure
+      .input(z.object({ template: z.string().max(2_000_000) }))
+      .mutation(({ input }) => collectMergePrompts(input.template)),
+    mergeWithRules: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          table: z.unknown(),
+          answers: z.record(z.string().max(200), z.string().max(10_000)).optional(),
+          fillIns: z
+            .record(
+              z.string().max(500),
+              z.union([z.string().max(10_000), z.array(z.string().max(10_000)).max(5000)]),
+            )
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        runMergeWithRules(input.template, normalizeRecipientTable(input.table), {
+          answers: input.answers,
+          fillIns: input.fillIns,
+        }),
+      ),
     envelope: protectedProcedure
       .input(
         z.object({

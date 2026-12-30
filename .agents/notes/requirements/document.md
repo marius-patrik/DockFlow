@@ -606,7 +606,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Update labels (propagate to all labels)
 - [x] Preview results; first/prev/next/last record navigation
 - [ ] Find recipient in preview; auto-check for errors (simulate merge, error report)
-- [ ] Rules (partial 2026-12-27: If…Then…Else, Merge Record #, Skip Record If in engine; Ask/Fill-in/Next/Set Bookmark remain): Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
+- [ ] Rules (engine complete 2026-12-30: `mailings-rules.ts` Ask/Fill-in/Set Bookmark+Ref/Merge Sequence #/Next Record/Next Record If layered over If…Then…Else/Merge Record #/Skip Record If, `document.mailings.prompts`+`mergeWithRules` auto-MCP, unit-tested; panel rule-insert menu + Ask/Fill-in prompt dialog remain): Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
 - [x] Finish & merge: edit individual documents
 - [ ] Finish & merge: print documents (record range)
 - [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain)
