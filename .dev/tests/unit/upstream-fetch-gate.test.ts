@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fetchUpstream } from '../../../packages/server/src/fetch-upstream';
+import { fetchUpstream, fetchUpstreamStream } from '../../../packages/server/src/fetch-upstream';
 
 /**
  * One-upstream-fetch gate (PLAN row 2, gates audit): AGENTS.md makes
@@ -18,9 +18,18 @@ const root = path.resolve(import.meta.dir, '../../..');
 
 /** Strip comments so prose naming a call is not a call site. */
 function stripComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+}
+
+/**
+ * Strip string/template literal contents: browser code embedded in a
+ * served page template is client code, not a server call site.
+ */
+function stripLiterals(source: string): string {
   return source
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+    .replace(/`(?:\\[\s\S]|[^`\\])*`/g, '``')
+    .replace(/'(?:\\.|[^'\\\n])*'/g, "''")
+    .replace(/"(?:\\.|[^"\\\n])*"/g, '""');
 }
 
 /**
@@ -36,8 +45,12 @@ export function directFetchSites(source: string): string[] {
   )) {
     sites.push(`import:${match[1]}`);
   }
-  const code = stripComments(source);
-  for (const match of code.matchAll(/(?<![\w$.])(?:globalThis\.|Bun\.)?fetch\s*\(/g)) {
+  const code = stripLiterals(stripComments(source));
+  for (const match of code.matchAll(/(?<![\w$.#])(?:globalThis\.|Bun\.)?fetch\s*\(/g)) {
+    // A method definition (`async fetch(request, server) {}` in the
+    // Bun.serve options) declares the handler; it calls nothing.
+    const before = code.slice(Math.max(0, match.index - 16), match.index);
+    if (/\basync\s+$/.test(before)) continue;
     sites.push(match[0].replace(/\s*\($/, ''));
   }
   for (const match of code.matchAll(/\b(https?)\.(get|request)\s*\(/g)) {
@@ -51,7 +64,7 @@ describe('one upstream fetch (server)', () => {
     expect(directFetchSites('const r = await fetch(url);')).toEqual(['fetch']);
     expect(directFetchSites('await globalThis.fetch(url);')).toEqual(['globalThis.fetch']);
     expect(directFetchSites('await Bun.fetch(url);')).toEqual(['Bun.fetch']);
-    expect(directFetchSites("https.get(url, cb); http.request(opts);")).toEqual([
+    expect(directFetchSites('https.get(url, cb); http.request(opts);')).toEqual([
       'https.get',
       'http.request',
     ]);
@@ -65,7 +78,10 @@ describe('one upstream fetch (server)', () => {
           "import { fetchUpstream } from '../fetch-upstream';",
           'const r = await fetchUpstream(url, { maxBytes: 1024 });',
           'await client.fetch(url);',
+          'await this.#fetch(url);',
           'prefetch(url);',
+          'const page = `<script>fetch(location.pathname)</script>`;',
+          'const opts = { async fetch(request, server) { return route(request); } };',
           '// never call fetch( directly here',
           'const label = "https:";',
         ].join('\n'),
@@ -118,6 +134,34 @@ describe('fetchUpstream redirect contract', () => {
       expect(followed.status).toBe(200);
       expect(new TextDecoder().decode(followed.body)).toBe('archive-bytes');
       expect(followed.finalUrl).toBe(`${base}/releases/app_1.2.3.tgz`);
+    } finally {
+      server.stop(true);
+    }
+  });
+
+  test('stream entry follows redirects and hands over the body', async () => {
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch(request) {
+        const url = new URL(request.url);
+        if (url.pathname === '/mount') {
+          return new Response(null, { status: 302, headers: { location: '/live' } });
+        }
+        return new Response('audio-chunk', {
+          status: 200,
+          headers: { 'content-type': 'audio/mpeg', 'content-length': '11' },
+        });
+      },
+    });
+    try {
+      const result = await fetchUpstreamStream(`http://127.0.0.1:${server.port}/mount`, {
+        policy: { allowLoopback: true },
+      });
+      expect(result.status).toBe(200);
+      expect(result.finalUrl).toBe(`http://127.0.0.1:${server.port}/live`);
+      expect(result.headers).toContainEqual(['content-length', '11']);
+      expect(await new Response(result.body).text()).toBe('audio-chunk');
     } finally {
       server.stop(true);
     }

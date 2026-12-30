@@ -15,6 +15,13 @@ import { assertUpstreamUrlAllowed, type UpstreamPolicy } from './upstream-url';
  *   (`readBodyWithCap`); a declared `content-length` over the cap is
  *   refused before reading a byte.
  * - Timeout and caller abort signal are honoured on every hop.
+ *
+ * Two entries share the one core: `fetchUpstream` buffers under the
+ * cap; `fetchUpstreamStream` hands the body stream to the caller
+ * (radio/podcast proxies, downloads) with the same redirect, SSRF
+ * and credential policy. For streams, `timeoutMs`/`signal` bound
+ * the whole transfer, so unbounded streams pass only the caller's
+ * signal and no default timeout applies.
  */
 
 export interface UpstreamFetchOptions {
@@ -47,6 +54,14 @@ export interface UpstreamFetchResult {
   statusText: string;
   headers: [string, string][];
   body: Uint8Array;
+  finalUrl: string;
+}
+
+export interface UpstreamStreamResult {
+  status: number;
+  statusText: string;
+  headers: [string, string][];
+  body: ReadableStream<Uint8Array> | null;
   finalUrl: string;
 }
 
@@ -90,7 +105,7 @@ function extractEmbeddedCredentials(url: URL, headers: Headers): URL {
   return clean;
 }
 
-function collectResponseHeaders(response: Response): [string, string][] {
+function collectResponseHeaders(response: Response, keepContentLength = false): [string, string][] {
   const rawHeaders: [string, string][] = [];
   response.headers.forEach((value, key) => {
     const lower = key.toLowerCase();
@@ -100,9 +115,9 @@ function collectResponseHeaders(response: Response): [string, string][] {
     // the client/SW Response, where they are invalid.
     if (
       lower === 'content-encoding' ||
-      lower === 'content-length' ||
+      (lower === 'content-length' && !keepContentLength) ||
       lower === 'set-cookie' ||
-      HOP_BY_HOP.has(lower)
+      (HOP_BY_HOP.has(lower) && !(keepContentLength && lower === 'content-length'))
     )
       return;
     rawHeaders.push([lower, value]);
@@ -145,13 +160,13 @@ async function readFinalResponse(
   };
 }
 
-export async function fetchUpstream(
+async function openUpstream(
   rawUrl: string,
-  options: UpstreamFetchOptions = {},
-): Promise<UpstreamFetchResult> {
-  const maxBytes = options.maxBytes ?? 64 * 1024 * 1024;
+  options: UpstreamFetchOptions,
+  defaultTimeoutMs: number | null,
+): Promise<{ response: Response; url: URL }> {
   const maxRedirects = options.maxRedirects ?? 10;
-  const timeoutMs = options.timeoutMs ?? 30_000;
+  const timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
   let url = new URL(rawUrl);
   let method = (options.method ?? 'GET').toUpperCase();
   let body: ArrayBuffer | Uint8Array | null = options.body ?? null;
@@ -173,21 +188,23 @@ export async function fetchUpstream(
     const intercepted = options.intercept?.(url);
     if (intercepted) {
       return {
-        status: intercepted.status,
-        statusText: intercepted.statusText,
-        headers: [['content-type', 'text/plain; charset=utf-8']],
-        body: new TextEncoder().encode(intercepted.body),
-        finalUrl: url.href,
+        response: new Response(intercepted.body, {
+          status: intercepted.status,
+          statusText: intercepted.statusText,
+          headers: { 'content-type': 'text/plain; charset=utf-8' },
+        }),
+        url,
       };
     }
-    const signals = [AbortSignal.timeout(timeoutMs)];
+    const signals: AbortSignal[] = [];
+    if (timeoutMs !== null) signals.push(AbortSignal.timeout(timeoutMs));
     if (options.signal) signals.push(options.signal);
     const response = await fetch(url, {
       method,
       headers,
       body: method === 'GET' || method === 'HEAD' ? undefined : (body ?? undefined),
       redirect: 'manual',
-      signal: AbortSignal.any(signals),
+      ...(signals.length ? { signal: AbortSignal.any(signals) } : {}),
       ...(options.proxy ? { proxy: options.proxy } : {}),
     } as RequestInit);
     const location = response.headers.get('location');
@@ -220,7 +237,34 @@ export async function fetchUpstream(
       url = next;
       continue;
     }
-    return readFinalResponse(response, url, maxBytes);
+    return { response, url };
   }
   throw new Error('Too many redirects');
+}
+
+export async function fetchUpstream(
+  rawUrl: string,
+  options: UpstreamFetchOptions = {},
+): Promise<UpstreamFetchResult> {
+  const { response, url } = await openUpstream(rawUrl, options, 30_000);
+  return readFinalResponse(response, url, options.maxBytes ?? 64 * 1024 * 1024);
+}
+
+/**
+ * Streaming entry: same redirect/SSRF/credential core, body handed
+ * to the caller unread. The caller owns the stream (and its cap);
+ * `timeoutMs`/`signal` bound the whole transfer.
+ */
+export async function fetchUpstreamStream(
+  rawUrl: string,
+  options: UpstreamFetchOptions = {},
+): Promise<UpstreamStreamResult> {
+  const { response, url } = await openUpstream(rawUrl, options, null);
+  return {
+    status: response.status,
+    statusText: response.statusText,
+    headers: collectResponseHeaders(response, true),
+    body: response.body,
+    finalUrl: url.href,
+  };
 }
