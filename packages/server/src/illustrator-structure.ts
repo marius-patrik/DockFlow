@@ -1,4 +1,8 @@
 import {
+  arrangeAvailability,
+  arrangeSelection,
+} from '@dockflow/plugin-vector/functions/illustrator/arrange-selection';
+import {
   artboardGuides,
   visibleArtboards,
 } from '@dockflow/plugin-vector/functions/illustrator/artboard-view';
@@ -48,7 +52,6 @@ import {
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
-
 /**
  * Illustrator slice-10 procedures (parity §2 artboards, §13 layers):
  * every structure transform runs server-side over the shared pure
@@ -345,6 +348,18 @@ export const illustratorStructureProcedures = {
     .mutation(({ input }) => ({
       document: arrangeNode(doc(input), input.nodeId, input.direction),
     })),
+  arrangeNodes: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: ids,
+        direction: z.enum(['front', 'forward', 'backward', 'back']),
+      }),
+    )
+    .mutation(({ input }) => arrangeSelection(doc(input), input.nodeIds, input.direction)),
+  arrangeAvailability: protectedProcedure
+    .input(z.object({ document: documentInput, nodeIds: ids }))
+    .query(({ input }) => arrangeAvailability(doc(input), input.nodeIds)),
   groupNodes: protectedProcedure
     .input(z.object({ document: documentInput, nodeIds: ids }))
     .mutation(({ input }) => ({ document: groupNodes(doc(input), input.nodeIds) })),
