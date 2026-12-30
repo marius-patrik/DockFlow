@@ -1,13 +1,17 @@
-import type { SlideDeck, SlideTransition, TransitionKind } from './slide-model';
+import {
+  type SlideDeck,
+  type SlideTransition,
+  slideTransitionSchema,
+  type TransitionKind,
+} from '@dockflow/plugin-slide/functions/slide-model';
 
 /**
  * Slide §6 Transitions engine (slice 16). Pure: catalogue, option
  * pruning, CSS plan, sound catalogue, deck ops, Morph pairing,
- * PPTX element mapping. Contract: .agents/notes/requirements/slide-transitions.md.
+ * PPTX element mapping. Contract: .agents/requirements/slide-transitions.md.
  */
 
 export type TransitionCategory = 'none' | 'subtle' | 'exciting';
-
 export type TransitionOption =
   | 'direction'
   | 'directionDiag'
@@ -79,6 +83,51 @@ export const TRANSITION_CATALOGUE: TransitionInfo[] = [
   T('dynamicContent', 'Dynamic Content', 'exciting', 'fade', ['contentScope'], true),
 ];
 
+export const transitionInfo = (kind: TransitionKind): TransitionInfo =>
+  (TRANSITION_CATALOGUE.find((t) => t.kind === kind) ?? TRANSITION_CATALOGUE[0])!;
+
+export function transitionsCatalogue() {
+  return {
+    transitions: TRANSITION_CATALOGUE,
+    sounds: TRANSITION_SOUNDS,
+    subtle: TRANSITION_CATALOGUE.filter((t) => t.category === 'subtle').map((t) => t.kind),
+    exciting: TRANSITION_CATALOGUE.filter((t) => t.category === 'exciting').map((t) => t.kind),
+  };
+}
+
+/** Junk-tolerant normalize: unknown kind → none, options pruned to
+ * the kind's spec (defaults restored for options it does not take). */
+export function normalizeTransition(raw: unknown): SlideTransition {
+  const parsed = slideTransitionSchema.safeParse(raw ?? {});
+  const base = parsed.success ? parsed.data : slideTransitionSchema.parse({});
+  const info = transitionInfo(base.kind);
+  const has = (o: TransitionOption) => info.options.includes(o);
+  const defaults = slideTransitionSchema.parse({});
+  return {
+    ...base,
+    durationMs: Math.min(60_000, Math.max(0, Math.round(base.durationMs) || 0)),
+    advanceAfterMs: Math.min(3_600_000, Math.max(0, Math.round(base.advanceAfterMs) || 0)),
+    direction: has('direction') || has('directionDiag') ? base.direction : defaults.direction,
+    orientation: has('orientation') ? base.orientation : defaults.orientation,
+    inOut: has('inOut') ? base.inOut : defaults.inOut,
+    shape: has('shape') ? base.shape : defaults.shape,
+    throughBlack: has('throughBlack') ? base.throughBlack : false,
+    pattern: has('pattern') ? base.pattern : defaults.pattern,
+    spokes: has('spokes') ? base.spokes : defaults.spokes,
+    contentScope: has('contentScope') ? base.contentScope : defaults.contentScope,
+    sound:
+      base.sound === 'custom' && base.soundDataUrl
+        ? 'custom'
+        : TRANSITION_SOUNDS.some((s) => s.id === base.sound)
+          ? base.sound
+          : 'none',
+    soundDataUrl: base.sound === 'custom' ? base.soundDataUrl : '',
+    soundLoop: base.sound !== 'none' ? base.soundLoop : false,
+  };
+}
+
+export const blankTransition = (): SlideTransition => slideTransitionSchema.parse({});
+
 /* ---------------- CSS plan ---------------- */
 
 export interface TransitionPlan {
@@ -101,6 +150,110 @@ export const DIR_VECTOR: Record<SlideTransition['direction'], [number, number]> 
   bottomLeft: [-1, 1],
   bottomRight: [1, 1],
 };
+
+function keyframesFor(t: SlideTransition): string {
+  const [dx, dy] = DIR_VECTOR[t.direction];
+  const pct = (v: number) => `${v * 100}%`;
+  const horiz = t.orientation === 'horizontal';
+  switch (t.kind) {
+    case 'fade':
+    case 'dissolve':
+    case 'dynamicContent':
+      return t.throughBlack
+        ? 'from{opacity:0;filter:brightness(0)}50%{opacity:.5;filter:brightness(0)}to{opacity:1;filter:none}'
+        : 'from{opacity:0}to{opacity:1}';
+    case 'appear':
+    case 'cut':
+    case 'flashOnce':
+      return t.throughBlack
+        ? '0%{opacity:0}45%{opacity:0}55%{opacity:1}to{opacity:1}'
+        : 'from{opacity:0}to{opacity:1}';
+    case 'push':
+    case 'reveal':
+    case 'pan':
+    case 'conveyor':
+    case 'gallery':
+      return `from{transform:translate(${pct(dx)},${pct(dy)});opacity:.6}to{transform:none;opacity:1}`;
+    case 'cover':
+    case 'uncover':
+      return `from{transform:translate(${pct(dx * 0.5)},${pct(dy * 0.5)});clip-path:inset(${dy > 0 ? '100% 0 0 0' : dy < 0 ? '0 0 100% 0' : dx > 0 ? '0 0 0 100%' : '0 100% 0 0'})}to{transform:none;clip-path:inset(0 0 0 0)}`;
+    case 'wipe':
+    case 'glitter':
+    case 'ripple':
+      return `from{clip-path:inset(${dy > 0 ? '100% 0 0 0' : dy < 0 ? '0 0 100% 0' : dx > 0 ? '0 0 0 100%' : '0 100% 0 0'});opacity:.7}to{clip-path:inset(0 0 0 0);opacity:1}`;
+    case 'split':
+      return horiz
+        ? t.inOut === 'out'
+          ? 'from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0 0 0 0)}'
+          : 'from{clip-path:inset(0 0 0 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}'
+        : 'from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}';
+    case 'randomBars':
+    case 'blinds':
+    case 'checkerboard':
+    case 'honeycomb':
+    case 'shred':
+      return horiz
+        ? 'from{clip-path:inset(0 0 100% 0);filter:contrast(1.4)}to{clip-path:inset(0 0 0 0);filter:none}'
+        : 'from{clip-path:inset(0 100% 0 0);filter:contrast(1.4)}to{clip-path:inset(0 0 0 0);filter:none}';
+    case 'shape':
+    case 'box':
+    case 'window':
+      return t.shape === 'diamond'
+        ? 'from{clip-path:polygon(50% 50%,50% 50%,50% 50%,50% 50%)}to{clip-path:polygon(50% -50%,150% 50%,50% 150%,-50% 50%)}'
+        : t.shape === 'plus'
+          ? 'from{clip-path:inset(45% 45% 45% 45%)}to{clip-path:inset(0 0 0 0)}'
+          : 'from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}';
+    case 'clock':
+      return `from{clip-path:polygon(50% 50%,50% 0,50% 0)}to{clip-path:polygon(50% 50%,50% 0,150% 0,150% 150%,-50% 150%,-50% -50%,50% -50%)}`;
+    case 'zoom':
+      return t.inOut === 'in'
+        ? 'from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}'
+        : 'from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}';
+    case 'flip':
+    case 'cube':
+    case 'doors':
+    case 'switch':
+      return `from{transform:perspective(1200px) rotateY(${dx >= 0 ? -70 : 70}deg);opacity:.3}to{transform:none;opacity:1}`;
+    case 'rotate':
+    case 'vortex':
+    case 'ferrisWheel':
+    case 'orbit':
+      return `from{transform:rotate(${dx >= 0 ? -24 : 24}deg) scale(.8);opacity:0}to{transform:none;opacity:1}`;
+    case 'morph':
+      return 'from{opacity:.4;transform:scale(.98)}to{opacity:1;transform:none}';
+    default:
+      return 'from{opacity:0}to{opacity:1}';
+  }
+}
+
+export function transitionPlan(
+  raw: SlideTransition,
+  opts: { reducedMotion?: boolean } = {},
+): TransitionPlan {
+  const t = normalizeTransition(raw);
+  if (t.kind === 'none' || t.durationMs <= 0) {
+    return { animation: '', keyframes: '', durationMs: 0, degraded: false, effectiveKind: 'none' };
+  }
+  const info = transitionInfo(t.kind);
+  if (opts.reducedMotion && info.heavy) {
+    const fade = { ...t, kind: 'fade' as TransitionKind, throughBlack: false };
+    return {
+      animation: 'slide-tr-fade',
+      keyframes: `@keyframes slide-tr-fade{${keyframesFor(fade)}}`,
+      durationMs: Math.min(t.durationMs, 300),
+      degraded: true,
+      effectiveKind: 'fade',
+    };
+  }
+  const name = `slide-tr-${t.kind}`;
+  return {
+    animation: name,
+    keyframes: `@keyframes ${name}{${keyframesFor(t)}}`,
+    durationMs: t.kind === 'cut' || t.kind === 'appear' ? Math.min(t.durationMs, 1) : t.durationMs,
+    degraded: false,
+    effectiveKind: t.kind,
+  };
+}
 
 /* ---------------- Sounds ---------------- */
 
@@ -143,7 +296,95 @@ export const TRANSITION_SOUNDS: TransitionSound[] = [
   { id: 'wind', label: 'Wind', wave: 'sine', fromHz: 350, toHz: 600, seconds: 1.3 },
 ];
 
+export const transitionSound = (id: string): TransitionSound | undefined =>
+  TRANSITION_SOUNDS.find((s) => s.id === id);
+
 /* ---------------- Deck ops ---------------- */
 
 export const clampIndex = (deck: SlideDeck, i: number) =>
   Math.min(deck.slides.length - 1, Math.max(0, Math.trunc(i) || 0));
+
+export function applyTransition(
+  deck: SlideDeck,
+  slideIndex: number,
+  transition: SlideTransition,
+): SlideDeck {
+  const i = clampIndex(deck, slideIndex);
+  const t = normalizeTransition(transition);
+  return { ...deck, slides: deck.slides.map((s, j) => (j === i ? { ...s, transition: t } : s)) };
+}
+
+export function removeTransition(deck: SlideDeck, slideIndex: number): SlideDeck {
+  return applyTransition(deck, slideIndex, blankTransition());
+}
+
+export function applyTransitionToAll(deck: SlideDeck, transition: SlideTransition): SlideDeck {
+  const t = normalizeTransition(transition);
+  return { ...deck, slides: deck.slides.map((s) => ({ ...s, transition: t })) };
+}
+
+/** Apply to every slide sharing the target slide's section name
+ * (unnamed section = just that slide). */
+export function applyTransitionToSection(
+  deck: SlideDeck,
+  slideIndex: number,
+  transition: SlideTransition,
+): SlideDeck {
+  const i = clampIndex(deck, slideIndex);
+  const section = deck.slides[i]?.section ?? '';
+  const t = normalizeTransition(transition);
+  return {
+    ...deck,
+    slides: deck.slides.map((s, j) =>
+      section && s.section === section
+        ? { ...s, transition: t }
+        : j === i
+          ? { ...s, transition: t }
+          : s,
+    ),
+  };
+}
+
+/** Transition painter: copy effect + timing from one slide to another. */
+export function paintTransition(deck: SlideDeck, fromIndex: number, toIndex: number): SlideDeck {
+  const from = deck.slides[clampIndex(deck, fromIndex)];
+  if (!from) return deck;
+  return applyTransition(deck, toIndex, from.transition);
+}
+
+/** Morph pairing: a Morph slide pairs with the previous slide;
+ * the first slide (or first after a section break with no partner
+ * content) is reported unpaired. */
+export function morphPairing(deck: SlideDeck): { index: number; paired: boolean; note: string }[] {
+  return deck.slides.flatMap((s, i) =>
+    s.transition.kind === 'morph'
+      ? [
+          {
+            index: i,
+            paired: i > 0,
+            note:
+              i > 0
+                ? `Morphs from slide ${i} to slide ${i + 1}`
+                : 'First slide has no Morph partner; plays as fade',
+          },
+        ]
+      : [],
+  );
+}
+
+export function transitionSummary(t: SlideTransition): string {
+  const n = normalizeTransition(t);
+  if (n.kind === 'none') return 'None';
+  const info = transitionInfo(n.kind);
+  const bits = [info.label];
+  if (info.options.includes('direction') || info.options.includes('directionDiag')) {
+    bits.push(`from ${n.direction}`);
+  }
+  if (info.options.includes('orientation')) bits.push(n.orientation);
+  if (info.options.includes('inOut')) bits.push(n.inOut);
+  if (info.options.includes('shape')) bits.push(n.shape);
+  if (n.throughBlack) bits.push('through black');
+  bits.push(`${(n.durationMs / 1000).toFixed(2)}s`);
+  if (n.sound !== 'none') bits.push(`sound: ${n.sound}`);
+  return bits.join(' · ');
+}

@@ -1,3 +1,5 @@
+import { base64ToBytes } from '@dockflow/lib/base64-to-bytes';
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import {
   FormErrorSummary,
@@ -14,6 +16,8 @@ import type { PdfFormField, RedactRect } from '@dockflow/lib/document-types';
 import { downloadBytes } from '@dockflow/lib/download';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/hover-animated-icon';
+import type { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -26,10 +30,6 @@ import {
 import { Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
-import { base64ToBytes } from '@/lib/base64-to-bytes';
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
-import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 
 /**
  * PDF tools drawer for the Document panel: page management

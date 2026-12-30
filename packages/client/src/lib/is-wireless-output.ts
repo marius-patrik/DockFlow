@@ -1,3 +1,3 @@
-export function isWirelessOutput(label: string): boolean {
-  return /bluetooth|airpods|buds|wireless|airplay|cast/i.test(label);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/is-wireless-output.
+ * Import from '@dockflow/lib/is-wireless-output' in new code. */
+export * from '@dockflow/lib/is-wireless-output';

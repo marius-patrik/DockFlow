@@ -1,5 +1,3 @@
-import type { OfflineScopeKind } from '@dockflow/plugin-music/functions/music-offline';
-
-export function collectionRef(kind: OfflineScopeKind, key: string): string {
-  return `${kind}:${key}`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/collection-ref.
+ * Import from '@dockflow/lib/collection-ref' in new code. */
+export * from '@dockflow/lib/collection-ref';

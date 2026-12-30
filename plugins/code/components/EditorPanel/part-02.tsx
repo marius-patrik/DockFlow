@@ -1,5 +1,17 @@
+import { FormErrorSummary, focusFormField } from '@dockflow/lib/components/FormErrorSummary';
 /** Part 2 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  FilePenLine,
+  FileText,
+  FolderOpen,
+  Redo,
+  Undo,
+} from '@dockflow/lib/components/AnimatedIcon';
+import { RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
+import { PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -7,6 +19,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@dockflow/lib/components/ui/dialog';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@dockflow/lib/components/ui/empty';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import { toast } from '@dockflow/lib/components/ui/toast';
@@ -34,19 +54,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Save, SaveAll } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FilePenLine, FileText, FolderOpen, Redo, Undo } from '@/components/AnimatedIcon';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { PanelLoading, SignInRequired } from '@/components/PanelStates';
-import { Button } from '@/components/ui/button';
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /**
  * Code mode of the unified Document app: an empty untitled buffer,

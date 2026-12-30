@@ -1,17 +1,3 @@
-import { foldEnrichmentText } from './fold-enrichment-text';
-import type { FollowedArtist } from './music-enrichment';
-
-export function toggleFollowedArtist(
-  followed: FollowedArtist[],
-  artist: { name: string; mbid: string | null },
-  nowIso: string,
-): FollowedArtist[] {
-  const folded = foldEnrichmentText(artist.name);
-  if (followed.some((entry) => foldEnrichmentText(entry.name) === folded)) {
-    return followed.filter((entry) => foldEnrichmentText(entry.name) !== folded);
-  }
-  return [{ name: artist.name, mbid: artist.mbid, since: nowIso.slice(0, 10) }, ...followed].slice(
-    0,
-    200,
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/toggle-followed-artist.
+ * Import from '@dockflow/lib/toggle-followed-artist' in new code. */
+export * from '@dockflow/lib/toggle-followed-artist';

@@ -1,5 +1,5 @@
+import type { GitHubSearchType } from '@dockflow/lib/github-search';
 import type { useTranslation } from 'react-i18next';
-import type { GitHubSearchType } from '@/lib/github-search';
 
 export const SAVED_SEARCHES_KEY = 'dockflow:github-saved-searches';
 

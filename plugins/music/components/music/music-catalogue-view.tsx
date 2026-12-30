@@ -1,14 +1,14 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { addToWishlist } from '@dockflow/lib/add-to-wishlist';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { parseWishlist } from '@dockflow/lib/parse-wishlist';
+import type { WishlistEntry } from '@dockflow/plugin-music/functions/music-catalogue-depth';
 import { useQuery } from '@tanstack/react-query';
 import { Disc3, Heart, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addToWishlist } from '@/lib/add-to-wishlist';
-import type { WishlistEntry } from '@/lib/music-catalogue-depth';
-import { parseWishlist } from '@/lib/parse-wishlist';
 
 const WISHLIST_KEY = 'dockflow.music.wishlist';
 

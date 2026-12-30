@@ -14,14 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@dockflow/lib/components/ui/dialog';
-import { Input } from '@dockflow/lib/components/ui/input';
-import { toast } from '@dockflow/lib/components/ui/toast';
-import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
-import { validateHostDraft } from '@dockflow/lib/validate-host-draft';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,10 +25,18 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
-import type { HostInfo } from '@/lib/host-types';
-import { useTRPCClient } from '@/lib/trpc';
+} from '@dockflow/lib/components/ui/dropdown-menu';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { fetchAllHostPages } from '@dockflow/lib/fetch-all-host-pages';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import type { HostInfo } from '@dockflow/lib/host-types';
+import { useTRPCClient } from '@dockflow/lib/trpc';
+import { validateHostDraft } from '@dockflow/lib/validate-host-draft';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getRemoteHost } from './remote-host/get-remote-host';
 import { SshIdentitySettings } from './SshIdentitySettings';
 
@@ -50,9 +50,9 @@ import { SshIdentitySettings } from './SshIdentitySettings';
  */
 function useHosts() {
   const { t } = useTranslation();
+  const trpc = getRemoteHost().useRemoteApi();
   const client = useTRPCClient();
   const queryClient = useQueryClient();
-  const trpc = getRemoteHost().useRemoteApi();
   const { data: session } = getRemoteHost().useSession();
   const list = useQuery({
     queryKey: trpc.hosts.list.queryKey(),

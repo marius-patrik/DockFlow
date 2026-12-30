@@ -7,10 +7,7 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
-import type {
-  PresetContentType,
-  ThumbnailSize,
-} from '@dockflow/plugin-image/functions/image-presets';
+import type { PresetContentType, ThumbnailSize } from '../../functions/image-presets';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -1,9 +1,3 @@
-import { musicShellState } from '@dockflow/plugin-music/functions/music-shell';
-import type { MusicPlaybackRequest } from './music-shell';
-
-/** Ask Music to play library tracks; queues until the panel mounts. */
-export function requestMusicPlayback(request: MusicPlaybackRequest): void {
-  if (request.trackIds.length === 0) return;
-  if (musicShellState.playbackHandler) musicShellState.playbackHandler(request);
-  else musicShellState.pendingPlayback = request;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-music/functions/request-music-playback.
+ * Import from '@dockflow/plugin-music/functions/request-music-playback' in new code. */
+export * from '@dockflow/plugin-music/functions/request-music-playback';

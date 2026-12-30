@@ -1,4 +1,4 @@
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { DEFAULT_EDITING_PREFS, PREFS_KEY, type SlideEditingPrefs } from './SlideEditingSection';
 
 export function loadEditingPrefs(): SlideEditingPrefs {

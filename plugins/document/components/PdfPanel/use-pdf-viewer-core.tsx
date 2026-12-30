@@ -1,27 +1,30 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { base64ToBytes } from '@dockflow/lib/base64-to-bytes';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { loadAnnotationMirror } from '@dockflow/lib/load-annotation-mirror';
+import { loadOutline } from '@dockflow/lib/load-outline';
+import { focusOmnibar, useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { pageSize } from '@dockflow/lib/page-size';
+import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { saveAnnotationMirror } from '@dockflow/lib/save-annotation-mirror';
+import { useSetting } from '@dockflow/lib/settings';
+import type { PdfSidebarTab } from '@dockflow/plugin-document/components/pdf/PdfSidebar';
+import { wrappedAnimatedIcon } from '@dockflow/plugin-document/components/pdf/wrapped-animated-icon';
+import { loadPdfDocument } from '@dockflow/plugin-document/functions/load-pdf-document';
+import type { PdfAnnotation, PdfRect, PdfSource } from '@dockflow/plugin-document/functions/pdf';
+import type {
+  PDFDocumentProxy,
+  PdfOutlineItem,
+  PdfSearchMatch,
+} from '@dockflow/plugin-document/functions/pdf-engine';
+import { pdfFileKey } from '@dockflow/plugin-document/functions/pdf-file-key';
+import { pdfSourceTitle } from '@dockflow/plugin-document/functions/pdf-source-title';
+import { searchPdf } from '@dockflow/plugin-document/functions/search-pdf';
 import { FileTextIcon } from 'lucide-animated';
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PdfSidebarTab } from '@/components/pdf/PdfSidebar';
-import { wrappedAnimatedIcon } from '@/components/pdf/wrapped-animated-icon';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { base64ToBytes } from '@/lib/base64-to-bytes';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { focusOmnibar } from '@/lib/focus-omnibar';
-import { loadAnnotationMirror } from '@/lib/load-annotation-mirror';
-import { loadOutline } from '@/lib/load-outline';
-import { loadPdfDocument } from '@/lib/load-pdf-document';
-import { pageSize } from '@/lib/page-size';
-import type { PdfAnnotation, PdfRect, PdfSource } from '@/lib/pdf';
-import type { PDFDocumentProxy, PdfOutlineItem, PdfSearchMatch } from '@/lib/pdf-engine';
-import { pdfFileKey } from '@/lib/pdf-file-key';
-import { pdfSourceTitle } from '@/lib/pdf-source-title';
-import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
-import { saveAnnotationMirror } from '@/lib/save-annotation-mirror';
-import { searchPdf } from '@/lib/search-pdf';
-import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
-import { useSetting } from '@/lib/use-setting';
 import { clampScale } from './clamp-scale';
 
 export type ZoomMode = 'fit-width' | 'fit-page' | 'custom';

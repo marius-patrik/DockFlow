@@ -1,23 +1,23 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { clearQueuedItems } from '@dockflow/lib/clear-queued-items';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { dedupeQueue } from '@dockflow/lib/dedupe-queue';
+import { moveQueueItem } from '@dockflow/lib/move-queue-item';
+import { parseQueueDepthPrefs } from '@dockflow/lib/parse-queue-depth-prefs';
+import { queueDurationMs } from '@dockflow/lib/queue-duration-ms';
+import { queueItemOrigin } from '@dockflow/lib/queue-item-origin';
+import { queueSummary } from '@dockflow/lib/queue-summary';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { removeQueueItem } from '@dockflow/lib/remove-queue-item';
+import { returnToContextIndex } from '@dockflow/lib/return-to-context-index';
+import { shuffleQueue } from '@dockflow/lib/shuffle-queue';
+import { emptyQueue } from '@dockflow/plugin-music/functions/music-queue';
+import type { MusicQueueDepthPrefs } from '@dockflow/plugin-music/functions/music-queue-depth';
+import { queueTiming } from '@dockflow/plugin-music/functions/music-queue-queue-timing';
 import { ChevronDown, ChevronUp, Clock, Disc3, ListMusic, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { clearQueuedItems } from '@/lib/clear-queued-items';
-import { dedupeQueue } from '@/lib/dedupe-queue';
-import { moveQueueItem } from '@/lib/move-queue-item';
-import { emptyQueue } from '@/lib/music-queue';
-import type { MusicQueueDepthPrefs } from '@/lib/music-queue-depth';
-import { queueTiming } from '@/lib/music-queue-queue-timing';
-import { parseQueueDepthPrefs } from '@/lib/parse-queue-depth-prefs';
-import { queueDurationMs } from '@/lib/queue-duration-ms';
-import { queueItemOrigin } from '@/lib/queue-item-origin';
-import { queueSummary } from '@/lib/queue-summary';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { removeQueueItem } from '@/lib/remove-queue-item';
-import { returnToContextIndex } from '@/lib/return-to-context-index';
-import { shuffleQueue } from '@/lib/shuffle-queue';
 import { formatMusicDuration } from './format-music-duration';
 import type { QueueViewProps } from './music-queue-playlist-views';
 
@@ -201,8 +201,8 @@ export function MusicQueueView({
               if (dragIndex != null) onQueueChange(moveQueueItem(queue, dragIndex, index));
               setDragIndex(null);
             }}
-            aria-current={index === queue.currentIndex || undefined}
             data-highlight-active={index === queue.currentIndex || undefined}
+            aria-current={index === queue.currentIndex || undefined}
             className={`flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted ${index === queue.currentIndex ? 'font-medium' : ''}`}
           >
             {item.artworkUrl ? (

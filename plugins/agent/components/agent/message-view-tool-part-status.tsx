@@ -1,6 +1,4 @@
-import type { ToolCallStatus } from '@/components/hairline/tool-call';
-
-export function toolPartStatus(state: unknown): ToolCallStatus {
+export function toolPartStatus(state: unknown): AgentToolCallStatus {
   switch (state) {
     case 'input-streaming':
       return 'preparing';

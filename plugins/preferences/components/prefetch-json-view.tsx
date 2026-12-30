@@ -1,6 +1,3 @@
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { getPreferencesHost } from './preferences-host/get-preferences-host';
 
-export const prefetchJsonView = () => {
-  fireAndForget('preload monaco editor module', import('@monaco-editor/react'));
-  fireAndForget('preload monaco module', import('@/lib/monaco'));
-};
+export const prefetchJsonView = () => getPreferencesHost().prefetchJsonView();

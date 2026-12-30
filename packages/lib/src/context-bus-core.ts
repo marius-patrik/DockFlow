@@ -41,7 +41,7 @@ export interface ContextItem {
 export const CONTEXT_ITEM_CAP_BYTES = 64 * 1024;
 export const CONTEXT_SEND_CAP_BYTES = 256 * 1024;
 
-const encoder = new TextEncoder();
+export const encoder = new TextEncoder();
 
 export function contextBodyBytes(body: string): number {
   return encoder.encode(body).length;

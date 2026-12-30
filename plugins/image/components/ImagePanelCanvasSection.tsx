@@ -2,6 +2,7 @@ import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { TeachEmptyState } from '@dockflow/lib/components/panel-states/TeachEmptyState';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import type { ImagePanelState } from '@dockflow/plugin-image/components/use-image-panel';
 import { clampCanvasZoom } from '@dockflow/plugin-image/functions/image-canvas';
 import {
   imageCanvasCursor,
@@ -31,7 +32,6 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
-import type { ImagePanelState } from './use-image-panel';
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
   const { t } = useTranslation();
   const [showNavigator, setShowNavigator] = useState(false);

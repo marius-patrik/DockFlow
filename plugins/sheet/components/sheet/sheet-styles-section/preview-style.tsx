@@ -1,5 +1,5 @@
+import type { CellStyleEntry } from '@dockflow/plugin-sheet/functions/sheet-styles';
 import type { CSSProperties } from 'react';
-import type { CellStyleEntry } from '@/lib/sheet-styles';
 
 export function previewStyle(style: CellStyleEntry): CSSProperties {
   const format = style.patch;

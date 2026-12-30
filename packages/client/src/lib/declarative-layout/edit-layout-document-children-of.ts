@@ -1,7 +1,3 @@
-import type { LayoutNode } from './types';
-
-export function childrenOf(node: LayoutNode): LayoutNode[] {
-  if ('children' in node) return node.children;
-  if ('panes' in node) return node.panes.map((pane) => pane.node);
-  return [];
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-layout/functions/declarative-layout/edit-layout-document-children-of.
+ * Import from '@dockflow/plugin-layout/functions/declarative-layout/edit-layout-document-children-of' in new code. */
+export * from '@dockflow/plugin-layout/functions/declarative-layout/edit-layout-document-children-of';

@@ -1,13 +1,13 @@
+import { PanelError } from '@dockflow/lib/components/PanelStates';
+import { Avatar, AvatarFallback, AvatarImage } from '@dockflow/lib/components/ui/avatar';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
+import { useTRPC } from '@dockflow/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { PanelError } from '@/components/panel-error';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import type { GitHubRoute } from '@/lib/github-route';
-import { useTRPC } from '@/lib/trpc';
 
 export function OrgList({ navigate }: { navigate: (route: GitHubRoute) => void }) {
   const { t } = useTranslation();

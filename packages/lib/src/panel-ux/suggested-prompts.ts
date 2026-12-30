@@ -1,4 +1,4 @@
-import type { ContextKind } from '@dockflow/client/lib/context-bus-core';
+import type { ContextKind } from '../context-bus-core';
 
 /**
  * Suggested prompts per context (UX checklist §20 Chat/agents, TODO row

@@ -1,27 +1,26 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { Code2, Lock, MessageSquare, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { PanelError } from '@/components/panel-error';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { FormErrorSummary, focusFormField } from '@dockflow/lib/components/FormErrorSummary';
+import { PanelError } from '@dockflow/lib/components/PanelStates';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { gistDraftErrors } from '@/lib/github-gist-draft-errors';
-import type { GitHubRoute } from '@/lib/github-route';
-import { useTRPC } from '@/lib/trpc';
+} from '@dockflow/lib/components/ui/dialog';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { gistDraftErrors } from '@dockflow/lib/github-gist-draft-errors';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
+import { useTRPC } from '@dockflow/lib/trpc';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Code2, Lock, MessageSquare, Plus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { FileDraft, GistFilter } from './gists';
 import { FilesEditor } from './gists-files-editor';
 import { newDraft } from './gists-new-draft';

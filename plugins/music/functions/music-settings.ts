@@ -1,4 +1,4 @@
-import type { OfflineQuality } from '@/lib/music-offline';
+import type { OfflineQuality } from '@dockflow/plugin-music/functions/music-offline';
 
 export type MusicQuality = OfflineQuality;
 

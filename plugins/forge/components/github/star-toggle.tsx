@@ -1,10 +1,10 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useTRPC } from '@dockflow/lib/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { useTRPC } from '@/lib/trpc';
 import { splitRepo } from './split-repo';
 
 /** Star toggle for repository list rows (state fetched per row). */

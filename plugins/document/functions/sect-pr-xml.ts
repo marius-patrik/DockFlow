@@ -1,6 +1,6 @@
-import { CONTRACT_PAPER_CM } from '@/lib/document/layout';
-import { normalizeColumns } from '@/lib/document/normalize-columns';
-import { normalizeLineNumbers } from '@/lib/document/normalize-line-numbers';
+import { CONTRACT_PAPER_CM } from '@dockflow/plugin-document/functions/layout';
+import { normalizeColumns } from '@dockflow/plugin-document/functions/normalize-columns';
+import { normalizeLineNumbers } from '@dockflow/plugin-document/functions/normalize-line-numbers';
 import { DOCX_FORMAT, DOCX_TYPE, type DocumentSection, TWIPS_PER_CM } from './sections';
 
 /** docx sectPr XML for a section (round-trips via parseSectPrXml). */

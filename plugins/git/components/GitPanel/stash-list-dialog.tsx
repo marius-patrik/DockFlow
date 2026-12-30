@@ -1,5 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -7,10 +6,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { useTRPC } from '@/lib/trpc';
+} from '@dockflow/lib/components/ui/dialog';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useTRPC } from '@dockflow/lib/trpc';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useInvalidateGit } from './GitDialogs-use-invalidate-git';
 
 export function StashListDialog({

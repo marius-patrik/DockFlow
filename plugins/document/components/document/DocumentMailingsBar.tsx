@@ -2,10 +2,8 @@ import { MultiStepProgress } from '@dockflow/lib/components/MultiStepProgress';
 import { MultiStepSummary } from '@dockflow/lib/components/MultiStepSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { addAddressField } from '@dockflow/plugin-document/functions/add-address-field';
+import { addAddressRecord } from '@dockflow/plugin-document/functions/add-address-record';
 import {
   addressBlock,
   ENVELOPES,
@@ -21,18 +19,18 @@ import {
   runMerge,
   validateRecipients,
   WIZARD_STEPS,
-} from '@/lib/document/mailings';
-import {
-  addAddressField,
-  addAddressRecord,
-  moveAddressField,
-  type RecipientSourceKind,
-  removeAddressField,
-  removeAddressRecord,
-  renameAddressField,
-  setAddressCell,
-} from '@/lib/document/mailings-recipients';
-import { applyRecipientSourceSelection } from '@/lib/document/mailings-select';
+} from '@dockflow/plugin-document/functions/document/mailings';
+import { moveAddressField } from '@dockflow/plugin-document/functions/move-address-field';
+import { type RecipientSourceKind } from '@dockflow/plugin-document/functions/mailings-recipients';
+import { removeAddressField } from '@dockflow/plugin-document/functions/remove-address-field';
+import { removeAddressRecord } from '@dockflow/plugin-document/functions/remove-address-record';
+import { renameAddressField } from '@dockflow/plugin-document/functions/rename-address-field';
+import { setAddressCell } from '@dockflow/plugin-document/functions/set-address-cell';
+import { applyRecipientSourceSelection } from '@dockflow/plugin-document/functions/mailings-select';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /** Mailings bar (§8): wizard, recipients, fields, preview, finish, envelopes/labels. */

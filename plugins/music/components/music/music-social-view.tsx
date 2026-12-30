@@ -2,14 +2,14 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
+import { parseShareLink } from '@dockflow/lib/parse-share-link';
+import { parseTimestamp } from '@dockflow/lib/parse-timestamp';
+import type { ShareKind, ShareVisibility } from '@dockflow/plugin-music/functions/music-social';
+import { formatTimestamp } from '@dockflow/plugin-music/functions/music-social-format-timestamp';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Copy, Heart, ImageDown, Link2, Trash2, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ShareKind, ShareVisibility } from '@/lib/music-social';
-import { formatTimestamp } from '@/lib/music-social-format-timestamp';
-import { parseShareLink } from '@/lib/parse-share-link';
-import { parseTimestamp } from '@/lib/parse-timestamp';
 
 /**
  * Music slice 17: Share & social view — per-surface privacy profile,

@@ -1,27 +1,27 @@
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { addLibraryRoot } from '@dockflow/lib/add-library-root';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { deleteCustomEqPreset } from '@dockflow/lib/delete-custom-eq-preset';
+import { moveTrackColumn } from '@dockflow/lib/move-track-column';
+import { parseCustomEqPresets } from '@dockflow/lib/parse-custom-eq-presets';
+import { parseLibraryRoots } from '@dockflow/lib/parse-library-roots';
+import { parseTrackColumns } from '@dockflow/lib/parse-track-columns';
+import { removeLibraryRoot } from '@dockflow/lib/remove-library-root';
+import { saveCustomEqPreset } from '@dockflow/lib/save-custom-eq-preset';
 import { getSettingsValues, updateSettingsValues } from '@dockflow/lib/settings';
+import { toggleLibraryRoot } from '@dockflow/lib/toggle-library-root';
+import { toggleSection } from '@dockflow/lib/toggle-section';
+import { toggleTrackColumn } from '@dockflow/lib/toggle-track-column';
+import { OFFLINE_QUALITIES } from '@dockflow/plugin-music/functions/music-offline';
+import { moveSection } from '@dockflow/plugin-music/functions/music-settings-move-section';
+import { resolveMusicSettings } from '@dockflow/plugin-music/functions/resolve-music-settings';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Eye, EyeOff, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addLibraryRoot } from '@/lib/add-library-root';
-import { deleteCustomEqPreset } from '@/lib/delete-custom-eq-preset';
-import { moveTrackColumn } from '@/lib/move-track-column';
-import { OFFLINE_QUALITIES } from '@/lib/music-offline';
-import { moveSection } from '@/lib/music-settings-move-section';
-import { parseCustomEqPresets } from '@/lib/parse-custom-eq-presets';
-import { parseLibraryRoots } from '@/lib/parse-library-roots';
-import { parseTrackColumns } from '@/lib/parse-track-columns';
-import { removeLibraryRoot } from '@/lib/remove-library-root';
-import { resolveMusicSettings } from '@/lib/resolve-music-settings';
-import { saveCustomEqPreset } from '@/lib/save-custom-eq-preset';
-import { toggleLibraryRoot } from '@/lib/toggle-library-root';
-import { toggleSection } from '@/lib/toggle-section';
-import { toggleTrackColumn } from '@/lib/toggle-track-column';
 
 /**
  * Music slice 20: Settings & customisation view. Every control writes

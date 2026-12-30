@@ -2,14 +2,14 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
+import { filterPlaylistTracks } from '@dockflow/lib/filter-playlist-tracks';
+import type { PlaylistFolderNode } from '@dockflow/plugin-music/functions/music-playlist-depth';
+import { PLAYLIST_SORT_FIELDS } from '@dockflow/plugin-music/functions/music-playlist-tools';
+import { requestMusicPlayback } from '@dockflow/plugin-music/functions/request-music-playback';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Disc3, Folder, Pin, Play, Radio, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { filterPlaylistTracks } from '@/lib/filter-playlist-tracks';
-import type { PlaylistFolderNode } from '@/lib/music-playlist-depth';
-import { PLAYLIST_SORT_FIELDS } from '@/lib/music-playlist-tools';
-import { requestMusicPlayback } from '@/lib/request-music-playback';
 import { formatMusicDuration } from './format-music-duration';
 
 function FolderRows({

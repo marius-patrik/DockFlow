@@ -8,8 +8,11 @@ import { clearClipboardHistory } from '@dockflow/lib/clipboard';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { celebrateMilestone } from '@dockflow/lib/panel-states/celebrate-milestone';
 import { getSettingsValues, useSetting } from '@dockflow/lib/settings';
+import type { ItemDraft } from '@dockflow/plugin-keychain/components/item-editor';
+import { useKeychainContributions } from '@dockflow/plugin-keychain/components/use-keychain-contributions';
 import {
   createVault,
   decryptItemPayload,
@@ -41,10 +44,7 @@ import {
 } from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import type { ItemDraft } from './item-editor';
 import { getKeychainHost } from './keychain-host/get-keychain-host';
-import { useKeychainContributions } from './use-keychain-contributions';
 
 export function useKeychainPanel() {
   const { t } = useTranslation();

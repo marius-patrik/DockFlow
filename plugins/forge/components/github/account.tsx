@@ -14,20 +14,20 @@ import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { Heart, KeyRound, Mail, Plus, RefreshCw, ShieldBan, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   isArmoredGpgPublicKey,
   isValidEmail,
   parseSshPublicKey,
   shortenKeyBlob,
-} from '@/lib/github-account';
-import type { GitHubAccountSection } from '@/lib/github-route';
-import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
-import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
-import type { GitHubRoute } from '../../functions/github-route';
+} from '@dockflow/lib/github-account';
+import type { GitHubAccountSection } from '@dockflow/lib/github-route';
+import { githubSessionsQueryPolicy } from '@dockflow/plugin-forge/functions/github-sessions-query-policy';
+import { githubSessionsViewState } from '@dockflow/plugin-forge/functions/github-sessions-view-state';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Heart, KeyRound, Mail, Plus, RefreshCw, ShieldBan, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
 import {
@@ -703,7 +703,10 @@ function SessionsSection({ focused }: { focused: boolean }) {
   // Never cached: re-verify the connected host on mount/focus/reconnect
   // so links never point at a host disconnected or replaced elsewhere.
   const sessions = useQuery(
-    trpc.integrations.githubSessions.queryOptions(undefined, githubSessionsQueryPolicy()),
+    trpc.integrations.githubSessions.queryOptions(undefined, {
+      ...githubSessionsQueryPolicy(),
+      enabled: focused,
+    }),
   );
   // A failed or in-flight re-check keeps the last good handoff links
   // on screen; only a first load with nothing to show is an error.

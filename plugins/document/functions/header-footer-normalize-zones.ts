@@ -1,4 +1,4 @@
-import type { HeaderFooterZones } from '@/lib/document-types';
+import type { HeaderFooterZones } from '@dockflow/lib/document-types';
 import { EMPTY_ZONES } from './header-footer';
 import { zoneText } from './header-footer-zone-text';
 

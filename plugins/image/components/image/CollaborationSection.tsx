@@ -5,10 +5,10 @@ import { focusFormField } from '@dockflow/lib/components/FormErrorSummary';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { CollabRequiredField } from '@dockflow/plugin-image/components/image/collab-required-field';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CollabRequiredField } from '@/components/image/collab-required-field';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';

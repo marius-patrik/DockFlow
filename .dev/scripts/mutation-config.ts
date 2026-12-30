@@ -1,7 +1,11 @@
+import type { Stryker } from '@stryker-mutator/core';
 import { MUTATION_TEST_FILES } from './mutation-status';
 
+/** Options accepted by the Stryker constructor (the local bin's engine). */
+export type MutationConfig = ConstructorParameters<typeof Stryker>[0] & { $schema: string };
+
 /** Stryker config for the critical modules named in the autonomy plan. */
-export function mutationConfig() {
+export function mutationConfig(): MutationConfig {
   return {
     $schema:
       'https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-schema.json',

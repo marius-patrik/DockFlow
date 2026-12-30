@@ -1,24 +1,3 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { ContextItem } from '@/lib/context-bus-core';
-import { parsePersistedChips } from './parse-persisted-chips';
-import { persistedChipsKey } from './persisted-chips-key';
-import type { ChipStorage } from './persisted-chips-storage';
-import { defaultStorage } from './persisted-chips-storage-default-storage';
-
-export function loadPersistedChips(
-  storage: ChipStorage | null = defaultStorage(),
-  now: number = Date.now(),
-): ContextItem[] {
-  if (!storage) return [];
-  try {
-    const raw = storage.getItem(persistedChipsKey());
-    return raw === null ? [] : parsePersistedChips(JSON.parse(raw) as unknown, now);
-  } catch (error) {
-    ignoreCaughtError(
-      'load persisted chips',
-      error,
-      'junk or unreadable storage reads as no persisted chips',
-    );
-    return [];
-  }
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/context-chips/load-persisted-chips.
+ * Import from '@dockflow/lib/context-chips/load-persisted-chips' in new code. */
+export * from '@dockflow/lib/context-chips/load-persisted-chips';

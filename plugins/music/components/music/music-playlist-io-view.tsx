@@ -7,12 +7,15 @@ import {
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { fetchAllMusicPlaylistPages } from '@dockflow/plugin-music/functions/fetch-all-music-playlist-pages';
+import {
+  PLAYLIST_SORT_FIELDS,
+  type PlaylistSortField,
+} from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, FileUp, GitMerge, ListMusic } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
-import { PLAYLIST_SORT_FIELDS, type PlaylistSortField } from '@/lib/music-playlist-tools';
 
 /**
  * Music slice 14: playlist import/export + tools view. Import parses

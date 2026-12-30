@@ -6,7 +6,7 @@ import { planNodeIdentity } from './plan-node-identity';
 /**
  * Trash the identity row for a kind-panel delete (database.md §11):
  * the source row stays, `deleted_at` stamps the node, and kind lists
- * filter it out via `trashedNodeSourceIds`. Upsert, so a document
+ * filter it out via the trashed-identity anti-join in kind list queries. Upsert, so a document
  * whose identity row was never backfilled still lands in the bin
  * with its current name. Re-trashing keeps the first stamp.
  */

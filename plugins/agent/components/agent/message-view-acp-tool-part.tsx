@@ -1,11 +1,12 @@
-import { ToolCall } from '@/components/hairline/tool-call';
-import { withContentKeys } from '@/lib/with-content-keys';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { getAgentHost } from '../agent-host/get-agent-host';
 import { AcpContentBlock } from './message-view-acp-content-block';
 import { acpToolStatus } from './message-view-acp-tool-status';
 import { asRecord } from './message-view-as-record';
 import { asString } from './message-view-as-string';
 
 export function AcpToolPart({ tool }: { tool: Record<string, unknown> }) {
+  const ToolCall = getAgentHost().hairline.toolCall;
   const content = Array.isArray(tool.content) ? tool.content.map(asRecord) : [];
   const locations = Array.isArray(tool.locations) ? tool.locations.map(asRecord) : [];
   const status = acpToolStatus(tool.status);

@@ -1,16 +1,23 @@
 /** Music panel queue, playlist, browse and lyrics views (split from ../MusicPanel.tsx). */
 
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { filterExplicit } from '@dockflow/lib/filter-explicit';
+import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import {
+  MusicPlaylistView,
+  MusicQueueView,
+} from '@dockflow/plugin-music/components/music/music-queue-playlist-views';
+import { MusicSmartPlaylistBuilder } from '@dockflow/plugin-music/components/music/music-smart-playlist-builder';
+import {
+  activeLyricIndex,
+  parseSyncedLyrics,
+} from '@dockflow/plugin-music/functions/music-library';
+
+import { parseSmartPlaylistRules } from '@dockflow/plugin-music/functions/music-smart-playlist';
 import { Disc3, ListPlus, MonitorPlay, Play, Plus, Sparkles } from 'lucide-react';
-import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
-import { MusicSmartPlaylistBuilder } from '@/components/music/music-smart-playlist';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
-import { filterExplicit } from '@/lib/music-settings';
-import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
-import { promptText } from '@/lib/prompt/prompt-text';
 import { formatDuration } from './shared';
 import type { MusicPanelContext } from './use-music-panel';
 

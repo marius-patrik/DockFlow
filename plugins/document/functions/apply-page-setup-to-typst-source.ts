@@ -1,6 +1,10 @@
-import { type DocumentPageSetup, PAPER_SIZES, pageMargins } from '@/lib/document';
-import { gutterMarginAdjust } from '@/lib/document/gutter-margin-adjust';
-import { layoutTypst } from '@/lib/document/layout-typst';
+import {
+  type DocumentPageSetup,
+  PAPER_SIZES,
+  pageMargins,
+} from '@dockflow/plugin-document/functions/document';
+import { gutterMarginAdjust } from '@dockflow/plugin-document/functions/gutter-margin-adjust';
+import { layoutTypst } from '@dockflow/plugin-document/functions/layout-typst';
 
 function typstCm(value: number): string {
   return `${Number(value.toFixed(3))}cm`;

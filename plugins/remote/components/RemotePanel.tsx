@@ -16,10 +16,6 @@ import {
   Trash2,
   TriangleAlert,
 } from 'lucide-react';
-import {
-  type RemoteVerificationStepId,
-  remoteLoginServeVerification,
-} from '../functions/tailscale/remote-login-serve-verification';
 import { RemoteHostForm } from './RemotePanel/remote-host-form';
 import { useRemotePanel } from './RemotePanel/use-remote-panel';
 

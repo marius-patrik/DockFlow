@@ -9,12 +9,12 @@ import {
   BLENDER_WORKSPACE_LAYOUT_KEY,
 } from '@dockflow/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
+import { useTRPCClient } from '@dockflow/lib/trpc';
+import { fetchAllBlenderPages } from '@dockflow/plugin-3d/functions/fetch-all-blender-pages';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Download, Eye, EyeOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { fetchAllBlenderPages } from '@/lib/fetch-all-blender-pages';
-import { useTRPCClient } from '@/lib/trpc';
 import {
   type BrushAsset,
   builtinBrushAssets,

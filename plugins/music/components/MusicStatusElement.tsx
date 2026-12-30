@@ -1,5 +1,9 @@
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { formatNowPlaying } from '@dockflow/lib/format-now-playing';
+import { getMusicNowPlaying } from '@dockflow/plugin-music/functions/get-music-now-playing';
+import { runMusicShellCommand } from '@dockflow/plugin-music/functions/run-music-shell-command';
+import { subscribeMusicNowPlaying } from '@dockflow/plugin-music/functions/subscribe-music-now-playing';
 /**
  * music-status shell element (.agents/plans/music-app.md slice 21):
  * now-playing readout + transport in any shell region. Renders nothing
@@ -8,10 +12,6 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Music2, Pause, Play, SkipForward } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatNowPlaying } from '@/lib/format-now-playing';
-import { getMusicNowPlaying } from '@/lib/get-music-now-playing';
-import { runMusicShellCommand } from '@/lib/run-music-shell-command';
-import { subscribeMusicNowPlaying } from '@/lib/subscribe-music-now-playing';
 
 export function MusicStatusElement() {
   const { t } = useTranslation();

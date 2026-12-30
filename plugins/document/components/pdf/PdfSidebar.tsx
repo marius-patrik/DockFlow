@@ -1,6 +1,13 @@
 import { handleRovingKeyDown } from '@dockflow/lib/accessibility/handle-roving-key-down';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { highlightColorCss } from '@dockflow/lib/highlight-color-css';
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/hover-animated-icon';
+import type { PdfAnnotation } from '@dockflow/plugin-document/functions/pdf';
+import type {
+  PDFDocumentProxy,
+  PdfOutlineItem,
+} from '@dockflow/plugin-document/functions/pdf-engine';
 import {
   BookTextIcon,
   ChevronDownIcon,
@@ -11,10 +18,6 @@ import {
 import { Trash2 } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
-import { highlightColorCss } from '@/lib/highlight-color-css';
-import type { PdfAnnotation } from '@/lib/pdf';
-import type { PDFDocumentProxy, PdfOutlineItem } from '@/lib/pdf-engine';
 
 export type PdfSidebarTab = 'thumbnails' | 'outline' | 'annotations';
 

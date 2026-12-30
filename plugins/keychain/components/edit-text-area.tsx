@@ -1,7 +1,7 @@
+import { Label } from '@dockflow/lib/components/ui/label';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { cn } from 'cn';
 import { useId } from 'react';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 
 export function EditTextArea({
   label,

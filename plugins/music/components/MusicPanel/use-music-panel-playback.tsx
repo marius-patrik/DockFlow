@@ -1,15 +1,13 @@
+import { autoplayPlan } from '@dockflow/lib/autoplay-plan';
+import { buildContextQueue } from '@dockflow/lib/build-context-queue';
+import { insertQueuedItems } from '@dockflow/lib/insert-queued-items';
+import { parseQueueDepthPrefs } from '@dockflow/lib/parse-queue-depth-prefs';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { resumeAudioContext } from '@dockflow/lib/resume-audio-context';
+import { getSettingsValues } from '@dockflow/lib/settings';
+import { nextRepeatMode } from '@dockflow/plugin-music/functions/music-shell';
+import { resolveMusicSettings } from '@dockflow/plugin-music/functions/resolve-music-settings';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import {
-  buildContextQueue,
-  insertQueuedItems,
-  parseQueueDepthPrefs,
-} from '@/lib/music-queue-depth';
-import { resolveMusicSettings } from '@/lib/music-settings';
-import { autoplayPlan } from '@/lib/music-settings-depth';
-import { nextRepeatMode } from '@/lib/music-shell';
-import { resumeAudioContext } from '@/lib/resume-audio-context';
-import { getSettingsValues } from '@/lib/settings';
 import { foldDiacritics, type MusicVoiceCommand } from '../../functions/music-accessibility';
 import { seekTarget } from '../../functions/music-playback';
 import { parseResumeMap, shouldResume } from '../../functions/music-playback-engine';

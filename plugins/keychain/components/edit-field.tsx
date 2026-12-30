@@ -1,8 +1,8 @@
+import { RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
 import { cn } from 'cn';
 import { useId } from 'react';
-import { RequiredMark } from '@/components/required-mark';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 /** Editable labelled input (editor form). */
 export function EditField({

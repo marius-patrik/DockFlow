@@ -1,6 +1,6 @@
+import type { IconProps } from '@dockflow/lib/components/AnimatedIcon';
+import { animatedIcon } from '@dockflow/lib/components/AnimatedIcon';
 import type { ComponentType } from 'react';
-import type { IconProps } from '@/components/AnimatedIcon';
-import { animatedIcon } from '@/components/animated-icon';
 import { cache, type RawIcon } from './animated-icon';
 
 export function wrappedAnimatedIcon(icon: RawIcon): ComponentType<IconProps> {

@@ -1,6 +1,3 @@
-import type { MusicNowPlayingSnapshot } from './music-shell';
-
-export function formatNowPlaying(snapshot: MusicNowPlayingSnapshot | null): string {
-  if (!snapshot) return '';
-  return snapshot.artist ? `${snapshot.artist} — ${snapshot.title}` : snapshot.title;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/format-now-playing.
+ * Import from '@dockflow/lib/format-now-playing' in new code. */
+export * from '@dockflow/lib/format-now-playing';

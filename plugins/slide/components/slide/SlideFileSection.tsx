@@ -1,12 +1,12 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { useTRPCClient } from '@dockflow/lib/trpc';
+import { inspectSlideDeck } from '@dockflow/plugin-slide/functions/inspect-slide-deck';
+import { slideDeckInfo } from '@dockflow/plugin-slide/functions/slide-deck-info';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { inspectSlideDeck } from '@/lib/inspect-slide-deck';
-import { slideDeckInfo } from '@/lib/slide-deck-info';
-import { useTRPCClient } from '@/lib/trpc';
-import type { SlideDeck } from '../../functions/slide-model';
 import { getSlideHost } from '../slide-host/get-slide-host';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
@@ -37,8 +37,8 @@ export interface SlideFileSectionProps {
 export function SlideFileSection(props: SlideFileSectionProps) {
   const { deck, deckId } = props;
   const { t } = useTranslation();
-  const client = useTRPCClient();
   const trpc = getSlideHost().useSlideApi();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [saveAsName, setSaveAsName] = useState('');
   const [saveAsFormat, setSaveAsFormat] = useState<'dockflow' | 'pptx' | 'pdf'>('dockflow');

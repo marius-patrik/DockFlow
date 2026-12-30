@@ -1,6 +1,3 @@
-import { musicShellState } from '@dockflow/plugin-music/functions/music-shell';
-import type { MusicNowPlayingSnapshot } from './music-shell';
-
-export function getMusicNowPlaying(): MusicNowPlayingSnapshot | null {
-  return musicShellState.snapshot;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-music/functions/get-music-now-playing.
+ * Import from '@dockflow/plugin-music/functions/get-music-now-playing' in new code. */
+export * from '@dockflow/plugin-music/functions/get-music-now-playing';

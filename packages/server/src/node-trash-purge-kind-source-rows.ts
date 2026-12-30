@@ -2,8 +2,24 @@ import { CAD_RECOVERY_PREFIX } from '@dockflow/plugin-cad/functions/documents';
 import { CAD_VERSION_PREFIX } from '@dockflow/plugin-cad/functions/versioning';
 import { and, eq, inArray, like } from 'drizzle-orm';
 import { cadDesigns } from './db/schema';
+import { documentStates } from './db/document-schema';
 import { legacyNodeId } from './legacy-node-id';
-import { SOURCE_TABLES, type SourceGroup, type Tx } from './node-trash';
+import type { SourceGroup, Tx } from './node-trash';
+
+/**
+ * Kind source tables: every one is owner-keyed by `user_id` + serial
+ * `id`. Defined beside the purge writer so the db-writer audit can
+ * expand the dynamic map to named tables (database.md §19).
+ */
+export const SOURCE_TABLES = {
+  document: documentStates,
+  diagram: diagrams,
+  slide: presentations,
+  sheet: sheetWorkbooks,
+  vector: illustratorDocuments,
+  cad: cadDesigns,
+  blender: blenderScenes,
+} as const;
 
 /**
  * Hard-delete the source rows behind one owner+kind group of purged

@@ -67,7 +67,6 @@
   },
   "dependencies": {
     "@dockflow/lib": "workspace:*",
-    "@dockflow/plugin-remote": "workspace:*",
     "@tanstack/react-query": "^5.108.10",
     "jszip": "3.10.2",
     "lucide-react": "^1.96.0",

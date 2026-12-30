@@ -3,10 +3,6 @@ import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mir
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   distributeColumnWidths,
   evaluateTableFormula,
@@ -15,7 +11,11 @@ import {
   sortTable,
   type TableProperties,
   tableStyleGallery,
-} from '@/lib/document/tables';
+} from '@dockflow/plugin-document/functions/tables';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   buildEmptyTable,
   buildQuickTable,

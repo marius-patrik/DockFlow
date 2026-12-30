@@ -1,5 +1,5 @@
+import { Button } from '@dockflow/lib/components/ui/button';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import type { StyleGalleryProps } from './part-02';
 import { previewStyle } from './preview-style';
 

@@ -1,9 +1,9 @@
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { useTRPC } from '@dockflow/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { useTRPC } from '@/lib/trpc';
 import { relativeTime } from '../relative-time';
 import { UserChip } from '../user-chip';
 

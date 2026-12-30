@@ -1,11 +1,11 @@
+import { PanelError } from '@dockflow/lib/components/PanelStates';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { useTRPC } from '@dockflow/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PanelError } from '@/components/panel-error';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useTRPC } from '@/lib/trpc';
 import { relativeTime } from './relative-time';
 import { splitRepo } from './split-repo';
 

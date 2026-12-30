@@ -1,4 +1,4 @@
-import type { HeaderFooterConfig } from '@/lib/document-types';
+import type { HeaderFooterConfig } from '@dockflow/lib/document-types';
 import { EMPTY_ZONES } from './header-footer';
 
 export function removeHeader(config: HeaderFooterConfig): HeaderFooterConfig {

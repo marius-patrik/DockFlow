@@ -6,10 +6,31 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useContextActions } from '@dockflow/lib/context-target';
+import { nextRepeatMode } from '@dockflow/lib/next-repeat-mode';
 import { useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { pickAutoTagCandidate } from '@dockflow/lib/pick-auto-tag-candidate';
 import { getSettingsValues } from '@dockflow/lib/settings';
 import { type ToolbarAction, useToolbarContributions } from '@dockflow/lib/toolbar';
 import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
+import { useMusicDevices } from '@dockflow/plugin-music/components/music/use-music-devices';
+import { buildMusicOmnibarSuggestions } from '@dockflow/plugin-music/functions/build-music-omnibar-suggestions';
+import { musicContextBody } from '@dockflow/plugin-music/functions/music-context-body';
+import { musicContextType } from '@dockflow/plugin-music/functions/music-context-type';
+import type { MusicQueueItem } from '@dockflow/plugin-music/functions/music-queue';
+import {
+  MUSIC_COMMANDS,
+  type MusicFocusTarget,
+  type MusicShellCommand,
+  type MusicTargetKind,
+} from '@dockflow/plugin-music/functions/music-shell';
+import { musicTargetActionIds } from '@dockflow/plugin-music/functions/music-target-action-ids';
+import { musicTargetFromPayload } from '@dockflow/plugin-music/functions/music-target-from-payload';
+import { musicTargetKey } from '@dockflow/plugin-music/functions/music-target-key';
+import { parseMusicOmnibarCommand } from '@dockflow/plugin-music/functions/parse-music-omnibar-command';
+import { publishMusicNowPlaying } from '@dockflow/plugin-music/functions/publish-music-now-playing';
+import { registerMusicPlaybackHandler } from '@dockflow/plugin-music/functions/register-music-playback-handler';
+import { registerMusicShellHandler } from '@dockflow/plugin-music/functions/register-music-shell-handler';
+import { resolveMusicSettings } from '@dockflow/plugin-music/functions/resolve-music-settings';
 import { useMutation } from '@tanstack/react-query';
 import {
   Heart,
@@ -28,27 +49,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
-import { useMusicDevices } from '@/components/music/use-music-devices';
-import { buildMusicOmnibarSuggestions } from '@/lib/build-music-omnibar-suggestions';
-import { musicContextBody } from '@/lib/music-context-body';
-import { musicContextType } from '@/lib/music-context-type';
-import type { MusicQueueItem } from '@/lib/music-queue';
-import {
-  MUSIC_COMMANDS,
-  type MusicFocusTarget,
-  type MusicShellCommand,
-  type MusicTargetKind,
-} from '@/lib/music-shell';
-import { musicTargetActionIds } from '@/lib/music-target-action-ids';
-import { musicTargetFromPayload } from '@/lib/music-target-from-payload';
-import { musicTargetKey } from '@/lib/music-target-key';
-import { nextRepeatMode } from '@/lib/next-repeat-mode';
-import { parseMusicOmnibarCommand } from '@/lib/parse-music-omnibar-command';
-import { pickAutoTagCandidate } from '@/lib/pick-auto-tag-candidate';
-import { publishMusicNowPlaying } from '@/lib/publish-music-now-playing';
-import { registerMusicPlaybackHandler } from '@/lib/register-music-playback-handler';
-import { registerMusicShellHandler } from '@/lib/register-music-shell-handler';
-import { resolveMusicSettings } from '@/lib/resolve-music-settings';
 import { MusicCommandBinding } from './music-command-binding';
 import type { MusicPanelCore } from './use-music-panel-core';
 import type { MusicPanelPlayback } from './use-music-panel-playback';

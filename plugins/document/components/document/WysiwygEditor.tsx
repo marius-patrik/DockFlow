@@ -1,6 +1,25 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { ToolbarAction } from '@dockflow/lib/toolbar';
 import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
+import type { DesignTab } from '@dockflow/plugin-document/components/document/DocumentDesignBar';
+import {
+  type FieldsSettings,
+  loadFieldsSettings,
+} from '@dockflow/plugin-document/components/document/DocumentFieldsBar';
+import type { DocumentFindMode } from '@dockflow/plugin-document/components/document/DocumentFindBar';
+import type { HeaderFooterTab } from '@dockflow/plugin-document/components/document/DocumentHeaderFooterBar';
+import type { LayoutTab } from '@dockflow/plugin-document/components/document/DocumentLayoutBar';
+import type { DocumentLinksTab } from '@dockflow/plugin-document/components/document/DocumentLinksBar';
+import type { DocumentReferencesTab } from '@dockflow/plugin-document/components/document/DocumentReferencesBar';
+import { TRACK_CHANGES_KEY } from '@dockflow/plugin-document/components/document/DocumentReviewBar';
+import type { DocumentSymbolsTab } from '@dockflow/plugin-document/components/document/DocumentSymbolsBar';
+import type { DocumentTextTab } from '@dockflow/plugin-document/components/document/DocumentTextBar';
+import { VIEW_SETTINGS_KEY } from '@dockflow/plugin-document/components/document/DocumentViewBar';
+import {
+  type EditingRange,
+  loadAutoCorrectOptions,
+  loadUserAutoText,
+} from '@dockflow/plugin-document/components/document/document-editing';
 import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { AutoCorrectOptions } from '@dockflow/plugin-document/functions/autocorrect';
 import {
@@ -31,18 +50,6 @@ import {
   stylesInUse,
 } from '../../functions/styles';
 import { getDocumentHost } from '../document-host/get-document-host';
-import type { DesignTab } from './DocumentDesignBar';
-import { type FieldsSettings, loadFieldsSettings } from './DocumentFieldsBar';
-import type { DocumentFindMode } from './DocumentFindBar';
-import type { HeaderFooterTab } from './DocumentHeaderFooterBar';
-import type { LayoutTab } from './DocumentLayoutBar';
-import type { DocumentLinksTab } from './DocumentLinksBar';
-import type { DocumentReferencesTab } from './DocumentReferencesBar';
-import { TRACK_CHANGES_KEY } from './DocumentReviewBar';
-import type { DocumentSymbolsTab } from './DocumentSymbolsBar';
-import type { DocumentTextTab } from './DocumentTextBar';
-import { VIEW_SETTINGS_KEY } from './DocumentViewBar';
-import { type EditingRange, loadAutoCorrectOptions, loadUserAutoText } from './document-editing';
 import { WysiwygEditorBars } from './WysiwygEditorBars';
 import { WysiwygEditorPage } from './WysiwygEditorPage';
 import { useWysiwygEditorEffects } from './wysiwyg-editor-effects';

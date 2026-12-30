@@ -40,6 +40,10 @@ export interface ShellHost {
   omnibarVisible: () => boolean;
   subscribeOmnibarVisible: (listener: () => void) => () => void;
   openAuthDialog: () => void;
+  /** Open/reveal a shell panel by id (layout subsystem, registered by the client). */
+  openPanel: (id: string) => void;
+  /** Translate a key outside React (i18n instance stays in the client). */
+  translate: (key: string) => string;
   language: () => string | undefined;
   ensureLanguage: (code: string) => Promise<void> | void;
 }

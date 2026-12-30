@@ -1,3 +1,7 @@
+import type { DrawState } from '@dockflow/plugin-slide/components/slide/SlideDrawSection';
+import { loadEditingPrefs } from '@dockflow/plugin-slide/components/slide/SlideEditingSection';
+import type { DrawTableState } from '@dockflow/plugin-slide/components/slide/SlideInsertSection';
+import { transitionSound } from '@dockflow/plugin-slide/functions/slide-transitions';
 /** Extracted from ../SlidePanel.tsx (ratchet split): slide deck state, persistence and show-mode hook (part 1). Behavior preserved verbatim. */
 
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
@@ -5,6 +9,13 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { fetchAllKeysetItems } from '@dockflow/lib/fetch-all-keyset-items';
+import { useTRPCClient } from '@dockflow/lib/trpc';
+import { loadLocalSlideDeck } from '@dockflow/plugin-slide/components/slide/load-local-slide-deck';
+import { persistSlideDeck } from '@dockflow/plugin-slide/components/slide/persist-slide-deck';
+import { IDLE_DRAW } from '@dockflow/plugin-slide/components/slide/SlideDrawSection';
+import type { SlideEditingPrefs } from '@dockflow/plugin-slide/components/slide/SlideEditingSection';
+import { IDLE_DRAW_TABLE } from '@dockflow/plugin-slide/components/slide/SlideInsertSection';
 import {
   captionText,
   keepShowInk,
@@ -16,27 +27,19 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
-import { transitionSound } from '@/lib/slide-transitions';
-import { useTRPCClient } from '@/lib/trpc';
 import { clickStepCount } from '../../functions/slide-animations';
 import { actionVerdict, resolveLink } from '../../functions/slide-illustrations';
 import type { InkPoint } from '../../functions/slide-ink';
 import { createSlideFromLayout } from '../../functions/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '../../functions/slide-model';
-import { loadLocalSlideDeck } from '../slide/load-local-slide-deck';
-import { persistSlideDeck } from '../slide/persist-slide-deck';
-import { type DrawState, IDLE_DRAW } from '../slide/SlideDrawSection';
-import { loadEditingPrefs, type SlideEditingPrefs } from '../slide/SlideEditingSection';
-import { type DrawTableState, IDLE_DRAW_TABLE } from '../slide/SlideInsertSection';
 import { getSlideHost } from '../slide-host/get-slide-host';
 
 export const RECOVERY_KEY = 'dockflow-slide-recovery';
 
 export function useSlidePanelCore() {
   const { t } = useTranslation();
-  const client = useTRPCClient();
   const trpc = getSlideHost().useSlideApi();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session, isPending } = getSlideHost().useSession();
   const [deck, setDeck] = useState<SlideDeck>(loadLocalSlideDeck);

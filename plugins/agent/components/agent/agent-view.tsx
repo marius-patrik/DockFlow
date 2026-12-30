@@ -13,24 +13,24 @@ import {
   EmptyTitle,
 } from '@dockflow/lib/components/ui/empty';
 import { Input } from '@dockflow/lib/components/ui/input';
-import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
-import { toast } from '@dockflow/lib/components/ui/toast';
-import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
-import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
-import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { DefaultChatTransport, type UIMessage } from 'ai';
-import { CircleAlert } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { uuidv7 } from '@/lib/uuidv7';
+} from '@dockflow/lib/components/ui/select';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
+import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
+import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { uuidv7 } from '@dockflow/lib/uuidv7';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { DefaultChatTransport, type UIMessage } from 'ai';
+import { CircleAlert } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { resolveAgentNotification } from '../../functions/agent-notifications/resolve-agent-notification';
 import { getAgentHost } from '../agent-host/get-agent-host';
 import {

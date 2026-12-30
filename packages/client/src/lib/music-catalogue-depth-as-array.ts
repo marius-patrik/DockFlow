@@ -1,3 +1,3 @@
-export function asArray(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : [];
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/music-catalogue-depth-as-array.
+ * Import from '@dockflow/lib/music-catalogue-depth-as-array' in new code. */
+export * from '@dockflow/lib/music-catalogue-depth-as-array';

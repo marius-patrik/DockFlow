@@ -8,7 +8,12 @@ import { APP_VERSION } from '@dockflow/lib/help/app-version';
 import { useOmnibarContribution } from '@dockflow/lib/omnibar';
 import { consumePendingSettingsField } from '@dockflow/lib/palette/consume-pending-settings-field';
 import { consumePendingSettingsTab } from '@dockflow/lib/palette/consume-pending-settings-tab';
+import {
+  SETTINGS_FIELD_EVENT,
+  type SettingsFieldRequest,
+} from '@dockflow/lib/palette/settings-field-request';
 import { SETTINGS_TAB_EVENT } from '@dockflow/lib/palette/settings-tab-request';
+import { SYNCED_SETTING_KEYS } from '@dockflow/lib/profile-sync/synced-setting-keys';
 import {
   applySettings,
   defaultValues,
@@ -22,6 +27,13 @@ import {
 } from '@dockflow/lib/settings';
 import { recordSettingsHistory } from '@dockflow/lib/settings-history/settings-history-store';
 import { resolveSettingsNavGrouping } from '@dockflow/lib/settings-intent-group';
+import {
+  noteSettingsServerUpdatedAt,
+  noteSettingsServerVersion,
+  settingsSaveQueue,
+  settingsServerUpdatedAt,
+  settingsServerVersion,
+} from '@dockflow/lib/settings-save-queue';
 import { ALL_FIELDS, SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
 import { matchesSectionQuery } from '@dockflow/lib/settings-search/matches-section-query';
 import { matchesSettingQuery } from '@dockflow/lib/settings-search/matches-setting-query';
@@ -48,18 +60,6 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  SETTINGS_FIELD_EVENT,
-  type SettingsFieldRequest,
-} from '@/lib/palette/settings-field-request';
-import { SYNCED_SETTING_KEYS } from '@/lib/profile-sync/synced-setting-keys';
-import {
-  noteSettingsServerUpdatedAt,
-  noteSettingsServerVersion,
-  settingsSaveQueue,
-  settingsServerUpdatedAt,
-  settingsServerVersion,
-} from '@/lib/settings-save-queue';
 import { getPreferencesHost } from './preferences-host/get-preferences-host';
 import type { PendingDangerousSetting } from './SettingsDialogs';
 

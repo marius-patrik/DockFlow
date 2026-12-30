@@ -1,10 +1,14 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@dockflow/lib/date-time/format-absolute-date-time';
+import type {
+  MusicListeningStats,
+  MusicRankedName,
+  MusicStatsPeriod,
+} from '@dockflow/plugin-music/functions/music-stats';
+import { MUSIC_STATS_PERIODS } from '@dockflow/plugin-music/functions/music-stats';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { MusicListeningStats, MusicRankedName, MusicStatsPeriod } from '@/lib/music-stats';
-import { MUSIC_STATS_PERIODS } from '@/lib/music-stats';
 
 export interface MusicStatsData {
   trackCount: number;

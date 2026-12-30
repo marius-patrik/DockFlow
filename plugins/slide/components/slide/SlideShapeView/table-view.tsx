@@ -1,6 +1,6 @@
-import { evaluateSheetCells } from '@/lib/evaluate-sheet-cells';
-import type { SlideShape } from '@/lib/slide-model';
-import { withContentKeys } from '@/lib/with-content-keys';
+import { evaluateSheetCells } from '@dockflow/lib/evaluate-sheet-cells';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function TableView({ shape, accent }: { shape: SlideShape; accent: string }) {
   const table = shape.table;
@@ -29,7 +29,7 @@ export function TableView({ shape, accent }: { shape: SlideShape; accent: string
                   : undefined
               }
             >
-              {withContentKeys(row, (cell) => cell).map(({ key, item: cell }, c) => {
+              {withContentKeys(row, (cell) => cell).map(({ key, item: cell }) => {
                 const header = table.headerRow && r === 0;
                 const Tag = header ? 'th' : 'td';
                 return (

@@ -1,5 +1,5 @@
-import type { SheetWorkbook } from '@/lib/sheet-model';
-import type { CellStyleEntry } from '@/lib/sheet-styles';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { CellStyleEntry } from '@dockflow/plugin-sheet/functions/sheet-styles';
 
 export interface MergeControlsProps {
   onConflict: 'skip' | 'overwrite' | 'rename';

@@ -6,11 +6,11 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { HonestProgress } from '@dockflow/lib/components/ui/progress';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { ctxAttrs } from '@dockflow/lib/context-target';
+import { MusicSmartPlaylistTemplates } from '@dockflow/plugin-music/components/music/music-smart-playlist-templates';
+import { musicContextType } from '@dockflow/plugin-music/functions/music-context-type';
+import type { MusicSidebarSection } from '@dockflow/plugin-music/functions/music-settings';
+import { musicTargetPayload } from '@dockflow/plugin-music/functions/music-target-payload';
 import { Download, Link2, ListMusic, Plus, Search, Sparkles, Upload } from 'lucide-react';
-import { MusicSmartPlaylistTemplates } from '@/components/music/music-smart-playlist-templates';
-import { musicContextType } from '@/lib/music-context-type';
-import type { MusicSidebarSection } from '@/lib/music-settings';
-import { musicTargetPayload } from '@/lib/music-target-payload';
 import type { MusicPanelContext } from './use-music-panel';
 
 export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {

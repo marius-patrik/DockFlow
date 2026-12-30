@@ -1,4 +1,4 @@
-import type { HeaderFooterConfig, PageSetup, TiptapNode } from '@/lib/document-types';
+import type { HeaderFooterConfig, PageSetup, TiptapNode } from '@dockflow/lib/document-types';
 import { collectSections } from './collect-sections';
 import { patchSectionProperties } from './patch-section-properties';
 import { blocks } from './sections-blocks';

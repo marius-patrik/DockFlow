@@ -4,6 +4,7 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { downloadText } from '@dockflow/lib/download';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import {
   conversationExportFilename,
   conversationMarkdown,
@@ -11,24 +12,23 @@ import {
 import { groupConversations } from '@dockflow/lib/panel-ux/group-conversations';
 import { confirmDestructiveEnabled, useSetting } from '@dockflow/lib/settings';
 import { recordRecentEntity } from '@dockflow/lib/switcher/record-recent-entity';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   type AcpAgent,
   type Conversation,
   conversationTitle,
   loadMirror,
   saveMirror,
-} from '@/components/agent/api';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+} from '@dockflow/plugin-agent/components/agent/api';
 import { AcpView } from './agent/acp-view';
 import { AgentEmptyState } from './agent/agent-empty-state';
 import { AgentView } from './agent/agent-view';
-import { AssistantView } from './agent/assistant-view';
-import { ConversationDialogs } from './agent/conversation-dialogs';
-import { ConversationSidebar } from './agent/conversation-sidebar';
-import { useAgentContributions } from './agent/use-agent-contributions';
+import { AssistantView } from '@dockflow/plugin-agent/components/agent/assistant-view';
+import { ConversationDialogs } from '@dockflow/plugin-agent/components/agent/conversation-dialogs';
+import { ConversationSidebar } from '@dockflow/plugin-agent/components/agent/conversation-sidebar';
+import { useAgentContributions } from '@dockflow/plugin-agent/components/agent/use-agent-contributions';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getAgentHost } from './agent-host/get-agent-host';
 
 /**

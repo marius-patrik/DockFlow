@@ -1,10 +1,10 @@
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { PERSISTED_ATTACHMENT_MAX_CHARS } from '@dockflow/plugin-agent/functions/agent-attachments/agent-attachment-types';
+import { readPersistedAttachments } from '@dockflow/plugin-agent/functions/agent-attachments/read-persisted-attachments';
+import { writePersistedAttachments } from '@dockflow/plugin-agent/functions/agent-attachments/write-persisted-attachments';
 import type { FileUIPart } from 'ai';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/components/ui/toast';
-import { PERSISTED_ATTACHMENT_MAX_CHARS } from '@/lib/agent-attachments/agent-attachment-types';
-import { readPersistedAttachments } from '@/lib/agent-attachments/read-persisted-attachments';
-import { writePersistedAttachments } from '@/lib/agent-attachments/write-persisted-attachments';
 import { type Attachment, MAX_ATTACHMENT_BYTES } from './composer';
 
 function readAsDataUrl(file: File): Promise<string> {

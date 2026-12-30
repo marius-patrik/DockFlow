@@ -1,4 +1,4 @@
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { SHORTCUT_TEMPLATES_KEY, type ShortcutTemplateStore } from './keyboard-shortcuts';
 import { normalizeShortcutTemplateStore } from './normalize-shortcut-template-store';
 

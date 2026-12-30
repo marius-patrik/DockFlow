@@ -1,7 +1,3 @@
-import { accountMirrorKey } from '@/lib/account-mirror-key';
-import { CONTEXT_CHIPS_STORAGE_KEY } from './persisted-chips-storage';
-
-/** The current account's chip key; changes on account/server switch. */
-export function persistedChipsKey(): string {
-  return accountMirrorKey(CONTEXT_CHIPS_STORAGE_KEY);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/context-chips/persisted-chips-key.
+ * Import from '@dockflow/lib/context-chips/persisted-chips-key' in new code. */
+export * from '@dockflow/lib/context-chips/persisted-chips-key';

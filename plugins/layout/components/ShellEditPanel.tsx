@@ -7,38 +7,49 @@
  * work across regions wherever the tab is docked or floating.
  */
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
-import { AllSettingsForm } from '@/components/all-settings-form';
-import { ColorPicker } from '@/components/ColorPicker';
-import { DeclarativeLayoutEditor } from '@/components/declarative-layout/DeclarativeLayoutEditor';
-import { GeometryProbeOverlay, type GeometryProbeReading } from '@/components/GeometryProbeOverlay';
-import { GeneratedSettingField } from '@/components/generated-setting-field';
-import { NumericInput } from '@/components/numeric-input';
-import { TabBarInspector } from '@/components/tab-bar-inspector';
-import { ThemeVariablesForm } from '@/components/theme-variables-form';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { handleRovingKeyDown } from '@dockflow/lib/accessibility/handle-roving-key-down';
+import { applyShellLayout } from '@dockflow/lib/apply-shell-layout';
+import {
+  Check,
+  Copy,
+  GripVertical,
+  Plus,
+  RotateCcw,
+  X,
+} from '@dockflow/lib/components/AnimatedIcon';
+import { AllSettingsForm } from '@dockflow/lib/components/all-settings-form';
+import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import {
+  GeometryProbeOverlay,
+  type GeometryProbeReading,
+} from '@dockflow/lib/components/GeometryProbeOverlay';
+import { GeneratedSettingField } from '@dockflow/lib/components/generated-setting-field';
+import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { TabBarInspector } from '@dockflow/lib/components/tab-bar-inspector';
+import { ThemeVariablesForm } from '@dockflow/lib/components/theme-variables-form';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
-import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
-import { addShellElement } from '@/lib/add-shell-element';
-import { applyShellLayout } from '@/lib/apply-shell-layout';
-import { formatProbeValue } from '@/lib/geometry-probe/format-probe-value';
-import { summariseMeasurements } from '@/lib/geometry-probe/summarise-measurements';
-import { SHELL_STYLE_DESCRIPTORS, TAB_BAR_SELECTION_ID } from '@/lib/layout-edit-forms';
-import { matchesSearch } from '@/lib/matches-search';
-import { removeShellElementInstance } from '@/lib/remove-shell-element-instance';
-import type { SettingField } from '@/lib/settings';
-import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
+} from '@dockflow/lib/components/ui/select';
+import { Slider } from '@dockflow/lib/components/ui/slider';
+import {
+  formatProbeValue,
+  summariseMeasurements,
+} from '@dockflow/lib/geometry-probe/summarise-measurements';
+import {
+  matchesSearch,
+  SHELL_STYLE_DESCRIPTORS,
+  TAB_BAR_SELECTION_ID,
+} from '@dockflow/lib/layout-edit-forms';
+import type { SettingField } from '@dockflow/lib/settings';
+import { updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
 import {
   createShellInstance,
   findShellInstance,
@@ -49,11 +60,12 @@ import {
   type ShellElementInstance,
   type ShellRegionId,
   withShellRegionVisible,
-} from '@/lib/shell-layout';
-import { updateSettingsValues } from '@/lib/update-settings-values';
-import { updateShellInstance } from '@/lib/update-shell-instance';
-import { useSetting } from '@/lib/use-setting';
-import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+} from '@dockflow/lib/shell-layout';
+import { updateShellInstance } from '@dockflow/lib/shell-layout-actions';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { DeclarativeLayoutEditor } from '@dockflow/plugin-layout/components/declarative-layout/DeclarativeLayoutEditor';
+import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
 
 function PaletteItem({ elementId }: { elementId: string }) {
   const def = SHELL_ELEMENT_MAP.get(elementId);

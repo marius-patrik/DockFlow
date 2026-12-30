@@ -3,8 +3,8 @@ import {
   getActiveRemoteServerId,
   onEndpointTeardown,
 } from '@dockflow/lib/remote-servers/active-endpoint';
-import { monaco } from '@/lib/monaco';
-import { requestLineReveal } from '@/lib/outline';
+import { monaco } from '@dockflow/plugin-code/functions/monaco';
+import { requestLineReveal } from '@dockflow/lib/request-line-reveal';
 
 /**
  * Editor side of LSP (.agents/plans/lsp.md): Monaco's native LSP client

@@ -1,7 +1,7 @@
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { slideIcon } from '@dockflow/plugin-slide/functions/slide-illustrations';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { createElement, type ReactElement } from 'react';
-import { slideIcon } from '@/lib/slide-illustrations';
-import type { SlideShape } from '@/lib/slide-model';
-import { withContentKeys } from '@/lib/with-content-keys';
 import { ICON_ATTRIBUTES, ICON_ELEMENTS } from './part-01';
 
 /**

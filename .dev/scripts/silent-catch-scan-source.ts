@@ -325,6 +325,8 @@ export function scanSource(file: string, text: string): SilentCatchFinding[] {
     if (
       t.value === 'void' &&
       next !== '{' &&
+      next !== '|' && // `field: void | {…}` is a type union, not a statement
+      next !== '&' &&
       next !== '=>' && // `): void {` / `: void =>` are types
       (prev === undefined || [';', '{', '}', ':', 'return'].includes(prev))
     ) {

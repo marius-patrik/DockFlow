@@ -1,5 +1,3 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-
-export function clone(workbook: SheetWorkbook): SheetWorkbook {
-  return structuredClone(workbook);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/sheet-outline-clone.
+ * Import from '@dockflow/lib/sheet-outline-clone' in new code. */
+export * from '@dockflow/lib/sheet-outline-clone';

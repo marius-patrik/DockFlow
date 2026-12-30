@@ -1,6 +1,9 @@
-import { SMARTART_PALETTE, smartArtNodes } from '@/lib/slide-illustrations';
-import type { SlideShape } from '@/lib/slide-model';
-import { withContentKeys } from '@/lib/with-content-keys';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import {
+  SMARTART_PALETTE,
+  smartArtNodes,
+} from '@dockflow/plugin-slide/functions/slide-illustrations';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function SmartArtView({ shape, fontScale }: { shape: SlideShape; fontScale: number }) {
   const nodes = smartArtNodes(shape.smartArtLayout, shape.smartArtItems);

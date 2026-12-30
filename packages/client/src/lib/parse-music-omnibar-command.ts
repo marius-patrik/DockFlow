@@ -1,6 +1,3 @@
-import { foldMusicText } from './fold-music-text';
-import { COMMAND_VERBS, type MusicShellCommand } from './music-shell';
-
-export function parseMusicOmnibarCommand(input: string): MusicShellCommand | null {
-  return COMMAND_VERBS[foldMusicText(input)] ?? null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-music/functions/parse-music-omnibar-command.
+ * Import from '@dockflow/plugin-music/functions/parse-music-omnibar-command' in new code. */
+export * from '@dockflow/plugin-music/functions/parse-music-omnibar-command';

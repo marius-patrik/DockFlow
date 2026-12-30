@@ -10,6 +10,9 @@ import { download, hexToRgb, renderWebGpu } from './image-panel-webgpu';
 
 export function useImagePanel() {
   const trpc = getImageHost().useTrpc();
+  const client = getImageHost().useClient();
+  const { data: session } = getImageHost().useSession();
+  const queryClient = useQueryClient();
   const [docId, setDocId] = useState<string | null>(null);
   const [activeLayer, setActiveLayer] = useState<string | null>(null);
   type Tool =

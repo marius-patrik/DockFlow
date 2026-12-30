@@ -35,6 +35,21 @@ import { useSetting } from '@dockflow/lib/settings';
 import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 import { recordRecentEntity } from '@dockflow/lib/switcher/record-recent-entity';
 import { recordVersion } from '@dockflow/lib/version-history/version-history-store';
+import { blankDiagram } from '@dockflow/plugin-diagram/components/flow/blank-diagram';
+import { DiagramLoading } from '@dockflow/plugin-diagram/components/flow/DiagramLoading';
+import { DiagramCommentsDialog } from '@dockflow/plugin-diagram/components/flow/diagram-comments-dialog';
+import type { DiagramItem } from '@dockflow/plugin-diagram/components/flow/diagram-item';
+import { DiagramTemplateGallery } from '@dockflow/plugin-diagram/components/flow/diagram-template-gallery';
+import { isUntouchedBlank } from '@dockflow/plugin-diagram/components/flow/is-untouched-blank';
+import { isUntouchedSample } from '@dockflow/plugin-diagram/components/flow/is-untouched-sample';
+import { loadDiagramMode } from '@dockflow/plugin-diagram/components/flow/load-diagram-mode';
+import { loadLocalDiagrams } from '@dockflow/plugin-diagram/components/flow/load-local-diagrams';
+import { newDiagramKey } from '@dockflow/plugin-diagram/components/flow/new-diagram-key';
+import { renderDiagramSvg } from '@dockflow/plugin-diagram/components/flow/render-diagram-svg';
+import { saveLocalDiagrams } from '@dockflow/plugin-diagram/components/flow/save-local-diagrams';
+import { storeDiagramMode } from '@dockflow/plugin-diagram/components/flow/store-diagram-mode';
+import { useDiagramExport } from '@dockflow/plugin-diagram/components/flow/use-diagram-export';
+import { useFlowContributions } from '@dockflow/plugin-diagram/components/flow/use-flow-contributions';
 import {
   applyDiagramStylePreset,
   type DiagramComment,
@@ -56,21 +71,6 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { blankDiagram } from '@/components/flow/blank-diagram';
-import { DiagramLoading } from '@/components/flow/DiagramLoading';
-import { DiagramCommentsDialog } from '@/components/flow/diagram-comments-dialog';
-import type { DiagramItem } from '@/components/flow/diagram-item';
-import { DiagramTemplateGallery } from '@/components/flow/diagram-template-gallery';
-import { isUntouchedBlank } from '@/components/flow/is-untouched-blank';
-import { isUntouchedSample } from '@/components/flow/is-untouched-sample';
-import { loadDiagramMode } from '@/components/flow/load-diagram-mode';
-import { loadLocalDiagrams } from '@/components/flow/load-local-diagrams';
-import { newDiagramKey } from '@/components/flow/new-diagram-key';
-import { renderDiagramSvg } from '@/components/flow/render-diagram-svg';
-import { saveLocalDiagrams } from '@/components/flow/save-local-diagrams';
-import { storeDiagramMode } from '@/components/flow/store-diagram-mode';
-import { useDiagramExport } from '@/components/flow/use-diagram-export';
-import { useFlowContributions } from '@/components/flow/use-flow-contributions';
 
 export function FlowPanel() {
   const { t } = useTranslation();

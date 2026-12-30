@@ -1,4 +1,4 @@
-import { ChevronRight } from '@/components/AnimatedIcon';
+import { ChevronRight } from '@dockflow/lib/components/AnimatedIcon';
 
 export function JsonDetails({ label, value }: { label: string; value: unknown }) {
   return (

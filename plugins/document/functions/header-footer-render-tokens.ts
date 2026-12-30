@@ -1,4 +1,4 @@
-import type { HeaderFooterConfig } from '@/lib/document-types';
+import type { HeaderFooterConfig } from '@dockflow/lib/document-types';
 import { displayedPageNumber } from './displayed-page-number';
 import { formatPageNumber } from './format-page-number';
 import type { HeaderFooterContext } from './header-footer';

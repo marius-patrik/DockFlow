@@ -1,4 +1,9 @@
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { clearQueuedItems } from '@dockflow/lib/clear-queued-items';
+import { parseQueueDepthPrefs } from '@dockflow/lib/parse-queue-depth-prefs';
+import { queueSummary } from '@dockflow/lib/queue-summary';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { returnToContextIndex } from '@dockflow/lib/return-to-context-index';
+import type { MusicQueueDepthPrefs } from '@dockflow/plugin-music/functions/music-queue-depth';
 import {
   ChevronDown,
   ChevronUp,
@@ -13,13 +18,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  clearQueuedItems,
-  type MusicQueueDepthPrefs,
-  parseQueueDepthPrefs,
-  queueSummary,
-  returnToContextIndex,
-} from '@/lib/music-queue-depth';
 import {
   dedupeQueue,
   emptyQueue,

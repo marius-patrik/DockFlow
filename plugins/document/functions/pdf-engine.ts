@@ -1,5 +1,5 @@
+import type { PdfRect } from '@dockflow/plugin-document/functions/pdf';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import type { PdfRect } from '@/lib/pdf';
 
 export type { PDFDocumentProxy, TextLayer };
 

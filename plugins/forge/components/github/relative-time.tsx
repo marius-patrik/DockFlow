@@ -1,7 +1,7 @@
-import i18n from '@/i18n';
-import { formatRelativeTime } from '@/lib/date-time/format-relative-time';
+import { formatRelativeTime } from '@dockflow/lib/date-time/format-relative-time';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 
 /** Localised relative time (UX phase 19); prefer <RelativeTime> where a tooltip fits. */
 export function relativeTime(iso: string | null | undefined): string {
-  return formatRelativeTime(iso, i18n.language);
+  return formatRelativeTime(iso, getShellHost().language());
 }

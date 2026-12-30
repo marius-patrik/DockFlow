@@ -1,4 +1,4 @@
-import type { TiptapNode } from '@/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { blocks } from './sections-blocks';
 import { breakPositions } from './sections-break-positions';
 import { withDoc } from './sections-with-doc';

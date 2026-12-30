@@ -1,3 +1,3 @@
-export function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/music-catalogue-depth-as-record.
+ * Import from '@dockflow/lib/music-catalogue-depth-as-record' in new code. */
+export * from '@dockflow/lib/music-catalogue-depth-as-record';

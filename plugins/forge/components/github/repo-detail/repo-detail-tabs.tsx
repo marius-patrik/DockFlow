@@ -1,4 +1,4 @@
-import type { GitHubRepoTab } from '@/lib/github-route';
+import type { GitHubRepoTab } from '@dockflow/lib/github-route';
 
 export const TABS: Array<[GitHubRepoTab, string]> = [
   ['overview', 'repository.tab.overview'],

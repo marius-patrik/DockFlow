@@ -1,5 +1,5 @@
+import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { useId } from 'react';
-import { NumericInput } from '@/components/numeric-input';
 
 /**
  * Shared inspector controls for the Vector side panels. Section, heading

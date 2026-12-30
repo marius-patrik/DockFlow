@@ -1,5 +1,5 @@
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
 import type { BrowserIconButtonProps } from './icons';
 
 /** Icon button; the AnimatedIcon wrapper animates on button hover/focus. */

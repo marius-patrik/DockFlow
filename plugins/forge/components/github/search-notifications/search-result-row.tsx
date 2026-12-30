@@ -1,9 +1,10 @@
+import { Avatar, AvatarFallback, AvatarImage } from '@dockflow/lib/components/ui/avatar';
+import { Button } from '@dockflow/lib/components/ui/button';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { CircleDot, GitCommitHorizontal, GitPullRequest, MessagesSquare, Star } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import i18n from '@/i18n';
-import type { GitHubRoute } from '@/lib/github-route';
-import { formatCount } from '@/lib/number-format/format-count';
+
 import { LabelChips } from '../label-chips';
 import { relativeTime } from '../relative-time';
 import type { SearchItem } from './search-notifications-types';
@@ -81,7 +82,7 @@ export function SearchResultRow({
       </span>
       {typeof item.stars === 'number' ? (
         <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-          <Star className="size-3.5" /> {formatCount(item.stars, i18n.language)}
+          <Star className="size-3.5" /> {formatCount(item.stars, getShellHost().language())}
         </span>
       ) : null}
     </Button>
