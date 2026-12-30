@@ -1592,7 +1592,13 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   // Slice 19: verification matrices (§34)
   const matrixCatalogue = await caller.verificationCatalogue();
   assert(matrixCatalogue.sections.length === 5, 'verification catalogue sections');
-  assert(matrixCatalogue.exportMatrix.length === 18, 'export matrix formats');
+  assert(
+    matrixCatalogue.exportMatrix.length === 24 &&
+      ['cineon', 'dpx', 'pcx', 'sgi', 'iff', 'jp2'].every((format) =>
+        matrixCatalogue.exportMatrix.some((row) => row.format === format),
+      ),
+    'export matrix formats',
+  );
   const matrices = await caller.verifyMatrices();
   for (const section of matrices.sections)
     assert(section.failed === 0, `verification matrix ${section.section} passes`);

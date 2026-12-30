@@ -191,7 +191,7 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
                   )}
                 </div>
                 {!buttonMode && expanded === action.id && (
-                  <ul className="ml-3 list-disc text-caption opacity-80">
+                  <ul className="ms-3 list-disc text-caption opacity-80">
                     {action.steps.map((s) => (
                       <li key={s.id}>
                         {s.enabled ? '' : '(off) '}

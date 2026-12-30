@@ -346,7 +346,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           size="none"
           ref={globalButtonRef}
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-[var(--shell-spacing)] text-left text-muted-foreground"
+          className="flex min-w-0 flex-1 items-center gap-[var(--shell-spacing)] text-start text-muted-foreground"
           onClick={openGlobalPalette}
           onKeyDown={(event) => {
             if (event.key === 'Escape' && canReturn) {
@@ -474,7 +474,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       {submitErrors[0] ? (
         <div
           className={cn(
-            'absolute left-0 z-50 grid w-full min-w-72 max-w-[90vw] gap-1',
+            'absolute start-0 z-50 grid w-full min-w-72 max-w-[90vw] gap-1',
             variant === 'statusbar' ||
               (variant === 'activity-bar' && pinnedPlacement === 'activity-bar-bottom')
               ? 'bottom-full mb-1'
@@ -493,7 +493,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           role="listbox"
           aria-label={contribution.modeLabel}
           className={cn(
-            'absolute left-0 z-50 max-h-80 overflow-y-auto rounded-(--popover-radius) border border-border bg-popover p-1 text-popover-foreground shadow-(--popover-shadow)',
+            'absolute start-0 z-50 max-h-80 overflow-y-auto rounded-(--popover-radius) border border-border bg-popover p-1 text-popover-foreground shadow-(--popover-shadow)',
             variant === 'statusbar' ||
               (variant === 'activity-bar' && pinnedPlacement === 'activity-bar-bottom')
               ? 'bottom-full mb-1'
@@ -528,7 +528,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
                     data-highlight-active={index === highlighted || undefined}
                     disabled={suggestion.disabled}
                     className={cn(
-                      'flex w-full items-center gap-2 rounded-(--panel-menu-row-radius) px-2 py-1.5 text-left text-sm transition-colors disabled:opacity-40',
+                      'flex w-full items-center gap-2 rounded-(--panel-menu-row-radius) px-2 py-1.5 text-start text-sm transition-colors disabled:opacity-40',
                       index === highlighted ? '' : 'hover:bg-accent/60',
                     )}
                     onMouseDown={(event) => event.preventDefault()}
@@ -671,7 +671,7 @@ export function FloatingOmnibar() {
   return (
     <div
       ref={rootRef}
-      className="fixed z-40 flex w-80 items-center gap-1 rounded-(--omnibar-radius) border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-(--popover-shadow)"
+      className="fixed z-40 flex w-80 items-center gap-1 rounded-(--omnibar-radius) border border-border bg-popover py-0.5 pe-2 ps-1 text-popover-foreground shadow-(--popover-shadow)"
       style={{ left: pos.x, top: pos.y }}
     >
       <Button

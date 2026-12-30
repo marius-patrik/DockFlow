@@ -158,9 +158,9 @@ export function ProjectList({
           />
         ) : null}
         <span className="relative">
-          <Search className="absolute top-1.5 left-1.5 size-3.5 text-muted-foreground" />
+          <Search className="absolute top-1.5 start-1.5 size-3.5 text-muted-foreground" />
           <Input
-            className="h-7 w-44 pl-6 text-xs"
+            className="h-7 w-44 ps-6 text-xs"
             placeholder={t('repository.projectsPage.searchPlaceholder')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -253,7 +253,7 @@ export function ProjectList({
                 size="default"
                 key={project.id}
                 type="button"
-                className="min-w-0 rounded-md border border-border px-3 py-2 text-left hover:bg-accent"
+                className="min-w-0 rounded-md border border-border px-3 py-2 text-start hover:bg-accent"
                 onClick={() =>
                   navigate({
                     kind: 'project',
@@ -277,7 +277,7 @@ export function ProjectList({
                   {project.template ? (
                     <Badge variant="outline">{t('repository.projectsPage.templateBadge')}</Badge>
                   ) : null}
-                  <span className="ml-auto text-caption text-muted-foreground">
+                  <span className="ms-auto text-caption text-muted-foreground">
                     {t('repository.projectsPage.itemsUpdated', {
                       count: project.itemCount,
                       time: relativeTime(project.updatedAt),

@@ -1,6 +1,6 @@
 /**
  * Global-toolbar focused-target registry checks
- * (.agents/notes/plans/global-toolbar.md). Run: bun .dev/scripts/toolbar-focus-smoke.ts
+ * (.agents/notes/requirements/global-toolbar.md). Run: bun .dev/scripts/toolbar-focus-smoke.ts
  */
 
 import type { ToolbarAction } from '../../packages/client/src/lib/toolbar';

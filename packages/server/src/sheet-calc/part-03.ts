@@ -1,4 +1,5 @@
 /** Part 3 of 3 — split from ../sheet-calc.ts; entry re-exports all parts. */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import type { ComputedCell } from './part-01';
 import { SheetCalculator } from './part-02';

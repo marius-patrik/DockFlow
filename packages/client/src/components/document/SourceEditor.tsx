@@ -173,7 +173,7 @@ export function SourceEditor({ mode, value, path, onChange, onReady, compileTyps
       </div>
       {mode === 'typst' ? (
         previewOpen ? (
-          <div className="flex w-1/2 min-w-0 flex-col border-l border-border bg-muted/40">
+          <div className="flex w-1/2 min-w-0 flex-col border-s border-border bg-muted/40">
             <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border bg-(--shell-background) px-2 text-xs text-(--shell-foreground)">
               <span className="font-medium">{t('document.preview', 'PDF preview')}</span>
               {compiling ? (
@@ -220,7 +220,7 @@ export function SourceEditor({ mode, value, path, onChange, onReady, compileTyps
             )}
           </div>
         ) : (
-          <div className="flex shrink-0 flex-col border-l border-border bg-(--shell-background)">
+          <div className="flex shrink-0 flex-col border-s border-border bg-(--shell-background)">
             <Button
               size="sm"
               variant="ghost"

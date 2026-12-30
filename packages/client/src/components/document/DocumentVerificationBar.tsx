@@ -29,7 +29,7 @@ export function DocumentVerificationBar({ onClose }: { onClose: () => void }) {
           size="none"
           type="button"
           aria-label={t('document.verificationClose', 'Close verification')}
-          className="ml-auto cursor-pointer"
+          className="ms-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />

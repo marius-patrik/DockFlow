@@ -1,5 +1,5 @@
 /**
- * setup-status shell element (.agents/notes/plans/setup-state.md): badges the
+ * setup-status shell element (.agents/notes/requirements/setup-state.md): badges the
  * number of setup items needing attention; click opens the checklist.
  */
 import { ListChecks } from 'lucide-react';

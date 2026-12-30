@@ -184,7 +184,7 @@ export function DocumentReviewBar({
                 size="none"
                 key={word}
                 type="button"
-                className="mr-1 underline"
+                className="me-1 underline"
                 onClick={() => editor.chain().focus().insertContent(word).run()}
               >
                 {word}
@@ -467,7 +467,7 @@ export function DocumentReviewBar({
                 </p>
                 {mentions.length ? <p>@{mentions.join(' @')}</p> : null}
                 {comment.replies.map((reply) => (
-                  <p key={`${reply.createdAt}-${reply.author}-${reply.body}`} className="pl-3">
+                  <p key={`${reply.createdAt}-${reply.author}-${reply.body}`} className="ps-3">
                     <strong>{reply.author}</strong>: {reply.body}
                   </p>
                 ))}

@@ -72,7 +72,7 @@ export function DocumentCoreEditingBar({
           size="none"
           type="button"
           aria-label={t('document.coreEditingClose', 'Close core editing')}
-          className="ml-auto cursor-pointer"
+          className="ms-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />

@@ -121,7 +121,7 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             {i + 1}. {stepLabels[s]}
           </Button>
         ))}
-        <span className="ml-auto" />
+        <span className="ms-auto" />
         <Button
           size="sm"
           variant="ghost"

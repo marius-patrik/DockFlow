@@ -65,7 +65,7 @@ Preferences → Keychain: `keychain.autoLockMinutes` and
 - [PRD §5.10](../../PRD.md)
 - Plans: [browser/keychain trust boundary](../plans/browser-keychain-trust-boundary.md),
   [passkeys](../plans/passkeys.md),
-  [login 2FA](../plans/login-2fa.md)
+  [login 2FA](../requirements/login-2fa.md)
 - Decisions: [0015 keychain crypto and virtual authenticator](../decisions/0015-keychain-client-crypto-virtual-authenticator.md),
   [0014 Scramjet browser, deferred extension](../decisions/0014-scramjet-browser-deferred-extension.md),
   [0027 save queue and account epoch](../decisions/0027-async-ownership-save-queue-account-epoch.md)

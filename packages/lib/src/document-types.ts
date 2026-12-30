@@ -1,7 +1,7 @@
 /**
  * Shared Document contract types (client + server, in @dockflow/lib). Pure types and
  * constants with no imports, so the server can use them without pulling
- * browser code in. Contract: .agents/notes/plans/server-processing-phase-1.md.
+ * browser code in. Contract: .agents/notes/requirements/server-processing-phase-1.md.
  */
 
 /** Three-zone header/footer text; field tokens: {page} {pages} {title} {author} {chapter} {date} {time}. */

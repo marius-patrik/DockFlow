@@ -261,7 +261,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
       }}
     >
       <div
-        className={`flex ${vectorPrefs.userInterface.touchWorkspace ? 'w-16' : 'w-12'} min-h-0 shrink-0 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto border-r p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
+        className={`flex ${vectorPrefs.userInterface.touchWorkspace ? 'w-16' : 'w-12'} min-h-0 shrink-0 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto border-e p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
         role="toolbar"
         aria-label="Tools"
       >

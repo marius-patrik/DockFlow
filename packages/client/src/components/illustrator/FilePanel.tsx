@@ -317,7 +317,7 @@ export function FilePanel({
               key={template.id}
               type="button"
               aria-label={`${template.name} · ${template.category}`}
-              className="rounded border p-1 text-left text-xs hover:bg-accent"
+              className="rounded border p-1 text-start text-xs hover:bg-accent"
               onClick={() => open(instantiateTemplate(template), null)}
             >
               <span
@@ -547,7 +547,7 @@ export function FilePanel({
               variant="ghost"
               size="sm"
               type="button"
-              className={`${btn} ml-1`}
+              className={`${btn} ms-1`}
               onClick={() => open(version.document, session.documentId)}
             >
               Restore

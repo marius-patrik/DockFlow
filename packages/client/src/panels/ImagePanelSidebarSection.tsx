@@ -53,7 +53,7 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
     newDoc,
   } = state;
   return (
-    <div className="flex w-60 flex-col gap-2 overflow-y-auto border-l p-2 text-sm">
+    <div className="flex w-60 flex-col gap-2 overflow-y-auto border-s p-2 text-sm">
       <label>
         Size {size}px
         <input
@@ -205,7 +205,7 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
         Gradient
         <select
           aria-label="Gradient style"
-          className="ml-1 bg-transparent"
+          className="ms-1 bg-transparent"
           value={gradientStyle}
           onChange={(e) => setGradientStyle(e.target.value as 'linear' | 'radial')}
         >

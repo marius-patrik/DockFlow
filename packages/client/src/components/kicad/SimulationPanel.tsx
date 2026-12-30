@@ -700,7 +700,7 @@ export function SimulationPanel({
           <table className="text-xs">
             <thead>
               <tr>
-                <th className="text-left">Trace</th>
+                <th className="text-start">Trace</th>
                 <th>Min</th>
                 <th>Max</th>
                 <th>Pk-pk</th>

@@ -69,7 +69,7 @@ export function VideoAndMoreSection({ queueLength }: { queueLength: number }) {
               size="none"
               key={cell.index}
               type="button"
-              className="truncate rounded-md border px-2 py-3 text-left text-xs"
+              className="truncate rounded-md border px-2 py-3 text-start text-xs"
               onClick={() => setFocus(cell.index)}
             >
               {cell.source}{' '}

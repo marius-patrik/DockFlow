@@ -179,7 +179,7 @@ export function DataDiffTab({
               <div key={keyLabel(entry.key)} className="grid gap-0.5">
                 <span className="font-mono font-medium">{keyLabel(entry.key)}</span>
                 {entry.changes.map((change) => (
-                  <span key={change.column} className="pl-3 font-mono text-muted-foreground">
+                  <span key={change.column} className="ps-3 font-mono text-muted-foreground">
                     {change.column}: {formatValue(change.before)} → {formatValue(change.after)}
                   </span>
                 ))}

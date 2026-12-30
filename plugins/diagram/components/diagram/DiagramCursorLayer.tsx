@@ -97,14 +97,15 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
       window.removeEventListener('pagehide', sendLeave);
       window.clearInterval(prune);
       sendLeave();
-      relay.send('leave', {
-        peerId: peerIdRef.current,
-        name: peerName,
-        documentKey,
-        x: 0,
-        y: 0,
-        updatedAt: Date.now(),
-      });
+      relay.send(
+        'leave',
+        leaveDiagramCursorMessage({
+          peerId: peerIdRef.current,
+          name: peerName,
+          documentKey,
+          updatedAt: Date.now(),
+        }),
+      );
       channel?.close();
       channelRef.current = null;
       relay.close();

@@ -183,7 +183,7 @@ export function DiagramTemplateGallery({
                 key={template.name}
                 variant="plain"
                 size="none"
-                className="min-w-0 shrink flex-col items-stretch gap-2 whitespace-normal rounded-lg border border-border p-3 text-left hover:bg-accent"
+                className="min-w-0 shrink flex-col items-stretch gap-2 whitespace-normal rounded-lg border border-border p-3 text-start hover:bg-accent"
                 onClick={() => {
                   onCreate(template.name, template.model, presetId);
                   onOpenChange(false);

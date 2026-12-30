@@ -56,7 +56,7 @@ export function LayoutNodeView(props: LayoutNodeViewProps) {
       aria-label={`Select layout node ${id}`}
       aria-pressed={selected}
       data-layout-node-select={id}
-      className={`absolute top-0 left-0 z-30 rounded-br-md px-1 py-px text-micro font-medium whitespace-nowrap ${
+      className={`absolute top-0 start-0 z-30 rounded-ee-md px-1 py-px text-micro font-medium whitespace-nowrap ${
         selected
           ? 'bg-primary text-primary-foreground'
           : 'bg-muted text-muted-foreground hover:text-foreground'

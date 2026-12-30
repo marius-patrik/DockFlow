@@ -135,7 +135,7 @@ export function DocumentEditorBar({ editor, onClose }: { editor: Editor; onClose
             variant="plain"
             size="none"
             type="button"
-            className="min-w-0 flex-1 truncate text-left hover:underline"
+            className="min-w-0 flex-1 truncate text-start hover:underline"
             onClick={() => select(issue)}
           >
             {issue.message} <span className="opacity-60">…{issue.excerpt}…</span>

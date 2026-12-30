@@ -424,7 +424,7 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
             <table className="border-collapse text-xs">
               <thead>
                 <tr>
-                  <th className="p-0.5 text-left font-normal text-muted-foreground">
+                  <th className="p-0.5 text-start font-normal text-muted-foreground">
                     {t('document.chartData', 'Data')}
                   </th>
                   {chart.series.map((series, seriesIndex) => (

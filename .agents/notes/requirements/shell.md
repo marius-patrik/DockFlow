@@ -137,10 +137,10 @@ console.
   [ADR-0025 pinned placement](../decisions/0025-pinned-apps-placement.md),
   [ADR-0026 global toolbar](../decisions/0026-global-toolbar-focused-target.md)
 - Plans: [desktop-tiling](../plans/desktop-tiling.md),
-  [global-toolbar](../plans/global-toolbar.md),
+  [global-toolbar](../requirements/global-toolbar.md),
   [declarative-layout](../plans/declarative-layout.md),
   [layout-edit-everything](../plans/layout-edit-everything.md),
-  [motion-and-focus](../plans/motion-and-focus.md)
+  [motion-and-focus](../requirements/motion-and-focus.md)
 - Sibling contracts: [settings-theme.md](settings-theme.md),
   [data-server-api.md](data-server-api.md),
   [quality-ci.md](quality-ci.md)

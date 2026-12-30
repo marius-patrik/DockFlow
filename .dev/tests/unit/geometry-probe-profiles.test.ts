@@ -8,6 +8,7 @@ import {
   GEOMETRY_DENSITIES,
   GEOMETRY_PROFILE_IDS,
   parseGeometryArgs,
+  waitForSeededProfileApplied,
 } from '../../scripts/geometry-probe-headless';
 
 const rect = (id: string, left: number, top: number, right: number, bottom: number): ProbeRect => ({
@@ -126,5 +127,68 @@ describe('geometry assertions per profile', () => {
       expect(seed.values['appearance.density']).toBe(density);
       expect(seed.values['appearance.profileState']).toBeDefined();
     }
+  });
+});
+
+describe('seeded profile applied wait', () => {
+  test('resolves once the stamp names the seeded profile as applied', async () => {
+    const seen: { expected?: string; timeout?: number } = {};
+    const page = {
+      waitForFunction: async (
+        predicate: (expected: string) => boolean,
+        expected: string,
+        options: { timeout: number },
+      ) => {
+        seen.expected = expected;
+        seen.timeout = options.timeout;
+        // The predicate is the real gate: it reads the stamp off
+        // <html> and holds only for the seeded profile, applied.
+        const stamp = { activeProfile: 'macos', profileApplied: 'true' };
+        Object.defineProperty(globalThis, 'document', {
+          configurable: true,
+          value: { documentElement: { dataset: stamp } },
+        });
+        try {
+          expect(predicate('macos')).toBe(true);
+          stamp.profileApplied = 'false';
+          expect(predicate('macos')).toBe(false);
+          stamp.profileApplied = 'true';
+          expect(predicate('windows')).toBe(false);
+        } finally {
+          Reflect.deleteProperty(globalThis, 'document');
+        }
+      },
+      evaluate: async () => ({ activeProfile: 'macos', profileApplied: 'true' }),
+    };
+    await waitForSeededProfileApplied(page, 'macos', 'macos');
+    expect(seen).toEqual({ expected: 'macos', timeout: 60_000 });
+  });
+
+  test('throws plainly on timeout, naming the stamp it found', async () => {
+    const page = {
+      waitForFunction: async () => {
+        throw new Error('Timeout 60000ms exceeded');
+      },
+      evaluate: async () => ({ activeProfile: 'dockflow', profileApplied: 'false' }),
+    };
+    await expect(waitForSeededProfileApplied(page, 'claude', 'claude')).rejects.toThrow(
+      'geometry-probe claude: seeded profile claude not applied within 60s (data-active-profile=dockflow, data-profile-applied=false); refusing to measure the wrong profile',
+    );
+  });
+
+  test('throws plainly when the stamp cannot be read at all', async () => {
+    const page = {
+      waitForFunction: async () => {
+        throw new Error('Timeout 5000ms exceeded');
+      },
+      evaluate: async () => {
+        throw new Error('page closed');
+      },
+    };
+    await expect(
+      waitForSeededProfileApplied(page, 'dockflow-compact', 'dockflow', 5_000),
+    ).rejects.toThrow(
+      'geometry-probe dockflow-compact: seeded profile dockflow not applied within 5s (data-active-profile=unset, data-profile-applied=unset); refusing to measure the wrong profile',
+    );
   });
 });

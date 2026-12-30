@@ -1,6 +1,8 @@
 /** Extracted from ../DiagramVisualEditor.tsx (ratchet split): diagram nodes, edges, layout and editing hook. Behavior preserved verbatim. */
 
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { readClipboardText, writeClipboardText } from '@dockflow/lib/clipboard';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';

@@ -183,7 +183,7 @@ export function ProjectHomeSection({
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 shrink truncate text-left underline-offset-2 hover:underline"
+                className="min-w-0 shrink truncate text-start underline-offset-2 hover:underline"
                 disabled={entry.missing}
                 onClick={() => {
                   persistRecent(addRecentProject(recent, { path: entry.path, name: entry.name }));
@@ -226,7 +226,7 @@ export function ProjectHomeSection({
             <span className="text-muted-foreground">
               {t(`kicadProjectHome.group.${group.id}`)} ({group.entries.length})
             </span>
-            <ul className="list-disc pl-5">
+            <ul className="list-disc ps-5">
               {group.entries.map((entry) => (
                 <li key={entry.path} className="min-w-0 truncate">
                   {entry.path}
@@ -283,7 +283,7 @@ export function ProjectHomeSection({
               type="button"
               aria-pressed={templateId === card.template.id}
               onClick={() => onSelectTemplate(card.template.id)}
-              className={`min-w-0 shrink space-y-1 whitespace-normal rounded border p-2 text-left ${
+              className={`min-w-0 shrink space-y-1 whitespace-normal rounded border p-2 text-start ${
                 templateId === card.template.id ? 'border-primary' : ''
               }`}
             >

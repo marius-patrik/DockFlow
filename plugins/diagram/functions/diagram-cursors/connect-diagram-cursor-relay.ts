@@ -42,6 +42,7 @@ export function connectDiagramCursorRelay(options: {
       try {
         parsed = JSON.parse(String(event.data));
       } catch {
+        // Malformed frame from the relay: drop it, keep listening.
         return;
       }
       const cursor = parseDiagramCursorMessage(parsed);

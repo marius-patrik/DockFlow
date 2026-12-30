@@ -447,7 +447,7 @@ export function SourceControl({
             size="none"
             type="button"
             className={cn(
-              'flex min-w-0 flex-1 items-center gap-1.5 text-left',
+              'flex min-w-0 flex-1 items-center gap-1.5 text-start',
               compact ? 'text-sm' : 'text-sm',
             )}
             onClick={() =>
@@ -462,7 +462,7 @@ export function SourceControl({
                 {dir}
               </span>
             ) : null}
-            <Badge variant="outline" className="ml-auto shrink-0 px-1 font-mono text-mini">
+            <Badge variant="outline" className="ms-auto shrink-0 px-1 font-mono text-mini">
               {statusLabel}
             </Badge>
           </Button>
@@ -495,7 +495,7 @@ export function SourceControl({
         <p className="min-w-0 truncate text-caption font-medium tracking-wide text-muted-foreground uppercase">
           {title} ({count})
         </p>
-        <div className="ml-auto shrink-0">{action}</div>
+        <div className="ms-auto shrink-0">{action}</div>
       </div>
       {count === 0 ? (
         <p className="px-1.5 py-0.5 text-xs text-muted-foreground">Nothing here.</p>
@@ -541,7 +541,7 @@ export function SourceControl({
           <Button
             size="icon"
             variant="ghost"
-            className="ml-auto size-6 shrink-0"
+            className="ms-auto size-6 shrink-0"
             aria-label="Refresh source control"
             disabled={status.isFetching}
             onClick={() => void invalidateGit()}

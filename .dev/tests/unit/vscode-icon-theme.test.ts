@@ -189,6 +189,40 @@ describe('VS Code icon theme documents (vscode-format-extended §1–§2)', () =
     }
     expect(tags).toContain('glyf');
     expect(tags).toContain('cmap');
+    // The font is structurally loadable, not just tagged: cmap
+    // format 4 maps exactly the exported PUA codepoints, and every
+    // mapped glyph has a non-empty outline in glyf (loca spans),
+    // while glyph 0 (.notdef) stays empty.
+    const table = (tag: string) => {
+      const index = tags.indexOf(tag);
+      const base = 44 + index * 20;
+      return { offset: view.getUint32(base + 4), length: view.getUint32(base + 8) };
+    };
+    const cmap = table('cmap');
+    const cmapSub = cmap.offset + view.getUint32(cmap.offset + 8);
+    expect(view.getUint16(cmapSub)).toBe(4);
+    const segCount = view.getUint16(cmapSub + 6) / 2;
+    const endCodes = Array.from({ length: segCount }, (_, i) =>
+      view.getUint16(cmapSub + 14 + i * 2),
+    );
+    expect(endCodes).toEqual([0xe000, 0xe001, 0xffff]);
+    const maxp = table('maxp');
+    expect(view.getUint16(maxp.offset + 4)).toBe(3);
+    const head = table('head');
+    const loca = table('loca');
+    const glyf = table('glyf');
+    const shortLoca = view.getInt16(head.offset + 50) === 0;
+    const locaOffsets = Array.from({ length: 4 }, (_, i) =>
+      shortLoca ? view.getUint16(loca.offset + i * 2) * 2 : view.getUint32(loca.offset + i * 4),
+    );
+    expect(locaOffsets[0]).toBe(0);
+    expect(locaOffsets[1]).toBe(0);
+    expect(locaOffsets[2]).toBeGreaterThan(0);
+    expect(locaOffsets[3]).toBeGreaterThan(locaOffsets[2] ?? 0);
+    expect(locaOffsets[3]).toBeLessThanOrEqual(glyf.length);
+    // Each mapped glyph declares at least one contour.
+    expect(view.getInt16(glyf.offset + (locaOffsets[1] ?? 0))).toBeGreaterThan(0);
+    expect(view.getInt16(glyf.offset + (locaOffsets[2] ?? 0))).toBeGreaterThan(0);
     // Deterministic bytes, and the zip carries the real font file.
     const again = serializeVsCodeProductIconTheme({
       customIcons: [

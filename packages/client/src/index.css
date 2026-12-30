@@ -4781,7 +4781,7 @@ html[data-toast-motion="none"] [data-slot="toast"][data-ending-style] {
     scale(var(--scale));
 }
 
-/* --- Motion + focus (.agents/notes/plans/motion-and-focus.md) -----------------------
+/* --- Motion + focus (.agents/notes/requirements/motion-and-focus.md) -----------------------
    appearance.motion stamps html[data-motion]: system follows the OS
    reduced-motion query, full always animates, reduced/off collapse every
    duration app-wide (vendor included) so state changes land instantly on
