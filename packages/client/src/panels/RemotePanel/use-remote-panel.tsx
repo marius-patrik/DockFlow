@@ -7,16 +7,18 @@ import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
 import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
 import { useVaultStore } from '@/lib/keychain-vault/use-vault-store';
 import { openPanel } from '@/lib/layout';
 import { REMOTE_SERVE_TARGET_PORT } from '@/lib/tailscale/remote-login-serve-verification';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export function useRemotePanel() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const [authKey, setAuthKey] = useState('');
@@ -45,7 +47,14 @@ export function useRemotePanel() {
     enabled: Boolean(session),
     refetchInterval: 10_000,
   });
-  const hosts = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
+  const hosts = useQuery({
+    queryKey: trpc.hosts.list.queryKey(),
+    queryFn: () =>
+      fetchAllHostPages((cursor) =>
+        client.hosts.list.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+    enabled: Boolean(session),
+  });
   const invalidate = () => {
     fireAndForget(
       'invalidate remote queries',
