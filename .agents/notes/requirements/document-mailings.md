@@ -12,7 +12,12 @@ mapping onto canonical address fields, address block + greeting line
 composition, merge-field template rendering (`«Field»` and
 `{{Field}}`), rules (If…Then…Else, Next Record, Skip Record If,
 Merge Record #), finish merge to per-record documents, envelope and
-label catalogues with geometry. Server `document.mailings.*`
+label catalogues with geometry. Address Block / Greeting Line format
+options engine `mailings-address-block.ts` (pure): name formats
+(title/first/last orders, none), company toggle, country
+never/always/if-different-from-home, postal-city vs city-state-postal
+city line, greeting formats with invalid-name fallback; defaults
+match the base composition. Server `document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
 envelope, labels. Panel: Mailings bar (wizard steps, recipients,
 fields, preview navigation, envelopes/labels). No new dependencies,
