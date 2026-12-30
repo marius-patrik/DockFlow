@@ -1,6 +1,6 @@
 {
-  "id": "b631d0e9-ff06-40ea-9b14-9a7af73199eb",
-  "prevId": "952f80fa-5dce-4a01-8e74-ddb4bca052db",
+  "id": "952f80fa-5dce-4a01-8e74-ddb4bca052db",
+  "prevId": "a9002329-a70c-48c7-a118-c4ad1f200690",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -108,8 +108,8 @@
             {
               "expression": "created_at",
               "isExpression": false,
-              "asc": false,
-              "nulls": "first"
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -152,12 +152,6 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
             }
           ],
           "isUnique": false,
@@ -1383,12 +1377,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "image_blob_sha": {
-          "name": "image_blob_sha",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "preview": {
           "name": "preview",
           "type": "text",
@@ -1500,21 +1488,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "clipboard_items_image_blob_idx": {
-          "name": "clipboard_items_image_blob_idx",
-          "columns": [
-            {
-              "expression": "image_blob_sha",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -1535,10 +1508,6 @@
         "clipboard_items_kind": {
           "name": "clipboard_items_kind",
           "value": "\"clipboard_items\".\"kind\" in ('text', 'html', 'image', 'files')"
-        },
-        "clipboard_items_image_blob_sha_hex": {
-          "name": "clipboard_items_image_blob_sha_hex",
-          "value": "\"clipboard_items\".\"image_blob_sha\" is null or \"clipboard_items\".\"image_blob_sha\" ~ '^[0-9a-f]{64}$'"
         }
       },
       "isRLSEnabled": false
@@ -3470,7 +3439,7 @@
         },
         "mcp_tokens_workspace_binding_pair": {
           "name": "mcp_tokens_workspace_binding_pair",
-          "value": "(\"mcp_tokens\".\"workspace_id\" is null and \"mcp_tokens\".\"workspace_role\" is null) or (\"mcp_tokens\".\"workspace_id\" is not null and \"mcp_tokens\".\"workspace_role\" is not null and \"mcp_tokens\".\"workspace_role\" in ('owner','admin','member'))"
+          "value": "(\"mcp_tokens\".\"workspace_id\" is null and \"mcp_tokens\".\"workspace_role\" is null) or (\"mcp_tokens\".\"workspace_id\" is not null and \"mcp_tokens\".\"workspace_role\" in ('owner','admin','member'))"
         }
       },
       "isRLSEnabled": false

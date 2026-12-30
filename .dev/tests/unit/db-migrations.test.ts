@@ -144,9 +144,9 @@ describe('expand-contract migration safety (#337)', () => {
     expect(migrationGateFailures(seed, 35)).toEqual([]);
   });
 
-  test('0036 backfills legacy seqs before SET NOT NULL via a validated check', () => {
+  test('0037 backfills legacy seqs before SET NOT NULL via a validated check', () => {
     const sql = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0036_chat-seq-not-null.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0037_chat-seq-not-null.sql'),
       'utf8',
     );
     const backfillAt = sql.indexOf('WHERE m.seq IS NULL');
@@ -157,7 +157,7 @@ describe('expand-contract migration safety (#337)', () => {
     expect(notValidAt).toBeGreaterThan(backfillAt);
     expect(validateAt).toBeGreaterThan(notValidAt);
     expect(setNotNullAt).toBeGreaterThan(validateAt);
-    expect(migrationGateFailures(sql, 36)).toEqual([]);
+    expect(migrationGateFailures(sql, 37)).toEqual([]);
   });
 });
 

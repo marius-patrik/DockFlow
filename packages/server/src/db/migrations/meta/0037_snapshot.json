@@ -1,6 +1,6 @@
 {
-  "id": "4653e2a8-a249-4352-8978-5989ea285979",
-  "prevId": "00ec94a7-14e4-458d-97f7-42701b34ffeb",
+  "id": "00ec94a7-14e4-458d-97f7-42701b34ffeb",
+  "prevId": "b631d0e9-ff06-40ea-9b14-9a7af73199eb",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -163,21 +163,6 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
-          "with": {}
-        },
-        "audit_events_created_brin_idx": {
-          "name": "audit_events_created_brin_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "brin",
           "with": {}
         }
       },
@@ -492,21 +477,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "outbox_events_created_brin_idx": {
-          "name": "outbox_events_created_brin_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "brin",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -661,12 +631,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "blob_sha": {
           "name": "blob_sha",
           "type": "text",
@@ -788,10 +752,6 @@
         "file_versions_version_positive": {
           "name": "file_versions_version_positive",
           "value": "\"file_versions\".\"version_no\" >= 1"
-        },
-        "file_versions_name_nonempty": {
-          "name": "file_versions_name_nonempty",
-          "value": "\"file_versions\".\"name\" is null or length(btrim(\"file_versions\".\"name\")) > 0"
         }
       },
       "isRLSEnabled": false
@@ -1894,21 +1854,6 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
-          "with": {}
-        },
-        "doc_updates_created_brin_idx": {
-          "name": "doc_updates_created_brin_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "brin",
           "with": {}
         }
       },
