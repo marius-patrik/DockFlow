@@ -112,3 +112,33 @@ settings:
       - statusbar
       - sidebar
   appearance.material: mica
+root:
+  container: stack
+  id: root
+  children:
+    - container: column
+      id: shell
+      children:
+        - split: vertical
+          id: window-split
+          panes:
+            - node:
+                windowArea: true
+                id: window-area
+            - node:
+                element: secondary-panel-area
+                id: secondary-panel
+              collapsible: true
+        - element: pinned-list
+          id: activity-bar
+          props:
+            placement: activity-bar-bottom
+    - container: overlay
+      id: overlay-layer
+      children:
+        - element: notifications
+          id: notifications
+        - element: dialog-host
+          id: dialog-host
+        - element: coach-marks
+          id: coach-marks

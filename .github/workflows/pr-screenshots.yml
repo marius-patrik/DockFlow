@@ -148,7 +148,7 @@ jobs:
 
       - name: Seed e2e test account
         if: steps.plan.outputs.has_surfaces == 'true'
-        run: bun run .dev/scripts/ci-seed-e2e.ts
+        run: bun run .dev/scripts/ci-seed-e2e.ts --apply
 
       # Capture always; publish inline for same-repo PR heads (fork
       # tokens are read-only) and for dev landing pushes. A surface

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { DockviewReact, themeDark, themeLight } from 'dockview-react';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ClipboardSync } from '@/components/ClipboardSync';
@@ -10,6 +10,7 @@ import { ConfirmDialogHost } from '@/components/ConfirmDialogHost';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { ContextProducers } from '@/components/ContextProducers';
 import { DeepLinkHost } from '@/components/DeepLinkHost';
+import { DeclarativeShell } from '@/components/declarative-layout/DeclarativeShell';
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
 import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
@@ -23,6 +24,7 @@ import { PromptDialogHost } from '@/components/PromptDialogHost';
 import { SecondaryEmptyHints } from '@/components/SecondaryEmptyHints';
 import { SessionExpiryWarning } from '@/components/SessionExpiryWarning';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
+import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { TitleBar } from '@/components/TitleBar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toast';
@@ -40,6 +42,8 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
+import { resolveDeclarativeShell } from '@/lib/declarative-layout/resolve-declarative-shell';
+import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-layout-document';
 import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
 import { endpointFetch, endpointUrl } from '@/lib/remote-servers/active-endpoint';
@@ -159,8 +163,20 @@ function DockflowShell() {
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const sidebarCollapsed = useSetting<boolean>('appearance.sidebarCollapsed');
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
-  const titlebarFull = useSetting<string>('appearance.titlebarPlacement') !== 'inset';
-  const statusbarFull = useSetting<string>('appearance.statusbarPlacement') !== 'inset';
+  const titlebarPlacement = useSetting<string>('appearance.titlebarPlacement');
+  const statusbarPlacement = useSetting<string>('appearance.statusbarPlacement');
+  const titlebarFull = titlebarPlacement !== 'inset';
+  const statusbarFull = statusbarPlacement !== 'inset';
+  const sidebarWidthSetting = useSetting<number>('appearance.sidebarWidth');
+  const sidebarVisibleSetting = useSetting<boolean>('appearance.sidebarVisible');
+  const pinnedPlacementSetting = useSetting<string>('general.pinnedPlacement');
+  const activityBarSideSetting = useSetting<string>('general.activityBarSide');
+  const pinnedDockPositionSetting = useSetting<string>('general.pinnedDockPosition');
+  const omnibarLocationSetting = useSetting<string>('general.omnibarLocation');
+  const declarativeLayoutSetting = useSetting<unknown>('general.declarativeLayout');
+  const declarativeShellRenderer = useSetting<string>('general.declarativeShellRenderer');
+  const shellLayoutConfig = useAppStore((state) => state.shellLayout);
+  const activePanelId = useAppStore((state) => state.activePanelId);
   const mainCorners = useSetting<string>('appearance.mainCorners');
   const secondaryOpen = useAppStore((state) => state.secondaryOpen);
   const secondaryLocation = useAppStore((state) => state.secondaryLocation);
@@ -545,6 +561,141 @@ function DockflowShell() {
     };
   }, [client]);
 
+  // Declarative shell (PLAN 27 slice 3): the resolved profile tree
+  // renders the shell; `auto` keeps placement settings live by
+  // re-deriving the tree when they diverge from the stored tree,
+  // `tree` lets the stored tree win (layout-editor edits), and
+  // `legacy` is the pre-tree arrangement below. Any unusable stored
+  // tree falls back to the derived whole-shell tree.
+  const declarativeShell = useMemo(
+    () =>
+      resolveDeclarativeShell({
+        mode: declarativeShellRenderer,
+        stored: declarativeLayoutSetting,
+        derived: wholeShellLayoutDocument(shellLayoutConfig, {
+          sidebarPosition,
+          sidebarWidth: sidebarWidthSetting,
+          sidebarVisible: sidebarVisibleSetting,
+          titlebarPlacement,
+          statusbarPlacement,
+          secondarySidebarEnabled,
+          secondarySidebarSide: secondarySidebarSideSetting,
+          secondarySidebarWidth: secondarySidebarWidthSetting,
+          secondaryPanelEnabled,
+          secondaryPanelLocation: secondaryLocationSetting,
+          pinnedPlacement: pinnedPlacementSetting,
+          activityBarSide: activityBarSideSetting,
+          pinnedDockPosition: pinnedDockPositionSetting,
+          omnibarLocation: omnibarLocationSetting,
+          tabBarPosition,
+        }),
+      }),
+    [
+      declarativeShellRenderer,
+      declarativeLayoutSetting,
+      shellLayoutConfig,
+      sidebarPosition,
+      sidebarWidthSetting,
+      sidebarVisibleSetting,
+      titlebarPlacement,
+      statusbarPlacement,
+      secondarySidebarEnabled,
+      secondarySidebarSideSetting,
+      secondarySidebarWidthSetting,
+      secondaryPanelEnabled,
+      secondaryLocationSetting,
+      pinnedPlacementSetting,
+      activityBarSideSetting,
+      pinnedDockPositionSetting,
+      omnibarLocationSetting,
+      tabBarPosition,
+    ],
+  );
+  const titlebarSurface = <TitleBar />;
+  const sidebarSurface = <AppSidebar />;
+  const statusbarSurface = <AppFooter />;
+  const pinnedTopSurface = (
+    <PanelErrorBoundary compact label="Dock">
+      <PinnedAppsHost position="top" />
+    </PanelErrorBoundary>
+  );
+  const pinnedSurface = (
+    <PanelErrorBoundary compact label="Dock">
+      <PinnedAppsHost />
+    </PanelErrorBoundary>
+  );
+  const mainSurface = (
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="relative min-h-0 w-full flex-1 self-center bg-transparent p-[calc(var(--main-gap)/2)] outline-none"
+      style={
+        mainCentered
+          ? {
+              maxWidth: typeof centeredLayoutWidth === 'number' ? centeredLayoutWidth : 900,
+            }
+          : undefined
+      }
+    >
+      <div
+        // Positioning box only, exactly filling <main>'s content
+        // box: card chrome (border/background/radius) is painted
+        // per group in index.css, and by EmptyWorkspace when the
+        // main area has no group. No overflow-hidden here:
+        // floating windows must overlap the shell chrome; the
+        // main grid itself is clipped to the card radius in
+        // index.css (.dv-shell-middle-column .dv-grid-view).
+        data-secondary-open={secondaryOpen || undefined}
+        data-secondary-location={secondaryLocation}
+        data-secondary-sidebar-open={secondarySidebarOpen || undefined}
+        data-secondary-sidebar-side={secondarySidebarSide}
+        className="dockflow-main-card relative h-full w-full min-h-0 min-w-0 text-(--main-foreground)"
+        style={
+          {
+            '--main-effective-radius': mainCorners === 'straight' ? '0px' : 'var(--main-radius)',
+          } as React.CSSProperties
+        }
+      >
+        <DockviewReact
+          className={`h-full ${resolvedTheme === 'dark' ? 'dockview-theme-dark' : 'dockview-theme-light'}`}
+          theme={resolvedTheme === 'dark' ? themeDark : themeLight}
+          components={dockviewComponents}
+          tabComponents={dockviewTabComponents}
+          defaultTabComponent={dockviewDefaultTabComponent}
+          rightHeaderActionsComponent={GroupHeaderActions}
+          leftHeaderActionsComponent={GroupHeaderLeftActions}
+          // No dedicated drag bar above floating groups: the tab
+          // bar's empty space is the move handle (shift+drag /
+          // long-press redocks, per Dockview's tabbar mode).
+          floatingGroupDragHandle="tabbar"
+          // Floating windows overlap the entire UI
+          // (sidebar/titlebar/statusbar/secondary; z 40 via
+          // --dv-overlay-z-index, below menus/dialogs z-50).
+          // Dockview clamps drag/resize to the overlay host,
+          // which index.css pins to the viewport — without that,
+          // boundedWithinViewport meant bounded within this card.
+          floatingGroupBounds="boundedWithinViewport"
+          // dockview-enterprise (PinnedTabs module) is not
+          // bundled; enabling logs a missing-module error.
+          // editor.pinnedTabSizing stays for when it lands.
+          pinnedTabs={{
+            enabled: false,
+            compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
+            contextMenuItem: false,
+          }}
+          onReady={(event) => {
+            initLayout(event);
+            setLayoutReady(true);
+          }}
+        />
+        {layoutReady && mainEmpty && !secondaryMaximized ? (
+          <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
+        ) : null}
+        {layoutReady ? <SecondaryEmptyHints /> : null}
+      </div>
+    </main>
+  );
+
   return (
     <div
       data-zen-mode={zenMode || undefined}
@@ -567,113 +718,88 @@ function DockflowShell() {
         className="h-full min-h-0 flex-col"
       >
         <ShellLayoutProvider>
-          {titlebarFull && !chromeHidden ? <TitleBar /> : null}
-          {chromeHidden ? null : (
-            <PanelErrorBoundary compact label="Dock">
-              <PinnedAppsHost position="top" />
-            </PanelErrorBoundary>
-          )}
           <GlobalContextMenuHost onOpenPalette={() => setPaletteOpen(true)} />
-          <div
-            className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
-          >
-            {chromeHidden ? null : <AppSidebar />}
-            <SidebarInset className="min-h-0 min-w-0">
-              {!titlebarFull && !chromeHidden ? <TitleBar /> : null}
-              {/* Uniform --main-inset gap on all sides (main↔titlebar/
-                  sidebar/statusbar/window edge, main↔secondary, split
-                  groups): <main> pads half the inset, each group card is
-                  padded the other half inside its Dockview slot
-                  (index.css), so every visible gap is exactly
-                  --main-inset and the grid fills this content box
-                  exactly — no margin/padding compensation anywhere. */}
-              <main
-                id="main-content"
-                tabIndex={-1}
-                className="relative min-h-0 w-full flex-1 self-center bg-transparent p-[calc(var(--main-gap)/2)] outline-none"
-                style={
-                  mainCentered
-                    ? {
-                        maxWidth:
-                          typeof centeredLayoutWidth === 'number' ? centeredLayoutWidth : 900,
-                      }
-                    : undefined
-                }
+          {declarativeShell.document ? (
+            <>
+              <DeclarativeShell
+                document={declarativeShell.document}
+                chromeHidden={chromeHidden}
+                context={{
+                  zenMode,
+                  secondaryOpen,
+                  secondarySidebarOpen,
+                  activePanelId: activePanelId ?? undefined,
+                }}
+                settings={getSettingsValues()}
+                surfaces={{
+                  titlebar: titlebarSurface,
+                  sidebar: sidebarSurface,
+                  statusbar: statusbarSurface,
+                  main: mainSurface,
+                  pinnedTop: pinnedTopSurface,
+                  pinned: pinnedSurface,
+                }}
+                renderGenericElement={(node, props) => {
+                  const Renderer = SHELL_ELEMENT_RENDERERS[node.element];
+                  if (!Renderer) return null;
+                  return (
+                    <Renderer
+                      region="titlebar"
+                      instance={{
+                        instanceId: node.id ?? node.element,
+                        elementId: node.element,
+                        flexGrow: node.size?.grow,
+                        flexShrink: node.size?.shrink,
+                        flexBasis: node.size?.basis,
+                        style: node.style,
+                        props: {
+                          text: typeof props.text === 'string' ? props.text : undefined,
+                          action: typeof props.action === 'string' ? props.action : undefined,
+                        },
+                      }}
+                    />
+                  );
+                }}
+              />
+              {/* Floating dock is a fixed host; its tree node is a marker. */}
+              {pinnedPlacementSetting === 'dock-floating' && !chromeHidden ? pinnedSurface : null}
+            </>
+          ) : (
+            <>
+              {titlebarFull && !chromeHidden ? titlebarSurface : null}
+              {chromeHidden ? null : pinnedTopSurface}
+              <div
+                className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
               >
-                <div
-                  // Positioning box only, exactly filling <main>'s content
-                  // box: card chrome (border/background/radius) is painted
-                  // per group in index.css, and by EmptyWorkspace when the
-                  // main area has no group. No overflow-hidden here:
-                  // floating windows must overlap the shell chrome; the
-                  // main grid itself is clipped to the card radius in
-                  // index.css (.dv-shell-middle-column .dv-grid-view).
-                  data-secondary-open={secondaryOpen || undefined}
-                  data-secondary-location={secondaryLocation}
-                  data-secondary-sidebar-open={secondarySidebarOpen || undefined}
-                  data-secondary-sidebar-side={secondarySidebarSide}
-                  className="dockflow-main-card relative h-full w-full min-h-0 min-w-0 text-(--main-foreground)"
-                  style={
-                    {
-                      '--main-effective-radius':
-                        mainCorners === 'straight' ? '0px' : 'var(--main-radius)',
-                    } as React.CSSProperties
-                  }
-                >
-                  <DockviewReact
-                    className={`h-full ${resolvedTheme === 'dark' ? 'dockview-theme-dark' : 'dockview-theme-light'}`}
-                    theme={resolvedTheme === 'dark' ? themeDark : themeLight}
-                    components={dockviewComponents}
-                    tabComponents={dockviewTabComponents}
-                    defaultTabComponent={dockviewDefaultTabComponent}
-                    rightHeaderActionsComponent={GroupHeaderActions}
-                    leftHeaderActionsComponent={GroupHeaderLeftActions}
-                    // No dedicated drag bar above floating groups: the tab
-                    // bar's empty space is the move handle (shift+drag /
-                    // long-press redocks, per Dockview's tabbar mode).
-                    floatingGroupDragHandle="tabbar"
-                    // Floating windows overlap the entire UI
-                    // (sidebar/titlebar/statusbar/secondary; z 40 via
-                    // --dv-overlay-z-index, below menus/dialogs z-50).
-                    // Dockview clamps drag/resize to the overlay host,
-                    // which index.css pins to the viewport — without that,
-                    // boundedWithinViewport meant bounded within this card.
-                    floatingGroupBounds="boundedWithinViewport"
-                    // dockview-enterprise (PinnedTabs module) is not
-                    // bundled; enabling logs a missing-module error.
-                    // editor.pinnedTabSizing stays for when it lands.
-                    pinnedTabs={{
-                      enabled: false,
-                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
-                      contextMenuItem: false,
-                    }}
-                    onReady={(event) => {
-                      initLayout(event);
-                      setLayoutReady(true);
-                    }}
-                  />
-                  {layoutReady && mainEmpty && !secondaryMaximized ? (
-                    <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
-                  ) : null}
-                  {layoutReady ? <SecondaryEmptyHints /> : null}
-                </div>
-              </main>
-              {!statusbarFull && !chromeHidden ? <AppFooter /> : null}
-            </SidebarInset>
-          </div>
-          {/* Floating dock overlays; bottom activity bar takes flow
-              space between the shell row and the status bar. */}
-          {chromeHidden ? null : (
-            <PanelErrorBoundary compact label="Dock">
-              <PinnedAppsHost />
-            </PanelErrorBoundary>
+                {chromeHidden ? null : sidebarSurface}
+                <SidebarInset className="min-h-0 min-w-0">
+                  {!titlebarFull && !chromeHidden ? titlebarSurface : null}
+                  {/* Uniform --main-inset gap on all sides (main↔titlebar/
+                    sidebar/statusbar/window edge, main↔secondary, split
+                    groups): <main> pads half the inset, each group card is
+                    padded the other half inside its Dockview slot
+                    (index.css), so every visible gap is exactly
+                    --main-inset and the grid fills this content box
+                    exactly — no margin/padding compensation anywhere. */}
+                  {mainSurface}
+                  {!statusbarFull && !chromeHidden ? statusbarSurface : null}
+                </SidebarInset>
+              </div>
+              {/* Floating dock overlays; bottom activity bar takes flow
+                space between the shell row and the status bar. */}
+              {chromeHidden ? null : pinnedSurface}
+              {statusbarFull && !chromeHidden ? statusbarSurface : null}
+            </>
           )}
-          {statusbarFull && !chromeHidden ? <AppFooter /> : null}
         </ShellLayoutProvider>
       </SidebarProvider>
       {chromeHidden ? null : <FloatingOmnibar />}
       {chromeHidden ? null : <ConnectionBanner />}
-      <CoachMarks />
+      {/* Remount per account so seen coach marks re-read from that
+          account's scoped mirror (adopting the anonymous/legacy copy
+          on first sign-in) instead of the anonymous first-load state
+          overlaying the signed-in shell. */}
+      <CoachMarks key={shellUserId ?? 'anonymous'} />
       <WindowEdgeResizeHandles />
       <Suspense fallback={null}>
         <RemoteServerStartupGate />

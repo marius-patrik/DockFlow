@@ -33,6 +33,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
+import { seedCoachMarksSeen } from './coach-mark-seed';
 
 export interface PngImage {
   width: number;
@@ -480,6 +481,10 @@ async function capture(browser: any, surface: VisualSurface, out: string): Promi
   })();
   try {
     page.setDefaultTimeout(60_000);
+    // The shell is the surface under test, not the first-use tour:
+    // seed every coach mark seen (anonymous scoped key, as e2e and
+    // PR screenshots do) so the tour card never overlays a capture.
+    await seedCoachMarksSeen(page);
     const seed = surface.profileId ? profileSeedSettings(surface.profileId) : null;
     await page.addInitScript((value: string | null) => {
       // The shell is the surface under test, not the server picker.
@@ -529,6 +534,7 @@ async function captureSwitchTour(): Promise<{ ok: boolean; detail: string }> {
       reducedMotion: 'reduce',
     });
     page.setDefaultTimeout(60_000);
+    await seedCoachMarksSeen(page);
     await page.addInitScript((value: string) => {
       localStorage.setItem('dockflow.remote-servers.startup-dismissed.v1', '1');
       localStorage.setItem('dockflow-settings:anonymous', value);

@@ -173,6 +173,14 @@ export async function eraseWorkspaceData(
     rowCounts[name] = Number(result.rows[0]?.n ?? 0);
   }
   await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
+  // Audit trail survives anonymized: nulling workspace_id here (with
+  // the actor columns) keeps the FK set-null on workspace delete from
+  // firing the workspace stamp trigger, which would re-attach the
+  // trail to the actor's personal workspace instead of set-null.
+  await tx.execute(sql`
+    update audit_events set user_id = null, actor_id = null, workspace_id = null
+    where workspace_id = ${workspaceId}
+  `);
   for (const table of WORKSPACE_ERASURE_EXPLICIT_TABLES) {
     const name = assertWorkspaceDataTable(table);
     await tx.execute(sql`delete from ${sql.identifier(name)} where workspace_id = ${workspaceId}`);

@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { planAccountErasure } from '../../../packages/server/src/account-erasure';
+import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 import {
   evaluateNodeAncestry,
   type NodeAncestorRow,
@@ -195,5 +197,135 @@ describe('permission-resolution cache', () => {
     const cache = new NodePermissionCache(1000);
     cache.set(WS, 'user-1', 'node-1', { ...access, role: null, workspaceId: null }, 0);
     expect(cache.get(WS, 'user-1', 'node-1', 10)).toBeNull();
+  });
+});
+
+describe('account erasure planning', () => {
+  const personal = {
+    id: 'ws-personal',
+    slug: 'personal',
+    kind: 'personal',
+    ownerId: 'user-1',
+    memberIds: ['user-1'],
+  };
+  const soleShared = {
+    id: 'ws-sole',
+    slug: 'sole',
+    kind: 'shared',
+    ownerId: 'user-1',
+    memberIds: ['user-1'],
+  };
+  const team = {
+    id: 'ws-team',
+    slug: 'team',
+    kind: 'shared',
+    ownerId: 'user-1',
+    memberIds: ['user-1', 'user-2'],
+  };
+  const neighbours = {
+    id: 'ws-neighbours',
+    slug: 'neighbours',
+    kind: 'shared',
+    ownerId: 'user-2',
+    memberIds: ['user-2', 'user-1'],
+  };
+  const base = {
+    userId: 'user-1',
+    email: 'One@Example.com',
+    confirmEmail: 'one@example.com',
+    effectiveRole: 'member',
+    otherAccountCount: 1,
+    workspaces: [personal, soleShared, neighbours],
+  };
+
+  test('personal and sole-member workspaces erase, memberships leave', () => {
+    expect(planAccountErasure(base)).toEqual({
+      plan: {
+        eraseWorkspaceIds: ['ws-personal', 'ws-sole'],
+        transfers: [],
+        leaveWorkspaceIds: ['ws-neighbours'],
+      },
+    });
+  });
+
+  test('shared workspace with neighbours refuses without a transfer', () => {
+    const result = planAccountErasure({ ...base, workspaces: [personal, team] });
+    expect(result).toEqual({
+      refusals: [{ code: 'shared-workspace-owner', workspaceId: 'ws-team', slug: 'team' }],
+    });
+  });
+
+  test('personal workspace with other members refuses, never erases neighbours', () => {
+    const result = planAccountErasure({
+      ...base,
+      workspaces: [{ ...personal, memberIds: ['user-1', 'user-2'] }],
+    });
+    expect(result).toEqual({
+      refusals: [{ code: 'shared-workspace-owner', workspaceId: 'ws-personal', slug: 'personal' }],
+    });
+  });
+
+  test('shared workspace transfers to an existing member', () => {
+    const result = planAccountErasure({
+      ...base,
+      workspaces: [personal, team],
+      transfers: [{ workspaceId: 'ws-team', toUserId: 'user-2' }],
+    });
+    expect(result).toEqual({
+      plan: {
+        eraseWorkspaceIds: ['ws-personal'],
+        transfers: [{ workspaceId: 'ws-team', toUserId: 'user-2' }],
+        leaveWorkspaceIds: [],
+      },
+    });
+  });
+
+  test('transfer to a non-member, self, or unknown workspace refuses', () => {
+    for (const transfer of [
+      { workspaceId: 'ws-team', toUserId: 'user-9' },
+      { workspaceId: 'ws-team', toUserId: 'user-1' },
+    ]) {
+      const result = planAccountErasure({
+        ...base,
+        workspaces: [personal, team],
+        transfers: [transfer],
+      });
+      expect('refusals' in result && result.refusals.map((r) => r.code)).toContain(
+        'transfer-target-not-member',
+      );
+    }
+    const unknown = planAccountErasure({
+      ...base,
+      transfers: [{ workspaceId: 'ws-nope', toUserId: 'user-2' }],
+    });
+    expect(unknown).toEqual({
+      refusals: [{ code: 'transfer-unknown-workspace', workspaceId: 'ws-nope' }],
+    });
+  });
+
+  test('email re-type and install-owner guards fail closed', () => {
+    expect(planAccountErasure({ ...base, confirmEmail: 'other@example.com' })).toEqual({
+      refusals: [{ code: 'email-mismatch' }],
+    });
+    expect(planAccountErasure({ ...base, effectiveRole: 'owner' })).toEqual({
+      refusals: [{ code: 'install-owner' }],
+    });
+    // Sole account on the install may erase itself.
+    const sole = planAccountErasure({
+      ...base,
+      effectiveRole: 'owner',
+      otherAccountCount: 0,
+      workspaces: [personal],
+    });
+    expect(sole).toEqual({
+      plan: { eraseWorkspaceIds: ['ws-personal'], transfers: [], leaveWorkspaceIds: [] },
+    });
+  });
+
+  test('erasure and export are MCP confirmation-gated', () => {
+    expect(classifyTool('admin.eraseMyAccount', 'mutation')).toBe('gated');
+    expect(classifyTool('workspaces.erase', 'mutation')).toBe('gated');
+    expect(classifyTool('workspaces.exportData', 'mutation')).toBe('gated');
+    expect(classifyTool('admin.accountErasurePreview', 'query')).toBe('read');
   });
 });

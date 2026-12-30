@@ -19,15 +19,26 @@ export {
   type ResolvedPlugin,
 } from './enable-state-types';
 export { isPluginId } from './is-plugin-id';
+export { type LoadPluginEntryResult, loadPluginEntry } from './load-plugin-entry';
+export {
+  type ParsePluginManifestResult,
+  parsePluginManifest,
+} from './parse-plugin-manifest';
 export { parsePluginScopeState } from './parse-plugin-scope-state';
 export type {
   DiscoveredPlugin,
+  GeneratedPluginEntry,
   PluginIndex,
   PluginIndexDiagnostic,
   PluginIndexEntry,
   PluginManifest,
   PluginSource,
 } from './plugin-index-types';
+export {
+  type RenderedPluginIndex,
+  type RenderPluginIndexOptions,
+  renderPluginIndex,
+} from './render-plugin-index';
 export { resolvePluginLoadOrder } from './resolve-plugin-load-order';
 export type {
   Disposable,
