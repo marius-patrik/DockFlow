@@ -154,7 +154,7 @@ function TreeNode({
           selected === node.file.filename && 'font-medium',
           viewed && 'text-muted-foreground',
         )}
-        style={{ paddingLeft: `${depth * 12 + 4}px` }}
+        style={{ paddingInlineStart: `${depth * 12 + 4}px` }}
       >
         <FileDiff className="size-3.5 shrink-0" />
         <span className={cn('min-w-0 flex-1 truncate font-mono', viewed && 'line-through')}>
@@ -176,12 +176,12 @@ function TreeNode({
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
         className="flex w-full min-w-0 items-center gap-1 rounded px-1 py-0.5 text-start text-xs text-muted-foreground hover:bg-accent"
-        style={{ paddingLeft: `${depth * 12 + 4}px` }}
+        style={{ paddingInlineStart: `${depth * 12 + 4}px` }}
       >
         {open ? (
           <ChevronDown className="size-3.5 shrink-0" />
         ) : (
-          <ChevronRight className="size-3.5 shrink-0" />
+          <ChevronRight className="size-3.5 shrink-0 rtl:-scale-x-100" />
         )}
         <Folder className="size-3.5 shrink-0" />
         <span className="min-w-0 flex-1 truncate font-mono">{node.name}</span>
@@ -357,7 +357,7 @@ export function PrFiles({
                     className="shrink-0 text-muted-foreground hover:text-foreground"
                   >
                     {isCollapsed ? (
-                      <ChevronRight className="size-3.5" />
+                      <ChevronRight className="size-3.5 rtl:-scale-x-100" />
                     ) : (
                       <ChevronDown className="size-3.5" />
                     )}

@@ -154,7 +154,7 @@ export function DocumentSidebar({
                 key={`${entry.blockIndex}-${entry.text}`}
                 type="button"
                 className="flex w-full items-center rounded-md px-2 py-1 text-start text-xs hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
-                style={{ paddingLeft: `${0.5 + (entry.level - 1) * 0.75}rem` }}
+                style={{ paddingInlineStart: `${0.5 + (entry.level - 1) * 0.75}rem` }}
                 onClick={() => onOutlineJump(entry)}
               >
                 <span className="truncate">{entry.text}</span>

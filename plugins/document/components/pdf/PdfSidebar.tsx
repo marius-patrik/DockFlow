@@ -135,7 +135,7 @@ function OutlineTree({
         <div key={`${depth}-${item.title}-${item.page ?? item.url ?? index}`}>
           <div
             className="group flex h-7 items-center gap-0.5 rounded-md pe-1 hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
-            style={{ paddingLeft: 4 + depth * 14 }}
+            style={{ paddingInlineStart: 4 + depth * 14 }}
           >
             {item.items.length > 0 ? (
               <Button
