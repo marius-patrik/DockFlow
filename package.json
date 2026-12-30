@@ -62,7 +62,7 @@
     "efficiency": "bun run .dev/scripts/efficiency.ts"
   },
   "type": "module",
-  "version": "0.1.6115",
+  "version": "0.1.6241",
   "devDependencies": {
     "@better-auth/cli": "^1.4.22",
     "@biomejs/biome": "^2.6.12",
