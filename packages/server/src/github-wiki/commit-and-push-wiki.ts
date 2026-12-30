@@ -1,3 +1,4 @@
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { runWikiGit } from './run-wiki-git';
 import type { WikiClone } from './wiki-clone';
@@ -36,7 +37,9 @@ export async function commitAndPushWiki(
   });
   if (!pushed.ok) {
     await runWikiGit(['reset', '--hard', `origin/${clone.branch}`], { cwd: clone.dir }).catch(
-      () => undefined,
+      (error: unknown) => {
+        reportCaughtError('commit and push wiki', error);
+      },
     );
     const detail = pushed.stderr.trim().split('\n').slice(-3).join(' ');
     throw new TRPCError({

@@ -568,7 +568,7 @@ export function SpendingRing({
             onClick={() => setOpen(null)}
             tabIndex={opened ? 0 : -1}
             aria-hidden={!opened}
-            className={`pointer-events-auto mb-1 flex h-6 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-1 text-[12px] font-medium text-muted-foreground transition-[opacity,translate,background-color] duration-300 hover:bg-muted hover:text-foreground motion-reduce:transition-none ${INTERACTION_FOCUS} ${opened ? 'opacity-100' : 'pointer-events-none -translate-y-1 opacity-0'}`}
+            className={`pointer-events-auto mb-1 flex h-6 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-1 text-[12px] font-medium text-muted-foreground transition-[opacity,translate,background-color] duration-300 hover:bg-muted hover:text-foreground motion-reduce:transition-none ${INTERACTION_FOCUS} ${opened ? 'opacity-100' : 'pointer-events-none -translate-y-1 opacity-0'}`}
           >
             <ChevronLeft className="size-3.5" aria-hidden="true" />
             All
@@ -608,7 +608,7 @@ export function SpendingRing({
                   onFocus={() => setPoint(row.id)}
                   onBlur={() => setPoint(null)}
                   aria-disabled={!opens(row)}
-                  className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] transition-colors duration-200 hover:bg-muted/70 ${opens(row) ? 'cursor-pointer' : 'cursor-default'} ${INTERACTION_FOCUS}`}
+                  className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-start text-[13px] transition-colors duration-200 hover:bg-muted/70 ${opens(row) ? 'cursor-pointer' : 'cursor-default'} ${INTERACTION_FOCUS}`}
                 >
                   <span
                     className="size-2.5 shrink-0 rounded-full"
@@ -621,10 +621,10 @@ export function SpendingRing({
                       +{money(row.value - row.budget!)}
                     </span>
                   ) : null}
-                  <span className="w-9 text-right text-[11.5px] text-muted-foreground tabular-nums">
+                  <span className="w-9 text-end text-[11.5px] text-muted-foreground tabular-nums">
                     {Math.round(row.share * 100)}%
                   </span>
-                  <span className="w-[72px] text-right font-medium text-foreground tabular-nums">
+                  <span className="w-[72px] text-end font-medium text-foreground tabular-nums">
                     {money(row.value)}
                   </span>
                   <ChevronRight

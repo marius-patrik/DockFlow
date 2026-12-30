@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useAppStore } from '@/store/app-store';
 import type { RouterOutputs } from './trpc';
 
@@ -119,7 +120,12 @@ export function loadAnnotationMirror(fileKey: string): PdfAnnotation[] {
     if (!raw) return [];
     const parsed = annotationMirrorSchema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : [];
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load pdf annotation mirror',
+      error,
+      'unreadable stored data falls back to the empty value',
+    );
     return [];
   }
 }

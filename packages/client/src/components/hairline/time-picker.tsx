@@ -227,7 +227,7 @@ export function TimePicker({
           aria-expanded={open}
           aria-describedby={describedBy}
           onClick={() => (open ? close(false) : openPanel())}
-          className={`${fieldSurface({ invalid: !!error, disabled })} h-9 cursor-pointer gap-2.5 px-3 text-left text-[16px] sm:text-[13.5px] ${INTERACTION_FOCUS}`}
+          className={`${fieldSurface({ invalid: !!error, disabled })} h-9 cursor-pointer gap-2.5 px-3 text-start text-[16px] sm:text-[13.5px] ${INTERACTION_FOCUS}`}
         >
           <span className="flex shrink-0 text-muted-foreground">
             <ClockIcon />
@@ -252,7 +252,7 @@ export function TimePicker({
                     format={{ minimumIntegerDigits: 2 }}
                   />
                   {hour12 && (
-                    <span className="pl-1">
+                    <span className="ps-1">
                       <TextMorph>{Number(current.slice(0, 2)) < 12 ? 'AM' : 'PM'}</TextMorph>
                     </span>
                   )}
@@ -322,7 +322,7 @@ export function TimePicker({
                 }}
                 className="h-full min-w-0 flex-1 bg-transparent px-3 text-[13px] tabular-nums outline-none placeholder:text-muted-foreground/60"
               />
-              <span className="pr-3 font-mono text-[10.5px] uppercase text-muted-foreground">
+              <span className="pe-3 font-mono text-[10.5px] uppercase text-muted-foreground">
                 {hour12 ? '12 hr' : '24 hr'}
               </span>
             </div>

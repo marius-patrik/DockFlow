@@ -109,7 +109,7 @@ export function DeclarativeShell(props: DeclarativeShellProps) {
     return (
       <div
         data-layout-element={node.element}
-        className="relative flex min-w-0 items-center"
+        className="pointer-events-auto relative flex min-w-0 items-center"
         style={layoutNodeStyle(node) as CSSProperties}
       >
         {rendered}
@@ -202,7 +202,10 @@ export function DeclarativeShell(props: DeclarativeShellProps) {
             <div
               key={layoutNodeId(child, childPath)}
               className={`relative min-h-0 min-w-0 ${
-                node.container === 'overlay' ? 'pointer-events-auto' : ''
+                node.container === 'overlay' ||
+                ('container' in child && child.container === 'overlay')
+                  ? 'pointer-events-none'
+                  : ''
               }`}
               style={{ gridArea: 'layout-stack' }}
             >

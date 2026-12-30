@@ -5,6 +5,7 @@ import {
   parseLoudnormJson,
   type TrackAnalysis,
 } from '@dockflow/client/lib/music-analysis';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
@@ -99,7 +100,12 @@ async function measureLoudness(file: string): Promise<LoudnessResult | null> {
     const stderr = await new Response(proc.stderr).text();
     await proc.exited;
     return parseLoudnormJson(stderr);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'timer in music analysis',
+      error,
+      'best-effort teardown; the primary outcome is already decided',
+    );
     return null;
   } finally {
     clearTimeout(timer);

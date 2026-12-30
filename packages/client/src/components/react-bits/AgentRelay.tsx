@@ -210,7 +210,7 @@ export default function AgentRelay({
               aria-checked={active}
               tabIndex={active || (selected?.disabled && available[0] === a) ? 0 : -1}
               disabled={disabled || a.disabled}
-              className="group flex items-center min-w-0 gap-[10px] py-[5px] pr-[15px] pl-[6px] text-inherit bg-[var(--ar-card)] border-0 shadow-[var(--ar-shadow)] rounded-[17px] tracking-[inherit] text-start cursor-pointer [-webkit-tap-highlight-color:transparent] enabled:hover:bg-[color-mix(in_srgb,var(--ar-card),var(--ar-fg)_4%)] aria-checked:bg-[color-mix(in_srgb,var(--ar-card),var(--ar-tint)_11%)] focus-visible:[outline:1px_solid_#8889] outline-offset-3 disabled:opacity-50 disabled:cursor-default motion-safe:enabled:active:scale-[.975] motion-safe:[transition:background-color_.24s,color_.24s,scale_.25s_cubic-bezier(.15,.8,.2,1.3),opacity_.2s]"
+              className="group flex items-center min-w-0 gap-[10px] py-[5px] pe-[15px] ps-[6px] text-inherit bg-[var(--ar-card)] border-0 shadow-[var(--ar-shadow)] rounded-[17px] tracking-[inherit] text-start cursor-pointer [-webkit-tap-highlight-color:transparent] enabled:hover:bg-[color-mix(in_srgb,var(--ar-card),var(--ar-fg)_4%)] aria-checked:bg-[color-mix(in_srgb,var(--ar-card),var(--ar-tint)_11%)] focus-visible:[outline:1px_solid_#8889] outline-offset-3 disabled:opacity-50 disabled:cursor-default motion-safe:enabled:active:scale-[.975] motion-safe:[transition:background-color_.24s,color_.24s,scale_.25s_cubic-bezier(.15,.8,.2,1.3),opacity_.2s]"
               style={{ ...styleFor(a), height }}
               onClick={() => choose(a)}
               onKeyDown={e => {

@@ -13,6 +13,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { GitHubRoute } from '@/lib/github-route';
 import {
   filterNotifications,
@@ -68,7 +70,12 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
       return parseSavedNotificationIds(readScopedMirror(SAVED_NOTIFICATIONS_KEY));
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read saved GitHub notifications',
+        error,
+        'an unreadable saved-notification list reads as empty',
+      );
       return [];
     }
   });
@@ -85,7 +92,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
 
   const onDone = () => {
     invalidate();
-    void notifications.refetch();
+    fireAndForget('refresh GitHub notifications', notifications.refetch());
   };
   const markRead = useMutation(
     trpc.integrations.githubMarkNotificationRead.mutationOptions({ onSuccess: onDone }),
@@ -307,10 +314,10 @@ function NotificationRow({
   return (
     <div
       aria-current={selected || undefined}
+      data-highlight-active={selected || undefined}
       className={cn(
         'group flex min-w-0 items-start gap-2 rounded-md px-2 py-2 hover:bg-accent',
         item.unread && 'bg-accent/50',
-        selected && 'bg-accent ring-(length:--border-width) ring-ring',
       )}
     >
       <Button
@@ -390,7 +397,7 @@ export function RepoWatchSettings({
     trpc.integrations.githubSetRepoSubscription.mutationOptions({
       onSuccess: () => {
         invalidate();
-        void subscription.refetch();
+        fireAndForget('refresh GitHub repository subscription', subscription.refetch());
         toast.add({ title: t('repository.inbox.levelUpdated') });
       },
       onError: githubErrorToast(t('repository.inbox.couldNotUpdateLevel')),

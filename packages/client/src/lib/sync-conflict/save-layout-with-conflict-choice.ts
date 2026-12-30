@@ -1,3 +1,4 @@
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { isConflictError } from '@/lib/save-queue/save-with-conflict-retry';
 import { diffSettingsRecords } from './diff-settings-records';
 import { recordPendingSyncConflict } from './pending-sync-conflict';
@@ -51,7 +52,10 @@ export async function saveLayoutWithConflictChoice(
     throw new Error('Layout sync conflict: server layout changed since base');
   } catch (error) {
     if (!isConflictError(error)) throw error;
-    const server = await fetchServer().catch(() => null);
+    const server = await fetchServer().catch((error: unknown) => {
+      reportCaughtError('fetch server layout after sync conflict', error);
+      return null;
+    });
     if (!server?.data || !server.updatedAt) throw error;
     const entries = diffSettingsRecords(local, server.data);
     if (entries.length === 0) {

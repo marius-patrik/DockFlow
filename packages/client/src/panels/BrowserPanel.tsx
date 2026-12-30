@@ -78,6 +78,8 @@ import {
 import { parseSiteZoom } from '@/lib/browser-zoom/parse-site-zoom';
 import { recordSiteZoom } from '@/lib/browser-zoom/record-site-zoom';
 import { resolveSiteZoom } from '@/lib/browser-zoom/resolve-site-zoom';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { isDocumentPath } from '@/lib/document';
 import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
 import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
@@ -337,7 +339,10 @@ export function BrowserPanel(props: BrowserPanelProps) {
             })),
             restoreOnLaunch: restoreSession,
           })
-          .catch(() => undefined);
+          .catch((error) => {
+            reportCaughtError('save browser session', error);
+            return undefined;
+          });
       }, 800);
     },
     [api, isPrivate, restoreSession],
@@ -447,7 +452,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
     (target: string, options: { replace?: boolean; fromStack?: boolean } = {}) => {
       const normalized = normalizeOmniboxInput(target, searchEngine) ?? target;
       if (normalized.startsWith('view-source:')) {
-        void viewSource(normalized.slice('view-source:'.length));
+        fireAndForget('view browser source', viewSource(normalized.slice('view-source:'.length)));
         return;
       }
       if (isPdfUrl(normalized) && pdfHandoff) {
@@ -505,7 +510,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
   }, [url]);
 
   const stop = useCallback(() => {
-    void sendBrowserCommand(iframeRef.current, 'stop');
+    fireAndForget('send browser command', sendBrowserCommand(iframeRef.current, 'stop'));
     setLoading(false);
   }, []);
 
@@ -600,7 +605,10 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const applyZoom = useCallback(
     (factor: number, remember = true) => {
       setZoom(factor);
-      void sendBrowserCommand(iframeRef.current, 'zoom', { factor });
+      fireAndForget(
+        'send browser command',
+        sendBrowserCommand(iframeRef.current, 'zoom', { factor }),
+      );
       if (remember && !isPrivate) {
         siteZoomRef.current = recordSiteZoom(
           siteZoomRef.current,
@@ -990,7 +998,10 @@ export function BrowserPanel(props: BrowserPanelProps) {
       <BrowserClearHistoryDialog
         clearHistory={() => {
           setClearHistoryConfirm(false);
-          void api.history.clear.mutate().then(() => invalidate('history'));
+          fireAndForget(
+            'clear browser history',
+            api.history.clear.mutate().then(() => invalidate('history')),
+          );
         }}
         clearHistoryConfirm={clearHistoryConfirm}
         setClearHistoryConfirm={setClearHistoryConfirm}

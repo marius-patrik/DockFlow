@@ -8,6 +8,7 @@
  * Form follows function.
  */
 
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type EditOp,
   enqueueOffline,
@@ -75,7 +76,12 @@ export function connectDocumentCollaboration(
       let message: CollaborationServerMessage;
       try {
         message = JSON.parse(String(event.data)) as CollaborationServerMessage;
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'parse collaboration message',
+          error,
+          'a malformed server frame is dropped; the next frame resyncs',
+        );
         return;
       }
       switch (message.type) {

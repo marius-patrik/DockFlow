@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { activeCueIndex, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { episodeResumeSec } from '@/lib/music-podcast';
@@ -111,9 +112,18 @@ export function MusicPodcastView({
   const onError = (error: { message: string }) =>
     toast.add({ type: 'error', title: error.message });
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.music.podcastSubscriptions.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.podcastEpisodes.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.podcastBookmarks.queryKey() });
+    fireAndForget(
+      'invalidate music podcast subscriptions queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.podcastSubscriptions.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music podcast episodes queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.podcastEpisodes.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music podcast bookmarks queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.podcastBookmarks.queryKey() }),
+    );
   };
   const selected = (subscriptions.data ?? []).find((podcast) => podcast.id === selectedId);
   const subscribedFeeds = new Set((subscriptions.data ?? []).map((podcast) => podcast.feedUrl));
@@ -184,19 +194,22 @@ export function MusicPodcastView({
               const file = event.target.files?.[0];
               event.target.value = '';
               if (!file) return;
-              void file.text().then((content) =>
-                importOpml.mutate(
-                  { content },
-                  {
-                    onSuccess: (data) => {
-                      invalidate();
-                      toast.add({
-                        type: 'success',
-                        title: `${data.imported}/${data.total} ${t('music.podcastSubscriptions')}`,
-                      });
+              fireAndForget(
+                'read music podcast opml file',
+                file.text().then((content) =>
+                  importOpml.mutate(
+                    { content },
+                    {
+                      onSuccess: (data) => {
+                        invalidate();
+                        toast.add({
+                          type: 'success',
+                          title: `${data.imported}/${data.total} ${t('music.podcastSubscriptions')}`,
+                        });
+                      },
+                      onError,
                     },
-                    onError,
-                  },
+                  ),
                 ),
               );
             }}

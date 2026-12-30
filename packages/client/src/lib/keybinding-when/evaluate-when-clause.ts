@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { parseWhenClause } from './parse-when-clause';
 import type { ContextKeys, WhenClauseNode, WhenClauseValue } from './when-clause-types';
 
@@ -41,7 +42,12 @@ function evaluateNode(node: WhenClauseNode, context: ContextKeys): boolean {
       if (actual === undefined || Array.isArray(actual)) return false;
       try {
         return new RegExp(node.pattern, node.flags).test(String(actual));
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'evaluate when-clause regex',
+          error,
+          'an invalid user regex simply does not match',
+        );
         return false;
       }
     }

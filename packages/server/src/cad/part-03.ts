@@ -70,6 +70,7 @@ import type {
   CadStoryboard,
 } from '@dockflow/client/lib/cad-types';
 import { parseBoard } from '@dockflow/client/lib/kicad/board';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -251,7 +252,10 @@ export const cadProceduresPart03 = {
         results: [],
       };
       cadRenderJobs.set(job.id, job);
-      void runRenderQueue(job, document, ensureRenderMesh(result), scenes);
+      fireAndForget(
+        'run render queue in cad',
+        runRenderQueue(job, document, ensureRenderMesh(result), scenes),
+      );
       return { jobId: job.id, total: job.total };
     }),
   renderJob: protectedProcedure

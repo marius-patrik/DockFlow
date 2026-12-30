@@ -1,4 +1,5 @@
 /** Part 2 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
+
 import Editor from '@monaco-editor/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Save, SaveAll } from 'lucide-react';
@@ -27,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { closePanelById, openFileInEditor } from '@/lib/layout';
@@ -71,7 +73,12 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
       // Legacy unscoped buffer removed unread (account-switch leak).
       localStorage.removeItem(UNTITLED_KEY);
       return localStorage.getItem(untitledStorageKey()) ?? '';
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read untitled editor buffer',
+        error,
+        'unavailable storage reads as an empty buffer',
+      );
       return '';
     }
   });

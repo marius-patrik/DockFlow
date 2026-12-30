@@ -366,7 +366,7 @@ export function StepsForm({
                 </button>
               </div>
             </div>
-            <StatusButton type="submit" status={status} labels={labels} className="ml-auto" />
+            <StatusButton type="submit" status={status} labels={labels} className="ms-auto" />
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -30,7 +31,7 @@ export function ScriptingSection({ doc, onDone }: { doc: Doc; onDone: () => void
     trpc.image.pluginLifecycle.mutationOptions({
       onSuccess: (result) => {
         setNote(result.log.join('; '));
-        void automation.refetch();
+        fireAndForget('refresh image automation state', automation.refetch());
         onDone();
       },
       onError: (error) => setNote(error.message),

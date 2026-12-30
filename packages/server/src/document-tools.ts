@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { resolveTool } from './tool-path';
 
 /**
@@ -151,7 +152,12 @@ export async function toolVersions(): Promise<{ pandoc: string | null; typst: st
         timeoutMs: 10_000,
       });
       return stdout.toString('utf8').split('\n')[0]?.trim() || null;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'version in document tools',
+        error,
+        'absent tool is the expected probe outcome',
+      );
       return null;
     }
   };
@@ -225,7 +231,13 @@ export async function pandocConvert(options: PandocConvertOptions): Promise<Buff
     }
     return output;
   } finally {
-    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    await rm(dir, { recursive: true, force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'pandoc convert in document tools',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   }
 }
 
@@ -258,7 +270,13 @@ export async function typstCompile(source: string): Promise<TypstCompileResult> 
     }
     return { pdf, warnings: stderr.trim().slice(0, 4000) };
   } finally {
-    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    await rm(dir, { recursive: true, force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'typst compile in document tools',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   }
 }
 

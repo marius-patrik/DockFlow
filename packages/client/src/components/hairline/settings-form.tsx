@@ -287,7 +287,7 @@ function SavedMark({ status, reduced }: { status: ActionStatus; reduced: boolean
       }}
     >
       <span className="min-w-0 [clip-path:inset(-4px_0)]">
-        <span className="inline-flex items-center gap-1 pl-2 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 ps-2 whitespace-nowrap">
           <span className="relative grid size-3 place-items-center">
             <span
               className="absolute inset-0 grid place-items-center"
@@ -342,7 +342,7 @@ function Label({
         {/* A dot that swells in beside a label whose value has changed but isn't saved. */}
         <span
           aria-hidden="true"
-          className="ml-1.5 size-1.5 shrink-0 rounded-full bg-primary"
+          className="ms-1.5 size-1.5 shrink-0 rounded-full bg-primary"
           style={{
             transform: dirty ? 'scale(1)' : 'scale(0)',
             opacity: dirty ? 1 : 0,
@@ -572,7 +572,7 @@ function TextInput({
           {field.check && (
             <span
               aria-hidden="true"
-              className="relative ml-2 grid size-3.5 shrink-0 place-items-center"
+              className="relative ms-2 grid size-3.5 shrink-0 place-items-center"
             >
               <span
                 className="absolute inset-0 grid place-items-center text-muted-foreground"

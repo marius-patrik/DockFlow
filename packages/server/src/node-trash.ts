@@ -16,6 +16,7 @@ import {
 import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
 import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, like, lt, ne, sql } from 'drizzle-orm';
+import { nodePermissionCache } from './node-permissions';
 import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';
 import type { requireDb } from './procedure';
 
@@ -91,7 +92,9 @@ export async function trashNode(
     .where(
       and(eq(nodes.id, input.nodeId), eq(nodes.ownerId, input.ownerId), isNull(nodes.deletedAt)),
     )
-    .returning({ id: nodes.id });
+    .returning({ id: nodes.id, workspaceId: nodes.workspaceId });
+  // A cached pre-trash role must not keep granting reads.
+  if (trashed[0]?.workspaceId) nodePermissionCache.invalidateWorkspace(trashed[0].workspaceId);
   return trashed.length > 0;
 }
 
@@ -141,7 +144,8 @@ export async function restoreNode(
     .where(
       and(eq(nodes.id, input.nodeId), eq(nodes.ownerId, input.ownerId), isNotNull(nodes.deletedAt)),
     )
-    .returning({ id: nodes.id });
+    .returning({ id: nodes.id, workspaceId: nodes.workspaceId });
+  if (restored[0]?.workspaceId) nodePermissionCache.invalidateWorkspace(restored[0].workspaceId);
   return restored.length > 0 ? { restored: true } : { restored: false, reason: 'not-trashed' };
 }
 

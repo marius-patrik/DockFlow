@@ -66,17 +66,19 @@ function tableInfos(): Map<string, TableInfo> {
     const columns = config.columns.map((column) => column.name);
     const uniques: TableInfo['uniques'] = [
       ...config.uniqueConstraints.map((unique) => ({
-        name: unique.name,
+        name: unique.name ?? '',
         columns: unique.columns.map((column) => column.name),
         partial: false,
       })),
       ...config.indexes
         .filter((index) => index.config.unique)
         .map((index) => ({
-          name: index.config.name,
+          name: index.config.name ?? '',
           columns: index.config.columns.map(
             (column) =>
-              (column as { name?: string }).name ?? EXPR_COLUMNS.get(index.config.name) ?? '?',
+              (column as { name?: string }).name ??
+              EXPR_COLUMNS.get(index.config.name ?? '') ??
+              '?',
           ),
           partial: index.config.where !== undefined,
         })),

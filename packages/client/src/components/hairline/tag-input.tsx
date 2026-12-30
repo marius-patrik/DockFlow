@@ -374,7 +374,7 @@ function GhostChip({ ghost, onDone }: { ghost: Ghost; onDone: (ghost: Ghost) => 
         />
       )}
       {ghost.avatar && (
-        <span data-ghost-avatar="" className="absolute left-1 top-1">
+        <span data-ghost-avatar="" className="absolute start-1 top-1">
           <Avatar image={ghost.avatar.image} name={ghost.avatar.name} size={20} />
         </span>
       )}
@@ -1221,7 +1221,7 @@ export function TagInput({
                       <span
                         data-token-shell=""
                         aria-hidden="true"
-                        className="absolute inset-y-0 left-0 w-full rounded-full transition-[background-color,box-shadow] duration-200"
+                        className="absolute inset-y-0 start-0 w-full rounded-full transition-[background-color,box-shadow] duration-200"
                         style={shellStyle(!!t.error, selected === t.id)}
                       />
                       <span
@@ -1290,7 +1290,7 @@ export function TagInput({
                             rootRef.current?.contains(document.activeElement) ? 'input' : undefined,
                           )
                         }
-                        className="relative mr-1 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default"
+                        className="relative me-1 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default"
                       >
                         <Cross />
                       </button>
@@ -1301,7 +1301,7 @@ export function TagInput({
 
               <span
                 data-token-input=""
-                className="flex h-7 items-center pl-1.5"
+                className="flex h-7 items-center ps-1.5"
                 style={{
                   flex: collapsed ? '0 0 0px' : '1 1 7rem',
                   minWidth: collapsed ? 0 : '7rem',
@@ -1456,7 +1456,7 @@ export function TagInput({
         <div className="min-w-0 overflow-hidden">
           <p
             id={lineId}
-            className={`pl-1 pt-2 text-[12.5px] transition-colors duration-300 ${tone}`}
+            className={`ps-1 pt-2 text-[12.5px] transition-colors duration-300 ${tone}`}
           >
             <Line text={line?.text ?? ''} reduced={reduced} />
           </p>

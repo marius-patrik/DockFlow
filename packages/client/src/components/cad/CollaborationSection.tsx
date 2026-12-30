@@ -14,6 +14,8 @@ import {
   cadCollaborationFormErrors,
 } from '@/lib/cad/cad-collaboration-form-errors';
 import type { CadDesign } from '@/lib/cad-types';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { FormFieldError } from '@/lib/form-errors/form-error-types';
@@ -80,7 +82,12 @@ export function CollaborationSection({
   const [queue, setQueue] = useState<QueuedOp[]>(() => {
     try {
       return JSON.parse(readScopedMirror('cad-offline-queue') ?? '[]') as QueuedOp[];
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read cad offline queue',
+        error,
+        'an unreadable offline queue reads as empty',
+      );
       return [];
     }
   });
@@ -117,7 +124,13 @@ export function CollaborationSection({
         .then((result) => {
           if (!cancelled) setPresence(result.presence);
         })
-        .catch(() => undefined);
+        .catch((error) => {
+          ignoreCaughtError(
+            'send cad collaboration presence',
+            error,
+            'a failed presence beat is retried on the next interval tick',
+          );
+        });
     };
     beat();
     const timer = setInterval(beat, 15_000);
@@ -128,12 +141,18 @@ export function CollaborationSection({
   }, [enabled, designId, presenceMutation, selectedFeature?.name, selectedFeatureId]);
 
   const invalidate = () => {
-    void queryClient.invalidateQueries({
-      queryKey: trpc.cad.collaboration.state.queryKey({ id: designId ?? -1 }),
-    });
-    void queryClient.invalidateQueries({
-      queryKey: trpc.cad.collaboration.sharedWithMe.queryKey(),
-    });
+    fireAndForget(
+      'invalidate cad collaboration state queries',
+      queryClient.invalidateQueries({
+        queryKey: trpc.cad.collaboration.state.queryKey({ id: designId ?? -1 }),
+      }),
+    );
+    fireAndForget(
+      'invalidate cad collaboration sharedWithMe queries',
+      queryClient.invalidateQueries({
+        queryKey: trpc.cad.collaboration.sharedWithMe.queryKey(),
+      }),
+    );
   };
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -188,10 +207,13 @@ export function CollaborationSection({
     const first = firstFormErrorFieldId(errors);
     if (first) return focusFormField(first);
     if (designId === null) return;
-    void run(async () => {
-      await share.mutateAsync({ id: designId, email: email.trim(), role: shareRole });
-      setEmail('');
-    });
+    fireAndForget(
+      'share cad design',
+      run(async () => {
+        await share.mutateAsync({ id: designId, email: email.trim(), role: shareRole });
+        setEmail('');
+      }),
+    );
   };
   const submitComment = () => {
     const errors = cadCollaborationFormErrors('comment', formValues(), formMessages);
@@ -199,20 +221,23 @@ export function CollaborationSection({
     const first = firstFormErrorFieldId(errors);
     if (first) return focusFormField(first);
     if (designId === null) return;
-    void run(async () => {
-      await commentAdd.mutateAsync({
-        id: designId,
-        body: commentBody,
-        target: {
-          kind: targetKind,
-          id: targetKind === 'design' ? '' : (selectedFeatureId ?? ''),
-          label: targetLabel,
-        },
-        markup: strokes.map((points) => ({ colour: '#e11d48', points })),
-      });
-      setCommentBody('');
-      setStrokes([]);
-    });
+    fireAndForget(
+      'add cad collaboration comment',
+      run(async () => {
+        await commentAdd.mutateAsync({
+          id: designId,
+          body: commentBody,
+          target: {
+            kind: targetKind,
+            id: targetKind === 'design' ? '' : (selectedFeatureId ?? ''),
+            label: targetLabel,
+          },
+          markup: strokes.map((points) => ({ colour: '#e11d48', points })),
+        });
+        setCommentBody('');
+        setStrokes([]);
+      }),
+    );
   };
   const submitQueue = () => {
     const errors = cadCollaborationFormErrors('queue', formValues(), formMessages);
@@ -237,14 +262,17 @@ export function CollaborationSection({
     const first = firstFormErrorFieldId(errors);
     if (first) return focusFormField(first);
     if (designId === null) return;
-    void run(async () => {
-      await commentReply.mutateAsync({
-        id: designId,
-        commentId,
-        body: replyBody[commentId] ?? '',
-      });
-      setReplyBody({ ...replyBody, [commentId]: '' });
-    });
+    fireAndForget(
+      'reply to cad collaboration comment',
+      run(async () => {
+        await commentReply.mutateAsync({
+          id: designId,
+          commentId,
+          body: replyBody[commentId] ?? '',
+        });
+        setReplyBody({ ...replyBody, [commentId]: '' });
+      }),
+    );
   };
 
   return (

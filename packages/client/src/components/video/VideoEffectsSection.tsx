@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   chainAdd,
   chainCost,
@@ -28,7 +29,12 @@ const PRESETS_KEY = 'dockflow.video.effectsPresets';
 function loadChain(): VideoChainEntry[] {
   try {
     return normaliseChain(JSON.parse(readScopedMirror(CHAIN_KEY) ?? '[]'));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read video effects chain',
+      error,
+      'an unreadable saved chain reads as empty',
+    );
     return [];
   }
 }
@@ -40,7 +46,12 @@ function loadPresets(): VideoChainPreset[] {
     return raw
       .map((entry) => parseChainPreset(typeof entry === 'string' ? entry : JSON.stringify(entry)))
       .filter((preset): preset is VideoChainPreset => preset !== null);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read video effects presets',
+      error,
+      'an unreadable saved preset list reads as empty',
+    );
     return [];
   }
 }

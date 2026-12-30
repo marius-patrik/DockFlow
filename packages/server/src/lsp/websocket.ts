@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { JsonRpcMessage } from './connection';
 import { sessionById } from './host';
 import { normalizeDiagnosticResult } from './normalize-diagnostic-result';
@@ -74,7 +75,12 @@ export const lspWebSocketHandlers = {
     let message: JsonRpcMessage;
     try {
       message = JSON.parse(typeof raw === 'string' ? raw : raw.toString('utf8')) as JsonRpcMessage;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'message in websocket',
+        error,
+        'malformed or absent input is an expected validation outcome',
+      );
       return;
     }
     // Responses to host->editor requests (workspace/applyEdit).

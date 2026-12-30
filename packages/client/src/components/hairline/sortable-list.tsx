@@ -393,7 +393,7 @@ export function SortableList<T extends { id: string }>({
               style={{ zIndex: up ? 2 : undefined }}
             >
               <div
-                className="relative flex min-h-12 items-center gap-2.5 rounded-[12px] border bg-card py-2 pl-1.5 pr-3"
+                className="relative flex min-h-12 items-center gap-2.5 rounded-[12px] border bg-card py-2 ps-1.5 pe-3"
                 style={{
                   borderColor: up
                     ? 'color-mix(in oklab, var(--foreground) 28%, transparent)'
@@ -437,7 +437,7 @@ export function SortableList<T extends { id: string }>({
                   <span
                     key={badge.key}
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-2.5 right-3 rounded-full border border-border bg-card px-1.5 text-[11px] font-medium leading-[18px] tabular-nums text-foreground"
+                    className="pointer-events-none absolute -top-2.5 end-3 rounded-full border border-border bg-card px-1.5 text-[11px] font-medium leading-[18px] tabular-nums text-foreground"
                     ref={(el) => {
                       if (!el || reduced || el.dataset.in) return;
                       el.dataset.in = '1';

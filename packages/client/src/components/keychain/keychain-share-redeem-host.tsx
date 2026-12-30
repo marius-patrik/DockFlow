@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { openKeychainShare, parseKeychainShareLink } from '@/lib/keychain-sharing/keychain-share';
 import { type SharedItemView, sharedItemView } from '@/lib/keychain-sharing/shared-item-view';
@@ -72,7 +73,7 @@ export function KeychainShareRedeemHost() {
       if (!parsed || handledRef.current === parsed.token) return;
       handledRef.current = parsed.token;
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      void redeem(parsed.token, parsed.shareKey);
+      fireAndForget('redeem keychain share link', redeem(parsed.token, parsed.shareKey));
     };
     check();
     window.addEventListener('hashchange', check);

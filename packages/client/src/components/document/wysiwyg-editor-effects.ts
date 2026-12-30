@@ -1,4 +1,5 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
+
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useRef } from 'react';
@@ -22,6 +23,7 @@ import type { DocumentSymbolsTab } from '@/components/document/DocumentSymbolsBa
 import { type EditingRange, setEditingHighlight } from '@/components/document/document-editing';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { EXTEND_LEVELS, expandAutoText, extendRangeAt } from '@/lib/document/autocorrect';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
@@ -218,7 +220,9 @@ export function useWysiwygEditorEffects({
           const lines = rectRangesRef.current.map((range) =>
             editor.state.doc.textBetween(range.from, range.to, ' '),
           );
-          void navigator.clipboard?.writeText(lines.join('\n'));
+          void navigator.clipboard?.writeText(lines.join('\n')).catch((error) => {
+            reportCaughtError('copy document rectangle selection to clipboard', error);
+          });
           return;
         }
         if (event.key === 'Escape') {

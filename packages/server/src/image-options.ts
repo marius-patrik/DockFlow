@@ -7,6 +7,7 @@ import {
   type PresetLibrary,
   type ToolOptionsState,
 } from '@dockflow/client/lib/image-options';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 /**
  * Slice 16 server side: options bar & dialogs (§30/§31) persistence.
@@ -23,7 +24,12 @@ const dirFor = (userId: string) => join(root, userId.replace(/[^\w-]/g, ''));
 async function loadJson(userId: string, file: string): Promise<unknown> {
   try {
     return JSON.parse(await readFile(join(dirFor(userId), file), 'utf8'));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load json in image options',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return null;
   }
 }

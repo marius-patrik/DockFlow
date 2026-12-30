@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
@@ -54,7 +55,10 @@ export function SshIdentitySettings() {
   }, [config.data]);
 
   const invalidate = () => {
-    void queryClient.invalidateQueries(trpc.hosts.pathFilter());
+    fireAndForget(
+      'invalidate hosts queries',
+      queryClient.invalidateQueries(trpc.hosts.pathFilter()),
+    );
   };
   const onError = (error: { message: string }) => toast.add({ title: error.message });
 
@@ -181,7 +185,10 @@ export function SshIdentitySettings() {
                     variant="ghost"
                     size="sm"
                     onClick={() => {
-                      void navigator.clipboard.writeText(key.publicKey as string);
+                      fireAndForget(
+                        'copy ssh public key',
+                        navigator.clipboard.writeText(key.publicKey as string),
+                      );
                       toast.add({ title: t('sshIdentity.publicKeyCopied') });
                     }}
                   >
@@ -276,7 +283,10 @@ export function SshConfigImportDialog({
   const importConfig = useMutation(
     trpc.hosts.importSshConfig.mutationOptions({
       onSuccess: (result) => {
-        void queryClient.invalidateQueries(trpc.hosts.pathFilter());
+        fireAndForget(
+          'invalidate hosts queries',
+          queryClient.invalidateQueries(trpc.hosts.pathFilter()),
+        );
         toast.add({ title: t('sshIdentity.imported', { count: result.imported }) });
         onOpenChange(false);
       },

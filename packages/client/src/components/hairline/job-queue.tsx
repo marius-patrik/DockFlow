@@ -312,7 +312,7 @@ function Action({
       {busy && (
         <span
           aria-hidden="true"
-          className="size-3 animate-spin rounded-full border-[1.5px] border-current border-r-transparent opacity-70 motion-reduce:animate-none"
+          className="size-3 animate-spin rounded-full border-[1.5px] border-current border-e-transparent opacity-70 motion-reduce:animate-none"
         />
       )}
       <TextMorph>{busy ? busyLabel : label}</TextMorph>
@@ -551,7 +551,7 @@ export function JobQueue({
             type="button"
             aria-pressed={paused}
             onClick={togglePause}
-            className={`row-span-2 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full pl-2.5 pr-3 text-[12.5px] font-medium shadow-[inset_0_0_0_1px_var(--border)] hover:bg-accent ${PRESS} ${FOCUS} ${paused ? 'text-amber-700 dark:text-amber-400' : 'text-foreground'}`}
+            className={`row-span-2 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full ps-2.5 pe-3 text-[12.5px] font-medium shadow-[inset_0_0_0_1px_var(--border)] hover:bg-accent ${PRESS} ${FOCUS} ${paused ? 'text-amber-700 dark:text-amber-400' : 'text-foreground'}`}
           >
             <span aria-hidden="true" className="relative size-3.5">
               <Pause
@@ -767,7 +767,7 @@ export function JobQueue({
                                 e.stopPropagation();
                                 void act(job, 'cancel');
                               }}
-                              className={`-my-1 -mr-1 flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${PRESS} ${FOCUS}`}
+                              className={`-my-1 -me-1 flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${PRESS} ${FOCUS}`}
                             >
                               <X aria-hidden="true" className="size-3.5" />
                             </button>
@@ -782,7 +782,7 @@ export function JobQueue({
                                 e.stopPropagation();
                                 setOpen(isOpen ? null : job.id);
                               }}
-                              className={`-my-1 -mr-1 flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${PRESS} ${FOCUS}`}
+                              className={`-my-1 -me-1 flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${PRESS} ${FOCUS}`}
                             >
                               <ChevronDown
                                 aria-hidden="true"
@@ -796,7 +796,7 @@ export function JobQueue({
                           )}
                           {/* Every row ends in the same 28px slot, so the times line up down the card. */}
                           {!details && !(job.status === 'queued' && onCancel) && (
-                            <span aria-hidden="true" className="-mr-1 size-7 shrink-0" />
+                            <span aria-hidden="true" className="-me-1 size-7 shrink-0" />
                           )}
                         </div>
                         <p
@@ -825,7 +825,7 @@ export function JobQueue({
                           ) : null}
                         </p>
                         {buttons && (
-                          <div className="col-start-2 col-end-4 mt-2.5 flex flex-wrap items-center gap-2 @[34rem]:col-start-4 @[34rem]:col-end-5 @[34rem]:row-span-2 @[34rem]:row-start-1 @[34rem]:mt-0 @[34rem]:ml-1 @[34rem]:flex-row-reverse @[34rem]:self-center">
+                          <div className="col-start-2 col-end-4 mt-2.5 flex flex-wrap items-center gap-2 @[34rem]:col-start-4 @[34rem]:col-end-5 @[34rem]:row-span-2 @[34rem]:row-start-1 @[34rem]:mt-0 @[34rem]:ms-1 @[34rem]:flex-row-reverse @[34rem]:self-center">
                             {buttons}
                           </div>
                         )}
@@ -845,8 +845,8 @@ export function JobQueue({
                             className="min-h-0 min-w-0 overflow-clip"
                             inert={!isOpen || undefined}
                           >
-                            <div className="mb-2 ml-4 mr-4 mt-0.5 rounded-[12px] bg-muted/50 shadow-[inset_0_0_0_1px_var(--border)] @[34rem]:ml-[52px] @[34rem]:mr-5">
-                              <div className="flex items-center justify-between gap-2 py-1 pl-3 pr-1">
+                            <div className="mb-2 ms-4 me-4 mt-0.5 rounded-[12px] bg-muted/50 shadow-[inset_0_0_0_1px_var(--border)] @[34rem]:ms-[52px] @[34rem]:me-5">
+                              <div className="flex items-center justify-between gap-2 py-1 ps-3 pe-1">
                                 <span className="text-[11.5px] font-medium text-muted-foreground">
                                   {job.error?.stack ? 'Stack trace' : 'Payload'}
                                 </span>

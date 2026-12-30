@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   type ImportedBookmark,
   parseBrowserBookmarks,
@@ -219,7 +220,7 @@ export function ImportMigrateCard() {
         className="hidden"
         aria-label={t('launchpad.importVscode')}
         onChange={(event) => {
-          void pickVscode(event.target.files?.[0]);
+          fireAndForget('import vscode settings file', pickVscode(event.target.files?.[0]));
           event.target.value = '';
         }}
       />
@@ -230,7 +231,7 @@ export function ImportMigrateCard() {
         className="hidden"
         aria-label={t('launchpad.importBookmarks')}
         onChange={(event) => {
-          void pickBookmarks(event.target.files?.[0]);
+          fireAndForget('import bookmarks file', pickBookmarks(event.target.files?.[0]));
           event.target.value = '';
         }}
       />

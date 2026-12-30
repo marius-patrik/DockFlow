@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useReducedMotion } from '@/lib/motion-preference';
 import {
   bestTextOn,
@@ -428,7 +429,15 @@ export function MusicNowPlayingView(props: Props) {
                 size="default"
                 type="button"
                 aria-label={t('music.fullscreen')}
-                onClick={() => void rootRef.current?.requestFullscreen().catch(() => {})}
+                onClick={() =>
+                  void rootRef.current?.requestFullscreen().catch((error) => {
+                    ignoreCaughtError(
+                      'enter music fullscreen',
+                      error,
+                      'fullscreen can be denied; playback continues inline',
+                    );
+                  })
+                }
               >
                 <Maximize className="size-5" />
               </Button>

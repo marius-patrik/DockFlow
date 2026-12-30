@@ -146,7 +146,7 @@ export default function AgentGate({
           <AnimatePresence initial={false}>
             {settled && (
               <motion.span
-                className="absolute bottom-[1px] right-[-2px] grid place-items-center w-[22px] h-[22px] rounded-full [box-shadow:0_0_0_3px_var(--ag-bg)] [color:#fff]"
+                className="absolute bottom-[1px] end-[-2px] grid place-items-center w-[22px] h-[22px] rounded-full [box-shadow:0_0_0_3px_var(--ag-bg)] [color:#fff]"
                 style={{ background: allowed ? '#149766' : '#df554e' }}
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
@@ -207,7 +207,7 @@ export default function AgentGate({
             className="grid [grid-template-columns:repeat(2,minmax(0,1fr))] relative p-[4px] rounded-[var(--ag-inner)] [background:light-dark(#e9e9eb,#0e0e10)]"
           >
             <motion.div
-              className="absolute top-[4px] left-[4px] bottom-[4px] [width:calc(50%_-_4px)] [border-radius:max(3px,calc(var(--ag-inner)_-_4px))] [box-shadow:0_0_0_1px_light-dark(#00000010,transparent),_0_1px_2px_#0000000f,_0_2px_5px_-2px_#00000014] [background:var(--ag-raised)]"
+              className="absolute top-[4px] start-[4px] bottom-[4px] [width:calc(50%_-_4px)] [border-radius:max(3px,calc(var(--ag-inner)_-_4px))] [box-shadow:0_0_0_1px_light-dark(#00000010,transparent),_0_1px_2px_#0000000f,_0_2px_5px_-2px_#00000014] [background:var(--ag-raised)]"
               aria-hidden="true"
               initial={false}
               animate={{ x: scope === 'once' ? '0%' : '100%' }}

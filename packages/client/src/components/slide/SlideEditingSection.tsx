@@ -246,7 +246,9 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
               size="sm"
               key={key}
               type="button"
-              className={`rounded px-1.5 py-0.5 text-left text-xs ${i === activeMatch ? 'bg-accent' : ''}`}
+              aria-current={i === activeMatch || undefined}
+              data-highlight-active={i === activeMatch || undefined}
+              className="rounded px-1.5 py-0.5 text-left text-xs"
               onClick={() => jump(i)}
             >
               <span className="text-muted-foreground">

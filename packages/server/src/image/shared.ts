@@ -7,6 +7,7 @@ import {
   effectiveRole,
   rolePermissions,
 } from '@dockflow/client/lib/image-collaboration';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -25,7 +26,12 @@ export const fileFor = (userId: string, id: string) =>
 export async function readDocFile(ownerId: string, id: string): Promise<ImageDocument | null> {
   try {
     return JSON.parse(await readFile(fileFor(ownerId, id), 'utf8')) as ImageDocument;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read doc file in shared',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return null;
   }
 }
@@ -102,7 +108,12 @@ export async function loadHistory(userId: string, id: string): Promise<History> 
           : { label: 'Edit', at: (e as ImageDocument).updatedAt, doc: e as ImageDocument },
       );
     return { undo: norm(raw.undo ?? []), redo: norm(raw.redo ?? []) };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'norm in shared',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return { undo: [], redo: [] };
   }
 }

@@ -9,6 +9,7 @@ import type { DockviewApi } from 'dockview-react';
 import { useSyncExternalStore } from 'react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { emptyFocusHistory } from '@/lib/window-manager/focus-policy';
 import { defaultWindowsMeta, type WindowsMeta } from '@/lib/window-manager/workspace-model';
 import type { LayoutBlob } from '@/store/app-store';
@@ -78,7 +79,9 @@ export function loadPinnedPanelIds(): Set<string> {
 export function savePinnedPanelIds() {
   try {
     writeScopedMirror(PINNED_PANEL_IDS_KEY, JSON.stringify([...loadPinnedPanelIds()]));
-  } catch {}
+  } catch (error) {
+    reportCaughtError('save pinned panel ids', error);
+  }
 }
 
 export let windowsMeta: WindowsMeta = defaultWindowsMeta();

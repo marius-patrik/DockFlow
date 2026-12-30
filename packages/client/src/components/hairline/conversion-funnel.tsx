@@ -126,7 +126,7 @@ function Explorer({
       <div className="@container w-full">
         <div className="p-3 @[22rem]:p-4 @[30rem]:p-5">
           <div className="flex items-center justify-between gap-1">
-            <div className="min-w-0 flex-1 pl-0.5">
+            <div className="min-w-0 flex-1 ps-0.5">
               <div
                 className="text-xs font-medium text-muted-foreground @[24rem]:text-[13px]"
                 title={heading}
@@ -173,7 +173,7 @@ function Explorer({
               ref={back}
               onClick={() => undo()}
               disabled={!nested}
-              className={`${action} -ml-1 gap-1 disabled:hidden`}
+              className={`${action} -ms-1 gap-1 disabled:hidden`}
             >
               <svg
                 width="13"
@@ -191,13 +191,13 @@ function Explorer({
               Back
             </button>
             <span
-              className="min-w-0 truncate pl-0.5 text-[11px] text-muted-foreground @[24rem]:text-xs"
+              className="min-w-0 truncate ps-0.5 text-[11px] text-muted-foreground @[24rem]:text-xs"
               title={caption}
             >
               <ViewLabel>{caption}</ViewLabel>
             </span>
             {nested ? (
-              <button className={`${action} -mr-1`} onClick={() => undo(true)} type="button">
+              <button className={`${action} -me-1`} onClick={() => undo(true)} type="button">
                 Reset
               </button>
             ) : (

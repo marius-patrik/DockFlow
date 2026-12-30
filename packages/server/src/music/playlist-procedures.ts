@@ -1,4 +1,4 @@
-import { musicPlaylists } from '@dockflow/client/db/schema';
+import { musicPlaylistItems, musicPlaylists } from '@dockflow/client/db/schema';
 import {
   normalizePlaylistDetails,
   recordPlaylistChange,
@@ -10,7 +10,7 @@ import {
   type SmartPlaylistRules,
 } from '@dockflow/client/lib/music-smart-playlist';
 import { TRPCError } from '@trpc/server';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { emitMusicAutomationEvent } from '../music-automation';
 import { protectedProcedure, requireDb } from '../procedure';
@@ -18,6 +18,7 @@ import { enrichedLibraryTracks } from './enriched-library-tracks';
 import { ownedTrackIds } from './owned-track-ids';
 import { resolvedPlaylistTrackIds } from './resolved-playlist-track-ids';
 import { smartRulesInput } from './smart-rules-input';
+import { syncMusicPlaylistItems } from './sync-music-playlist-items';
 
 /** Manual + smart playlist procedures. */
 export const musicPlaylistProcedures = {
@@ -129,6 +130,7 @@ export const musicPlaylistProcedures = {
           kind: 'manual',
         })
         .returning();
+      if (row) await syncMusicPlaylistItems(db as never, row.id, trackIds);
       return row;
     }),
   createPlaylist: protectedProcedure
@@ -146,6 +148,7 @@ export const musicPlaylistProcedures = {
         .values({ userId: ctx.session.user.id, name: input.name, trackIds })
         .returning();
       if (row) {
+        await syncMusicPlaylistItems(db as never, row.id, trackIds);
         emitMusicAutomationEvent(ctx.session.user.id, 'playlist.created', {
           playlistId: row.id,
           name: row.name,
@@ -224,6 +227,9 @@ export const musicPlaylistProcedures = {
           },
         })
         .returning();
+      if (row && row.kind !== 'smart') {
+        await syncMusicPlaylistItems(db as never, row.id, row.trackIds);
+      }
       return row;
     }),
   /** Replace a playlist's ordered track list (add/remove/reorder/dedupe
@@ -245,6 +251,7 @@ export const musicPlaylistProcedures = {
         )
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      await syncMusicPlaylistItems(db as never, row.id, trackIds);
       emitMusicAutomationEvent(ctx.session.user.id, 'playlist.updated', {
         playlistId: row.id,
         name: row.name,
@@ -277,6 +284,7 @@ export const musicPlaylistProcedures = {
         .where(eq(musicPlaylists.id, input.id))
         .returning();
       if (row) {
+        await syncMusicPlaylistItems(db as never, row.id, row.trackIds);
         emitMusicAutomationEvent(ctx.session.user.id, 'playlist.updated', {
           playlistId: row.id,
           name: row.name,
@@ -285,5 +293,74 @@ export const musicPlaylistProcedures = {
         });
       }
       return row;
+    }),
+  /**
+   * Playlists containing a track, read from the promoted
+   * `music_playlist_items` join rows (database.md §3). Manual
+   * playlists are reconciled first (only mismatched ones rewrite), so
+   * rows written by any path — including before the projection
+   * existed — answer correctly; smart playlists stay rule-derived
+   * and are not join-row members.
+   */
+  playlistsContainingTrack: protectedProcedure
+    .input(z.object({ trackId: z.number().int().positive() }))
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const manual = await db
+        .select({
+          id: musicPlaylists.id,
+          name: musicPlaylists.name,
+          trackIds: musicPlaylists.trackIds,
+        })
+        .from(musicPlaylists)
+        .where(
+          and(eq(musicPlaylists.userId, ctx.session.user.id), eq(musicPlaylists.kind, 'manual')),
+        );
+      if (manual.length > 0) {
+        const items = await db
+          .select({
+            playlistId: musicPlaylistItems.playlistId,
+            trackId: musicPlaylistItems.trackId,
+          })
+          .from(musicPlaylistItems)
+          .where(
+            inArray(
+              musicPlaylistItems.playlistId,
+              manual.map((row) => row.id),
+            ),
+          )
+          .orderBy(asc(musicPlaylistItems.position));
+        const projected = new Map<number, number[]>();
+        for (const item of items) {
+          const list = projected.get(item.playlistId) ?? [];
+          list.push(item.trackId);
+          projected.set(item.playlistId, list);
+        }
+        for (const playlist of manual) {
+          const stored = Array.isArray(playlist.trackIds)
+            ? [...new Set(playlist.trackIds as number[])]
+            : [];
+          const current = projected.get(playlist.id) ?? [];
+          const matches =
+            stored.length === current.length && stored.every((id, index) => id === current[index]);
+          if (!matches) await syncMusicPlaylistItems(db as never, playlist.id, playlist.trackIds);
+        }
+      }
+      const containing = await db
+        .select({
+          playlistId: musicPlaylistItems.playlistId,
+          position: musicPlaylistItems.position,
+        })
+        .from(musicPlaylistItems)
+        .where(eq(musicPlaylistItems.trackId, input.trackId));
+      const names = new Map(manual.map((row) => [row.id, row.name]));
+      return containing
+        .filter((row) => names.has(row.playlistId))
+        .map((row) => ({
+          playlistId: row.playlistId,
+          name: names.get(row.playlistId) as string,
+          position: row.position,
+        }))
+        .sort((a, b) => a.playlistId - b.playlistId);
     }),
 };
