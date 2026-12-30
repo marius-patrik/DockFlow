@@ -8,14 +8,18 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '../..');
-const knip = path.join(root, 'node_modules/.bin/knip');
+// Spawn knip's JS entry with this Bun executable: node_modules/.bin/knip
+// is a POSIX symlink and does not exist on Windows (bun install creates
+// .exe shims there), which made the gate report "knip missing" on the
+// Windows desktop runner while passing on Linux.
+const knip = path.join(root, 'node_modules/knip/bin/knip.js');
 
 if (!existsSync(knip)) {
   console.error('dead code (knip): knip missing');
   process.exit(1);
 }
 
-const proc = Bun.spawn([knip, '--no-progress', '--reporter', 'json'], {
+const proc = Bun.spawn([process.execPath, knip, '--no-progress', '--reporter', 'json'], {
   cwd: root,
   stdout: 'pipe',
   stderr: 'pipe',
