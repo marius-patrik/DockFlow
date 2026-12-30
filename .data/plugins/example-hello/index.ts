@@ -4,7 +4,9 @@
 // through @dockflow/lib/plugin, so drop-in code imports nothing from
 // the app to declare itself. Register contributions on ctx in apply
 // and return a disposer (or use ctx.effect) for everything that must
-// revert on disable.
+// revert on disable. Editing any file in this folder reloads the
+// plugin live; keep durable data outside the folder, because the
+// entry runs from a snapshot under .data/plugin-runtime/.
 export default {
   name: 'example-hello',
   apply: () => () => {},

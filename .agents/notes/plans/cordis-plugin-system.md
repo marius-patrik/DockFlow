@@ -465,6 +465,31 @@ adds a plugin by copying a folder — no build, no registry:
   entries per install state; enable/disable/reorder resolve
   through `plugins.*` (API + MCP) and the Preferences →
   Plugins UI, with install edits reloading the loader live.
+  The drop-in root is created at boot when missing, a symlinked
+  folder counts as a drop-in, and the watcher re-establishes
+  itself if it dies.
+- **Editing a drop-in reloads it live.** Each folder is
+  content-fingerprinted; the loader reconciles the running set
+  against the desired (id, fingerprint) sequence in load order,
+  keeping the longest matching prefix and disposing/re-enabling
+  from the first divergence — so an edit, a reorder, an enable
+  and a removal all take effect without a restart and apply
+  order always matches the persisted load order. The entry
+  imports from a per-fingerprint snapshot under
+  `.data/plugin-runtime/<id>/` (own `node_modules` symlinked),
+  because importing the edited path directly returns the cached
+  module graph; durable plugin data therefore lives outside the
+  plugin folder. A broken edit stops that plugin with a named
+  diagnostic and fixing the file brings it back on the next
+  folder change. Reloads serialize, so the watcher and an
+  install-scope edit never interleave.
+- **Scope honesty:** a drop-in's server entry follows the
+  install scope (one server process serves every account);
+  per-account enable/disable/reorder govern client entries and
+  are stored for drop-ins exactly as for in-tree plugins, and
+  the Plugins UI says so instead of implying a per-account
+  server toggle. A client entry for drop-ins rides the runtime
+  install step (migration step 5), not this contract.
 
 ### Data ownership
 
