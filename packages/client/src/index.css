@@ -6205,3 +6205,51 @@ html[data-high-contrast="on"] :focus-visible {
   border-color: var(--settings-focused-row-border);
 }
 
+
+
+/* VS Code §29 batch 13 consumers: peek view colours paint elements
+   stamped with the matching data attribute (title, result list rows,
+   editor gutter/sticky scroll, match highlights); Monaco reads the
+   same vars through monaco-theme-palette. Stock vars carry the
+   upstream registry defaults, aliasing the peek editor background
+   where upstream defaults to that colour reference. */
+[data-peek-view-title] {
+  background-color: var(--peek-view-title-background);
+}
+[data-peek-view-title-label] {
+  color: var(--peek-view-title-label-foreground);
+}
+[data-peek-view-title-description] {
+  color: var(--peek-view-title-description-foreground);
+}
+[data-peek-view-result-file] {
+  color: var(--peek-view-result-file-foreground);
+}
+[data-peek-view-result-line] {
+  color: var(--peek-view-result-line-foreground);
+}
+[data-peek-view-result-row][data-selected="true"] {
+  background-color: var(--peek-view-result-selection-background);
+}
+[data-peek-view-result-row][data-selected="true"] {
+  color: var(--peek-view-result-selection-foreground);
+}
+[data-peek-view-result-match] {
+  background-color: var(--peek-view-result-match-highlight-background);
+}
+[data-peek-view-editor-gutter] {
+  background-color: var(--peek-view-editor-gutter-background);
+}
+[data-peek-view-editor-sticky-scroll] {
+  background-color: var(--peek-view-editor-sticky-scroll-background);
+}
+[data-peek-view-editor-sticky-scroll-gutter] {
+  background-color: var(--peek-view-editor-sticky-scroll-gutter-background);
+}
+[data-peek-view-editor-match] {
+  background-color: var(--peek-view-editor-match-highlight-background);
+}
+[data-peek-view-editor-match] {
+  border-color: var(--peek-view-editor-match-highlight-border);
+}
+

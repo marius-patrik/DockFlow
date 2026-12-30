@@ -89,6 +89,19 @@
   --peek-view-border: var(--highlight-color);
   --peek-view-editor-background: var(--editor-background);
   --peek-view-result-background: color-mix(in oklch, var(--editor-widget-background) 60%, var(--editor-background));
+  --peek-view-title-background: #252526;
+  --peek-view-title-label-foreground: #ffffff;
+  --peek-view-title-description-foreground: #ccccccb3;
+  --peek-view-result-file-foreground: #ffffff;
+  --peek-view-result-line-foreground: #bbbbbb;
+  --peek-view-result-selection-background: #3399ff33;
+  --peek-view-result-selection-foreground: #ffffff;
+  --peek-view-result-match-highlight-background: #ea5c004d;
+  --peek-view-editor-gutter-background: var(--peek-view-editor-background);
+  --peek-view-editor-sticky-scroll-background: var(--peek-view-editor-background);
+  --peek-view-editor-sticky-scroll-gutter-background: var(--peek-view-editor-background);
+  --peek-view-editor-match-highlight-background: #ff8f0099;
+  --peek-view-editor-match-highlight-border: transparent;
   --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
   --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
   /* Shell */
@@ -1048,6 +1061,14 @@
   --overlay: oklch(0 0 0 / 25%);
   --selection: oklch(0.75 0 0 / 40%);
   --scrollbar-thumb: oklch(0 0 0 / 22%);
+  /* Editor */
+  --peek-view-title-background: #f3f3f3;
+  --peek-view-title-label-foreground: #000000;
+  --peek-view-title-description-foreground: #616161;
+  --peek-view-result-file-foreground: #1e1e1e;
+  --peek-view-result-line-foreground: #646465;
+  --peek-view-result-selection-foreground: #6c6c6c;
+  --peek-view-editor-match-highlight-background: #f5d802de;
   /* Shell */
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);

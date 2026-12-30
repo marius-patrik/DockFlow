@@ -591,4 +591,82 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--peek-view-editor-gutter-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-editor-match-highlight-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-editor-match-highlight-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-editor-sticky-scroll-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-editor-sticky-scroll-gutter-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-result-file-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-result-line-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-result-match-highlight-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-result-selection-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-result-selection-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-title-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-title-description-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--peek-view-title-label-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
 };

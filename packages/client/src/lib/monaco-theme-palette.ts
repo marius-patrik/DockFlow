@@ -88,6 +88,47 @@ export function monacoThemePalette(dark: boolean) {
     '--peek-view-result-background',
     mixColors(widgetBg, bg, 0.4),
   );
+  const peekViewTitleBackground = hexVar('--peek-view-title-background', widgetBg);
+  const peekViewTitleLabelForeground = hexVar('--peek-view-title-label-foreground', widgetFg);
+  const peekViewTitleDescriptionForeground = hexVar(
+    '--peek-view-title-description-foreground',
+    mutedFg,
+  );
+  const peekViewResultFileForeground = hexVar('--peek-view-result-file-foreground', widgetFg);
+  const peekViewResultLineForeground = hexVar('--peek-view-result-line-foreground', mutedFg);
+  const peekViewResultSelectionBackground = hexVar(
+    '--peek-view-result-selection-background',
+    accent,
+  );
+  const peekViewResultSelectionForeground = hexVar(
+    '--peek-view-result-selection-foreground',
+    accentFg,
+  );
+  const peekViewResultMatchHighlightBackground = hexVar(
+    '--peek-view-result-match-highlight-background',
+    findMatchHighlight,
+  );
+  const peekViewEditorGutterBackground = hexVar(
+    '--peek-view-editor-gutter-background',
+    peekViewEditorBackground,
+  );
+  const peekViewEditorStickyScrollBackground = hexVar(
+    '--peek-view-editor-sticky-scroll-background',
+    peekViewEditorBackground,
+  );
+  const peekViewEditorStickyScrollGutterBackground = hexVar(
+    '--peek-view-editor-sticky-scroll-gutter-background',
+    peekViewEditorBackground,
+  );
+  const peekViewEditorMatchHighlightBackground = hexVar(
+    '--peek-view-editor-match-highlight-background',
+    findMatchHighlight,
+  );
+  // Upstream registry default is null (no border) outside high contrast.
+  const peekViewEditorMatchHighlightBorder = hexVar(
+    '--peek-view-editor-match-highlight-border',
+    '#00000000',
+  );
   const mergeCurrentHeaderBackground = hexVar(
     '--merge-current-header-background',
     withAlpha(success, 0.35),
@@ -166,6 +207,19 @@ export function monacoThemePalette(dark: boolean) {
     peekViewBorder,
     peekViewEditorBackground,
     peekViewResultBackground,
+    peekViewTitleBackground,
+    peekViewTitleLabelForeground,
+    peekViewTitleDescriptionForeground,
+    peekViewResultFileForeground,
+    peekViewResultLineForeground,
+    peekViewResultSelectionBackground,
+    peekViewResultSelectionForeground,
+    peekViewResultMatchHighlightBackground,
+    peekViewEditorGutterBackground,
+    peekViewEditorStickyScrollBackground,
+    peekViewEditorStickyScrollGutterBackground,
+    peekViewEditorMatchHighlightBackground,
+    peekViewEditorMatchHighlightBorder,
     mergeCurrentHeaderBackground,
     mergeIncomingHeaderBackground,
     primary,

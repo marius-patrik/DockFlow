@@ -82,8 +82,8 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(171);
-    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(164);
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(163);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(156);
   });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
@@ -269,6 +269,65 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     ).dark;
     expect(vars['--peek-view-border']).toBe('#123456');
     expect(vars['--titlebar-inactive-background']).toBe('#abcdef');
+  });
+
+  test('batch 13 peek view keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch13: Record<string, [string, string]> = {
+      'peekViewTitle.background': ['--peek-view-title-background', '#252526'],
+      'peekViewTitleLabel.foreground': ['--peek-view-title-label-foreground', '#ffffff'],
+      'peekViewTitleDescription.foreground': [
+        '--peek-view-title-description-foreground',
+        '#ccccccb3',
+      ],
+      'peekViewResult.fileForeground': ['--peek-view-result-file-foreground', '#ffffff'],
+      'peekViewResult.lineForeground': ['--peek-view-result-line-foreground', '#bbbbbb'],
+      'peekViewResult.selectionBackground': [
+        '--peek-view-result-selection-background',
+        '#3399ff33',
+      ],
+      'peekViewResult.selectionForeground': ['--peek-view-result-selection-foreground', '#ffffff'],
+      'peekViewResult.matchHighlightBackground': [
+        '--peek-view-result-match-highlight-background',
+        '#bb800966',
+      ],
+      'peekViewEditorGutter.background': ['--peek-view-editor-gutter-background', '#001f33'],
+      'peekViewEditorStickyScroll.background': [
+        '--peek-view-editor-sticky-scroll-background',
+        '#001f33',
+      ],
+      'peekViewEditorStickyScrollGutter.background': [
+        '--peek-view-editor-sticky-scroll-gutter-background',
+        '#001f33',
+      ],
+      'peekViewEditor.matchHighlightBackground': [
+        '--peek-view-editor-match-highlight-background',
+        '#bb800966',
+      ],
+      'peekViewEditor.matchHighlightBorder': [
+        '--peek-view-editor-match-highlight-border',
+        'transparent',
+      ],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch13)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: {
+        'peekViewTitle.background': '#123456',
+        'peekViewResult.selectionBackground': '#abcdef',
+      },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--peek-view-title-background']).toBe('#123456');
+    expect(vars['--peek-view-result-selection-background']).toBe('#abcdef');
   });
 
   test('batch 12 settings keys map to dedicated vars with exact Dark Modern values', () => {

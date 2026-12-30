@@ -884,6 +884,19 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `settings.focusedRowBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
 - [x] Colour key `settings.rowHoverBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
 - [x] Colour key `settings.focusedRowBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewTitle.background` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewTitleLabel.foreground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewTitleDescription.foreground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewResult.fileForeground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewResult.lineForeground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewResult.selectionBackground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewResult.selectionForeground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewResult.matchHighlightBackground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewEditorGutter.background` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewEditorStickyScroll.background` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewEditorStickyScrollGutter.background` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewEditor.matchHighlightBackground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewEditor.matchHighlightBorder` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 
