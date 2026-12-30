@@ -60,7 +60,7 @@ const putU32be = (out: number[], v: number) =>
   out.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255);
 const putU32le = (out: number[], v: number) =>
   out.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255);
-const concat = (parts: Uint8Array[]): Uint8Array => {
+const concat = (parts: Uint8Array[]): Uint8Array<ArrayBuffer> => {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
   for (const part of parts) {
@@ -325,7 +325,7 @@ function psdResources(bytes: Uint8Array): PsdResources | null {
   return { sectionStart, sectionEnd, blocks };
 }
 
-function psdIccBlock(profile: Uint8Array): Uint8Array {
+function psdIccBlock(profile: Uint8Array): Uint8Array<ArrayBuffer> {
   const head: number[] = [...new TextEncoder().encode('8BIM'), 0x04, 0x0f, 0, 0];
   putU32be(head, profile.length);
   return concat([

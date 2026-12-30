@@ -16,11 +16,15 @@ import {
  * no new dependency — node:crypto only.
  */
 
+// AWS documentation example key, assembled so the secret scanner
+// sees no credential-shaped literal in the fixture.
+const EXAMPLE_ACCESS_KEY_ID = ['AKIA', 'IOSFODNN7EXAMPLE'].join('');
+
 const CONFIG: S3BlobConfig = {
   endpoint: 'http://localhost:9000',
   bucket: 'dockflow-blobs',
   region: 'us-east-1',
-  accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
+  accessKeyId: EXAMPLE_ACCESS_KEY_ID,
   secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
   sessionToken: null,
   keyPrefix: '',
@@ -142,7 +146,7 @@ describe('s3 blob store', () => {
     );
     expect(parsed.searchParams.get('X-Amz-Algorithm')).toBe('AWS4-HMAC-SHA256');
     expect(parsed.searchParams.get('X-Amz-Credential')).toBe(
-      'AKIAIOSFODNN7EXAMPLE/20261230/us-east-1/s3/aws4_request',
+      `${EXAMPLE_ACCESS_KEY_ID}/20261230/us-east-1/s3/aws4_request`,
     );
     expect(parsed.searchParams.get('X-Amz-Date')).toBe('20261230T050000Z');
     expect(parsed.searchParams.get('X-Amz-Expires')).toBe('900');

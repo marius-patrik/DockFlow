@@ -194,6 +194,40 @@ jobs:
           bun .dev/scripts/provision-tools.ts --check libredwg
           echo "DOCKFLOW_DWG_FIXTURE=$GITHUB_WORKSPACE/.dev/tests/fixtures/dwg/libredwg-line-2013.dwg" >> "$GITHUB_ENV"
 
+      # Derivative producers, JPEG XL ICC and legacy-format
+      # cross-checks run real ffmpeg (waveform/proxy recipes,
+      # libjxl encode/decode, DPX/PCX/SGI writers). The runner
+      # image ships none and distro ffmpeg 6.1 writes DPX our
+      # reader scales differently, so provision the same modern
+      # 9.1 line dev hosts run (BtbN static GPL build, cached by
+      # branch) and prove the encoders the tests need.
+      - name: Cache ffmpeg 9.1
+        id: ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: tools/ffmpeg-ci
+          key: ${{ runner.os }}-${{ runner.arch }}-ffmpeg-n9.1-gpl-v1
+
+      - name: Provision ffmpeg 9.1 (libjxl + libx264)
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tools/ffmpeg-ci
+          curl -fsSL https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-linux64-gpl-9.1.tar.xz \
+            | tar -xJ --strip-components=2 -C tools/ffmpeg-ci \
+                ffmpeg-n9.1-latest-linux64-gpl-9.1/bin/ffmpeg \
+                ffmpeg-n9.1-latest-linux64-gpl-9.1/bin/ffprobe
+
+      - name: Verify ffmpeg and add it to PATH
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "$GITHUB_WORKSPACE/tools/ffmpeg-ci" >> "$GITHUB_PATH"
+          tools/ffmpeg-ci/ffmpeg -version | head -1
+          tools/ffmpeg-ci/ffmpeg -hide_banner -encoders | grep -E ' libjxl '
+          tools/ffmpeg-ci/ffmpeg -hide_banner -encoders | grep -E ' libx264 '
+
       - name: Verify static+tests shard (unit + acceptance + coverage)
         run: bun .dev/scripts/verify.ts --shard=static-tests
 

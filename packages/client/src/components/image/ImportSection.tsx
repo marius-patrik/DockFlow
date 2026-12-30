@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { colourPolicyMode, resolveMismatch, workingSpace } from '@/lib/image-colour';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 
@@ -121,7 +122,10 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
     for (const file of files) {
       const parsed = await client.image.parseProfile
         .query({ base64: await fileBase64(file) })
-        .catch(() => null);
+        .catch((error: unknown) => {
+          reportCaughtError('image import profile parse', error);
+          return null;
+        });
       const profileName = parsed?.profile?.name ?? null;
       if (!profileName) {
         if (policy.askOnMissing) return { profileName: null, recognised: false };

@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 
 export const musicAcquisitions = pgTable(
   'music_acquisitions',
@@ -21,7 +21,6 @@ export const musicAcquisitions = pgTable(
   },
   (table) => [
     index('music_acquisitions_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('music_acquisitions', table.workspaceId),
     index('music_acquisitions_user_status_idx').on(table.userId, table.status),
     index('music_acquisitions_active_idx')
       .on(table.userId, table.createdAt)

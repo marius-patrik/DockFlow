@@ -17,6 +17,17 @@ import path from 'node:path';
  * not mirror when the document direction flips.
  */
 const CONVERTED_SURFACES = [
+  'packages/client/src/components/AppSearchInput.tsx',
+  'packages/client/src/components/EditorBreadcrumbs.tsx',
+  'packages/lib/src/components/FormErrorSummary.tsx',
+  'packages/client/src/components/GitHubBrowser.tsx',
+  'packages/lib/src/components/NumericInput.tsx',
+  'packages/lib/src/components/PanelSidebar.tsx',
+  'plugins/layout/components/ShellEditPanel.tsx',
+  'packages/client/src/components/ThemeEditor.tsx',
+  'packages/client/src/components/WindowOverview.tsx',
+  'packages/client/src/components/WorkspaceInvites.tsx',
+  'plugins/layout/components/shell-edit-generated-forms.tsx',
   'packages/client/src/components/LanguageMenu.tsx',
   'plugins/diagram/components/diagram/Palette.tsx',
   'packages/lib/src/components/ui/alert.tsx',
@@ -389,27 +400,24 @@ const CHROME_CLUSTER_ALLOWANCE: Record<string, number> = {
  * centring paired with `-translate-x-1/2` (MruSwitcher,
  * WindowModeIndicator), prose the classifier counts (`right-click`
  * and friends in FileTree, GlobalContextMenu{,Host}, ShellLayout,
- * status-elements), and files the active strangler/db/one-function
- * stacks are moving or editing, left untouched this tranche
+ * status-elements). The formerly deferred root chrome files
  * (AppSearchInput, EditorBreadcrumbs, FormErrorSummary,
  * GitHubBrowser, NumericInput, PanelSidebar, ShellEditPanel,
  * ThemeEditor, WindowOverview, WorkspaceInvites,
- * shell-edit-generated-forms).
+ * shell-edit-generated-forms) are converted and listed in
+ * CONVERTED_SURFACES: search icon `start-2`/`ps-7`, unit suffix
+ * `end-2.5`/`pe-10`, aside inner edge `border-e`, panel-sidebar
+ * handle `end-0`/`start-0` with its drag/keyboard resize sign
+ * flipping under rtl (`panelSidebarResizeSign`).
  */
 const ROOT_CLUSTER_DIR = 'packages/client/src/components';
 const ROOT_CLUSTER_ALLOWANCE: Record<string, number> = {
-  'packages/client/src/components/AppSearchInput.tsx': 3,
-  'packages/client/src/components/EditorBreadcrumbs.tsx': 1,
   'packages/client/src/components/FileTree.tsx': 1,
-  'packages/client/src/components/GitHubBrowser.tsx': 2,
   'packages/client/src/components/GlobalContextMenu.tsx': 3,
   'packages/client/src/components/GlobalContextMenuHost.tsx': 2,
   'packages/client/src/components/MruSwitcher.tsx': 1,
   'packages/client/src/components/ShellLayout.tsx': 1,
-  'packages/client/src/components/ThemeEditor.tsx': 1,
   'packages/client/src/components/WindowModeIndicator.tsx': 1,
-  'packages/client/src/components/WindowOverview.tsx': 3,
-  'packages/client/src/components/WorkspaceInvites.tsx': 2,
   'packages/client/src/components/status-elements.tsx': 1,
 };
 const ZERO_CLUSTER_DIRS = [
@@ -587,14 +595,9 @@ const FINAL_CLUSTER_DIRS = [
 const FINAL_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/PinnedApps/part-01.tsx': 1,
   'packages/client/src/components/PinnedApps/part-02.tsx': 3,
-  'packages/lib/src/components/FormErrorSummary.tsx': 1,
-  'packages/lib/src/components/NumericInput.tsx': 2,
-  'packages/lib/src/components/PanelSidebar.tsx': 2,
   'packages/lib/src/components/ui/dialog.tsx': 1,
   'packages/lib/src/components/ui/resizable.tsx': 1,
   'packages/lib/src/components/ui/tooltip.tsx': 2,
-  'plugins/layout/components/ShellEditPanel.tsx': 3,
-  'plugins/layout/components/shell-edit-generated-forms.tsx': 3,
 };
 
 function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
@@ -856,6 +859,27 @@ describe('logical properties audit (PLAN 54)', () => {
     );
     expect(tokens('packages/lib/src/components/ui/tooltip.tsx')).toContain(
       'data-[side=inline-end]:-start-1',
+    );
+  });
+
+  test('root chrome surfaces mirror under rtl: search icon, unit suffix, aside and sidebar handles', () => {
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const tokens = (surface: string) =>
+      new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
+    const search = tokens('packages/client/src/components/AppSearchInput.tsx');
+    expect(search).toContain('start-2');
+    expect(search).toContain('ps-7');
+    const numeric = tokens('packages/lib/src/components/NumericInput.tsx');
+    expect(numeric).toContain('end-2.5');
+    expect(numeric).toContain('pe-10');
+    const github = tokens('packages/client/src/components/GitHubBrowser.tsx');
+    expect(github).toContain('border-e');
+    expect(github).toContain('ms-auto');
+    const sidebar = tokens('packages/lib/src/components/PanelSidebar.tsx');
+    expect(sidebar).toContain('end-0');
+    expect(sidebar).toContain('start-0');
+    expect(tokens('plugins/layout/components/shell-edit-generated-forms.tsx')).toContain(
+      'text-end',
     );
   });
 });

@@ -226,7 +226,7 @@ export function AllSettingsForm() {
         >
           <summary className="cursor-pointer px-2.5 py-2 text-xs font-medium">
             {section.title}
-            <span className="ml-1.5 text-muted-foreground">{section.fields.length}</span>
+            <span className="ms-1.5 text-muted-foreground">{section.fields.length}</span>
           </summary>
           <div className="grid gap-3 border-t border-border px-2.5 py-2.5">
             {section.fields.map((field) => (
@@ -286,7 +286,7 @@ function ThemeVariableField({ variable }: { variable: ThemeVariable }) {
             set(variable.unit ? `${raw}${variable.unit}` : String(raw));
           }}
         />
-        <span className="w-16 shrink-0 text-right text-caption text-muted-foreground tabular-nums">
+        <span className="w-16 shrink-0 text-end text-caption text-muted-foreground tabular-nums">
           {value}
         </span>
       </div>
@@ -348,7 +348,7 @@ export function ThemeVariablesForm({ tabOnly = false }: { tabOnly?: boolean }) {
         >
           <summary className="cursor-pointer px-2.5 py-2 text-xs font-medium">
             {group}
-            <span className="ml-1.5 text-muted-foreground">{vars.length}</span>
+            <span className="ms-1.5 text-muted-foreground">{vars.length}</span>
           </summary>
           <div className="grid gap-3 border-t border-border px-2.5 py-2.5">
             {vars.map((variable) => (

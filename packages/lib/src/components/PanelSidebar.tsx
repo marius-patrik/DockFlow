@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { type ReactNode, useCallback, useRef } from 'react';
 import { beginPointerDrag } from '../drag/begin-pointer-drag';
+import { panelSidebarResizeSign } from '../panel-sidebar/panel-sidebar-resize-sign';
 import { resolvePanelSidebarWidths } from '../panel-sidebar/resolve-panel-sidebar-widths';
 import { parseThemeVarNumber } from '../parse-theme-var-number';
 import { updateSettingsValues, useSetting } from '../settings';
@@ -39,7 +40,7 @@ export function clampPanelSidebarWidth(width: number, min: number, max: number):
 interface PanelSidebarProps {
   /** Stable persistence id, e.g. `document`, `music`, `blender-properties`. */
   id: string;
-  /** Which edge of the panel the sidebar sits on; the handle is opposite. */
+  /** Inline edge the sidebar sits on (`left` = start); the handle is opposite and mirrors under rtl. */
   side?: 'left' | 'right';
   defaultWidth?: number;
   minWidth?: number;
@@ -91,12 +92,12 @@ export function PanelSidebar({
     event.preventDefault();
     const startX = event.clientX;
     const startWidth = width;
+    const sign = panelSidebarResizeSign(
+      side,
+      event.currentTarget.closest('[dir]')?.getAttribute('dir'),
+    );
     const widthAt = (clientX: number) =>
-      clampPanelSidebarWidth(
-        startWidth + (side === 'left' ? clientX - startX : startX - clientX),
-        minWidth,
-        maxWidth,
-      );
+      clampPanelSidebarWidth(startWidth + sign * (clientX - startX), minWidth, maxWidth);
     // Per frame: DOM width only — no React re-render of the sidebar
     // subtree; persist once on release.
     beginPointerDrag(event.currentTarget, event.pointerId, {
@@ -114,7 +115,10 @@ export function PanelSidebar({
   };
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const step = event.shiftKey ? 16 : 4;
-    const direction = side === 'left' ? 1 : -1;
+    const direction = panelSidebarResizeSign(
+      side,
+      event.currentTarget.closest('[dir]')?.getAttribute('dir'),
+    );
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
       persist(clampPanelSidebarWidth(width - step * direction, minWidth, maxWidth));
@@ -149,7 +153,7 @@ export function PanelSidebar({
           'bg-(--panel-sidebar-handle-background) transition-colors',
           'hover:bg-(--panel-sidebar-handle-hover-background) focus-visible:bg-(--panel-sidebar-handle-hover-background)',
           // Inside the edge: scrollable sidebars clip anything outside.
-          side === 'left' ? 'right-0' : 'left-0',
+          side === 'left' ? 'end-0' : 'start-0',
         )}
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}

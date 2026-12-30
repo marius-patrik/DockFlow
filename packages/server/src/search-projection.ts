@@ -120,7 +120,9 @@ export async function replaceSearchChunks(
   await tx.insert(searchChunks).values(
     chunks.map((body, chunkIndex) => ({
       userId,
-      workspaceId,
+      // Omit when unknown: DEFAULT NULL + stamp trigger resolve the
+      // owner's personal workspace (workspace_id is NOT NULL, row 21).
+      ...(workspaceId ? { workspaceId } : {}),
       nodeId,
       entityType,
       entityId,

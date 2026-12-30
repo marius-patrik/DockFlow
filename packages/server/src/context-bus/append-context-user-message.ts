@@ -2,7 +2,7 @@ import { agentMessages, conversations } from '@dockflow/client/db/schema';
 import type { ContextItem } from '@dockflow/client/lib/context-bus-core';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
-import { allocateAgentSeqs, ensureAgentSeq } from '../agent/agent-seq';
+import { allocateAgentSeq, ensureAgentSeq } from '../agent/agent-seq';
 import { requireDb } from '../procedure';
 
 export async function appendContextUserMessage(
@@ -15,7 +15,7 @@ export async function appendContextUserMessage(
   const text = rendered ? `${message}\n\n${rendered}` : message;
   const row = await db.transaction(async (tx) => {
     await ensureAgentSeq(tx, conversationId);
-    const [seq] = await allocateAgentSeqs(tx, conversationId, 1);
+    const seq = await allocateAgentSeq(tx, conversationId);
     const [inserted] = await tx
       .insert(agentMessages)
       .values({
