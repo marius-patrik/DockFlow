@@ -11,10 +11,16 @@ import {
   viewBelongsToSurface,
 } from '@dockflow/lib/settings-surface';
 import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
-import { prefetchPlugins } from './lazy-editors';
+import {
+  prefetchContextMenuEditor,
+  prefetchJsonView,
+  prefetchLanguageServers,
+  prefetchPlugins,
+  prefetchProfileEditor,
+  prefetchThemeEditor,
+} from './lazy-editors';
 import type { SettingsNavItem } from './SettingsNav';
 
-import { getPreferencesHost } from './preferences-host/get-preferences-host';
 /**
  * Settings/Appearance navigation items (ratchet split from
  * use-settings-panel): schema sections for the surface plus the
@@ -75,7 +81,7 @@ export function settingsNavItems({
       label: 'Profiles & themes',
       active: tab === 'profiles',
       onSelect: () => setTab('profiles'),
-      prefetch: () => getPreferencesHost().prefetchSubEditors.profileEditor(),
+      prefetch: prefetchProfileEditor,
     },
     {
       id: 'view-theme',
@@ -83,7 +89,7 @@ export function settingsNavItems({
       label: 'Theme',
       active: tab === 'theme',
       onSelect: () => setTab('theme'),
-      prefetch: () => getPreferencesHost().prefetchSubEditors.themeEditor(),
+      prefetch: prefetchThemeEditor,
     },
     {
       id: 'view-pinned',
@@ -112,7 +118,7 @@ export function settingsNavItems({
       label: 'Context menu',
       active: tab === 'context-menu',
       onSelect: () => setTab('context-menu'),
-      prefetch: () => getPreferencesHost().prefetchSubEditors.contextMenuEditor(),
+      prefetch: prefetchContextMenuEditor,
     },
     {
       id: 'view-workspaces',
@@ -152,7 +158,7 @@ export function settingsNavItems({
       label: 'Language servers',
       active: tab === 'language-servers',
       onSelect: () => setTab('language-servers'),
-      prefetch: () => getPreferencesHost().prefetchSubEditors.languageServers(),
+      prefetch: prefetchLanguageServers,
     },
     {
       id: 'view-plugins',
@@ -182,7 +188,7 @@ export function settingsNavItems({
       label: 'JSON values',
       active: tab === 'json',
       onSelect: () => setTab('json'),
-      prefetch: () => getPreferencesHost().prefetchSubEditors.jsonView(),
+      prefetch: prefetchJsonView,
     },
   ].filter(
     (item) =>
