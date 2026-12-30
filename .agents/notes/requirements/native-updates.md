@@ -9,7 +9,7 @@ updated: 2026-12-29
 Status: implemented for the Tauri native shell, the release
 pipeline and signed host update manifests (PRD §1, §6, §10). The
 in-app host-update apply/version-switching mechanism is planned
-(auto-update defaults pending decision); the serving host
+(auto-update defaults decided 2026-12-30: stable default, auto-update on, dev opt-in, `none` wins); the serving host
 auto-updates to `dev` through its interim supervisor scaffold
 meanwhile.
 
@@ -57,8 +57,10 @@ Releases are reproducible, checksummed, and honest about signing.
   with rollback: a signed manifest per channel, signature verified
   before download, checksums before apply, atomic swap beside the
   current version, `/api/health` check, and auto-rollback on failure.
-  The same operations project to tRPC and MCP. Auto-update defaults wait for
-  the plan's D2 decision; the interim `.dev/ops/host/` scaffold
+  The same operations project to tRPC and MCP. Auto-update defaults are
+  decided (plan D2, 2026-12-30): stable is the default channel with
+  automatic checks on, dev/insider is opt-in only, and
+  `update.channel: none` wins whenever set; the interim `.dev/ops/host/` scaffold
   (supervisor plus 5-minute fast-forward-only `dev` update) serves
   the live host until then and is deleted when the feature lands.
 
@@ -71,8 +73,11 @@ switching with a clear error and is never stashed silently.
 
 ## Configuration
 
-Channel, pin, auto-update toggle and interval, and restart-to-apply
-are the planned Preferences → About/Updates controls. Signing
+`update.channel` is the shipped control: it defaults to `stable`
+(automatic launch check on), `insider` (dev) applies only when
+explicitly selected, and `none` turns checks off and wins over the
+default. Pin, interval, and restart-to-apply are the planned
+Preferences → About/Updates controls. Signing
 configuration is host/CI secrets: empty signing env stays unset, or
 Tauri codesigns with an empty identity. Deep links are under review
 with approval deferred, alongside the host-update mechanism.
