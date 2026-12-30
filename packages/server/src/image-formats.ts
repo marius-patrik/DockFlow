@@ -23,11 +23,15 @@ import {
   compositeRaw,
   exportImage,
   exportPng,
+  type HdrExportOptions,
   type ImageDocument,
   newId,
   savePsd,
 } from './image-core';
-import { decodeExternalImage, needsExternalDecoder } from './image-decoders';
+import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from './image-decoders';
+import { previewPngBase64 } from './image-depth';
+import { decodeRadianceHdr } from './image-exr-hdr';
+import { floatTiff, floatTiffPixels } from './image-hdr';
 
 /**
  * Slice 14 server side: accessibility preferences persistence (§25,
@@ -77,6 +81,8 @@ export const EXPORT_FORMATS = [
   'pam',
   'ico',
   'wbmp',
+  'exr',
+  'hdr',
 ] as const;
 export type ExportFormatId = (typeof EXPORT_FORMATS)[number];
 
@@ -97,6 +103,8 @@ const MIME: Record<string, string> = {
   pam: 'image/x-portable-arbitrarymap',
   ico: 'image/x-icon',
   wbmp: 'image/vnd.wap.wbmp',
+  exr: 'image/x-exr',
+  hdr: 'image/vnd.radiance',
 };
 
 async function compositeImage(doc: ImageDocument): Promise<RawImage> {
@@ -108,11 +116,12 @@ export async function exportDocumentFormat(
   doc: ImageDocument,
   format: ExportFormatId,
   quality = 90,
+  hdr: HdrExportOptions = {},
 ): Promise<{ name: string; mimeType: string; dataBase64: string; bytes: number }> {
   let buffer: Buffer;
   if (format === 'psd' || format === 'psb') buffer = await savePsd(doc, { psb: format === 'psb' });
-  else if (['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif'].includes(format)) {
-    buffer = await exportImage(doc, format as 'png', quality, 1);
+  else if (['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif', 'exr', 'hdr'].includes(format)) {
+    buffer = await exportImage(doc, format as 'png', quality, 1, hdr);
   } else {
     const img = await compositeImage(doc);
     const encoded =
@@ -166,6 +175,60 @@ export async function importDocumentFormat(
   const detected = detectFormat(new Uint8Array(buffer));
   const byExt = formatByExtension(name.split('.').pop() ?? '')?.id ?? null;
   const format = detected ?? byExt;
+  if (format === 'exr' || format === 'hdr') {
+    // HDR imports land as 32-bit documents with a float master; the
+    // layer PNG is the clamped preview cache, never the record.
+    const master =
+      format === 'exr'
+        ? await decodeExrToFloatTiff(buffer)
+        : (() => {
+            const image = decodeRadianceHdr(buffer);
+            return floatTiff(image.width, image.height, image.rgba);
+          })();
+    const pixels = floatTiffPixels(master);
+    if (!pixels) throw new Error(`${name}: HDR decode produced no float master.`);
+    const blank = await sharp({
+      create: {
+        width: pixels.width,
+        height: pixels.height,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .png()
+      .toBuffer();
+    return {
+      format,
+      doc: {
+        id: newId(),
+        name,
+        width: pixels.width,
+        height: pixels.height,
+        updatedAt: new Date().toISOString(),
+        bitDepth: 32,
+        layers: [
+          {
+            id: newId(),
+            name: 'Background',
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await previewPngBase64(pixels.rgba, pixels.width, pixels.height),
+            floatTiffBase64: master.toString('base64'),
+            floatMasterBitDepth: 32,
+          },
+          {
+            id: newId(),
+            name: 'Layer 1',
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: blank.toString('base64'),
+          },
+        ],
+      },
+    };
+  }
   let img: RawImage | null = null;
   const bytes = new Uint8Array(buffer);
   if (format === 'bmp') img = decodeBmp(bytes);

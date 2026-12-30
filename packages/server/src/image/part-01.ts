@@ -505,9 +505,13 @@ export const imageProceduresPart01 = {
     .input(
       z.object({
         id: z.string(),
-        format: z.enum(['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif']),
+        format: z.enum(['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif', 'exr', 'hdr']),
         quality: z.number().int().min(1).max(100).optional(),
         scale: z.number().min(0.05).max(8).optional(),
+        exrPixelType: z.enum(['half', 'float']).optional(),
+        exrCompression: z.enum(['none', 'rle', 'zips', 'zip']).optional(),
+        exrAlpha: z.boolean().optional(),
+        hdrRle: z.boolean().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -515,9 +519,14 @@ export const imageProceduresPart01 = {
       const ext = input.format === 'jpeg' ? 'jpg' : input.format;
       return {
         name: `${doc.name.replace(/\.[^.]+$/, '')}.${ext}`,
-        dataBase64: (await exportImage(doc, input.format, input.quality, input.scale)).toString(
-          'base64',
-        ),
+        dataBase64: (
+          await exportImage(doc, input.format, input.quality, input.scale, {
+            exrPixelType: input.exrPixelType,
+            exrCompression: input.exrCompression,
+            exrAlpha: input.exrAlpha,
+            hdrRle: input.hdrRle,
+          })
+        ).toString('base64'),
       };
     }),
 

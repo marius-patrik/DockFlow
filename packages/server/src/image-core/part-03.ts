@@ -1,5 +1,6 @@
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import sharp from 'sharp';
+import { decodeExrToFloatTiff } from '../image-decoders';
 import {
   depth16MasterTiff,
   encodedToolPixels,
@@ -13,8 +14,9 @@ import {
   previewRgba,
   resampleFloatRgba,
 } from '../image-depth';
+import { decodeRadianceHdr } from '../image-exr-hdr';
 import { applyFilterRaw } from '../image-filters';
-import { floatTiff, floatTiffInfo, srgbToLinear } from '../image-hdr';
+import { floatTiff, floatTiffInfo, floatTiffPixels, srgbToLinear } from '../image-hdr';
 import type {
   AdjustmentParams,
   AdjustmentType,
@@ -824,6 +826,50 @@ export function rasterizeLayer(layer: ImageLayer): ImageLayer {
 }
 
 export async function importImage(name: string, buffer: Buffer): Promise<ImageDocument> {
+  // OpenEXR and Radiance HDR open as 32-bit documents: the float
+  // master carries values outside 0..1, the PNG is its preview cache.
+  const isExr = buffer.length >= 4 && buffer.readUInt32LE(0) === 20000630;
+  const isRadiance =
+    buffer.subarray(0, 10).toString('ascii') === '#?RADIANCE' ||
+    buffer.subarray(0, 6).toString('ascii') === '#?RGBE';
+  if (isExr || isRadiance) {
+    const master = isExr
+      ? await decodeExrToFloatTiff(buffer)
+      : (() => {
+          const image = decodeRadianceHdr(buffer);
+          return floatTiff(image.width, image.height, image.rgba);
+        })();
+    const pixels = floatTiffPixels(master);
+    if (!pixels) throw new Error(`${name}: HDR decode produced no float master.`);
+    return {
+      id: newId(),
+      name,
+      width: pixels.width,
+      height: pixels.height,
+      updatedAt: new Date().toISOString(),
+      bitDepth: 32,
+      layers: [
+        {
+          id: newId(),
+          name: 'Background',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await previewPngBase64(pixels.rgba, pixels.width, pixels.height),
+          floatTiffBase64: master.toString('base64'),
+          floatMasterBitDepth: 32,
+        },
+        {
+          id: newId(),
+          name: 'Layer 1',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await blankPng(pixels.width, pixels.height),
+        },
+      ],
+    };
+  }
   const meta = await sharp(buffer).metadata();
   const width = meta.width ?? 1,
     height = meta.height ?? 1;

@@ -7,6 +7,7 @@ import {
   masterPixels,
   resampleFloatRgba,
 } from '../image-depth';
+import { type ExrCompression, encodeExrRgba, encodeRadianceHdr } from '../image-exr-hdr';
 import { floatTiff } from '../image-hdr';
 import type { ImageDocument, ImageLayer } from './part-01';
 import { newId } from './part-01';
@@ -404,13 +405,52 @@ async function exportFloatTiff(doc: ImageDocument): Promise<Buffer> {
   return floatTiff(doc.width, doc.height, rgba);
 }
 
-export type ExportFormat = 'png' | 'jpeg' | 'webp' | 'tiff' | 'gif' | 'avif';
+export type ExportFormat = 'png' | 'jpeg' | 'webp' | 'tiff' | 'gif' | 'avif' | 'exr' | 'hdr';
+
+/** HDR export choices; every value is user-configurable at export. */
+export interface HdrExportOptions {
+  /** EXR channel depth; defaults to float for 32-bit docs, else half. */
+  exrPixelType?: 'half' | 'float' | undefined;
+  exrCompression?: ExrCompression | undefined;
+  /** Write the EXR alpha channel (associated alpha); default true. */
+  exrAlpha?: boolean | undefined;
+  /** Radiance RLE scanlines where the width allows; default true. */
+  hdrRle?: boolean | undefined;
+}
+
 export async function exportImage(
   doc: ImageDocument,
   format: ExportFormat,
   quality = 90,
   scale = 1,
+  hdr: HdrExportOptions = {},
 ): Promise<Buffer> {
+  if (format === 'exr' || format === 'hdr') {
+    // HDR formats export the float composite at any document depth:
+    // masters keep values outside 0..1, 8-bit layers linearise.
+    const width = Math.max(1, Math.round(doc.width * scale));
+    const height = Math.max(1, Math.round(doc.height * scale));
+    const composite = await compositeFloatLayers(doc.layers, doc.width, doc.height);
+    const rgba =
+      scale === 1
+        ? composite
+        : resampleFloatRgba(
+            { width: doc.width, height: doc.height, rgba: composite },
+            width,
+            height,
+            (x, y) => [
+              ((x + 0.5) / width) * doc.width - 0.5,
+              ((y + 0.5) / height) * doc.height - 0.5,
+            ],
+          );
+    return format === 'exr'
+      ? encodeExrRgba(width, height, rgba, {
+          pixelType: hdr.exrPixelType ?? (doc.bitDepth === 32 ? 'float' : 'half'),
+          compression: hdr.exrCompression ?? 'zip',
+          includeAlpha: hdr.exrAlpha ?? true,
+        })
+      : encodeRadianceHdr(width, height, rgba, { rle: hdr.hdrRle ?? true });
+  }
   if (format === 'tiff' && doc.bitDepth === 32 && scale === 1) return exportFloatTiff(doc);
   let pipeline = sharp(await exportPng(doc));
   if (scale !== 1)

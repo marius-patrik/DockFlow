@@ -35,8 +35,9 @@ import {
   newId,
   openPsd,
 } from './image-core';
-import { decodeExternalImage, needsExternalDecoder } from './image-decoders';
+import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from './image-decoders';
 import { depth16MasterTiff, type MasterBitDepth, previewPngBase64 } from './image-depth';
+import { decodeRadianceHdr } from './image-exr-hdr';
 import { floatTiff, floatTiffInfo, floatTiffPixels, renderFloatPlaced } from './image-hdr';
 
 const run = promisify(execFile);
@@ -134,6 +135,21 @@ export async function decodeImportSource(
     const doc = await openPsd(name, buffer);
     png = await exportPng(doc);
     note = `${format.toUpperCase()} decoded server-side via ag-psd (${doc.layers.length} layers).`;
+  } else if (format === 'exr' || format === 'hdr') {
+    // Built-in EXR/Radiance codecs land HDR as a linear float master;
+    // EXR shapes the codec names unsupported fall back to ffmpeg.
+    floatMaster =
+      format === 'exr'
+        ? await decodeExrToFloatTiff(buffer)
+        : (() => {
+            const image = decodeRadianceHdr(buffer);
+            return floatTiff(image.width, image.height, image.rgba);
+          })();
+    masterBitDepth = 32;
+    const pixels = floatTiffPixels(floatMaster);
+    if (!pixels) throw new Error(`${name}: HDR decode produced no float master.`);
+    png = Buffer.from(await previewPngBase64(pixels.rgba, pixels.width, pixels.height), 'base64');
+    note = `${format === 'exr' ? 'OpenEXR' : 'Radiance HDR'} decoded server-side; HDR preserved as a linear float layer master.`;
   } else if (needsExternalDecoder(format)) {
     const decoded = await decodeExternalImage(format, buffer);
     png = await sharp(decoded).ensureAlpha().png().toBuffer();

@@ -12,7 +12,7 @@ live through slice 24 of its plan; the checklist in
 boxes (2 exposure/HDR boxes verified 2026-12-30, PLAN 27) that flip
 only as every clause verifies, so slice
 landing and box counts stay distinct. Open gaps include ICC
-embedding, HEIC/JXL/EXR/HDR/PSB/EPS export depth, Adobe-binary preset
+embedding, HEIC/JXL/PSB/EPS export depth, Adobe-binary preset
 formats, live co-editing (presence + lock today), and hosted/ONNX AI
 model quality behind the existing API.
 
@@ -44,6 +44,18 @@ processing on the server.
   resample in float, and TIFF export composites the masters), and
   each format's remaining losses are named in the decoder fidelity
   contract.
+- OpenEXR and Radiance HDR are built-in server codecs
+  (`image-exr.ts`, `image-radiance-hdr.ts`): EXR scanline read/write
+  with half/float/uint arbitrary channels (sampling included),
+  none/RLE/ZIPS/ZIP compression, associated alpha unpremultiplied
+  into the straight-alpha master, and chromaticities converted to
+  linear sRGB; tiled/deep/PIZ/B44/DWA EXR reads fall back to ffmpeg.
+  Radiance RGBE read/write (RLE and flat, all orientations,
+  PRIMARIES/EXPOSURE honoured, XYZE read) premultiplies alpha over
+  black on export, as the format carries no alpha. Both open,
+  import and place as 32-bit float-master documents and export from
+  the float composite at any document depth, with EXR channel
+  depth/compression/alpha and Radiance RLE configurable at export.
 - 16-bit and 32-bit documents share one linear float layer master
   (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
   and place) land at full uint16 precision with document bitDepth 16,

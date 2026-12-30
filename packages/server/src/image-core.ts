@@ -35,6 +35,7 @@ export {
   transformLayer,
 } from './image-core/part-03';
 
+export type { HdrExportOptions } from './image-core/part-04';
 export {
   addLayerMask,
   adjustLayer,
