@@ -249,7 +249,6 @@ describe('workspace backup (§12)', () => {
       './db/batched-insert:batchedInsert',
       './db/keychain-schema:keychainItems',
       './db/keychain-schema:keychainVaults',
-      './db/schema-version:CURRENT_PAYLOAD_SCHEMA_VERSION',
       './db/schema:DEFAULT_LAYOUT_NAME',
       './db/schema:agentMessages',
       './db/schema:blenderScenes',
@@ -260,7 +259,6 @@ describe('workspace backup (§12)', () => {
       './db/schema:layouts',
       './db/schema:presentations',
       './db/schema:sheetWorkbooks',
-      './db/schema:userSettings',
       './db/staged-bulk-insert:stagedBulkInsert',
       './procedure:protectedProcedure',
       './procedure:t',
@@ -272,7 +270,6 @@ describe('workspace backup (§12)', () => {
       'drizzle-orm:asc',
       'drizzle-orm:eq',
       'drizzle-orm:inArray',
-      'drizzle-orm:sql',
       'zod:z',
     ]);
     expect(
