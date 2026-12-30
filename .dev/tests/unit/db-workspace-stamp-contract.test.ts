@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { getTableName } from 'drizzle-orm';
+import { getTableColumns, getTableName } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import * as schema from '../../../packages/client/src/db/schema';
 import { runWorkspaceBackfill } from '../../../packages/server/src/db/workspace-backfill-job';
@@ -35,7 +35,7 @@ const migration = readFileSync(
   'utf8',
 );
 const expandMigration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0027_tenant_fk_children_workspace.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0029_tenant_fk_children_workspace.sql'),
   'utf8',
 );
 
@@ -213,7 +213,7 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     }
   });
 
-  test('migration 0027 adds the columns, then stamps and backfills verbatim', () => {
+  test('migration 0029 adds the columns, then stamps and backfills verbatim', () => {
     expect(expandMigration).toContain('-- expand:');
     expect(expandMigration).toContain(WORKSPACE_STAMP_SQL.trim());
     expect(expandMigration).toContain(WORKSPACE_BACKFILL_SQL.trim());
@@ -319,5 +319,46 @@ describe('workspace backfill job (row 21)', () => {
     expect(writes).toEqual([]);
     expect(report.ready).toBe(false);
     expect(report.tables.find(({ table }) => table === 'nodes')?.nullsAfter).toBe(2);
+  });
+});
+
+describe('workspace_id registry classification (row 49)', () => {
+  test('every schema table with workspace_id is classified exactly once', () => {
+    // Registry tables (contract + audit/outbox) get backfill + stamp;
+    // the rest already carry a literal NOT NULL workspace_id (doc/file
+    // history, membership, invites), so no backfill can ever be owed.
+    // A new workspace_id table must join one side in the same change —
+    // otherwise it silently produces nulls the NOT NULL flip would
+    // later choke on.
+    const alreadyNotNull = [
+      'doc_updates',
+      'doc_versions',
+      'file_versions',
+      'media_derivatives',
+      'workspace_invites',
+      'workspace_members',
+    ];
+    const classified = new Map<string, boolean>();
+    for (const { table } of WORKSPACE_BACKFILL_TABLES) classified.set(table, false);
+    // Parent-derived children (row 9 expand) backfill from their parent.
+    for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) classified.set(table, false);
+    for (const table of alreadyNotNull) classified.set(table, true);
+
+    const seen = new Map<string, boolean>();
+    for (const value of Object.values(schema)) {
+      try {
+        const columns = getTableColumns(value as never);
+        const workspaceId = Object.values(columns).find(
+          (column) => (column as { name: string }).name === 'workspace_id',
+        ) as { notNull: boolean } | undefined;
+        if (workspaceId) seen.set(getTableName(value as never), workspaceId.notNull);
+      } catch {
+        // Non-table exports (validators, constants) are not tables.
+      }
+    }
+    expect([...seen.keys()].sort()).toEqual([...classified.keys()].sort());
+    for (const [table, notNull] of classified) {
+      expect(seen.get(table)).toBe(notNull);
+    }
   });
 });

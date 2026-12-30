@@ -7,6 +7,16 @@
  * this wrapper refuses before drizzle-kit ever sees the target.
  */
 
+/**
+ * Extensions the schema's indexes depend on, created before
+ * drizzle-kit push: the search projection's `gin_trgm_ops` GIN index
+ * (packages/client/src/db/search-schema.ts) fails on a fresh database
+ * with "operator class gin_trgm_ops does not exist" unless pg_trgm
+ * exists first. Production gets the same DDL from migration 0025,
+ * which creates the extension before the index.
+ */
+export const DB_PUSH_PRE_PUSH_EXTENSION_SQL = 'CREATE EXTENSION IF NOT EXISTS pg_trgm';
+
 /** Refusal reason for a production env, or null when push may run. */
 export function dbPushRefusal(env: Record<string, string | undefined>): string | null {
   const marker =
@@ -45,6 +55,9 @@ if (import.meta.main) {
       // checked-in migration.
       const { RLS_HELPERS_SQL } = await import('../../packages/server/src/db/rls-helpers');
       await pool.query(RLS_HELPERS_SQL);
+      // pg_trgm before the push creates the gin_trgm_ops index on a
+      // fresh database (DB_PUSH_PRE_PUSH_EXTENSION_SQL above).
+      await pool.query(DB_PUSH_PRE_PUSH_EXTENSION_SQL);
       // Workspace_id contract convergence runs BEFORE the push too
       // (row 21): the schema carries validated
       // `workspace_id is not null` CHECKs, and drizzle-kit adding one

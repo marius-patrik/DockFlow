@@ -623,6 +623,18 @@ sections:
             value: hidden
           - label: Floating dock
             value: dock-floating
+      - key: general.declarativeShellRenderer
+        label: Declarative shell renderer
+        description: "How the shell composition renders: Auto renders the profile layout tree while it matches your placement settings (placement changes re-derive the tree), Tree always renders the stored layout tree (layout-editor edits switch to this), Legacy renders the pre-tree shell arrangement. Applies immediately."
+        type: select
+        default: auto
+        options:
+          - label: Auto (tree, placement settings live)
+            value: auto
+          - label: Tree (stored layout wins)
+            value: tree
+          - label: Legacy (pre-tree shell)
+            value: legacy
       - key: general.activityBarSide
         label: Activity bar side
         description: Which edge the activity bar sits on, independent of the main sidebar position.

@@ -37,6 +37,7 @@ import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store'
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
+import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -422,6 +423,85 @@ try {
     freshAccepted = false;
   }
   check('fresh and omitted write bases are accepted', freshAccepted);
+
+  // --- Folder tree (database.md §1): recursive CTE + cycle guard -----
+  const treeRootId = crypto.randomUUID();
+  const treeChildId = crypto.randomUUID();
+  const treeLeafId = crypto.randomUUID();
+  const foreignNodeId = crypto.randomUUID();
+  await db.insert(nodes).values([
+    {
+      id: treeRootId,
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'folder',
+      name: `TreeRoot-${suffix}`,
+    },
+    {
+      id: treeChildId,
+      ownerId: userId,
+      workspaceId: workspace.id,
+      parentId: treeRootId,
+      kind: 'folder',
+      name: `TreeChild-${suffix}`,
+    },
+    {
+      id: treeLeafId,
+      ownerId: userId,
+      workspaceId: workspace.id,
+      parentId: treeChildId,
+      kind: 'document',
+      name: `TreeLeaf-${suffix}`,
+    },
+    {
+      id: foreignNodeId,
+      ownerId: otherId,
+      kind: 'folder',
+      name: `TreeForeign-${suffix}`,
+    },
+  ]);
+  const subtree = await listNodeSubtree(db, { ownerId: userId, rootId: treeRootId });
+  check(
+    'subtree CTE returns root, child, leaf at depths 0/1/2',
+    subtree.map((row) => `${row.id}:${row.depth}`).join(',') ===
+      `${treeRootId}:0,${treeChildId}:1,${treeLeafId}:2`,
+    subtree.map((row) => `${row.name}@${row.depth}`).join(','),
+  );
+  const ancestors = await listNodeAncestors(db, { ownerId: userId, nodeId: treeLeafId });
+  check(
+    'ancestor CTE walks leaf up to the root',
+    ancestors.map((row) => row.id).join(',') === `${treeLeafId},${treeChildId},${treeRootId}`,
+  );
+  const cycleMove = await moveNode(db, {
+    ownerId: userId,
+    nodeId: treeRootId,
+    newParentId: treeLeafId,
+  });
+  const [rootAfterCycle] = await db
+    .select({ parentId: nodes.parentId })
+    .from(nodes)
+    .where(eq(nodes.id, treeRootId));
+  check(
+    'moving a folder under its own descendant is refused as a cycle',
+    cycleMove.moved === false && cycleMove.reason === 'cycle' && rootAfterCycle?.parentId === null,
+  );
+  const foreignMove = await moveNode(db, {
+    ownerId: userId,
+    nodeId: treeLeafId,
+    newParentId: foreignNodeId,
+  });
+  check(
+    'moving under a foreign node reads as parent-not-found',
+    foreignMove.moved === false && foreignMove.reason === 'parent-not-found',
+  );
+  const leafMove = await moveNode(db, { ownerId: userId, nodeId: treeLeafId, newParentId: null });
+  const subtreeAfterMove = await listNodeSubtree(db, { ownerId: userId, rootId: treeRootId });
+  check(
+    'moving the leaf to the root reparents it and bumps its version',
+    leafMove.moved === true &&
+      leafMove.version === 2 &&
+      subtreeAfterMove.map((row) => row.id).join(',') === `${treeRootId},${treeChildId}`,
+  );
 } finally {
   await db
     .delete(idempotencyKeys)

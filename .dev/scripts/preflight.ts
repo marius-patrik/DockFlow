@@ -1,7 +1,8 @@
 /**
  * Local gate before push (2026-12-28 efficiency): catch the
  * failures CI would reject — format, lint, import order, conflict
- * markers, invalid JSON/YAML — on changed files only, in seconds,
+ * markers, invalid JSON/YAML, test weakening (added skip/retry/
+ * tautology in test/smoke files) — on changed files only, in seconds,
  * instead of a full CI run (median 5.7m measured) plus a bot
  * format/rebase cycle that invalidates every other open PR.
  *
@@ -21,13 +22,20 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { findTestWeakening } from './ci-classify';
 
 const root = path.resolve(import.meta.dir, '../..');
 const argv = process.argv.slice(2);
 const baseIdx = argv.indexOf('--base');
-const base = baseIdx >= 0 && argv[baseIdx + 1] ? argv[baseIdx + 1] : 'origin/dev';
+const base: string = (baseIdx >= 0 ? argv[baseIdx + 1] : undefined) ?? 'origin/dev';
 const fix = argv.includes('--fix');
 const stagedOnly = argv.includes('--staged');
+const pushGate = argv.includes('--push');
+
+/** Slices claim outside PLAN; only the integrator batch updates it. */
+export function planEditAllowed(changed: string[], integrator: boolean): boolean {
+  return integrator || !changed.some((f) => f === '.agents/PLAN.md' || f === 'PLAN.md');
+}
 
 /** Files Biome can check (pure, unit-tested). */
 export function checkableFiles(files: string[]): string[] {
@@ -114,6 +122,37 @@ async function main() {
       } catch {
         failures.push(`invalid JSON in ${file}`);
       }
+    }
+  }
+  // Test-weakening gate: added skip/retry/tautology in test or smoke
+  // files fails before push. A skip registered in the same change in
+  // flaky-quarantine.yaml is the legal path (verify's flaky gate
+  // validates the entry); everything else is weakening.
+  const testPaths = ['.dev/tests', ':(glob).dev/scripts/*-smoke.ts'];
+  const testDiffs = stagedOnly
+    ? [await run(['git', 'diff', '--cached', '--', ...testPaths])]
+    : [
+        await run(['git', 'diff', `${base}...HEAD`, '--', ...testPaths]),
+        await run(['git', 'diff', 'HEAD', '--', ...testPaths]),
+      ];
+  const weakening = findTestWeakening(testDiffs.map((d) => d.out).join('\n'), {
+    allowSkip: changed.includes('flaky-quarantine.yaml'),
+  });
+  for (const finding of weakening) failures.push(`test weakening: ${finding}`);
+  if (!planEditAllowed(changed, process.env.DOCKFLOW_INTEGRATOR === '1'))
+    failures.push(
+      'PLAN edit in slice: claim via bun run efficiency claim; integrator updates PLAN once per batch (DOCKFLOW_INTEGRATOR=1 for integrator)',
+    );
+  if (pushGate && !stagedOnly) {
+    const forecast = await run(['git', 'merge-tree', '--write-tree', base, 'HEAD']);
+    if (forecast.code !== 0)
+      failures.push(
+        `conflict forecast vs ${base}: rebase/fix before push\n${forecast.out.slice(-1500)}`,
+      );
+    const targeted = changed.filter((f) => /^\.dev\/tests\/unit\/.+\.test\.ts$/.test(f));
+    if (targeted.length > 0) {
+      const tests = await run(['bun', 'test', ...targeted.map((f) => `./${f}`)]);
+      if (tests.code !== 0) failures.push(`targeted tests:\n${tests.out.slice(-3000)}`);
     }
   }
   const checkable = checkableFiles(changed);

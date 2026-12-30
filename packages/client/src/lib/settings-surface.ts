@@ -14,7 +14,9 @@ export const APPEARANCE_VIEW_IDS = ['profiles', 'theme', 'pinned', 'window-rules
 export const PREFERENCES_VIEW_IDS = [
   'keybindings',
   'context-menu',
+  'workspaces',
   'host-access',
+  'account',
   'remote-servers',
   'language-servers',
   'history',

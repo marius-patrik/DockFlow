@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
@@ -12,7 +13,11 @@ import {
   welcomeExtrasVisible,
 } from '@/lib/workbench-options/resolve-settings-batch4';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../../settings.json';
+import schemaYaml from '../../../settings.yaml';
+
+const schema = parseYaml<{
+  sections: { fields: { key: string; default: unknown }[] }[];
+}>(schemaYaml);
 
 const KEYS = [
   'files.watcherExclude',
@@ -67,7 +72,7 @@ describe('settings batch 4 resolvers', () => {
   });
   test('schema/defaults/theme-managed contract', () => {
     const fields = new Map<string, { default: unknown }>();
-    for (const section of schemaJson.sections)
+    for (const section of schema.sections)
       for (const field of section.fields) fields.set(field.key, field);
     for (const key of KEYS) {
       expect(fields.has(key)).toBe(true);

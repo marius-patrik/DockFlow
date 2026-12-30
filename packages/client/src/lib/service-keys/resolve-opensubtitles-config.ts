@@ -14,5 +14,8 @@ export function resolveOpenSubtitlesConfig(config: unknown): OpenSubtitlesConfig
   if (username && /\s/.test(username)) {
     throw new Error('OpenSubtitles usernames contain no spaces — check the paste.');
   }
-  return { username: username.slice(0, 200) };
+  if (username.length > 200) {
+    throw new Error('That OpenSubtitles username looks wrong — paste it again.');
+  }
+  return { username };
 }

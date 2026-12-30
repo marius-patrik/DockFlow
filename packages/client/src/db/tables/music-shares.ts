@@ -1,5 +1,7 @@
+import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -38,6 +40,11 @@ export const musicShares = pgTable(
   },
   (table) => [
     index('music_shares_user_created_idx').on(table.userId, table.createdAt),
+    index('music_shares_live_idx')
+      .on(table.userId, table.createdAt)
+      .where(sql`${table.revoked} = false`),
+    check('music_shares_kind', sql`${table.kind} in ('track', 'album', 'playlist')`),
+    check('music_shares_visibility', sql`${table.visibility} in ('link', 'public')`),
     schemaVersionCheck('music_shares', table.schemaVersion),
     jsonbSizeCheck('music_shares', table.tracks, 'list'),
   ],

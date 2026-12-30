@@ -9,6 +9,7 @@ import {
   normalizeDocument,
   type VectorDocument,
 } from '@dockflow/client/lib/illustrator/model';
+import { recordTransform, transformAgain } from '@dockflow/client/lib/illustrator/transform-again';
 import {
   applyDialogTransform,
   applyTransformEach,
@@ -249,5 +250,29 @@ export const illustratorTransformProcedures = {
         if (effect?.kind === 'puppet-warp') order = puppetPinOrder(effect.pins);
       }
       return { document: next, handles, order };
+    }),
+  transformAgain: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: z.array(id).max(500),
+        spec: dialogSpec,
+        copy: z.boolean().optional(),
+        scaleStrokes: z.boolean().optional(),
+        transformFills: z.boolean().optional(),
+        pivot: vec.optional(),
+        referencePoint: z.number().int().min(0).max(8).optional(),
+        times: z.number().int().min(1).max(100).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const last = recordTransform(input.spec as DialogTransform, {
+        copy: input.copy,
+        scaleStrokes: input.scaleStrokes,
+        transformFills: input.transformFills,
+        pivot: input.pivot,
+        referencePoint: input.referencePoint as ReferencePoint | undefined,
+      });
+      return transformAgain(doc(input), input.nodeIds, last, input.times ?? 1);
     }),
 };

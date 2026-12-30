@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { compareOneFunctionBaseline } from '../../scripts/one-function/compare-one-function-baseline';
 import { countExportedFunctions } from '../../scripts/one-function/count-exported-functions';
+import { isScannedSourceFile } from '../../scripts/one-function/is-scanned-source-file';
 
 describe('countExportedFunctions', () => {
   test('counts declarations, async, default and arrow bindings', () => {
@@ -32,22 +32,16 @@ describe('countExportedFunctions', () => {
   });
 });
 
-describe('compareOneFunctionBaseline', () => {
-  const baseline = { multiFunctionFiles: 979, partFiles: 384 };
-
-  test('at or below baseline passes', () => {
-    expect(compareOneFunctionBaseline(baseline, baseline)).toEqual([]);
-    expect(
-      compareOneFunctionBaseline({ multiFunctionFiles: 900, partFiles: 300 }, baseline),
-    ).toEqual([]);
+describe('isScannedSourceFile', () => {
+  test('packages and apps sources are in scope', () => {
+    expect(isScannedSourceFile('packages/client/src/lib/foo.ts')).toBe(true);
+    expect(isScannedSourceFile('apps/cli/src/main.tsx')).toBe(true);
   });
 
-  test('growth in either count fails by name', () => {
-    expect(
-      compareOneFunctionBaseline({ multiFunctionFiles: 980, partFiles: 384 }, baseline),
-    ).toEqual(['multi-function files grew: 980 > baseline 979']);
-    expect(
-      compareOneFunctionBaseline({ multiFunctionFiles: 979, partFiles: 385 }, baseline),
-    ).toEqual(['part-NN files grew: 385 > baseline 384']);
+  test('dependency, vendor and declaration files are out of scope', () => {
+    expect(isScannedSourceFile('packages/client/node_modules/@myriaddreamin/typst.ts')).toBe(false);
+    expect(isScannedSourceFile('packages/client/src/lib/hairline/button.tsx')).toBe(false);
+    expect(isScannedSourceFile('packages/client/src/lib/react-bits/card.tsx')).toBe(false);
+    expect(isScannedSourceFile('packages/client/src/types.d.ts')).toBe(false);
   });
 });

@@ -64,7 +64,7 @@ console.log(
   const skip = args.includes('--skip-preflight') || process.env.DOCKFLOW_SKIP_PREFLIGHT === '1';
   if (skip) console.log('github-push: WARNING preflight skipped explicitly');
   if (shouldPreflight({ branches, current, skip })) {
-    const pf = await run(['bun', 'run', '.dev/scripts/preflight.ts']);
+    const pf = await run(['bun', 'run', '.dev/scripts/preflight.ts', '--push']);
     if (pf.code !== 0) {
       console.error('github-push: preflight FAILED — fix locally, commit, push again');
       process.exit(1);

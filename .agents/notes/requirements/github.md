@@ -100,7 +100,7 @@ only with end-to-end verification.
 - [x] Sponsors: sponsoring list, sponsor button state — slice 10 (sponsoring with tier/privacy, sponsors list, own listing live/not-set-up)
 - [x] SSH keys, GPG keys management — slice 10 (auth + signing SSH keys add/delete with key-shape validation; GPG add/delete, capabilities, verified emails)
 - [ ] Personal access tokens (list/create/revoke where API allows) — no user-token API exists; annotated in account UI slice 10
-- [ ] Sessions / security log — no user-token API exists; annotated in account UI slice 10
+- [ ] Sessions / security log — no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware); listing/revoke remain web-only
 - [x] Email addresses management — slice 10 (list/add/delete, primary + verified badges, primary-email privacy toggle)
 - [x] Blocked users — slice 10 (list, block by username, unblock)
 - [x] Rate-limit status display (remaining, reset) — slice 4
@@ -117,12 +117,12 @@ only with end-to-end verification.
 - [x] Import repository — slice 23 (Source Imports API retired: server mirror-clones the public HTTPS source with SSRF/DNS guard, mirror-pushes all refs into a new repo, source credentials via askpass env, default branch restored; host-access gated)
 - [x] Fork repository (into account/org, branch selection) — slice 4
 - [x] Star/unstar from list and detail — slice 4
-- [ ] Pin/unpin repositories — slice 23 shows pinned/pinnable/remaining on the profile; GitHub GraphQL has no pin mutation, so changing pins is web-only (annotated in UI)
+- [ ] Pin/unpin repositories — slice 23 shows pinned/pinnable/remaining on the profile; PLAN row 89: `githubPinnedItemsPlan` validates the desired set against live GraphQL state (viewer-can-change, max six, pinned-or-pinnable ids, public only) and returns the exact pin/unpin diff plus prepared profile handoff — GitHub GraphQL has no pin mutation, so changing pins stays web-only and no fake mutation is claimed (annotated in UI)
 - [x] Transfer repository — slice 7 (Settings → Danger zone)
 - [x] Archive/unarchive, delete repository (typed confirmation) — slice 7
 - [x] Rename, change visibility, default branch setting — slice 7
 - [x] Topics edit — slice 4
-- [ ] Social preview image — slice 23 shows + downloads the current OpenGraph preview in the repo-home sidebar; GitHub has no upload API for a custom image (annotated in UI)
+- [x] Social preview image — slice 23 shows + downloads the current OpenGraph preview in the repo-home sidebar; PLAN row 91: GraphQL `openGraphImageUrl`/`usesCustomOpenGraphImage` canonical custom-vs-generated state, magic-byte format sniff + documented-limit validation (PNG/JPG/GIF under 1 MB, ≥640x320, 1280x640 recommended) and prepared web-settings upload handoff — GitHub has no REST/GraphQL upload API, so no fake upload is claimed (annotated in UI)
 - [x] Explore/trending, marketplace, topics browse — slice 23 (Explore route + nav/toolbar: trending approximation stated plainly — created-in-window ranked by stars, no trending API — featured topics, topics search/browse into repository search, Marketplace Actions/apps categories via topic search, no Marketplace API; /explore, /trending, /topics, /marketplace URLs route in-app)
 
 ## 3. Repository home / code browsing
@@ -180,7 +180,7 @@ only with end-to-end verification.
 - [x] Reactions on issue/comments — slice 6
 - [x] Timeline events (labelled, referenced, cross-referenced, renamed…) — slice 6
 - [x] Linked PRs / development branch creation — slice 16 (Development section: linked PRs from timeline cross-references/connected events with state, linked branches, create linked branch from the default branch with `issue-<n>-<slug>` prefill)
-- [ ] Convert issue to discussion — slice 16 recreate flow (category picker, attribution + original-thread link, cross-link comment, close as not planned); GitHub exposes no convert API, so native conversion (author/comments preserved) remains
+- [ ] Convert issue to discussion — slice 16 recreate flow (category picker, attribution + original-thread link, cross-link comment, close as not planned); PLAN row 91: fail-closed preflight refuses pull requests, locked issues, disabled Discussions and foreign category ids before creating anything, and the result states preserved vs not-preserved (author/comments/reactions); GitHub exposes no convert API, so native conversion remains
 - [x] Saved replies — slice 16 (insert/save-draft/delete in the comment composer; stored locally per browser, GitHub has no saved-replies API)
 
 ## 6. Pull requests

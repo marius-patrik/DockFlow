@@ -42,3 +42,4 @@
 - [ADR-0035: CI Verify environment parity and icon resolution](0035-ci-verify-environment-and-icon-resolution.md) — Accepted 2026-12-28 — amended 2026-12-29
 - [ADR-0036: CI desktop runner pool and stack-child queue guard](0036-ci-desktop-pool-stack-child-queue.md) — Accepted 2026-12-28 — amended 2026-12-29
 - [ADR-0037: Merge queue = DIY batch train, policy-encoded triggers](0037-merge-queue-diy-batch-train.md) — Accepted 2026-12-28 — amended 2026-12-29
+- [ADR-0038: Stryker mutation testing on critical modules](0038-stryker-mutation-testing.md) — Proposed 2026-12-29, awaiting dependency approval

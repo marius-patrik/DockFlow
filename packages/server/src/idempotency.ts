@@ -17,7 +17,12 @@ import type { requireDb } from './procedure';
  * (`_idempotencyKey` tool argument, `mcp/call-tool.ts`) — so every
  * mutating procedure, upload completion included, honours keys with
  * no per-panel code. `actor_id` is the account id, so keys are
- * scoped per account across transports.
+ * scoped per account across transports. A key that cannot be
+ * honoured is refused, never ignored: blank header, key on a query
+ * or public procedure, secret-bearing path, and a batched tRPC
+ * request under one header (`idempotency-batch-refusal.ts`).
+ * Behaviour through both real surfaces is proven by
+ * `.dev/scripts/idempotency-api-smoke.ts`.
  */
 
 export const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
@@ -109,12 +114,25 @@ export function resolveIdempotencyTtlMs(
  * Canonical JSON for request hashing: object keys sorted at every
  * depth, JSON semantics for undefined/non-finite values, and a hard
  * refusal for values JSON cannot represent (bigint, function,
- * symbol) so two different requests can never hash alike by accident.
+ * symbol, invalid Date, circular structure) so two different
+ * requests can never hash alike by accident and a cyclic input is
+ * refused by name instead of overflowing the stack. Shared
+ * (non-cyclic) references are fine: only ancestors count as a cycle.
  */
-function canonicalIdempotentJson(value: unknown): string {
+function canonicalIdempotentJson(value: unknown, ancestors: Set<object> = new Set()): string {
   if (value === null) return 'null';
   if (Array.isArray(value)) {
-    return `[${value.map((entry) => canonicalIdempotentJson(entry === undefined ? null : entry)).join(',')}]`;
+    if (ancestors.has(value)) {
+      throw new Error('idempotency: request input is circular and cannot be hashed');
+    }
+    ancestors.add(value);
+    try {
+      return `[${value
+        .map((entry) => canonicalIdempotentJson(entry === undefined ? null : entry, ancestors))
+        .join(',')}]`;
+    } finally {
+      ancestors.delete(value);
+    }
   }
   switch (typeof value) {
     case 'string':
@@ -123,13 +141,28 @@ function canonicalIdempotentJson(value: unknown): string {
     case 'number':
       return Number.isFinite(value) ? JSON.stringify(value) : 'null';
     case 'object': {
-      if (value instanceof Date) return JSON.stringify(value.toISOString());
-      const entries = Object.entries(value as Record<string, unknown>)
-        .filter(([, entry]) => entry !== undefined)
-        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-      return `{${entries
-        .map(([key, entry]) => `${JSON.stringify(key)}:${canonicalIdempotentJson(entry)}`)
-        .join(',')}}`;
+      if (value instanceof Date) {
+        if (Number.isNaN(value.getTime())) {
+          throw new Error('idempotency: request input contains an invalid Date');
+        }
+        return JSON.stringify(value.toISOString());
+      }
+      if (ancestors.has(value)) {
+        throw new Error('idempotency: request input is circular and cannot be hashed');
+      }
+      ancestors.add(value);
+      try {
+        const entries = Object.entries(value as Record<string, unknown>)
+          .filter(([, entry]) => entry !== undefined)
+          .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+        return `{${entries
+          .map(
+            ([key, entry]) => `${JSON.stringify(key)}:${canonicalIdempotentJson(entry, ancestors)}`,
+          )
+          .join(',')}}`;
+      } finally {
+        ancestors.delete(value);
+      }
     }
     default:
       throw new Error(`idempotency: request input is not JSON-representable (${typeof value})`);

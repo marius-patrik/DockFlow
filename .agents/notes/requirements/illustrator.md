@@ -633,7 +633,7 @@ verification (ADR-0022).
 - [ ] Free Transform tool (E): bounding-box move/scale/rotate; Ctrl perspective distort; Ctrl+Alt free distort; Shift constrain — slice 26: free/perspective distort homography engine + transformOp quad; Ctrl-drag canvas corners remain
 - [x] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
 - [x] Transform panel: flip horizontal/vertical buttons, shear, reference point (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
-- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics (slice 3 partial: expanded/menu form landed; see plan) — slice 26: copy semantics in dialog/each transforms; Ctrl+D repeat remains slice-3 form
+- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics (slice 3 partial: expanded/menu form landed; see plan) — slice 26: copy semantics in dialog/each transforms; Ctrl+D repeat remains slice-3 form — engine on branch `agent/annie-even-72-74`: `recordTransform`/`transformAgain` repeat with copy chaining, absolute Alt-click pivot vs re-derived reference pivot, named refusals, `illustrator.transformAgain`; canvas Ctrl+D wiring remains
 - [x] Move by arrow keys with keyboard increment preference; Shift ×10
 - [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh (slice 6 partial: pins add/drag/clear + IDW deformation + mesh overlay + expand appearance; pin overlap depth order pending) — slice 26: pin depth order + depth-weighted overlap; on-canvas pin depth UI remains
 - [x] Puppet Warp options: density, expansion, show mesh (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
@@ -827,15 +827,12 @@ verification (ADR-0022).
 - [x] Scales: 0.5x/1x/2x/3x/custom, width/height/scale-to-fit modes, suffix naming (slice 9; unit tests + illustrator-smoke)
 - [x] Formats: PNG, JPEG, SVG, PDF (and WebP/AVIF as Dockflow additions labelled as such) (slice 9; unit tests + illustrator-smoke)
 - [x] Asset Export panel: collect assets, per-asset format rows, export all/selected (slice 9; unit tests + illustrator-smoke)
-- [x] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) (slice 36; unit tests vector-web-depth)
-- [x] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing (slice 36; unit tests vector-web-depth)
 - [x] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) — slice 36: canvas Slice tool (Shift+K, drag/square/centre, pixel snap, canvas overlay) + per-slice options editor (name/URL/target/alt/background/type/geometry) in Export panel; unit tests + illustrator-smoke
 - [x] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing — slice 36: colour-table editor UI (swatch edit, lock, reset, persisted edits/locks, applied/ignored reporting; locked/invalid refused server-side)
 - [x] Save for Web: GIF/PNG-8 palette (perceptual/selective/adaptive/web), dither, transparency, matte (slice 9; unit tests + illustrator-smoke)
 - [x] Save for Web: JPEG quality, progressive, blur, ICC embed, metadata options (slice 9; unit tests + illustrator-smoke)
 - [x] Save for Web: SVG options (fonts, images, CSS properties, decimal places, minify, responsive) (slice 9; unit tests + illustrator-smoke)
 - [x] Image maps: rectangle/polygon image map areas with URL/target/alt (Attributes panel) (slice 9; unit tests + illustrator-smoke)
-- [x] Hyperlinks on objects/text exported to PDF/SVG (slice 36; unit tests vector-web-depth)
 - [x] Hyperlinks on objects/text exported to PDF/SVG — slice 36: PDF /Link annotations (objects + slices, board-clipped, alt as /Contents) in renderPdf + web PDF export, same target list as SVG <a>/image maps
 - [x] SVG interactivity: object ids/classes from layer names, CSS export modes (slice 9; unit tests + illustrator-smoke)
 - [x] Export selection/artboard to clipboard as SVG/PNG with scale choice (slice 9; unit tests + illustrator-smoke)
@@ -843,7 +840,6 @@ verification (ADR-0022).
 - [x] Animated SVG / CSS export status for repeat/blend artwork (documented scope) (slice 9; unit tests + illustrator-smoke)
 - [x] Icon export preset sets (favicon, app icon sizes) from artboard/asset (slice 9; unit tests + illustrator-smoke)
 - [x] Export naming templates with tokens (artboard, asset, scale, format, date) (slice 9; unit tests + illustrator-smoke)
-- [x] Batch export runs server-side with progress + downloadable archive (slice 36; unit tests vector-web-depth)
 - [x] Batch export runs server-side with progress + downloadable archive — slice 36: batchExportStart/Status server job (progress percent/file, cancel, TTL/cap), panel progress bar with persisted show-file toggle
 - [x] Exported asset history per document with re-export (slice 9; unit tests + illustrator-smoke)
 
@@ -875,7 +871,7 @@ verification (ADR-0022).
 - [ ] Theme integration: Dockflow theme vars drive panel/canvas chrome; canvas colour independent option
 - [ ] Omnibar contributions: every menu command searchable/runnable by name
 - [ ] Toolbar contributions: tools/actions in global toolbar per panel contract; focused-target actions for selection
-- [ ] Context menus target-aware per object/tool/layer/artboard (customisable via context-menu config)
+- [ ] Context menus target-aware per object/tool/layer/artboard (customisable via context-menu config) — engine on branch `agent/annie-even-72-74`: `resolveContextMenu` per-target catalogue (object/group/layer/artboard/canvas/text/placed-image/guide), named disabled reasons, hide/order/separator config with unknown ids reported, `illustrator.contextMenu`; menu rendering remains
 - [ ] Tooltips via Tip component with shortcut + rich description; never native title
 - [ ] Animated icons where equivalent exists; reduced-motion respected
 - [ ] Touch workspace: larger hit targets, touch gestures (pinch zoom, two-finger pan/rotate view)
@@ -933,7 +929,7 @@ verification (ADR-0022).
 - [ ] .pdf write options: preserve editing capabilities, embed page thumbnails, optimise fast web view, create layers from top-level layers, compression/downsampling, marks/bleed, output intent, security (passwords/permissions), tagged PDF — slice 7 partial: preserve-editing, marks/bleed, output intent, smallest-file object streams; thumbnails/layers/security/tagged pending
 - [x] .dxf read/write: AutoCAD versions, scale, lineweights, layers mapping — slice 7: R2000 LWPOLYLINE/TEXT write, LINE/POLYLINE/CIRCLE/ARC/TEXT/SPLINE read, layers as groups
 - [x] .dwg read/write status with version support matrix — slice 32: status-only R12–R2018 in FORMAT_MATRIX, decoder decision-gated, DXF interchange
-- [ ] .png/.jpeg/.tiff/.psd/.gif/.bmp/.tga/.webp raster export with resolution/colour/alpha options — slice 7 partial: PNG/JPEG/TIFF/WebP/GIF at scale via sharp; PSD/BMP/TGA pending
+- [ ] .png/.jpeg/.tiff/.psd/.gif/.bmp/.tga/.webp raster export with resolution/colour/alpha options — slice 7 partial: PNG/JPEG/TIFF/WebP/GIF at scale via sharp; BMP 24/32bpp alpha + TGA raw/RLE 24/32bpp via pure raster-codecs wired into exportRaster + Prepress panel, decode round-trip verified .dev/tests/unit/illustrator-raster-codecs.test.ts; PSD pending
 - [ ] .psd write with layers preserved (write layers, maximum editability options)
 - [x] .emf/.wmf read/write status; .cgm/.dcs/.pict legacy import status documented — slice 32: status-only entries + gates in FORMAT_MATRIX
 - [x] .fxg read/write status (legacy Flash XML) — slice 32: status-only entry + gate, detection by content

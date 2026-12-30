@@ -6,6 +6,13 @@
  * loads; the tour itself is captured only when a change touches the
  * coach-mark surfaces (pr-screenshots plan `keepTour`) or a run opts
  * in with DOCKFLOW_KEEP_TOUR=1.
+ *
+ * The seen ids go under the anonymous account-scoped mirror key
+ * (`<base>:anonymous`, see readScopedMirror): that is the key the
+ * anonymous first load reads, and the first signed-in read adopts it
+ * into the account's key. Seeding the bare legacy key instead left
+ * the anonymous read empty, so the tour overlaid every panel probe
+ * after sign-in (dev-red headless, 2026-12-30).
  */
 import {
   COACH_MARK_IDS,
@@ -14,7 +21,7 @@ import {
 
 /** localStorage entries that mark the whole tour as seen. */
 export function coachMarkSeedEntries(): [string, string][] {
-  return [[COACH_MARK_STORAGE_KEY, JSON.stringify(COACH_MARK_IDS)]];
+  return [[`${COACH_MARK_STORAGE_KEY}:anonymous`, JSON.stringify(COACH_MARK_IDS)]];
 }
 
 interface InitScriptPage {

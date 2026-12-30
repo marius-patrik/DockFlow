@@ -39,6 +39,9 @@ mode, with settings as generated forms.
 - Clicking the tab bar in edit mode selects the tab bar; its inspector
   is generated from the settings schema (every tab-related field) plus
   every theme variable in the Tabs group and tab geometry lengths.
+  Tab selection is word-based over key/variable names (camelCase humps
+  and separators), so `editor.previewTabs` is in and table/tablet
+  names are out.
 - Settings tab: a generated form for every field in `settings.json`
   (369 fields, 14 sections), searchable by label/key/description,
   grouped by section, every field type rendered (boolean, select,

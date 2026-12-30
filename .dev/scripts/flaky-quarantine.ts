@@ -40,7 +40,7 @@ const SKIP_PATTERN = /\b(?:test|it|describe)\.(?:skip|todo)\s*\(|\b(?:xit|xdescr
  * fixture data or prose (e.g. a test-discovery preview string) is not
  * mistaken for a real skipped test. A real `test.skip('name', …)` keeps
  * its `test.skip(` code outside the string, so it still matches. */
-function stripStringsAndComments(line: string): string {
+export function stripStringsAndComments(line: string): string {
   let out = '';
   let quote: string | null = null;
   for (let i = 0; i < line.length; i++) {

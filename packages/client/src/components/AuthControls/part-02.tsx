@@ -1,6 +1,6 @@
 /** Part 2 of 2 — split from ../AuthControls.tsx; entry re-exports all parts. */
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from '@/components/AnimatedIcon';
@@ -26,7 +26,12 @@ import { validateAuthEmail } from '@/lib/auth-form/validate-auth-email';
 import { validateAuthPassword } from '@/lib/auth-form/validate-auth-password';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import {
+  clearPendingInviteToken,
+  pendingInviteToken,
+} from '@/lib/invite-link/pending-invite-token';
 import { useSetting } from '@/lib/settings';
+import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 import {
   PasswordStrengthMeter,
@@ -58,6 +63,25 @@ export function AuthDialog() {
   const [twoFactorCode, setTwoFactorCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
+  // Pending workspace invite (PLAN row 61): preview banner, bound
+  // email prefill, and a sign-up admission claim before registering.
+  const trpc = useTRPC();
+  const [inviteToken, setInviteToken] = useState<string | null>(null);
+  useEffect(() => {
+    if (open) setInviteToken(pendingInviteToken());
+  }, [open]);
+  const invitePreview = useQuery({
+    ...trpc.workspaces.invitePreview.queryOptions({ token: inviteToken ?? '' }),
+    enabled: Boolean(open && inviteToken),
+  });
+  const claimInvite = useMutation(trpc.workspaces.claimInviteForSignup.mutationOptions());
+  useEffect(() => {
+    const data = invitePreview.data;
+    if (data?.usable) {
+      setMode('sign-up');
+      if (data.email) setEmail((current) => current || (data.email as string));
+    }
+  }, [invitePreview.data]);
 
   const emailError = touched.email ? validateAuthEmail(email) : null;
   const passwordError = touched.password ? validateAuthPassword(password, mode) : null;
@@ -132,7 +156,8 @@ export function AuthDialog() {
       // Cancelled ceremony / no credential for autofill: silent.
       if (!autoFill) {
         const outcome = passkeyCeremonyOutcome(result.error, 'sign-in');
-        if (outcome.kind === 'failed') setError(outcome.message);
+        if (outcome.kind === 'failed')
+          setError(t(`accountSecurity.passkeyError.${outcome.messageKey}`));
       }
       return;
     }
@@ -208,6 +233,15 @@ export function AuthDialog() {
     setSubmitAttempted(false);
     setBusy(true);
     setError(null);
+    if (mode === 'sign-up' && inviteToken) {
+      try {
+        await claimInvite.mutateAsync({ token: inviteToken, email: email.trim() });
+      } catch (claimError) {
+        setBusy(false);
+        setError(claimError instanceof Error ? claimError.message : 'Invite claim failed');
+        return;
+      }
+    }
     const result =
       mode === 'sign-up'
         ? await signUp.email({
@@ -230,6 +264,11 @@ export function AuthDialog() {
       setSubmitAttempted(false);
       setTwoFactorStep('totp');
       return;
+    }
+    if (mode === 'sign-up' && inviteToken) {
+      // The server accepted the invite into the workspace on creation.
+      clearPendingInviteToken();
+      setInviteToken(null);
     }
     close(false);
     await queryClient.invalidateQueries();
@@ -262,6 +301,40 @@ export function AuthDialog() {
                   : 'Sign in to your Dockflow account.'}
           </DialogDescription>
         </DialogHeader>
+        {!twoFactorStep && inviteToken && invitePreview.data ? (
+          <div className="grid gap-1 rounded-lg border border-border px-3 py-2 text-sm">
+            <p className="font-medium">{t('invite.bannerTitle')}</p>
+            <p className="text-muted-foreground">
+              {invitePreview.data.usable
+                ? invitePreview.data.workspaceName
+                  ? t('invite.bannerBody', {
+                      inviter: invitePreview.data.inviterName ?? t('invite.inviterFallback'),
+                      workspace: invitePreview.data.workspaceName,
+                      role: t(`workspaces.roles.${invitePreview.data.role ?? 'member'}`),
+                    })
+                  : t('invite.bannerGeneric', {
+                      role: t(`workspaces.roles.${invitePreview.data.role ?? 'member'}`),
+                    })
+                : t('invite.invalid', { reason: invitePreview.data.rejection ?? 'not-found' })}
+            </p>
+            {invitePreview.data.usable ? (
+              <p className="text-muted-foreground">{t('invite.signUpNote')}</p>
+            ) : null}
+            <div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  clearPendingInviteToken();
+                  setInviteToken(null);
+                }}
+              >
+                {t('invite.dismiss')}
+              </Button>
+            </div>
+          </div>
+        ) : null}
         {!twoFactorStep && entryOrder === 'passkey-first' ? (
           <div className="grid gap-2">
             <Button type="button" disabled={busy} onClick={() => void signInWithPasskey()}>
@@ -282,6 +355,15 @@ export function AuthDialog() {
               />
             </div>
           </div>
+        ) : null}
+        {!twoFactorStep && mode === 'sign-in' && passkeyUi.diagnostic ? (
+          <p className="rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground">
+            {passkeyUi.diagnostic.kind === 'origin-mismatch'
+              ? t('accountSecurity.passkeyElsewhere', {
+                  origins: passkeyUi.diagnostic.origins.join(', '),
+                })
+              : t('accountSecurity.passkeyUnsupported')}
+          </p>
         ) : null}
         {!twoFactorStep && availableProviders.length > 0 ? (
           <div className="grid gap-2">
@@ -517,7 +599,7 @@ export function AuthDialog() {
                 disabled={busy}
                 onClick={() => void signInWithPasskey()}
               >
-                Use a passkey instead
+                {t('accountSecurity.passkeyInstead')}
               </Button>
             ) : null}
             {twoFactorStep ? (
