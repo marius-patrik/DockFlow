@@ -1,6 +1,7 @@
-import { jsonb, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import { jsonb, text, timestamp, unique } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { authSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7PrimaryKey } from '../uuidv7';
 
@@ -13,7 +14,7 @@ import { uuidv7PrimaryKey } from '../uuidv7';
  * per-service options (AI provider/base URL/default model). No
  * procedure returns the plaintext.
  */
-export const serviceKeys = pgTable(
+export const serviceKeys = authSchema.table(
   'service_keys',
   {
     id: uuidv7PrimaryKey(),

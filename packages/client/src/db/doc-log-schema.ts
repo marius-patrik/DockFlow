@@ -5,7 +5,6 @@ import {
   customType,
   index,
   integer,
-  pgTable,
   text,
   timestamp,
   uniqueIndex,
@@ -13,6 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { blobs } from './blob-schema';
+import { appSchema } from './namespaces';
 import { nodes } from './nodes-schema';
 import { uuidv7PrimaryKey } from './uuidv7';
 import { workspaces } from './workspace-schema';
@@ -39,7 +39,7 @@ const bytea = customType<{ data: Buffer }>({
   },
 });
 
-export const docUpdates = pgTable(
+export const docUpdates = appSchema.table(
   'doc_updates',
   {
     id: bigint('id', { mode: 'number' }).generatedAlwaysAsIdentity().primaryKey(),
@@ -70,7 +70,7 @@ export const docUpdates = pgTable(
 
 export type DocUpdate = typeof docUpdates.$inferSelect;
 
-export const docVersions = pgTable(
+export const docVersions = appSchema.table(
   'doc_versions',
   {
     id: uuidv7PrimaryKey(),
@@ -114,7 +114,7 @@ export type DocVersion = typeof docVersions.$inferSelect;
  * updates are pruned only when the account opts in
  * (`database.docSnapshotPruneUpdates`), under the audited purge GUC.
  */
-export const docSnapshots = pgTable(
+export const docSnapshots = appSchema.table(
   'doc_snapshots',
   {
     id: uuidv7PrimaryKey(),

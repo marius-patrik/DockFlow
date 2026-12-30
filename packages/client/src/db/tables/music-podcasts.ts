@@ -1,11 +1,12 @@
-import { index, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Podcast subscriptions per account (music slice 9): RSS/Atom feeds
  *  subscribed by URL or Apple directory search; episodes sync on refresh. */
-export const musicPodcasts = pgTable(
+export const musicPodcasts = appSchema.table(
   'music_podcasts',
   {
     id: serial('id').primaryKey(),

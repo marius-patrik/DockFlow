@@ -444,7 +444,9 @@ describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
         .map((file) => readFileSync(path.join(dir, 'tables', file), 'utf8')),
     ].join('\n');
     for (const { table } of UUIDV7_EXPAND_TABLES) {
-      const block = sources.slice(sources.indexOf(`pgTable(\n  '${table}'`));
+      const block = sources.slice(
+        sources.search(new RegExp(`(?:app|auth|system)Schema\\.table\\(\\s*'${table}'`)),
+      );
       const tableBlock = block.slice(0, block.indexOf('\nexport const', 1));
       expect(tableBlock, table).toContain('uuidId: uuidv7ExpandColumn()');
       expect(tableBlock, table).toContain(`uniqueIndex('${table}_uuid_id_idx').on(table.uuidId)`);
@@ -460,7 +462,16 @@ describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
       'utf8',
     );
     const strip = (statements: string[]) =>
-      statements.map((statement) => statement.replace(/;$/, ''));
+      statements.map((statement) =>
+        statement
+          .replace(/;$/, '')
+          // Namespaces (migration 0057) widened the mint function's
+          // search_path; the historical migration carries the old pin.
+          .replace(
+            'SET search_path = app, auth, system, public, pg_temp',
+            'SET search_path = public, pg_temp',
+          ),
+      );
     // chat_messages contracted to its UUIDv7 PK (migration 0050), so
     // the live convergence covers the remaining 32 legacy tables;
     // every generated statement is one the expand migration ran.

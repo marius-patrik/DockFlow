@@ -1,12 +1,13 @@
-import { boolean, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, jsonb, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Persisted playback queue per account (music slice 2): item snapshots
  * (trackId + title/artist/artwork/url) so catalogue previews queue too. */
-export const musicQueue = pgTable(
+export const musicQueue = appSchema.table(
   'music_queue',
   {
     userId: text('user_id')

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, index, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { uuidv7PrimaryKey } from '../uuidv7';
 
 /**
@@ -16,7 +17,7 @@ import { uuidv7PrimaryKey } from '../uuidv7';
 export const HOST_CAPABILITY_ACCESS = ['read', 'write'] as const;
 export type HostCapabilityAccess = (typeof HOST_CAPABILITY_ACCESS)[number];
 
-export const hostCapabilityGrants = pgTable(
+export const hostCapabilityGrants = appSchema.table(
   'host_capability_grants',
   {
     id: uuidv7PrimaryKey(),

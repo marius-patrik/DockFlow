@@ -4,13 +4,13 @@ import {
   check,
   index,
   integer,
-  pgTable,
   text,
   timestamp,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { appSchema } from './namespaces';
 import { uuidv7PrimaryKey } from './uuidv7';
 import { workspaceIdColumn } from './workspace-id-column';
 
@@ -31,7 +31,7 @@ import { workspaceIdColumn } from './workspace-id-column';
  * only here; hard delete stays an explicit purge). `version` is the
  * optimistic-concurrency counter, starting at 1.
  */
-export const nodes = pgTable(
+export const nodes = appSchema.table(
   'nodes',
   {
     id: uuidv7PrimaryKey(),

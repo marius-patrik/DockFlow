@@ -62,7 +62,7 @@ grant usage on schema dockflow_private to public;
 create or replace function dockflow_private.stamp_workspace_id() returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = app, auth, system, public, pg_temp
 as $$
 declare
   row_json jsonb := to_jsonb(new);
@@ -72,23 +72,23 @@ begin
   if row_json ->> 'workspace_id' is not null or row_owner_id is null or row_owner_id = '' then
     return new;
   end if;
-  select w.id into personal_id from public.workspaces w
+  select w.id into personal_id from app.workspaces w
   where w.owner_id = row_owner_id and w.kind = 'personal' and w.deleted_at is null
   limit 1;
   if personal_id is null then
-    insert into public.workspaces (id, owner_id, name, slug, kind)
+    insert into app.workspaces (id, owner_id, name, slug, kind)
     select gen_random_uuid(), row_owner_id, 'Personal',
       case when exists (
-        select 1 from public.workspaces w
+        select 1 from app.workspaces w
         where w.owner_id = row_owner_id and w.slug = 'personal'
       ) then 'personal-' || substr(md5(row_owner_id), 1, 8) else 'personal' end,
       'personal'
     on conflict do nothing;
-    select w.id into personal_id from public.workspaces w
+    select w.id into personal_id from app.workspaces w
     where w.owner_id = row_owner_id and w.kind = 'personal' and w.deleted_at is null
     limit 1;
     if personal_id is not null then
-      insert into public.workspace_members (workspace_id, user_id, role)
+      insert into app.workspace_members (workspace_id, user_id, role)
       values (personal_id, row_owner_id, 'owner')
       on conflict do nothing;
     end if;
@@ -124,7 +124,7 @@ grant usage on schema dockflow_private to public;
 create or replace function dockflow_private.stamp_workspace_id_from_parent() returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = app, auth, system, public, pg_temp
 as $$
 declare
   row_json jsonb := to_jsonb(new);
@@ -135,7 +135,7 @@ declare
   parent_found boolean;
 begin
   if parent_id is not null and parent_id <> '' then
-    execute format('select workspace_id, true from public.%I where id = $1', tg_argv[0])
+    execute format('select workspace_id, true from %I where id = $1', tg_argv[0])
       into derived_id, parent_found using parent_id::bigint;
     if not coalesce(parent_found, false) then
       return new;
@@ -145,23 +145,23 @@ begin
   if fallback_owner_id is null or fallback_owner_id = '' then
     return new;
   end if;
-  select w.id into derived_id from public.workspaces w
+  select w.id into derived_id from app.workspaces w
   where w.owner_id = fallback_owner_id and w.kind = 'personal' and w.deleted_at is null
   limit 1;
   if derived_id is null then
-    insert into public.workspaces (id, owner_id, name, slug, kind)
+    insert into app.workspaces (id, owner_id, name, slug, kind)
     select gen_random_uuid(), fallback_owner_id, 'Personal',
       case when exists (
-        select 1 from public.workspaces w
+        select 1 from app.workspaces w
         where w.owner_id = fallback_owner_id and w.slug = 'personal'
       ) then 'personal-' || substr(md5(fallback_owner_id), 1, 8) else 'personal' end,
       'personal'
     on conflict do nothing;
-    select w.id into derived_id from public.workspaces w
+    select w.id into derived_id from app.workspaces w
     where w.owner_id = fallback_owner_id and w.kind = 'personal' and w.deleted_at is null
     limit 1;
     if derived_id is not null then
-      insert into public.workspace_members (workspace_id, user_id, role)
+      insert into app.workspace_members (workspace_id, user_id, role)
       values (derived_id, fallback_owner_id, 'owner')
       on conflict do nothing;
     end if;
@@ -187,11 +187,11 @@ ${WORKSPACE_PARENT_BACKFILL_TABLES.map(
 create or replace function dockflow_private.propagate_workspace_id_to_children() returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = app, auth, system, public, pg_temp
 as $$
 begin
   if new.workspace_id is distinct from old.workspace_id then
-    execute format('update public.%I set workspace_id = $1 where %I = $2', tg_argv[0], tg_argv[1])
+    execute format('update %I set workspace_id = $1 where %I = $2', tg_argv[0], tg_argv[1])
       using new.workspace_id, new.id;
   end if;
   return new;

@@ -66,11 +66,11 @@ export async function collectRlsEnforcementFacts(
     `select count(*) filter (where pg_get_userbyid(relowner) = current_user) as owned,
             count(*) as total
        from pg_class
-      where relnamespace = 'public'::regnamespace and relkind in ('r', 'p')`,
+      where relnamespace in (select oid from pg_namespace where nspname in ('app','auth','system')) and relkind in ('r', 'p')`,
   );
   const dml = await pool.query<{ relname: string }>(
     `select relname from pg_class
-      where relnamespace = 'public'::regnamespace and relkind in ('r', 'p')
+      where relnamespace in (select oid from pg_namespace where nspname in ('app','auth','system')) and relkind in ('r', 'p')
         and not (
           has_table_privilege(current_user, oid, 'select')
           and has_table_privilege(current_user, oid, 'insert')
@@ -95,7 +95,7 @@ export async function collectRlsEnforcementFacts(
     `select c.relname, c.relrowsecurity, c.relforcerowsecurity,
             (select count(*) from pg_policy p where p.polrelid = c.oid) as policies
        from pg_class c
-      where c.relnamespace = 'public'::regnamespace and c.relname = any($1)`,
+      where c.relnamespace in (select oid from pg_namespace where nspname in ('app','auth','system')) and c.relname = any($1)`,
     [[...RLS_TABLES]],
   );
   const rlsByName = new Map(rls.rows.map((row) => [row.relname, row]));

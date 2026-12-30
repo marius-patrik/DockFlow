@@ -49,9 +49,13 @@ interface TableInfo {
 function parseSchemaTables(sources: readonly DbSource[]): Map<string, TableInfo> {
   const byExport = new Map<string, TableInfo>();
   for (const { file, src } of sources) {
-    const blocks = src.split(/(?=export const \w+ = pgTable\()/);
+    const blocks = src.split(
+      /(?=export const \w+ = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\()/,
+    );
     for (const block of blocks) {
-      const head = block.match(/export const (\w+) = pgTable\(\s*'([^']+)'/);
+      const head = block.match(
+        /export const (\w+) = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\(\s*'([^']+)'/,
+      );
       if (!head) continue;
       const [, exportName, table] = head as unknown as [string, string, string];
       const scoped =

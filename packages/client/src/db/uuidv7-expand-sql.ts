@@ -113,7 +113,7 @@ export function uuidv7ExpandConvergenceStatements(): string[] {
     [
       'CREATE OR REPLACE FUNCTION dockflow_private.mint_uuid_id() RETURNS trigger',
       'LANGUAGE plpgsql',
-      'SET search_path = public, pg_temp',
+      'SET search_path = app, auth, system, public, pg_temp',
       'AS $$',
       'DECLARE',
       '  hex text;',
