@@ -61,4 +61,37 @@ describe('tsStructure (PLAN 34 parsed wiring)', () => {
     expect(structure.stringArrays).toEqual([['transport.js', '/scramjet/inject.js']]);
     expect(structure.stringLiterals).toEqual(['/scramjet/inject.js', 'diagram', 'transport.js']);
   });
+
+  test('identifiers, chains, dep arrays, comparisons, usages, properties, templates', () => {
+    const structure = tsStructure(
+      [
+        'const STABLE_OPEN_MS = 5000;',
+        'useEffect(run, [signedIn, queryClient, endpointEpoch]);',
+        'if (JSON.stringify(next) !== JSON.stringify(config)) rebuild();',
+        "if (event.request.destination !== 'document') plain();",
+        'const headers = {',
+        "  'x-dockflow-frame': '1',",
+        '};',
+        'const note = `proxy error: $' + '{message}`;',
+        'const el = <PanelErrorBoundary compact label="Dock" />;',
+        'const frame = <iframe name={browserFrameName(tabId)} />;',
+        'excludeRef.current.add(id);',
+      ].join('\n'),
+    );
+    expect(structure.identifiers).toContain('STABLE_OPEN_MS');
+    expect(structure.memberChains).toContain('excludeRef.current.add');
+    expect(structure.identifierArrays).toContainEqual(['signedIn', 'queryClient', 'endpointEpoch']);
+    expect(structure.comparisons).toEqual([
+      'JSON.stringify(next) !== JSON.stringify(config)',
+      "event.request.destination !== 'document'",
+    ]);
+    expect(structure.jsxUsages).toEqual([
+      'PanelErrorBoundary compact label="Dock"',
+      'iframe name={browserFrameName(tabId)}',
+    ]);
+    expect(structure.stringProperties).toEqual({ 'x-dockflow-frame': ['1'] });
+    expect(structure.templates).toEqual(['proxy error: $' + '{}']);
+    expect(structure.callArgs).toContain('browserFrameName(tabId)');
+    expect(structure.callArgs).toContain('JSON.stringify(next)');
+  });
 });

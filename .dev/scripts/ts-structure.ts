@@ -17,6 +17,12 @@ export interface TsStructure {
   imports: string[];
   /** `callee` or `callee('first-string-arg')` for every call. */
   calls: string[];
+  /**
+   * Calls with token-normalised arguments (`setDraft(trimmed)`,
+   * `view.getUint32(0, false)`), unique and sorted; argument lists
+   * rendering over 200 characters are omitted.
+   */
+  callArgs: string[];
   /** JSX element tag names, unique and sorted. */
   jsxTags: string[];
   /** Every all-string array literal, as its exact element list. */
@@ -29,11 +35,34 @@ export interface TsStructure {
    * : 60000)`) so tests can evaluate the real callback behaviour.
    */
   arrowProperties: Record<string, string>;
+  /** Every identifier in the module, unique and sorted. */
+  identifiers: string[];
+  /** Member chains (`watcherExcludeRef.current`), unique and sorted. */
+  memberChains: string[];
+  /** Every all-identifier array literal (effect dep lists), exact. */
+  identifierArrays: string[][];
+  /**
+   * Equality comparisons with simple operands, token-normalised
+   * (`event.request.destination !== 'document'`), unique and sorted.
+   */
+  comparisons: string[];
+  /**
+   * JSX opening tags with props, in source order, duplicates kept
+   * (`PanelErrorBoundary compact label="Dock"`,
+   * `iframe name={browserFrameName(tabId)}`).
+   */
+  jsxUsages: string[];
+  /** Object properties with a string value: key -> sorted values. */
+  stringProperties: Record<string, string[]>;
+  /** Template literals, static text with `${}` for interpolations. */
+  templates: string[];
 }
 
 interface Token {
   kind: 'ident' | 'string' | 'number' | 'punct';
   value: string;
+  /** Static text of a template literal, `${}` per interpolation. */
+  template?: string;
 }
 
 // `}` is excluded: after a JSX attribute expression (`onDelete={fn} />`)
@@ -96,6 +125,7 @@ function tokenize(text: string): Token[] {
       // one tokenises its expressions so calls inside still count.
       let value = '';
       let interpolated = false;
+      const statics: string[] = [];
       i += 1;
       while (i < text.length && text[i] !== '`') {
         if (text[i] === '\\') {
@@ -103,6 +133,8 @@ function tokenize(text: string): Token[] {
           i += 2;
         } else if (text[i] === '$' && text[i + 1] === '{') {
           interpolated = true;
+          statics.push(value);
+          value = '';
           let depth = 1;
           let inner = '';
           i += 2;
@@ -120,6 +152,10 @@ function tokenize(text: string): Token[] {
       }
       i += 1;
       if (!interpolated) push('string', value);
+      else {
+        statics.push(value);
+        tokens.push({ kind: 'string', value: '', template: statics.join('$' + '{}') });
+      }
       continue;
     }
     if (ch === '/') {
@@ -179,19 +215,195 @@ function tokenize(text: string): Token[] {
   return tokens;
 }
 
+/** Token-normalised rendering: `a.b('x', 1)`, strings single-quoted. */
+function renderTokens(parts: Token[]): string {
+  let out = '';
+  for (const part of parts) {
+    const text = part.kind === 'string' ? `'${part.value}'` : part.value;
+    if (
+      out &&
+      !['.', '?.', '(', '[', ')', ']', ';'].includes(part.value) &&
+      !out.endsWith('.') &&
+      !out.endsWith('?.') &&
+      !out.endsWith('(') &&
+      !out.endsWith('[') &&
+      !out.endsWith(' ')
+    ) {
+      out += part.value === ',' ? '' : ' ';
+    }
+    out += text;
+    if (part.value === ',') out += ' ';
+  }
+  return out.trim();
+}
+
+/** Simple operand (chain / call / literal) ending before `index`. */
+function operandBefore(tokens: Token[], index: number): Token[] {
+  let start = index;
+  let depth = 0;
+  while (start > 0) {
+    const prev = tokens[start - 1] as Token;
+    if (prev.value === ')' || prev.value === ']') depth += 1;
+    else if (prev.value === '(' || prev.value === '[') {
+      depth -= 1;
+      if (depth < 0) break;
+    } else if (
+      depth === 0 &&
+      prev.kind !== 'ident' &&
+      prev.kind !== 'string' &&
+      prev.kind !== 'number' &&
+      prev.value !== '.' &&
+      prev.value !== '?.'
+    ) {
+      break;
+    }
+    start -= 1;
+    if (depth === 0 && prev.kind !== 'punct') {
+      const before = tokens[start - 1];
+      if (!before || (before.value !== '.' && before.value !== '?.')) break;
+    }
+  }
+  return tokens.slice(start, index);
+}
+
+/** Simple operand (chain / call / literal) starting at `index`. */
+function operandAfter(tokens: Token[], index: number): Token[] {
+  let end = index;
+  let depth = 0;
+  while (end < tokens.length) {
+    const next = tokens[end] as Token;
+    if (next.value === '(' || next.value === '[') depth += 1;
+    else if (next.value === ')' || next.value === ']') {
+      depth -= 1;
+      if (depth < 0) break;
+    } else if (
+      depth === 0 &&
+      next.kind !== 'ident' &&
+      next.kind !== 'string' &&
+      next.kind !== 'number' &&
+      next.value !== '.' &&
+      next.value !== '?.'
+    ) {
+      break;
+    }
+    end += 1;
+    if (depth === 0 && next.kind !== 'punct') {
+      const after = tokens[end];
+      if (!after || (after.value !== '.' && after.value !== '?.' && after.value !== '(')) break;
+    }
+  }
+  return tokens.slice(index, end);
+}
+
+/** Opening-tag usage with props: `Tag flag label="Dock" name={expr}`. */
+function jsxUsage(tokens: Token[], tag: string, start: number): string {
+  const at = (index: number): Token | undefined => tokens[index];
+  // Opening-tag usage with props, duplicates kept: a mount
+  // count or a prop wiring is the contract, not the tag name.
+  const props: string[] = [];
+  let k = start;
+  let depth = 0;
+  while (k < tokens.length) {
+    const inner = at(k) as Token;
+    if (depth === 0 && (inner.value === '>' || (inner.value === '/' && at(k + 1)?.value === '>')))
+      break;
+    if (depth === 0 && inner.kind === 'ident') {
+      let name = inner.value;
+      while (at(k + 1)?.value === '-' && at(k + 2)?.kind === 'ident') {
+        name += `-${at(k + 2)?.value}`;
+        k += 2;
+      }
+      if (at(k + 1)?.value === '=') {
+        const valueAt = at(k + 2);
+        if (valueAt?.kind === 'string') {
+          props.push(`${name}="${valueAt.value}"`);
+          k += 3;
+          continue;
+        }
+        if (valueAt?.value === '{') {
+          let braceDepth = 0;
+          let end = k + 2;
+          while (end < tokens.length) {
+            if (at(end)?.value === '{') braceDepth += 1;
+            if (at(end)?.value === '}') {
+              braceDepth -= 1;
+              if (braceDepth === 0) break;
+            }
+            end += 1;
+          }
+          props.push(`${name}={${renderTokens(tokens.slice(k + 3, end))}}`);
+          k = end + 1;
+          continue;
+        }
+      }
+      props.push(name);
+    }
+    if (inner.value === '{') depth += 1;
+    if (inner.value === '}') depth -= 1;
+    k += 1;
+  }
+  return props.length > 0 ? `${tag} ${props.join(' ')}` : tag;
+}
+
 export function tsStructure(text: string): TsStructure {
   const tokens = tokenize(text);
   const imports = new Set<string>();
   const calls = new Set<string>();
+  const callArgs = new Set<string>();
   const jsxTags = new Set<string>();
   const stringArrays: string[][] = [];
   const stringLiterals = new Set<string>();
   const arrowProperties: Record<string, string> = {};
+  const identifiers = new Set<string>();
+  const memberChains = new Set<string>();
+  const identifierArrays: string[][] = [];
+  const comparisons = new Set<string>();
+  const jsxUsages: string[] = [];
+  const stringProperties = new Map<string, Set<string>>();
+  const templates = new Set<string>();
   const at = (index: number): Token | undefined => tokens[index];
 
   for (let i = 0; i < tokens.length; i += 1) {
     const token = tokens[i] as Token;
     if (token.kind === 'string' && token.value !== '') stringLiterals.add(token.value);
+    if (token.template) templates.add(token.template);
+    if (token.kind === 'ident') identifiers.add(token.value);
+
+    // Member chain: ident(.ident|?.ident)+ not preceded by a dot.
+    if (token.kind === 'ident' && at(i - 1)?.value !== '.' && at(i - 1)?.value !== '?.') {
+      let chain = token.value;
+      let j = i;
+      while (
+        (at(j + 1)?.value === '.' || at(j + 1)?.value === '?.') &&
+        at(j + 2)?.kind === 'ident'
+      ) {
+        chain += `${at(j + 1)?.value}${at(j + 2)?.value}`;
+        j += 2;
+      }
+      if (j > i) memberChains.add(chain);
+    }
+
+    // Equality comparison between simple operands.
+    if (['===', '!==', '==', '!='].includes(token.value)) {
+      const left = operandBefore(tokens, i);
+      const right = operandAfter(tokens, i + 1);
+      if (left.length > 0 && right.length > 0) {
+        comparisons.add(`${renderTokens(left)} ${token.value} ${renderTokens(right)}`);
+      }
+    }
+
+    // Object property with a string value: key: 'value' after { or ,
+    if (
+      (token.kind === 'ident' || token.kind === 'string') &&
+      at(i + 1)?.value === ':' &&
+      at(i + 2)?.kind === 'string' &&
+      (at(i + 2)?.value ?? '') !== '' &&
+      (at(i - 1)?.value === '{' || at(i - 1)?.value === ',')
+    ) {
+      const values = stringProperties.get(token.value) ?? new Set<string>();
+      values.add(at(i + 2)?.value ?? '');
+      stringProperties.set(token.value, values);
+    }
 
     // import ... from 'spec' / import 'spec' / export ... from 'spec'
     if (token.kind === 'ident' && (token.value === 'import' || token.value === 'export')) {
@@ -251,6 +463,18 @@ export function tsStructure(text: string): TsStructure {
         calls.add(
           first?.kind === 'string' && first.value !== '' ? `${callee}('${first.value}')` : callee,
         );
+        let depth = 0;
+        let end = j + 1;
+        while (end < tokens.length) {
+          if (at(end)?.value === '(') depth += 1;
+          if (at(end)?.value === ')') {
+            depth -= 1;
+            if (depth === 0) break;
+          }
+          end += 1;
+        }
+        const rendered = `${callee}(${renderTokens(tokens.slice(j + 2, end))})`;
+        if (rendered.length <= 200) callArgs.add(rendered);
       }
     }
 
@@ -272,6 +496,7 @@ export function tsStructure(text: string): TsStructure {
           j += 2;
         }
         if (/^[A-Z]/.test(tag) || tag.includes('.')) jsxTags.add(tag);
+        jsxUsages.push(jsxUsage(tokens, tag, j + 1));
       }
     }
 
@@ -289,6 +514,20 @@ export function tsStructure(text: string): TsStructure {
         j += 1;
       }
       if (ok && elements.length > 0 && at(j)?.value === ']') stringArrays.push(elements);
+      const idElements: string[] = [];
+      let m = i + 1;
+      let idOk = true;
+      while (m < tokens.length && at(m)?.value !== ']') {
+        if (at(m)?.kind === 'ident') idElements.push(at(m)?.value ?? '');
+        else if (at(m)?.value !== ',') {
+          idOk = false;
+          break;
+        }
+        m += 1;
+      }
+      if (idOk && idElements.length > 0 && at(m)?.value === ']') {
+        identifierArrays.push(idElements);
+      }
     }
 
     // Arrow-function object property: name: (params) => body
@@ -319,9 +558,19 @@ export function tsStructure(text: string): TsStructure {
   return {
     imports: [...imports].sort(),
     calls: [...calls].sort(),
+    callArgs: [...callArgs].sort(),
     jsxTags: [...jsxTags].sort(),
     stringArrays,
     stringLiterals: [...stringLiterals].sort(),
     arrowProperties,
+    identifiers: [...identifiers].sort(),
+    memberChains: [...memberChains].sort(),
+    identifierArrays,
+    comparisons: [...comparisons].sort(),
+    jsxUsages,
+    stringProperties: Object.fromEntries(
+      [...stringProperties.entries()].sort().map(([key, values]) => [key, [...values].sort()]),
+    ),
+    templates: [...templates].sort(),
   };
 }
