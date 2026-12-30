@@ -71,6 +71,7 @@ const WRITER_AUDIT: Record<string, string> = {
   'conversation-participants.ts': 'helper: conversation/backup/context-bus procedures',
   'database/connection-procedures.ts': 'procedure: protected/host middleware context',
   'diagrams.ts': 'procedure: protected/host middleware context',
+  'git-repo-mirror.ts': 'helper: repos.local host procedure',
   'document/part-03.ts': 'procedure: protected/host middleware context',
   'hosts.ts': 'procedure: protected/host middleware context',
   'illustrator.ts': 'procedure: protected/host middleware context',

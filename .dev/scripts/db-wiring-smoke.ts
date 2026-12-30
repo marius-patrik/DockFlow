@@ -23,6 +23,8 @@ import {
   agentMessages,
   auditEvents,
   blobs,
+  cadDesigns,
+  cadProjects,
   clipboardItems,
   conversationParticipants,
   conversations,
@@ -32,6 +34,8 @@ import {
   documentStates,
   docVersions,
   fileVersions,
+  gitRefs,
+  gitRepos,
   idempotencyKeys,
   jobs,
   layouts,
@@ -67,6 +71,7 @@ import {
   runBlobGc,
   uploadBlob,
 } from '../../packages/server/src/blob-upload';
+import { syncCadProject } from '../../packages/server/src/cad-project-metadata';
 import {
   advanceParticipantReadCursor,
   ensureConversationParticipant,
@@ -84,6 +89,7 @@ import {
   loadDocSnapshotTail,
   resolveDocSnapshotPolicy,
 } from '../../packages/server/src/doc-snapshot';
+import { syncGitRepoMirror } from '../../packages/server/src/git-repo-mirror';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
 import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
 import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
@@ -3005,6 +3011,102 @@ try {
       brinRows.rows.every((row) =>
         String((row as { indexdef: string }).indexdef).includes('USING brin'),
       ),
+  );
+
+  // --- CAD/git metadata + files FKs (database.md §1, rows 17/19) ----
+  const [cadRow] = await db
+    .insert(cadDesigns)
+    .values({
+      userId,
+      workspaceId: workspace.id,
+      name: `Meta-${suffix}`,
+      document: {
+        version: 1,
+        units: 'mm',
+        features: [{}, {}],
+        bbox: { min: [0, 0, 0], max: [10, 5, 2] },
+        documentMeta: { project: 'Smoke', folder: 'Parts', settings: { displayUnit: 'cm' } },
+      },
+    })
+    .returning();
+  if (!cadRow) throw new Error('cad design seed failed');
+  await syncNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'cad',
+    sourceId: cadRow.id,
+    name: cadRow.name,
+    workspaceId: workspace.id,
+  });
+  const cadNodeId = await syncCadProject(db, {
+    ownerId: userId,
+    cadDesignId: cadRow.id,
+    document: cadRow.document,
+  });
+  const [cadProject] = await db.select().from(cadProjects).where(eq(cadProjects.nodeId, cadNodeId));
+  check(
+    'cad_projects extracts units/project/bbox on save (row 17)',
+    cadProject?.units === 'cm' &&
+      cadProject.project === 'Smoke' &&
+      cadProject.featureCount === 2 &&
+      cadProject.bboxMaxX === 10,
+    `${cadProject?.units}/${cadProject?.project}/${cadProject?.featureCount}`,
+  );
+  const mirrorOid = 'a'.repeat(40);
+  await syncGitRepoMirror(db, {
+    ownerId: userId,
+    repos: [
+      {
+        repoId: `local:smoke-${suffix}`,
+        label: `smoke-${suffix}`,
+        storagePath: `/tmp/smoke-${suffix}`,
+        githubFullName: null,
+        defaultBranch: 'dev',
+        headOid: mirrorOid,
+        refs: [{ name: 'refs/heads/dev', oid: mirrorOid, kind: 'branch' }],
+      },
+    ],
+  });
+  const [mirrored] = await db
+    .select()
+    .from(gitRepos)
+    .where(eq(gitRepos.repoId, `local:smoke-${suffix}`));
+  const mirroredRefs = mirrored
+    ? await db.select().from(gitRefs).where(eq(gitRefs.repoNodeId, mirrored.nodeId))
+    : [];
+  check(
+    'git_repos/git_refs mirror the repo scan (row 17)',
+    mirrored?.headOid === mirrorOid &&
+      mirroredRefs.length === 1 &&
+      mirroredRefs[0]?.name === 'refs/heads/dev',
+    `${mirrored?.repoId} refs=${mirroredRefs.length}`,
+  );
+  await syncGitRepoMirror(db, { ownerId: userId, repos: [] });
+  const pruned = await db
+    .select()
+    .from(gitRepos)
+    .where(eq(gitRepos.repoId, `local:smoke-${suffix}`));
+  check('git mirror prunes repos the scan no longer sees', pruned.length === 0);
+  let fileFkRefused = false;
+  try {
+    await db.insert(fileVersions).values({
+      nodeId: crypto.randomUUID(),
+      workspaceId: workspace.id,
+      versionNo: 1,
+      blobSha: 'f'.repeat(64),
+      createdBy: userId,
+    });
+  } catch {
+    fileFkRefused = true;
+  }
+  check('file_versions refuses a version for a missing node (row 19)', fileFkRefused);
+  const metadataPolicies = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from pg_policies where schemaname = 'public'
+      and tablename in ('cad_projects', 'git_repos', 'git_refs')`,
+  );
+  check(
+    'cad/git metadata RLS policies installed (3)',
+    metadataPolicies.rows[0]?.count === 3,
+    `${metadataPolicies.rows[0]?.count} policies`,
   );
 
   // --- Observability snapshot (database.md §21) against live PG -----
