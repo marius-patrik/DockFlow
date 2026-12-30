@@ -137,7 +137,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   only from a click inside that panel's content (`data-panel-id` ancestry) or its tab,
   never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `packages/client/src/db/tables/` (re-exported by `packages/client/src/db/schema.ts`); checked-in migrations live under the server in `packages/server/src/db/migrations/` (`drizzle.config.ts` `out`, shipped in the server archive as `db/migrations/`); db-audit, db-migrations and db-uuidv7 scanners all include `packages/client/src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `packages/client/src/db/tables/` (re-exported by `packages/client/src/db/schema.ts`); checked-in migrations live under the server in `packages/server/src/db/migrations/` (`drizzle.config.ts` `out`, shipped in the server archive as `db/migrations/`); db-audit and db-migrations scan `packages/client/src/db/tables/*.ts` (db-uuidv7 tests the helper and named tables) — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
 - Save via File menu / Cmd+S. One account control only (sidebar footer); saved popouts restore as floating windows.
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
   between them, main area rounded inset card, **one uniform gap on all sides**
@@ -163,8 +163,9 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   One highlight token: every active/selected/highlighted surface (tab,
   sidebar, menu, command, segmented, activity, group, status) defaults to
   `--highlight-fill`/`--highlight-foreground` (hover = 10% highlight mix);
-  no surface-specific active background, bar or solid pill (gate
-  `.dev/tests/unit/highlight-token.test.ts`).
+  no surface-specific active background, bar or solid pill (gates
+  `.dev/tests/unit/highlight-token.test.ts` registry vars +
+  `.dev/scripts/highlight-surfaces.ts --gate` surface tranches).
 - One button system: every app button is the canonical `Button`
   (`packages/client/src/components/ui/button.tsx`, variants default/outline/secondary/
   ghost/destructive/link/row/plain, `--button-radius`); raw `<button>`
@@ -239,7 +240,7 @@ Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame g
 - **Barrel imports are guilty until proven tree-shaken.** `simple-icons` pulls its whole icon set — use the `packages/client/src/lib/brand-icons.ts` subset (gate `.dev/tests/unit/brand-icons-subset.test.ts`). `lucide-animated` is a barrel without `sideEffects:false` (rspack rule in rsbuild.config.ts marks it). Check any new icon/component library the same way before adopting.
 - **Tailwind scans vendor dirs by default** — hairline/react-bits are `@source not` in index.css with explicit `@source` lines for used hairline components; add a line when adopting another (gate `.dev/tests/unit/tailwind-vendor-source.test.ts`: reachable class-bearing vendor files and explicit `@source` lines stay in sync).
 - Query defaults: staleTime 30 s, no refetch-on-focus; live surfaces opt in explicitly. Server does processing (rule above); client echoes optimistically and reconciles diffs.
-- Dev: Rsbuild `lazyCompilation` + `buildCache` (config change needs dev restart). Measure headlessly (`~/workspace/tools/pwtest/perf.mjs`) before/after; report numbers, not vibes.
+- Dev: Rsbuild eager-compiles panel chunks at start (`lazyCompilation: false`, tabs open instantly) + `buildCache` (config change needs dev restart). Measure headlessly (`~/workspace/tools/pwtest/perf.mjs`) before/after; report numbers, not vibes.
 
 ## Gotchas
 
@@ -386,10 +387,11 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   batches under a claim lock, merges ready slice branches into `dev`
   locally, serially, 3-way (ort;
   conflicts resolved once in the batch; union only for append-only files
-  plus the structured PLAN/database-checklist merges, never line-dedupe code), verifies once per batch (preflight + targeted
-  tests + the verify sections the batch touches; a batch that changes a
-  status from status-only to implemented updates the stale status assertions
-  in the same batch), then pushes `dev` directly. CI runs on the `dev` push;
+  plus the structured PLAN/database-checklist merges, never line-dedupe code), verifies once per batch (batch preflight;
+  targeted tests run in each slice's `preflight --push`, and a batch that
+  changes a status from status-only to implemented updates the stale status
+  assertions in the same batch), then pushes `dev` directly. CI runs the
+  full verify sections on the `dev` push;
   a red `dev` is fixed forward immediately. Own batcher/integrator, no
   vendor merge queue.
 - **Dependent/related streams are GitHub's native stacked PRs**

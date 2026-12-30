@@ -14,7 +14,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { resolveChromeBin } from './chrome-bin';
+import { resolveChromeBin } from './resolve-chrome-bin';
 
 const root = path.resolve(import.meta.dir, '../..');
 const argv = process.argv.slice(2);

@@ -16,7 +16,8 @@ import {
   type LayoutShiftEntry,
   sumLayoutShift,
 } from '../../packages/client/src/lib/perf/sum-layout-shift';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 import { summariseLatencySamples } from './summarise-latency-samples';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';

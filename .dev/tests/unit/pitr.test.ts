@@ -3,18 +3,16 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { parseDbUrl } from '../../scripts/backup-core';
-import {
-  archiveCommand,
-  executePitrRestore,
-  parseBackupLabel,
-  parseRecoveryTarget,
-  planBaseBackup,
-  planPitrPrune,
-  planPitrRestore,
-  renderPitrServerSettings,
-  resolvePitrConfig,
-} from '../../scripts/pitr-core';
+import { archiveCommand } from '../../scripts/archive-command';
+import { executePitrRestore } from '../../scripts/execute-pitr-restore';
+import { parseBackupLabel } from '../../scripts/parse-backup-label';
+import { parseDbUrl } from '../../scripts/parse-db-url';
+import { parseRecoveryTarget } from '../../scripts/parse-recovery-target';
+import { planBaseBackup } from '../../scripts/plan-base-backup';
+import { planPitrPrune } from '../../scripts/plan-pitr-prune';
+import { planPitrRestore } from '../../scripts/plan-pitr-restore';
+import { renderPitrServerSettings } from '../../scripts/render-pitr-server-settings';
+import { resolvePitrConfig } from '../../scripts/resolve-pitr-config';
 
 const config = resolvePitrConfig({ DOCKFLOW_PITR_DIR: '/var/backups/dockflow-pitr' });
 

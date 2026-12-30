@@ -41,102 +41,13 @@
  * offline, fork head, or probe failure all fall back to ubuntu,
  * so an offline desktop can never queue Typecheck again.
  */
-import { appendFileSync, lstatSync } from 'node:fs';
+
+import { appendFileSync } from 'node:fs';
 import path from 'node:path';
-
-const root = path.resolve(import.meta.dir, '../..');
-
-/** Pure rule: non-empty and every path is a Markdown file. */
-export function isDocsOnly(files: string[]): boolean {
-  return files.length > 0 && files.every((f) => f.toLowerCase().endsWith('.md'));
-}
-
-/** A symlinked .md could retarget at non-doc content; never fast-path it. */
-export function hasSymlink(files: string[], baseDir: string = root): boolean {
-  return files.some((f) => {
-    try {
-      return lstatSync(path.join(baseDir, f)).isSymbolicLink();
-    } catch {
-      return false; // deleted file: nothing to retarget
-    }
-  });
-}
-
-export interface CompareVerdict {
-  docsOnly: boolean;
-  behind: boolean;
-  reason: string;
-}
-
-/**
- * Pure verdict from a compare result. `files` is null when the file
- * list is unusable (300+ cap); `status` is null when the compare
- * itself failed. Behind/diverged wins over docs-only: the diff of a
- * diverged head is not the change that would land.
- */
-export function classifyCompare(input: {
-  eventName: string | undefined;
-  status: string | null;
-  files: string[] | null;
-  symlink: boolean;
-}): CompareVerdict {
-  const { eventName, status, files, symlink } = input;
-  if (status === null) return { docsOnly: false, behind: false, reason: 'compare unavailable' };
-  if (status === 'behind' || status === 'diverged') {
-    if (eventName !== 'pull_request')
-      return { docsOnly: false, behind: false, reason: `${status} on ${eventName}: full CI` };
-    return {
-      docsOnly: false,
-      behind: true,
-      reason: `head does not contain base tip (${status}): heavy shards skip, Up-to-date blocks merge`,
-    };
-  }
-  if (status !== 'ahead' && status !== 'identical')
-    return { docsOnly: false, behind: false, reason: `unknown compare status ${status}` };
-  if (files === null)
-    return { docsOnly: false, behind: false, reason: '300+ files (compare API cap)' };
-  if (!isDocsOnly(files))
-    return {
-      docsOnly: false,
-      behind: false,
-      reason: `${files.length} changed file(s), not all Markdown`,
-    };
-  if (symlink)
-    return { docsOnly: false, behind: false, reason: 'changed Markdown includes a symlink' };
-  return {
-    docsOnly: true,
-    behind: false,
-    reason: `${files.length} Markdown file(s) only: ${files.join(', ')}`,
-  };
-}
-
-export const UBUNTU_RUNNER = ['ubuntu-24.04'];
-export const DESKTOP_RUNNER = ['self-hosted', 'Windows', 'X64', 'dockflow-desktop'];
-
-/**
- * Pure desktop-pool route (Typecheck/Lint/Format/Dead code): desktop only when opted in, runner online,
- * and head non-fork; ubuntu otherwise (fail-safe fallback).
- */
-export function desktopRunner(input: {
-  variable: string | undefined;
-  eventName: string | undefined;
-  headRepo: string | undefined;
-  repository: string | undefined;
-  runnerOnline: boolean;
-}): { labels: string[]; reason: string } {
-  if (input.variable !== 'true')
-    return { labels: UBUNTU_RUNNER, reason: 'DOCKFLOW_DESKTOP_RUNNER is not true' };
-  if (input.eventName === 'pull_request' && input.headRepo !== input.repository)
-    return { labels: UBUNTU_RUNNER, reason: 'fork head never runs on the desktop' };
-  if (!input.runnerOnline)
-    return { labels: UBUNTU_RUNNER, reason: 'desktop runner offline/unreachable: ubuntu fallback' };
-  return { labels: DESKTOP_RUNNER, reason: 'desktop runner online and opted in' };
-}
-
-/** Pure count: online instances in the desktop runner pool. */
-export function countOnlineRunners(statuses: string[]): number {
-  return statuses.filter((status) => status === 'online').length;
-}
+import { classifyCompare } from './classify-compare';
+import { countOnlineRunners } from './count-online-runners';
+import { desktopRunner } from './desktop-runner';
+import { hasSymlink } from './has-symlink';
 
 async function desktopRunnersOnline(repo: string): Promise<number> {
   // Count every pool instance, not just the first: one instance
@@ -186,6 +97,18 @@ async function compareFiles(
     Number(count) >= 300 ? null : lines.flatMap((line) => line.split('\t').filter(Boolean));
   return { status, files };
 }
+
+export const root = path.resolve(import.meta.dir, '../..');
+
+export interface CompareVerdict {
+  docsOnly: boolean;
+  behind: boolean;
+  reason: string;
+}
+
+export const UBUNTU_RUNNER = ['ubuntu-24.04'];
+
+export const DESKTOP_RUNNER = ['self-hosted', 'Windows', 'X64', 'dockflow-desktop'];
 
 if (import.meta.main) {
   const {

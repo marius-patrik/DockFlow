@@ -3,23 +3,21 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  assertRestorableTarget,
-  backupFileName,
-  buildPgDumpArgs,
-  buildPgRestoreArgs,
-  countTocEntries,
-  createBackup,
-  describeTarget,
-  manifestPathFor,
-  parseDbUrl,
-  parseFlags,
-  planRestore,
-  resolvePgBinary,
-  sha256File,
-  targetFingerprint,
-  validateManifest,
-} from '../../scripts/backup-core';
+import { assertRestorableTarget } from '../../scripts/assert-restorable-target';
+import { backupFileName } from '../../scripts/backup-file-name';
+import { buildPgDumpArgs } from '../../scripts/build-pg-dump-args';
+import { buildPgRestoreArgs } from '../../scripts/build-pg-restore-args';
+import { countTocEntries } from '../../scripts/count-toc-entries';
+import { createBackup } from '../../scripts/create-backup';
+import { describeTarget } from '../../scripts/describe-target';
+import { manifestPathFor } from '../../scripts/manifest-path-for';
+import { parseDbUrl } from '../../scripts/parse-db-url';
+import { parseFlags } from '../../scripts/parse-flags';
+import { planRestore } from '../../scripts/plan-restore';
+import { resolvePgBinary } from '../../scripts/resolve-pg-binary';
+import { sha256File } from '../../scripts/sha256-file';
+import { targetFingerprint } from '../../scripts/target-fingerprint';
+import { validateManifest } from '../../scripts/validate-manifest';
 
 const SOURCE = parseDbUrl('postgres://dockflow:s3cret@db.internal:5433/dockflow', 'source');
 

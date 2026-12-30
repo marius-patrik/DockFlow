@@ -24,12 +24,25 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
-  readFileSync,
   realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { assertArchiveComplete } from './assert-archive-complete';
+import { collectSidecarClosure } from './collect-sidecar-closure';
+import { missingArchivePaths } from './missing-archive-paths';
+
+function copyIfExists(from: string, to: string, missing: string[]): void {
+  if (!existsSync(from)) {
+    missing.push(path.relative(root, from));
+    return;
+  }
+  // Resolve a symlinked package root, but preserve symlinks inside
+  // the tree: dugite's git libexec is ~170 symlinks to one binary,
+  // and dereferencing them inflates the archive by ~700 MB.
+  cpSync(realpathSync(from), to, { recursive: true, dereference: false });
+}
 
 /** Packages kept external to the server bundle; keep in sync with
  *  the --external flags in .github/workflows/release.yml. */
@@ -74,7 +87,7 @@ export const ARCHIVE_FILES = [
   ['settings.yaml', 'settings.yaml'],
   ['.env.example', '.env.example'],
   ['README.md', 'README.md'],
-  ['.agents/notes/requirements/release-assets.md', 'RELEASE.md'],
+  ['.agents/notes/plans/release-assets.md', 'RELEASE.md'],
   ['.data/resourcepacks', '.data/resourcepacks'],
 ] as const;
 
@@ -104,19 +117,6 @@ export const REQUIRED_ARCHIVE_PATHS = [
   'node_modules/pg/package.json',
 ] as const;
 
-/** Staged paths from REQUIRED_ARCHIVE_PATHS absent under `staging`. */
-export function missingArchivePaths(staging: string): string[] {
-  return REQUIRED_ARCHIVE_PATHS.filter((entry) => !existsSync(path.join(staging, entry)));
-}
-
-/** Throw naming every missing piece; packaging writes no archive. */
-export function assertArchiveComplete(missing: readonly string[]): void {
-  if (missing.length > 0)
-    throw new Error(
-      `package-server: incomplete archive, refusing to package; missing: ${[...missing].sort().join(', ')}`,
-    );
-}
-
 export interface SidecarClosure {
   /** Package names to copy from node_modules, sorted. */
   packages: string[];
@@ -124,56 +124,7 @@ export interface SidecarClosure {
   missingRequired: string[];
 }
 
-/**
- * Dependency closure of the external packages: required deps must
- * exist, optional deps (the per-platform native packages) are copied
- * only when installed for this platform.
- */
-export function collectSidecarClosure(
-  modulesDir: string,
-  roots: readonly string[] = SERVER_EXTERNAL_PACKAGES,
-): SidecarClosure {
-  const packages = new Set<string>();
-  const missingRequired = new Set<string>();
-  const queue: Array<{ name: string; required: boolean }> = roots.map((name) => ({
-    name,
-    required: true,
-  }));
-  while (queue.length > 0) {
-    const { name, required } = queue.shift() as { name: string; required: boolean };
-    if (packages.has(name)) continue;
-    const manifestPath = path.join(modulesDir, name, 'package.json');
-    if (!existsSync(manifestPath)) {
-      if (required) missingRequired.add(name);
-      continue;
-    }
-    packages.add(name);
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
-      dependencies?: Record<string, string>;
-      optionalDependencies?: Record<string, string>;
-    };
-    for (const dep of Object.keys(manifest.dependencies ?? {})) {
-      queue.push({ name: dep, required: true });
-    }
-    for (const dep of Object.keys(manifest.optionalDependencies ?? {})) {
-      queue.push({ name: dep, required: false });
-    }
-  }
-  return { packages: [...packages].sort(), missingRequired: [...missingRequired].sort() };
-}
-
 const root = path.resolve(import.meta.dir, '../..');
-
-function copyIfExists(from: string, to: string, missing: string[]): void {
-  if (!existsSync(from)) {
-    missing.push(path.relative(root, from));
-    return;
-  }
-  // Resolve a symlinked package root, but preserve symlinks inside
-  // the tree: dugite's git libexec is ~170 symlinks to one binary,
-  // and dereferencing them inflates the archive by ~700 MB.
-  cpSync(realpathSync(from), to, { recursive: true, dereference: false });
-}
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
