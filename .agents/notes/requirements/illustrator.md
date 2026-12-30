@@ -884,7 +884,7 @@ verification (ADR-0022).
 - [ ] Context menus target-aware per object/tool/layer/artboard (customisable via context-menu config) — engine on branch `agent/annie-even-72-74`: `resolveContextMenu` per-target catalogue (object/group/layer/artboard/canvas/text/placed-image/guide), named disabled reasons, hide/order/separator config with unknown ids reported, `illustrator.contextMenu`; menu rendering remains
 - [ ] Tooltips via Tip component with shortcut + rich description; never native title
 - [ ] Animated icons where equivalent exists; reduced-motion respected
-- [ ] Touch workspace: larger hit targets, touch gestures (pinch zoom, two-finger pan/rotate view)
+- [ ] Touch workspace: larger hit targets, touch gestures (pinch zoom, two-finger pan/rotate view) — partial: `touchWorkspace` preference widens the tools rail to ≥44px hit targets (stock rail unchanged when off) and `touch-workspace.ts` provides the two-pointer pinch/pan/rotation gesture engine over the view system; canvas pointer-event gesture binding pending
 - [ ] Stylus: pressure/tilt/rotation, barrel button = eraser/right-click mapping options
 
 ## 24. Accessibility

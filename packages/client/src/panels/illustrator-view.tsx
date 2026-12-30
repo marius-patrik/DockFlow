@@ -19,6 +19,7 @@ import {
 import { applyTransformSpec } from '@/lib/illustrator/selection-transform';
 import { arrowAdjustShape } from '@/lib/illustrator/shapes';
 import { groupNodes, ungroupNode } from '@/lib/illustrator/structure';
+import { touchWorkspaceMetrics } from '@/lib/illustrator/touch-workspace';
 import { IllustratorCanvas } from './illustrator-canvas';
 import { IllustratorSidebar } from './illustrator-sidebar';
 import { TOOLS } from './illustrator-state';
@@ -56,6 +57,13 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
     exitIsolation,
     swapFillStroke,
   } = ctx;
+  const touchMetrics = touchWorkspaceMetrics(vectorPrefs);
+  const toolButtonStyle = {
+    width: touchMetrics.toolButtonWidthPx,
+    ...(touchMetrics.toolButtonMinHeightPx
+      ? { minHeight: touchMetrics.toolButtonMinHeightPx }
+      : {}),
+  };
   return (
     // Application region: panel-level tool shortcuts on the root;
     // focusable descendants (canvas, palette) are the tab stops.
@@ -262,7 +270,8 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
       }}
     >
       <div
-        className={`flex ${vectorPrefs.userInterface.touchWorkspace ? 'w-16' : 'w-12'} min-h-0 shrink-0 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto border-e p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
+        className={`flex min-h-0 shrink-0 flex-col items-center overflow-x-hidden overflow-y-auto border-e p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
+        style={{ width: touchMetrics.railWidthPx, gap: touchMetrics.gapPx }}
         role="toolbar"
         aria-label="Tools"
       >
@@ -271,7 +280,8 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
             <Button
               variant={tool === t.id ? 'default' : 'ghost'}
               size="sm"
-              className="w-10 shrink-0 text-xs leading-flat"
+              className="shrink-0 text-xs leading-flat"
+              style={toolButtonStyle}
               onClick={() => setTool(t.id)}
               aria-label={t.label}
               aria-pressed={tool === t.id}
@@ -280,7 +290,13 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
             </Button>
           </Tip>
         ))}
-        <div className="relative mt-3 h-12 w-10 shrink-0">
+        <div
+          className="relative mt-3 shrink-0"
+          style={{
+            width: touchMetrics.toolButtonWidthPx,
+            height: touchMetrics.enabled ? 64 : 48,
+          }}
+        >
           <Tip
             content={resolveVectorToolTip(vectorPrefs, 'Stroke', 'Alt-click a swatch applies here')}
           >
@@ -289,7 +305,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
               size="none"
               type="button"
               aria-label="Stroke colour"
-              className="absolute right-0 bottom-0 size-7 rounded-sm border-4 bg-transparent"
+              className={`absolute right-0 bottom-0 ${touchMetrics.enabled ? 'size-11' : 'size-7'} rounded-sm border-4 bg-transparent`}
               style={{
                 borderColor: selected
                   ? (paintBaseColor(proxyPaint(selected.appearance, 'stroke'), doc.swatches) ??
@@ -305,7 +321,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
               size="none"
               type="button"
               aria-label="Fill colour"
-              className="absolute top-0 left-0 size-7 rounded-sm border"
+              className={`absolute top-0 left-0 ${touchMetrics.enabled ? 'size-11' : 'size-7'} rounded-sm border`}
               style={{
                 background: selected
                   ? (paintBaseColor(proxyPaint(selected.appearance, 'fill'), doc.swatches) ??
@@ -320,7 +336,8 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
           <Button
             size="sm"
             variant="ghost"
-            className="w-10 shrink-0 text-xs leading-flat"
+            className="shrink-0 text-xs leading-flat"
+            style={toolButtonStyle}
             onClick={swapFillStroke}
           >
             ⇄
@@ -330,7 +347,8 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
           <Button
             size="sm"
             variant="ghost"
-            className="w-10 shrink-0 text-xs leading-flat"
+            className="shrink-0 text-xs leading-flat"
+            style={toolButtonStyle}
             onClick={() => selected && applyAppearance(defaultAppearance())}
           >
             D
