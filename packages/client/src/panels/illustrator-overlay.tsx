@@ -20,6 +20,7 @@ import {
   vectorGuideColor,
   vectorGuideDash,
 } from '@/lib/illustrator/preferences';
+import { resolveVectorSliceOverlay } from '@/lib/illustrator/resolve-vector-slice-overlay';
 import { gridLines } from '@/lib/illustrator/view-system';
 import type { IllustratorCtx } from './illustrator-toolbar';
 
@@ -545,6 +546,40 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
               />
             )),
           )}
+      {(() => {
+        const sliceOverlay = resolveVectorSliceOverlay(vectorPrefs, doc.slices);
+        return sliceOverlay.items.map((slice) => {
+          const x = slice.x * view.scale + view.offsetX;
+          const y = slice.y * view.scale + view.offsetY;
+          return (
+            <g key={`slice-${slice.id}`} pointerEvents="none">
+              <rect
+                x={x}
+                y={y}
+                width={slice.width * view.scale}
+                height={slice.height * view.scale}
+                fill="none"
+                stroke={sliceOverlay.lineColor}
+                strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH}
+              />
+              {slice.number !== null && (
+                <g>
+                  <rect x={x} y={y} width={16} height={14} fill={sliceOverlay.lineColor} />
+                  <text
+                    x={x + 8}
+                    y={y + 11}
+                    textAnchor="middle"
+                    fontSize={10}
+                    fill="var(--background)"
+                  >
+                    {slice.number}
+                  </text>
+                </g>
+              )}
+            </g>
+          );
+        });
+      })()}
       {doc.viewPrefs.trimView &&
         (() => {
           const board =
