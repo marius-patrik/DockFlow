@@ -471,12 +471,24 @@ export interface CadAlignFeature extends CadSolidFeatureBase {
   target: number;
 }
 
+/** Sweep profile orientation along the path (parity §4). */
+export type CadSweepOrientation = 'perpendicular' | 'parallel' | 'fixed-twist';
+
 /** Sweep: closed sketch profile swept along a 3D polyline path. The
- * profile face is translated so the sketch origin sits at path[0]. */
+ * profile face is translated so the sketch origin sits at path[0].
+ * With none of orientation/twistAngle/scaleEnd set the kernel uses
+ * the plain OCCT pipe; setting any of them switches to the station
+ * loft in lib/cad/solid-sweep.ts (mirrored in the kernel). */
 export interface CadSweepFeature extends CadSolidFeatureBase {
   kind: 'sweep';
   sketchId: string;
   path: Array<[number, number, number]>;
+  /** Default 'perpendicular' when twist/scale are set. */
+  orientation?: CadSweepOrientation | undefined;
+  /** Total twist about the path tangent, degrees, by arc length. */
+  twistAngle?: number | undefined;
+  /** Profile scale at the path end (1 at start), linear by arc length. */
+  scaleEnd?: number | undefined;
   operation: CadBooleanOperation;
 }
 

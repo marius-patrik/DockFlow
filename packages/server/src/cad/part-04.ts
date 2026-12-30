@@ -40,6 +40,7 @@ import { cadKernelInstalled } from '../cad-kernel';
 import { cadModifyRouter } from '../cad-modify';
 import { cadPatternRouter } from '../cad-pattern';
 import { cadSketchRouter } from '../cad-sketch';
+import { cadSolidRouter } from '../cad-solid';
 import { cadSurfaceRouter } from '../cad-surface';
 import { cadVersioningRouter } from '../cad-versioning';
 import { cadViewportRouter } from '../cad-viewport';
@@ -272,6 +273,8 @@ export const cadProceduresPart04 = {
       ),
   }),
   modify: cadModifyRouter,
+  /** Solid sweep orientation/twist/scale (§4): catalogue, resolution. */
+  solid: cadSolidRouter,
   /** Surface depth (§5): catalogue, resolution, continuity analysis. */
 
   /** Surface depth (§5): catalogue, resolution, continuity analysis. */

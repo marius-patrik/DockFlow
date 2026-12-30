@@ -251,6 +251,9 @@ export const featureInput = z.discriminatedUnion('kind', [
     kind: z.literal('sweep'),
     sketchId: featureId,
     path: z.array(vec3).min(2).max(1000),
+    orientation: z.enum(['perpendicular', 'parallel', 'fixed-twist']).optional(),
+    twistAngle: num.optional(),
+    scaleEnd: num.optional(),
     operation,
   }),
   z.object({

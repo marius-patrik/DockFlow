@@ -190,6 +190,27 @@ export function cadSolidToolbarAction(ctx: CadToolbarContext): ToolbarAction {
           }),
       },
       {
+        id: 'cad.solid.sweepTwist',
+        label: 'Sweep sketch (twist + scale)',
+        disabled: !sketch,
+        onSelect: () =>
+          sketch &&
+          addSolidFeature({
+            id: nextFeatureId('sweep'),
+            kind: 'sweep',
+            name: 'Sweep (twist + scale)',
+            sketchId: sketch.id,
+            path: [
+              [0, 0, 0],
+              [0, 0, 40],
+            ],
+            orientation: 'perpendicular',
+            twistAngle: 90,
+            scaleEnd: 0.5,
+            operation: 'join',
+          }),
+      },
+      {
         id: 'cad.solid.loft',
         label: 'Loft sketch (tapered)',
         disabled: !sketch,

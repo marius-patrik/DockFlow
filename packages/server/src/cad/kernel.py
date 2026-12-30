@@ -1457,16 +1457,148 @@ def path_wire(path, label):
     return builder.Wire(), points
 
 
+def _shortest_arc(v, source, target):
+    """Rotate v by the shortest arc taking unit source to unit target."""
+    axis = vec_cross(source, target)
+    sin = math.sqrt(sum(c * c for c in axis))
+    cos = max(-1.0, min(1.0, sum(source[i] * target[i] for i in range(3))))
+    if sin < 1e-12:
+        if cos > 0:
+            return v
+        helper = (1.0, 0.0, 0.0) if abs(source[0]) < 0.9 else (0.0, 1.0, 0.0)
+        return vec_rotate(v, vec_cross(source, helper), 180.0)
+    return vec_rotate(
+        v, tuple(c / sin for c in axis), math.degrees(math.atan2(sin, cos))
+    )
+
+
+def sweep_stations(points, profile_frame, orientation, twist_deg, scale_end):
+    """Stations (point, x, y, normal, scale) for an oriented sweep.
+
+    Mirrors resolveSweep in packages/client/src/lib/cad/solid-sweep.ts:
+    perpendicular = parallel-transported frame, parallel = fixed world
+    profile orientation, fixed-twist = per-segment shortest-arc frame;
+    twist and scale are distributed by arc length. Interior vertices
+    get one station per adjoining segment tangent.
+    """
+    _origin, profile_x, profile_y, profile_normal = profile_frame
+    segments = []
+    total = 0.0
+    for start, end in zip(points, points[1:]):
+        delta = vec_sub(end, start)
+        seg_length = math.sqrt(sum(c * c for c in delta))
+        segments.append((start, tuple(c / seg_length for c in delta), seg_length, total))
+        total += seg_length
+    stations = []
+    transported_x = None
+    transported_tangent = None
+    for start, tangent, seg_length, arc_start in segments:
+        steps = max(1, math.ceil(abs(twist_deg) * (seg_length / total) / 5.0))
+        for step in range(steps + 1):
+            local = step / steps
+            fraction = (arc_start + seg_length * local) / total
+            twist = twist_deg * fraction
+            if orientation == "parallel":
+                x_axis = vec_rotate(profile_x, tangent, twist)
+                y_axis = vec_rotate(profile_y, tangent, twist)
+                normal = vec_rotate(profile_normal, tangent, twist)
+            elif orientation == "fixed-twist":
+                base_x = _shortest_arc(profile_x, profile_normal, tangent)
+                base_y = _shortest_arc(profile_y, profile_normal, tangent)
+                x_axis = vec_rotate(base_x, tangent, twist)
+                y_axis = vec_rotate(base_y, tangent, twist)
+                normal = tangent
+            else:  # perpendicular
+                if transported_x is None:
+                    transported_x = _shortest_arc(profile_x, profile_normal, tangent)
+                elif step == 0:
+                    transported_x = _shortest_arc(
+                        transported_x, transported_tangent, tangent
+                    )
+                transported_tangent = tangent
+                dot = sum(transported_x[i] * tangent[i] for i in range(3))
+                base_x = vec_norm(
+                    tuple(transported_x[i] - tangent[i] * dot for i in range(3)),
+                    "sweep profile axis",
+                )
+                base_y = vec_cross(tangent, base_x)
+                x_axis = vec_rotate(base_x, tangent, twist)
+                y_axis = vec_rotate(base_y, tangent, twist)
+                normal = tangent
+            point = tuple(start[i] + tangent[i] * seg_length * local for i in range(3))
+            stations.append(
+                (point, x_axis, y_axis, normal, 1.0 + (scale_end - 1.0) * fraction)
+            )
+    return stations
+
+
 def sweep_tool(feature, sketches, planes=None):
     spine, points = path_wire(feature.get("path", []), "sweep")
     sketch = sketch_of(feature, sketches)
     frame = sketch_frame(sketch, planes or {})
     origin = frame[0] if frame else (0.0, 0.0, 0.0)
-    shift = tuple(points[0][i] - origin[i] for i in range(3))
+    orientation = feature.get("orientation")
+    twist_deg = float(feature.get("twistAngle") or 0)
+    scale_end = 1.0 if feature.get("scaleEnd") is None else float(feature["scaleEnd"])
+    if orientation is None and twist_deg == 0 and scale_end == 1:
+        shift = tuple(points[0][i] - origin[i] for i in range(3))
+        solids = []
+        for face in profile_body(feature, sketches, planes):
+            placed = translated(face, *shift) if any(shift) else face
+            solids.append(BRepOffsetAPI_MakePipe(spine, placed).Shape())
+        return fuse_all(solids)
+    # Oriented / twisted / scaled sweep (parity §4): loft the profile
+    # wire through the resolved stations.
+    if orientation is None:
+        orientation = "perpendicular"
+    if orientation not in ("perpendicular", "parallel", "fixed-twist"):
+        raise ValueError(f"unknown sweep orientation: {orientation}")
+    if abs(twist_deg) > 3600:
+        raise ValueError("sweep twist angle must be within ±3600 degrees")
+    if scale_end <= 0 or scale_end > 100:
+        raise ValueError("sweep scaleEnd must be within (0, 100]")
+    profile_frame = frame or ((0.0, 0.0, 0.0), *BASE_FRAMES["XY"])
+    _origin, frame_x, frame_y, frame_normal = profile_frame
+    stations = sweep_stations(points, profile_frame, orientation, twist_deg, scale_end)
     solids = []
     for face in profile_body(feature, sketches, planes):
-        placed = translated(face, *shift) if any(shift) else face
-        solids.append(BRepOffsetAPI_MakePipe(spine, placed).Shape())
+        wires = subshapes(face, TopAbs_WIRE)
+        if len(wires) != 1:
+            raise ValueError("oriented sweep needs a single-wire profile face")
+        maker = BRepOffsetAPI_ThruSections(True, True, 1e-6)
+        for point, x_axis, y_axis, normal, scale in stations:
+            # Affine map: sketch-origin-relative profile coordinates
+            # (u, v, w) land at point + scale*(u*x + v*y + w*normal).
+            columns = [
+                tuple(scale * c for c in x_axis),
+                tuple(scale * c for c in y_axis),
+                tuple(scale * c for c in normal),
+            ]
+            basis = (frame_x, frame_y, frame_normal)
+            gtrsf = gp_GTrsf()
+            for row in range(3):
+                for col in range(3):
+                    gtrsf.SetValue(
+                        row + 1,
+                        col + 1,
+                        sum(columns[k][row] * basis[k][col] for k in range(3)),
+                    )
+                gtrsf.SetValue(
+                    row + 1,
+                    4,
+                    point[row]
+                    - sum(
+                        sum(columns[k][row] * basis[k][col] for k in range(3))
+                        * origin[col]
+                        for col in range(3)
+                    ),
+                )
+            placed = BRepBuilderAPI_GTransform(wires[0], gtrsf, True).Shape()
+            maker.AddWire(as_wire(placed))
+        maker.Build()
+        if not maker.IsDone():
+            raise ValueError("sweep failed: profile may self-intersect along the path")
+        solids.append(maker.Shape())
     return fuse_all(solids)
 
 

@@ -352,8 +352,8 @@
 - [ ] Revolve: angle, full, symmetric (done, slice 4), to-object extents
 - [x] Revolve operations: new body, join, cut, intersect
 - [ ] Sweep: profile along path (done, slice 4), guide rail, guide surface
-- [ ] Sweep: orientation control (perpendicular, parallel, fixed twist)
-- [ ] Sweep: twist angle along path, scale along path
+- [x] Sweep: orientation control (perpendicular, parallel, fixed twist) — `orientation` on the sweep feature, station frames in `lib/cad/solid-sweep.ts` mirrored by kernel `sweep_stations` (perpendicular parallel-transports, parallel keeps world profile orientation, fixed-twist re-derives its reference per segment); `cad.solid.*` catalogue/resolution, toolbar twist+scale entry
+- [x] Sweep: twist angle along path, scale along path — `twistAngle` (total degrees about the tangent, by arc length, 5° stations) + `scaleEnd` (linear by arc length); kernel station-loft verified: 10×10 profile, twist 90°/360° over 40 mm = 3994.9 mm³ (ideal 4000), scaleEnd 2 over 30 mm = 7000 mm³ exact, parallel oblique = 4000, perpendicular oblique = 5000
 - [ ] Loft: multiple profiles (done, slice 4: sections at heights, scale, ruled), guide rails, centreline
 - [ ] Loft: tangent/smooth condition at start/end profiles
 - [ ] Loft: closed loft (wrap-around), ruled vs smooth surface
