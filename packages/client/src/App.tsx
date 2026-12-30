@@ -673,7 +673,11 @@ function DockflowShell() {
       </SidebarProvider>
       {chromeHidden ? null : <FloatingOmnibar />}
       {chromeHidden ? null : <ConnectionBanner />}
-      <CoachMarks />
+      {/* Remount per account so seen coach marks re-read from that
+          account's scoped mirror (adopting the anonymous/legacy copy
+          on first sign-in) instead of the anonymous first-load state
+          overlaying the signed-in shell. */}
+      <CoachMarks key={shellUserId ?? 'anonymous'} />
       <WindowEdgeResizeHandles />
       <Suspense fallback={null}>
         <RemoteServerStartupGate />
