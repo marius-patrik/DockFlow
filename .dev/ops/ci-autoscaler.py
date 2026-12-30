@@ -16,6 +16,7 @@ HOST = os.environ.get("DOCKFLOW_AUTOSCALER_HOST", socket.gethostname().split("."
 POLL = int(os.environ.get("DOCKFLOW_AUTOSCALER_POLL", "10"))
 IDLE_TIMEOUT = int(os.environ.get("DOCKFLOW_AUTOSCALER_IDLE", "180"))
 WINDOWS = os.name == "nt"
+os.environ.setdefault("RUNNER_ALLOW_RUNASROOT", "1")
 children = {}  # name -> (proc, spawned_at, dir)
 
 def gh(*args):
