@@ -982,7 +982,7 @@ try {
   }
   check('fresh and omitted write bases are accepted', freshAccepted);
 
-  // --- Settings/layouts named rows (§1, migration 0053) -------------
+  // --- Settings/layouts named rows (§1, migration 0057) -------------
   // Per-key settings: a whole-object save diffs to per-key rows,
   // unchanged keys keep their version, the sentinel aggregate moves
   // once per effective save, a stale baseVersion conflicts, and an
@@ -1112,7 +1112,7 @@ try {
       (row: { key: string }) => row.key === '__dockflow.settingsVersion',
     );
     check(
-      '0053 transform explodes settings blob and names the Default layout',
+      '0057 transform explodes settings blob and names the Default layout',
       exploded.rows.length === 3 &&
         sentinel?.version === 5 &&
         named.rows[0]?.name === 'Default' &&

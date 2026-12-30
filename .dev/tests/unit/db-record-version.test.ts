@@ -75,7 +75,7 @@ describe('version column on settings/layouts/metadata (§10)', () => {
     ]);
   });
   test('writers increment atomically and gate on baseVersion', () => {
-    // Per-key/named-row writers (§1, migration 0053): the settings
+    // Per-key/named-row writers (§1, migration 0057): the settings
     // diff write gates on the sentinel aggregate inside the account
     // lock, the layouts router gates on the named row's version
     // inside its lock, and backup restore bumps both.

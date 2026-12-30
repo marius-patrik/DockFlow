@@ -1,6 +1,6 @@
 /**
  * Settings/layouts named-rows transform (database.md §1, PLAN row
- * 20, migration 0053): `user_settings` one blob per user becomes
+ * 20, migration 0057): `user_settings` one blob per user becomes
  * per-key rows `user_settings(user_id, key, value, version)` plus
  * the `workspace_settings` defaults table, and `layouts` one blob
  * per user becomes named rows
@@ -14,7 +14,7 @@
  * (see `settings-rows/settings-version-key.ts`). Layout ids mint as
  * UUIDv7 from `updated_at`, like the serial-PK expand backfill.
  *
- * Applied by migration 0053 for production and by `db:push` before
+ * Applied by migration 0057 for production and by `db:push` before
  * drizzle-kit when the old blob shape is present (the serving host
  * updates schema via push, so this is its migration path; a push
  * diff over live blob rows would otherwise prompt/drop). The

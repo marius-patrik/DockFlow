@@ -6,7 +6,7 @@
  * `baseVersion`. This sentinel row's `version` increments on every
  * effective save and is the version the settings API returns/checks;
  * it is filtered out of the assembled object and refused as a user
- * key on save. Migration 0053 seeds it from the old blob row's
+ * key on save. Migration 0057 seeds it from the old blob row's
  * version, so a client's pre-migration `baseVersion` stays valid.
  */
 export const SETTINGS_VERSION_KEY = '__dockflow.settingsVersion';

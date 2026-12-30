@@ -114,7 +114,7 @@ describe('updated_at trigger (database.md §13)', () => {
     // Every registry table gets exactly one trigger across the
     // checked-in migrations: 0011 for the tables that existed then,
     // the creating migration for each table added since.
-    // user_settings is the one rebuild (0053 per-key rows drops and
+    // user_settings is the one rebuild (0057 per-key rows drops and
     // recreates the table), so its trigger is created twice.
     const allMigrations = readdirSync(migrationsDir)
       .filter((file) => file.endsWith('.sql'))
