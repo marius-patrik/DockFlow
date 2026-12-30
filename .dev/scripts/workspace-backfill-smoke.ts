@@ -146,6 +146,23 @@ try {
   for (const { table, ownerColumn } of WORKSPACE_BACKFILL_TABLES) {
     await query(`insert into ${table} (${ownerColumn}) values ($1), ($2)`, [userA, userB]);
   }
+  for (const {
+    table,
+    parentColumn,
+    parentTable,
+    fallbackOwnerColumn,
+  } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+    if (fallbackOwnerColumn) {
+      await query(`insert into ${table} (${fallbackOwnerColumn}) values ($1), ($2)`, [
+        userA,
+        userB,
+      ]);
+    } else {
+      await query(
+        `insert into ${table} (${parentColumn}) select id from ${parentTable} order by id limit 2`,
+      );
+    }
+  }
   await query(`insert into diagrams (user_id, workspace_id) values ($1, $2)`, [userA, sharedWs]);
   await query(`insert into audit_events (user_id) values (null)`);
   await query(`insert into outbox_events (user_id) values (null)`);
