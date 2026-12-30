@@ -19,7 +19,8 @@ export function parseWebVtt(vtt: string): CaptionCue[] {
       .join(' ')
       .replace(/<[^>]+>/g, '')
       .trim();
-    if (text) cues.push({ startSec: parseVttTime(start), endSec: parseVttTime(end), text });
+    if (text)
+      cues.push({ startSec: parseVttTime(start), endSec: parseVttTime(end), text, speaker: '' });
   }
   return cues.sort((a, b) => a.startSec - b.startSec);
 }

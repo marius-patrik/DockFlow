@@ -962,11 +962,6 @@ try {
     dimensionRefused = true;
   }
   check('embedding dimension CHECK refuses a short vector', dimensionRefused);
-  const [semanticNode] = await db
-    .insert(nodes)
-    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'Semantic' })
-    .returning();
-  if (!semanticNode) throw new Error('semantic node seed failed');
   await replaceSearchChunks(db as never, {
     userId,
     nodeId: semanticNode.id,

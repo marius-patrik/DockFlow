@@ -5,7 +5,7 @@ import { normalizeSearchText } from '@dockflow/lib/palette/normalize-search-text
  * hand so e.g. "straße" and "strasse" (or "æther"/"aether") meet.
  * Czech/Slovak letters all decompose and need no entry here.
  */
-const EXTRA_FOLDS: Record<string, string> = {
+export const EXTRA_FOLDS: Record<string, string> = {
   ß: 'ss',
   æ: 'ae',
   œ: 'oe',

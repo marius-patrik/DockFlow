@@ -27,6 +27,7 @@ import {
   LineCapStyle,
   LineJoinStyle,
   lineTo,
+  moveTo,
   PDFDocument,
   PDFName,
   PDFNumber,

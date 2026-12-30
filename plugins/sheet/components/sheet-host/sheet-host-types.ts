@@ -141,7 +141,7 @@ export interface SheetApi {
   templatesQueryKey: readonly unknown[];
   accessibility: (input: { workbook: SheetWorkbook }) => Promise<{
     findings: ReturnType<
-      typeof import('@dockflow/plugin-document/functions/accessibility/check-accessibility').checkAccessibility
+      typeof import('@dockflow/client/lib/check-accessibility').checkAccessibility
     >;
   }>;
   addChartSeries: SheetWorkbookProcedure<
@@ -246,7 +246,7 @@ export interface SheetApi {
   }) => Promise<unknown>;
   compatibility: (input: { workbook: SheetWorkbook }) => Promise<{
     findings: ReturnType<
-      typeof import('@dockflow/plugin-document/functions/check-compatibility').checkCompatibility
+      typeof import('@dockflow/client/lib/check-compatibility').checkCompatibility
     >;
   }>;
   consolidate: (input: {

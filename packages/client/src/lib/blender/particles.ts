@@ -8,9 +8,9 @@ export {
   normalizeParticleSystems,
   PARTICLE_CATALOGUE,
 } from '@dockflow/plugin-3d/functions/particles/part-01';
+export { evaluateParticleSystem } from '@dockflow/plugin-3d/functions/particles/part-02';
+export { applyParticleOperator } from '@dockflow/plugin-3d/functions/particles/part-03';
 export type {
   ParticleOperator,
   ParticleOperatorOptions,
-} from '@dockflow/plugin-3d/functions/particles/part-02';
-export { evaluateParticleSystem } from '@dockflow/plugin-3d/functions/particles/part-02';
-export { applyParticleOperator } from '@dockflow/plugin-3d/functions/particles/part-03';
+} from '@dockflow/plugin-3d/functions/particles/particle-operator-types';

@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { clearQueuedItems } from '@/lib/clear-queued-items';
 import { dedupeQueue } from '@/lib/dedupe-queue';
 import { moveQueueItem } from '@/lib/move-queue-item';
-import { queueTiming } from '@/lib/music-queue-depth-queue-timing';
+import { queueTiming } from '@/lib/music-queue-queue-timing';
 import { parseQueueDepthPrefs } from '@/lib/parse-queue-depth-prefs';
 import { queueDurationMs } from '@/lib/queue-duration-ms';
 import { queueItemOrigin } from '@/lib/queue-item-origin';

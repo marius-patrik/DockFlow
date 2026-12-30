@@ -1,4 +1,3 @@
-import { replayDurationMs } from '@dockflow/plugin-document/functions/replay-duration-ms';
 import { autoCorrectText } from '@dockflow/plugin-slide/functions/auto-correct-text';
 import JSZip from 'jszip';
 import { alignShapeToSlide } from '../../packages/client/src/lib/align-shape-to-slide';
@@ -43,6 +42,7 @@ import { recordSummary } from '../../packages/client/src/lib/record-summary';
 import { rehearseKeep } from '../../packages/client/src/lib/rehearse-keep';
 import { replaceSlideMatches } from '../../packages/client/src/lib/replace-slide-matches';
 import { replaceSlideText } from '../../packages/client/src/lib/replace-slide-text';
+import { replayDurationMs } from '../../packages/client/src/lib/replay-duration-ms';
 import { resetSlideToLayout } from '../../packages/client/src/lib/reset-slide-to-layout';
 import { resizeDeck } from '../../packages/client/src/lib/resize-deck';
 import { rulerSnap } from '../../packages/client/src/lib/ruler-snap';

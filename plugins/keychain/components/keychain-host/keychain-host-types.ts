@@ -57,9 +57,7 @@ export type KeychainInput = Record<string, unknown>;
 
 /** One imperative server query (client.keychain.<ns>.<name>.query). */
 export interface KeychainClientQuery<Input, Output> {
-  query: (
-    ...args: Input extends void ? [] : undefined extends Input ? [input?: Input] : [input: Input]
-  ) => Promise<Output>;
+  query: (...args: Input extends void ? [] : [input: Input]) => Promise<Output>;
 }
 
 /** One imperative server mutation (client.keychain.<ns>.<name>.mutate). */
@@ -206,7 +204,15 @@ export interface KeychainHost {
   sendBrowserCommand: <T = unknown>(
     iframe: HTMLIFrameElement | null,
     command: string,
-    payload?: Record<string, unknown> & { fields?: unknown[] },
+    payload?: Record<string, unknown> & {
+      fields?: Array<{
+        selector?: string;
+        autocomplete?: string;
+        name?: string | undefined;
+        type?: string | undefined;
+        value: string;
+      }>;
+    },
     timeoutMs?: number,
   ) => Promise<T | null>;
   /** Answer a 'credentials-request' event from a proxied document. */

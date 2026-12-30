@@ -23,6 +23,7 @@ import { settingString } from '@dockflow/plugin-browser/components/browser/setti
 import { useBrowserAddress } from '@dockflow/plugin-browser/components/browser/use-browser-address';
 import { useBrowserKeybindings } from '@dockflow/plugin-browser/components/browser/use-browser-keybindings';
 import { useBrowserPageEvents } from '@dockflow/plugin-browser/components/browser/use-browser-page-events';
+import { getBrowserHost } from '@dockflow/plugin-browser/components/browser-host/get-browser-host';
 import {
   type BrowserTabState,
   browserPanelId,
@@ -90,7 +91,6 @@ import { promptText } from '@/lib/prompt/prompt-text';
 import { registerBrowserFrame } from '@/lib/register-browser-frame';
 import { sendBrowserCommand } from '@/lib/send-browser-command';
 import { syncBrowserKeybindings } from '@/lib/sync-browser-keybindings';
-import { useTRPCClient } from '@/lib/trpc';
 import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
 import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
 import { useSetting } from '@/lib/use-setting';
@@ -100,8 +100,7 @@ import { useAppStore } from '@/store/app-store';
 export function BrowserPanel(props: BrowserPanelProps) {
   const { t } = useTranslation();
   const { data: session, isPending: sessionPending } = useSession();
-  const client = useTRPCClient();
-  const api = client.browser;
+  const api = getBrowserHost().useBrowserApi();
   const queryClient = useQueryClient();
 
   const panelId = props.api?.id ?? 'browser';
