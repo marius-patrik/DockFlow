@@ -24,7 +24,7 @@ import {
  * Insert > Pages — cover page gallery + building-block properties
  * (title/subtitle/author/date/company), remove cover page, blank page
  * and page break. Engine: packages/client/src/lib/document/insert-pages.ts; contract
- * .agents/notes/plans/document-insert-pages.md.
+ * .agents/notes/requirements/document-insert-pages.md.
  */
 
 function topBlocks(editor: Editor): CoverBlock[] {
@@ -139,10 +139,9 @@ export function DocumentInsertBar({ editor, onClose }: { editor: Editor; onClose
             type="button"
             role="option"
             aria-selected={templateId === template.id}
+            data-highlight-active={templateId === template.id || undefined}
             className={`flex w-24 cursor-pointer flex-col gap-1 rounded-md border px-2 py-2 text-xs ${
-              templateId === template.id
-                ? 'border-ring bg-accent'
-                : 'border-border hover:bg-accent/50'
+              templateId === template.id ? 'border-ring' : 'border-border hover:bg-accent/50'
             } ${template.align === 'center' ? 'items-center text-center' : 'items-start text-left'}`}
             onClick={() => setTemplateId(template.id)}
           >

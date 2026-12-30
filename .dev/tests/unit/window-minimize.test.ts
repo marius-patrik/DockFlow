@@ -8,6 +8,8 @@ import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { minimizeKeyframes } from '@/lib/window-minimize/minimize-keyframes';
 import { parseMotionDurationMs } from '@/lib/window-minimize/parse-motion-duration-ms';
 import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
+import { parseCss } from '../../scripts/css-rules';
+import { tsStructure } from '../../scripts/ts-structure';
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (relative: string) => readFileSync(path.join(root, relative), 'utf8');
@@ -150,7 +152,7 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('theme vars registered with CSS defaults', () => {
-    const css = read('packages/client/src/theme-defaults.generated.css');
+    const css = parseCss(read('packages/client/src/theme-defaults.generated.css'));
     for (const [name, value] of [
       ['--motion-duration-minimize', '320ms'],
       ['--window-minimize-scale', '0.08'],
@@ -159,15 +161,14 @@ describe('window minimize effect (§H/§N)', () => {
       const variable = THEME_VARIABLES.find((entry) => entry.name === name);
       expect(variable?.group).toBe('Motion');
       expect(variable?.dark).toBe(value);
-      expect(css).toContain(`${name}: ${value};`);
+      expect(css.customProperties.get(name)).toBe(value);
     }
   });
 
   test('layout wiring plays the effect both ways, no profile branches', () => {
-    const layout = read('packages/client/src/lib/layout/workspaces.ts');
-    expect(layout).toContain("direction: 'minimize'");
-    expect(layout).toContain("direction: 'restore'");
-    expect(layout).toContain('resolveWindowMinimizeEffect');
-    expect(layout).toContain('prefers-reduced-motion');
+    const layout = tsStructure(read('packages/client/src/lib/layout/workspaces.ts'));
+    expect(layout.stringProperties.direction).toEqual(['minimize', 'restore']);
+    expect(layout.identifiers).toContain('resolveWindowMinimizeEffect');
+    expect(layout.callArgs).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')");
   });
 });

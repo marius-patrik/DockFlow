@@ -1,7 +1,7 @@
 /**
  * Cross-tenant tenant-table RLS suite (PLAN rows 9/47, issue #322).
  *
- * Runs the real policy DDL (`db/tenant-rls-sql.ts`, migration 0029)
+ * Runs the real policy DDL (`db/tenant-rls-sql.ts`, migration 0033)
  * and the real membership helper (`db/rls-helpers.ts`) against a
  * throwaway embedded PostgreSQL cluster. The 24 contract tables are
  * created in minimal shape (id + owner + workspace_id NOT NULL)
@@ -17,13 +17,13 @@
  * workspace (shard key), and the owner connection still bypassing
  * (expand phase: ENABLE without FORCE until the host role flip).
  *
- * Audit/outbox (migration 0030) ride the same suite: member rows,
+ * Audit/outbox (migration 0034) ride the same suite: member rows,
  * self rows and system rows (null user/workspace) each admit only
  * their path — system rows and the relay claim/complete updates
  * only under `app.system_actor = 'on'`, the delivery ledger scopes
  * through its parent event, unset principal fail-closed.
  *
- * Share path (migration 0031) rides it too: a CAD design in B's
+ * Share path (migration 0035) rides it too: a CAD design in B's
  * workspace shared edit/comment/view to non-members, plus live/
  * revoked/expired guest links — sharees read and write exactly
  * their role, guests read design+collab only, ownership transfer
@@ -276,7 +276,7 @@ try {
   });
   check('member insert into own workspace succeeds', ownInsert === wsA);
 
-  // --- audit/outbox member-or-system policies (migration 0030) ---
+  // --- audit/outbox member-or-system policies (migration 0034) ---
   const auditCatalog = await pool.query<{
     relname: string;
     rls: boolean;
@@ -386,7 +386,7 @@ try {
   });
   check('user principal cannot claim another tenant outbox row', crossClaim === 0);
 
-  // --- share path: CAD collaboration guest/member (migration 0031) ---
+  // --- share path: CAD collaboration guest/member (migration 0035) ---
   const userComment = `tenant-rls-comment-${suffix}`;
   const userView = `tenant-rls-view-${suffix}`;
   const userOut = `tenant-rls-out-${suffix}`;

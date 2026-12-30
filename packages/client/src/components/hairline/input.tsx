@@ -116,7 +116,7 @@ export function Input({
       >
         {leading && (
           <span
-            className={`flex shrink-0 items-center text-muted-foreground ${sm ? 'pl-2.5' : 'pl-3.5'} [&_svg]:size-3.5`}
+            className={`flex shrink-0 items-center text-muted-foreground ${sm ? 'ps-2.5' : 'ps-3.5'} [&_svg]:size-3.5`}
           >
             {leading}
           </span>
@@ -135,7 +135,7 @@ export function Input({
             onChange?.(e);
             onValueChange?.(e.target.value);
           }}
-          className={`h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground/70 ${leading ? 'pl-2' : sm ? 'pl-3' : 'pl-4'} ${trailing || clearable ? 'pr-1' : sm ? 'pr-3' : 'pr-4'} ${inputClassName}`}
+          className={`h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground/70 ${leading ? 'ps-2' : sm ? 'ps-3' : 'ps-4'} ${trailing || clearable ? 'pe-1' : sm ? 'pe-3' : 'pe-4'} ${inputClassName}`}
           {...props}
         />
         {clearable && (
@@ -158,7 +158,7 @@ export function Input({
                   setNativeValue(inner.current, '');
                   inner.current.focus();
                 }}
-                className={`mr-1 flex items-center justify-center rounded-full text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${sm ? 'size-5' : 'size-7'} ${INTERACTION_FOCUS}`}
+                className={`me-1 flex items-center justify-center rounded-full text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${sm ? 'size-5' : 'size-7'} ${INTERACTION_FOCUS}`}
                 style={interactionIcon(showClear, reduced)}
               >
                 <ClearIcon />
@@ -168,7 +168,7 @@ export function Input({
         )}
         {trailing && (
           <span
-            className={`flex shrink-0 items-center text-muted-foreground ${sm ? 'pr-1' : 'pr-1.5'} [&_svg]:size-3.5`}
+            className={`flex shrink-0 items-center text-muted-foreground ${sm ? 'pe-1' : 'pe-1.5'} [&_svg]:size-3.5`}
           >
             {trailing}
           </span>

@@ -4,6 +4,7 @@ import { BrowserIconButton, BrowserIcons } from '@/components/browser/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { sendBrowserCommand } from '@/lib/browser-bridge';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 
 interface BrowserFindBarProps {
   findQuery: string;
@@ -24,13 +25,16 @@ export function BrowserFindBar(props: BrowserFindBarProps) {
         value={findQuery}
         onChange={(event) => {
           setFindQuery(event.target.value);
-          void runFind(event.target.value);
+          fireAndForget('run browser find', runFind(event.target.value));
         }}
         onKeyDown={(event) => {
           if (event.key === 'Enter') void runFind(findQuery, event.shiftKey ? 'prev' : 'next');
           if (event.key === 'Escape') {
             setFindOpen(false);
-            void sendBrowserCommand(iframeRef.current, 'find-clear');
+            fireAndForget(
+              'clear browser find highlights',
+              sendBrowserCommand(iframeRef.current, 'find-clear'),
+            );
           }
         }}
         placeholder={t('browser.findPlaceholder')}
@@ -65,7 +69,10 @@ export function BrowserFindBar(props: BrowserFindBarProps) {
         label={t('browser.close')}
         onClick={() => {
           setFindOpen(false);
-          void sendBrowserCommand(iframeRef.current, 'find-clear');
+          fireAndForget(
+            'clear browser find highlights',
+            sendBrowserCommand(iframeRef.current, 'find-clear'),
+          );
         }}
       />
     </div>

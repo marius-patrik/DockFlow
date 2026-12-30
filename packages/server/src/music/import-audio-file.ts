@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { blobs, musicTracks } from '@dockflow/client/db/schema';
+import { blobs, type MusicTrackSource, musicTracks } from '@dockflow/client/db/schema';
 import { metadataFromFilename } from '@dockflow/client/lib/music-metadata';
 import {
   normalizeExtendedMetadata,
   normalizeGenre,
   splitArtists,
 } from '@dockflow/client/lib/music-metadata-depth/index';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { mediaContentType } from '../blob-register-media';
 import { LocalBlobStore } from '../blob-store';
@@ -20,7 +21,7 @@ import { probeAudio } from './probe-audio';
 export interface ImportAudioFallback {
   title: string;
   artist?: string;
-  source: string;
+  source: MusicTrackSource;
   /** Folder artwork beside the source file (local path, already fetched). */
   artworkPath?: string | undefined;
   /** Artist image beside the source file (local path, already fetched). */
@@ -31,9 +32,23 @@ async function storeImageFile(file: string | undefined) {
   if (!file) return null;
   const bytes = await Bun.file(file)
     .arrayBuffer()
-    .catch(() => null);
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'store image file in import audio file',
+        error,
+        'unreadable media is an expected probe outcome',
+      );
+      return null;
+    });
   if (!bytes) return null;
-  return storeArtworkBytes(new Uint8Array(bytes)).catch(() => null);
+  return storeArtworkBytes(new Uint8Array(bytes)).catch((error: unknown) => {
+    ignoreCaughtError(
+      'store image file in import audio file',
+      error,
+      'unreadable media is an expected probe outcome',
+    );
+    return null;
+  });
 }
 
 export async function importAudioFile(

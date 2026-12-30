@@ -251,7 +251,7 @@ export function LiveLineChart({
                 {unit && (
                   <span className="text-[12px] text-muted-foreground @md:text-[13px]">{unit}</span>
                 )}
-                <span className="ml-1 text-[11.5px] text-muted-foreground @md:text-[12px]">
+                <span className="ms-1 text-[11.5px] text-muted-foreground @md:text-[12px]">
                   <TextMorph duration={320}>{caption}</TextMorph>
                 </span>
               </p>

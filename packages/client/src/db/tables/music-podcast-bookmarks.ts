@@ -1,5 +1,6 @@
 import { index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { parentWorkspaceIdColumn } from '../workspace-id-column';
 import { musicPodcastEpisodes } from './music-podcast-episodes';
 
 /** Timestamped episode bookmarks with notes (music slice 9). */
@@ -13,11 +14,15 @@ export const musicPodcastBookmarks = pgTable(
     episodeId: integer('episode_id')
       .notNull()
       .references(() => musicPodcastEpisodes.id, { onDelete: 'cascade' }),
+    // Expand phase (row 9): parent-derived workspace, stamped from the
+    // episode by trigger; composite FK rides the NOT NULL flip.
+    workspaceId: parentWorkspaceIdColumn(),
     positionSec: integer('position_sec').notNull().default(0),
     note: text('note').notNull().default(''),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('music_podcast_bookmarks_workspace_idx').on(table.workspaceId, table.userId),
     index('music_podcast_bookmarks_episode_idx').on(table.episodeId),
     index('music_podcast_bookmarks_user_idx').on(table.userId),
   ],

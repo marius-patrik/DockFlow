@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { isTrashEntryId } from './is-trash-entry-id';
 import type { TrashEntryMeta } from './trash-types';
 
@@ -19,7 +20,12 @@ export function parseTrashMetadata(raw: unknown): TrashEntryMeta | null {
       return null;
     }
     return parsed as TrashEntryMeta;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse trash metadata',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     return null;
   }
 }

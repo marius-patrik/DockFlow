@@ -1,6 +1,7 @@
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { applyRlsContextToPool } from './apply-rls-context-to-pool';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import * as authSchema from './auth-schema';
 import { resolvePoolConfig } from './resolve-pool-config';
 import { resolveReadTarget } from './resolve-read-target';
@@ -91,7 +92,12 @@ export async function checkDatabase(): Promise<'connected' | 'not-configured' | 
     if (!db) return 'not-configured';
     await db.execute('select 1');
     return 'connected';
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'check database in index',
+      error,
+      'database unreachable is the reported status',
+    );
     return 'unreachable';
   }
 }

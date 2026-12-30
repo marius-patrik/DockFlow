@@ -418,7 +418,8 @@ export function SelectionPanel(props: {
             type="button"
             aria-label={`Reference point ${i + 1}`}
             aria-pressed={numeric.referencePoint === i}
-            className={`size-4 rounded-sm border ${numeric.referencePoint === i ? 'bg-accent' : ''}`}
+            data-highlight-active={numeric.referencePoint === i || undefined}
+            className="size-4 rounded-sm border"
             onClick={() => setNumeric({ ...numeric, referencePoint: i })}
           />
         ))}

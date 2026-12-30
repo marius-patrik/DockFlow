@@ -6,6 +6,7 @@ import {
   validateWorkflowYaml,
 } from '@dockflow/client/lib/github-actions';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';
@@ -114,7 +115,14 @@ export const githubActionsExtraProcedures = {
       .then(({ data }) =>
         Array.isArray(data) ? data.map((entry) => entry.name.toLowerCase()) : [],
       )
-      .catch(() => [] as string[]);
+      .catch((error: unknown) => {
+        ignoreCaughtError(
+          'existing in github actions extra',
+          error,
+          'optional remote data; the fallback renders without it',
+        );
+        return [] as string[];
+      });
     return {
       items: STARTER_WORKFLOWS.map((starter) => ({
         ...starter,
@@ -165,7 +173,14 @@ export const githubActionsExtraProcedures = {
                 conclusion: job.conclusion,
               })),
             )
-            .catch(() => []),
+            .catch((error: unknown) => {
+              ignoreCaughtError(
+                'github actions usage in github actions extra',
+                error,
+                'optional remote data; the fallback renders without it',
+              );
+              return [];
+            }),
         ),
       );
       const usage = aggregateActionsUsage(jobLists.flat());

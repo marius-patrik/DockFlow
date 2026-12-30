@@ -414,7 +414,7 @@ export function ThresholdLine({
                 style={{ top: (1 - f) * plotH }}
               >
                 <span
-                  className="absolute left-0 top-0 -translate-y-1/2 text-right text-[10.5px] tabular-nums leading-none text-muted-foreground/80"
+                  className="absolute left-0 top-0 -translate-y-1/2 text-end text-[10.5px] tabular-nums leading-none text-muted-foreground/80"
                   style={{ width: 'calc(var(--gutter) - 8px)' }}
                 >
                   <NumberRoll
@@ -527,7 +527,7 @@ export function ThresholdLine({
                     aria-valuetext={`${fmt(current)}, ${count} ${count === 1 ? 'alert' : 'alerts'} ${period}`}
                     aria-orientation="vertical"
                     onKeyDown={onKeyDown}
-                    className={`flex h-[24px] shrink-0 cursor-ns-resize items-center gap-1.5 rounded-full bg-background pl-2 pr-2.5 text-[11.5px] font-medium tabular-nums text-foreground shadow-[0_0_0_1px_var(--border)] transition-[scale,box-shadow] duration-200 ${FOCUS} ${
+                    className={`flex h-[24px] shrink-0 cursor-ns-resize items-center gap-1.5 rounded-full bg-background ps-2 pe-2.5 text-[11.5px] font-medium tabular-nums text-foreground shadow-[0_0_0_1px_var(--border)] transition-[scale,box-shadow] duration-200 ${FOCUS} ${
                       dragging
                         ? 'scale-[1.04]'
                         : 'group-hover:shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_30%,var(--border))]'

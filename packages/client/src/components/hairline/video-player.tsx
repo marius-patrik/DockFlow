@@ -1163,7 +1163,7 @@ export function VideoPlayer({
             {ended ? (
               <RotateCcw className="size-5" strokeWidth={2} />
             ) : (
-              <Play className="ml-0.5 size-5 fill-current" strokeWidth={1.8} />
+              <Play className="ms-0.5 size-5 fill-current" strokeWidth={1.8} />
             )}
           </span>
         </div>
@@ -1178,7 +1178,7 @@ export function VideoPlayer({
         >
           <span className="flex h-11 min-w-11 items-center justify-center rounded-full border border-white/15 bg-zinc-950/70 px-3 text-[12px] font-medium tracking-tight text-white/95 backdrop-blur-md">
             {centerCue.kind === 'play' ? (
-              <Play className="ml-0.5 size-4 fill-current" />
+              <Play className="ms-0.5 size-4 fill-current" />
             ) : centerCue.kind === 'pause' ? (
               <Pause className="size-4 fill-current" />
             ) : centerCue.kind === 'back' ? (
@@ -1341,7 +1341,7 @@ export function VideoPlayer({
                 {ended ? (
                   <RotateCcw className="size-[15px]" strokeWidth={2} />
                 ) : (
-                  <Play className="ml-0.5 size-[15px] fill-current" strokeWidth={1.8} />
+                  <Play className="ms-0.5 size-[15px] fill-current" strokeWidth={1.8} />
                 )}
               </span>
               <span
@@ -1374,7 +1374,7 @@ export function VideoPlayer({
                   <Volume2 className="size-[15px]" strokeWidth={1.9} />
                 )}
               </button>
-              <div className="w-0 overflow-hidden opacity-0 transition-[width,opacity,margin] duration-200 group-hover/vol:ml-1 group-hover/vol:w-14 group-hover/vol:opacity-100 group-focus-within/vol:ml-1 group-focus-within/vol:w-14 group-focus-within/vol:opacity-100">
+              <div className="w-0 overflow-hidden opacity-0 transition-[width,opacity,margin] duration-200 group-hover/vol:ms-1 group-hover/vol:w-14 group-hover/vol:opacity-100 group-focus-within/vol:ms-1 group-focus-within/vol:w-14 group-focus-within/vol:opacity-100">
                 <input
                   type="range"
                   aria-label="Volume"
@@ -1393,7 +1393,7 @@ export function VideoPlayer({
             </div>
 
             {/* Tabular clock */}
-            <span className="shrink-0 pl-1 font-mono text-[12px] tabular-nums text-white/85">
+            <span className="shrink-0 ps-1 font-mono text-[12px] tabular-nums text-white/85">
               {formatClock(currentTime)}
               <span className="mx-1 text-white/40">/</span>
               <span className="text-white/55">{ready ? formatClock(duration) : '0:00'}</span>
@@ -1401,7 +1401,7 @@ export function VideoPlayer({
 
             {/* Current chapter name (hidden on tiny widths) */}
             {activeChapter && (
-              <span className="hidden min-w-0 truncate border-l border-white/15 pl-2.5 text-[12px] text-white/70 sm:inline">
+              <span className="hidden min-w-0 truncate border-s border-white/15 ps-2.5 text-[12px] text-white/70 sm:inline">
                 {activeChapter.title}
               </span>
             )}
@@ -1412,7 +1412,7 @@ export function VideoPlayer({
                 type="button"
                 aria-label={`Return to ${formatClock(returnBookmark)}`}
                 onClick={jumpBackToBookmark}
-                className={`ml-1 inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-amber-300/35 bg-amber-300/12 px-2 text-[11px] font-medium tabular-nums text-amber-200 hover:bg-amber-300/20 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                className={`ms-1 inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-amber-300/35 bg-amber-300/12 px-2 text-[11px] font-medium tabular-nums text-amber-200 hover:bg-amber-300/20 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
               >
                 <Undo2 className="size-3" strokeWidth={2.2} aria-hidden="true" />
                 {formatClock(returnBookmark)}

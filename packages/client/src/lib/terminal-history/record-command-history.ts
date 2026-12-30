@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 export const COMMAND_HISTORY_LIMIT = 500;
 const COMMAND_HISTORY_MAX_CHARS = 2000;
 
@@ -22,7 +23,12 @@ export function parseCommandHistory(raw: string | null): string[] {
     return parsed
       .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
       .slice(0, COMMAND_HISTORY_LIMIT);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse command history',
+      error,
+      'junk persisted history reads as an empty list',
+    );
     return [];
   }
 }

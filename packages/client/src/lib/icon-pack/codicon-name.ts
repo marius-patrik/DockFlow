@@ -3,8 +3,8 @@
  * `@vscode/codicons` (CC-BY-4.0) font glyphs for panel/UI icons.
  * Panel icon names are lucide names; this maps each to the nearest
  * codicon glyph. Unknown names fall back to `symbol-misc`, never
- * undefined. The font CSS loads lazily on first codicons render so
- * other packs pay no bundle cost.
+ * undefined. The font CSS loads lazily on first codicons render
+ * (`load-codicons-css.ts`) so other packs pay no bundle cost.
  */
 const CODICON_BY_PANEL_ICON: Record<string, string> = {
   box: 'package',
@@ -32,13 +32,4 @@ const CODICON_BY_PANEL_ICON: Record<string, string> = {
 
 export function codiconName(panelIconName: string): string {
   return CODICON_BY_PANEL_ICON[panelIconName] ?? 'symbol-misc';
-}
-
-let codiconsCssLoaded = false;
-
-/** Load the codicons font CSS once; no-op after the first call. */
-export function loadCodiconsCss(): void {
-  if (codiconsCssLoaded) return;
-  codiconsCssLoaded = true;
-  void import('@vscode/codicons/dist/codicon.css').catch(() => undefined);
 }

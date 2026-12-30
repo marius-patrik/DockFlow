@@ -23,6 +23,7 @@ import {
   selectQualityVariant,
   timestampRecoveryArgs,
 } from '@dockflow/client/lib/video-streaming';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure, protectedProcedure } from './procedure';
@@ -163,7 +164,16 @@ export async function digestProbeUrl(input: DigestProbeInput) {
       authUsed = 'basic';
     }
   }
-  const text = (await response.text().catch(() => '')).slice(0, 8192);
+  const text = (
+    await response.text().catch((error: unknown) => {
+      ignoreCaughtError(
+        'digest probe url in video streaming',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
+      return '';
+    })
+  ).slice(0, 8192);
   return {
     status: response.status,
     ok: response.ok,

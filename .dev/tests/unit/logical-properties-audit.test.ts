@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -10,20 +10,320 @@ import path from 'node:path';
  * touched, so `dir="rtl"` mirrors them. Canvas/editor surfaces stay
  * physical by design and are out of scope. A surface joins the scope
  * list in the same change that converts it, and stays at zero.
+ * Intentionally physical and therefore unlisted: `left-1/2`
+ * centring paired with `-translate-x-1/2` (dialog, alert-dialog,
+ * resizable) and utilities keyed to an explicit physical
+ * `side=left|right` API (sheet, sidebar, tooltip arrow), which must
+ * not mirror when the document direction flips.
  */
 const CONVERTED_SURFACES = [
   'packages/client/src/components/LanguageMenu.tsx',
   'packages/client/src/components/diagram/Palette.tsx',
+  'packages/client/src/components/ui/alert.tsx',
+  'packages/client/src/components/ui/badge.tsx',
+  'packages/client/src/components/ui/button.tsx',
+  'packages/client/src/components/ui/command.tsx',
+  'packages/client/src/components/ui/dropdown-menu.tsx',
+  'packages/client/src/components/ui/field.tsx',
+  'packages/client/src/components/ui/input-group.tsx',
+  'packages/client/src/components/ui/menubar.tsx',
+  'packages/client/src/components/ui/popover.tsx',
+  'packages/client/src/components/ui/preview-card.tsx',
+  'packages/client/src/components/ui/progress.tsx',
+  'packages/client/src/components/ui/scroll-area.tsx',
+  'packages/client/src/components/ui/select.tsx',
+  'packages/client/src/components/ui/switch.tsx',
+  'packages/client/src/components/ui/table.tsx',
+  'packages/client/src/components/ui/tabs.tsx',
+  'packages/client/src/components/ui/toast.tsx',
 ];
 
 const PHYSICAL =
   /^-?(?:ml|mr|pl|pr|left|right)-.+|^-?text-(?:left|right)$|^-?border-(?:l|r)(?:-.+)?$|^-?rounded-(?:l|r)(?:-.+)?$/;
 
-function countPhysicalUtilities(source: string): number {
+/**
+ * Vendor clusters (hairline, react-bits) convert spacing, text
+ * alignment, border and radius utilities cluster-wide. The spacing
+ * allowance is the exact remaining count per file, each keyed to a
+ * physical mechanism: a physical edge/side API (float tuck tab,
+ * sidebar drawer, BranchedMenu indent highlight), a
+ * fill/gradient/connector anchored to a physical edge
+ * (agent-history fade, deck-hero rail, stage-bars,
+ * retrieval-results, task-log/web-research tree connectors), or a
+ * centring margin paired with physical `left-1/2`/`left-0`
+ * (Dock dot, ElasticSlider ticks/thumb).
+ *
+ * Positioning converts the safe subset: static edge anchoring
+ * (scale/px offsets, full-bleed `left-0 right-0` pairs, align
+ * start/end conditionals) becomes `start-`/`end-` so chrome
+ * mirrors under rtl. What stays physical is keyed per file to JS
+ * geometry the class anchor completes — inline `style` left/
+ * transform, ref-driven glide/cursor/engine anchors, physical
+ * translate-x pairing (centring, drawer/switch thumbs), fraction/
+ * calc/var/% axis positions, chart-gutter and physical-axis
+ * surfaces (timeline, candlestick, box-plot, pace, live-line,
+ * csv-mapper ports, focal-point crop), physical side/align APIs,
+ * scaleX-origin and gradient fills, physical sweep animations,
+ * svg drawing anchors and flyout `left-full`/`right-full`. The
+ * positioning allowance is the exact remaining count per file;
+ * the classifier requires a numeric/arbitrary/full/auto/px value
+ * so prose (`right-click`, `left-gutter`) never counts.
+ */
+const CLUSTER_DIRS = [
+  'packages/client/src/components/hairline',
+  'packages/client/src/components/react-bits',
+];
+const PHYSICAL_SPACING =
+  /^-?(?:ml|mr|pl|pr)-.+|^-?text-(?:left|right)$|^-?border-(?:l|r)(?:-.+)?$|^-?rounded-(?:l|r)(?:-.+)?$/;
+const CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/hairline/agent-history.tsx': 3,
+  'packages/client/src/components/hairline/deck-hero.tsx': 1,
+  'packages/client/src/components/hairline/float.tsx': 6,
+  'packages/client/src/components/hairline/retrieval-results.tsx': 1,
+  'packages/client/src/components/hairline/sidebar.tsx': 1,
+  'packages/client/src/components/hairline/stage-bars.tsx': 1,
+  'packages/client/src/components/hairline/task-log.tsx': 1,
+  'packages/client/src/components/hairline/web-research.tsx': 1,
+  'packages/client/src/components/react-bits/BranchedMenu.tsx': 2,
+  'packages/client/src/components/react-bits/Dock.tsx': 2,
+  'packages/client/src/components/react-bits/ElasticSlider.tsx': 3,
+};
+
+const PHYSICAL_POSITIONING = /^-?(?:left|right)-(?:[0-9]|\[|full|auto|px)/;
+const CLUSTER_POSITIONING_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/hairline/activity-heatmap.tsx': 1,
+  'packages/client/src/components/hairline/agent-history.tsx': 1,
+  'packages/client/src/components/hairline/amount-field.tsx': 1,
+  'packages/client/src/components/hairline/announcement-pill.tsx': 3,
+  'packages/client/src/components/hairline/app-shell.tsx': 2,
+  'packages/client/src/components/hairline/area-chart.tsx': 3,
+  'packages/client/src/components/hairline/auth-card.tsx': 1,
+  'packages/client/src/components/hairline/avatar-cropper.tsx': 3,
+  'packages/client/src/components/hairline/away-digest.tsx': 1,
+  'packages/client/src/components/hairline/boo-ghost.tsx': 3,
+  'packages/client/src/components/hairline/booking.tsx': 2,
+  'packages/client/src/components/hairline/box-plot.tsx': 4,
+  'packages/client/src/components/hairline/button-group.tsx': 1,
+  'packages/client/src/components/hairline/buy-box.tsx': 2,
+  'packages/client/src/components/hairline/candlestick.tsx': 2,
+  'packages/client/src/components/hairline/cart.tsx': 2,
+  'packages/client/src/components/hairline/changelog-scrubber.tsx': 3,
+  'packages/client/src/components/hairline/changelog-timeline.tsx': 2,
+  'packages/client/src/components/hairline/changelog-trace.tsx': 1,
+  'packages/client/src/components/hairline/cinema-hero.tsx': 6,
+  'packages/client/src/components/hairline/color-picker.tsx': 2,
+  'packages/client/src/components/hairline/combo-chart.tsx': 2,
+  'packages/client/src/components/hairline/combobox.tsx': 1,
+  'packages/client/src/components/hairline/command-palette.tsx': 1,
+  'packages/client/src/components/hairline/compare-bars.tsx': 5,
+  'packages/client/src/components/hairline/comparison-table.tsx': 3,
+  'packages/client/src/components/hairline/context-menu.tsx': 1,
+  'packages/client/src/components/hairline/coo-pigeon.tsx': 3,
+  'packages/client/src/components/hairline/cookie-banner.tsx': 4,
+  'packages/client/src/components/hairline/cookie-crumb.tsx': 1,
+  'packages/client/src/components/hairline/cron-input.tsx': 4,
+  'packages/client/src/components/hairline/csv-import.tsx': 1,
+  'packages/client/src/components/hairline/csv-mapper.tsx': 2,
+  'packages/client/src/components/hairline/date-picker.tsx': 2,
+  'packages/client/src/components/hairline/date-range-picker.tsx': 3,
+  'packages/client/src/components/hairline/deck-hero.tsx': 5,
+  'packages/client/src/components/hairline/drop-zone-membrane.tsx': 1,
+  'packages/client/src/components/hairline/dropdown-menu.tsx': 1,
+  'packages/client/src/components/hairline/earnings-chart.tsx': 6,
+  'packages/client/src/components/hairline/evidence-lens.tsx': 4,
+  'packages/client/src/components/hairline/expandable-answer.tsx': 1,
+  'packages/client/src/components/hairline/feature-tabs.tsx': 1,
+  'packages/client/src/components/hairline/feedback.tsx': 1,
+  'packages/client/src/components/hairline/fetch-dog.tsx': 2,
+  'packages/client/src/components/hairline/file-intake.tsx': 1,
+  'packages/client/src/components/hairline/filter-bar.tsx': 1,
+  'packages/client/src/components/hairline/float.tsx': 7,
+  'packages/client/src/components/hairline/floating-button-group.tsx': 3,
+  'packages/client/src/components/hairline/focal-point.tsx': 3,
+  'packages/client/src/components/hairline/goal-tape.tsx': 1,
+  'packages/client/src/components/hairline/histogram-range.tsx': 3,
+  'packages/client/src/components/hairline/history-scrub.tsx': 3,
+  'packages/client/src/components/hairline/hover-card.tsx': 1,
+  'packages/client/src/components/hairline/image-compare.tsx': 2,
+  'packages/client/src/components/hairline/image-crop.tsx': 4,
+  'packages/client/src/components/hairline/impact-chart.tsx': 1,
+  'packages/client/src/components/hairline/impact-window.tsx': 4,
+  'packages/client/src/components/hairline/inpaint-brush.tsx': 1,
+  'packages/client/src/components/hairline/integrations.tsx': 1,
+  'packages/client/src/components/hairline/ip-allowlist.tsx': 4,
+  'packages/client/src/components/hairline/lasso.tsx': 1,
+  'packages/client/src/components/hairline/leaderboard.tsx': 1,
+  'packages/client/src/components/hairline/lens-bars.tsx': 3,
+  'packages/client/src/components/hairline/live-activity.tsx': 2,
+  'packages/client/src/components/hairline/live-cursors.tsx': 4,
+  'packages/client/src/components/hairline/live-line-chart.tsx': 2,
+  'packages/client/src/components/hairline/live-map.tsx': 1,
+  'packages/client/src/components/hairline/magnifying-dock.tsx': 6,
+  'packages/client/src/components/hairline/message-edit.tsx': 1,
+  'packages/client/src/components/hairline/metric-bento.tsx': 1,
+  'packages/client/src/components/hairline/mode-switcher.tsx': 1,
+  'packages/client/src/components/hairline/model-picker.tsx': 3,
+  'packages/client/src/components/hairline/morphing-chart.tsx': 6,
+  'packages/client/src/components/hairline/morphing-nav.tsx': 2,
+  'packages/client/src/components/hairline/multi-select.tsx': 1,
+  'packages/client/src/components/hairline/notification-inbox.tsx': 3,
+  'packages/client/src/components/hairline/order-status.tsx': 1,
+  'packages/client/src/components/hairline/pace.tsx': 5,
+  'packages/client/src/components/hairline/page-header.tsx': 1,
+  'packages/client/src/components/hairline/page-outline.tsx': 2,
+  'packages/client/src/components/hairline/pagination.tsx': 1,
+  'packages/client/src/components/hairline/particle-layer.tsx': 1,
+  'packages/client/src/components/hairline/pay-button.tsx': 2,
+  'packages/client/src/components/hairline/pill-select.tsx': 2,
+  'packages/client/src/components/hairline/pillar-chart.tsx': 2,
+  'packages/client/src/components/hairline/poll.tsx': 1,
+  'packages/client/src/components/hairline/popover.tsx': 1,
+  'packages/client/src/components/hairline/pricing-calculator.tsx': 3,
+  'packages/client/src/components/hairline/pricing-toggle.tsx': 1,
+  'packages/client/src/components/hairline/progress.tsx': 1,
+  'packages/client/src/components/hairline/prompt-fields.tsx': 2,
+  'packages/client/src/components/hairline/proration-bar.tsx': 1,
+  'packages/client/src/components/hairline/quorum-track.tsx': 1,
+  'packages/client/src/components/hairline/radio-group.tsx': 1,
+  'packages/client/src/components/hairline/range-brush.tsx': 1,
+  'packages/client/src/components/hairline/rating-input.tsx': 1,
+  'packages/client/src/components/hairline/reactions-tray.tsx': 1,
+  'packages/client/src/components/hairline/reactions.tsx': 3,
+  'packages/client/src/components/hairline/release-train.tsx': 1,
+  'packages/client/src/components/hairline/retrieval-results.tsx': 2,
+  'packages/client/src/components/hairline/revenue-chart.tsx': 3,
+  'packages/client/src/components/hairline/run-pulse.tsx': 1,
+  'packages/client/src/components/hairline/scale-pricing.tsx': 1,
+  'packages/client/src/components/hairline/scroll-story.tsx': 1,
+  'packages/client/src/components/hairline/segmented-control.tsx': 1,
+  'packages/client/src/components/hairline/selection-actions.tsx': 1,
+  'packages/client/src/components/hairline/settings-form.tsx': 2,
+  'packages/client/src/components/hairline/share-bar.tsx': 1,
+  'packages/client/src/components/hairline/sheet.tsx': 2,
+  'packages/client/src/components/hairline/sidebar.tsx': 4,
+  'packages/client/src/components/hairline/since-last-visit.tsx': 2,
+  'packages/client/src/components/hairline/slide-to-send.tsx': 1,
+  'packages/client/src/components/hairline/slider.tsx': 1,
+  'packages/client/src/components/hairline/sortable-list.tsx': 1,
+  'packages/client/src/components/hairline/source-thread.tsx': 1,
+  'packages/client/src/components/hairline/spend-flow.tsx': 4,
+  'packages/client/src/components/hairline/stage-bars.tsx': 1,
+  'packages/client/src/components/hairline/status-bars.tsx': 2,
+  'packages/client/src/components/hairline/steps-chart.tsx': 6,
+  'packages/client/src/components/hairline/steps.tsx': 2,
+  'packages/client/src/components/hairline/storage.tsx': 1,
+  'packages/client/src/components/hairline/sudo-gate.tsx': 2,
+  'packages/client/src/components/hairline/swipe-actions.tsx': 3,
+  'packages/client/src/components/hairline/tabs.tsx': 1,
+  'packages/client/src/components/hairline/tag-input.tsx': 2,
+  'packages/client/src/components/hairline/task-progress.tsx': 1,
+  'packages/client/src/components/hairline/team-members.tsx': 1,
+  'packages/client/src/components/hairline/team-role-menu.tsx': 1,
+  'packages/client/src/components/hairline/theme-toggle.tsx': 1,
+  'packages/client/src/components/hairline/thinking-indicator.tsx': 2,
+  'packages/client/src/components/hairline/threshold-line.tsx': 2,
+  'packages/client/src/components/hairline/tick-tape.tsx': 1,
+  'packages/client/src/components/hairline/time-brush.tsx': 4,
+  'packages/client/src/components/hairline/time-overlap.tsx': 1,
+  'packages/client/src/components/hairline/time-picker.tsx': 1,
+  'packages/client/src/components/hairline/time-range-picker.tsx': 1,
+  'packages/client/src/components/hairline/timeline.tsx': 10,
+  'packages/client/src/components/hairline/toast-stack.tsx': 3,
+  'packages/client/src/components/hairline/token-bucket.tsx': 3,
+  'packages/client/src/components/hairline/tool-permissions.tsx': 1,
+  'packages/client/src/components/hairline/tooltip.tsx': 1,
+  'packages/client/src/components/hairline/tour-line.tsx': 1,
+  'packages/client/src/components/hairline/trace-strip.tsx': 4,
+  'packages/client/src/components/hairline/tree-view.tsx': 2,
+  'packages/client/src/components/hairline/trend-chart.tsx': 5,
+  'packages/client/src/components/hairline/username.tsx': 2,
+  'packages/client/src/components/hairline/video-player.tsx': 1,
+  'packages/client/src/components/hairline/voice-input.tsx': 1,
+  'packages/client/src/components/hairline/voice-note.tsx': 4,
+  'packages/client/src/components/hairline/voice-orb.tsx': 1,
+  'packages/client/src/components/hairline/waitlist-field.tsx': 1,
+  'packages/client/src/components/hairline/waitlist.tsx': 3,
+  'packages/client/src/components/hairline/waterfall-bridge.tsx': 6,
+  'packages/client/src/components/hairline/webhook-deliveries.tsx': 1,
+  'packages/client/src/components/hairline/webhook-wire.tsx': 1,
+  'packages/client/src/components/hairline/webhooks.tsx': 1,
+  'packages/client/src/components/hairline/weekly-hours.tsx': 4,
+  'packages/client/src/components/hairline/workflow-canvas.tsx': 2,
+  'packages/client/src/components/react-bits/AccordionGallery.tsx': 1,
+  'packages/client/src/components/react-bits/ActivityRibbon.tsx': 4,
+  'packages/client/src/components/react-bits/BellToggle.tsx': 3,
+  'packages/client/src/components/react-bits/BounceCards.tsx': 1,
+  'packages/client/src/components/react-bits/BranchedMenu.tsx': 2,
+  'packages/client/src/components/react-bits/CardSwap.tsx': 1,
+  'packages/client/src/components/react-bits/CircularCarousel.tsx': 2,
+  'packages/client/src/components/react-bits/CircularGallery.tsx': 2,
+  'packages/client/src/components/react-bits/CodeSlots.tsx': 1,
+  'packages/client/src/components/react-bits/DecayCard.tsx': 4,
+  'packages/client/src/components/react-bits/DecryptedText.tsx': 1,
+  'packages/client/src/components/react-bits/DepthCarousel.tsx': 2,
+  'packages/client/src/components/react-bits/Dock.tsx': 18,
+  'packages/client/src/components/react-bits/DriftWall.tsx': 1,
+  'packages/client/src/components/react-bits/ElasticSlider.tsx': 6,
+  'packages/client/src/components/react-bits/FlowingMenu.tsx': 1,
+  'packages/client/src/components/react-bits/FluidGlass.tsx': 3,
+  'packages/client/src/components/react-bits/FlyingButton.tsx': 3,
+  'packages/client/src/components/react-bits/FocusLens.tsx': 1,
+  'packages/client/src/components/react-bits/Folder.tsx': 3,
+  'packages/client/src/components/react-bits/FolderFloat.tsx': 6,
+  'packages/client/src/components/react-bits/GlareHover.tsx': 1,
+  'packages/client/src/components/react-bits/GlassIcons.tsx': 1,
+  'packages/client/src/components/react-bits/GlassSurface.tsx': 2,
+  'packages/client/src/components/react-bits/GlideSelect.tsx': 2,
+  'packages/client/src/components/react-bits/GlitchText.tsx': 1,
+  'packages/client/src/components/react-bits/GooeyNav.tsx': 2,
+  'packages/client/src/components/react-bits/GridMotion.tsx': 2,
+  'packages/client/src/components/react-bits/ImageTrail.tsx': 1,
+  'packages/client/src/components/react-bits/InfiniteMenu.tsx': 9,
+  'packages/client/src/components/react-bits/InfiniteSpiral.tsx': 1,
+  'packages/client/src/components/react-bits/LightPillar.tsx': 1,
+  'packages/client/src/components/react-bits/LineSidebar.tsx': 2,
+  'packages/client/src/components/react-bits/LiquidDrag.tsx': 4,
+  'packages/client/src/components/react-bits/LogoLoop.tsx': 2,
+  'packages/client/src/components/react-bits/MagicBento.tsx': 5,
+  'packages/client/src/components/react-bits/MagnetLines.tsx': 1,
+  'packages/client/src/components/react-bits/Masonry.tsx': 3,
+  'packages/client/src/components/react-bits/OptionWheel.tsx': 2,
+  'packages/client/src/components/react-bits/OrbitImages.tsx': 1,
+  'packages/client/src/components/react-bits/PaperCrumple.tsx': 2,
+  'packages/client/src/components/react-bits/PeekRating.tsx': 1,
+  'packages/client/src/components/react-bits/PillNav.tsx': 3,
+  'packages/client/src/components/react-bits/PinCluster.tsx': 2,
+  'packages/client/src/components/react-bits/PromptBar.tsx': 1,
+  'packages/client/src/components/react-bits/RefineFrame.tsx': 1,
+  'packages/client/src/components/react-bits/ReflectiveCard.tsx': 2,
+  'packages/client/src/components/react-bits/ScrubField.tsx': 1,
+  'packages/client/src/components/react-bits/ShapeGrid.tsx': 1,
+  'packages/client/src/components/react-bits/SlideCommit.tsx': 1,
+  'packages/client/src/components/react-bits/SlingButton.tsx': 2,
+  'packages/client/src/components/react-bits/SloshGauge.tsx': 1,
+  'packages/client/src/components/react-bits/SourceStack.tsx': 2,
+  'packages/client/src/components/react-bits/SquishSwitch.tsx': 1,
+  'packages/client/src/components/react-bits/StaggeredMenu.tsx': 6,
+  'packages/client/src/components/react-bits/StarBorder.tsx': 1,
+  'packages/client/src/components/react-bits/Stepper.tsx': 1,
+  'packages/client/src/components/react-bits/StickerPeel.tsx': 2,
+  'packages/client/src/components/react-bits/SwipeRow.tsx': 4,
+  'packages/client/src/components/react-bits/TargetCursor.tsx': 3,
+  'packages/client/src/components/react-bits/TearTicket.tsx': 4,
+  'packages/client/src/components/react-bits/TextCursor.tsx': 1,
+  'packages/client/src/components/react-bits/TextType.tsx': 1,
+  'packages/client/src/components/react-bits/TiltedCard.tsx': 1,
+  'packages/client/src/components/react-bits/TrimRange.tsx': 2,
+  'packages/client/src/components/react-bits/TrueFocus.tsx': 5,
+  'packages/client/src/components/react-bits/VoicePill.tsx': 3,
+  'packages/client/src/components/react-bits/WarmTooltip.tsx': 5,
+};
+
+function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
   let count = 0;
   for (const token of source.split(/[\s"'`]+/)) {
     const utility = token.split(':').pop() ?? '';
-    if (PHYSICAL.test(utility)) count += 1;
+    if (pattern.test(utility)) count += 1;
   }
   return count;
 }
@@ -44,5 +344,72 @@ describe('logical properties audit (PLAN 54)', () => {
       const source = readFileSync(path.join(root, surface), 'utf8');
       expect(countPhysicalUtilities(source)).toBe(0);
     }
+  });
+
+  test('hairline/react-bits clusters hold the exact physical-spacing allowance', () => {
+    expect(countPhysicalUtilities('ml-2 text-right left-1/2', PHYSICAL_SPACING)).toBe(2);
+    expect(countPhysicalUtilities('ms-2 text-end left-1/2', PHYSICAL_SPACING)).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const dir of CLUSTER_DIRS) {
+      for (const file of readdirSync(path.join(root, dir)).sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(
+          readFileSync(path.join(root, surface), 'utf8'),
+          PHYSICAL_SPACING,
+        );
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual(CLUSTER_ALLOWANCE);
+  });
+
+  test('hairline/react-bits clusters hold the exact physical-positioning allowance', () => {
+    expect(
+      countPhysicalUtilities(
+        'left-3 right-[5px] -right-1 left-1/2 data-[side=left]:-left-1 right-full',
+        PHYSICAL_POSITIONING,
+      ),
+    ).toBe(6);
+    expect(
+      countPhysicalUtilities(
+        'start-3 end-[5px] -end-1 right-click left-gutter',
+        PHYSICAL_POSITIONING,
+      ),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const dir of CLUSTER_DIRS) {
+      for (const file of readdirSync(path.join(root, dir)).sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(
+          readFileSync(path.join(root, surface), 'utf8'),
+          PHYSICAL_POSITIONING,
+        );
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual(CLUSTER_POSITIONING_ALLOWANCE);
+  });
+
+  test('ui primitives mirror under rtl: switch thumb, toast corner, inline slide-in', () => {
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    // Parsed class-token sets: exact utility tokens, not substrings.
+    const tokens = (surface: string) =>
+      new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
+    expect(tokens('packages/client/src/components/ui/switch.tsx')).toContain(
+      'rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]',
+    );
+    const toast = tokens('packages/client/src/components/ui/toast.tsx');
+    expect(toast).toContain('sm:end-(--toast-offset)');
+    expect(toast).toContain('sm:start-auto');
+    expect(tokens('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
+      'rtl:data-[side=inline-end]:slide-in-from-right-2',
+    );
+    expect(tokens('packages/client/src/components/ui/tooltip.tsx')).toContain(
+      'data-[side=inline-end]:-start-1',
+    );
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { mergeRecoveredTranslations } from '../../../packages/client/src/lib/i18n-parity/merge-recovered-translations';
+import { tsStructure } from '../../scripts/ts-structure';
 
 describe('mergeRecoveredTranslations', () => {
   test('fills only missing paths; main tree wins duplicates', () => {
@@ -42,6 +43,9 @@ describe('mergeRecoveredTranslations', () => {
       'utf8',
     );
     expect(index.length).toBeLessThan(10_000);
-    expect(index).toContain("en: () => import('./en')");
+    const loaders = tsStructure(index).arrowProperties;
+    expect(Object.keys(loaders).sort()).toEqual(['cs', 'en', 'sk']);
+    expect(loaders.en).toContain('import');
+    expect(tsStructure(index).callArgs).toContain("import('./en')");
   });
 });

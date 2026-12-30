@@ -1183,7 +1183,7 @@ const Shredder = <T extends ShredderItem>({
         } as CSSProperties
       }
     >
-      <ul className="absolute right-0 left-0 z-[1] m-0 list-none [bottom:calc(var(--sh-fall)+var(--sh-slit-h))] [padding:0_var(--sh-inset)] [clip-path:inset(-9999px_-9999px_0_-9999px)]">
+      <ul className="absolute end-0 start-0 z-[1] m-0 list-none [bottom:calc(var(--sh-fall)+var(--sh-slit-h))] [padding:0_var(--sh-inset)] [clip-path:inset(-9999px_-9999px_0_-9999px)]">
         {sorted.map((item, index) => (
           <li
             key={item.id}
@@ -1192,7 +1192,7 @@ const Shredder = <T extends ShredderItem>({
           >
             <div
               ref={keep(itemEls, item.id)}
-              className="relative origin-center cursor-grab touch-none select-none rounded-[inherit] focus-visible:outline-1 focus-visible:outline-offset-[3px] focus-visible:outline-[color-mix(in_srgb,var(--sh-ink)_46%,transparent)] [-webkit-user-select:none] group-data-[active]/slot:absolute group-data-[active]/slot:top-0 group-data-[active]/slot:right-0 group-data-[active]/slot:left-0 group-data-[active]/slot:[will-change:transform,filter] group-data-[active]/slot:[filter:drop-shadow(0_0_0_rgba(0,0,0,0))] group-data-[active]/slot:[transition:filter_240ms_ease] data-[state=drag]:cursor-grabbing data-[state=drag]:[filter:drop-shadow(0_14px_22px_rgba(0,0,0,0.22))]! data-[state=feed]:pointer-events-none data-[state=feed]:cursor-default group-data-[disabled]:cursor-default motion-reduce:group-data-[active]/slot:[transition:none]"
+              className="relative origin-center cursor-grab touch-none select-none rounded-[inherit] focus-visible:outline-1 focus-visible:outline-offset-[3px] focus-visible:outline-[color-mix(in_srgb,var(--sh-ink)_46%,transparent)] [-webkit-user-select:none] group-data-[active]/slot:absolute group-data-[active]/slot:top-0 group-data-[active]/slot:end-0 group-data-[active]/slot:start-0 group-data-[active]/slot:[will-change:transform,filter] group-data-[active]/slot:[filter:drop-shadow(0_0_0_rgba(0,0,0,0))] group-data-[active]/slot:[transition:filter_240ms_ease] data-[state=drag]:cursor-grabbing data-[state=drag]:[filter:drop-shadow(0_14px_22px_rgba(0,0,0,0.22))]! data-[state=feed]:pointer-events-none data-[state=feed]:cursor-default group-data-[disabled]:cursor-default motion-reduce:group-data-[active]/slot:[transition:none]"
               tabIndex={disabled ? -1 : 0}
               aria-disabled={disabled || undefined}
               aria-keyshortcuts="Delete Backspace"
@@ -1215,7 +1215,7 @@ const Shredder = <T extends ShredderItem>({
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute right-0 bottom-0 left-0 z-[2] [height:var(--sh-fall)]"
+        className="pointer-events-none absolute end-0 bottom-0 start-0 z-[2] [height:var(--sh-fall)]"
         aria-hidden="true"
       >
         <canvas

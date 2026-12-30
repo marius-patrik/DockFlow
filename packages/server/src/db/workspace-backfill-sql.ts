@@ -13,10 +13,15 @@
  *    version (null) converge on the next run; the stamp trigger
  *    (`workspace-stamp-sql.ts`) fills new writes at insert, so no
  *    writer can produce a fresh null. Contract tables below carry a
- *    literal `SET NOT NULL` (migration 0028, after the serving host
+ *    literal `SET NOT NULL` (migration 0032, after the serving host
  *    reported zero nulls across all 26 workspace tables); this
  *    backfill stays as the idempotent convergence path.
- * 3. `workspaces.storage_bytes` reconciles from the logical bytes of
+ * 3. Parent-derived children (row 9 expand phase,
+ *    `WORKSPACE_PARENT_BACKFILL_TABLES`): tables whose tenant is their
+ *    defining parent row fill `workspace_id` from that parent, after
+ *    the owner tables above so the parent is already filled. The
+ *    parent stamp trigger keeps new writes derived the same way.
+ * 4. `workspaces.storage_bytes` reconciles from the logical bytes of
  *    `file_versions` + `media_derivatives` + `doc_versions` (contracts §10 D9).
  *
  * Table list mirrors the workspace-owned classification in
@@ -59,13 +64,50 @@ export const WORKSPACE_BACKFILL_TABLES: ReadonlyArray<{
 /**
  * Contract tables: owner column is NOT NULL, so every row belongs to
  * exactly one personal workspace and `workspace_id` must end non-null
- * (literal `SET NOT NULL` since migration 0028).
+ * (literal `SET NOT NULL` since migration 0032).
  * `audit_events`/`outbox_events` stay nullable by design: system/token
  * actors have no user, and workspace erasure set-nulls the trail.
  */
 export const WORKSPACE_CONTRACT_TABLES = WORKSPACE_BACKFILL_TABLES.filter(
   ({ table }) => table !== 'audit_events' && table !== 'outbox_events',
 );
+
+/**
+ * Parent-derived children (PLAN row 9, database.md §2 box 3): the
+ * composite-FK children that carried no `workspace_id` in the
+ * tenant-uniques inventory. Their workspace is not an independent
+ * choice — it is the defining parent's workspace, backfilled from the
+ * parent and stamped from the parent on every write
+ * (`workspace-stamp-sql.ts`), so the composite FK flip only has to
+ * swap the FK shape. `user_active_host` is the one nullable-parent
+ * case: `host_id` null means Local, and the row then belongs to the
+ * owner's personal workspace (`fallbackOwnerColumn`).
+ * `outbox_deliveries` stays out: its parent workspace is nullable for
+ * system rows and the MATCH semantics are undecided.
+ */
+export interface WorkspaceParentBackfillTable {
+  table: string;
+  parentColumn: string;
+  parentTable: string;
+  fallbackOwnerColumn?: string;
+}
+
+export const WORKSPACE_PARENT_BACKFILL_TABLES: ReadonlyArray<WorkspaceParentBackfillTable> = [
+  { table: 'chat_messages', parentColumn: 'conversation_id', parentTable: 'conversations' },
+  { table: 'music_playlist_items', parentColumn: 'playlist_id', parentTable: 'music_playlists' },
+  { table: 'video_playlist_items', parentColumn: 'playlist_id', parentTable: 'video_playlists' },
+  {
+    table: 'music_podcast_bookmarks',
+    parentColumn: 'episode_id',
+    parentTable: 'music_podcast_episodes',
+  },
+  {
+    table: 'user_active_host',
+    parentColumn: 'host_id',
+    parentTable: 'ssh_hosts',
+    fallbackOwnerColumn: 'user_id',
+  },
+];
 
 /** Personal-workspace creation alone (step 1), for the backfill job. */
 export const PERSONAL_WORKSPACE_ENSURE_SQL = `
@@ -87,13 +129,33 @@ where w.kind = 'personal' and w.deleted_at is null
 on conflict do nothing;
 `;
 
-export const WORKSPACE_BACKFILL_SQL = `${PERSONAL_WORKSPACE_ENSURE_SQL}${WORKSPACE_BACKFILL_TABLES.map(
+const OWNER_BACKFILL_UPDATES = WORKSPACE_BACKFILL_TABLES.map(
   ({ table, ownerColumn }) =>
     `update ${table} set workspace_id = w.id from workspaces w ` +
     `where w.owner_id = ${table}.${ownerColumn} and w.kind = 'personal' ` +
     `and w.deleted_at is null and ${table}.workspace_id is null;`,
-).join('\n')}
-update workspaces w set storage_bytes =
+).join('\n');
+
+const PARENT_BACKFILL_UPDATES = WORKSPACE_PARENT_BACKFILL_TABLES.flatMap(
+  ({ table, parentColumn, parentTable, fallbackOwnerColumn }) => {
+    const updates = [
+      `update ${table} set workspace_id = p.workspace_id from ${parentTable} p ` +
+        `where p.id = ${table}.${parentColumn} and p.workspace_id is not null ` +
+        `and ${table}.workspace_id is null;`,
+    ];
+    if (fallbackOwnerColumn) {
+      updates.push(
+        `update ${table} set workspace_id = w.id from workspaces w ` +
+          `where w.owner_id = ${table}.${fallbackOwnerColumn} and w.kind = 'personal' ` +
+          `and w.deleted_at is null and ${table}.${parentColumn} is null ` +
+          `and ${table}.workspace_id is null;`,
+      );
+    }
+    return updates;
+  },
+).join('\n');
+
+const STORAGE_RECONCILE_SQL = `update workspaces w set storage_bytes =
   coalesce((select sum(b.size_bytes) from file_versions fv
     join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = w.id), 0)
   + coalesce((select sum(b.size_bytes) from media_derivatives md
@@ -101,3 +163,16 @@ update workspaces w set storage_bytes =
   + coalesce((select sum(b.size_bytes) from doc_versions dv
     join blobs b on b.sha256 = dv.blob_sha where dv.workspace_id = w.id), 0);
 `;
+
+/**
+ * Owner-table backfill alone: the shape migrations 0016/0019 carry
+ * verbatim, and the pre-push convergence in `db:push` (a database
+ * that predates the parent-derived columns cannot run the child
+ * updates yet; the owner CHECKs are what the pre-push phase protects).
+ */
+export const WORKSPACE_OWNER_BACKFILL_SQL = `${PERSONAL_WORKSPACE_ENSURE_SQL}${OWNER_BACKFILL_UPDATES}\n${STORAGE_RECONCILE_SQL}`;
+
+/** Full convergence: owner tables, then parent-derived children. */
+export const WORKSPACE_BACKFILL_SQL =
+  `${PERSONAL_WORKSPACE_ENSURE_SQL}${OWNER_BACKFILL_UPDATES}\n` +
+  `${PARENT_BACKFILL_UPDATES}\n${STORAGE_RECONCILE_SQL}`;

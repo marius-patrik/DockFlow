@@ -1,3 +1,5 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+
 const ENV_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
 /** Loader-injection vars never come from a profile: they would change
  * what code the shell process itself loads. */
@@ -29,7 +31,12 @@ export function parseTerminalEnvParam(raw: string | null): Record<string, string
       env[key] = value.slice(0, 1024);
     }
     return env;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse terminal env param',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     return {};
   }
 }

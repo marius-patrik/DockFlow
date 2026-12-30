@@ -1,11 +1,48 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { buildBackupExport } from '@/lib/backup/build-backup-export';
-import { verifyBackupRestore } from '@/lib/backup/verify-backup-restore';
-import { appendVersion } from '@/lib/version-history/append-version';
-import { parseVersions } from '@/lib/version-history/parse-versions';
+import path from 'node:path';
+import { getTableConfig } from 'drizzle-orm/pg-core';
+import { conversations } from '../../../packages/client/src/db/tables/conversations';
+import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
+import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
+import { removeScopedMirror } from '../../../packages/client/src/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
+import { buildBackupExport } from '../../../packages/client/src/lib/backup/build-backup-export';
+import { verifyBackupRestore } from '../../../packages/client/src/lib/backup/verify-backup-restore';
+import { resolveTrashRetentionDays } from '../../../packages/client/src/lib/trash-retention/resolve-trash-retention-days';
+import { appendVersion } from '../../../packages/client/src/lib/version-history/append-version';
+import { parseVersions } from '../../../packages/client/src/lib/version-history/parse-versions';
+import {
+  loadVersions,
+  recordVersion,
+} from '../../../packages/client/src/lib/version-history/version-history-store';
+import { conversationsRouter } from '../../../packages/server/src/agent/conversation-procedures';
+import { backupRouter } from '../../../packages/server/src/backup';
+import { trashRetentionDaysForUser } from '../../../packages/server/src/file-trash/trash-retention-days-for-user';
+import { tsStructure } from '../../scripts/ts-structure';
 
-const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
+const root = path.join(import.meta.dir, '../../..');
+const structure = (rel: string) => tsStructure(readFileSync(path.join(root, rel), 'utf8'));
+
+/** In-memory localStorage so mirror/version behaviour runs for real. */
+const store = new Map<string, string>();
+beforeEach(() => {
+  store.clear();
+  globalThis.localStorage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => store.set(key, String(value)),
+    removeItem: (key: string) => store.delete(key),
+    clear: () => store.clear(),
+    key: (index: number) => [...store.keys()][index] ?? null,
+    get length() {
+      return store.size;
+    },
+  } as Storage;
+  setCurrentAccount('user-a');
+});
+afterEach(() => {
+  setCurrentAccount(null);
+});
 
 describe('version history ring (§12)', () => {
   test('appends newest-first, dedupes identical payloads, caps at 20', () => {
@@ -39,95 +76,236 @@ describe('version history ring (§12)', () => {
     ).toHaveLength(1);
   });
 
+  test('recorded versions are account-scoped per surface and id', () => {
+    recordVersion('document', 'doc-1', 'first', { a: 1 });
+    recordVersion('diagram', 'doc-1', 'sketch', { code: 'x' });
+    recordVersion('profile', 'active', 'before patch', { theme: 'dark' });
+    expect([...store.keys()].sort()).toEqual([
+      'dockflow-versions:diagram:doc-1:user-a',
+      'dockflow-versions:document:doc-1:user-a',
+      'dockflow-versions:profile:active:user-a',
+    ]);
+    expect(loadVersions('document', 'doc-1').map((entry) => entry.label)).toEqual(['first']);
+    setCurrentAccount('user-b');
+    expect(loadVersions('document', 'doc-1')).toEqual([]);
+    expect(loadVersions('profile', 'active')).toEqual([]);
+  });
+
   test('document, diagram and profile surfaces record and restore versions', () => {
-    expect(read('packages/client/src/panels/document-save.ts')).toContain(
-      "recordVersion('document'",
-    );
-    expect(read('packages/client/src/panels/DocumentPanel.tsx')).toContain('VersionHistoryDialog');
-    expect(read('packages/client/src/panels/FlowPanel/part-01.tsx')).toContain(
-      "recordVersion('diagram'",
-    );
-    expect(read('packages/client/src/components/flow/use-flow-contributions.ts')).toContain(
-      'mermaid.version-history',
-    );
-    expect(read('packages/client/src/components/profile-patch-undo.ts')).toContain(
-      "recordVersion('profile'",
-    );
-    expect(read('packages/client/src/components/ProfileStackEditor/part-02.tsx')).toContain(
+    const recordCalls = (rel: string) =>
+      structure(rel).calls.filter((call) => call.startsWith('recordVersion'));
+    expect(recordCalls('packages/client/src/panels/document-save.ts')).toEqual([
+      "recordVersion('document')",
+    ]);
+    expect(recordCalls('packages/client/src/panels/FlowPanel/part-01.tsx')).toEqual([
+      "recordVersion('diagram')",
+    ]);
+    expect(recordCalls('packages/client/src/components/profile-patch-undo.ts')).toEqual([
+      "recordVersion('profile')",
+    ]);
+    const dialogTags = (rel: string) =>
+      structure(rel).jsxTags.filter((tag) => tag === 'VersionHistoryDialog');
+    expect(dialogTags('packages/client/src/panels/DocumentPanel.tsx')).toEqual([
       'VersionHistoryDialog',
-    );
-    expect(read('packages/client/src/lib/version-history/version-history-store.ts')).toContain(
-      'accountMirrorKey',
-    );
+    ]);
+    expect(dialogTags('packages/client/src/panels/FlowPanel/part-01.tsx')).toEqual([
+      'VersionHistoryDialog',
+    ]);
+    expect(dialogTags('packages/client/src/components/ProfileStackEditor/part-02.tsx')).toEqual([
+      'VersionHistoryDialog',
+    ]);
+    expect(
+      structure(
+        'packages/client/src/components/flow/use-flow-contributions.ts',
+      ).stringLiterals.filter((literal) => literal.includes('version-history')),
+    ).toEqual(['mermaid.version-history']);
   });
 });
 
 describe('chat trash (§12)', () => {
-  test('delete soft-deletes, trash purges by retention, restore and delete-forever exist', () => {
-    const procedures = read('packages/server/src/agent/conversation-procedures.ts');
-    expect(procedures).toContain('deletedAt: new Date()');
-    expect(procedures).toContain('trashRetentionDaysForUser');
-    expect(procedures).toContain('restore: protectedProcedure');
-    expect(procedures).toContain('deleteForever: protectedProcedure');
-    expect(read('packages/client/src/db/tables/conversations.ts')).toContain('deletedAt');
-    expect(read('packages/server/src/db/migrations/0005_conversation_trash.sql')).toContain(
+  test('router exposes delete, trash, restore and delete-forever', () => {
+    expect(Object.keys(conversationsRouter._def.record)).toEqual([
+      'list',
+      'create',
+      'rename',
+      'branch',
+      'setArchived',
+      'delete',
+      'trash',
+      'restore',
+      'deleteForever',
+    ]);
+  });
+
+  test('conversations carry deleted_at in schema and migration', () => {
+    expect(getTableConfig(conversations).columns.map((column) => column.name)).toEqual([
+      'id',
+      'user_id',
+      'workspace_id',
+      'title',
+      'model',
+      'kind',
+      'agent_id',
+      'last_seq',
+      'last_read_seq',
+      'archived_at',
       'deleted_at',
+      'created_at',
+      'updated_at',
+    ]);
+    const migration = readFileSync(
+      path.join(root, 'packages/server/src/db/migrations/0005_conversation_trash.sql'),
+      'utf8',
     );
-    expect(read('packages/client/src/components/agent/conversation-sidebar.tsx')).toContain(
-      'trashedConversations',
-    );
-    expect(read('packages/client/src/panels/AgentPanel.tsx')).toContain('conversationTrashed');
+    expect(
+      migration
+        .split(';')
+        .map((statement) => statement.trim().replace(/\s+/g, ' '))
+        .filter(Boolean),
+    ).toEqual(['ALTER TABLE "conversations" ADD COLUMN "deleted_at" timestamp with time zone']);
+  });
+
+  test('retention resolves the setting, clamped, defaulting when unreadable', async () => {
+    expect(resolveTrashRetentionDays(undefined)).toBe(30);
+    expect(resolveTrashRetentionDays(7)).toBe(7);
+    expect(resolveTrashRetentionDays(0)).toBe(1);
+    expect(resolveTrashRetentionDays(9999)).toBe(365);
+    expect(resolveTrashRetentionDays('junk')).toBe(30);
+    // No database configured in unit tests: the account lookup falls
+    // back to the default instead of failing the trash query.
+    expect(await trashRetentionDaysForUser('user-a')).toBe(30);
+  });
+
+  test('agent panel wires trash query, restore, delete-forever and the undo toast', () => {
+    const panel = structure('packages/client/src/panels/AgentPanel.tsx');
+    expect(
+      panel.calls.filter((call) =>
+        /conversations\.(trash|restore|deleteForever|delete)\b/.test(call),
+      ),
+    ).toEqual([
+      'client.agent.conversations.delete.mutate',
+      'client.agent.conversations.deleteForever.mutate',
+      'client.agent.conversations.restore.mutate',
+      'trpc.agent.conversations.trash.queryFilter',
+      'trpc.agent.conversations.trash.queryOptions',
+    ]);
+    expect(
+      panel.stringLiterals.filter((literal) => literal.includes('conversationTrashed')),
+    ).toEqual(['dataLoss.conversationTrashed']);
+    const sidebar = structure('packages/client/src/components/agent/conversation-sidebar.tsx');
+    expect(sidebar.calls.filter((call) => call.startsWith('trashedConversations'))).toEqual([
+      'trashedConversations.map',
+    ]);
+    expect(sidebar.stringLiterals.filter((literal) => literal.includes('trashed'))).toEqual([
+      'dataLoss.trashedConversations',
+    ]);
   });
 });
 
 describe('workspace backup (§12)', () => {
   test('export carries the server section; verify surfaces it for restore', () => {
-    const backup = buildBackupExport(
-      [
-        ['dockflow-settings', '{"a":1}'],
-        ['dockflow-token', 'secret'],
-      ],
-      new Date('2026-12-29T00:00:00Z'),
-      { settings: { a: 1 }, diagrams: [{ name: 'd', code: 'x' }] },
-    );
-    expect(backup.excludedSecretKeys).toBe(1);
-    const verified = verifyBackupRestore(JSON.stringify(backup));
-    expect(verified.ok).toBe(true);
-    if (verified.ok) {
-      expect(verified.server?.diagrams).toHaveLength(1);
-      expect(verified.entries).toHaveLength(1);
+    setCurrentAccount('alice');
+    try {
+      const backup = buildBackupExport(
+        [
+          ['dockflow-settings:alice', '{"a":1}'],
+          ['dockflow-settings', '{"a":0}'],
+          ['dockflow-settings:bob', '{"a":2}'],
+          ['dockflow-token', 'secret'],
+        ],
+        new Date('2026-12-29T00:00:00Z'),
+        { settings: { a: 1 }, diagrams: [{ name: 'd', code: 'x' }] },
+      );
+      expect(backup.excludedSecretKeys).toBe(1);
+      expect(Object.keys(backup.entries)).toEqual(['dockflow-settings:alice']);
+      const verified = verifyBackupRestore(JSON.stringify(backup));
+      expect(verified.ok).toBe(true);
+      if (verified.ok) {
+        expect(verified.server?.diagrams).toHaveLength(1);
+        expect(verified.entries).toEqual([['dockflow-settings:alice', '{"a":1}']]);
+      }
+    } finally {
+      setCurrentAccount(null);
     }
   });
 
   test('server export is owner-scoped and excludes credential tables', () => {
-    const server = read('packages/server/src/backup.ts');
-    expect(server).toContain('exportWorkspace: protectedProcedure');
-    expect(server).toContain('importWorkspace: protectedProcedure');
-    expect(server.match(/dbConnections|sshHosts/g) ?? []).toEqual([]);
-    expect(read('packages/client/src/components/HelpCenterDialog.tsx')).toContain(
-      'backup.exportWorkspace',
-    );
-    expect(read('packages/client/src/components/HelpCenterDialog.tsx')).toContain(
-      'backup.importWorkspace',
-    );
+    expect(Object.keys(backupRouter._def.record)).toEqual(['exportWorkspace', 'importWorkspace']);
+    // Exact import set: the export reads owner rows from these tables
+    // only — credential tables (db connections, SSH hosts) are not
+    // imported, so they cannot travel in a backup file.
+    expect(structure('packages/server/src/backup.ts').imports).toEqual([
+      './procedure:protectedProcedure',
+      './procedure:requireDb',
+      './procedure:t',
+      '@dockflow/client/db/keychain-schema:keychainItems',
+      '@dockflow/client/db/keychain-schema:keychainVaults',
+      '@dockflow/client/db/schema-version:CURRENT_PAYLOAD_SCHEMA_VERSION',
+      '@dockflow/client/db/schema:agentMessages',
+      '@dockflow/client/db/schema:blenderScenes',
+      '@dockflow/client/db/schema:cadDesigns',
+      '@dockflow/client/db/schema:conversations',
+      '@dockflow/client/db/schema:diagrams',
+      '@dockflow/client/db/schema:illustratorDocuments',
+      '@dockflow/client/db/schema:layouts',
+      '@dockflow/client/db/schema:presentations',
+      '@dockflow/client/db/schema:sheetWorkbooks',
+      '@dockflow/client/db/schema:userSettings',
+      'drizzle-orm:eq',
+      'drizzle-orm:inArray',
+      'zod:z',
+    ]);
+    expect(
+      structure('packages/client/src/components/HelpCenterDialog.tsx').calls.filter((call) =>
+        call.startsWith('client.backup.'),
+      ),
+    ).toEqual(['client.backup.exportWorkspace.query', 'client.backup.importWorkspace.mutate']);
   });
 });
 
 describe('account mirror scoping (§12)', () => {
-  test('content mirrors are account-scoped; UI prefs stay global', () => {
-    for (const path of [
-      'packages/client/src/components/flow/diagram-storage.ts',
-      'packages/client/src/components/slide/load-local-slide-deck.ts',
-      'packages/client/src/components/slide/persist-slide-deck.ts',
-      'packages/client/src/panels/SheetPanel/use-sheet-panel.tsx',
-      'packages/client/src/panels/illustrator-state.ts',
-      'packages/client/src/panels/BlenderPanel.tsx',
-      'packages/client/src/lib/settings-history/settings-history-store.ts',
-    ]) {
-      expect(read(path)).toContain('ScopedMirror');
-    }
-    expect(read('packages/client/src/lib/account-mirror/read-scoped-mirror.ts')).toContain(
-      'accountMirrorKey',
-    );
+  test('mirrors isolate accounts, adopt legacy copies once, remove only their own', () => {
+    writeScopedMirror('dockflow-diagram', 'a-value');
+    expect([...store.entries()]).toEqual([['dockflow-diagram:user-a', 'a-value']]);
+    setCurrentAccount('user-b');
+    expect(readScopedMirror('dockflow-diagram')).toBeNull();
+    writeScopedMirror('dockflow-diagram', 'b-value');
+    setCurrentAccount('user-a');
+    expect(readScopedMirror('dockflow-diagram')).toBe('a-value');
+    // Pre-scoping legacy copy is adopted into the first account that
+    // reads it and removed, so a later account never sees it.
+    store.set('dockflow-legacy', 'old-value');
+    expect(readScopedMirror('dockflow-legacy')).toBe('old-value');
+    expect(store.has('dockflow-legacy')).toBe(false);
+    expect(store.get('dockflow-legacy:user-a')).toBe('old-value');
+    removeScopedMirror('dockflow-diagram');
+    expect(store.has('dockflow-diagram:user-a')).toBe(false);
+    expect(store.get('dockflow-diagram:user-b')).toBe('b-value');
+  });
+
+  test('content surfaces read and write through the scoped mirror trio', () => {
+    const mirrorImports = (rel: string) =>
+      structure(rel).imports.filter((entry) => entry.includes('/account-mirror/'));
+    const read = '@/lib/account-mirror/read-scoped-mirror:readScopedMirror';
+    const write = '@/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
+    expect(mirrorImports('packages/client/src/components/flow/diagram-storage.ts')).toEqual([
+      read,
+      write,
+    ]);
+    expect(mirrorImports('packages/client/src/components/slide/load-local-slide-deck.ts')).toEqual([
+      read,
+    ]);
+    expect(mirrorImports('packages/client/src/components/slide/persist-slide-deck.ts')).toEqual([
+      write,
+    ]);
+    expect(mirrorImports('packages/client/src/panels/SheetPanel/use-sheet-panel.tsx')).toEqual([
+      read,
+      write,
+    ]);
+    expect(mirrorImports('packages/client/src/panels/illustrator-state.ts')).toEqual([read, write]);
+    expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([write]);
+    expect(
+      mirrorImports('packages/client/src/lib/settings-history/settings-history-store.ts'),
+    ).toEqual([read, write]);
   });
 });

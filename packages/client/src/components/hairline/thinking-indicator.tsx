@@ -223,7 +223,7 @@ export function ThinkingIndicator({
         </span>
         {elapsed !== undefined && (
           <span
-            className="-ml-2 grid"
+            className="-ms-2 grid"
             style={{
               gridTemplateColumns: showTime ? '1fr' : '0fr',
               opacity: showTime ? 1 : 0,
@@ -232,7 +232,7 @@ export function ThinkingIndicator({
                 : `grid-template-columns 420ms ${MORPH}, opacity 300ms ${MORPH}`,
             }}
           >
-            <span className="min-w-0 pl-2 tabular-nums text-muted-foreground [clip-path:inset(-4px_0)]">
+            <span className="min-w-0 ps-2 tabular-nums text-muted-foreground [clip-path:inset(-4px_0)]">
               <Elapsed ms={elapsed} settled={settled} reduced={reduced} />
             </span>
           </span>

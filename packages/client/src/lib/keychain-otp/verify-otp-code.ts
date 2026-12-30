@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { OtpSecretConfig } from '../keychain-types';
 import { otpCode } from './otp-code';
 
@@ -31,7 +32,12 @@ export function verifyOtpCode(
       }
     }
     return { status: 'mismatch' };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'verify otp code',
+      error,
+      'an undecodable secret is reported as invalid-secret to the caller',
+    );
     return { status: 'invalid-secret' };
   }
 }

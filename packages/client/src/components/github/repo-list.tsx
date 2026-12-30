@@ -189,7 +189,6 @@ export function RepoList({
                     className={cn(
                       'min-w-0 flex-1 rounded-md px-2 text-left hover:bg-accent',
                       compact ? 'py-1' : 'py-2',
-                      active && 'bg-accent text-accent-foreground',
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-1.5">

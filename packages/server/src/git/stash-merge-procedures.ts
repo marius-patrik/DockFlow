@@ -1,4 +1,5 @@
 import { parseStashList } from '@dockflow/client/lib/git/parse-stash-list';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { remoteGit } from '../hosts/remote-git';
 import { hostProcedure } from '../procedure';
@@ -24,7 +25,14 @@ export const gitStashMergeProcedures = {
       'stash',
       'list',
       '--format=%gd%x00%gs',
-    ]).catch(() => '');
+    ]).catch((error: unknown) => {
+      ignoreCaughtError(
+        'stash list in stash merge procedures',
+        error,
+        'optional remote data; the fallback renders without it',
+      );
+      return '';
+    });
     return { stashes: parseStashList(output) };
   }),
 

@@ -5,6 +5,7 @@
  * rules. The server fetches feeds through the shared SSRF guard; this
  * module only turns text into data.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export interface PodcastFeed {
   title: string;
@@ -51,7 +52,12 @@ export function normalizeFeedUrl(raw: string): string | null {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     if (url.username || url.password) return null;
     return url.toString();
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'normalize feed url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return null;
   }
 }

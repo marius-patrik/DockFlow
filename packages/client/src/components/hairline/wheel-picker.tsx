@@ -279,7 +279,7 @@ export function Wheel<T extends WheelValue = WheelValue>({
       {unit && (
         <span
           aria-hidden="true"
-          className="relative grid shrink-0 pr-2.5 text-[14px] font-medium text-foreground"
+          className="relative grid shrink-0 pe-2.5 text-[14px] font-medium text-foreground"
         >
           <span className="invisible col-start-1 row-start-1 whitespace-nowrap">{widest}</span>
           <span className="col-start-1 row-start-1 whitespace-nowrap">

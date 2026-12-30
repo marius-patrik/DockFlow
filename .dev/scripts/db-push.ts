@@ -66,6 +66,10 @@ if (import.meta.main) {
       // the push adds the CHECKs cleanly. Guarded to databases that
       // already have the expand-phase shape; a fresh database gets
       // everything from the push + post-push convergence below.
+      // Owner tables only here (row 9): a database predating the
+      // parent-derived child columns cannot create their triggers or
+      // run their backfill yet — the push adds the columns and the
+      // post-push full convergence stamps + fills the children.
       const { rows } = await pool.query(
         `select to_regclass('public.workspaces') is not null as has_workspaces, ` +
           `exists (select 1 from information_schema.columns ` +
@@ -73,14 +77,14 @@ if (import.meta.main) {
           `and column_name = 'workspace_id') as has_workspace_id`,
       );
       if (rows[0]?.has_workspaces && rows[0]?.has_workspace_id) {
-        const { WORKSPACE_STAMP_SQL } = await import(
+        const { WORKSPACE_OWNER_STAMP_SQL } = await import(
           '../../packages/server/src/db/workspace-stamp-sql'
         );
-        const { WORKSPACE_BACKFILL_SQL } = await import(
+        const { WORKSPACE_OWNER_BACKFILL_SQL } = await import(
           '../../packages/server/src/db/workspace-backfill-sql'
         );
-        await pool.query(WORKSPACE_STAMP_SQL);
-        await pool.query(WORKSPACE_BACKFILL_SQL);
+        await pool.query(WORKSPACE_OWNER_STAMP_SQL);
+        await pool.query(WORKSPACE_OWNER_BACKFILL_SQL);
       }
     }
     const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'push', ...process.argv.slice(2)], {
@@ -114,15 +118,15 @@ if (import.meta.main) {
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
       // Tenant-table RLS policies (rows 9/47) converge on the push
-      // path too: drizzle-kit does not model them, migration 0029
+      // path too: drizzle-kit does not model them, migration 0033
       // carries the same SQL for production. Idempotent.
       const { TENANT_RLS_SQL } = await import('../../packages/server/src/db/tenant-rls-sql');
-      // Audit/outbox member-or-system policies (migration 0030)
+      // Audit/outbox member-or-system policies (migration 0034)
       // converge the same way; idempotent.
       const { AUDIT_OUTBOX_RLS_SQL } = await import(
         '../../packages/server/src/db/audit-outbox-rls-sql'
       );
-      // Share-path policies (migration 0031: CAD collaboration
+      // Share-path policies (migration 0035: CAD collaboration
       // guest/member) converge the same way; idempotent. The
       // SECURITY DEFINER share helpers ride RLS_HELPERS_SQL above.
       const { SHARE_RLS_SQL } = await import('../../packages/server/src/db/share-rls-sql');

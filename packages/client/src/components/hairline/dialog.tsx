@@ -135,7 +135,7 @@ export function Dialog({
                   type="button"
                   aria-label="Close"
                   onClick={close}
-                  className={`-mr-2 flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                  className={`-me-2 flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                 >
                   <svg viewBox="0 0 16 16" fill="none" className="size-3.5">
                     <path

@@ -16,6 +16,7 @@ import {
   type ShareKind,
   shareCardSvg,
 } from '@dockflow/client/lib/music-social';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import sharp from 'sharp';
@@ -196,7 +197,12 @@ export const musicSocialShareInteractionProcedures = {
               .toBuffer();
             artworkDataUri = `data:image/jpeg;base64,${jpeg.toString('base64')}`;
           }
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'share card in share interaction procedures',
+            error,
+            'unreadable media is an expected probe outcome',
+          );
           artworkDataUri = null;
         }
       }
@@ -228,13 +234,13 @@ export const musicSocialShareInteractionProcedures = {
         .select()
         .from(musicShares)
         .where(inArray(musicShares.userId, followedIds))
-        .orderBy(desc(musicShares.createdAt))
+        .orderBy(desc(musicShares.createdAt), desc(musicShares.id))
         .limit(100),
       db
         .select()
         .from(musicHistory)
         .where(inArray(musicHistory.userId, followedIds))
-        .orderBy(desc(musicHistory.playedAt))
+        .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
         .limit(200),
       db.select().from(musicSocialProfiles).where(inArray(musicSocialProfiles.userId, followedIds)),
       db.select().from(musicBlocks).where(eq(musicBlocks.userId, me)),

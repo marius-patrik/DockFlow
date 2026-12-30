@@ -110,7 +110,8 @@ export function SlideDrawSection(props: {
             key={tool.id}
             type="button"
             aria-pressed={draw.tool === tool.id}
-            className={`rounded-md border ${pad} ${draw.tool === tool.id ? 'bg-accent' : ''}`}
+            data-highlight-active={draw.tool === tool.id || undefined}
+            className={`rounded-md border ${pad}`}
             onClick={() =>
               props.onDraw({
                 ...draw,
@@ -144,7 +145,8 @@ export function SlideDrawSection(props: {
             key={pen.id}
             type="button"
             aria-pressed={draw.pen.id === pen.id}
-            className={`flex items-center gap-1 rounded-md border ${pad} ${draw.pen.id === pen.id ? 'bg-accent' : ''}`}
+            data-highlight-active={draw.pen.id === pen.id || undefined}
+            className={`flex items-center gap-1 rounded-md border ${pad}`}
             onClick={() => setPen(pen)}
           >
             <span

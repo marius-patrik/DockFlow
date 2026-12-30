@@ -324,12 +324,12 @@ function LineDiff({
             >
               <span
                 aria-hidden="true"
-                className="w-5 shrink-0 select-none pl-1.5 text-muted-foreground transition-opacity duration-300"
+                className="w-5 shrink-0 select-none ps-1.5 text-muted-foreground transition-opacity duration-300"
                 style={{ opacity: tint ? 1 : 0 }}
               >
                 {op.kind === 'add' ? '+' : op.kind === 'remove' ? '−' : ' '}
               </span>
-              <span className="pr-3">{op.text || ' '}</span>
+              <span className="pe-3">{op.text || ' '}</span>
               {pending && (
                 <span className="sr-only">
                   {op.kind === 'add' ? ' (added)' : op.kind === 'remove' ? ' (removed)' : ''}
@@ -456,7 +456,7 @@ export function DiffReview({
               key={change.id}
               className={`overflow-hidden rounded-xl bg-surface border transition-colors duration-300 ${decision === 'pending' ? 'border-border' : 'border-border/60'}`}
             >
-              <div className="flex min-h-10 items-center justify-between gap-3 border-b border-border/60 py-1 pl-3 pr-1.5">
+              <div className="flex min-h-10 items-center justify-between gap-3 border-b border-border/60 py-1 ps-3 pe-1.5">
                 <span className="truncate text-[11.5px] text-muted-foreground">
                   {change.label ?? 'Change'}
                 </span>
@@ -519,7 +519,7 @@ export function DiffReview({
                   </Reveal>
                   {!readOnly && (
                     <Reveal show={decision !== 'pending'} reduced={reduced}>
-                      <span className="block p-0.5 pl-1.5">
+                      <span className="block p-0.5 ps-1.5">
                         <button
                           ref={(el) => registerButton(`${change.id}:undo`, el)}
                           type="button"

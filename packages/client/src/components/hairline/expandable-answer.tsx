@@ -925,7 +925,7 @@ export function ExpandableAnswer({
                   // The rail runs down the left of the list and stops just above the chevron of the row that opens it all.
                   <ul
                     aria-label={textLabels.jumpTo}
-                    className="relative flex flex-col pl-5 before:absolute before:-bottom-[6px] before:left-[7px] before:top-[7px] before:w-px before:bg-border"
+                    className="relative flex flex-col ps-5 before:absolute before:-bottom-[6px] before:start-[7px] before:top-[7px] before:w-px before:bg-border"
                   >
                     {hiddenSections.slice(0, 4).map((section, i) => (
                       <li
@@ -941,7 +941,7 @@ export function ExpandableAnswer({
                               event.currentTarget.querySelector<HTMLElement>('[data-fold-label]'),
                             )
                           }
-                          className={`cursor-pointer -mx-2 flex w-[calc(100%_+_1rem)] items-baseline gap-3 rounded-lg px-2 py-[5px] text-left transition-colors duration-150 hover:bg-accent ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                          className={`cursor-pointer -mx-2 flex w-[calc(100%_+_1rem)] items-baseline gap-3 rounded-lg px-2 py-[5px] text-start transition-colors duration-150 hover:bg-accent ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                         >
                           <span
                             data-fold-label
@@ -974,7 +974,7 @@ export function ExpandableAnswer({
                   {scan && scan.hiddenWords > 15 && (
                     <span className="inline-flex shrink-0 items-baseline text-[11.5px] font-normal tabular-nums">
                       +<NumberRoll value={scan.hiddenWords} duration={480} />
-                      <span className="pl-[0.25em]">words</span>
+                      <span className="ps-[0.25em]">words</span>
                     </span>
                   )}
                 </button>
@@ -1064,7 +1064,7 @@ export function AnswerCite({ index, label, className = '', onClick, ...props }: 
         onClick?.(e);
       }}
       aria-label={`Inspect source ${index}${source ? `: ${source.title}` : ''}`}
-      className={`cursor-pointer ml-[0.2em] mr-[0.1em] inline-flex h-[1.45em] min-w-[1.45em] -translate-y-[0.1em] items-center justify-center gap-[0.35em] rounded-[5px] px-[0.45em] align-baseline text-[10.5px] font-medium leading-none tabular-nums transition-colors duration-150 ${
+      className={`cursor-pointer ms-[0.2em] me-[0.1em] inline-flex h-[1.45em] min-w-[1.45em] -translate-y-[0.1em] items-center justify-center gap-[0.35em] rounded-[5px] px-[0.45em] align-baseline text-[10.5px] font-medium leading-none tabular-nums transition-colors duration-150 ${
         active
           ? 'bg-foreground text-background'
           : 'bg-muted text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1091,7 +1091,7 @@ export interface AnswerProseProps extends React.HTMLAttributes<HTMLDivElement> {
 export function AnswerProse({ children, className = '', ...props }: AnswerProseProps) {
   return (
     <div
-      className={`min-w-0 space-y-3 text-[13.5px] leading-[1.65] text-foreground @[28rem]:text-[14px] [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:tracking-[-0.02em] [&_h2]:text-foreground [&_h3]:mt-4 [&_h3]:mb-1.5 [&_h3]:text-[13.5px] [&_h3]:font-semibold [&_h3]:tracking-[-0.015em] [&_h3]:text-foreground [&_h4]:mt-3.5 [&_h4]:mb-1 [&_h4]:text-[13px] [&_h4]:font-medium [&_h4]:text-foreground [&_p]:m-0 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_li]:pl-0.5 [&_li::marker]:text-muted-foreground [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3.5 [&_blockquote]:text-[13px] [&_blockquote]:text-muted-foreground [&_hr]:border-t [&_hr]:border-border [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:decoration-border [&_a]:underline-offset-4 [&_a:hover]:decoration-foreground [&_:not(pre)>code]:rounded-[5px] [&_:not(pre)>code]:border [&_:not(pre)>code]:border-border [&_:not(pre)>code]:bg-muted/65 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-px [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[12px] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-[12px] [&_pre]:border [&_pre]:border-border [&_pre]:bg-muted/40 [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-[12px] [&_pre]:leading-relaxed [&_div:has(>table)]:max-w-full [&_div:has(>table)]:overflow-x-auto [&_div:has(>table)]:rounded-[11px] [&_div:has(>table)]:border [&_div:has(>table)]:border-border [&>table]:block [&>table]:w-full [&>table]:overflow-x-auto [&>table]:rounded-[11px] [&>table]:border [&>table]:border-border [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-[12.5px] [&_td:not(:first-child)]:tabular-nums [&_thead]:bg-muted/50 [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-border [&_th]:px-3 [&_th]:py-2 [&_th]:text-[11.5px] [&_th]:font-medium [&_th]:text-muted-foreground [&_td]:border-b [&_td]:border-border/70 [&_td]:px-3 [&_td]:py-2 [&_tr:last-child_td]:border-b-0 ${className}`}
+      className={`min-w-0 space-y-3 text-[13.5px] leading-[1.65] text-foreground @[28rem]:text-[14px] [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:tracking-[-0.02em] [&_h2]:text-foreground [&_h3]:mt-4 [&_h3]:mb-1.5 [&_h3]:text-[13.5px] [&_h3]:font-semibold [&_h3]:tracking-[-0.015em] [&_h3]:text-foreground [&_h4]:mt-3.5 [&_h4]:mb-1 [&_h4]:text-[13px] [&_h4]:font-medium [&_h4]:text-foreground [&_p]:m-0 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:ps-5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:ps-5 [&_li]:ps-0.5 [&_li::marker]:text-muted-foreground [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-3.5 [&_blockquote]:text-[13px] [&_blockquote]:text-muted-foreground [&_hr]:border-t [&_hr]:border-border [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:decoration-border [&_a]:underline-offset-4 [&_a:hover]:decoration-foreground [&_:not(pre)>code]:rounded-[5px] [&_:not(pre)>code]:border [&_:not(pre)>code]:border-border [&_:not(pre)>code]:bg-muted/65 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-px [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[12px] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-[12px] [&_pre]:border [&_pre]:border-border [&_pre]:bg-muted/40 [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-[12px] [&_pre]:leading-relaxed [&_div:has(>table)]:max-w-full [&_div:has(>table)]:overflow-x-auto [&_div:has(>table)]:rounded-[11px] [&_div:has(>table)]:border [&_div:has(>table)]:border-border [&>table]:block [&>table]:w-full [&>table]:overflow-x-auto [&>table]:rounded-[11px] [&>table]:border [&>table]:border-border [&_table]:w-full [&_table]:border-collapse [&_table]:text-start [&_table]:text-[12.5px] [&_td:not(:first-child)]:tabular-nums [&_thead]:bg-muted/50 [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-border [&_th]:px-3 [&_th]:py-2 [&_th]:text-[11.5px] [&_th]:font-medium [&_th]:text-muted-foreground [&_td]:border-b [&_td]:border-border/70 [&_td]:px-3 [&_td]:py-2 [&_tr:last-child_td]:border-b-0 ${className}`}
       {...props}
     >
       {children}

@@ -6,6 +6,7 @@
  * URLs follow the connected host (github.com or GHES, slice 41).
  */
 
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { GITHUB_DOTCOM, githubWebOrigin, normalizeGithubHostname } from './github-enterprise';
 
 function originFor(hostname?: string | null): string {
@@ -205,7 +206,8 @@ export function parseNotebook(text: string, maxCells = 100): NotebookCell[] {
       source: Array.isArray(cell.source) ? cell.source.join('') : (cell.source ?? ''),
       language: cell.metadata?.language ?? fallbackLanguage,
     }));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('parse notebook', error, 'unparseable JSON is the invalid-input outcome');
     return [];
   }
 }

@@ -41,6 +41,7 @@ import {
   parseCliCommand,
   type ScriptMutation,
 } from '@dockflow/client/lib/kicad/scripting';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 const PYTHON = process.env.DOCKFLOW_PYTHON ?? 'python3';
 const RESULT_MARKER = '__DOCKFLOW_RESULT__';
@@ -435,7 +436,13 @@ export async function runPythonScript(input: {
     const { board, applied, warnings } = applyScriptMutations(input.board, parsed.mutations);
     return { ...parsed, board, applied, warnings, durationMs: Date.now() - started };
   } finally {
-    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    await rm(dir, { recursive: true, force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'line in kicad script runner',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   }
 }
 

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { checkDatabase } from '@dockflow/client/db/index';
 import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { acpEventsResponse } from './acp';
@@ -484,7 +485,7 @@ const server = Bun.serve<SocketData>({
               // Transient SSH failure: keep polling, next snapshot resyncs.
             }
           };
-          void poll();
+          fireAndForget('poll in index', poll());
           data.watchTimer = setInterval(() => void poll(), 3000);
         } else {
           watchSockets.add(ws);
@@ -573,7 +574,10 @@ const server = Bun.serve<SocketData>({
         return;
       }
       if (ws.data.kind === 'lsp') {
-        void lspWebSocketHandlers.message(ws as never, message as string);
+        fireAndForget(
+          'message in index',
+          lspWebSocketHandlers.message(ws as never, message as string),
+        );
         return;
       }
       if (ws.data.kind === 'browser-wisp' || ws.data.kind === 'browser-ws') {
@@ -622,7 +626,7 @@ const server = Bun.serve<SocketData>({
       ws.data.proc?.kill();
       ws.data.terminal?.close();
       ws.data.shellIntegrationCleanup?.();
-      void ws.data.sshCleanup?.();
+      fireAndForget('ssh cleanup in index', ws.data.sshCleanup?.());
     },
   },
 });

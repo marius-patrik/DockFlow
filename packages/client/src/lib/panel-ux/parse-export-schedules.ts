@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { exportScheduleKey } from './export-schedule-key';
 import { EXPORT_SCHEDULE_INTERVALS, type ExportSchedule } from './export-schedule-types';
 
@@ -39,7 +40,8 @@ export function parseExportSchedules(raw: string | null): ExportSchedule[] {
       result.push(schedule);
     }
     return result;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('parse export schedules', error, 'junk persisted schedules read as none');
     return [];
   }
 }

@@ -42,7 +42,7 @@ describe('new project wizard', () => {
       existingPaths: ['/etc/x/x.kicad_pro'],
     });
     expect(plan.ok).toBe(false);
-    expect(plan.errors.length).toBeGreaterThanOrEqual(3);
+    expect(plan.errors.length).toBe(3);
   });
 });
 

@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import { signOut } from '@/lib/auth-client';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -32,7 +33,13 @@ export function AccountErasure() {
     trpc.admin.eraseMyAccount.mutationOptions({
       onSuccess: async () => {
         toast.add({ title: t('accountErasure.done') });
-        await signOut().catch(() => undefined);
+        await signOut().catch((error) => {
+          ignoreCaughtError(
+            'sign out after account erasure',
+            error,
+            'the account is already erased; the reload follows either way',
+          );
+        });
         window.location.reload();
       },
       onError: (error) => toast.add({ title: error.message }),

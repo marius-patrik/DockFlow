@@ -285,7 +285,7 @@ function Row({
           data-agent=""
           aria-current={active ? 'page' : undefined}
           onClick={onSelect}
-          className={`cursor-pointer flex h-9 min-w-0 flex-1 items-center rounded-xl pl-3 pr-2 text-left text-[13px] outline-none transition-[padding] duration-150 group-hover/row:pr-24 group-focus-within/row:pr-24 focus-visible:ring-2 focus-visible:ring-ring/40 ${active ? 'font-medium text-foreground' : 'text-foreground/80'}`}
+          className={`cursor-pointer flex h-9 min-w-0 flex-1 items-center rounded-xl ps-3 pe-2 text-start text-[13px] outline-none transition-[padding] duration-150 group-hover/row:pe-24 group-focus-within/row:pe-24 focus-visible:ring-2 focus-visible:ring-ring/40 ${active ? 'font-medium text-foreground' : 'text-foreground/80'}`}
         >
           <span className="min-w-0 flex-1 truncate">
             {generating ? (
@@ -573,7 +573,7 @@ export function AgentHistory({
                     capture();
                     setQuery('');
                   }}
-                  className={`cursor-pointer -mr-1.5 ${ICON}`}
+                  className={`cursor-pointer -me-1.5 ${ICON}`}
                 >
                   <X />
                 </button>

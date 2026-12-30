@@ -370,7 +370,7 @@ export function VoiceNote({
     <div
       role="group"
       aria-label={label}
-      className={`@container w-full rounded-[20px] border border-border bg-card p-2 pr-2.5 text-card-foreground ${className}`}
+      className={`@container w-full rounded-[20px] border border-border bg-card p-2 pe-2.5 text-card-foreground ${className}`}
       {...props}
     >
       <audio
@@ -518,7 +518,7 @@ export function VoiceNote({
                 aria-expanded={open}
                 aria-controls={`${id}-transcript`}
                 onClick={() => setOpen((o) => !o)}
-                className={`cursor-pointer ml-auto inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 text-[11.5px] text-muted-foreground transition-colors hover:text-foreground ${FOCUS}`}
+                className={`cursor-pointer ms-auto inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 text-[11.5px] text-muted-foreground transition-colors hover:text-foreground ${FOCUS}`}
               >
                 Transcript
                 <ChevronDown

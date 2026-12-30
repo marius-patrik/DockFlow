@@ -26,9 +26,11 @@ import {
   type PageSetup,
   type TiptapNode,
 } from '@dockflow/client/lib/document-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonValueWithinBytes } from '../../bounded-json';
+import { jsonValueInput, jsonValueWithinBytes } from '../../bounded-json';
+import { readValidatedPayload } from '../../db/read-validated-payload';
 import { DocumentToolError } from '../../document-tools';
 import {
   fillPdfForm,
@@ -220,17 +222,36 @@ export const stateInput = z.object({
   updatedAt: z.string().max(64),
 });
 
+const storedSettingsSchema = z.object({
+  pageSetup: pageSetupInput.optional(),
+  comments: z.array(commentInput).max(1000).optional(),
+  styles: z.unknown().optional(),
+  styleSets: z.unknown().optional(),
+  activeStyleSetId: z.string().max(80).nullable().optional(),
+});
+
+/**
+ * Read a stored document state with zod validation on read
+ * (database.md §3): content and settings must satisfy the same shapes
+ * the write path enforces; a corrupt payload fails closed instead of
+ * silently resetting page setup/comments on the next save.
+ */
 export function rowToState(row: typeof documentStates.$inferSelect) {
-  const settings = (row.settings ?? {}) as {
-    pageSetup?: z.infer<typeof pageSetupInput> | undefined;
-    comments?: z.infer<typeof commentInput>[] | undefined;
-    styles?: unknown | undefined;
-    styleSets?: unknown | undefined;
-    activeStyleSetId?: unknown | undefined;
-  };
+  const settings = readValidatedPayload(
+    'document_states.settings',
+    row.schemaVersion,
+    row.settings ?? {},
+    storedSettingsSchema,
+  );
+  const doc = readValidatedPayload(
+    'document_states.content',
+    row.schemaVersion,
+    row.content ?? null,
+    jsonValueInput.nullable(),
+  ) as unknown;
   return {
     mode: row.mode as z.infer<typeof stateInput>['mode'],
-    doc: row.content ?? null,
+    doc,
     source: row.sourceText,
     pageSetup: settings.pageSetup ?? {
       paper: 'a4' as const,
@@ -305,7 +326,14 @@ export const pdfProcedures = t.router({
       try {
         const [pageCount, fields] = await Promise.all([
           pdfPageCount(bytes),
-          listPdfFormFields(bytes).catch(() => []),
+          listPdfFormFields(bytes).catch((error: unknown) => {
+            ignoreCaughtError(
+              'inspect in shared parts',
+              error,
+              'optional status query; the fallback reports unknown',
+            );
+            return [];
+          }),
         ]);
         return { pageCount, fields };
       } catch (error) {
@@ -457,7 +485,7 @@ export function resolveStyleSetInput(input: {
   throw new TRPCError({ code: 'BAD_REQUEST', message: 'Unknown style set' });
 }
 
-/** Styles & style sets (§13, .agents/notes/plans/document-style-sets.md). */
+/** Styles & style sets (§13, .agents/notes/requirements/document-style-sets.md). */
 export const stylesProcedures = t.router({
   catalogue: protectedProcedure.query(() => ({
     styles: DOCUMENT_STYLES,

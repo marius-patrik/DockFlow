@@ -116,7 +116,7 @@ describe('perspective + measure + dimensions', () => {
     const quad = planeQuad(grid, 'left', doc.artboards[0]!);
     expect(planePoint(quad, 0, 0)).toEqual(quad[0]);
     expect(planePoint(quad, 1, 1)).toEqual(quad[2]);
-    expect(perspectiveGridLines(grid, doc.artboards[0]!).length).toBeGreaterThan(20);
+    expect(perspectiveGridLines(grid, doc.artboards[0]!).length).toBe(103);
     const rect: VectorNode = {
       kind: 'shape',
       id: 'r',
@@ -216,6 +216,17 @@ describe('variables, graphs, actions, script', () => {
       [20, 8],
     ]);
     const doc = createDocument('G');
+    const expectedChildren = {
+      column: 21,
+      'stacked-column': 21,
+      bar: 21,
+      'stacked-bar': 21,
+      line: 23,
+      area: 25,
+      scatter: 21,
+      pie: 8,
+      radar: 12,
+    } as const;
     for (const type of [
       'column',
       'stacked-column',
@@ -230,7 +241,7 @@ describe('variables, graphs, actions, script', () => {
       const result = createGraph(doc, type, parsed.data, parsed.categories, parsed.seriesNames);
       expect(result.document.graphs.length).toBe(1);
       const group = result.document.nodes[0]!;
-      expect(group.kind === 'group' && group.children.length).toBeGreaterThan(3);
+      expect(group.kind === 'group' && group.children.length).toBe(expectedChildren[type]);
     }
     const transposed = transposeGraphData({
       id: 'g',

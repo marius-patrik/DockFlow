@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { resolveLocationSwitcherIconPosition } from '@/lib/location-switcher-icon-position';
@@ -36,7 +37,8 @@ function localDiagrams(): LocalDiagram[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw) as { diagrams?: { key: string; name: string }[] };
     return (parsed.diagrams ?? []).map((d) => ({ key: d.key, name: d.name }));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('read local diagrams', error, 'an unreadable diagram list reads as empty');
     return [];
   }
 }

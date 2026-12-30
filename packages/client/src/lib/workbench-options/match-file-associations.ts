@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { EDITOR_LANGUAGES } from '@/lib/editor-status';
 
 /**
@@ -22,7 +23,12 @@ export function parseFileAssociations(value: unknown): FileAssociation[] {
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         entries.push(...Object.entries(parsed as Record<string, unknown>));
       }
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse file associations',
+        error,
+        'a non-JSON association setting reads as no associations',
+      );
       return [];
     }
   } else if (typeof value === 'string') {

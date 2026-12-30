@@ -43,7 +43,7 @@ $$;
 
 grant execute on function dockflow_private.has_workspace_role(uuid, text, text[]) to public;
 
--- Share-path helpers (db/share-rls-sql.ts, migration 0031): CAD
+-- Share-path helpers (db/share-rls-sql.ts, migration 0035): CAD
 -- collaboration state lives in the hidden '__collab__:<designId>'
 -- cad_designs row, so the share policies need the design a row
 -- belongs to and the principal's share/link role on it without a

@@ -1,6 +1,8 @@
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { Diagnostic, InitializeResult } from 'vscode-languageserver-protocol';
 import { serverAppVersion } from '../app-version';
 import { assertWorkspacePathAllowed, isEnvFile } from '../workspace-path';
@@ -27,7 +29,6 @@ import {
 } from './session-documents';
 import { pollWatchedFiles, pumpLspStderr, pumpLspStdout } from './session-io';
 import { spawnLanguageServer } from './spawn-server';
-
 import {
   compareEditsDescending,
   type WorkspaceEditLike,
@@ -121,7 +122,7 @@ export class LspSession {
     clearTimeout(this.idleTimer);
     this.idleTimer = setTimeout(() => {
       if (this.editors.size === 0 && Date.now() - this.lastUsedAt >= IDLE_SHUTDOWN_MS) {
-        void this.stop();
+        fireAndForget('stop in session', this.stop());
       }
     }, IDLE_SHUTDOWN_MS);
   }
@@ -162,14 +163,17 @@ export class LspSession {
           flush: () => Promise<void>;
         };
         stdin.write(chunk);
-        void stdin.flush();
+        fireAndForget('flush in session', stdin.flush());
       },
       (method, params) => this.onServerNotification(method, params),
       (method, params) => this.onServerRequest(method, params),
     );
     this.connection = connection;
-    void pumpLspStdout(proc, connection);
-    void pumpLspStderr(proc, this.stderrLines, STDERR_RING_LINES);
+    fireAndForget('pump lsp stdout in session', pumpLspStdout(proc, connection));
+    fireAndForget(
+      'pump lsp stderr in session',
+      pumpLspStderr(proc, this.stderrLines, STDERR_RING_LINES),
+    );
     void proc.exited.then((code) => {
       if (this.state !== 'stopped') {
         this.state = 'failed';
@@ -225,7 +229,7 @@ export class LspSession {
       return;
     }
     if (method === 'workspace/diagnostic/refresh') {
-      void this.refreshAllDiagnostics();
+      fireAndForget('refresh all diagnostics in session', this.refreshAllDiagnostics());
       this.broadcast({ jsonrpc: '2.0', method, params });
       return;
     }
@@ -295,7 +299,7 @@ export class LspSession {
           textDocument: { uri: existing.uri, version },
           contentChanges: [{ text }],
         });
-        void this.refreshDiagnostics(existing);
+        fireAndForget('refresh diagnostics in session', this.refreshDiagnostics(existing));
       }
       return existing;
     }
@@ -311,7 +315,7 @@ export class LspSession {
     this.connection?.notify('textDocument/didOpen', {
       textDocument: { uri: doc.uri, languageId: doc.languageId, version, text },
     });
-    void this.refreshDiagnostics(doc);
+    fireAndForget('refresh diagnostics in session', this.refreshDiagnostics(doc));
     return doc;
   }
 
@@ -352,7 +356,7 @@ export class LspSession {
       textDocument: { uri: doc.uri, version },
       contentChanges: changes,
     });
-    void this.refreshDiagnostics(doc);
+    fireAndForget('refresh diagnostics in session', this.refreshDiagnostics(doc));
   }
 
   closeDocument(uri: string, owner: string): void {
@@ -448,7 +452,13 @@ export class LspSession {
         watchedMtimes: this.watchedMtimes,
         notify: (method, params) => this.connection?.notify(method, params),
         refreshAllDiagnostics: () => this.refreshAllDiagnostics(),
-      }).catch(() => undefined);
+      }).catch((error: unknown) => {
+        ignoreCaughtError(
+          'refresh diagnostics in session',
+          error,
+          'diagnostics refresh retries on the next change',
+        );
+      });
     }, 5000);
   }
 
@@ -529,7 +539,14 @@ export class LspSession {
         const abs = fileUriToPath(operation.uri) as string;
         const exists = await stat(abs).then(
           () => true,
-          () => false,
+          (error: unknown) => {
+            ignoreCaughtError(
+              'diagnostics for in session',
+              error,
+              'absent or unreadable path is the expected probe outcome',
+            );
+            return false;
+          },
         );
         if (exists && !operation.overwrite) {
           if (operation.ignoreIfExists) continue;
@@ -543,7 +560,14 @@ export class LspSession {
         const newAbs = fileUriToPath(operation.newUri) as string;
         const exists = await stat(newAbs).then(
           () => true,
-          () => false,
+          (error: unknown) => {
+            ignoreCaughtError(
+              'diagnostics for in session',
+              error,
+              'absent or unreadable path is the expected probe outcome',
+            );
+            return false;
+          },
         );
         if (exists && !operation.overwrite) {
           if (operation.ignoreIfExists) continue;
@@ -719,7 +743,7 @@ export class LspSession {
         textDocument: { uri: open.uri, version: open.version },
         contentChanges: [{ text }],
       });
-      void this.refreshDiagnostics(open);
+      fireAndForget('refresh diagnostics in session', this.refreshDiagnostics(open));
     }
     return null;
   }

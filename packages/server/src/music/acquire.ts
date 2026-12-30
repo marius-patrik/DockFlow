@@ -3,6 +3,7 @@ import { mkdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { musicAcquisitions, musicTracks } from '@dockflow/client/db/schema';
 import { archiveSafety } from '@dockflow/client/lib/music-acquisition';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq, like } from 'drizzle-orm';
 import { fetchUpstream } from '../fetch-upstream';
@@ -123,6 +124,12 @@ export async function acquire(
       .where(eq(musicAcquisitions.id, job.id));
     throw new TRPCError({ code: 'BAD_REQUEST', message });
   } finally {
-    await rm(staging, { recursive: true, force: true }).catch(() => {});
+    await rm(staging, { recursive: true, force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'acquire',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   }
 }

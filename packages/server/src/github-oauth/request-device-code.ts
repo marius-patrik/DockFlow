@@ -1,4 +1,5 @@
 import { githubWebOrigin } from '@dockflow/client/lib/github-enterprise';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { OauthHttpPost } from './oauth-http';
 
 /**
@@ -57,7 +58,12 @@ export async function requestDeviceCode(
     if (typeof value !== 'string') return null;
     try {
       return new URL(value).origin === origin ? value : null;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'same origin in request device code',
+        error,
+        'malformed or absent input is an expected validation outcome',
+      );
       return null;
     }
   };

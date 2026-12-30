@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 /** Absolute path -> canonical file:// URI (percent-encoded). */
 export function pathToFileUri(absPath: string): string {
@@ -12,7 +13,12 @@ export function fileUriToPath(uri: string): string | null {
     const parsed = new URL(uri);
     if (parsed.protocol !== 'file:') return null;
     return decodeURIComponent(parsed.pathname);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'file uri to path in file uri',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     return null;
   }
 }

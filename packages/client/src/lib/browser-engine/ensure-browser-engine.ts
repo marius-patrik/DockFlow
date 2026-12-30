@@ -1,4 +1,5 @@
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { BROWSER_SW_PATH, BROWSER_SW_SCOPE } from '../browser-url';
 import type { BrowserEngineConfig } from './browser-engine-config';
 import { browserEngineState } from './browser-engine-state';
@@ -71,7 +72,12 @@ export function ensureBrowserEngine(
       }
       return registration;
     })();
-    browserEngineState.registrationPromise.catch(() => {
+    browserEngineState.registrationPromise.catch((error) => {
+      ignoreCaughtError(
+        'register browser engine',
+        error,
+        'the rejection still propagates to the caller awaiting registration; this handler only clears the cached promise',
+      );
       browserEngineState.registrationPromise = null;
     });
   } else {

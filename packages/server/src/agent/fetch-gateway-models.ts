@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { fetchUpstream } from '../fetch-upstream';
 import { gatewayHeaders } from './gateway-headers';
 import type { GatewayModels } from './gateway-models';
@@ -22,7 +23,12 @@ export async function fetchGatewayModels(timeoutMs = 3000): Promise<GatewayModel
       .map((entry) => entry.id)
       .filter((id): id is string => typeof id === 'string');
     return { gateway: 'up', models };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'fetch gateway models',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     return { gateway: 'down', models: [] };
   }
 }

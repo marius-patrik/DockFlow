@@ -1,4 +1,7 @@
-import { WORKSPACE_BACKFILL_TABLES } from './workspace-backfill-sql';
+import {
+  WORKSPACE_BACKFILL_TABLES,
+  WORKSPACE_PARENT_BACKFILL_TABLES,
+} from './workspace-backfill-sql';
 
 /**
  * Workspace_id stamp trigger (DB slice 5, PLAN row 21, issue #322;
@@ -24,14 +27,29 @@ import { WORKSPACE_BACKFILL_TABLES } from './workspace-backfill-sql';
  * the personal-workspace lookup can never resolve to another tenant's
  * workspace because it keys on `owner_id = <row owner>` exactly.
  *
+ * Parent-derived children (row 9 expand phase,
+ * `WORKSPACE_PARENT_BACKFILL_TABLES`) get the sibling trigger
+ * `stamp_workspace_id_from_parent`: their workspace is derived, not
+ * chosen, so on INSERT and on UPDATE of `workspace_id`/the parent
+ * column the value is (re)stamped from the defining parent row —
+ * a writer cannot land a child in a different tenant than its
+ * parent, which is exactly the invariant the composite FK will
+ * enforce at the flip. The one nullable parent (`user_active_host`,
+ * null host = Local) falls back to the owner's personal workspace.
+ * A parent whose own `workspace_id` is still null (pre-backfill)
+ * leaves the child null for the backfill to fill once the parent
+ * converges; the children carry no CHECK yet (expand phase).
+ *
  * Applied by the checked-in migration and by `bun run db:push`
- * (before and after the push), idempotent like the backfill SQL.
+ * (owner triggers before the push, the full set after it — a
+ * database predating the child columns cannot create their
+ * triggers), idempotent like the backfill SQL.
  * With the trigger live, contract tables carry a literal
- * `SET NOT NULL` + `DEFAULT NULL` (migration 0028): an omitted
+ * `SET NOT NULL` + `DEFAULT NULL` (migration 0032): an omitted
  * `workspace_id` defaults to null, this trigger stamps it, and only
  * then does NOT NULL check the row.
  */
-export const WORKSPACE_STAMP_SQL = `
+export const WORKSPACE_OWNER_STAMP_SQL = `
 create schema if not exists dockflow_private;
 grant usage on schema dockflow_private to public;
 
@@ -85,3 +103,80 @@ ${WORKSPACE_BACKFILL_TABLES.map(
     `for each row execute function dockflow_private.stamp_workspace_id('${ownerColumn}');`,
 ).join('\n')}
 `;
+
+/**
+ * Parent-derived stamp triggers alone (row 9). The owner set above is
+ * the shape migration 0019 carries verbatim and the pre-push
+ * convergence in `db:push`; this set needs the child `workspace_id`
+ * columns to exist, so it applies in the expand migration and after
+ * the push.
+ */
+export const WORKSPACE_PARENT_STAMP_SQL = `
+create schema if not exists dockflow_private;
+grant usage on schema dockflow_private to public;
+
+create or replace function dockflow_private.stamp_workspace_id_from_parent() returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  row_json jsonb := to_jsonb(new);
+  parent_id text := row_json ->> tg_argv[1];
+  fallback_owner_id text := case when tg_argv[2] = '' then null
+    else row_json ->> tg_argv[2] end;
+  derived_id uuid;
+begin
+  if parent_id is not null and parent_id <> '' then
+    execute format('select workspace_id from public.%I where id = $1', tg_argv[0])
+      into derived_id using parent_id::bigint;
+    if derived_id is null then
+      return new;
+    end if;
+    return jsonb_populate_record(new, jsonb_build_object('workspace_id', derived_id));
+  end if;
+  if fallback_owner_id is null or fallback_owner_id = '' then
+    return new;
+  end if;
+  select w.id into derived_id from public.workspaces w
+  where w.owner_id = fallback_owner_id and w.kind = 'personal' and w.deleted_at is null
+  limit 1;
+  if derived_id is null then
+    insert into public.workspaces (id, owner_id, name, slug, kind)
+    select gen_random_uuid(), fallback_owner_id, 'Personal',
+      case when exists (
+        select 1 from public.workspaces w
+        where w.owner_id = fallback_owner_id and w.slug = 'personal'
+      ) then 'personal-' || substr(md5(fallback_owner_id), 1, 8) else 'personal' end,
+      'personal'
+    on conflict do nothing;
+    select w.id into derived_id from public.workspaces w
+    where w.owner_id = fallback_owner_id and w.kind = 'personal' and w.deleted_at is null
+    limit 1;
+    if derived_id is not null then
+      insert into public.workspace_members (workspace_id, user_id, role)
+      values (derived_id, fallback_owner_id, 'owner')
+      on conflict do nothing;
+    end if;
+  end if;
+  if derived_id is null then
+    return new;
+  end if;
+  return jsonb_populate_record(new, jsonb_build_object('workspace_id', derived_id));
+end;
+$$;
+
+grant execute on function dockflow_private.stamp_workspace_id_from_parent() to public;
+${WORKSPACE_PARENT_BACKFILL_TABLES.map(
+  ({ table, parentColumn, parentTable, fallbackOwnerColumn }) =>
+    `drop trigger if exists ${table}_stamp_workspace_id on ${table};\n` +
+    `create trigger ${table}_stamp_workspace_id ` +
+    `before insert or update of workspace_id, ${parentColumn}` +
+    `${fallbackOwnerColumn ? `, ${fallbackOwnerColumn}` : ''} on ${table} ` +
+    `for each row execute function dockflow_private.stamp_workspace_id_from_parent(` +
+    `'${parentTable}', '${parentColumn}', '${fallbackOwnerColumn ?? ''}');`,
+).join('\n')}
+`;
+
+/** Full stamp convergence: owner triggers + parent-derived triggers. */
+export const WORKSPACE_STAMP_SQL = `${WORKSPACE_OWNER_STAMP_SQL}${WORKSPACE_PARENT_STAMP_SQL}`;

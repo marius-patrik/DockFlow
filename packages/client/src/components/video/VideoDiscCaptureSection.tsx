@@ -6,6 +6,7 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
@@ -66,7 +67,7 @@ export function VideoDiscCaptureSection({ onPlayPath }: { onPlayPath: (path: str
     streamRef.current = null;
     if (audioRef.current) {
       cancelAnimationFrame(audioRef.current.raf);
-      void audioRef.current.ctx.close();
+      fireAndForget('close disc capture audio context', audioRef.current.ctx.close());
       audioRef.current = null;
     }
     setLevel(0);
@@ -79,7 +80,7 @@ export function VideoDiscCaptureSection({ onPlayPath }: { onPlayPath: (path: str
       });
       if (audioRef.current) {
         cancelAnimationFrame(audioRef.current.raf);
-        void audioRef.current.ctx.close();
+        fireAndForget('close disc capture audio context', audioRef.current.ctx.close());
       }
     },
     [],
@@ -137,13 +138,16 @@ export function VideoDiscCaptureSection({ onPlayPath }: { onPlayPath: (path: str
     recorder.ondataavailable = (event) => chunksRef.current.push(event.data);
     recorder.onstop = () => {
       const blob = new Blob(chunksRef.current, { type: mimeType });
-      void blob.arrayBuffer().then((buffer) => {
-        let binary = '';
-        const bytes = new Uint8Array(buffer);
-        for (let i = 0; i < bytes.length; i += 0x8000)
-          binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-        upload.mutate({ kind: captureKind, mimeType, dataBase64: btoa(binary) });
-      });
+      fireAndForget(
+        'upload captured disc media',
+        blob.arrayBuffer().then((buffer) => {
+          let binary = '';
+          const bytes = new Uint8Array(buffer);
+          for (let i = 0; i < bytes.length; i += 0x8000)
+            binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+          upload.mutate({ kind: captureKind, mimeType, dataBase64: btoa(binary) });
+        }),
+      );
     };
     recorderRef.current = recorder;
     recorder.start(1000);

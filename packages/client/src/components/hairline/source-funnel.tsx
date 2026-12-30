@@ -497,7 +497,7 @@ export function SourceFunnel({
                       );
                     })}
                   </div>
-                  <span className="w-7 shrink-0 text-right text-xs font-medium text-foreground tabular-nums">
+                  <span className="w-7 shrink-0 text-end text-xs font-medium text-foreground tabular-nums">
                     <NumberRoll value={bar.total} duration={280} />
                   </span>
                 </div>

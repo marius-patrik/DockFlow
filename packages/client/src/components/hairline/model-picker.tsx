@@ -191,7 +191,7 @@ function PillLabel({
         <TextMorph>{model?.name ?? 'Choose a model'}</TextMorph>
       </span>
       <span
-        className="-ml-1.5 grid"
+        className="-ms-1.5 grid"
         style={{
           gridTemplateColumns: showEffort ? '1fr' : '0fr',
           opacity: showEffort ? 1 : 0,
@@ -200,7 +200,7 @@ function PillLabel({
             : `grid-template-columns 380ms ${MORPH}, opacity ${showEffort ? '280ms' : '140ms'} ${MORPH}`,
         }}
       >
-        <span className="min-w-0 overflow-hidden whitespace-nowrap pl-1.5 text-muted-foreground">
+        <span className="min-w-0 overflow-hidden whitespace-nowrap ps-1.5 text-muted-foreground">
           <TextMorph>{effort ?? lastEffort ?? ''}</TextMorph>
         </span>
       </span>
@@ -505,7 +505,7 @@ export function ModelPicker({
           {/* The pill's label, fading out as the surface grows (and back in as it folds). */}
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute inline-flex h-8 items-center gap-1.5 px-3 text-[12.5px] font-medium ${side === 'top' ? 'bottom-0' : 'top-0'} ${align === 'start' ? 'left-0' : 'right-0'}`}
+            className={`pointer-events-none absolute inline-flex h-8 items-center gap-1.5 px-3 text-[12.5px] font-medium ${side === 'top' ? 'bottom-0' : 'top-0'} ${align === 'start' ? 'start-0' : 'end-0'}`}
             style={{
               opacity: expanded ? 0 : 1,
               transition: reduced

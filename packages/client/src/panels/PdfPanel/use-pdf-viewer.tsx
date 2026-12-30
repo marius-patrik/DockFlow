@@ -1,4 +1,5 @@
 /** Extracted from ../PdfPanel.tsx (ratchet split): PDF search, forms and toolbar actions hook (part 2). Behavior preserved verbatim. */
+
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -23,6 +24,7 @@ import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import type { PageSearchHighlight } from '@/components/pdf/PdfPage';
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { runDocumentCommand } from '@/lib/document';
 import { useKeyCommand } from '@/lib/keybindings';
@@ -148,7 +150,7 @@ export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
           jumpToPage(currentPage - 1);
           break;
         case 'presentation':
-          void presentation();
+          fireAndForget('toggle pdf presentation', presentation());
           break;
       }
     },

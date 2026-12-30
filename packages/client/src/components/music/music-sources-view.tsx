@@ -3,6 +3,7 @@ import { FolderInput, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   classifyIngestFiles,
   LIBRARY_SOURCE_KINDS,
@@ -78,7 +79,7 @@ export function MusicSourcesView() {
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
-          void importFiles([...event.dataTransfer.files]);
+          fireAndForget('import dropped music files', importFiles([...event.dataTransfer.files]));
         }}
       >
         <Upload className="mx-auto size-5 text-muted-foreground" />

@@ -1,5 +1,6 @@
 /** Part 2 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
 import type { CSSProperties } from 'react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { fillCss, galleryShape, shapeEffectCss, shapeTransform3d } from '@/lib/slide-drawing';
 import {
   paragraphRangeAt,
@@ -244,7 +245,12 @@ export function SlideShapeView(props: SlideShapeViewProps) {
               source = JSON.parse(
                 e.dataTransfer.getData('application/x-dockflow-slide-text') || 'null',
               );
-            } catch {
+            } catch (error) {
+              ignoreCaughtError(
+                'parse dropped slide text source',
+                error,
+                'a foreign or corrupt drag payload reads as no move source',
+              );
               source = null;
             }
             if (source && source.shapeId === shape.id && !e.ctrlKey && !e.metaKey) {

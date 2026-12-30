@@ -14,7 +14,7 @@ import { workspaces } from './workspace-schema';
  * restore, panel SQL — can produce a null. The serving host reported
  * zero nulls across all 26 workspace tables, so contract tables now
  * carry the literal `SET NOT NULL` (migration
- * `0028_workspace_id_not_null`); the validated CHECKs that guarded
+ * `0032_workspace_id_not_null`); the validated CHECKs that guarded
  * the interim are dropped in the same migration, after NOT NULL is
  * in force, so the invariant never has a gap.
  *
@@ -32,6 +32,12 @@ import { workspaces } from './workspace-schema';
  * Audit/outbox pass `'set null'` and stay nullable with no default:
  * system actors have no workspace and erasure never deletes the
  * trail.
+ * Parent-derived children (row 9 expand: `chat_messages`, playlist
+ * joins, `music_podcast_bookmarks`, `user_active_host`) use
+ * `parentWorkspaceIdColumn`: nullable + DEFAULT NULL + cascade FK, no
+ * check yet; their value is stamped from the defining parent by
+ * trigger, not from an owner, and stays null until the parent
+ * converges, so they cannot carry the contract NOT NULL yet.
  */
 function contractWorkspaceIdColumn() {
   return uuid('workspace_id')
@@ -50,4 +56,11 @@ export function workspaceIdColumn(
 ): ReturnType<typeof nullableWorkspaceIdColumn>;
 export function workspaceIdColumn(onDelete: 'cascade' | 'set null' = 'cascade') {
   return onDelete === 'cascade' ? contractWorkspaceIdColumn() : nullableWorkspaceIdColumn();
+}
+
+/** Parent-derived child column: nullable until its own flip. */
+export function parentWorkspaceIdColumn() {
+  return uuid('workspace_id')
+    .default(sql`null`)
+    .references(() => workspaces.id, { onDelete: 'cascade' });
 }

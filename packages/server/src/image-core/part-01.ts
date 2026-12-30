@@ -14,6 +14,7 @@ import sharp from 'sharp';
 import { ensureAgPsdCanvas } from '../ensure-ag-psd-canvas';
 import type { GenerativeParams, ProvenanceRecord } from '../image-ai-types';
 import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from '../image-color';
+import { loadLayerPixels, type MasterBitDepth } from '../image-depth';
 import type { SmartFilter } from '../image-filters';
 import type { RawMask, RawPreset, RawSettings } from '../image-raw';
 import type { FrameParams, ShapeParams, TextParams, WorkPath } from '../image-type-shape';
@@ -220,6 +221,14 @@ export interface ImageLayer {
   opacity: number;
   blendMode: BlendMode;
   pngBase64: string;
+  /** Linear float master (32-bit TIFF, base64, canvas-sized) for
+   * 16/32-bit layers: values outside 0..1 live here at 32-bit depth,
+   * full uint16 precision at 16-bit; pngBase64 is the clamped 8-bit
+   * preview cache. Pixel tools edit the master and regenerate the
+   * preview. Document bitDepth is the deepest master depth. */
+  floatTiffBase64?: string | undefined;
+  /** Depth the float master carries; absent = 32 (HDR float). */
+  floatMasterBitDepth?: MasterBitDepth | undefined;
   /** Generative layer state (slice 8): prompt, seed, variations. */
   generative?: GenerativeParams | undefined;
   maskPngBase64?: string | null | undefined;
@@ -457,13 +466,21 @@ export async function applyBrushStroke(
   },
 ): Promise<ImageLayer> {
   const paintingMask = stroke.target === 'mask' && !!layer.maskPngBase64;
-  const { data, info } = await sharp(
-    Buffer.from(paintingMask ? layer.maskPngBase64! : layer.pngBase64, 'base64'),
-  )
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
+  const pixels = paintingMask ? null : await loadLayerPixels(layer);
+  const maskRaw = paintingMask
+    ? await sharp(Buffer.from(layer.maskPngBase64!, 'base64'))
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true })
+    : null;
+  if (!pixels && !maskRaw) throw new Error('Brush target has no pixels to paint.');
+  const data = pixels ? pixels.data : (maskRaw as NonNullable<typeof maskRaw>).data;
+  const info = pixels
+    ? { width: pixels.width, height: pixels.height }
+    : (maskRaw as NonNullable<typeof maskRaw>).info;
   const radius = Math.max(0.5, stroke.size / 2);
+  // 8-bit/mask writes round as before; float masters keep precision.
+  const quantize = pixels?.float ? (value: number) => value : Math.round;
   const dab = (cx: number, cy: number) => {
     const x0 = Math.max(0, Math.floor(cx - radius)),
       x1 = Math.min(info.width - 1, Math.ceil(cx + radius));
@@ -488,18 +505,17 @@ export async function applyBrushStroke(
           continue;
         }
         if (stroke.erase) {
-          data[i + 3] = Math.round(data[i + 3]! * (1 - a));
+          data[i + 3] = quantize(data[i + 3]! * (1 - a));
           continue;
         }
         const dstA = data[i + 3]! / 255,
           outA = a + dstA * (1 - a);
         if (outA <= 0) continue;
-        const mix = (src: number, dst: number) =>
-          Math.round((src * a + dst * dstA * (1 - a)) / outA);
+        const mix = (src: number, dst: number) => quantize((src * a + dst * dstA * (1 - a)) / outA);
         data[i] = mix(stroke.color.r, data[i]!);
         data[i + 1] = mix(stroke.color.g, data[i + 1]!);
         data[i + 2] = mix(stroke.color.b, data[i + 2]!);
-        data[i + 3] = Math.round(outA * 255);
+        data[i + 3] = quantize(outA * 255);
       }
   };
   let prev = stroke.points[0];
@@ -511,12 +527,16 @@ export async function applyBrushStroke(
       dab(prev!.x + ((p.x - prev!.x) * s) / steps, prev!.y + ((p.y - prev!.y) * s) / steps);
     prev = p;
   }
-  const png = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
-    .png()
-    .toBuffer();
-  return paintingMask
-    ? { ...layer, maskPngBase64: png.toString('base64') }
-    : { ...layer, pngBase64: png.toString('base64') };
+  if (paintingMask) {
+    const png = await sharp(data as Buffer, {
+      raw: { width: info.width, height: info.height, channels: 4 },
+    })
+      .png()
+      .toBuffer();
+    return { ...layer, maskPngBase64: png.toString('base64') };
+  }
+  if (!pixels) throw new Error('Brush target has no pixels to paint.');
+  return { ...layer, ...(await pixels.commit(data)) };
 }
 
 export const BLEND_MODES: BlendMode[] = [

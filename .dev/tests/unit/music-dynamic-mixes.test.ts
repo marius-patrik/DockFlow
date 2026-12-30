@@ -131,7 +131,7 @@ describe('dynamic mixes', () => {
       limit: 9,
       blendArtists: ['Yzomandias', 'Their Only'],
     });
-    expect(mix.trackIds.length).toBeGreaterThanOrEqual(6);
+    expect(mix.trackIds.length).toBe(9);
     expect(mix.trackIds.some((id) => theirs.some((entry) => entry.id === id))).toBe(true);
     expect(Object.values(mix.reasons).some((reason) => reason.includes('both'))).toBe(true);
     expect(Object.values(mix.reasons).some((reason) => reason.includes('their taste'))).toBe(true);

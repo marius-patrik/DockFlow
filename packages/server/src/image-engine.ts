@@ -18,6 +18,7 @@ import {
   tilesForRect,
   validateCanvasSize,
 } from '@dockflow/client/lib/image-engine';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import sharp from 'sharp';
 import { compositeRaw, exportImage, type ImageDocument } from './image-core';
 
@@ -202,7 +203,7 @@ export function queueBackgroundExport(
     createdAt: new Date().toISOString(),
   };
   jobs.push(job);
-  void drainQueue(doc, job, format, quality);
+  fireAndForget('drain queue in image engine', drainQueue(doc, job, format, quality));
   return job;
 }
 
@@ -268,38 +269,41 @@ export function queueBackgroundTask(
     createdAt: new Date().toISOString(),
   };
   jobs.push(job);
-  void (async () => {
-    for (;;) {
-      if ((job.status as string) === 'cancelled') return;
-      const next = nextRunnableJob(jobs);
-      if (next?.id === job.id) break;
-      await new Promise((resolve) => setTimeout(resolve, 25));
-    }
-    job.status = 'running';
-    const isCancelled = () => job.status === 'cancelled';
-    try {
-      const result = await run({
-        cancelled: isCancelled,
-        progress: (value) => {
-          job.progress = Math.min(1, Math.max(0, value));
-        },
-      });
-      if (isCancelled()) return;
-      const payload = JSON.stringify(result ?? null);
-      jobResults.set(job.id, {
-        name: `${label}.json`,
-        dataBase64: Buffer.from(payload).toString('base64'),
-      });
-      job.resultBytes = payload.length;
-      job.progress = 1;
-      job.status = 'done';
-      job.finishedAt = new Date().toISOString();
-    } catch (error) {
-      if (isCancelled()) return;
-      job.status = 'failed';
-      job.error = error instanceof Error ? error.message : String(error);
-      job.finishedAt = new Date().toISOString();
-    }
-  })();
+  fireAndForget(
+    'queue background task in image engine',
+    (async () => {
+      for (;;) {
+        if ((job.status as string) === 'cancelled') return;
+        const next = nextRunnableJob(jobs);
+        if (next?.id === job.id) break;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      job.status = 'running';
+      const isCancelled = () => job.status === 'cancelled';
+      try {
+        const result = await run({
+          cancelled: isCancelled,
+          progress: (value) => {
+            job.progress = Math.min(1, Math.max(0, value));
+          },
+        });
+        if (isCancelled()) return;
+        const payload = JSON.stringify(result ?? null);
+        jobResults.set(job.id, {
+          name: `${label}.json`,
+          dataBase64: Buffer.from(payload).toString('base64'),
+        });
+        job.resultBytes = payload.length;
+        job.progress = 1;
+        job.status = 'done';
+        job.finishedAt = new Date().toISOString();
+      } catch (error) {
+        if (isCancelled()) return;
+        job.status = 'failed';
+        job.error = error instanceof Error ? error.message : String(error);
+        job.finishedAt = new Date().toISOString();
+      }
+    })(),
+  );
   return job;
 }

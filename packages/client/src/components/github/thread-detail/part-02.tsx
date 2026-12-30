@@ -13,6 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { CommentMinimize } from '../comment-minimize';
@@ -420,7 +421,10 @@ export function PullDetail({
     trpc.integrations.githubMergePullRequest.mutationOptions({
       onSuccess: (data) => {
         toast.add({ title: data.merged ? t('repository.thread.pullMerged') : data.message });
-        void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+        fireAndForget(
+          'refresh GitHub queries after merging a pull request',
+          queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+        );
       },
       onError: (error) =>
         toast.add({ title: t('repository.thread.couldNotMerge'), description: error.message }),
@@ -500,9 +504,7 @@ export function PullDetail({
             onClick={() => setSection(value)}
             className={cn(
               'rounded-md px-2 py-1 text-xs hover:bg-accent',
-              section === value
-                ? 'bg-accent font-medium text-accent-foreground'
-                : 'text-muted-foreground',
+              section === value ? 'font-medium' : 'text-muted-foreground',
             )}
           >
             {label}

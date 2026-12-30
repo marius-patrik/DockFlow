@@ -6,6 +6,7 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { parentalPinErrors } from '@/lib/parental-pin-errors';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
@@ -35,7 +36,7 @@ export function VideoPrivacySection() {
     trpc.video.parentalPinSet.mutationOptions({
       onSuccess: () => {
         setPin('');
-        void invalidatePin();
+        fireAndForget('invalidate video parental pin status', invalidatePin());
         toast.add({ type: 'success', title: t('video.privacy.pinIsSet') });
       },
       onError: (error) => toast.add({ type: 'error', title: error.message }),
@@ -55,7 +56,7 @@ export function VideoPrivacySection() {
       onSuccess: (result) => {
         if (result.cleared) {
           setPin('');
-          void invalidatePin();
+          fireAndForget('invalidate video parental pin status', invalidatePin());
           toast.add({ type: 'success', title: t('video.privacy.pinNotSet') });
         } else {
           toast.add({ type: 'error', title: t('video.privacy.pinWrong') });

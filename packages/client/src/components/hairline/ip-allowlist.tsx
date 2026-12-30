@@ -663,7 +663,7 @@ export function IpAllowlist({
             }}
           >
             <div className="min-w-0 overflow-hidden">
-              <div className="pr-1.5">
+              <div className="pe-1.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -804,13 +804,13 @@ export function IpAllowlist({
                   setFormError(null);
                   setFormErrors([]);
                 }}
-                className={`h-9 w-full rounded-[9px] border bg-background pl-2.5 font-mono text-[12.5px] text-foreground placeholder:text-muted-foreground/45 focus:border-foreground/30 focus:outline-none disabled:opacity-50 ${
-                  cidrDraft.trim() ? 'pr-28' : 'pr-2.5'
+                className={`h-9 w-full rounded-[9px] border bg-background ps-2.5 font-mono text-[12.5px] text-foreground placeholder:text-muted-foreground/45 focus:border-foreground/30 focus:outline-none disabled:opacity-50 ${
+                  cidrDraft.trim() ? 'pe-28' : 'pe-2.5'
                 } ${cidrError || formError ? 'border-red-500/55' : 'border-border/85'}`}
               />
               {cidrDraft.trim() && (
                 <span
-                  className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors ${
+                  className={`pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors ${
                     !parsedDraft.valid
                       ? 'bg-red-500/12 text-red-600 dark:text-red-400'
                       : parsedDraft.isWildcard

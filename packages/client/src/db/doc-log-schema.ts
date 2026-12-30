@@ -24,10 +24,13 @@ import { workspaces } from './workspace-schema';
  * throttled/named snapshots land in `doc_versions` pointing at
  * content-addressed blobs. Rows are insert-only — the append-only
  * trigger (`packages/server/src/db/append-only-sql.ts`) refuses UPDATE
- * (except actor nulling on account erasure) and DELETE. Compaction of
- * the update log into snapshots is the collaboration slice; the log
- * shape already carries the per-node `seq` it will compact by.
- * Writers: `packages/server/src/doc-log.ts`.
+ * (except actor nulling on account erasure) and DELETE. Compaction
+ * (database.md §22) folds the update log into `doc_snapshots`: a
+ * snapshot carries the full state bytes at `upto_seq` plus the
+ * plaintext projection, so a reader loads snapshot + tail updates
+ * (`seq > upto_seq`) instead of replaying the whole log.
+ * Writers: `packages/server/src/doc-log.ts` (updates/versions),
+ * `packages/server/src/doc-snapshot.ts` (snapshots/compaction).
  */
 
 const bytea = customType<{ data: Buffer }>({
@@ -100,3 +103,48 @@ export const docVersions = pgTable(
 );
 
 export type DocVersion = typeof docVersions.$inferSelect;
+
+/**
+ * Compaction checkpoint (database.md §22): `state` is the full
+ * document state payload of the latest covered update, `upto_seq`
+ * the highest `doc_updates.seq` folded in, `plaintext` the text
+ * projection extracted at snapshot time (search/preview without
+ * parsing state). Insert-only like the log it compacts; covered
+ * updates are pruned only when the account opts in
+ * (`database.docSnapshotPruneUpdates`), under the audited purge GUC.
+ */
+export const docSnapshots = pgTable(
+  'doc_snapshots',
+  {
+    id: uuidv7PrimaryKey(),
+    nodeId: uuid('node_id')
+      .notNull()
+      .references(() => nodes.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** Highest doc_updates.seq folded into this snapshot. */
+    uptoSeq: bigint('upto_seq', { mode: 'number' }).notNull(),
+    /** Full state bytes at upto_seq (same payload shape as doc_updates.update). */
+    state: bytea('state').notNull(),
+    /** SHA-256 of `state`, matching the covered update's content_hash. */
+    contentHash: text('content_hash').notNull(),
+    /** Plaintext projection of the state at snapshot time. */
+    plaintext: text('plaintext').notNull().default(''),
+    /** Covered updates folded into this snapshot since the previous one. */
+    compactedUpdates: integer('compacted_updates').notNull().default(0),
+    createdBy: text('created_by').references(() => user.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('doc_snapshots_node_upto_idx').on(table.nodeId, table.uptoSeq),
+    index('doc_snapshots_workspace_idx').on(table.workspaceId, table.createdAt),
+    index('doc_snapshots_created_by_idx').on(table.createdBy),
+    check('doc_snapshots_content_hash', sql`${table.contentHash} ~ '^[0-9a-f]{64}$'`),
+    check('doc_snapshots_upto_positive', sql`${table.uptoSeq} >= 1`),
+    check('doc_snapshots_compacted_nonnegative', sql`${table.compactedUpdates} >= 0`),
+    check('doc_snapshots_size_cap', sql`pg_column_size(${table.state}) <= 8388608`),
+  ],
+);
+
+export type DocSnapshot = typeof docSnapshots.$inferSelect;

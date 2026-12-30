@@ -263,7 +263,7 @@ function TreeRowView<T extends TreeNode>({
     >
       <div
         data-row-content
-        className={`flex h-full items-center gap-1.5 rounded-[8px] pr-1 text-[13.5px] transition-colors duration-150 ${selected ? 'bg-accent font-medium text-foreground' : 'text-foreground/85 hover:bg-accent/60'}`}
+        className={`flex h-full items-center gap-1.5 rounded-[8px] pe-1 text-[13.5px] transition-colors duration-150 ${selected ? 'bg-accent font-medium text-foreground' : 'text-foreground/85 hover:bg-accent/60'}`}
         style={{ paddingLeft: 4 + depth * indent }}
       >
         {holds ? (
@@ -310,7 +310,7 @@ function TreeRowView<T extends TreeNode>({
               if (e.key === 'Escape') actions.current.cancelRename();
             }}
             onBlur={(e) => actions.current.commitRename(node, e.currentTarget.value)}
-            className="-ml-1 h-6 min-w-0 flex-1 rounded-[6px] bg-background px-1 text-[13.5px] font-normal outline-none shadow-[inset_0_0_0_1px_var(--ring)] [@media(pointer:coarse)]:text-[16px]"
+            className="-ms-1 h-6 min-w-0 flex-1 rounded-[6px] bg-background px-1 text-[13.5px] font-normal outline-none shadow-[inset_0_0_0_1px_var(--ring)] [@media(pointer:coarse)]:text-[16px]"
           />
         ) : (
           <span className="min-w-0 flex-1 truncate">{node.title}</span>
@@ -973,7 +973,7 @@ export function TreeView<T extends TreeNode>({
                   style={{ height: ROW_H }}
                 >
                   <div
-                    className="flex h-full items-center gap-1.5 pr-1"
+                    className="flex h-full items-center gap-1.5 pe-1"
                     style={{ paddingLeft: 4 + r.depth * indent }}
                   >
                     <span className="size-5 shrink-0" aria-hidden="true" />
@@ -997,7 +997,7 @@ export function TreeView<T extends TreeNode>({
                         }
                       }}
                       onBlur={(e) => finishDraft(e.currentTarget.value)}
-                      className="-ml-1 h-6 min-w-0 flex-1 rounded-[6px] bg-background px-1 text-[13.5px] outline-none shadow-[inset_0_0_0_1px_var(--ring)] placeholder:text-muted-foreground [@media(pointer:coarse)]:text-[16px]"
+                      className="-ms-1 h-6 min-w-0 flex-1 rounded-[6px] bg-background px-1 text-[13.5px] outline-none shadow-[inset_0_0_0_1px_var(--ring)] placeholder:text-muted-foreground [@media(pointer:coarse)]:text-[16px]"
                     />
                   </div>
                 </li>
@@ -1038,7 +1038,7 @@ export function TreeView<T extends TreeNode>({
             }}
           >
             <span className="absolute inset-0 rounded-full bg-current" />
-            <span className="absolute -left-1 -top-[3px] size-2 rounded-full border-[1.5px] border-current bg-background" />
+            <span className="absolute -start-1 -top-[3px] size-2 rounded-full border-[1.5px] border-current bg-background" />
           </div>
           <div
             ref={ringRef}
@@ -1059,7 +1059,7 @@ export function TreeView<T extends TreeNode>({
               className="pointer-events-none absolute left-0 top-0 z-10 w-full will-change-transform"
             >
               <div
-                className="flex items-center gap-1.5 rounded-[8px] bg-background pr-2 text-[13.5px] font-medium shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_22%,transparent)]"
+                className="flex items-center gap-1.5 rounded-[8px] bg-background pe-2 text-[13.5px] font-medium shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_22%,transparent)]"
                 style={{
                   height: ROW_H,
                   marginLeft: liftedRow.depth * indent,
@@ -1096,7 +1096,7 @@ export function TreeView<T extends TreeNode>({
         <button
           type="button"
           onClick={() => addInside(null)}
-          className={`mt-1 flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[8px] pl-1 text-[13px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground ${FOCUS}`}
+          className={`mt-1 flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[8px] ps-1 text-[13px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground ${FOCUS}`}
         >
           <span className="flex size-5 items-center justify-center" aria-hidden="true">
             <Plus className="size-3.5" strokeWidth={1.75} />
@@ -1113,7 +1113,7 @@ export function TreeView<T extends TreeNode>({
         <div className="min-h-0 overflow-hidden">
           {undo ? (
             <div
-              className="relative mt-1.5 flex h-8 items-center gap-2 rounded-[8px] pl-2.5 pr-1 text-[12.5px] shadow-[inset_0_0_0_1px_var(--border)]"
+              className="relative mt-1.5 flex h-8 items-center gap-2 rounded-[8px] ps-2.5 pe-1 text-[12.5px] shadow-[inset_0_0_0_1px_var(--border)]"
               onPointerEnter={() => setHoldUndo(true)}
               onPointerLeave={() => setHoldUndo(false)}
             >

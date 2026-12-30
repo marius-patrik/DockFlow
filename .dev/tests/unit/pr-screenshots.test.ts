@@ -10,6 +10,7 @@ import {
   MAX_SURFACES,
   planScreenshots,
   resolveDiffBase,
+  SIGN_IN_BUTTON_TEXT,
   screenshotComment,
   screenshotSummary,
 } from '../../scripts/pr-screenshots';
@@ -158,5 +159,13 @@ describe('dev landing screenshots', () => {
     expect(summary).toContain('Capture failed for this surface');
     expect(summary).toContain('Console errors: `boom`');
     expect(summary).toContain('also changed: video');
+  });
+});
+
+describe('PR screenshot sign-in locator', () => {
+  test('matches the account Sign in button exactly, never the statusbar git prompt', () => {
+    expect(SIGN_IN_BUTTON_TEXT.test('Sign in')).toBe(true);
+    expect(SIGN_IN_BUTTON_TEXT.test('sign in for git')).toBe(false);
+    expect(SIGN_IN_BUTTON_TEXT.test('Sign in to browse files')).toBe(false);
   });
 });
