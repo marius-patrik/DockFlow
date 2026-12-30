@@ -15,9 +15,14 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
 import {
+  type AuthoredProfileId,
+  type AuthoredProfileOptions,
+  authoredProfileName,
+  buildAuthoredIccProfile,
   buildIccProfile,
   type ColourPolicy,
   colourPolicyMode,
+  convertChannelsFromProfile,
   DEFAULT_COLOUR_POLICY,
   embedIccInContainer,
   embedPngIcc,
@@ -28,7 +33,10 @@ import {
   type ProfileOnOpenAction,
   parseIccProfile,
   planProfileOnOpen,
+  type RecognisedIccProfile,
+  recognisedIccProfile,
   recognisedIccSpaceId,
+  recoverChannelsFromRgb,
   resolveMismatch,
   sniffIccContainer,
   stripIccFromContainer,
@@ -37,7 +45,7 @@ import {
   workingSpace,
 } from '@dockflow/client/lib/image-colour';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { convertToProfile, type WorkingProfile } from './image-color';
+import { convertDocPixels, convertToProfile, type WorkingProfile } from './image-color';
 import type { ImageDocument } from './image-core';
 import { embedJxlIcc, extractJxlIcc, stripJxlIcc } from './image-jxl';
 
@@ -54,6 +62,8 @@ export interface IccExportOptions {
 export interface EmbeddedProfileReport {
   name: string | null;
   recognisedSpaceId: WorkingSpaceId | null;
+  /** Authored profile id (RGB/CMYK/gray) when recognised. */
+  recognisedProfileId: AuthoredProfileId | null;
   profileBytes: number;
   action: ProfileOnOpenAction;
   mismatch: boolean;
@@ -137,6 +147,7 @@ export interface EmbeddedProfile {
   profile: Uint8Array;
   name: string | null;
   recognisedSpaceId: WorkingSpaceId | null;
+  recognisedProfile: RecognisedIccProfile | null;
   /** ICC colour-space signature (RGB/CMYK/GRAY/…), for policy mode. */
   colourSpace: string | null;
 }
@@ -164,6 +175,7 @@ export function extractEmbeddedProfile(format: string, buffer: Buffer): Embedded
     profile,
     name: parsed?.name ?? null,
     recognisedSpaceId: recognisedIccSpaceId(profile),
+    recognisedProfile: recognisedIccProfile(profile),
     colourSpace: parsed?.colourSpace ?? null,
   };
 }
@@ -185,6 +197,7 @@ export async function extractEmbeddedProfileAsync(
     profile,
     name: parsed?.name ?? null,
     recognisedSpaceId: recognisedIccSpaceId(profile),
+    recognisedProfile: recognisedIccProfile(profile),
     colourSpace: parsed?.colourSpace ?? null,
   };
 }
@@ -221,6 +234,7 @@ export async function honourProfileOnOpen(
       profile: {
         name: null,
         recognisedSpaceId: null,
+        recognisedProfileId: null,
         profileBytes: 0,
         action: 'assign',
         mismatch: false,
@@ -241,20 +255,25 @@ export async function honourProfileOnOpen(
   const plan = planProfileOnOpen({
     embeddedName: embedded.name,
     recognisedSpaceId: embedded.recognisedSpaceId,
+    recognisedProfile: embedded.recognisedProfile,
     workingSpaceId,
     action: options.action ?? policyAction,
   });
   let next = doc;
-  if (plan.convertFromSpaceId) {
+  if (plan.convertFromSpaceId || plan.convertFromProfileId) {
     if (doc.layers.some((layer) => layer.floatTiffBase64))
       throw new Error(
         `Convert to working space refused for ${format.toUpperCase()}: the opened document carries float masters, and profile conversion runs on 8-bit previews. Use embedded or assign instead.`,
       );
-    next = await convertToProfile({ ...doc, profile: plan.convertFromSpaceId }, workingSpaceId);
+    next = plan.convertFromSpaceId
+      ? await convertToProfile({ ...doc, profile: plan.convertFromSpaceId }, workingSpaceId)
+      : await convertDocFromAuthoredProfile(doc, embedded.profile, workingSpaceId);
   }
   next = {
     ...next,
     profile: plan.documentSpaceId,
+    ...(plan.documentMode ? { colorMode: plan.documentMode } : {}),
+    ...(plan.convertFromProfileId ? { colorMode: 'rgb' as const } : {}),
     embeddedProfileName: plan.action === 'discard' ? undefined : (embedded.name ?? undefined),
   };
   const needsDialog = !options.action && resolved.needsDialog;
@@ -263,6 +282,7 @@ export async function honourProfileOnOpen(
     profile: {
       name: embedded.name,
       recognisedSpaceId: embedded.recognisedSpaceId,
+      recognisedProfileId: embedded.recognisedProfile?.id ?? null,
       profileBytes: embedded.profile.length,
       action: plan.action,
       mismatch: plan.mismatch,
@@ -271,6 +291,29 @@ export async function honourProfileOnOpen(
       note: needsDialog ? `${plan.note} ${resolved.reason}` : plan.note,
     },
   };
+}
+
+/**
+ * Convert a document's pixels from a recognised authored CMYK/gray
+ * profile into the working space through its A2B LUT. Channel
+ * values are recovered from the RGB backing store (gray exact,
+ * CMYK separation recovered with full grey-component replacement —
+ * the original K separation is not stored).
+ */
+export async function convertDocFromAuthoredProfile(
+  doc: ImageDocument,
+  profile: Uint8Array,
+  workingSpaceId: WorkingProfile,
+): Promise<ImageDocument> {
+  const recognised = recognisedIccProfile(profile);
+  if (!recognised || recognised.kind === 'rgb')
+    throw new Error(
+      `ICC conversion refused: profile "${parseIccProfile(profile)?.name ?? 'unnamed'}" is not a recognised Dockflow-authored CMYK/gray profile.`,
+    );
+  const kind = recognised.kind;
+  return convertDocPixels(doc, (rgb) =>
+    convertChannelsFromProfile(profile, recoverChannelsFromRgb(kind, rgb), workingSpaceId),
+  );
 }
 
 /**
@@ -317,6 +360,7 @@ export interface ProfileFileResult {
   format: string;
   profileName: string | null;
   recognisedSpaceId: WorkingSpaceId | null;
+  recognisedProfileId: AuthoredProfileId | null;
   bytes: number;
   dataBase64: string;
 }
@@ -330,7 +374,8 @@ export interface ProfileFileResult {
  */
 export async function embedProfileInFile(
   buffer: Buffer,
-  space: WorkingProfile,
+  space: AuthoredProfileId,
+  options: AuthoredProfileOptions = {},
 ): Promise<ProfileFileResult> {
   const format = sniffIccContainer(new Uint8Array(buffer));
   if (!format || format === 'icc')
@@ -338,16 +383,25 @@ export async function embedProfileInFile(
       'ICC profile embed refused: the file is not a recognised image container ' +
         '(JPEG/PNG/PSD/PSB/TIFF/WebP/AVIF/HEIC/JPEG XL carry a profile).',
     );
-  const profile = buildIccProfile(space);
+  const profile = buildAuthoredIccProfile(space, options);
   const embedded =
     format === 'jxl'
-      ? await embedJxlIcc(buffer, profile, workingSpace(space).name)
-      : embedProfileInExport(format, buffer, space);
+      ? await embedJxlIcc(buffer, profile, authoredProfileName(space))
+      : format === 'png'
+        ? Buffer.from(
+            embedPngIcc(
+              new Uint8Array(buffer),
+              authoredProfileName(space),
+              new Uint8Array(deflateSync(profile)),
+            ),
+          )
+        : Buffer.from(embedIccInContainer(format, new Uint8Array(buffer), profile));
   const extracted = await extractEmbeddedProfileAsync(format, embedded);
   return {
     format,
     profileName: extracted?.name ?? null,
     recognisedSpaceId: extracted?.recognisedSpaceId ?? null,
+    recognisedProfileId: extracted?.recognisedProfile?.id ?? null,
     bytes: embedded.length,
     dataBase64: embedded.toString('base64'),
   };
@@ -367,6 +421,7 @@ export async function stripProfileFromFile(buffer: Buffer): Promise<ProfileFileR
     format,
     profileName: null,
     recognisedSpaceId: null,
+    recognisedProfileId: null,
     bytes: stripped.length,
     dataBase64: stripped.toString('base64'),
   };

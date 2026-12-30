@@ -468,12 +468,37 @@ export const imageProceduresPart10 = {
     .input(
       z.object({
         dataBase64: z.string().max(64_000_000),
-        space: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']),
+        space: z.enum([
+          'srgb',
+          'adobe-rgb',
+          'prophoto',
+          'display-p3',
+          'dockflow-cmyk-coated',
+          'dockflow-cmyk-uncoated',
+          'dockflow-gray-gamma',
+          'dockflow-gray-dotgain',
+        ]),
+        options: z
+          .object({
+            intent: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).optional(),
+            lutType: z.enum(['mft2', 'mAB']).optional(),
+            platform: z.string().length(4).optional(),
+            dotGain: z.number().min(0).max(0.5).optional(),
+            inkLimit: z.number().min(1).max(4).optional(),
+            gcr: z.number().min(0).max(1).optional(),
+            gamma: z.number().min(0.5).max(3.5).optional(),
+            gridPoints: z.number().int().min(2).max(33).optional(),
+          })
+          .optional(),
       }),
     )
     .mutation(async ({ input }) => {
       try {
-        return await embedProfileInFile(Buffer.from(input.dataBase64, 'base64'), input.space);
+        return await embedProfileInFile(
+          Buffer.from(input.dataBase64, 'base64'),
+          input.space,
+          input.options ?? {},
+        );
       } catch (e) {
         throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
       }
@@ -491,12 +516,29 @@ export const imageProceduresPart10 = {
     .input(
       idInput.extend({
         format: z.enum(['jpeg', 'png', 'psd', 'psb', 'tiff', 'webp', 'avif', 'jxl']),
-        space: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']),
+        space: z.enum([
+          'srgb',
+          'adobe-rgb',
+          'prophoto',
+          'display-p3',
+          'dockflow-cmyk-coated',
+          'dockflow-cmyk-uncoated',
+          'dockflow-gray-gamma',
+          'dockflow-gray-dotgain',
+        ]),
       }),
     )
-    .query(async ({ ctx, input }) =>
-      exportWithProfile(await load(ctx.session.user.id, input.id), input.format, input.space),
-    ),
+    .query(async ({ ctx, input }) => {
+      try {
+        return await exportWithProfile(
+          await load(ctx.session.user.id, input.id),
+          input.format,
+          input.space,
+        );
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
   parseProfile: protectedProcedure
     .input(z.object({ base64: z.string().max(32 * 1024 * 1024) }))
     .query(({ input }) => parseProfileFile(input.base64)),

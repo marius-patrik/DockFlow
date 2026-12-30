@@ -10,8 +10,9 @@
  * Pure byte surgery: pixel data and unrelated metadata stay
  * byte-identical; formats that cannot carry a profile refuse by name.
  */
-import { WORKING_SPACES, type WorkingSpaceId } from './catalogue';
+import type { AuthoredProfileId, WorkingSpaceId } from './catalogue';
 import { embedJpegIcc, extractJpegIcc, parseIccProfile, stripJpegIcc } from './icc';
+import { type RecognisedIccProfile, recognisedIccProfile } from './profiles';
 
 export type IccContainerFormat = 'jpeg' | 'psd' | 'psb' | 'tiff' | 'webp' | 'avif' | 'heic';
 
@@ -74,9 +75,8 @@ const refuse = (format: string, reason: string): never => {
 
 /** Working-space id an embedded profile names, when Dockflow authors it. */
 export function recognisedIccSpaceId(profile: Uint8Array): WorkingSpaceId | null {
-  const parsed = parseIccProfile(profile);
-  if (!parsed?.name) return null;
-  return WORKING_SPACES.find((space) => space.name === parsed.name)?.id ?? null;
+  const recognised = recognisedIccProfile(profile);
+  return recognised?.kind === 'rgb' ? (recognised.id as WorkingSpaceId) : null;
 }
 
 export type ProfileOnOpenAction = 'use-embedded' | 'convert' | 'assign' | 'discard';
@@ -85,8 +85,12 @@ export interface ProfileOnOpenPlan {
   action: ProfileOnOpenAction;
   /** Space the opened document declares. */
   documentSpaceId: WorkingSpaceId;
-  /** Convert pixels from this space into the working space, when set. */
+  /** Convert pixels from this RGB space into the working space, when set. */
   convertFromSpaceId: WorkingSpaceId | null;
+  /** Convert pixels from this authored CMYK/gray profile, when set. */
+  convertFromProfileId: AuthoredProfileId | null;
+  /** Colour mode the opened document declares, when the profile sets it. */
+  documentMode: 'cmyk' | 'grayscale' | null;
   mismatch: boolean;
   note: string;
 }
@@ -96,18 +100,28 @@ export interface ProfileOnOpenPlan {
  * no profile assigns the working space, a recognised embedded profile
  * is used by default, and an explicit choice converts pixels to the
  * working space, assigns it over the values, or discards the profile.
- * Converting from an unrecognised profile refuses by name — Dockflow
- * only converts through its authored matrix spaces.
+ * Recognised authored CMYK/gray profiles convert through their LUTs
+ * and declare their colour mode when used embedded. Converting from
+ * an unrecognised profile refuses by name — Dockflow only converts
+ * through profiles it authored.
  */
 export function planProfileOnOpen(input: {
   embeddedName: string | null;
   recognisedSpaceId: WorkingSpaceId | null;
+  recognisedProfile?: RecognisedIccProfile | null | undefined;
   workingSpaceId: WorkingSpaceId;
   action?: ProfileOnOpenAction | undefined;
 }): ProfileOnOpenPlan {
   const { embeddedName, recognisedSpaceId, workingSpaceId } = input;
+  const recognised =
+    input.recognisedProfile ??
+    (recognisedSpaceId
+      ? { kind: 'rgb' as const, id: recognisedSpaceId, name: embeddedName ?? recognisedSpaceId }
+      : null);
+  const base = { convertFromProfileId: null, documentMode: null } as const;
   if (!embeddedName)
     return {
+      ...base,
       action: 'assign',
       documentSpaceId: workingSpaceId,
       convertFromSpaceId: null,
@@ -117,11 +131,26 @@ export function planProfileOnOpen(input: {
   const mismatch = recognisedSpaceId !== workingSpaceId;
   const action = input.action ?? 'use-embedded';
   if (action === 'convert') {
-    if (!recognisedSpaceId)
+    if (!recognised)
       throw new Error(
-        `Convert to working space refused: embedded profile "${embeddedName}" is not a Dockflow-authored matrix profile, so its primaries are unknown. Use embedded, assign or discard instead.`,
+        `Convert to working space refused: embedded profile "${embeddedName}" is not a Dockflow-authored profile, so its colour behaviour is unknown. Use embedded, assign or discard instead.`,
       );
+    if (recognised.kind !== 'rgb')
+      return {
+        action,
+        documentSpaceId: workingSpaceId,
+        convertFromSpaceId: null,
+        convertFromProfileId: recognised.id,
+        documentMode: null,
+        mismatch: true,
+        note:
+          `Converted from ${embeddedName} to the working space through its authored LUT` +
+          (recognised.kind === 'cmyk'
+            ? '; the CMYK separation is recovered from the RGB backing store.'
+            : '.'),
+      };
     return {
+      ...base,
       action,
       documentSpaceId: workingSpaceId,
       convertFromSpaceId: recognisedSpaceId === workingSpaceId ? null : recognisedSpaceId,
@@ -131,6 +160,7 @@ export function planProfileOnOpen(input: {
   }
   if (action === 'assign' || action === 'discard')
     return {
+      ...base,
       action,
       documentSpaceId: workingSpaceId,
       convertFromSpaceId: null,
@@ -144,9 +174,14 @@ export function planProfileOnOpen(input: {
     action,
     documentSpaceId: recognisedSpaceId ?? workingSpaceId,
     convertFromSpaceId: null,
+    convertFromProfileId: null,
+    documentMode:
+      recognised?.kind === 'cmyk' ? 'cmyk' : recognised?.kind === 'gray' ? 'grayscale' : null,
     mismatch,
-    note: recognisedSpaceId
-      ? `Embedded profile ${embeddedName} used as the document space.`
+    note: recognised
+      ? recognised.kind === 'rgb'
+        ? `Embedded profile ${embeddedName} used as the document space.`
+        : `Embedded profile ${embeddedName} used; document declares ${recognised.kind === 'cmyk' ? 'CMYK' : 'grayscale'} mode over its RGB backing store.`
       : `Embedded profile ${embeddedName} preserved by name; pixels assumed to be in the working space until converted or assigned.`,
   };
 }

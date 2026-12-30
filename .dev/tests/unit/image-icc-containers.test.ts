@@ -288,7 +288,7 @@ describe('ICC containers PSD/TIFF/WebP/AVIF/HEIC/JXL (PLAN 27)', () => {
         workingSpaceId: 'srgb',
         action: 'convert',
       }),
-    ).toThrow('not a Dockflow-authored matrix profile');
+    ).toThrow('not a Dockflow-authored profile');
     const kept = planProfileOnOpen({
       embeddedName: 'Custom Press Profile',
       recognisedSpaceId: null,

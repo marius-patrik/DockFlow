@@ -7,3 +7,4 @@ export * from './image-colour/catalogue';
 export * from './image-colour/containers';
 export * from './image-colour/icc';
 export * from './image-colour/maths';
+export * from './image-colour/profiles';

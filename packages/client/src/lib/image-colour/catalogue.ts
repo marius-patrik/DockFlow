@@ -173,8 +173,17 @@ export const COLOUR_CASES: ColourCase[] = [
     group: 'Profiles',
     title: 'LUT profiles + CMYK output profiles',
     detail:
-      'Parser reports A2B/B2A tags; building LUT/CMYK profiles needs a profile-generation decision.',
-    status: 'partial',
+      'Dockflow authors CMYK output profiles (prtr, Lab PCS) with A2B/B2A LUTs (mft2 default, mAB configurable; dot gain, ink limit and GCR configurable), parses and applies mft1/mft2/mAB/mBA LUTs for recognised authored profiles, and converts CMYK channel values to/from the working space through them. Profiles Dockflow did not author are preserved by name and conversion from them refuses by name.',
+    status: 'handled',
+    procedure: 'image.parseProfile',
+  },
+  {
+    id: 'gray-profile',
+    group: 'Profiles',
+    title: 'Gray profiles',
+    detail:
+      'Dockflow authors gray profiles (mntr, XYZ PCS, kTRC plus A2B/B2A LUTs; gamma and dot gain configurable) and converts gray channel values to/from the working space through them; unrecognised gray profiles refuse conversion by name.',
+    status: 'handled',
     procedure: 'image.parseProfile',
   },
 ];
@@ -259,4 +268,90 @@ export const WORKING_SPACES: WorkingSpace[] = [
 
 export function workingSpace(id: string): WorkingSpace {
   return (WORKING_SPACES.find((s) => s.id === id) ?? WORKING_SPACES[0])!;
+}
+
+/**
+ * Authored CMYK output profiles: a generic ink model (naive ink over
+ * paper, dot-gain curve, paper-white scaling) baked into A2B/B2A
+ * LUTs at build time. Parameters are defaults — every build accepts
+ * overrides, and conversion reads the LUT inside the profile, so a
+ * customised build converts by its own table.
+ */
+export type CmykProfileId = 'dockflow-cmyk-coated' | 'dockflow-cmyk-uncoated';
+export interface CmykProfileDef {
+  id: CmykProfileId;
+  name: string;
+  /** Added ink at the 50% tone, 0..0.5 (0.14 = 50% prints as 64%). */
+  dotGain: number;
+  /** Total ink limit as a fraction sum (3 = 300%). */
+  inkLimit: number;
+  /** Grey-component replacement strength for separations, 0..1. */
+  gcr: number;
+  /** Paper white relative to the D50 PCS illuminant, XYZ ratios. */
+  paperWhite: [number, number, number];
+}
+export const CMYK_PROFILES: CmykProfileDef[] = [
+  {
+    id: 'dockflow-cmyk-coated',
+    name: 'Dockflow CMYK Coated',
+    dotGain: 0.14,
+    inkLimit: 3,
+    gcr: 0.9,
+    paperWhite: [0.98, 0.97, 0.95],
+  },
+  {
+    id: 'dockflow-cmyk-uncoated',
+    name: 'Dockflow CMYK Uncoated',
+    dotGain: 0.22,
+    inkLimit: 2.6,
+    gcr: 0.8,
+    paperWhite: [0.92, 0.9, 0.84],
+  },
+];
+export function cmykProfile(id: string): CmykProfileDef {
+  return (CMYK_PROFILES.find((p) => p.id === id) ?? CMYK_PROFILES[0])!;
+}
+
+/**
+ * Authored gray profiles (ICC gray encoding: 0 = paper white,
+ * 255 = full black ink). Gamma and dot gain are build-time
+ * configurable; the kTRC curve and A2B/B2A LUTs carry the result.
+ */
+export type GrayProfileId = 'dockflow-gray-gamma' | 'dockflow-gray-dotgain';
+export interface GrayProfileDef {
+  id: GrayProfileId;
+  name: string;
+  gamma: number;
+  dotGain: number;
+}
+export const GRAY_PROFILES: GrayProfileDef[] = [
+  { id: 'dockflow-gray-gamma', name: 'Dockflow Gray Gamma 2.2', gamma: 2.2, dotGain: 0 },
+  { id: 'dockflow-gray-dotgain', name: 'Dockflow Gray Dot Gain 20%', gamma: 1, dotGain: 0.2 },
+];
+export function grayProfile(id: string): GrayProfileDef {
+  return (GRAY_PROFILES.find((p) => p.id === id) ?? GRAY_PROFILES[0])!;
+}
+
+/** Every profile Dockflow authors: RGB matrix, CMYK LUT, gray LUT. */
+export type AuthoredProfileId = WorkingSpaceId | CmykProfileId | GrayProfileId;
+export const AUTHORED_PROFILE_IDS: readonly AuthoredProfileId[] = [
+  ...WORKING_SPACES.map((s) => s.id),
+  ...CMYK_PROFILES.map((p) => p.id),
+  ...GRAY_PROFILES.map((p) => p.id),
+];
+
+/** Build-time options for an authored CMYK/gray profile. */
+export interface AuthoredProfileOptions {
+  /** Header rendering intent: 0 perceptual, 1 relative, 2 saturation, 3 absolute. */
+  intent?: 0 | 1 | 2 | 3 | undefined;
+  /** LUT tag encoding: lut16 (mft2, ICC v2) or lutAtoB/lutBtoA (mAB/mBA, ICC v4). */
+  lutType?: 'mft2' | 'mAB' | undefined;
+  /** Primary platform signature written at header offset 40. */
+  platform?: string | undefined;
+  dotGain?: number | undefined;
+  inkLimit?: number | undefined;
+  gcr?: number | undefined;
+  gamma?: number | undefined;
+  /** A2B CLUT grid points per channel (B2A uses 2n-1). */
+  gridPoints?: number | undefined;
 }

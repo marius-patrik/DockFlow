@@ -8,12 +8,20 @@
  */
 import { deflateSync, inflateSync } from 'node:zlib';
 import {
+  AUTHORED_PROFILE_IDS,
+  type AuthoredProfileId,
   assignRgb,
+  authoredProfileName,
+  buildCmykIccProfile,
+  buildGrayIccProfile,
   buildIccProfile,
+  CMYK_PROFILES,
   COLOUR_CASES,
   COLOUR_PROOF_PRESETS,
   type ColourPolicy,
+  convertChannelsFromProfile,
   convertRgb,
+  convertRgbToProfileChannels,
   DEFAULT_COLOUR_POLICY,
   deltaE76,
   embedIccInContainer,
@@ -22,11 +30,13 @@ import {
   extractIccFromContainer,
   extractJpegIcc,
   extractPngIccCompressed,
+  GRAY_PROFILES,
   gamutStats,
   normalizeColourPolicy,
   parseIccProfile,
   planProfileOnOpen,
   pngCrc,
+  recognisedIccProfile,
   recognisedIccSpaceId,
   resolveMismatch,
   rgbToLab,
@@ -55,6 +65,9 @@ export function colourReport(doc: ImageDocument, policyInput?: ColourPolicy) {
     height: doc.height,
     workingSpace: space,
     spaces: WORKING_SPACES,
+    authoredProfiles: AUTHORED_PROFILE_IDS.map((id) => ({ id, name: authoredProfileName(id) })),
+    cmykProfiles: CMYK_PROFILES,
+    grayProfiles: GRAY_PROFILES,
     profile,
     proofPresets: COLOUR_PROOF_PRESETS,
     policy,
@@ -77,8 +90,14 @@ export type ProfileExportFormat = 'jpeg' | 'png' | 'psd' | 'psb' | 'tiff' | 'web
 export async function exportWithProfile(
   doc: ImageDocument,
   format: ProfileExportFormat,
-  spaceId: string,
+  spaceId: AuthoredProfileId,
 ) {
+  if (!WORKING_SPACES.some((space) => space.id === spaceId))
+    throw new Error(
+      `ICC export refused for ${format.toUpperCase()}: ${authoredProfileName(spaceId)} is a ` +
+        'CMYK/gray profile and this export writes RGB pixels, so embedding it would misdeclare ' +
+        'the values. Embed it into an existing CMYK/gray file with embedProfileInFile instead.',
+    );
   const space = workingSpace(spaceId);
   const profile = buildIccProfile(space.id);
   const converted = await convertDocForIccExport(doc, format, { space: space.id });
@@ -108,13 +127,20 @@ export async function exportWithProfile(
 export async function parseProfileFile(base64: string) {
   const bytes = Buffer.from(base64, 'base64');
   const container = sniffIccContainer(new Uint8Array(bytes));
-  if (!container) return { container: 'unknown' as const, profile: null, recognisedSpaceId: null };
+  if (!container)
+    return {
+      container: 'unknown' as const,
+      profile: null,
+      recognisedSpaceId: null,
+      recognisedProfile: null,
+    };
   if (container === 'icc') {
     const profile = parseIccProfile(new Uint8Array(bytes));
     return {
       container,
       profile,
       recognisedSpaceId: recognisedIccSpaceId(new Uint8Array(bytes)),
+      recognisedProfile: recognisedIccProfile(new Uint8Array(bytes)),
     };
   }
   const embedded = await extractEmbeddedProfileAsync(container, bytes);
@@ -122,6 +148,7 @@ export async function parseProfileFile(base64: string) {
     container,
     profile: embedded ? parseIccProfile(embedded.profile) : null,
     recognisedSpaceId: embedded?.recognisedSpaceId ?? null,
+    recognisedProfile: embedded?.recognisedProfile ?? null,
   };
 }
 
@@ -430,10 +457,42 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
     Math.abs(lab[0] - 54.29) < 1.5 && deltaE76(red, red) === 0,
     `sRGB red Lab ${lab.map((v) => v.toFixed(1)).join(', ')} (ref 54.3, 80.8, 69.9 D50)`,
   );
+  const cmykProfileBytes = buildCmykIccProfile('dockflow-cmyk-coated');
+  const cmykParsed = parseIccProfile(cmykProfileBytes);
+  const cmykRgb = convertChannelsFromProfile(cmykProfileBytes, [100, 50, 0, 20], 'srgb');
+  const cmykBack = convertRgbToProfileChannels(cmykProfileBytes, cmykRgb, 'srgb');
+  const cmykMab = buildCmykIccProfile('dockflow-cmyk-coated', { lutType: 'mAB' });
+  const cmykMabRgb = convertChannelsFromProfile(cmykMab, [100, 50, 0, 20], 'srgb');
   add(
     'lut-cmyk',
-    srgb?.lutTags.length === 0,
-    'matrix profile carries no LUT tags; parser reports them when present',
+    cmykParsed?.deviceClass === 'prtr' &&
+      cmykParsed.colourSpace === 'CMYK' &&
+      cmykParsed.pcs === 'Lab' &&
+      cmykParsed.platform === 'APPL' &&
+      cmykParsed.renderingIntent === 1 &&
+      cmykParsed.lutTags.length === 6 &&
+      Math.abs(cmykBack[0]! - 100) <= 8 &&
+      cmykMabRgb.every((v, i) => Math.abs(v - cmykRgb[i]!) <= 2),
+    `authored CMYK ${cmykParsed?.name} (${cmykProfileBytes.length}B, A2B/B2A mft2 + mAB agree): ` +
+      `CMYK 100,50,0,20 -> RGB ${cmykRgb.join(',')} -> CMYK ${cmykBack.join(',')}`,
+  );
+  const grayProfileBytes = buildGrayIccProfile('dockflow-gray-gamma');
+  const grayParsed = parseIccProfile(grayProfileBytes);
+  const grayRgb = convertChannelsFromProfile(grayProfileBytes, [128], 'srgb');
+  const grayBack = convertRgbToProfileChannels(grayProfileBytes, grayRgb, 'srgb');
+  const grayMab = buildGrayIccProfile('dockflow-gray-dotgain', { lutType: 'mAB' });
+  const grayMabRgb = convertChannelsFromProfile(grayMab, [128], 'srgb');
+  add(
+    'gray-profile',
+    grayParsed?.deviceClass === 'mntr' &&
+      grayParsed.colourSpace === 'GRAY' &&
+      grayParsed.pcs === 'XYZ' &&
+      grayParsed.tags.includes('kTRC') &&
+      grayRgb[0] === grayRgb[1] &&
+      Math.abs(grayBack[0]! - 128) <= 2 &&
+      grayMabRgb[0]! > grayRgb[0]!,
+    `authored gray ${grayParsed?.name} (${grayProfileBytes.length}B, kTRC + A2B/B2A LUTs): ` +
+      `ink 128 -> RGB ${grayRgb.join(',')} -> ink ${grayBack[0]}; dot-gain mAB ink 128 -> ${grayMabRgb[0]}`,
   );
 
   return { passed: results.filter((r) => r.pass).length, total: results.length, results };

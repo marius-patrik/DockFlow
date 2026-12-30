@@ -11,8 +11,9 @@ live through slice 24 of its plan; the checklist in
 [requirements/photoshop.md](photoshop.md) holds 746 open compound
 boxes (2 exposure/HDR boxes verified 2026-12-30, PLAN 27) that flip
 only as every clause verifies, so slice
-landing and box counts stay distinct. Open gaps include CMYK/gray/LUT
-profile conversion, HEIC/PSB/EPS export depth and HEIC/JXL gain-map
+landing and box counts stay distinct. Open gaps include third-party
+CMYK/gray/LUT profile conversion (authored profiles convert; unknown
+profiles refuse by name), HEIC/PSB/EPS export depth and HEIC/JXL gain-map
 authoring, Adobe-binary preset
 formats, live co-editing (presence + lock today), and hosted/ONNX AI
 model quality behind the existing API.
@@ -132,7 +133,24 @@ processing on the server.
   toggles, remembered per-profile exceptions, persisted per
   account in `_colour-policy.json`), with the dialog remembering
   the choice per profile name and conversion from an unrecognised
-  profile or with float masters refusing by name.
+  profile or with float masters refusing by name. Dockflow also
+  authors CMYK output profiles (coated/uncoated, `prtr`, Lab PCS)
+  and gray profiles (gamma 2.2 / dot gain 20%, `mntr`, XYZ PCS,
+  kTRC) with A2B/B2A LUTs — lut16 `mft2` by default, `mAB`/`mBA`
+  configurable, as are header intent/platform, dot gain, ink
+  limit, GCR, gamma and CLUT grid; the generic ink model (naive
+  ink over paper, dot-gain curve, paper-white scaling) is stated
+  in `image-colour/profiles.ts` and cross-checked against lcms.
+  Recognised authored CMYK/gray profiles embed into existing files
+  from the colour panel, declare CMYK/grayscale mode when used
+  embedded, and convert to the working space through their LUT
+  (gray exact; the CMYK separation is recovered from the RGB
+  backing store, so conversion is exact for the rendering and
+  approximate for the original K separation); LUT parsing covers
+  mft1/mft2/mAB/mBA with curv/para curves. Exporting RGB pixels
+  with a CMYK/gray profile refuses by name rather than
+  misdeclaring the values, and third-party profiles stay
+  preserved-by-name with conversion refused by name.
 - 16-bit and 32-bit documents share one linear float layer master
   (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
   and place) land at full uint16 precision with document bitDepth 16,

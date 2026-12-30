@@ -55,8 +55,18 @@ function adaptMatrix(white: [number, number]): Mat {
   return mulMat(invert(BRADFORD), mulMat(scale, BRADFORD));
 }
 
+const spaceMatrixCache = new Map<string, Mat>();
+
 /** Linear RGB → XYZ (D50 PCS) matrix for a working space. */
 export function spaceMatrix(space: WorkingSpace, adapt = true): Mat {
+  const cached = spaceMatrixCache.get(`${space.id}:${adapt}`);
+  if (cached) return cached;
+  const matrix = computeSpaceMatrix(space, adapt);
+  spaceMatrixCache.set(`${space.id}:${adapt}`, matrix);
+  return matrix;
+}
+
+function computeSpaceMatrix(space: WorkingSpace, adapt = true): Mat {
   const cols = space.primaries.map(xyToXyz);
   const primaries: Mat = [
     [(cols[0] ?? [0, 0])[0], (cols[1] ?? [0, 0])[0], (cols[2] ?? [0, 0])[0]],
@@ -76,9 +86,19 @@ export function rgbToXyz(rgb: Rgb, spaceId: string, adapt = true): Xyz {
   return mul(spaceMatrix(space, adapt), linear);
 }
 
+const inverseSpaceMatrixCache = new Map<string, Mat>();
+function inverseSpaceMatrix(space: WorkingSpace, adapt: boolean): Mat {
+  const key = `${space.id}:${adapt}`;
+  const cached = inverseSpaceMatrixCache.get(key);
+  if (cached) return cached;
+  const matrix = invert(spaceMatrix(space, adapt));
+  inverseSpaceMatrixCache.set(key, matrix);
+  return matrix;
+}
+
 export function xyzToRgb(xyz: Xyz, spaceId: string, adapt = true): Rgb {
   const space = workingSpace(spaceId);
-  const linear = mul(invert(spaceMatrix(space, adapt)), xyz);
+  const linear = mul(inverseSpaceMatrix(space, adapt), xyz);
   return linear.map((v) =>
     Math.round(clamp01(Math.sign(v) * Math.abs(v) ** (1 / space.gamma)) * 255),
   ) as Rgb;
@@ -93,6 +113,15 @@ export function xyzToLab([x, y, z]: Xyz): [number, number, number] {
 }
 
 export const rgbToLab = (rgb: Rgb, spaceId: string) => xyzToLab(rgbToXyz(rgb, spaceId));
+
+/** Lab (D50) back to XYZ (D50 PCS), inverse of `xyzToLab`. */
+export function labToXyz([l, a, b]: [number, number, number]): Xyz {
+  const fy = (l + 16) / 116;
+  const fx = fy + a / 500;
+  const fz = fy - b / 200;
+  const inv = (t: number) => (t > 6 / 29 ? t ** 3 : 3 * (6 / 29) ** 2 * (t - 16 / 116));
+  return [D50[0] * inv(fx), D50[1] * inv(fy), D50[2] * inv(fz)];
+}
 
 export function deltaE76(a: Rgb, b: Rgb, spaceId = 'srgb'): number {
   const la = rgbToLab(a, spaceId);
@@ -130,7 +159,7 @@ export const assignRgb = (rgb: Rgb): Rgb => [...rgb] as Rgb;
 /** True when the colour (in source space) fits the target gamut. */
 export function inGamut(rgb: Rgb, fromId: string, toId: string): boolean {
   const space = workingSpace(toId);
-  const linear = mul(invert(spaceMatrix(space)), rgbToXyz(rgb, fromId));
+  const linear = mul(inverseSpaceMatrix(space, true), rgbToXyz(rgb, fromId));
   return linear.every((v) => v >= -0.001 && v <= 1.001);
 }
 

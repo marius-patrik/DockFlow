@@ -5,6 +5,12 @@ import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
 type Space = 'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3';
+type AuthoredProfile =
+  | Space
+  | 'dockflow-cmyk-coated'
+  | 'dockflow-cmyk-uncoated'
+  | 'dockflow-gray-gamma'
+  | 'dockflow-gray-dotgain';
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 
@@ -18,6 +24,8 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [space, setSpace] = useState<Space>('srgb');
+  const [embedSpace, setEmbedSpace] = useState<AuthoredProfile>('srgb');
+  const [lutType, setLutType] = useState<'mft2' | 'mAB'>('mft2');
   const [format, setFormat] = useState<'jpeg' | 'png' | 'psd' | 'tiff' | 'webp' | 'avif' | 'jxl'>(
     'jpeg',
   );
@@ -60,7 +68,11 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
     const dataBase64 = btoa(binary);
     const result =
       mode === 'embed'
-        ? await client.image.embedProfileInFile.mutate({ dataBase64, space })
+        ? await client.image.embedProfileInFile.mutate({
+            dataBase64,
+            space: embedSpace,
+            options: { lutType },
+          })
         : await client.image.stripProfileFromFile.mutate({ dataBase64 });
     const out = Uint8Array.from(atob(result.dataBase64), (char) => char.charCodeAt(0));
     const url = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' }));
@@ -71,7 +83,7 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
     URL.revokeObjectURL(url);
     setNote(
       mode === 'embed'
-        ? `Embedded ${result.profileName ?? space} ICC in ${file.name} (${result.format.toUpperCase()}, ${result.bytes} bytes)`
+        ? `Embedded ${result.profileName ?? embedSpace} ICC in ${file.name} (${result.format.toUpperCase()}, ${result.bytes} bytes)`
         : `Stripped ICC profile from ${file.name} (${result.format.toUpperCase()}, ${result.bytes} bytes)`,
     );
   };
@@ -108,9 +120,9 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
         {catalogue.data && (
           <div className="text-xs opacity-80">
             {catalogue.data.summary.total} colour checks ({catalogue.data.summary.handled} handled,{' '}
-            {catalogue.data.summary.partial} partial) — binary ICC profiles,
-            JPEG/PNG/PSD/TIFF/WebP/AVIF/HEIC/JXL embedding, per-mode colour policies, assign vs
-            convert, proof presets, gamut warning.
+            {catalogue.data.summary.partial} partial) — binary ICC profiles (RGB matrix, CMYK/gray
+            LUT), JPEG/PNG/PSD/TIFF/WebP/AVIF/HEIC/JXL embedding, per-mode colour policies, assign
+            vs convert, proof presets, gamut warning.
           </div>
         )}
         <div className={rowCls}>
@@ -271,7 +283,37 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
         )}
         <div className={rowCls}>
           <label className="flex items-center gap-1">
-            Embed {space} profile in file
+            Embed profile
+            <select
+              aria-label="ICC profile to embed in file"
+              className={inputCls}
+              value={embedSpace}
+              onChange={(e) => setEmbedSpace(e.target.value as AuthoredProfile)}
+            >
+              <option value="srgb">sRGB</option>
+              <option value="adobe-rgb">Adobe RGB (1998)</option>
+              <option value="prophoto">ProPhoto RGB</option>
+              <option value="display-p3">Display P3</option>
+              <option value="dockflow-cmyk-coated">Dockflow CMYK Coated</option>
+              <option value="dockflow-cmyk-uncoated">Dockflow CMYK Uncoated</option>
+              <option value="dockflow-gray-gamma">Dockflow Gray Gamma 2.2</option>
+              <option value="dockflow-gray-dotgain">Dockflow Gray Dot Gain 20%</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-1">
+            LUT encoding
+            <select
+              aria-label="ICC LUT encoding"
+              className={inputCls}
+              value={lutType}
+              onChange={(e) => setLutType(e.target.value as typeof lutType)}
+            >
+              <option value="mft2">mft2 (ICC v2)</option>
+              <option value="mAB">mAB (ICC v4)</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-1">
+            Embed in file
             <input
               aria-label="Embed profile in file"
               type="file"

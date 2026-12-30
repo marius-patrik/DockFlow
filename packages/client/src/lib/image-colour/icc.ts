@@ -49,34 +49,74 @@ function descTag(text: string): number[] {
   ]);
 }
 
-/** Build a binary ICC v2 matrix RGB profile for a working space. */
-export function buildIccProfile(spaceId: string): Uint8Array {
-  const space = workingSpace(spaceId);
-  const matrix = spaceMatrix(space);
-  const col = (j: number): [number, number, number] => [
-    matrix[0][j] ?? 0,
-    matrix[1][j] ?? 0,
-    matrix[2][j] ?? 0,
-  ];
-  const white: [number, number, number] = [0.9642, 1, 0.8249];
-  const tags: [string, number[]][] = [
-    ['desc', descTag(space.name)],
-    ['wtpt', xyzTag(white)],
-    ['rXYZ', xyzTag(col(0))],
-    ['gXYZ', xyzTag(col(1))],
-    ['bXYZ', xyzTag(col(2))],
-    ['rTRC', curveTag(space.gamma)],
-    ['gTRC', curveTag(space.gamma)],
-    ['bTRC', curveTag(space.gamma)],
-    ['cprt', textTag('Dockflow')],
-  ];
+/** D50 PCS illuminant XYZ written at header offset 68. */
+export const PCS_ILLUMINANT: [number, number, number] = [0.9642, 1, 0.8249];
+
+export const iccSig = sig;
+export const iccU32be = u32be;
+export const iccS15Fixed16 = s15Fixed16;
+export const iccXyzTag = xyzTag;
+export const iccTextTag = textTag;
+export const iccDescTag = descTag;
+
+/** multiLocalizedUnicodeType (the v4 desc/cprt form), one en-US record. */
+export function iccMlucTag(text: string): number[] {
+  const utf16: number[] = [];
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    utf16.push((code >> 8) & 255, code & 255);
+  }
+  return pad4([
+    ...sig('mluc'),
+    0,
+    0,
+    0,
+    0,
+    ...u32be(1), // record count
+    ...u32be(12), // record size
+    ...enc.encode('enUS'),
+    ...u32be(utf16.length),
+    ...u32be(28), // string offset from tag start
+    ...utf16,
+  ]);
+}
+
+export interface IccHeaderFields {
+  /** Version bytes, e.g. [0x02, 0x10, 0, 0] for v2.1. */
+  version: [number, number, number, number];
+  deviceClass: string;
+  colourSpace: string;
+  pcs: string;
+  /** Primary platform signature at offset 40. */
+  platform?: string | undefined;
+  /** Rendering intent at offset 64: 0 perceptual, 1 relative, 2 saturation, 3 absolute. */
+  intent?: number | undefined;
+}
+
+/**
+ * Assemble a binary ICC profile: 128-byte header (size, CMM, version,
+ * device class, colour space, PCS, date, 'acsp' at 36, platform at
+ * 40, intent at 64, D50 PCS illuminant at 68), tag table, tag data.
+ * Tags sharing one data array share one offset in the file.
+ */
+export function assembleIccProfile(
+  headerFields: IccHeaderFields,
+  tags: [string, number[]][],
+): Uint8Array {
   const headerSize = 128;
   const tableSize = 4 + tags.length * 12;
   let offset = headerSize + tableSize;
   const entries: number[] = [];
   const body: number[] = [];
+  const shared = new Map<number[], { offset: number; length: number }>();
   for (const [name, data] of tags) {
+    const existing = shared.get(data);
+    if (existing) {
+      entries.push(...sig(name), ...u32be(existing.offset), ...u32be(existing.length));
+      continue;
+    }
     const padded = pad4([...data]);
+    shared.set(data, { offset, length: data.length });
     entries.push(...sig(name), ...u32be(offset), ...u32be(data.length));
     body.push(...padded);
     offset += padded.length;
@@ -90,10 +130,10 @@ export function buildIccProfile(spaceId: string): Uint8Array {
   };
   put(0, u32be(size));
   put(4, sig('lcms'));
-  put(8, [0x02, 0x10, 0, 0]); // v2.1
-  put(12, sig('mntr'));
-  put(16, sig('RGB '));
-  put(20, sig('XYZ '));
+  put(8, headerFields.version);
+  put(12, sig(headerFields.deviceClass));
+  put(16, sig(headerFields.colourSpace));
+  put(20, sig(headerFields.pcs));
   const now = new Date();
   const dt = [
     now.getUTCFullYear(),
@@ -107,12 +147,65 @@ export function buildIccProfile(spaceId: string): Uint8Array {
     put(24 + i * 2, [(v >> 8) & 255, v & 255]);
   });
   put(36, sig('acsp'));
-  put(40, sig('APPL')); // primary platform
-  put(64, u32be(1)); // rendering intent: relative colorimetric
-  put(68, s15Fixed16(white[0])); // PCS illuminant (D50 XYZ)
-  put(72, s15Fixed16(white[1]));
-  put(76, s15Fixed16(white[2]));
+  put(40, sig(headerFields.platform ?? 'APPL'));
+  put(64, u32be(headerFields.intent ?? 1));
+  put(68, s15Fixed16(PCS_ILLUMINANT[0]));
+  put(72, s15Fixed16(PCS_ILLUMINANT[1]));
+  put(76, s15Fixed16(PCS_ILLUMINANT[2]));
   return new Uint8Array([...header, ...u32be(tags.length), ...entries, ...body]);
+}
+
+/** Build a binary ICC v2 matrix RGB profile for a working space. */
+export function buildIccProfile(
+  spaceId: string,
+  options: { intent?: number | undefined; platform?: string | undefined } = {},
+): Uint8Array {
+  const space = workingSpace(spaceId);
+  const matrix = spaceMatrix(space);
+  const col = (j: number): [number, number, number] => [
+    matrix[0][j] ?? 0,
+    matrix[1][j] ?? 0,
+    matrix[2][j] ?? 0,
+  ];
+  return assembleIccProfile(
+    {
+      version: [0x02, 0x10, 0, 0],
+      deviceClass: 'mntr',
+      colourSpace: 'RGB ',
+      pcs: 'XYZ ',
+      platform: options.platform,
+      intent: options.intent,
+    },
+    [
+      ['desc', descTag(space.name)],
+      ['wtpt', xyzTag(PCS_ILLUMINANT)],
+      ['rXYZ', xyzTag(col(0))],
+      ['gXYZ', xyzTag(col(1))],
+      ['bXYZ', xyzTag(col(2))],
+      ['rTRC', curveTag(space.gamma)],
+      ['gTRC', curveTag(space.gamma)],
+      ['bTRC', curveTag(space.gamma)],
+      ['cprt', textTag('Dockflow')],
+    ],
+  );
+}
+
+/** Raw tag data by signature, or null when the tag is absent/junk. */
+export function iccTagData(bytes: Uint8Array, wanted: string): Uint8Array | null {
+  if (bytes.length < 132 || readSig(bytes, 36) !== 'acsp') return null;
+  const size = readU32(bytes, 0);
+  if (size > bytes.length || size < 132) return null;
+  const count = readU32(bytes, 128);
+  if (count > 200 || 132 + count * 12 > size) return null;
+  for (let i = 0; i < count; i++) {
+    const at = 132 + i * 12;
+    if (readSig(bytes, at).trim() !== wanted) continue;
+    const offset = readU32(bytes, at + 4);
+    const length = readU32(bytes, at + 8);
+    if (offset + length > size) return null;
+    return bytes.slice(offset, offset + length);
+  }
+  return null;
 }
 
 export interface ParsedIcc {
@@ -176,6 +269,19 @@ export function parseIccProfile(bytes: Uint8Array): ParsedIcc | null {
       name = dec.decode(bytes.slice(offset + 12, offset + 12 + Math.max(0, len - 1)));
     } else if (type === 'text' && tag === 'desc') {
       name = dec.decode(bytes.slice(offset + 8, offset + length)).replace(/\0.*$/, '');
+    } else if (type === 'mluc' && tag === 'desc' && length >= 28) {
+      const records = readU32(bytes, offset + 8);
+      if (records >= 1) {
+        const stringLength = readU32(bytes, offset + 20);
+        const stringOffset = readU32(bytes, offset + 24);
+        const start = offset + stringOffset;
+        if (start + stringLength <= offset + length) {
+          let text = '';
+          for (let at = start; at + 1 < start + stringLength; at += 2)
+            text += String.fromCharCode(((bytes[at] ?? 0) << 8) | (bytes[at + 1] ?? 0));
+          name = text.replace(/\0.*$/, '');
+        }
+      }
     }
   }
   return {
