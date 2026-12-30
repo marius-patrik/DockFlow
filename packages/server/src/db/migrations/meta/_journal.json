@@ -316,6 +316,13 @@
       "when": 1798608769755,
       "tag": "0046_keychain-pdf-keyset-indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798608869755,
+      "tag": "0047_video-bookmarks-keyset-index",
+      "breakpoints": true
     }
   ]
 }

@@ -23,6 +23,7 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { downloadText } from '@/lib/document';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import {
   conversationExportFilename,
   conversationMarkdown,
@@ -91,7 +92,14 @@ export function AgentPanel() {
   const modelsQuery = useQuery({ ...trpc.agent.models.queryOptions(), enabled });
   const agentsQuery = useQuery({ ...trpc.acp.agents.queryOptions(), enabled });
   const assistantQuery = useQuery({ ...trpc.assistant.status.queryOptions(), enabled });
-  const trashQuery = useQuery({ ...trpc.agent.conversations.trash.queryOptions(), enabled });
+  const trashQuery = useQuery({
+    queryKey: trpc.agent.conversations.trash.queryKey(),
+    // Walk every trash page (keyset cursor, database.md §22)
+    // so the trash view is never capped at the first page.
+    queryFn: () =>
+      fetchAllKeysetItems((cursor) => client.agent.conversations.trash.query({ cursor })),
+    enabled,
+  });
 
   const conversations = useMemo(
     () => (conversationsQuery.data ?? mirror.conversations) as Conversation[],

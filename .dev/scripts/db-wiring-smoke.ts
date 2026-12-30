@@ -53,10 +53,12 @@ import {
   searchChunks,
   sheetWorkbooks,
   userSettings,
+  videoBookmarks,
   workspaceMembers,
   workspaces,
 } from '../../packages/client/src/db/schema';
 import { blankDeck } from '../../packages/client/src/lib/slide-model';
+import { agentRouter } from '../../packages/server/src/agent/agent-router';
 import { allocateAgentSeqs, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
 import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
@@ -112,6 +114,7 @@ import { listNodeVersions } from '../../packages/server/src/version-history/list
 import { pruneNodeVersions } from '../../packages/server/src/version-history/prune-node-versions';
 import { restoreDocVersion } from '../../packages/server/src/version-history/restore-doc-version';
 import { restoreFileVersion } from '../../packages/server/src/version-history/restore-file-version';
+import { videoRouter } from '../../packages/server/src/video/router';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -3118,6 +3121,125 @@ try {
         pdfRouter
           .createCaller(creatorCtx)
           .annotations.list({ fileKey: 'smoke.pdf', cursor: 'not-a-cursor' }),
+    ],
+  ] as const) {
+    let malformed = '';
+    try {
+      await run();
+    } catch (error) {
+      malformed = error instanceof Error ? error.message : String(error);
+    }
+    check(
+      `${label} malformed cursor fails closed`,
+      malformed === 'Invalid pagination cursor',
+      malformed,
+    );
+  }
+  // Video bookmarks + conversations trash (§22):
+  // (position_sec, id) asc and (deleted_at, id) desc
+  // keysets. Equal positions/deletion times tie-break on
+  // id; the other account's rows, another file's bookmark
+  // and a live conversation never enter a page; the trash
+  // retention purge still removes the expired row first.
+  const videoBookmarkRows = await db
+    .insert(videoBookmarks)
+    .values([
+      { userId, path: 'smoke.mkv', positionSec: 60, name: 'mid' },
+      { userId, path: 'smoke.mkv', positionSec: 30, name: 'early-a' },
+      { userId, path: 'smoke.mkv', positionSec: 30, name: 'early-b' },
+      { userId, path: 'smoke.mkv', positionSec: 90, name: 'late' },
+      { userId, path: 'smoke.mkv', positionSec: 30, name: 'early-c' },
+      { userId: otherId, path: 'smoke.mkv', positionSec: 30, name: 'other' },
+      { userId, path: 'other.mkv', positionSec: 10, name: 'other-file' },
+    ])
+    .returning();
+  const expectedVideoBookmarks = videoBookmarkRows
+    .slice(0, 5)
+    .sort((a, b) => a.positionSec - b.positionSec || a.id - b.id)
+    .map((row) => row.id);
+  const walkedVideoBookmarks: number[] = [];
+  let videoBookmarkCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await videoRouter
+      .createCaller(creatorCtx)
+      .bookmarks({ path: 'smoke.mkv', cursor: videoBookmarkCursor, limit: 2 });
+    walkedVideoBookmarks.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    videoBookmarkCursor = page.nextCursor;
+  }
+  check(
+    'video bookmarks keyset walk: every row once, (position_sec,id) asc, owner+file scoped',
+    JSON.stringify(walkedVideoBookmarks) === JSON.stringify(expectedVideoBookmarks),
+    walkedVideoBookmarks.join(','),
+  );
+  const exactVideoBookmarks = await videoRouter
+    .createCaller(creatorCtx)
+    .bookmarks({ path: 'smoke.mkv', limit: 5 });
+  check(
+    'video bookmarks exact page size closes with null nextCursor',
+    exactVideoBookmarks.items.length === 5 && exactVideoBookmarks.nextCursor === null,
+  );
+  const hour = 60 * 60 * 1000;
+  const trashRows = await db
+    .insert(conversations)
+    .values([
+      { userId, title: 'trash-2h', kind: 'chat', deletedAt: new Date(Date.now() - 2 * hour) },
+      { userId, title: 'trash-1h-a', kind: 'chat', deletedAt: new Date(Date.now() - hour) },
+      { userId, title: 'trash-1h-b', kind: 'chat', deletedAt: new Date(Date.now() - hour) },
+      { userId, title: 'trash-4h', kind: 'chat', deletedAt: new Date(Date.now() - 4 * hour) },
+      {
+        userId,
+        title: 'trash-expired',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - 40 * 24 * hour),
+      },
+      { userId: otherId, title: 'trash-other', kind: 'chat', deletedAt: new Date() },
+      { userId, title: 'live', kind: 'chat' },
+    ])
+    .returning();
+  // The two 1h rows may land a millisecond apart; expected
+  // order is the (deleted_at, id) desc sort of the seeded
+  // in-retention rows either way.
+  const expectedTrash = trashRows
+    .slice(0, 4)
+    .sort((a, b) => (b.deletedAt?.getTime() ?? 0) - (a.deletedAt?.getTime() ?? 0) || b.id - a.id)
+    .map((row) => row.id);
+  const walkedTrash: number[] = [];
+  let trashCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await agentRouter
+      .createCaller(creatorCtx)
+      .conversations.trash({ cursor: trashCursor, limit: 2 });
+    walkedTrash.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    trashCursor = page.nextCursor;
+  }
+  check(
+    'conversations trash keyset walk: every row once, (deleted_at,id) desc, owner+trashed scoped',
+    JSON.stringify(walkedTrash) === JSON.stringify(expectedTrash),
+    walkedTrash.join(','),
+  );
+  const expiredLeft = await db
+    .select()
+    .from(conversations)
+    .where(eq(conversations.id, trashRows[4]?.id ?? -1));
+  check('conversations trash retention purge removed the expired row', expiredLeft.length === 0);
+  const exactTrash = await agentRouter.createCaller(creatorCtx).conversations.trash({ limit: 4 });
+  check(
+    'conversations trash exact page size closes with null nextCursor',
+    exactTrash.items.length === 4 && exactTrash.nextCursor === null,
+  );
+  for (const [label, run] of [
+    [
+      'video bookmarks',
+      () =>
+        videoRouter
+          .createCaller(creatorCtx)
+          .bookmarks({ path: 'smoke.mkv', cursor: 'not-a-cursor' }),
+    ],
+    [
+      'conversations trash',
+      () => agentRouter.createCaller(creatorCtx).conversations.trash({ cursor: 'not-a-cursor' }),
     ],
   ] as const) {
     let malformed = '';

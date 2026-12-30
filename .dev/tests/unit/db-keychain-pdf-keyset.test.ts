@@ -260,7 +260,7 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.at(-1)).toMatchObject({
+    expect(journal.entries.find((entry) => entry.idx === 46)).toMatchObject({
       idx: 46,
       tag: '0046_keychain-pdf-keyset-indexes',
     });

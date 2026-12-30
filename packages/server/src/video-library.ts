@@ -16,10 +16,13 @@ import {
 } from '@dockflow/client/lib/video-library';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from './keyset-list-input';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { decodeVideoBookmarkCursor } from './video/decode-video-bookmark-cursor';
 import { syncVideoPlaylistItems } from './video/sync-video-playlist-items';
+import { videoBookmarkKeysetPage } from './video/video-bookmark-keyset-page';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /** Video slice 3: library scan, playlists (manual + smart + M3U),
@@ -495,17 +498,47 @@ export const videoLibraryProcedures = {
       if (row) await syncVideoPlaylistItems(db as never, row.id, itemIds);
       return row;
     }),
+  /**
+   * Keyset-paged in `(position_sec, id)` asc (database.md
+   * §22): the position order this list already used, id
+   * breaking equal-position ties. Owner + file filters and
+   * the tuple resume are in the SQL WHERE before the
+   * `limit + 1` probe; bookmark rows are hard-deleted, so
+   * no deleted filter applies. Row shape is unchanged.
+   */
   bookmarks: protectedProcedure
-    .input(z.object({ path: z.string().min(1).max(1024) }))
+    .input(
+      z.object({
+        path: z.string().min(1).max(1024),
+        cursor: z.string().min(1).max(512).optional(),
+        limit: z.number().int().min(1).max(KEYSET_PAGE_MAX).optional(),
+      }),
+    )
     .query(async ({ ctx, input }) => {
+      const cursor = decodeVideoBookmarkCursor(input.cursor);
+      const limit = input.limit ?? KEYSET_PAGE_DEFAULT;
       const db = requireDb();
-      return db
+      const rows = await db
         .select()
         .from(videoBookmarks)
         .where(
-          and(eq(videoBookmarks.userId, ctx.session.user.id), eq(videoBookmarks.path, input.path)),
+          and(
+            eq(videoBookmarks.userId, ctx.session.user.id),
+            eq(videoBookmarks.path, input.path),
+            cursor
+              ? or(
+                  gt(videoBookmarks.positionSec, cursor.positionSec),
+                  and(
+                    eq(videoBookmarks.positionSec, cursor.positionSec),
+                    gt(videoBookmarks.id, cursor.id),
+                  ),
+                )
+              : undefined,
+          ),
         )
-        .orderBy(asc(videoBookmarks.positionSec));
+        .orderBy(asc(videoBookmarks.positionSec), asc(videoBookmarks.id))
+        .limit(limit + 1);
+      return videoBookmarkKeysetPage(rows, limit);
     }),
   bookmarkAdd: protectedProcedure
     .input(

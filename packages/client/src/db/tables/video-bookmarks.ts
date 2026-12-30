@@ -25,7 +25,12 @@ export const videoBookmarks = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('video_bookmarks_user_path_idx').on(table.userId, table.path),
+    index('video_bookmarks_user_path_idx').on(
+      table.userId,
+      table.path,
+      table.positionSec,
+      table.id,
+    ),
     uniqueIndex('video_bookmarks_uuid_id_idx').on(table.uuidId),
     index('video_bookmarks_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('video_bookmarks', table.workspaceId),
