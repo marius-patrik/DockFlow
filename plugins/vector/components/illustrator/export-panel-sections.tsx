@@ -1,9 +1,18 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
 import type { VectorDocument } from '../../functions/illustrator/model';
-import { downloadBase64, type ExportPanelCtx } from './export-panel-state';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
-
+import { loadVectorPreferences } from '../../functions/illustrator/preferences';
+import { vectorClipboardPlan } from '../../functions/illustrator/vector-clipboard-plan';
+import {
+  downloadBase64,
+  type ExportPanelCtx,
+} from './export-panel-state';
+import {
+  Num,
+  panelHeading,
+  panelSection,
+  Sel,
+} from './panel-controls';
 /** Export panel middle sections. Split from ExportPanel.tsx (ratchet
  * god-file split). */
 export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
@@ -201,13 +210,43 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
             size="sm"
             variant="outline"
             onClick={() =>
-              run('Copy as SVG', async () => {
-                const result = await client.illustrator.copyAsSvg.mutate({
-                  document: doc,
-                  nodeIds: selection.length ? selection.map((n) => n.id) : undefined,
-                });
-                await navigator.clipboard.writeText(result.svg);
-                onStatus('Copied as SVG');
+              run('Copy', async () => {
+                const plan = vectorClipboardPlan(loadVectorPreferences());
+                const copySvgCode = async () => {
+                  const result = await client.illustrator.copyAsSvg.mutate({
+                    document: doc,
+                    nodeIds: selection.length ? selection.map((n) => n.id) : undefined,
+                  });
+                  return result.svg;
+                };
+                if (plan.format === 'pdf') {
+                  const result = await client.illustrator.exportPdf.mutate({
+                    document: doc as never,
+                  });
+                  const bytes = Uint8Array.from(atob(result.base64), (c) => c.charCodeAt(0));
+                  const items: Record<string, Blob> = {
+                    'application/pdf': new Blob([bytes], { type: 'application/pdf' }),
+                  };
+                  if (plan.includeSvgCode) {
+                    items['text/plain'] = new Blob([await copySvgCode()], {
+                      type: 'text/plain',
+                    });
+                  }
+                  try {
+                    await navigator.clipboard.write([new ClipboardItem(items)]);
+                    onStatus(plan.includeSvgCode ? 'Copied as PDF + SVG code' : 'Copied as PDF');
+                  } catch {
+                    downloadBase64(result.filename, result.base64, 'application/pdf');
+                    onStatus('PDF clipboard write refused by the browser; PDF downloaded');
+                  }
+                  return;
+                }
+                if (plan.refusal && !plan.includeSvgCode) {
+                  onStatus(`${plan.refusal}; enable Copy as SVG or choose another format`);
+                  return;
+                }
+                await navigator.clipboard.writeText(await copySvgCode());
+                onStatus(plan.refusal ? `${plan.refusal}; SVG code copied` : 'Copied as SVG');
               })
             }
           >

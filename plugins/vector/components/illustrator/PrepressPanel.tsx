@@ -1,10 +1,19 @@
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { Button } from '@dockflow/lib/components/ui/button';
-import { useEffect, useMemo, useState } from 'react';
+import { getVectorHost } from '../vector-host/get-vector-host';
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import { normalizeDocument, type VectorDocument } from '../../functions/illustrator/model';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { readScopedMirror } from '@dockflow/lib/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@dockflow/lib/lib/caught-error/ignore-caught-error';
+import {
+  normalizeDocument,
+  type VectorDocument,
+} from '../../functions/illustrator/model';
+import { loadVectorPreferences } from '../../functions/illustrator/preferences';
 import {
   convertColorMode,
   defaultPrintSettings,
@@ -24,9 +33,13 @@ import {
   setAttributes,
   upsertPrintPreset,
 } from '../../functions/illustrator/print-system';
-import { getVectorHost } from '../vector-host/get-vector-host';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
-
+import { useTRPCClient } from '@dockflow/lib/lib/trpc';
+import {
+  Num,
+  panelHeading,
+  panelSection,
+  Sel,
+} from './panel-controls';
 /** Prepress panel (slice 7, parity §1/§21/§26): document setup,
  * separations preview, preflight, print, format export/import, package.
  * Server renders PDF/AI/raster/package; separations + preflight run the
@@ -115,6 +128,7 @@ export function PrepressPanel({
         const result = await client.illustrator.exportAi.mutate({
           document,
           template: format === 'ait',
+          pdfCompatible: loadVectorPreferences().fileHandling.pdfCompatibility,
         });
         downloadBase64(result.filename, result.base64, 'application/pdf');
       } else if (format === 'eps') {
