@@ -8,14 +8,16 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '../..');
-const knip = path.join(root, 'node_modules/.bin/knip');
+// node_modules/.bin/knip is knip.exe on Windows; run knip's JS bin
+// through bun so the gate resolves identically on every platform.
+const knip = path.join(root, 'node_modules/knip/bin/knip.js');
 
 if (!existsSync(knip)) {
   console.error('dead code (knip): knip missing');
   process.exit(1);
 }
 
-const proc = Bun.spawn([knip, '--no-progress', '--reporter', 'json'], {
+const proc = Bun.spawn([process.execPath, knip, '--no-progress', '--reporter', 'json'], {
   cwd: root,
   stdout: 'pipe',
   stderr: 'pipe',
