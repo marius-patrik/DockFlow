@@ -3,7 +3,7 @@
 # only when its head contains the current base tip. Own workflow so
 # the required check never queues behind the heavy CI jobs; the
 # compare API answers ancestor-ness with no checkout at all.
-# Contract: .agents/plans/ci-up-to-date-branches.md
+# Contract: .agents/requirements/ci-up-to-date-branches.md
 name: Up to date
 
 "on":
