@@ -4,7 +4,7 @@
  * into packages/server/src/github/ (client, inputs, mappers, procedure groups
  * in original order); public API unchanged for importers.
  */
-export { githubClient } from './github/github-client';
+export { githubClient, githubConnection } from './github/github-client';
 export { bodyInput, ownerRepoInput, pageInput } from './github/github-inputs';
 export { mapUser } from './github/github-mappers';
 export { githubProcedures } from './github/github-procedures';

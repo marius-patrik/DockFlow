@@ -7,9 +7,8 @@ import { githubSessionsHandoff } from '@dockflow/client/lib/github-sessions-hand
 import { TRPCError } from '@trpc/server';
 import { githubPersonalAccessTokensState } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
 import { z } from 'zod';
-import { githubClient, mapUser, runGithub } from './github';
-import { getStoredGitHubConnection } from './github-auth';
-import { protectedProcedure, providerAccessToken } from './procedure';
+import { githubClient, githubConnection, mapUser, runGithub } from './github';
+import { protectedProcedure } from './procedure';
 
 /**
  * GitHub account settings (parity slice 10, .agents/notes/requirements/github.md §1;
@@ -302,33 +301,18 @@ export const githubAccountProcedures = {
    * gets revoked, so they must stay reachable).
    */
   githubSessions: protectedProcedure.query(async ({ ctx }) => {
-    try {
-      await providerAccessToken(ctx.headers, 'github');
-      return githubSessionsHandoff({ kind: 'provider' });
-    } catch (error) {
-      const stored = await getStoredGitHubConnection(ctx.session.user.id);
-      if (!stored) {
-        throw new TRPCError({
-          code: 'PRECONDITION_FAILED',
-          message:
-            'GitHub is not connected. Use Connect GitHub (device code) or link GitHub from the account menu.',
-          cause: error,
-        });
-      }
-      return githubSessionsHandoff({ kind: 'stored', hostname: stored.hostname });
-    }
-  }),
-
-  /**
-   * Personal access tokens (PLAN row 57): GitHub has no user-token
-   * API to list/create/revoke PATs, so this verifies the connection
-   * and returns the honest refusal state with the connected host's
-   * classic + fine-grained token pages. No token material is read
-   * or returned.
-   */
-  githubPersonalAccessTokens: protectedProcedure.query(async ({ ctx }) => {
-    const hostname = await connectedGithubHostname(ctx.headers, ctx.session.user.id);
-    return githubPersonalAccessTokensState(hostname);
+    // One resolution, shared with the API client: the handoff host
+    // is the host of the connection actually resolved (provider
+    // token = github.com, stored connection = its GHES host), never
+    // a second provider/stored lookup that could race a link/unlink
+    // and point the links at the other host.
+    const { hostname } = await githubConnection(ctx.headers, ctx.session.user.id);
+    return {
+      apiAvailable: false,
+      hostname,
+      sessionsUrl: githubSessionsUrl(hostname),
+      securityLogUrl: githubSecurityLogUrl(hostname),
+    };
   }),
 
   /** Sponsors: who you sponsor (with tier), your sponsors, listing state. */
