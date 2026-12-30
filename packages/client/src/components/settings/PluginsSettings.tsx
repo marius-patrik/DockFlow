@@ -167,7 +167,7 @@ export function PluginsSettings() {
         <p className="text-sm text-muted-foreground">
           {t('plugins.description', {
             defaultValue:
-              'A plugin is available while its folder is present. Install defaults are the starting state for every account; your account can override enable state and load order. Removing a folder keeps its choices for when it returns.',
+              'A plugin is available while its folder is present. Install defaults are the starting state for every account and govern server entries, including .data drop-ins; your account can override enable state and load order for client entries. Editing a drop-in folder reloads it live. Removing a folder keeps its choices for when it returns.',
           })}
         </p>
       </div>
