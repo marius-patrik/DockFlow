@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   type CharacterAttrs,
@@ -6,6 +7,11 @@ import {
   type ParagraphAttrs,
   type TextNode,
 } from '@/lib/illustrator/model';
+import {
+  loadVectorPreferences,
+  VECTOR_PREFERENCES_EVENT,
+  vectorTypePreferences,
+} from '@/lib/illustrator/preferences';
 import { breakThread, convertTextMode, createOutlines, linkThread } from '@/lib/illustrator/text';
 import { redefineCharacterStyle, redefineParagraphStyle } from '@/lib/illustrator/type-system';
 import { promptText } from '@/lib/prompt/prompt-text';
@@ -31,6 +37,16 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
     axes,
     areaSelection,
   } = ctx;
+  // Type preferences (increments + font preview size), refreshed live
+  // when Workspace -> Preferences edits them.
+  const [typePrefs, setTypePrefs] = useState(() =>
+    vectorTypePreferences(loadVectorPreferences()),
+  );
+  useEffect(() => {
+    const reload = () => setTypePrefs(vectorTypePreferences(loadVectorPreferences()));
+    window.addEventListener(VECTOR_PREFERENCES_EVENT, reload);
+    return () => window.removeEventListener(VECTOR_PREFERENCES_EVENT, reload);
+  }, []);
   return (
     <>
       <Section title="Type object">
@@ -187,25 +203,35 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
           ).map((style) => [style, style])}
           onChange={(v) => setChar({ fontStyle: v })}
         />
+        <p
+          aria-hidden="true"
+          className="truncate leading-tight text-muted-foreground"
+          style={{ fontFamily: character.fontFamily, fontSize: typePrefs.fontPreviewPx }}
+        >
+          {character.fontFamily}
+        </p>
         <Num
           label="Size (pt)"
           value={character.fontSize}
+          step={typePrefs.sizeStep}
           onCommit={(v) => setChar({ fontSize: v })}
         />
         <Num
           label="Leading (0=auto)"
           value={character.leading}
+          step={typePrefs.leadingStep}
           onCommit={(v) => setChar({ leading: v })}
         />
         <Num
           label="Tracking (‰ em)"
           value={character.tracking}
-          step={10}
+          step={typePrefs.trackingStep}
           onCommit={(v) => setChar({ tracking: v })}
         />
         <Num
           label="Baseline shift"
           value={character.baselineShift}
+          step={typePrefs.baselineShiftStep}
           onCommit={(v) => setChar({ baselineShift: v })}
         />
         <Num

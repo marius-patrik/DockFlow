@@ -529,7 +529,7 @@ verification (ADR-0022).
 - [x] Tracking, baseline shift, character rotation, horizontal/vertical scale — slice 4, illustrator-smoke 2026-12-27
 - [x] All caps / small caps (OpenType or synthesized status), superscript/subscript positions — slice 4, illustrator-smoke 2026-12-27
 - [x] Underline, strikethrough with colour/offset where supported (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
-- [ ] Font size/leading keyboard increments per preferences
+- [x] Font size/leading keyboard increments per preferences — Type preferences slice: size/leading/baseline-shift/tracking increments drive the Character panel steppers (ArrowUp/Down, Shift ×10), font preview size sizes the preview line, Greeking greys canvas text under the on-screen threshold; unit tests in illustrator-preferences.test.ts; missing-glyph protection + select-type-by-path remain (no font-coverage data in panel, canvas hit-testing bounds-based)
 - [ ] Glyphs panel: browse font glyphs, alternates for selection, insert glyph — partial: browse/search/insert slice 4, ss01–ss20 slice 25; alternates-for-selection remains
 - [x] OpenType panel: standard/discretionary ligatures, contextual alternates, swash, stylistic alternates, titling alternates, ordinals, fractions, slashed zero — slice 4, illustrator-smoke 2026-12-27
 - [x] OpenType figure styles: default, tabular/proportional lining/oldstyle — slice 4, illustrator-smoke 2026-12-27
