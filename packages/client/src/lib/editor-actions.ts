@@ -53,22 +53,20 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   // listing it here too would double-register the command id.
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
-  // next32: selection-anchor/context-menu/bracket/fold/linked-editing
-  // long tail plus bare cursor/delete movement. Ids are Monaco's own
-  // (fold toggling lives under editor.toggle*, movement under bare
-  // cursor*/delete*).
-  ['editor.action.setSelectionAnchor', 'Set selection anchor'],
-  ['editor.action.selectFromAnchorToCursor', 'Select from anchor to cursor'],
-  ['editor.action.showContextMenu', 'Show editor context menu'],
-  ['editor.action.removeBrackets', 'Remove brackets'],
-  ['editor.toggleFoldRecursively', 'Toggle fold recursively'],
-  ['editor.action.linkedEditing', 'Start linked editing'],
-  ['cursorLeft', 'Move cursor left'],
-  ['cursorRight', 'Move cursor right'],
-  ['cursorUp', 'Move cursor up'],
-  ['cursorDown', 'Move cursor down'],
-  ['deleteLeft', 'Delete left'],
-  ['deleteRight', 'Delete right'],
+  ['undo', 'Undo'],
+  ['redo', 'Redo'],
+  ['cursorColumnSelectPageUp', 'Column select page up'],
+  ['cursorColumnSelectPageDown', 'Column select page down'],
+  ['toggleFindCaseSensitive', 'Toggle find case sensitive'],
+  ['toggleFindWholeWord', 'Toggle find whole word'],
+  ['toggleFindRegex', 'Toggle find regex'],
+  ['toggleFindInSelection', 'Toggle find in selection'],
+  ['togglePreserveCase', 'Toggle preserve case'],
+  ['editor.action.replaceOne', 'Replace one'],
+  ['editor.action.replaceAll', 'Replace all'],
+  ['editor.action.selectAllMatches', 'Select all matches'],
+  ['goToNextReference', 'Go to next reference'],
+  ['goToPreviousReference', 'Go to previous reference'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();
@@ -94,4 +92,36 @@ export function runEditorAction(panelId: string | null, actionId: string): boole
 /** Whether an editor is currently registered for `panelId`. */
 export function hasEditorActions(panelId: string | null): boolean {
   return panelId !== null && runners.has(panelId);
+}
+
+/** The slice of a mounted Monaco editor the dispatch below needs. */
+export interface EditorActionTarget {
+  focus: () => void;
+  getAction: (actionId: string) => { run: () => unknown } | null;
+  trigger: (source: string, handlerId: string, payload?: unknown) => void;
+}
+
+/**
+ * Run one listed editor command on a mounted editor. Editor actions run
+ * directly; the rest of the table (core editor commands such as
+ * `cursorLeft`, find-widget toggles, `undo`/`redo`, reference
+ * navigation) are not `getAction` actions in Monaco — they dispatch
+ * through `editor.trigger`, which resolves editor commands and the
+ * command registry. Ids outside the table decline, so a key is never
+ * swallowed for a command this bus does not own.
+ */
+export function dispatchEditorAction(
+  editor: EditorActionTarget,
+  actionId: string,
+  reportError: (promise: Promise<unknown>) => void = () => {},
+): boolean {
+  if (!EDITOR_ACTION_COMMANDS.some(([id]) => id === actionId)) return false;
+  editor.focus();
+  const action = editor.getAction(actionId);
+  if (action) {
+    reportError(Promise.resolve(action.run()));
+    return true;
+  }
+  editor.trigger('dockflow', actionId, {});
+  return true;
 }

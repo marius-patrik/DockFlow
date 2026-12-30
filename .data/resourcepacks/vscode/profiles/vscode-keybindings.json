@@ -166,7 +166,21 @@
       "cursorUp": "arrowup",
       "cursorDown": "arrowdown",
       "deleteLeft": "backspace",
-      "deleteRight": "delete"
+      "deleteRight": "delete",
+      "undo": "mod+z",
+      "redo": "mod+shift+z",
+      "cursorColumnSelectPageUp": "mod+alt+shift+pageup",
+      "cursorColumnSelectPageDown": "mod+alt+shift+pagedown",
+      "toggleFindCaseSensitive": "alt+c",
+      "toggleFindWholeWord": "alt+w",
+      "toggleFindRegex": "alt+r",
+      "toggleFindInSelection": "alt+l",
+      "togglePreserveCase": "alt+p",
+      "editor.action.replaceOne": "mod+shift+1",
+      "editor.action.replaceAll": "mod+alt+enter",
+      "editor.action.selectAllMatches": "alt+enter",
+      "goToNextReference": "f4",
+      "goToPreviousReference": "shift+f4"
     },
     "keybindings.whenClauses": {
       "editor.action.insertLineAfter": "editorTextFocus",
@@ -218,7 +232,21 @@
       "cursorUp": "editorTextFocus",
       "cursorDown": "editorTextFocus",
       "deleteLeft": "editorTextFocus",
-      "deleteRight": "editorTextFocus"
+      "deleteRight": "editorTextFocus",
+      "undo": "editorTextFocus",
+      "redo": "editorTextFocus",
+      "cursorColumnSelectPageUp": "editorTextFocus",
+      "cursorColumnSelectPageDown": "editorTextFocus",
+      "toggleFindCaseSensitive": "editorTextFocus",
+      "toggleFindWholeWord": "editorTextFocus",
+      "toggleFindRegex": "editorTextFocus",
+      "toggleFindInSelection": "editorTextFocus",
+      "togglePreserveCase": "editorTextFocus",
+      "editor.action.replaceOne": "editorTextFocus",
+      "editor.action.replaceAll": "editorTextFocus",
+      "editor.action.selectAllMatches": "editorTextFocus",
+      "goToNextReference": "editorTextFocus",
+      "goToPreviousReference": "editorTextFocus"
     }
   }
 }

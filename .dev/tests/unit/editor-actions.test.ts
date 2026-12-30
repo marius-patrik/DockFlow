@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  dispatchEditorAction,
   EDITOR_ACTION_COMMANDS,
   hasEditorActions,
   registerEditorActions,
@@ -41,21 +42,50 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(35);
+    expect(ids.length).toBe(37);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco's find action id is actions.find, fold toggling lives
-      // under editor.toggle* and movement under bare cursor*/delete*,
-      // not editor.action.*.
+      // Monaco ids: editor.action.* plus bare core/find/reference
+      // commands (actions.find, undo, toggleFind*, goTo*Reference, …).
       expect(
-      id.startsWith('editor.action.') ||
-        id.startsWith('editor.toggle') ||
-        id.startsWith('cursor') ||
-        id.startsWith('delete') ||
-        id === 'actions.find',
-    ).toBe(true);
+        id.startsWith('editor.action.') ||
+          id.startsWith('actions.') ||
+          id.startsWith('toggleFind') ||
+          id.startsWith('togglePreserve') ||
+          id.startsWith('goTo') ||
+          id.startsWith('cursor') ||
+          id === 'undo' ||
+          id === 'redo',
+      ).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }
     expect(ids).toContain('editor.action.formatDocument');
     expect(ids).toContain('editor.action.marker.next');
+  });
+
+  test('dispatch: actions run directly, core commands go through trigger, unknown declines', () => {
+    const calls: string[] = [];
+    const editor = {
+      focus: () => calls.push('focus'),
+      getAction: (id: string) =>
+        id === 'editor.action.formatDocument' ? { run: () => calls.push(`run:${id}`) } : null,
+      trigger: (_source: string, id: string) => calls.push(`trigger:${id}`),
+    };
+    expect(dispatchEditorAction(editor, 'editor.action.formatDocument')).toBe(true);
+    // toggleFind* / undo / goTo*Reference are Monaco editor commands /
+    // command-registry entries, not getAction actions.
+    expect(dispatchEditorAction(editor, 'toggleFindRegex')).toBe(true);
+    expect(dispatchEditorAction(editor, 'undo')).toBe(true);
+    expect(dispatchEditorAction(editor, 'goToNextReference')).toBe(true);
+    expect(dispatchEditorAction(editor, 'editor.action.unknown')).toBe(false);
+    expect(calls).toEqual([
+      'focus',
+      'run:editor.action.formatDocument',
+      'focus',
+      'trigger:toggleFindRegex',
+      'focus',
+      'trigger:undo',
+      'focus',
+      'trigger:goToNextReference',
+    ]);
   });
 });
