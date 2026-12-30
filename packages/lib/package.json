@@ -762,6 +762,10 @@
     "./send-key/*": {
       "types": "./src/send-key/*.ts",
       "default": "./src/send-key/*.ts"
+    },
+    "./format-cursor": {
+      "types": "./src/format-cursor.ts",
+      "default": "./src/format-cursor.ts"
     }
   },
   "files": [
