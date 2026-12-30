@@ -1,10 +1,12 @@
 import type { ImageLayer } from '../image-core';
 import { floatTiff } from '../image-hdr';
 import { clamp, clamp255, decodeLayer, encodePng, finishPipeline, luma, s100 } from '../image-raw';
+import { hdrAcrSettings } from './hdr-acr-settings';
 import { hdrAlignShift } from './hdr-align-shift';
 import { hdrDeghostMask } from './hdr-deghost-mask';
 import type { HdrOptions } from './hdr-options';
 import { hdrSampleFrame } from './hdr-sample-frame';
+import { applyHdrToningCurve } from './hdr-toning-curve';
 
 /**
  * Merge to HDR Pro: exposure-invariant bracket alignment (median-
@@ -26,6 +28,8 @@ export async function mergeHdrLayers(
   /** Fraction of pixels where a non-reference frame was ghost-masked. */
   ghostFraction: number;
   dynamicRangeEv: number;
+  /** Camera Raw seed settings for the complete-in-ACR handoff. */
+  acrSettings: ReturnType<typeof hdrAcrSettings>;
 }> {
   if (layers.length < 2) throw new Error('HDR merge needs at least two layers');
   if (opts.exposuresEv && opts.exposuresEv.length !== layers.length)
@@ -152,6 +156,7 @@ export async function mergeHdrLayers(
     toned[i + 2] = mapped(b);
     toned[i + 3] = 255;
   }
+  applyHdrToningCurve(toned, opts.curvePoints);
   const finished = finishPipeline(toned, w, h, {
     clarity: opts.detail ?? 20,
     vibrance: opts.vibrance ?? 15,
@@ -169,5 +174,6 @@ export async function mergeHdrLayers(
       Math.max(...evs) -
       Math.min(...evs) +
       (minLum > 0 && maxLum > minLum ? Math.log2(maxLum / minLum) : 0),
+    acrSettings: hdrAcrSettings(opts),
   };
 }

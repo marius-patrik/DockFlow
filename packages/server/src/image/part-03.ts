@@ -223,6 +223,12 @@ export const imageProceduresPart03 = {
         highlight: rawNum,
         vibrance: rawNum,
         saturation: rawNum,
+        curvePoints: z
+          .array(z.object({ x: z.number().min(0).max(255), y: z.number().min(-255).max(510) }))
+          .min(2)
+          .max(32)
+          .optional(),
+        completeInAcr: z.boolean().default(false),
       }),
     )
     .mutation(({ ctx, input }) =>
@@ -230,16 +236,29 @@ export const imageProceduresPart03 = {
         const layers = input.layerIds.map((layerId) => layerOf(doc, layerId));
         const merged = await mergeHdrLayers(layers, omitUndefined(input));
         doc.bitDepth = 32;
-        doc.layers.push({
+        const layer = {
           id: crypto.randomUUID(),
-          name: 'HDR Merge',
+          name: input.completeInAcr ? 'HDR Merge (Camera Raw)' : 'HDR Merge',
           visible: true,
           opacity: 1,
-          blendMode: 'normal',
+          blendMode: 'normal' as const,
           pngBase64: merged.pngBase64,
           floatTiffBase64: merged.floatTiffBase64,
-          floatMasterBitDepth: 32,
-        });
+          floatMasterBitDepth: 32 as const,
+        };
+        if (input.completeInAcr) {
+          // Complete toning in Camera Raw: the layer develops
+          // non-destructively from the float radiance master,
+          // seeded with the merge toning settings.
+          const acrLayer = {
+            ...layer,
+            rawSourcePngBase64: merged.pngBase64,
+            rawFloatSource: true,
+            rawSettings: merged.acrSettings,
+            rawMasks: [],
+          };
+          doc.layers.push(await developLayer(doc, acrLayer, merged.acrSettings, []));
+        } else doc.layers.push(layer);
         return doc;
       }),
     ),

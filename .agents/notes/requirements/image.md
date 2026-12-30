@@ -126,7 +126,20 @@ processing on the server.
   exposure & gamma, highlight compression, equalize histogram,
   local adaptation (base/detail, strength/detail/shadow/highlight/
   vibrance/saturation) and a toning curve that extrapolates past
-  white on float masters.
+  white on float masters. Save Defaults persists per-account
+  Shadows/Highlights and HDR Toning parameters
+  (`_adjustment-defaults.json`, normalised over the built-ins,
+  panel Save-as-defaults/reset) seeding every new adjustment layer
+  of that type. Merge to HDR Pro toning carries exposure, gamma,
+  detail, shadow/highlight, vibrance/saturation and a luminance
+  toning curve (extrapolating, panel presets plus arbitrary points
+  over the API) over the aligned, deghosted radiance merge; the
+  complete-toning-in-Camera-Raw option lands the merge as a
+  non-destructive Camera Raw layer developing from the float
+  radiance master in shoulder space (exposure/tone/curves recover
+  highlights above white, colour/detail stages shared with the
+  ordinary develop path), seeded from the merge toning controls
+  with gamma folded into the point curve.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and
   layer styles; brush and retouch tools; selections; destructive and
   smart filters; colour modes and proofing; type/shapes/paths; Camera

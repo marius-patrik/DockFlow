@@ -19,4 +19,18 @@ export interface HdrOptions {
   vibrance?: number | undefined;
   saturation?: number | undefined;
   radius?: number | undefined;
+  /**
+   * Toning curve points (x/y on the 0..255 display scale, y may
+   * overshoot to -255..510) applied to the tonemapped preview by
+   * luminance ratio, extrapolating the end segments past white and
+   * below black like the HDR Toning curve method. Absent = linear.
+   */
+  curvePoints?: { x: number; y: number }[] | undefined;
+  /**
+   * Complete toning in Camera Raw: the merged layer lands as a
+   * non-destructive Camera Raw develop layer whose source is the
+   * float radiance master, seeded with the merge toning settings,
+   * instead of a baked tonemapped preview.
+   */
+  completeInAcr?: boolean | undefined;
 }

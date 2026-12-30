@@ -307,6 +307,12 @@ export interface ImageLayer {
   /** Screen-reader description (slice 14, §25). */
   altText?: string | null | undefined;
   rawSourcePngBase64?: string | undefined;
+  /**
+   * Complete-in-ACR HDR layer: Camera Raw develop re-renders from
+   * the float radiance master (`floatTiffBase64`) instead of the
+   * 8-bit source PNG, so HDR headroom survives every re-edit.
+   */
+  rawFloatSource?: boolean | undefined;
   rawSettings?: RawSettings | undefined;
   rawMasks?: RawMask[] | undefined;
   groupId?: string | null | undefined;

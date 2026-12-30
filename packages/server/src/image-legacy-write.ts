@@ -445,8 +445,10 @@ export function encodeIff(
       const channel = Math.floor(plane / 8);
       const bit = plane % 8;
       for (let x = 0; x < width; x++)
-        if (((pixels[(y * width + x) * 4 + channel] ?? 0) >> bit) & 1)
-          body[(y * planes + plane) * rowBytes + Math.floor(x / 8)] |= 0x80 >> (x % 8);
+        if (((pixels[(y * width + x) * 4 + channel] ?? 0) >> bit) & 1) {
+          const at = (y * planes + plane) * rowBytes + Math.floor(x / 8);
+          body[at] = (body[at] ?? 0) | (0x80 >> (x % 8));
+        }
     }
   const chunk = (id: string, data: Buffer): Buffer => {
     const head = Buffer.alloc(8);

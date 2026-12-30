@@ -1,3 +1,4 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { AccessFormatsSection } from '@/components/image/AccessFormatsSection';
 import { AdjustmentsVerifySection } from '@/components/image/AdjustmentsVerifySection';
@@ -35,10 +36,21 @@ import { TypeShapeVerifySection } from '@/components/image/TypeShapeVerifySectio
 import { VerificationSection } from '@/components/image/VerificationSection';
 import { WorkspaceSection } from '@/components/image/WorkspaceSection';
 import { Button } from '@/components/ui/button';
+import { BUILTIN_ADJUSTMENT_DEFAULTS } from '@/lib/image-adjustment-defaults';
+import { useTRPC } from '@/lib/trpc';
 import type { ImagePanelState } from '@/panels/use-image-panel';
 import { hexToRgb, LAYER_BLEND_MODES, type LayerBlendMode } from './image-panel-webgpu';
 
 export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const adjustmentDefaults = useQuery(trpc.image.adjustmentDefaults.queryOptions());
+  const saveAdjustmentDefaults = useMutation(
+    trpc.image.saveAdjustmentDefaults.mutationOptions({
+      onSuccess: () => queryClient.invalidateQueries(),
+    }),
+  );
+  const savedDefaults = adjustmentDefaults.data?.defaults ?? BUILTIN_ADJUSTMENT_DEFAULTS;
   const {
     docId,
     setDocId,
@@ -299,34 +311,8 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
                   ],
                   ['color-lookup', { lutGrade: 'warm' }],
                   ['selective-color', { selectiveRange: 'reds', selectiveCmyk: [0.2, 0, 0, 0] }],
-                  [
-                    'shadows-highlights',
-                    {
-                      shadowAmount: 0.35,
-                      shadowTone: 50,
-                      shadowRadius: 30,
-                      highlightAmount: 0.35,
-                      highlightTone: 50,
-                      highlightRadius: 30,
-                      colourCorrection: 20,
-                      midtoneContrast: 0,
-                      blackClip: 0.01,
-                      whiteClip: 0.01,
-                    },
-                  ],
-                  [
-                    'hdr-toning',
-                    {
-                      hdrMethod: 'local-adaptation',
-                      hdrRadius: 30,
-                      hdrStrength: 50,
-                      hdrDetail: 50,
-                      hdrShadow: 0,
-                      hdrHighlight: 0,
-                      vibrance: 0,
-                      saturation: 0,
-                    },
-                  ],
+                  ['shadows-highlights', savedDefaults['shadows-highlights'] ?? {}],
+                  ['hdr-toning', savedDefaults['hdr-toning'] ?? {}],
                   ['desaturate', {}],
                   ['match-color', { matchMean: [140, 130, 120] }],
                   [
@@ -352,6 +338,44 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
                   {type.replace(/-/g, ' ')}
                 </Button>
               ))}
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {(() => {
+                const active = doc.layers.find((l) => l.id === activeLayer);
+                const type = active?.adjustment?.type;
+                const saveable = type === 'shadows-highlights' || type === 'hdr-toning';
+                return (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!saveable || saveAdjustmentDefaults.isPending}
+                      onClick={() =>
+                        saveable &&
+                        active?.adjustment &&
+                        saveAdjustmentDefaults.mutate({
+                          defaults: {
+                            ...savedDefaults,
+                            [type]: { ...active.adjustment.params },
+                          },
+                        })
+                      }
+                    >
+                      Save as defaults
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={saveAdjustmentDefaults.isPending}
+                      onClick={() =>
+                        saveAdjustmentDefaults.mutate({ defaults: BUILTIN_ADJUSTMENT_DEFAULTS })
+                      }
+                    >
+                      Reset adjustment defaults
+                    </Button>
+                  </>
+                );
+              })()}
             </div>
             <div className="flex flex-wrap gap-1">
               <Button
