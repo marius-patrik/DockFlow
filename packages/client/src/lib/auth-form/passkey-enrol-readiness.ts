@@ -1,5 +1,5 @@
 /**
- * Passkey enrolment readiness (PLAN TODO row 83, enrol passkey on
+ * Passkey enrolment readiness (PLAN TODO row 62, enrol passkey on
  * desktop). Enrolment needs four facts to line up: the server has
  * passkeys configured, this page is a secure context, the browser
  * exposes WebAuthn, and this origin is one the ceremony accepts
@@ -33,7 +33,11 @@ export function passkeyEnrolReadiness(facts: PasskeyEnrolFacts): PasskeyEnrolRea
   if (!facts.configLoaded) {
     return { kind: 'checking', message: 'Checking passkey availability…' };
   }
-  if (!facts.serverConfigured) {
+  const ceremonyOrigins = facts.ceremonyOrigins
+    .map((origin) => origin.replace(/\/+$/, ''))
+    .filter(Boolean);
+  const currentOrigin = facts.currentOrigin.replace(/\/+$/, '');
+  if (!facts.serverConfigured || ceremonyOrigins.length === 0) {
     return {
       kind: 'server-off',
       message:
@@ -43,7 +47,7 @@ export function passkeyEnrolReadiness(facts: PasskeyEnrolFacts): PasskeyEnrolRea
   if (!facts.isSecureContext) {
     return {
       kind: 'insecure',
-      message: `Passkeys need a secure page. Open Dockflow over https (this page is ${facts.currentOrigin}) to add one.`,
+      message: `Passkeys need a secure page. Open Dockflow over https (this page is ${currentOrigin}) to add one.`,
     };
   }
   if (!facts.hasPublicKeyCredential) {
@@ -53,11 +57,11 @@ export function passkeyEnrolReadiness(facts: PasskeyEnrolFacts): PasskeyEnrolRea
         'This browser does not support passkeys. Try a current Chrome, Edge, Safari or Firefox to add one.',
     };
   }
-  if (!facts.ceremonyOrigins.includes(facts.currentOrigin)) {
-    const accepted = facts.ceremonyOrigins.join(', ');
+  if (!ceremonyOrigins.includes(currentOrigin)) {
+    const accepted = ceremonyOrigins.join(', ');
     return {
       kind: 'origin-mismatch',
-      message: `Passkeys for this server enrol from ${accepted}. Open Dockflow at that address to add one — this page is ${facts.currentOrigin}.`,
+      message: `Passkeys for this server enrol from ${accepted}. Open Dockflow at that address to add one — this page is ${currentOrigin}.`,
     };
   }
   return { kind: 'ready' };

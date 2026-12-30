@@ -1,30 +1,44 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { checklistDuplicateTitles } from '../../scripts/checklist-duplicate-titles';
+import {
+  checklistDuplicateTitles,
+  checklistItemTitle,
+} from '../../scripts/checklist-duplicate-titles';
 
 describe('checklistDuplicateTitles', () => {
-  test('catches a stale open copy of a checked item, fused tail included', () => {
+  test('catches a stale open copy of a checked item with a different annotation', () => {
     const text = [
-      '- [ ] **P1** First-use coach marks for omnibar, context menus, global',
-      '  open with a one-line purpose + link to help.',
-      '- [x] **P1** First-use coach marks for omnibar, context menus, global',
-      '  toolbar, pinned placement — one at a time.',
-      '- [ ] **P0** Something else entirely that is still open here now',
+      '- [ ] **P1** First-use coach marks for omnibar — partial: omnibar only',
+      '- [x] **P1** First-use coach marks for omnibar (slice 4: all surfaces)',
+      '- [ ] Something else entirely',
     ].join('\n');
-    expect(checklistDuplicateTitles(text)).toEqual([
-      'first use coach marks for omnibar context menus',
-    ]);
+    expect(checklistDuplicateTitles(text)).toEqual(['first-use coach marks for omnibar']);
   });
 
-  test('distinct items sharing a short prefix are not duplicates', () => {
+  test('distinct items sharing a prefix are not duplicates', () => {
     const text = '- [ ] **P0** Empty states teach\n- [x] **P0** Empty states recover\n';
     expect(checklistDuplicateTitles(text)).toEqual([]);
   });
 
-  test('real UX checklist has no duplicate items', () => {
-    const root = path.resolve(import.meta.dir, '../../..');
-    const text = readFileSync(path.join(root, '.agents/notes/requirements/ux.md'), 'utf8');
-    expect(checklistDuplicateTitles(text)).toEqual([]);
+  test('title strips priority marker and status annotations', () => {
+    expect(checklistItemTitle('**P1** Reveal in OS file manager — partial: tab menu')).toBe(
+      'reveal in os file manager',
+    );
+    expect(checklistItemTitle('Save queue as playlist (slice 31: FIFO)')).toBe(
+      'save queue as playlist',
+    );
+  });
+
+  test('real requirements checklists have no duplicate items', () => {
+    const dir = path.resolve(import.meta.dir, '../../../.agents/notes/requirements');
+    const duplicates = readdirSync(dir)
+      .filter((name) => name.endsWith('.md'))
+      .flatMap((name) =>
+        checklistDuplicateTitles(readFileSync(path.join(dir, name), 'utf8')).map(
+          (title) => `${name}: ${title}`,
+        ),
+      );
+    expect(duplicates).toEqual([]);
   });
 });

@@ -23,7 +23,6 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { appendDocUpdate } from '../doc-log';
-import { documentPlaintext } from '../document-plaintext';
 import {
   convertToPdf,
   isBinaryPandocFormat,
@@ -35,10 +34,9 @@ import {
 } from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from '../hosts/remote-source';
-import { syncNodeIdentity } from '../nodes-writer';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
-import { replaceSearchChunks } from '../search-projection';
 import { withTypstPreamble } from '../tiptap-typst';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import {
@@ -245,19 +243,6 @@ export const documentProceduresPart03 = {
             sourceId: row.id,
             name: values.title || 'Untitled document',
           });
-          // Promote document plaintext into the search projection
-          // (database.md §3) in the same transaction as the save, so
-          // it is queryable via search/MCP, not only inside JSONB.
-          await replaceSearchChunks(tx as never, {
-            userId: ctx.session.user.id,
-            entityType: 'document',
-            entityId: input.fileKey,
-            title: values.title,
-            body: documentPlaintext({
-              content: values.content,
-              sourceText: values.sourceText,
-            }),
-          });
           await appendDocUpdate(tx, {
             nodeId,
             workspaceId,
@@ -278,30 +263,31 @@ export const documentProceduresPart03 = {
       .input(z.object({ fileKey: fileKeyInput }))
       .mutation(async ({ ctx, input }) => {
         const db = requireDb();
-        const deleted = await db
-          .delete(documentStates)
+        const [row] = await db
+          .select({ id: documentStates.id, title: documentStates.title })
+          .from(documentStates)
           .where(
             and(
               eq(documentStates.userId, ctx.session.user.id),
               eq(documentStates.fileKey, input.fileKey),
             ),
           )
-          .returning({ id: documentStates.id });
-        if (deleted.length > 0) {
-          await replaceSearchChunks(db as never, {
-            userId: ctx.session.user.id,
-            entityType: 'document',
-            entityId: input.fileKey,
-            title: '',
-            body: '',
-          });
-        }
-        return { deleted: deleted.length > 0 };
+          .limit(1);
+        if (!row) return { deleted: false, trashed: false };
+        // Delete = trash (database.md §11); purge hard-deletes.
+        await trashNodeIdentity(db, {
+          ownerId: ctx.session.user.id,
+          kind: 'document',
+          sourceId: row.id,
+          name: row.title || 'Untitled document',
+        });
+        return { deleted: true, trashed: true };
       }),
     list: protectedProcedure.query(async ({ ctx }) => {
       const db = requireDb();
       const rows = await db
         .select({
+          id: documentStates.id,
           fileKey: documentStates.fileKey,
           title: documentStates.title,
           mode: documentStates.mode,
@@ -311,12 +297,19 @@ export const documentProceduresPart03 = {
         .where(eq(documentStates.userId, ctx.session.user.id))
         .orderBy(desc(documentStates.updatedAt))
         .limit(100);
-      return rows.map((row) => ({
-        fileKey: row.fileKey,
-        title: row.title,
-        mode: row.mode as z.infer<typeof stateInput>['mode'],
-        updatedAt: row.updatedAt.toISOString(),
-      }));
+      const trashed = await trashedNodeSourceIds(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'document',
+        sourceIds: rows.map((row) => row.id),
+      });
+      return rows
+        .filter((row) => !trashed.has(row.id))
+        .map((row) => ({
+          fileKey: row.fileKey,
+          title: row.title,
+          mode: row.mode as z.infer<typeof stateInput>['mode'],
+          updatedAt: row.updatedAt.toISOString(),
+        }));
     }),
   }),
 

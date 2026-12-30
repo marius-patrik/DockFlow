@@ -45,17 +45,14 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { readValidatedPayload } from './db/read-validated-payload';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
-import { removeNodeIdentity, syncNodeIdentity } from './nodes-writer';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
-import { replaceSearchChunks } from './search-projection';
 import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
 import { sheetAuditProcedures } from './sheet-audit-procedures';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
 import { sheetCalculationProcedures } from './sheet-calculation-procedures';
 import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
-import { sheetCellText } from './sheet-cell-text';
 import { sheetChartsProcedures } from './sheet-charts-procedures';
 import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
 import { sheetForecastProcedures } from './sheet-forecast-procedures';
@@ -81,43 +78,10 @@ function toClient(row: typeof sheetWorkbooks.$inferSelect) {
   return {
     id: row.id,
     name: row.name,
-    // Zod validation on read (database.md §3): stored workbook must
-    // satisfy the write-path schema at its stored schema_version.
-    workbook: readValidatedPayload(
-      'sheet_workbooks',
-      row.schemaVersion,
-      row.workbook,
-      sheetWorkbookSchema,
-    ),
+    workbook: sheetWorkbookSchema.parse(row.workbook),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
-}
-
-/**
- * Promote sheet cells into the search projection (database.md §3) so
- * cell contents are queryable via search/MCP, not only inside the
- * workbook JSONB. Idempotent delete-then-insert; called after every
- * workbook write below. A projection failure surfaces as a mutation
- * error — the workbook row is saved and a retry re-projects.
- */
-async function projectSheetWorkbook(
-  userId: string,
-  row: typeof sheetWorkbooks.$inferSelect,
-): Promise<void> {
-  const workbook = readValidatedPayload(
-    'sheet_workbooks',
-    row.schemaVersion,
-    row.workbook,
-    sheetWorkbookSchema,
-  );
-  await replaceSearchChunks(requireDb() as never, {
-    userId,
-    entityType: 'sheet',
-    entityId: String(row.id),
-    title: row.name,
-    body: sheetCellText(workbook),
-  });
 }
 
 async function ownedWorkbook(userId: string, id: number) {
@@ -155,11 +119,18 @@ export const sheetRouter = t.router({
       .from(sheetWorkbooks)
       .where(eq(sheetWorkbooks.userId, ctx.session.user.id))
       .orderBy(desc(sheetWorkbooks.updatedAt));
-    return rows.map((r) => ({
-      ...r,
-      createdAt: r.createdAt.toISOString(),
-      updatedAt: r.updatedAt.toISOString(),
-    }));
+    const trashed = await trashedNodeSourceIds(db, {
+      ownerId: ctx.session.user.id,
+      kind: 'sheet',
+      sourceIds: rows.map((row) => row.id),
+    });
+    return rows
+      .filter((row) => !trashed.has(row.id))
+      .map((r) => ({
+        ...r,
+        createdAt: r.createdAt.toISOString(),
+        updatedAt: r.updatedAt.toISOString(),
+      }));
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -179,7 +150,6 @@ export const sheetRouter = t.router({
         sourceId: row!.id,
         name: row!.name,
       });
-      await projectSheetWorkbook(ctx.session.user.id, row!);
       return toClient(row!);
     }),
   update: protectedProcedure
@@ -195,12 +165,7 @@ export const sheetRouter = t.router({
       const db = requireDb();
       const current = await ownedWorkbook(ctx.session.user.id, input.id);
       if (input.baseUpdatedAt) assertWriteBaseCurrent(input.baseUpdatedAt, current.updatedAt);
-      const currentWorkbook = readValidatedPayload(
-        'sheet_workbooks',
-        current.schemaVersion,
-        current.workbook,
-        sheetWorkbookSchema,
-      );
+      const currentWorkbook = sheetWorkbookSchema.parse(current.workbook);
       if (currentWorkbook.final && input.workbook?.final !== false)
         throw new TRPCError({
           code: 'FORBIDDEN',
@@ -226,28 +191,21 @@ export const sheetRouter = t.router({
         sourceId: row!.id,
         name: row!.name,
       });
-      await projectSheetWorkbook(ctx.session.user.id, row!);
       return toClient(row!);
     }),
   delete: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      await ownedWorkbook(ctx.session.user.id, input.id);
-      await db.delete(sheetWorkbooks).where(eq(sheetWorkbooks.id, input.id));
-      await replaceSearchChunks(db as never, {
-        userId: ctx.session.user.id,
-        entityType: 'sheet',
-        entityId: String(input.id),
-        title: '',
-        body: '',
-      });
-      await removeNodeIdentity(db, {
+      const row = await ownedWorkbook(ctx.session.user.id, input.id);
+      // Delete = trash (database.md §11); purge hard-deletes.
+      await trashNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'sheet',
-        sourceId: input.id,
+        sourceId: row.id,
+        name: row.name,
       });
-      return { ok: true };
+      return { ok: true, trashed: true };
     }),
   /** Server formula calculation over an ad-hoc workbook snapshot. */
   calculate: protectedProcedure
@@ -276,7 +234,6 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name: input.name, workbook })
         .returning();
-      await projectSheetWorkbook(ctx.session.user.id, row!);
       return toClient(row!);
     }),
   exportXlsx: protectedProcedure
@@ -307,18 +264,12 @@ export const sheetRouter = t.router({
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
       const source = await ownedWorkbook(ctx.session.user.id, input.id);
-      const workbook = readValidatedPayload(
-        'sheet_workbooks',
-        source.schemaVersion,
-        source.workbook,
-        sheetWorkbookSchema,
-      );
+      const workbook = sheetWorkbookSchema.parse(source.workbook);
       const name = input.name ?? `${source.name} copy`;
       const [row] = await db
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name, workbook: { ...workbook, name } })
         .returning();
-      await projectSheetWorkbook(ctx.session.user.id, row!);
       return toClient(row!);
     }),
   templates: protectedProcedure.query(() => SHEET_TEMPLATES),
@@ -340,7 +291,6 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name, workbook: { ...workbook, name } })
         .returning();
-      await projectSheetWorkbook(ctx.session.user.id, row!);
       return toClient(row!);
     }),
   statistics: protectedProcedure
@@ -372,7 +322,6 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name: input.name, workbook })
         .returning();
-      await projectSheetWorkbook(ctx.session.user.id, row!);
       return toClient(row!);
     }),
   exportDelimited: protectedProcedure
@@ -746,21 +695,12 @@ export const sheetRouter = t.router({
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
       const current = await ownedWorkbook(ctx.session.user.id, input.id);
-      const workbook = {
-        ...readValidatedPayload(
-          'sheet_workbooks',
-          current.schemaVersion,
-          current.workbook,
-          sheetWorkbookSchema,
-        ),
-        final: input.final,
-      };
+      const workbook = { ...sheetWorkbookSchema.parse(current.workbook), final: input.final };
       const [row] = await db
         .update(sheetWorkbooks)
         .set({ workbook, updatedAt: new Date() })
         .where(eq(sheetWorkbooks.id, input.id))
         .returning();
-      await projectSheetWorkbook(ctx.session.user.id, row!);
       return toClient(row!);
     }),
   /** Save As: new saved workbook under a new name; original untouched. */
@@ -793,7 +733,6 @@ export const sheetRouter = t.router({
         .insert(sheetWorkbooks)
         .values({ userId: ctx.session.user.id, name: input.name, workbook })
         .returning();
-      await projectSheetWorkbook(ctx.session.user.id, row!);
       return toClient(row!);
     }),
   /** Open a workspace .xlsx file (host access). */

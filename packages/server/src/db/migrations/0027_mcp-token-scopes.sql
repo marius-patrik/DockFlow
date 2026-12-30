@@ -1,0 +1,2 @@
+ALTER TABLE "mcp_tokens" ADD COLUMN "scopes" text[] DEFAULT '{"read","write","delete"}'::text[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "mcp_tokens" ADD CONSTRAINT "mcp_tokens_scopes_subset" CHECK (cardinality("mcp_tokens"."scopes") > 0 and "mcp_tokens"."scopes" <@ array['read','write','delete']::text[]);

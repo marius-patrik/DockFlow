@@ -16,6 +16,12 @@
  *    append-only key). Existing serial tables migrate
  *    only when touched for another reason — when one does, remove it
  *    from the allowlist in the same change (stale entries fail).
+ *  - shard-readiness (database.md §19, PLAN row 18): every app table
+ *    carries `workspace_id` (the future shard key), except auth
+ *    tables, GLOBAL_TABLES, `workspaces` itself (its id is the key)
+ *    and the LEGACY_NON_WORKSPACE_TABLES ratchet below — entries are
+ *    only ever removed as tables gain the column, never added, and
+ *    stale entries fail.
  * Exit 1 on any violation.
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -75,9 +81,51 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
  */
 export const GLOBAL_TABLES: readonly string[] = ['blobs', 'outbox_deliveries'];
 
+/** Tables global by design or the shard root: no workspace_id. */
+export const NON_WORKSPACE_EXEMPT_TABLES: readonly string[] = [...GLOBAL_TABLES, 'workspaces'];
+
+/**
+ * The 28 app tables that had no `workspace_id` when the
+ * shard-readiness ratchet landed (2026-12-29, PLAN row 18). Ratchet:
+ * entries are only ever removed (as the workspace_id backfill,
+ * PLAN row 50, reaches them), never added — a new table without
+ * `workspace_id` fails this audit instead of joining the list.
+ */
+export const LEGACY_NON_WORKSPACE_TABLES: readonly string[] = [
+  'browser_bookmarks',
+  'browser_downloads',
+  'browser_history',
+  'browser_sessions',
+  'chat_messages',
+  'clipboard_items',
+  'github_connections',
+  'host_capability_grants',
+  'idempotency_keys',
+  'keychain_items',
+  'keychain_shares',
+  'keychain_vaults',
+  'mcp_tokens',
+  'music_blocks',
+  'music_follows',
+  'music_playlist_items',
+  'music_podcast_bookmarks',
+  'music_reports',
+  'music_share_comments',
+  'music_share_likes',
+  'music_shares',
+  'music_social_profiles',
+  'pdf_annotations',
+  'plugin_scope_state',
+  'service_keys',
+  'user_active_host',
+  'user_settings',
+  'video_playlist_items',
+];
+
 export interface DbAuditResult {
   tableCount: number;
   serialCount: number;
+  workspaceScopedCount: number;
   errors: string[];
 }
 
@@ -127,7 +175,7 @@ function checkIdColumn(
   }
 }
 
-function checkScoping(table: string, block: string, isAuth: boolean, errors: string[]): void {
+function checkScoping(table: string, block: string, isAuth: boolean, errors: string[]): boolean {
   const ownerCols = [...block.matchAll(/(\w+): (?:text|uuid)\('(\w+_id)'\)/g)].map((m) => m[1]);
   // A column's definition ends at the next column: without that bound
   // a plain text column (host_capability_grants.host) inherits the
@@ -185,6 +233,8 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       );
     }
   }
+  const workspaceScoped =
+    workspaceCols.length > 0 || /\b(?:text|uuid)\('workspace_id'\)/.test(block);
   if (/integer\('size_bytes'\)/.test(block)) {
     errors.push(`${table}: size_bytes must be bigint (int4 overflows >2GiB)`);
   }
@@ -193,16 +243,26 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       errors.push(`${table}.${m[1]}: timestamp without withTimezone`);
     }
   }
+  return workspaceScoped;
 }
 
 export function auditDbSources(
   sources: readonly { file: string; src: string }[],
   legacySerialTables: readonly string[] = LEGACY_SERIAL_TABLES,
+  // Synthetic-source callers that pass an explicit serial ratchet get
+  // no workspace ratchet unless they pass one; the real-schema call
+  // (all defaults) enforces both.
+  legacyNonWorkspaceTables: readonly string[] = legacySerialTables === LEGACY_SERIAL_TABLES
+    ? LEGACY_NON_WORKSPACE_TABLES
+    : [],
 ): DbAuditResult {
   const legacy = new Set(legacySerialTables);
+  const legacyNonWorkspace = new Set(legacyNonWorkspaceTables);
   const errors: string[] = [];
   const serialTables = new Set<string>();
+  const nonWorkspaceTables = new Set<string>();
   let tableCount = 0;
+  let workspaceScopedCount = 0;
 
   for (const { file, src } of sources) {
     // Split into pgTable blocks by export const.
@@ -213,7 +273,19 @@ export function auditDbSources(
       if (!table) continue;
       tableCount++;
       checkIdColumn(table, block, legacy, serialTables, errors);
-      checkScoping(table, block, file === 'auth-schema.ts', errors);
+      const isAuth = file === 'auth-schema.ts';
+      const workspaceScoped = checkScoping(table, block, isAuth, errors);
+      if (workspaceScoped) workspaceScopedCount++;
+      else if (!isAuth && !NON_WORKSPACE_EXEMPT_TABLES.includes(table)) {
+        nonWorkspaceTables.add(table);
+        if (!legacyNonWorkspace.has(table)) {
+          errors.push(
+            `${table}: no workspace_id — shard-readiness (database.md §19) requires ` +
+              `workspace_id on every app table (legacy ratchet ${legacyNonWorkspace.size}, ` +
+              `only shrinks; do not add to the allowlist)`,
+          );
+        }
+      }
     }
   }
 
@@ -229,7 +301,16 @@ export function auditDbSources(
     }
   }
 
-  return { tableCount, serialCount: serialTables.size, errors };
+  for (const table of legacyNonWorkspace) {
+    if (!nonWorkspaceTables.has(table)) {
+      errors.push(
+        `${table}: stale LEGACY_NON_WORKSPACE_TABLES entry (workspace_id present ` +
+          `or table gone) — remove it so the ratchet shrinks`,
+      );
+    }
+  }
+
+  return { tableCount, serialCount: serialTables.size, workspaceScopedCount, errors };
 }
 
 if (import.meta.main) {
@@ -245,11 +326,13 @@ if (import.meta.main) {
         src: readFileSync(join(dir, 'tables', file), 'utf8'),
       })),
   ];
-  const { tableCount, serialCount, errors } = auditDbSources(sources);
+  const { tableCount, serialCount, workspaceScopedCount, errors } = auditDbSources(sources);
   for (const error of errors) console.error(`ERROR ${error}`);
   console.log(
     `db-audit: ${tableCount} tables, ${serialCount}/${LEGACY_SERIAL_TABLES.length} ` +
-      `legacy serial PKs (UUIDv7 ratchet, only shrinks), ${errors.length} errors`,
+      `legacy serial PKs (UUIDv7 ratchet, only shrinks), ${workspaceScopedCount} ` +
+      `workspace-scoped / ${LEGACY_NON_WORKSPACE_TABLES.length} legacy without ` +
+      `workspace_id (shard ratchet, only shrinks), ${errors.length} errors`,
   );
   process.exit(errors.length > 0 ? 1 : 0);
 }

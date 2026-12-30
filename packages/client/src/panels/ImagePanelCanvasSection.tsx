@@ -19,6 +19,7 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
+import { clampCanvasZoom } from '@/lib/image-canvas';
 import {
   imageCanvasCursor,
   imageClampPan,
@@ -197,10 +198,7 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
                   e.preventDefault();
                   setView((v) => ({
                     ...v,
-                    zoom: Math.max(
-                      0.05,
-                      Math.min(32, v.zoom * imageZoomFactor(imagePrefs, e.deltaY)),
-                    ),
+                    zoom: clampCanvasZoom(v.zoom * imageZoomFactor(imagePrefs, e.deltaY)),
                   }));
                 }
               }}

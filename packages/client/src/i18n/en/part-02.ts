@@ -294,7 +294,7 @@ export default {
     username: 'User',
     port: 'Port',
     defaultPath: 'Default path',
-    importConfig: 'Import ~/.ssh/config',
+    importConfig: 'Import SSH config',
     add: 'Add host',
     shell: 'Shell',
     authMethod: 'Authentication',

@@ -8,7 +8,7 @@ import { parseYaml as shimParseYaml } from '@/lib/parse-yaml';
 describe('@dockflow/lib yaml helpers', () => {
   test('round-trips a document through stringify and parse', () => {
     const value = { name: 'dockflow', counts: [1, 2, 3], nested: { enabled: true } };
-    expect(parseYaml(stringifyYaml(value))).toEqual(value);
+    expect(parseYaml<typeof value>(stringifyYaml(value))).toEqual(value);
   });
 
   test('pre-parsed documents pass through unchanged (Bun .yaml imports)', () => {

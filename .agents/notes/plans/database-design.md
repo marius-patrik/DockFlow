@@ -489,7 +489,13 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
 5. Workspaces + `workspace_id` backfill + RLS + cross-tenant tests
    (gated on sharing/collaboration decision).
 6. `nodes` identity for new types; playlist items join tables.
-7. Search projection (`search_chunks`, tsvector/GIN, pg_trgm).
+7. **Done (#299):** search projection — `search_chunks` weighted
+   generated tsvector + GIN, pg_trgm GIN on title, `node_id` FK,
+   writer/query in `packages/server/src/search-projection.ts` (fused
+   FTS + trigram ranking, owner/workspace filter in-query), `search`
+   tRPC router (`query`/`index`/`remove`/`stats`, auto-MCP), and the
+   `search.reindex`/`search.remove` outbox consumer for rebuilds.
+   Embedding columns + semantic fusion arrive with the pgvector pick.
 8. Production migration discipline + PITR backup/restore drill.
 9. Hashed MCP/API token table when token auth is built.
 Each slice: worktree off dev, PR into dev, `db:push` (dev) /

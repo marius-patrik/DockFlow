@@ -5,6 +5,7 @@ import path from 'node:path';
 import { commitCountFromVersion } from '../../../packages/client/src/lib/help/commit-count-from-version';
 import { releaseVersionFromCommitCount } from '../../scripts/release-version';
 import {
+  checkVersionManifests,
   manifestVersions,
   stampVersionManifests,
   versionManifests,
@@ -122,5 +123,64 @@ describe('one version scheme across every manifest', () => {
     for (const version of sequence) {
       expect(commitCountFromVersion(version)).toBeGreaterThan(6115);
     }
+  });
+  test('gate passes the committed tree and names every drifted manifest', () => {
+    const committed = checkVersionManifests(repoRoot);
+    expect(committed.problems).toEqual([]);
+    expect(committed.version).toBe(manifestVersions(repoRoot)['package.json']);
+
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
+    write(root, 'package.json', '{"name":"dockflow","version":"0.1.6115"}\n');
+    write(
+      root,
+      'packages/client/package.json',
+      '{"name":"@dockflow/client","version":"0.1.6115"}\n',
+    );
+    write(root, 'apps/native/Cargo.toml', '[package]\nname = "dockflow"\nversion = "0.0.4121"\n');
+    write(
+      root,
+      'bun.lock',
+      '{\n  "workspaces": {\n    "packages/client": {\n      "name": "@dockflow/client",\n      "version": "0.1.6114",\n    },\n  },\n}\n',
+    );
+    const drifted = checkVersionManifests(root);
+    expect(drifted.version).toBeNull();
+    expect(drifted.problems).toEqual([
+      'apps/native/Cargo.toml carries 0.0.4121, root package.json carries 0.1.6115',
+      'bun.lock workspace version 0.1.6114 != 0.1.6115',
+    ]);
+    // Stamping the same tree makes the gate pass at the new version.
+    stampVersionManifests(root, '0.1.6116');
+    expect(checkVersionManifests(root)).toMatchObject({ version: '0.1.6116', problems: [] });
+  });
+
+  test('gate rejects a uniformly legacy 0.0.<count> tree and junk versions', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
+    write(root, 'package.json', '{"name":"dockflow","version":"0.0.4121"}\n');
+    write(root, 'apps/cli/Cargo.toml', '[package]\nname = "dockflow-cli"\nversion = "0.0.4121"\n');
+    const legacy = checkVersionManifests(root);
+    expect(legacy.version).toBeNull();
+    expect(legacy.problems).toHaveLength(1);
+    expect(legacy.problems[0]).toContain('pre-unification 0.0.<count>');
+
+    write(root, 'package.json', '{"name":"dockflow","version":"v4121"}\n');
+    write(root, 'apps/cli/Cargo.toml', '[package]\nname = "dockflow-cli"\nversion = "v4121"\n');
+    expect(checkVersionManifests(root).problems[0]).toContain('is not semver');
+  });
+
+  test('stamp discovers apps package.json, packages Cargo.toml and any Tauri config', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
+    write(root, 'package.json', '{"name":"dockflow","version":"0.1.9"}\n');
+    write(root, 'apps/web/package.json', '{"name":"@dockflow/web","version":"0.0.1"}\n');
+    write(root, 'packages/engine/Cargo.toml', '[package]\nname = "engine"\nversion = "0.0.2"\n');
+    write(root, 'apps/desktop/tauri.conf.json', '{"version":"0.0.3"}\n');
+    expect(versionManifests(root).map((manifest) => manifest.path)).toEqual([
+      'package.json',
+      'apps/web/package.json',
+      'packages/engine/Cargo.toml',
+      'apps/desktop/tauri.conf.json',
+    ]);
+    stampVersionManifests(root, '1.2.6113');
+    expect(new Set(Object.values(manifestVersions(root)))).toEqual(new Set(['1.2.6113']));
+    expect(checkVersionManifests(root).problems).toEqual([]);
   });
 });

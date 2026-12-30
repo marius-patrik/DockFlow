@@ -4,7 +4,8 @@
  * copies per recording), the playback resolver that picks the best
  * available copy for this device, residency badges + storage filters,
  * the client-scan manifest diff, the unified source-capability
- * surface and quota/usage accounting. Shared by the panel, the
+ * surface, quota/usage accounting and unified mixed-library rows
+ * (one browse/search row per recording across every copy). Shared by the panel, the
  * server procedures (auto-MCP) and tests — one implementation.
  */
 import { foldLibraryText } from './music-library';
@@ -97,6 +98,12 @@ export function normalizeTrackLocation(raw: unknown, fallbackId: string): TrackL
 
 export interface ResidencyTrackLike {
   id: number;
+  title?: string | undefined;
+  artist?: string | undefined;
+  album?: string | undefined;
+  durationMs?: number | null | undefined;
+  isrc?: string | null | undefined;
+  blobSha?: string | null | undefined;
   residency: string;
   location?: string | null | undefined;
   source?: string | undefined;
@@ -567,4 +574,116 @@ export function residencyUsage(
     multiCopyTracks,
     unavailableTracks,
   };
+}
+
+export interface UnifiedLibraryRow {
+  /** Grouping key: `isrc:…`, `blob:…`, `meta:…` or `track:<id>` singleton. */
+  key: string;
+  /** Every catalogue row folded into this recording, in input order. */
+  trackIds: number[];
+  /** Row whose copy wins playback here (else the first row). */
+  representativeId: number;
+  title: string;
+  artist: string;
+  album: string;
+  /** All copies across the folded rows, deduped, exactly one preferred. */
+  locations: TrackLocation[];
+  badges: ResidencyBadges;
+  /** Playback winner for this device, or null when nothing plays here. */
+  winner: TrackLocation | null;
+}
+
+const foldKeyPart = (value: string | undefined) =>
+  foldLibraryText(value ?? '').replace(/\s+/g, ' ');
+
+/**
+ * Identity of one recording across catalogue rows: ISRC first, then the
+ * content hash of the server bytes, then folded title/artist/album with
+ * the duration rounded to the second. Rows with neither identifier nor
+ * title+artist stay singletons — never merged on a guess.
+ */
+export function recordingKey(track: ResidencyTrackLike): string {
+  const isrc = (track.isrc ?? '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+  if (isrc) return `isrc:${isrc}`;
+  if (track.blobSha) return `blob:${track.blobSha}`;
+  const title = foldKeyPart(track.title);
+  const artist = foldKeyPart(track.artist);
+  if (!title || !artist) return `track:${track.id}`;
+  const seconds =
+    track.durationMs && track.durationMs > 0 ? Math.round(track.durationMs / 1000) : 'nodur';
+  return `meta:${title}|${artist}|${foldKeyPart(track.album)}|${seconds}`;
+}
+
+/**
+ * Mixed library as one row per recording: client, server and remote
+ * copies of the same recording (however many catalogue rows they arrived
+ * as) browse and search as a single row carrying every location, the
+ * residency badges and the copy that would play on this device. An
+ * optional query filters folded title/artist/album, every term matching.
+ * Row order is first-appearance order of each recording.
+ */
+export function unifyLibraryRows(
+  tracks: ResidencyTrackLike[],
+  context: ResolveContext = {},
+  query = '',
+): UnifiedLibraryRow[] {
+  const groups = new Map<string, ResidencyTrackLike[]>();
+  for (const track of tracks) {
+    const key = recordingKey(track);
+    const group = groups.get(key);
+    if (group) group.push(track);
+    else groups.set(key, [track]);
+  }
+  const terms = foldLibraryText(query).split(/\s+/).filter(Boolean);
+  const rows: UnifiedLibraryRow[] = [];
+  for (const [key, group] of groups) {
+    const seen = new Set<string>();
+    const locations: TrackLocation[] = [];
+    for (const track of group)
+      for (const location of locationsForTrack(track)) {
+        const dedupe = `${location.kind}|${location.deviceId}|${location.uri}`;
+        if (!location.uri || seen.has(dedupe)) continue;
+        seen.add(dedupe);
+        locations.push(location);
+      }
+    // Each folded row's primary arrives marked preferred; only a stored
+    // non-primary preference is a real choice, else the playback winner
+    // is the preferred copy (never merely the first row folded in).
+    const stored = locations.find((location) => location.preferred && !location.primary);
+    for (const location of locations) location.preferred = location === stored;
+    const winner = resolvePlaybackLocation(locations, context).winner;
+    for (const location of locations)
+      location.preferred = location === (stored ?? winner ?? locations[0]);
+    const representative =
+      group.find((track) =>
+        locationsForTrack(track).some(
+          (location) =>
+            winner !== null &&
+            location.kind === winner.kind &&
+            location.deviceId === winner.deviceId &&
+            location.uri === winner.uri,
+        ),
+      ) ?? group[0];
+    const firstText = (pick: (track: ResidencyTrackLike) => string | undefined) =>
+      pick(representative as ResidencyTrackLike) || group.map(pick).find((value) => value) || '';
+    const row: UnifiedLibraryRow = {
+      key,
+      trackIds: group.map((track) => track.id),
+      representativeId: (representative as ResidencyTrackLike).id,
+      title: firstText((track) => track.title),
+      artist: firstText((track) => track.artist),
+      album: firstText((track) => track.album),
+      locations,
+      badges: residencyBadges(locations, context),
+      winner,
+    };
+    if (
+      terms.length === 0 ||
+      terms.every((term) =>
+        foldLibraryText(`${row.title} ${row.artist} ${row.album}`).includes(term),
+      )
+    )
+      rows.push(row);
+  }
+  return rows;
 }

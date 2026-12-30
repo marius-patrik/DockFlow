@@ -1,24 +1,99 @@
+import { searchChunks } from '@dockflow/client/db/search-schema';
+import { count, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, requireDb, t } from './procedure';
-import { searchProjection } from './search-projection';
+import {
+  deleteSearchChunks,
+  replaceSearchChunks,
+  SEARCH_FUZZY_THRESHOLD,
+  SEARCH_MAX_LIMIT,
+  searchProjection,
+} from './search-projection';
 
 /**
- * Full-text search over the promoted projections (database.md §3):
- * document plaintext and sheet cells are projected into
- * `search_chunks` on save, so they are queryable here — and, like every
- * procedure, as an MCP tool (`dockflow_search_query`) — instead of
- * living only inside JSONB payloads. Results are hard-scoped to the
- * signed-in account by `searchProjection`.
+ * Unified search API over the `search_chunks` projection (DB slice 7,
+ * issue #299). Every procedure is owner-scoped to the session user;
+ * `query` ranks full-text + pg_trgm fuzzy-title hits in one list.
+ * Panels and agents index through `index` (or the `search.reindex`
+ * outbox topic for non-blocking rebuilds) and clear through `remove`
+ * on trash/purge. Like every tRPC procedure this is auto-exposed over
+ * MCP with the same permissions — no bespoke search plumbing.
  */
+
+/** One entity's indexable text; caps keep a runaway payload bounded. */
+const MAX_INDEX_BODY_CHARS = 1_000_000;
+
+const entityRef = {
+  entityType: z.string().trim().min(1).max(64),
+  entityId: z.string().trim().min(1).max(512),
+};
+
 export const searchRouter = t.router({
   query: protectedProcedure
     .input(
       z.object({
-        query: z.string().trim().min(1).max(500),
-        limit: z.number().int().min(1).max(100).default(20),
+        query: z.string().trim().min(1).max(512),
+        limit: z.number().int().min(1).max(SEARCH_MAX_LIMIT).default(20),
+        fuzzyThreshold: z.number().min(0).max(1).default(SEARCH_FUZZY_THRESHOLD),
+        workspaceId: z.string().uuid().optional(),
+        entityTypes: z.array(z.string().trim().min(1).max(64)).max(32).optional(),
       }),
     )
-    .query(async ({ ctx, input }) =>
-      searchProjection(requireDb() as never, ctx.session.user.id, input.query, input.limit),
-    ),
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const hits = await searchProjection(db, ctx.session.user.id, input.query, {
+        limit: input.limit,
+        fuzzyThreshold: input.fuzzyThreshold,
+        workspaceId: input.workspaceId ?? null,
+        ...(input.entityTypes ? { entityTypes: input.entityTypes } : {}),
+      });
+      return { hits };
+    }),
+
+  index: protectedProcedure
+    .input(
+      z.object({
+        ...entityRef,
+        title: z.string().max(2_048).default(''),
+        body: z.string().max(MAX_INDEX_BODY_CHARS),
+        workspaceId: z.string().uuid().optional(),
+        nodeId: z.string().uuid().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const chunks = await db.transaction(async (tx) =>
+        replaceSearchChunks(tx, {
+          userId: ctx.session.user.id,
+          entityType: input.entityType,
+          entityId: input.entityId,
+          title: input.title,
+          body: input.body,
+          workspaceId: input.workspaceId ?? null,
+          nodeId: input.nodeId ?? null,
+        }),
+      );
+      return { chunks };
+    }),
+
+  remove: protectedProcedure.input(z.object({ ...entityRef })).mutation(async ({ ctx, input }) => {
+    const db = requireDb();
+    await db.transaction(async (tx) =>
+      deleteSearchChunks(tx, {
+        userId: ctx.session.user.id,
+        entityType: input.entityType,
+        entityId: input.entityId,
+      }),
+    );
+    return { removed: true };
+  }),
+
+  stats: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const [row] = await db
+      .select({ chunks: count() })
+      .from(searchChunks)
+      .where(eq(searchChunks.userId, ctx.session.user.id));
+    return { chunks: row?.chunks ?? 0 };
+  }),
 });

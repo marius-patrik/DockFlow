@@ -1,8 +1,7 @@
-/** Source-snippet test pin audit (PLAN row 32).
+/** Source-snippet test pin audit (PLAN row 34).
  *
- * Rules audit 2026-12-29 counted 451+ source toContain/toMatch pins in
- * 76 unit-test files. Two classes hide in that count and only one is
- * the problem:
+ * Two classes hide in source-reading unit tests and only one is the
+ * problem:
  * - snippet pin: expect(<source text>).toContain('exact code') — pins
  *   implementation spelling, breaks on any refactor, proves nothing
  *   about behaviour. These get replaced by behavioural/registry/output
@@ -10,9 +9,19 @@
  * - scanner gate: reads many source files, collects offenders and
  *   asserts the list is empty — a general rule enforced mechanically.
  *   These stay.
- * This audit classifies every unit test file so the purge can burn
- * down by class with measured counts instead of anecdotes. It only
- * reports; it never edits tests.
+ * Behavioural assertions (expect(sql).toContain(...),
+ * expect(errors.join('\n')).toContain(...)) are neither: the value
+ * asserted on is real output, not file text. This audit classifies
+ * every unit test file so the purge burns down by class with measured
+ * counts. It only reports; it never edits tests.
+ *
+ * A pin is counted only when the asserted value is source text: an
+ * identifier bound to a source read, or a direct source-read call.
+ * Source reads are readFileSync / readSourceWithParts plus local
+ * helpers wrapping them (`const read = (rel) => readFileSync(...)`,
+ * the dominant form in this tree — a classifier that only knows the
+ * raw calls misses most pins, and one that counts every toContain in
+ * a file that reads anything counts behavioural assertions as pins).
  */
 
 export interface SourcePinFile {
@@ -26,11 +35,58 @@ export interface SourcePinAudit {
   totals: { files: number; filesWithPins: number; snippetPins: number; scannerGates: number };
 }
 
+const IDENT = '[A-Za-z_$][\\w$]*';
+
+/** Names that return source text in one test file, helpers included. */
+function sourceReaders(text: string): Set<string> {
+  const readers = new Set(['readFileSync', 'readSourceWithParts']);
+  // Helper definitions whose body is a source read, iterated so a
+  // helper wrapping another helper resolves too:
+  //   const read = (rel: string) => readFileSync(...)
+  //   const readCss = () => read('index.css')
+  //   function read(rel: string) { return readFileSync(...); }
+  let grew = true;
+  while (grew) {
+    grew = false;
+    const known = [...readers].join('|');
+    const patterns = [
+      new RegExp(
+        `(?:const|let|var)\\s+(${IDENT})\\s*(?::[^=]+)?=\\s*(?:\\([^)]*\\)|${IDENT})\\s*(?::[^=]+)?=>\\s*\\{?\\s*(?:return\\s+)?(?:${known})\\s*\\(`,
+        'g',
+      ),
+      new RegExp(
+        `function\\s+(${IDENT})\\s*\\([^)]*\\)[^{]*\\{\\s*return\\s+(?:${known})\\s*\\(`,
+        'g',
+      ),
+    ];
+    for (const pattern of patterns) {
+      for (const match of text.matchAll(pattern)) {
+        if (match[1] && !readers.has(match[1])) {
+          readers.add(match[1]);
+          grew = true;
+        }
+      }
+    }
+  }
+  return readers;
+}
+
 /** Identifiers bound to source text in one test file. */
-function sourceIdentifiers(text: string): Set<string> {
+function sourceIdentifiers(text: string, readers: Set<string>): Set<string> {
   const ids = new Set<string>();
+  const known = [...readers].join('|');
+  // const css = read('index.css');  const joined = [read('a'), read('b')].join('\n');
   for (const match of text.matchAll(
-    /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*(?:readFileSync|readSourceWithParts)\s*\(/g,
+    new RegExp(
+      `(?:const|let|var)\\s+(${IDENT})\\s*(?::[^=;]+)?=\\s*(?:\\[\\s*)?(?:${known})\\s*\\(`,
+      'g',
+    ),
+  )) {
+    if (match[1]) ids.add(match[1]);
+  }
+  // Reassignment: text = read('a.ts');
+  for (const match of text.matchAll(
+    new RegExp(`^\\s*(${IDENT})\\s*=\\s*(?:${known})\\s*\\(`, 'gm'),
   )) {
     if (match[1]) ids.add(match[1]);
   }
@@ -39,16 +95,22 @@ function sourceIdentifiers(text: string): Set<string> {
 
 /** Classify one test file's source-text assertions. */
 export function auditSourcePins(path: string, text: string): SourcePinFile {
-  const ids = sourceIdentifiers(text);
+  const readers = sourceReaders(text);
+  const ids = sourceIdentifiers(text, readers);
   let snippetPins = 0;
   for (const match of text.matchAll(
-    /expect\(\s*([A-Za-z_$][\w$]*)\s*\)\s*\.(?:toContain|toMatch)\s*\(/g,
+    new RegExp(`expect\\(\\s*(${IDENT})\\s*\\)\\s*\\.(?:not\\.)?(?:toContain|toMatch)\\s*\\(`, 'g'),
   )) {
     if (match[1] && ids.has(match[1])) snippetPins++;
   }
-  // Direct form: expect(readFileSync(...)).toContain('...')
+  // Direct form: expect(read('a.ts')).toContain('...') — including
+  // the negative form, which pins spelling just as hard.
+  const known = [...readers].join('|');
   for (const _match of text.matchAll(
-    /expect\(\s*(?:readFileSync|readSourceWithParts)\s*\([\s\S]*?\)\s*\)\s*\.(?:toContain|toMatch)\s*\(/g,
+    new RegExp(
+      `expect\\(\\s*(?:${known})\\s*\\([\\s\\S]*?\\)\\s*\\)\\s*\\.(?:not\\.)?(?:toContain|toMatch)\\s*\\(`,
+      'g',
+    ),
   )) {
     snippetPins++;
   }

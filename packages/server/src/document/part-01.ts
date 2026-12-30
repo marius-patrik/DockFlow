@@ -81,6 +81,13 @@ import {
 } from '@dockflow/client/lib/document/mailings';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
+  canEditRestricted,
+  editableRangesFor,
+  normalizeRestrictEditing,
+  restrictEditingSummary,
+  validateRestrictEditing,
+} from '@dockflow/client/lib/document/restrict-editing';
+import {
   applyCommentOp,
   canEdit,
   combineRevisions,
@@ -420,6 +427,27 @@ export const documentProceduresPart01 = {
       .mutation(({ input }) =>
         canEdit(normalizeProtect(input.settings), input.action, omitUndefined(input)),
       ),
+    restrictEditing: protectedProcedure
+      .input(
+        z.object({
+          settings: z.record(z.string(), z.unknown()),
+          action: z.enum(['edit', 'comment', 'revise', 'fill-form', 'format']),
+          pos: z.number().optional(),
+          author: z.string().max(120).optional(),
+          groups: z.array(z.string().max(120)).max(100).optional(),
+          styleId: z.string().max(80).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const settings = normalizeRestrictEditing(input.settings);
+        return {
+          settings,
+          summary: restrictEditingSummary(settings),
+          issues: validateRestrictEditing(settings),
+          decision: canEditRestricted(settings, input.action, omitUndefined(input)),
+          editableRanges: editableRangesFor(settings, input.author, input.groups ?? []),
+        };
+      }),
   }),
   /** View tab (.agents/notes/plans/document-view.md); pure computation. */
   view: t.router({

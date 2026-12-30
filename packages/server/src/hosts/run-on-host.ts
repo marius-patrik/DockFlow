@@ -1,6 +1,7 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { type HostCredential, materialiseCredential } from './credential-session';
 import { sshArgs } from './ssh-args';
+import { sshSpawnEnv } from './user-ssh-dir';
 
 export interface RunResult {
   exitCode: number;
@@ -36,7 +37,9 @@ export async function runOnHost(
     stdin: options.stdin === undefined ? 'ignore' : 'pipe',
     stdout: 'pipe',
     stderr: 'pipe',
-    ...(materialised ? { env: { ...process.env, ...materialised.env } } : {}),
+    ...(host.kind === 'ssh' && host.ownerId
+      ? { env: sshSpawnEnv(host.ownerId, materialised?.env ?? {}) }
+      : {}),
   });
   if (options.stdin !== undefined && proc.stdin) {
     proc.stdin.write(options.stdin);

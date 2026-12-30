@@ -119,6 +119,13 @@ export function settingsNavItems({
       onSelect: () => setTab('context-menu'),
       prefetch: prefetchContextMenuEditor,
     },
+    {
+      id: 'view-workspaces',
+      group: 'Advanced',
+      label: 'Workspaces',
+      active: tab === 'workspaces',
+      onSelect: () => setTab('workspaces'),
+    },
     ...(isOwner
       ? [
           {
@@ -130,6 +137,13 @@ export function settingsNavItems({
           },
         ]
       : []),
+    {
+      id: 'view-account',
+      group: 'Advanced',
+      label: 'Account',
+      active: tab === 'account',
+      onSelect: () => setTab('account'),
+    },
     {
       id: 'view-remote-servers',
       group: 'Advanced',

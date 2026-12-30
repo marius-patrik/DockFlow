@@ -19,7 +19,14 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput, documentMetaInput } from './cad-input';
-import { removeNodeIdentity, syncNodeIdentity } from './nodes-writer';
+import { restoreNode } from './node-trash';
+import { legacyNodeId } from './nodes-backfill';
+import {
+  removeNodeIdentity,
+  syncNodeIdentity,
+  trashedNodeSourceIds,
+  trashNodeIdentity,
+} from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -156,7 +163,17 @@ export const cadDocumentsRouter = t.router({
       }),
     )
     .query(async ({ ctx, input }) => {
-      const entries = (await ownedRows(ctx.session.user.id)).map(toEntry);
+      const rows = await ownedRows(ctx.session.user.id);
+      // Node-trashed designs (kind-panel delete) leave the library
+      // unless the caller asked for the trash view.
+      const nodeTrashed = input.includeTrashed
+        ? new Set<number>()
+        : await trashedNodeSourceIds(requireDb(), {
+            ownerId: ctx.session.user.id,
+            kind: 'cad',
+            sourceIds: rows.map((row) => row.id),
+          });
+      const entries = rows.filter((row) => !nodeTrashed.has(row.id)).map(toEntry);
       return {
         designs: searchCadLibrary(entries, input),
         recent: cadRecentDesigns(entries),
@@ -218,14 +235,29 @@ export const cadDocumentsRouter = t.router({
     const meta = metaOf(row);
     meta.trashedAt = new Date().toISOString();
     meta.pinned = false;
-    return toEntry(await writeMeta(row, meta));
+    const entry = toEntry(await writeMeta(row, meta));
+    // The unified Trash dialog lists the same bin via the node.
+    await trashNodeIdentity(requireDb(), {
+      ownerId: ctx.session.user.id,
+      kind: 'cad',
+      sourceId: row.id,
+      name: row.name,
+    });
+    return entry;
   }),
 
   restore: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     const row = await ownedRow(ctx.session.user.id, input.id);
     const meta = metaOf(row);
     meta.trashedAt = undefined;
-    return toEntry(await writeMeta(row, meta));
+    const entry = toEntry(await writeMeta(row, meta));
+    // Clearing the kind-local stamp also restores the node identity,
+    // so the design leaves the unified trash at the same time.
+    await restoreNode(requireDb(), {
+      ownerId: ctx.session.user.id,
+      nodeId: legacyNodeId(ctx.session.user.id, 'cad', row.id),
+    });
+    return entry;
   }),
 
   purge: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {

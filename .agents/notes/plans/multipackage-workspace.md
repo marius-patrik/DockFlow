@@ -225,7 +225,10 @@ announced windows cover steps 1 and 5, other work keeps
 landing, and plugin extraction rides touch order.
 
 0. **Prep, no moves.** Inventory script mapping every `packages/client/src/`
-   file to its target package (unmapped = 0 required);
+   file to its target package (unmapped = 0 required) — landed as
+   `.dev/scripts/package-inventory.ts` + unit gate (3,719 files,
+   unmapped 0, all 24 plugins counted; new domain segments fail
+   by name until classified);
    baselines recorded (bundle JS/CSS, typecheck time/memory,
    verify duration, MCP tool count, panel list); import
    codemod + dep-assignment scripts in `.dev/scripts/`;

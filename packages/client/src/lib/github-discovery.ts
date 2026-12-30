@@ -72,6 +72,135 @@ export function socialPreviewUrl(owner: string, repo: string): string {
   return `https://opengraph.githubassets.com/1/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
 }
 
+/**
+ * Social-preview upload rules (PLAN row 92). GitHub exposes no REST
+ * or GraphQL call to upload/remove a custom social-preview image —
+ * GraphQL `Repository.openGraphImageUrl` / `usesCustomOpenGraphImage`
+ * are read-only and REST `PATCH /repos/{owner}/{repo}` has no image
+ * field — so upload stays a web-settings handoff. This engine makes
+ * that handoff honest and prepared instead of a silent no-op: it
+ * sniffs the real format from magic bytes, validates the candidate
+ * against GitHub's documented limits (PNG/JPG/GIF under 1 MB, at
+ * least 640x320, 1280x640 recommended), and returns the exact
+ * settings URL + steps. It never claims an upload happened.
+ */
+export type SocialPreviewFormat = 'png' | 'jpeg' | 'gif';
+
+export const SOCIAL_PREVIEW_LIMITS = {
+  /** GitHub documents "under 1 MB"; fail closed at 1,000,000 bytes. */
+  maxBytesExclusive: 1_000_000,
+  minWidth: 640,
+  minHeight: 320,
+  recommendedWidth: 1280,
+  recommendedHeight: 640,
+  formats: ['png', 'jpeg', 'gif'] as const,
+} as const;
+
+/** Detect PNG/JPEG/GIF from magic bytes; null for anything else. */
+export function sniffSocialPreviewFormat(bytes: Uint8Array): SocialPreviewFormat | null {
+  const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length >= png.length && png.every((byte, index) => bytes[index] === byte)) return 'png';
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+    return 'jpeg';
+  const header = String.fromCharCode(...bytes.slice(0, 6));
+  if (header === 'GIF87a' || header === 'GIF89a') return 'gif';
+  return null;
+}
+
+export interface SocialPreviewCandidate {
+  format: SocialPreviewFormat | null;
+  byteLength: number;
+  width?: number | undefined;
+  height?: number | undefined;
+}
+
+export interface SocialPreviewValidation {
+  ok: boolean;
+  errors: string[];
+  warnings: string[];
+}
+
+/** Validate a candidate image against GitHub's documented limits. */
+export function validateSocialPreviewImage(
+  candidate: SocialPreviewCandidate,
+): SocialPreviewValidation {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  if (!candidate.format)
+    errors.push('Image must be a PNG, JPG or GIF file (detected from its contents).');
+  if (!Number.isFinite(candidate.byteLength) || candidate.byteLength <= 0)
+    errors.push('Image file is empty.');
+  else if (candidate.byteLength >= SOCIAL_PREVIEW_LIMITS.maxBytesExclusive)
+    errors.push(
+      `Image is ${candidate.byteLength} bytes; GitHub requires under 1 MB (${SOCIAL_PREVIEW_LIMITS.maxBytesExclusive} bytes).`,
+    );
+  const { width, height } = candidate;
+  if (width === undefined || height === undefined) {
+    warnings.push(
+      `Dimensions unknown; GitHub recommends at least ${SOCIAL_PREVIEW_LIMITS.minWidth}x${SOCIAL_PREVIEW_LIMITS.minHeight}, ideally ${SOCIAL_PREVIEW_LIMITS.recommendedWidth}x${SOCIAL_PREVIEW_LIMITS.recommendedHeight}.`,
+    );
+  } else {
+    if (width < SOCIAL_PREVIEW_LIMITS.minWidth || height < SOCIAL_PREVIEW_LIMITS.minHeight)
+      errors.push(
+        `Image is ${width}x${height}; GitHub recommends at least ${SOCIAL_PREVIEW_LIMITS.minWidth}x${SOCIAL_PREVIEW_LIMITS.minHeight}.`,
+      );
+    else if (
+      width < SOCIAL_PREVIEW_LIMITS.recommendedWidth ||
+      height < SOCIAL_PREVIEW_LIMITS.recommendedHeight
+    )
+      warnings.push(
+        `Image is ${width}x${height}; ${SOCIAL_PREVIEW_LIMITS.recommendedWidth}x${SOCIAL_PREVIEW_LIMITS.recommendedHeight} renders best.`,
+      );
+    if (Math.abs(width / height - 2) > 0.01)
+      warnings.push(`Image is ${width}x${height}, not the 2:1 social-preview shape.`);
+  }
+  return { ok: errors.length === 0, errors, warnings };
+}
+
+/** Repository settings page carrying the Social preview section. */
+export function socialPreviewSettingsUrl(
+  owner: string,
+  repo: string,
+  hostname = 'github.com',
+): string {
+  return `https://${hostname}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/settings`;
+}
+
+export interface SocialPreviewUploadPlan {
+  /** Always false: no public GitHub API uploads this image. */
+  uploadSupportedViaApi: false;
+  reason: string;
+  settingsUrl: string;
+  validation: SocialPreviewValidation | null;
+  steps: string[];
+}
+
+/**
+ * Prepared, fail-closed upload handoff: validation verdict plus the
+ * exact web steps. `validation.ok === false` means do not upload yet.
+ */
+export function socialPreviewUploadPlan(
+  owner: string,
+  repo: string,
+  candidate?: SocialPreviewCandidate,
+  hostname = 'github.com',
+): SocialPreviewUploadPlan {
+  const settingsUrl = socialPreviewSettingsUrl(owner, repo, hostname);
+  return {
+    uploadSupportedViaApi: false,
+    reason:
+      'GitHub exposes no REST or GraphQL API to upload a custom social-preview image; upload is web-settings only.',
+    settingsUrl,
+    validation: candidate ? validateSocialPreviewImage(candidate) : null,
+    steps: [
+      `Open ${settingsUrl}`,
+      'Under "Social preview", click Edit, then "Upload an image...".',
+      'Pick the validated PNG/JPG/GIF file (under 1 MB, ideally 1280x640).',
+      'To remove a custom image instead, use "Remove image" in the same section.',
+    ],
+  };
+}
+
 /** True for hostnames/IPs that must never be fetched server-side. */
 export function isPrivateHostname(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
@@ -136,4 +265,89 @@ export function validatePinnedSelection(ids: string[]): { ok: boolean; reason: s
   if (ids.length > MAX_PINNED_ITEMS)
     return { ok: false, reason: `At most ${MAX_PINNED_ITEMS} items can be pinned.` };
   return { ok: true, reason: null };
+}
+
+export interface PinnedItemRef {
+  id: string;
+  kind: 'repository' | 'gist';
+  label: string;
+  private: boolean;
+}
+
+export interface PinnedItemsChangePlan {
+  /** Always false: GraphQL reads pins but exposes no pin mutation. */
+  changeSupportedViaApi: false;
+  ok: boolean;
+  errors: string[];
+  reason: string;
+  profileUrl: string;
+  toPin: PinnedItemRef[];
+  toUnpin: PinnedItemRef[];
+  resultingCount: number;
+  steps: string[];
+}
+
+/** Profile page carrying "Customize your pins" (org: profile settings). */
+export function pinnedItemsProfileUrl(login: string, hostname = 'github.com'): string {
+  return `https://${hostname}/${encodeURIComponent(login)}`;
+}
+
+/**
+ * Prepared, fail-closed pin/unpin handoff (PLAN row 89). GitHub
+ * GraphQL exposes `pinnedItems`/`pinnableItems`/
+ * `viewerCanChangePinnedItems`/`pinnedItemsRemaining` read-only —
+ * there is no mutation to change pins, so this validates the desired
+ * selection against the live state (viewer may change, at most six,
+ * every id currently pinned or pinnable, public items only) and
+ * returns the exact pin/unpin diff plus web steps. It never claims
+ * a pin changed.
+ */
+export function planPinnedItemsChange(input: {
+  login: string;
+  hostname?: string | undefined;
+  viewerCanChange: boolean;
+  pinned: PinnedItemRef[];
+  pinnable: PinnedItemRef[];
+  desiredIds: string[];
+}): PinnedItemsChangePlan {
+  const profileUrl = pinnedItemsProfileUrl(input.login, input.hostname);
+  const errors: string[] = [];
+  if (!input.viewerCanChange)
+    errors.push(`The signed-in viewer cannot change pinned items for ${input.login}.`);
+  const selection = validatePinnedSelection(input.desiredIds);
+  if (!selection.ok && selection.reason) errors.push(selection.reason);
+  const known = new Map([...input.pinned, ...input.pinnable].map((item) => [item.id, item]));
+  for (const id of input.desiredIds) {
+    const item = known.get(id);
+    if (!item) errors.push(`Item ${id} is not pinned or pinnable for ${input.login}.`);
+    else if (item.private) errors.push(`Only public items can be pinned: ${item.label}.`);
+  }
+  const desired = new Set(input.desiredIds);
+  const pinnedIds = new Set(input.pinned.map((item) => item.id));
+  const toPin = input.desiredIds
+    .filter((id) => !pinnedIds.has(id))
+    .map((id) => known.get(id))
+    .filter((item): item is PinnedItemRef => item != null);
+  const toUnpin = input.pinned.filter((item) => !desired.has(item.id));
+  const ok = errors.length === 0;
+  return {
+    changeSupportedViaApi: false,
+    ok,
+    errors,
+    reason:
+      'GitHub GraphQL exposes pinned/pinnable items but no mutation to change pins; pinning is web-only.',
+    profileUrl,
+    toPin: ok ? toPin : [],
+    toUnpin: ok ? toUnpin : [],
+    resultingCount: input.desiredIds.length,
+    steps: ok
+      ? [
+          `Open ${profileUrl}`,
+          'Click "Customize your pins".',
+          ...toPin.map((item) => `Select ${item.label} to pin it.`),
+          ...toUnpin.map((item) => `Deselect ${item.label} to unpin it.`),
+          'Save the selection; at most six public repositories/gists stay pinned.',
+        ]
+      : [],
+  };
 }

@@ -275,6 +275,28 @@ function CartesianPreview({ data, width, height, label }: PreviewProps) {
         }
       });
     });
+    if (family === 'column') {
+      // Column trendlines and the Pareto cumulative line (PLAN 88).
+      for (const series of data.series) {
+        if (!series.trendline) continue;
+        const trend = series.trendline.points
+          .map((p, i) => {
+            const x = padLeft + slot * p.x + slot / 2;
+            const y = padTop + plotH - scale(p.y) * plotH;
+            return `${i ? 'L' : 'M'}${x},${y}`;
+          })
+          .join(' ');
+        elements.push(
+          <path
+            key={`trend-${series.name}`}
+            d={trend}
+            fill="none"
+            stroke={series.color}
+            strokeDasharray={data.type === 'pareto' ? undefined : '5 3'}
+          />,
+        );
+      }
+    }
   } else {
     // line / area / scatter
     data.series.forEach((series) => {

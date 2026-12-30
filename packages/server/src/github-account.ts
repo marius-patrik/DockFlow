@@ -3,17 +3,20 @@ import {
   isValidEmail,
   parseSshPublicKey,
 } from '@dockflow/client/lib/github-account';
+import { githubSecurityLogUrl, githubSessionsUrl } from '@dockflow/client/lib/github-enterprise';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from './github';
-import { protectedProcedure } from './procedure';
+import { getStoredGitHubConnection } from './github-auth';
+import { protectedProcedure, providerAccessToken } from './procedure';
 
 /**
  * GitHub account settings (parity slice 10, .agents/notes/requirements/github.md §1;
  * contract .agents/notes/plans/github-client.md): SSH authentication + signing
  * keys, GPG keys, email addresses (+ primary-email privacy), blocked
  * users, social accounts, and Sponsors state. Personal access tokens
- * and sessions/security-log have no user-token API and stay annotated
- * in the parity checklist. Octokit server-side; auto-MCP via the
+ * have no user-token API; sessions/security-log are web-only, so
+ * githubSessions returns the connected host's pages for them instead
+ * of faking a list. Octokit server-side; auto-MCP via the
  * integrations router spread in packages/server/src/trpc.ts.
  */
 
@@ -266,6 +269,29 @@ export const githubAccountProcedures = {
       );
       return { deleted: true };
     }),
+
+  /**
+   * Sessions / security log (PLAN 90): GitHub has no user-token API
+   * for either, so this verifies the connection and returns the
+   * connected host's own pages (github.com or GHES) to open.
+   */
+  githubSessions: protectedProcedure.query(async ({ ctx }) => {
+    await githubClient(ctx.headers, ctx.session.user.id);
+    // Mirror githubClient's host choice: a linked provider token is
+    // github.com; the stored device-flow/PAT connection carries its host.
+    let hostname = 'github.com';
+    try {
+      await providerAccessToken(ctx.headers, 'github');
+    } catch {
+      hostname = (await getStoredGitHubConnection(ctx.session.user.id))?.hostname ?? hostname;
+    }
+    return {
+      apiAvailable: false,
+      hostname,
+      sessionsUrl: githubSessionsUrl(hostname),
+      securityLogUrl: githubSecurityLogUrl(hostname),
+    };
+  }),
 
   /** Sponsors: who you sponsor (with tier), your sponsors, listing state. */
   githubSponsors: protectedProcedure.query(async ({ ctx }) => {

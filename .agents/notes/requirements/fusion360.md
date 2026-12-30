@@ -109,7 +109,7 @@
 - [ ] Import Parasolid (.x_t/.x_b): solids and assemblies — status: no Parasolid kernel; dependency decision, STEP path today (slice 22 catalogue)
 - [ ] Import Fusion archive (.f3d, .f3z with references) — status: proprietary container, no public decoder; export STEP (slice 22 catalogue)
 - [ ] Import Inventor (.ipt/.iam), SolidWorks (.sldprt/.sldasm), CATIA, NX, Creo native files — status: needs commercial translator decision; STEP path today (slice 22 catalogue)
-- [ ] Import DWG (.dwg): 2D geometry to sketch, layers preserved — status: LibreDWG dwg2dxf decided 2026-12-28 and wired server-side (DWG to DXF to DXF import, host provisioner installs tools/libredwg); CAD sketch import stays status until verified with a real DWG file; DXF covers same geometry (slice 22 catalogue)
+- [ ] Import DWG (.dwg): 2D geometry to sketch, layers preserved — status: LibreDWG dwg2dxf decided 2026-12-28 and wired server-side (DWG to DXF to DXF import, host provisioner installs tools/libredwg); real-DWG conversion verified against the committed LibreDWG R2013 fixture in CI (provision-tools source build on Linux/macOS, dwg-convert.test.ts through convertDwgToDxf + DXF import); CAD sketch import remains to wire, DXF covers same geometry (slice 22 catalogue)
 - [x] Import DXF (.dxf): 2D geometry to sketch, layers preserved — slice 22 (LINE/LWPOLYLINE/POLYLINE/CIRCLE/ARC/ELLIPSE/SPLINE, $INSUNITS, layer sketches), unit tests + cad-smoke 2026-12-27
 - [x] Import STL (.stl, binary + ASCII) as mesh body — slice 22 (healed, sewn solid base feature), unit tests + cad-smoke 2026-12-27
 - [x] Import 3MF (.3mf) as mesh body with colour/material data — slice 22 (components/build transforms, base-material colours, unit), unit tests + cad-smoke 2026-12-27
@@ -319,7 +319,7 @@
 - [x] Sketch health check: open ends, tiny entities, duplicate geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Undo/redo inside sketch editing session
 - [x] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides
+- [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides — engine on branch `agent/annie-even-68-70`: `inferenceGuides` horizontal/vertical/parallel/perpendicular/tangent within tolerance with snapped cursor, `cad.sketch.inference`; canvas guide rendering remains
 - [ ] Dimension input boxes appear during geometry creation (type-to-size)
 
 ## 4. Solid Modelling
@@ -424,18 +424,9 @@
 
 - [x] Extrude surface (open profile, sheet body)
 - [x] Revolve surface
-- [x] Sweep surface with rails — slice 32: surfaceSweep profile along path, guide-rail end scale, analytic area in cad-smoke
-- [x] Loft surface between profiles
-- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions (slice 5: planar patch fill; slice 32: edgeCondition recorded + guide-point dome; true tangent/curvature solving pending)
-- [x] Patch with internal guide curves / points — slice 32: guidePoints dome the patch through a guide section (crown height verified)
-- [x] Offset surface (distance, flip)
-- [x] Ruled surface between edges (normal/tangent/sweep direction types) — slice 32: ruledSurface with directionType, analytic area
-- [x] Trim surface by curve/sketch/face, keep sides selection — slice 32: trimSurface by origin plane, keep positive/negative/both (curve/face trim via plane approximation)
-- [ ] Untrim surface (restore original boundary)
-- [x] Extend surface (distance, to object, natural/linear extension type) — slice 32: extendSurface distance + natural/linear type, analytic area
 - [x] Sweep surface with rails — slice 32 profile/path/rails polylines, rails pin profile ends (`cad.surface.*`; sketch-curve rails pending)
 - [x] Loft surface between profiles
-- [x] Patch surface: fill boundary loop, tangent/curvature edge conditions — slice 32 boundary loop + per-segment g0/g1/g2 ring-height blend (faceted fan, not true G1/G2 filling)
+- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions — slice 32 boundary loop + per-segment g0/g1/g2 ring-height blend (faceted fan, not true G1/G2 filling); true tangent/curvature solving pending
 - [x] Patch with internal guide curves / points — slice 32 guides/guidePoints raise patch centre
 - [x] Offset surface (distance, flip)
 - [x] Ruled surface between edges (normal/tangent/sweep direction types) — slice 32 edge polylines, arc-length/tangent-shift/sweep-offset correspondence
@@ -458,28 +449,6 @@
 
 ## 6. Form / T-Spline Sculpting
 
-- [x] Create form body (T-spline) inside design, edit-form mode
-- [x] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe
-- [x] Form faces/edges/vertices selection modes
-- [x] Edit form: translate/rotate/scale triad on selection
-- [x] Edit form: soft modification falloff radius
-- [x] Insert edge / insert point on T-spline
-- [x] Subdivide faces
-- [x] Bridge between faces/edges
-- [x] Fill hole in form body
-- [x] Crease / uncrease edges (sharp vs smooth)
-- [x] Weld vertices, merge edges
-- [x] Symmetry: mirror symmetry plane on form, clear symmetry
-- [x] Circular symmetry (radial repeats) on form
-- [x] Thicken form body (wall, direction)
-- [ ] Pull form to reference surface/mesh (snap to scan data)
-- [x] Interpolate spline surface through form control points
-- [x] Convert form to solid/surface B-rep on finish-form
-- [x] Convert B-rep face to form body (reverse direction)
-- [x] Form body in timeline: edit reopens sculpt session, downstream updates
-- [ ] Display modes: smooth, box (control net), smooth+box overlay
-- [x] Star points / T-junctions handled without surface defects
-- [x] Self-intersection warning during form edit
 - [x] Create form body (T-spline) inside design, edit-form mode — slice 33: form timeline feature, Form section edit mode, downstream recompute
 - [x] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe — slice 33: all seven quad-net primitives, closed/open verified
 - [x] Form faces/edges/vertices selection modes — slice 33: selection modes expand to vertex sets, panel picker

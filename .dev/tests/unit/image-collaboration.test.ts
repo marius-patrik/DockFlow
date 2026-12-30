@@ -61,7 +61,10 @@ describe('image collaboration roles + invites (§24)', () => {
     });
     expect(state.invites[0]?.email).toBe('ana@example.com');
     expect(effectiveRole(state, { id: 'ana-1', email: 'ana@example.com' })).toBeNull();
-    expect(inviteExpired(state.invites[0]!, new Date(now.getTime() + 8 * 86_400_000))).toBe(true);
+    const invite = state.invites[0];
+    expect(invite).toBeDefined();
+    if (!invite) throw new Error('invite missing after upsertInvite');
+    expect(inviteExpired(invite, new Date(now.getTime() + 8 * 86_400_000))).toBe(true);
     state = setInviteStatus(state, 'inv-1', 'accepted', { id: 'ana-1', name: 'Ana' }, now);
     expect(effectiveRole(state, { id: 'ana-1', email: null })).toBe('editor');
     expect(effectiveRole(state, { id: 'owner-1' })).toBe('owner');
@@ -111,7 +114,10 @@ describe('comments, presence, lock (§24)', () => {
       now,
     });
     expect(state.comments[0]).toMatchObject({ x: 1, y: 0, resolved: false });
-    expect(extractMentions(state.comments[0]!.body)).toEqual(['owner@example.com', 'username']);
+    expect(extractMentions(state.comments[0]?.body ?? '')).toEqual([
+      'owner@example.com',
+      'username',
+    ]);
     state = replyToComment(state, 'c-1', {
       id: 'r-1',
       authorId: 'owner-1',
@@ -284,7 +290,8 @@ describe('cloud versions, sync, libraries, fonts, stock (§24)', () => {
   test('stock search, watermark plan, licensing, responsive status', () => {
     expect(searchStock('mountain sunrise').map((a) => a.id)).toContain('alpine-dawn');
     expect(searchStock('', 'Texture')).toHaveLength(2);
-    const asset = searchStock('alpine')[0]!;
+    const asset = searchStock('alpine')[0];
+    if (!asset) throw new Error('alpine stock asset missing');
     expect(stockWatermarkPlan(asset, false)).toMatchObject({
       watermark: true,
       licenseRequiredOnExport: true,
@@ -332,5 +339,56 @@ describe('cloud versions, sync, libraries, fonts, stock (§24)', () => {
     expect(state.comments[0]).toMatchObject({ x: 1, y: 0, mentions: ['ana'] });
     expect(state.activatedFonts).toEqual(['Inter']);
     expect(state.sync.queuedOps).toHaveLength(1);
+  });
+});
+
+describe('co-edit hardening (row 96)', () => {
+  test('effectiveRole returns the highest accepted role, not the first', () => {
+    let state = base();
+    state = upsertInvite(state, { id: 'inv-v', email: 'ana@example.com', role: 'viewer', now });
+    state = setInviteStatus(state, 'inv-v', 'accepted', { id: 'ana-1', name: 'Ana' }, now);
+    // A second accepted invite (different email, same user id) as editor.
+    state = {
+      ...state,
+      invites: [
+        ...state.invites,
+        {
+          id: 'inv-e',
+          email: 'ana@work.example',
+          role: 'editor' as const,
+          status: 'accepted' as const,
+          userId: 'ana-1',
+          displayName: 'Ana',
+          createdAt: now.toISOString(),
+          updatedAt: now.toISOString(),
+          expiresAt: null,
+        },
+      ],
+    };
+    expect(effectiveRole(state, { id: 'ana-1', email: 'ana@example.com' })).toBe('editor');
+    expect(effectiveRole(state, { id: 'nobody', email: 'ana@example.com' })).toBe('viewer');
+  });
+
+  test('junk lock TTL never yields an acquired-but-expired lock', () => {
+    for (const ttl of [Number.NaN, -1, 0, 1]) {
+      const { acquired, heldBy } = acquireLock(base(), { id: 'ana-1', name: 'Ana' }, now, ttl);
+      expect(acquired).toBe(true);
+      expect(Date.parse(heldBy?.expiresAt ?? '')).toBeGreaterThan(now.getTime());
+    }
+    const capped = acquireLock(base(), { id: 'ana-1', name: 'Ana' }, now, 10 ** 12);
+    expect(Date.parse(capped.heldBy?.expiresAt ?? '') - now.getTime()).toBe(900_000);
+  });
+
+  test('future presence heartbeats are not active presence', () => {
+    const state = upsertPresence(base(), {
+      userId: 'ana-1',
+      name: 'Ana',
+      cursor: null,
+      selectionLabel: null,
+      layerId: null,
+      now: new Date(now.getTime() + 3_600_000),
+    });
+    expect(activePresence(state, now)).toHaveLength(0);
+    expect(activePresence(state, now, Number.NaN)).toHaveLength(0);
   });
 });

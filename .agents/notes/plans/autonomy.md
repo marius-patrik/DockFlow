@@ -1,8 +1,10 @@
 # Autonomy plan — agentic coding at maximum, self-maintaining long term
 
-Status: phases 1-2 implemented 2026-12-27. Remaining dependency
-work is in PLAN BACKLOG: Stryker mutation testing (row 59, later);
-fast-check is installed and in use. Current gates require
+Status: phases 1-2 implemented 2026-12-27. Stryker mutation
+testing readiness is complete (config, adapter, nightly CI gated
+on package presence); the only remainder is maintainer approval
+of the `@stryker-mutator/core` devDependency (PLAN row 33,
+ADR-0038 proposed). fast-check is installed and in use. Current gates require
 zero defects; ratchets and baselines are not the mechanism. Source: three-track deep research
 (orchestration / self-maintenance / context), report in the coordinator's
 research notes 2026-12-27; key evidence: DORA 2025 (AI amplifies,
@@ -147,9 +149,17 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
 
 ## Planned (phase 2+, dependency decisions for the maintainer)
 
-1. **Mutation testing (Stryker)** on diff in CI + nightly on critical
-   modules (context-bus, keychain crypto, sheet-calc, cad solver).
-   Needs dependency approval; heavy-gate the runs.
+1. **Mutation testing (Stryker)** nightly on critical modules
+   (keychain crypto, context-bus core, sheet calculation model,
+   CAD sketch solver, keybindings/code-profile parsers, server
+   DWG/image-provider validators). Readiness complete:
+   `stryker.config.json` + `.dev/scripts/mutation-status.ts`
+   (`bun run test:mutation`, exit 2 with no score while absent) +
+   `.github/workflows/mutation.yml` gated on package presence.
+   Score reported, never gated (no thresholds/ratchet). Remainder
+   is exactly one approval: add `@stryker-mutator/core` as a
+   devDependency (ADR-0038 proposed, trade-offs recorded there;
+   PLAN row 33). Local runs heavy-gated.
 2. **fast-check** to replace hand-rolled property RNG (shrinking +
    seed replay). Dependency approval.
 3. **Strict-plus TS** — DONE (ratchet form): `.dev/scripts/strict-plus.ts`
@@ -325,10 +335,12 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
 8. **Visual regression** — DONE 2026-12-27: `.dev/scripts/visual-regression.ts`
    captures the signed-out shell (1600×1000, reduced motion,
    chrome-headless-shell) and pixel-diffs it against the reviewed
-   baseline `.dev/tests/visual/shell-signed-out.png` (channel tolerance 8,
-   ≤2% pixels changed); PNG codec implemented in-script, no new
-   dependency. Baseline updates require `--update --reviewed` after
-   inspecting the emitted `.current.png`/`.diff.png` (gitignored) —
+   baseline `.dev/tests/visual/shell-signed-out.png`; PNG codec
+   implemented in-script, no new dependency. Wired into verify's
+   headless section as measure-and-report: exact changed-pixel counts
+   per surface, no pixel budget; missing baselines and blank frames
+   fail. Baseline updates require `--update --reviewed` after
+   inspecting the emitted current/diff images (tmp dir) —
    never auto-accepted. More surfaces join `VISUAL_SURFACES` as they
    stabilise; run on a quiet tree (parallel merges legitimately move
    the shell).

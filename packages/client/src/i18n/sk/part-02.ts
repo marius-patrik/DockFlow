@@ -294,7 +294,7 @@ export default {
     username: 'Používateľ',
     port: 'Port',
     defaultPath: 'Predvolená cesta',
-    importConfig: 'Importovať ~/.ssh/config',
+    importConfig: 'Importovať SSH config',
     add: 'Pridať host',
     shell: 'Shell',
     authMethod: 'Authentication',
