@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { AccountErasurePlan, AccountErasureResult, SqlExecutor } from './account-erasure';
-import { eraseWorkspaceData } from './workspace-data';
+import { eraseWorkspaceData } from './erase-workspace-data';
 
 async function countRows(tx: SqlExecutor, query: ReturnType<typeof sql>): Promise<number> {
   const result = await tx.execute(query);

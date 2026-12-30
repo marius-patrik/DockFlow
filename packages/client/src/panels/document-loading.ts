@@ -8,6 +8,7 @@
 import { bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
 import { useEffect, useEffectEvent } from 'react';
 import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import {
   DEFAULT_DOCUMENT_PAGE_SETUP,

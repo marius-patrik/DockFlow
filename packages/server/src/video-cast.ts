@@ -42,10 +42,11 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { fetchUpstream } from './fetch-upstream';
+import { assertStreamUrlAllowed } from './assert-stream-url-allowed';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { fetchGuardedText } from './fetch-guarded-text';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
-import { assertStreamUrlAllowed, fetchGuardedText } from './video-network';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /**
  * Video slice 20 (parity §24): SSDP discovery, DLNA renderer control

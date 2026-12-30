@@ -19,8 +19,8 @@ import {
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { fetchGuardedText } from './fetch-guarded-text';
 import { hostProcedure, protectedProcedure } from './procedure';
-import { fetchGuardedText } from './video-network';
 
 /**
  * Video slice 21 (parity §25): declarative extension registry surface

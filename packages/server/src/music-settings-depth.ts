@@ -16,9 +16,10 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { findAudioFiles } from './music/find-audio-files';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 export const musicSettingsDepthProcedures = {
   /** Validate a library root and report what a scan would find. */

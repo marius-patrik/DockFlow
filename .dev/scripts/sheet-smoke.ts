@@ -216,12 +216,10 @@ assert(searchSheetFunctions('irr')[0]?.name === 'IRR', 'slice5 catalogue search'
 console.log('sheet slice5 smoke: all ok');
 
 // Slice 6: workbook properties, inspect/accessibility/compatibility.
-import {
-  checkAccessibility,
-  checkCompatibility,
-  inspectWorkbook,
-  removePersonalInfo,
-} from '../../plugins/sheet/functions/sheet-workbook-file';
+import { checkAccessibility } from '../../packages/client/src/lib/check-accessibility';
+import { checkCompatibility } from '../../packages/client/src/lib/check-compatibility';
+import { inspectWorkbook } from '../../packages/client/src/lib/inspect-workbook';
+import { removePersonalInfo } from '../../packages/client/src/lib/remove-personal-info';
 
 const wb6 = blankWorkbook('Slice6');
 wb6.properties = { title: 'Budget 2027', author: 'Ada', tags: 'finance', category: 'Reports' };
@@ -587,14 +585,15 @@ const removed14 = removeSubtotals(subtotal14.workbook);
 assert(removed14.removed === 3, 'slice14 remove subtotals');
 console.log('sheet slice14 smoke: all ok');
 
+import { insertSymbol } from '../../packages/client/src/lib/insert-symbol';
+import { searchSymbols } from '../../packages/client/src/lib/search-symbols';
 // Slice 15: Insert > Links & Symbols.
 import {
   detectHyperlinks,
   listHyperlinks,
   resolveHyperlink,
   setHyperlink,
-} from '../../plugins/sheet/functions/sheet-links';
-import { insertSymbol, searchSymbols } from '../../plugins/sheet/functions/sheet-symbols';
+} from '../../packages/client/src/lib/sheet-links';
 
 const wb15 = blankWorkbook('Slice15');
 const sheet15 = wb15.sheets[wb15.sheetOrder[0]!]!;
@@ -696,12 +695,11 @@ console.log('sheet slice16 smoke: all ok');
 
 import { buildThemeFile, parseThemeFile } from '../../packages/server/src/sheet-theme-file';
 // Slice 17: Page Layout > Themes.
-import {
-  applyTheme,
-  saveCustomTheme,
-  setThemeColors,
-  themeInfo,
-} from '../../plugins/sheet/functions/sheet-themes';
+import { applyTheme } from '../../packages/client/src/lib/apply-theme';
+import { saveCustomTheme } from '../../packages/client/src/lib/save-custom-theme';
+import { setThemeColors } from '../../packages/client/src/lib/set-theme-colors';
+import { themeInfo } from '../../packages/client/src/lib/theme-info';
+import { buildThemeFile, parseThemeFile } from '../../packages/server/src/sheet-theme-file';
 
 const wb17 = blankWorkbook('Slice17');
 const sheet17 = wb17.sheets[wb17.sheetOrder[0]!]!;

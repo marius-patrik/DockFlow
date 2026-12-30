@@ -2,7 +2,8 @@ import { copyFile, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { sequentialSnapshotName } from '@dockflow/client/lib/video-snapshot';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { CACHE_DIR, type VideoSession } from './session-store';
 
 /**

@@ -11,8 +11,9 @@ import {
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { hostProcedure } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /** Video slice 8 (parity §1 Open/Sources): workspace file/folder
  * picker data, multi-target + folder + playlist resolution into a

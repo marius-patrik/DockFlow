@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import { DOCUMENT_EXTENSIONS, type DocumentSource, isDocumentPath } from '@/lib/document';
 import { templatePreviewBlocks } from '@/lib/document/template-preview-blocks';
 import { DOCUMENT_TEMPLATES, type DocumentTemplateId } from '@/lib/document/templates';

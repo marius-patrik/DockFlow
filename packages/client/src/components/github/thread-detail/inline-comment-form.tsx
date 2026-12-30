@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { suggestionBlock } from '@/lib/github-review-threads';
+import { suggestionBlock } from '@/lib/suggestion-block';
 import { selectClassName } from '../shared';
 import type { DiffSide, QueuedReviewComment } from './thread-detail-types';
 

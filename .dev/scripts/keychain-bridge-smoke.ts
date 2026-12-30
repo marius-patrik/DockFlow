@@ -3,16 +3,14 @@
  * Contract: .agents/notes/requirements/browser-keychain-trust-boundary.md
  */
 
-import { matchHost } from '../../packages/client/src/lib/keychain-autofill';
-import {
-  isPublicSuffix,
-  matchItemHostToPageHost,
-  normalizeHost,
-  registrableDomain,
-  rpIdValidForHost,
-  trustedPageUrl,
-} from '../../packages/client/src/lib/keychain-bridge-validation';
+import { isPublicSuffix } from '../../packages/client/src/lib/is-public-suffix';
 import { isKeychainBridgeMessage } from '../../packages/client/src/lib/keychain-passkey';
+import { matchHost } from '../../packages/client/src/lib/match-host';
+import { matchItemHostToPageHost } from '../../packages/client/src/lib/match-item-host-to-page-host';
+import { normalizeHost } from '../../packages/client/src/lib/normalize-host';
+import { registrableDomain } from '../../packages/client/src/lib/registrable-domain';
+import { rpIdValidForHost } from '../../packages/client/src/lib/rp-id-valid-for-host';
+import { trustedPageUrl } from '../../packages/client/src/lib/trusted-page-url';
 
 let failures = 0;
 function check(name: string, actual: unknown, expected: unknown) {

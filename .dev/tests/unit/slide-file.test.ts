@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  cleanSlideDeck,
-  inspectSlideDeck,
-  shouldOfferRecovery,
-  slideDeckInfo,
-  sortRecentPresentations,
-} from '../../../packages/client/src/lib/slide-file';
+import { cleanSlideDeck } from '../../../packages/client/src/lib/clean-slide-deck';
+import { inspectSlideDeck } from '../../../packages/client/src/lib/inspect-slide-deck';
+import { shouldOfferRecovery } from '../../../packages/client/src/lib/should-offer-recovery';
+import { slideDeckInfo } from '../../../packages/client/src/lib/slide-deck-info';
 import {
   blankDeck,
   makeSlideShape,
   slideDeckSchema,
 } from '../../../packages/client/src/lib/slide-model';
+import { sortRecentPresentations } from '../../../packages/client/src/lib/sort-recent-presentations';
 
 function deckWithFindings() {
   const deck = blankDeck();

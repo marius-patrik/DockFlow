@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { firstSectionIdForSurface } from '@/lib/first-section-id-for-surface';
+import { sectionBelongsToSurface } from '@/lib/section-belongs-to-surface';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import {
   APPEARANCE_SECTION_IDS,
   APPEARANCE_VIEW_IDS,
-  firstSectionIdForSurface,
   PREFERENCES_VIEW_IDS,
-  sectionBelongsToSurface,
-  viewBelongsToSurface,
 } from '@/lib/settings-surface';
+import { viewBelongsToSurface } from '@/lib/view-belongs-to-surface';
 
 describe('Appearance / Preferences partition', () => {
   test('every settings section belongs to exactly one surface', () => {

@@ -5,24 +5,15 @@ import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { githubCloneUrl } from '@dockflow/client/lib/github-clone-url';
-import {
-  assemblePinnedItemsState,
-  isPrivateHostname,
-  marketplaceQuery,
-  nextPinnableCursor,
-  normaliseTopic,
-  type PinnedItemNode,
-  parseImportSource,
-  pinnedItemsProfileUrl,
-  planPinnedItemsChange,
-  readSocialPreviewImageBytes,
-  resolveSocialPreviewImageUrl,
-  sniffSocialPreviewFormat,
-  socialPreviewContentType,
-  socialPreviewUploadPlan,
-  trendingQuery,
-} from '@dockflow/client/lib/github-discovery';
+import { isPrivateHostname } from '@dockflow/client/lib/is-private-hostname';
+import { marketplaceQuery } from '@dockflow/client/lib/marketplace-query';
+import { normaliseTopic } from '@dockflow/client/lib/normalise-topic';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { parseImportSource } from '@dockflow/client/lib/parse-import-source';
+import { planPinnedItemsChange } from '@dockflow/client/lib/plan-pinned-items-change';
+import { socialPreviewUploadPlan } from '@dockflow/client/lib/social-preview-upload-plan';
+import { socialPreviewUrl } from '@dockflow/client/lib/social-preview-url';
+import { trendingQuery } from '@dockflow/client/lib/trending-query';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';

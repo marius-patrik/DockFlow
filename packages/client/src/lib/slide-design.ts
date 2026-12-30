@@ -1,4 +1,6 @@
-import { applyLayoutToSlide, applyThemeToDeck, SLIDE_THEMES } from './slide-layouts';
+import { applyLayoutToSlide } from './apply-layout-to-slide';
+import { applyThemeToDeck } from './apply-theme-to-deck';
+import { SLIDE_THEMES } from './slide-layouts';
 import {
   type Slide,
   type SlideBackgroundFill,

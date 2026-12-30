@@ -17,14 +17,17 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { extractSymbols } from '@/lib/extract-symbols';
 import { filePermalink } from '@/lib/file-permalink';
 import { filePreviewKind } from '@/lib/file-preview-kind';
+import { findHighlightLine } from '@/lib/find-highlight-line';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { extractSymbols, findHighlightLine, parseGeoJson, parseStl } from '@/lib/github-repo-home';
 import type { GitHubRoute } from '@/lib/github-route';
 import { monacoLanguageForPath } from '@/lib/monaco-language-for-path';
 import { parseDelimited } from '@/lib/parse-delimited';
+import { parseGeoJson } from '@/lib/parse-geo-json';
 import { parseNotebook } from '@/lib/parse-notebook';
+import { parseStl } from '@/lib/parse-stl';
 import { rawFileUrl } from '@/lib/raw-file-url';
 import {
   GITHUB_GEOJSON_PREVIEW_STROKE_WIDTH,

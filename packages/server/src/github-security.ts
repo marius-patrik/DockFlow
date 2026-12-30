@@ -3,14 +3,14 @@ import { dependabotFixBranchName } from '@dockflow/client/lib/dependabot-fix-bra
 import { dependabotFixPrText } from '@dockflow/client/lib/dependabot-fix-pr-text';
 import {
   DEPENDABOT_CONFIG_PATH,
-  mapBypassRequest,
-  parseCweIds,
-  parseSbom,
   SECURITY_POLICY_PATHS,
-  summariseDependencyChanges,
-  validateDependabotConfig,
 } from '@dockflow/client/lib/github-security';
+import { mapBypassRequest } from '@dockflow/client/lib/map-bypass-request';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { parseCweIds } from '@dockflow/client/lib/parse-cwe-ids';
+import { parseSbom } from '@dockflow/client/lib/parse-sbom';
+import { summariseDependencyChanges } from '@dockflow/client/lib/summarise-dependency-changes';
+import { validateDependabotConfig } from '@dockflow/client/lib/validate-dependabot-config';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';

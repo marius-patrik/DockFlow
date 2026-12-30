@@ -1,15 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  boardGroupField,
-  filterProjectItems,
-  groupItemsBySingleSelect,
-  type ProjectField,
-  type ProjectItem,
-  parseSingleSelectOptions,
-  projectProgress,
-  roadmapBuckets,
-  roadmapField,
-} from '../../../packages/client/src/lib/github-projects';
+import { boardGroupField } from '../../../packages/client/src/lib/board-group-field';
+import { filterProjectItems } from '../../../packages/client/src/lib/filter-project-items';
+import type { ProjectField, ProjectItem } from '../../../packages/client/src/lib/github-projects';
+import { groupItemsBySingleSelect } from '../../../packages/client/src/lib/group-items-by-single-select';
+import { parseSingleSelectOptions } from '../../../packages/client/src/lib/parse-single-select-options';
+import { projectProgress } from '../../../packages/client/src/lib/project-progress';
+import { roadmapBuckets } from '../../../packages/client/src/lib/roadmap-buckets';
+import { roadmapField } from '../../../packages/client/src/lib/roadmap-field';
 
 const status: ProjectField = {
   id: 'F1',

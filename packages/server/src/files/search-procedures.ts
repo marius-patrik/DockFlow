@@ -4,6 +4,7 @@ import { applyReplacementOnLine } from '@dockflow/client/lib/workspace-search/ap
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo-root';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { decodeFileBuffer } from '../decode-file-buffer';
 import { detectFileEncoding } from '../detect-file-encoding';
 import { encodeFileContent } from '../encode-file-content';
@@ -11,8 +12,9 @@ import { effectiveHost } from '../hosts/effective-host';
 import { remoteRead } from '../hosts/remote-read';
 import { remoteSearch } from '../hosts/remote-search';
 import { remoteWrite } from '../hosts/remote-write';
+import { isEnvFile } from '../is-env-file';
 import { hostProcedure } from '../procedure';
-import { assertWorkspacePathAllowed, isEnvFile, resolveWorkspacePath } from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { assertMutablePath } from './assert-mutable-path';
 import { MAX_READ_BYTES } from './files-constants';
 import { pathInput, searchOptionsInput } from './files-inputs';

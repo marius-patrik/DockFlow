@@ -30,7 +30,12 @@ import {
 import { useTranslation } from 'react-i18next';
 import { pasteModeLabel } from '@/components/slide/paste-mode-label';
 import { toast } from '@/components/ui/toast';
+import { deleteSlides } from '@/lib/delete-slides';
+import { duplicateShape } from '@/lib/duplicate-shape';
+import { makeChartShape } from '@/lib/make-chart-shape';
+import { makeTableShape } from '@/lib/make-table-shape';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { resetSlideToLayout } from '@/lib/reset-slide-to-layout';
 import {
   captureFormat,
   PASTE_MODES,
@@ -41,14 +46,8 @@ import {
   shapeToSvgPicture,
 } from '@/lib/slide-clipboard';
 import { selectAllShapeIds, selectObjectIds } from '@/lib/slide-editing';
-import { resetSlideToLayout, SLIDE_LAYOUTS } from '@/lib/slide-layouts';
+import { SLIDE_LAYOUTS } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
-import {
-  deleteSlides,
-  duplicateShape,
-  makeChartShape,
-  makeTableShape,
-} from '@/lib/slide-operations';
 import { SLIDE_TEMPLATES } from '@/lib/slide-templates';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';

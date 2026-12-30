@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { isEnvFile } from '../workspace-path';
+import { isEnvFile } from '../is-env-file';
 
 export function validateRemoteRel(input: string): string {
   const rel = input.replace(/^\.\//, '').replace(/\/$/, '');

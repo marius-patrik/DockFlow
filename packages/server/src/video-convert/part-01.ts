@@ -19,8 +19,9 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { localOriginIp, SAP_GROUP, SAP_PORT } from '../video-sout';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 
 export const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
 export const SOUT_DIR = path.join(process.cwd(), 'data', 'video-cache', 'sout');

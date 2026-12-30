@@ -1,7 +1,10 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { sheetWorkbooks } from '@dockflow/client/db/schema';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { checkAccessibility } from '@dockflow/client/lib/check-accessibility';
+import { checkCompatibility } from '@dockflow/client/lib/check-compatibility';
+import { inspectWorkbook } from '@dockflow/client/lib/inspect-workbook';
+import { removePersonalInfo } from '@dockflow/client/lib/remove-personal-info';
 import {
   autoSum,
   copyCells,
@@ -34,22 +37,19 @@ import {
   setAutoFilter,
   sortRange,
   textToColumns,
-} from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
-import {
-  checkAccessibility,
-  checkCompatibility,
-  inspectWorkbook,
-  removePersonalInfo,
-  validateCustomProperties,
-} from '@dockflow/plugin-sheet/functions/sheet-workbook-file';
+} from '@dockflow/client/lib/sheet-sort-filter';
+import { validateCustomProperties } from '@dockflow/client/lib/validate-custom-properties';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
 import { sheetAuditProcedures } from './sheet-audit-procedures';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
@@ -73,7 +73,6 @@ import { sheetThemesProcedures } from './sheet-themes-procedures';
 import { sheetViewProcedures } from './sheet-view-procedures';
 import { sheetWhatIfProcedures } from './sheet-what-if-procedures';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 const nameInput = z.string().trim().min(1).max(300);
 

@@ -21,13 +21,13 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { effectiveHost } from '../hosts/effective-host';
 import { fetchRemoteToCache } from '../hosts/fetch-remote-to-cache';
 import { remoteList } from '../hosts/remote-list';
 import { remoteStat } from '../hosts/remote-stat';
 import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
-import { requireKeysetCursor } from '../require-keyset-cursor';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { findAudioFiles } from './find-audio-files';
 import { importAudioFile } from './import-audio-file';
 import { metadataUndoEntry } from './metadata-undo';

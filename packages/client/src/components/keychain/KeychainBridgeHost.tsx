@@ -10,17 +10,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { buildFillPayload } from '@/lib/build-fill-payload';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { detectSaveCandidate } from '@/lib/detect-save-candidate';
 import { findBrowserFrameByIframe } from '@/lib/find-browser-frame-by-iframe';
 import { findBrowserFrameBySource } from '@/lib/find-browser-frame-by-source';
-import {
-  buildFillPayload,
-  detectSaveCandidate,
-  matchHost,
-  matchLoginsForHost,
-  type SaveLoginCandidate,
-} from '@/lib/keychain-autofill';
-import { rpIdValidForHost, trustedPageUrl } from '@/lib/keychain-bridge-validation';
+import type { SaveLoginCandidate } from '@/lib/keychain-autofill';
 import { bytesToBase64Url, encryptItemPayload } from '@/lib/keychain-crypto';
 import { autofillFieldSpecs } from '@/lib/keychain-guidance/autofill-field-specs';
 import {
@@ -37,9 +32,13 @@ import {
 } from '@/lib/keychain-passkey';
 import type { DecryptedItem, LoginPayload, PasskeyPayload } from '@/lib/keychain-types';
 import { useVaultStore } from '@/lib/keychain-vault';
+import { matchHost } from '@/lib/match-host';
+import { matchLoginsForHost } from '@/lib/match-logins-for-host';
 import { respondToCredentialsRequest } from '@/lib/respond-to-credentials-request';
+import { rpIdValidForHost } from '@/lib/rp-id-valid-for-host';
 import { sendBrowserCommand } from '@/lib/send-browser-command';
 import { useTRPCClient } from '@/lib/trpc';
+import { trustedPageUrl } from '@/lib/trusted-page-url';
 import { PasskeyConfirmDialog, type PasskeyConfirmRequest } from './passkey-confirm';
 import { SaveLoginPrompt } from './save-login-prompt';
 

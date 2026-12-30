@@ -9,7 +9,9 @@ import { toast } from '@/components/ui/toast';
 import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
+import { firstSectionIdForSurface } from '@/lib/first-section-id-for-surface';
 import { APP_VERSION } from '@/lib/help/app-version';
+import { initialSettingsTab } from '@/lib/initial-settings-tab';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { consumePendingSettingsField } from '@/lib/palette/consume-pending-settings-field';
 import { consumePendingSettingsTab } from '@/lib/palette/consume-pending-settings-tab';
@@ -19,6 +21,7 @@ import {
 } from '@/lib/palette/settings-field-request';
 import { SETTINGS_TAB_EVENT } from '@/lib/palette/settings-tab-request';
 import { resolveSettingsNavGrouping } from '@/lib/resolve-settings-nav-grouping';
+import { sectionBelongsToSurface } from '@/lib/section-belongs-to-surface';
 import {
   applySettings,
   defaultValues,
@@ -43,24 +46,19 @@ import { matchesSectionQuery } from '@/lib/settings-search/matches-section-query
 import { matchesSettingQuery } from '@/lib/settings-search/matches-setting-query';
 import { resolveSettingsFieldSection } from '@/lib/settings-search/resolve-settings-field-section';
 import { scoreSettingMatch } from '@/lib/settings-search/score-setting-match';
-import {
-  firstSectionIdForSurface,
-  initialSettingsTab,
-  type SettingsSurface,
-  sectionBelongsToSurface,
-  surfaceTitle,
-  viewBelongsToSurface,
-} from '@/lib/settings-surface';
+import type { SettingsSurface } from '@/lib/settings-surface';
 import {
   isShellRegionHidden,
   SHELL_REGION_VISIBILITY_KEYS,
   SHELL_REGIONS,
 } from '@/lib/shell-layout';
+import { surfaceTitle } from '@/lib/surface-title';
 import { saveSettingsWithConflictChoice } from '@/lib/sync-conflict/save-settings-with-conflict-choice';
 import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { validateSettings } from '@/lib/validate-settings';
+import { viewBelongsToSurface } from '@/lib/view-belongs-to-surface';
 import { useAppStore } from '@/store/app-store';
 
 export {

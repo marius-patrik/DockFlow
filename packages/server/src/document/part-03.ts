@@ -19,6 +19,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { appendDocUpdate } from '../append-doc-update';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { compactDocNode } from '../compact-doc-node';
 import {
@@ -41,8 +42,8 @@ import { remoteWriteBytes } from '../hosts/remote-write-bytes';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { withTypstPreamble } from '../tiptap-typst';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import {
   assertDocumentPath,
   BINARY_EXTENSIONS,

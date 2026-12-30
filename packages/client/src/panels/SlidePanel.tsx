@@ -11,7 +11,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { alignShapeToSlide } from '@/lib/align-shape-to-slide';
+import { applyLayoutToSlide } from '@/lib/apply-layout-to-slide';
+import { arrangeShape } from '@/lib/arrange-shape';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
+import { duplicateSlide } from '@/lib/duplicate-slide';
 import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
 import {
   autoCorrectText,
@@ -21,15 +25,8 @@ import {
   type SlideTextMatch,
 } from '@/lib/slide-editing';
 import { drawnTableShape } from '@/lib/slide-insert';
-import { applyLayoutToSlide } from '@/lib/slide-layouts';
 import { makeSlideShape, type Slide, type SlideShape } from '@/lib/slide-model';
-import {
-  type AlignMode,
-  type ArrangeMode,
-  alignShapeToSlide,
-  arrangeShape,
-  duplicateSlide,
-} from '@/lib/slide-operations';
+import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
 import { formatShowClock, type ShowInkStroke } from '@/lib/slide-show';
 import { useSlidePanel } from './SlidePanel/use-slide-panel';
 import { RECOVERY_KEY, useSlidePanelCore } from './SlidePanel/use-slide-panel-core';

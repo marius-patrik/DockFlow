@@ -25,11 +25,12 @@ import {
 } from '@dockflow/client/lib/video-streaming';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { fetchUpstream } from './fetch-upstream';
+import { assertStreamUrlAllowed } from './assert-stream-url-allowed';
+import { fetchGuardedText } from './fetch-guarded-text';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { resolveTool } from './resolve-tool';
-import { assertStreamUrlAllowed, fetchGuardedText, sanitizeHeaders } from './video-network';
-import { resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
+import { sanitizeHeaders } from './sanitize-headers';
 
 /**
  * Video slice 15 (parity §15 remainder + §16): manual quality

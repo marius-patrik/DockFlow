@@ -20,7 +20,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ctxAttrs } from '@/lib/context-target';
 import type { GitHubRepoTab, GitHubRoute } from '@/lib/github-route';
-import { hasThreadFilters } from '@/lib/github-thread-discovery';
+import { hasThreadFilters } from '@/lib/has-thread-filters';
 import { nextTriageIndex } from '@/lib/panel-ux/next-triage-index';
 import { useTRPC } from '@/lib/trpc';
 import { ActionsTab } from '../actions';

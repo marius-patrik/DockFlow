@@ -1,7 +1,9 @@
 import Editor from '@monaco-editor/react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
-import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { registerMonacoClipboard } from '@/lib/register-monaco-clipboard';
+import { useMonacoOptions } from '@/lib/use-monaco-options';
+import { useMonacoTheme } from '@/lib/use-monaco-theme';
 
 /**
  * Monaco half of the GitHub file view, in its own module so code.tsx

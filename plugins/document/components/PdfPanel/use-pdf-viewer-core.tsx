@@ -16,29 +16,21 @@ import { wrappedAnimatedIcon } from '@/components/pdf/wrapped-animated-icon';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { base64ToBytes } from '@/lib/base64-to-bytes';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { loadAnnotationMirror } from '@/lib/load-annotation-mirror';
+import { loadOutline } from '@/lib/load-outline';
+import { loadPdfDocument } from '@/lib/load-pdf-document';
 import { focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
-import {
-  base64ToBytes,
-  loadAnnotationMirror,
-  type PdfAnnotation,
-  type PdfRect,
-  type PdfSource,
-  pdfFileKey,
-  pdfSourceTitle,
-  saveAnnotationMirror,
-} from '../../functions/pdf';
-import {
-  loadOutline,
-  loadPdfDocument,
-  type PDFDocumentProxy,
-  type PdfOutlineItem,
-  type PdfSearchMatch,
-  pageSize,
-  searchPdf,
-} from '@/lib/pdf-engine';
+import { pageSize } from '@/lib/page-size';
+import type { PdfAnnotation, PdfRect, PdfSource } from '@/lib/pdf';
+import type { PDFDocumentProxy, PdfOutlineItem, PdfSearchMatch } from '@/lib/pdf-engine';
+import { pdfFileKey } from '@/lib/pdf-file-key';
+import { pdfSourceTitle } from '@/lib/pdf-source-title';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
+import { saveAnnotationMirror } from '@/lib/save-annotation-mirror';
+import { searchPdf } from '@/lib/search-pdf';
 import { useSetting } from '@/lib/settings';
 import { type AppClient, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';

@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildThreadSearchQuery,
-  hasThreadFilters,
-  missingRequiredFields,
-  parseIssueForm,
-  parseMarkdownTemplate,
-  parseTemplateConfig,
-  renderIssueFormBody,
-} from '../../../packages/client/src/lib/github-thread-discovery';
+import { buildThreadSearchQuery } from '../../../packages/client/src/lib/build-thread-search-query';
+import { hasThreadFilters } from '../../../packages/client/src/lib/has-thread-filters';
+import { missingRequiredFields } from '../../../packages/client/src/lib/missing-required-fields';
+import { parseIssueForm } from '../../../packages/client/src/lib/parse-issue-form';
+import { parseMarkdownTemplate } from '../../../packages/client/src/lib/parse-markdown-template';
+import { parseTemplateConfig } from '../../../packages/client/src/lib/parse-template-config';
+import { renderIssueFormBody } from '../../../packages/client/src/lib/render-issue-form-body';
 
 describe('thread search query', () => {
   test('issue filters compile to search syntax, spaces quoted', () => {

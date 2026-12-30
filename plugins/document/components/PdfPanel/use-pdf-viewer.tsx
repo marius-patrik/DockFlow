@@ -32,22 +32,20 @@ import type { PageSearchHighlight } from '@/components/pdf/PdfPage';
 import { toolbarAnimatedIcon } from '@/components/pdf/toolbar-animated-icon';
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { runDocumentCommand } from '@/lib/document';
 import { useKeyCommand } from '@/lib/keybindings';
 import {
-  bytesToBase64,
   OPEN_PDF_EVENT,
   PDF_HIGHLIGHT_COLORS,
   type PdfAnnotation,
   type PdfCommandAction,
-  registerPdfCommandHandler,
-  runPdfCommand,
-} from '../../functions/pdf';
-import { getDocumentHost } from '../document-host/get-document-host';
-import { toolbarAnimatedIcon } from '../pdf/animated-icon';
-import type { PageSearchHighlight } from '../pdf/PdfPage';
+} from '@/lib/pdf';
+import { registerPdfCommandHandler } from '@/lib/register-pdf-command-handler';
+import { runPdfCommand } from '@/lib/run-pdf-command';
+import { useToolbarContributions } from '@/lib/toolbar';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
 
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {

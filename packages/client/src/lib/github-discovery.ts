@@ -1,13 +1,3 @@
-/**
- * Pure helpers for GitHub discovery (Repository parity slice 23,
- * .agents/notes/requirements/github.md §2): Explore/trending/topics/marketplace
- * queries, repository-import source validation, social-preview URL,
- * and pinned-item selection rules. Server + client share these;
- * unit-tested in .dev/tests/unit/github-discovery.test.ts.
- */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { GITHUB_DOTCOM, normalizeGithubHostname } from './github-enterprise';
-
 export type TrendingWindow = 'day' | 'week' | 'month';
 
 export const TRENDING_WINDOWS: Array<{ id: TrendingWindow; label: string; days: number }> = [
@@ -15,26 +5,6 @@ export const TRENDING_WINDOWS: Array<{ id: TrendingWindow; label: string; days: 
   { id: 'week', label: 'This week', days: 7 },
   { id: 'month', label: 'This month', days: 30 },
 ];
-
-/**
- * Search query approximating github.com/trending. GitHub exposes no
- * trending API (stars gained in the window is not queryable), so this
- * is repositories created inside the window, ranked by stars — the
- * UI states that plainly.
- */
-export function trendingQuery(
-  window: TrendingWindow,
-  language: string | undefined,
-  now: Date,
-): string {
-  const days = TRENDING_WINDOWS.find((entry) => entry.id === window)?.days ?? 7;
-  const since = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-  const date = since.toISOString().slice(0, 10);
-  const parts = [`created:>${date}`, 'stars:>10'];
-  const lang = language?.trim();
-  if (lang) parts.push(`language:${JSON.stringify(lang)}`);
-  return parts.join(' ');
-}
 
 /** Marketplace categories mapped to repository-search queries. GitHub
  * has no Marketplace API; Actions listings are repositories carrying
@@ -47,32 +17,6 @@ export const MARKETPLACE_CATEGORIES: Array<{ id: string; label: string; query: s
   { id: 'code-quality', label: 'Code quality', query: 'topic:github-action topic:code-quality' },
   { id: 'apps', label: 'Apps & integrations', query: 'topic:github-app' },
 ];
-
-export function marketplaceQuery(category: string, search: string | undefined): string {
-  const base =
-    MARKETPLACE_CATEGORIES.find((entry) => entry.id === category)?.query ?? 'topic:github-action';
-  const term = search?.trim().replace(/\s+/g, ' ');
-  return term ? `${base} ${term} in:name,description` : base;
-}
-
-/** Normalise a topic name to GitHub's topic rules. */
-export function normaliseTopic(raw: string): string {
-  return raw
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 50);
-}
-
-export function topicSearchQuery(topic: string): string {
-  return `topic:${normaliseTopic(topic)}`;
-}
-
-/** OpenGraph social-preview image URL for a github.com repository. */
-export function socialPreviewUrl(owner: string, repo: string): string {
-  return `https://opengraph.githubassets.com/1/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
-}
 
 /**
  * Resolve the social-preview image URL the server may fetch (PLAN
@@ -142,75 +86,6 @@ export const SOCIAL_PREVIEW_LIMITS = {
   formats: ['png', 'jpeg', 'gif'] as const,
 } as const;
 
-/** Detect PNG/JPEG/GIF from magic bytes; null for anything else. */
-export function sniffSocialPreviewFormat(bytes: Uint8Array): SocialPreviewFormat | null {
-  const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-  if (bytes.length >= png.length && png.every((byte, index) => bytes[index] === byte)) return 'png';
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
-    return 'jpeg';
-  const header = String.fromCharCode(...bytes.slice(0, 6));
-  if (header === 'GIF87a' || header === 'GIF89a') return 'gif';
-  return null;
-}
-
-/** Hard cap for a fetched preview image body (custom uploads are <1 MB). */
-export const SOCIAL_PREVIEW_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
-
-/**
- * Read a fetched social-preview body with a hard byte cap (PLAN row
- * 60). A declared content-length can lie or be absent (chunked), so
- * the cap is enforced while streaming: the moment the running total
- * passes `maxBytes` the stream is cancelled and null is returned,
- * instead of buffering an unbounded body and checking afterwards.
- * Null/empty bodies and read errors also resolve to null (no image).
- */
-export async function readSocialPreviewImageBytes(
-  body: ReadableStream<Uint8Array> | null,
-  maxBytes: number = SOCIAL_PREVIEW_IMAGE_MAX_BYTES,
-): Promise<Uint8Array | null> {
-  if (!body || !Number.isInteger(maxBytes) || maxBytes <= 0) {
-    await body
-      ?.cancel()
-      .catch((error: unknown) =>
-        ignoreCaughtError('cancel social preview body', error, 'body already discarded'),
-      );
-    return null;
-  }
-  const reader = body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (!value || value.length === 0) continue;
-      total += value.length;
-      if (total > maxBytes) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-  } catch (error) {
-    ignoreCaughtError(
-      'read social preview body',
-      error,
-      'a failed image read resolves to no image',
-    );
-    return null;
-  } finally {
-    reader.releaseLock();
-  }
-  if (total === 0) return null;
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.length;
-  }
-  return bytes;
-}
-
 export interface SocialPreviewCandidate {
   format: SocialPreviewFormat | null;
   byteLength: number;
@@ -248,68 +123,6 @@ export interface SocialPreviewValidation {
   warnings: string[];
 }
 
-/** Validate a candidate image against GitHub's documented limits. */
-export function validateSocialPreviewImage(
-  candidate: SocialPreviewCandidate,
-): SocialPreviewValidation {
-  const errors: string[] = [];
-  const warnings: string[] = [];
-  if (!candidate.format)
-    errors.push('Image must be a PNG, JPG or GIF file (detected from its contents).');
-  if (!Number.isInteger(candidate.byteLength) || candidate.byteLength <= 0)
-    errors.push('Image file is empty.');
-  else if (candidate.byteLength >= SOCIAL_PREVIEW_LIMITS.maxBytesExclusive)
-    errors.push(
-      `Image is ${candidate.byteLength} bytes; GitHub requires under 1 MB (${SOCIAL_PREVIEW_LIMITS.maxBytesExclusive} bytes).`,
-    );
-  const { width, height } = candidate;
-  if (
-    width === undefined ||
-    height === undefined ||
-    !Number.isInteger(width) ||
-    !Number.isInteger(height) ||
-    width <= 0 ||
-    height <= 0
-  ) {
-    // Fail closed: an unreadable/corrupt header must not be handed off
-    // as "valid" just because its magic bytes and size looked right.
-    errors.push(
-      `Image dimensions could not be read; GitHub requires at least ${SOCIAL_PREVIEW_LIMITS.minWidth}x${SOCIAL_PREVIEW_LIMITS.minHeight}, ideally ${SOCIAL_PREVIEW_LIMITS.recommendedWidth}x${SOCIAL_PREVIEW_LIMITS.recommendedHeight}.`,
-    );
-  } else {
-    if (width < SOCIAL_PREVIEW_LIMITS.minWidth || height < SOCIAL_PREVIEW_LIMITS.minHeight)
-      errors.push(
-        `Image is ${width}x${height}; GitHub recommends at least ${SOCIAL_PREVIEW_LIMITS.minWidth}x${SOCIAL_PREVIEW_LIMITS.minHeight}.`,
-      );
-    else if (
-      width < SOCIAL_PREVIEW_LIMITS.recommendedWidth ||
-      height < SOCIAL_PREVIEW_LIMITS.recommendedHeight
-    )
-      warnings.push(
-        `Image is ${width}x${height}; ${SOCIAL_PREVIEW_LIMITS.recommendedWidth}x${SOCIAL_PREVIEW_LIMITS.recommendedHeight} renders best.`,
-      );
-    if (Math.abs(width / height - 2) > 0.01)
-      warnings.push(`Image is ${width}x${height}, not the 2:1 social-preview shape.`);
-  }
-  return { ok: errors.length === 0, errors, warnings };
-}
-
-/**
- * Repository settings page carrying the Social preview section, on
- * the connected host (github.com or GHES). The hostname is normalised
- * through the enterprise engine, so a value carrying credentials, a
- * path or a private/loopback literal is refused instead of being
- * interpolated into the handoff URL.
- */
-export function socialPreviewSettingsUrl(
-  owner: string,
-  repo: string,
-  hostname = 'github.com',
-): string {
-  const host = normalizeGithubHostname(hostname);
-  return `https://${host}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/settings`;
-}
-
 export interface SocialPreviewUploadPlan {
   /** Always false: no public GitHub API uploads this image. */
   uploadSupportedViaApi: false;
@@ -319,102 +132,14 @@ export interface SocialPreviewUploadPlan {
   steps: string[];
 }
 
-/**
- * Prepared, fail-closed upload handoff: validation verdict plus the
- * exact web steps. `validation.ok === false` means do not upload yet.
- */
-export function socialPreviewUploadPlan(
-  owner: string,
-  repo: string,
-  candidate?: SocialPreviewCandidate,
-  hostname = 'github.com',
-): SocialPreviewUploadPlan {
-  const settingsUrl = socialPreviewSettingsUrl(owner, repo, hostname);
-  return {
-    uploadSupportedViaApi: false,
-    reason:
-      'GitHub exposes no REST or GraphQL API to upload a custom social-preview image; upload is web-settings only.',
-    settingsUrl,
-    validation: candidate ? validateSocialPreviewImage(candidate) : null,
-    steps: [
-      `Open ${settingsUrl}`,
-      'Under "Social preview", click Edit, then "Upload an image...".',
-      'Pick the validated PNG/JPG/GIF file (under 1 MB, ideally 1280x640).',
-      'To remove a custom image instead, use "Remove image" in the same section.',
-    ],
-  };
-}
-
-/** True for hostnames/IPs that must never be fetched server-side. */
-export function isPrivateHostname(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) return true;
-  if (host === '::1' || host.startsWith('fe80:') || host.startsWith('fc') || host.startsWith('fd'))
-    return true;
-  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
-  if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])];
-    if (a === 10 || a === 127 || a === 0) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 169 && b === 254) return true;
-    if (a === 100 && b >= 64 && b <= 127) return true;
-  }
-  return false;
-}
-
 export interface ImportSource {
   url: string;
   hostname: string;
   suggestedName: string;
 }
 
-/**
- * Validate an external git source URL for repository import. HTTPS
- * only, no embedded credentials (they travel via askpass env), no
- * private hosts, default port only. Returns null + reason via throw
- * message in `parseImportSourceOrThrow` callers; here null = invalid.
- */
-export function parseImportSource(raw: string): ImportSource | null {
-  let url: URL;
-  try {
-    url = new URL(raw.trim());
-  } catch (error) {
-    ignoreCaughtError(
-      'parse import source',
-      error,
-      'an unparseable URL is the invalid-input outcome',
-    );
-    return null;
-  }
-  if (url.protocol !== 'https:') return null;
-  if (url.username || url.password) return null;
-  if (url.port && url.port !== '443') return null;
-  if (!url.hostname.includes('.') || isPrivateHostname(url.hostname)) return null;
-  const segments = url.pathname.split('/').filter(Boolean);
-  if (segments.length === 0) return null;
-  const last = decodeURIComponent(segments[segments.length - 1] ?? '');
-  const suggestedName = last
-    .replace(/\.git$/i, '')
-    .replace(/[^A-Za-z0-9_.-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 100);
-  if (!suggestedName || suggestedName === '.' || suggestedName === '..') return null;
-  url.search = '';
-  url.hash = '';
-  return { url: url.toString(), hostname: url.hostname, suggestedName };
-}
-
 /** Pinned-item selection rules (max six, public repos/gists). */
 export const MAX_PINNED_ITEMS = 6;
-
-export function validatePinnedSelection(ids: string[]): { ok: boolean; reason: string | null } {
-  const unique = [...new Set(ids)];
-  if (unique.length !== ids.length) return { ok: false, reason: 'Duplicate pinned items.' };
-  if (ids.length > MAX_PINNED_ITEMS)
-    return { ok: false, reason: `At most ${MAX_PINNED_ITEMS} items can be pinned.` };
-  return { ok: true, reason: null };
-}
 
 export interface PinnedItemRef {
   id: string;
@@ -530,74 +255,4 @@ export interface PinnedItemsChangePlan {
   /** Slots left after the change: MAX_PINNED_ITEMS - resultingCount. */
   remainingAfter: number;
   steps: string[];
-}
-
-/** Profile page carrying "Customize your pins" (org: profile settings). */
-export function pinnedItemsProfileUrl(login: string, hostname = 'github.com'): string {
-  return `https://${hostname}/${encodeURIComponent(login)}`;
-}
-
-/**
- * Prepared, fail-closed pin/unpin handoff (PLAN row 89). GitHub
- * GraphQL exposes `pinnedItems`/`pinnableItems`/
- * `viewerCanChangePinnedItems`/`pinnedItemsRemaining` read-only —
- * there is no mutation to change pins, so this validates the desired
- * selection against the live state (viewer may change, at most six,
- * every id currently pinned or pinnable, public items only) and
- * returns the exact pin/unpin diff plus web steps. It never claims
- * a pin changed.
- */
-export function planPinnedItemsChange(input: {
-  login: string;
-  hostname?: string | undefined;
-  viewerCanChange: boolean;
-  pinned: PinnedItemRef[];
-  pinnable: PinnedItemRef[];
-  desiredIds: string[];
-}): PinnedItemsChangePlan {
-  const profileUrl = pinnedItemsProfileUrl(input.login, input.hostname);
-  const errors: string[] = [];
-  if (!input.viewerCanChange)
-    errors.push(`The signed-in viewer cannot change pinned items for ${input.login}.`);
-  const selection = validatePinnedSelection(input.desiredIds);
-  if (!selection.ok && selection.reason) errors.push(selection.reason);
-  const known = new Map([...input.pinned, ...input.pinnable].map((item) => [item.id, item]));
-  for (const id of input.desiredIds) {
-    const item = known.get(id);
-    if (!item) errors.push(`Item ${id} is not pinned or pinnable for ${input.login}.`);
-    else if (item.private) errors.push(`Only public items can be pinned: ${item.label}.`);
-  }
-  const desired = new Set(input.desiredIds);
-  const pinnedIds = new Set(input.pinned.map((item) => item.id));
-  const toPin = input.desiredIds
-    .filter((id) => !pinnedIds.has(id))
-    .map((id) => known.get(id))
-    .filter((item): item is PinnedItemRef => item != null);
-  const toUnpin = input.pinned.filter((item) => !desired.has(item.id));
-  const resulting = input.desiredIds
-    .map((id) => known.get(id))
-    .filter((item): item is PinnedItemRef => item != null);
-  const ok = errors.length === 0;
-  return {
-    changeSupportedViaApi: false,
-    ok,
-    errors,
-    reason:
-      'GitHub GraphQL exposes pinned/pinnable items but no mutation to change pins; pinning is web-only.',
-    profileUrl,
-    toPin: ok ? toPin : [],
-    toUnpin: ok ? toUnpin : [],
-    resulting: ok ? resulting : [],
-    resultingCount: input.desiredIds.length,
-    remainingAfter: Math.max(0, MAX_PINNED_ITEMS - input.desiredIds.length),
-    steps: ok
-      ? [
-          `Open ${profileUrl}`,
-          'Click "Customize your pins".',
-          ...toPin.map((item) => `Select ${item.label} to pin it.`),
-          ...toUnpin.map((item) => `Deselect ${item.label} to unpin it.`),
-          'Save the selection; at most six public repositories/gists stay pinned.',
-        ]
-      : [],
-  };
 }

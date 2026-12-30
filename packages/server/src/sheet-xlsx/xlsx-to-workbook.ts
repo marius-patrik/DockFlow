@@ -9,9 +9,9 @@ import {
   type SheetPageSetup,
   type SheetWorkbook,
   type SheetWorksheet,
-} from '@dockflow/plugin-sheet/functions/sheet-model';
-import { paperSizeFromCode } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
-import { themeFromXml } from '@dockflow/plugin-sheet/functions/sheet-theme-xml';
+} from '@dockflow/client/lib/sheet-model';
+import { paperSizeFromCode } from '@dockflow/client/lib/sheet-page-setup';
+import { themeFromXml } from '@dockflow/client/lib/theme-from-xml';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { readCellStylesFromXlsx } from './cell-styles-xml';

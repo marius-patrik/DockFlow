@@ -15,11 +15,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import type { GitHubRoute } from '@/lib/github-route';
-import {
-  type GitHubTemplate,
-  missingRequiredFields,
-  renderIssueFormBody,
-} from '@/lib/github-thread-discovery';
+import type { GitHubTemplate } from '@/lib/github-thread-discovery';
+import { missingRequiredFields } from '@/lib/missing-required-fields';
+import { renderIssueFormBody } from '@/lib/render-issue-form-body';
 import { useTRPC } from '@/lib/trpc';
 import { useFormRecovery } from '../../use-form-recovery';
 import { selectClassName } from '../shared';

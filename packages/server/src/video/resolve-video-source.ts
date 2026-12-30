@@ -2,9 +2,10 @@ import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { effectiveHost } from '../hosts/effective-host';
 import { fetchRemoteToCache } from '../hosts/fetch-remote-to-cache';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { MAX_REMOTE_VIDEO_BYTES } from './open-session';
 import { CACHE_DIR } from './session-store';
 

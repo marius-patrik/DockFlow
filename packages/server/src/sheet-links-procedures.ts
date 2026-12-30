@@ -1,12 +1,13 @@
+import { insertSymbol } from '@dockflow/client/lib/insert-symbol';
+import { searchSymbols } from '@dockflow/client/lib/search-symbols';
 import {
   detectHyperlinks,
   listHyperlinks,
   removeHyperlinks,
   resolveHyperlink,
   setHyperlink,
-} from '@dockflow/plugin-sheet/functions/sheet-links';
-import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { insertSymbol, searchSymbols } from '@dockflow/plugin-sheet/functions/sheet-symbols';
+} from '@dockflow/client/lib/sheet-links';
+import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

@@ -6,7 +6,7 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { hostProcedure, protectedProcedure } from '../procedure';
-import { resolveWorkspacePath } from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { discNavigationModel } from './disc-navigation-model';
 import { FFPROBE, UPLOAD_CAP_BYTES } from './disc-source-types';
 import { extractDiscTitle } from './extract-disc-title';

@@ -7,7 +7,7 @@ import {
 } from '@dockflow/client/lib/video-disc';
 import { dvdTitlePlan } from '@dockflow/client/lib/video-disc-navigation';
 import { TRPCError } from '@trpc/server';
-import { resolveWorkspacePath } from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { FFMPEG, FFPROBE } from './disc-source-types';
 import { extractDvdTitle } from './extract-dvd-title';
 import { extractPlaylist } from './extract-playlist';

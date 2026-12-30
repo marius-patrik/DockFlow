@@ -25,9 +25,10 @@ import { parseVrmlModel } from '@dockflow/client/lib/kicad/vrml-model';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 const vec3 = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
 const meshInput = z.object({

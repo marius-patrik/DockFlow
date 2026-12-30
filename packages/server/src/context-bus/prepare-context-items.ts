@@ -8,7 +8,8 @@ import {
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { activeRepoRoot } from '../active-repo-root';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { languageForContextFile } from './language-for-context-file';
 
 /** Hydrate empty-body file @mentions from the workspace; enforce rules. */

@@ -8,6 +8,8 @@ import {
 import { useCallback } from 'react';
 import type { WysiwygApi } from '@/components/document/WysiwygEditor';
 import { toast } from '@/components/ui/toast';
+import { base64ToBytes } from '@/lib/base64-to-bytes';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import {
   type DocumentComment,
   type DocumentMode,
@@ -19,6 +21,7 @@ import {
 import { applyPageSetupToTypstSource } from '@/lib/document/apply-page-setup-to-typst-source';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import { type DocumentStyle, normalizeCustomStyles } from '@/lib/document/styles';
+import type { PdfSource } from '@/lib/pdf';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SaveStatus, SourceMode } from './DocumentPanel';
 

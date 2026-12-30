@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { parseImportSource } from '@/lib/github-discovery';
+import { parseImportSource } from '@/lib/parse-import-source';
 import { useTRPC } from '@/lib/trpc';
 import type { Navigate } from './explore';
 

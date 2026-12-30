@@ -4,8 +4,10 @@ import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
-import { highlightColorCss, type PdfAnnotation, type PdfRect, rotateRect } from '@/lib/pdf';
+import { highlightColorCss } from '@/lib/highlight-color-css';
+import type { PdfAnnotation, PdfRect } from '@/lib/pdf';
 import { type PDFDocumentProxy, TextLayer } from '@/lib/pdf-engine';
+import { rotateRect } from '@/lib/rotate-rect';
 
 export interface PageSearchHighlight {
   rect: PdfRect;

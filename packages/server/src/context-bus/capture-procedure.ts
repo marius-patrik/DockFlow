@@ -8,9 +8,10 @@ import {
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo-root';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { filterEnvFileDiffSections, gitForUser, runGit } from '../git';
 import { hostProcedure } from '../procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { languageForContextFile } from './language-for-context-file';
 import { prepareContextItems } from './prepare-context-items';
 

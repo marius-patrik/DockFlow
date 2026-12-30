@@ -1,3 +1,4 @@
+import { checkAccessibility } from '@dockflow/client/lib/check-accessibility';
 import { omitUndefined, type PartialUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   columnIndex,
@@ -5,8 +6,7 @@ import {
   type SheetNote,
   type SheetReviewSettings,
   type SheetWorkbook,
-} from '@dockflow/plugin-sheet/functions/sheet-model';
-import { checkAccessibility } from '@dockflow/plugin-sheet/functions/sheet-workbook-file';
+} from '@dockflow/client/lib/sheet-model';
 
 /**
  * Review > Comments / Notes / Statistics / Accessibility (slice 22,

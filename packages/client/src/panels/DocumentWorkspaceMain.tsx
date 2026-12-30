@@ -13,6 +13,7 @@ import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import type { useSession } from '@/lib/auth-client';
+import { base64ToBytes } from '@/lib/base64-to-bytes';
 import type {
   DocumentComment,
   DocumentMode,
@@ -28,6 +29,8 @@ import {
   stylesInUse,
 } from '@/lib/document/styles';
 import type { outlineFromDoc } from '@/lib/document-outline';
+import type { PdfSource } from '@/lib/pdf';
+import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SourceMode } from './DocumentPanel';
 

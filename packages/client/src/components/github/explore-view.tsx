@@ -13,8 +13,8 @@ import {
   MARKETPLACE_CATEGORIES,
   TRENDING_WINDOWS,
   type TrendingWindow,
-  topicSearchQuery,
 } from '@/lib/github-discovery';
+import { topicSearchQuery } from '@/lib/topic-search-query';
 import { useTRPC } from '@/lib/trpc';
 import type { Navigate } from './explore';
 import { DiscoveryRepoRows } from './explore-discovery-repo-rows';

@@ -1,11 +1,9 @@
 import { DEFAULT_REPO } from '../../packages/server/src/active-repo';
+import { isInternalWorkspacePath } from '../../packages/server/src/is-internal-workspace-path';
 import { isValidOwnerRepo } from '../../packages/server/src/is-valid-owner-repo';
 import { listLocalRepos } from '../../packages/server/src/list-local-repos';
 import { resolveRepoRoot } from '../../packages/server/src/resolve-repo-root';
-import {
-  isInternalWorkspacePath,
-  resolveWorkspacePath,
-} from '../../packages/server/src/workspace-path';
+import { resolveWorkspacePath } from '../../packages/server/src/resolve-workspace-path';
 
 let passed = 0;
 let failed = 0;

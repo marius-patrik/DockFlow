@@ -1,6 +1,7 @@
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { parseSavedSearches, type SavedGitHubSearch } from '@/lib/github-search';
+import type { SavedGitHubSearch } from '@/lib/github-search';
+import { parseSavedSearches } from '@/lib/parse-saved-searches';
 import { SAVED_SEARCHES_KEY } from './search-notifications-types';
 
 export function loadSavedSearches(): SavedGitHubSearch[] {

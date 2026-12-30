@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  changeCase,
-  characterCss,
-  clearFormatting,
-  deckFonts,
-  missingFonts,
-  pushRecent,
-  stepFontSize,
-  substituteFont,
-} from '../../../packages/client/src/lib/slide-font';
+import { changeCase } from '../../../packages/client/src/lib/change-case';
+import { characterCss } from '../../../packages/client/src/lib/character-css';
+import { clearFormatting } from '../../../packages/client/src/lib/clear-formatting';
+import { deckFonts } from '../../../packages/client/src/lib/deck-fonts';
+import { missingFonts } from '../../../packages/client/src/lib/missing-fonts';
+import { pushRecent } from '../../../packages/client/src/lib/push-recent';
 import { blankDeck, makeSlideShape } from '../../../packages/client/src/lib/slide-model';
+import { stepFontSize } from '../../../packages/client/src/lib/step-font-size';
+import { substituteFont } from '../../../packages/client/src/lib/substitute-font';
 
 describe('slide font', () => {
   test('size ladder steps like PowerPoint', () => {

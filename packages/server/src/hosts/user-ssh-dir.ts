@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { userWorkspaceRoot } from '../user-workspace-data';
+import { userWorkspaceRoot } from '../user-workspace-root';
 
 export interface UserSshDir {
   /** Account home; ssh spawns run with HOME set here. */

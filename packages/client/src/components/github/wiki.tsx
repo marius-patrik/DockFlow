@@ -20,7 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { rewriteWikiLinks } from '@/lib/github-wiki';
+import { rewriteWikiLinks } from '@/lib/rewrite-wiki-links';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from './github-error-toast';
 import { MarkdownBody } from './markdown-body';

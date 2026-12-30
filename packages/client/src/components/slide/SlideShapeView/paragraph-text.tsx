@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
+import { characterCss } from '@/lib/character-css';
 import { highlightSegments } from '@/lib/slide-editing';
-import { characterCss } from '@/lib/slide-font';
 import type { SlideShape } from '@/lib/slide-model';
 import {
   autoFitScale,

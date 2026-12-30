@@ -37,8 +37,9 @@ import { resolveFolderIconMapping } from '@/lib/icon-pack/resolve-folder-icon-ma
 import { setiColor } from '@/lib/icon-pack/seti-color';
 import { setiSvg } from '@/lib/icon-pack/seti-svg';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
-import { sanitizeSvg, useIconTheme } from '@/lib/icon-theme';
+import { sanitizeSvg } from '@/lib/icon-theme';
 import { monacoLanguageForPath } from '@/lib/monaco-language-for-path';
+import { useIconTheme } from '@/lib/use-icon-theme';
 
 const byExtension: Record<string, SimpleIcon> = {
   ts: siTypescript,

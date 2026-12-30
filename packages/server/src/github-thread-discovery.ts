@@ -1,11 +1,8 @@
-import {
-  buildThreadSearchQuery,
-  type GitHubTemplate,
-  parseIssueForm,
-  parseMarkdownTemplate,
-  parseTemplateConfig,
-  type TemplateConfig,
-} from '@dockflow/client/lib/github-thread-discovery';
+import { buildThreadSearchQuery } from '@dockflow/client/lib/build-thread-search-query';
+import type { GitHubTemplate, TemplateConfig } from '@dockflow/client/lib/github-thread-discovery';
+import { parseIssueForm } from '@dockflow/client/lib/parse-issue-form';
+import { parseMarkdownTemplate } from '@dockflow/client/lib/parse-markdown-template';
+import { parseTemplateConfig } from '@dockflow/client/lib/parse-template-config';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';

@@ -6,6 +6,8 @@
 import { base64ToBytes, bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
 import { useCallback } from 'react';
 import { toast } from '@/components/ui/toast';
+import { base64ToBytes } from '@/lib/base64-to-bytes';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import {
   type DocumentComment,

@@ -14,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   applyMarginPreset,
@@ -40,6 +41,7 @@ import type { DocumentStyle } from '@/lib/document/styles';
 import type { tiptapStatistics } from '@/lib/document/tiptap-statistics';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SourceMode } from './DocumentPanel';
 

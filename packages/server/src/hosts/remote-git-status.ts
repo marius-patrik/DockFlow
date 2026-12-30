@@ -1,5 +1,5 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { isEnvFile } from '../workspace-path';
+import { isEnvFile } from '../is-env-file';
 import { NO_REPO, remoteGit } from './remote-git';
 
 export async function remoteGitStatus(host: HostInfo) {

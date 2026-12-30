@@ -5,7 +5,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
-import { monaco, registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { monaco } from '@/lib/monaco';
+import { registerMonacoClipboard } from '@/lib/register-monaco-clipboard';
+import { useMonacoOptions } from '@/lib/use-monaco-options';
+import { useMonacoTheme } from '@/lib/use-monaco-theme';
 
 /**
  * Monaco source editor for Typst / LaTeX / Markdown modes. Typst gets a

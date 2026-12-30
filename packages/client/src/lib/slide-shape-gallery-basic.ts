@@ -1,8 +1,19 @@
-import { omitUndefined } from './omit-undefined';
+import { g } from './g';
+import { polygon } from './polygon';
 import type { SlideShape } from './slide-model';
+import { star } from './star';
 
-/** Shape gallery, part 1: lines, rectangles, basic shapes and
- * block arrows (see slide-drawing.ts for the combined gallery). */
+function regularPolygon(sides: number, rotate = -90): string {
+  const points: Array<[number, number]> = [];
+  for (let i = 0; i < sides; i++) {
+    const angle = ((rotate + (360 / sides) * i) * Math.PI) / 180;
+    points.push([
+      Math.round((50 + 50 * Math.cos(angle)) * 10) / 10,
+      Math.round((50 + 50 * Math.sin(angle)) * 10) / 10,
+    ]);
+  }
+  return polygon(points);
+}
 
 export type ShapeCategory =
   | 'lines'
@@ -35,35 +46,6 @@ export interface GalleryShape {
   clip?: string;
 }
 
-export function polygon(points: Array<[number, number]>): string {
-  return `polygon(${points.map(([x, y]) => `${x}% ${y}%`).join(', ')})`;
-}
-
-function regularPolygon(sides: number, rotate = -90): string {
-  const points: Array<[number, number]> = [];
-  for (let i = 0; i < sides; i++) {
-    const angle = ((rotate + (360 / sides) * i) * Math.PI) / 180;
-    points.push([
-      Math.round((50 + 50 * Math.cos(angle)) * 10) / 10,
-      Math.round((50 + 50 * Math.sin(angle)) * 10) / 10,
-    ]);
-  }
-  return polygon(points);
-}
-
-export function star(points: number, inner = 0.45): string {
-  const pts: Array<[number, number]> = [];
-  for (let i = 0; i < points * 2; i++) {
-    const radius = i % 2 === 0 ? 50 : 50 * inner;
-    const angle = ((-90 + (180 / points) * i) * Math.PI) / 180;
-    pts.push([
-      Math.round((50 + radius * Math.cos(angle)) * 10) / 10,
-      Math.round((50 + radius * Math.sin(angle)) * 10) / 10,
-    ]);
-  }
-  return polygon(pts);
-}
-
 const ARROW_RIGHT = polygon([
   [0, 25],
   [62, 25],
@@ -73,6 +55,7 @@ const ARROW_RIGHT = polygon([
   [62, 75],
   [0, 75],
 ]);
+
 const ARROW_LEFT = polygon([
   [100, 25],
   [38, 25],
@@ -82,6 +65,7 @@ const ARROW_LEFT = polygon([
   [38, 75],
   [100, 75],
 ]);
+
 const ARROW_UP = polygon([
   [25, 100],
   [25, 38],
@@ -91,6 +75,7 @@ const ARROW_UP = polygon([
   [75, 38],
   [75, 100],
 ]);
+
 const ARROW_DOWN = polygon([
   [25, 0],
   [25, 62],
@@ -100,16 +85,6 @@ const ARROW_DOWN = polygon([
   [75, 62],
   [75, 0],
 ]);
-
-export function g(
-  preset: string,
-  label: string,
-  category: ShapeCategory,
-  clip?: string,
-  kind: SlideShape['kind'] = 'rect',
-): GalleryShape {
-  return omitUndefined({ preset, label, category, kind, clip });
-}
 
 export const SHAPE_GALLERY_BASIC: GalleryShape[] = [
   // Lines

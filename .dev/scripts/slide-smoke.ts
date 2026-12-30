@@ -1,4 +1,21 @@
 import JSZip from 'jszip';
+import { alignShapeToSlide } from '../../packages/client/src/lib/align-shape-to-slide';
+import { applyLayoutToSlide } from '../../packages/client/src/lib/apply-layout-to-slide';
+import { applyThemeToDeck } from '../../packages/client/src/lib/apply-theme-to-deck';
+import { arrangeShape } from '../../packages/client/src/lib/arrange-shape';
+import { changeCase } from '../../packages/client/src/lib/change-case';
+import { clearFormatting } from '../../packages/client/src/lib/clear-formatting';
+import { countSlideTextMatches } from '../../packages/client/src/lib/count-slide-text-matches';
+import { createDeckFromTemplate } from '../../packages/client/src/lib/create-deck-from-template';
+import { createSlideFromLayout } from '../../packages/client/src/lib/create-slide-from-layout';
+import { deleteSlides } from '../../packages/client/src/lib/delete-slides';
+import { inspectSlideDeck } from '../../packages/client/src/lib/inspect-slide-deck';
+import { makeChartShape } from '../../packages/client/src/lib/make-chart-shape';
+import { makeTableShape } from '../../packages/client/src/lib/make-table-shape';
+import { missingFonts } from '../../packages/client/src/lib/missing-fonts';
+import { replaceSlideText } from '../../packages/client/src/lib/replace-slide-text';
+import { resetSlideToLayout } from '../../packages/client/src/lib/reset-slide-to-layout';
+import { searchSlideTemplates } from '../../packages/client/src/lib/search-slide-templates';
 import {
   addAnimation,
   animationPane,
@@ -28,6 +45,7 @@ import {
   resolveHeaderFooter,
   setCommentResolved,
 } from '../../packages/client/src/lib/slide-comments-text';
+import { slideDeckInfo } from '../../packages/client/src/lib/slide-deck-info';
 import {
   applyDesignIdea,
   backgroundCss,
@@ -53,13 +71,6 @@ import {
   findSlideText,
   replaceSlideMatches,
 } from '../../packages/client/src/lib/slide-editing';
-import { inspectSlideDeck, slideDeckInfo } from '../../packages/client/src/lib/slide-file';
-import {
-  changeCase,
-  clearFormatting,
-  missingFonts,
-  stepFontSize,
-} from '../../packages/client/src/lib/slide-font';
 import {
   chartToGrid,
   gridToChart,
@@ -93,13 +104,7 @@ import {
   replacePicture,
   searchStockImages,
 } from '../../packages/client/src/lib/slide-insert';
-import {
-  applyLayoutToSlide,
-  applyThemeToDeck,
-  createSlideFromLayout,
-  resetSlideToLayout,
-  SLIDE_THEMES,
-} from '../../packages/client/src/lib/slide-layouts';
+import { SLIDE_THEMES } from '../../packages/client/src/lib/slide-layouts';
 import {
   applyMaster,
   createSlideFromLayoutDef,
@@ -119,17 +124,6 @@ import {
   makeSlideTransition,
   slideDeckSchema,
 } from '../../packages/client/src/lib/slide-model';
-import {
-  alignShapeToSlide,
-  arrangeShape,
-  countSlideTextMatches,
-  deleteSlides,
-  makeChartShape,
-  makeTableShape,
-  replaceSlideText,
-  slideStatistics,
-  visibleSlideIndexes,
-} from '../../packages/client/src/lib/slide-operations';
 import { formatListNumber, paragraphLines } from '../../packages/client/src/lib/slide-paragraph';
 import {
   captionsFromTranscript,
@@ -148,10 +142,7 @@ import {
   showKeyAction,
   showSequence,
 } from '../../packages/client/src/lib/slide-show';
-import {
-  createDeckFromTemplate,
-  searchSlideTemplates,
-} from '../../packages/client/src/lib/slide-templates';
+import { slideStatistics } from '../../packages/client/src/lib/slide-statistics';
 import {
   applyTransition,
   blankTransition,
@@ -160,6 +151,8 @@ import {
   transitionPlan,
   transitionsCatalogue,
 } from '../../packages/client/src/lib/slide-transitions';
+import { stepFontSize } from '../../packages/client/src/lib/step-font-size';
+import { visibleSlideIndexes } from '../../packages/client/src/lib/visible-slide-indexes';
 import { exportDeckToPdf } from '../../packages/server/src/slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../../packages/server/src/slide-pptx';
 

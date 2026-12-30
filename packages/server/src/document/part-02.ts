@@ -122,9 +122,10 @@ import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { preparePicture } from '../document-picture';
 import { hostProcedure, protectedProcedure, t } from '../procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 
 export const documentProceduresPart02 = {
   /** Content controls (.agents/notes/requirements/document-content-controls.md); pure. */

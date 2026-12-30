@@ -30,9 +30,11 @@ import { siGithub } from '@/lib/brand-icons';
 import { codiconName } from '@/lib/icon-pack/codicon-name';
 import { loadCodiconsCss } from '@/lib/icon-pack/load-codicons-css';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
-import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
+import type { IconTheme } from '@/lib/icon-theme';
 import type { PanelId } from '@/lib/layout';
 import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';
+import { uiIconColorStyle } from '@/lib/ui-icon-color-style';
+import { useIconTheme } from '@/lib/use-icon-theme';
 
 /**
  * Panel icons honour the icon theme (ui-icons.json layer): pack

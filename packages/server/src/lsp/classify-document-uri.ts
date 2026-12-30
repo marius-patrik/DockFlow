@@ -1,4 +1,4 @@
-import { isEnvFile } from '../workspace-path';
+import { isEnvFile } from '../is-env-file';
 import { documentKey } from './document-key';
 import { fileUriToPath } from './file-uri-to-path';
 import { languageIdForPath } from './language-id-for-path';

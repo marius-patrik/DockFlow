@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { isOwnReviewComment } from '@/lib/github-review-threads';
+import { isOwnReviewComment } from '@/lib/is-own-review-comment';
 import { useTRPC } from '@/lib/trpc';
 import { CommentCard } from '../comment-card';
 import { CommentComposer } from '../comment-composer';

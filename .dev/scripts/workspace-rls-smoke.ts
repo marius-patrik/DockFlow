@@ -25,9 +25,10 @@ import { runBlobGc } from '../../packages/server/src/blob-upload';
 import { configuredRoleNames } from '../../packages/server/src/database/configured-role-names';
 import { rlsEnforcementSql } from '../../packages/server/src/db/rls-enforcement-sql';
 import { eraseAccountData } from '../../packages/server/src/erase-account-data';
+import { eraseWorkspaceData } from '../../packages/server/src/erase-workspace-data';
+import { exportWorkspaceData } from '../../packages/server/src/export-workspace-data';
 import { planAccountErasure } from '../../packages/server/src/plan-account-erasure';
 import { resolveNodeAccess } from '../../packages/server/src/resolve-node-access';
-import { eraseWorkspaceData, exportWorkspaceData } from '../../packages/server/src/workspace-data';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

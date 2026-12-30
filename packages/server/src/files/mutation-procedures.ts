@@ -5,6 +5,7 @@ import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-erro
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo-root';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { encodeFileContent } from '../encode-file-content';
 import { FILE_ENCODINGS } from '../file-encoding';
@@ -19,13 +20,10 @@ import { remoteDelete } from '../hosts/remote-delete';
 import { remoteRename } from '../hosts/remote-rename';
 import { remoteUpload } from '../hosts/remote-upload';
 import { remoteWrite } from '../hosts/remote-write';
+import { isEnvFile } from '../is-env-file';
+import { isInternalWorkspacePath } from '../is-internal-workspace-path';
 import { hostProcedure } from '../procedure';
-import {
-  assertWorkspacePathAllowed,
-  isEnvFile,
-  isInternalWorkspacePath,
-  resolveWorkspacePath,
-} from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { assertMutablePath } from './assert-mutable-path';
 import { pathInput } from './files-inputs';
 import { fsError } from './fs-error';

@@ -1,5 +1,5 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { isEnvFile } from '../workspace-path';
+import { isEnvFile } from '../is-env-file';
 import { remoteExec } from './remote-exec';
 import { IGNORED } from './remote-files';
 import { remoteGuard } from './remote-guard';

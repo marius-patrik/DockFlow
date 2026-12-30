@@ -30,13 +30,13 @@ import {
   toggleSecondarySidebar,
 } from '@/lib/layout';
 import { a11yAudit } from '@/lib/measurement/a11y-audit';
-import { requestLineReveal } from '@/lib/outline';
 import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { navigateShellPanelHistory } from '@/lib/panel-history';
 import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
+import { requestLineReveal } from '@/lib/request-line-reveal';
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
 import {

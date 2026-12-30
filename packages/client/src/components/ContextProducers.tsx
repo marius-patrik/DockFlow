@@ -1,5 +1,6 @@
 import { makeContextItem } from '@/lib/context-bus';
-import { renderGitHubRepoContext, renderGitHubThreadContext } from '@/lib/github-shell';
+import { renderGitHubRepoContext } from '@/lib/render-git-hub-repo-context';
+import { renderGitHubThreadContext } from '@/lib/render-git-hub-thread-context';
 import { useTRPCClient } from '@/lib/trpc';
 import { useContextProducer } from '@/lib/use-context-producer';
 

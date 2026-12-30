@@ -1,7 +1,15 @@
 /** presentations router procedures, part 1 of 4 — merged by ../presentations.ts. */
 
 import { presentations } from '@dockflow/client/db/schema';
+import { changeCase } from '@dockflow/client/lib/change-case';
+import { cleanSlideDeck } from '@dockflow/client/lib/clean-slide-deck';
+import { clearFormatting } from '@dockflow/client/lib/clear-formatting';
+import { createDeckFromTemplate } from '@dockflow/client/lib/create-deck-from-template';
+import { deckFonts } from '@dockflow/client/lib/deck-fonts';
+import { inspectSlideDeck } from '@dockflow/client/lib/inspect-slide-deck';
+import { missingFonts } from '@dockflow/client/lib/missing-fonts';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { searchSlideTemplates } from '@dockflow/client/lib/search-slide-templates';
 import {
   clipboardPreview,
   PASTE_MODES,
@@ -9,26 +17,13 @@ import {
   pastePayload,
   slideClipboardPayloadSchema,
 } from '@dockflow/client/lib/slide-clipboard';
-import {
-  cleanSlideDeck,
-  inspectSlideDeck,
-  slideDeckInfo,
-  sortRecentPresentations,
-} from '@dockflow/client/lib/slide-file';
-import {
-  changeCase,
-  clearFormatting,
-  deckFonts,
-  FONT_CATALOGUE,
-  FONT_SIZES,
-  missingFonts,
-} from '@dockflow/client/lib/slide-font';
+import { slideDeckInfo } from '@dockflow/client/lib/slide-deck-info';
+import { FONT_CATALOGUE, FONT_SIZES } from '@dockflow/client/lib/slide-font';
 import {
   type SlideDeck,
   slideDeckSchema,
   slideShapeSchema,
 } from '@dockflow/client/lib/slide-model';
-import { slideStatistics } from '@dockflow/client/lib/slide-operations';
 import {
   BULLET_GALLERY,
   convertParagraphsToSmartArt,
@@ -38,7 +33,8 @@ import {
   shiftListLevels,
   smartArtConversionPreview,
 } from '@dockflow/client/lib/slide-paragraph';
-import { createDeckFromTemplate, searchSlideTemplates } from '@dockflow/client/lib/slide-templates';
+import { slideStatistics } from '@dockflow/client/lib/slide-statistics';
+import { sortRecentPresentations } from '@dockflow/client/lib/sort-recent-presentations';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';

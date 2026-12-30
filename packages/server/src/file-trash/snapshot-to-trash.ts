@@ -1,7 +1,7 @@
 import { cp, lstat, readlink, rm, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { isEnvFile } from '../workspace-path';
+import { isEnvFile } from '../is-env-file';
 import { createTrashEntry } from './create-trash-entry';
 import { trashPayloadPath } from './trash-payload-path';
 import { trashRootForUser } from './trash-root-for-user';

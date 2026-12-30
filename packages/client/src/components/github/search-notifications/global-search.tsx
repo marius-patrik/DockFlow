@@ -15,11 +15,11 @@ import type { GitHubRoute } from '@/lib/github-route';
 import {
   GITHUB_SEARCH_TYPES,
   type GitHubSearchType,
-  qualifiersForType,
   type SavedGitHubSearch,
-  upsertSavedSearch,
 } from '@/lib/github-search';
+import { qualifiersForType } from '@/lib/qualifiers-for-type';
 import { useTRPC } from '@/lib/trpc';
+import { upsertSavedSearch } from '@/lib/upsert-saved-search';
 import { selectClassName } from '../shared';
 import { ToggleChips } from '../toggle-chips';
 import { loadSavedSearches } from './load-saved-searches';

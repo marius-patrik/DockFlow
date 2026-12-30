@@ -1,7 +1,4 @@
-import { createSlideFromLayout, SLIDE_THEMES } from './slide-layouts';
-import { type SlideDeck, type SlideLayout, slideDeckSchema } from './slide-model';
-
-/** Built-in presentation templates (PowerPoint template gallery). */
+import type { SlideLayout } from './slide-model';
 
 export interface SlideTemplate {
   id: string;
@@ -105,34 +102,3 @@ export const SLIDE_TEMPLATES: SlideTemplate[] = [
     ],
   },
 ];
-
-export function searchSlideTemplates(query = ''): SlideTemplate[] {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return SLIDE_TEMPLATES;
-  return SLIDE_TEMPLATES.filter((t) =>
-    `${t.label} ${t.category} ${t.description}`.toLowerCase().includes(needle),
-  );
-}
-
-export function createDeckFromTemplate(templateId: string): SlideDeck {
-  const template = SLIDE_TEMPLATES.find((t) => t.id === templateId);
-  if (!template) throw new Error(`Unknown slide template: ${templateId}`);
-  const theme = SLIDE_THEMES.find((t) => t.name === template.themeName) ?? SLIDE_THEMES[0]!;
-  const base = { widthIn: 13.333, heightIn: 7.5, theme };
-  const slides = template.slides.map((spec) => {
-    const slide = createSlideFromLayout(spec.layout, base);
-    let bodyUsed = false;
-    return {
-      ...slide,
-      shapes: slide.shapes.map((shape) => {
-        if (shape.role === 'title') return { ...shape, text: spec.title };
-        if (shape.role === 'body' && spec.body && !bodyUsed) {
-          bodyUsed = true;
-          return { ...shape, text: spec.body };
-        }
-        return shape;
-      }),
-    };
-  });
-  return slideDeckSchema.parse({ title: template.label, theme, slides });
-}

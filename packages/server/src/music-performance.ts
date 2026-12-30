@@ -20,14 +20,14 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, count, desc, eq, gt, ilike, lt, or } from 'drizzle-orm';
 import sharp from 'sharp';
 import { z } from 'zod';
-import { decodeMusicLibraryCursor } from './decode-music-library-cursor';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { fetchUpstream } from './fetch-upstream';
 import { findAudioFiles } from './music/find-audio-files';
 import { importAudioFile } from './music/import-audio-file';
 import { STAGING_DIR } from './music/music-store-constants';
 import { musicLibraryKeysetPage } from './music-library-keyset-page';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 const ARTWORK_CACHE_DIR = path.join(process.cwd(), 'data', 'music', 'artwork-cache');
 

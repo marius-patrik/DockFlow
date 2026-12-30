@@ -2,7 +2,7 @@ import { getDb } from '@dockflow/client/db/index';
 import { hostCapabilityGrants } from '@dockflow/client/db/tables/host-capability-grants';
 import { and, eq } from 'drizzle-orm';
 import { writeAuditAndOutbox } from './audit-outbox';
-import { validateCapabilityGrant } from './user-workspace-data';
+import { validateCapabilityGrant } from './validate-capability-grant';
 
 export async function revokeHostCapability(input: {
   userId: string;

@@ -1,7 +1,8 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { gitHubRouteUrl, parseGitHubUrl } from '../../packages/client/src/lib/github-route';
+import { gitHubRouteUrl } from '../../packages/client/src/lib/git-hub-route-url';
+import { parseGitHubUrl } from '../../packages/client/src/lib/parse-git-hub-url';
 import { openSealedGitHubSecret } from '../../packages/server/src/open-sealed-git-hub-secret';
 import { sealGitHubSecret } from '../../packages/server/src/seal-git-hub-secret';
 

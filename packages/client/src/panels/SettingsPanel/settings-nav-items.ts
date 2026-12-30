@@ -1,13 +1,11 @@
 import type { SettingsNavItem } from '@/components/settings/SettingsNav';
+import { sectionBelongsToSurface } from '@/lib/section-belongs-to-surface';
 import { type SettingsNavGrouping, settingsIntentGroup } from '@/lib/settings-intent-group';
 import { settingsIntentRank } from '@/lib/settings-intent-rank';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
-import {
-  type SettingsSurface,
-  sectionBelongsToSurface,
-  surfaceTitle,
-  viewBelongsToSurface,
-} from '@/lib/settings-surface';
+import type { SettingsSurface } from '@/lib/settings-surface';
+import { surfaceTitle } from '@/lib/surface-title';
+import { viewBelongsToSurface } from '@/lib/view-belongs-to-surface';
 import { useAppStore } from '@/store/app-store';
 import {
   prefetchContextMenuEditor,

@@ -5,7 +5,8 @@ import {
 } from '@dockflow/client/db/tables/host-capability-grants';
 import { TRPCError } from '@trpc/server';
 import { writeAuditAndOutbox } from './audit-outbox';
-import { type CapabilityGrant, validateCapabilityGrant } from './user-workspace-data';
+import type { CapabilityGrant } from './user-workspace-data';
+import { validateCapabilityGrant } from './validate-capability-grant';
 
 export async function grantHostCapability(input: {
   userId: string;

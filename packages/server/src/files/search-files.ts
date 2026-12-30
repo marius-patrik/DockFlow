@@ -4,7 +4,8 @@ import type {
   SearchMatchResult,
   WorkspaceSearchOptions,
 } from '@dockflow/client/lib/workspace-search/search-options';
-import { isEnvFile, isInternalWorkspacePath } from '../workspace-path';
+import { isEnvFile } from '../is-env-file';
+import { isInternalWorkspacePath } from '../is-internal-workspace-path';
 import { FILENAME_CAP, SEARCH_CAP } from './files-constants';
 import { ripgrepExclusions } from './ripgrep-exclusions';
 import { ripgrepOptionArgs } from './ripgrep-option-args';

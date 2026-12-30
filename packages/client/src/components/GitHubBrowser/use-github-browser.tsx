@@ -35,31 +35,25 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
+import { canMoveRouteHistory } from '@/lib/can-move-route-history';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
-import {
-  type GitHubRepoTab,
-  type GitHubRoute,
-  gitHubRouteUrl,
-  parseGitHubUrl,
-} from '@/lib/github-route';
-import {
-  canMoveRouteHistory,
-  extractGitHubRouteFromText,
-  type GitHubRouteHistory,
-  initialRouteHistory,
-  moveRouteHistory,
-  PERSISTED_ROUTE_STORAGE_KEY,
-  parsePersistedRoute,
-  pushRouteHistory,
-  routeLabel,
-  routeRepo,
-} from '@/lib/github-shell';
+import { extractGitHubRouteFromText } from '@/lib/extract-git-hub-route-from-text';
+import { gitHubRouteUrl } from '@/lib/git-hub-route-url';
+import type { GitHubRepoTab, GitHubRoute } from '@/lib/github-route';
+import { type GitHubRouteHistory, PERSISTED_ROUTE_STORAGE_KEY } from '@/lib/github-shell';
+import { initialRouteHistory } from '@/lib/initial-route-history';
 import { useKeyCommand } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
+import { moveRouteHistory } from '@/lib/move-route-history';
 import { classifyGitHubState } from '@/lib/panel-ux/classify-github-state';
 import { githubQuotaNotice } from '@/lib/panel-ux/github-quota-notice';
+import { parseGitHubUrl } from '@/lib/parse-git-hub-url';
+import { parsePersistedRoute } from '@/lib/parse-persisted-route';
+import { pushRouteHistory } from '@/lib/push-route-history';
+import { routeLabel } from '@/lib/route-label';
+import { routeRepo } from '@/lib/route-repo';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';

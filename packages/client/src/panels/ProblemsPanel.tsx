@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { openFileInEditor } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
-import { requestLineReveal } from '@/lib/outline';
+import { requestLineReveal } from '@/lib/request-line-reveal';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';

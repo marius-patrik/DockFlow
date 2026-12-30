@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { resolveWorkspacePath } from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { CAPTURE_DIR, FFMPEG } from './disc-source-types';
 import { run } from './run';
 import { captures } from './video-disc-procedures';

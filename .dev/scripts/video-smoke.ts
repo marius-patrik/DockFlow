@@ -161,6 +161,13 @@ import {
   rankAutoLoadCandidates,
   resolveProviderCredentials,
 } from '../../packages/client/src/lib/video-subtitles';
+import { buildRelayArgs } from '../../packages/server/src/build-relay-args';
+import { sha256File } from '../../packages/server/src/sha256-file';
+import { signStreamToken } from '../../packages/server/src/sign-stream-token';
+import { startRelay } from '../../packages/server/src/start-relay';
+import { stopRelay } from '../../packages/server/src/stop-relay';
+import { thumbnailFor } from '../../packages/server/src/thumbnail-for';
+import { verifyStreamToken } from '../../packages/server/src/verify-stream-token';
 import {
   audioDelayFilter,
   DEFAULT_VIDEO_OPTIONS,
@@ -185,10 +192,7 @@ import {
   startCapture,
 } from '../../packages/server/src/video-disc';
 import { handleRemoteRequest } from '../../packages/server/src/video-extensions';
-import { sha256File, thumbnailFor } from '../../packages/server/src/video-metadata';
-import { buildRelayArgs, startRelay, stopRelay } from '../../packages/server/src/video-network';
 import { resolveOpenTarget } from '../../packages/server/src/video-open';
-import { signStreamToken, verifyStreamToken } from '../../packages/server/src/video-pipeline';
 import { digestProbeUrl } from '../../packages/server/src/video-streaming';
 
 let failures = 0;

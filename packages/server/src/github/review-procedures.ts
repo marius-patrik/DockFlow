@@ -1,10 +1,8 @@
+import { fetchReviewThreadState } from '@dockflow/client/lib/fetch-review-thread-state';
 import { NOT_MINIMIZED } from '@dockflow/client/lib/github-comment-minimize';
-import {
-  fetchReviewThreadState,
-  normalizeReviewCommentReactions,
-  parseSuggestion,
-} from '@dockflow/client/lib/github-review-threads';
+import { normalizeReviewCommentReactions } from '@dockflow/client/lib/normalize-review-comment-reactions';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { parseSuggestion } from '@dockflow/client/lib/parse-suggestion';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { fetchCommentMinimizedStates } from '../github-minimized-states';

@@ -7,18 +7,20 @@ import { useSlideContributions } from '@/components/slide/use-slide-contribution
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { createDeckFromTemplate } from '@/lib/create-deck-from-template';
+import { duplicateShape } from '@/lib/duplicate-shape';
+import { duplicateSlide } from '@/lib/duplicate-slide';
 import { paragraphAlignForKeyEvent } from '@/lib/paragraph-align-for-key-event';
+import { shouldOfferRecovery } from '@/lib/should-offer-recovery';
 import { applyFormat } from '@/lib/slide-clipboard';
 import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
 import { selectAllShapeIds } from '@/lib/slide-editing';
-import { shouldOfferRecovery } from '@/lib/slide-file';
-import { SLIDE_FONT_SIZE, stepFontSize } from '@/lib/slide-font';
+import { SLIDE_FONT_SIZE } from '@/lib/slide-font';
 import { isInk, moveInk, resizeInk } from '@/lib/slide-ink';
 import { blankDeck, makeSlideShape, type SlideShape, slideDeckSchema } from '@/lib/slide-model';
-import { duplicateShape, duplicateSlide } from '@/lib/slide-operations';
 import { shiftListLevels } from '@/lib/slide-paragraph';
 import { jumpToSlideNumber, showKeyAction } from '@/lib/slide-show';
-import { createDeckFromTemplate } from '@/lib/slide-templates';
+import { stepFontSize } from '@/lib/step-font-size';
 import type { useSlidePanelCore } from './use-slide-panel-core';
 import { RECOVERY_KEY } from './use-slide-panel-core';
 

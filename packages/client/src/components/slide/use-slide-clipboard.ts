@@ -3,6 +3,7 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { deleteSlides } from '@/lib/delete-slides';
 import {
   PASTE_MODES,
   type PasteMode,
@@ -17,7 +18,6 @@ import {
 } from '@/lib/slide-clipboard';
 import { smartPasteSpacing } from '@/lib/slide-editing';
 import { makeSlideShape, type SlideDeck, type SlideShape } from '@/lib/slide-model';
-import { deleteSlides } from '@/lib/slide-operations';
 
 export const SLIDE_PASTE_MODE_KEY = 'dockflow-slide-default-paste-mode';
 

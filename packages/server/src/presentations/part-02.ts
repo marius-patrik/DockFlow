@@ -40,7 +40,6 @@ import {
   findSlideText,
   replaceSlideMatches,
 } from '@dockflow/client/lib/slide-editing';
-import { stepFontSize } from '@dockflow/client/lib/slide-font';
 import {
   actionVerdict,
   chartToGrid,
@@ -80,6 +79,7 @@ import {
 } from '@dockflow/client/lib/slide-media';
 import { slideDeckSchema, slideSchema, slideShapeSchema } from '@dockflow/client/lib/slide-model';
 import { convertSmartArtToParagraphs } from '@dockflow/client/lib/slide-paragraph';
+import { stepFontSize } from '@dockflow/client/lib/step-font-size';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

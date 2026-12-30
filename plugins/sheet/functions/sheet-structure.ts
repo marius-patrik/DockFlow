@@ -1,4 +1,8 @@
+import { adjustSpan } from './adjust-span';
 import { parseA1Range } from './parse-a1-range';
+import { renameSheetReferences } from './rename-sheet-references';
+import { rewriteFormulaForEdit } from './rewrite-formula-for-edit';
+import { rewriteWorkbookReferences } from './rewrite-workbook-references';
 import type { SheetRange } from './sheet-a1-range';
 import {
   blankOutline,
@@ -7,13 +11,7 @@ import {
   type SheetWorkbook,
   type SheetWorksheet,
 } from './sheet-model';
-import {
-  type AxisEdit,
-  adjustSpan,
-  renameSheetReferences,
-  rewriteFormulaForEdit,
-  rewriteWorkbookReferences,
-} from './sheet-reference-rewrite';
+import type { AxisEdit } from './sheet-reference-rewrite';
 
 /**
  * Home Cells structural operations engine (.agents/notes/requirements/sheet-structure.md).

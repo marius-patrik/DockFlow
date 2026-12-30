@@ -17,11 +17,10 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertUpstreamUrlAllowed } from './assert-upstream-url-allowed';
 import { fetchUpstream } from './fetch-upstream';
 import { getAuth } from './get-auth';
 import { protectedProcedure, requireDb } from './procedure';
-import { requireTupleCursor } from './require-keyset-cursor';
-import { sortedKeysetPage } from './sorted-keyset-page';
 
 /**
  * Music slice 9: podcasts (.agents/notes/plans/music-app.md). Subscribe by RSS/Atom

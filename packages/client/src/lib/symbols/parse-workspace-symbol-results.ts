@@ -1,4 +1,4 @@
-import { scanSymbols } from '@/lib/outline';
+import { scanSymbols } from '@/lib/scan-symbols';
 
 /**
  * Workspace symbols (VS Code `workbench.action.showAllSymbols`):

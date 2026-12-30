@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { createSlideFromLayout } from '../../../packages/client/src/lib/create-slide-from-layout';
 import { parseThemeXml, themeToXml } from '../../../packages/client/src/lib/slide-design';
-import {
-  createSlideFromLayout,
-  SLIDE_LAYOUTS,
-} from '../../../packages/client/src/lib/slide-layouts';
+import { SLIDE_LAYOUTS } from '../../../packages/client/src/lib/slide-layouts';
 import {
   applyLayoutDefToSlide,
   applyMaster,

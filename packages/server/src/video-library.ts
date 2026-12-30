@@ -18,11 +18,10 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
-import { requireTupleCursor } from './require-keyset-cursor';
-import { sortedKeysetPage } from './sorted-keyset-page';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 import { syncVideoPlaylistItems } from './video/sync-video-playlist-items';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /** Video slice 3: library scan, playlists (manual + smart + M3U),
  * watch state, bookmarks. Auto-MCP via video.* (ADR-0028). */

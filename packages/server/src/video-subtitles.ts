@@ -20,6 +20,7 @@ import {
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { downloadOpenSubtitles } from './opensubtitles/download-opensubtitles';
 import { legacyOpenSubtitlesFile } from './opensubtitles/legacy-open-subtitles-file';
 import {
@@ -32,7 +33,7 @@ import { resolveOpenSubtitlesCredentials } from './opensubtitles/resolve-opensub
 import { searchOpenSubtitles } from './opensubtitles/search-opensubtitles';
 import { storeOpenSubtitlesCredentials } from './opensubtitles/store-opensubtitles-credentials';
 import { hostProcedure, protectedProcedure } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /**
  * Video slice 10 (parity §7 Subtitles & Captions): external subtitle

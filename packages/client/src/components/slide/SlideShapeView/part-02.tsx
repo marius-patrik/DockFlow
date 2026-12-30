@@ -1,6 +1,7 @@
 /** Part 2 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
 import type { CSSProperties } from 'react';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { characterCss } from '@/lib/character-css';
 import { fillCss, galleryShape, shapeEffectCss, shapeTransform3d } from '@/lib/slide-drawing';
 import {
   paragraphRangeAt,
@@ -8,7 +9,7 @@ import {
   smartPasteSpacing,
   wordRangeAt,
 } from '@/lib/slide-editing';
-import { characterCss, SLIDE_FONT_SIZE } from '@/lib/slide-font';
+import { SLIDE_FONT_SIZE } from '@/lib/slide-font';
 import {
   autoFitHeightIn,
   lineSpacingCss,

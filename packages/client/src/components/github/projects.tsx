@@ -6,14 +6,12 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  boardGroupField,
-  groupItemsBySingleSelect,
-  parseSingleSelectOptions,
-  projectProgress,
-  roadmapBuckets,
-  roadmapField,
-} from '@/lib/github-projects';
+import { boardGroupField } from '@/lib/board-group-field';
+import { groupItemsBySingleSelect } from '@/lib/group-items-by-single-select';
+import { parseSingleSelectOptions } from '@/lib/parse-single-select-options';
+import { projectProgress } from '@/lib/project-progress';
+import { roadmapBuckets } from '@/lib/roadmap-buckets';
+import { roadmapField } from '@/lib/roadmap-field';
 import { MarkdownBody } from './markdown-body';
 import { ProjectFieldEditor } from './project-field-editor';
 import { ProjectItemCard } from './project-item-card';

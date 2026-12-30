@@ -1,4 +1,5 @@
-import { createSlideFromLayout, SLIDE_LAYOUTS } from '../slide-layouts';
+import { createSlideFromLayout } from '../create-slide-from-layout';
+import { SLIDE_LAYOUTS } from '../slide-layouts';
 import {
   newSlideId,
   type SlideLayout,

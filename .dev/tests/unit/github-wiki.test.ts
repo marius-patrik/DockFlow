@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  classifyWikiPage,
-  isWikiPagePath,
-  listWikiPages,
-  parseWikiHistory,
-  rewriteWikiLinks,
-  searchWikiPages,
-  wikiCommitMessage,
-  wikiPathFromTitle,
-  wikiTitleFromPath,
-} from '../../../packages/client/src/lib/github-wiki';
+import { classifyWikiPage } from '../../../packages/client/src/lib/classify-wiki-page';
+import { isWikiPagePath } from '../../../packages/client/src/lib/is-wiki-page-path';
+import { listWikiPages } from '../../../packages/client/src/lib/list-wiki-pages';
+import { parseWikiHistory } from '../../../packages/client/src/lib/parse-wiki-history';
+import { rewriteWikiLinks } from '../../../packages/client/src/lib/rewrite-wiki-links';
+import { searchWikiPages } from '../../../packages/client/src/lib/search-wiki-pages';
+import { wikiCommitMessage } from '../../../packages/client/src/lib/wiki-commit-message';
+import { wikiPathFromTitle } from '../../../packages/client/src/lib/wiki-path-from-title';
+import { wikiTitleFromPath } from '../../../packages/client/src/lib/wiki-title-from-path';
 
 describe('wiki page model', () => {
   test('classifies pages and special pages, rejects non-pages', () => {

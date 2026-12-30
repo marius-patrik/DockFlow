@@ -1,7 +1,8 @@
 import type { HostCapabilityAccess } from '@dockflow/client/db/tables/host-capability-grants';
+import { capabilityAllows } from './capability-allows';
 import { hasHostAccess } from './has-host-access';
 import { listCapabilityGrants } from './list-capability-grants';
-import { capabilityAllows, userWorkspaceRoot } from './user-workspace-data';
+import { userWorkspaceRoot } from './user-workspace-root';
 
 export async function hasHostCapability(input: {
   userId: string;

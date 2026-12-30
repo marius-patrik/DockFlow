@@ -15,12 +15,11 @@ import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { fetchAllPresentationPages } from '@/lib/fetch-all-presentation-pages';
+import { createSlideFromLayout } from '@/lib/create-slide-from-layout';
 import { clickStepCount } from '@/lib/slide-animations';
 import { sortRecentPresentations } from '@/lib/slide-file';
 import { actionVerdict, resolveLink } from '@/lib/slide-illustrations';
 import type { InkPoint } from '@/lib/slide-ink';
-import { createSlideFromLayout } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import {
   captionText,

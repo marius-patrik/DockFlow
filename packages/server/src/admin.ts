@@ -24,7 +24,7 @@ import { protectedProcedure, requireDb, t } from './procedure';
 import { revokeHostCapability } from './revoke-host-capability';
 import { roleAssignmentEffects } from './role-assignment-effects';
 import { roleChangeAllowed } from './role-change-allowed';
-import { userWorkspaceRoot } from './user-workspace-data';
+import { userWorkspaceRoot } from './user-workspace-root';
 import { setRlsUserId } from './workspace-rls';
 
 /**

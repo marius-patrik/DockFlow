@@ -7,23 +7,23 @@ import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { changeCase } from '@/lib/change-case';
+import { characterCss } from '@/lib/character-css';
+import { clearFormatting } from '@/lib/clear-formatting';
+import { isKnownFont } from '@/lib/is-known-font';
+import { pushRecent } from '@/lib/push-recent';
 import {
   CHAR_SPACING_PRESETS,
   type ChangeCaseMode,
-  changeCase,
-  characterCss,
-  clearFormatting,
   FONT_CATALOGUE,
   FONT_SIZES,
   HIGHLIGHT_COLOURS,
-  isKnownFont,
-  pushRecent,
   STANDARD_COLOURS,
-  stepFontSize,
-  substituteFont,
-  themeColours,
 } from '@/lib/slide-font';
 import type { SlideDeck, SlideShape } from '@/lib/slide-model';
+import { stepFontSize } from '@/lib/step-font-size';
+import { substituteFont } from '@/lib/substitute-font';
+import { themeColours } from '@/lib/theme-colours';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const btnClass =

@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  extractSymbols,
-  findHighlightLine,
-  parseGeoJson,
-  parseStl,
-  parseTopics,
-} from '../../../packages/client/src/lib/github-repo-home';
-import { parseGitHubUrl } from '../../../packages/client/src/lib/github-route';
+import { extractSymbols } from '../../../packages/client/src/lib/extract-symbols';
+import { findHighlightLine } from '../../../packages/client/src/lib/find-highlight-line';
+import { parseGeoJson } from '../../../packages/client/src/lib/parse-geo-json';
+import { parseGitHubUrl } from '../../../packages/client/src/lib/parse-git-hub-url';
+import { parseStl } from '../../../packages/client/src/lib/parse-stl';
+import { parseTopics } from '../../../packages/client/src/lib/parse-topics';
 
 describe('parseGeoJson', () => {
   test('feature collection with polygon, line and point', () => {

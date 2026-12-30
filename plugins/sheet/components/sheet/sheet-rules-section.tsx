@@ -6,19 +6,17 @@ import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { addConditionalFormat } from '@/lib/add-conditional-format';
+import { addDataValidation } from '@/lib/add-data-validation';
+import { clearConditionalFormats } from '@/lib/clear-conditional-formats';
+import { createNamesFromTopRow } from '@/lib/create-names-from-top-row';
 import { formatA1Range } from '@/lib/format-a1-range';
 import { parseA1Range } from '@/lib/parse-a1-range';
+import { removeConditionalFormat } from '@/lib/remove-conditional-format';
+import { removeDataValidation } from '@/lib/remove-data-validation';
+import { removeDefinedName } from '@/lib/remove-defined-name';
 import type { SheetWorkbook } from '@/lib/sheet-model';
-import {
-  addConditionalFormat,
-  addDataValidation,
-  clearConditionalFormats,
-  createNamesFromTopRow,
-  removeConditionalFormat,
-  removeDataValidation,
-  removeDefinedName,
-  upsertDefinedName,
-} from '../../functions/sheet-rule-edits';
+import { upsertDefinedName } from '@/lib/upsert-defined-name';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const btnCls =
