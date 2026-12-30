@@ -265,6 +265,25 @@ describe('document accessibility (§17)', () => {
     expect(accessibilityGate(report, { checkOnSave: true }, 'save').remind).toBe(true);
     expect(accessibilityGate(report, { checkOnSave: false }, 'save').remind).toBe(false);
     expect(accessibilityGate(report, { checkOnExport: true }, 'save').remind).toBe(false);
-    expect(accessibilityCatalogue().rules.length).toBeGreaterThanOrEqual(15);
+    expect(accessibilityCatalogue().rules.map((rule) => rule.id)).toEqual([
+      'missing-alt-text',
+      'alt-text-filename',
+      'alt-text-long',
+      'alt-text-redundant',
+      'missing-table-header',
+      'merged-cells',
+      'blank-table-row-column',
+      'heading-order',
+      'empty-heading',
+      'no-headings',
+      'missing-title',
+      'missing-language',
+      'link-text',
+      'colour-contrast',
+      'repeated-blanks',
+      'floating-object',
+      'reading-order',
+      'missing-captions',
+    ]);
   });
 });

@@ -97,7 +97,27 @@ describe('cad verification (§20)', () => {
 
   test('pure harnesses all pass with named checks and tolerances', () => {
     const checks = runPureVerification();
-    expect(checks.length).toBeGreaterThanOrEqual(19);
+    expect(checks.map((check) => check.id)).toEqual([
+      'assembly.joint-limits',
+      'assembly.motion-link',
+      'assembly.interference-volume',
+      'sheet-metal.bend-allowance',
+      'sheet-metal.bend-deduction',
+      'sheet-metal.flat-width',
+      'sheet-metal.flat-height',
+      'sheet-metal.flat-mass',
+      'simulation.reaction-balance',
+      'simulation.cantilever-deflection',
+      'simulation.cantilever-stress',
+      'cam.toolpath-bounds',
+      'cam.stock-removal',
+      'cam.no-gouge',
+      'drawing.dimension-value',
+      'drawing.view-geometry',
+      'drawing.hole-callout',
+      'sketch-solver.fully-constrained',
+      'sketch-solver.driving-dimension',
+    ]);
     for (const check of checks) {
       expect(check.pass).toBe(true);
       expect(check.id).toContain('.');
