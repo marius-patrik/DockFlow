@@ -65,6 +65,10 @@ export const MUTATION_TEST_FILES = [
   './.dev/tests/unit/context-bus-helpers.test.ts',
   './.dev/tests/unit/sheet-calculation.test.ts',
   './.dev/tests/unit/cad-sketch-geometry.test.ts',
+  // The only test exercising the mutated CAD targets
+  // (cad/solve-sketch.ts, cad/planegcs-primitives.ts): without it
+  // every CAD mutant survives untested and the score lies.
+  './.dev/tests/unit/planegcs-primitives.test.ts',
   './.dev/tests/unit/keybindings-json.test.ts',
   './.dev/tests/unit/code-profile.test.ts',
   './.dev/tests/unit/dwg-convert.test.ts',

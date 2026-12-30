@@ -107,4 +107,23 @@ describe('mutation testing adapter (PLAN row 17)', () => {
     expect(status.installed).toBe(true);
     expect(status.declaredVersion).toBe('^10.0.0');
   });
+
+  test('scoped command exercises the mutated CAD solver targets', async () => {
+    // cad/solve-sketch.ts and cad/planegcs-primitives.ts are in the
+    // mutate scope, but cad-sketch-geometry.test.ts imports neither:
+    // planegcs-primitives.test.ts is the only scoped test reaching
+    // them (primitives directly, solveSketch directly and via the
+    // server planegcs wrapper). Dropping it would leave every CAD
+    // mutant surviving untested while the score still reports.
+    expect(mutationConfig().mutate).toContain('packages/client/src/lib/cad/solve-sketch.ts');
+    expect(mutationConfig().mutate).toContain(
+      'packages/client/src/lib/cad/planegcs-primitives.ts',
+    );
+    expect(MUTATION_TEST_FILES).toContain('./.dev/tests/unit/planegcs-primitives.test.ts');
+    const cadTest = await Bun.file(
+      new URL('.dev/tests/unit/planegcs-primitives.test.ts', root),
+    ).text();
+    expect(cadTest).toContain("from '../../../packages/client/src/lib/cad/planegcs-primitives'");
+    expect(cadTest).toContain("from '../../../packages/client/src/lib/cad/solve-sketch'");
+  });
 });
