@@ -15,7 +15,7 @@
  * guarded by the head SHA seen at listing time. Up-to-date PRs still
  * get the formatting pass. Skips drafts, forks, `no-auto-update`
  * PRs and head=`dev`/`main` (promotion back-merge via its own PR);
- * `--force` (explicit /rebase or /update-branch command) lifts the
+ * `--force` (explicit manual dispatch) lifts the
  * draft and no-auto-update skips only. Rebase conflicts abort clean,
  * label the PR `needs-rebase` and comment once; success clears it.
  */
@@ -51,8 +51,6 @@ async function main(): Promise<void> {
   if (prArg !== null && lines.some((l) => l.includes('CONFLICT') || l.includes('ERROR')))
     process.exit(1);
 }
-
-export type BranchCommand = 'update' | 'rebase';
 
 export interface PullRequestSummary {
   number: number;

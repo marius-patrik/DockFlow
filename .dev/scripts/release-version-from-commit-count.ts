@@ -4,6 +4,7 @@ import type { ReleaseVersion } from './release-version';
 export function releaseVersionFromCommitCount(
   commitCount: number,
   baseVersion: string,
+  channel: 'stable' | 'dev' = 'stable',
 ): ReleaseVersion {
   if (!Number.isInteger(commitCount) || commitCount <= 0) {
     throw new Error(`commit count must be a positive integer, got ${commitCount}`);
@@ -18,5 +19,9 @@ export function releaseVersionFromCommitCount(
         'increment major/minor so the remainder drops',
     );
   }
-  return { commitCount, version, tag: `v${commitCount}` };
+  return {
+    commitCount,
+    version,
+    tag: channel === 'dev' ? `v${commitCount}-dev` : `v${commitCount}`,
+  };
 }

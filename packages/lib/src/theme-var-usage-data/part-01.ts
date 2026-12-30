@@ -4,7 +4,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--accent': [
     {
       area: 'client',
-      count: 5,
+      count: 3,
     },
     {
       area: 'index.css',
@@ -91,12 +91,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--activitybar-foreground': [
     {
-      area: 'client',
+      area: 'index.css',
       count: 3,
     },
     {
-      area: 'index.css',
-      count: 3,
+      area: 'client',
+      count: 1,
     },
   ],
   '--activitybar-gap': [
@@ -112,10 +112,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--activitybar-hover-background': [
-    {
-      area: 'client',
-      count: 2,
-    },
     {
       area: 'index.css',
       count: 2,
@@ -334,7 +330,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--background': [
     {
       area: 'client',
-      count: 5,
+      count: 3,
     },
     {
       area: 'index.css',
@@ -378,7 +374,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--border': [
     {
       area: 'client',
-      count: 15,
+      count: 9,
     },
     {
       area: 'index.css',

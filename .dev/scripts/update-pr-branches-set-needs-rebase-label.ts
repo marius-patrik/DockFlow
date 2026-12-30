@@ -11,7 +11,7 @@ export async function setNeedsRebaseLabel(pr: PullRequestSummary, needed: boolea
     await api(`/issues/${pr.number}/comments`, {
       method: 'POST',
       body: JSON.stringify({
-        body: `Auto-rebase of \`${pr.headRef}\` onto \`${pr.baseRef}\` hit conflicts and was aborted. Resolve locally: \`git fetch origin && git rebase origin/${pr.baseRef}\`, or comment \`/rebase\` to retry. PRs merge only when up to date with their base.`,
+        body: `Auto-rebase of \`${pr.headRef}\` onto \`${pr.baseRef}\` hit conflicts and was aborted. Resolve locally: \`git fetch origin && git rebase origin/${pr.baseRef}\`, PRs merge only when up to date with their base.`,
       }),
     });
   } else if (!needed && has) {

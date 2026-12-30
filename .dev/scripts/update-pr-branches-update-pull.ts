@@ -1,8 +1,8 @@
 import { decideUpdate } from './decide-update';
 import { dryRun, force, type PullRequestSummary, repo } from './update-pr-branches';
 import { behindBy } from './update-pr-branches-behind-by';
-import { gitOk } from './update-pr-branches-git-ok';
 import { rebaseAndFormat } from './update-pr-branches-rebase-and-format';
+import { resetWorktree } from './update-pr-branches-reset-worktree';
 
 export async function updatePull(pr: PullRequestSummary): Promise<string> {
   const behind = await behindBy(pr);
@@ -15,8 +15,7 @@ export async function updatePull(pr: PullRequestSummary): Promise<string> {
   try {
     return await rebaseAndFormat(pr, behind);
   } catch (error) {
-    gitOk('rebase', '--abort');
-    gitOk('checkout', '--', '.');
+    resetWorktree();
     return `#${pr.number} ERROR: ${error instanceof Error ? error.message.slice(0, 300) : String(error)}`;
   }
 }

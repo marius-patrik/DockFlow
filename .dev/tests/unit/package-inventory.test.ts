@@ -88,7 +88,9 @@ describe('package inventory over the real client tree', () => {
       'packages/lib',
       'resourcepacks/dockflow',
       // agent, appearance and terminal are fully extracted into
-      // plugins/: no client file maps to them any more.
+      // plugins/: no client file maps to them any more. (diagram,
+      // layout, sheet and vector still carry client files on this
+      // branch, so they stay expected targets.)
       ...PLUGIN_NAMES.filter(
         (name) => name !== 'agent' && name !== 'appearance' && name !== 'terminal',
       ).map((name) => `plugins/${name}`),

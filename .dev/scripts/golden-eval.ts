@@ -77,10 +77,8 @@ if (import.meta.main) {
     const i = args.indexOf(name);
     return i >= 0 ? args[i + 1] : undefined;
   };
-  const tasksPath =
-    flag('--tasks') ?? path.join(root, '.agents/requirements/golden-tasks.md');
-  const runsPath =
-    flag('--runs') ?? path.join(root, '.agents/requirements/golden-eval-runs.md');
+  const tasksPath = flag('--tasks') ?? path.join(root, '.agents/requirements/golden-tasks.md');
+  const runsPath = flag('--runs') ?? path.join(root, '.agents/requirements/golden-eval-runs.md');
   const tasks = parseGoldenTasks(readFileSync(tasksPath, 'utf8'));
   if (args.includes('--template')) {
     console.log(JSON.stringify(templateResults(tasks), null, 2));

@@ -37,5 +37,5 @@ jobs:
           echo "compare $BASE...$HEAD_SHA: $status"
           case "$status" in
             ahead|identical) echo "Up to date with $BASE." ;;
-            *) echo "::error::Branch is behind $BASE ($status). Comment /update-branch or /rebase, or use the Update branch button."; exit 1 ;;
+            *) echo "::error::Branch is behind $BASE ($status). Use the Update branch button or wait for the auto-rebase sweep."; exit 1 ;;
           esac

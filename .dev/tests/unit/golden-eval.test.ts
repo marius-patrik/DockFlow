@@ -10,10 +10,7 @@ import { templateResults } from '../../scripts/template-results';
 import { validateResults } from '../../scripts/validate-results';
 
 const tasks = parseGoldenTasks(
-  readFileSync(
-    path.join(import.meta.dir, '../../../.agents/requirements/golden-tasks.md'),
-    'utf8',
-  ),
+  readFileSync(path.join(import.meta.dir, '../../../.agents/requirements/golden-tasks.md'), 'utf8'),
 );
 
 function perfect() {

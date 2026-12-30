@@ -133,10 +133,10 @@ export const cadJointOriginRouter = t.router({
       // may land; clamp the projection into it.
       const source = candidates.find((candidate) => candidate.id === snap.candidateId);
       if (source?.kind === 'hole' && source.depthRange && snap.axis) {
-        const [min, max] = [
-          Math.min(...source.depthRange),
-          Math.max(...source.depthRange),
-        ] as [number, number];
+        const [min, max] = [Math.min(...source.depthRange), Math.max(...source.depthRange)] as [
+          number,
+          number,
+        ];
         const along =
           (snap.origin[0] - source.center[0]) * snap.axis[0] +
           (snap.origin[1] - source.center[1]) * snap.axis[1] +
