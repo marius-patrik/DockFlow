@@ -35,6 +35,7 @@ import { planExtensionStatusBarSurface } from '@dockflow/client/lib/vscode-exten
 import { planExtensionTreeView } from '@dockflow/client/lib/vscode-extension-tree-view';
 import { planInputBox } from '@dockflow/client/lib/vscode-input-box';
 import { planProgress } from '@dockflow/client/lib/vscode-extension-progress';
+import { planExtensionCommands } from '@dockflow/client/lib/vscode-extension-commands';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
@@ -264,39 +265,50 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension Progress (parity §1/§14, PLAN row 49):
-   * normalise raw withProgress options per task, replay
-   * report/cancel/complete/fail operations, and project each task
-   * plus the per-location aggregates. Pure computation; nothing is
-   * rendered or persisted.
+   * VS Code extension commands (parity §14/§18, PLAN row 49):
+   * parse contributes.commands, apply register/dispose
+   * operations, project the palette and getCommands list, and
+   * plan one executeCommand. Pure computation; no extension
+   * code runs and nothing is persisted.
    */
-  extensionsProgress: protectedProcedure
+  extensionsCommands: protectedProcedure
     .input(
       z.object({
-        tasks: z
+        extensions: z
           .array(
             z.object({
-              id: z.string().max(500),
-              options: z.unknown().optional(),
-              operations: z
-                .array(
-                  z.object({
-                    type: z.enum(['report', 'requestCancel', 'complete', 'fail']),
-                    message: z.string().max(2000).optional(),
-                    increment: z.number().optional(),
-                  }),
-                )
-                .max(10000)
-                .optional(),
+              extensionId: z.string().max(300),
+              commands: z.array(z.unknown()).max(10000).optional(),
             }),
           )
-          .max(100)
+          .max(1000),
+        operations: z
+          .array(
+            z.object({
+              type: z.enum(['register', 'dispose']),
+              extensionId: z.string().max(300),
+              commandId: z.string().max(300),
+              handlerKind: z.enum(['command', 'textEditor']).optional(),
+            }),
+          )
+          .max(10000)
           .optional(),
+        execute: z
+          .object({
+            commandId: z.string().max(300),
+            args: z.array(z.unknown()).max(100).optional(),
+          })
+          .optional(),
+        context: z
+          .record(
+            z.string().max(200),
+            z.union([z.string().max(2000), z.number(), z.boolean(), z.array(z.string().max(500))]),
+          )
+          .optional(),
+        hasActiveEditor: z.boolean().optional(),
+        themeKind: z.enum(['light', 'dark']).optional(),
+        filterInternal: z.boolean().optional(),
       }),
     )
-    .mutation(({ input }) =>
-      planProgress({
-        tasks: input.tasks as Parameters<typeof planProgress>[0]['tasks'],
-      }),
-    ),
+    .mutation(({ input }) => planExtensionCommands(input)),
 });
