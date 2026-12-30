@@ -90,6 +90,12 @@ document state, mirror, and export paths that already exist:
 - Table of authorities building (category grouping, passim when a
   citation appears on 5+ pages — page data estimated, see below).
 - Junk-repair normalisers for every options/record shape.
+- Footnote/endnote text + reference styles (`note-styles.ts`): Word
+  defaults (10pt note text, superscript reference inheriting size),
+  independent footnote/endnote styles, strict dialog edits refused by
+  name, direct per-note overrides over the style, CSS projection and
+  OOXML `FootnoteText`/`FootnoteReference`/`EndnoteText`/
+  `EndnoteReference` style-definition round-trip. Editor wiring remains.
 
 Page numbers: the editor has no pagination engine, so editor-side
 entries show no page numbers unless hyperlinks mode is on; Typst
