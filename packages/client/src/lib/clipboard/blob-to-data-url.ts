@@ -1,8 +1,4 @@
-export function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error ?? new Error('Could not read blob'));
-    reader.readAsDataURL(blob);
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/blob-to-data-url' in new code. */
+export * from '@dockflow/lib/clipboard/blob-to-data-url';

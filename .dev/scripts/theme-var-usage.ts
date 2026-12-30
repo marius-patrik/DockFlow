@@ -10,15 +10,15 @@
  */
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { THEME_VARIABLES } from '../../packages/client/src/lib/theme-registry';
+import { THEME_VARIABLES } from '../../packages/lib/src/theme-registry';
 
 export type ThemeVarUsage = Record<string, { area: string; count: number }[]>;
 
 const EXCLUDED = [
   'packages/client/src/components/hairline/',
   'packages/client/src/components/react-bits/',
-  'packages/client/src/lib/theme-registry.ts',
-  'packages/client/src/lib/theme-registry/',
+  'packages/lib/src/theme-registry.ts',
+  'packages/lib/src/theme-registry/',
   'packages/client/src/lib/theme-var-usage-data.ts',
   'packages/client/src/lib/theme-var-usage-data/',
   'packages/client/src/theme-defaults.generated.css',
@@ -33,7 +33,7 @@ function areaOf(relativePath: string): string {
 export function buildThemeVarUsage(root: string): ThemeVarUsage {
   const registered = new Set(THEME_VARIABLES.map((variable) => variable.name));
   const counts = new Map<string, Map<string, number>>();
-  const files = globSync('packages/client/src/**/*.{ts,tsx,css}', { cwd: root }).sort();
+  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', { cwd: root }).sort();
   for (const file of files) {
     if (EXCLUDED.some((prefix) => file.startsWith(prefix))) continue;
     const text = readFileSync(path.join(root, file), 'utf8');

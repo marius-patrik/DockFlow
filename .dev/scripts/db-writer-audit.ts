@@ -55,7 +55,8 @@ function parseSchemaTables(sources: readonly DbSource[]): Map<string, TableInfo>
       if (!head) continue;
       const [, exportName, table] = head as unknown as [string, string, string];
       const scoped =
-        /workspaceIdColumn\(/.test(block) || /\b(?:text|uuid)\('workspace_id'\)/.test(block);
+        /(?:parent)?[Ww]orkspaceIdColumn\(/.test(block) ||
+        /\b(?:text|uuid)\('workspace_id'\)/.test(block);
       const cls: TableInfo['cls'] = scoped
         ? 'scoped'
         : file === 'auth-schema.ts' || NON_WORKSPACE_EXEMPT_TABLES.includes(table)

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { formatA1Range, parseA1Range } from '../../../packages/client/src/lib/sheet-a1-range';
-import { blankWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { formatA1Range, parseA1Range } from '../../../plugins/sheet/functions/sheet-a1-range';
+import { blankWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 import {
   addConditionalFormat,
   addDataValidation,
@@ -8,7 +8,7 @@ import {
   createNamesFromTopRow,
   removeDefinedName,
   upsertDefinedName,
-} from '../../../packages/client/src/lib/sheet-rule-edits';
+} from '../../../plugins/sheet/functions/sheet-rule-edits';
 
 describe('sheet A1 ranges', () => {
   test('parses cells, ranges, whole columns/rows, rejects junk', () => {

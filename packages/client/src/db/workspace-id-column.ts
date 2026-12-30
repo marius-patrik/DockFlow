@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, type PgColumn, uuid } from 'drizzle-orm/pg-core';
+import { uuid } from 'drizzle-orm/pg-core';
 import { workspaces } from './workspace-schema';
 
 /**
@@ -11,39 +11,39 @@ import { workspaces } from './workspace-schema';
  * (`packages/server/src/db/workspace-stamp-sql.ts` trigger fills a
  * null from the row owner's personal workspace, explicit values are
  * preserved), so no writer — current, previous version, backup
- * restore, panel SQL — can produce a null. Contract tables carry
- * `workspaceIdNotNullCheck`, the validated CHECK that enforces the
- * same invariant for writes.
+ * restore, panel SQL — can produce a null. The serving host reported
+ * zero nulls across all 27 workspace tables, so contract tables now
+ * carry the literal `SET NOT NULL` (migration
+ * `0039_workspace_id_not_null`); the validated CHECKs that guarded
+ * the interim are dropped in the same migration, after NOT NULL is
+ * in force, so the invariant never has a gap.
  *
- * Insert-type handling for the final `SET NOT NULL` flip: contract
- * columns carry `DEFAULT NULL`, so Drizzle keeps `workspaceId`
- * optional on insert even after `.notNull()` lands (a column with a
- * default is never required on insert), while Postgres applies the
- * default and the stamp trigger replaces the null before the NOT
- * NULL check runs. Writers that omit `workspaceId` therefore resolve
- * through the trigger exactly as today, writers that pass an
- * explicit workspace keep it, and an insert that somehow bypasses
- * the trigger fails closed on NOT NULL instead of storing a null.
- * The flip itself (`.notNull()` in the contract branch below + the
- * prepared migration in
- * `packages/server/src/db/workspace-not-null-sql.ts`) stays gated on
- * `bun run db:backfill-workspaces --check` reporting zero nulls on
- * the serving host after a deploy cycle. The overloads keep each
- * variant's builder type precise (a union return would widen the
- * contract select type back to `string | null` after the flip).
+ * Contract columns keep `DEFAULT NULL`: Drizzle keeps `workspaceId`
+ * optional on insert for a column with a default, Postgres applies
+ * the default, and the stamp trigger replaces the null with the row
+ * owner's personal workspace before the NOT NULL check runs. Writers
+ * that omit `workspaceId` resolve through the trigger exactly as
+ * before, writers that pass an explicit workspace keep it, and an
+ * insert that somehow bypasses the trigger fails closed on NOT NULL
+ * instead of storing a null. The overloads keep each variant's
+ * builder type precise (a union return would widen the contract
+ * select type back to `string | null`).
  *
- * Audit/outbox pass `'set null'` and carry no default or check:
+ * Audit/outbox pass `'set null'` and stay nullable with no default:
  * system actors have no workspace and erasure never deletes the
  * trail.
  * Parent-derived children (row 9 expand: `chat_messages`, playlist
- * joins, `music_podcast_bookmarks`, `user_active_host`) use the same
- * column with no check yet; their value is stamped from the defining
- * parent by trigger, not from an owner.
+ * joins, `music_podcast_bookmarks`, `user_active_host`) use
+ * `parentWorkspaceIdColumn`: nullable + DEFAULT NULL + cascade FK, no
+ * check yet; their value is stamped from the defining parent by
+ * trigger, not from an owner, and stays null until the parent
+ * converges, so they cannot carry the contract NOT NULL yet.
  */
 function contractWorkspaceIdColumn() {
   return uuid('workspace_id')
-    .references(() => workspaces.id, { onDelete: 'cascade' })
-    .default(sql`null`);
+    .notNull()
+    .default(sql`null`)
+    .references(() => workspaces.id, { onDelete: 'cascade' });
 }
 
 function nullableWorkspaceIdColumn() {
@@ -58,7 +58,9 @@ export function workspaceIdColumn(onDelete: 'cascade' | 'set null' = 'cascade') 
   return onDelete === 'cascade' ? contractWorkspaceIdColumn() : nullableWorkspaceIdColumn();
 }
 
-/** Contract-phase invariant: every row on this table has a workspace. */
-export function workspaceIdNotNullCheck(tableName: string, column: PgColumn) {
-  return check(`${tableName}_workspace_id_not_null`, sql`${column} is not null`);
+/** Parent-derived child column: nullable until its own flip. */
+export function parentWorkspaceIdColumn() {
+  return uuid('workspace_id')
+    .default(sql`null`)
+    .references(() => workspaces.id, { onDelete: 'cascade' });
 }

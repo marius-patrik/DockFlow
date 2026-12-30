@@ -1,9 +1,9 @@
-import { cellStyleCatalogue } from '@dockflow/client/lib/sheet-cell-styles';
+import { cellStyleCatalogue } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
 import {
   columnLetters,
   type SheetCellStyle,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import JSZip from 'jszip';
 import {
   attr,

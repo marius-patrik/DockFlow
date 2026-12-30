@@ -13,7 +13,15 @@
       "@/*": ["./packages/client/src/*"],
       "@dockflow/client/*": ["./packages/client/src/*"],
       "@dockflow/lib/*": ["./packages/lib/src/*"],
-      "@dockflow/server/*": ["./packages/server/src/*"]
+      "@dockflow/server/*": ["./packages/server/src/*"],
+      "@dockflow/plugin-diagram/functions/*": ["./plugins/diagram/functions/*"],
+      "@dockflow/plugin-diagram/components/*": ["./plugins/diagram/components/*"],
+      "@dockflow/plugin-layout/functions/*": ["./plugins/layout/functions/*"],
+      "@dockflow/plugin-layout/components/*": ["./plugins/layout/components/*"],
+      "@dockflow/plugin-document/functions/*": ["./plugins/document/functions/*"],
+      "@dockflow/plugin-document/components/*": ["./plugins/document/components/*"],
+      "@dockflow/plugin-sheet/functions/*": ["./plugins/sheet/functions/*"],
+      "@dockflow/plugin-sheet/components/*": ["./plugins/sheet/components/*"]
     },
     "skipLibCheck": true,
     "strict": true,
@@ -23,7 +31,14 @@
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["packages", ".dev/scripts", ".dev/tests", "rsbuild.config.ts", "drizzle.config.ts"],
+  "include": [
+    "packages",
+    "plugins",
+    ".dev/scripts",
+    ".dev/tests",
+    "rsbuild.config.ts",
+    "drizzle.config.ts"
+  ],
   "exclude": [
     "packages/client/src/components/hairline",
     "packages/client/src/components/react-bits"

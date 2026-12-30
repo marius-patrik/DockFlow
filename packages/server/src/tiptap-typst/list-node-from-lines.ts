@@ -1,4 +1,4 @@
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { paragraphNode } from './paragraph-node';
 
 interface ParsedListItem {

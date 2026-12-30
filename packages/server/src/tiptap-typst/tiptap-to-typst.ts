@@ -6,7 +6,7 @@ import {
   stylesInUse,
   typstStyleDefinitions,
 } from '@dockflow/client/lib/document/styles';
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { getActiveCatalogue, setActiveCatalogue } from './active-catalogue';
 import { resetHeadingLabels } from './active-heading-labels';
 import { setActiveDocument } from './active-references';

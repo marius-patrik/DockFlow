@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { calculateWorkbook } from '../../../packages/server/src/sheet-calc';
+import { workbookToXlsx } from '../../../packages/server/src/sheet-xlsx/workbook-to-xlsx';
+import { xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx/xlsx-to-workbook';
+import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 import {
   convertTableToRange,
   createTable,
@@ -11,10 +14,7 @@ import {
   setCalculatedColumn,
   setTableOptions,
   setTableTotal,
-} from '../../../packages/client/src/lib/sheet-tables';
-import { calculateWorkbook } from '../../../packages/server/src/sheet-calc';
-import { workbookToXlsx } from '../../../packages/server/src/sheet-xlsx/workbook-to-xlsx';
-import { xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx/xlsx-to-workbook';
+} from '../../../plugins/sheet/functions/sheet-tables';
 
 function salesWorkbook(): SheetWorkbook {
   const wb = blankWorkbook('Sales');

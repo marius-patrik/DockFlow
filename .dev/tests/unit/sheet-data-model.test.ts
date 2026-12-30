@@ -7,7 +7,7 @@ import {
   parseCubeCall,
   relationshipPath,
   validateDataModel,
-} from '../../../packages/client/src/lib/sheet-data-model';
+} from '../../../plugins/sheet/functions/sheet-data-model';
 
 const model: DataModel = {
   tables: [

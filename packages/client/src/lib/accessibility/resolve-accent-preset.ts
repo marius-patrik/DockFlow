@@ -1,8 +1,4 @@
-import { ACCENT_PRESETS, type AccentPreset } from './accent-presets';
-
-/** Preset colour for a stored value, or null for custom/junk. */
-export function resolveAccentPreset(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  if (!(value in ACCENT_PRESETS)) return null;
-  return ACCENT_PRESETS[value as AccentPreset];
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/accessibility/resolve-accent-preset' in new code. */
+export * from '@dockflow/lib/accessibility/resolve-accent-preset';
