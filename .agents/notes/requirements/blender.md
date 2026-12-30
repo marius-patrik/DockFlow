@@ -918,7 +918,7 @@ the editable mesh model; smoke-verified in `.dev/scripts/blender-smoke.ts`.
 - [ ] Tooltips with operator name, description, shortcut, Python call (developer extras) (slice 37: tooltips with shortcut + Python call under developer extras live)
 - [ ] Status bar: scene statistics, active tool hints, running job progress, memory, version (slice 37: status readout (objects/vertices/faces/triangles, tool hint, job, memory, version) live)
 - [ ] Undo/redo, save state indicator, autosave indicator in header (slice 37: dirty/save/autosave indicators + layout undo/redo history live)
-- [ ] Layout persistence per account (localStorage + Postgres) with workspace restore on reopen (slice 37: layout in scene document (Postgres per account, localStorage echo) + serialize/restore live)
+- [ ] Layout persistence per account (localStorage + Postgres) with workspace restore on reopen (slice 37: layout in scene document (Postgres per account, localStorage echo) + serialize/restore live; profile-sync tranche 2026-12-30: panel layout subset — gizmo mode, edit select mode, renderer, knife cut-through/snap/angle-snap — syncs per account via `blender.layoutSettings` in the Postgres settings record with local mirror, verified .dev/tests/unit/profile-sync.test.ts; full workspace layout restore remains)
 - [ ] Multiple Dockflow panels editing the same scene stay in sync (viewport + shader + outliner) (slice 37: panel registry + revision sync + BroadcastChannel announce live)
 
 ## 20. Keyboard, Mouse & Input

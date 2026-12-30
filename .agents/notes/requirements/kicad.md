@@ -505,7 +505,7 @@ with simulation and output generation on the server.
 - [x] Zone clearance, min thickness, thermal relief settings — slice 24 (clearance halos, min-thickness opening, thermal gap/spoke width)
 - [x] Thermal relief: gap, spoke width, spoke count/angle — slice 24 engine + panel fields
 - [x] Pad connection styles: thermal, solid, none, THT thermal — slice 24, round-trips `connect_pads`
-- [ ] Zone refill (B) all / selected, refill on save/export option — partial slice 24: B/refill-all + refill-selected via server fill + policy toggles persisted; save/export hooks pending
+- [ ] Zone refill (B) all / selected, refill on save/export option — partial slice 24: B/refill-all + refill-selected via server fill + policy toggles sync per account via `kicad.zoneRefillPolicy` in the Postgres settings record with local mirror (profile-sync tranche 2026-12-30, verified .dev/tests/unit/profile-sync.test.ts); save/export hooks remain
 - [x] Zone fill islands removal policy (always/never/below area) — slice 24 connected-component island removal
 - [x] Zone corner smoothing (chamfer/fillet radius) — slice 24
 - [x] Keepout / rule areas: tracks, vias, pads, copper pour, footprints — slice 24 + violation list
@@ -586,7 +586,7 @@ with simulation and output generation on the server.
 - [x] Missing-model placeholder boxes with footprint outline — slice 11: placeholder kind + courtyard body, verified .dev/tests/unit/kicad-view3d.test.ts
 - [x] Orbit, pan, zoom, preset views (top/bottom/iso/front/side) — slice 11 orbit/zoom/presets + slice 41 pan (shift/right-drag or pan toggle) in 3D tab
 - [ ] Raytraced-quality render mode vs fast shaded mode — partial slice 41: fast vs high-quality shaded mode with shadow/AO approximation + specular reflections, named as such in UI; true raytracing remains
-- [x] Lighting, shadows, reflections, background colour/gradient — slice 41: light azimuth/intensity, ambient, soft shadows, specular reflections, background colour + gradient, persisted per account; verified unit normalisation + 3D tab controls (live view unverified)
+- [x] Lighting, shadows, reflections, background colour/gradient — slice 41: light azimuth/intensity, ambient, soft shadows, specular reflections, background colour + gradient, presentation syncs per account via `kicad.view3dPresentation` in the Postgres settings record with local mirror (profile-sync tranche 2026-12-30, verified .dev/tests/unit/profile-sync.test.ts); verified unit normalisation + 3D tab controls (live view unverified)
 - [x] Toggle: models, silk, copper, board body, axes, bounding boxes — slice 11 toggles + slice 41 axes/bounding-box overlays
 - [x] Solder mask / finish colour from stackup settings — slice 11: mask colour + HASL/ENIG/OSP finish pickers
 - [x] Cross-probe: click model highlights footprint and symbol — slice 41: click sets probe footprint + schematic symbol selection, crossProbeTarget verified .dev/tests/unit/kicad-step-vrml.test.ts
@@ -618,7 +618,7 @@ with simulation and output generation on the server.
 - [x] Custom simulation command editor — slice 14, validated analysis directives only
 - [x] Convergence options and ngspice option presets — slice 14, default/convergence/accurate/fast presets
 - [x] Export waveform data CSV; export SPICE netlist — slice 14
-- [ ] Save/restore simulation setups per project — partial slice 14: named setups in per-account localStorage; Postgres/project-file sync pending
+- [ ] Save/restore simulation setups per project — partial slice 14: named setups sync per account via `kicad.simulationSetups` in the Postgres settings record with account-scoped local mirror + migration (profile-sync tranche 2026-12-30, verified .dev/tests/unit/profile-sync.test.ts); per-project scoping / project-file storage remains
 - [x] Model library browser with datasheet/model source links — slice 14
 - [x] Convergence failure diagnostics with suggested options — slice 14, gmin/singular/timestep/iteration diagnostics
 
@@ -637,7 +637,7 @@ with simulation and output generation on the server.
 - [x] PCB: board area, copper weight, etch factor, annular ring — slice 4, verified .dev/tests/unit/kicad-calculators.test.ts
 - [x] Land pattern calculators (IPC-7351 density levels) — slice 4, verified .dev/tests/unit/kicad-calculators.test.ts
 - [x] Calculator results insertable as schematic/board text — slice 4, verified .dev/tests/unit/kicad-calculators.test.ts
-- [ ] Calculator state persisted per account — partial slice 4: localStorage keyed by account; Postgres sync pending
+- [x] Calculator state persisted per account — slice 4 setups sync per account via `kicad.calculatorSetups` in the Postgres settings record with account-scoped local mirror + migration (profile-sync tranche 2026-12-30, verified .dev/tests/unit/profile-sync.test.ts)
 
 ## 9. Manufacturing Outputs
 
