@@ -119,7 +119,7 @@ export const sheetRouter = t.router({
       })
       .from(sheetWorkbooks)
       .where(eq(sheetWorkbooks.userId, ctx.session.user.id))
-      .orderBy(desc(sheetWorkbooks.updatedAt));
+      .orderBy(desc(sheetWorkbooks.updatedAt), desc(sheetWorkbooks.id));
     const trashed = await trashedNodeSourceIds(db, {
       ownerId: ctx.session.user.id,
       kind: 'sheet',

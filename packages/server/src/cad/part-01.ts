@@ -98,7 +98,7 @@ export const cadProceduresPart01 = {
       .select()
       .from(cadDesigns)
       .where(eq(cadDesigns.userId, ctx.session.user.id))
-      .orderBy(desc(cadDesigns.updatedAt));
+      .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id));
     const trashed = await trashedNodeSourceIds(db, {
       ownerId: ctx.session.user.id,
       kind: 'cad',

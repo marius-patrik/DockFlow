@@ -310,7 +310,7 @@ export const documentProceduresPart03 = {
         })
         .from(documentStates)
         .where(eq(documentStates.userId, ctx.session.user.id))
-        .orderBy(desc(documentStates.updatedAt))
+        .orderBy(desc(documentStates.updatedAt), desc(documentStates.id))
         .limit(100);
       const trashed = await trashedNodeSourceIds(db, {
         ownerId: ctx.session.user.id,

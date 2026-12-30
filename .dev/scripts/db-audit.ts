@@ -16,6 +16,15 @@
  *    append-only key). Existing serial tables migrate
  *    only when touched for another reason — when one does, remove it
  *    from the allowlist in the same change (stale entries fail).
+ *  - constraints model (database.md §14, PLAN row 10): no PG enums
+ *    (frozen sets are text + CHECK; a user-editable/metadata set is a
+ *    lookup table), and a range/booking table (range column or a
+ *    starts/ends pair) carries an EXCLUDE constraint (btree_gist)
+ *    so overlaps are refused by the database, not by app code.
+ *  - wall-clock model (database.md §13, PLAN row 13): a naive
+ *    timestamp / local wall-clock column (calendar/reminder intent)
+ *    sits beside a zone-name column in the same table; instants stay
+ *    timestamptz (checked above).
  *  - shard-readiness (database.md §19, PLAN row 18): every app table
  *    carries `workspace_id` (the future shard key), except auth
  *    tables, GLOBAL_TABLES, `workspaces` itself (its id is the key)
@@ -241,6 +250,33 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
   return workspaceScoped;
 }
 
+/** §14/§13 model gates for one table block (see header). */
+function checkConstraintsModel(table: string, block: string, errors: string[]): void {
+  const rangeColumn = block.match(
+    /\b(tstzrange|tsrange|daterange|int4range|int8range|numrange)\s*\(/,
+  );
+  const startsEnds =
+    /'(starts_at|start_at|valid_from|from_at)'/.test(block) &&
+    /'(ends_at|end_at|valid_to|to_at)'/.test(block);
+  if ((rangeColumn || startsEnds) && !/exclude/i.test(block)) {
+    errors.push(
+      `${table}: range/booking shape without an EXCLUDE constraint — overlapping ` +
+        `ranges are refused with EXCLUDE (btree_gist) in the schema + migration ` +
+        `(database.md §14), not by app-side checks`,
+    );
+  }
+  const wallClock =
+    /timestamp\('[^']+',\s*\{[^}]*withTimezone:\s*false/.test(block) ||
+    /'(wall_clock|local_time|local_at|starts_local|remind_at_local)'/.test(block) ||
+    /^(calendar|reminder)/.test(table);
+  if (wallClock && !/'(time_zone|zone|zone_name|tz)'/.test(block)) {
+    errors.push(
+      `${table}: wall-clock intent without a zone-name column — model it as ` +
+        `timestamp + zone name (database.md §13); instants are timestamptz`,
+    );
+  }
+}
+
 export function auditDbSources(
   sources: readonly { file: string; src: string }[],
   legacySerialTables: readonly string[] = LEGACY_SERIAL_TABLES,
@@ -260,6 +296,12 @@ export function auditDbSources(
   let workspaceScopedCount = 0;
 
   for (const { file, src } of sources) {
+    if (/\bpgEnum\s*\(/.test(src)) {
+      errors.push(
+        `${file}: PG enum forbidden — frozen sets are text + CHECK, ` +
+          `user-editable/metadata sets are lookup tables (database.md §14)`,
+      );
+    }
     // Split into pgTable blocks by export const.
     const blocks = src.split(/(?=export const \w+ = pgTable\()/);
     for (const block of blocks) {
@@ -268,6 +310,7 @@ export function auditDbSources(
       if (!table) continue;
       tableCount++;
       checkIdColumn(table, block, legacy, serialTables, errors);
+      checkConstraintsModel(table, block, errors);
       const isAuth = file === 'auth-schema.ts';
       const workspaceScoped = checkScoping(table, block, isAuth, errors);
       if (workspaceScoped) workspaceScopedCount++;
