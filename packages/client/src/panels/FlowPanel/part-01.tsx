@@ -56,6 +56,7 @@ import {
   upsertDiagramComment,
   type VisualModel,
 } from '@/lib/diagram-model';
+import { fetchAllDiagramPages } from '@/lib/fetch-all-diagram-pages';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
@@ -229,7 +230,13 @@ export function FlowPanel() {
   }, [mode, VisualEditor]);
 
   const serverList = useQuery({
-    ...trpc.diagrams.list.queryOptions(),
+    queryKey: trpc.diagrams.list.queryKey(),
+    // Page through every diagram (keyset cursor, database.md §22)
+    // so the merge is never capped at the first page.
+    queryFn: () =>
+      fetchAllDiagramPages((cursor) =>
+        client.diagrams.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
+      ),
     enabled: Boolean(session),
   });
   const createMutation = useMutation(trpc.diagrams.create.mutationOptions());
