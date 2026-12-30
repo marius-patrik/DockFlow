@@ -27,6 +27,7 @@ import {
 } from '../functions/illustrator/overlay-stroke-widths';
 import { perspectiveGridLines } from '../functions/illustrator/perspective';
 import {
+  isGreekedAtScale,
   vectorBrightnessFilter,
   vectorCanvasColor,
   vectorCanvasCursor,
@@ -527,6 +528,27 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                   })}
                 </g>
               )}
+              {doc.nodes
+                .filter(
+                  (n) =>
+                    n.kind === 'text' &&
+                    n.visible &&
+                    isGreekedAtScale(vectorPrefs, n.fontSize, view.scale),
+                )
+                .map((n) => {
+                  const bounds = nodeBounds(n);
+                  return (
+                    <rect
+                      key={`greeked-${n.id}`}
+                      x={bounds.x * view.scale + view.offsetX}
+                      y={bounds.y * view.scale + view.offsetY}
+                      width={Math.max(2, bounds.width * view.scale)}
+                      height={Math.max(2, bounds.height * view.scale)}
+                      fill="#868e96"
+                      opacity={0.85}
+                    />
+                  );
+                })}
               <IllustratorOverlayExtras ctx={ctx} />
             </svg>
           }

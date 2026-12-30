@@ -647,3 +647,53 @@ export function vectorSelectionAnnouncement(
     ? `Selected ${names.length} objects: ${shown}, and ${names.length - 3} more`
     : `Selected ${names.length} objects: ${shown}`;
 }
+
+/* Type preferences wired: the four keyboard increments drive the
+ * Character panel numeric steppers (ArrowUp/Down, Shift x10 in
+ * NumericInput), fontPreviewSize sizes the font preview line, and
+ * greekingBelow greys out canvas text whose on-screen size falls
+ * under the threshold. Stock increments are the catalogue defaults
+ * (size 1, leading 2, baseline shift 2, tracking 20); the panel
+ * previously stepped leading/baseline by 1 and tracking by 10
+ * regardless of the preference. missingGlyphProtection and
+ * selectTypeByPath remain unwired: no font-coverage data reaches
+ * the panel, and canvas hit-testing is bounds-based for every
+ * node kind. */
+
+export interface VectorTypePreferences {
+  sizeStep: number;
+  leadingStep: number;
+  baselineShiftStep: number;
+  trackingStep: number;
+  /** Font preview line size in px (stock 24). */
+  fontPreviewPx: number;
+  /** Greek canvas text below this on-screen size in pt (0 = off). */
+  greekingBelowPt: number;
+}
+
+export function vectorTypePreferences(prefs: VectorPreferences): VectorTypePreferences {
+  const type = prefs.type;
+  const step = (value: number, fallback: number, max: number): number =>
+    Number.isFinite(value) && value > 0 ? Math.min(max, value) : fallback;
+  return {
+    sizeStep: step(type.sizeIncrement, 1, 100),
+    leadingStep: step(type.leadingIncrement, 2, 100),
+    baselineShiftStep: step(type.baselineShiftIncrement, 2, 100),
+    trackingStep: step(type.trackingIncrement, 20, 1000),
+    fontPreviewPx: step(type.fontPreviewSize, 24, 72),
+    greekingBelowPt:
+      Number.isFinite(type.greekingBelow) && type.greekingBelow > 0
+        ? Math.min(72, type.greekingBelow)
+        : 0,
+  };
+}
+
+/** Greeking at a zoom level: on-screen size = fontSize x view scale. */
+export function isGreekedAtScale(
+  prefs: VectorPreferences,
+  fontSizePt: number,
+  viewScale: number,
+): boolean {
+  if (!Number.isFinite(fontSizePt) || !Number.isFinite(viewScale) || viewScale <= 0) return false;
+  return isGreeked(prefs, fontSizePt * viewScale);
+}
