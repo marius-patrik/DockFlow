@@ -1,4 +1,7 @@
-import { SMART_FIELDS, SMART_OPERATORS } from '@dockflow/client/lib/music-smart-playlist';
+import {
+  SMART_FIELDS,
+  SMART_OPERATORS,
+} from '@dockflow/plugin-music/functions/music-smart-playlist';
 import { z } from 'zod';
 
 export const smartRulesInput = z.object({

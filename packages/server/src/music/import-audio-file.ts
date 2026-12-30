@@ -2,13 +2,13 @@ import { createHash } from 'node:crypto';
 import { mkdir, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { blobs, type MusicTrackSource, musicTracks } from '@dockflow/client/db/schema';
-import { metadataFromFilename } from '@dockflow/client/lib/music-metadata';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { metadataFromFilename } from '@dockflow/plugin-music/functions/music-metadata';
 import {
   normalizeExtendedMetadata,
   normalizeGenre,
   splitArtists,
-} from '@dockflow/client/lib/music-metadata-depth/index';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { eq } from 'drizzle-orm';
 import { mediaContentType } from '../blob-register-media';
 import { requireDb } from '../procedure';

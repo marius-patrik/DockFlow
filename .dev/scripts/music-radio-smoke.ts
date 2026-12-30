@@ -11,7 +11,7 @@ import {
   sortSavedStations,
   splitIcyTitle,
   streamUrlFromPlaylist,
-} from '../../packages/client/src/lib/music-radio';
+} from '@dockflow/plugin-music/functions/music-radio';
 
 // URL validation: http(s) only, no embedded credentials.
 assert.equal(

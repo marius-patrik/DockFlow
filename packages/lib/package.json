@@ -467,21 +467,41 @@
       "types": "./src/icon-pack/*.ts",
       "default": "./src/icon-pack/*.ts"
     },
+    "./clipper-boolean": {
+      "types": "./src/clipper-boolean.ts",
+      "default": "./src/clipper-boolean.ts"
+    },
+    "./account-mirror/remove-scoped-mirror": {
+      "types": "./src/account-mirror/remove-scoped-mirror.ts",
+      "default": "./src/account-mirror/remove-scoped-mirror.ts"
+    },
+    "./components/ui/progress": {
+      "types": "./src/components/ui/progress.tsx",
+      "default": "./src/components/ui/progress.tsx"
+    },
+    "./components/ui/scroll-area": {
+      "types": "./src/components/ui/scroll-area.tsx",
+      "default": "./src/components/ui/scroll-area.tsx"
+    },
+    "./microcopy/error-reason": {
+      "types": "./src/microcopy/error-reason.ts",
+      "default": "./src/microcopy/error-reason.ts"
+    },
+    "./remote-servers/endpoint-media-url": {
+      "types": "./src/remote-servers/endpoint-media-url.ts",
+      "default": "./src/remote-servers/endpoint-media-url.ts"
+    },
+    "./resume-audio-context": {
+      "types": "./src/resume-audio-context.ts",
+      "default": "./src/resume-audio-context.ts"
+    },
     "./scroll/*": {
       "types": "./src/scroll/*.ts",
       "default": "./src/scroll/*.ts"
     },
-    "./fetch-all-keyset-pages": {
-      "types": "./src/fetch-all-keyset-pages.ts",
-      "default": "./src/fetch-all-keyset-pages.ts"
-    },
-    "./progress/*": {
-      "types": "./src/progress/*.ts",
-      "default": "./src/progress/*.ts"
-    },
-    "./prompt/*": {
-      "types": "./src/prompt/*.ts",
-      "default": "./src/prompt/*.ts"
+    "./service-keys/scrobble-service": {
+      "types": "./src/service-keys/scrobble-service.ts",
+      "default": "./src/service-keys/scrobble-service.ts"
     }
   },
   "files": [

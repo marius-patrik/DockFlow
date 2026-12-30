@@ -16,8 +16,8 @@ import {
   setPinConflict,
   setReference,
   setRuleSeverity,
-} from '@dockflow/client/lib/kicad/schematic-annotation-erc';
-import { ercReport } from '@dockflow/client/lib/kicad/schematic-checks';
+} from '@dockflow/plugin-pcb/functions/schematic-annotation-erc';
+import { ercReport } from '@dockflow/plugin-pcb/functions/schematic-checks';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

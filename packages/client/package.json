@@ -60,6 +60,8 @@
     "@dockflow/plugin-document": "workspace:*",
     "@dockflow/plugin-image": "workspace:*",
     "@dockflow/plugin-layout": "workspace:*",
+    "@dockflow/plugin-music": "workspace:*",
+    "@dockflow/plugin-pcb": "workspace:*",
     "@dockflow/plugin-sheet": "workspace:*",
     "@dockflow/plugin-vector": "workspace:*",
     "@gsap/react": "^2.1.2",

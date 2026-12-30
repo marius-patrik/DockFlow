@@ -16,7 +16,7 @@ import {
   mixtapeFfmetadata,
   planClip,
   planMixtape,
-} from '../../packages/client/src/lib/music-creation';
+} from '@dockflow/plugin-music/functions/music-creation';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

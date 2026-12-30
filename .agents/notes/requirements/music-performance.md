@@ -14,7 +14,7 @@ so it is unit-testable headlessly).
 
 ## Contract
 
-Pure engine `packages/client/src/lib/music-performance.ts` (no DOM, no I/O):
+Pure engine `plugins/music/functions/music-performance.ts` (no DOM, no I/O):
 
 - `virtualWindow({scrollTop, viewportHeight, rowHeight, count,
   overscan})` → `{start, end, offsetTop, totalHeight}`; junk inputs

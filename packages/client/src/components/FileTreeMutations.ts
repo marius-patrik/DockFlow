@@ -2,6 +2,7 @@
  * File-tree mutations: create/rename/delete/copy/upload, music import, clipboard + OS paste. Split from FileTree.tsx.
  */
 
+import { requestMusicPlayback } from '@dockflow/plugin-music/functions/music-shell';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,6 @@ import { toast } from '@/components/ui/toast';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { blobToDataUrl, getFileClipboard, setFileClipboard } from '@/lib/clipboard';
 import { openPanel } from '@/lib/layout';
-import { requestMusicPlayback } from '@/lib/music-shell';
 import { reportBatchOutcome } from '@/lib/panel-states/report-batch-outcome';
 import { runBatch } from '@/lib/panel-states/run-batch';
 import { useTRPC } from '@/lib/trpc';

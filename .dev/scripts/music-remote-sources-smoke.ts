@@ -5,7 +5,7 @@ import {
   parseAudiusTracks,
   REMOTE_SOURCES,
   unifyRemoteResults,
-} from '../../packages/client/src/lib/music-remote-sources';
+} from '@dockflow/plugin-music/functions/music-remote-sources';
 import {
   musicRemoteSourceProcedures,
   remoteSourceStatus,

@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  emptyBoard,
-  parseBoard,
-  serializeBoard,
-} from '../../../packages/client/src/lib/kicad/board';
+import { emptyBoard, parseBoard, serializeBoard } from '@dockflow/plugin-pcb/functions/board';
 import {
   analyseOutline,
   arcPoints,
@@ -20,7 +16,7 @@ import {
   outlineFromFootprint,
   outlineFromGraphics,
   stackupTable,
-} from '../../../packages/client/src/lib/kicad/board-graphics';
+} from '@dockflow/plugin-pcb/functions/board-graphics';
 
 const rectOutline = () =>
   createGraphic({

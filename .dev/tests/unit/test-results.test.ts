@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { parseTestDeclarations } from '@dockflow/plugin-code/functions/vscode-testing';
 import {
   applyResultsToTree,
   compareTestRuns,
@@ -10,7 +11,6 @@ import {
   rerunFailedLabels,
   stripAnsi,
 } from '@/lib/test-results';
-import { parseTestDeclarations } from '@/lib/vscode-testing';
 
 const BUN = [
   'bun test v1.3.0',

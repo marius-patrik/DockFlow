@@ -13,7 +13,9 @@
     "plugins/image",
     "plugins/vector",
     "plugins/code",
-    "plugins/browser"
+    "plugins/browser",
+    "plugins/pcb",
+    "plugins/music"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

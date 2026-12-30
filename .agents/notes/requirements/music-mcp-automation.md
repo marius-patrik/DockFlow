@@ -12,7 +12,7 @@ special cases: every capability is a general `music.*` procedure, so
 the panel, chat agents, ACP agents and external MCP clients share one
 API, one permission model and one confirmation gate.
 
-## Pure logic — `packages/client/src/lib/music-automation.ts`
+## Pure logic — `plugins/music/functions/music-automation.ts`
 
 - `parseSmartPlaylistRequest(text)` — deterministic, explainable
   natural-language → `SmartPlaylistRules` parser (EN/CS/SK,

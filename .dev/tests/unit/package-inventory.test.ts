@@ -83,7 +83,8 @@ describe('package inventory over the real client tree', () => {
       'packages/lib',
       'packages/server',
       'resourcepacks/dockflow',
-      // diagram, layout, sheet, code and browser are fully extracted into
+      // diagram, layout, sheet, code, browser, pcb and music are fully
+      // extracted into
       // plugins/: no client file maps to them any more.
       ...PLUGIN_NAMES.filter(
         (name) =>
@@ -91,7 +92,9 @@ describe('package inventory over the real client tree', () => {
           name !== 'layout' &&
           name !== 'sheet' &&
           name !== 'code' &&
-          name !== 'browser',
+          name !== 'browser' &&
+          name !== 'pcb' &&
+          name !== 'music',
       ).map((name) => `plugins/${name}`),
     ].sort();
     expect(Object.keys(inventory.counts).sort()).toEqual(expectedTargets);

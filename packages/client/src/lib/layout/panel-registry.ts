@@ -208,7 +208,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   kicad: {
     id: 'kicad',
     titleKey: 'kicad',
-    loader: () => import('@/panels/KicadPanel').then((m) => ({ default: m.KicadPanel })),
+    loader: () =>
+      import('@/store/register-pcb-host')
+        .then(() => import('@dockflow/plugin-pcb/components/KicadPanel'))
+        .then((m) => ({ default: m.KicadPanel })),
     loadingLabel: 'Loading PCB…',
   },
   cad: {
@@ -220,7 +223,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   music: {
     id: 'music',
     titleKey: 'music.title',
-    loader: () => import('@/panels/MusicPanel').then((m) => ({ default: m.MusicPanel })),
+    loader: () =>
+      import('@/store/register-music-host')
+        .then(() => import('@dockflow/plugin-music/components/MusicPanel'))
+        .then((m) => ({ default: m.MusicPanel })),
     loadingLabel: 'Loading Music…',
   },
   video: {
@@ -465,7 +471,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   github: () => import('@/panels/GitHubPanel'),
   illustrator: () => import('@dockflow/plugin-vector/components/IllustratorPanel'),
   image: () => import('@dockflow/plugin-image/components/ImagePanel'),
-  kicad: () => import('@/panels/KicadPanel'),
+  kicad: () =>
+    import('@/store/register-pcb-host').then(
+      () => import('@dockflow/plugin-pcb/components/KicadPanel'),
+    ),
   cad: () => import('@/panels/CadPanel'),
   blender: () => import('@/panels/BlenderPanel'),
   sheet: () =>
@@ -473,7 +482,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
       () => import('@dockflow/plugin-sheet/components/SheetPanel'),
     ),
   slide: () => import('@/panels/SlidePanel'),
-  music: () => import('@/panels/MusicPanel'),
+  music: () =>
+    import('@/store/register-music-host').then(
+      () => import('@dockflow/plugin-music/components/MusicPanel'),
+    ),
   video: () => import('@/panels/VideoPanel'),
   layout: () =>
     import('@/store/register-shell-host').then(

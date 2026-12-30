@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { musicTracks } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   AUDIO_FORMATS,
   adaptiveProfile,
@@ -21,8 +22,7 @@ import {
   TRANSCODE_PROFILES,
   transcodePlan,
   transcodeProfile,
-} from '@dockflow/client/lib/music-formats';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-formats';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

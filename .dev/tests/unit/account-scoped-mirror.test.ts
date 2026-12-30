@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
-import { getCookieConsent } from '../../../packages/client/src/components/hairline/cookie-banner';
 import {
   fetchSchematicClipboard,
   stashSchematicClipboard,
-} from '../../../packages/client/src/components/kicad/schematic-clipboard-store';
+} from '@dockflow/plugin-pcb/components/kicad/schematic-clipboard-store';
+import { getCookieConsent } from '../../../packages/client/src/components/hairline/cookie-banner';
 import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';

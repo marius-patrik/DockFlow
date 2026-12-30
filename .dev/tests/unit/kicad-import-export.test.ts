@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  emptyBoard,
-  instantiateFootprint,
-  netIdFor,
-} from '../../../packages/client/src/lib/kicad/board';
+import { emptyBoard, instantiateFootprint, netIdFor } from '@dockflow/plugin-pcb/functions/board';
 import {
   applyNetlistToBoard,
   detectForeignFormat,
@@ -17,7 +13,7 @@ import {
   parseEagleRot,
   parseNetlist,
   reportText,
-} from '../../../packages/client/src/lib/kicad/import-export';
+} from '@dockflow/plugin-pcb/functions/import-export';
 import {
   exportBoardDxf,
   exportBoardSvg,
@@ -28,9 +24,9 @@ import {
   importIdf,
   importImageGraphic,
   importStepOutline,
-} from '../../../packages/client/src/lib/kicad/interchange';
-import { compileNets, emptySchematic } from '../../../packages/client/src/lib/kicad/schematic';
-import { exportNetlist } from '../../../packages/client/src/lib/kicad/schematic-checks';
+} from '@dockflow/plugin-pcb/functions/interchange';
+import { compileNets, emptySchematic } from '@dockflow/plugin-pcb/functions/schematic';
+import { exportNetlist } from '@dockflow/plugin-pcb/functions/schematic-checks';
 
 const EAGLE_SCH = `<?xml version="1.0" encoding="utf-8"?>
 <eagle version="9.6.2"><drawing><schematic>

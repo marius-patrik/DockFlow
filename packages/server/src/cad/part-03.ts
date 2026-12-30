@@ -70,8 +70,8 @@ import type {
   CadRenderScene,
   CadStoryboard,
 } from '@dockflow/client/lib/cad-types';
-import { parseBoard } from '@dockflow/client/lib/kicad/board';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { parseBoard } from '@dockflow/plugin-pcb/functions/board';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {

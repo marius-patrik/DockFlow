@@ -14,7 +14,7 @@ import {
   PCBNEW_API_SURFACE,
   parsePluginMetadata,
   scanScriptSafety,
-} from '@dockflow/client/lib/kicad/scripting';
+} from '@dockflow/plugin-pcb/functions/scripting';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { schematicInput, toSchematic } from './kicad-schematic-input';

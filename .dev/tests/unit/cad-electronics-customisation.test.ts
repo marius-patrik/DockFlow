@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
 import {
   batchPlan,
   CAD_COMMANDS,
@@ -23,7 +24,6 @@ import {
   pullOutlineToBoard,
 } from '../../../packages/client/src/lib/cad/electronics';
 import { defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
-import { emptyBoard } from '../../../packages/client/src/lib/kicad/board';
 
 function sampleBoard() {
   const board = emptyBoard();

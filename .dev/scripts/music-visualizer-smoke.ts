@@ -11,7 +11,7 @@ import {
   VISUALIZER_PRESETS,
   waveformPeaks,
   withLyricsOffset,
-} from '../../packages/client/src/lib/music-visualizer';
+} from '@dockflow/plugin-music/functions/music-visualizer';
 import { musicRouter } from '../../packages/server/src/music';
 
 // Prefs parse/clamp.

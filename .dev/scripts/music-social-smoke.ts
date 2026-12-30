@@ -4,7 +4,7 @@
  * top artists, share-card SVG + sharp PNG rasterisation, and MCP
  * projection of the social procedures.
  */
-import sharp from 'sharp';
+
 import {
   buildActivityFeed,
   buildShareLink,
@@ -13,7 +13,8 @@ import {
   shareAccess,
   shareCardSvg,
   topArtists,
-} from '../../packages/client/src/lib/music-social';
+} from '@dockflow/plugin-music/functions/music-social';
+import sharp from 'sharp';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

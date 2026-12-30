@@ -137,12 +137,13 @@
         "src/icon-pack/*.ts",
         "src/scroll/*.ts",
         "src/components/AppSearchInput.tsx",
-        "src/fetch-all-keyset-pages.ts",
-        "src/progress/*.ts",
-        "src/prompt/*.ts",
         "src/components/ui/alert-dialog.tsx",
         "src/components/ui/progress.tsx",
-        "src/components/ui/switch.tsx"
+        "src/components/ui/switch.tsx",
+        "src/clipper-boolean.ts",
+        "src/resume-audio-context.ts",
+        "src/service-keys/scrobble-service.ts",
+        "src/components/ui/scroll-area.tsx"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -184,6 +185,24 @@
     },
     "plugins/browser": {
       "entry": ["components/BrowserPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/pcb": {
+      "entry": [
+        "components/KicadPanel.tsx",
+        "components/client-entry.ts",
+        "functions/server-entry.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/music": {
+      "entry": [
+        "components/MusicPanel.tsx",
+        "components/MusicStatusElement.tsx",
+        "components/music/music-sidebar-section.tsx",
+        "components/client-entry.ts",
+        "functions/server-entry.ts"
+      ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

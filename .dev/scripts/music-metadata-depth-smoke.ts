@@ -6,7 +6,7 @@
  */
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { normalizeExtendedMetadata } from '../../packages/client/src/lib/music-metadata-depth';
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth';
 import { extractEmbeddedArtwork } from '../../packages/server/src/music/artwork-store';
 import { OBJECTS_DIR } from '../../packages/server/src/music/music-store-constants';
 import { probeAudio } from '../../packages/server/src/music/probe-audio';

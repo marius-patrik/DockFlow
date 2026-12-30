@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
 import { parse as parseYaml } from 'yaml';
-import { EDITOR_ACTION_COMMANDS } from '@/lib/editor-actions';
 import { clearContextKeys, setContextKey } from '@/lib/keybinding-when/context-keys';
 import {
   bindingFor,

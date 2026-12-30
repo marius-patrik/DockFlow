@@ -20,7 +20,7 @@ import {
   storageWithinLimit,
   toggleSection,
   visualizerModeForDefault,
-} from '../../../packages/client/src/lib/music-settings';
+} from '@dockflow/plugin-music/functions/music-settings';
 
 describe('resolveMusicSettings', () => {
   test('defaults reproduce stock behaviour', () => {
