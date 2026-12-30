@@ -11,8 +11,10 @@ live through slice 24 of its plan; the checklist in
 [requirements/photoshop.md](photoshop.md) holds 746 open compound
 boxes (2 exposure/HDR boxes verified 2026-12-30, PLAN 27) that flip
 only as every clause verifies, so slice
-landing and box counts stay distinct. Open gaps include ICC
-embedding, HEIC/JXL/PSB/EPS export depth, Adobe-binary preset
+landing and box counts stay distinct. Open gaps include third-party
+CMYK/gray/LUT profile conversion (authored profiles convert; unknown
+profiles refuse by name), HEIC/PSB/EPS export depth and HEIC/JXL gain-map
+authoring, Adobe-binary preset
 formats, live co-editing (presence + lock today), and hosted/ONNX AI
 model quality behind the existing API.
 
@@ -27,7 +29,7 @@ processing on the server.
 
 - One panel instance per open document (`image:<docId>` tab params);
   raster file types (PSD/PSB/PNG/JPEG/WebP/TIFF/GIF/BMP/TGA/ICO/AVIF,
-  Cineon/DPX/PCX/SGI/IFF, JPEG 2000, camera RAW, SVG/EPS/PDF by
+  Cineon/DPX/PCX/SGI/IFF, JPEG 2000 (JP2/JPX/J2K), camera RAW, SVG/EPS/PDF by
   rasterise-or-place choice) route here
   from Explorer, omnibar, drag-drop, and paste, with magic-byte
   sniffing winning over extension. New documents are created
@@ -87,13 +89,75 @@ processing on the server.
 - JPEG 2000 writes from the float composite (`image-jpeg2000.ts`,
   export options in the formats section) through the provisioned
   ffmpeg/libopenjpeg encoder — no new dependency, and a missing
-  tool or encoder refuses by name: JP2 container or raw J2K
-  codestream, RGB(A) at 8/16-bit (16-bit for 16/32-bit documents),
-  reversible lossless by default or irreversible lossy at a
-  configurable compression ratio, alpha configurable
-  (premultiplied over black without it), resolution levels derived
-  from the image size. JPX/JPM containers, CMYK/YCC authoring,
-  >16-bit samples and ICC/profile authoring remain.
+  tool or encoder refuses by name. ffmpeg encodes the codestream
+  components and Dockflow authors the container boxes itself
+  (`image-jpeg2000-boxes.ts`): JP2 or JPX container (brand, image
+  header, colour specification, channel definitions, capture
+  resolution in dpi) or raw J2K codestream, at 8/16-bit (16-bit
+  for 16/32-bit documents), reversible lossless by default or
+  irreversible lossy at a configurable compression ratio, alpha
+  configurable (premultiplied over black without it; CMYK carries
+  no alpha), wavelet resolution levels derived from the image
+  size. Colour authoring declares sRGB, sYCC or CMYK enumerated
+  (CMYK grey-component replacement and ink limit configurable) or
+  embeds the authored binary ICC profile in a restricted-ICC
+  `colr` box for sRGB/Adobe RGB/ProPhoto/Display P3 with pixels
+  converted into that space. JP2/JPX/J2K open to the 16-bit
+  master, with CMYK, sYCC and authored-ICC RGB converting through
+  Dockflow colour maths from the exact codestream samples; JPM
+  compound containers and JPX compositing layers refuse by name,
+  and >16-bit samples remain.
+- ICC profiles embed/extract/honour across JPEG APP2, PNG iCCP,
+  PSD/PSB image resource 1039, TIFF tag 34675 (classic + BigTIFF,
+  first IFD rebuilt at EOF so strip offsets stay valid), WebP ICCP
+  (VP8X synthesised for simple VP8/VP8L files), AVIF/HEIC
+  `colr`/`prof` (ipma-associated to the primary item, iloc extents
+  shifted past the resized meta box) and JPEG XL codestream
+  metadata (ffmpeg/libjxl; embed/strip on existing stills
+  re-encode losslessly from the decoded pixels, animated/partial
+  codestreams refuse by name), joining JPEG 2000 restricted-ICC:
+  export embeds the authored binary profile for the document space
+  by default (configurable off, or a chosen space with pixels
+  converted first; 16/32-bit space conversion at export refuses by
+  name; JPEG XL writes lossless by default with quality/distance
+  and alpha configurable, HEIC encoding refuses by name — no HEVC
+  encoder in the provisioned libheif, no HEIF muxer in ffmpeg),
+  formats with no ICC carrier refuse by name when embedding is
+  requested, existing files embed/strip from the colour panel, and
+  open, place, replace contents and load-into-stack extract the
+  embedded profile and apply use-embedded (recognised space
+  declared, name preserved on the document; placed pixels convert
+  into the document space) / convert to working / assign working /
+  discard under the per-mode colour policy (RGB/CMYK/gray
+  preserve/convert/off/ask, ask-on-mismatch and ask-on-missing
+  toggles, remembered per-profile exceptions, persisted per
+  account in `_colour-policy.json`), with the dialog remembering
+  the choice per profile name and conversion from an unrecognised
+  profile or with float masters refusing by name. Dockflow also
+  authors CMYK output profiles (coated/uncoated/newsprint/custom
+  ink, `prtr`, Lab PCS), gray profiles (gamma 2.2 / dot gain 20%,
+  `mntr`, XYZ PCS, kTRC) with A2B/B2A LUTs — lut16 `mft2` by
+  default, `mAB`/`mBA` configurable, as are header intent/platform,
+  dot gain, ink limit, GCR, gamma and CLUT grid — and a custom RGB
+  matrix profile (`mntr`, XYZ PCS) with configurable primaries xy,
+  white point xy and gamma (degenerate geometry refuses by name;
+  it embeds and converts on open through its own rXYZ/gXYZ/bXYZ/TRC
+  tags and is not a document working space). CMYK builds accept
+  solid ink colours, GCR/UCR separation with UCR strength,
+  black-generation curve, UCA, total ink limit and a spot ink
+  colour with its own spot dot gain on the K plate (no separate
+  fifth spot channel), all baked into the LUTs; the generic ink
+  model is stated in `image-colour/profiles.ts` and cross-checked
+  against lcms. Recognised authored CMYK/gray profiles embed into existing files
+  from the colour panel, declare CMYK/grayscale mode when used
+  embedded, and convert to the working space through their LUT
+  (gray exact; the CMYK separation is recovered from the RGB
+  backing store, so conversion is exact for the rendering and
+  approximate for the original K separation); LUT parsing covers
+  mft1/mft2/mAB/mBA with curv/para curves. Exporting RGB pixels
+  with a CMYK/gray profile refuses by name rather than
+  misdeclaring the values, and third-party profiles stay
+  preserved-by-name with conversion refused by name.
 - 16-bit and 32-bit documents share one linear float layer master
   (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
   and place) land at full uint16 precision with document bitDepth 16,

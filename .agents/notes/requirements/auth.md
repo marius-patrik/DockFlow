@@ -115,7 +115,7 @@ live verification is sign-in working on the desktop client.
   [ADR-0018 GitHub device flow](../decisions/0018-github-gh-device-flow.md),
   [ADR-0015 keychain crypto](../decisions/0015-keychain-client-crypto-virtual-authenticator.md)
 - Plans: [login-2fa](../requirements/login-2fa.md),
-  [passkeys](../plans/passkeys.md),
+  [passkeys](passkeys.md),
   [host-access](../plans/host-access.md),
   [github-without-gh-cli](../plans/github-without-gh-cli.md),
   [remote-server-login](../plans/remote-server-login.md)

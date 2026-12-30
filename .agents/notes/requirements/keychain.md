@@ -63,8 +63,8 @@ Preferences → Keychain: `keychain.autoLockMinutes` and
 ## Links
 
 - [PRD §5.10](../../PRD.md)
-- Plans: [browser/keychain trust boundary](../plans/browser-keychain-trust-boundary.md),
-  [passkeys](../plans/passkeys.md),
+- Plans: [browser/keychain trust boundary](browser-keychain-trust-boundary.md),
+  [passkeys](passkeys.md),
   [login 2FA](../requirements/login-2fa.md)
 - Decisions: [0015 keychain crypto and virtual authenticator](../decisions/0015-keychain-client-crypto-virtual-authenticator.md),
   [0014 Scramjet browser, deferred extension](../decisions/0014-scramjet-browser-deferred-extension.md),

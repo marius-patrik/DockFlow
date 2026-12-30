@@ -100,6 +100,63 @@ function consumeTemplate(text: string, cursor: StripCursor): boolean {
   return false;
 }
 
+/**
+ * True when a `/` at the cursor opens a regex literal rather than
+ * division: the previous significant output token cannot end an
+ * expression. Regex bodies may contain quotes/backticks that would
+ * otherwise be misread as string/template starts and swallow the
+ * rest of the file (the absence gate's blind spot, 2026-12-30).
+ */
+function regexAllowed(out: string): boolean {
+  const prev = out.replace(/\s+$/, '');
+  if (prev === '') return true;
+  if (/(?:return|typeof|case|in|of|new|delete|void|instanceof|yield|await)$/.test(prev)) {
+    return true;
+  }
+  return '(,=:[!&|?{};+-*%<>^~'.includes(prev.at(-1) as string);
+}
+
+/** Skip a regex literal starting at the cursor, flags included. */
+function skipRegex(text: string, cursor: StripCursor): void {
+  cursor.i++;
+  let inClass = false;
+  while (cursor.i < text.length && text[cursor.i] !== '\n') {
+    const ch = text[cursor.i] as string;
+    if (ch === '\\') cursor.i += 2;
+    else if (ch === '[') {
+      inClass = true;
+      cursor.i++;
+    } else if (ch === ']') {
+      inClass = false;
+      cursor.i++;
+    } else if (ch === '/' && !inClass) {
+      cursor.i++;
+      break;
+    } else cursor.i++;
+  }
+  while (cursor.i < text.length && /[a-z]/.test(text[cursor.i] as string)) cursor.i++;
+  cursor.out += "''";
+}
+
+/**
+ * Skip a comment/regex/quoted literal at the cursor. Returns 'template'
+ * when a template substitution opened, true when a literal was skipped,
+ * false when the cursor is ordinary code.
+ */
+function skipLiteral(text: string, cursor: StripCursor, substitutions: number[]): boolean {
+  const ch = text[cursor.i] as string;
+  const next = text[cursor.i + 1] ?? '';
+  if (ch === '/' && (next === '/' || next === '*')) skipComment(text, cursor);
+  else if (ch === '/' && regexAllowed(cursor.out)) skipRegex(text, cursor);
+  else if (ch === "'" || ch === '"') skipQuoted(text, cursor);
+  else if (ch === '`') {
+    cursor.i++;
+    cursor.out += "''";
+    if (consumeTemplate(text, cursor)) substitutions.push(1);
+  } else return false;
+  return true;
+}
+
 /** Source text with string literals and comments blanked out. */
 function stripStringsAndComments(text: string): string {
   const cursor: StripCursor = { i: 0, out: '' };
@@ -107,15 +164,8 @@ function stripStringsAndComments(text: string): string {
   const substitutions: number[] = [];
   while (cursor.i < text.length) {
     const ch = text[cursor.i] as string;
-    const next = text[cursor.i + 1] ?? '';
-    if (ch === '/' && (next === '/' || next === '*')) {
-      skipComment(text, cursor);
-    } else if (ch === "'" || ch === '"') {
-      skipQuoted(text, cursor);
-    } else if (ch === '`') {
-      cursor.i++;
-      cursor.out += "''";
-      if (consumeTemplate(text, cursor)) substitutions.push(1);
+    if (skipLiteral(text, cursor, substitutions)) {
+      // literal blanked by skipLiteral
     } else if (ch === '{' && substitutions.length > 0) {
       substitutions[substitutions.length - 1] = (substitutions.at(-1) as number) + 1;
       cursor.out += ch;

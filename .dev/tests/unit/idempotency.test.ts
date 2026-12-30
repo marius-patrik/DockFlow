@@ -23,7 +23,9 @@ import { buildToolRegistry } from '../../../packages/server/src/mcp/build-tool-r
 import { protectedProcedure, publicProcedure, t } from '../../../packages/server/src/procedure';
 
 const hash = hashIdempotentRequest('{"a":1}');
-const claim = { actorId: 'user-1', key: 'req-1', requestHash: hash };
+const WS_A = '11111111-1111-4111-8111-111111111111';
+const WS_B = '22222222-2222-4222-8222-222222222222';
+const claim = { workspaceId: WS_A, actorId: 'user-1', key: 'req-1', requestHash: hash };
 const future = new Date(Date.now() + 60_000);
 
 describe('idempotency decision', () => {
@@ -68,6 +70,10 @@ describe('idempotency decision', () => {
   });
 
   test('validation is fail-closed', () => {
+    expect(() => validateIdempotencyClaim({ ...claim, workspaceId: ' ' })).toThrow('workspaceId');
+    expect(() => validateIdempotencyClaim({ ...claim, workspaceId: 'not-a-uuid' })).toThrow(
+      'workspaceId',
+    );
     expect(() => validateIdempotencyClaim({ ...claim, actorId: ' ' })).toThrow();
     expect(() => validateIdempotencyClaim({ ...claim, key: '' })).toThrow();
     expect(() => validateIdempotencyClaim({ ...claim, key: 'x'.repeat(256) })).toThrow();
@@ -85,7 +91,13 @@ describe('idempotency decision', () => {
   test('schema shape: composite PK, expiry index, checks', () => {
     const config = getTableConfig(idempotencyKeys);
     expect(config.name).toBe('idempotency_keys');
-    expect(config.primaryKeys[0]?.columns.map((c) => c.name)).toEqual(['actor_id', 'key']);
+    expect(config.primaryKeys[0]?.columns.map((c) => c.name)).toEqual([
+      'workspace_id',
+      'actor_id',
+      'key',
+    ]);
+    const workspaceColumn = config.columns.find((c) => c.name === 'workspace_id');
+    expect(workspaceColumn?.notNull).toBe(true);
     expect(config.indexes.map((i) => i.config.name)).toContain('idempotency_keys_expires_idx');
     expect(config.checks.map((check) => check.name)).toEqual([
       'idempotency_keys_status_check',
@@ -103,11 +115,12 @@ describe('idempotency decision', () => {
 /** In-memory store with the Postgres store's claim semantics. */
 function memoryStore(): IdempotencyStore & { rows: Map<string, StoredIdempotencyKey> } {
   const rows = new Map<string, StoredIdempotencyKey>();
-  const id = (actorId: string, key: string) => `${actorId}\0${key}`;
+  const id = (workspaceId: string, actorId: string, key: string) =>
+    `${workspaceId}\0${actorId}\0${key}`;
   return {
     rows,
     async claim(claim: IdempotencyClaim, expiresAt: Date) {
-      const rowId = id(claim.actorId, claim.key);
+      const rowId = id(claim.workspaceId, claim.actorId, claim.key);
       if (rows.has(rowId)) return 'exists';
       rows.set(rowId, {
         requestHash: claim.requestHash,
@@ -117,11 +130,11 @@ function memoryStore(): IdempotencyStore & { rows: Map<string, StoredIdempotency
       });
       return 'claimed';
     },
-    async get(actorId: string, key: string) {
-      return rows.get(id(actorId, key)) ?? null;
+    async get(workspaceId: string, actorId: string, key: string) {
+      return rows.get(id(workspaceId, actorId, key)) ?? null;
     },
     async complete(claim: IdempotencyClaim, response: unknown) {
-      const row = rows.get(id(claim.actorId, claim.key));
+      const row = rows.get(id(claim.workspaceId, claim.actorId, claim.key));
       if (!row || row.requestHash !== claim.requestHash || row.status !== 'in_progress') {
         return false;
       }
@@ -130,21 +143,22 @@ function memoryStore(): IdempotencyStore & { rows: Map<string, StoredIdempotency
       return true;
     },
     async release(claim: IdempotencyClaim) {
-      const row = rows.get(id(claim.actorId, claim.key));
+      const row = rows.get(id(claim.workspaceId, claim.actorId, claim.key));
       if (row?.requestHash === claim.requestHash && row.status === 'in_progress') {
-        rows.delete(id(claim.actorId, claim.key));
+        rows.delete(id(claim.workspaceId, claim.actorId, claim.key));
       }
     },
     async deleteExpired(claim: IdempotencyClaim, now: Date) {
-      const row = rows.get(id(claim.actorId, claim.key));
+      const row = rows.get(id(claim.workspaceId, claim.actorId, claim.key));
       if (!row || row.expiresAt.getTime() > now.getTime()) return false;
-      rows.delete(id(claim.actorId, claim.key));
+      rows.delete(id(claim.workspaceId, claim.actorId, claim.key));
       return true;
     },
   };
 }
 
-const procedureClaim = (actorId: string, key: string, input: unknown) => ({
+const procedureClaim = (actorId: string, key: string, input: unknown, workspaceId = WS_A) => ({
+  workspaceId,
   actorId,
   key,
   requestHash: hashIdempotentProcedureRequest('notes.create', input),
@@ -196,6 +210,31 @@ describe('idempotent execution (API/MCP wiring)', () => {
     );
     expect(mine).toEqual({ result: 'mine', replayed: false });
     expect(theirs).toEqual({ result: 'theirs', replayed: false });
+  });
+
+  test('keys are scoped per workspace: same actor + key elsewhere executes independently', async () => {
+    const store = memoryStore();
+    const mine = await runIdempotent(
+      store,
+      procedureClaim('user-1', 'shared-key', { title: 'x' }, WS_A),
+      async () => 'workspace-a',
+    );
+    // A different request under the same key in another workspace is
+    // neither a replay nor a conflict.
+    const other = await runIdempotent(
+      store,
+      procedureClaim('user-1', 'shared-key', { title: 'y' }, WS_B),
+      async () => 'workspace-b',
+    );
+    expect(mine).toEqual({ result: 'workspace-a', replayed: false });
+    expect(other).toEqual({ result: 'workspace-b', replayed: false });
+    // And each workspace still replays its own stored response.
+    const replayA = await runIdempotent(
+      store,
+      procedureClaim('user-1', 'shared-key', { title: 'x' }, WS_A),
+      async () => 'again',
+    );
+    expect(replayA).toEqual({ result: 'workspace-a', replayed: true });
   });
 
   test('a failed execution releases the claim so the same key retries', async () => {

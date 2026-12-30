@@ -38,7 +38,7 @@ directory.
 ## Live plans (PLAN rows)
 
 Row numbers are PLAN positions at the last index update
-(2026-12-30, 129 plans retained); PLAN is canonical when
+(2026-12-30, 125 plans retained); PLAN is canonical when
 they move. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
@@ -49,16 +49,13 @@ references stripped in the same change.
 | --- | --- |
 | [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | 22, 52 |
 | [autonomy.md](autonomy.md) | 30 |
-| [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) | 93 |
 | [cordis-plugin-system.md](cordis-plugin-system.md) | 3, 5, 33 |
 | [custom-links.md](custom-links.md) | 48, 103 |
 | [game-dev.md](game-dev.md) | 110-117 |
 | [github-without-gh-cli.md](github-without-gh-cli.md) | 4 |
 | [language-pack-format.md](language-pack-format.md) | 45 |
-| [layout-edit-everything.md](layout-edit-everything.md) | 25 |
 | [multipackage-workspace.md](multipackage-workspace.md) | 33 |
 | [museic-signing-renewal.md](museic-signing-renewal.md) | 49 |
-| [passkeys.md](passkeys.md) | 54 |
 | [project-management.md](project-management.md) | 109 |
 | [update-and-version-switching.md](update-and-version-switching.md) | 96 |
 | [vscode-format-extended.md](vscode-format-extended.md) | 26 |
@@ -103,13 +100,9 @@ only by leaving the directory (retention rule above).
 
 [blender-animation.md](blender-animation.md), [blender-armature.md](blender-armature.md), [blender-editor.md](blender-editor.md), [blender-grease-pencil.md](blender-grease-pencil.md)
 
-### browser (1)
+### cad (11)
 
-[browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md)
-
-### cad (12)
-
-[cad-accessibility-i18n.md](cad-accessibility-i18n.md), [cad-bodies.md](cad-bodies.md), [cad-draft-combine.md](cad-draft-combine.md), [cad-dress-up.md](cad-dress-up.md), [cad-form-sculpting.md](cad-form-sculpting.md), [cad-form.md](cad-form.md), [cad-history-depth.md](cad-history-depth.md), [cad-hole-thread.md](cad-hole-thread.md), [cad-patterns.md](cad-patterns.md), [cad-surface-depth.md](cad-surface-depth.md), [cad-surfaces.md](cad-surfaces.md), [cad-viewport-interaction.md](cad-viewport-interaction.md)
+[cad-accessibility-i18n.md](cad-accessibility-i18n.md), [cad-bodies.md](cad-bodies.md), [cad-draft-combine.md](cad-draft-combine.md), [cad-dress-up.md](cad-dress-up.md), [cad-form.md](cad-form.md), [cad-history-depth.md](cad-history-depth.md), [cad-hole-thread.md](cad-hole-thread.md), [cad-patterns.md](cad-patterns.md), [cad-surface-depth.md](cad-surface-depth.md), [cad-surfaces.md](cad-surfaces.md), [cad-viewport-interaction.md](cad-viewport-interaction.md)
 
 ### ci (1)
 
@@ -187,10 +180,6 @@ only by leaving the directory (retention rule above).
 
 [language-pack-format.md](language-pack-format.md)
 
-### layout (1)
-
-[layout-edit-everything.md](layout-edit-everything.md)
-
 ### lsp (1)
 
 [lsp.md](lsp.md)
@@ -214,10 +203,6 @@ only by leaving the directory (retention rule above).
 ### one (1)
 
 [one-shell-sidebar.md](one-shell-sidebar.md)
-
-### passkeys (1)
-
-[passkeys.md](passkeys.md)
 
 ### photoshop (1)
 

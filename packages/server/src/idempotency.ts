@@ -7,7 +7,7 @@ import type { requireDb } from './procedure';
 
 /**
  * Idempotency for API/MCP mutations (database contracts §8): a caller
- * supplies a key, the first call claims `(actor_id, key)`, executes
+ * supplies a key, the first call claims `(workspace_id, actor_id, key)`, executes
  * and stores its response; a replay with the identical request
  * returns the stored response without re-executing, and the same key
  * with a different request is a typed conflict. Fail-closed
@@ -18,8 +18,12 @@ import type { requireDb } from './procedure';
  * (`Idempotency-Key` header, `procedure.ts`) and MCP
  * (`_idempotencyKey` tool argument, `mcp/call-tool.ts`) — so every
  * mutating procedure, upload completion included, honours keys with
- * no per-panel code. `actor_id` is the account id, so keys are
- * scoped per account across transports. A key that cannot be
+ * no per-panel code. `actor_id` is the account id and every claim
+ * carries an explicit `workspace_id` (both surfaces resolve the
+ * actor's personal workspace until an active-workspace context
+ * exists), so keys are scoped per workspace + account across
+ * transports and the same key in another workspace never replays
+ * or conflicts with this one. A key that cannot be
  * honoured is refused, never ignored: blank header, key on a query
  * or public procedure, secret-bearing path, and a batched tRPC
  * request under one header (`idempotency-batch-refusal.ts`).
@@ -30,6 +34,7 @@ import type { requireDb } from './procedure';
 export const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
 
 export interface IdempotencyClaim {
+  workspaceId: string;
   actorId: string;
   key: string;
   requestHash: string;
@@ -49,6 +54,7 @@ export type IdempotencyDecision =
   | { kind: 'in_progress' };
 
 const HASH_RE = /^[0-9a-f]{64}$/;
+const WORKSPACE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** SHA-256 hex of the canonical request payload. */
 export function hashIdempotentRequest(payload: string): string {
@@ -56,8 +62,12 @@ export function hashIdempotentRequest(payload: string): string {
 }
 
 export function validateIdempotencyClaim(claim: IdempotencyClaim): IdempotencyClaim {
+  const workspaceId = claim.workspaceId.trim();
   const actorId = claim.actorId.trim();
   const key = claim.key.trim();
+  if (!WORKSPACE_ID_RE.test(workspaceId)) {
+    throw new Error('idempotency: workspaceId must be a workspace uuid');
+  }
   if (!actorId) throw new Error('idempotency: actorId must not be empty');
   if (!key || key.length > 255) {
     throw new Error('idempotency: key must be 1-255 characters');
@@ -65,7 +75,7 @@ export function validateIdempotencyClaim(claim: IdempotencyClaim): IdempotencyCl
   if (!HASH_RE.test(claim.requestHash)) {
     throw new Error('idempotency: requestHash must be lowercase sha256 hex');
   }
-  return { actorId, key, requestHash: claim.requestHash };
+  return { workspaceId, actorId, key, requestHash: claim.requestHash };
 }
 
 export function decideIdempotency(
@@ -226,11 +236,12 @@ export class IdempotencyReplayUnavailableError extends Error {
 /**
  * Storage seam for the executor: the Postgres implementation below,
  * and an in-memory equivalent in unit tests. `claim` is the atomic
- * insert-or-conflict on the `(actor_id, key)` primary key.
+ * insert-or-conflict on the `(workspace_id, actor_id, key)` primary
+ * key; every read/write is workspace-scoped the same way.
  */
 export interface IdempotencyStore {
   claim(claim: IdempotencyClaim, expiresAt: Date): Promise<'claimed' | 'exists'>;
-  get(actorId: string, key: string): Promise<StoredIdempotencyKey | null>;
+  get(workspaceId: string, actorId: string, key: string): Promise<StoredIdempotencyKey | null>;
   complete(claim: IdempotencyClaim, response: unknown): Promise<boolean>;
   release(claim: IdempotencyClaim): Promise<void>;
   deleteExpired(claim: IdempotencyClaim, now: Date): Promise<boolean>;
@@ -280,7 +291,7 @@ export interface IdempotentRun<T> {
 }
 
 /**
- * Execute `execute` at most once per `(actorId, key)`: claim first,
+ * Execute `execute` at most once per `(workspaceId, actorId, key)`: claim first,
  * replay a completed identical request, refuse a conflicting or
  * in-flight one, take over an expired claim, and release the claim
  * when execution fails so the caller can retry the same key. The
@@ -317,7 +328,7 @@ export async function runIdempotent<T>(
       }
       return { result, replayed: false };
     }
-    const stored = await store.get(claim.actorId, claim.key);
+    const stored = await store.get(claim.workspaceId, claim.actorId, claim.key);
     const decision = decideIdempotency(claim, stored, now);
     if (decision.kind === 'replay') {
       return { result: unwrapStoredResponse(claim.key, decision.response) as T, replayed: true };
@@ -335,12 +346,17 @@ type Db = ReturnType<typeof requireDb>;
 /** Postgres-backed store over `idempotency_keys`. */
 export function createIdempotencyStore(db: Db): IdempotencyStore {
   const whereClaim = (claim: IdempotencyClaim) =>
-    and(eq(idempotencyKeys.actorId, claim.actorId), eq(idempotencyKeys.key, claim.key));
+    and(
+      eq(idempotencyKeys.workspaceId, claim.workspaceId),
+      eq(idempotencyKeys.actorId, claim.actorId),
+      eq(idempotencyKeys.key, claim.key),
+    );
   return {
     async claim(claim, expiresAt) {
       const inserted = await db
         .insert(idempotencyKeys)
         .values({
+          workspaceId: claim.workspaceId,
           actorId: claim.actorId,
           key: claim.key,
           requestHash: claim.requestHash,
@@ -348,11 +364,13 @@ export function createIdempotencyStore(db: Db): IdempotencyStore {
           response: null,
           expiresAt,
         })
-        .onConflictDoNothing({ target: [idempotencyKeys.actorId, idempotencyKeys.key] })
+        .onConflictDoNothing({
+          target: [idempotencyKeys.workspaceId, idempotencyKeys.actorId, idempotencyKeys.key],
+        })
         .returning({ key: idempotencyKeys.key });
       return inserted.length > 0 ? 'claimed' : 'exists';
     },
-    async get(actorId, key) {
+    async get(workspaceId, actorId, key) {
       const [row] = await db
         .select({
           requestHash: idempotencyKeys.requestHash,
@@ -361,7 +379,13 @@ export function createIdempotencyStore(db: Db): IdempotencyStore {
           expiresAt: idempotencyKeys.expiresAt,
         })
         .from(idempotencyKeys)
-        .where(and(eq(idempotencyKeys.actorId, actorId), eq(idempotencyKeys.key, key)))
+        .where(
+          and(
+            eq(idempotencyKeys.workspaceId, workspaceId),
+            eq(idempotencyKeys.actorId, actorId),
+            eq(idempotencyKeys.key, key),
+          ),
+        )
         .limit(1);
       if (!row) return null;
       return {
@@ -418,7 +442,8 @@ interface IdempotencySweepResult {
  * expiry instant; the sweep deletes strictly past it, matching
  * `decideIdempotency`'s expired-proceeds rule. Safe to run
  * concurrently with claims: deleting an expired row and a claim
- * re-inserting the same (actor, key) serialize on the primary key.
+ * re-inserting the same (workspace, actor, key) serialize on the
+ * primary key.
  */
 export async function sweepExpiredIdempotencyKeys(
   db: Db,
@@ -439,8 +464,8 @@ export async function sweepExpiredIdempotencyKeys(
     const rows = await db
       .delete(idempotencyKeys)
       .where(
-        sql`(${idempotencyKeys.actorId}, ${idempotencyKeys.key}) in (
-          select actor_id, key from ${idempotencyKeys}
+        sql`(${idempotencyKeys.workspaceId}, ${idempotencyKeys.actorId}, ${idempotencyKeys.key}) in (
+          select workspace_id, actor_id, key from ${idempotencyKeys}
           where ${idempotencyKeys.expiresAt} <= ${now}
           order by ${idempotencyKeys.expiresAt}
           limit ${batchSize}

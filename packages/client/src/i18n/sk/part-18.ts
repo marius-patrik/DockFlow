@@ -139,6 +139,11 @@ export default {
     action: 'Zmazať môj účet',
     erasing: 'Mazanie…',
     done: 'Účet zmazaný',
+    queuedAction: 'Zmazať na pozadí',
+    queueing: 'Zaraďujem…',
+    queued:
+      'Zmazanie zaradené ako úloha na pozadí {{jobId}}. Účet zostáva použiteľný, kým úloha nebeží; vlastníctvo a prevody sa vtedy znova overia a úloha viditeľne odmietne, ak už neplatia.',
+    alreadyQueued: 'Zmazanie už zaradené ako úloha na pozadí {{jobId}}',
   },
   remote: {
     verifyTitle: 'Overenie prihlásenia a serve',
