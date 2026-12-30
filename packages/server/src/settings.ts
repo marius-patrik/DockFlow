@@ -35,6 +35,7 @@ import { planExtensionStatusBarSurface } from '@dockflow/client/lib/vscode-exten
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
+import { planQuickPick } from '@dockflow/client/lib/vscode-quick-pick';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -260,59 +261,45 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension output channels (parity §9/§14, PLAN row 49):
-   * normalise raw createOutputChannel payloads, apply append/log/
-   * show/dispose operations, and project picker + panel view.
-   * Pure computation; nothing is rendered or persisted.
+   * VS Code extension Quick Pick (parity §1/§14, PLAN row 49):
+   * normalise raw showQuickPick items/options, apply filter,
+   * toggle, navigation and accept/hide operations, and project
+   * the visible list with highlights. Pure computation; nothing
+   * is rendered or persisted.
    */
-  extensionsOutputChannels: protectedProcedure
+  extensionsQuickPick: protectedProcedure
     .input(
       z.object({
-        channels: z.array(z.unknown()).max(500),
+        items: z.array(z.unknown()).max(10000),
+        options: z.unknown().optional(),
+        query: z.string().max(500).optional(),
         operations: z
           .array(
             z.object({
               type: z.enum([
-                'append',
-                'appendLine',
-                'replace',
-                'clear',
-                'show',
+                'setQuery',
+                'toggle',
+                'toggleAll',
+                'setActive',
+                'moveActive',
+                'accept',
                 'hide',
-                'dispose',
-                'log',
-                'setLogLevel',
               ]),
-              key: z.string().max(300),
-              text: z.string().max(100000).optional(),
-              message: z.string().max(100000).optional(),
-              level: z.enum(['off', 'trace', 'debug', 'info', 'warning', 'error']).optional(),
-              at: z.string().max(64).optional(),
-              preserveFocus: z.boolean().optional(),
+              query: z.string().max(500).optional(),
+              id: z.string().max(500).optional(),
+              delta: z.number().int().min(-10000).max(10000).optional(),
             }),
           )
           .max(10000)
           .optional(),
-        view: z
-          .object({
-            key: z.string().max(300).optional(),
-            filterText: z.string().max(500).optional(),
-            wrapColumns: z.number().int().min(0).max(10000).optional(),
-            lockScroll: z.boolean().optional(),
-            tailLines: z.number().int().min(0).max(100000).optional(),
-          })
-          .optional(),
-        maxLines: z.number().int().min(1).max(10000).optional(),
       }),
     )
     .mutation(({ input }) =>
-      planOutputChannelSurface({
-        channels: input.channels,
-        operations: input.operations as Parameters<
-          typeof planOutputChannelSurface
-        >[0]['operations'],
-        view: input.view,
-        maxLines: input.maxLines,
+      planQuickPick({
+        items: input.items,
+        options: input.options,
+        query: input.query,
+        operations: input.operations as Parameters<typeof planQuickPick>[0]['operations'],
       }),
     ),
 });
