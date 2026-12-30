@@ -191,3 +191,8 @@ root:
           id: dialog-host
         - element: coach-marks
           id: coach-marks
+        - element: pinned-list
+          id: floating-dock
+          props:
+            placement: dock-floating
+            dockPosition: bottom

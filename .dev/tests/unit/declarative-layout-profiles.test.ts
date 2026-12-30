@@ -98,7 +98,7 @@ describe('declarative layout profiles as trees (PLAN 27)', () => {
       settings: {
         ...VSCODE_LIKE.settings,
         'appearance.statusbarVisible': false,
-        'general.pinnedPlacement': 'floating-dock',
+        'general.pinnedPlacement': 'dock-floating',
       },
     });
     expect(findNode(document.root, 'statusbar')).toBeNull();
