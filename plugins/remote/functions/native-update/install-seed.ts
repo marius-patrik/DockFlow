@@ -1,4 +1,4 @@
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 
 /**
  * Stable per-install seed for staged-rollout cohorts (TODO row 69):

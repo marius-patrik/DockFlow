@@ -2,6 +2,7 @@
  * Shell view/help/file/terminal commands, registered by DockflowShell in App.tsx after the window commands. Split from App.tsx; registration order preserved.
  */
 
+import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { resolveUpdateChannel } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
 import type React from 'react';
 import { toast } from '@/components/ui/toast';
@@ -36,7 +37,6 @@ import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { navigateShellPanelHistory } from '@/lib/panel-history';
-import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
 import {

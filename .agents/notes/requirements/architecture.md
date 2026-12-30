@@ -160,7 +160,7 @@ current same-change.
 
 ## Remote server host shell (2026-12-28)
 
-Client-owned registry (`packages/client/src/lib/remote-servers/`), no hardcoded
+Client-owned registry (`plugins/remote/functions/remote-servers/`), no hardcoded
 server. ssh-forward entries: Tauri runner (`apps/native/src/ssh_runner.rs`,
 probe/tunnel/stop, native argv allowlist, stdin closed, no passwords)
 → probe `id -un` → TOFU fingerprint persisted per server

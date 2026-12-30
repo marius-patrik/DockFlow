@@ -7,7 +7,7 @@ tests). Endpoint plumbing, switcher UI, SSH bootstrap runner and
 identity mapping remain later slices.
 
 Coordination: this branch owns the client-side remote-server
-registry/session/probe API (`packages/client/src/lib/remote-servers/`). The coordinator's
+registry/session/probe API (`plugins/remote/functions/remote-servers/`). The coordinator's
 `agent/remote-host-shell` owns server-side SSH execution hosts
 (`packages/server/src/hosts/`, credential session, RemotePanel) — a server
 reaching hosts, not a client logging in to a server; no overlap.
@@ -37,7 +37,7 @@ per account. Tauri is scaffold-only with a hardcoded devUrl.
 
 A **remote server** is a whole Dockflow environment, distinct from
 an SSH **host** a server can reach. The client owns a registry of
-remote servers (`packages/client/src/lib/remote-servers/`):
+remote servers (`plugins/remote/functions/remote-servers/`):
 
 - `RemoteServerEntry { id, name, origin, authMethod, transport, ssh,
   color, icon }`; `authMethod: 'ssh-key' | 'system-login'`;

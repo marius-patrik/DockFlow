@@ -1,3 +1,4 @@
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useQuery } from '@tanstack/react-query';
 import { Folder, Play } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
@@ -19,6 +20,7 @@ import {
 import { requestMusicPlayback } from '@/lib/music-shell';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useTRPC } from '@/lib/trpc';
 
 type PageRef =
   | { kind: 'artist'; name: string }

@@ -1,3 +1,4 @@
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Disc3, Tags, Undo2 } from 'lucide-react';
 import { useState } from 'react';
@@ -8,7 +9,6 @@ import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { deriveSortName, splitArtists } from '@/lib/music-metadata-depth';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC } from '@/lib/trpc';
 
 type UndoEntries = Array<Record<string, unknown>>;

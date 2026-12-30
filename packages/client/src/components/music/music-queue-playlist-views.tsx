@@ -1,3 +1,4 @@
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import {
   ChevronDown,
   ChevronUp,
@@ -34,7 +35,6 @@ import {
   queueSummary,
   returnToContextIndex,
 } from '@/lib/music-queue-depth';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 
 export function formatMusicDuration(ms: number | null | undefined): string {
   if (!ms) return '';

@@ -391,6 +391,18 @@ queryOptions/mutationOptions/queryKey, names asserted at
 registration) reach the panel through a typed slide-host registry
 the client registers before the panel loads (loader and prefetch).
 Client slide inventory 33 → 0.
+Remote functions tranche (2026-12-30) moved the
+lib/native-update, lib/remote-servers and lib/tailscale
+clusters plus lib/tailscale-types (54 files) into
+`plugins/remote` (`@dockflow/plugin-remote`) importing
+`@dockflow/lib/...` directly (caught-error, help
+commit-count, omit-undefined and the shell-closure
+remote-server active-endpoint/types/endpoints already live
+in `packages/lib`; their client shims are deleted and
+consumers import lib directly); remote components (4) and
+the RemotePanel files (3) stay in client importing the
+plugin functions, and server imports the tailscale
+functions. Client remote inventory 64 → 7.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

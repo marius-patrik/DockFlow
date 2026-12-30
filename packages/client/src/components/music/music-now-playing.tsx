@@ -1,3 +1,4 @@
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import {
   Disc3,
   Heart,
@@ -41,7 +42,6 @@ import {
   type VisualizerPrefs,
   withLyricsOffset,
 } from '@/lib/music-visualizer';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { withContentKeys } from '@/lib/with-content-keys';
 

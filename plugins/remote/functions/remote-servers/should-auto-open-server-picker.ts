@@ -1,6 +1,6 @@
+import type { RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
 import { currentOriginServer } from './current-origin-server';
 import { activeRemoteServer } from './remote-server-registry-ops';
-import type { RemoteServerRegistry } from './remote-server-types';
 
 /**
  * Startup picker auto-open rule: only when no server is selected

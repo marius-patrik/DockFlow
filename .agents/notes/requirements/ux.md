@@ -2217,7 +2217,7 @@ Evidence (group F): `packages/client/src/lib/trust/` permission-prompt catalogue
   stacked on Tauri updater); rollback: installing records the
   version being left, post-restart launches offer a bounded
   (14 days, 3 launches) route back to that exact previous signed
-  release, EN/CS/SK — `packages/client/src/lib/native-update/*rollback*`, unit
+  release, EN/CS/SK — `plugins/remote/functions/native-update/*rollback*`, unit
   tests 4/4.
 - [x] **P1** Beta/stable channel setting; feature flags surfaced as
   "Labs" with per-feature toggles + feedback link. `update.channel`
@@ -2233,7 +2233,7 @@ Evidence (group F): `packages/client/src/lib/trust/` permission-prompt catalogue
   directives; deterministic per-install cohort, deferred installs get
   staged messaging with install-anyway, migration notices show before
   install and settings snapshot Undo restores pre-update mirrors —
-  `packages/client/src/lib/native-update/`, unit tests 5/5.)
+  `plugins/remote/functions/native-update/`, unit tests 5/5.)
 
 ## 23. Measurement & verification (how we know)
 

@@ -1,5 +1,5 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { commitCountFromVersion } from '@/lib/help/commit-count-from-version';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { commitCountFromVersion } from '@dockflow/lib/help/commit-count-from-version';
 import {
   ROLLBACK_RECORD_KEY,
   type RollbackStorage,

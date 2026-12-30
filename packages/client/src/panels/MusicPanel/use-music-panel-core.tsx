@@ -1,5 +1,6 @@
 /** Music panel core state, queries and audio graph (split from ../MusicPanel.tsx). */
 
+import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +36,6 @@ import {
 import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
 import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
-import { endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import type { Playable } from './shared';

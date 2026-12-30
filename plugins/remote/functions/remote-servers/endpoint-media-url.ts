@@ -1,4 +1,4 @@
-import { endpointUrl } from './active-endpoint';
+import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 
 /**
  * URL for server-returned media (artwork, streams): the server hands

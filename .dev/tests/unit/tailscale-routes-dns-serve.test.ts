@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { parseCidrRouteList } from '../../../packages/client/src/lib/tailscale/parse-cidr-route-list';
-import { parseDnsStatus } from '../../../packages/client/src/lib/tailscale/parse-dns-status';
-import { parseServeStatus } from '../../../packages/client/src/lib/tailscale/parse-serve-status';
-import { validateCidrRoute } from '../../../packages/client/src/lib/tailscale/validate-cidr-route';
+import { parseCidrRouteList } from '../../../plugins/remote/functions/tailscale/parse-cidr-route-list';
+import { parseDnsStatus } from '../../../plugins/remote/functions/tailscale/parse-dns-status';
+import { parseServeStatus } from '../../../plugins/remote/functions/tailscale/parse-serve-status';
+import { validateCidrRoute } from '../../../plugins/remote/functions/tailscale/validate-cidr-route';
 
 describe('validateCidrRoute', () => {
   test('accepts v4/v6 CIDRs', () => {

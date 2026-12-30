@@ -1,4 +1,4 @@
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 /**
  * Migration undo (TODO row 69): before installing an update whose
  * notes carry migration notices, snapshot every local settings mirror

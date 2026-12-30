@@ -1,5 +1,5 @@
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 import { buildSshLoginTarget } from '../build-ssh-login-target';
-import type { RemoteServerEntry } from '../remote-server-types';
 import { DEFAULT_SSH_LOGIN_SETTINGS, type SshLoginSettings } from './ssh-login-settings';
 
 /**

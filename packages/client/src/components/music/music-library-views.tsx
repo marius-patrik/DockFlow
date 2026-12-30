@@ -1,3 +1,4 @@
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +21,6 @@ import { parseTrackColumns, trackColumnLine } from '@/lib/music-settings-depth';
 import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
 import { scrollTopForIndex } from '@/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '@/lib/perf/virtual-window';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useSetting } from '@/lib/settings';
 import { formatMusicDuration } from './music-queue-playlist-views';
 

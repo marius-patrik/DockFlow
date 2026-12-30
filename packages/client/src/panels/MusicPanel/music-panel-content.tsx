@@ -1,5 +1,6 @@
 /** Music panel now-playing and primary views (split from ../MusicPanel.tsx). */
 
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { Music2, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
 import { Suspense } from 'react';
 import { MusicAccessibilityView } from '@/components/music/music-accessibility-view';
@@ -49,7 +50,6 @@ import {
 import { nextQueueIndex } from '@/lib/music-queue';
 import { crossfadeInFactor, crossfadeOutFactor } from '@/lib/music-settings';
 import { omitUndefined } from '@/lib/omit-undefined';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { MusicNowPlayingView, MusicPerformanceView } from './shared';
 import type { MusicPanelContext } from './use-music-panel';
 

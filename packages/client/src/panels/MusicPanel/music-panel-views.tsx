@@ -1,5 +1,6 @@
 /** Music panel queue, playlist, browse and lyrics views (split from ../MusicPanel.tsx). */
 
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { Disc3, ListPlus, MonitorPlay, Play, Plus, Sparkles } from 'lucide-react';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicSmartPlaylistBuilder } from '@/components/music/music-smart-playlist';
@@ -10,7 +11,6 @@ import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import { filterExplicit } from '@/lib/music-settings';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import { promptText } from '@/lib/prompt/prompt-text';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { formatDuration } from './shared';
 import type { MusicPanelContext } from './use-music-panel';
 

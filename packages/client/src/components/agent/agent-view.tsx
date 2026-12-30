@@ -1,4 +1,5 @@
 import { useChat } from '@ai-sdk/react';
+import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import { CircleAlert } from 'lucide-react';
@@ -32,7 +33,6 @@ import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
-import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';

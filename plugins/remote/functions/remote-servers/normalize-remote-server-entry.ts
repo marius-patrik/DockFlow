@@ -1,10 +1,10 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type {
   RemoteServerAuthMethod,
   RemoteServerEntry,
   RemoteServerSshTarget,
   RemoteServerTransport,
-} from './remote-server-types';
+} from '@dockflow/lib/remote-servers/remote-server-types';
 
 const MAX_TEXT = 200;
 // Leading dash rejected: an ssh destination must never parse as an option.

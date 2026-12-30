@@ -100,7 +100,8 @@
     "@dockflow/plugin-image": "workspace:*",
     "@dockflow/plugin-cad": "workspace:*",
     "@dockflow/plugin-browser": "workspace:*",
-    "@dockflow/plugin-slide": "workspace:*"
+    "@dockflow/plugin-slide": "workspace:*",
+    "@dockflow/plugin-remote": "workspace:*"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6"

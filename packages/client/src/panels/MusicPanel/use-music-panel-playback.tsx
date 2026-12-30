@@ -1,3 +1,4 @@
+import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { PlayableEpisode } from '@/components/music/music-podcast-view';
 import type { PlayableStation } from '@/components/music/music-radio-view';
@@ -24,7 +25,6 @@ import {
 import { resolveMusicSettings } from '@/lib/music-settings';
 import { autoplayPlan } from '@/lib/music-settings-depth';
 import { nextRepeatMode } from '@/lib/music-shell';
-import { endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { resumeAudioContext } from '@/lib/resume-audio-context';
 import { getSettingsValues } from '@/lib/settings';
 import type { Playable } from './shared';

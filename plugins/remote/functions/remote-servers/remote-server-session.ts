@@ -1,5 +1,5 @@
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 import { buildSshLoginTarget } from './build-ssh-login-target';
-import type { RemoteServerEntry } from './remote-server-types';
 
 /**
  * Per-server login/session model (.agents/notes/plans/remote-server-login.md).

@@ -1,3 +1,5 @@
+import { endpointFetch, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { useEndpointEpoch } from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { DockviewReact, themeDark, themeLight } from 'dockview-react';
@@ -47,8 +49,6 @@ import { resolveDeclarativeShell } from '@/lib/declarative-layout/resolve-declar
 import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-layout-document';
 import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
-import { endpointFetch, endpointUrl } from '@/lib/remote-servers/active-endpoint';
-import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).

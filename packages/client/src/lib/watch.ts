@@ -1,12 +1,12 @@
 import { closeSocketQuietly } from '@dockflow/lib/close-socket-quietly';
+import { endpointWsUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { watcherChangeSurvives } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
 import { watchBroadcastMatters } from '@dockflow/plugin-preferences/functions/watcher-exclude';
+import { useEndpointEpoch } from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
-import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { watchReconnectDelay } from '@/lib/watch-reconnect-delay';
 

@@ -1,11 +1,11 @@
-import { openFileInEditor } from '@/lib/layout';
-import { monaco } from '@/lib/monaco';
-import { requestLineReveal } from '@/lib/outline';
 import {
   endpointWsUrl,
   getActiveRemoteServerId,
   onEndpointTeardown,
-} from '@/lib/remote-servers/active-endpoint';
+} from '@dockflow/lib/remote-servers/active-endpoint';
+import { openFileInEditor } from '@/lib/layout';
+import { monaco } from '@/lib/monaco';
+import { requestLineReveal } from '@/lib/outline';
 
 /**
  * Editor side of LSP (.agents/notes/plans/lsp.md): Monaco's native LSP client

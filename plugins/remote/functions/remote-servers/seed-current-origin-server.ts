@@ -1,4 +1,4 @@
-import type { RemoteServerRegistry } from './remote-server-types';
+import type { RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
 
 /**
  * First-run seed: the origin serving this client is a Dockflow

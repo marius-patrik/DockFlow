@@ -1,5 +1,8 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { RemoteServerEntry, RemoteServerRegistry } from './remote-server-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type {
+  RemoteServerEntry,
+  RemoteServerRegistry,
+} from '@dockflow/lib/remote-servers/remote-server-types';
 
 /**
  * The registry entry for the origin serving this client, seeded or

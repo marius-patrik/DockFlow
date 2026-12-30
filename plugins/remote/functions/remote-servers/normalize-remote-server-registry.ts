@@ -1,9 +1,9 @@
-import { normalizeRemoteServerEntry } from './normalize-remote-server-entry';
 import {
   EMPTY_REMOTE_SERVER_REGISTRY,
   MAX_REMOTE_SERVERS,
   type RemoteServerRegistry,
-} from './remote-server-types';
+} from '@dockflow/lib/remote-servers/remote-server-types';
+import { normalizeRemoteServerEntry } from './normalize-remote-server-entry';
 
 /**
  * Junk-tolerant boundary parse for the persisted client registry.

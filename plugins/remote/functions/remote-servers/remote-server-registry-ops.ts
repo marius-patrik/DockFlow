@@ -1,9 +1,9 @@
-import { normalizeRemoteServerEntry } from './normalize-remote-server-entry';
 import {
   MAX_REMOTE_SERVERS,
   type RemoteServerEntry,
   type RemoteServerRegistry,
-} from './remote-server-types';
+} from '@dockflow/lib/remote-servers/remote-server-types';
+import { normalizeRemoteServerEntry } from './normalize-remote-server-entry';
 
 /**
  * Pure registry mutations. Every op returns a new registry; the

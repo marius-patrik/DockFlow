@@ -7,10 +7,10 @@ import {
   type PluginEnableState,
   type PluginIndexDiagnostic,
 } from '@dockflow/lib/plugin';
+import { endpointFetch, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import type { AppRouter } from '@dockflow/server/trpc';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { generatedClientPlugins } from './plugins.generated.client';
-import { endpointFetch, endpointUrl } from './remote-servers/active-endpoint';
 
 /**
  * Client plugin host (Cordis plan D4, issue #570): the generated

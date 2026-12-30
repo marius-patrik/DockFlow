@@ -44,7 +44,8 @@
       "@dockflow/plugin-preferences/functions/*": ["./plugins/preferences/functions/*"],
       "@dockflow/plugin-image/functions/*": ["./plugins/image/functions/*"],
       "@dockflow/plugin-cad/functions/*": ["./plugins/cad/functions/*"],
-      "@dockflow/plugin-browser/functions/*": ["./plugins/browser/functions/*"]
+      "@dockflow/plugin-browser/functions/*": ["./plugins/browser/functions/*"],
+      "@dockflow/plugin-remote/functions/*": ["./plugins/remote/functions/*"]
     },
     "skipLibCheck": true,
     "strict": true,

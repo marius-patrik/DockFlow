@@ -1,3 +1,35 @@
+import type {
+  RemoteServerEntry,
+  RemoteServerRegistry,
+} from '@dockflow/lib/remote-servers/remote-server-types';
+import {
+  cancelPendingHostKey,
+  confirmPendingHostKey,
+  connectRemoteServer,
+  disconnectRemoteServer,
+  type RemoteSessionState,
+  recheckRemoteSession,
+  restorePersistedRemoteServer,
+} from '@dockflow/plugin-remote/functions/remote-servers/connect-remote-server';
+import { currentOriginServer } from '@dockflow/plugin-remote/functions/remote-servers/current-origin-server';
+import { probeRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/probe-remote-server';
+import {
+  moveRemoteServer,
+  removeRemoteServer,
+  selectRemoteServer,
+  upsertRemoteServer,
+} from '@dockflow/plugin-remote/functions/remote-servers/remote-server-registry-ops';
+import { planRemoteServerLogin } from '@dockflow/plugin-remote/functions/remote-servers/remote-server-session';
+import {
+  loadRemoteServerRegistry,
+  saveRemoteServerRegistry,
+} from '@dockflow/plugin-remote/functions/remote-servers/remote-server-store';
+import { shouldAutoOpenServerPicker } from '@dockflow/plugin-remote/functions/remote-servers/should-auto-open-server-picker';
+import { forgetKnownHostKey } from '@dockflow/plugin-remote/functions/remote-servers/ssh-login/known-host-keys';
+import {
+  useActiveRemoteServer,
+  useRemoteSessionState,
+} from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
 import { ArrowDown, ArrowUp, ChevronDown, Globe, Pencil, Plus, Server, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,38 +57,6 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  cancelPendingHostKey,
-  confirmPendingHostKey,
-  connectRemoteServer,
-  disconnectRemoteServer,
-  type RemoteSessionState,
-  recheckRemoteSession,
-  restorePersistedRemoteServer,
-} from '@/lib/remote-servers/connect-remote-server';
-import { currentOriginServer } from '@/lib/remote-servers/current-origin-server';
-import { probeRemoteServer } from '@/lib/remote-servers/probe-remote-server';
-import {
-  moveRemoteServer,
-  removeRemoteServer,
-  selectRemoteServer,
-  upsertRemoteServer,
-} from '@/lib/remote-servers/remote-server-registry-ops';
-import { planRemoteServerLogin } from '@/lib/remote-servers/remote-server-session';
-import {
-  loadRemoteServerRegistry,
-  saveRemoteServerRegistry,
-} from '@/lib/remote-servers/remote-server-store';
-import type {
-  RemoteServerEntry,
-  RemoteServerRegistry,
-} from '@/lib/remote-servers/remote-server-types';
-import { shouldAutoOpenServerPicker } from '@/lib/remote-servers/should-auto-open-server-picker';
-import { forgetKnownHostKey } from '@/lib/remote-servers/ssh-login/known-host-keys';
-import {
-  useActiveRemoteServer,
-  useRemoteSessionState,
-} from '@/lib/remote-servers/use-active-remote-server';
 import { useAppStore } from '@/store/app-store';
 
 /**

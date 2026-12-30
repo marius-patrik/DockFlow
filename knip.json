@@ -251,6 +251,10 @@
     "plugins/slide": {
       "entry": ["components/SlidePanel.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/remote": {
+      "entry": ["functions/**/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

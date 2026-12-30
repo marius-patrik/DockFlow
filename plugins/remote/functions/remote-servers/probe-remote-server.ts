@@ -1,7 +1,7 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
+import { resolveRemoteServerEndpoints } from '@dockflow/lib/remote-servers/resolve-remote-server-endpoints';
 import { parseHealthDatabase } from './parse-health-database';
-import type { RemoteServerEntry } from './remote-server-types';
-import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints';
 
 export interface RemoteServerProbeResult {
   /** True only when the origin answered like a Dockflow server. */

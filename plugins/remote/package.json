@@ -1,0 +1,43 @@
+{
+  "name": "@dockflow/plugin-remote",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./package.json": "./package.json",
+    "./functions/native-update/*": {
+      "types": "./functions/native-update/*.ts",
+      "default": "./functions/native-update/*.ts"
+    },
+    "./functions/remote-servers/*": {
+      "types": "./functions/remote-servers/*.ts",
+      "default": "./functions/remote-servers/*.ts"
+    },
+    "./functions/remote-servers/ssh-login/*": {
+      "types": "./functions/remote-servers/ssh-login/*.ts",
+      "default": "./functions/remote-servers/ssh-login/*.ts"
+    },
+    "./functions/tailscale/*": {
+      "types": "./functions/tailscale/*.ts",
+      "default": "./functions/tailscale/*.ts"
+    }
+  },
+  "files": [
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-updater": "^2",
+    "react": "^19.3.1"
+  }
+}

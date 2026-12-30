@@ -1,3 +1,8 @@
+import {
+  endpointCredentials,
+  endpointUrl,
+  getActiveRemoteServerId,
+} from '@dockflow/lib/remote-servers/active-endpoint';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
@@ -6,11 +11,6 @@ import {
   normalizeCachedDownloads,
   offlineStreamUrl,
 } from '@/lib/music-offline';
-import {
-  endpointCredentials,
-  endpointUrl,
-  getActiveRemoteServerId,
-} from '@/lib/remote-servers/active-endpoint';
 
 /**
  * Music slice 19: client offline cache over the Cache Storage API.

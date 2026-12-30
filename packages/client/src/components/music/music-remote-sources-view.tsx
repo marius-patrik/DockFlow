@@ -1,3 +1,4 @@
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, ExternalLink, Globe, Play } from 'lucide-react';
 import { useState } from 'react';
@@ -15,7 +16,6 @@ import {
   type RemoteSourceId,
   type RemoteTrack,
 } from '@/lib/music-remote-sources';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export interface PlayableRemoteTrack {

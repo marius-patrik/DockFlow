@@ -1,4 +1,4 @@
-import { commitCountFromVersion } from '@/lib/help/commit-count-from-version';
+import { commitCountFromVersion } from '@dockflow/lib/help/commit-count-from-version';
 import {
   ROLLBACK_MAX_OFFERS,
   ROLLBACK_WINDOW_MS,

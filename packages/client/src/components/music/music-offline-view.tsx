@@ -1,3 +1,5 @@
+import { endpointCredentials } from '@dockflow/lib/remote-servers/active-endpoint';
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, HardDrive, QrCode, Trash2, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -21,8 +23,6 @@ import {
   summarizeCachedDownloads,
 } from '@/lib/music-offline';
 import { resolveMusicSettings } from '@/lib/music-settings';
-import { endpointCredentials } from '@/lib/remote-servers/active-endpoint';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import {

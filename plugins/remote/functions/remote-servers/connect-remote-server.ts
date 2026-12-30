@@ -1,12 +1,18 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { omitUndefined } from '../omit-undefined';
-import { getActiveRemoteServer, setActiveRemoteServer } from './active-endpoint';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import {
+  getActiveRemoteServer,
+  setActiveRemoteServer,
+} from '@dockflow/lib/remote-servers/active-endpoint';
+import type {
+  RemoteServerEntry,
+  RemoteServerRegistry,
+} from '@dockflow/lib/remote-servers/remote-server-types';
+import { resolveRemoteServerEndpoints } from '@dockflow/lib/remote-servers/resolve-remote-server-endpoints';
 import { handshakeRemoteServer, type RemoteServerHandshake } from './handshake-remote-server';
 import { activeRemoteServer } from './remote-server-registry-ops';
 import { loadRemoteServerRegistry } from './remote-server-store';
-import type { RemoteServerEntry, RemoteServerRegistry } from './remote-server-types';
-import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints';
 import { buildSshBootstrapPlan, type SshBootstrapPlan } from './ssh-login/build-ssh-bootstrap-plan';
 import { classifySshLoginResult } from './ssh-login/classify-ssh-login-result';
 import { decideHostKeyTrust } from './ssh-login/decide-host-key-trust';

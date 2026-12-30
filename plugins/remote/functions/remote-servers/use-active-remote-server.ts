@@ -1,15 +1,15 @@
-import { useSyncExternalStore } from 'react';
 import {
   currentEndpointEpoch,
   getActiveRemoteServer,
   subscribeActiveRemoteServer,
-} from './active-endpoint';
+} from '@dockflow/lib/remote-servers/active-endpoint';
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
+import { useSyncExternalStore } from 'react';
 import {
   getRemoteSessionState,
   type RemoteSessionState,
   subscribeRemoteSession,
 } from './connect-remote-server';
-import type { RemoteServerEntry } from './remote-server-types';
 
 /** Active remote server entry, re-rendering the caller on switch. */
 export function useActiveRemoteServer(): RemoteServerEntry | null {

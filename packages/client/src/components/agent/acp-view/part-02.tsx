@@ -1,4 +1,6 @@
 /** Part 2 of 2 — split from ../acp-view.tsx; entry re-exports all parts. */
+
+import { endpointUrl, getActiveRemoteServer } from '@dockflow/lib/remote-servers/active-endpoint';
 import { CircleAlert, ShieldAlert, Square } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +32,6 @@ import { permissionDecisionRecord } from '@/lib/panel-ux/permission-decision-rec
 import { permissionOptionScope } from '@/lib/panel-ux/permission-option-scope';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
-import { endpointUrl, getActiveRemoteServer } from '@/lib/remote-servers/active-endpoint';
 import { useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';

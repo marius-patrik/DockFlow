@@ -1,4 +1,4 @@
-import type { RemoteServerEntry } from './remote-server-types';
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 
 /**
  * The argv-safe SSH destination for system-login/SSH-key auth, or
