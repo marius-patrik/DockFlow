@@ -28,7 +28,8 @@
     "plugins/browser",
     "plugins/slide",
     "plugins/remote",
-    "plugins/explorer"
+    "plugins/explorer",
+    "plugins/agent"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

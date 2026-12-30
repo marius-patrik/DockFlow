@@ -45,6 +45,7 @@ const PLUGIN_PCB = join(import.meta.dir, '../../../plugins/pcb');
 const PLUGIN_SHEET = join(import.meta.dir, '../../../plugins/sheet');
 const PLUGIN_VECTOR = join(import.meta.dir, '../../../plugins/vector');
 const PLUGIN_REMOTE = join(import.meta.dir, '../../../plugins/remote');
+const PLUGIN_AGENT = join(import.meta.dir, '../../../plugins/agent');
 
 type Category = 'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'non-web';
 
@@ -83,23 +84,29 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'mechanism',
   ],
   [
-    'lib/agent-attachments/persisted-attachments-storage.ts :: storage.getItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
+    'plugins/agent/functions/agent-attachments/persisted-attachments-storage.ts :: storage.getItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
     'scoped',
   ],
   [
-    'lib/agent-attachments/persisted-attachments-storage.ts :: storage.removeItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
+    'plugins/agent/functions/agent-attachments/persisted-attachments-storage.ts :: storage.removeItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
     'scoped',
   ],
   [
-    'lib/agent-attachments/persisted-attachments-storage.ts :: storage.setItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
+    'plugins/agent/functions/agent-attachments/persisted-attachments-storage.ts :: storage.setItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
     'scoped',
   ],
-  ['lib/agent-drafts/agent-draft-storage.ts :: storage.getItem(agentDraftsStorageKey())', 'scoped'],
   [
-    'lib/agent-drafts/agent-draft-storage.ts :: storage.removeItem(agentDraftsStorageKey())',
+    'plugins/agent/functions/agent-drafts/agent-draft-storage.ts :: storage.getItem(agentDraftsStorageKey())',
     'scoped',
   ],
-  ['lib/agent-drafts/agent-draft-storage.ts :: storage.setItem(agentDraftsStorageKey())', 'scoped'],
+  [
+    'plugins/agent/functions/agent-drafts/agent-draft-storage.ts :: storage.removeItem(agentDraftsStorageKey())',
+    'scoped',
+  ],
+  [
+    'plugins/agent/functions/agent-drafts/agent-draft-storage.ts :: storage.setItem(agentDraftsStorageKey())',
+    'scoped',
+  ],
   ['lib/backup/download-backup-export.ts :: localStorage.getItem(key)', 'backup'],
   ['lib/backup/restore-backup-entries.ts :: storage.setItem(key)', 'backup'],
   [
@@ -366,7 +373,7 @@ function rawStorageCalls(contents: Map<string, string>): string[] {
 
 describe('localStorage account scoping gate (row 38)', () => {
   // The gate follows the strangler extraction: shell code in
-  // packages/lib and the diagram/terminal/keychain/document/forge/pcb/sheet/vector/remote plugins are audited under their real
+  // packages/lib and the diagram/terminal/keychain/document/forge/pcb/sheet/vector/remote/agent plugins are audited under their real
   // paths, client files keep their client-relative keys.
   const contents = new Map<string, string>();
   for (const [root, prefix] of [
@@ -381,6 +388,7 @@ describe('localStorage account scoping gate (row 38)', () => {
     [PLUGIN_SHEET, 'plugins/sheet/'],
     [PLUGIN_VECTOR, 'plugins/vector/'],
     [PLUGIN_REMOTE, 'plugins/remote/'],
+    [PLUGIN_AGENT, 'plugins/agent/'],
   ] as const) {
     for (const file of sourceFiles(root)) {
       contents.set(prefix + relative(root, file), readFileSync(file, 'utf8'));

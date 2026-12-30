@@ -1,6 +1,10 @@
 /** Part 2 of 2 — split from ../acp-view.tsx; entry re-exports all parts. */
 
 import { endpointUrl, getActiveRemoteServer } from '@dockflow/lib/remote-servers/active-endpoint';
+import {
+  type AgentNotificationKind,
+  resolveAgentNotification,
+} from '@dockflow/plugin-agent/functions/agent-notifications/resolve-agent-notification';
 import { CircleAlert, ShieldAlert, Square } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,10 +22,6 @@ import {
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
-import {
-  type AgentNotificationKind,
-  resolveAgentNotification,
-} from '@/lib/agent-notifications/resolve-agent-notification';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useContextBus } from '@/lib/context-bus';

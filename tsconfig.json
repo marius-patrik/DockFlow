@@ -46,7 +46,8 @@
       "@dockflow/plugin-cad/functions/*": ["./plugins/cad/functions/*"],
       "@dockflow/plugin-browser/functions/*": ["./plugins/browser/functions/*"],
       "@dockflow/plugin-remote/functions/*": ["./plugins/remote/functions/*"],
-      "@dockflow/plugin-explorer/functions/*": ["./plugins/explorer/functions/*"]
+      "@dockflow/plugin-explorer/functions/*": ["./plugins/explorer/functions/*"],
+      "@dockflow/plugin-agent/functions/*": ["./plugins/agent/functions/*"]
     },
     "skipLibCheck": true,
     "strict": true,

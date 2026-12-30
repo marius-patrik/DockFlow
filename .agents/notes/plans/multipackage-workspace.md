@@ -450,7 +450,16 @@ plugin-forge's monacoLanguageForPath reach the surfaces
 through a typed explorer-host registry the client registers
 before they load (panel loaders and prefetch, sidebar shell
 surface). Client explorer inventory 12 → 0: explorer is
-fully extracted.
+fully extracted. Agent functions tranche (2026-12-30) moved the
+lib/agent-attachments, lib/agent-drafts and
+lib/agent-notifications clusters (9 files) into `plugins/agent`
+(`@dockflow/plugin-agent`) importing `@dockflow/lib/...`
+directly (account-epoch and caught-error already live in
+`packages/lib`); agent components (17), McpUiCommandHost and
+the AgentPanel file stay in client importing the plugin
+functions, and the shell background-notifications resolver
+imports the agent notification rule. Client agent inventory
+28 → 19.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

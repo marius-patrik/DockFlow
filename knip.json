@@ -272,6 +272,10 @@
         "functions/**/*.ts"
       ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/agent": {
+      "entry": ["functions/**/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

@@ -61,6 +61,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@dockflow/lib": "workspace:*",
         "@dockflow/plugin-3d": "workspace:*",
+        "@dockflow/plugin-agent": "workspace:*",
         "@dockflow/plugin-appearance": "workspace:*",
         "@dockflow/plugin-browser": "workspace:*",
         "@dockflow/plugin-cad": "workspace:*",
@@ -263,6 +264,13 @@
       },
       "devDependencies": {
         "@types/three": "^0.180.0",
+      },
+    },
+    "plugins/agent": {
+      "name": "@dockflow/plugin-agent",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
       },
     },
     "plugins/appearance": {
@@ -716,6 +724,8 @@
     "@dockflow/lib": ["@dockflow/lib@workspace:packages/lib"],
 
     "@dockflow/plugin-3d": ["@dockflow/plugin-3d@workspace:plugins/3d"],
+
+    "@dockflow/plugin-agent": ["@dockflow/plugin-agent@workspace:plugins/agent"],
 
     "@dockflow/plugin-appearance": ["@dockflow/plugin-appearance@workspace:plugins/appearance"],
 

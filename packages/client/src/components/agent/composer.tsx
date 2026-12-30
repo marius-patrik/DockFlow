@@ -1,3 +1,11 @@
+import {
+  type AgentAttachment,
+  PERSISTED_ATTACHMENT_MAX_CHARS,
+} from '@dockflow/plugin-agent/functions/agent-attachments/agent-attachment-types';
+import {
+  readPersistedAttachments,
+  writePersistedAttachments,
+} from '@dockflow/plugin-agent/functions/agent-attachments/persisted-attachments-storage';
 import type { FileUIPart } from 'ai';
 import { File as FileIcon, Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -6,14 +14,6 @@ import { X } from '@/components/AnimatedIcon';
 import { type ComposerStatus, PromptComposer } from '@/components/hairline/prompt-composer';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
-import {
-  type AgentAttachment,
-  PERSISTED_ATTACHMENT_MAX_CHARS,
-} from '@/lib/agent-attachments/agent-attachment-types';
-import {
-  readPersistedAttachments,
-  writePersistedAttachments,
-} from '@/lib/agent-attachments/persisted-attachments-storage';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {

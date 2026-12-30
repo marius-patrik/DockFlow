@@ -1,5 +1,8 @@
+import {
+  readAgentDraft,
+  writeAgentDraft,
+} from '@dockflow/plugin-agent/functions/agent-drafts/agent-draft-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { readAgentDraft, writeAgentDraft } from '@/lib/agent-drafts/agent-draft-storage';
 
 const WRITE_DEBOUNCE_MS = 300;
 

@@ -1,5 +1,5 @@
-import { accountMirrorKey } from '@/lib/account-epoch';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { accountMirrorKey } from '@dockflow/lib/account-epoch';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import {
   AGENT_ATTACHMENTS_STORAGE_KEY,
   type AgentAttachment,

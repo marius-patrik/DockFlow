@@ -1,3 +1,4 @@
+import { resolveAgentNotification } from '@dockflow/plugin-agent/functions/agent-notifications/resolve-agent-notification';
 import { CircleAlert } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +15,6 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
-import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';

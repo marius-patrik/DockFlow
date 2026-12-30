@@ -1,0 +1,36 @@
+{
+  "name": "@dockflow/plugin-agent",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./package.json": "./package.json",
+    "./functions/agent-attachments/*": {
+      "types": "./functions/agent-attachments/*.ts",
+      "default": "./functions/agent-attachments/*.ts"
+    },
+    "./functions/agent-drafts/*": {
+      "types": "./functions/agent-drafts/*.ts",
+      "default": "./functions/agent-drafts/*.ts"
+    },
+    "./functions/agent-notifications/*": {
+      "types": "./functions/agent-notifications/*.ts",
+      "default": "./functions/agent-notifications/*.ts"
+    }
+  },
+  "files": [
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*"
+  }
+}
