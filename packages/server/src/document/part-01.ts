@@ -94,6 +94,10 @@ import {
   finishMergePrintPlan,
   finishMergeToDocument,
 } from '@dockflow/client/lib/document/mailings-finish';
+import {
+  renderLabelGrid,
+  updateLabels,
+} from '@dockflow/client/lib/document/mailings-update-labels';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
   canEditRestricted,
@@ -247,6 +251,30 @@ export const documentProceduresPart01 = {
           .filter((_, i) => table.included[i])
           .map((r) => addressBlock(r, mapping));
         return { label, sheet: label ? labelSheet(label, addresses) : [] };
+      }),
+    updateLabels: protectedProcedure
+      .input(
+        z.object({
+          grid: z.unknown(),
+          source: z
+            .object({
+              row: z.number().int().min(1).max(200),
+              column: z.number().int().min(1).max(50),
+            })
+            .optional(),
+          marker: z.enum(['guillemet', 'braces']).optional(),
+          table: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const result = updateLabels(input.grid, { source: input.source, marker: input.marker });
+        return {
+          ...result,
+          rendered:
+            input.table === undefined
+              ? null
+              : renderLabelGrid(result.grid, normalizeRecipientTable(input.table)),
+        };
       }),
     finish: protectedProcedure
       .input(
