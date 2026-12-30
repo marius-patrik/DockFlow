@@ -200,7 +200,12 @@ export async function exportDocumentFormat(
           : format;
   return {
     name: `${doc.name.replace(/\.[^.]+$/, '')}.${ext}`,
-    mimeType: MIME[format] ?? '',
+    mimeType:
+      format === 'jp2' && jpeg2000.container === 'jpx'
+        ? 'image/jpx'
+        : format === 'jp2' && jpeg2000.container === 'j2k'
+          ? 'image/j2k'
+          : (MIME[format] ?? ''),
     dataBase64: buffer.toString('base64'),
     bytes: buffer.length,
   };

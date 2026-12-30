@@ -101,7 +101,12 @@ export function AccessFormatsSection({
   );
   const [jp2Lossless, setJp2Lossless] = useState(true);
   const [jp2Ratio, setJp2Ratio] = useState(10);
-  const [jp2Container, setJp2Container] = useState<'jp2' | 'j2k'>('jp2');
+  const [jp2Container, setJp2Container] = useState<'jp2' | 'jpx' | 'j2k'>('jp2');
+  const [jp2ColourSpace, setJp2ColourSpace] = useState<
+    'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3' | 'sycc' | 'cmyk'
+  >('srgb');
+  const [jp2EmbedProfile, setJp2EmbedProfile] = useState(false);
+  const [jp2ResolutionDpi, setJp2ResolutionDpi] = useState(300);
   const [formatFilter, setFormatFilter] = useState('');
   const [lutGrade, setLutGrade] = useState<'identity' | 'warm' | 'cool' | 'mono' | 'contrast'>(
     'warm',
@@ -477,8 +482,53 @@ export function AccessFormatsSection({
                 onChange={(e) => setJp2Container(e.target.value as typeof jp2Container)}
               >
                 <option value="jp2">JP2 container</option>
+                <option value="jpx">JPX container</option>
                 <option value="j2k">J2K codestream</option>
               </select>
+              <select
+                className={inputCls}
+                value={jp2ColourSpace}
+                aria-label="JPEG 2000 colour space"
+                onChange={(e) => {
+                  const next = e.target.value as typeof jp2ColourSpace;
+                  setJp2ColourSpace(next);
+                  if (next !== 'srgb' && next !== 'sycc' && next !== 'cmyk')
+                    setJp2EmbedProfile(true);
+                  if (next === 'sycc' || next === 'cmyk') setJp2EmbedProfile(false);
+                  if (next !== 'srgb' && jp2Container === 'j2k') setJp2Container('jp2');
+                }}
+              >
+                <option value="srgb">sRGB</option>
+                <option value="adobe-rgb">Adobe RGB (ICC)</option>
+                <option value="prophoto">ProPhoto (ICC)</option>
+                <option value="display-p3">Display P3 (ICC)</option>
+                <option value="sycc">sYCC</option>
+                <option value="cmyk">CMYK</option>
+              </select>
+              {jp2ColourSpace !== 'sycc' && jp2ColourSpace !== 'cmyk' && (
+                <label className={rowCls}>
+                  <input
+                    type="checkbox"
+                    checked={jp2EmbedProfile}
+                    onChange={(e) => setJp2EmbedProfile(e.target.checked)}
+                  />
+                  Embed ICC profile
+                </label>
+              )}
+              {jp2Container !== 'j2k' && (
+                <label className={rowCls}>
+                  <span className={labelCls}>Resolution dpi</span>
+                  <input
+                    type="number"
+                    className={inputCls}
+                    min={1}
+                    max={100000}
+                    value={jp2ResolutionDpi}
+                    aria-label="JPEG 2000 capture resolution dpi"
+                    onChange={(e) => setJp2ResolutionDpi(Number(e.target.value))}
+                  />
+                </label>
+              )}
               <label className={rowCls}>
                 <input
                   type="checkbox"
@@ -538,10 +588,14 @@ export function AccessFormatsSection({
                 cineonMode,
                 dpxTransfer,
                 jp2BitDepth: legacyBitDepth === 16 ? 16 : 8,
-                jp2Alpha: legacyAlpha,
+                jp2Alpha: jp2ColourSpace === 'cmyk' ? false : legacyAlpha,
                 jp2Lossless,
                 jp2CompressionRatio: jp2Ratio,
                 jp2Container,
+                jp2ColourSpace,
+                jp2EmbedProfile:
+                  jp2ColourSpace === 'sycc' || jp2ColourSpace === 'cmyk' ? false : jp2EmbedProfile,
+                jp2ResolutionDpi: jp2Container === 'j2k' ? undefined : jp2ResolutionDpi,
               });
               if (r) {
                 download(r.name, b64Bytes(r.dataBase64), r.mimeType);

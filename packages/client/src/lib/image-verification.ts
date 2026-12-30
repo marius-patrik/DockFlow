@@ -397,7 +397,7 @@ const EXPORT_EXTRAS: Record<string, Partial<ExportMatrixRow>> = {
   pcx: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
   sgi: { transparency: 'alpha', metadata: 'strip', bitDepths: [8, 16] },
   iff: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
-  jp2: { transparency: 'alpha', metadata: 'strip', bitDepths: [8, 16] },
+  jp2: { transparency: 'alpha', icc: 'embed', metadata: 'strip', bitDepths: [8, 16] },
 };
 
 export const EXPORT_MATRIX_FORMATS = [

@@ -12,7 +12,7 @@ live through slice 24 of its plan; the checklist in
 boxes (2 exposure/HDR boxes verified 2026-12-30, PLAN 27) that flip
 only as every clause verifies, so slice
 landing and box counts stay distinct. Open gaps include ICC
-embedding, HEIC/JXL/PSB/EPS export depth, Adobe-binary preset
+embedding beyond JPEG/PNG/JPEG 2000, HEIC/JXL/PSB/EPS export depth, Adobe-binary preset
 formats, live co-editing (presence + lock today), and hosted/ONNX AI
 model quality behind the existing API.
 
@@ -27,7 +27,7 @@ processing on the server.
 
 - One panel instance per open document (`image:<docId>` tab params);
   raster file types (PSD/PSB/PNG/JPEG/WebP/TIFF/GIF/BMP/TGA/ICO/AVIF,
-  Cineon/DPX/PCX/SGI/IFF, JPEG 2000, camera RAW, SVG/EPS/PDF by
+  Cineon/DPX/PCX/SGI/IFF, JPEG 2000 (JP2/JPX/J2K), camera RAW, SVG/EPS/PDF by
   rasterise-or-place choice) route here
   from Explorer, omnibar, drag-drop, and paste, with magic-byte
   sniffing winning over extension. New documents are created
@@ -87,13 +87,24 @@ processing on the server.
 - JPEG 2000 writes from the float composite (`image-jpeg2000.ts`,
   export options in the formats section) through the provisioned
   ffmpeg/libopenjpeg encoder — no new dependency, and a missing
-  tool or encoder refuses by name: JP2 container or raw J2K
-  codestream, RGB(A) at 8/16-bit (16-bit for 16/32-bit documents),
-  reversible lossless by default or irreversible lossy at a
-  configurable compression ratio, alpha configurable
-  (premultiplied over black without it), resolution levels derived
-  from the image size. JPX/JPM containers, CMYK/YCC authoring,
-  >16-bit samples and ICC/profile authoring remain.
+  tool or encoder refuses by name. ffmpeg encodes the codestream
+  components and Dockflow authors the container boxes itself
+  (`image-jpeg2000-boxes.ts`): JP2 or JPX container (brand, image
+  header, colour specification, channel definitions, capture
+  resolution in dpi) or raw J2K codestream, at 8/16-bit (16-bit
+  for 16/32-bit documents), reversible lossless by default or
+  irreversible lossy at a configurable compression ratio, alpha
+  configurable (premultiplied over black without it; CMYK carries
+  no alpha), wavelet resolution levels derived from the image
+  size. Colour authoring declares sRGB, sYCC or CMYK enumerated
+  (CMYK grey-component replacement and ink limit configurable) or
+  embeds the authored binary ICC profile in a restricted-ICC
+  `colr` box for sRGB/Adobe RGB/ProPhoto/Display P3 with pixels
+  converted into that space. JP2/JPX/J2K open to the 16-bit
+  master, with CMYK, sYCC and authored-ICC RGB converting through
+  Dockflow colour maths from the exact codestream samples; JPM
+  compound containers and JPX compositing layers refuse by name,
+  and >16-bit samples remain.
 - 16-bit and 32-bit documents share one linear float layer master
   (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
   and place) land at full uint16 precision with document bitDepth 16,

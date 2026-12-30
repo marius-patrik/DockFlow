@@ -256,11 +256,11 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
   ),
   F(
     'jp2',
-    ['jp2', 'j2k'],
+    ['jp2', 'j2k', 'jpx', 'jpm'],
     'JPEG 2000',
     'partial',
     'partial',
-    'JP2 container and raw J2K codestream read server-side via ffmpeg (jpeg2000 decoder) to a verified 16-bit intermediate, so grey/RGB(A) sources up to 16-bit land as a 16-bit float master; missing ffmpeg fails plainly. Write server-side from the float composite via ffmpeg/libopenjpeg: JP2 or J2K, RGB(A) at 8/16-bit (16-bit for 16/32-bit documents), reversible lossless by default or irreversible lossy at a configurable compression ratio, alpha configurable (premultiplied over black without it). JPX/JPM containers, CMYK/YCC authoring, >16-bit samples and ICC/profile authoring remain.',
+    'JP2/JPX containers and raw J2K codestream read server-side via ffmpeg (jpeg2000 decoder) to a verified 16-bit intermediate, so sources up to 16-bit land as a 16-bit float master; CMYK, sYCC and authored-ICC RGB convert through Dockflow colour maths from the exact codestream samples, JPM compound containers and JPX compositing layers refuse by name, missing ffmpeg fails plainly. Write server-side from the float composite via ffmpeg/libopenjpeg codestream in a Dockflow-authored container: JP2, JPX or J2K, sRGB/sYCC/CMYK enumerated or Adobe RGB/ProPhoto/Display P3/sRGB with an embedded authored ICC profile (pixels converted, GCR + ink limit configurable for CMYK), capture resolution, 8/16-bit (16-bit for 16/32-bit documents), reversible lossless by default or irreversible lossy at a configurable compression ratio, alpha configurable (premultiplied over black without it; CMYK carries no alpha). JPM compound containers, JPX compositing layers and >16-bit samples remain.',
   ),
   F(
     'raw',

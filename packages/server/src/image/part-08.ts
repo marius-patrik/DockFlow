@@ -436,7 +436,14 @@ export const imageProceduresPart08 = {
         jp2Alpha: z.boolean().optional(),
         jp2Lossless: z.boolean().optional(),
         jp2CompressionRatio: z.number().gt(1).max(1000).optional(),
-        jp2Container: z.enum(['jp2', 'j2k']).optional(),
+        jp2Container: z.enum(['jp2', 'jpx', 'j2k']).optional(),
+        jp2ColourSpace: z
+          .enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3', 'sycc', 'cmyk'])
+          .optional(),
+        jp2EmbedProfile: z.boolean().optional(),
+        jp2ResolutionDpi: z.number().min(1).max(100_000).optional(),
+        jp2CmykGcr: z.number().min(0).max(1).optional(),
+        jp2CmykInkLimit: z.number().gt(0).max(4).optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
@@ -464,6 +471,11 @@ export const imageProceduresPart08 = {
           lossless: input.jp2Lossless,
           compressionRatio: input.jp2CompressionRatio,
           container: input.jp2Container,
+          colourSpace: input.jp2ColourSpace,
+          embedProfile: input.jp2EmbedProfile,
+          resolutionDpi: input.jp2ResolutionDpi,
+          cmykGcr: input.jp2CmykGcr,
+          cmykInkLimit: input.jp2CmykInkLimit,
         },
       );
     }),
