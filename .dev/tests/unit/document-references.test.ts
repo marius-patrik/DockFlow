@@ -2,6 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 import { crossReferenceDisplay } from '../../../packages/client/src/lib/document/links';
 import {
+  applyAutoCaptions,
+  autoCaptionForObject,
+  normalizeAutoCaptionSettings,
+} from '../../../packages/client/src/lib/document/auto-caption';
+import {
   analyseReferences,
   bibliographyEntries,
   buildAuthorities,
@@ -150,6 +155,92 @@ describe('document references', () => {
     expect(analysis.sources).toHaveLength(1);
     expect(analysis.index[0]?.main).toBe('Žluťoučký');
     expect(analysis.authorities).toHaveLength(1);
+  });
+
+  test('autocaption settings: opt-in per type, Word positions, junk dropped', () => {
+    const defaults = normalizeAutoCaptionSettings(undefined);
+    expect(Object.values(defaults).every((rule) => !rule.enabled)).toBe(true);
+    expect(defaults.table).toMatchObject({ label: 'Table', position: 'above' });
+    expect(defaults.figure).toMatchObject({ label: 'Figure', position: 'below' });
+    expect(defaults.equation.label).toBe('Equation');
+    const fromRows = normalizeAutoCaptionSettings([
+      { type: 'table', enabled: true, label: 'Tabulka', position: 'sideways' },
+      { type: 'bogus', enabled: true },
+      'junk',
+    ]);
+    expect(fromRows.table).toMatchObject({
+      enabled: true,
+      label: 'Tabulka',
+      position: 'above',
+    });
+    expect(fromRows.figure.enabled).toBe(false);
+    expect(autoCaptionForObject({ type: 'paragraph' }).reason).toBe('unknown-object');
+    expect(autoCaptionForObject({ type: 'table' }).reason).toBe('disabled');
+    const plan = autoCaptionForObject(
+      { type: 'image', attrs: { name: 'cell-growth_chart.png' } },
+      { figure: { enabled: true, numberFormat: 'roman-upper', includeChapter: true } },
+    );
+    expect(plan.caption).toMatchObject({
+      label: 'Figure',
+      text: 'cell growth chart',
+      position: 'below',
+      numberFormat: 'roman-upper',
+      includeChapter: true,
+    });
+  });
+
+  test('autocaption apply: per type, idempotent, existing and inline skipped', () => {
+    const settings = {
+      table: { enabled: true },
+      figure: { enabled: true },
+      equation: { enabled: true },
+    };
+    const source: TiptapNode = {
+      type: 'doc',
+      content: [
+        heading(1, 'Results'),
+        { type: 'table', content: [] },
+        para({ type: 'image', attrs: { altText: 'Growth curve' } }),
+        { type: 'equation', attrs: { latex: 'x^2' } },
+        { type: 'documentCaption', attrs: { label: 'Figure', text: 'Hand placed' } },
+        { type: 'image', attrs: { title: 'Covered by the caption above it' } },
+        para(text('Inline '), { type: 'equation', attrs: { latex: 'y' } }, text(' here')),
+        { type: 'documentChart', attrs: { title: 'Chart stays uncaptioned' } },
+      ],
+    };
+    const once = applyAutoCaptions(source, settings);
+    expect(once.added).toEqual([
+      { objectType: 'table', label: 'Table', position: 'above', text: '' },
+      { objectType: 'figure', label: 'Figure', position: 'below', text: 'Growth curve' },
+      { objectType: 'equation', label: 'Equation', position: 'below', text: '' },
+    ]);
+    expect(once.skippedExisting).toBe(1);
+    expect(once.skippedInline).toBe(1);
+    expect(once.doc.content?.map((node) => node.type)).toEqual([
+      'heading',
+      'documentCaption',
+      'table',
+      'paragraph',
+      'documentCaption',
+      'equation',
+      'documentCaption',
+      'documentCaption',
+      'image',
+      'paragraph',
+      'documentChart',
+    ]);
+    // Numbering derives from the inserted captions in document order.
+    expect(collectCaptions(once.doc).map((caption) => caption.display)).toEqual([
+      'Table 1',
+      'Figure 1: Growth curve',
+      'Equation 1',
+      'Figure 2: Hand placed',
+    ]);
+    const twice = applyAutoCaptions(once.doc, settings);
+    expect(twice.added).toEqual([]);
+    expect(twice.doc).toEqual(once.doc);
+    // The input document is not mutated.
+    expect(source.content).toHaveLength(8);
   });
 });
 

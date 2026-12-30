@@ -1,4 +1,9 @@
 import {
+  AUTO_CAPTION_OBJECT_TYPES,
+  applyAutoCaptions,
+  DEFAULT_AUTO_CAPTION_SETTINGS,
+} from '@dockflow/client/lib/document/auto-caption';
+import {
   BACKGROUND_PATTERNS,
   BACKGROUND_TEXTURES,
   BORDER_ART,
@@ -306,8 +311,13 @@ export const referencesProcedures = t.router({
     citationStyles: CITATION_STYLES,
     sourceTypes: SOURCE_TYPES,
     captionLabels: CAPTION_LABELS,
+    autoCaptionObjectTypes: AUTO_CAPTION_OBJECT_TYPES,
+    autoCaptionDefaults: DEFAULT_AUTO_CAPTION_SETTINGS,
     authorityCategories: AUTHORITY_CATEGORIES,
   })),
+  autoCaption: protectedProcedure
+    .input(z.object({ doc: z.unknown(), settings: z.unknown().optional() }))
+    .mutation(({ input }) => applyAutoCaptions(asTiptapNode(input.doc), input.settings)),
   analyse: protectedProcedure
     .input(
       z.object({
