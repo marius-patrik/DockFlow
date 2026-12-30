@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { scanTodoTable } from '../../scripts/merge-artefacts';
 import {
   BACKLOG_LATER_MARKER,
@@ -389,12 +387,4 @@ describe('todo-table merge', () => {
     expect(out.match(/Section|Related artefacts/g) ?? []).toEqual([]);
   });
 
-  test('shipped PLAN sections are unique sequential tables', () => {
-    const text = readFileSync(path.join(import.meta.dir, '../../..', '.agents/PLAN.md'), 'utf8');
-    expect(scanTodoTable('.agents/PLAN.md', text)).toEqual([]);
-    const all = parseTodoRows(text);
-    expect(all.length).toBeGreaterThan(0);
-    expect(all.map((r) => Number(todoRowNumber(r.cells)))).toEqual(all.map((_, i) => i + 1));
-    expect(new Set(all.map((r) => todoItemName(r.cells).toLowerCase())).size).toBe(all.length);
-  });
 });

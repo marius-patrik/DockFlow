@@ -114,7 +114,7 @@ surface it governs.
 ## Links
 
 - Product: [PRD §3–§4, §5.23](../PRD.md); rules:
-  [AGENTS.md](../AGENTS.md); work list: [PLAN.md](../PLAN.md)
+  [AGENTS.md](../AGENTS.md); work list: GitHub issues
 - Decisions: [ADR-0019 settings schema](../decisions/0019-settings-schema-custom-renderer.md),
   [ADR-0024 stacking themes](../decisions/0024-stacking-themes-profiles.md),
   [ADR-0006 shadcn/Base UI](../decisions/0006-shadcn-base-ui.md),

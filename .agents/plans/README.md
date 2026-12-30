@@ -1,8 +1,7 @@
 # Plans — index and retention rule
 
-`.agents/PLAN.md` is the canonical work list (TODO / BACKLOG /
-DECISIONS). This directory holds the detailed plan or contract
-behind a PLAN row, a governing system contract, or a module
+GitHub issues are the canonical work list. This directory holds the detailed plan or contract
+behind an issue, a governing system contract, or a module
 contract that code or artefacts link to. Product requirements live in
 `.agents/PRD.md`; rules live in `.agents/AGENTS.md`; remaining
 parity work lives in `.agents/requirements/`; every implemented panel
@@ -13,10 +12,9 @@ directory.
 
 ## Retention rule
 
-- A plan for BACKLOG or DECISIONS work stays while its PLAN row
-  stays, and its status line names the current PLAN rows and gate
-  (approved, deferred, under review, do-not-implement). PLAN
-  renumbering updates these status lines in the same change.
+- A plan for later or approval-gated work stays while its issue
+  stays, and its status line names the current issue and gate
+  (approved, deferred, under review, do-not-implement).
 - A governing contract (database, toolbar, test floor, autonomy,
   release/version, profile and app master plans) stays while it
   governs, and is updated in the same change when reality moves.
@@ -24,7 +22,7 @@ directory.
   requirements checklist and nothing links is removed in the same
   change, with any dangling references stripped; git history is
   the record, and current counts live in the parity checklist and
-  PLAN, never in slice-time status lines. An implemented module
+  the owning issue, never in slice-time status lines. An implemented module
   contract that code links is requirements, not a plan: it lives in
   `.agents/requirements/` beside the owning checklist (the Sheet, Document and implemented module-contract families
   are converted; code links the requirements file),
@@ -35,17 +33,17 @@ directory.
   into the governing plan first. Docs state what the system is
   and does now, with current facts and next actions.
 
-## Live plans (PLAN rows)
+## Live plans (issues)
 
-Row numbers are PLAN positions at the last index update
-(2026-12-30, 126 plans retained); PLAN is canonical when
-they move. Every other retained plan is a governing contract or a
+The numbers below are legacy PLAN positions at the last index
+update (2026-12-30, 126 plans retained); the owning GitHub
+issue is canonical. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
 checklists and master plans carry inline are removed, with
 references stripped in the same change.
 
-| Plan | PLAN rows |
+| Plan | Legacy PLAN rows |
 | --- | --- |
 | [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | 22, 52 |
 | [autonomy.md](autonomy.md) | 30 |
