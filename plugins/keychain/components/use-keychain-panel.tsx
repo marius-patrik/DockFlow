@@ -41,9 +41,7 @@ import {
 } from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '@/lib/auth-client';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { useTRPCClient } from '@/lib/trpc';
 import type { ItemDraft } from './item-editor';
 import { getKeychainHost } from './keychain-host/get-keychain-host';
 import { useKeychainContributions } from './use-keychain-contributions';

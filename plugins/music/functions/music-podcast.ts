@@ -1,12 +1,3 @@
-/**
- * Music slice 9: podcasts (.agents/notes/plans/music-app.md). Pure feed logic —
- * RSS 2.0 / Atom parsing with iTunes + Podcasting 2.0 tags, OPML
- * import/export, Apple podcast directory mapping, and episode progress
- * rules. The server fetches feeds through the shared SSRF guard; this
- * module only turns text into data.
- */
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 export interface PodcastFeed {
   title: string;
   author: string;

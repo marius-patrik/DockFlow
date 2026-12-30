@@ -9,7 +9,6 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MIX_MOODS, type MixMood } from '@/lib/music-dynamic-mixes';
 import { requestMusicPlayback } from '@/lib/request-music-playback';
-import { useTRPC } from '@/lib/trpc';
 import { formatMusicDuration } from './format-music-duration';
 
 const FOLLOWED_KEY = 'dockflow.music.followedArtists';

@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next';
 import { MUSIC_PERFORMANCE_BUDGETS } from '@/lib/music-performance';
 import { scanProgress } from '@/lib/music-performance-scan-progress';
 import { parseScanCheckpoint } from '@/lib/parse-scan-checkpoint';
-import { useTRPC } from '@/lib/trpc';
 
 const CHECKPOINT_KEY = 'dockflow.music.scanCheckpoint';
 

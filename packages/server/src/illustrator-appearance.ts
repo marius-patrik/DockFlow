@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { allGraphicStyles } from '@dockflow/plugin-vector/functions/illustrator/all-graphic-styles';
 import { appearanceRows } from '@dockflow/plugin-vector/functions/illustrator/appearance-rows';
 import { GRAPHIC_STYLE_LIBRARIES } from '@dockflow/plugin-vector/functions/illustrator/appearance-stack';
@@ -28,7 +29,6 @@ import { reorderAppearanceRow } from '@dockflow/plugin-vector/functions/illustra
 import { setAppearanceTarget } from '@dockflow/plugin-vector/functions/illustrator/set-appearance-target';
 import { setDefaultAppearance } from '@dockflow/plugin-vector/functions/illustrator/set-default-appearance';
 import { setGraphicStyleOptions } from '@dockflow/plugin-vector/functions/illustrator/set-graphic-style-options';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';

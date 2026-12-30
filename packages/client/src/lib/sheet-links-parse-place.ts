@@ -1,6 +1,6 @@
+import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { formatA1Range } from './format-a1-range';
 import { parseA1Range } from './parse-a1-range';
-import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Parse `Sheet!A1`, `'My Sheet'!A1:B2` or a bare `A1` place target. */
 export function parsePlace(

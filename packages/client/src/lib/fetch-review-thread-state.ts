@@ -1,4 +1,8 @@
-import type { GraphqlFn, ReviewThreadNode, ReviewThreadState } from '@dockflow/plugin-forge/functions/github-review-threads';
+import type {
+  GraphqlFn,
+  ReviewThreadNode,
+  ReviewThreadState,
+} from '@dockflow/plugin-forge/functions/github-review-threads';
 import { reviewThreadStateByCommentId } from './review-thread-state-by-comment-id';
 
 /**

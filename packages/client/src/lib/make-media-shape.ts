@@ -1,5 +1,9 @@
+import {
+  makeSlideShape,
+  type SlideDeck,
+  type SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
 import { classifyMediaSource } from './classify-media-source';
-import { makeSlideShape, type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function makeMediaShape(
   mode: 'video' | 'audio' | 'cameo' | 'gif',

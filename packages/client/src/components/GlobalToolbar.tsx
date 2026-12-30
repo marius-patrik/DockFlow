@@ -19,7 +19,7 @@ import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { resolveActionShortcutHint } from '@/lib/menu/resolve-action-shortcut-hint';
 import { partitionToolbarOverflow } from '@/lib/partition-toolbar-overflow';
 import { isShellElementVisible } from '@/lib/shell-layout';
-import { type MergedContributions, type ToolbarAction } from '@/lib/toolbar';
+import type { MergedContributions, ToolbarAction } from '@/lib/toolbar';
 import { applyToolbarCustomisation } from '@/lib/toolbar-customisation/apply-toolbar-customisation';
 import { moveToolbarAction } from '@/lib/toolbar-customisation/move-toolbar-action';
 import { resolveToolbarCustomisation } from '@/lib/toolbar-customisation/resolve-toolbar-customisation';

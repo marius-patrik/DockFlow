@@ -1,5 +1,5 @@
 import type { SecondaryPanelLocation } from '@/store/app-store';
-import { type DockGroup } from './core';
+import type { DockGroup } from './core';
 
 export function groupSize(group: DockGroup, position: SecondaryPanelLocation): number {
   const box = group.api.boundingBox;

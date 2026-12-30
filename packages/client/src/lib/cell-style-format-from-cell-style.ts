@@ -1,6 +1,15 @@
-import { BORDER_BY_CODE, BORDER_EDGE_KEYS, type BorderEdgeName, HORIZONTAL_BY_CODE, HORIZONTAL_VALUES, UNDERLINE_BY_CODE, VERTICAL_BY_CODE, VERTICAL_VALUES } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
+import {
+  BORDER_BY_CODE,
+  BORDER_EDGE_KEYS,
+  type BorderEdgeName,
+  HORIZONTAL_BY_CODE,
+  HORIZONTAL_VALUES,
+  UNDERLINE_BY_CODE,
+  VERTICAL_BY_CODE,
+  VERTICAL_VALUES,
+} from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
 import type { SheetBorderStyle } from '@dockflow/plugin-sheet/functions/sheet-format';
-import { type SheetCellStyleFormat } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { SheetCellStyleFormat } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 function borderFormatFromStyleObject(
   style: Record<string, unknown>,

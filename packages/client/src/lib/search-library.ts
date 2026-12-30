@@ -1,6 +1,6 @@
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
 import { foldLibraryText } from './fold-library-text';
 import type { LibraryTrackLike } from './music-library';
-import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
 
 export function searchLibrary<T extends LibraryTrackLike>(tracks: T[], query: string): T[] {
   const folded = foldLibraryText(query);

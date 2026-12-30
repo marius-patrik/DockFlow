@@ -8,7 +8,6 @@ import {
   planMigrations,
 } from '../../packages/server/src/db/migrate';
 import { migratorUrl } from '../../packages/server/src/db/migrator-url';
-import { migratorChildEnv } from './migrator-child-env';
 import { migratorLockSql } from './migrator-lock-sql';
 import { planRecordApplied } from './plan-record-applied';
 

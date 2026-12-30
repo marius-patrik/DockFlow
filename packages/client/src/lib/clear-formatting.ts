@@ -1,5 +1,5 @@
-import type { SlideShape, SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
+import type { SlideShape, SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Clear all formatting: theme body font/colour, every character flag off. */
 export function clearFormatting(shape: SlideShape, theme: SlideTheme): SlideShape {

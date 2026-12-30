@@ -1,6 +1,6 @@
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { inkHitDistance } from './ink-hit-distance';
 import { isInk } from './is-ink';
-import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Stroke eraser: ids of ink shapes touched within radius. */
 export function strokeEraseIds(

@@ -1,3 +1,15 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { CustomSvgIcon } from '@dockflow/lib/components/CustomSvgIcon';
+import { legibleIconColour } from '@dockflow/lib/icon-pack/legible-icon-colour';
+import { resolveFileIconMapping } from '@dockflow/lib/icon-pack/resolve-file-icon-mapping';
+import { resolveFolderIconMapping } from '@dockflow/lib/icon-pack/resolve-folder-icon-mapping';
+import { setiColor } from '@dockflow/lib/icon-pack/seti-color';
+import { setiSvg } from '@dockflow/lib/icon-pack/seti-svg';
+import { iconSizeTokenClass } from '@dockflow/lib/icon-size-token';
+import { sanitizeSvg, useIconTheme } from '@dockflow/lib/icon-theme';
+import { cn } from 'cn';
+import { File, FileCode2, FileImage, FileJson2, FileText, Folder, FolderOpen } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import {
   type SimpleIcon,
   siBiome,
@@ -26,20 +38,7 @@ import {
   siYaml,
   siYarn,
 } from '@/lib/brand-icons';
-import { monacoLanguageForPath } from '@/lib/github-code';
 import { iconVariantPrefix } from '@/lib/icon-pack/icon-variant-prefix';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { CustomSvgIcon } from '@dockflow/lib/components/CustomSvgIcon';
-import { legibleIconColour } from '@dockflow/lib/icon-pack/legible-icon-colour';
-import { resolveFileIconMapping } from '@dockflow/lib/icon-pack/resolve-file-icon-mapping';
-import { resolveFolderIconMapping } from '@dockflow/lib/icon-pack/resolve-folder-icon-mapping';
-import { setiColor } from '@dockflow/lib/icon-pack/seti-color';
-import { setiSvg } from '@dockflow/lib/icon-pack/seti-svg';
-import { iconSizeTokenClass } from '@dockflow/lib/icon-size-token';
-import { sanitizeSvg, useIconTheme } from '@dockflow/lib/icon-theme';
-import { cn } from 'cn';
-import { File, FileCode2, FileImage, FileJson2, FileText, Folder, FolderOpen } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { getExplorerHost } from './explorer-host/get-explorer-host';
 
 export const byExtension: Record<string, SimpleIcon> = {

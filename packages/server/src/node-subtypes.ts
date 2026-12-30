@@ -1,8 +1,8 @@
+import { and, eq } from 'drizzle-orm';
+import type { AuditOutboxTx } from './audit-outbox';
 import { nodeComments } from './db/node-comments-tags-schema';
 import { documents, sheetCells, sheets, sheetTabs } from './db/node-subtypes-schema';
 import { uuidv7 } from './db/uuidv7';
-import { and, eq } from 'drizzle-orm';
-import type { AuditOutboxTx } from './audit-outbox';
 import { documentPlaintext } from './document-plaintext';
 
 /**

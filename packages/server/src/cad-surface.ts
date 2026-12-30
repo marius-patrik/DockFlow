@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   boundaryFillCatalogue,
   classifyBoundaryFillPoint,
@@ -18,7 +19,6 @@ import {
   wrapCurve,
   zebraPlan,
 } from '@dockflow/plugin-cad/functions/surface';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { cadSurfaceCreationProcedures } from './cad-surfaces';

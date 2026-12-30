@@ -1,5 +1,9 @@
 import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
-import { makeSlideShape, type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import {
+  makeSlideShape,
+  type SlideDeck,
+  type SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
 
 /* ---------------- Text box / WordArt ---------------- */
 

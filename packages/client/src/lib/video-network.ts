@@ -1,12 +1,3 @@
-/**
- * Video slice 5 (.agents/plans/video-player.md §9.5): network breadth.
- * Pure classification + manifest/feed parsing shared by the server
- * (probe/relay decisions, MCP) and the panel (open-URL routing).
- * No I/O here — fetching lives in packages/server/src/video-network.ts behind
- * the SSRF guard; ffmpeg relaying lives there too.
- */
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 export type StreamKind =
   | 'hls'
   | 'dash'

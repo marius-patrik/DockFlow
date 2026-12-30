@@ -1,4 +1,9 @@
-import { type MidiFile, type MidiIssue, type MidiTrack, Reader } from '@dockflow/plugin-music/functions/music-midi';
+import {
+  type MidiFile,
+  type MidiIssue,
+  type MidiTrack,
+  Reader,
+} from '@dockflow/plugin-music/functions/music-midi';
 import { parseTrack } from './music-midi-parse-track';
 
 /** Parse a Standard MIDI File (formats 0, 1 and 2). */

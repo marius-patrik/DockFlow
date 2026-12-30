@@ -11,10 +11,39 @@ import { parseWindowsTerminalScheme } from '../theme-import/parse-windows-termin
 import { parseWindowsTheme } from '../theme-import/parse-windows-theme';
 import { parseZedTheme } from '../theme-import/parse-zed-theme';
 import { VSCODE_COLOR_MAP } from '../vscode-color-map';
-import { normaliseVscodeThemePath, parseVscodeThemeJsonc, resolveVscodeThemeInclude, vscodeThemeIncludeTargets } from '../vscode-theme-include';
-import { type ProfileFolder, type ProfileSettingsSnapshot, type ProfileState, type StackLayerRef, type ThemeLayerDoc } from './part-01';
-import { dockflowLayout, THEME_LAYER_KINDS } from './part-01';
-import { allProfiles, baseCoversResolved, expandedProfileStack, findProfile, isRecord, MANAGED, mergeLayerSettings, PROFILE_META_KEYS, parseProfileFolder, parseProfileState, resolveStack, SCHEMA_DEFAULTS, sameValue, settingsBucketId, THEME_MANAGED_KEYS, userOverrides } from './part-02';
+import {
+  normaliseVscodeThemePath,
+  parseVscodeThemeJsonc,
+  resolveVscodeThemeInclude,
+  vscodeThemeIncludeTargets,
+} from '../vscode-theme-include';
+import {
+  dockflowLayout,
+  type ProfileFolder,
+  type ProfileSettingsSnapshot,
+  type ProfileState,
+  type StackLayerRef,
+  THEME_LAYER_KINDS,
+  type ThemeLayerDoc,
+} from './part-01';
+import {
+  allProfiles,
+  baseCoversResolved,
+  expandedProfileStack,
+  findProfile,
+  isRecord,
+  MANAGED,
+  mergeLayerSettings,
+  PROFILE_META_KEYS,
+  parseProfileFolder,
+  parseProfileState,
+  resolveStack,
+  SCHEMA_DEFAULTS,
+  sameValue,
+  settingsBucketId,
+  THEME_MANAGED_KEYS,
+  userOverrides,
+} from './part-02';
 
 /**
  * Stock defaults for non-schema extras, applied on a profile switch

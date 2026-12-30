@@ -1,5 +1,5 @@
 import type { musicShares, musicTracks } from '../db/schema';
-import { requireDb } from '../require-db';
+import type { requireDb } from '../require-db';
 
 export type Db = ReturnType<typeof requireDb>;
 export type ShareRow = typeof musicShares.$inferSelect;

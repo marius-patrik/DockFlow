@@ -1,8 +1,8 @@
-import { serviceKeys } from '../db/tables/service-keys';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import type { ServiceKeyService } from '@dockflow/plugin-keychain/functions/service-keys/service-key-types';
 import { and, eq } from 'drizzle-orm';
+import { serviceKeys } from '../db/tables/service-keys';
 import { decryptPassword } from '../db-drivers';
 import { requireDb } from '../require-db';
 

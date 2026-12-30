@@ -1,59 +1,7 @@
-/**
- * Shared landing mechanics for land-all.ts and merge-queue.ts
- * (.agents/AGENTS.md § Landing): one designated integrator merges
- * slice branches into `dev` locally, serially, 3-way, verifies the
- * batch once, then pushes `dev` directly. Pull requests serve
- * `dev`->`main` promotion, external contributions and risky
- * changes needing review; external PRs are never auto-merged, so
- * this module creates no PR and arms no auto-merge — flags asking
- * for PR landing are refused with the route that applies.
- *
- * Conflict resolution is a real 3-way merge. Union is reserved for
- * the named append-only files below and only when both sides are
- * pure additions against the merge base; every other conflict
- * (code, YAML, JSON scalars/arrays, Markdown, delete/modify,
- * binary) stays a conflict: that tip is held, the merge is
- * aborted, and the integrator resolves it once in the batch.
- * The PLAN table merges by item (todo-table.ts, keyed by item),
- * never a line union, and the database requirements checklist
- * merges semantically by checkbox title/clauses with counts
- * recomputed (database-requirements-merge.ts). A migration-number
- * collision (parallel slices claiming the same next number) is
- * renumbered mechanically inside the merge instead of holding
- * the tip for a manual renumber round (migration-renumber.ts).
- */
-import { execFileSync } from 'node:child_process';
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  isDatabaseRequirementsPath,
-  mergeDatabaseRequirements,
-} from './database-requirements-merge';
+import { isDatabaseRequirementsPath } from './database-requirements-merge';
 import { isTodoPath } from './is-todo-path';
-import { mergeFileText } from './merge-file';
-import { mergeTodoTables } from './merge-todo-tables';
-import {
-  isMigrationCollisionPath,
-  MIGRATIONS_DIR,
-  type MigrationRenumberPlan,
-  mergeFinalSnapshot,
-  mergeMigrationJournal,
-  planMigrationRenumber,
-  rechainSnapshot,
-  rewriteTagReferences,
-} from './migration-renumber';
-import { todoItemKey } from './todo-item-key';
-import { todoRowNumber } from './todo-row-number';
-import { parseTodoRows } from './todo-table-parse-todo-rows';
+import { isMigrationCollisionPath } from './migration-renumber';
 
 /** Repo the integrator lands in (temp repos in tests override). */
 export function landingRoot(): string {

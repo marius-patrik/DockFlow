@@ -1,6 +1,9 @@
-import { setPageSetup } from './set-page-setup';
 import type { SheetPageSetup, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { MARGIN_PRESETS, type MarginPreset } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
+import {
+  MARGIN_PRESETS,
+  type MarginPreset,
+} from '@dockflow/plugin-sheet/functions/sheet-page-setup';
+import { setPageSetup } from './set-page-setup';
 
 export function applyMarginPreset(
   workbook: SheetWorkbook,

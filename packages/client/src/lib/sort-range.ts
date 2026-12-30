@@ -1,5 +1,3 @@
-import { compareCells } from './compare-cells';
-import { parseA1Range } from './parse-a1-range';
 import type { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import {
   MONTH_LIST,
@@ -7,6 +5,8 @@ import {
   type SortOptions,
   WEEKDAY_LIST,
 } from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
+import { compareCells } from './compare-cells';
+import { parseA1Range } from './parse-a1-range';
 import { cellAt } from './sheet-sort-filter-cell-at';
 import { clone } from './sheet-sort-filter-clone';
 import { colorOf } from './sheet-sort-filter-color-of';

@@ -150,12 +150,7 @@ export function renderPluginIndex(
     .sort((a, b) => a.id.localeCompare(b.id));
   const hash = inputHash(JSON.stringify(entries));
   return {
-    client: renderModule(
-      entries,
-      'client',
-      options.clientImportBase ?? '@dockflow/plugin',
-      hash,
-    ),
+    client: renderModule(entries, 'client', options.clientImportBase ?? '@dockflow/plugin', hash),
     server: renderModule(entries, 'server', options.serverImportBase ?? '@dockflow/plugin', hash),
     services: renderServices(entries, hash),
     diagnostics: composed.diagnostics,

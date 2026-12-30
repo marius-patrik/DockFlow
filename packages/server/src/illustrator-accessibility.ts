@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { ACCESSIBILITY_CATALOGUE } from '@dockflow/plugin-vector/functions/illustrator/accessibility';
 import { accessibilityTree } from '@dockflow/plugin-vector/functions/illustrator/accessibility-tree';
 import { altTextAudit } from '@dockflow/plugin-vector/functions/illustrator/alt-text-audit';
@@ -11,7 +12,6 @@ import type { Subpath } from '@dockflow/plugin-vector/functions/illustrator/mode
 import { navigateStops } from '@dockflow/plugin-vector/functions/illustrator/navigate-stops';
 import { nextUnresolvedPin } from '@dockflow/plugin-vector/functions/illustrator/next-unresolved-pin';
 import { validateGuideColour } from '@dockflow/plugin-vector/functions/illustrator/validate-guide-colour';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';

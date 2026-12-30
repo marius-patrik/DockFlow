@@ -1,8 +1,8 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
+import { dbConnections } from '../db/schema';
 import { requireDb } from '../require-db';
 import type { ConnectionRow } from './connection-row';
-import { dbConnections } from '../db/schema';
 
 export async function ownedConnection(userId: string, id: number): Promise<ConnectionRow> {
   const db = requireDb();

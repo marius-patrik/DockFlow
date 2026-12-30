@@ -1,5 +1,5 @@
-import { showSequence } from './show-sequence';
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { showSequence } from './show-sequence';
 
 export function presenterModel(deck: SlideDeck, slideIndex: number) {
   const sequence = showSequence(deck);

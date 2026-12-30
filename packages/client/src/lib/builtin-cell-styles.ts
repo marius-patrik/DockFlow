@@ -1,7 +1,7 @@
 import { SHEET_BUILT_IN_CELL_STYLES } from '@dockflow/plugin-sheet/functions/sheet-cell-style-catalogue';
 import { ACCENT_COLORS } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
-import { mirrorPatch } from './sheet-cell-styles-mirror-patch';
 import type { SheetCellStyle } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { mirrorPatch } from './sheet-cell-styles-mirror-patch';
 
 function tint(hex: string, amount: number): string {
   const channels = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));

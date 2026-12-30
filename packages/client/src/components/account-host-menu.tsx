@@ -1,3 +1,4 @@
+import { MANAGE_HOSTS_EVENT } from '@dockflow/plugin-remote/components/HostSwitcher';
 import { Monitor, Server, Settings2 } from 'lucide-react';
 import {
   DropdownMenuItem,
@@ -11,7 +12,6 @@ import {
 import { openPanel } from '@/lib/layout';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import { useAppStore } from '@/store/app-store';
-import { MANAGE_HOSTS_EVENT } from '@dockflow/plugin-remote/components/HostSwitcher';
 import { useHosts } from './HostSwitcher-use-hosts';
 
 function openManageHostsDialog(): void {

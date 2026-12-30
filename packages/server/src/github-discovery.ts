@@ -4,9 +4,10 @@ import { lookup } from 'node:dns/promises';
 import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { githubCloneUrl } from '@dockflow/client/lib/github-clone-url';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   assemblePinnedItemsState,
   isPrivateHostname,
@@ -30,9 +31,8 @@ import { fetchUpstreamStream } from './fetch-upstream';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
 import { hostProcedure, protectedProcedure } from './procedure';
-import { WORKSPACE_ROOT } from './workspace-path';
 import { providerAccessToken } from './provider-access-token';
-import { githubCloneUrl } from '@dockflow/client/lib/github-clone-url';
+import { WORKSPACE_ROOT } from './workspace-path';
 
 /**
  * GitHub discovery procedures (Repository parity slice 23,

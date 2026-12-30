@@ -1,5 +1,5 @@
-import { agentMessages } from '../db/schema';
 import { and, eq, isNull } from 'drizzle-orm';
+import { agentMessages } from '../db/schema';
 import type { Db } from './agent-seq';
 
 /** True when pre-slice NULL-seq rows still need the backfill. */

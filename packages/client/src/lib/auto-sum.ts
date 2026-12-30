@@ -1,11 +1,11 @@
 import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
-import { type SheetAutoSumFunction } from '@dockflow/plugin-sheet/functions/sheet-clipboard';
+import type { SheetAutoSumFunction } from '@dockflow/plugin-sheet/functions/sheet-clipboard';
+import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { cellAt } from './sheet-clipboard-cell-at';
 import { clone } from './sheet-clipboard-clone';
 import { pickSheet } from './sheet-clipboard-pick-sheet';
 import { requireRange } from './sheet-clipboard-require-range';
 import { setCell } from './sheet-clipboard-set-cell';
-import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function autoSum(
   workbook: SheetWorkbook,

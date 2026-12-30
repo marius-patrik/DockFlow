@@ -26,4 +26,3 @@ export function mutationDependencyDeclared(packageJson: unknown): string | null 
   }
   return null;
 }
-

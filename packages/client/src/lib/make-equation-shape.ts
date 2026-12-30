@@ -1,6 +1,10 @@
-import { linearToProfessional } from './linear-to-professional';
 import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
-import { makeSlideShape, type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import {
+  makeSlideShape,
+  type SlideDeck,
+  type SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { linearToProfessional } from './linear-to-professional';
 
 export function makeEquationShape(linear: string, deck: SlideDeck): SlideShape {
   return makeSlideShape({

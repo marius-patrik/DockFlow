@@ -2,6 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { buildTransferPayload } from '@dockflow/client/lib/build-transfer-payload';
 import { deviceOnline } from '@dockflow/client/lib/device-online';
 import { isMusicDeviceId } from '@dockflow/client/lib/is-music-device-id';
+import { normalizeDeviceCommand } from '@dockflow/client/lib/normalize-device-command';
+import { normalizeDeviceName } from '@dockflow/client/lib/normalize-device-name';
+import { normalizeDeviceState } from '@dockflow/client/lib/normalize-device-state';
+import { sortDevices } from '@dockflow/client/lib/sort-devices';
 import {
   MAX_DEVICES_PER_ACCOUNT,
   MAX_QUEUED_COMMANDS,
@@ -9,10 +13,6 @@ import {
   type MusicDeviceKind,
   type MusicDeviceRecord,
 } from '@dockflow/plugin-music/functions/music-devices';
-import { normalizeDeviceCommand } from '@dockflow/client/lib/normalize-device-command';
-import { normalizeDeviceName } from '@dockflow/client/lib/normalize-device-name';
-import { normalizeDeviceState } from '@dockflow/client/lib/normalize-device-state';
-import { sortDevices } from '@dockflow/client/lib/sort-devices';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { accountDevices } from './music-devices-account-devices';

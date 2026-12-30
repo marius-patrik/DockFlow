@@ -1,4 +1,3 @@
-import { isOfflineQuality } from '@/lib/is-offline-quality';
 import {
   LYRICS_SOURCES,
   METADATA_SOURCES,
@@ -8,6 +7,7 @@ import {
   type MusicSettings,
   VISUALIZER_DEFAULTS,
 } from '@dockflow/plugin-music/functions/music-settings';
+import { isOfflineQuality } from '@/lib/is-offline-quality';
 import { normaliseSections } from './normalise-sections';
 import { normaliseSourcePriority } from './normalise-source-priority';
 

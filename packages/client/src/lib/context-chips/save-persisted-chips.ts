@@ -1,6 +1,6 @@
 import type { ContextItem } from '@/lib/context-bus-core';
 import { persistedChipsKey } from './persisted-chips-key';
-import { type ChipStorage } from './persisted-chips-storage';
+import type { ChipStorage } from './persisted-chips-storage';
 import { defaultStorage } from './persisted-chips-storage-default-storage';
 
 export function savePersistedChips(

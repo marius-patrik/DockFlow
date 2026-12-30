@@ -1,6 +1,6 @@
 import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import type { SourceParagraph } from '@dockflow/plugin-slide/functions/slide-paragraph';
 import { lineLevel } from './line-level';
-import { type SourceParagraph } from '@dockflow/plugin-slide/functions/slide-paragraph';
 
 /** Non-blank paragraphs with levels. A leading tab run counts as level
  * when no explicit list levels are stored (pasted outlines); a typed

@@ -1,4 +1,4 @@
-import { type LaunchVariables } from '@dockflow/plugin-code/functions/debug-launch';
+import type { LaunchVariables } from '@dockflow/plugin-code/functions/debug-launch';
 import { substituteLaunchVariables } from './substitute-launch-variables';
 
 /**

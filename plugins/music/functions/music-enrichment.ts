@@ -1,17 +1,3 @@
-/**
- * Music slice 16: artist/album enrichment (.agents/notes/plans/music-app.md).
- * Pure logic over the owned library plus MusicBrainz / Cover Art Archive
- * / Wikidata / Wikipedia payloads (parsed here, fetched server-side):
- * release-variant grouping (deluxe/remaster/regional/explicit/clean),
- * explicit/clean badges from title markers, discography completeness and
- * missing-album detection against MusicBrainz release groups, followed
- * artists with new-release alerts, related artists from MusicBrainz
- * relations, album credits + booklet images, and track popularity from
- * the account's own play history. No new dependencies; every external
- * source is free and keyless, with attribution carried in the results.
- */
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 export interface EnrichmentTrack {
   id: number;
   title: string;

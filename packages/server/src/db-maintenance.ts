@@ -1,6 +1,5 @@
 import { backfillClipboardImages } from './backfill-clipboard-images';
 import { backfillNodes } from './backfill-nodes';
-import { LocalBlobStore } from './blob-store';
 import { getDb } from './db';
 import { user } from './db/auth-schema';
 import { reconcileWorkspaceStorage } from './db/reconcile-workspace-storage';

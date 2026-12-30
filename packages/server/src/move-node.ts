@@ -1,5 +1,5 @@
-import { nodes } from './db/schema';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { nodes } from './db/schema';
 import { listNodeAncestors } from './list-node-ancestors';
 import type { Db, MoveNodeResult } from './nodes-tree';
 import { requireNodeId } from './nodes-tree-require-node-id';

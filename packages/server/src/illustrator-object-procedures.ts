@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { applySymbolismTool } from '@dockflow/plugin-vector/functions/illustrator/apply-symbolism-tool';
 import { breakSymbolLink } from '@dockflow/plugin-vector/functions/illustrator/break-symbol-link';
 import {
@@ -9,9 +10,12 @@ import {
 import { createSymbolFromSelection } from '@dockflow/plugin-vector/functions/illustrator/create-symbol-from-selection';
 import { deleteUnusedSymbols } from '@dockflow/plugin-vector/functions/illustrator/delete-unused-symbols';
 import { duplicateSymbol } from '@dockflow/plugin-vector/functions/illustrator/duplicate-symbol';
-import { expandAppearance, expandSymbolInstance } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import {
+  expandAppearance,
+  expandSymbolInstance,
+} from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { expandArtworkPlan } from '@dockflow/plugin-vector/functions/illustrator/expand-artwork';
 import { expandSymbolSet } from '@dockflow/plugin-vector/functions/illustrator/expand-symbol-set';
-import { flattenTransparency } from '@dockflow/plugin-vector/functions/illustrator/flatten-transparency';
 import { makeClippingMask } from '@dockflow/plugin-vector/functions/illustrator/make-clipping-mask';
 import { makeOpacityMask } from '@dockflow/plugin-vector/functions/illustrator/make-opacity-mask';
 import {
@@ -20,6 +24,10 @@ import {
   normalizeDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { placeSymbolInstance } from '@dockflow/plugin-vector/functions/illustrator/place-symbol-instance';
+import {
+  applyRasterize,
+  planRasterize,
+} from '@dockflow/plugin-vector/functions/illustrator/rasterize-object';
 import { redefineSymbol } from '@dockflow/plugin-vector/functions/illustrator/redefine-symbol';
 import { releaseClippingMask } from '@dockflow/plugin-vector/functions/illustrator/release-clipping-mask';
 import { releaseOpacityMask } from '@dockflow/plugin-vector/functions/illustrator/release-opacity-mask';
@@ -27,13 +35,10 @@ import { replaceSymbolInstances } from '@dockflow/plugin-vector/functions/illust
 import { setOpacityMaskOptions } from '@dockflow/plugin-vector/functions/illustrator/set-opacity-mask-options';
 import { setTransparency } from '@dockflow/plugin-vector/functions/illustrator/set-transparency';
 import { symbolInstanceCount } from '@dockflow/plugin-vector/functions/illustrator/symbol-instance-count';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { unusedBrushIds } from '@dockflow/plugin-vector/functions/illustrator/unused-brush-ids';
 import { z } from 'zod';
 import { documentInput, nameInput } from './illustrator-inputs';
 import { protectedProcedure } from './procedure';
-import { expandArtworkPlan } from '@dockflow/plugin-vector/functions/illustrator/expand-artwork';
-import { applyRasterize, planRasterize } from '@dockflow/plugin-vector/functions/illustrator/rasterize-object';
-import { unusedBrushIds } from '@dockflow/plugin-vector/functions/illustrator/unused-brush-ids';
 /** Illustrator brush, symbol, mask and transparency procedures
  * (see illustrator.ts for the combined router). */
 export const illustratorObjectProcedures = {

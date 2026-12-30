@@ -14,7 +14,7 @@ export function serializeSimulationBake(bake: SimulationBake): SimulationBakeRec
   };
 }
 
-function recordIssue(message: string): ZoneIssue {
+function _recordIssue(message: string): ZoneIssue {
   return { code: 'bake-record-invalid', message };
 }
 

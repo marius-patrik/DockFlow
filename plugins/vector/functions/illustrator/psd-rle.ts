@@ -33,7 +33,9 @@ export function encodePsdChannel(plane: Uint8Array, width: number, height: numbe
   const total = height * 2 + rows.reduce((n, r) => n + r.length, 0);
   const out = new Uint8Array(total);
   const view = new DataView(out.buffer);
-  rows.forEach((row, y) => view.setUint16(y * 2, row.length));
+  rows.forEach((row, y) => {
+    view.setUint16(y * 2, row.length);
+  });
   let offset = height * 2;
   for (const row of rows) {
     out.set(row, offset);

@@ -1,9 +1,9 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   SAVED_REPLIES_LIMIT,
   SAVED_REPLY_BODY_LIMIT,
   type SavedReply,
 } from '@dockflow/lib/github-issue-relations';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Parse persisted saved replies, dropping malformed entries. */
 export function parseSavedReplies(raw: string | null): SavedReply[] {

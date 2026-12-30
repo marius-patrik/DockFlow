@@ -1,5 +1,5 @@
-import { deviceOnline } from './device-online';
 import type { MusicDeviceRecord } from '@dockflow/plugin-music/functions/music-devices';
+import { deviceOnline } from './device-online';
 
 /** Sort for display: online first, playing first, then most recent. */
 export function sortDevices(records: MusicDeviceRecord[], nowMs: number): MusicDeviceRecord[] {

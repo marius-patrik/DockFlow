@@ -1,4 +1,8 @@
-import type { Breakpoint, BreakpointHit, HitDecision } from '@dockflow/plugin-code/functions/debug-breakpoints';
+import type {
+  Breakpoint,
+  BreakpointHit,
+  HitDecision,
+} from '@dockflow/plugin-code/functions/debug-breakpoints';
 import { hitConditionMet } from './hit-condition-met';
 import { parseHitCondition } from './parse-hit-condition';
 import { renderLogMessage } from './render-log-message';

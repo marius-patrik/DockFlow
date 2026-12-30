@@ -5,6 +5,12 @@
  * Spread into the kicad router as `kicad.projectSettings.*`, auto-MCP.
  */
 
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import {
+  defaultProject,
+  parseProject,
+  serializeProject,
+} from '@dockflow/plugin-pcb/functions/project';
 import {
   libraryTablesView,
   readProjectSettings,
@@ -12,12 +18,6 @@ import {
   validateProjectSettings,
   writeProjectSettings,
 } from '@dockflow/plugin-pcb/functions/project-settings';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import {
-  defaultProject,
-  parseProject,
-  serializeProject,
-} from '@dockflow/plugin-pcb/functions/project';
 import type { SimulationSetup } from '@dockflow/plugin-pcb/functions/spice';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';

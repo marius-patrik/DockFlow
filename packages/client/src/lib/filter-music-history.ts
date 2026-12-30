@@ -1,4 +1,8 @@
-import { DAY_MS, type MusicHistoryEntryLike, type MusicStatsPeriod } from '@dockflow/plugin-music/functions/music-stats';
+import {
+  DAY_MS,
+  type MusicHistoryEntryLike,
+  type MusicStatsPeriod,
+} from '@dockflow/plugin-music/functions/music-stats';
 import { fold } from './music-stats-fold';
 import { musicStatsPeriodStart } from './music-stats-period-start';
 import { playedTime } from './music-stats-played-time';

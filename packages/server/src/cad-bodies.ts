@@ -22,6 +22,7 @@ import {
   setComponentOrigin,
   validateBodies,
 } from '@dockflow/plugin-cad/functions/bodies';
+import type { CadDesign, CadFeature } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   applyMotionStudy,
   motionStudyCatalogue,
@@ -29,7 +30,6 @@ import {
   sampleMotionStudy,
   validateMotionStudy,
 } from '@dockflow/plugin-cad/functions/motion-study';
-import type { CadDesign, CadFeature } from '@dockflow/plugin-cad/functions/cad-types';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

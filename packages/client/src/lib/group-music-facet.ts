@@ -1,6 +1,10 @@
+import type {
+  MetadataTrackLike,
+  MusicFacet,
+  MusicFacetGroup,
+} from '@dockflow/plugin-music/functions/music-metadata';
 import { facetLabel } from './facet-label';
 import { foldLibraryText } from './fold-library-text';
-import type { MetadataTrackLike, MusicFacet, MusicFacetGroup } from '@dockflow/plugin-music/functions/music-metadata';
 
 export function groupMusicFacet<T extends MetadataTrackLike>(
   tracks: T[],

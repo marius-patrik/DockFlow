@@ -1,8 +1,24 @@
-import { detectFormat, formatByExtension } from '@dockflow/plugin-image/functions/image-access-formats';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import {
+  detectFormat,
+  formatByExtension,
+} from '@dockflow/plugin-image/functions/image-access-formats';
 import sharp from 'sharp';
 import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from '../image-decoders';
-import { depth16MasterTiff, encodedToolPixels, floatMasterFromTiff, linearFromToolPixels, linearToSrgbEncoded, loadLayerPixels, masterFields, masterPixels, type PixelData, previewPngBase64, previewRgba, resampleFloatRgba } from '../image-depth';
+import {
+  depth16MasterTiff,
+  encodedToolPixels,
+  floatMasterFromTiff,
+  linearFromToolPixels,
+  linearToSrgbEncoded,
+  loadLayerPixels,
+  masterFields,
+  masterPixels,
+  type PixelData,
+  previewPngBase64,
+  previewRgba,
+  resampleFloatRgba,
+} from '../image-depth';
 import { decodeRadianceHdr } from '../image-exr-hdr';
 import { applyFilterRaw } from '../image-filters';
 import { floatTiff, floatTiffInfo, floatTiffPixels, srgbToLinear } from '../image-hdr';
@@ -16,8 +32,17 @@ import type {
   ImageSelection,
 } from './part-01';
 import { blankPng, newId } from './part-01';
-import { type Raw } from './part-02';
-import { adjustmentSpatialRadius, applyAdjustmentPixel, blendPixelMode, blurredLuminance, blurredSilhouette, clamp255, compositeOver, rawPng } from './part-02';
+import {
+  adjustmentSpatialRadius,
+  applyAdjustmentPixel,
+  blendPixelMode,
+  blurredLuminance,
+  blurredSilhouette,
+  clamp255,
+  compositeOver,
+  type Raw,
+  rawPng,
+} from './part-02';
 import { addLayerMask } from './part-04';
 
 /** Generated solid/gradient pixels of a fill layer (8-bit by definition). */

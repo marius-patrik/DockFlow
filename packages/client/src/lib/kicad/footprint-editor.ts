@@ -1,8 +1,3 @@
-import { checkFootprint } from '@dockflow/plugin-pcb/functions/check-footprint';
-import { ipc7351Name } from '@dockflow/plugin-pcb/functions/ipc7351-name';
-import { padTableTsv } from '@dockflow/plugin-pcb/functions/pad-table-tsv';
-import { pinPadMapping } from '@dockflow/plugin-pcb/functions/pin-pad-mapping';
-import { searchFootprints } from '@dockflow/plugin-pcb/functions/search-footprints';
 /**
  * KiCad footprint editor engine (slice 13, .agents/plans/kicad-editor.md §4):
  * editable model over `.kicad_mod` definitions — SMD/QFN/BGA/through-hole

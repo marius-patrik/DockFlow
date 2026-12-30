@@ -1,6 +1,6 @@
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import type { SheetPageSetup, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { type PageSetupPatch } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
+import type { PageSetupPatch } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
 import { clone } from './sheet-page-setup-clone';
 import { pickSheet } from './sheet-page-setup-pick-sheet';
 

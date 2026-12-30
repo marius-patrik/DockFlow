@@ -4,6 +4,7 @@
 
 import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { resolveUpdateChannel } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
+import { registerVscodeCommandAliases } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import type React from 'react';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
@@ -36,7 +37,6 @@ import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import type { AppClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
-import { registerVscodeCommandAliases } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { useAppStore } from '@/store/app-store';
 
 export type ShellHelpSection =

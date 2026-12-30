@@ -1,5 +1,5 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { ManifestBump } from '@dockflow/lib/github-dependabot-fix';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { escapeRe } from './github-dependabot-fix-escape-re';
 import { withPrefix } from './github-dependabot-fix-with-prefix';
 

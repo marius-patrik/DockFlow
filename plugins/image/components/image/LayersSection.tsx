@@ -1,15 +1,14 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { getImageHost } from '../image-host/get-image-host';
-import type { ImageOutputs } from '../image-host/image-host-types';
 import {
   LAYER_BLEND_MODES,
   type LayerBlendMode,
 } from '@dockflow/plugin-image/functions/image-layers';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { getImageHost } from '../image-host/get-image-host';
+import type { ImageOutputs } from '../image-host/image-host-types';
 
 type Doc = ImageOutputs['get'];
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';

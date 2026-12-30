@@ -1,10 +1,10 @@
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
 import { foldLibraryText } from './fold-library-text';
 import { groupAlbums } from './group-albums';
 import type { AlbumPage, BrowsingTrack } from './music-browsing-depth';
 import { albumArtistOf } from './music-browsing-depth-album-artist-of';
 import { totalDuration } from './music-browsing-depth-total-duration';
 import { unique } from './music-browsing-depth-unique';
-import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
 
 export function albumPage(tracks: BrowsingTrack[], album: string, artist = ''): AlbumPage | null {
   const foldedAlbum = foldLibraryText(album);

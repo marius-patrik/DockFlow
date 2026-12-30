@@ -1,5 +1,5 @@
-import { applyTransition } from './apply-transition';
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { applyTransition } from './apply-transition';
 import { clampIndex } from './slide-transitions';
 
 /** Transition painter: copy effect + timing from one slide to another. */

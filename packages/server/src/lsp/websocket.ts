@@ -2,7 +2,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import type { JsonRpcMessage } from './connection';
 import { languageServerById } from './language-server-by-id';
 import { normalizeDiagnosticResult } from './normalize-diagnostic-result';
-import { LspSession } from './session';
+import type { LspSession } from './session';
 import { sessionById } from './session-by-id';
 
 /**

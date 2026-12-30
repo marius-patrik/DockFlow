@@ -1,5 +1,5 @@
 import type { AccountRole } from './account-role';
-import { type AccountTransferPlan } from './ownership-transfer';
+import type { AccountTransferPlan } from './ownership-transfer';
 
 export function planAccountOwnershipTransfer(input: {
   actorId: string;

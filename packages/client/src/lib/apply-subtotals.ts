@@ -1,9 +1,17 @@
+import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
+import {
+  columnIndex,
+  columnLetters,
+  type SheetWorkbook,
+  type SheetWorksheet,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import {
+  SUBTOTAL_CODES,
+  type SubtotalOptions,
+} from '@dockflow/plugin-sheet/functions/sheet-outline';
 import { insertRows } from './insert-rows';
 import { outlineInfo } from './outline-info';
 import { removeSubtotals } from './remove-subtotals';
-import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
-import { columnIndex, columnLetters, type SheetWorkbook, type SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { SUBTOTAL_CODES, type SubtotalOptions } from '@dockflow/plugin-sheet/functions/sheet-outline';
 import { applyHidden } from './sheet-outline-apply-hidden';
 import { clone } from './sheet-outline-clone';
 import { pickSheet } from './sheet-outline-pick-sheet';

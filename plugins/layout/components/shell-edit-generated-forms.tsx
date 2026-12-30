@@ -33,7 +33,6 @@ import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { themeValue } from '@/lib/theme-value';
 import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useSetting } from '@/lib/use-setting';
-import { useAppStore } from '@/store/app-store';
 
 /** One settings-schema field as a form control (all field types). */
 function settingFieldControl(

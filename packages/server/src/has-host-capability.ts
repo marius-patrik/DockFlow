@@ -1,5 +1,5 @@
-import type { HostCapabilityAccess } from './db/tables/host-capability-grants';
 import { capabilityAllows } from './capability-allows';
+import type { HostCapabilityAccess } from './db/tables/host-capability-grants';
 import { hasHostAccess } from './has-host-access';
 import { listCapabilityGrants } from './list-capability-grants';
 import { userWorkspaceRoot } from './user-workspace-root';

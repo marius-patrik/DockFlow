@@ -6,6 +6,16 @@ import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  effectiveStreamQuality,
+  lyricsSourcePlan,
+  musicStreamUrl,
+  resolveMusicSettings,
+} from '@/lib/music-settings';
+import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
+import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
+import type { MusicStatsPeriod } from '@/lib/music-stats';
+import { getSettingsValues } from '@/lib/settings';
 import { fetchAllMusicPlaylistPages } from '../../functions/fetch-all-music-playlist-pages';
 import {
   type MusicAccessibilityPrefs,
@@ -22,17 +32,6 @@ import {
 } from '../../functions/music-playback';
 import { dspSpec, resolvePlaybackGain } from '../../functions/music-playback-engine';
 import { emptyQueue, type MusicQueueItem, type MusicQueueState } from '../../functions/music-queue';
-import {
-  effectiveStreamQuality,
-  lyricsSourcePlan,
-  musicStreamUrl,
-  resolveMusicSettings,
-} from '@/lib/music-settings';
-import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
-import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
-import type { MusicStatsPeriod } from '@/lib/music-stats';
-import { getSettingsValues } from '@/lib/settings';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import type { Playable } from './shared';
 
 export function useMusicPanelCore() {

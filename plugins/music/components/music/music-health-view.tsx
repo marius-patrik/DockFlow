@@ -8,7 +8,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { HeartPulse } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTRPC } from '@/lib/trpc';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

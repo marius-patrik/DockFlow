@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { musicTracks } from './db/schema';
 import { diffClientManifest } from '@dockflow/client/lib/diff-client-manifest';
 import { locationsForTrack } from '@dockflow/client/lib/locations-for-track';
 import { matchesResidencyFilter } from '@dockflow/client/lib/matches-residency-filter';
+import { planRelayStream } from '@dockflow/client/lib/music-relay';
 import {
   LOCATION_KINDS,
   RESIDENCY_FILTERS,
@@ -19,14 +19,14 @@ import { storedLocations } from '@dockflow/client/lib/stored-locations';
 import { unifyLibraryRows } from '@dockflow/client/lib/unify-library-rows';
 import { uploadProgress } from '@dockflow/client/lib/upload-progress';
 import { withStoredLocations } from '@dockflow/client/lib/with-stored-locations';
+import { planTagWriteback } from '@dockflow/plugin-music/functions/music-tag-writeback';
+import { planTransientTranscode } from '@dockflow/plugin-music/functions/music-transient-transcode';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
-import { planRelayStream } from '@dockflow/client/lib/music-relay';
-import { planTagWriteback } from '@dockflow/plugin-music/functions/music-tag-writeback';
-import { planTransientTranscode } from '@dockflow/plugin-music/functions/music-transient-transcode';
 
 /**
  * Music library residency (slice 34, contract

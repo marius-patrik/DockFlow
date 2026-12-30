@@ -1,5 +1,5 @@
-import { getRemoteHost } from '../remote-host/get-remote-host';
 import { REMOTE_SERVE_TARGET_PORT } from '../../functions/tailscale/remote-login-serve-verification';
+import { getRemoteHost } from '../remote-host/get-remote-host';
 /** Extracted from ../RemotePanel.tsx (ratchet split): remote/Tailscale status, peers and actions hook. Behavior preserved verbatim. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -9,11 +9,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '@/lib/auth-client';
 import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
 import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
-import { openPanel } from '@/lib/layout';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export function useRemotePanel() {
   const { t } = useTranslation();

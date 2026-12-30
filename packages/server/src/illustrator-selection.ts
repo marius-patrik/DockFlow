@@ -21,7 +21,10 @@ import { lassoSelect } from '@dockflow/plugin-vector/functions/illustrator/lasso
 import { lockSelected } from '@dockflow/plugin-vector/functions/illustrator/lock-selected';
 import { magicWand } from '@dockflow/plugin-vector/functions/illustrator/magic-wand';
 import { marqueeSelect } from '@dockflow/plugin-vector/functions/illustrator/marquee-select';
-import { normalizeDocument, type VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import { moveAnchors } from '@dockflow/plugin-vector/functions/illustrator/move-anchors';
 import { moveDirectionHandle } from '@dockflow/plugin-vector/functions/illustrator/move-direction-handle';
 import { moveSegment } from '@dockflow/plugin-vector/functions/illustrator/move-segment';

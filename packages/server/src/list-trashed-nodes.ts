@@ -1,5 +1,5 @@
-import { nodes } from './db/schema';
 import { and, asc, desc, eq, isNotNull } from 'drizzle-orm';
+import { nodes } from './db/schema';
 import { type Db, NODE_TRASH_LIST_MAX, type TrashedNode } from './node-trash';
 import { requireOwner } from './node-trash-require-owner';
 

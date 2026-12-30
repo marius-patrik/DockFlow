@@ -9,7 +9,6 @@ import { validateRequiredText } from '@dockflow/lib/form-errors/validate-require
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';

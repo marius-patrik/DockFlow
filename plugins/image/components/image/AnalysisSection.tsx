@@ -2,7 +2,6 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';

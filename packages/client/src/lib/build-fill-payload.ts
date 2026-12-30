@@ -1,7 +1,10 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { FillPayload } from '@dockflow/plugin-keychain/functions/keychain-autofill';
 import { otpCode } from '@dockflow/plugin-keychain/functions/keychain-otp';
-import { type DecryptedItem, type LoginPayload } from '@dockflow/plugin-keychain/functions/keychain-types';
+import type {
+  DecryptedItem,
+  LoginPayload,
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export function buildFillPayload(item: DecryptedItem): FillPayload {
   const payload = item.payload as LoginPayload;

@@ -1,5 +1,5 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { NotebookCell } from '@dockflow/lib/github-code';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Extract renderable cells from .ipynb JSON; empty on invalid input. */
 export function parseNotebook(text: string, maxCells = 100): NotebookCell[] {

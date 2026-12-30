@@ -9,7 +9,6 @@ import type { SettingsSurface } from '@dockflow/lib/settings-surface';
 import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { isEditableTarget } from '@dockflow/lib/undo/is-editable-target';
 import { isUndoShortcut } from '@dockflow/lib/undo/is-undo-shortcut';
-import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { KeybindingsEditor } from './KeybindingsEditor';
 import { PinnedPanelsEditor } from './PinnedPanelsEditor';
@@ -18,25 +17,18 @@ import { SettingsDialogs } from './SettingsDialogs';
 import { SettingsForm } from './SettingsForm';
 import { SettingsHistoryView } from './SettingsHistoryView';
 import { SettingsNav } from './SettingsNav';
-import {
-  ContextMenuEditor,
-  LanguageServersSettings,
-  PluginsSettings,
-  ProfileStackEditor,
-  ThemeEditor,
-  useSettingsPanel,
-} from './use-settings-panel';
+import { PluginsSettings, useSettingsPanel } from './use-settings-panel';
 import { WindowRulesEditor } from './WindowRulesEditor';
 
-const JsonValuesView = lazy(() => getPreferencesHost().loadJsonValuesView());
+const _JsonValuesView = lazy(() => getPreferencesHost().loadJsonValuesView());
 
-const HostAccessAdmin = lazy(() => getPreferencesHost().loadHostAccessAdmin());
+const _HostAccessAdmin = lazy(() => getPreferencesHost().loadHostAccessAdmin());
 
-const AccountErasure = lazy(() => getPreferencesHost().loadAccountErasure());
+const _AccountErasure = lazy(() => getPreferencesHost().loadAccountErasure());
 
-const WorkspaceInvites = lazy(() => getPreferencesHost().loadWorkspaceInvites());
+const _WorkspaceInvites = lazy(() => getPreferencesHost().loadWorkspaceInvites());
 
-const RemoteServerSettings = lazy(() => getPreferencesHost().loadRemoteServerSettings());
+const _RemoteServerSettings = lazy(() => getPreferencesHost().loadRemoteServerSettings());
 
 function ViewFallback({ label }: { label: string }) {
   return <PanelLoading label={label} />;

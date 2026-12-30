@@ -4,7 +4,7 @@ import { faceNormal } from '../mesh-geometry';
 import type { BlenderMesh, Vec3 } from '../scene-types/part-01';
 import { syncMultiresAfterEdit } from '../sculpt-multires';
 import type { SculptData } from './part-01';
-import { clamp, cloneSculptMesh, neighborLists, sculptDataOf } from './part-01';
+import { clamp, cloneSculptMesh, neighborLists } from './part-01';
 import type { SculptFaceSetOperator } from './part-02';
 
 /** Face-set assignment: by dominant normal axis (6 sets), seeded

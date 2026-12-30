@@ -1,4 +1,8 @@
-import type { MatchableTrack, PlaylistEntry, PlaylistEntryMatch } from '@dockflow/plugin-music/functions/music-playlist-io';
+import type {
+  MatchableTrack,
+  PlaylistEntry,
+  PlaylistEntryMatch,
+} from '@dockflow/plugin-music/functions/music-playlist-io';
 import { normalizeForMatch } from './normalize-for-match';
 
 function primaryArtist(artist: string): string {

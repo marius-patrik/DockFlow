@@ -1,14 +1,3 @@
-/**
- * Music slice 15: global search + discovery (.agents/notes/plans/music-app.md).
- * Pure logic over the owned library + play history: typo-tolerant ranked
- * search across tracks/albums/artists/playlists, browse-home sections
- * (quick picks, jump back in, made for you, new in library), a local
- * recommendation engine with explanations, similar-artist exploration
- * and audio-feature neighbours from slice-11 analysis. No network, no
- * external service: everything derives from the account's own data.
- */
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 export interface DiscoveryTrack {
   id: number;
   title: string;

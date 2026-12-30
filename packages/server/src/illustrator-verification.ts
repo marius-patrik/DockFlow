@@ -5,7 +5,10 @@ import { plateDiff } from '@dockflow/plugin-vector/functions/illustrator/plate-d
 import { roundTripHarness } from '@dockflow/plugin-vector/functions/illustrator/round-trip-harness';
 import { typeDiff } from '@dockflow/plugin-vector/functions/illustrator/type-diff';
 import { validateLedger } from '@dockflow/plugin-vector/functions/illustrator/validate-ledger';
-import { FIXTURE_CORPUS, REGRESSION_SUITE } from '@dockflow/plugin-vector/functions/illustrator/verification';
+import {
+  FIXTURE_CORPUS,
+  REGRESSION_SUITE,
+} from '@dockflow/plugin-vector/functions/illustrator/verification';
 import { visualDiff } from '@dockflow/plugin-vector/functions/illustrator/visual-diff';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';

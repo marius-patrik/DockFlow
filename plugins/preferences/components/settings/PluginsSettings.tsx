@@ -13,7 +13,7 @@ import {
 } from '@dockflow/lib/plugins/build-plugin-rows';
 import { reorderPluginOrder } from '@dockflow/lib/plugins/reorder-plugin-order';
 import { useSetting } from '@dockflow/lib/settings';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getPreferencesHost } from '../preferences-host/get-preferences-host';
@@ -32,8 +32,8 @@ import { PluginListSections } from './PluginListSections';
  */
 export function PluginsSettings() {
   const { t } = useTranslation();
-  const trpc = getPreferencesHost().usePreferencesApi();
-  const queryClient = useQueryClient();
+  const _trpc = getPreferencesHost().usePreferencesApi();
+  const _queryClient = useQueryClient();
   const defaultScope = useSetting<string>('plugins.defaultScope');
   const showDiagnostics = useSetting<boolean>('plugins.showDiagnostics') !== false;
   const showDormant = useSetting<boolean>('plugins.showDormantChoices') !== false;

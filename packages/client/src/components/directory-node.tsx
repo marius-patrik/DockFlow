@@ -1,3 +1,17 @@
+import { hidesExplorerArrows } from '@dockflow/lib/vscode-format/hides-explorer-arrows';
+import {
+  type FileEntry,
+  GIT_DECORATION_COLORS,
+  type TreeDragAndDrop,
+} from '@dockflow/plugin-explorer/components/FileTreeShared';
+import { fileHoverPreviewLines } from '@dockflow/plugin-explorer/functions/file-tree/file-hover-preview';
+import { compactFolderChild } from '@dockflow/plugin-preferences/functions/compact-folder-chain';
+import { isExcludedPath } from '@dockflow/plugin-preferences/functions/is-excluded-path';
+import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
+import type { FileNestingPattern } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
+import type { resolveExplorerSortOrder } from '@dockflow/plugin-preferences/functions/resolve-explorer-sort-order';
+import type { TreeExpandMode } from '@dockflow/plugin-preferences/functions/resolve-tree-expand-mode';
+import { sortExplorerEntries } from '@dockflow/plugin-preferences/functions/sort-explorer-entries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Star } from 'lucide-react';
@@ -10,20 +24,10 @@ import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/ctx-attrs';
-import { fileHoverPreviewLines } from '@dockflow/plugin-explorer/functions/file-tree/file-hover-preview';
 import { FolderTypeIcon } from '@/lib/folder-type-icon';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { useTRPC } from '@/lib/trpc';
 import { useSetting } from '@/lib/use-setting';
-import { hidesExplorerArrows } from '@dockflow/lib/vscode-format/hides-explorer-arrows';
-import { compactFolderChild } from '@dockflow/plugin-preferences/functions/compact-folder-chain';
-import { isExcludedPath } from '@dockflow/plugin-preferences/functions/is-excluded-path';
-import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
-import { FileNestingPattern } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
-import { resolveExplorerSortOrder } from '@dockflow/plugin-preferences/functions/resolve-explorer-sort-order';
-import { TreeExpandMode } from '@dockflow/plugin-preferences/functions/resolve-tree-expand-mode';
-import { sortExplorerEntries } from '@dockflow/plugin-preferences/functions/sort-explorer-entries';
-import { type FileEntry, GIT_DECORATION_COLORS, type TreeDragAndDrop } from '@dockflow/plugin-explorer/components/FileTreeShared';
 import { groupNestedEntries } from './group-nested-entries';
 import { treeGuideStyle } from './tree-guide-style';
 

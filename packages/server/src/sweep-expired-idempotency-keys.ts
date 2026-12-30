@@ -1,5 +1,5 @@
-import { idempotencyKeys } from './db/idempotency-schema';
 import { sql } from 'drizzle-orm';
+import { idempotencyKeys } from './db/idempotency-schema';
 import type { Db, IdempotencySweepResult } from './idempotency';
 
 /**

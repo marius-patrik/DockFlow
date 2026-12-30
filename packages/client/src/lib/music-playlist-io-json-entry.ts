@@ -1,6 +1,6 @@
-import type { PlaylistEntry } from './video-open';
 import { entry } from './music-playlist-io-entry';
 import { splitArtistTitle } from './music-playlist-io-split-artist-title';
+import type { PlaylistEntry } from './video-open';
 
 export function jsonEntry(value: unknown): PlaylistEntry | null {
   if (typeof value === 'string') {

@@ -1,7 +1,7 @@
 import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import type { ParagraphLine } from '@dockflow/plugin-slide/functions/slide-paragraph';
 import { formatListNumber } from './format-list-number';
 import { lineLevel } from './line-level';
-import { type ParagraphLine } from '@dockflow/plugin-slide/functions/slide-paragraph';
 
 /** Lines with levels and computed markers. Numbering counters run per
  * level; a shallower line resets deeper counters (PowerPoint behaviour).

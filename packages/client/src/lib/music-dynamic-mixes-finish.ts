@@ -1,5 +1,9 @@
+import type {
+  DynamicMix,
+  DynamicMixKind,
+  Scored,
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 import { foldLibraryText } from './fold-library-text';
-import type { DynamicMix, DynamicMixKind, Scored } from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 
 export function finish(
   kind: DynamicMixKind,

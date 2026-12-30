@@ -1,7 +1,4 @@
-import {
-  WORKSPACE_INVITE_ROLES,
-  type WorkspaceInviteRole,
-} from './db/workspace-schema';
+import { WORKSPACE_INVITE_ROLES, type WorkspaceInviteRole } from './db/workspace-schema';
 import {
   WORKSPACE_INVITE_DEFAULT_DAYS,
   WORKSPACE_INVITE_MAX_DAYS,

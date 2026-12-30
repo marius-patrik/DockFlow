@@ -2,7 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt } from 'drizzle-orm';
 import { z } from 'zod';
 import { abortMultipartBlobUpload } from './abort-multipart-blob-upload';
-import { type BlobStore, LocalBlobStore } from './blob-store';
+import type { BlobStore } from './blob-store';
 import { BlobUploadError, MULTIPART_MAX_BYTES } from './blob-upload';
 import { completeMultipartBlobUpload } from './complete-multipart-blob-upload';
 import { blobs, fileVersions } from './db/schema';

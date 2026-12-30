@@ -2,9 +2,6 @@ import { alignCatalogue } from '@dockflow/plugin-vector/functions/illustrator/al
 import { alignObjects } from '@dockflow/plugin-vector/functions/illustrator/align-objects';
 import { applyDialogTransform } from '@dockflow/plugin-vector/functions/illustrator/apply-dialog-transform';
 import { applyTransformEach } from '@dockflow/plugin-vector/functions/illustrator/apply-transform-each';
-import { distributeObjects } from '@dockflow/plugin-vector/functions/illustrator/distribute-objects';
-import { editBlendSpine } from '@dockflow/plugin-vector/functions/illustrator/edit-blend-spine';
-import { freeDistort } from '@dockflow/plugin-vector/functions/illustrator/free-distort';
 import {
   applyBlendOptions,
   previewBlendOptions,
@@ -26,12 +23,15 @@ import {
   resolveBlendToolClick,
   setBlendCorrespondence,
 } from '@dockflow/plugin-vector/functions/illustrator/blend-tool';
+import { distributeObjects } from '@dockflow/plugin-vector/functions/illustrator/distribute-objects';
+import { editBlendSpine } from '@dockflow/plugin-vector/functions/illustrator/edit-blend-spine';
 import {
   envelopeHandleDrag,
   envelopeHandles,
   resizeEnvelopeMesh,
   resolveEnvelopeEdit,
 } from '@dockflow/plugin-vector/functions/illustrator/envelope-edit';
+import { freeDistort } from '@dockflow/plugin-vector/functions/illustrator/free-distort';
 import {
   applyFreeTransformBoxDrag,
   classifyFreeTransformPoint,
@@ -43,12 +43,37 @@ import {
   type VectorDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { parseUnitExpression } from '@dockflow/plugin-vector/functions/illustrator/parse-unit-expression';
+import {
+  applyPuppetPinEditToDocument,
+  puppetPinHandles,
+  resolvePuppetPinClick,
+} from '@dockflow/plugin-vector/functions/illustrator/puppet-pin-edit';
 import { puppetPinOrder } from '@dockflow/plugin-vector/functions/illustrator/puppet-pin-order';
 import { recordTransform } from '@dockflow/plugin-vector/functions/illustrator/record-transform';
+import {
+  dragRepeatHandle,
+  hitTestRepeatHandle,
+  nudgeRepeatHandle,
+  repeatOverlay,
+} from '@dockflow/plugin-vector/functions/illustrator/repeat-canvas-edit';
 import { repeatHandleDrag } from '@dockflow/plugin-vector/functions/illustrator/repeat-handle-drag';
 import { repeatHandles } from '@dockflow/plugin-vector/functions/illustrator/repeat-handles';
+import { applyScaleWithToggles } from '@dockflow/plugin-vector/functions/illustrator/scale-corners-effects';
 import { snapToPixelGrid } from '@dockflow/plugin-vector/functions/illustrator/snap-to-pixel-grid';
 import { transformAgain } from '@dockflow/plugin-vector/functions/illustrator/transform-again';
+import {
+  invokeTransformAgain,
+  normalizeTransformAgainSession,
+  recordSessionTransform,
+  resolveTransformAgainKey,
+  switchTransformAgainDocument,
+  transformAgainMenuState,
+} from '@dockflow/plugin-vector/functions/illustrator/transform-again-session';
+import {
+  formatTransformDialogFields,
+  previewTransformDialog,
+  resolveTransformDialogFields,
+} from '@dockflow/plugin-vector/functions/illustrator/transform-dialog-fields';
 import { transformEachPreview } from '@dockflow/plugin-vector/functions/illustrator/transform-each-preview';
 import { transformFillsOnly } from '@dockflow/plugin-vector/functions/illustrator/transform-fills-only';
 import { transformSnapHints } from '@dockflow/plugin-vector/functions/illustrator/transform-snap-hints';
@@ -56,15 +81,14 @@ import type {
   DialogTransform,
   ReferencePoint,
 } from '@dockflow/plugin-vector/functions/illustrator/transform-system';
+import {
+  applyTransformToolDrag,
+  resolveTransformToolClick,
+  resolveTransformToolDrag,
+} from '@dockflow/plugin-vector/functions/illustrator/transform-tool-drag';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
-import { applyPuppetPinEditToDocument, puppetPinHandles, resolvePuppetPinClick } from '@dockflow/plugin-vector/functions/illustrator/puppet-pin-edit';
-import { dragRepeatHandle, hitTestRepeatHandle, nudgeRepeatHandle, repeatOverlay } from '@dockflow/plugin-vector/functions/illustrator/repeat-canvas-edit';
-import { applyScaleWithToggles } from '@dockflow/plugin-vector/functions/illustrator/scale-corners-effects';
-import { invokeTransformAgain, normalizeTransformAgainSession, recordSessionTransform, resolveTransformAgainKey, switchTransformAgainDocument, transformAgainMenuState } from '@dockflow/plugin-vector/functions/illustrator/transform-again-session';
-import { formatTransformDialogFields, previewTransformDialog, resolveTransformDialogFields } from '@dockflow/plugin-vector/functions/illustrator/transform-dialog-fields';
-import { applyTransformToolDrag, resolveTransformToolClick, resolveTransformToolDrag } from '@dockflow/plugin-vector/functions/illustrator/transform-tool-drag';
 
 /** Illustrator slice-26 procedures (parity §14 Transforms), auto-MCP. */
 const documentInput = jsonObjectWithinBytes(16 * 1024 * 1024);

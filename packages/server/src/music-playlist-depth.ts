@@ -1,9 +1,7 @@
-import { musicPlaylists, musicTracks } from './db/schema';
 import { enhanceSuggestions } from '@dockflow/client/lib/enhance-suggestions';
 import { expandAddSelection } from '@dockflow/client/lib/expand-add-selection';
 import { movePositions } from '@dockflow/client/lib/move-positions';
 import type { PlaylistDetails } from '@dockflow/client/lib/music-playlist-depth';
-import { PLAYLIST_SORT_FIELDS } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { normalizeCoverUrl } from '@dockflow/client/lib/normalize-cover-url';
 import { normalizeFolderPath } from '@dockflow/client/lib/normalize-folder-path';
 import { normalizePlaylistDetails } from '@dockflow/client/lib/normalize-playlist-details';
@@ -17,9 +15,11 @@ import { sortPlaylistsForSidebar } from '@dockflow/client/lib/sort-playlists-for
 import { sortWithUndo } from '@dockflow/client/lib/sort-with-undo';
 import { trashState } from '@dockflow/client/lib/trash-state';
 import { versionDiff } from '@dockflow/client/lib/version-diff';
+import { PLAYLIST_SORT_FIELDS } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { resolvedPlaylistTrackIds } from './music/resolved-playlist-track-ids';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';

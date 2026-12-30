@@ -91,7 +91,10 @@ function hasUnindexedSplit(expr: string): boolean {
  * `convertDwgToDxf(bytes)` assert parsed/behavioural results).
  */
 function stringPreserving(expr: string, ids: Set<string>): boolean {
-  const bare = expr.trim().replace(/^await\s+/, '').replace(/^\((?=[A-Za-z_$`'"])/, '');
+  const bare = expr
+    .trim()
+    .replace(/^await\s+/, '')
+    .replace(/^\((?=[A-Za-z_$`'"])/, '');
   const first = new RegExp(`^(${IDENT})\\b`).exec(bare)?.[1];
   if (first && ids.has(first)) return true;
   if (bare.startsWith('`')) {
@@ -264,10 +267,7 @@ export function auditSourcePins(path: string, text: string): SourcePinFile {
         if (!/^\.text\s*\(/.test(rest)) continue;
         rest = rest.slice(callEnd(rest, rest.indexOf('('))).trim();
       }
-      if (
-        rest === '' &&
-        snippetMatcher
-      ) {
+      if (rest === '' && snippetMatcher) {
         snippetPins++;
       } else if (new RegExp(`^\\.(?:${SEARCH_METHODS})\\s*\\(`).test(rest)) {
         snippetPins++;

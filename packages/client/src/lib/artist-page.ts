@@ -1,3 +1,4 @@
+import { splitArtists } from '@dockflow/plugin-music/functions/music-metadata-depth/split-artists';
 import { foldLibraryText } from './fold-library-text';
 import { groupAlbums } from './group-albums';
 import type { ArtistPage, BrowsingTrack } from './music-browsing-depth';
@@ -5,7 +6,6 @@ import { albumArtistOf } from './music-browsing-depth-album-artist-of';
 import { topTracks } from './music-browsing-depth-top-tracks';
 import { totalDuration } from './music-browsing-depth-total-duration';
 import { unique } from './music-browsing-depth-unique';
-import { splitArtists } from '@dockflow/plugin-music/functions/music-metadata-depth/split-artists';
 
 export function artistPage(tracks: BrowsingTrack[], artist: string): ArtistPage | null {
   const folded = foldLibraryText(artist);

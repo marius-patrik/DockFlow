@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { alignNodeToPixelGrid } from '@dockflow/plugin-vector/functions/illustrator/align-node-to-pixel-grid';
 import { applyPerspectivePreset } from '@dockflow/plugin-vector/functions/illustrator/apply-perspective-preset';
 import { definePerspectiveGrid } from '@dockflow/plugin-vector/functions/illustrator/define-perspective-grid';
@@ -5,7 +6,10 @@ import { deletePerspectivePreset } from '@dockflow/plugin-vector/functions/illus
 import { gridLines } from '@dockflow/plugin-vector/functions/illustrator/grid-lines';
 import { guidesFromSelection } from '@dockflow/plugin-vector/functions/illustrator/guides-from-selection';
 import { infoReadout } from '@dockflow/plugin-vector/functions/illustrator/info-readout';
-import { normalizeDocument, type VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import { moveInPlane } from '@dockflow/plugin-vector/functions/illustrator/move-in-plane';
 import { movePerspectiveHandle } from '@dockflow/plugin-vector/functions/illustrator/move-perspective-handle';
 import { previewStatus } from '@dockflow/plugin-vector/functions/illustrator/preview-status';
@@ -16,7 +20,6 @@ import { rulerTicks } from '@dockflow/plugin-vector/functions/illustrator/ruler-
 import { savePerspectivePreset } from '@dockflow/plugin-vector/functions/illustrator/save-perspective-preset';
 import { validateContextMenuConfig } from '@dockflow/plugin-vector/functions/illustrator/validate-context-menu-config';
 import { VIEW_CATALOGUE } from '@dockflow/plugin-vector/functions/illustrator/view-system';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';

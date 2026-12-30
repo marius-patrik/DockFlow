@@ -1,6 +1,6 @@
-import { outlineInfo } from './outline-info';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { AGGREGATE_FORMULA } from '@dockflow/plugin-sheet/functions/sheet-outline';
+import { outlineInfo } from './outline-info';
 import { applyHidden } from './sheet-outline-apply-hidden';
 import { clone } from './sheet-outline-clone';
 import { pickSheet } from './sheet-outline-pick-sheet';

@@ -1,6 +1,6 @@
+import type { SlideDeck, SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 import { applyThemeToDeck } from './apply-theme-to-deck';
 import { makeTheme } from './slide-design-make-theme';
-import type { SlideDeck, SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Apply a theme to all slides (clears overrides) or selected slides only. */
 export function applyThemeScope(

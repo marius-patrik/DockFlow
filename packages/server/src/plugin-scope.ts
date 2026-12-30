@@ -15,6 +15,8 @@ import { z } from 'zod';
 import { accountRoleFor } from './account-role-for';
 import { availablePluginIds } from './available-plugin-ids';
 import { canAdministerAccounts } from './can-administer-accounts';
+import { assertReadableSchemaVersion, CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
+import { pluginScopeState } from './db/tables/plugin-scope-state';
 import type { PluginDiagnostic } from './plugin-availability';
 import { pluginCatalog } from './plugin-catalog';
 import { pluginDiagnostics } from './plugin-diagnostics';
@@ -22,8 +24,6 @@ import { protectedProcedure, t } from './procedure';
 import { reloadPluginsForInstallState } from './reload-plugins-for-install-state';
 import { requireDb } from './require-db';
 import { writeAuditAndOutbox } from './write-audit-and-outbox';
-import { CURRENT_PAYLOAD_SCHEMA_VERSION, assertReadableSchemaVersion } from './db/schema-version';
-import { pluginScopeState } from './db/tables/plugin-scope-state';
 
 /**
  * Plugin enable scope and load order (Cordis plan decision D3,

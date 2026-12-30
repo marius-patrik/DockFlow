@@ -1,5 +1,5 @@
 import type { Conversation } from '../db/schema';
-import { type ConversationKind } from './conversation-kind';
+import type { ConversationKind } from './conversation-kind';
 
 export function serializeConversation(row: Conversation) {
   return {

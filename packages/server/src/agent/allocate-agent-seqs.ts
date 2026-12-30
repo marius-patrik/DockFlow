@@ -1,5 +1,5 @@
-import { conversations } from '../db/schema';
 import { eq, sql } from 'drizzle-orm';
+import { conversations } from '../db/schema';
 import type { AgentTx } from './agent-seq';
 
 /**

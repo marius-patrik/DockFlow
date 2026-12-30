@@ -3,7 +3,6 @@ import {
   getActiveRemoteServerId,
   onEndpointTeardown,
 } from '@dockflow/lib/remote-servers/active-endpoint';
-import { openFileInEditor } from '@/lib/layout';
 import { monaco } from '@/lib/monaco';
 import { requestLineReveal } from '@/lib/outline';
 

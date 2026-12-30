@@ -2,6 +2,15 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt, isNull, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { canInviteAtRole } from './can-invite-at-role';
+import { auditEvents } from './db/audit-schema';
+import { user } from './db/auth-schema';
+import {
+  type WorkspaceRole,
+  workspaceInvites,
+  workspaceMembers,
+  workspaces,
+} from './db/workspace-schema';
+import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { ensureUserWorkspace } from './ensure-user-workspace';
 import { eraseWorkspaceData } from './erase-workspace-data';
 import { exportWorkspaceData } from './export-workspace-data';
@@ -9,18 +18,26 @@ import { generateWorkspaceInviteToken } from './generate-workspace-invite-token'
 import { hasHostCapability } from './has-host-capability';
 import { hashWorkspaceInviteToken } from './hash-workspace-invite-token';
 import { INVITE_SIGNUP_GRANT_TTL_MS } from './invite-signup-grant';
+import { inviteSignupGrantClaimDecision } from './invite-signup-grant-claim-decision';
+import { isSha256 } from './is-sha256';
+import { enqueueWorkspaceErasure } from './jobs/enqueue-workspace-erasure';
+import { enqueueWorkspaceExport } from './jobs/enqueue-workspace-export';
 import { listCapabilityGrants } from './list-capability-grants';
 import { mapDbError } from './map-db-error';
 import { nodePermissionCache } from './node-permissions';
 import type { WorkspaceTransferPlan } from './ownership-transfer';
+import { peekInviteSignupGrant } from './peek-invite-signup-grant';
 import { planWorkspaceOwnershipTransfer } from './plan-workspace-ownership-transfer';
 import { protectedProcedure, t } from './procedure';
 import { recordInviteSignupGrant } from './record-invite-signup-grant';
 import { requireDb } from './require-db';
 import { resolveNodeAccess } from './resolve-node-access';
+import { resolveBlobStore } from './s3-blob-store';
 import { validateWorkspaceInviteInput } from './validate-workspace-invite-input';
 import { workspaceErasureRefusal } from './workspace-erasure-refusal';
+import { exportArtefactMaxBytes, exportArtefactsFromAudit } from './workspace-export-artefacts';
 import { workspaceInviteRejection } from './workspace-invite-rejection';
+import { workspaceKeysetPage } from './workspace-keyset-page';
 import {
   setRlsInviteTokenHash,
   setRlsUserId,
@@ -28,18 +45,6 @@ import {
   workspaceRoleAtLeast,
 } from './workspace-rls';
 import { writeAuditAndOutbox } from './write-audit-and-outbox';
-import { auditEvents } from './db/audit-schema';
-import { user } from './db/auth-schema';
-import { type WorkspaceRole, workspaceInvites, workspaceMembers, workspaces } from './db/workspace-schema';
-import { decodeKeysetCursor } from './decode-keyset-cursor';
-import { inviteSignupGrantClaimDecision } from './invite-signup-grant-claim-decision';
-import { isSha256 } from './is-sha256';
-import { enqueueWorkspaceErasure } from './jobs/enqueue-workspace-erasure';
-import { enqueueWorkspaceExport } from './jobs/enqueue-workspace-export';
-import { peekInviteSignupGrant } from './peek-invite-signup-grant';
-import { resolveBlobStore } from './s3-blob-store';
-import { exportArtefactMaxBytes, exportArtefactsFromAudit } from './workspace-export-artefacts';
-import { workspaceKeysetPage } from './workspace-keyset-page';
 
 /**
  * Workspaces + invites (TODO row 102 anyone programme, row 118

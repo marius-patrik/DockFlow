@@ -3,7 +3,7 @@ import { TRPCError } from '@trpc/server';
 import { remoteExec } from './remote-exec';
 import { remoteGuard } from './remote-guard';
 import { remotePathExpr } from './remote-path-expr';
-import { type RemoteStat } from './remote-source';
+import type { RemoteStat } from './remote-source';
 import { validateRemoteRel } from './validate-remote-rel';
 
 export async function remoteStat(host: HostInfo, inputPath: string): Promise<RemoteStat> {

@@ -1,6 +1,6 @@
 import type { IconPackMapping } from './icon-pack-types';
 import { iconVariantPrefix } from './icon-variant-prefix';
-import { type IconThemeVariant } from './resolve-icon-theme-variant';
+import type { IconThemeVariant } from './resolve-icon-theme-variant';
 
 /**
  * File icon resolution in VS Code's order (plan §1): exact filename

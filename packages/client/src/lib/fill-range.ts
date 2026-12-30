@@ -1,11 +1,11 @@
 import type { SheetFillDirection } from '@dockflow/plugin-sheet/functions/sheet-clipboard';
+import type { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { cellAt } from './sheet-clipboard-cell-at';
 import { clone } from './sheet-clipboard-clone';
 import { isBlank } from './sheet-clipboard-is-blank';
 import { pickSheet } from './sheet-clipboard-pick-sheet';
 import { requireRange } from './sheet-clipboard-require-range';
 import { setCell } from './sheet-clipboard-set-cell';
-import { type SheetCell, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { shiftFormula } from './shift-formula';
 
 export function fillRange(

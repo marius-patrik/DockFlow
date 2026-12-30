@@ -1,6 +1,10 @@
-import { renderField } from './render-field';
 import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
-import { makeSlideShape, type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import {
+  makeSlideShape,
+  type SlideDeck,
+  type SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { renderField } from './render-field';
 
 export function makeFieldShape(
   kind: 'dateTime' | 'slideNumber',

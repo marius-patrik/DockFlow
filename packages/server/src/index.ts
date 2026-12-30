@@ -1,4 +1,5 @@
 import path from 'node:path';
+import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
 import watcher from '@parcel/watcher';
@@ -8,15 +9,23 @@ import { activeRepoRoot } from './active-repo-root';
 import { handleAgentRequest } from './agent';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
+import { resolveCollabRoute } from './collab-routing/resolve-collab-route';
 import { corsGate } from './cors-gate';
 import { assertRlsEnforcement } from './database/assert-rls-enforcement';
 import { startExportScheduleRunner } from './database/export-schedules/export-schedule-runner';
 import { checkDatabase } from './db/index';
 import { runWithRlsContext } from './db/run-with-rls-context';
 import { startDbMaintenance } from './db-maintenance';
+import {
+  type DiagramCursorSocketData,
+  diagramCursorHandlers,
+  diagramCursorSocketData,
+} from './diagram-cursors/relay-hub';
 import { collaborationSocketData } from './document-collaboration/collaboration-socket-data';
-import { type DiagramCursorSocketData, diagramCursorHandlers, diagramCursorSocketData } from './diagram-cursors/relay-hub';
-import { type CollaborationSocketData, documentCollaborationHandlers } from './document-collaboration/room-hub';
+import {
+  type CollaborationSocketData,
+  documentCollaborationHandlers,
+} from './document-collaboration/room-hub';
 import { getAuth } from './get-auth';
 import { getServerConfig } from './get-server-config';
 import { hasHostAccess } from './has-host-access';
@@ -25,7 +34,7 @@ import { effectiveHost } from './hosts/effective-host';
 import { getHostCredential } from './hosts/get-host-credential';
 import { materialiseCredential } from './hosts/materialise-credential';
 import { ownedHostById } from './hosts/owned-host-by-id';
-import { type WatchSnapshot } from './hosts/remote-watch';
+import type { WatchSnapshot } from './hosts/remote-watch';
 import { remoteWatchSnapshot } from './hosts/remote-watch-snapshot';
 import { shellQuote } from './hosts/shell-quote';
 import { sshArgs } from './hosts/ssh-args';
@@ -58,8 +67,6 @@ import { trpcErrorLogLine } from './trpc-error-log';
 import { handleVideoRequest } from './video';
 import { handleWallpaperRequest } from './wallpaper/handle-wallpaper-request';
 import { withCorsHeaders } from './with-cors-headers';
-import { resolveCollabRoute } from './collab-routing/resolve-collab-route';
-import type { HostInfo } from '@dockflow/client/lib/host-types';
 
 const _port = Number(process.env.API_PORT ?? 3001);
 // Fail fast at startup when DATABASE_URL/env is unconfigured; auth and

@@ -1,5 +1,5 @@
-import { applyCellFormat } from './apply-cell-format';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { applyCellFormat } from './apply-cell-format';
 import { findStyle } from './sheet-styles-find-style';
 
 export function applyCellStyle(

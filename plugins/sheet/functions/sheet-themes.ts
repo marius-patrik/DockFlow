@@ -1,11 +1,4 @@
-import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
-import {
-  officeTheme,
-  type SheetTheme,
-  type SheetThemeColorSlot,
-  type SheetWorkbook,
-  sheetThemeSchema,
-} from './sheet-model';
+import { officeTheme, type SheetTheme, type SheetThemeColorSlot } from './sheet-model';
 
 /**
  * Page Layout > Themes engine (slice 17, .agents/requirements/sheet-themes.md).

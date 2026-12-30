@@ -1,6 +1,3 @@
-import { daySeed } from './day-seed';
-import { foldLibraryText } from './fold-library-text';
-import { mixHash } from './mix-hash';
 import {
   DAY_MS,
   type DynamicMix,
@@ -11,6 +8,9 @@ import {
   MOOD_TARGETS,
   type Scored,
 } from '@dockflow/plugin-music/functions/music-dynamic-mixes';
+import { daySeed } from './day-seed';
+import { foldLibraryText } from './fold-library-text';
+import { mixHash } from './mix-hash';
 import { affinityScores } from './music-dynamic-mixes-affinity-scores';
 import { finish } from './music-dynamic-mixes-finish';
 import { inRange } from './music-dynamic-mixes-in-range';

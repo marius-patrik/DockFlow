@@ -1,7 +1,11 @@
 import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
 import { TABLE_MAX_COLS, TABLE_MAX_ROWS } from '@dockflow/plugin-slide/functions/slide-insert';
+import {
+  makeSlideShape,
+  type SlideDeck,
+  type SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
 import { clampInt } from './slide-insert-clamp-int';
-import { makeSlideShape, type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function makeInsertTable(
   rows: number,

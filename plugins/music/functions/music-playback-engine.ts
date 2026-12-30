@@ -1,16 +1,3 @@
-/**
- * Playback engine depth (slice 32, contract
- * .agents/notes/plans/music-playback-engine.md): pure decisions for seek-bar
- * buffered ranges, ReplayGain/loudness gain, tone/balance/mono/night
- * DSP spec, per-output volume memory, resume positions, context-end
- * sleep timer, intro skip and error recovery. The panel executes the
- * spec on its WebAudio graph; server procedures resolve the same spec
- * for MCP callers.
- */
-
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
-
 export type ReplayGainMode = 'off' | 'track' | 'album';
 
 export interface PlaybackDspPrefs {

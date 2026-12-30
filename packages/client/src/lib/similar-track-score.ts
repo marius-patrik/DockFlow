@@ -1,5 +1,5 @@
-import { foldDiacritics } from '@/lib/fold-diacritics';
 import type { SimilarTrack } from '@dockflow/plugin-music/functions/music-settings-depth';
+import { foldDiacritics } from '@/lib/fold-diacritics';
 
 const fold = (value: string): string => foldDiacritics(value).trim();
 

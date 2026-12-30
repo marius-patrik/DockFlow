@@ -1,7 +1,7 @@
-import { getDb } from '../db';
-import { sshHosts } from '../db/schema';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { eq } from 'drizzle-orm';
+import { getDb } from '../db';
+import { sshHosts } from '../db/schema';
 import { hostInfo } from './host-info';
 
 /** One owned host by id (per-host shell without switching active). */

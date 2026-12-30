@@ -1,7 +1,3 @@
-import { boardFromSchematic } from '@dockflow/plugin-pcb/functions/board/board-from-schematic';
-import { instantiateFootprint } from '@dockflow/plugin-pcb/functions/board/instantiate-footprint';
-import { netIdFor } from '@dockflow/plugin-pcb/functions/board/net-id-for';
-import { updateBoardFromSchematic } from '@dockflow/plugin-pcb/functions/board/update-board-from-schematic';
 /**
  * PCB board document model (slice 2, .agents/plans/kicad-editor.md §2.2/§9):
  * footprints with pads, tracks, vias, zones, graphics/outline, layers and

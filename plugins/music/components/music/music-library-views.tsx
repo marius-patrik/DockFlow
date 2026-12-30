@@ -2,7 +2,6 @@ import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-serve
 import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { nextListIndex, typeaheadIndex } from '../../functions/music-accessibility';
 import {
   groupAlbums,
   groupArtists,
@@ -18,6 +17,7 @@ import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/l
 import { scrollTopForIndex } from '@/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '@/lib/perf/virtual-window';
 import { useSetting } from '@/lib/settings';
+import { nextListIndex, typeaheadIndex } from '../../functions/music-accessibility';
 import { formatMusicDuration } from './music-queue-playlist-views';
 
 export type MusicLibrarySection =

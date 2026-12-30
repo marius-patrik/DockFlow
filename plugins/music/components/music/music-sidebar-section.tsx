@@ -6,14 +6,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '@/lib/auth-client';
 import { formatNowPlaying } from '@/lib/format-now-playing';
 import { getMusicNowPlaying } from '@/lib/get-music-now-playing';
-import { openPanel } from '@/lib/layout';
 import { requestMusicPlayback } from '@/lib/request-music-playback';
 import { runMusicShellCommand } from '@/lib/run-music-shell-command';
 import { subscribeMusicNowPlaying } from '@/lib/subscribe-music-now-playing';
-import { useTRPC } from '@/lib/trpc';
 
 /**
  * Compact Music view for the sidebar lower section (slice 22): the

@@ -1,8 +1,15 @@
-import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { AutoCorrectOptions } from '@dockflow/plugin-document/functions/autocorrect';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { ToolbarAction } from '@dockflow/lib/toolbar';
 import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
+import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import type { AutoCorrectOptions } from '@dockflow/plugin-document/functions/autocorrect';
+import {
+  immersiveTransform,
+  normalizeViewSettings,
+  outlineEntries,
+  statusStats,
+  type ViewSettings,
+} from '@dockflow/plugin-document/functions/view';
 import type { Editor } from '@tiptap/react';
 import { BoldIcon, ItalicIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
@@ -23,14 +30,6 @@ import {
   styleCatalogue,
   stylesInUse,
 } from '../../functions/styles';
-import {
-  immersiveTransform,
-  normalizeViewSettings,
-  outlineEntries,
-  statusStats,
-  type ViewSettings,
-} from '@dockflow/plugin-document/functions/view';
-import { useTRPCClient } from '@/lib/trpc';
 import { getDocumentHost } from '../document-host/get-document-host';
 import type { DesignTab } from './DocumentDesignBar';
 import { type FieldsSettings, loadFieldsSettings } from './DocumentFieldsBar';

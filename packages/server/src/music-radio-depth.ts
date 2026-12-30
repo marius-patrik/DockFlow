@@ -1,10 +1,13 @@
-import { musicTracks } from './db/schema';
 import { buildRadioQueue } from '@dockflow/client/lib/build-radio-queue';
 import { matchNowPlayingArtwork } from '@dockflow/client/lib/match-now-playing-artwork';
-import { RADIO_MOODS, type RadioCandidate } from '@dockflow/plugin-music/functions/music-radio-depth';
 import { planStreamRecording } from '@dockflow/client/lib/plan-stream-recording';
+import {
+  RADIO_MOODS,
+  type RadioCandidate,
+} from '@dockflow/plugin-music/functions/music-radio-depth';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 

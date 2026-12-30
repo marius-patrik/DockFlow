@@ -1,5 +1,6 @@
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { Diagnostic, InitializeResult } from 'vscode-languageserver-protocol';
@@ -20,7 +21,7 @@ import { pollWatchedFiles } from './poll-watched-files';
 import { probeRemoteServer } from './probe-remote-server';
 import { pumpLspStderr } from './pump-lsp-stderr';
 import { pumpLspStdout } from './pump-lsp-stdout';
-import { type LanguageServerDefinition } from './registry';
+import type { LanguageServerDefinition } from './registry';
 import { relativeToRoot } from './relative-to-root';
 import { remoteCreateDocument } from './remote-create-document';
 import { remoteDeleteDocument } from './remote-delete-document';
@@ -29,11 +30,10 @@ import { remoteRenameDocument } from './remote-rename-document';
 import { remoteWriteDocument } from './remote-write-document';
 import { type ResolvedServerCommand, resolveServerCommand } from './resolve-server-command';
 import { clientCapabilities } from './session-capabilities';
-import { type TextChangeLike } from './session-documents';
+import type { TextChangeLike } from './session-documents';
 import { spawnLanguageServer } from './spawn-language-server';
-import { type WorkspaceEditLike } from './workspace-edit';
+import type { WorkspaceEditLike } from './workspace-edit';
 import { workspaceEditOperations } from './workspace-edit-operations';
-import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
 
 export interface OpenDocument {
   /** Canonical file:// URI (real case). */

@@ -8,8 +8,8 @@
  * for MCP callers.
  */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export type ReplayGainMode = 'off' | 'track' | 'album';
 

@@ -2,7 +2,16 @@ import { activeArtboard } from '@dockflow/plugin-vector/functions/illustrator/ac
 import { allArtboardPresets } from '@dockflow/plugin-vector/functions/illustrator/all-artboard-presets';
 import { applyLayerComp } from '@dockflow/plugin-vector/functions/illustrator/apply-layer-comp';
 import { arrangeNode } from '@dockflow/plugin-vector/functions/illustrator/arrange-node';
+import {
+  arrangeAvailability,
+  arrangeSelection,
+} from '@dockflow/plugin-vector/functions/illustrator/arrange-selection';
 import { artboardGuides } from '@dockflow/plugin-vector/functions/illustrator/artboard-guides';
+import {
+  applyArtboardResize,
+  artboardResizeHandles,
+  artboardResizeReadout,
+} from '@dockflow/plugin-vector/functions/illustrator/artboard-resize';
 import { captureLayerComp } from '@dockflow/plugin-vector/functions/illustrator/capture-layer-comp';
 import { collectInNewLayer } from '@dockflow/plugin-vector/functions/illustrator/collect-in-new-layer';
 import { convertRectangleToArtboard } from '@dockflow/plugin-vector/functions/illustrator/convert-rectangle-to-artboard';
@@ -44,8 +53,6 @@ import { visibleArtboards } from '@dockflow/plugin-vector/functions/illustrator/
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
-import { arrangeAvailability, arrangeSelection } from '@dockflow/plugin-vector/functions/illustrator/arrange-selection';
-import { applyArtboardResize, artboardResizeHandles, artboardResizeReadout } from '@dockflow/plugin-vector/functions/illustrator/artboard-resize';
 
 /**
  * Illustrator slice-10 procedures (parity §2 artboards, §13 layers):

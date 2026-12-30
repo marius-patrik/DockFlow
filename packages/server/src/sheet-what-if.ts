@@ -1,11 +1,4 @@
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import {
-  columnIndex,
-  columnLetters,
-  type SheetScenario,
-  type SheetWorkbook,
-} from '@dockflow/plugin-sheet/functions/sheet-model';
-import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
+import { type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /**
  * Data > What-If Analysis, Consolidate and Flash Fill (slice 20,

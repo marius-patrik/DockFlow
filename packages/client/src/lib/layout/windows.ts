@@ -4,30 +4,9 @@
 import { getSettingsValues } from '@/lib/get-settings-values';
 import { subscribeSettings } from '@/lib/subscribe-settings';
 import { tilingLayoutToApply } from '@/lib/window-manager/tiling-setting';
-import { type WindowModeKind, type WindowModeState } from '@/lib/window-manager/window-mode';
-import {
-  type Direction,
-  type SnapZone,
-  TILING_LAYOUTS,
-  type TilingLayoutId,
-  type WindowMode,
-  type WindowRect,
-} from '@/lib/window-manager/window-types';
-import { useAppStore } from '@/store/app-store';
-import { type DockGroup } from './core';
-import { activatePanelById, floatGeometry, floatGroup } from './panels';
-import { interpretWindowModeKey } from '../window-manager/interpret-window-mode-key';
-import { nextWindowModeState } from '../window-manager/next-window-mode-state';
+import { type WindowMode, type WindowRect } from '@/lib/window-manager/window-types';
 import { applyTilingLayout } from './apply-tiling-layout';
-import { saveLayout } from './save-layout';
-import { schedulePersist } from './schedule-persist';
-import { api } from './set-api';
-import { focusHistory, setFocusHistory } from './set-focus-history';
-import { setNavigatingFocusHistory } from './set-navigating-focus-history';
-import { setStrictClearedPanelId } from './set-strict-cleared-panel-id';
-import { setStrictFocusCleared, strictFocusCleared } from './set-strict-focus-cleared';
-import { setWindowsMeta, windowsMeta } from './set-windows-meta';
-import { syncStore } from './sync-store';
+import { windowsMeta } from './set-windows-meta';
 
 // --- desktop window manager -------------------------------------------------
 // Tiled and floating windows are peers (.agents/plans/desktop-tiling.md):

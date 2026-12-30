@@ -1,5 +1,5 @@
-import { normalizeShowSettings } from './normalize-show-settings';
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { normalizeShowSettings } from './normalize-show-settings';
 
 /** Ordered slide indexes the show plays; hidden excluded. */
 export function showSequence(deck: SlideDeck): number[] {

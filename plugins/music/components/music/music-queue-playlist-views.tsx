@@ -14,6 +14,13 @@ import {
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  clearQueuedItems,
+  type MusicQueueDepthPrefs,
+  parseQueueDepthPrefs,
+  queueSummary,
+  returnToContextIndex,
+} from '@/lib/music-queue-depth';
+import {
   dedupeQueue,
   emptyQueue,
   type MusicQueueItem,
@@ -25,13 +32,6 @@ import {
   removeQueueItem,
   shuffleQueue,
 } from '../../functions/music-queue';
-import {
-  clearQueuedItems,
-  type MusicQueueDepthPrefs,
-  parseQueueDepthPrefs,
-  queueSummary,
-  returnToContextIndex,
-} from '@/lib/music-queue-depth';
 
 export function formatMusicDuration(ms: number | null | undefined): string {
   if (!ms) return '';

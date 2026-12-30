@@ -18,15 +18,22 @@ import { openPanel } from '@/lib/layout';
 import { storeAudioPrefs } from '@/lib/store-audio-prefs';
 import { storeDisplayPrefs } from '@/lib/store-display-prefs';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
-import { type AudioClientPrefs, type AudioEffectsState } from '@/lib/video-audio';
-import { type DeinterlaceMode, type DisplayState, type EffectsState } from '@/lib/video-display';
-import { type RemoteCommand } from '@/lib/video-extensions';
-import { deriveVideoPreferenceEffects, videoPreferencesFromSettings } from '@/lib/video-preferences';
-import { type FrameExtractionMode } from '@/lib/video-snapshot';
-import { type SubtitlePreferences, type SubtitleStyle, subtitleCueCss } from '@/lib/video-subtitles';
-import { type SubtitleTrack, type VideoOptionsState } from './shared';
-import { type VideoPanelCore } from './use-video-panel-core';
-import { type VideoPanelOpen } from './use-video-panel-open';
+import type { AudioClientPrefs, AudioEffectsState } from '@/lib/video-audio';
+import type { DeinterlaceMode, DisplayState, EffectsState } from '@/lib/video-display';
+import type { RemoteCommand } from '@/lib/video-extensions';
+import {
+  deriveVideoPreferenceEffects,
+  videoPreferencesFromSettings,
+} from '@/lib/video-preferences';
+import type { FrameExtractionMode } from '@/lib/video-snapshot';
+import {
+  type SubtitlePreferences,
+  type SubtitleStyle,
+  subtitleCueCss,
+} from '@/lib/video-subtitles';
+import type { SubtitleTrack, VideoOptionsState } from './shared';
+import type { VideoPanelCore } from './use-video-panel-core';
+import type { VideoPanelOpen } from './use-video-panel-open';
 
 export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
   const {

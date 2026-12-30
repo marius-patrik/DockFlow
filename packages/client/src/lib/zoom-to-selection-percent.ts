@@ -1,5 +1,5 @@
-import { clampZoom } from './clamp-zoom';
 import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { clampZoom } from './clamp-zoom';
 
 export function zoomToSelectionPercent(
   shape: Pick<SlideShape, 'w' | 'h'>,

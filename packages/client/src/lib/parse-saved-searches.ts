@@ -1,10 +1,10 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   GITHUB_SEARCH_TYPES,
   type GitHubSearchType,
   MAX_SAVED_SEARCHES,
   type SavedGitHubSearch,
 } from '@dockflow/lib/github-search';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Validate untrusted saved-search JSON (localStorage). */
 export function parseSavedSearches(raw: string | null): SavedGitHubSearch[] {

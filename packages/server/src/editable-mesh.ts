@@ -1,5 +1,5 @@
-import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import type { BlenderMesh, BlenderObject } from '@dockflow/client/lib/blender/scene-types';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import { TRPCError } from '@trpc/server';
 
 export function editableMesh(object: BlenderObject): BlenderMesh {

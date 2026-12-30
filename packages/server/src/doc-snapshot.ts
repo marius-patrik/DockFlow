@@ -1,8 +1,3 @@
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
-import type { AuditOutboxTx } from './audit-outbox';
-import { docSnapshots, docUpdates } from './db/doc-log-schema';
-
 /**
  * CRDT/update-log compaction (database.md §22, PLAN row 19): folds
  * `doc_updates` into `doc_snapshots(node_id, state, upto_seq)` with a

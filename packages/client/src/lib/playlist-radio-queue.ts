@@ -1,5 +1,5 @@
-import { enhanceSuggestions } from './enhance-suggestions';
 import type { ExportableTrack } from '@dockflow/plugin-music/functions/music-playlist-tools';
+import { enhanceSuggestions } from './enhance-suggestions';
 
 /**
  * Playlist radio: deterministic endless-similar queue — seed tracks

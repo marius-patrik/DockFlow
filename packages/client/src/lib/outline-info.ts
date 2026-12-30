@@ -1,5 +1,5 @@
-import { outlineGroups } from './outline-groups';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { outlineGroups } from './outline-groups';
 import { clone } from './sheet-outline-clone';
 import { pickSheet } from './sheet-outline-pick-sheet';
 

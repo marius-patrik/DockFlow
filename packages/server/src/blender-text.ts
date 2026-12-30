@@ -18,8 +18,8 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadObject, saveDocument, uniqueName } from './blender-scene-store';
 import { textInput } from './blender-text-input';
-import { protectedProcedure } from './procedure';
 import { listFonts } from './list-fonts';
+import { protectedProcedure } from './procedure';
 import { shapeRun } from './shape-run';
 
 /** Text procedures (slice 9), spread into the blender router so they

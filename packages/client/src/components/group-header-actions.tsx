@@ -1,3 +1,5 @@
+import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
+import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
 import { ChevronLeft, ChevronRight, Columns2, List, PictureInPicture2, Rows2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -27,8 +29,6 @@ import {
   floatGroup,
   pathFromPanelId,
 } from '@/lib/layout';
-import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
-import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
 import { useAppStore } from '@/store/app-store';
 import { NewTabMenu } from './GroupHeaderActions-new-tab-menu';
 import { useTabPlusAlignment } from './GroupHeaderActions-use-tab-plus-alignment';

@@ -1,5 +1,9 @@
+import {
+  makeSlideShape,
+  type SlideDeck,
+  type SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
 import { fitPictureSize } from './fit-picture-size';
-import { makeSlideShape, type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function makePictureShape(
   dataUrl: string,

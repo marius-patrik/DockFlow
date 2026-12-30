@@ -54,7 +54,6 @@ import { updateSettingsValues } from '@/lib/update-settings-values';
 import { updateShellInstance } from '@/lib/update-shell-instance';
 import { useSetting } from '@/lib/use-setting';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
-import { useAppStore } from '@/store/app-store';
 
 function PaletteItem({ elementId }: { elementId: string }) {
   const def = SHELL_ELEMENT_MAP.get(elementId);

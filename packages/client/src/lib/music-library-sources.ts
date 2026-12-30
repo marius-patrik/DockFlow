@@ -253,7 +253,17 @@ export const AUDIO_EXT = new Set([
 export const PLAYLIST_EXT = new Set(['m3u', 'm3u8', 'pls', 'xspf', 'cue']);
 export const ARTWORK_EXT = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
 export const LYRICS_EXT = new Set(['lrc', 'txt']);
-export const EXECUTABLE_EXT = new Set(['exe', 'bat', 'cmd', 'sh', 'com', 'scr', 'msi', 'dll', 'jar']);
+export const EXECUTABLE_EXT = new Set([
+  'exe',
+  'bat',
+  'cmd',
+  'sh',
+  'com',
+  'scr',
+  'msi',
+  'dll',
+  'jar',
+]);
 
 export type IngestBucket = 'audio' | 'playlist' | 'artwork' | 'lyrics' | 'ignored';
 

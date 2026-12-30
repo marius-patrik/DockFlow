@@ -12,9 +12,20 @@ import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/a
 import { confirmDestructiveEnabled, useSetting } from '@dockflow/lib/settings';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
+import {
+  displayUrl,
+  faviconUrlFor,
+  isPdfUrl,
+  normalizeOmniboxInput,
+  unproxiedUrl,
+} from '@dockflow/plugin-browser/functions/browser-url';
+import { parseSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/parse-site-zoom';
+import { recordSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/record-site-zoom';
+import { resolveSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/resolve-site-zoom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import {
   detectDockflowExtension,
   dispatchOpenPdf,
@@ -55,22 +66,6 @@ import { groupBrowserTabs } from '../functions/browser-tab-groups/group-browser-
 import { parseBrowserTabGroups } from '../functions/browser-tab-groups/parse-browser-tab-groups';
 import { removeBrowserTabGroup } from '../functions/browser-tab-groups/remove-browser-tab-group';
 import { upsertBrowserTabGroup } from '../functions/browser-tab-groups/upsert-browser-tab-group';
-import {
-  displayUrl,
-  faviconUrlFor,
-  isPdfUrl,
-  normalizeOmniboxInput,
-  unproxiedUrl,
-} from '@dockflow/plugin-browser/functions/browser-url';
-import { parseSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/parse-site-zoom';
-import { recordSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/record-site-zoom';
-import { resolveSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/resolve-site-zoom';
-import { isDocumentPath } from '@dockflow/plugin-document/functions/document';
-import { useSession } from '@/lib/auth-client';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
-import { useTRPCClient } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
 import { BrowserBookmarksBar } from './browser/BrowserBookmarksBar';
 import { BrowserClearDataDialog } from './browser/BrowserClearDataDialog';
 import { BrowserClearHistoryDialog } from './browser/BrowserClearHistoryDialog';

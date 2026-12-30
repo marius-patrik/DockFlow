@@ -1,20 +1,15 @@
-import { useTranslation } from 'react-i18next';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-points';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { imageChecker } from '@dockflow/plugin-image/functions/image-workspace';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { getImageHost } from './image-host/get-image-host';
-import i18n from '@/i18n';
-import { useSession } from '@/lib/auth-client';
-import { useTRPC } from '@/lib/trpc';
 import { download, hexToRgb, renderWebGpu } from './image-panel-webgpu';
 
 export function useImagePanel() {
   const trpc = getImageHost().useTrpc();
-  const { i18n } = useTranslation();
   const [docId, setDocId] = useState<string | null>(null);
   const [activeLayer, setActiveLayer] = useState<string | null>(null);
   type Tool =
@@ -136,7 +131,7 @@ export function useImagePanel() {
         }),
       );
     }
-  }, [queryClient, trpc, docId]);
+  }, [trpc, docId]);
   const create = useMutation(
     trpc.image.create.mutationOptions({
       onSuccess: (d) => {

@@ -1,5 +1,5 @@
-import { pointSegmentDistance } from './point-segment-distance';
 import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { pointSegmentDistance } from './point-segment-distance';
 
 /** Distance from a point to the nearest stroke segment, inches. */
 export function inkHitDistance(shape: SlideShape, x: number, y: number): number {

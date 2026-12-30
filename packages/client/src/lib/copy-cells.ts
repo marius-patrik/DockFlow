@@ -1,9 +1,9 @@
 import type { SheetClipboardPayload } from '@dockflow/plugin-sheet/functions/sheet-clipboard';
+import type { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { cellAt } from './sheet-clipboard-cell-at';
 import { isBlank } from './sheet-clipboard-is-blank';
 import { pickSheet } from './sheet-clipboard-pick-sheet';
 import { requireRange } from './sheet-clipboard-require-range';
-import { type SheetCell, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function copyCells(
   workbook: SheetWorkbook,

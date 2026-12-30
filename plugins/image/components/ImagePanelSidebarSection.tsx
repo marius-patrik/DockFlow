@@ -1,7 +1,7 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { Trash2 } from 'lucide-react';
 import { FILTER_CATALOGUE } from '@dockflow/plugin-image/functions/image-filter-catalogue';
+import { Trash2 } from 'lucide-react';
 import { ImagePanelLayersSection } from './ImagePanelLayersSection';
 import type { ImagePanelState } from './use-image-panel';
 

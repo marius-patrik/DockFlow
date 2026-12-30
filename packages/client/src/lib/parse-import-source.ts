@@ -1,5 +1,5 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { ImportSource } from '@dockflow/lib/github-discovery';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { isPrivateHostname } from './is-private-hostname';
 
 /**

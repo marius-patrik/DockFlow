@@ -3,7 +3,6 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';

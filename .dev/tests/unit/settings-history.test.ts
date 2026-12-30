@@ -9,6 +9,7 @@ function setCurrentAccount(userId: string | null): void {
   setClientCurrentAccount(userId);
   setLibCurrentAccount(userId);
 }
+
 import { extractProfileBase } from '../../../packages/client/src/lib/settings-history/extract-profile-base';
 import { parseSettingsHistory } from '../../../packages/client/src/lib/settings-history/parse-settings-history';
 import { recordSettingsChanges } from '../../../packages/client/src/lib/settings-history/record-settings-changes';

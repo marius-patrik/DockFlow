@@ -125,9 +125,7 @@ describe('live regions + canvas alternatives (UX §8)', () => {
     expect(
       hasJsx('packages/client/src/components/SyncStatusElement.tsx', 'className="sr-only"'),
     ).toBe(true);
-    expect(hasJsx('plugins/music/components/MusicStatusElement.tsx', 'role="status"')).toBe(
-      true,
-    );
+    expect(hasJsx('plugins/music/components/MusicStatusElement.tsx', 'role="status"')).toBe(true);
     const chat = structure('plugins/agent/components/agent/agent-view.tsx');
     expect(chat.calls).toContain("t('a11y.chatComplete')");
     expect(chat.jsxUsages.some((usage) => usage.includes('role="status"'))).toBe(true);
@@ -166,10 +164,7 @@ describe('live regions + canvas alternatives (UX §8)', () => {
 describe('input labels (UX §8)', () => {
   test('previously unlabelled clusters now carry accessible names', () => {
     for (const [file, label] of [
-      [
-        'plugins/cad/components/cad/DocumentsSection.tsx',
-        "aria-label={t('cadDocs.displayUnit')}",
-      ],
+      ['plugins/cad/components/cad/DocumentsSection.tsx', "aria-label={t('cadDocs.displayUnit')}"],
       [
         'plugins/document/components/document/DocumentSidebar.tsx',
         "aria-label={t('document.paper')}",
@@ -178,10 +173,7 @@ describe('input labels (UX §8)', () => {
         'packages/client/src/components/video/VideoPlaybackDepthSection.tsx',
         "aria-label={t('video.playbackDepth.loop')}",
       ],
-      [
-        'plugins/music/components/music/music-social-view.tsx',
-        "aria-label={t('a11y.visibility')}",
-      ],
+      ['plugins/music/components/music/music-social-view.tsx', "aria-label={t('a11y.visibility')}"],
       ['plugins/image/components/image/OptionsSection.tsx', 'aria-label={field.label}'],
       ['packages/client/src/components/database/row-form-dialog.tsx', 'aria-label={column.name}'],
     ] as const)

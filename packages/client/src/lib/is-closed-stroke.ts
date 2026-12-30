@@ -1,5 +1,5 @@
-import { inkBounds } from './ink-bounds';
 import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
+import { inkBounds } from './ink-bounds';
 
 export function isClosedStroke(points: InkPoint[]): boolean {
   if (points.length < 3) return false;

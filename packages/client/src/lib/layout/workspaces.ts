@@ -2,21 +2,24 @@
  * Workspaces, minimize/restore, scratchpad, window rules, layout presets, display zones. Split from layout.ts.
  */
 
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { DOCUMENT_APP_MODE_KEY } from '@dockflow/plugin-document/functions/document';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { PANEL_IDS, type PanelId, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { type DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
-import { matchWindowRule, moveWindowRule, replaceWindowRule, upsertWindowRule, type WindowRule } from '@/lib/window-manager/window-rules';
+import type { DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
+import {
+  matchWindowRule,
+  moveWindowRule,
+  replaceWindowRule,
+  upsertWindowRule,
+  type WindowRule,
+} from '@/lib/window-manager/window-rules';
 import type { WindowRect } from '@/lib/window-manager/window-types';
 import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
 import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
-import { type LayoutBlob } from '@/store/app-store';
-import { isValidBlob, loadLayout, resetLayout } from './blob';
-import { type DockGroup } from './core';
-import { floatGroup, openFileInEditor, openPanel } from './panels';
+import type { LayoutBlob } from '@/store/app-store';
 import { getSettingsValues } from '../get-settings-values';
 import { adjacentDisplayZoneIndex } from '../window-manager/adjacent-display-zone-index';
 import { adjacentWorkspaceId } from '../window-manager/adjacent-workspace-id';
@@ -47,10 +50,13 @@ import { stickyPanelsToCarry } from '../window-manager/sticky-panels-to-carry';
 import { toggleStickyPanel } from '../window-manager/toggle-sticky-panel';
 import { upsertLayoutPreset } from '../window-manager/upsert-layout-preset';
 import { applyStackingOrder } from './apply-stacking-order';
+import { isValidBlob, loadLayout, resetLayout } from './blob';
+import type { DockGroup } from './core';
 import { currentBlob } from './current-blob';
 import { floatingElements } from './floating-elements';
 import { groupRect } from './group-rect';
 import { listWindows } from './list-windows';
+import { floatGroup, openFileInEditor, openPanel } from './panels';
 import { raiseFloatingWindow } from './raise-floating-window';
 import { rememberFloatGeometry } from './remember-float-geometry';
 import { saveLayout } from './save-layout';

@@ -1,6 +1,6 @@
+import { isTerminalPanelId } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
 import type { PanelId } from '@/lib/layout/panel-registry';
 import { panelTitle } from '@/lib/layout/panel-title';
-import { isTerminalPanelId } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
 import { addPanel } from './add-panel';
 import { applyWindowRuleForPanel } from './apply-window-rule-for-panel';
 import { openTargetGroup } from './open-target-group';

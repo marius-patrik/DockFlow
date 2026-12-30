@@ -33,9 +33,9 @@ import { z } from 'zod';
 import { designInput } from './cad-input';
 import { cadKernelInstalled } from './cad-kernel-installed';
 import { callCadKernel } from './call-cad-kernel';
+import { cadDesigns } from './db/schema';
 import { protectedProcedure, t } from './procedure';
 import { requireDb } from './require-db';
-import { cadDesigns } from './db/schema';
 
 /**
  * Import procedures (Fusion parity §1): format catalogue with honest

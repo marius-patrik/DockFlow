@@ -29,8 +29,8 @@ import { archiveCommand } from './archive-command';
 import { executePitrRestore } from './execute-pitr-restore';
 import { parseRecoveryTarget } from './parse-recovery-target';
 import { planPitrRestore } from './plan-pitr-restore';
-import { resolvePitrConfig } from './resolve-pitr-config';
 import { buildDrillStatus, writeDrillStatus } from './recovery-core';
+import { resolvePitrConfig } from './resolve-pitr-config';
 
 const failures: string[] = [];
 function check(name: string, ok: boolean, detail = ''): void {

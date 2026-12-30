@@ -1,4 +1,7 @@
-import { defaultQueueDepthPrefs, type MusicQueueDepthPrefs } from '@dockflow/plugin-music/functions/music-queue-depth';
+import {
+  defaultQueueDepthPrefs,
+  type MusicQueueDepthPrefs,
+} from '@dockflow/plugin-music/functions/music-queue-depth';
 
 export function parseQueueDepthPrefs(raw: string | null): MusicQueueDepthPrefs {
   if (!raw) return defaultQueueDepthPrefs;

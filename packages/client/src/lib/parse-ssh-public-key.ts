@@ -1,5 +1,5 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { type ParsedSshKey, SSH_KEY_TYPES } from '@dockflow/lib/github-account';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Parse an OpenSSH public key line; null when it is not one. */
 export function parseSshPublicKey(raw: string): ParsedSshKey | null {

@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
-import { authSchema } from './namespaces';
 import { user } from './auth-schema';
+import { authSchema } from './namespaces';
 import { uuidv7PrimaryKey } from './uuidv7';
 import { workspaces } from './workspace-schema';
 

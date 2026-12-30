@@ -10,7 +10,6 @@ import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatNowPlaying } from '@/lib/format-now-playing';
 import { getMusicNowPlaying } from '@/lib/get-music-now-playing';
-import { openPanel } from '@/lib/layout';
 import { runMusicShellCommand } from '@/lib/run-music-shell-command';
 import { subscribeMusicNowPlaying } from '@/lib/subscribe-music-now-playing';
 

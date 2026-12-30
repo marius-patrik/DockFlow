@@ -1,3 +1,4 @@
+import { githubApiBaseUrl } from '@dockflow/client/lib/github-api-base-url';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
 import { protectedProcedure } from '../procedure';
@@ -5,7 +6,6 @@ import { clonedFullNames } from './cloned-full-names';
 import { resolveGithubConnection } from './resolve-github-connection';
 import { runGithubOperation } from './run-github-operation';
 import { type GithubRepoSummary, summariseGithubRepo } from './summarise-github-repo';
-import { githubApiBaseUrl } from '@dockflow/client/lib/github-api-base-url';
 
 export const discoveryProcedures = {
   /**

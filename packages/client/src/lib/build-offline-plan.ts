@@ -1,10 +1,10 @@
-import { estimateOfflineBytes } from './estimate-offline-bytes';
 import type {
   OfflinePlan,
   OfflinePlanItem,
   OfflineQuality,
   OfflineTrackLike,
 } from '@dockflow/plugin-music/functions/music-offline';
+import { estimateOfflineBytes } from './estimate-offline-bytes';
 import { offlineStreamUrl } from './offline-stream-url';
 
 export function buildOfflinePlan(tracks: OfflineTrackLike[], quality: OfflineQuality): OfflinePlan {

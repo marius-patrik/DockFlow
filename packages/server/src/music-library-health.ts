@@ -1,6 +1,5 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicPlaylists, musicTracks } from './db/schema';
 import { buildLibraryBackup } from '@dockflow/client/lib/build-library-backup';
 import { classifyTrackHealth } from '@dockflow/client/lib/classify-track-health';
 import { duplicateGroups } from '@dockflow/client/lib/duplicate-groups';
@@ -19,6 +18,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { OBJECTS_DIR } from './music/music-store-constants';
 import { probeAudio } from './music/probe-audio';
 import { protectedProcedure } from './procedure';

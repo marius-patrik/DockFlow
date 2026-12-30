@@ -1,12 +1,17 @@
 /** Part 3 of 3 — split from ../illustrator-formats.ts; entry re-exports all parts. */
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { encodeBmp } from '@dockflow/plugin-vector/functions/illustrator/encode-bmp';
+import { encodePsd } from '@dockflow/plugin-vector/functions/illustrator/encode-psd';
 import { encodeTga } from '@dockflow/plugin-vector/functions/illustrator/encode-tga';
 import { exportDxf } from '@dockflow/plugin-vector/functions/illustrator/export-dxf';
 import { exportEps } from '@dockflow/plugin-vector/functions/illustrator/export-eps';
 import { importDxf } from '@dockflow/plugin-vector/functions/illustrator/import-dxf';
 import { importEps } from '@dockflow/plugin-vector/functions/illustrator/import-eps';
-import { createDocument, normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  createDocument,
+  normalizeDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
 import {
   buildXmp,
@@ -19,8 +24,9 @@ import {
   preflight,
   separations,
 } from '@dockflow/plugin-vector/functions/illustrator/prepress';
+import type { PsdLayer } from '@dockflow/plugin-vector/functions/illustrator/psd-types';
+import type { RasterImage } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';
 import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';
@@ -29,9 +35,6 @@ import { protectedProcedure } from '../procedure';
 import { documentInput, marksInput, PDF_PRESETS } from './part-01';
 import { importPdf, printSettingsInput } from './part-02';
 import { renderPdf } from './render-pdf';
-import { encodePsd } from '@dockflow/plugin-vector/functions/illustrator/encode-psd';
-import type { PsdLayer } from '@dockflow/plugin-vector/functions/illustrator/psd-types';
-import type { RasterImage } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';
 
 export const illustratorFormatsProcedures = {
   /** Export PDF with a preset, marks/bleed, XMP (§26). */

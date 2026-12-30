@@ -1,5 +1,5 @@
 import type { TrimResult } from '@dockflow/plugin-slide/functions/slide-media';
-import { type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function validateTrim(shape: SlideShape): TrimResult {
   const duration = Math.max(0, shape.mediaDurationSec);

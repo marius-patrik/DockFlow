@@ -1,4 +1,7 @@
-import { CLOSING_KEYWORDS, type ClosingReference } from '@dockflow/plugin-forge/functions/github-pr-readiness';
+import {
+  CLOSING_KEYWORDS,
+  type ClosingReference,
+} from '@dockflow/plugin-forge/functions/github-pr-readiness';
 
 /**
  * Closing-keyword references in a PR body (`Fixes #12`,

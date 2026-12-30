@@ -1,13 +1,3 @@
-/**
- * Music slice 17: social & sharing pure logic (.agents/notes/plans/music-app.md).
- * Share-link build/parse with start-at timestamps, privacy settings,
- * share visibility decisions (revoked/expired/blocked), activity-feed
- * assembly respecting per-surface privacy, top-artist aggregation and
- * share-card SVG generation. No I/O: the server owns persistence and
- * rasterises the card; the panel renders the same shapes.
- */
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 export type ShareKind = 'track' | 'album' | 'playlist';
 
 export type ShareVisibility = 'link' | 'public';

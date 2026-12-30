@@ -1,22 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import {
-  Check,
-  ChevronRight,
-  FolderOpen,
-  Github,
-  LayoutGrid,
-  Lock,
-  Sparkles,
-} from '@/components/AnimatedIcon';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
-import { openPanel } from '@/lib/layout';
-import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { useTRPC } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
 
 /**
  * First-run setup checklist (UX P0 §1, contract
@@ -40,7 +23,7 @@ export function useSetupStatus() {
   const trpc = useTRPC();
   return useQuery({ ...trpc.setup.status.queryOptions(), staleTime: 30_000 });
 }
-const STORAGE_KEY = 'dockflow.setup-checklist.v1';
+const _STORAGE_KEY = 'dockflow.setup-checklist.v1';
 
 export const SETUP_CHECKLIST_CHANGED_EVENT = 'dockflow:setup-checklist-changed';
 

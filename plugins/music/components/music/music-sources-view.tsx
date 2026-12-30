@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { classifyIngestFiles } from '@/lib/classify-ingest-files';
 import { LIBRARY_SOURCE_KINDS, type LibrarySourceKind } from '@/lib/music-library-sources';
 import { planChunkedUpload } from '@/lib/plan-chunked-upload';
-import { useTRPC } from '@/lib/trpc';
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

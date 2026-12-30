@@ -1,6 +1,6 @@
-import { normalizeThemeHex } from './normalize-theme-hex';
 import { officeTheme, type SheetTheme } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { THEME_COLOR_SLOTS } from '@dockflow/plugin-sheet/functions/sheet-themes';
+import { normalizeThemeHex } from './normalize-theme-hex';
 
 const unescapeXml = (text: string) =>
   text

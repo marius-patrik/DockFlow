@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { announcementText } from '@dockflow/plugin-vector/functions/illustrator/announcement-text';
 import { controlPanelContents } from '@dockflow/plugin-vector/functions/illustrator/control-panel-contents';
 import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
@@ -42,8 +43,10 @@ import {
   textContrastReport,
   updateSliceOptions,
 } from '@dockflow/plugin-vector/functions/illustrator/web-export';
-import { DEFAULT_SHORTCUTS, WORKSPACE_PRESETS } from '@dockflow/plugin-vector/functions/illustrator/workspace';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import {
+  DEFAULT_SHORTCUTS,
+  WORKSPACE_PRESETS,
+} from '@dockflow/plugin-vector/functions/illustrator/workspace';
 import JSZip from 'jszip';
 import { PDFDocument, rgb } from 'pdf-lib';
 import sharp from 'sharp';

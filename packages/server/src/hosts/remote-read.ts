@@ -2,7 +2,7 @@ import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { TRPCError } from '@trpc/server';
 import { decodeFileBuffer } from '../decode-file-buffer';
 import { detectFileEncoding } from '../detect-file-encoding';
-import { type FileEncoding } from '../file-encoding';
+import type { FileEncoding } from '../file-encoding';
 import { remoteExec } from './remote-exec';
 import { MAX_READ } from './remote-files';
 import { remoteGuard } from './remote-guard';

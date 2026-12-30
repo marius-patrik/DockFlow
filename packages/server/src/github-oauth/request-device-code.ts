@@ -1,6 +1,6 @@
+import { githubWebOrigin } from '@dockflow/client/lib/github-web-origin';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { OauthHttpPost } from './oauth-http';
-import { githubWebOrigin } from '@dockflow/client/lib/github-web-origin';
 
 /**
  * Step 1 of the own-OAuth-app device flow: ask the host for a

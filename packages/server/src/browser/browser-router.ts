@@ -7,7 +7,6 @@ import {
   browserHistory,
   browserSessions,
 } from '../db/browser-schema';
-import { ilike, or } from 'drizzle-orm';
 import { protectedProcedure, t } from '../procedure';
 import { requireDb } from '../require-db';
 import { downloadToWorkspace } from './download-to-workspace';

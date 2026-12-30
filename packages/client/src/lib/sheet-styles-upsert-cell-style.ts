@@ -1,7 +1,7 @@
+import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
+import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { parseA1Range } from './parse-a1-range';
 import { patchFromStyleObject } from './patch-from-style-object';
-import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
-import { type SheetCellStyle, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { clone } from './sheet-styles-clone';
 import { sameName } from './sheet-styles-same-name';
 

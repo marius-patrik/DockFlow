@@ -1,6 +1,6 @@
 import type { SerializedDockview } from 'dockview-react';
 import { parseWindowsMeta } from '@/lib/window-manager/parse-windows-meta';
-import { type LayoutBlob } from '@/store/app-store';
+import type { LayoutBlob } from '@/store/app-store';
 import { reconcileArea } from './blob-reconcile-area';
 import { panelArea, sidebarArea } from './edge-areas';
 import { isValidBlob } from './is-valid-blob';

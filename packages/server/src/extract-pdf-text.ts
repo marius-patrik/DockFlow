@@ -1,6 +1,6 @@
 import type { ExtractedPdfPage } from '@dockflow/client/lib/document-types';
 import { getDocument, type PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { type TextItemLike } from './pdf-text-extraction';
+import type { TextItemLike } from './pdf-text-extraction';
 import { pdfjsAssetUrl } from './pdf-text-extraction-pdfjs-asset-url';
 
 function standardFontDataUrl(): string {

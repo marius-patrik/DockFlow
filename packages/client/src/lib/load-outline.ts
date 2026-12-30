@@ -1,6 +1,6 @@
+import type { PdfOutlineItem, RawOutline } from '@dockflow/plugin-document/functions/pdf-engine';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { type PdfOutlineItem, type RawOutline } from '@dockflow/plugin-document/functions/pdf-engine';
 
 async function resolveDestPage(
   doc: PDFDocumentProxy,

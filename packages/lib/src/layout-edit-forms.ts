@@ -6,8 +6,8 @@
  * Contract: .agents/requirements/layout-edit-everything.md
  */
 import type { SettingField, SettingSection } from './settings';
-import { type ShellElementStyle } from './shell-layout';
-import { type ThemeVariable } from './theme';
+import type { ShellElementStyle } from './shell-layout';
+import type { ThemeVariable } from './theme';
 
 /** Sentinel selection id for the Dockview tab bar (not a shell instance). */
 export const TAB_BAR_SELECTION_ID = '__tab-bar__';

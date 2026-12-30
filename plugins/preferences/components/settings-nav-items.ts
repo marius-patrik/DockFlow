@@ -11,14 +11,7 @@ import {
   viewBelongsToSurface,
 } from '@dockflow/lib/settings-surface';
 import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
-import {
-  prefetchContextMenuEditor,
-  prefetchJsonView,
-  prefetchLanguageServers,
-  prefetchPlugins,
-  prefetchProfileEditor,
-  prefetchThemeEditor,
-} from './lazy-editors';
+import { prefetchPlugins } from './lazy-editors';
 import type { SettingsNavItem } from './SettingsNav';
 
 /**

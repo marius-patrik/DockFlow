@@ -1,13 +1,13 @@
 import '@dockflow/plugin-code/functions/monaco';
+import { resolveEditorSettingsOptions } from '@dockflow/lib/editor-options/resolve-editor-settings-options';
+import type { MonacoEditorOptions } from '@dockflow/plugin-code/functions/monaco';
 import { useMemo, useRef, useSyncExternalStore } from 'react';
 import { computedThemeVar } from '@/lib/computed-theme-var';
-import { resolveEditorSettingsOptions } from '@dockflow/lib/editor-options/resolve-editor-settings-options';
 import { getSettingsValues } from '@/lib/get-settings-values';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { subscribeSettings } from '@/lib/subscribe-settings';
 import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
-import type { MonacoEditorOptions } from '@dockflow/plugin-code/functions/monaco';
 
 /**
  * Shared editor options so every Monaco surface (Code, diff, SQL, Diagram,

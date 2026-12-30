@@ -1,18 +1,16 @@
-import { FileTextIcon } from 'lucide-animated';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import type { SaveStatus, SourceMode } from '@dockflow/plugin-document/components/DocumentPanel';
+import { DocumentWorkspaceDialogs } from '@dockflow/plugin-document/components/DocumentWorkspaceDialogs';
+import { DocumentWorkspaceMain } from '@dockflow/plugin-document/components/DocumentWorkspaceMain';
 import type { DocumentSidebarTab } from '@dockflow/plugin-document/components/document/DocumentSidebar';
-import { SourceApi } from '@dockflow/plugin-document/components/document/SourceEditor';
-import { WysiwygApi } from '@dockflow/plugin-document/components/document/WysiwygEditor';
-import { isUnauthorized } from '@/components/is-unauthorized';
-import { PanelError } from '@/components/panel-error';
+import type { SourceApi } from '@dockflow/plugin-document/components/document/SourceEditor';
+import type { WysiwygApi } from '@dockflow/plugin-document/components/document/WysiwygEditor';
+import { useDocumentCommands } from '@dockflow/plugin-document/components/document-commands';
+import { useDocumentConversion } from '@dockflow/plugin-document/components/document-conversion';
+import { useDocumentExport } from '@dockflow/plugin-document/components/document-export';
+import { useDocumentLoading } from '@dockflow/plugin-document/components/document-loading';
+import { useDocumentPanelToolbar } from '@dockflow/plugin-document/components/document-panel-toolbar';
+import { useDocumentSave } from '@dockflow/plugin-document/components/document-save';
 import { wrappedAnimatedIcon } from '@dockflow/plugin-document/components/pdf/wrapped-animated-icon';
-import { SignInRequired } from '@/components/sign-in-required';
-import { HonestProgress } from '@/components/ui/progress';
-import { toast } from '@/components/ui/toast';
-import { VersionHistoryDialog } from '@/components/version-history-dialog';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
 import {
   DEFAULT_DOCUMENT_PAGE_SETUP,
   DOCUMENT_EXTENSIONS,
@@ -26,28 +24,33 @@ import {
   modeForPath,
   withPageMargins,
 } from '@dockflow/plugin-document/functions/document';
+import {
+  outlineFromDoc,
+  outlineFromSource,
+} from '@dockflow/plugin-document/functions/document-outline';
 import { normalizePageSetup } from '@dockflow/plugin-document/functions/normalize-page-setup';
+import type { PdfSource } from '@dockflow/plugin-document/functions/pdf';
+import type { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
 import { sourceStatistics } from '@dockflow/plugin-document/functions/source-statistics';
-import { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
-import { CapturedFormatting, DocumentStyle } from '@dockflow/plugin-document/functions/styles';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import type { CapturedFormatting, DocumentStyle } from '@dockflow/plugin-document/functions/styles';
 import { tiptapStatistics } from '@dockflow/plugin-document/functions/tiptap-statistics';
-import { outlineFromDoc, outlineFromSource } from '@dockflow/plugin-document/functions/document-outline';
-import { PdfSource } from '@dockflow/plugin-document/functions/pdf';
-import { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
+import { FileTextIcon } from 'lucide-animated';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { isUnauthorized } from '@/components/is-unauthorized';
+import { PanelError } from '@/components/panel-error';
+import { SignInRequired } from '@/components/sign-in-required';
+import { HonestProgress } from '@/components/ui/progress';
+import { toast } from '@/components/ui/toast';
+import { VersionHistoryDialog } from '@/components/version-history-dialog';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { useSession } from '@/lib/auth-client';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import { useTRPCClient } from '@/lib/trpc';
 import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
 import { useSetting } from '@/lib/use-setting';
-import { SaveStatus, SourceMode } from '@dockflow/plugin-document/components/DocumentPanel';
 import { emptyDoc } from './DocumentPanel-empty-doc';
-import { DocumentWorkspaceDialogs } from '@dockflow/plugin-document/components/DocumentWorkspaceDialogs';
-import { DocumentWorkspaceMain } from '@dockflow/plugin-document/components/DocumentWorkspaceMain';
-import { useDocumentCommands } from '@dockflow/plugin-document/components/document-commands';
-import { useDocumentConversion } from '@dockflow/plugin-document/components/document-conversion';
-import { useDocumentExport } from '@dockflow/plugin-document/components/document-export';
-import { useDocumentLoading } from '@dockflow/plugin-document/components/document-loading';
-import { useDocumentPanelToolbar } from '@dockflow/plugin-document/components/document-panel-toolbar';
-import { useDocumentSave } from '@dockflow/plugin-document/components/document-save';
 
 export function DocumentWorkspace({
   panelId,

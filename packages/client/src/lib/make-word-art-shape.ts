@@ -1,6 +1,6 @@
+import type { SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { applyWordArt } from './apply-word-art';
 import { makeTextBox } from './make-text-box';
-import type { SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function makeWordArtShape(styleId: string, deck: SlideDeck): SlideShape {
   const base = makeTextBox(false, deck);

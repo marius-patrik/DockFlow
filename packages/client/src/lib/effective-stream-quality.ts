@@ -1,5 +1,9 @@
+import type {
+  MusicQuality,
+  MusicSettings,
+  NetworkState,
+} from '@dockflow/plugin-music/functions/music-settings';
 import { isMeteredConnection } from './is-metered-connection';
-import type { MusicQuality, MusicSettings, NetworkState } from '@dockflow/plugin-music/functions/music-settings';
 
 export function effectiveStreamQuality(
   settings: MusicSettings,

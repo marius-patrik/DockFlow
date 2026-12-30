@@ -23,7 +23,6 @@ import { getSettingsValues } from '@/lib/get-settings-values';
 import { PANEL_IDS } from '@/lib/layout/panel-ids';
 import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useSetting } from '@/lib/use-setting';
-import { useAppStore } from '@/store/app-store';
 
 /**
  * Declarative layout edit mode: the whole-shell tree rendered by

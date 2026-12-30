@@ -1,7 +1,7 @@
 import type { Located } from '@dockflow/plugin-layout/functions/declarative-layout/edit-layout-document';
 import { childrenOf } from './edit-layout-document-children-of';
 import { layoutNodeId } from './layout-node-id';
-import { type LayoutNode } from './types';
+import type { LayoutNode } from './types';
 
 export function locate(
   node: LayoutNode,

@@ -1,5 +1,5 @@
-import { conversations } from '../db/schema';
 import { eq } from 'drizzle-orm';
+import { conversations } from '../db/schema';
 import type { AgentCursors, AgentTx } from './agent-seq';
 import { unreadCount } from './unread-count';
 

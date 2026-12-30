@@ -1,6 +1,3 @@
-import type { AccountRole } from './account-role';
-import { type WorkspaceRole } from './db/workspace-schema';
-
 /**
  * Ownership transfer planning (anyone programme, TODO row 45).
  * Transfer is explicit and atomic: the current owner promotes another

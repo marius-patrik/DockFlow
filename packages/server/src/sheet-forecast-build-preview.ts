@@ -3,7 +3,7 @@ import { confidenceHalfWidth } from './confidence-half-width';
 import { etsStat } from './ets-stat';
 import { forecastHorizon } from './forecast-horizon';
 import { resolveFit } from './resolve-fit';
-import { type ForecastPreview, type ForecastSheetInput, type RangeRef } from './sheet-forecast';
+import type { ForecastPreview, ForecastSheetInput, RangeRef } from './sheet-forecast';
 import { parseRange } from './sheet-forecast-parse-range';
 import { readRange } from './sheet-forecast-read-range';
 

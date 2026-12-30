@@ -1,3 +1,8 @@
+import { and, eq, sql } from 'drizzle-orm';
+import { blobGcCandidates } from './blob-gc-candidates';
+import { BLOB_GC_GRACE_MS, type BlobStore } from './blob-store';
+import type { BlobGcResult, Db } from './blob-upload';
+import { lockBlobSha } from './blob-upload-lock-blob-sha';
 import {
   blobs,
   docVersions,
@@ -6,11 +11,6 @@ import {
   musicTracks,
   videoLibraryItems,
 } from './db/schema';
-import { and, eq, sql } from 'drizzle-orm';
-import { blobGcCandidates } from './blob-gc-candidates';
-import { BLOB_GC_GRACE_MS, type BlobStore } from './blob-store';
-import type { BlobGcResult, Db } from './blob-upload';
-import { lockBlobSha } from './blob-upload-lock-blob-sha';
 
 /**
  * One GC pass: delete zero-reference catalogue rows past the grace

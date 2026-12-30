@@ -50,7 +50,7 @@ export function BoardSetupSection({
   hidden?: ReadonlySet<string>;
   onHidden?: (hidden: Set<string>) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [className, setClassName] = useState('');
   const [classSubmitted, setClassSubmitted] = useState(false);
   const [classPattern, setClassPattern] = useState('');

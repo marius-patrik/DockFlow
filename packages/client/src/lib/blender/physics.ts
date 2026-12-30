@@ -1,5 +1,16 @@
 import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
-import { type BlenderCollisionShape, type BlenderForceField, type BlenderForceFieldType, type BlenderObject, type BlenderPhysicsWorld, type BlenderRigidBody, type BlenderRigidConstraint, type BlenderRigidConstraintType, type BlenderSceneDocument, type Vec3 } from './scene-types';
+import type {
+  BlenderCollisionShape,
+  BlenderForceField,
+  BlenderForceFieldType,
+  BlenderObject,
+  BlenderPhysicsWorld,
+  BlenderRigidBody,
+  BlenderRigidConstraint,
+  BlenderRigidConstraintType,
+  BlenderSceneDocument,
+  Vec3,
+} from './scene-types';
 
 /** Physics & Simulation engine (slice 29, §11): deterministic
  * rigid-body world with force fields, sphere-proxy collision,

@@ -1,11 +1,11 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { calculationSettings } from './calculation-settings';
 import { dependencyOrder } from './dependency-order';
 import { externalReferences } from './external-references';
 import { formulaCells } from './formula-cells';
 import { type CellValue, SheetCalculator } from './sheet-calc';
-import { type CalculationStatus } from './sheet-calculation';
+import type { CalculationStatus } from './sheet-calculation';
 
 export function calculationStatus(wb: SheetWorkbook): CalculationStatus {
   const settings = calculationSettings(wb);

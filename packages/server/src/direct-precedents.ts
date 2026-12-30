@@ -3,7 +3,7 @@ import { MAX_RANGE_CELLS } from './sheet-audit';
 import { key } from './sheet-audit-key';
 import { parseFormula } from './sheet-audit-parse-formula';
 import { sheetByName } from './sheet-audit-sheet-by-name';
-import { type FormulaNode } from './sheet-formula-parser';
+import type { FormulaNode } from './sheet-formula-parser';
 
 /** Direct precedent cells of one formula (ranges capped, names resolved). */
 export function directPrecedents(

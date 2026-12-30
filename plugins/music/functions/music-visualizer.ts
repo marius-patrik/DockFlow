@@ -1,11 +1,3 @@
-/**
- * Music slice 10 pure logic: visualizer modes/presets, spectrum bar
- * aggregation, level/beat measurement, artwork palette extraction,
- * waveform peaks, and per-track lyrics offset. No DOM/WebAudio here so
- * the panel canvas and the server waveform procedure share one engine.
- */
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 export type VisualizerMode = 'spectrum' | 'waveform' | 'oscilloscope' | 'aurora' | 'ambient';
 
 export const VISUALIZER_MODES: VisualizerMode[] = [

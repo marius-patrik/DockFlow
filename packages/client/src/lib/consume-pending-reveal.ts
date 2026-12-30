@@ -1,4 +1,7 @@
-import { pendingRevealHolder, type RevealLineRequest } from '@dockflow/plugin-code/functions/outline';
+import {
+  pendingRevealHolder,
+  type RevealLineRequest,
+} from '@dockflow/plugin-code/functions/outline';
 
 /** Take the parked reveal request for `path`, if any (one-shot). */
 export function consumePendingReveal(path: string | null): RevealLineRequest | null {

@@ -11,7 +11,6 @@ import {
   type RemoteSourceId,
   type RemoteTrack,
 } from '@/lib/music-remote-sources';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export interface PlayableRemoteTrack {
   title: string;

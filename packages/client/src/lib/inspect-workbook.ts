@@ -1,5 +1,8 @@
 import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { PERSONAL_FIELDS, type SheetFileFinding } from '@dockflow/plugin-sheet/functions/sheet-workbook-file';
+import {
+  PERSONAL_FIELDS,
+  type SheetFileFinding,
+} from '@dockflow/plugin-sheet/functions/sheet-workbook-file';
 import { eachSheet } from './sheet-workbook-file-each-sheet';
 
 export function inspectWorkbook(workbook: SheetWorkbook): SheetFileFinding[] {

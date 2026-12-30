@@ -1,5 +1,5 @@
-import { classifyWikiPage } from './classify-wiki-page';
 import type { WikiPageRef } from '@dockflow/lib/github-wiki';
+import { classifyWikiPage } from './classify-wiki-page';
 import { sortWikiPages } from './sort-wiki-pages';
 
 export function listWikiPages(paths: string[]): WikiPageRef[] {

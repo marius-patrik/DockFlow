@@ -1,6 +1,6 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { GitHubRepoTab, GitHubRoute } from '@dockflow/lib/github-route';
 import { REPO_TABS } from '@dockflow/lib/github-shell';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 function isRepoName(value: unknown): value is string {
   return typeof value === 'string' && /^[^/\s]+\/[^/\s]+$/.test(value);

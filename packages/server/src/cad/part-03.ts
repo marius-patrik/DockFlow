@@ -1,6 +1,13 @@
 /** cad router procedures, part 3 of 4 — merged by ../cad.ts. */
 
 import {
+  drawingSheetToSvg,
+  drawingToDxf,
+  drawingToPdf,
+} from '@dockflow/client/lib/cad/drawing-export';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import {
   accessibleCadTree,
   CAD_COLOUR_MAPS,
   CAD_KEYBOARD_HELP,
@@ -17,6 +24,12 @@ import {
   explodeOffsets,
   sampleStoryboard,
 } from '@dockflow/plugin-cad/functions/animation';
+import type {
+  CadDesign,
+  CadDrawing,
+  CadRenderScene,
+  CadStoryboard,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   batchPlan,
   CAD_COMMANDS,
@@ -31,11 +44,6 @@ import {
   runCadScript,
 } from '@dockflow/plugin-cad/functions/customisation';
 import { cutAcrossBend } from '@dockflow/plugin-cad/functions/cut-across-bend';
-import {
-  drawingSheetToSvg,
-  drawingToDxf,
-  drawingToPdf,
-} from '@dockflow/client/lib/cad/drawing-export';
 import {
   generateDrawing,
   renumberBalloons,
@@ -64,14 +72,6 @@ import {
   SHEET_METAL_RULE_LIBRARY,
   sheetMetalFlatPattern,
 } from '@dockflow/plugin-cad/functions/sheet-metal';
-import type {
-  CadDesign,
-  CadDrawing,
-  CadRenderScene,
-  CadStoryboard,
-} from '@dockflow/plugin-cad/functions/cad-types';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { parseBoard } from '@dockflow/plugin-pcb/functions/board';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

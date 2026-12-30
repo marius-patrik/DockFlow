@@ -1,4 +1,7 @@
-import type { OfflineQuality, OfflineTrackLike } from '@dockflow/plugin-music/functions/music-offline';
+import type {
+  OfflineQuality,
+  OfflineTrackLike,
+} from '@dockflow/plugin-music/functions/music-offline';
 
 export function extensionFor(track: OfflineTrackLike, quality: OfflineQuality): string {
   if (quality !== 'original') return 'm4a';

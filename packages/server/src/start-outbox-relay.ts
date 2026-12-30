@@ -1,9 +1,9 @@
 import { hostname } from 'node:os';
-import { createDirectClient } from './db/create-direct-client';
-import { getDb } from './db';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { createDrizzleOutboxStore } from './create-drizzle-outbox-store';
+import { getDb } from './db';
+import { createDirectClient } from './db/create-direct-client';
 import { outboxErrorText } from './outbox-error-text';
 import {
   activeRelayState,

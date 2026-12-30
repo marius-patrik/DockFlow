@@ -1,5 +1,5 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { GeoJsonPreview, Position } from '@dockflow/lib/github-repo-home';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 function collectGeometry(
   geometry:

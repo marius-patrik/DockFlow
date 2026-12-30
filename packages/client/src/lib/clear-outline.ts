@@ -1,5 +1,5 @@
-import { outlineInfo } from './outline-info';
 import { blankOutline, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { outlineInfo } from './outline-info';
 import { clone } from './sheet-outline-clone';
 import { levelsOf } from './sheet-outline-levels-of';
 import { pickSheet } from './sheet-outline-pick-sheet';

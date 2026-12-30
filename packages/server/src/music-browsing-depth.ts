@@ -1,4 +1,3 @@
-import { musicHistory, musicTracks } from './db/schema';
 import { albumPage } from '@dockflow/client/lib/album-page';
 import { artistPage } from '@dockflow/client/lib/artist-page';
 import { browsingArtistGroups } from '@dockflow/client/lib/browsing-artist-groups';
@@ -8,6 +7,7 @@ import { genrePage } from '@dockflow/client/lib/genre-page';
 import { BROWSING_COLUMNS, type BrowsingTrack } from '@dockflow/client/lib/music-browsing-depth';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicTracks } from './db/schema';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 

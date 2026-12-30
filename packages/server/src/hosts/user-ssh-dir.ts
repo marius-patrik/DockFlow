@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { userWorkspaceRoot } from '../user-workspace-root';
 
 /**

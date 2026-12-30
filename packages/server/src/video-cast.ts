@@ -1,7 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import dgram from 'node:dgram';
 import path from 'node:path';
-import { videoLibraryItems } from './db/schema';
 import { buildBrowseSoapResponse } from '@dockflow/client/lib/build-browse-soap-response';
 import { buildContentDirectoryDidl } from '@dockflow/client/lib/build-content-directory-didl';
 import { buildDeviceDescription } from '@dockflow/client/lib/build-device-description';
@@ -42,11 +41,12 @@ import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertStreamUrlAllowed } from './assert-stream-url-allowed';
 import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { videoLibraryItems } from './db/schema';
 import { fetchGuardedText } from './fetch-guarded-text';
+import { fetchUpstream } from './fetch-upstream';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
-import { fetchUpstream } from './fetch-upstream';
 
 /**
  * Video slice 20 (parity §24): SSDP discovery, DLNA renderer control

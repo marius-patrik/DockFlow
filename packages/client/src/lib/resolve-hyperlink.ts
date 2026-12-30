@@ -1,10 +1,17 @@
+import type {
+  HyperlinkAction,
+  ListedHyperlink,
+} from '@dockflow/plugin-sheet/functions/sheet-links';
+import type {
+  SheetHyperlink,
+  SheetWorkbook,
+  SheetWorksheet,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { listHyperlinks } from './list-hyperlinks';
-import type { HyperlinkAction, ListedHyperlink } from '@dockflow/plugin-sheet/functions/sheet-links';
 import { intersects } from './sheet-links-intersects';
 import { parsePlace } from './sheet-links-parse-place';
 import { pickSheet } from './sheet-links-pick-sheet';
 import { requireRange } from './sheet-links-require-range';
-import { type SheetHyperlink, type SheetWorkbook, type SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 function actionFor(
   workbook: SheetWorkbook,

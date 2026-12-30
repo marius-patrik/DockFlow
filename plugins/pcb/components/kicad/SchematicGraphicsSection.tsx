@@ -1,6 +1,5 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine/open-browser-tab';
 import { useMemo, useState } from 'react';
 import { downloadBoardFiles } from '../../functions/download-board-files';
 import type { Schematic } from '../../functions/schematic';

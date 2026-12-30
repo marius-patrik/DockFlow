@@ -1,4 +1,3 @@
-import { musicTracks } from './db/schema';
 import { clientSourceCapability } from '@dockflow/client/lib/client-source-capability';
 import { clientStateRef } from '@dockflow/client/lib/client-state-ref';
 import { copyMovePlan } from '@dockflow/client/lib/copy-move-plan';
@@ -14,6 +13,7 @@ import { withClientStateRef } from '@dockflow/client/lib/with-client-state-ref';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 

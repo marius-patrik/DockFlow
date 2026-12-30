@@ -1,5 +1,9 @@
+import type {
+  MidiFile,
+  MidiIssue,
+  MidiRenderVoice,
+} from '@dockflow/plugin-music/functions/music-midi';
 import { midiTimeline } from './midi-timeline';
-import type { MidiFile, MidiIssue, MidiRenderVoice } from '@dockflow/plugin-music/functions/music-midi';
 
 /**
  * Sample-accurate render schedule a synth consumes: every timeline

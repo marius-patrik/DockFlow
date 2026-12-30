@@ -1,5 +1,5 @@
-import { nodes } from './db/schema';
 import { inArray } from 'drizzle-orm';
+import { nodes } from './db/schema';
 import type { Db } from './node-trash';
 
 /**

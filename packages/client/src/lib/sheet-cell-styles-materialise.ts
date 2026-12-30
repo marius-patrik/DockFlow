@@ -1,7 +1,7 @@
 import { MAX_CELL_STYLES } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
+import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { sameName } from './sheet-cell-styles-same-name';
 import { storeStyle } from './sheet-cell-styles-store-style';
-import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Ensure a definition is materialised in workbook.cellStyles; returns it. */
 export function materialise(workbook: SheetWorkbook, style: SheetCellStyle): SheetCellStyle {

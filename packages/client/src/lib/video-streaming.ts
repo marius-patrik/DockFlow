@@ -1,15 +1,3 @@
-/**
- * Video slice 15 (.agents/plans/video-player.md): network-streaming
- * remainder (§15) + deinterlace/cadence/frame handling (§16).
- * Pure policy/parsing shared by server (digest auth, UPnP browse,
- * page-URL extraction, cadence probe, MCP) and panel (advanced-open
- * options, cache/reconnect settings, manual quality override).
- * No I/O here.
- */
-
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
-
 // ------------------------------------------------------------- caching ----
 
 export interface CacheSettings {

@@ -1,7 +1,7 @@
+import type { RemoteSessionState } from '@dockflow/plugin-remote/functions/remote-servers/connect-remote-server';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
-import type { RemoteSessionState } from '@dockflow/plugin-remote/functions/remote-servers/connect-remote-server';
 
 export function useConnectToast() {
   const { t } = useTranslation();

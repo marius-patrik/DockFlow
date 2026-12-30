@@ -1,5 +1,5 @@
-import { normalizeTransition } from './normalize-transition';
 import type { SlideTransition } from '@dockflow/plugin-slide/functions/slide-model';
+import { normalizeTransition } from './normalize-transition';
 import { transitionInfo } from './transition-info';
 
 export function transitionSummary(t: SlideTransition): string {

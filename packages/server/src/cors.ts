@@ -1,5 +1,3 @@
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 /**
  * CORS + CSRF origin policy for the remote-client host shell
  * (.agents/plans/remote-server-login.md): the client may be served from a

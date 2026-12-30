@@ -1,11 +1,3 @@
-/**
- * Internet radio pure logic (music slice 8, .agents/notes/plans/music-app.md):
- * station normalisation, Radio Browser directory mapping, playlist
- * (PLS/M3U) stream extraction, and ICY now-playing metadata parsing.
- * No I/O here — the server fetches, the panel renders.
- */
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 export interface RadioStationInput {
   name: string;
   streamUrl: string;

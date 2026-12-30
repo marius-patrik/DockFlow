@@ -1,9 +1,9 @@
+import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { findCellStyle } from './find-cell-style';
 import { normalizeCellStyleName } from './normalize-cell-style-name';
 import { materialise } from './sheet-cell-styles-materialise';
 import { styleFormat } from './sheet-cell-styles-style-format';
 import { uniquifiedName } from './sheet-cell-styles-uniquified-name';
-import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function duplicateCellStyle(
   workbook: SheetWorkbook,

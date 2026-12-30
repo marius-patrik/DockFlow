@@ -1,5 +1,5 @@
 import type { LocationKind } from './music-residency';
-import { type CopyMovePlan } from './music-residency-depth';
+import type { CopyMovePlan } from './music-residency-depth';
 
 /** Validated copy/move between residencies; execution is transport. */
 export function copyMovePlan(input: {

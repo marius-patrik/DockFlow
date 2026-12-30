@@ -9,7 +9,6 @@
  */
 import path from 'node:path';
 import { collectParityCounts } from './collect-parity-counts';
-import { countCheckboxes } from './count-checkboxes';
 import { totalParityCounts } from './total-parity-counts';
 
 export interface ParityCount {

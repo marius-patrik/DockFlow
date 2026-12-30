@@ -1,6 +1,5 @@
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { FilePenLine, FileText, Lock, Redo, Undo } from '@dockflow/lib/components/AnimatedIcon';
 import {
   isUnauthorized,
@@ -44,12 +43,10 @@ import { Save } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buildEditorStatusItems } from '@/components/editor-status-items';
-import { useSession } from '@/lib/auth-client';
 import { externalChangeState } from '@/lib/editor/external-change-state';
 import { registerEditorActions } from '@/lib/editor-actions';
 import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
 import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
-import { editorPanelId } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
@@ -66,8 +63,6 @@ import {
   setUserSnippets,
 } from '@/lib/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
 
 export type RevealableEditor = {
   revealLineInCenter: (line: number) => void;

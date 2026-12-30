@@ -1,4 +1,8 @@
-import type { OfflineCollection, OfflineScopeKind, OfflineTrackLike } from '@dockflow/plugin-music/functions/music-offline';
+import type {
+  OfflineCollection,
+  OfflineScopeKind,
+  OfflineTrackLike,
+} from '@dockflow/plugin-music/functions/music-offline';
 import { collectionBytes } from './music-offline-collection-bytes';
 
 export function makeCollection(

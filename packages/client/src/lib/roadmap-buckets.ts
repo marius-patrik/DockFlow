@@ -1,5 +1,5 @@
-import { fieldValueOf } from './field-value-of';
 import type { ProjectColumn, ProjectField, ProjectItem } from '@dockflow/lib/github-projects';
+import { fieldValueOf } from './field-value-of';
 
 /**
  * Roadmap buckets: by iteration title when an iteration field is given,

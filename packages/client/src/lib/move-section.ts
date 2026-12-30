@@ -1,5 +1,5 @@
-import { sectionList } from './section-list';
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { sectionList } from './section-list';
 
 /** Move a whole section (its slides keep relative order) up/down. */
 export function moveSection(deck: SlideDeck, name: string, direction: 1 | -1): SlideDeck {

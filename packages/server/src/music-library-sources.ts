@@ -1,4 +1,3 @@
-import { musicTracks } from './db/schema';
 import { classifyIngestFiles } from '@dockflow/client/lib/classify-ingest-files';
 import { coalesceWatchEvents } from '@dockflow/client/lib/coalesce-watch-events';
 import { libraryShareAccess } from '@dockflow/client/lib/library-share-access';
@@ -10,6 +9,7 @@ import { planIncrementalScan } from '@dockflow/client/lib/plan-incremental-scan'
 import { validateRemoteSource } from '@dockflow/client/lib/validate-remote-source';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 

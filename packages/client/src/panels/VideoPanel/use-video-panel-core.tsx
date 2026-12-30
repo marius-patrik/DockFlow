@@ -23,12 +23,31 @@ import { parseWindowPrefs } from '@/lib/parse-window-prefs';
 import { redactStreamUrl } from '@/lib/redact-stream-url';
 import { retryDelayMs } from '@/lib/retry-delay-ms';
 import { useTRPC } from '@/lib/trpc';
-import { type AudioClientPrefs, type AudioEffectsState, type AudioPrefs } from '@/lib/video-audio';
-import { DEINTERLACE_MODES, type DeinterlaceMode, type DisplayPrefs, type WindowPrefs } from '@/lib/video-display';
-import { type OpenWithOptions, type QueueItem, type RecentMedia } from '@/lib/video-open';
-import { deriveVideoPreferenceEffects, videoPreferencesFromSettings } from '@/lib/video-preferences';
-import { DEFAULT_SUBTITLE_PREFERENCES, DEFAULT_SUBTITLE_STYLE, normalizeSubtitleStyle, type SubtitlePreferences, type SubtitleStyle } from '@/lib/video-subtitles';
-import { DEFAULT_OPTIONS, type OpenedVideo, type SubtitleTrack, type VideoOptionsState } from './shared';
+import type { AudioClientPrefs, AudioEffectsState, AudioPrefs } from '@/lib/video-audio';
+import {
+  DEINTERLACE_MODES,
+  type DeinterlaceMode,
+  type DisplayPrefs,
+  type WindowPrefs,
+} from '@/lib/video-display';
+import type { OpenWithOptions, QueueItem, RecentMedia } from '@/lib/video-open';
+import {
+  deriveVideoPreferenceEffects,
+  videoPreferencesFromSettings,
+} from '@/lib/video-preferences';
+import {
+  DEFAULT_SUBTITLE_PREFERENCES,
+  DEFAULT_SUBTITLE_STYLE,
+  normalizeSubtitleStyle,
+  type SubtitlePreferences,
+  type SubtitleStyle,
+} from '@/lib/video-subtitles';
+import {
+  DEFAULT_OPTIONS,
+  type OpenedVideo,
+  type SubtitleTrack,
+  type VideoOptionsState,
+} from './shared';
 
 export function useVideoPanelCore() {
   const { t } = useTranslation();

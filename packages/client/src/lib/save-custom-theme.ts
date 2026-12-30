@@ -1,4 +1,8 @@
-import { officeTheme, type SheetTheme, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import {
+  officeTheme,
+  type SheetTheme,
+  type SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { THEME_GALLERY } from '@dockflow/plugin-sheet/functions/sheet-themes';
 
 export function saveCustomTheme(workbook: SheetWorkbook, input: { name: string }) {

@@ -4,7 +4,7 @@ import type {
   Subpath,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { parsePathData } from '@dockflow/plugin-vector/functions/illustrator/svg';
-import { type ShapedGlyph } from '@dockflow/plugin-vector/functions/illustrator/text';
+import type { ShapedGlyph } from '@dockflow/plugin-vector/functions/illustrator/text';
 import { loadFont } from './illustrator-text-load-font';
 
 /** Shape one run; glyphs in em units (y-up), tracking applied to advances. */

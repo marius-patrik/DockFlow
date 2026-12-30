@@ -1,14 +1,3 @@
-/**
- * Video slice 31 (parity §34): the named VLC effects & filters set
- * as data, plus the chain layer over it. The effects themselves
- * live in the audio chain (video-audio.ts) and display effects
- * (video-display.ts); this engine catalogues every named effect,
- * orders/bypasses chain entries, saves/loads presets, estimates
- * relative CPU cost and builds the live adjustment CSS filter used
- * for instant preview while the server pipeline reopens exactly.
- */
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 export type VideoEffectKind = 'audio' | 'video';
 
 export type VideoEffectLive = 'client' | 'server';

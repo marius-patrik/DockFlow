@@ -1,6 +1,9 @@
 import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
-import { type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { BUILTIN_CELL_STYLES, type CellStyleEntry } from '@dockflow/plugin-sheet/functions/sheet-styles';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import {
+  BUILTIN_CELL_STYLES,
+  type CellStyleEntry,
+} from '@dockflow/plugin-sheet/functions/sheet-styles';
 import { sameName } from './sheet-styles-same-name';
 
 export function cellStyleCatalogue(workbook?: SheetWorkbook): { styles: CellStyleEntry[] } {

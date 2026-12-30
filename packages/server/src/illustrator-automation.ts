@@ -1,3 +1,4 @@
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import { applyDataSet } from '@dockflow/plugin-vector/functions/illustrator/apply-data-set';
 import { attachToPlane } from '@dockflow/plugin-vector/functions/illustrator/attach-to-plane';
 import { findNode } from '@dockflow/plugin-vector/functions/illustrator/automation-find-node';
@@ -27,10 +28,12 @@ import { playAction } from '@dockflow/plugin-vector/functions/illustrator/play-a
 import { regenerateGraph } from '@dockflow/plugin-vector/functions/illustrator/regenerate-graph';
 import { runScript } from '@dockflow/plugin-vector/functions/illustrator/run-script';
 import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
-import { TRACE_PRESETS, type TraceOptions } from '@dockflow/plugin-vector/functions/illustrator/trace';
+import {
+  TRACE_PRESETS,
+  type TraceOptions,
+} from '@dockflow/plugin-vector/functions/illustrator/trace';
 import { tracePixels } from '@dockflow/plugin-vector/functions/illustrator/trace-pixels';
 import { transposeGraphData } from '@dockflow/plugin-vector/functions/illustrator/transpose-graph-data';
-import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';

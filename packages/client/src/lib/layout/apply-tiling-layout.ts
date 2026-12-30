@@ -3,7 +3,7 @@ import { updateSettingsValues } from '@/lib/update-settings-values';
 import { computeTilingRects } from '@/lib/window-manager/compute-tiling-rects';
 import { tilingSplitTree } from '@/lib/window-manager/tiling-split-tree';
 import type { TilingLayoutId } from '@/lib/window-manager/window-types';
-import { type DockGroup } from './core';
+import type { DockGroup } from './core';
 import { saveLayout } from './save-layout';
 import { api } from './set-api';
 import { setWindowsMeta, windowsMeta } from './set-windows-meta';

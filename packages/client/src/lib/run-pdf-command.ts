@@ -1,5 +1,5 @@
-import { useAppStore } from '@/store/app-store';
 import { commandHandlers, type PdfCommandAction } from '@dockflow/plugin-document/functions/pdf';
+import { useAppStore } from '@/store/app-store';
 
 export function runPdfCommand(action: PdfCommandAction): boolean {
   const active = useAppStore.getState().activePanelId;

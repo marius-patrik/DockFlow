@@ -4,7 +4,7 @@ import type {
   VectorInputs,
   VectorTrpc,
 } from '@dockflow/plugin-vector/components/vector-host/vector-host-types';
-import { type AppRouter } from '@dockflow/server/trpc';
+import type { AppRouter } from '@dockflow/server/trpc';
 import i18n from '@/i18n';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import './register-shell-host';

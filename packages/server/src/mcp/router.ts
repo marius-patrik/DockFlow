@@ -7,9 +7,11 @@ import { oauthClients, oauthGrants } from '../db/oauth-grant-schema';
 import { workspaceMembers, workspaces } from '../db/workspace-schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { encodeKeysetCursor } from '../encode-keyset-cursor';
+import { revokeGrant } from '../oauth/handle-oauth-request';
 import { protectedProcedure, t } from '../procedure';
 import { requireDb } from '../require-db';
 import { setRlsUserId } from '../workspace-rls';
+import { writeAuditAndOutbox } from '../write-audit-and-outbox';
 import { ackUiCommand } from './ack-ui-command';
 import { createMcpTokenSecret } from './create-mcp-token-secret';
 import { hashMcpToken } from './hash-mcp-token';
@@ -18,8 +20,6 @@ import { mcpTokenPrefix } from './mcp-token-prefix';
 import { DEFAULT_MCP_TOKEN_SCOPES, normalizeMcpTokenScopes } from './normalize-mcp-token-scopes';
 import { pendingUiCommands } from './pending-ui-commands';
 import { validateMcpTokenName } from './validate-mcp-token-name';
-import { revokeGrant } from '../oauth/handle-oauth-request';
-import { writeAuditAndOutbox } from '../write-audit-and-outbox';
 
 /**
  * tRPC plumbing for the MCP feature: the client polls queued UI

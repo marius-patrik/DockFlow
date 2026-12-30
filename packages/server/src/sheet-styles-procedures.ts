@@ -1,6 +1,5 @@
 import { applyTableStyle } from '@dockflow/client/lib/apply-table-style';
 import { deleteTableStyle } from '@dockflow/client/lib/delete-table-style';
-import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { applyCellStyle } from '@dockflow/client/lib/sheet-styles-apply-cell-style';
 import { cellStyleCatalogue } from '@dockflow/client/lib/sheet-styles-cell-style-catalogue';
 import { deleteCellStyle } from '@dockflow/client/lib/sheet-styles-delete-cell-style';
@@ -9,6 +8,7 @@ import { mergeCellStyles } from '@dockflow/client/lib/sheet-styles-merge-cell-st
 import { upsertCellStyle } from '@dockflow/client/lib/sheet-styles-upsert-cell-style';
 import { tableStyleCatalogue } from '@dockflow/client/lib/table-style-catalogue';
 import { upsertTableStyle } from '@dockflow/client/lib/upsert-table-style';
+import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 import { sheetFormatPatchSchema } from './sheet-format-procedures';

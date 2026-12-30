@@ -1,9 +1,3 @@
-import { createHash } from 'node:crypto';
-import { desc, eq, sql } from 'drizzle-orm';
-import type { AuditOutboxTx } from './audit-outbox';
-import { blobs } from './db/blob-schema';
-import { docUpdates, docVersions } from './db/doc-log-schema';
-
 /**
  * Append-only document history writer (database.md §4, PLAN row 25).
  * Called inside the document save transaction: an unchanged state

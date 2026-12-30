@@ -1,6 +1,6 @@
+import type { InkPoint, RecognisedShape } from '@dockflow/plugin-slide/functions/slide-ink';
 import { inkBounds } from './ink-bounds';
 import { simplifyInk } from './simplify-ink';
-import type { InkPoint, RecognisedShape } from '@dockflow/plugin-slide/functions/slide-ink';
 import { strokeLengthIn } from './stroke-length-in';
 
 /** Ink to Shape: classify a stroke. Open near-straight → line; closed

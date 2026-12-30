@@ -6,8 +6,12 @@
  * multi-select remove/move, add-selection expansion, sort undo,
  * trash state, version diffs and collaborator access.
  */
+
+import type {
+  ExportableTrack,
+  PlaylistSortField,
+} from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { normalizeForMatch } from './normalize-for-match';
-import { type ExportableTrack, type PlaylistSortField } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { playlistStats } from './playlist-stats';
 import { sortPlaylistTracks } from './sort-playlist-tracks';
 

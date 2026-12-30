@@ -1,4 +1,3 @@
-import { musicTracks } from './db/schema';
 import { catalogueHitActions } from '@dockflow/client/lib/catalogue-hit-actions';
 import { catalogueProviderStatus } from '@dockflow/client/lib/catalogue-provider-status';
 import { groupDiscography } from '@dockflow/client/lib/group-discography';
@@ -10,6 +9,7 @@ import { wishlistStatus } from '@dockflow/client/lib/wishlist-status';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { musicRemoteFetchJson } from './music-remote-fetch-json';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';

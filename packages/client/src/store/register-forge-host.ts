@@ -1,5 +1,10 @@
 import { Markdown } from '@dockflow/plugin-agent/components/agent/markdown';
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
+import {
+  registerMonacoClipboard,
+  useMonacoOptions,
+  useMonacoTheme,
+} from '@dockflow/plugin-code/functions/monaco';
 import { BrandIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import type {
   ForgeApi,
@@ -12,8 +17,7 @@ import { PanelEmpty } from '@/components/PanelStates';
 import { useSession } from '@/lib/auth-client';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout';
-import { PanelId } from '@/lib/layout/panel-ids';
-import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@dockflow/plugin-code/functions/monaco';
+import type { PanelId } from '@/lib/layout/panel-ids';
 import { type RouterInputs, type RouterOutputs, useTRPC } from '@/lib/trpc';
 import { useAppStore } from './app-store';
 import './register-agent-host';

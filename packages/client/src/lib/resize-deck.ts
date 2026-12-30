@@ -1,5 +1,5 @@
 import type { ResizeMode } from '@dockflow/plugin-slide/functions/slide-design';
-import { type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import type { SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Resize the deck; maximize scales content to fill, fit scales + centres. */
 export function resizeDeck(

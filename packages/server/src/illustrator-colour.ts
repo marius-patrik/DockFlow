@@ -30,7 +30,10 @@ import {
   sortSwatches,
 } from '@dockflow/plugin-vector/functions/illustrator/colour-system';
 import { harmonyColors } from '@dockflow/plugin-vector/functions/illustrator/harmony-colors';
-import { normalizeDocument, type VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import { usedColors } from '@dockflow/plugin-vector/functions/illustrator/used-colors';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

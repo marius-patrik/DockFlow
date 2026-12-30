@@ -1,9 +1,8 @@
 import { eq } from 'drizzle-orm';
-import { LocalBlobStore } from '../blob-store';
+import { blobs } from '../db/blob-schema';
 import { getAuth } from '../get-auth';
 import { isSha256 } from '../is-sha256';
 import { requireDb } from '../require-db';
-import { blobs } from '../db/blob-schema';
 import { resolveBlobStore } from '../s3-blob-store';
 
 /**

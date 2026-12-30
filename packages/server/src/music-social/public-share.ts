@@ -1,7 +1,7 @@
 import { buildShareLink } from '@dockflow/client/lib/build-share-link';
 import type { ShareKind } from '@dockflow/client/lib/music-social';
 import { shareTracks } from './share-tracks';
-import { type ShareRow } from './social-types';
+import type { ShareRow } from './social-types';
 
 export function publicShare(row: ShareRow, ownerName: string) {
   return {

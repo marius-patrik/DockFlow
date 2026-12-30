@@ -1,9 +1,9 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   cornerSeamCatalogue,
   planCornerSeams,
   resolveCornerSeam,
 } from '@dockflow/plugin-cad/functions/corner-seam';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

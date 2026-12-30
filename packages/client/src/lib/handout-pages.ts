@@ -1,5 +1,9 @@
+import type {
+  HandoutCell,
+  HandoutOrder,
+  HandoutPerPage,
+} from '@dockflow/plugin-slide/functions/slide-print';
 import { handoutGrid } from './handout-grid';
-import type { HandoutCell, HandoutOrder, HandoutPerPage } from '@dockflow/plugin-slide/functions/slide-print';
 
 /** Lay slides out on handout pages. Horizontal order fills across each
  * row first; vertical order fills down each column first, as in

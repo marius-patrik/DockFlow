@@ -29,7 +29,6 @@ import { useCallback, useEffect } from 'react';
 import type { PageSearchHighlight } from '@/components/pdf/PdfPage';
 import { toolbarAnimatedIcon } from '@/components/pdf/toolbar-animated-icon';
 import { bytesToBase64 } from '@/lib/bytes-to-base64';
-import { runDocumentCommand } from '@/lib/document';
 import {
   OPEN_PDF_EVENT,
   PDF_HIGHLIGHT_COLORS,

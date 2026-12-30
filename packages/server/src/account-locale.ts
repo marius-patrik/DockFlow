@@ -1,7 +1,6 @@
 import { resolveAccountLocale } from '@dockflow/client/lib/date-time/resolve-account-locale';
 import { resolveTimeZone } from '@dockflow/client/lib/date-time/resolve-time-zone';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { eq } from 'drizzle-orm';
 import { requireDb } from './require-db';
 import { readUserSettingValues } from './settings-rows/read-user-setting-values';
 

@@ -10,7 +10,6 @@
  * Pure rules live in plugins/image/functions/image-colour.ts.
  */
 import { deflateSync, inflateSync } from 'node:zlib';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   AUTHORED_PROFILE_IDS,
   type AuthoredProfileId,
@@ -60,8 +59,6 @@ import {
   extractEmbeddedProfileAsync,
 } from './image-icc';
 import { encodeJxlFromPng } from './image-jxl';
-import sharp from 'sharp';
-import { compositeRaw } from './image-core';
 
 export function colourReport(doc: ImageDocument, policyInput?: ColourPolicy) {
   const space = workingSpace(doc.profile ?? 'srgb');

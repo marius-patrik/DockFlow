@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '@/lib/parse-yaml';
 import { HOSTED_RUNNER, POOL_RUNNER, poolRunner } from '../../scripts/ci-runner-allocator';
-import { countOnlineRunners } from '../../scripts/count-online-runners';
 import {
   NAMED_JOB_SECTIONS,
   sectionsForShard,

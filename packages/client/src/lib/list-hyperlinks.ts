@@ -1,9 +1,9 @@
+import type { ListedHyperlink } from '@dockflow/plugin-sheet/functions/sheet-links';
+import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { formatA1Range } from './format-a1-range';
-import type { ListedHyperlink } from '@dockflow/plugin-sheet/functions/sheet-links';
 import { normalizeTarget } from './sheet-links-normalize-target';
 import { pickSheet } from './sheet-links-pick-sheet';
-import { type SheetWorkbook, type SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Parse `=HYPERLINK("target","friendly")` formula links. */
 function formulaLink(cell: {

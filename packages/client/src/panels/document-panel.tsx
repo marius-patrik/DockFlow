@@ -1,26 +1,24 @@
+import { DocumentEmptyState } from '@dockflow/plugin-document/components/DocumentEmptyState';
+import {
+  DOCUMENT_APP_MODE_KEY,
+  DOCUMENT_PANEL_ID,
+  type DocumentAppMode,
+  type DocumentSource,
+  OPEN_DOCUMENT_EVENT,
+  OPEN_PDF_EVENT,
+  type OpenDocumentDetail,
+  resolveDocumentAppMode,
+  takePendingDocumentSource,
+} from '@dockflow/plugin-document/functions/document';
 import { Code2, FileText } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
-import {
-  DOCUMENT_PANEL_ID,
-  type DocumentSource,
-  OPEN_DOCUMENT_EVENT,
-  OPEN_PDF_EVENT,
-  type OpenDocumentDetail,
-  takePendingDocumentSource,
-} from '@dockflow/plugin-document/functions/document';
-import {
-  DOCUMENT_APP_MODE_KEY,
-  type DocumentAppMode,
-  resolveDocumentAppMode,
-} from '@dockflow/plugin-document/functions/document';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useAppStore } from '@/store/app-store';
-import { DocumentEmptyState } from '@dockflow/plugin-document/components/DocumentEmptyState';
-import { UntitledCodeEditor } from './EditorPanel';
 import { DocumentWorkspace } from './DocumentPanel-document-workspace';
+import { UntitledCodeEditor } from './EditorPanel';
 
 /**
  * Generic Document app (id `document`, legacy aliases `pdf` and the

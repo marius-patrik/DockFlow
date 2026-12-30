@@ -1,4 +1,4 @@
-import type { createAuth } from './auth-create-auth';
+import { count } from 'drizzle-orm';
 import { acceptInviteForNewUser } from './accept-invite-signup';
 import { appleClientSecret } from './auth-apple-client-secret';
 import { getDb } from './db';
@@ -8,7 +8,6 @@ import { decideSignupAllowed } from './decide-signup-allowed';
 import { getPasskeyConfig } from './get-passkey-config';
 import { getServerConfig } from './get-server-config';
 import { peekInviteSignupGrant } from './peek-invite-signup-grant';
-import { count } from 'drizzle-orm';
 
 export const githubConfigured = Boolean(
   process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET,

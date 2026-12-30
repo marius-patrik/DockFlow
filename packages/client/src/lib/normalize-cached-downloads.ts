@@ -1,5 +1,5 @@
-import { isOfflineQuality } from './is-offline-quality';
 import type { CachedDownload } from '@dockflow/plugin-music/functions/music-offline';
+import { isOfflineQuality } from './is-offline-quality';
 
 /** Junk-tolerant parse of the client-cache index (localStorage). */
 export function normalizeCachedDownloads(value: unknown): CachedDownload[] {

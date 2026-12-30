@@ -1,3 +1,4 @@
+import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
@@ -20,7 +21,6 @@ import { useSession } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { resolveLocationSwitcherIconPosition } from '@/lib/location-switcher-icon-position';
-import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { setOmnibarPanelContext } from '@/lib/set-omnibar-panel-context';
 import { setOmnibarWorkspaceContext } from '@/lib/set-omnibar-workspace-context';
 import { useTRPC } from '@/lib/trpc';

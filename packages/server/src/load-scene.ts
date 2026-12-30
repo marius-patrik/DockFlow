@@ -1,6 +1,6 @@
-import { blenderScenes } from './db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
+import { blenderScenes } from './db/schema';
 import { requireDb } from './require-db';
 
 export async function loadScene(userId: string, id: number) {

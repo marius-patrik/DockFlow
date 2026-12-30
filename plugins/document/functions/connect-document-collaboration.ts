@@ -10,6 +10,11 @@
 
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { endpointWsUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import type {
+  CollaborationClientMessage,
+  CollaborationServerMessage,
+} from '../document/collaboration-transport';
+import { endpointCredentials, endpointUrl } from '../remote-servers/active-endpoint';
 import {
   type EditOp,
   enqueueOffline,
@@ -18,11 +23,6 @@ import {
   type PresenceSession,
   type RangeLock,
 } from './collaboration';
-import type {
-  CollaborationClientMessage,
-  CollaborationServerMessage,
-} from '../document/collaboration-transport';
-import { endpointCredentials, endpointUrl } from '../remote-servers/active-endpoint';
 import { collaborationWsUrl } from './collaboration-ws-url';
 
 export interface DocumentCollaborationConnection {

@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { videoBookmarks, videoLibraryItems, videoPlaylists } from './db/schema';
 import { dedupePlaylistRows } from '@dockflow/client/lib/dedupe-playlist-rows';
 import { filterPlaylistRows } from '@dockflow/client/lib/filter-playlist-rows';
 import { matchesSmartRules } from '@dockflow/client/lib/matches-smart-rules';
@@ -20,6 +19,7 @@ import { PLAYLIST_SORT_KEYS, type PlaylistRow } from '@dockflow/client/lib/video
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { videoBookmarks, videoLibraryItems, videoPlaylists } from './db/schema';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 

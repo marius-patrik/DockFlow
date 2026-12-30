@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { bindTextVariables } from '@dockflow/plugin-vector/functions/illustrator/bind-text-variables';
 import { composeParagraph } from '@dockflow/plugin-vector/functions/illustrator/compose-paragraph';
 import { defaultHyphenationOptions } from '@dockflow/plugin-vector/functions/illustrator/default-hyphenation-options';
@@ -27,7 +28,6 @@ import { STYLISTIC_SETS } from '@dockflow/plugin-vector/functions/illustrator/ty
 import { replaceFont } from '@dockflow/plugin-vector/functions/illustrator/type-system-replace-font';
 import { verticalMetrics } from '@dockflow/plugin-vector/functions/illustrator/vertical-metrics';
 import { wrapExclusionSpans } from '@dockflow/plugin-vector/functions/illustrator/wrap-exclusion-spans';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';

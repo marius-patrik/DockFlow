@@ -1,6 +1,10 @@
+import {
+  newSlideId,
+  type SlideDeck,
+  type SlideGuide,
+} from '@dockflow/plugin-slide/functions/slide-model';
 import { normalizeViewSettings } from './normalize-view-settings';
 import { setViewSettings } from './set-view-settings';
-import { newSlideId, type SlideDeck, type SlideGuide } from '@dockflow/plugin-slide/functions/slide-model';
 
 /* ---------------- Guides, grid, snap (§11.3) ---------------- */
 

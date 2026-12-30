@@ -1,14 +1,5 @@
 /** Part 2 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
-import Editor from '@monaco-editor/react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Save, SaveAll } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FilePenLine, FileText, FolderOpen, Redo, Undo } from '@/components/AnimatedIcon';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { PanelLoading, SignInRequired } from '@/components/PanelStates';
-import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -38,6 +29,15 @@ import {
   useMonacoTheme,
 } from '@dockflow/plugin-code/functions/monaco';
 import { registerSnippetCompletions } from '@dockflow/plugin-code/functions/snippets/register-snippet-completions';
+import Editor from '@monaco-editor/react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Save, SaveAll } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FilePenLine, FileText, FolderOpen, Redo, Undo } from '@/components/AnimatedIcon';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { Button } from '@/components/ui/button';
 import {
   Empty,
   EmptyContent,
@@ -46,11 +46,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import { useSession } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { closePanelById, openFileInEditor } from '@/lib/layout';
-import { useTRPC } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
 
 /**
  * Code mode of the unified Document app: an empty untitled buffer,

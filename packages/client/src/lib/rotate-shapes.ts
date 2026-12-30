@@ -1,5 +1,5 @@
 import type { RotateMode } from '@dockflow/plugin-slide/functions/slide-drawing';
-import { type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Rotate 90° L/R or flip the given shapes (exact angle lives on the shape). */
 export function rotateShapes(shapes: SlideShape[], ids: string[], mode: RotateMode): SlideShape[] {

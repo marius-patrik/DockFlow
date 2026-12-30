@@ -1,6 +1,6 @@
 import type { CloneCommands } from '@dockflow/lib/github-code';
-import { originFor } from './github-code-origin-for';
 import { GITHUB_DOTCOM } from '@dockflow/lib/github-enterprise';
+import { originFor } from './github-code-origin-for';
 import { normalizeGithubHostname } from './normalize-github-hostname';
 
 /** Clone URLs/commands for the repo-home Code menu, on the connected host. */

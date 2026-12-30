@@ -1,6 +1,3 @@
-import { parseA1Range } from './parse-a1-range';
-import type { SheetWorkbook } from './sheet-model';
-
 /**
  * Insert > Symbols engine (.agents/requirements/sheet-links-symbols.md):
  * searchable symbol/emoji catalogue grouped by subset, recently used

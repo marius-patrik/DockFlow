@@ -1,5 +1,5 @@
-import { nodes } from './db/schema';
 import { eq, sql } from 'drizzle-orm';
+import { nodes } from './db/schema';
 import type { Db, NodeIdentityInput } from './nodes-writer';
 import { planNodeIdentity } from './plan-node-identity';
 

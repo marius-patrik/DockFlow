@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { setCurrentAccount as setLibCurrentAccount } from '@dockflow/lib/account-epoch';
 import {
   hotExitRestore,
   hotExitStorageKey,
@@ -10,7 +11,6 @@ import {
 import { capScrollbackLines } from '@dockflow/plugin-terminal/functions/cap-scrollback-lines';
 import { parseScrollback } from '@dockflow/plugin-terminal/functions/parse-scrollback';
 import { serializeScrollback } from '@dockflow/plugin-terminal/functions/serialize-scrollback';
-import { setCurrentAccount as setLibCurrentAccount } from '@dockflow/lib/account-epoch';
 import { setCurrentAccount as setClientCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
 
 // Two account-identity copies exist (client + @dockflow/lib); the
@@ -20,6 +20,7 @@ function setCurrentAccount(userId: string | null): void {
   setClientCurrentAccount(userId);
   setLibCurrentAccount(userId);
 }
+
 import { isTrashEntryId } from '../../../packages/server/src/file-trash/is-trash-entry-id';
 import { isTrashExpired } from '../../../packages/server/src/file-trash/is-trash-expired';
 import { moveToTrash } from '../../../packages/server/src/file-trash/move-to-trash';

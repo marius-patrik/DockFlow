@@ -1,5 +1,5 @@
 import type { InspectorFinding } from '@dockflow/plugin-slide/functions/slide-file';
-import { type SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Document Inspector report, PowerPoint categories mapped to the deck model. */
 export function inspectSlideDeck(deck: SlideDeck): InspectorFinding[] {

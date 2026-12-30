@@ -1,6 +1,5 @@
 import { mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { videoBookmarks, videoLibraryItems, videoPlaylists } from './db/schema';
 import { browseLibrary } from '@dockflow/client/lib/browse-library';
 import { describeStream } from '@dockflow/client/lib/describe-stream';
 import { formatBitrate } from '@dockflow/client/lib/format-bitrate';
@@ -23,6 +22,7 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { videoBookmarks, videoLibraryItems, videoPlaylists } from './db/schema';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';

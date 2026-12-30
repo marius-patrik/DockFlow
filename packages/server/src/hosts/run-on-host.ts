@@ -1,5 +1,5 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { type HostCredential } from './credential-session';
+import type { HostCredential } from './credential-session';
 import { materialiseCredential } from './materialise-credential';
 import { sshArgs } from './ssh-args';
 import { sshSpawnEnv } from './ssh-spawn-env';

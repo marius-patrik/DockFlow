@@ -1,7 +1,7 @@
-import { blobs, musicTracks, videoLibraryItems } from './db/schema';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { Db, MediaRegistrationResult } from './blob-register-media';
-import { LocalBlobStore } from './blob-store';
+import type { LocalBlobStore } from './blob-store';
+import { blobs, musicTracks, videoLibraryItems } from './db/schema';
 import { mediaContentType } from './media-content-type';
 
 function isMissingFile(error: unknown): boolean {

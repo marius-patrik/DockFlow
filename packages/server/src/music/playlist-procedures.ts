@@ -1,4 +1,3 @@
-import { musicPlaylistItems, musicPlaylists } from '../db/schema';
 import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
 import {
   SMART_PLAYLIST_TEMPLATES,
@@ -6,12 +5,14 @@ import {
 } from '@dockflow/client/lib/music-smart-playlist';
 import { normalizePlaylistDetails } from '@dockflow/client/lib/normalize-playlist-details';
 import { recordPlaylistChange } from '@dockflow/client/lib/record-playlist-change';
-import { sortPlaylistsForSidebar } from '@dockflow/client/lib/sort-playlists-for-sidebar';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, inArray, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylistItems, musicPlaylists } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { emitMusicAutomationEvent } from '../music-automation';
+import { musicPlaylistsKeysetPage } from '../music-playlists-keyset-page';
+import { planPlaylistMove } from '../playlist-order/plan-playlist-move';
 import { protectedProcedure } from '../procedure';
 import { requireDb } from '../require-db';
 import { enrichedLibraryTracks } from './enriched-library-tracks';
@@ -19,8 +20,6 @@ import { ownedTrackIds } from './owned-track-ids';
 import { resolvedPlaylistTrackIds } from './resolved-playlist-track-ids';
 import { smartRulesInput } from './smart-rules-input';
 import { syncMusicPlaylistItems } from './sync-music-playlist-items';
-import { musicPlaylistsKeysetPage } from '../music-playlists-keyset-page';
-import { planPlaylistMove } from '../playlist-order/plan-playlist-move';
 
 /** Manual + smart playlist procedures. */
 export const musicPlaylistProcedures = {

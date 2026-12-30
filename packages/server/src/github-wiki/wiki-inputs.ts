@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import { isWikiPagePath } from '@dockflow/client/lib/is-wiki-page-path';
+import { z } from 'zod';
 
 export const pagePathInput = z
   .string()

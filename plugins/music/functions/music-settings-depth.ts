@@ -7,9 +7,8 @@
  */
 
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { foldDiacritics } from '@dockflow/lib/fold-diacritics';
 
-function safeParse(raw: string): unknown {
+function _safeParse(raw: string): unknown {
   try {
     return JSON.parse(raw);
   } catch (error) {

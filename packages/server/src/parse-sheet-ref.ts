@@ -1,4 +1,8 @@
-import { columnIndex, columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import {
+  columnIndex,
+  columnLetters,
+  type SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import type { ParsedRef } from './sheet-what-if';
 
 /** Parse `Sheet1!B2`, `'My Sheet'!B2` or bare `B2` (first sheet). */

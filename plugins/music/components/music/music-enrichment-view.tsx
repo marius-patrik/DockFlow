@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import type { FollowedArtist } from '@/lib/music-enrichment';
 import { parseFollowedArtists } from '@/lib/parse-followed-artists';
 import { toggleFollowedArtist } from '@/lib/toggle-followed-artist';
-import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 16: Enrichment view — artist pages (bio/image from

@@ -6,7 +6,6 @@ import { inspectSlideDeck } from '@dockflow/client/lib/inspect-slide-deck';
 import { searchSlideTemplates } from '@dockflow/client/lib/search-slide-templates';
 import { slideDeckInfo } from '@dockflow/client/lib/slide-deck-info';
 import { slideStatistics } from '@dockflow/client/lib/slide-statistics';
-import { sortRecentPresentations } from '@dockflow/client/lib/sort-recent-presentations';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   clipboardPreview,

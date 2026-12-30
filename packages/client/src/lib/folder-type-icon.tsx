@@ -1,10 +1,10 @@
+import { BRAND_ICONS } from '@dockflow/plugin-explorer/components/file-icons';
 import { cn } from 'cn';
 import { Folder, FolderOpen } from 'lucide-react';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import { resolveFolderIconMapping } from '@/lib/icon-pack/resolve-folder-icon-mapping';
 import { useIconTheme } from '@/lib/use-icon-theme';
 import { BrandIcon } from './brand-icon';
-import { BRAND_ICONS } from '@dockflow/plugin-explorer/components/file-icons';
 
 export function FolderTypeIcon({
   name,

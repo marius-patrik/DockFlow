@@ -4,7 +4,7 @@ import { bindingLabel } from '@/lib/binding-label';
 import { openClipboardManager } from '@/lib/clipboard';
 import { formatBinding } from '@/lib/format-binding';
 import type { ToolbarAction } from '@/lib/toolbar';
-import { ClipboardEnablement } from './clipboard-actions';
+import type { ClipboardEnablement } from './clipboard-actions';
 
 /** The clipboard section actions, enablement reflecting the click target. */
 export function buildClipboardActions(

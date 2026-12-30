@@ -1,6 +1,8 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { gitInstanceForRoot } from '../git/git-instance-for-root';
+import { parseGitForEachRef, syncGitRepoMirror } from '../git-repo-mirror';
 import { githubFullNameOf } from '../github-full-name-of';
 import { activeHost } from '../hosts/active-host';
 import { listRemoteRepos } from '../hosts/list-remote-repos';
@@ -8,11 +10,9 @@ import { remoteRepoExists } from '../hosts/remote-repo-exists';
 import { listLocalRepos } from '../list-local-repos';
 import { hostProcedure, protectedProcedure } from '../procedure';
 import { readActiveRepoRecord } from '../read-active-repo-record';
+import { requireDb } from '../require-db';
 import { resolveRepoRoot } from '../resolve-repo-root';
 import { writeActiveRepo } from '../write-active-repo';
-import { parseGitForEachRef, syncGitRepoMirror } from '../git-repo-mirror';
-import { gitInstanceForRoot } from '../git/git-instance-for-root';
-import { requireDb } from '../require-db';
 
 export const selectionProcedures = {
   active: protectedProcedure.query(async ({ ctx }) => {

@@ -3,7 +3,6 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, ne, or } from 'drizzle-orm';
 import { z } from 'zod';
-import type { AccountErasureWorkspace } from './account-erasure';
 import { accountRoleFor } from './account-role-for';
 import { accountsOldestFirst } from './accounts-oldest-first';
 import { adminUsersKeysetPage } from './admin-users-keyset-page';
@@ -19,7 +18,6 @@ import { hasHostAccess } from './has-host-access';
 import { hostAccessChangeAllowed } from './host-access-change-allowed';
 import { listCapabilityGrantsPage } from './host-capability';
 import { enqueueAccountErasure } from './jobs/enqueue-account-erasure';
-import { listCapabilityGrants } from './list-capability-grants';
 import { loadAccountErasureContext } from './load-account-erasure-context';
 import { nodePermissionCache } from './node-permissions';
 import type { AccountTransferPlan } from './ownership-transfer';

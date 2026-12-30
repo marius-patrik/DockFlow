@@ -1,6 +1,5 @@
 /** Part 1 of 2 — split from ../shared.ts; entry re-exports all parts. */
 import path from 'node:path';
-import type { documentStates } from '../../db/document-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '@dockflow/lib/document-types';
 import { BORDER_ART } from '@dockflow/plugin-document/functions/design';
@@ -14,14 +13,19 @@ import { parseStylesXml } from '@dockflow/plugin-document/functions/style-sets/p
 import { resetToStyleSet } from '@dockflow/plugin-document/functions/style-sets/reset-to-style-set';
 import { resolveWithDirect } from '@dockflow/plugin-document/functions/style-sets/resolve-with-direct';
 import { saveAsStyleSet } from '@dockflow/plugin-document/functions/style-sets/save-as-style-set';
-import { type DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
 import { stylesXml } from '@dockflow/plugin-document/functions/style-sets/styles-xml';
 import { visibleStyles } from '@dockflow/plugin-document/functions/style-sets/visible-styles';
 import { withStyleSeparator } from '@dockflow/plugin-document/functions/style-sets/with-style-separator';
-import { DOCUMENT_STYLES, normalizeCustomStyles, styleCatalogue } from '@dockflow/plugin-document/functions/styles';
+import {
+  DOCUMENT_STYLES,
+  normalizeCustomStyles,
+  styleCatalogue,
+} from '@dockflow/plugin-document/functions/styles';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonValueInput } from '../../bounded-json';
+import type { documentStates } from '../../db/document-schema';
 import { readValidatedPayload } from '../../db/read-validated-payload';
 import { DocumentToolError } from '../../document-tools';
 import { extractPdfText } from '../../extract-pdf-text';

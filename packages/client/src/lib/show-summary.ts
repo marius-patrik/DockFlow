@@ -1,6 +1,6 @@
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { normalizeShowSettings } from './normalize-show-settings';
 import { showSequence } from './show-sequence';
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function showSummary(deck: SlideDeck): string {
   const s = normalizeShowSettings(deck.showSettings);

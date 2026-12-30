@@ -5,7 +5,6 @@ import type { PdfSidebarTab } from '@/components/pdf/PdfSidebar';
 import { wrappedAnimatedIcon } from '@/components/pdf/wrapped-animated-icon';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
 import { base64ToBytes } from '@/lib/base64-to-bytes';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
@@ -21,10 +20,8 @@ import { pdfSourceTitle } from '@/lib/pdf-source-title';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { saveAnnotationMirror } from '@/lib/save-annotation-mirror';
 import { searchPdf } from '@/lib/search-pdf';
-import { type AppClient, useTRPCClient } from '@/lib/trpc';
 import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
 import { useSetting } from '@/lib/use-setting';
-import { useAppStore } from '@/store/app-store';
 import { clampScale } from './clamp-scale';
 
 export type ZoomMode = 'fit-width' | 'fit-page' | 'custom';

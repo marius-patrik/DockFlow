@@ -1,10 +1,13 @@
-import { COPILOT_REVIEWER_LOGIN, REVIEW_COMMENT_REACTIONS } from '@dockflow/plugin-forge/functions/github-review-threads';
+import { applySuggestionToContent } from '@dockflow/client/lib/apply-suggestion-to-content';
+import { parseSuggestion } from '@dockflow/client/lib/parse-suggestion';
+import {
+  COPILOT_REVIEWER_LOGIN,
+  REVIEW_COMMENT_REACTIONS,
+} from '@dockflow/plugin-forge/functions/github-review-threads';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
-import { applySuggestionToContent } from '@dockflow/client/lib/apply-suggestion-to-content';
-import { parseSuggestion } from '@dockflow/client/lib/parse-suggestion';
 
 /**
  * PR review-thread depth (Repository slice 43): thread resolution

@@ -1,6 +1,6 @@
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
 import { foldLibraryText } from './fold-library-text';
 import type { BrowsingTrack, ComposerPage } from './music-browsing-depth';
-import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
 import { sortLibraryTracks } from './sort-library-tracks';
 
 export function composerPage(tracks: BrowsingTrack[], composer: string): ComposerPage | null {

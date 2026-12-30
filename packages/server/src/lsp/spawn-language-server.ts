@@ -1,8 +1,8 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
+import { shellQuote } from '../hosts/shell-quote';
 import { sshArgs } from '../hosts/ssh-args';
 import { sshSpawnEnv } from '../hosts/ssh-spawn-env';
 import { buildTerminalEnv } from '../terminal-env';
-import { shellQuote } from '../hosts/shell-quote';
 
 /**
  * Language-server process spawn (.agents/plans/lsp.md slice 4): local

@@ -14,7 +14,7 @@ import {
 } from '@dockflow/lib/plugin';
 import type { PluginCatalogEntry } from './plugin-availability';
 import { pluginFolderFingerprint } from './plugin-folder-fingerprint';
-import { type PluginLoader, type PluginLoaderOptions } from './plugin-loader';
+import type { PluginLoader, PluginLoaderOptions } from './plugin-loader';
 import { scanPluginFolders } from './plugin-scan';
 import { snapshotPluginFolder } from './plugin-snapshot';
 import { generatedServerPlugins } from './plugins.generated.server';

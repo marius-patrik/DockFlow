@@ -6,6 +6,8 @@ import { archiveSafety } from '@dockflow/plugin-music/functions/music-acquisitio
 import { TRPCError } from '@trpc/server';
 import { and, eq, like } from 'drizzle-orm';
 import { classifyAcquisitionInput } from '../classify-acquisition-input';
+import { musicTracks } from '../db/schema';
+import { musicAcquisitions } from '../db/tables/music-acquisitions';
 import { fetchUpstream } from '../fetch-upstream';
 import { requireDb } from '../require-db';
 import { aria2Path } from './aria2-path';
@@ -14,8 +16,6 @@ import { importAudioFile } from './import-audio-file';
 import { MAX_AUDIO_BYTES, STAGING_DIR } from './music-store-constants';
 import { runCommand } from './run-command';
 import { ytDlpPath } from './yt-dlp-path';
-import { musicTracks } from '../db/schema';
-import { musicAcquisitions } from '../db/tables/music-acquisitions';
 
 export async function acquire(
   userId: string,

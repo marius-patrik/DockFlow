@@ -1,6 +1,6 @@
-import { docSnapshots } from './db/doc-log-schema';
 import { eq, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
+import { docSnapshots } from './db/doc-log-schema';
 import { latestDocSnapshot } from './doc-snapshot-latest-doc-snapshot';
 import { tailStats } from './doc-snapshot-tail-stats';
 

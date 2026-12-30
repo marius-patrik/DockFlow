@@ -1,5 +1,5 @@
-import { getDb } from './db';
 import { TRPCError } from '@trpc/server';
+import { getDb } from './db';
 
 export function requireDb() {
   const db = getDb();

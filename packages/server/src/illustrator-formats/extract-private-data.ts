@@ -1,5 +1,8 @@
-import { normalizeDocument, type VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import { decodePDFRawStream, type PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 
 /** Extract the Dockflow private editing document from an .ai/PDF, if any. */

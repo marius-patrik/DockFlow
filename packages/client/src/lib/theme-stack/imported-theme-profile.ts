@@ -1,5 +1,5 @@
 import type { ImportedTheme } from '@/lib/theme-import/imported-theme';
-import { type ProfileFolder } from './part-01';
+import type { ProfileFolder } from './part-01';
 
 /** Wrap a normalised foreign theme into a colour-only profile. */
 export function importedThemeProfile(theme: ImportedTheme): ProfileFolder {

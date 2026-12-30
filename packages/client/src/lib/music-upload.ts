@@ -168,7 +168,11 @@ export interface UploadTransition {
   refusal: string | null;
 }
 
-export const TERMINAL: ReadonlySet<UploadSessionState> = new Set(['cancelled', 'complete', 'failed']);
+export const TERMINAL: ReadonlySet<UploadSessionState> = new Set([
+  'cancelled',
+  'complete',
+  'failed',
+]);
 
 /**
  * One session step. Inputs are never mutated; invalid transitions

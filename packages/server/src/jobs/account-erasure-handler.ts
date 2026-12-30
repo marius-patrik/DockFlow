@@ -1,14 +1,14 @@
 import { rm } from 'node:fs/promises';
-import { type AccountErasureTransfer } from '../account-erasure';
+import type { AccountErasureTransfer } from '../account-erasure';
+import { eraseAccountData } from '../erase-account-data';
 import { loadAccountErasureContext } from '../load-account-erasure-context';
 import { nodePermissionCache } from '../node-permissions';
-import { setRlsUserId } from '../workspace-rls';
-import { jobPayloadString } from './job-payload';
-import { type ClaimedJob, JOB_KINDS, type JobHandler } from './job-types';
-import { eraseAccountData } from '../erase-account-data';
 import { planAccountErasure } from '../plan-account-erasure';
 import { userWorkspaceRoot } from '../user-workspace-root';
+import { setRlsUserId } from '../workspace-rls';
 import { writeAuditAndOutbox } from '../write-audit-and-outbox';
+import { jobPayloadString } from './job-payload';
+import { type ClaimedJob, JOB_KINDS, type JobHandler } from './job-types';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

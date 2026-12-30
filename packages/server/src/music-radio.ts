@@ -1,4 +1,3 @@
-import { musicHistory, musicStations } from './db/schema';
 import { dedupeRadioStations } from '@dockflow/client/lib/dedupe-radio-stations';
 import { isHlsStream } from '@dockflow/client/lib/is-hls-stream';
 import { isPlaylistUrl } from '@dockflow/client/lib/is-playlist-url';
@@ -13,7 +12,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { assertUpstreamUrlAllowed } from './assert-upstream-url-allowed';
+import { musicHistory, musicStations } from './db/schema';
 import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
 import { getAuth } from './get-auth';
 import { protectedProcedure } from './procedure';

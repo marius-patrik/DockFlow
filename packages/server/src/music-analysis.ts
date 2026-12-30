@@ -1,4 +1,3 @@
-import { musicTracks } from './db/schema';
 import { analyzePcm } from '@dockflow/client/lib/analyze-pcm';
 import type { LoudnessResult, TrackAnalysis } from '@dockflow/client/lib/music-analysis';
 import { parseLoudnormJson } from '@dockflow/client/lib/parse-loudnorm-json';
@@ -6,6 +5,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 

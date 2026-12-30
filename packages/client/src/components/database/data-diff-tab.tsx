@@ -1,3 +1,4 @@
+import { diffRows, type RowsDiff } from '@dockflow/lib/panel-ux/diff-rows';
 import type { Row, SavedConnection } from '@dockflow/plugin-database/functions/database-types';
 import { formatValue } from '@dockflow/plugin-database/functions/format-value';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,7 +15,6 @@ import {
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { useTRPC } from '@/lib/trpc';
-import { type RowsDiff, diffRows } from '@dockflow/lib/panel-ux/diff-rows';
 
 const DIFF_ROW_CAP = 5000;
 const DIFF_RENDER_CAP = 100;

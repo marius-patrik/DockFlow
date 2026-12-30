@@ -46,7 +46,7 @@ import {
 } from '@/lib/clipboard';
 import { contextGroupLabel } from '@/lib/context-group-label';
 import { contextGroupOrder } from '@/lib/context-group-order';
-import { ContextTarget, MenuContext } from '@/lib/context-target';
+import type { ContextTarget, MenuContext } from '@/lib/context-target';
 import { customizeContextActions } from '@/lib/customize-context-actions';
 import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
 import { getToolbarContributions } from '@/lib/get-toolbar-contributions';
@@ -59,7 +59,7 @@ import { resolveContextActions } from '@/lib/resolve-context-actions';
 import { resolveContextMenuSections } from '@/lib/resolve-context-menu-sections';
 import { resolveContextTarget } from '@/lib/resolve-context-target';
 import { sendTargetToComposer } from '@/lib/send-target-to-composer';
-import { ToolbarAction } from '@/lib/toolbar';
+import type { ToolbarAction } from '@/lib/toolbar';
 import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
 import { useSetting } from '@/lib/use-setting';

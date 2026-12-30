@@ -23,14 +23,14 @@ import { parseRecoveryTarget } from './parse-recovery-target';
 import { BackupError } from './pitr-core';
 import { planPitrRestore } from './plan-pitr-restore';
 import { readPitrPrunePlan } from './read-pitr-prune-plan';
-import { renderPitrServerSettings } from './render-pitr-server-settings';
-import { resolvePitrConfig } from './resolve-pitr-config';
 import {
   evaluateDrillStatus,
   readDrillStatus,
   renderRecoveryPromise,
   resolveRecoveryPolicy,
 } from './recovery-core';
+import { renderPitrServerSettings } from './render-pitr-server-settings';
+import { resolvePitrConfig } from './resolve-pitr-config';
 
 function flag(args: string[], name: string): string | undefined {
   const index = args.indexOf(name);

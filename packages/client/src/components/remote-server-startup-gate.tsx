@@ -1,3 +1,7 @@
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
+import { STARTUP_DISMISSED_KEY } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
+import { restorePersistedRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/restore-persisted-remote-server';
+import { shouldAutoOpenServerPicker } from '@dockflow/plugin-remote/functions/remote-servers/should-auto-open-server-picker';
 import { Server } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,10 +18,6 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
-import { restorePersistedRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/restore-persisted-remote-server';
-import { shouldAutoOpenServerPicker } from '@dockflow/plugin-remote/functions/remote-servers/should-auto-open-server-picker';
-import { STARTUP_DISMISSED_KEY } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
 import { ManageRemoteServers } from './RemoteServerSwitcher-manage-remote-servers';
 import { useChooseRemoteServer } from './RemoteServerSwitcher-use-choose-remote-server';
 import { useRemoteServerRegistry } from './RemoteServerSwitcher-use-remote-server-registry';

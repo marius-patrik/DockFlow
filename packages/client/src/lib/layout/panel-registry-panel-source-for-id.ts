@@ -1,6 +1,6 @@
+import { TERMINAL_SESSION_PREFIX } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
 import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 import type { PanelId } from '@/lib/layout/panel-ids';
-import { TERMINAL_SESSION_PREFIX } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
 import {
   BROWSER_PAGE_PREFIX,
   DYNAMIC_PANEL_SOURCES,

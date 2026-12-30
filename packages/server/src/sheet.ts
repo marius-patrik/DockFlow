@@ -1,6 +1,5 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { sheetWorkbooks } from './db/schema';
 import { advancedFilter } from '@dockflow/client/lib/advanced-filter';
 import { applyFilter } from '@dockflow/client/lib/apply-filter';
 import { autoSum } from '@dockflow/client/lib/auto-sum';
@@ -21,6 +20,10 @@ import { replaceInWorkbook } from '@dockflow/client/lib/replace-in-workbook';
 import { resolveGoTo } from '@dockflow/client/lib/resolve-go-to';
 import { seriesFill } from '@dockflow/client/lib/series-fill';
 import { setAutoFilter } from '@dockflow/client/lib/set-auto-filter';
+import { sortRange } from '@dockflow/client/lib/sort-range';
+import { textToColumns } from '@dockflow/client/lib/text-to-columns';
+import { validateCustomProperties } from '@dockflow/client/lib/validate-custom-properties';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   SHEET_FUNCTION_CATEGORIES,
   searchSheetFunctions,
@@ -30,10 +33,6 @@ import {
   sheetCellSchema,
   sheetWorkbookSchema,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { sortRange } from '@dockflow/client/lib/sort-range';
-import { textToColumns } from '@dockflow/client/lib/text-to-columns';
-import { validateCustomProperties } from '@dockflow/client/lib/validate-custom-properties';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -43,11 +42,16 @@ import type { AuditOutboxTx } from './audit-outbox';
 import { creatorKeysetPage } from './creator-keyset-page';
 import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
 import { creatorListWhere } from './creator-list-where';
+import { sheetWorkbooks } from './db/schema';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { decodeCreatorCursor } from './decode-creator-cursor';
 import { delimitedToWorkbook } from './delimited-to-workbook';
 import { evaluateConditionalFormats } from './evaluate-conditional-formats';
 import { evaluateDataValidations } from './evaluate-data-validations';
+import { type SheetWorkbookLike, syncSheetSubtype } from './node-subtypes';
+import { ensurePersonalWorkspaceId } from './personal-workspace';
 import { hostProcedure, protectedProcedure, t } from './procedure';
+import { replaceSearchChunks } from './replace-search-chunks';
 import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
 import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
@@ -73,13 +77,8 @@ import { sheetWhatIfProcedures } from './sheet-what-if-procedures';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { syncNodeIdentity } from './sync-node-identity';
 import { trashNodeIdentity } from './trash-node-identity';
-import { trashedNodeSourceIds } from './trashed-node-source-ids';
 import { workbookFromTemplate } from './workbook-from-template';
 import { workbookToDelimited } from './workbook-to-delimited';
-import { decodeCreatorCursor } from './decode-creator-cursor';
-import { type SheetWorkbookLike, syncSheetSubtype } from './node-subtypes';
-import { ensurePersonalWorkspaceId } from './personal-workspace';
-import { replaceSearchChunks } from './replace-search-chunks';
 
 const nameInput = z.string().trim().min(1).max(300);
 

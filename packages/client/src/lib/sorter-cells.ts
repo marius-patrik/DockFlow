@@ -1,5 +1,5 @@
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { type SorterCell } from '@dockflow/plugin-slide/functions/slide-view';
+import type { SorterCell } from '@dockflow/plugin-slide/functions/slide-view';
 
 export function sorterCells(deck: SlideDeck): SorterCell[] {
   return deck.slides.map((slide, slideIndex) => ({

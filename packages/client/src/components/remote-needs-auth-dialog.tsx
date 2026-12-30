@@ -1,3 +1,10 @@
+import { REGISTRY_CHANGED_EVENT } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
+import { disconnectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/disconnect-remote-server';
+import { loadRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/load-remote-server-registry';
+import { recheckRemoteSession } from '@dockflow/plugin-remote/functions/remote-servers/recheck-remote-session';
+import { saveRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/save-remote-server-registry';
+import { selectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/select-remote-server';
+import { useRemoteSessionState } from '@dockflow/plugin-remote/functions/remote-servers/use-remote-session-state';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -10,14 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/toast';
-import { disconnectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/disconnect-remote-server';
-import { loadRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/load-remote-server-registry';
-import { recheckRemoteSession } from '@dockflow/plugin-remote/functions/remote-servers/recheck-remote-session';
-import { saveRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/save-remote-server-registry';
-import { selectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/select-remote-server';
-import { useRemoteSessionState } from '@dockflow/plugin-remote/functions/remote-servers/use-remote-session-state';
 import { useAppStore } from '@/store/app-store';
-import { REGISTRY_CHANGED_EVENT } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
 
 /**
  * Needs-auth dialog: the switch succeeded (tunnel/endpoint moved,

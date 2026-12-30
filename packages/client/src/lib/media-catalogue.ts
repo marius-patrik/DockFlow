@@ -1,4 +1,8 @@
-import { AUDIO_FORMATS, STOCK_VIDEO_CATEGORIES, VIDEO_FORMATS } from '@dockflow/plugin-slide/functions/slide-media';
+import {
+  AUDIO_FORMATS,
+  STOCK_VIDEO_CATEGORIES,
+  VIDEO_FORMATS,
+} from '@dockflow/plugin-slide/functions/slide-media';
 
 export function mediaCatalogue() {
   return {

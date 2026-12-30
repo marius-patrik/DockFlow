@@ -1,5 +1,5 @@
-import { normalizeTransition } from './normalize-transition';
 import type { SlideDeck, SlideTransition } from '@dockflow/plugin-slide/functions/slide-model';
+import { normalizeTransition } from './normalize-transition';
 import { clampIndex } from './slide-transitions';
 
 export function applyTransition(

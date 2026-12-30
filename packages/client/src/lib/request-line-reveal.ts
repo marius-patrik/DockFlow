@@ -1,4 +1,8 @@
-import { pendingRevealHolder, REVEAL_LINE_EVENT, type RevealLineRequest } from '@dockflow/plugin-code/functions/outline';
+import {
+  pendingRevealHolder,
+  REVEAL_LINE_EVENT,
+  type RevealLineRequest,
+} from '@dockflow/plugin-code/functions/outline';
 
 export function requestLineReveal(
   path: string,

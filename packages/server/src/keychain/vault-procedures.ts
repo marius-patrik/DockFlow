@@ -1,13 +1,13 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { keychainVaults } from '../db/keychain-schema';
 import { protectedProcedure, t } from '../procedure';
 import { requireDb } from '../require-db';
 import { findOwnVault } from './find-own-vault';
 import { base64Input, idInput, kdfParamsInput } from './keychain-inputs';
 import { requireOwnVault } from './require-own-vault';
 import { vaultToClient } from './vault-to-client';
-import { keychainVaults } from '../db/keychain-schema';
 
 export const vaultProcedures = t.router({
   /** The caller's vault envelope, or null when none exists yet. */

@@ -7,7 +7,10 @@ import { createFromSpec } from '@dockflow/plugin-vector/functions/illustrator/cr
 import { documentFonts } from '@dockflow/plugin-vector/functions/illustrator/document-fonts';
 import { documentSetup } from '@dockflow/plugin-vector/functions/illustrator/document-setup';
 import { instantiateTemplate } from '@dockflow/plugin-vector/functions/illustrator/instantiate-template';
-import { INTENT_PRESETS, SAVE_FORMATS } from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
+import {
+  INTENT_PRESETS,
+  SAVE_FORMATS,
+} from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
 import { replaceFont } from '@dockflow/plugin-vector/functions/illustrator/lifecycle-replace-font';
 import { makeUserTemplate } from '@dockflow/plugin-vector/functions/illustrator/make-user-template';
 import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';

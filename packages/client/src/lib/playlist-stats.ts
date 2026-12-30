@@ -1,4 +1,7 @@
-import { type ExportableTrack, LOSSLESS_FORMATS } from '@dockflow/plugin-music/functions/music-playlist-tools';
+import {
+  type ExportableTrack,
+  LOSSLESS_FORMATS,
+} from '@dockflow/plugin-music/functions/music-playlist-tools';
 
 export function playlistStats(tracks: ExportableTrack[]): {
   count: number;

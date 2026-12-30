@@ -23,7 +23,6 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { episodeResumeSec } from '@/lib/episode-resume-sec';
 import { parseAccessibilityPrefs } from '@/lib/parse-accessibility-prefs';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { MusicPodcastDepthSection } from './music-podcast-depth-view';
 

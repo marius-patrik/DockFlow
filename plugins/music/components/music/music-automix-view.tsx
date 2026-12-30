@@ -8,7 +8,6 @@ import { Play, Save, Shuffle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EnergyArc } from '@/lib/music-automix';
-import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 12: automix view — generates a harmonic DJ set from the

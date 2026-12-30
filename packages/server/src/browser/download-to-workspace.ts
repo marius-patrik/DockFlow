@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
+import { browserDownloads } from '../db/browser-schema';
 import { requireDb } from '../require-db';
 import { BROWSER_DOWNLOADS_DIR } from './downloads-dir';
 import { filenameFromUrl } from './filename-from-url';
@@ -8,7 +9,6 @@ import { safeDownloadFilename } from './safe-download-filename';
 import { uniqueDownloadPath } from './unique-download-path';
 import { upstreamFetch } from './upstream-fetch';
 import { WORKSPACE_ROOT } from './workspace-root';
-import { browserDownloads } from '../db/browser-schema';
 
 const MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024;
 

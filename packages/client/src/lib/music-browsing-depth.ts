@@ -5,14 +5,15 @@
  * density — pure functions over library tracks, shared by panel,
  * server procedures and tests.
  */
+
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
+import { splitArtists } from '@dockflow/plugin-music/functions/music-metadata-depth/split-artists';
 import {
   foldLibraryText,
   groupAlbums,
   type LibraryTrackLike,
   sortLibraryTracks,
 } from './music-library';
-import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
-import { splitArtists } from '@dockflow/plugin-music/functions/music-metadata-depth/split-artists';
 
 export interface BrowsingTrack extends LibraryTrackLike {
   playCount?: number;
@@ -22,7 +23,17 @@ export interface BrowsingTrack extends LibraryTrackLike {
   bitrateKbps?: number | null;
 }
 
-export const LOSSLESS_FORMATS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'dsf', 'dff', 'wv', 'tta']);
+export const LOSSLESS_FORMATS = new Set([
+  'flac',
+  'alac',
+  'wav',
+  'aiff',
+  'ape',
+  'dsf',
+  'dff',
+  'wv',
+  'tta',
+]);
 export function isLosslessTrack(track: BrowsingTrack): boolean {
   return LOSSLESS_FORMATS.has((track.format ?? '').toLowerCase().replace(/^\./, ''));
 }

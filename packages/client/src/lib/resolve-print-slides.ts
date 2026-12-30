@@ -1,5 +1,8 @@
+import type {
+  ParsedSlideRange,
+  PrintRangeSpec,
+} from '@dockflow/plugin-slide/functions/slide-print';
 import { parseSlideRange } from './parse-slide-range';
-import type { ParsedSlideRange, PrintRangeSpec } from '@dockflow/plugin-slide/functions/slide-print';
 
 /** Resolve a print-range spec to the concrete 1-based slide list.
  * Hidden slides are excluded unless `includeHidden` is set, matching

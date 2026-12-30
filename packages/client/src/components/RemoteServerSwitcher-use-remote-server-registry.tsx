@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { loadRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/load-remote-server-registry';
 import type { RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
-import { saveRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/save-remote-server-registry';
 import { REGISTRY_CHANGED_EVENT } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
+import { loadRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/load-remote-server-registry';
+import { saveRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/save-remote-server-registry';
+import { useCallback, useEffect, useState } from 'react';
 
 export function useRemoteServerRegistry() {
   const [registry, setRegistry] = useState<RemoteServerRegistry>(() => loadRemoteServerRegistry());

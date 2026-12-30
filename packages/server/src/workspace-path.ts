@@ -25,7 +25,7 @@ export function isInternalWorkspacePath(
 }
 
 export const rootRealPaths = new Map<string, Promise<string>>();
-function getRootRealPath(root: string = WORKSPACE_ROOT): Promise<string> {
+function _getRootRealPath(root: string = WORKSPACE_ROOT): Promise<string> {
   let cached = rootRealPaths.get(root);
   if (!cached) {
     cached = realpath(root).catch(() => root);

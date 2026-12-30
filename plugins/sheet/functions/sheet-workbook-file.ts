@@ -1,6 +1,3 @@
-import type { SheetCustomProperty, SheetWorkbook } from './sheet-model';
-import { columnLetters } from './sheet-model';
-
 /**
  * Workbook file checks (.agents/requirements/sheet-workbook-file.md): Inspect
  * Document, Check Accessibility, Check Compatibility, personal-info

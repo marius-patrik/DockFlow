@@ -1,3 +1,4 @@
+import { formatCount } from '@dockflow/lib/number-format/format-count';
 import type {
   ConfirmState,
   Engine,
@@ -59,7 +60,6 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { useTRPC } from '@/lib/trpc';
 import { useContextActions } from '@/lib/use-context-actions';

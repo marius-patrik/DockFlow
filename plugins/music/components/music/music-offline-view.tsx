@@ -18,7 +18,6 @@ import {
 } from '@/lib/music-offline';
 import { resolveMusicSettings } from '@/lib/music-settings';
 import { getSettingsValues } from '@/lib/settings';
-import { useTRPC } from '@/lib/trpc';
 import {
   clearOfflineCache,
   downloadToOfflineCache,

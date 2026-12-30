@@ -1,7 +1,7 @@
+import type { BlenderMesh } from '@dockflow/client/lib/blender/scene-types';
 import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-statistics';
 import { multiresStatistics } from '@dockflow/plugin-3d/functions/multires-statistics';
 import { paintStatistics } from '@dockflow/plugin-3d/functions/paint';
-import type { BlenderMesh } from '@dockflow/client/lib/blender/scene-types';
 import { sculptStatistics } from '@dockflow/plugin-3d/functions/sculpt';
 import { uvStatistics } from '@dockflow/plugin-3d/functions/uv-unwrap';
 import { TRPCError } from '@trpc/server';

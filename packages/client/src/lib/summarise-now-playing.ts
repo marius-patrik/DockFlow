@@ -1,4 +1,7 @@
-import type { NowPlayingDeviceLike, NowPlayingQueueLike } from '@dockflow/plugin-music/functions/music-automation';
+import type {
+  NowPlayingDeviceLike,
+  NowPlayingQueueLike,
+} from '@dockflow/plugin-music/functions/music-automation';
 
 /** One now-playing summary from the persisted queue + device states. */
 export function summariseNowPlaying(

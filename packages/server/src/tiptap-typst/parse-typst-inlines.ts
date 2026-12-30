@@ -1,13 +1,13 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { TiptapNode } from '@dockflow/lib/document-types';
-import { normalizeStyleId } from '@dockflow/plugin-document/functions/styles';
-import { normalizeEquation } from '@dockflow/plugin-document/functions/symbols';
-import { textNode } from './text-node';
-import { unescapeTypst } from './unescape-typst';
-import { getActiveCatalogue } from './get-active-catalogue';
 import { characterFormatFromOpenTypeFeatures } from '@dockflow/plugin-document/functions/character-format-from-open-type-features';
 import { parseContentControlTypstMarker } from '@dockflow/plugin-document/functions/parse-content-control-typst-marker';
+import { normalizeStyleId } from '@dockflow/plugin-document/functions/styles';
+import { normalizeEquation } from '@dockflow/plugin-document/functions/symbols';
 import { underlineStyleFromTypstDash } from '@dockflow/plugin-document/functions/underline-style-from-typst-dash';
+import { getActiveCatalogue } from './get-active-catalogue';
+import { textNode } from './text-node';
+import { unescapeTypst } from './unescape-typst';
 
 /** Parse inline Typst markup into text nodes with marks. */
 export function parseTypstInlines(input: string): TiptapNode[] {

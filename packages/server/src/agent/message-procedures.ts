@@ -2,6 +2,8 @@ import { isUuidv7 } from '@dockflow/client/lib/is-uuidv7';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 import { z } from 'zod';
+import { advanceParticipantReadCursor } from '../conversation-participants';
+import { agentMessages } from '../db/schema';
 import { protectedProcedure, t } from '../procedure';
 import { requireDb } from '../require-db';
 import { partsInput, roleInput } from './agent-inputs';
@@ -12,8 +14,6 @@ import { ensureAgentSeq } from './ensure-agent-seq';
 import { hasLegacySeq } from './has-legacy-seq';
 import { ownedConversation } from './owned-conversation';
 import { touchConversation } from './touch-conversation';
-import { advanceParticipantReadCursor } from '../conversation-participants';
-import { agentMessages } from '../db/schema';
 
 const pageInput = z.object({
   conversationId: z.number().int(),

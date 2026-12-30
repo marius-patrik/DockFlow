@@ -4,7 +4,7 @@ import { clamp, clamp255, decodeLayer, encodePng, finishPipeline, luma, s100 } f
 import { hdrAcrSettings } from './hdr-acr-settings';
 import { hdrAlignShift } from './hdr-align-shift';
 import { hdrDeghostMask } from './hdr-deghost-mask';
-import { type HdrOptions } from './hdr-options';
+import type { HdrOptions } from './hdr-options';
 import { hdrSampleFrame } from './hdr-sample-frame';
 import { applyHdrToningCurve } from './hdr-toning-curve';
 

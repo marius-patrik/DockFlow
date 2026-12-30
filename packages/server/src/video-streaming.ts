@@ -20,16 +20,15 @@ import { refreshMatch } from '@dockflow/client/lib/refresh-match';
 import { selectQualityVariant } from '@dockflow/client/lib/select-quality-variant';
 import { timestampRecoveryArgs } from '@dockflow/client/lib/timestamp-recovery-args';
 import { DEFAULT_CACHE, DEFAULT_RECONNECT } from '@dockflow/client/lib/video-streaming';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { assertStreamUrlAllowed } from './assert-stream-url-allowed';
 import { fetchGuardedText } from './fetch-guarded-text';
+import { fetchUpstream } from './fetch-upstream';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { resolveTool } from './resolve-tool';
 import { resolveWorkspacePath } from './resolve-workspace-path';
 import { sanitizeHeaders } from './sanitize-headers';
-import { fetchUpstream } from './fetch-upstream';
 
 /**
  * Video slice 15 (parity §15 remainder + §16): manual quality

@@ -1,7 +1,7 @@
 import { layoutDocumentFromProfileLayer } from './layout-document-from-profile-layer';
 import { patchLayoutDocument } from './patch-layout-document';
 import type { ProfileLayoutLayer } from './profile-layout-layer';
-import { type LayoutDocument } from './types';
+import type { LayoutDocument } from './types';
 
 /**
  * Stack profile layout layers parent-first (PLAN 27, the `extends`

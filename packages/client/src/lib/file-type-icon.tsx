@@ -1,3 +1,9 @@
+import {
+  BRAND_ICONS,
+  imageExtensions,
+  type SetiIcon,
+  textExtensions,
+} from '@dockflow/plugin-explorer/components/file-icons';
 import { cn } from 'cn';
 import { File, FileCode2, FileImage, FileJson2, FileText } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -10,7 +16,6 @@ import { sanitizeSvg } from '@/lib/icon-theme';
 import { monacoLanguageForPath } from '@/lib/monaco-language-for-path';
 import { useIconTheme } from '@/lib/use-icon-theme';
 import { BrandIcon } from './brand-icon';
-import { BRAND_ICONS, imageExtensions, type SetiIcon, textExtensions } from '@dockflow/plugin-explorer/components/file-icons';
 import { simpleIconForFile } from './simple-icon-for-file';
 
 let setiModule: Promise<typeof import('seti-icons')> | undefined;

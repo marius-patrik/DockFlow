@@ -1,3 +1,9 @@
+import { classifyWikiPage } from '@dockflow/client/lib/classify-wiki-page';
+import { githubWikiCloneUrl } from '@dockflow/client/lib/github-wiki-clone-url';
+import { listWikiPages } from '@dockflow/client/lib/list-wiki-pages';
+import { parseWikiHistory } from '@dockflow/client/lib/parse-wiki-history';
+import { searchWikiPages } from '@dockflow/client/lib/search-wiki-pages';
+import { wikiTitleFromPath } from '@dockflow/client/lib/wiki-title-from-path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
@@ -10,12 +16,6 @@ import { wikiContext } from './wiki-context';
 import { pagePathInput } from './wiki-inputs';
 import { wikiPagePaths } from './wiki-page-paths';
 import { withWikiLock } from './with-wiki-lock';
-import { classifyWikiPage } from '@dockflow/client/lib/classify-wiki-page';
-import { githubWikiCloneUrl } from '@dockflow/client/lib/github-wiki-clone-url';
-import { listWikiPages } from '@dockflow/client/lib/list-wiki-pages';
-import { parseWikiHistory } from '@dockflow/client/lib/parse-wiki-history';
-import { searchWikiPages } from '@dockflow/client/lib/search-wiki-pages';
-import { wikiTitleFromPath } from '@dockflow/client/lib/wiki-title-from-path';
 
 export const wikiReadProcedures = {
   /** Wiki state + page list + sidebar/footer/header contents. */

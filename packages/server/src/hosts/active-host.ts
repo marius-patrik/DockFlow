@@ -1,7 +1,7 @@
-import { getDb } from '../db';
-import { sshHosts, userActiveHost } from '../db/schema';
 import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
 import { eq } from 'drizzle-orm';
+import { getDb } from '../db';
+import { sshHosts, userActiveHost } from '../db/schema';
 import { hostInfo } from './host-info';
 
 /** The user's selected host; Local when unset, deleted, or no DB. */

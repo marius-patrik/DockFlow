@@ -1,4 +1,3 @@
-import { musicHistory, musicPlaylists, musicTracks } from './db/schema';
 import { artistTopTracks } from '@dockflow/client/lib/artist-top-tracks';
 import { audioFeatureNeighbours } from '@dockflow/client/lib/audio-feature-neighbours';
 import { buildHomeSections } from '@dockflow/client/lib/build-home-sections';
@@ -12,6 +11,7 @@ import { searchMusicLibrary } from '@dockflow/client/lib/search-music-library';
 import { similarArtists } from '@dockflow/client/lib/similar-artists';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicPlaylists, musicTracks } from './db/schema';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 

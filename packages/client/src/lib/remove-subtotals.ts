@@ -1,6 +1,6 @@
+import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { deleteRows } from './delete-rows';
 import { outlineInfo } from './outline-info';
-import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { clone } from './sheet-outline-clone';
 import { pickSheet } from './sheet-outline-pick-sheet';
 import { requireRange } from './sheet-outline-require-range';

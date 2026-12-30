@@ -1,5 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm';
-import { type AuditOutboxTx } from '../audit-outbox';
+import type { AuditOutboxTx } from '../audit-outbox';
 import { blobs, fileVersions } from '../db/blob-schema';
 import { nodes } from '../db/nodes-schema';
 import { writeAuditAndOutbox } from '../write-audit-and-outbox';

@@ -1,8 +1,8 @@
 import type { DisplayZoneLayoutId } from './display-zones';
-import { type LayoutPreset } from './layout-presets';
-import { type ScratchpadEntry } from './scratchpad';
-import { type WindowRule } from './window-rules';
-import { type TilingLayoutId, type WindowRect } from './window-types';
+import type { LayoutPreset } from './layout-presets';
+import type { ScratchpadEntry } from './scratchpad';
+import type { WindowRule } from './window-rules';
+import type { TilingLayoutId, WindowRect } from './window-types';
 
 /** Persisted window-manager meta (layout blob `windows` field). */
 export interface WorkspaceSlot {

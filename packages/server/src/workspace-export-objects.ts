@@ -1,5 +1,5 @@
 // biome-ignore-all lint/style/useNamingConvention: manifest rows carry SQL column names
-import { type BlobStore } from './blob-store';
+import type { BlobStore } from './blob-store';
 import { isSha256 } from './is-sha256';
 
 /**

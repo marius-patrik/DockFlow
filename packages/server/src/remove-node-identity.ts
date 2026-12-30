@@ -1,5 +1,5 @@
-import { nodes } from './db/schema';
 import { and, eq } from 'drizzle-orm';
+import { nodes } from './db/schema';
 import { legacyNodeId } from './legacy-node-id';
 import type { Db, NodeIdentityInput } from './nodes-writer';
 

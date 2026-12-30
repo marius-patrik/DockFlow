@@ -1,13 +1,3 @@
-/**
- * Video slice 7 (.agents/plans/video-player.md §9.7, parity §32 "and
- * more"): pure logic for transcript/search, dual subtitles, scene
- * chapters, skip intro/credits, loudness/dialogue, clip export,
- * storage pruning, duplicate detection and playback analytics.
- * Server procedures in packages/server/src/video-more.ts run ffmpeg; everything
- * decidable without I/O lives here and is unit-tested.
- */
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 // ------------------------------------------------------------- cues --
 
 export interface Cue {

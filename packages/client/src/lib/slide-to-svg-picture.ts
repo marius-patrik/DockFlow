@@ -1,5 +1,9 @@
+import {
+  makeSlideShape,
+  type Slide,
+  type SlideDeck,
+} from '@dockflow/plugin-slide/functions/slide-model';
 import { escapeXml } from './slide-clipboard-escape-xml';
-import { makeSlideShape, type Slide, type SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function slideToSvgPicture(slide: Slide, deck: Pick<SlideDeck, 'widthIn' | 'heightIn'>) {
   const w = Math.round(deck.widthIn * 96);

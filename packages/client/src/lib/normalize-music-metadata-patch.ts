@@ -1,4 +1,7 @@
-import { MUSIC_METADATA_FIELDS, type MusicMetadataPatch } from '@dockflow/plugin-music/functions/music-metadata';
+import {
+  MUSIC_METADATA_FIELDS,
+  type MusicMetadataPatch,
+} from '@dockflow/plugin-music/functions/music-metadata';
 import { cleanText } from './music-metadata-clean-text';
 import { parseMusicPosition } from './parse-music-position';
 import { parseMusicYear } from './parse-music-year';

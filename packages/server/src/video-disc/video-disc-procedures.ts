@@ -7,6 +7,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
+import { fetchUpstream } from '../fetch-upstream';
 import { hostProcedure, protectedProcedure } from '../procedure';
 import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { discNavigationModel } from './disc-navigation-model';
@@ -18,7 +19,6 @@ import { publicCapture } from './public-capture';
 import { run } from './run';
 import { startCapture } from './start-capture';
 import { stopCapture } from './stop-capture';
-import { fetchUpstream } from '../fetch-upstream';
 
 export interface CaptureSession {
   id: string;

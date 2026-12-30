@@ -37,8 +37,8 @@ import {
 } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { protectedProcedure } from './procedure';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
+import { protectedProcedure } from './procedure';
 
 /**
  * Illustrator slice-19 procedures (parity §6 path operations):

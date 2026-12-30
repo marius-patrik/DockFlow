@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { addEntry } from '@dockflow/plugin-vector/functions/illustrator/add-entry';
 import { addSlice } from '@dockflow/plugin-vector/functions/illustrator/add-slice';
 import { autoSlices } from '@dockflow/plugin-vector/functions/illustrator/auto-slices';
@@ -17,9 +18,11 @@ import { setEntryLocked } from '@dockflow/plugin-vector/functions/illustrator/se
 import { setSliceOptions } from '@dockflow/plugin-vector/functions/illustrator/set-slice-options';
 import { sliceFromDrag } from '@dockflow/plugin-vector/functions/illustrator/slice-from-drag';
 import { sortColourTable } from '@dockflow/plugin-vector/functions/illustrator/sort-colour-table';
-import type { BatchItem, ColourTableEntry } from '@dockflow/plugin-vector/functions/illustrator/web-depth';
+import type {
+  BatchItem,
+  ColourTableEntry,
+} from '@dockflow/plugin-vector/functions/illustrator/web-depth';
 import { webSafeEntry } from '@dockflow/plugin-vector/functions/illustrator/web-safe-entry';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';

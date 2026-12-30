@@ -1,5 +1,5 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { SheetCalculator } from './part-02';
 
 /** Return a copy with computed values written into formula cells' `v`. */

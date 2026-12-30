@@ -1,9 +1,9 @@
+import { asc, eq } from 'drizzle-orm';
 import { getDb } from './db';
 import {
   type HostCapabilityAccess,
   hostCapabilityGrants,
 } from './db/tables/host-capability-grants';
-import { asc, eq } from 'drizzle-orm';
 import type { CapabilityGrant } from './user-workspace-data';
 
 export async function listCapabilityGrants(userId: string): Promise<CapabilityGrant[]> {

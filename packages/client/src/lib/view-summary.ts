@@ -1,7 +1,7 @@
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { normalizeViewSettings } from './normalize-view-settings';
 import { outlineLines } from './outline-lines';
 import { sectionList } from './section-list';
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { zoomLinks } from './zoom-links';
 
 export function viewSummary(deck: SlideDeck) {

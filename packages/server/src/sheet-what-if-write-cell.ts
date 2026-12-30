@@ -1,6 +1,6 @@
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { type CellValue } from './sheet-calc';
-import { type ParsedRef } from './sheet-what-if';
+import type { CellValue } from './sheet-calc';
+import type { ParsedRef } from './sheet-what-if';
 
 export function writeCell(
   workbook: SheetWorkbook,

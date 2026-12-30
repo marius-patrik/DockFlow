@@ -1,14 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { assistantName } from './assistant-name';
 import { isAssistantOwner } from './is-assistant-owner';
 import { pollAssistantMessage } from './poll-assistant-message';
 import { protectedProcedure, t } from './procedure';
-import { sendAssistantMessage } from './send-assistant-message';
 
 async function requireOwner(candidate: BridgeUser): Promise<void> {
   if (!(await isAssistantOwner(candidate))) {

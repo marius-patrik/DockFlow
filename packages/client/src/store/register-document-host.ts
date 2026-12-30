@@ -1,3 +1,4 @@
+import { monaco } from '@dockflow/plugin-code/functions/monaco';
 import type {
   DocumentApi,
   DocumentMonaco,
@@ -13,13 +14,11 @@ import {
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
-import { useTRPCClient } from '@/lib/trpc';
-import { monaco } from '@dockflow/plugin-code/functions/monaco';
-import { type RouterInputs, type RouterOutputs } from '@/lib/trpc';
-import { useAppStore } from './app-store';
+import { type RouterInputs, type RouterOutputs, useTRPCClient } from '@/lib/trpc';
 import { registerMonacoClipboard } from '../lib/register-monaco-clipboard';
 import { useMonacoOptions } from '../lib/use-monaco-options';
 import { useMonacoTheme } from '../lib/use-monaco-theme';
+import { useAppStore } from './app-store';
 import './register-shell-host';
 
 /**

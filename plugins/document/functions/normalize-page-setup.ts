@@ -3,18 +3,11 @@ import {
   type DocumentPageSetup,
   PAPER_SIZES,
   type PageMargins,
-  pageMargins,
 } from '@dockflow/lib/document-page-setup';
 import { DEFAULT_PAGE_SETUP } from '@dockflow/lib/document-types';
 import { normalizeDocumentDesign } from './design';
 import { normalizeHeaderFooter } from './header-footer';
-import {
-  gutterMarginAdjust,
-  layoutTypst,
-  normalizeColumns,
-  normalizeHyphenation,
-  normalizeLineNumbers,
-} from './layout';
+import { normalizeColumns, normalizeHyphenation, normalizeLineNumbers } from './layout';
 
 function clampedNumber(value: unknown, fallback: number, min: number, max: number): number {
   return typeof value === 'number' && Number.isFinite(value)

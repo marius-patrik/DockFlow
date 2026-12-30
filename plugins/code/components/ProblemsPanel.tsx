@@ -9,7 +9,6 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { useOmnibarContribution } from '@dockflow/lib/omnibar';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
-import { requestLineReveal } from '@dockflow/plugin-code/functions/outline';
 import { useQuery } from '@tanstack/react-query';
 import { CircleAlert, CircleCheck, Info, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';

@@ -71,9 +71,6 @@ import { saveLocalDiagrams } from '@/components/flow/save-local-diagrams';
 import { storeDiagramMode } from '@/components/flow/store-diagram-mode';
 import { useDiagramExport } from '@/components/flow/use-diagram-export';
 import { useFlowContributions } from '@/components/flow/use-flow-contributions';
-import { useSession } from '@/lib/auth-client';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
 
 export function FlowPanel() {
   const { t } = useTranslation();

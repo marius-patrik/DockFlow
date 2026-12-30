@@ -1,4 +1,7 @@
-import { type LibraryRoot, MAX_LIBRARY_ROOTS } from '@dockflow/plugin-music/functions/music-settings-depth';
+import {
+  type LibraryRoot,
+  MAX_LIBRARY_ROOTS,
+} from '@dockflow/plugin-music/functions/music-settings-depth';
 import { safeParse } from './music-settings-depth-safe-parse';
 import { validateLibraryRootPath } from './validate-library-root-path';
 

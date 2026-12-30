@@ -1,4 +1,7 @@
-import type { SocialPreviewCandidate, SocialPreviewUploadPlan } from '@dockflow/lib/github-discovery';
+import type {
+  SocialPreviewCandidate,
+  SocialPreviewUploadPlan,
+} from '@dockflow/lib/github-discovery';
 import { socialPreviewSettingsUrl } from './social-preview-settings-url';
 import { validateSocialPreviewImage } from './validate-social-preview-image';
 

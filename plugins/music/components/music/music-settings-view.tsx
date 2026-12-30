@@ -22,7 +22,6 @@ import { saveCustomEqPreset } from '@/lib/save-custom-eq-preset';
 import { toggleLibraryRoot } from '@/lib/toggle-library-root';
 import { toggleSection } from '@/lib/toggle-section';
 import { toggleTrackColumn } from '@/lib/toggle-track-column';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**
  * Music slice 20: Settings & customisation view. Every control writes

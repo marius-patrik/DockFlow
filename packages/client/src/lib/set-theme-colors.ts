@@ -1,6 +1,10 @@
-import { normalizeThemeHex } from './normalize-theme-hex';
 import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
-import { type SheetTheme, type SheetThemeColorSlot, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type {
+  SheetTheme,
+  SheetThemeColorSlot,
+  SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { normalizeThemeHex } from './normalize-theme-hex';
 import { customised } from './sheet-themes-customised';
 
 export function setThemeColors(

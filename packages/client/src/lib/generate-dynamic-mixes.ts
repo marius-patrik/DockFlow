@@ -1,4 +1,3 @@
-import { generateDynamicMix } from './generate-dynamic-mix';
 import {
   DYNAMIC_MIX_KINDS,
   type DynamicMix,
@@ -6,6 +5,7 @@ import {
   type MixOptions,
   type MixTrackLike,
 } from '@dockflow/plugin-music/functions/music-dynamic-mixes';
+import { generateDynamicMix } from './generate-dynamic-mix';
 
 export function generateDynamicMixes(
   tracks: readonly MixTrackLike[],

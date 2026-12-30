@@ -1,7 +1,11 @@
+import {
+  DEFAULT_PLAYBACK_PREFS,
+  EQ_PRESETS,
+  type PlaybackPrefs,
+} from '@dockflow/plugin-music/functions/music-playback';
 import { clampEqGains } from './clamp-eq-gains';
 import { clampSpeed } from './clamp-speed';
 import { clampVolume } from './clamp-volume';
-import { DEFAULT_PLAYBACK_PREFS, EQ_PRESETS, type PlaybackPrefs } from '@dockflow/plugin-music/functions/music-playback';
 import type { OutputVolumes } from './music-playback-engine';
 import { normaliseDspPrefs } from './normalise-dsp-prefs';
 

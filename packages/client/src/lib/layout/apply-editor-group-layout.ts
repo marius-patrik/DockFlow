@@ -1,5 +1,5 @@
-import { distributePanels } from '@/lib/distribute-panels';
 import type { EditorGroupLayoutId } from '@dockflow/plugin-code/functions/editor-group-layout';
+import { distributePanels } from '@/lib/distribute-panels';
 import { editorGroupLayoutPreset } from '@/lib/editor-group-layout-preset';
 import { saveLayout } from './save-layout';
 import { api } from './set-api';

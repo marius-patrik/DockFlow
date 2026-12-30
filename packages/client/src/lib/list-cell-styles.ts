@@ -1,6 +1,6 @@
+import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { builtinCellStyles } from './builtin-cell-styles';
 import { mirrorPatch } from './sheet-cell-styles-mirror-patch';
-import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Gallery list: built-ins (minus tombstones, overridden by materialised defs) + customs. */
 export function listCellStyles(workbook: SheetWorkbook): SheetCellStyle[] {

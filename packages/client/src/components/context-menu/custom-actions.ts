@@ -3,12 +3,12 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import type { ContextMenuConfig } from '@/lib/context-menu-config';
-import { ContextTarget } from '@/lib/context-target';
+import type { ContextTarget } from '@/lib/context-target';
 import { fillContextTemplate } from '@/lib/fill-context-template';
 import { openFileInEditor, openPanel, PANEL_IDS, type PanelId } from '@/lib/layout';
 import { runActiveToolbarAction } from '@/lib/run-active-toolbar-action';
 import { runCommandById } from '@/lib/run-command-by-id';
-import { ToolbarAction } from '@/lib/toolbar';
+import type { ToolbarAction } from '@/lib/toolbar';
 
 /** Custom actions from the customization layer, executed against the
  * clicked target (templates filled from its payload). */

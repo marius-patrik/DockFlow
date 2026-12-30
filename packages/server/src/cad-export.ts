@@ -29,9 +29,9 @@ import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { z } from 'zod';
 import { assemblyRequest } from './assembly-request';
-import { hasAssembly } from './has-assembly';
 import { designInput } from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import { hasAssembly } from './has-assembly';
 import { protectedProcedure, t } from './procedure';
 
 /**

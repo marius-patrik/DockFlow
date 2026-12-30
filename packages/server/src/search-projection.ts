@@ -1,7 +1,7 @@
-import { type NewSearchChunk, searchChunks } from './db/search-schema';
 import { and, eq, type SQL, sql } from 'drizzle-orm';
-import { SEARCH_EMBEDDING_DIMENSIONS } from './db/search-embedding-sql';
 import { chunkSearchBody } from './chunk-search-body';
+import { SEARCH_EMBEDDING_DIMENSIONS } from './db/search-embedding-sql';
+import { type NewSearchChunk, searchChunks } from './db/search-schema';
 import { optionalId } from './search-projection-optional-id';
 import { requireNonEmpty } from './search-projection-require-non-empty';
 

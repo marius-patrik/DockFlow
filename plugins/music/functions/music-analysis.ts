@@ -1,15 +1,3 @@
-/**
- * Pure server audio-analysis logic for the Music panel (slice 11,
- * .agents/notes/plans/music-app.md): loudness parsing (ffmpeg loudnorm JSON),
- * BPM detection (onset-envelope autocorrelation), musical key
- * detection (chromagram + Krumhansl profiles, Camelot notation),
- * energy/danceability/valence estimation, and silence/segment
- * detection over decoded mono PCM. Shared by the server analysis
- * procedures (auto-MCP) and .dev/scripts/music-analysis-smoke.ts.
- * No new dependencies; estimation is heuristic and labelled as such.
- */
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
 export interface LoudnessResult {
   integratedLufs: number;
   truePeakDb: number;

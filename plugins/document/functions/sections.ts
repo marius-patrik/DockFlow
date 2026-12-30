@@ -1,5 +1,3 @@
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { normalizeColumns, normalizeLineNumbers } from '@/lib/document/layout';
 import type {
   HeaderFooterConfig,
   PageSetup,
@@ -8,6 +6,8 @@ import type {
   SubdocumentEntry,
   TiptapNode,
 } from '@dockflow/lib/document-types';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { normalizeColumns, normalizeLineNumbers } from '@/lib/document/layout';
 import { normalizeHeaderFooter } from './header-footer';
 import { CONTRACT_PAPER_CM } from './layout';
 

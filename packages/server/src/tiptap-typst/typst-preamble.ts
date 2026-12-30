@@ -1,13 +1,13 @@
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '@dockflow/lib/document-types';
 import { designTypst, normalizeDocumentDesign } from '@dockflow/plugin-document/functions/design';
+import { gutterMarginAdjust } from '@dockflow/plugin-document/functions/gutter-margin-adjust';
 import {
   headerFooterTypst,
   normalizeHeaderFooter,
 } from '@dockflow/plugin-document/functions/header-footer';
+import { layoutTypst } from '@dockflow/plugin-document/functions/layout-typst';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
-import { gutterMarginAdjust } from '@dockflow/plugin-document/functions/gutter-margin-adjust';
-import { layoutTypst } from '@dockflow/plugin-document/functions/layout-typst';
 
 export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
   const { pageClauses, lines: layoutLines } = layoutTypst(setup);

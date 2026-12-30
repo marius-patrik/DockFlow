@@ -1,6 +1,6 @@
-import { normalizeViewSettings } from './normalize-view-settings';
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { type SnapResult } from '@dockflow/plugin-slide/functions/slide-view';
+import type { SnapResult } from '@dockflow/plugin-slide/functions/slide-view';
+import { normalizeViewSettings } from './normalize-view-settings';
 
 /** Snap a point (inches) to grid, guides and shape edges/centres. */
 export function snapPoint(

@@ -1,5 +1,5 @@
-import { foldLibraryText } from './fold-library-text';
 import type { Scored } from '@dockflow/plugin-music/functions/music-dynamic-mixes';
+import { foldLibraryText } from './fold-library-text';
 
 /** Pick top scored with artist spacing (no artist twice in a row). */
 export function pick(scored: Scored[], limit: number): Scored[] {

@@ -1,9 +1,9 @@
+import { resolveEditorActionsLocation } from '@dockflow/plugin-preferences/functions/resolve-editor-actions-location';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useSetting } from '@/lib/use-setting';
 import { useToolbarContributionsFor } from '@/lib/use-toolbar-contributions-for';
-import { resolveEditorActionsLocation } from '@dockflow/plugin-preferences/functions/resolve-editor-actions-location';
 import { useAppStore } from '@/store/app-store';
 import { ToolbarRow } from './GlobalToolbar-toolbar-row';
 

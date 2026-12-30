@@ -1,8 +1,3 @@
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { TRPCError } from '@trpc/server';
-import { z } from 'zod';
-import { githubClient, runGithub } from './github';
-import { protectedProcedure } from './procedure';
 import { buildAuditPhrase } from '@dockflow/client/lib/build-audit-phrase';
 import { normaliseOrgActionsPermissions } from '@dockflow/client/lib/normalise-org-actions-permissions';
 import { parseActionPatterns } from '@dockflow/client/lib/parse-action-patterns';
@@ -10,6 +5,11 @@ import { readOrgPrivileges } from '@dockflow/client/lib/read-org-privileges';
 import { sanitiseOrgPrivilegePatch } from '@dockflow/client/lib/sanitise-org-privilege-patch';
 import { summariseAuditEntry } from '@dockflow/client/lib/summarise-audit-entry';
 import { summariseSamlState } from '@dockflow/client/lib/summarise-saml-state';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
+import { githubClient, runGithub } from './github';
+import { protectedProcedure } from './procedure';
 
 /**
  * Organisation settings procedures (Repository parity slice 21,

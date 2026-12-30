@@ -1,10 +1,10 @@
-import { detectPlaylistFormat } from './detect-playlist-format';
 import {
   CSV_COLUMNS,
   MAX_ENTRIES,
   type ParsedPlaylistFile,
   type PlaylistEntry,
 } from '@dockflow/plugin-music/functions/music-playlist-io';
+import { detectPlaylistFormat } from './detect-playlist-format';
 import { entry } from './music-playlist-io-entry';
 import { itunesPlaylists } from './music-playlist-io-itunes-playlists';
 import { itunesTracks } from './music-playlist-io-itunes-tracks';

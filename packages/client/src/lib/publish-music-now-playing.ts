@@ -1,5 +1,5 @@
-import { listeners, type MusicNowPlayingSnapshot } from './music-shell';
 import { musicShellState } from '@dockflow/plugin-music/functions/music-shell';
+import { listeners, type MusicNowPlayingSnapshot } from './music-shell';
 
 function emit() {
   for (const listener of listeners) listener();

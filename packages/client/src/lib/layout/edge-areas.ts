@@ -3,7 +3,6 @@
  */
 
 import { loadLocalSettings } from '@/lib/settings';
-import { updateSettingsValues } from '@/lib/update-settings-values';
 import { type SecondaryPanelLocation, useAppStore } from '@/store/app-store';
 import { clampEdgeSize } from './clamp-edge-size';
 import type { EdgeAreaId } from './core';

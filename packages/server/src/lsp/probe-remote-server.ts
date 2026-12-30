@@ -2,7 +2,7 @@ import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { remotePathExpr } from '../hosts/remote-path-expr';
 import { runOnHost } from '../hosts/run-on-host';
 import { parseRemoteProbe } from './parse-remote-probe';
-import { type LanguageServerDefinition } from './registry';
+import type { LanguageServerDefinition } from './registry';
 import { PROBE_TTL_MS, probeCache, type RemoteProbe } from './resolve-remote-server';
 
 export async function probeRemoteServer(

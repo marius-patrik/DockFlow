@@ -1,5 +1,5 @@
-import { applyLayoutToSlide } from './apply-layout-to-slide';
 import type { Slide, SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { applyLayoutToSlide } from './apply-layout-to-slide';
 
 /** Reset a slide to its layout defaults, preserving placeholder text. */
 export function resetSlideToLayout(

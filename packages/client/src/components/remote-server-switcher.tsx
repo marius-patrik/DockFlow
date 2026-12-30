@@ -1,3 +1,10 @@
+import { currentOriginServer } from '@dockflow/plugin-remote/functions/remote-servers/current-origin-server';
+import { disconnectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/disconnect-remote-server';
+import { loadRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/load-remote-server-registry';
+import { restorePersistedRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/restore-persisted-remote-server';
+import { selectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/select-remote-server';
+import { useActiveRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
+import { useRemoteSessionState } from '@dockflow/plugin-remote/functions/remote-servers/use-remote-session-state';
 import { ChevronDown, Globe, Plus, Server } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,13 +26,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { currentOriginServer } from '@dockflow/plugin-remote/functions/remote-servers/current-origin-server';
-import { disconnectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/disconnect-remote-server';
-import { loadRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/load-remote-server-registry';
-import { restorePersistedRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/restore-persisted-remote-server';
-import { selectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/select-remote-server';
-import { useActiveRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
-import { useRemoteSessionState } from '@dockflow/plugin-remote/functions/remote-servers/use-remote-session-state';
 import { ManageRemoteServers } from './RemoteServerSwitcher-manage-remote-servers';
 import { useChooseRemoteServer } from './RemoteServerSwitcher-use-choose-remote-server';
 import { useRemoteServerRegistry } from './RemoteServerSwitcher-use-remote-server-registry';

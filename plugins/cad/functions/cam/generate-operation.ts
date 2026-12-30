@@ -1,13 +1,5 @@
 /** Part 2 of 2 — split from ../cam.ts; entry re-exports all parts. */
-import type {
-  CadCamBounds,
-  CadCamMove,
-  CadCamOperation,
-  CadCamOperationResult,
-  CadCamResult,
-  CadCamSetup,
-  CadDesign,
-} from '../cad-types';
+import type { CadCamMove, CadCamOperation, CadCamOperationResult } from '../cad-types';
 import {
   type AdvancedCamOutput,
   generateSurfaceOperation,

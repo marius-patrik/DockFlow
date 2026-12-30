@@ -7,7 +7,7 @@ import { snapshotExtension } from '@dockflow/client/lib/snapshot-extension';
 import type { DisplayState } from '@dockflow/client/lib/video-display';
 import { TRPCError } from '@trpc/server';
 import { CACHE_DIR, FFMPEG, run, type VideoSession } from './session-store';
-import { type SnapshotRequest } from './snapshot';
+import type { SnapshotRequest } from './snapshot';
 import { snapshotFilterArgs } from './snapshot-snapshot-filter-args';
 
 export async function snapshotFrame(

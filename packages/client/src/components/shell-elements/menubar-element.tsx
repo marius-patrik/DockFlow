@@ -1,3 +1,5 @@
+import { getFileTreeActions } from '@dockflow/plugin-explorer/components/FileTree';
+import { resolveMenuBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-menu-bar-visibility';
 import {
   CircleHelp,
   ClipboardList,
@@ -27,7 +29,6 @@ import {
   Undo,
   X,
 } from '@/components/AnimatedIcon';
-import { getFileTreeActions } from '@dockflow/plugin-explorer/components/FileTree';
 import { ToolbarMenubarItems } from '@/components/toolbar-menubar-items';
 import { Menubar, MenubarContent, MenubarMenu, MenubarTrigger } from '@/components/ui/menubar';
 import { useSidebar } from '@/components/ui/sidebar';
@@ -70,7 +71,6 @@ import type { ToolbarAction } from '@/lib/toolbar';
 import { useActiveToolbarContributions } from '@/lib/use-active-toolbar-contributions';
 import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
 import { useSetting } from '@/lib/use-setting';
-import { resolveMenuBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-menu-bar-visibility';
 import { useAppStore } from '@/store/app-store';
 import { openPalette } from './open-palette';
 import { SECONDARY_PANEL_ICONS } from './part-02';

@@ -1,11 +1,5 @@
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  videoBookmarks,
-  videoLibraryItems,
-  videoPlaylistItems,
-  videoPlaylists,
-} from './db/schema';
 import { matchesSmartRules } from '@dockflow/client/lib/matches-smart-rules';
 import { parseM3u } from '@dockflow/client/lib/parse-m3u';
 import { parseVideoFilename } from '@dockflow/client/lib/parse-video-filename';
@@ -16,13 +10,14 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { videoBookmarks, videoLibraryItems, videoPlaylistItems, videoPlaylists } from './db/schema';
+import { planPlaylistMove } from './playlist-order/plan-playlist-move';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
-import { resolveWorkspacePath } from './resolve-workspace-path';
-import { syncVideoPlaylistItems } from './video/sync-video-playlist-items';
-import { planPlaylistMove } from './playlist-order/plan-playlist-move';
 import { requireTupleCursor } from './require-keyset-cursor';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 import { sortedKeysetPage } from './sorted-keyset-page';
+import { syncVideoPlaylistItems } from './video/sync-video-playlist-items';
 
 /** Video slice 3: library scan, playlists (manual + smart + M3U),
  * watch state, bookmarks. Auto-MCP via video.* (ADR-0028). */

@@ -274,7 +274,7 @@ function assertCloneSegments(owner: string, repo: string): void {
   }
 }
 
-function clonePath(owner: string, repo: string): string {
+function _clonePath(owner: string, repo: string): string {
   return `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
 }
 

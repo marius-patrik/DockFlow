@@ -10,7 +10,6 @@ import type { ShareKind, ShareVisibility } from '@/lib/music-social';
 import { formatTimestamp } from '@/lib/music-social-format-timestamp';
 import { parseShareLink } from '@/lib/parse-share-link';
 import { parseTimestamp } from '@/lib/parse-timestamp';
-import { useTRPC } from '@/lib/trpc';
 
 /**
  * Music slice 17: Share & social view — per-surface privacy profile,

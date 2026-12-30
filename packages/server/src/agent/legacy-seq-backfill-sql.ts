@@ -1,5 +1,5 @@
-import { agentMessages } from '../db/schema';
 import { sql } from 'drizzle-orm';
+import { agentMessages } from '../db/schema';
 
 /**
  * Legacy NULL-seq backfill statement. The table reference goes through

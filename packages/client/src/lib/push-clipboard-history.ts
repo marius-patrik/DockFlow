@@ -1,5 +1,8 @@
+import {
+  CLIPBOARD_HISTORY_LIMIT,
+  type SlideClipboardPayload,
+} from '@dockflow/plugin-slide/functions/slide-clipboard';
 import { serializeClipboardPayload } from './serialize-clipboard-payload';
-import { CLIPBOARD_HISTORY_LIMIT, type SlideClipboardPayload } from '@dockflow/plugin-slide/functions/slide-clipboard';
 
 /** Newest first, exact duplicates collapse, capped like the Office pane. */
 export function pushClipboardHistory(

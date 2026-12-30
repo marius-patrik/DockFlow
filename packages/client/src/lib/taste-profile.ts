@@ -1,10 +1,10 @@
-import { foldLibraryText } from './fold-library-text';
 import {
   DAY_MS,
   type MixHistoryLike,
   type MixTrackLike,
   type TasteProfile,
 } from '@dockflow/plugin-music/functions/music-dynamic-mixes';
+import { foldLibraryText } from './fold-library-text';
 import { timeMs } from './music-dynamic-mixes-time-ms';
 
 /** Artist/genre affinity weights from history (shareable for blend). */

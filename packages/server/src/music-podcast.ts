@@ -1,9 +1,3 @@
-import {
-  musicHistory,
-  musicPodcastBookmarks,
-  musicPodcastEpisodes,
-  musicPodcasts,
-} from './db/schema';
 import { buildOpml } from '@dockflow/client/lib/build-opml';
 import { episodeProgressState } from '@dockflow/client/lib/episode-progress-state';
 import type { PodcastFeed } from '@dockflow/client/lib/music-podcast';
@@ -15,7 +9,12 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { assertUpstreamUrlAllowed } from './assert-upstream-url-allowed';
+import {
+  musicHistory,
+  musicPodcastBookmarks,
+  musicPodcastEpisodes,
+  musicPodcasts,
+} from './db/schema';
 import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
 import { getAuth } from './get-auth';
 import { protectedProcedure } from './procedure';

@@ -1,5 +1,5 @@
-import type { clipboardItems } from './db/schema';
 import { clipboardBlobStore } from './clipboard-blob-store';
+import type { clipboardItems } from './db/schema';
 
 export type ClipboardRow = typeof clipboardItems.$inferSelect & {
   imageContentType?: string | null;

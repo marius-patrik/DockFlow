@@ -1,5 +1,5 @@
-import { normalizeViewSettings } from './normalize-view-settings';
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { normalizeViewSettings } from './normalize-view-settings';
 
 /* ---------------- Status bar / summary (§11.3) ---------------- */
 

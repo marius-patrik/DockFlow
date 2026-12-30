@@ -1,13 +1,13 @@
+import { MAX_STYLE_CELLS } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { applyCellFormatToCells } from './apply-cell-format-to-cells';
 import { findCellStyle } from './find-cell-style';
 import { normalizeCellStyleName } from './normalize-cell-style-name';
 import { parseA1Range } from './parse-a1-range';
-import { MAX_STYLE_CELLS } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
 import { findSheet } from './sheet-cell-styles-find-sheet';
 import { materialise } from './sheet-cell-styles-materialise';
 import { sameName } from './sheet-cell-styles-same-name';
 import { styleFormat } from './sheet-cell-styles-style-format';
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function applyCellStyle(
   workbook: SheetWorkbook,

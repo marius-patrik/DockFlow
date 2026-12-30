@@ -1,7 +1,10 @@
 import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import { flattenerDecision } from '@dockflow/plugin-vector/functions/illustrator/flattener-decision';
 import { hexToCmyk } from '@dockflow/plugin-vector/functions/illustrator/hex-to-cmyk';
-import { nodeSubpaths, type VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  nodeSubpaths,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
 import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/paint-base-color';
 import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';

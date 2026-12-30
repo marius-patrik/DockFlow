@@ -1,18 +1,5 @@
-import {
-  readClipboardText,
-  registerClipboardProvider,
-  writeClipboardText,
-} from '@dockflow/lib/clipboard';
-import { parseThemeVarNumber } from '@dockflow/lib/parse-theme-var-number';
-import { getSettingsValues, subscribeSettings, useSetting } from '@dockflow/lib/settings';
-import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
-import { useZenMode } from '@dockflow/lib/shell-host/use-zen-mode';
-import { computedThemeVar } from '@dockflow/lib/theme';
-import { buildMonacoTheme } from '@dockflow/plugin-code/functions/build-monaco-theme';
-import { resolveEditorSettingsOptions } from '@dockflow/plugin-code/functions/editor-options/resolve-editor-settings-options';
 import { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor';
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 
 self.MonacoEnvironment = {
   getWorker: (_workerId, label) => {

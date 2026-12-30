@@ -1,5 +1,8 @@
 import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
-import type { PhotoAlbumImage, PhotoAlbumOptions } from '@dockflow/plugin-slide/functions/slide-insert';
+import type {
+  PhotoAlbumImage,
+  PhotoAlbumOptions,
+} from '@dockflow/plugin-slide/functions/slide-insert';
 import {
   blankDeck,
   makeSlide,

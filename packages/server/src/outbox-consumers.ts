@@ -1,11 +1,11 @@
 import { and, eq, sql } from 'drizzle-orm';
+import { auditEvents } from './db/audit-schema';
+import { mcpTokens } from './db/mcp-token-schema';
+import { blobs, fileVersions, nodes } from './db/schema';
 import { deleteSearchChunks } from './delete-search-chunks';
 import type { OutboxConsumer } from './outbox-relay';
 import { replaceSearchChunks } from './replace-search-chunks';
 import { settingsCache, settingsCacheKey } from './settings-cache';
-import { auditEvents } from './db/audit-schema';
-import { mcpTokens } from './db/mcp-token-schema';
-import { blobs, fileVersions, nodes } from './db/schema';
 
 /**
  * Built-in outbox consumers (DB slice 3, issue #296). Each consumer

@@ -185,12 +185,42 @@ export function chromagram(samples: Float32Array, sampleRate: number): number[] 
   return total > 0 ? chroma.map((value) => value / total) : chroma;
 }
 
-export const MAJOR_PROFILE = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
-export const MINOR_PROFILE = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+export const MAJOR_PROFILE = [
+  6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88,
+];
+export const MINOR_PROFILE = [
+  6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17,
+];
 export const KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 /** Camelot wheel codes by pitch class (C=0) for major (B) and minor (A). */
-export const CAMELOT_MAJOR = ['8B', '3B', '10B', '5B', '12B', '7B', '2B', '9B', '4B', '11B', '6B', '1B'];
-export const CAMELOT_MINOR = ['5A', '12A', '7A', '2A', '9A', '4A', '11A', '6A', '1A', '8A', '3A', '10A'];
+export const CAMELOT_MAJOR = [
+  '8B',
+  '3B',
+  '10B',
+  '5B',
+  '12B',
+  '7B',
+  '2B',
+  '9B',
+  '4B',
+  '11B',
+  '6B',
+  '1B',
+];
+export const CAMELOT_MINOR = [
+  '5A',
+  '12A',
+  '7A',
+  '2A',
+  '9A',
+  '4A',
+  '11A',
+  '6A',
+  '1A',
+  '8A',
+  '3A',
+  '10A',
+];
 
 export function camelotFor(pitchClass: number, mode: 'major' | 'minor'): string {
   return (mode === 'major' ? CAMELOT_MAJOR : CAMELOT_MINOR)[pitchClass] ?? '';

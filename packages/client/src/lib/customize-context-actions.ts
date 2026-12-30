@@ -1,5 +1,5 @@
 import type { ToolbarAction } from '@/lib/toolbar';
-import { type ContextMenuConfig } from './context-menu-config';
+import type { ContextMenuConfig } from './context-menu-config';
 import { scopeConfig } from './context-menu-config-scope-config';
 
 /**

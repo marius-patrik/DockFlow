@@ -1,5 +1,15 @@
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  buildContextQueue,
+  insertQueuedItems,
+  parseQueueDepthPrefs,
+} from '@/lib/music-queue-depth';
+import { resolveMusicSettings } from '@/lib/music-settings';
+import { autoplayPlan } from '@/lib/music-settings-depth';
+import { nextRepeatMode } from '@/lib/music-shell';
+import { resumeAudioContext } from '@/lib/resume-audio-context';
+import { getSettingsValues } from '@/lib/settings';
 import { foldDiacritics, type MusicVoiceCommand } from '../../functions/music-accessibility';
 import { seekTarget } from '../../functions/music-playback';
 import { parseResumeMap, shouldResume } from '../../functions/music-playback-engine';
@@ -11,16 +21,6 @@ import {
   nextQueueIndex,
   previousQueueIndex,
 } from '../../functions/music-queue';
-import {
-  buildContextQueue,
-  insertQueuedItems,
-  parseQueueDepthPrefs,
-} from '@/lib/music-queue-depth';
-import { resolveMusicSettings } from '@/lib/music-settings';
-import { autoplayPlan } from '@/lib/music-settings-depth';
-import { nextRepeatMode } from '@/lib/music-shell';
-import { resumeAudioContext } from '@/lib/resume-audio-context';
-import { getSettingsValues } from '@/lib/settings';
 import type { Playable } from './shared';
 import type { MusicPanelCore } from './use-music-panel-core';
 

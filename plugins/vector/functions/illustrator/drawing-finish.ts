@@ -9,36 +9,8 @@
  * bounding-box handles). Pure shared client/server; coordinates are
  * points, y-down. No profile special cases.
  */
-import {
-  blobOutline,
-  type DrawingOptions,
-  normalizeDrawingOptions,
-  pencilSubpath,
-  type SmartGuide,
-  type SnapResult,
-  type StylusSample,
-  smartGuides,
-  snapDrawingPoint,
-} from './drawing';
-import {
-  flattenSubpath,
-  nodeBounds,
-  nodeSubpaths,
-  type Subpath,
-  type Vec,
-  type VectorDocument,
-  type WidthPoint,
-} from './model';
-import {
-  identityMatrix,
-  type Matrix,
-  multiplyMatrix,
-  rotateMatrix,
-  scaleMatrix,
-  shearMatrix,
-  transformNode,
-  translateMatrix,
-} from './path-ops';
+import { type SnapResult } from './drawing';
+import { type Subpath, type Vec, type WidthPoint } from './model';
 
 export interface Segment {
   a: Vec;

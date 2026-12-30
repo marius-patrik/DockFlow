@@ -1,7 +1,11 @@
 import { EMAIL_RE } from '@dockflow/plugin-sheet/functions/sheet-links';
+import type {
+  SheetHyperlinkKind,
+  SheetWorkbook,
+  SheetWorksheet,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { definedNameOf } from './sheet-links-defined-name-of';
 import { parsePlace } from './sheet-links-parse-place';
-import type { SheetHyperlinkKind, SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function inferKind(
   workbook: SheetWorkbook,

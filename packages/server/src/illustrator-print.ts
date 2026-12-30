@@ -1,5 +1,6 @@
 import { deletePrintPreset } from '@dockflow/plugin-vector/functions/illustrator/delete-print-preset';
 import { exportPrintPresets } from '@dockflow/plugin-vector/functions/illustrator/export-print-presets';
+import { planFlattenTransparency } from '@dockflow/plugin-vector/functions/illustrator/flatten-transparency-options';
 import { flattenerDecision } from '@dockflow/plugin-vector/functions/illustrator/flattener-decision';
 import { importPrintPresets } from '@dockflow/plugin-vector/functions/illustrator/import-print-presets';
 import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
@@ -9,16 +10,15 @@ import { planPrintPages } from '@dockflow/plugin-vector/functions/illustrator/pr
 import { printSummary } from '@dockflow/plugin-vector/functions/illustrator/print-summary';
 import { MEDIA_PRESETS } from '@dockflow/plugin-vector/functions/illustrator/print-system';
 import { readAttributes } from '@dockflow/plugin-vector/functions/illustrator/read-attributes';
+import { resolveInkAliases } from '@dockflow/plugin-vector/functions/illustrator/resolve-ink-aliases';
 import { screeningTable } from '@dockflow/plugin-vector/functions/illustrator/screening-table';
 import { separationsReport } from '@dockflow/plugin-vector/functions/illustrator/separations-report';
 import { setAttributes } from '@dockflow/plugin-vector/functions/illustrator/set-attributes';
 import { upsertPrintPreset } from '@dockflow/plugin-vector/functions/illustrator/upsert-print-preset';
 import { z } from 'zod';
+import { separations } from './image-color';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
-import { separations } from './image-color';
-import { planFlattenTransparency } from '@dockflow/plugin-vector/functions/illustrator/flatten-transparency-options';
-import { resolveInkAliases } from '@dockflow/plugin-vector/functions/illustrator/resolve-ink-aliases';
 
 /** Illustrator slice-35 procedures (parity §21 Print & Prepress depth),
  * auto-MCP. Pure computation over supplied JSON; no host/DB access. */

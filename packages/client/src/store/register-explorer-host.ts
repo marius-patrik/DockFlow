@@ -1,3 +1,4 @@
+import { requestLineReveal } from '@dockflow/plugin-code/functions/outline';
 import type {
   ExplorerApi,
   ExplorerMutationProcedure,
@@ -22,7 +23,6 @@ import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { openPanel, openSearchEditor, type PanelId } from '@/lib/layout';
 import { isMusicAudioPath, requestMusicPlayback } from '@/lib/music-shell';
-import { requestLineReveal } from '@dockflow/plugin-code/functions/outline';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 import './register-shell-host';

@@ -1,5 +1,4 @@
 import { resolveTrashRetentionDays } from '@dockflow/client/lib/trash-retention/resolve-trash-retention-days';
-import { eq } from 'drizzle-orm';
 import { requireDb } from '../require-db';
 import { readUserSettingValues } from '../settings-rows/read-user-setting-values';
 

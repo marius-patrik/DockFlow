@@ -7,7 +7,6 @@ import { defaultDeviceName } from '@/lib/default-device-name';
 import { detectDeviceKind } from '@/lib/detect-device-kind';
 import { isMusicDeviceId } from '@/lib/is-music-device-id';
 import type { MusicDeviceCommand, MusicDeviceState } from '@/lib/music-devices';
-import { useTRPC } from '@/lib/trpc';
 
 export interface MusicDeviceHandlers {
   play: () => void;

@@ -1,4 +1,7 @@
-import { type SlideTransition, slideTransitionSchema } from '@dockflow/plugin-slide/functions/slide-model';
+import {
+  type SlideTransition,
+  slideTransitionSchema,
+} from '@dockflow/plugin-slide/functions/slide-model';
 import { TRANSITION_SOUNDS, type TransitionOption } from './slide-transitions';
 import { transitionInfo } from './transition-info';
 

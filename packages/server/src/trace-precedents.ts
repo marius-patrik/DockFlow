@@ -1,7 +1,7 @@
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { directPrecedents } from './direct-precedents';
 import { parseAuditRef } from './parse-audit-ref';
-import { type AuditCell } from './sheet-audit';
+import type { AuditCell } from './sheet-audit';
 import { auditCell } from './sheet-audit-audit-cell';
 import { key } from './sheet-audit-key';
 import { SheetCalculator } from './sheet-calc';

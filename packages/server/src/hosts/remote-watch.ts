@@ -1,7 +1,3 @@
-import { remotePathExpr } from './remote-workspace';
-import { runOnHost } from './run-on-host';
-import type { HostInfo } from '@dockflow/client/lib/host-types';
-
 /**
  * Remote watch (SSH slice 3): polling snapshot diff — no agent/install
  * on the remote. Snapshot = path+mtime+size for files under the

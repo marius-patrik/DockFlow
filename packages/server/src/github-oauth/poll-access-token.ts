@@ -1,5 +1,5 @@
-import type { OauthHttpPost } from './oauth-http';
 import { githubWebOrigin } from '@dockflow/client/lib/github-web-origin';
+import type { OauthHttpPost } from './oauth-http';
 
 /**
  * One poll of step 2 of the own-OAuth-app device flow

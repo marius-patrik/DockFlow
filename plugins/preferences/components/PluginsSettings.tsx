@@ -5,9 +5,6 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
-import { useSetting } from '@dockflow/lib/settings';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   buildPluginRows,
   type PluginRow,
@@ -15,7 +12,10 @@ import {
   type PluginUiScope,
 } from '@dockflow/lib/plugins/build-plugin-rows';
 import { reorderPluginOrder } from '@dockflow/lib/plugins/reorder-plugin-order';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSetting } from '@dockflow/lib/settings';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PluginListSections } from './PluginListSections';
 import { getPreferencesHost } from './preferences-host/get-preferences-host';
 
@@ -32,8 +32,8 @@ import { getPreferencesHost } from './preferences-host/get-preferences-host';
  */
 export function PluginsSettings() {
   const { t } = useTranslation();
-  const trpc = getPreferencesHost().usePreferencesApi();
-  const queryClient = useQueryClient();
+  const _trpc = getPreferencesHost().usePreferencesApi();
+  const _queryClient = useQueryClient();
   const defaultScope = useSetting<string>('plugins.defaultScope');
   const showDiagnostics = useSetting<boolean>('plugins.showDiagnostics') !== false;
   const showDormant = useSetting<boolean>('plugins.showDormantChoices') !== false;

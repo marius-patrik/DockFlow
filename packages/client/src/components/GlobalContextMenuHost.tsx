@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ContextMenuRequest } from '@/components/GlobalContextMenu';
-import { ClipboardContextProvider } from '@/lib/clipboard';
-import { ContextTarget } from '@/lib/context-target';
+import type { ClipboardContextProvider } from '@/lib/clipboard';
+import type { ContextTarget } from '@/lib/context-target';
 import { detectMenuContext } from '@/lib/detect-menu-context';
 import {
   createLongPressRecognizer,

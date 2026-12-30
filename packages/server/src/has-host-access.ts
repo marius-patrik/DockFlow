@@ -1,6 +1,6 @@
-import { user } from './db/auth-schema';
-import { getDb } from './db';
 import { eq } from 'drizzle-orm';
+import { getDb } from './db';
+import { user } from './db/auth-schema';
 import { isMachineOwner } from './machine-owner';
 
 /**

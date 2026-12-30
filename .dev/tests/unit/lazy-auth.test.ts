@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { configuredProviders } from '../../../packages/server/src/auth';
-import { getAuth } from '../../../packages/server/src/get-auth';
-import { getServerConfig } from '../../../packages/server/src/get-server-config';
 
 // Regression: CI has no DATABASE_URL/.env, and smoke tests import the
 // tRPC router (which imports auth) just to enumerate procedures.

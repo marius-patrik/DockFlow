@@ -13,18 +13,6 @@ import {
   EmptyTitle,
 } from '@dockflow/lib/components/ui/empty';
 import { Input } from '@dockflow/lib/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { useContextBus } from '@/lib/context-bus';
-import { openPanel } from '@/lib/layout/panels';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { uuidv7 } from '@/lib/uuidv7';
-import { useAppStore } from '@/store/app-store';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
@@ -35,6 +23,14 @@ import { DefaultChatTransport, type UIMessage } from 'ai';
 import { CircleAlert } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { uuidv7 } from '@/lib/uuidv7';
 import { resolveAgentNotification } from '../../functions/agent-notifications/resolve-agent-notification';
 import { getAgentHost } from '../agent-host/get-agent-host';
 import {

@@ -1,7 +1,7 @@
+import type { FileEntry } from '@dockflow/plugin-explorer/components/FileTreeShared';
+import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
 import { useEffect, useState } from 'react';
 import { ChunkedRows } from '@/components/ChunkedRows';
-import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
-import { FileEntry } from '@dockflow/plugin-explorer/components/FileTreeShared';
 import { nestedContainsPath } from './nested-contains-path';
 
 /**

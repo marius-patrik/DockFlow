@@ -1,3 +1,4 @@
+import { splitArtists } from '@dockflow/plugin-music/functions/music-metadata-depth/split-artists';
 import { foldLibraryText } from './fold-library-text';
 import type {
   ArtistGroupingMode,
@@ -6,7 +7,6 @@ import type {
 } from './music-browsing-depth';
 import { albumArtistOf } from './music-browsing-depth-album-artist-of';
 import { totalDuration } from './music-browsing-depth-total-duration';
-import { splitArtists } from '@dockflow/plugin-music/functions/music-metadata-depth/split-artists';
 
 /** Album-artist vs track-artist toggle: track mode splits featured
  *  credits so guests get their own group. */

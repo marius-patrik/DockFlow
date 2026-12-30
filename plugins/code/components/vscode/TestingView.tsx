@@ -1,3 +1,22 @@
+import {
+  buildTestCommand,
+  buildTestOutputLines,
+  countByStatus,
+  DEFAULT_TESTING_PREFS,
+  filterTestTree,
+  gutterDecoration,
+  inlineResultText,
+  normalizeTestingPrefs,
+  parseTestDeclarations,
+  rollupStatus,
+  shouldContinuousRun,
+  sortTestTree,
+  TEST_DISCOVERY_QUERY,
+  type TestingPrefs,
+  type TestNode,
+  type TestRunMode,
+  type TestRunner,
+} from '@dockflow/plugin-code/functions/vscode-testing';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -18,30 +37,8 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
-import { openPanel } from '@/lib/layout';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { requestLineReveal } from '@/lib/request-line-reveal';
-import { useTRPC } from '@/lib/trpc';
-import {
-  buildTestCommand,
-  buildTestOutputLines,
-  countByStatus,
-  DEFAULT_TESTING_PREFS,
-  filterTestTree,
-  gutterDecoration,
-  inlineResultText,
-  normalizeTestingPrefs,
-  parseTestDeclarations,
-  rollupStatus,
-  shouldContinuousRun,
-  sortTestTree,
-  TEST_DISCOVERY_QUERY,
-  type TestingPrefs,
-  type TestNode,
-  type TestRunMode,
-  type TestRunner,
-} from '@dockflow/plugin-code/functions/vscode-testing';
 import { getCodeHost } from '../code-host/get-code-host';
 
 const PREFS_KEY = 'dockflow-vscode-testing-prefs-v1';

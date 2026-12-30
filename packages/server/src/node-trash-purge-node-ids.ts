@@ -1,3 +1,4 @@
+import { inArray, sql } from 'drizzle-orm';
 import {
   docUpdates,
   docVersions,
@@ -6,7 +7,6 @@ import {
   nodes,
   searchChunks,
 } from './db/schema';
-import { inArray, sql } from 'drizzle-orm';
 import {
   type Db,
   EMPTY_CASCADE,

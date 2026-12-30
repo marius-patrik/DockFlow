@@ -1,6 +1,6 @@
 import type { AlignRelativeTo } from '@dockflow/plugin-slide/functions/slide-drawing';
-import { type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-import { type AlignMode } from '@dockflow/plugin-slide/functions/slide-operations';
+import type { SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import type { AlignMode } from '@dockflow/plugin-slide/functions/slide-operations';
 
 /** Align shapes to the slide or to the selection bounding box. */
 export function alignShapes(

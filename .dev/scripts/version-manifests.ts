@@ -11,7 +11,7 @@
  * (CI checkout) both stamp through here, so no manifest can drift
  * onto its own scheme.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 export interface VersionManifest {

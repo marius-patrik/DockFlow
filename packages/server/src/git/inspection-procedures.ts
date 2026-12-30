@@ -7,6 +7,9 @@ import { parseBlamePorcelain } from '@dockflow/plugin-git/functions/git-blame/pa
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { remoteGit } from '../hosts/remote-git';
+import { remoteGitBranches } from '../hosts/remote-git-branches';
+import { remoteGitLog } from '../hosts/remote-git-log';
+import { remoteGitStatus } from '../hosts/remote-git-status';
 import { hostProcedure } from '../procedure';
 import { isEnvFile, isInternalWorkspacePath } from '../workspace-path';
 import { filterEnvFileDiffSections } from './filter-env-file-diff-sections';
@@ -17,9 +20,6 @@ import { runGit } from './run-git';
 import { validateGitRef } from './validate-git-ref';
 import { validateRepoPath } from './validate-repo-path';
 import { workspaceRoot } from './workspace-root';
-import { remoteGitBranches } from '../hosts/remote-git-branches';
-import { remoteGitLog } from '../hosts/remote-git-log';
-import { remoteGitStatus } from '../hosts/remote-git-status';
 
 export const gitInspectionProcedures = {
   status: hostProcedure.query(async ({ ctx }) => {

@@ -1,12 +1,12 @@
+import { normalizeSearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/normalize-search-editor-spec';
+import type { SearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-spec';
+import { searchEditorTitle } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-title';
 import { getSettingsValues } from '@/lib/get-settings-values';
 import {
   EDITOR_FILE_TAB,
   SEARCH_EDITOR_COMPONENT,
   SEARCH_EDITOR_PREFIX,
 } from '@/lib/layout/panel-registry';
-import { normalizeSearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/normalize-search-editor-spec';
-import type { SearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-spec';
-import { searchEditorTitle } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-title';
 import { openTargetGroup } from './open-target-group';
 import { withinGroup } from './panels-within-group';
 import { api } from './set-api';

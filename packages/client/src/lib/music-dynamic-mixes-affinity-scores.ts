@@ -1,6 +1,10 @@
+import type {
+  MixHistoryLike,
+  MixTrackLike,
+  Scored,
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 import { foldLibraryText } from './fold-library-text';
 import { mixHash } from './mix-hash';
-import type { MixHistoryLike, MixTrackLike, Scored } from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 import { tasteProfile } from './taste-profile';
 
 export function affinityScores(

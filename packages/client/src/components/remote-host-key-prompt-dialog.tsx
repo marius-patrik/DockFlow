@@ -1,3 +1,6 @@
+import { cancelPendingHostKey } from '@dockflow/plugin-remote/functions/remote-servers/cancel-pending-host-key';
+import { confirmPendingHostKey } from '@dockflow/plugin-remote/functions/remote-servers/confirm-pending-host-key';
+import { useRemoteSessionState } from '@dockflow/plugin-remote/functions/remote-servers/use-remote-session-state';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,9 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { cancelPendingHostKey } from '@dockflow/plugin-remote/functions/remote-servers/cancel-pending-host-key';
-import { confirmPendingHostKey } from '@dockflow/plugin-remote/functions/remote-servers/confirm-pending-host-key';
-import { useRemoteSessionState } from '@dockflow/plugin-remote/functions/remote-servers/use-remote-session-state';
 
 /**
  * TOFU host-key prompt (from the #111 plan): first-seen fingerprint

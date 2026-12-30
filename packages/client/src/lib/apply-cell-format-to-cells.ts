@@ -1,10 +1,10 @@
 import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
-import { type SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
+import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { cloneWorkbook } from './sheet-format-clone-workbook';
 import { findSheet } from './sheet-format-find-sheet';
 import { patchStyle } from './sheet-format-patch-style';
 import { resolveStyle } from './sheet-format-resolve-style';
-import { type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /**
  * Apply a format patch to an explicit cell list with per-cell border

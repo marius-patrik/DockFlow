@@ -7,9 +7,17 @@
  * rooms are dropped. Form follows function.
  */
 
-import { type AuthorIdentity, type EditOp, type PresenceSession, type RangeLock } from '@dockflow/plugin-document/functions/collaboration';
-import { type CollaborationClientMessage, type CollaborationServerMessage } from '@dockflow/plugin-document/functions/collaboration-transport';
 import { acquireLock } from '@dockflow/plugin-document/functions/acquire-lock';
+import type {
+  AuthorIdentity,
+  EditOp,
+  PresenceSession,
+  RangeLock,
+} from '@dockflow/plugin-document/functions/collaboration';
+import type {
+  CollaborationClientMessage,
+  CollaborationServerMessage,
+} from '@dockflow/plugin-document/functions/collaboration-transport';
 import { heartbeat } from '@dockflow/plugin-document/functions/heartbeat';
 import { joinPresence } from '@dockflow/plugin-document/functions/join-presence';
 import { leavePresence } from '@dockflow/plugin-document/functions/leave-presence';

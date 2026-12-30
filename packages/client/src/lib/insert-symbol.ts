@@ -1,6 +1,6 @@
-import { parseA1Range } from './parse-a1-range';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { MAX_RECENT_SYMBOLS } from '@dockflow/plugin-sheet/functions/sheet-symbols';
+import { parseA1Range } from './parse-a1-range';
 
 /**
  * Insert a symbol into a cell (append to existing text by default,

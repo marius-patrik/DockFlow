@@ -11,7 +11,6 @@ function stripStringsAndComments(text: string): string {
   while (cursor.i < text.length) {
     const ch = text[cursor.i] as string;
     if (skipLiteral(text, cursor, substitutions)) {
-      continue;
     } else if (ch === '{' && substitutions.length > 0) {
       substitutions[substitutions.length - 1] = (substitutions.at(-1) as number) + 1;
       cursor.out += ch;

@@ -1,4 +1,5 @@
 import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
+import { getActiveRemoteServer } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
@@ -15,7 +16,6 @@ import { runCommandById } from '@/lib/keybindings';
 import { openPanel, PANEL_IDS } from '@/lib/layout';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
-import { getActiveRemoteServer } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useSetting } from '@/lib/settings';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';

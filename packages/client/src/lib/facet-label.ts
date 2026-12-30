@@ -1,4 +1,7 @@
-import type { MetadataTrackLike, MusicFacet } from '@dockflow/plugin-music/functions/music-metadata';
+import type {
+  MetadataTrackLike,
+  MusicFacet,
+} from '@dockflow/plugin-music/functions/music-metadata';
 
 export function facetLabel(track: MetadataTrackLike, facet: MusicFacet): string {
   if (facet === 'genre') return track.genre?.trim() || 'Unknown genre';

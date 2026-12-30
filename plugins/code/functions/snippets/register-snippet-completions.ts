@@ -1,4 +1,3 @@
-import type { CodeSnippet } from '@dockflow/plugin-code/functions/snippets/parse-code-snippets';
 import type * as Monaco from 'monaco-editor';
 import { userSnippets } from './user-snippets';
 

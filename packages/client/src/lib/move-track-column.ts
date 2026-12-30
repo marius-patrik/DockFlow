@@ -1,4 +1,7 @@
-import type { MusicTrackColumn, TrackColumn } from '@dockflow/plugin-music/functions/music-settings-depth';
+import type {
+  MusicTrackColumn,
+  TrackColumn,
+} from '@dockflow/plugin-music/functions/music-settings-depth';
 
 export function moveTrackColumn(
   columns: readonly TrackColumn[],

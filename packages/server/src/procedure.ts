@@ -1,6 +1,7 @@
 import { initTRPC, TRPCError } from '@trpc/server';
 import type { Session } from './auth';
 import { createIdempotencyStore } from './create-idempotency-store';
+import { runWithRlsContext } from './db/run-with-rls-context';
 import { hashIdempotentProcedureRequest } from './hash-idempotent-procedure-request';
 import {
   IdempotencyConflictError,
@@ -9,11 +10,10 @@ import {
 } from './idempotency';
 import { idempotencyRefusalReason } from './idempotency-refusal-reason';
 import { mapDbError } from './map-db-error';
+import { ensurePersonalWorkspaceId } from './personal-workspace';
 import { requireDb } from './require-db';
 import { requireHostAccess } from './require-host-access';
 import { runIdempotent } from './run-idempotent';
-import { runWithRlsContext } from './db/run-with-rls-context';
-import { ensurePersonalWorkspaceId } from './personal-workspace';
 
 export interface Context {
   session: Session | null;

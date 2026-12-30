@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { addFreeformLine } from '@dockflow/plugin-vector/functions/illustrator/add-freeform-line';
 import { addFreeformPoint } from '@dockflow/plugin-vector/functions/illustrator/add-freeform-point';
 import { addGradientStop } from '@dockflow/plugin-vector/functions/illustrator/add-gradient-stop';
@@ -27,7 +28,6 @@ import { setGradientOnNode } from '@dockflow/plugin-vector/functions/illustrator
 import { setGradientStop } from '@dockflow/plugin-vector/functions/illustrator/set-gradient-stop';
 import { setGradientVector } from '@dockflow/plugin-vector/functions/illustrator/set-gradient-vector';
 import { updateFreeformPoint } from '@dockflow/plugin-vector/functions/illustrator/update-freeform-point';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';

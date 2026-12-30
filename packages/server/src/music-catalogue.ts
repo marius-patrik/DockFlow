@@ -1,7 +1,4 @@
-import { parseDiscogsResults } from '@dockflow/client/lib/music-catalogue-depth';
-import { type ExplicitLabel, explicitLabel } from '@dockflow/client/lib/music-privacy';
-import { discogsToken } from './music-catalogue-depth';
-import { musicRemoteFetchJson } from './music-remote-fetch-json';
+import { type ExplicitLabel } from '@dockflow/client/lib/music-privacy';
 
 /** Catalogue search over MusicBrainz + Deezer + iTunes (.agents/plans/music-app.md §6.1).
  *  Hand-written REST clients, merged/deduped, diacritics-insensitive ranking. */

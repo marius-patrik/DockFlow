@@ -1,4 +1,7 @@
-import { DOCUMENT_FILE_COMPONENT, documentPanelId } from '@dockflow/plugin-document/functions/document';
+import {
+  DOCUMENT_FILE_COMPONENT,
+  documentPanelId,
+} from '@dockflow/plugin-document/functions/document';
 import { EDITOR_FILE_TAB } from '@/lib/layout/panel-registry';
 import { openTargetGroup } from './open-target-group';
 import { withinGroup } from './panels-within-group';

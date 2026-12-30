@@ -1,24 +1,23 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { blobs, type MusicTrackSource, musicTracks } from '../db/schema';
 import { metadataFromFilename } from '@dockflow/client/lib/metadata-from-filename';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   normalizeExtendedMetadata,
   normalizeGenre,
   splitArtists,
 } from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { eq } from 'drizzle-orm';
-import { LocalBlobStore } from '../blob-store';
+import { blobs, type MusicTrackSource, musicTracks } from '../db/schema';
 import { mediaContentType } from '../media-content-type';
 import { requireDb } from '../require-db';
+import { resolveBlobStore } from '../s3-blob-store';
 import { extractEmbeddedArtwork } from './extract-embedded-artwork';
 import { fileMetadataSnapshot } from './file-metadata-snapshot';
 import { MAX_AUDIO_BYTES, OBJECTS_DIR } from './music-store-constants';
 import { probeAudio } from './probe-audio';
 import { storeArtworkBytes } from './store-artwork-bytes';
-import { resolveBlobStore } from '../s3-blob-store';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface ImportAudioFallback {
   title: string;

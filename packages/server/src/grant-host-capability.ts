@@ -1,9 +1,9 @@
+import { TRPCError } from '@trpc/server';
 import { getDb } from './db';
 import {
   type HostCapabilityAccess,
   hostCapabilityGrants,
 } from './db/tables/host-capability-grants';
-import { TRPCError } from '@trpc/server';
 import type { CapabilityGrant } from './user-workspace-data';
 import { validateCapabilityGrant } from './validate-capability-grant';
 import { writeAuditAndOutbox } from './write-audit-and-outbox';

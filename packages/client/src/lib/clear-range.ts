@@ -1,5 +1,5 @@
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { type SheetClearMode } from '@dockflow/plugin-sheet/functions/sheet-structure';
+import type { SheetClearMode } from '@dockflow/plugin-sheet/functions/sheet-structure';
 import { clone } from './sheet-structure-clone';
 import { pickSheet } from './sheet-structure-pick-sheet';
 import { requireRange } from './sheet-structure-require-range';

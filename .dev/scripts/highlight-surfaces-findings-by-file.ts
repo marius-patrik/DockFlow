@@ -6,4 +6,3 @@ export function findingsByFile(findings: HighlightFinding[]): Record<string, num
   for (const finding of findings) byFile[finding.file] = (byFile[finding.file] ?? 0) + 1;
   return Object.fromEntries(Object.entries(byFile).sort(([a], [b]) => a.localeCompare(b)));
 }
-

@@ -1,7 +1,7 @@
+import { DOCUMENT_APP_MODE_KEY } from '@dockflow/plugin-document/functions/document';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-registry';
 import { pathFromPanelId } from '@/lib/layout/path-from-panel-id';
-import { DOCUMENT_APP_MODE_KEY } from '@dockflow/plugin-document/functions/document';
 import { openFileInEditor } from './open-file-in-editor';
 import { openPanel } from './open-panel';
 

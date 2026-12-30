@@ -1,16 +1,20 @@
 import { applyEffectToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-effect-to-selection';
 import { applyWarpBrushToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-warp-brush-to-selection';
+import {
+  blendReleaseAvailability,
+  releaseBlend,
+} from '@dockflow/plugin-vector/functions/illustrator/blend-release';
 import { defaultBlend } from '@dockflow/plugin-vector/functions/illustrator/default-blend';
 import { defaultEnvelope } from '@dockflow/plugin-vector/functions/illustrator/default-envelope';
 import { defaultRepeat } from '@dockflow/plugin-vector/functions/illustrator/default-repeat';
 import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
-import { makeBlend } from '@dockflow/plugin-vector/functions/illustrator/make-blend';
-import { makeEnvelope } from '@dockflow/plugin-vector/functions/illustrator/make-envelope';
-import { makeRepeat } from '@dockflow/plugin-vector/functions/illustrator/make-repeat';
 import {
   freeDistortDialogState,
   freeDistortEffect,
 } from '@dockflow/plugin-vector/functions/illustrator/free-distort-dialog';
+import { makeBlend } from '@dockflow/plugin-vector/functions/illustrator/make-blend';
+import { makeEnvelope } from '@dockflow/plugin-vector/functions/illustrator/make-envelope';
+import { makeRepeat } from '@dockflow/plugin-vector/functions/illustrator/make-repeat';
 import {
   type BlendSpec,
   type EnvelopeSpec,
@@ -33,7 +37,6 @@ import type { WarpBrushTool } from '@dockflow/plugin-vector/functions/illustrato
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
-import { blendReleaseAvailability, releaseBlend } from '@dockflow/plugin-vector/functions/illustrator/blend-release';
 
 /**
  * Illustrator slice-6 procedures (parity §14/§17): live effects,

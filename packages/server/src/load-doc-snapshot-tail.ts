@@ -1,6 +1,6 @@
-import { docUpdates } from './db/doc-log-schema';
 import { and, asc, eq, gt } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
+import { docUpdates } from './db/doc-log-schema';
 import { latestDocSnapshot } from './doc-snapshot-latest-doc-snapshot';
 
 /** Snapshot + tail read shape for the API: state at uptoSeq, then updates. */

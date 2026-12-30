@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { leadingOf } from '@dockflow/plugin-vector/functions/illustrator/leading-of';
 import { listPrefix } from '@dockflow/plugin-vector/functions/illustrator/list-prefix';
 import type {
@@ -9,8 +10,7 @@ import type {
 import { placeGlyphsOnPath } from '@dockflow/plugin-vector/functions/illustrator/place-glyphs-on-path';
 import { resolveTextAttrs } from '@dockflow/plugin-vector/functions/illustrator/resolve-text-attrs';
 import { wrapText } from '@dockflow/plugin-vector/functions/illustrator/wrap-text';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { type TextLayout } from './illustrator-text';
+import type { TextLayout } from './illustrator-text';
 import { shapeRun } from './shape-run';
 
 /** Transform glyph outlines by character attrs (scale/rotation/baseline/caps). */

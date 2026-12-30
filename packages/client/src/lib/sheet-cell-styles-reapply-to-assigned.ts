@@ -1,8 +1,8 @@
+import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { patchCellStyleObject } from './patch-cell-style-object';
 import { resolveCellStyle } from './resolve-cell-style';
 import { sameName } from './sheet-cell-styles-same-name';
 import { styleFormat } from './sheet-cell-styles-style-format';
-import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Re-materialise a definition onto every assigned cell (mutates the clone). */
 export function reapplyToAssigned(workbook: SheetWorkbook, style: SheetCellStyle): number {

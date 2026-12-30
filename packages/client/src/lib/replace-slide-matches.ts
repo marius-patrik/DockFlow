@@ -1,6 +1,6 @@
 import type { FindOptions, SlideTextMatch } from '@dockflow/plugin-slide/functions/slide-editing';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { matchOffsets } from './slide-editing-match-offsets';
-import { type SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 function replaceInText(
   text: string,

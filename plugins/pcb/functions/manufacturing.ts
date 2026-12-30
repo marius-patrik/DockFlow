@@ -158,7 +158,7 @@ export class GerberWriter {
   }
 }
 
-function plotLayer(board: Board, layer: string, options: GerberPlotOptions = {}): string {
+function _plotLayer(board: Board, layer: string, options: GerberPlotOptions = {}): string {
   const writer = new GerberWriter(options);
   const side = layer.startsWith('B.') ? 'B.Cu' : 'F.Cu';
   const isCopper = layer === 'F.Cu' || layer === 'B.Cu';
