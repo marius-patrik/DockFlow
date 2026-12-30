@@ -2,14 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { applyOps } from '../../../packages/client/src/lib/document/apply-ops';
 import { diffTextOps } from '../../../packages/client/src/lib/document/diff-text-ops';
 import { parseCollaborationClientMessage } from '../../../packages/client/src/lib/document/parse-collaboration-client-message';
-import {
-  buildKeychainShareLink,
-  keychainShareStatus,
-  openKeychainShare,
-  parseKeychainShareLink,
-  resolveShareLimits,
-  sealKeychainShare,
-} from '../../../packages/client/src/lib/keychain-sharing/keychain-share';
+import { buildKeychainShareLink } from '../../../packages/client/src/lib/keychain-sharing/build-keychain-share-link';
+import { keychainShareStatus } from '../../../packages/client/src/lib/keychain-sharing/keychain-share-status';
+import { openKeychainShare } from '../../../packages/client/src/lib/keychain-sharing/open-keychain-share';
+import { parseKeychainShareLink } from '../../../packages/client/src/lib/keychain-sharing/parse-keychain-share-link';
+import { resolveShareLimits } from '../../../packages/client/src/lib/keychain-sharing/resolve-share-limits';
+import { sealKeychainShare } from '../../../packages/client/src/lib/keychain-sharing/seal-keychain-share';
 import { sharedItemView } from '../../../packages/client/src/lib/keychain-sharing/shared-item-view';
 import {
   collaborationRoomStats,

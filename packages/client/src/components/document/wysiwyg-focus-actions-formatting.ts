@@ -9,6 +9,7 @@ import {
   Subscript,
   Superscript,
 } from 'lucide-react';
+import { toolbarAnimatedIcon } from '@/components/pdf/toolbar-animated-icon';
 import type { ChangeCaseMode } from '@/lib/document/change-case';
 import {
   ENCLOSE_SHAPES,

@@ -1,8 +1,11 @@
-import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
-import { Button } from '@dockflow/lib/components/ui/button';
-import type { VectorDocument } from '../../functions/illustrator/model';
-import { downloadBase64, type ExportPanelCtx } from './export-panel-state';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
+import type { VectorDocument } from '@/lib/illustrator/model';
+import { downloadBase64 } from './download-base64';
+import type { ExportPanelCtx } from './export-panel-state';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /** Export panel middle sections. Split from ExportPanel.tsx (ratchet
  * god-file split). */

@@ -1,4 +1,5 @@
-import { normalizeSettingSearchText, queryTokens } from './query-tokens';
+import { normalizeSettingSearchText } from './normalize-setting-search-text';
+import { queryTokens } from './query-tokens';
 import { settingSearchHaystack } from './setting-search-haystack';
 import type { SearchableSettingField, SearchableSettingSection } from './setting-search-types';
 import { SETTING_SYNONYMS } from './setting-synonyms';

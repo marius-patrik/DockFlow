@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { parseYaml } from '@/lib/parse-yaml';
+import { applyOsc7Cwd } from '@/lib/terminal-profiles/apply-osc7-cwd';
+import { applyShellIntegrationOsc } from '@/lib/terminal-profiles/apply-shell-integration-osc';
 import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
 import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
-import {
-  applyOsc7Cwd,
-  applyShellIntegrationOsc,
-  EMPTY_SHELL_INTEGRATION_STATE,
-} from '@/lib/terminal-profiles/shell-integration-state';
+import { EMPTY_SHELL_INTEGRATION_STATE } from '@/lib/terminal-profiles/shell-integration-state';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaJsonYaml from '../../../settings.yaml';

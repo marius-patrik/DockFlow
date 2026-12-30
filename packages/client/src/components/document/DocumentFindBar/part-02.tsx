@@ -3,6 +3,7 @@ import { ChevronDownIcon, XIcon } from 'lucide-animated';
 import { ChevronUp } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {

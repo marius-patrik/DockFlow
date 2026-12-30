@@ -11,6 +11,8 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { SignInRequired } from '@/components/PanelStates';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
+import { toolbarAnimatedIcon } from '@/components/pdf/toolbar-animated-icon';
 import { Button } from '@/components/ui/button';
 import {
   Empty,

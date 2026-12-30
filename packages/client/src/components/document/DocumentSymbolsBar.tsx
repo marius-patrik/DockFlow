@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SymbolsRequiredField } from '@/components/document/symbols-required-field';
 import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';

@@ -16,6 +16,7 @@ import {
   selectAllObjects,
   selectSimilarFormatting,
 } from '@/components/document/document-editing';
+import { toolbarAnimatedIcon } from '@/components/pdf/toolbar-animated-icon';
 import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
 import { VIEW_MODES, type ViewSettings } from '@/lib/document/view';
 import type { ToolbarAction } from '@/lib/toolbar';

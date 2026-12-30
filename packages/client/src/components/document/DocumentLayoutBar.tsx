@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DocumentArrangeBar } from '@/components/document/DocumentArrangeBar';
 import { NumericInput } from '@/components/NumericInput';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { collectSections } from '@/lib/document/collect-sections';
 import { deleteSectionBreak } from '@/lib/document/delete-section-break';

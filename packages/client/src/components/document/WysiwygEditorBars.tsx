@@ -51,6 +51,7 @@ import {
   saveUserAutoText,
 } from '@/components/document/document-editing';
 import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';

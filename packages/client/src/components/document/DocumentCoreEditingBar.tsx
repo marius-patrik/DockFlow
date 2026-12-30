@@ -3,6 +3,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { autoFormatAsYouType } from '@/lib/document/auto-format-as-you-type';
 import { SPECIAL_CHARACTERS, SQUIGGLE_STYLES } from '@/lib/document/core-editing';

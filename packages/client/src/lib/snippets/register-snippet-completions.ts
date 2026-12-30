@@ -1,5 +1,7 @@
 import type * as Monaco from 'monaco-editor';
-import type { CodeSnippet } from './parse-code-snippets';
+import { userSnippets } from './user-snippets';
+
+let registered = false;
 
 /**
  * Monaco completion provider for user snippets
@@ -9,13 +11,6 @@ import type { CodeSnippet } from './parse-code-snippets';
  * files API, so editing the snippets file updates completions
  * without re-registering. Scope filters by model language.
  */
-let userSnippets: readonly CodeSnippet[] = [];
-let registered = false;
-
-export function setUserSnippets(snippets: readonly CodeSnippet[]): void {
-  userSnippets = snippets;
-}
-
 export function registerSnippetCompletions(monaco: typeof Monaco): void {
   if (registered) return;
   registered = true;

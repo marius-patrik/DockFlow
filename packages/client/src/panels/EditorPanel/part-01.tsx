@@ -37,10 +37,8 @@ import {
 } from '@/lib/outline';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
-import {
-  registerSnippetCompletions,
-  setUserSnippets,
-} from '@/lib/snippets/register-snippet-completions';
+import { registerSnippetCompletions } from '@/lib/snippets/register-snippet-completions';
+import { setUserSnippets } from '@/lib/snippets/set-user-snippets';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { applyFileSaveOptions } from '@/lib/workbench-options/apply-file-save-options';

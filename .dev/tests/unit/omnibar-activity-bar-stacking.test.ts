@@ -7,7 +7,7 @@ import { tsStructure } from '../../scripts/ts-structure';
 const root = join(import.meta.dir, '..', '..', '..');
 const sheet = parseCss(readFileSync(join(root, 'packages/client/src/index.css'), 'utf8'));
 const bar = readFileSync(
-  join(root, 'packages/client/src/components/PinnedApps/part-02.tsx'),
+  join(root, 'packages/client/src/components/PinnedApps/pinned-activity-bar-horizontal.tsx'),
   'utf8',
 );
 

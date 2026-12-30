@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { slugifyName } from '../../../packages/client/src/lib/smart-defaults/slugify-name';
 import { suggestBranchName } from '../../../packages/client/src/lib/smart-defaults/suggest-branch-name';
-import {
-  suggestFileName,
-  suggestFolderName,
-} from '../../../packages/client/src/lib/smart-defaults/suggest-file-name';
+import { suggestFileName } from '../../../packages/client/src/lib/smart-defaults/suggest-file-name';
+import { suggestFolderName } from '../../../packages/client/src/lib/smart-defaults/suggest-folder-name';
 import { suggestTableName } from '../../../packages/client/src/lib/smart-defaults/suggest-table-name';
 import { uniqueName } from '../../../packages/client/src/lib/smart-defaults/unique-name';
 

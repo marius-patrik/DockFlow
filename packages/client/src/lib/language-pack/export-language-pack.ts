@@ -9,7 +9,7 @@
  * Form follows function.
  */
 
-import { localeDirection } from '../layout-direction/resolve-layout-direction';
+import { localeDirection } from '../layout-direction/locale-direction';
 import { zipFiles } from '../profile-zip';
 import { buildCanonicalPayload } from './build-canonical-payload';
 import { canonicalNamespaces } from './canonical-namespaces';

@@ -1,11 +1,12 @@
-import { normalizeSearchText } from '../palette/normalize-search-text';
+import { normalizeSettingSearchText } from './normalize-setting-search-text';
+import { splitCamelCase } from './split-camel-case';
 
 /**
  * Letters NFD does not decompose into base + combining mark, folded by
  * hand so e.g. "straße" and "strasse" (or "æther"/"aether") meet.
  * Czech/Slovak letters all decompose and need no entry here.
  */
-const EXTRA_FOLDS: Record<string, string> = {
+export const EXTRA_FOLDS: Record<string, string> = {
   ß: 'ss',
   æ: 'ae',
   œ: 'oe',
@@ -18,18 +19,6 @@ const EXTRA_FOLDS: Record<string, string> = {
   ħ: 'h',
   ı: 'i',
 };
-
-/** Shared normalisation for queries and haystacks; keep both sides equal. */
-export function normalizeSettingSearchText(text: string): string {
-  return normalizeSearchText(text).replace(/[ßæœøłđðþŋħı]/g, (ch) => EXTRA_FOLDS[ch] ?? ch);
-}
-
-/** "pinnedDockSize" -> "pinned Dock Size", "PDFZoom" -> "PDF Zoom". */
-export function splitCamelCase(text: string): string {
-  return text
-    .replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, '$1 $2')
-    .replace(/([\p{Lu}]+)([\p{Lu}][\p{Ll}])/gu, '$1 $2');
-}
 
 /**
  * Question filler (EN/CS/SK) dropped when real terms remain, so

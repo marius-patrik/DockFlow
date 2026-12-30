@@ -49,8 +49,8 @@ export {
 
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
 import { setNotificationPreferences } from '@/lib/notification-preferences/set-notification-preferences';
-import { setOsNotificationPreferences } from '@/lib/os-notifications/os-notification-gate';
 import { resolveOsNotificationPreferences } from '@/lib/os-notifications/resolve-os-notification-preferences';
+import { setOsNotificationPreferences } from '@/lib/os-notifications/set-os-notification-preferences';
 import { resolveOmnibarBackdrop } from '@/lib/palette/resolve-omnibar-backdrop';
 import { recordSettingsHistory } from '@/lib/settings-history/record-settings-history';
 import {

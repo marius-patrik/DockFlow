@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';

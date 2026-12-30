@@ -2,6 +2,7 @@ import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/anim
 import { XIcon } from 'lucide-animated';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { fixtureCoverage } from '@/lib/document/fixture-coverage';
 import { FIXTURE_CORPUS } from '@/lib/document/verification';

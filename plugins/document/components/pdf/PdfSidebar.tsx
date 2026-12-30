@@ -11,9 +11,12 @@ import {
 import { Trash2 } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { highlightColorCss, type PdfAnnotation } from '../../functions/pdf';
-import type { PDFDocumentProxy, PdfOutlineItem } from '../../functions/pdf-engine';
-import { HoverAnimatedIcon } from './animated-icon';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
+import { Button } from '@/components/ui/button';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { highlightColorCss, type PdfAnnotation } from '@/lib/pdf';
+import type { PDFDocumentProxy, PdfOutlineItem } from '@/lib/pdf-engine';
 
 export type PdfSidebarTab = 'thumbnails' | 'outline' | 'annotations';
 

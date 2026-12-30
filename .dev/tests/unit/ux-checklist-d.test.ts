@@ -12,13 +12,10 @@ import { buildProfileImportReport } from '../../../packages/client/src/lib/profi
 import { appendSettingsHistory } from '../../../packages/client/src/lib/settings-history/append-settings-history';
 import { parseSettingsHistory } from '../../../packages/client/src/lib/settings-history/settings-history-parse-settings-history';
 import { buildPrintableShortcutSheet } from '../../../packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet';
-import {
-  emptyThemeEditHistory,
-  recordThemeEdit,
-  redoThemeEdit,
-  undoThemeEdit,
-} from '../../../packages/client/src/lib/theme-var-editor/theme-edit-history';
-import { explainNumericCommit } from '../../../packages/lib/src/numeric-input/explain-numeric-commit';
+import { emptyThemeEditHistory } from '../../../packages/client/src/lib/theme-var-editor/empty-theme-edit-history';
+import { recordThemeEdit } from '../../../packages/client/src/lib/theme-var-editor/record-theme-edit';
+import { redoThemeEdit } from '../../../packages/client/src/lib/theme-var-editor/redo-theme-edit';
+import { undoThemeEdit } from '../../../packages/client/src/lib/theme-var-editor/undo-theme-edit';
 
 describe('numeric commit explanation (§15 never silent clamp)', () => {
   test('clamp to max is explained with entered and landed values', () => {

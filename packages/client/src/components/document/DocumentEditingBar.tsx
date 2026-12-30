@@ -14,6 +14,7 @@ import {
 } from '@/components/document/document-editing';
 import { EditingRequiredField } from '@/components/document/editing-required-field';
 import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { type AutoCorrectOptions, BUILTIN_AUTOTEXT } from '@/lib/document/autocorrect';
 import { documentEditingFormErrors } from '@/lib/document/document-editing-form-errors';

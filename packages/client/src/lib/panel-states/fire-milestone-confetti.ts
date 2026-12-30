@@ -1,5 +1,6 @@
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
-import { planConfettiBurst, shouldFireConfetti } from './plan-confetti-burst';
+import { planConfettiBurst } from './plan-confetti-burst';
+import { shouldFireConfetti } from './should-fire-confetti';
 
 /**
  * Milestone confetti burst (UX §14): a brief, pointer-events-none

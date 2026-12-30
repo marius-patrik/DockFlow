@@ -9,6 +9,7 @@ import { LoaderCircleIcon } from 'lucide-animated';
 import { DocumentSidebar, type DocumentSidebarTab } from '@/components/document/DocumentSidebar';
 import { type SourceApi, SourceEditor } from '@/components/document/SourceEditor';
 import { type WysiwygApi, WysiwygEditor } from '@/components/document/WysiwygEditor';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import type { useSession } from '@/lib/auth-client';

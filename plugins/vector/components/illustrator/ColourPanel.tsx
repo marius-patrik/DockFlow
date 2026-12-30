@@ -65,7 +65,9 @@ import { proxyPaint } from '@/lib/illustrator/proxy-paint';
 import { setProxyPaint } from '@/lib/illustrator/set-proxy-paint';
 import { usedColors } from '@/lib/illustrator/used-colors';
 import { MODE_CHANNELS, MODE_LABELS } from './colour-panel-modes';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const btn = 'h-7 text-xs';
 /**

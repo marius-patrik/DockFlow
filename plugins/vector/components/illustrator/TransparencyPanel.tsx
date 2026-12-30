@@ -13,7 +13,9 @@ import { releaseClippingMask } from '@/lib/illustrator/release-clipping-mask';
 import { releaseOpacityMask } from '@/lib/illustrator/release-opacity-mask';
 import { setOpacityMaskOptions } from '@/lib/illustrator/set-opacity-mask-options';
 import { setTransparency } from '@/lib/illustrator/set-transparency';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /** Transparency panel (parity §16): opacity/blend, masks, grid. */
 export function TransparencyPanel({

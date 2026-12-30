@@ -11,6 +11,14 @@ import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 import { FileTextIcon } from 'lucide-animated';
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { PdfSidebarTab } from '@/components/pdf/PdfSidebar';
+import { wrappedAnimatedIcon } from '@/components/pdf/wrapped-animated-icon';
+import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
 import {
   base64ToBytes,
   loadAnnotationMirror,

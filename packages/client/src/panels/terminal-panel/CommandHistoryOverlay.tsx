@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { filterCommandHistory } from '@/lib/terminal-history/record-command-history';
+import { filterCommandHistory } from '@/lib/terminal-history/filter-command-history';
 
 /**
  * Command history search (Terminal UX P1): filter the account's

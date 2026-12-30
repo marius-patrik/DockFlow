@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
 import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
-import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
+import { toolbarAnimatedIcon } from '@/components/pdf/toolbar-animated-icon';
 import { levelMarker } from '@/lib/document/level-marker';
 import { BULLET_STYLES, BULLET_SYMBOLS, NUMBER_FORMATS } from '@/lib/document/list-format';
 import { MULTILEVEL_GALLERY } from '@/lib/document/lists';

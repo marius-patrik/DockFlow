@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { inverseRowValues, rowSnapshot } from '../../../packages/client/src/lib/database/row-undo';
+import { inverseRowValues } from '../../../packages/client/src/lib/database/inverse-row-values';
+import { rowSnapshot } from '../../../packages/client/src/lib/database/row-snapshot';
 
 describe('database row undo', () => {
   test('edit undo restores exactly the changed keys', () => {

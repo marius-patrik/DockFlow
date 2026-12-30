@@ -18,7 +18,9 @@ import { regenerateGraph } from '@/lib/illustrator/regenerate-graph';
 import { runScript } from '@/lib/illustrator/run-script';
 import { TRACE_PRESETS } from '@/lib/illustrator/trace';
 import { type DataPanelProps, useDataPanel } from './data-panel-state';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /**
  * Trace & Data panel (slice 8, parity §15/§18–§20): placed images +

@@ -1,14 +1,5 @@
-import { useToolbarContributions } from '@dockflow/lib/toolbar';
-import { expandAppearance } from '../functions/illustrator/evaluate';
-import {
-  makeClippingMask,
-  makeOpacityMask,
-  releaseClippingMask,
-} from '../functions/illustrator/masks';
-import {
-  buildEffectMenuItem,
-  buildEnvelopeBlendRepeatMenuItems,
-} from '@/components/illustrator/effects-menus';
+import { buildEffectMenuItem } from '@/components/illustrator/build-effect-menu-item';
+import { buildEnvelopeBlendRepeatMenuItems } from '@/components/illustrator/build-envelope-blend-repeat-menu-items';
 import { buildVectorMenuItems } from '@/components/illustrator/vector-menus';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
 import { makeClippingMask } from '@/lib/illustrator/make-clipping-mask';

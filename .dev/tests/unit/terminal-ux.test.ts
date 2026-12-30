@@ -3,19 +3,15 @@ import {
   EMPTY_COMMAND_BLOCK_TRACKING,
   foldCommandBlock,
 } from '@/lib/terminal-blocks/fold-command-block';
-import {
-  filterCommandHistory,
-  parseCommandHistory,
-  recordCommandHistory,
-} from '@/lib/terminal-history/record-command-history';
+import { filterCommandHistory } from '@/lib/terminal-history/filter-command-history';
+import { parseCommandHistory } from '@/lib/terminal-history/parse-command-history';
+import { recordCommandHistory } from '@/lib/terminal-history/record-command-history';
 import { trackCommandLine } from '@/lib/terminal-history/track-command-line';
+import { applyShellIntegrationOsc } from '@/lib/terminal-profiles/apply-shell-integration-osc';
 import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
 import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
-import {
-  applyShellIntegrationOsc,
-  EMPTY_SHELL_INTEGRATION_STATE,
-  unescapeOsc633Command,
-} from '@/lib/terminal-profiles/shell-integration-state';
+import { EMPTY_SHELL_INTEGRATION_STATE } from '@/lib/terminal-profiles/shell-integration-state';
+import { unescapeOsc633Command } from '@/lib/terminal-profiles/unescape-osc633-command';
 import { cwdBasename } from '@/lib/terminal-sessions/cwd-basename';
 import { isTerminalPanelId } from '@/lib/terminal-sessions/is-terminal-panel-id';
 import { nextTerminalSessionId } from '@/lib/terminal-sessions/next-terminal-session-id';

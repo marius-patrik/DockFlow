@@ -25,7 +25,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useFormRecovery } from '@/components/use-form-recovery';
 import i18n from '@/i18n';
-import { inverseRowValues } from '@/lib/database/row-undo';
+import { inverseRowValues } from '@/lib/database/inverse-row-values';
 import { useTRPC } from '@/lib/trpc';
 import type { ColumnMeta, Row } from './database-types';
 import { draftOf } from './draft-of';

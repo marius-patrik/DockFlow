@@ -10,10 +10,8 @@
 
 import { createHash, randomUUID } from 'node:crypto';
 import { keychainItems, keychainShares } from '@dockflow/client/db/keychain-schema';
-import {
-  keychainShareStatus,
-  resolveShareLimits,
-} from '@dockflow/client/lib/keychain-sharing/keychain-share';
+import { keychainShareStatus } from '@dockflow/client/lib/keychain-sharing/keychain-share-status';
+import { resolveShareLimits } from '@dockflow/client/lib/keychain-sharing/resolve-share-limits';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';

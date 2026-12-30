@@ -20,7 +20,9 @@ import { releaseGuides } from '@/lib/illustrator/release-guides';
 import { savePerspectivePreset } from '@/lib/illustrator/save-perspective-preset';
 import type { ViewState } from '@/lib/illustrator/view-system';
 import { zoomAtPoint } from '@/lib/illustrator/zoom-at-point';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 function Toggle({
   label,

@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MultiStepProgress } from '@/components/MultiStepProgress';
 import { MultiStepSummary } from '@/components/MultiStepSummary';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { addressBlock } from '@/lib/document/address-block';

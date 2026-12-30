@@ -2,6 +2,7 @@ import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/anim
 import { XIcon } from 'lucide-animated';
 import { HexColorPicker } from 'react-colorful';
 import { NumericInput } from '@/components/NumericInput';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';

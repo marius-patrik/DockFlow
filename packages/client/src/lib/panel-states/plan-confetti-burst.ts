@@ -1,6 +1,3 @@
-import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
-import type { MotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
-
 /**
  * Milestone confetti plan (UX §14): confetti only for genuine
  * milestones — the once-only claim in claim-milestone.ts is the gate,
@@ -33,10 +30,6 @@ const COLORS = [
 ] as const;
 
 export const CONFETTI_PARTICLE_COUNT = 36;
-
-export function shouldFireConfetti(preference: MotionPreference): boolean {
-  return motionAllowsAnimation(preference);
-}
 
 function seedFrom(id: string): number {
   let hash = 2166136261;

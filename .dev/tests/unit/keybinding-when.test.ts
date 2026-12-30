@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  clearContextKeys,
-  getContextKeys,
-  setContextKey,
-} from '@/lib/keybinding-when/context-keys';
+import { clearContextKeys } from '@/lib/keybinding-when/clear-context-keys';
 import { whenClauseMatches } from '@/lib/keybinding-when/evaluate-when-clause';
+import { getContextKeys } from '@/lib/keybinding-when/get-context-keys';
 import { parseWhenClause } from '@/lib/keybinding-when/parse-when-clause';
+import { setContextKey } from '@/lib/keybinding-when/set-context-key';
 import { whenClausesAreDisjoint } from '@/lib/keybinding-when/when-clauses-are-disjoint';
 
 describe('when-clause evaluation', () => {

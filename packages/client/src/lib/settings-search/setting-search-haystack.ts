@@ -1,6 +1,7 @@
-import { normalizeSettingSearchText, splitCamelCase } from './query-tokens';
+import { normalizeSettingSearchText } from './normalize-setting-search-text';
 import type { SearchableSettingField, SearchableSettingSection } from './setting-search-types';
 import { SECTION_SYNONYMS, SETTING_SYNONYMS } from './setting-synonyms';
+import { splitCamelCase } from './split-camel-case';
 
 /** Everything a query token may match: label, key, copy, options, synonyms. */
 export function settingSearchHaystack(

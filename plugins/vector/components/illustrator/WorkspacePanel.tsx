@@ -56,15 +56,10 @@ import {
   type VectorPreferences,
   WORKSPACE_PRESETS,
   type WorkspacePreset,
-} from '../../functions/illustrator/workspace';
-import {
-  defaultIllustratorWorkspaceSettings,
-  type IllustratorProfileLayer,
-  type IllustratorProfileLayerScope,
-  type IllustratorWorkspaceSettings,
-  parseIllustratorWorkspaceSettings,
-} from '../../functions/illustrator/workspace-settings';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+} from '@/lib/illustrator/workspace';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const STORAGE_KEY = VECTOR_WORKSPACE_STORAGE_KEY;
 

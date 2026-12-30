@@ -46,17 +46,15 @@ import {
   foldCommandBlock,
 } from '@/lib/terminal-blocks/fold-command-block';
 import { commandHistoryStorageKey } from '@/lib/terminal-history/command-history-storage-key';
-import {
-  parseCommandHistory,
-  recordCommandHistory,
-} from '@/lib/terminal-history/record-command-history';
+import { parseCommandHistory } from '@/lib/terminal-history/parse-command-history';
+import { recordCommandHistory } from '@/lib/terminal-history/record-command-history';
 import { trackCommandLine } from '@/lib/terminal-history/track-command-line';
+import { applyOsc7Cwd } from '@/lib/terminal-profiles/apply-osc7-cwd';
+import { applyShellIntegrationOsc } from '@/lib/terminal-profiles/apply-shell-integration-osc';
 import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
 import { resolveTerminalFont } from '@/lib/terminal-profiles/resolve-terminal-font';
 import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
 import {
-  applyOsc7Cwd,
-  applyShellIntegrationOsc,
   EMPTY_SHELL_INTEGRATION_STATE,
   type ShellIntegrationState,
 } from '@/lib/terminal-profiles/shell-integration-state';

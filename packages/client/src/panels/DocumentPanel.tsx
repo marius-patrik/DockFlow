@@ -9,6 +9,7 @@ import type { DocumentSidebarTab } from '@/components/document/DocumentSidebar';
 import type { SourceApi } from '@/components/document/SourceEditor';
 import type { WysiwygApi } from '@/components/document/WysiwygEditor';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
+import { wrappedAnimatedIcon } from '@/components/pdf/wrapped-animated-icon';
 import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';

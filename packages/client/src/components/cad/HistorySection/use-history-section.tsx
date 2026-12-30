@@ -1,30 +1,9 @@
-/** Extracted from ../HistorySection.tsx (ratchet split): CAD history parameters and feature actions hook. Behavior preserved verbatim. */
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { configurationsFromCsv } from '@/lib/cad/configurations-from-csv';
 import { lostReferences } from '@/lib/cad/lost-references';
 import { parametersFromCsv } from '@/lib/cad/parameters-from-csv';
 import type { CadDesign } from '@/lib/cad-types';
-
-/**
- * History sidebar section (Fusion parity §9): timeline marker,
- * feature groups, configurations (design table + CSV), parameters
- * (search/sort/favourites/units/comments + CSV), model parameters
- * with renames, and recompute warnings. All edits go through the
- * document; configuration/marker application runs server-side at
- * recompute, identically for agents via `cad.*` MCP tools.
- */
-
-let counter = 0;
-export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${counter++}`;
-export function downloadCsv(filename: string, csv: string) {
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
 
 export function useHistorySection({
   design,

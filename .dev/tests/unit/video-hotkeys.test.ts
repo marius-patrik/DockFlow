@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { setContextKey } from '@/lib/keybinding-when/context-keys';
+import { setContextKey } from '@/lib/keybinding-when/set-context-key';
 import { handleBinding, registerCommand } from '@/lib/keybindings';
 import {
   cycleTrackIndex,

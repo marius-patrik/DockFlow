@@ -28,7 +28,9 @@ import { updateEffect } from '@/lib/illustrator/update-effect';
 import { updateEnvelope } from '@/lib/illustrator/update-envelope';
 import { updateRepeat } from '@/lib/illustrator/update-repeat';
 import type { WarpBrushTool } from '@/lib/illustrator/warp-brush';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const THREE_D_NUMERIC: [string, string, number][] = [
   ['depth', 'Depth', 1],

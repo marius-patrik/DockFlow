@@ -6,8 +6,9 @@ import { Input } from '@/components/ui/input';
 import { configurationsToCsv } from '@/lib/cad/configurations-to-csv';
 import { insertConfiguredInstance } from '@/lib/cad/insert-configured-instance';
 import { snapshotConfiguration } from '@/lib/cad/snapshot-configuration';
+import { downloadCsv } from './download-csv';
+import { uid } from './uid';
 import type { useHistorySection } from './use-history-section';
-import { downloadCsv, uid } from './use-history-section';
 
 export function HistoryFeatureSection(
   props: Pick<

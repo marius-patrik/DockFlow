@@ -37,7 +37,9 @@ import { sendToLayer } from '@/lib/illustrator/send-to-layer';
 import { ungroupNode } from '@/lib/illustrator/ungroup-node';
 import { updateArtboard } from '@/lib/illustrator/update-artboard';
 import { updateLayer } from '@/lib/illustrator/update-layer';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /**
  * Artboards + Layers panels (parity §2/§13): one sidebar surface over

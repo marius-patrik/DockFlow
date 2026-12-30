@@ -1,9 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { getCookieConsent } from '../../../packages/client/src/components/hairline/cookie-banner';
-import {
-  fetchSchematicClipboard,
-  stashSchematicClipboard,
-} from '../../../packages/client/src/components/kicad/schematic-clipboard-store';
+import { fetchSchematicClipboard } from '../../../packages/client/src/components/kicad/fetch-schematic-clipboard';
+import { stashSchematicClipboard } from '../../../packages/client/src/components/kicad/stash-schematic-clipboard';
 import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '../../../packages/client/src/lib/account-mirror/remove-scoped-mirror';

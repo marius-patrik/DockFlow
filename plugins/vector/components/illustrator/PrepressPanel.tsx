@@ -26,7 +26,9 @@ import { readAttributes } from '@/lib/illustrator/read-attributes';
 import { setAttributes } from '@/lib/illustrator/set-attributes';
 import { upsertPrintPreset } from '@/lib/illustrator/upsert-print-preset';
 import { useTRPCClient } from '@/lib/trpc';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /** Prepress panel (slice 7, parity §1/§21/§26): document setup,
  * separations preview, preflight, print, format export/import, package.

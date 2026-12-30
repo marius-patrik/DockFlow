@@ -29,14 +29,12 @@ import {
 } from '@/lib/theme';
 import { THEME_GROUPS, THEME_PRESETS, THEME_VARIABLES } from '@/lib/theme-registry';
 import { classifyThemeVar } from '@/lib/theme-var-editor/classify-theme-var';
+import { emptyThemeEditHistory } from '@/lib/theme-var-editor/empty-theme-edit-history';
+import { recordThemeEdit } from '@/lib/theme-var-editor/record-theme-edit';
+import { redoThemeEdit } from '@/lib/theme-var-editor/redo-theme-edit';
 import { referencedBy } from '@/lib/theme-var-editor/referenced-by';
-import {
-  emptyThemeEditHistory,
-  recordThemeEdit,
-  redoThemeEdit,
-  type ThemeEditHistory,
-  undoThemeEdit,
-} from '@/lib/theme-var-editor/theme-edit-history';
+import type { ThemeEditHistory } from '@/lib/theme-var-editor/theme-edit-history';
+import { undoThemeEdit } from '@/lib/theme-var-editor/undo-theme-edit';
 import { THEME_VAR_USAGE } from '@/lib/theme-var-usage-data';
 import { useAppStore } from '@/store/app-store';
 

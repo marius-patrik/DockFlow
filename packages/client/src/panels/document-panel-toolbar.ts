@@ -14,6 +14,7 @@ import {
 } from 'lucide-animated';
 import { FilePlus2, Save } from 'lucide-react';
 import type { DocumentSidebarTab } from '@/components/document/DocumentSidebar';
+import { toolbarAnimatedIcon } from '@/components/pdf/toolbar-animated-icon';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   applyMarginPreset,

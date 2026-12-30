@@ -11,7 +11,11 @@ import { setTouchTypeChar } from '@/lib/illustrator/set-touch-type-char';
 import { smartPunctuation } from '@/lib/illustrator/smart-punctuation';
 import { spellcheck } from '@/lib/illustrator/spellcheck';
 import { threadPorts } from '@/lib/illustrator/thread-ports';
-import { Check, Num, Section, Sel, type TypePanelReadyCtx } from './type-panel-state';
+import { Check } from './check';
+import { Section } from './section';
+import type { TypePanelReadyCtx } from './type-panel-state';
+import { Num } from './type-panel-state-num';
+import { Sel } from './type-panel-state-sel';
 
 /** Text, type area, composer, story, spellcheck and glyphs sections.
  * Split from TypePanel.tsx (ratchet god-file split). */

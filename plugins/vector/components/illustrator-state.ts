@@ -6,8 +6,9 @@ import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-settin
 import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { defaultPaintOptions } from '@/components/illustrator/default-paint-options';
 import type { WarpBrushOptions } from '@/components/illustrator/EffectsPanel';
-import { defaultPaintOptions, type PaintOptions } from '@/components/illustrator/PaintPanel';
+import type { PaintOptions } from '@/components/illustrator/PaintPanel';
 import type { IsolationState } from '@/components/illustrator/use-vector-slice5';
 import { IllustratorRenderer, type ViewTransform } from '@/components/illustrator/webgpu-renderer';
 import i18n from '@/i18n';

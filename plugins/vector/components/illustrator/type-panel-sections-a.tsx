@@ -13,7 +13,11 @@ import {
 import { redefineCharacterStyle } from '@/lib/illustrator/redefine-character-style';
 import { redefineParagraphStyle } from '@/lib/illustrator/redefine-paragraph-style';
 import { promptText } from '@/lib/prompt/prompt-text';
-import { Check, FEATURES, Num, Section, Sel, type TypePanelReadyCtx } from './type-panel-state';
+import { Check } from './check';
+import { Section } from './section';
+import { FEATURES, type TypePanelReadyCtx } from './type-panel-state';
+import { Num } from './type-panel-state-num';
+import { Sel } from './type-panel-state-sel';
 
 /** Type object, Character, Paragraph, OpenType and Styles sections.
  * Split from TypePanel.tsx (ratchet god-file split). */

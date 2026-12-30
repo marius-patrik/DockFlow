@@ -1,5 +1,3 @@
-import { uniqueName } from './unique-name';
-
 export interface SiblingEntry {
   name: string;
   type: 'file' | 'directory';
@@ -51,12 +49,4 @@ export function suggestFileName(context: {
     const candidate = `${stem}${extension}`;
     if (!taken.has(candidate.toLowerCase())) return candidate;
   }
-}
-
-/** Suggested name for a new folder: `new-folder`, uniquified. */
-export function suggestFolderName(siblings?: SiblingEntry[] | undefined): string {
-  const taken = (Array.isArray(siblings) ? siblings : [])
-    .map((sibling) => sibling?.name)
-    .filter(Boolean) as string[];
-  return uniqueName('new-folder', taken);
 }

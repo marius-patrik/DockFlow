@@ -16,8 +16,10 @@ import { sortParameters } from '@/lib/cad/sort-parameters';
 import { syncLinkedParameters } from '@/lib/cad/sync-linked-parameters';
 import { timelineEntries } from '@/lib/cad/timeline-entries';
 import type { CadDesign, CadParameterUnit } from '@/lib/cad-types';
+import { downloadCsv } from './HistorySection/download-csv';
 import { HistoryFeatureSection } from './HistorySection/feature-section';
-import { downloadCsv, uid, useHistorySection } from './HistorySection/use-history-section';
+import { uid } from './HistorySection/uid';
+import { useHistorySection } from './HistorySection/use-history-section';
 
 const UNITS: CadParameterUnit[] = ['mm', 'cm', 'm', 'in', 'deg', 'unitless'];
 export function HistorySection({

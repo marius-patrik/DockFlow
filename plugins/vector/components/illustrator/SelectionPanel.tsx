@@ -37,7 +37,8 @@ import { setSelectionTransform } from '@/lib/illustrator/set-selection-transform
 import { showAll } from '@/lib/illustrator/show-all';
 import { unlockAll } from '@/lib/illustrator/unlock-all';
 import { promptText } from '@/lib/prompt/prompt-text';
-import { Num, panelHeading } from './panel-controls';
+import { panelHeading } from './panel-controls';
+import { Num } from './panel-controls-num';
 import { TransformPanel } from './TransformPanel';
 
 const SectionTitle = ({ children }: { children: string }) => (

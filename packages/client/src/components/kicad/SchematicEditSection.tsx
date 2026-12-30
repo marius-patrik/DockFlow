@@ -23,7 +23,8 @@ import {
   rotateSelection,
   type SchematicItemKind,
 } from '@/lib/kicad/schematic-editor';
-import { fetchSchematicClipboard, stashSchematicClipboard } from './schematic-clipboard-store';
+import { fetchSchematicClipboard } from './fetch-schematic-clipboard';
+import { stashSchematicClipboard } from './stash-schematic-clipboard';
 
 interface Props {
   schematic: Schematic;

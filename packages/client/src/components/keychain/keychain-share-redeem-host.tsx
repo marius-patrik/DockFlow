@@ -14,7 +14,8 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { openKeychainShare, parseKeychainShareLink } from '@/lib/keychain-sharing/keychain-share';
+import { openKeychainShare } from '@/lib/keychain-sharing/open-keychain-share';
+import { parseKeychainShareLink } from '@/lib/keychain-sharing/parse-keychain-share-link';
 import { type SharedItemView, sharedItemView } from '@/lib/keychain-sharing/shared-item-view';
 import { useTRPCClient } from '@/lib/trpc';
 

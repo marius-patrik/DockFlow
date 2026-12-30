@@ -1,6 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { getContextKeys } from './keybinding-when/context-keys';
 import { whenClauseMatches } from './keybinding-when/evaluate-when-clause';
+import { getContextKeys } from './keybinding-when/get-context-keys';
 import { whenClausesAreDisjoint } from './keybinding-when/when-clauses-are-disjoint';
 import type { CommandArgument } from './palette/command-argument';
 

@@ -3,6 +3,7 @@ import { XIcon } from 'lucide-animated';
 import { Keyboard, Play, Printer, RotateCcw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HoverAnimatedIcon } from '@/components/pdf/hover-animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { assignShortcutBinding } from '@/lib/document/assign-shortcut-binding';

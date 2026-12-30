@@ -1,12 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fetchSchematicClipboard } from '@/components/kicad/fetch-schematic-clipboard';
 import type { PlacingSymbol } from '@/components/kicad/SchematicSymbolsSection';
 import type { WiringTool } from '@/components/kicad/SchematicWiringSection';
-import {
-  fetchSchematicClipboard,
-  stashSchematicClipboard,
-} from '@/components/kicad/schematic-clipboard-store';
+import { stashSchematicClipboard } from '@/components/kicad/stash-schematic-clipboard';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';

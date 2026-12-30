@@ -18,10 +18,8 @@ import { toast } from '@/components/ui/toast';
 import { ensureLanguage } from '@/i18n';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  buildTranslationReportUrl,
-  translationContributionUrl,
-} from '@/lib/i18n-polish/build-translation-report-url';
+import { buildTranslationReportUrl } from '@/lib/i18n-polish/build-translation-report-url';
+import { translationContributionUrl } from '@/lib/i18n-polish/translation-contribution-url';
 import { exportLanguagePack } from '@/lib/language-pack/export-language-pack';
 import { importLanguagePack } from '@/lib/language-pack/import-language-pack';
 import { installLanguagePack } from '@/lib/language-pack/install-language-pack';

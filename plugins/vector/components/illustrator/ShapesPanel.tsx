@@ -16,7 +16,9 @@ import { shapeProperties } from '@/lib/illustrator/shape-properties';
 import { shapeSvgElement } from '@/lib/illustrator/shape-svg-element';
 import type { PrimitiveKind, ShapeNode, ShapeSpec } from '@/lib/illustrator/shapes';
 import { updateLiveShape } from '@/lib/illustrator/update-live-shape';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const KINDS: [PrimitiveKind, string][] = [
   ['rectangle', 'Rectangle (M)'],

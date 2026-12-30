@@ -14,7 +14,9 @@ import { replaceSymbolInstances } from '@/lib/illustrator/replace-symbol-instanc
 import { symbolInstanceCount } from '@/lib/illustrator/symbol-instance-count';
 import type { SymbolismTool } from '@/lib/illustrator/symbols';
 import { promptText } from '@/lib/prompt/prompt-text';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /** Symbols panel (parity §12). */
 export function SymbolsPanel({

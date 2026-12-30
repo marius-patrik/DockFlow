@@ -27,10 +27,8 @@ import { validateAuthEmail } from '@/lib/auth-form/validate-auth-email';
 import { validateAuthPassword } from '@/lib/auth-form/validate-auth-password';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import {
-  clearPendingInviteToken,
-  pendingInviteToken,
-} from '@/lib/invite-link/pending-invite-token';
+import { clearPendingInviteToken } from '@/lib/invite-link/clear-pending-invite-token';
+import { pendingInviteToken } from '@/lib/invite-link/pending-invite-token';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';

@@ -67,7 +67,9 @@ import { toggleRecentPin } from '@/lib/illustrator/toggle-recent-pin';
 import { unitToPoints } from '@/lib/illustrator/unit-to-points';
 import { REGRESSION_SUITE } from '@/lib/illustrator/verification';
 import { virtualisationPlan } from '@/lib/illustrator/virtualisation-plan';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const RECENTS_KEY = 'dockflow:illustrator:recents';
 const TEMPLATES_KEY = 'dockflow:illustrator:templates';

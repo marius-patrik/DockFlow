@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { readFormRecovery, writeFormRecovery } from '@/lib/form-recovery/form-recovery-storage';
+import { readFormRecovery } from '@/lib/form-recovery/read-form-recovery';
+import { writeFormRecovery } from '@/lib/form-recovery/write-form-recovery';
 
 const WRITE_DEBOUNCE_MS = 300;
 
