@@ -162,3 +162,11 @@ export async function allocateAgentSeqs(
   const last = row?.lastSeq ?? count;
   return Array.from({ length: count }, (_, i) => last - count + 1 + i);
 }
+
+/** Allocate the next single seq; the return is always a real seq. */
+export async function allocateAgentSeq(tx: AgentTx, conversationId: number): Promise<number> {
+  const [seq] = await allocateAgentSeqs(tx, conversationId, 1);
+  if (seq === undefined)
+    throw new Error(`seq allocation returned nothing for conversation ${conversationId}`);
+  return seq;
+}

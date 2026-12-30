@@ -42,7 +42,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '../../packages/client/src/db/schema';
-import { allocateAgentSeqs, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
+import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
@@ -354,29 +354,31 @@ try {
     keysLeft.length === 1 && keysLeft[0]?.key === `live-${suffix}`,
   );
 
-  // --- Chat seq (31): legacy NULL seq backfill + allocation -----------
+  // --- Chat seq (31): NOT NULL seq + counter allocation ----------------
+  // seq is NOT NULL since migration 0037 (legacy NULL rows backfilled
+  // there); every insert carries a seq allocated from last_seq.
   const [conversation] = await db
     .insert(conversations)
-    .values({ userId, title: 'Legacy', kind: 'chat' })
+    .values({ userId, title: 'Legacy', kind: 'chat', lastSeq: 2, lastReadSeq: 2 })
     .returning();
   if (!conversation) throw new Error('conversation seed failed');
   await db.insert(agentMessages).values([
     {
       conversationId: conversation.id,
-      seq: null,
+      seq: 1,
       role: 'user',
       parts: [{ type: 'text', text: 'one' }],
     },
     {
       conversationId: conversation.id,
-      seq: null,
+      seq: 2,
       role: 'assistant',
       parts: [{ type: 'text', text: 'two' }],
     },
   ]);
   const cursors = await db.transaction(async (tx) => {
     const ensured = await ensureAgentSeq(tx, conversation.id);
-    const [next] = await allocateAgentSeqs(tx, conversation.id, 1);
+    const next = await allocateAgentSeq(tx, conversation.id);
     await tx.insert(agentMessages).values({
       conversationId: conversation.id,
       seq: next,
@@ -391,12 +393,12 @@ try {
     .where(eq(agentMessages.conversationId, conversation.id));
   const seqs = messages.map((m) => m.seq).sort((a, b) => (a ?? 0) - (b ?? 0));
   check(
-    'legacy messages backfill gapless seqs in id order',
+    'messages carry gapless seqs in order',
     JSON.stringify(seqs) === '[1,2,3]',
     JSON.stringify(seqs),
   );
   check(
-    'legacy history counts as read, new seq continues the counter',
+    'history counts as read, new seq continues the counter',
     cursors.ensured.lastSeq === 2 && cursors.ensured.lastReadSeq === 2 && cursors.next === 3,
   );
 
