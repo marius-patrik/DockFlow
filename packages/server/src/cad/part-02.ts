@@ -52,23 +52,18 @@ import {
   num,
 } from '../cad-input';
 import { protectedProcedure } from '../procedure';
-import {
-  type CamJob,
-  camJobs,
-  camModelBounds,
-  camSetupSheetForExport,
-  findCamSetup,
-  findDrawing,
-  findGenerativeStudy,
-  type GenerativeJob,
-  generativeCombos,
-  generativeJobs,
-  generativeMesh,
-  nextCamJobId,
-  nextGenerativeJobId,
-  recomputeForDrawing,
-  runCamGenerate,
-} from './shared';
+import { camModelBounds } from './cam-model-bounds';
+import { camSetupSheetForExport } from './cam-setup-sheet-for-export';
+import { findCamSetup } from './find-cam-setup';
+import { findDrawing } from './find-drawing';
+import { findGenerativeStudy } from './find-generative-study';
+import { generativeCombos } from './generative-combos';
+import { generativeMesh } from './generative-mesh';
+import { nextCamJobId } from './next-cam-job-id';
+import { nextGenerativeJobId } from './next-generative-job-id';
+import { recomputeForDrawing } from './recompute-for-drawing';
+import { runCamGenerate } from './run-cam-generate';
+import { type CamJob, camJobs, type GenerativeJob, generativeJobs } from './shared';
 
 export const cadProceduresPart02 = {
   /** Solve a generative study synchronously (all outcomes). */

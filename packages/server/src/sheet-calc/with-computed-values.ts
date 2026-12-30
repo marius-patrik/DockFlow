@@ -1,12 +1,6 @@
-/** Part 3 of 3 — split from ../sheet-calc.ts; entry re-exports all parts. */
+import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import type { ComputedCell } from './part-01';
 import { SheetCalculator } from './part-02';
-
-export function calculateWorkbook(workbook: SheetWorkbook): ComputedCell[] {
-  return new SheetCalculator(workbook).calculateAll();
-}
 
 /** Return a copy with computed values written into formula cells' `v`. */
 export function withComputedValues(workbook: SheetWorkbook): SheetWorkbook {

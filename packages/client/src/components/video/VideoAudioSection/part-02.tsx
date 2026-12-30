@@ -33,7 +33,9 @@ import {
   type VisualisationMode,
 } from '@/lib/video-audio';
 import type { SinkElement } from './part-01';
-import { labelClass, Slider, selectClass, Toggle } from './part-01';
+import { labelClass, selectClass } from './part-01';
+import { Slider } from './slider';
+import { Toggle } from './toggle';
 
 /**
  * Video slice 12 sidebar section (parity §10 audio output & effects):

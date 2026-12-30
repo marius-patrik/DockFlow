@@ -16,8 +16,13 @@ import {
   textAlignCss,
 } from '@/lib/slide-paragraph';
 import { withContentKeys } from '@/lib/with-content-keys';
+import { ChartView } from './chart-view';
+import { IconView } from './icon-view';
+import { ParagraphText } from './paragraph-text';
 import type { SlideShapeViewProps } from './part-01';
-import { ChartView, CLIP_PATHS, IconView, ParagraphText, SmartArtView, TableView } from './part-01';
+import { CLIP_PATHS } from './part-01';
+import { SmartArtView } from './smart-art-view';
+import { TableView } from './table-view';
 
 export function SlideShapeView(props: SlideShapeViewProps) {
   const { shape, fontScale, selected, editing, interactive } = props;

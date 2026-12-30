@@ -50,8 +50,8 @@ import {
   workspaceMembers,
   workspaces,
 } from '../../packages/client/src/db/schema';
-import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
-import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
+import { allocateAgentSeqs } from '../../packages/server/src/agent/allocate-agent-seqs';
+import { ensureAgentSeq } from '../../packages/server/src/agent/ensure-agent-seq';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';

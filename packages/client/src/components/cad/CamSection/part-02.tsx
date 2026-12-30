@@ -19,16 +19,11 @@ import type {
 } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
 import { CamAdvancedSection } from '../CamAdvancedSection';
-import {
-  defaultOperation,
-  defaultSetup,
-  download,
-  OP_KINDS,
-  POSTS,
-  selectClass,
-  TURNING_KINDS,
-  uid,
-} from './part-01';
+import { defaultOperation } from './default-operation';
+import { defaultSetup } from './default-setup';
+import { download } from './download';
+import { OP_KINDS, POSTS, selectClass, TURNING_KINDS } from './part-01';
+import { uid } from './uid';
 
 export function CamSection({
   design,

@@ -4,8 +4,11 @@ import { expandStructuredReferences } from '@dockflow/plugin-sheet/functions/she
 import { dateToExcelSerial, excelSerialToDate, matchesCriteria } from '../sheet-criteria';
 import { FormulaError, type FormulaNode, FormulaParser } from '../sheet-formula-parser';
 import { evaluateExtendedFunction } from '../sheet-functions';
+import { displayedDecimals } from './displayed-decimals';
 import type { CellValue, ComputedCell, SheetCalculatorOptions } from './part-01';
-import { DATE1904_OFFSET, displayedDecimals, toNumber, toText, truthy } from './part-01';
+import { DATE1904_OFFSET, toText } from './part-01';
+import { toNumber } from './to-number';
+import { truthy } from './truthy';
 
 export class SheetCalculator {
   private cache = new Map<string, CellValue>();

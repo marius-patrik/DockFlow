@@ -82,15 +82,13 @@ import {
   storyboardRenderOptions,
 } from '../cad-render';
 import { protectedProcedure } from '../procedure';
-import {
-  camModelBounds,
-  ensureRenderMesh,
-  findDrawing,
-  findRenderScene,
-  findStoryboard,
-  prepareDesign,
-  recomputeForDrawing,
-} from './shared';
+import { camModelBounds } from './cam-model-bounds';
+import { ensureRenderMesh } from './ensure-render-mesh';
+import { findDrawing } from './find-drawing';
+import { findRenderScene } from './find-render-scene';
+import { findStoryboard } from './find-storyboard';
+import { prepareDesign } from './prepare-design';
+import { recomputeForDrawing } from './recompute-for-drawing';
 
 export const cadProceduresPart03 = {
   /** Export a generated drawing sheet as SVG / layered DXF / PDF. */

@@ -21,12 +21,10 @@ import {
 } from '@/components/ui/dialog';
 import { loadLayout } from '@/lib/layout';
 import { applySettings, saveLocalSettings } from '@/lib/settings';
-import { noteSettingsServerUpdatedAt, noteSettingsServerVersion } from '@/lib/settings-save-queue';
-import {
-  clearPendingSyncConflict,
-  usePendingSyncConflict,
-} from '@/lib/sync-conflict/pending-sync-conflict';
+import { noteSettingsServerUpdatedAt } from '@/lib/settings-save-queue';
+import { clearPendingSyncConflict } from '@/lib/sync-conflict/clear-pending-sync-conflict';
 import { summariseSettingValue } from '@/lib/sync-conflict/summarise-setting-value';
+import { usePendingSyncConflict } from '@/lib/sync-conflict/use-pending-sync-conflict';
 import { reportSyncSuccess, type SyncState, useSyncState } from '@/lib/sync-status';
 import { useTRPCClient } from '@/lib/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';

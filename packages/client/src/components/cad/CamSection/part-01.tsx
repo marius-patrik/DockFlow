@@ -1,14 +1,9 @@
-import type {
-  CadCamOperation,
-  CadCamOperationKind,
-  CadCamPostId,
-  CadCamSetup,
-} from '@/lib/cad-types';
+import type { CadCamOperationKind, CadCamPostId } from '@/lib/cad-types';
 
-let counter = 0;
-export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${counter++}`;
 export const selectClass = 'h-7 w-full rounded-md border border-border bg-background px-1 text-xs';
+
 export const POSTS: CadCamPostId[] = ['fanuc', 'haas', 'mazak', 'grbl', 'marlin'];
+
 export const OP_KINDS: Array<{ kind: CadCamOperationKind; label: string; toolId: string }> = [
   { kind: 'face', label: 'Face', toolId: 'em10-flat' },
   { kind: 'adaptive-clearing', label: '2D adaptive clearing', toolId: 'em6-flat' },
@@ -64,6 +59,7 @@ export const SURFACE_KINDS = new Set<CadCamOperationKind>([
   'multi-axis-contour',
   'probe',
 ]);
+
 export const TURNING_KINDS = new Set<CadCamOperationKind>([
   'turn-rough',
   'turn-finish',
@@ -73,98 +69,3 @@ export const TURNING_KINDS = new Set<CadCamOperationKind>([
   'live-tool',
   'subspindle-transfer',
 ]);
-
-export function defaultOperation(kind: CadCamOperationKind, toolId: string): CadCamOperation {
-  const geometry: CadCamOperation['geometry'] = TURNING_KINDS.has(kind)
-    ? kind === 'live-tool'
-      ? {
-          kind: 'points',
-          points: [
-            [10, 0],
-            [10, 90],
-            [10, 180],
-            [10, 270],
-          ],
-        }
-      : {
-          // Turning profile: [axial Z, radius] points.
-          kind: 'polyline',
-          points: [
-            [0, 15],
-            [20, 15],
-            [25, 10],
-            [45, 10],
-          ],
-        }
-    : kind === 'drill'
-      ? {
-          kind: 'points',
-          points: [
-            [-20, -10],
-            [20, -10],
-            [20, 10],
-            [-20, 10],
-          ],
-        }
-      : kind === 'bore' || kind === 'thread-mill'
-        ? { kind: 'circle', cx: 0, cy: 0, radius: kind === 'bore' ? 10 : 5 }
-        : kind === 'engrave' || kind === 'trace' || kind === 'slot'
-          ? {
-              kind: 'polyline',
-              points: [
-                [-20, 0],
-                [0, 8],
-                [20, 0],
-              ],
-            }
-          : { kind: 'rect', x: -20, y: -12, width: 40, height: 24 };
-  return {
-    id: uid('op'),
-    name: OP_KINDS.find((entry) => entry.kind === kind)?.label ?? kind,
-    kind,
-    toolId,
-    geometry,
-    stepdownMm: TURNING_KINDS.has(kind) ? 1.5 : 2.5,
-    stepoverFraction: 0.45,
-    drillCycle: kind === 'drill' ? 'peck' : undefined,
-    peckMm: kind === 'drill' ? 3 : undefined,
-    tabs: kind === 'contour' ? { count: 4, widthMm: 6, heightMm: 1.5 } : undefined,
-    surface: SURFACE_KINDS.has(kind) ? { kind: 'dome', amplitudeMm: 10, baseZMm: 10 } : undefined,
-    topZMm: SURFACE_KINDS.has(kind) ? 20 : undefined,
-    depthMm: SURFACE_KINDS.has(kind) ? 10 : kind === 'face' ? 2 : kind === 'drill' ? 12 : 5,
-    scallopHeightMm: kind === 'scallop-finishing' ? 0.01 : undefined,
-    slopeThresholdDeg: kind === 'steep-shallow' ? 35 : kind === 'flat-finishing' ? 2 : undefined,
-    workPlane: kind === 'indexed-3plus2' ? { tiltDeg: 30, rotateDeg: 0 } : undefined,
-    maxToolAxisDeg: kind === 'multi-axis-contour' ? 45 : undefined,
-    pitchMm: kind === 'thread-turn' ? 1.5 : undefined,
-    threadStarts: kind === 'thread-turn' ? 1 : undefined,
-    infeed: kind === 'thread-turn' ? 'modified-flank' : undefined,
-    grooveZMm: kind === 'groove-part' ? 46 : undefined,
-    grooveWidthMm: kind === 'groove-part' ? 3 : undefined,
-    parting: kind === 'groove-part' ? true : undefined,
-    liveToolMode: kind === 'live-tool' ? 'cross-drill' : undefined,
-    probeKind: kind === 'probe' ? 'surface' : undefined,
-  };
-}
-
-export function defaultSetup(): CadCamSetup {
-  return {
-    id: uid('setup'),
-    name: 'Setup 1',
-    stock: { kind: 'from-body', sizeMm: [54, 34, 12], offsetMm: [2, 2, 2] },
-    wcs: { originMm: [0, 0, 0], axes: 'xyz', offsetCode: 'G54' },
-    machineId: 'mill-3axis',
-    materialId: 'aluminium-6061',
-    fixtureName: 'Vice',
-    operations: [defaultOperation('face', 'em10-flat'), defaultOperation('pocket', 'em6-flat')],
-  };
-}
-
-export function download(name: string, text: string, type = 'text/plain') {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = name;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}

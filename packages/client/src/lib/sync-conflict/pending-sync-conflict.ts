@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react';
 import type { SettingsConflictEntry } from './diff-settings-records';
 
 /**
@@ -17,35 +16,10 @@ export interface PendingSyncConflict {
   entries: SettingsConflictEntry[];
 }
 
-let pending: PendingSyncConflict | null = null;
-const listeners = new Set<() => void>();
+export const pendingState: { current: PendingSyncConflict | null } = { current: null };
 
-function emit(): void {
-  for (const listener of listeners) listener();
-}
-
-export function recordPendingSyncConflict(conflict: PendingSyncConflict): void {
-  pending = conflict;
-  emit();
-}
-
-export function clearPendingSyncConflict(): void {
-  if (!pending) return;
-  pending = null;
-  emit();
-}
+export const listeners = new Set<() => void>();
 
 export function pendingSyncConflict(): PendingSyncConflict | null {
-  return pending;
-}
-
-export function usePendingSyncConflict(): PendingSyncConflict | null {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => pending,
-    () => null,
-  );
+  return pendingState.current;
 }

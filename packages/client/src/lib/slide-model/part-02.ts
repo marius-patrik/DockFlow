@@ -1,8 +1,5 @@
-/** Part 2 of 2 — split from ../slide-model.ts; entry re-exports all parts. */
-
 import { z } from 'zod';
 import { SLIDE_FONT_SIZE } from '../slide-font';
-import type { SlideShape } from './part-01';
 import {
   slideBackgroundFillSchema,
   slideCaptionCueSchema,
@@ -40,6 +37,7 @@ export const slideRecordSettingsSchema = z.object({
   teleprompterFontSize: z.number().int().min(12).max(72).default(24),
   publishTarget: z.string().max(200).default(''),
 });
+
 export type SlideRecordSettings = z.infer<typeof slideRecordSettingsSchema>;
 
 /** Review settings (slice 20, §10): proofing, accessibility, comments,
@@ -69,6 +67,7 @@ export const slideReviewSettingsSchema = z.object({
   translateFrom: z.string().max(35).default('en'),
   translateTo: z.string().max(35).default('cs'),
 });
+
 export type SlideReviewSettings = z.infer<typeof slideReviewSettingsSchema>;
 
 /** One merged change from Compare (slice 20, §10). */
@@ -83,6 +82,7 @@ export const slideReviewRevisionSchema = z.object({
   author: z.string().max(200).default(''),
   status: z.enum(['pending', 'accepted', 'rejected']).default('pending'),
 });
+
 export type SlideReviewRevision = z.infer<typeof slideReviewRevisionSchema>;
 
 /** One drawing guide (slice 21, §11.3). */
@@ -92,6 +92,7 @@ export const slideGuideSchema = z.object({
   positionIn: z.number().min(-20).max(40).default(0),
   color: z.string().max(32).default('#ff0000'),
 });
+
 export type SlideGuide = z.infer<typeof slideGuideSchema>;
 
 /** View settings (slice 21, §11): presentation/master views, panes,
@@ -140,6 +141,7 @@ export const slideViewSettingsSchema = z.object({
   officeTheme: z.enum(['colorful', 'darkGray', 'black', 'white', 'system']).default('system'),
   windowArrangement: z.enum(['cascade', 'tile', 'split']).default('tile'),
 });
+
 export type SlideViewSettings = z.infer<typeof slideViewSettingsSchema>;
 
 /** Layouts/Masters/Themes (slice 22, §12). Geometry authored 13.333x7.5in. */
@@ -158,6 +160,7 @@ export const slidePlaceholderTypeSchema = z.enum([
   'footer',
   'slideNumber',
 ]);
+
 export type SlidePlaceholderType = z.infer<typeof slidePlaceholderTypeSchema>;
 
 export const slidePlaceholderSchema = z.object({
@@ -171,6 +174,7 @@ export const slidePlaceholderSchema = z.object({
   fontSize: z.number().min(6).max(200).default(24),
   align: z.enum(['left', 'center', 'right', 'justify', 'distributed']).default('left'),
 });
+
 export type SlidePlaceholder = z.infer<typeof slidePlaceholderSchema>;
 
 export const slideLayoutDefSchema = z.object({
@@ -182,6 +186,7 @@ export const slideLayoutDefSchema = z.object({
   showInGallery: z.boolean().default(true),
   hideBackgroundGraphics: z.boolean().default(false),
 });
+
 export type SlideLayoutDef = z.infer<typeof slideLayoutDefSchema>;
 
 /** Master text style for title or one body level (1-9). */
@@ -244,6 +249,7 @@ export const slideMasterSchema = z.object({
   defaultLineStyle: slideDefaultStyleSchema.prefault({ lineColor: '#111111' }),
   layouts: z.array(slideLayoutDefSchema).max(100).default([]),
 });
+
 export type SlideMaster = z.infer<typeof slideMasterSchema>;
 
 export const slideHandoutMasterSchema = z.object({
@@ -284,6 +290,7 @@ export const slideSchema = z.object({
   comments: z.array(slideCommentSchema).max(500).default([]),
   shapes: z.array(slideShapeSchema).max(500),
 });
+
 export type Slide = z.infer<typeof slideSchema>;
 
 export const slidePropertiesSchema = z.object({
@@ -320,6 +327,7 @@ export const slideShowSettingsSchema = z.object({
   captionPosition: z.enum(['bottom', 'top', 'below']).default('bottom'),
   captionFontSize: z.enum(['small', 'medium', 'large']).default('medium'),
 });
+
 export type SlideShowSettings = z.infer<typeof slideShowSettingsSchema>;
 
 export const slideDeckSchema = z.object({
@@ -369,72 +377,5 @@ export const slideDeckSchema = z.object({
   notesMaster: slideNotesMasterSchema.prefault({}),
   slides: z.array(slideSchema).min(1).max(500),
 });
+
 export type SlideDeck = z.infer<typeof slideDeckSchema>;
-
-export function newSlideId(): string {
-  return Math.random().toString(36).slice(2, 10);
-}
-
-/** A shape with every model default filled in; callers override what differs. */
-export function makeSlideShape(partial: Partial<z.input<typeof slideShapeSchema>>): SlideShape {
-  return slideShapeSchema.parse({
-    id: newSlideId(),
-    kind: 'text',
-    x: 1,
-    y: 1,
-    w: 4,
-    h: 1,
-    ...partial,
-  });
-}
-
-/** A transition with every model default filled in; callers override what differs. */
-export function makeSlideTransition(
-  partial: Partial<z.input<typeof slideTransitionSchema>> = {},
-): z.infer<typeof slideTransitionSchema> {
-  return slideTransitionSchema.parse(partial);
-}
-
-/** A slide with every model default filled in; callers override what differs. */
-export function makeSlide(partial: Partial<z.input<typeof slideSchema>> = {}): Slide {
-  return slideSchema.parse({ id: newSlideId(), ...partial });
-}
-
-export function blankSlide(title = 'Click to add title'): Slide {
-  return slideSchema.parse({
-    id: newSlideId(),
-    shapes: [
-      makeSlideShape({
-        kind: 'text',
-        role: 'title',
-        name: 'Title',
-        x: 0.7,
-        y: 0.5,
-        w: 11.9,
-        h: 1.1,
-        text: title,
-        fontSize: SLIDE_FONT_SIZE.title,
-        bold: true,
-      }),
-      makeSlideShape({
-        kind: 'text',
-        role: 'body',
-        name: 'Body',
-        x: 0.7,
-        y: 1.9,
-        w: 11.9,
-        h: 4.5,
-        text: 'Click to add text',
-        fontSize: SLIDE_FONT_SIZE.heading,
-        color: '#333333',
-      }),
-    ],
-  });
-}
-
-export function blankDeck(): SlideDeck {
-  return slideDeckSchema.parse({
-    title: 'Untitled presentation',
-    slides: [blankSlide('Untitled presentation')],
-  });
-}

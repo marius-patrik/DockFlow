@@ -61,19 +61,17 @@ import { snapshotCadVersion } from '../cad-versioning';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';
+import { findStudy } from './find-study';
+import { kernel } from './kernel';
 import { solveSketchPlanegcs } from './planegcs-solve';
-import {
-  findStudy,
-  kernel,
-  MAX_STEP_BASE64,
-  prepareDesign,
-  prepareDesignWithReport,
-  recomputeDesign,
-  runStudy,
-  simulationReportPdf,
-  toClient,
-  withHistoryStates,
-} from './shared';
+import { prepareDesign } from './prepare-design';
+import { prepareDesignWithReport } from './prepare-design-with-report';
+import { recomputeDesign } from './recompute-design';
+import { runStudy } from './run-study';
+import { MAX_STEP_BASE64 } from './shared';
+import { simulationReportPdf } from './simulation-report-pdf';
+import { toClient } from './to-client';
+import { withHistoryStates } from './with-history-states';
 
 export const cadProceduresPart01 = {
   kernelStatus: protectedProcedure.query(async () => {

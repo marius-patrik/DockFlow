@@ -23,7 +23,10 @@ import { reorderAppearanceRow } from '@/lib/illustrator/reorder-appearance-row';
 import { setAppearanceTarget } from '@/lib/illustrator/set-appearance-target';
 import { setDefaultAppearance } from '@/lib/illustrator/set-default-appearance';
 import { updateAppearanceItem } from '@/lib/illustrator/update-appearance-item';
-import { BLEND_MODES, PaintEditor, PaintPreview, StrokeEditor } from './part-01';
+import { PaintEditor } from './paint-editor';
+import { PaintPreview } from './paint-preview';
+import { BLEND_MODES } from './part-01';
+import { StrokeEditor } from './stroke-editor';
 
 export function AppearanceStack({
   doc,

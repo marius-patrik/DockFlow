@@ -8,10 +8,9 @@ import { equationTypst, normalizeEquation } from '@dockflow/client/lib/document/
 import { typstUnderlineDash } from '@dockflow/client/lib/document/typst-underline-dash';
 import type { TiptapNode } from '@dockflow/client/lib/document-types';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import type { TiptapNode } from '@dockflow/lib/document-types';
-import { getActiveCatalogue } from './active-catalogue';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
+import { getActiveCatalogue } from './get-active-catalogue';
 
 export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
   if (node.type === 'hardBreak') return ' \\\n';

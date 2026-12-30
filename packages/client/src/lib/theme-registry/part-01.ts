@@ -1,3 +1,8 @@
+/** Theme variable catalogue, part 1 of 6 — merged by ../theme-registry.ts. */
+import type { ThemeVariable } from '@/lib/theme';
+import { color } from './color';
+import { length } from './length';
+
 export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // --- Core surfaces -------------------------------------------------------
   color('Core', 'background', 'Background', 'oklch(0 0 0)', 'oklch(1 0 0)'),

@@ -19,15 +19,15 @@ import { normalizeParagraphFormat } from '@dockflow/client/lib/document/normaliz
 import { normalizeTocOptions } from '@dockflow/client/lib/document/normalize-toc-options';
 import { normalizeSmartArt, smartArtToText } from '@dockflow/client/lib/document/smartart';
 import { normalizeStyleId, typstStyleFunction } from '@dockflow/client/lib/document/styles';
-import type { TiptapNode } from '@dockflow/lib/document-types';
-import { getActiveCatalogue } from './active-catalogue';
-import { nextHeadingLabel } from './active-heading-labels';
-import { getActiveDocument } from './active-references';
+import type { TiptapNode } from '@dockflow/client/lib/document-types';
 import { coverMarker } from './cover-marker';
 import { escapeTypst } from './escape-typst';
+import { getActiveCatalogue } from './get-active-catalogue';
+import { getActiveDocument } from './get-active-document';
 import { inlineToTypst } from './inline-to-typst';
 import { inlinesToTypst } from './inlines-to-typst';
 import { listToTypst } from './list-to-typst';
+import { nextHeadingLabel } from './next-heading-label';
 import { paragraphFormatted } from './paragraph-formatted';
 import { tableToTypst } from './table-to-typst';
 

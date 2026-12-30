@@ -46,14 +46,12 @@ import { cadTangentPlaneRouter } from '../cad-tangent-plane';
 import { cadVersioningRouter } from '../cad-versioning';
 import { cadViewportRouter } from '../cad-viewport';
 import { protectedProcedure } from '../procedure';
-import {
-  camSetupSheetForExport,
-  drawingPdfForExport,
-  findCamSetup,
-  kernel,
-  prepareDesign,
-  simulationReportPdf,
-} from './shared';
+import { camSetupSheetForExport } from './cam-setup-sheet-for-export';
+import { drawingPdfForExport } from './drawing-pdf-for-export';
+import { findCamSetup } from './find-cam-setup';
+import { kernel } from './kernel';
+import { prepareDesign } from './prepare-design';
+import { simulationReportPdf } from './simulation-report-pdf';
 
 export const cadProceduresPart04 = {
   accessibilityFormat: protectedProcedure

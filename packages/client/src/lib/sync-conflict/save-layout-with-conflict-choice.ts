@@ -1,7 +1,7 @@
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { isConflictError } from '@/lib/save-queue/save-with-conflict-retry';
+import { isConflictError } from '@/lib/save-queue/is-conflict-error';
 import { diffSettingsRecords } from './diff-settings-records';
-import { recordPendingSyncConflict } from './pending-sync-conflict';
+import { recordPendingSyncConflict } from './record-pending-sync-conflict';
 
 export interface LayoutSaveOutcome {
   updatedAt: string;

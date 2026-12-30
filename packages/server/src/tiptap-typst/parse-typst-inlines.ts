@@ -5,8 +5,7 @@ import { normalizeEquation } from '@dockflow/client/lib/document/symbols';
 import { underlineStyleFromTypstDash } from '@dockflow/client/lib/document/underline-style-from-typst-dash';
 import type { TiptapNode } from '@dockflow/client/lib/document-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { TiptapNode } from '@dockflow/lib/document-types';
-import { getActiveCatalogue } from './active-catalogue';
+import { getActiveCatalogue } from './get-active-catalogue';
 import { textNode } from './text-node';
 import { unescapeTypst } from './unescape-typst';
 

@@ -7,10 +7,9 @@
  */
 
 export type { CellValue } from './sheet-calc/part-01';
+
 /** Split into declaration parts under ./sheet-calc/ so no single file is a god-file. */
 
+export { calculateWorkbook } from './sheet-calc/calculate-workbook';
 export { SheetCalculator } from './sheet-calc/part-02';
-export {
-  calculateWorkbook,
-  withComputedValues,
-} from './sheet-calc/part-03';
+export { withComputedValues } from './sheet-calc/with-computed-values';
