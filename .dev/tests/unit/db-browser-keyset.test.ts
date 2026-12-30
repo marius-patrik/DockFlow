@@ -118,7 +118,7 @@ describe('browser keyset pagination (§22)', () => {
       'id',
     ]);
     const migration = read(
-      'packages/server/src/db/migrations/0047_browser-downloads-keyset-index.sql',
+      'packages/server/src/db/migrations/0048_browser-downloads-keyset-index.sql',
     );
     expect(migration).toContain(
       'CREATE INDEX "browser_downloads_user_idx" ON "browser_downloads" USING btree ("user_id","created_at","id")',
@@ -127,8 +127,8 @@ describe('browser keyset pagination (§22)', () => {
       entries: { idx: number; tag: string }[];
     };
     expect(
-      journal.entries.find((entry) => entry.tag === '0048_browser-bookmarks-keyset-index'),
-    ).toMatchObject({ idx: 48 });
+      journal.entries.find((entry) => entry.tag === '0049_browser-bookmarks-keyset-index'),
+    ).toMatchObject({ idx: 49 });
   });
 
   test('router exposes cursor input and { items, nextCursor } shape', () => {
@@ -254,7 +254,7 @@ describe('browser bookmarks keyset pagination (§22)', () => {
     expect(columns.map((column) => column.name)).toEqual(['user_id', 'sort_order', 'id']);
     expect(columns.map((column) => column.indexConfig.order)).toEqual(['asc', 'asc', 'desc']);
     const migration = read(
-      'packages/server/src/db/migrations/0048_browser-bookmarks-keyset-index.sql',
+      'packages/server/src/db/migrations/0049_browser-bookmarks-keyset-index.sql',
     );
     expect(migration).toContain(
       'CREATE INDEX "browser_bookmarks_user_idx" ON "browser_bookmarks" USING btree ("user_id","sort_order","id" DESC)',

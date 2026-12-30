@@ -12,7 +12,7 @@ export const BROWSER_DOWNLOADS_PAGE_MAX = 500;
  * Browser downloads list with keyset pagination on
  * `(created_at, id)` desc (database.md §22), backed by
  * `browser_downloads_user_idx (user_id, created_at, id)`
- * (migration 0047 adds the trailing id).
+ * (migration 0048 adds the trailing id).
  */
 export async function listBrowserDownloads(
   db: ReturnType<typeof requireDb>,

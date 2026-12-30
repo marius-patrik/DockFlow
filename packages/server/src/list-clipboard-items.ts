@@ -21,7 +21,7 @@ export const CLIPBOARD_PAGE_MAX_BYTES = 8 * 1024 * 1024;
  * Clipboard history list with keyset pagination on
  * `(pinned, updated_at, id)` (database.md §22), backed by
  * `clipboard_items_user_idx (user_id, pinned DESC,
- * updated_at DESC, id DESC)` (migration 0049 widens it).
+ * updated_at DESC, id DESC)` (migration 0050 widens it).
  * Directions keep the order the list already had: pinned
  * first, updated_at descending (re-copy bumps it), id
  * descending inside one timestamp. Resume is strictly after

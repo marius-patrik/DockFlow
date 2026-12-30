@@ -1,6 +1,6 @@
 {
-  "id": "512987e5-0b9c-44a2-a89d-b0d9a2194b05",
-  "prevId": "318c34da-a3a1-4e65-8900-b1afff66215c",
+  "id": "318c34da-a3a1-4e65-8900-b1afff66215c",
+  "prevId": "82a51c2e-71e0-4a5f-b48f-c3a690c1a90e",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -3011,18 +3011,6 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
-            },
-            {
-              "expression": "title",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -3233,18 +3221,6 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
             }
           ],
           "isUnique": false,
@@ -3987,24 +3963,6 @@
             },
             {
               "expression": "file_key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "page",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

@@ -207,7 +207,7 @@ if (import.meta.main) {
         '../../packages/server/src/db/workspace-backfill-sql'
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
-      // Creator-list trashed anti-join (§22, migration 0050):
+      // Creator-list trashed anti-join (§22, migration 0051):
       // the SQL twin of legacyNodeId must exist before the
       // lists query it; idempotent create-or-replace.
       const { LEGACY_NODE_ID_SQL } = await import(

@@ -182,7 +182,7 @@ describe('video bookmarks + conversations trash keyset pagination (§22)', () =>
     expect(classifyTool('agent.conversations.trash', 'query')).toBe('read');
   });
 
-  test('keyset indexes in schema, migration 0053, journal and snapshot chain', () => {
+  test('keyset indexes in schema, migration 0054, journal and snapshot chain', () => {
     const columnsOf = (table: never, name: string) =>
       getTableConfig(table)
         .indexes.find((entry) => entry.config.name === name)
@@ -200,7 +200,7 @@ describe('video bookmarks + conversations trash keyset pagination (§22)', () =>
       'id',
     ]);
     const migration = read(
-      'packages/server/src/db/migrations/0053_video-bookmarks-keyset-index.sql',
+      'packages/server/src/db/migrations/0054_video-bookmarks-keyset-index.sql',
     );
     expect(migration).toContain(
       'CREATE INDEX "video_bookmarks_user_path_idx" ON "video_bookmarks" USING btree ("user_id","path","position_sec","id")',
@@ -209,14 +209,14 @@ describe('video bookmarks + conversations trash keyset pagination (§22)', () =>
       entries: { idx: number; tag: string }[];
     };
     expect(journal.entries.at(-1)).toMatchObject({
-      idx: 53,
-      tag: '0053_video-bookmarks-keyset-index',
+      idx: 54,
+      tag: '0054_video-bookmarks-keyset-index',
     });
     const snapshot = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0053_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0054_snapshot.json'),
     ) as { prevId: string };
     const previous = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0052_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0053_snapshot.json'),
     ) as { id: string };
     expect(snapshot.prevId).toBe(previous.id);
   });

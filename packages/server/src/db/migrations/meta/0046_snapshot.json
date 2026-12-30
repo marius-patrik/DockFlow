@@ -1,6 +1,6 @@
 {
-  "id": "ce07e56c-599e-49a1-aca7-d8d9beec5dcf",
-  "prevId": "4653e2a8-a249-4352-8978-5989ea285979",
+  "id": "4653e2a8-a249-4352-8978-5989ea285979",
+  "prevId": "22bf5522-912c-47a0-9d22-210ae3259587",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -5812,13 +5812,6 @@
           "notNull": true,
           "default": 1
         },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",
@@ -5885,10 +5878,6 @@
         "layouts_data_size_cap": {
           "name": "layouts_data_size_cap",
           "value": "\"layouts\".\"data\" is null or pg_column_size(\"layouts\".\"data\") <= 4194304"
-        },
-        "layouts_version_positive": {
-          "name": "layouts_version_positive",
-          "value": "\"layouts\".\"version\" >= 1"
         }
       },
       "isRLSEnabled": false
@@ -9513,13 +9502,6 @@
           "notNull": true,
           "default": 1
         },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",
@@ -9551,10 +9533,6 @@
         "user_settings_data_size_cap": {
           "name": "user_settings_data_size_cap",
           "value": "\"user_settings\".\"data\" is null or pg_column_size(\"user_settings\".\"data\") <= 1048576"
-        },
-        "user_settings_version_positive": {
-          "name": "user_settings_version_positive",
-          "value": "\"user_settings\".\"version\" >= 1"
         }
       },
       "isRLSEnabled": false

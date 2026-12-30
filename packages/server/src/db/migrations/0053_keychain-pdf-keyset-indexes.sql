@@ -6,8 +6,8 @@
 -- previous app version reads/writes unaffected. IF EXISTS on
 -- keychain_items_user_idx: dev migration 0043 already dropped
 -- the prefix-redundant shape; this recreates it widened.
--- Renumbered 0052 on fix-forward onto dev (dev migrations
--- through 0044); originally 0046.
+-- Renumbered 0053 on fix-forward onto dev (dev migrations
+-- through 0045); originally 0046.
 DROP INDEX IF EXISTS "keychain_items_user_idx";--> statement-breakpoint
 CREATE INDEX "keychain_items_user_idx" ON "keychain_items" USING btree ("user_id","title","id");--> statement-breakpoint
 DROP INDEX "keychain_shares_user_idx";--> statement-breakpoint

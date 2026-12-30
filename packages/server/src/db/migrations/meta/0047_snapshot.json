@@ -1,6 +1,6 @@
 {
-  "id": "14fb3c1a-e74e-4a60-9e69-98c331d08d94",
-  "prevId": "ce07e56c-599e-49a1-aca7-d8d9beec5dcf",
+  "id": "ce07e56c-599e-49a1-aca7-d8d9beec5dcf",
+  "prevId": "4653e2a8-a249-4352-8978-5989ea285979",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1146,12 +1146,6 @@
             },
             {
               "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

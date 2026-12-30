@@ -8,7 +8,7 @@
  * `dockflow-node:<owner>:<kind>:<sourceId>` string, first 16
  * bytes, version/variant bits stamped exactly as the JS
  * derivation stamps bytes 6 and 8. Idempotent
- * `create or replace`; migration 0050 carries this verbatim
+ * `create or replace`; migration 0051 carries this verbatim
  * and db-push re-applies it so push-only hosts converge.
  */
 export const LEGACY_NODE_ID_SQL = `create or replace function dockflow_legacy_node_id(owner_id text, kind text, source_id bigint)

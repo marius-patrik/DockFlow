@@ -1,6 +1,6 @@
 {
-  "id": "318c34da-a3a1-4e65-8900-b1afff66215c",
-  "prevId": "82a51c2e-71e0-4a5f-b48f-c3a690c1a90e",
+  "id": "82a51c2e-71e0-4a5f-b48f-c3a690c1a90e",
+  "prevId": "7ad28916-3d7a-4599-9b1f-fdae35ee7d28",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -5072,18 +5072,6 @@
           "columns": [
             {
               "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "name",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

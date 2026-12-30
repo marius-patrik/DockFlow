@@ -1,6 +1,6 @@
 {
-  "id": "8b47a69b-5181-4767-962f-68ef6ea53046",
-  "prevId": "14fb3c1a-e74e-4a60-9e69-98c331d08d94",
+  "id": "14fb3c1a-e74e-4a60-9e69-98c331d08d94",
+  "prevId": "ce07e56c-599e-49a1-aca7-d8d9beec5dcf",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1036,12 +1036,6 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
             }
           ],
           "isUnique": false,

@@ -1,6 +1,6 @@
 {
-  "id": "7ad28916-3d7a-4599-9b1f-fdae35ee7d28",
-  "prevId": "8b47a69b-5181-4767-962f-68ef6ea53046",
+  "id": "8b47a69b-5181-4767-962f-68ef6ea53046",
+  "prevId": "14fb3c1a-e74e-4a60-9e69-98c331d08d94",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1493,22 +1493,10 @@
               "nulls": "last"
             },
             {
-              "expression": "pinned",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
               "expression": "updated_at",
               "isExpression": false,
-              "asc": false,
-              "nulls": "first"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "first"
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
