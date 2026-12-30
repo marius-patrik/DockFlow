@@ -31,8 +31,9 @@ slice; its batch/dev push proves the tree).
   `no-auto-update` label; drafts are skipped. Conflicts abort clean, get
   the `needs-rebase` label + one comment, the label clears on the next
   successful rebase.
-- Hourly schedule catches anything a push run missed; manual dispatch
-  takes a base (`dev`/`main`/`all`) or a single PR number.
+- Manual dispatch takes a base (`dev`/`main`/`all`) or a single PR
+  number. A newer base push cancels a superseded rebase sweep for the
+  same base; the newest run rebases onto the newest tip.
 - PR comments from owner/member/collaborator: `/update-branch` and
   `/rebase` both run the same bot rebase + formatting for that PR
   (explicit command lifts draft/`no-auto-update` skips; same-repo heads
@@ -44,10 +45,11 @@ slice; its batch/dev push proves the tree).
 
 ## Costs / caveats
 
-- Every `dev` merge updates all open PR heads, which re-runs CI on each.
-  That is the price of strict up-to-date; drafts and `no-auto-update`
-  are the pressure valves. Merge queue would remove the churn but changes
-  the landing model — maintainer decision if the storm hurts.
+- Every `dev`/`main` push rebases all behind open PR heads targeting
+  that base. Bot pushes use `GITHUB_TOKEN`, which does not retrigger
+  workflows, and per-slice PRs skip CI jobs, so the sweep costs one
+  workflow run per base push, not CI per PR. Drafts and
+  `no-auto-update` are the per-PR opt-outs.
 - `dev` does not require Verify green yet (CI-red backlog would brick
   landing, including the CI-fix PRs); only up-to-date is required there.
   Add Verify/Typecheck/Lint/Format/Dead code to `dev` once CI is green.

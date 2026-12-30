@@ -2,15 +2,18 @@
 # ( auto-rebase dev branches if no conflicts,
 # via bot push, formatting also bot push).
 # Contract: .agents/notes/plans/ci-up-to-date-branches.md
-# MANUAL ONLY (efficiency): push/schedule auto-rebase
-# disabled — every dev merge rebased all open PRs, each force-push
-# re-ran full CI (median 5.7m) and parked bot runs awaiting approval,
-# invalidating the rest. Batch landing (bun run land, default batches)
-# brings tips up to date once, in one PR. /update-branch, /rebase and
-# workflow_dispatch still do the same for one PR on demand.
+# Automatic on push to dev/main: every open non-draft same-repo PR
+# targeting the pushed base whose head is behind is rebased onto the
+# base tip when conflict-free (conflicts abort, label needs-rebase).
+# No CI storm: bot pushes use GITHUB_TOKEN, which does not retrigger
+# workflows, and per-slice PRs skip CI jobs anyway (ci.yml) — the
+# dev/main push run is the proof. /update-branch, /rebase and
+# workflow_dispatch do the same for one PR on demand.
 name: Update PR branches
 
 "on":
+  push:
+    branches: [dev, main]
   workflow_dispatch:
     inputs:
       base:
@@ -32,7 +35,11 @@ permissions:
 
 concurrency:
   group: update-branches-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: false
+  # A newer base push supersedes a queued/running rebase sweep for the
+  # same base: cancel it, the newest run rebases onto the newest tip
+  # (lease-guarded pushes already made stay valid). Manual/comment
+  # runs are never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   auto-update:
@@ -57,7 +64,7 @@ jobs:
       - name: Rebase PR branches and bot-push formatting
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BASE: ${{ inputs.base || 'all' }}
+          BASE: ${{ inputs.base || github.ref_name }}
           PR: ${{ inputs.pr }}
         run: |
           if [ -n "$PR" ]; then
