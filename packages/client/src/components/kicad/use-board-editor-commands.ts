@@ -1,3 +1,12 @@
+import { drcReport } from '@dockflow/plugin-pcb/functions/board-drc';
+import { serializeStackup } from '@dockflow/plugin-pcb/functions/board-setup';
+import { formatMeasurement } from '@dockflow/plugin-pcb/functions/customisation';
+import {
+  fabricationBundle,
+  plotDrill,
+  positionFile,
+  preflight,
+} from '@dockflow/plugin-pcb/functions/manufacturing';
 import {
   Cable,
   Download,

@@ -1,18 +1,18 @@
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
+import type { Schematic } from '@dockflow/plugin-pcb/functions/schematic';
+import {
+  CLI_COMMANDS,
+  EXAMPLE_SCRIPTS,
+  PCBNEW_API_SURFACE,
+  scanScriptSafety,
+} from '@dockflow/plugin-pcb/functions/scripting';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import type { Board } from '@/lib/kicad/board';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import type { Schematic } from '@/lib/kicad/schematic';
-import {
-  CLI_COMMANDS,
-  EXAMPLE_SCRIPTS,
-  PCBNEW_API_SURFACE,
-  scanScriptSafety,
-} from '@/lib/kicad/scripting';
 import { useTRPC } from '@/lib/trpc';
 
 /**

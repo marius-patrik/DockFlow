@@ -1,8 +1,4 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import type { Schematic } from '@/lib/kicad/schematic';
+import type { Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   autoPlaceRemainingUnits,
   clearPinSwaps,
@@ -12,7 +8,11 @@ import {
   removeNetClassDirective,
   swapPins,
   swappablePinGroups,
-} from '@/lib/kicad/schematic-directives';
+} from '@dockflow/plugin-pcb/functions/schematic-directives';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   schematic: Schematic;

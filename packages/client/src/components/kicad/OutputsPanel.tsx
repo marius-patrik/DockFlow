@@ -1,3 +1,13 @@
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
+import { boardFingerprint, preflight } from '@dockflow/plugin-pcb/functions/manufacturing';
+import {
+  BUILTIN_JOBS,
+  FAB_PRESETS,
+  type FabPresetId,
+} from '@dockflow/plugin-pcb/functions/manufacturing-outputs';
+import { assemblyDrawing } from '@dockflow/plugin-pcb/functions/manufacturing-plots';
+import type { Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';

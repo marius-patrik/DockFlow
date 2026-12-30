@@ -146,6 +146,9 @@
     "zustand": "^5.1.1",
     "@dockflow/plugin-git": "workspace:*",
     "@dockflow/plugin-forge": "workspace:*"
+    "@dockflow/plugin-forge": "workspace:*",
+    "@dockflow/plugin-pcb": "workspace:*",
+    "@dockflow/plugin-vector": "workspace:*"
   },
   "devDependencies": {
     "@dockflow/server": "workspace:*",

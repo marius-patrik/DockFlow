@@ -7,13 +7,18 @@ import { LAYER_COLOURS, ratsnest, serializeBoard } from '@/lib/kicad/board';
 import { resolveLayerDisplay, themeColours } from '@/lib/kicad/board-appearance';
 import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
 import type { BoardDesignSetup } from '@/lib/kicad/board-setup';
+import type { Board, FootprintInstance } from '@dockflow/plugin-pcb/functions/board';
+import { LAYER_COLOURS, ratsnest, serializeBoard } from '@dockflow/plugin-pcb/functions/board';
+import { resolveLayerDisplay, themeColours } from '@dockflow/plugin-pcb/functions/board-appearance';
+import { drcReport, runDrcFull } from '@dockflow/plugin-pcb/functions/board-drc';
+import type { BoardDesignSetup } from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   boardLayersForSetup,
   copperLayerNames,
   defaultBoardDesignSetup,
   stackupThicknessMm,
-} from '@/lib/kicad/board-setup';
-import type { PcbPreferences } from '@/lib/kicad/customisation';
+} from '@dockflow/plugin-pcb/functions/board-setup';
+import type { PcbPreferences } from '@dockflow/plugin-pcb/functions/customisation';
 import {
   assignLayerColours,
   contextCommandIdsFor,
@@ -30,6 +35,18 @@ import { fabricationBundle } from '@/lib/kicad/manufacturing';
 import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
 import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
 import type { CornerMode, RouterMode, ViaSize, ViaType } from '@/lib/kicad/routing';
+} from '@dockflow/plugin-pcb/functions/customisation';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
+import { fabricationBundle } from '@dockflow/plugin-pcb/functions/manufacturing';
+import type {
+  CornerMode,
+  RouterMode,
+  ViaSize,
+  ViaType,
+} from '@dockflow/plugin-pcb/functions/routing';
+import { useMutation } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useContextActions } from '@/lib/context-target';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 

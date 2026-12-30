@@ -1,9 +1,3 @@
-import { useId, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { formatBinding, getBindingOverrides } from '@/lib/keybindings';
 import {
   DEFAULT_PCB_PREFERENCES,
   findKeymapConflicts,
@@ -17,8 +11,14 @@ import {
   searchPcbHelp,
   themeById,
   themeContrastReport,
-} from '@/lib/kicad/customisation';
-import { gridSpacingInUnit, gridStepMm } from '@/lib/kicad/schematic-canvas';
+} from '@dockflow/plugin-pcb/functions/customisation';
+import { gridSpacingInUnit, gridStepMm } from '@dockflow/plugin-pcb/functions/schematic-canvas';
+import { useId, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { formatBinding, getBindingOverrides } from '@/lib/keybindings';
 
 /**
  * Preferences sub-editor (slice 19, §13): keymap preset (Dockflow /

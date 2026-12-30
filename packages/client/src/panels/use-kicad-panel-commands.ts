@@ -1,3 +1,24 @@
+import { FOOTPRINT_LIBRARY, updateBoardFromSchematic } from '@dockflow/plugin-pcb/functions/board';
+import {
+  contextCommandIdsFor,
+  formatMeasurement,
+  markerAnnouncement,
+  mirrorItem,
+  nudgeItem,
+  PCB_COMMANDS,
+  searchPcbOmnibar,
+  selectionAnnouncement,
+} from '@dockflow/plugin-pcb/functions/customisation';
+import { bomFile } from '@dockflow/plugin-pcb/functions/manufacturing';
+import { BUILTIN_TEMPLATES, templateBoard } from '@dockflow/plugin-pcb/functions/project-templates';
+import { emptySchematic, newUuid, nextReference } from '@dockflow/plugin-pcb/functions/schematic';
+import { coordinateReadout, zoomPercent } from '@dockflow/plugin-pcb/functions/schematic-canvas';
+import {
+  annotateSchematic,
+  ercReport,
+  exportNetlist,
+} from '@dockflow/plugin-pcb/functions/schematic-checks';
+import { BUILTIN_SYMBOLS, searchSymbols } from '@dockflow/plugin-pcb/functions/symbol-library';
 import {
   Cable,
   CircuitBoard,
@@ -14,23 +35,6 @@ import {
 import { useEffect, useMemo, useRef } from 'react';
 import { useContextActions } from '@/lib/context-target';
 import { registerCommand } from '@/lib/keybindings';
-import { FOOTPRINT_LIBRARY, updateBoardFromSchematic } from '@/lib/kicad/board';
-import {
-  contextCommandIdsFor,
-  formatMeasurement,
-  markerAnnouncement,
-  mirrorItem,
-  nudgeItem,
-  PCB_COMMANDS,
-  searchPcbOmnibar,
-  selectionAnnouncement,
-} from '@/lib/kicad/customisation';
-import { bomFile } from '@/lib/kicad/manufacturing';
-import { BUILTIN_TEMPLATES, templateBoard } from '@/lib/kicad/project-templates';
-import { emptySchematic, newUuid, nextReference } from '@/lib/kicad/schematic';
-import { coordinateReadout, zoomPercent } from '@/lib/kicad/schematic-canvas';
-import { annotateSchematic, ercReport, exportNetlist } from '@/lib/kicad/schematic-checks';
-import { BUILTIN_SYMBOLS, searchSymbols } from '@/lib/kicad/symbol-library';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import type { KicadPanelState } from '@/panels/use-kicad-panel-state';

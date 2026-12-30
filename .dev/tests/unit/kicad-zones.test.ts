@@ -4,7 +4,7 @@ import {
   emptyBoard,
   parseBoard,
   serializeBoard,
-} from '../../../packages/client/src/lib/kicad/board';
+} from '@dockflow/plugin-pcb/functions/board';
 import {
   copyZoneSettings,
   createZone,

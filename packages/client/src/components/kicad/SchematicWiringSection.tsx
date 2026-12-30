@@ -1,12 +1,8 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { compileNets, type LabelShape, type Schematic } from '@/lib/kicad/schematic';
+import {
+  compileNets,
+  type LabelShape,
+  type Schematic,
+} from '@dockflow/plugin-pcb/functions/schematic';
 import {
   addBusEntry,
   assignNetColor,
@@ -18,7 +14,15 @@ import {
   setBusAlias,
   toggleJunction,
   toggleNoConnect,
-} from '@/lib/kicad/schematic-wiring';
+} from '@dockflow/plugin-pcb/functions/schematic-wiring';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 
 export type WiringTool = 'select' | 'wire' | 'bus' | 'label' | 'junction' | 'no-connect' | 'delete';
 

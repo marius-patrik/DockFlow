@@ -1,3 +1,9 @@
+import type { Board, Zone } from '@dockflow/plugin-pcb/functions/board';
+import { netName } from '@dockflow/plugin-pcb/functions/board';
+import {
+  type BoardDesignSetup,
+  copperLayerNames,
+} from '@dockflow/plugin-pcb/functions/board-setup';
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
@@ -8,6 +14,8 @@ import { netName } from '@/lib/kicad/board';
 import { type BoardDesignSetup, copperLayerNames } from '@/lib/kicad/board-setup';
 import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
 import { KICAD_REFILL_POLICY_MIRROR_KEY } from '@/lib/kicad/zone-refill-policy-settings';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   copyZoneSettings,
   keepoutViolations,

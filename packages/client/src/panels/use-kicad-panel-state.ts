@@ -1,3 +1,52 @@
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
+import { emptyBoard, serializeBoard } from '@dockflow/plugin-pcb/functions/board';
+import type { PcbPreferences } from '@dockflow/plugin-pcb/functions/customisation';
+import {
+  nearestPinSnap,
+  normalizePcbPreferences,
+} from '@dockflow/plugin-pcb/functions/customisation';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
+import type { EditableFootprint } from '@dockflow/plugin-pcb/functions/footprint-editor';
+import {
+  instantiateTemplate,
+  templateById,
+} from '@dockflow/plugin-pcb/functions/project-templates';
+import type { LabelShape, Schematic } from '@dockflow/plugin-pcb/functions/schematic';
+import {
+  compileNets,
+  emptySchematic,
+  parseSchematic,
+  placedPins,
+  serializeSchematic,
+} from '@dockflow/plugin-pcb/functions/schematic';
+import { runErcProject } from '@dockflow/plugin-pcb/functions/schematic-annotation-erc';
+import { snapSheetPoint } from '@dockflow/plugin-pcb/functions/schematic-canvas';
+import type { PasteAnnotation } from '@dockflow/plugin-pcb/functions/schematic-clipboard';
+import {
+  clipboardToText,
+  copyToClipboard,
+  cutToClipboard,
+  parseClipboardText,
+  pasteClipboard,
+} from '@dockflow/plugin-pcb/functions/schematic-clipboard';
+import type {
+  SchematicHistory,
+  SchematicItemKind,
+} from '@dockflow/plugin-pcb/functions/schematic-editor';
+import {
+  deleteSelection,
+  emptyHistory,
+  type netHighlight,
+  pushHistory,
+  redoHistory,
+  undoHistory,
+} from '@dockflow/plugin-pcb/functions/schematic-editor';
+import {
+  displayReference,
+  placeSymbolUnit,
+} from '@dockflow/plugin-pcb/functions/schematic-symbols';
+import type { RouteMode } from '@dockflow/plugin-pcb/functions/schematic-wiring';
+import type { SymbolDef } from '@dockflow/plugin-pcb/functions/symbol-library';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +79,6 @@ import {
 import { runErcProject } from '@/lib/kicad/schematic-annotation-erc';
 import { snapSheetPoint } from '@/lib/kicad/schematic-canvas';
 import type { PasteAnnotation } from '@/lib/kicad/schematic-clipboard';
-import {
   clipboardToText,
   copyToClipboard,
   cutToClipboard,
@@ -38,7 +86,6 @@ import {
   pasteClipboard,
 } from '@/lib/kicad/schematic-clipboard';
 import type { SchematicHistory, SchematicItemKind } from '@/lib/kicad/schematic-editor';
-import {
   deleteSelection,
   emptyHistory,
   type netHighlight,

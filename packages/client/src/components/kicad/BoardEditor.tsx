@@ -1,3 +1,14 @@
+import { instantiateFootprint, netName, parseBoard } from '@dockflow/plugin-pcb/functions/board';
+import { cycleSelection } from '@dockflow/plugin-pcb/functions/customisation';
+import {
+  placeVia,
+  routePath,
+  routingCollisions,
+  shoveTracks,
+  tracksFromPath,
+  walkAroundPath,
+} from '@dockflow/plugin-pcb/functions/routing';
+import { newUuid } from '@dockflow/plugin-pcb/functions/schematic';
 import { BoardNavigationSection } from '@/components/kicad/BoardNavigationSection';
 import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
 import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';

@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  emptySchematic,
-  newUuid,
-  type Schematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
+import { emptySchematic, newUuid, type Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   acMagnitudePhase,
   analysisDirective,
@@ -24,7 +20,7 @@ import {
   serializeSetup,
   validateSpiceText,
   waveformCsv,
-} from '../../../packages/client/src/lib/kicad/spice';
+} from '@dockflow/plugin-pcb/functions/spice';
 
 /** V1 5V → R1 10k → node OUT → R2 10k → GND, C1 across R2. */
 function dividerSchematic(): Schematic {

@@ -1,11 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
-import { useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import type { Board } from '@/lib/kicad/board';
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
 import {
   applyTitleBlockToBoard,
   applyTitleBlockToSchematic,
@@ -15,7 +8,7 @@ import {
   searchRecentProjects,
   type TitleBlockEdit,
   templateGallery,
-} from '@/lib/kicad/project-home';
+} from '@dockflow/plugin-pcb/functions/project-home';
 import {
   addRecentProject,
   clearRecentProjects,
@@ -23,9 +16,16 @@ import {
   type RecentProject,
   removeRecentProject,
   toggleRecentPin,
-} from '@/lib/kicad/project-templates';
-import type { Schematic } from '@/lib/kicad/schematic';
-import { PAPER_SIZES_MM } from '@/lib/kicad/schematic-graphics';
+} from '@dockflow/plugin-pcb/functions/project-templates';
+import type { Schematic } from '@dockflow/plugin-pcb/functions/schematic';
+import { PAPER_SIZES_MM } from '@dockflow/plugin-pcb/functions/schematic-graphics';
+import { useMutation } from '@tanstack/react-query';
+import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useTRPC } from '@/lib/trpc';
 
 /**

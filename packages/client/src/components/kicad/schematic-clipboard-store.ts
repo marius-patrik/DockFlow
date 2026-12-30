@@ -1,5 +1,3 @@
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 /**
  * Schematic clipboard transport (slice 43): the payload text form goes
  * to the system clipboard (paste across sheets, projects and browser
@@ -9,7 +7,9 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
  * key, adopted on first read), so one account on two servers keeps
  * two clipboard slots.
  */
-import { parseClipboardText } from '@/lib/kicad/schematic-clipboard';
+import { parseClipboardText } from '@dockflow/plugin-pcb/functions/schematic-clipboard';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 
 const storageKey = (accountKey: string) => `dockflow-kicad-clipboard-${accountKey}`;
 

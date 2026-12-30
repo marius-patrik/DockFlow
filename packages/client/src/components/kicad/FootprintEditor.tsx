@@ -1,14 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { PanelSidebar } from '@/components/PanelSidebar';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { KICAD_FOOTPRINT_GRID_STROKE_WIDTH_MM } from '@/lib/kicad/canvas-stroke-widths';
+import { KICAD_FOOTPRINT_GRID_STROKE_WIDTH_MM } from '@dockflow/plugin-pcb/functions/canvas-stroke-widths';
 import {
   DEFAULT_PCB_PREFERENCES,
   type PcbPreferences,
   pcbGridPositions,
-} from '@/lib/kicad/customisation';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+} from '@dockflow/plugin-pcb/functions/customisation';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
 import {
   applyPadTable,
   builtinEditableFootprints,
@@ -25,7 +21,11 @@ import {
   polarityMarker,
   searchFootprints,
   wizardFootprint,
-} from '@/lib/kicad/footprint-editor';
+} from '@dockflow/plugin-pcb/functions/footprint-editor';
+import { useEffect, useMemo, useState } from 'react';
+import { PanelSidebar } from '@/components/PanelSidebar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 const LAYER_COLOURS: Record<string, string> = {
   'F.Cu': '#c83434',

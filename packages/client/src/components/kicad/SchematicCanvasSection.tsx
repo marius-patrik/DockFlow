@@ -1,7 +1,11 @@
+import type { PcbPreferences } from '@dockflow/plugin-pcb/functions/customisation';
+import {
+  coordinateReadout,
+  type SchematicView,
+  zoomPercent,
+} from '@dockflow/plugin-pcb/functions/schematic-canvas';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import type { PcbPreferences } from '@/lib/kicad/customisation';
-import { coordinateReadout, type SchematicView, zoomPercent } from '@/lib/kicad/schematic-canvas';
 
 /**
  * Canvas section (slice 42): grid style/visibility, rulers, cursor

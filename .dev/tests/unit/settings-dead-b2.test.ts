@@ -7,6 +7,9 @@ import {
   imageUiFontScale,
   imageZoomFactor,
 } from '@dockflow/plugin-image/functions/image-workspace';
+  DEFAULT_PCB_PREFERENCES,
+  pcbGridPositions,
+} from '@dockflow/plugin-pcb/functions/customisation';
 import {
   vectorBrightnessFilter,
   vectorConstrainAngle,
@@ -44,6 +47,13 @@ import {
   DEFAULT_PCB_PREFERENCES,
   pcbGridPositions,
 } from '../../../packages/client/src/lib/kicad/customisation';
+  imageCanvasCursor,
+  imageChecker,
+  imageClampPan,
+  imageShowTooltips,
+  imageUiFontScale,
+  imageZoomFactor,
+} from '../../../packages/client/src/lib/image-workspace';
 
 describe('settings dead keys group B batch 2', () => {
   test('cad units/precision/graphicsQuality/colours/defaults/thread', () => {

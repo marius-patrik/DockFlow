@@ -1,9 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
-import { useId, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import type { Board, BoardGraphic } from '@/lib/kicad/board';
+import type { Board, BoardGraphic } from '@dockflow/plugin-pcb/functions/board';
 import {
   analyseOutline,
   BOARD_TEXT_FONT_SIZE_MM,
@@ -15,7 +10,12 @@ import {
   GRAPHIC_LAYERS,
   outlineFromFootprint,
   stackupTable,
-} from '@/lib/kicad/board-graphics';
+} from '@dockflow/plugin-pcb/functions/board-graphics';
+import { useMutation } from '@tanstack/react-query';
+import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useTRPC } from '@/lib/trpc';
 
 /**

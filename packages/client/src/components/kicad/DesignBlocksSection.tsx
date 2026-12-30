@@ -1,11 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import type { Schematic } from '@/lib/kicad/schematic';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
+import type { Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   alignSchematicToGrid,
   cleanupSchematic,
@@ -19,7 +13,13 @@ import {
   searchDesignBlocks,
   serializeDesignBlockLibrary,
   upsertDesignBlock,
-} from '@/lib/kicad/schematic-design-blocks';
+} from '@dockflow/plugin-pcb/functions/schematic-design-blocks';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 
 interface Props {
   schematic: Schematic;

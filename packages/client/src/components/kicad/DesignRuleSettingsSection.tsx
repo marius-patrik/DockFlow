@@ -1,3 +1,13 @@
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
+import type {
+  BoardDesignSetup,
+  DesignRuleSettings,
+} from '@dockflow/plugin-pcb/functions/board-setup';
+import {
+  designRuleSettingsReport,
+  normalizeDesignRuleSettings,
+  VIA_PROTECTION_FIELDS,
+} from '@dockflow/plugin-pcb/functions/design-rule-settings';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
@@ -6,13 +16,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { Board } from '@/lib/kicad/board';
-import type { BoardDesignSetup, DesignRuleSettings } from '@/lib/kicad/board-setup';
-import {
-  designRuleSettingsReport,
-  normalizeDesignRuleSettings,
-  VIA_PROTECTION_FIELDS,
-} from '@/lib/kicad/design-rule-settings';
 
 /**
  * Design-rule settings (slice 36): teardrops, tuning profiles and via

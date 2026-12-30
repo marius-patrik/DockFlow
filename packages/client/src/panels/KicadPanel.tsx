@@ -1,8 +1,8 @@
+import { updateBoardFromSchematic } from '@dockflow/plugin-pcb/functions/board';
+import { resolvePcbReducedMotion } from '@dockflow/plugin-pcb/functions/customisation';
 import type { CSSProperties } from 'react';
 import { SignInRequired } from '@/components/PanelStates';
 import { PanelSkeleton } from '@/components/panel-states/PanelSkeleton';
-import { updateBoardFromSchematic } from '@/lib/kicad/board';
-import { resolvePcbReducedMotion } from '@/lib/kicad/customisation';
 import { KicadPanelSections } from './KicadPanelSections';
 import { useKicadPanelCommands } from './use-kicad-panel-commands';
 import { type KicadPanelState, useKicadPanelState } from './use-kicad-panel-state';

@@ -12,7 +12,7 @@ import {
   planForwardAnnotation,
   symbolForFootprint,
   syncReportText,
-} from '@dockflow/client/lib/kicad/board-sync';
+} from '@dockflow/plugin-pcb/functions/board-sync';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { schematicInput, toSchematic } from './kicad-schematic-input';

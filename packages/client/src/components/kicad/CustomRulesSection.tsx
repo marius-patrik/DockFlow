@@ -1,12 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { Board } from '@/lib/kicad/board';
-import type { BoardDesignSetup } from '@/lib/kicad/board-setup';
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
+import type { BoardDesignSetup } from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   CUSTOM_RULE_CONSTRAINTS,
   CUSTOM_RULES_EXAMPLE,
@@ -15,8 +8,15 @@ import {
   type RuleItemType,
   resolveCustomConstraints,
   serializeCustomRules,
-} from '@/lib/kicad/custom-rules';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+} from '@dockflow/plugin-pcb/functions/custom-rules';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 const TYPES: RuleItemType[] = [

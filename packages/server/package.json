@@ -91,6 +91,9 @@
     "zod": "^4.6.7",
     "@dockflow/plugin-git": "workspace:*",
     "@dockflow/plugin-forge": "workspace:*"
+    "@dockflow/plugin-forge": "workspace:*",
+    "@dockflow/plugin-pcb": "workspace:*",
+    "@dockflow/plugin-vector": "workspace:*"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6"

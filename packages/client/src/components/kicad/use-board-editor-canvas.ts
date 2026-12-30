@@ -1,3 +1,10 @@
+import { padLayer, padPosition } from '@dockflow/plugin-pcb/functions/board';
+import { magneticSnap, normalizeGrid } from '@dockflow/plugin-pcb/functions/board-appearance';
+import { expandGraphicForPlot, originMarkers } from '@dockflow/plugin-pcb/functions/board-graphics';
+import { resolveNetClass } from '@dockflow/plugin-pcb/functions/board-setup';
+import { courtyardHalos, ratsnestView } from '@dockflow/plugin-pcb/functions/placement-depth';
+import { routePath } from '@dockflow/plugin-pcb/functions/routing';
+import { newUuid } from '@dockflow/plugin-pcb/functions/schematic';
 import { useEffect } from 'react';
 import type { BoardEditorState } from '@/components/kicad/use-board-editor-state';
 import { padLayer, padPosition } from '@/lib/kicad/board';

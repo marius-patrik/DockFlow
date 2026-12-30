@@ -1,12 +1,3 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import {
   addStackupCopperLayer,
   applyBoardTheme,
@@ -25,15 +16,24 @@ import {
   saveLayerPreset,
   themeColours,
   updateStackupEntry,
-} from '@/lib/kicad/board-appearance';
+} from '@dockflow/plugin-pcb/functions/board-appearance';
 import {
   type BoardDesignSetup,
   boardLayersForSetup,
   type CopperLayerType,
   copperLayerNames,
   TECHNICAL_LAYERS,
-} from '@/lib/kicad/board-setup';
-import { downloadBoardFiles as downloadFiles } from '@/lib/kicad/download-board-files';
+} from '@dockflow/plugin-pcb/functions/board-setup';
+import { downloadBoardFiles as downloadFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 
 /**
  * Board appearance + stackup editor (slice 33): layer types/user names,

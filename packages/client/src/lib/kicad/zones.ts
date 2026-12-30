@@ -17,6 +17,7 @@ import {
   type Ring,
   toClipperPaths,
 } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+
 import {
   type Board,
   type BoardGraphic,
@@ -25,8 +26,15 @@ import {
   padPosition,
   type Zone,
   type ZoneKeepout,
-} from './board';
-import { newUuid } from './schematic';
+} from '@dockflow/plugin-pcb/functions/board';
+import { newUuid } from '@dockflow/plugin-pcb/functions/schematic';
+import {
+  boolRings,
+  type ClipperLike,
+  fromClipperPaths,
+  type Ring,
+  toClipperPaths,
+} from '@dockflow/plugin-vector/functions/pathfinder';
 
 export type Point = [number, number];
 export interface ZoneClipper extends ClipperLike {

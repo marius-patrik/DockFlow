@@ -1,3 +1,6 @@
+import { type Board, serializeBoard } from '@dockflow/plugin-pcb/functions/board';
+import { BUILTIN_TEMPLATES } from '@dockflow/plugin-pcb/functions/project-templates';
+import { type Schematic, serializeSchematic } from '@dockflow/plugin-pcb/functions/schematic';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ProjectHomeSection } from '@/components/kicad/ProjectHomeSection';

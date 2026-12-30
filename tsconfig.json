@@ -36,6 +36,9 @@
       "@dockflow/plugin-git/components/*": ["./plugins/git/components/*"],
       "@dockflow/plugin-forge/functions/*": ["./plugins/forge/functions/*"],
       "@dockflow/plugin-forge/components/*": ["./plugins/forge/components/*"]
+      "@dockflow/plugin-forge/components/*": ["./plugins/forge/components/*"],
+      "@dockflow/plugin-vector/functions/*": ["./plugins/vector/functions/*"],
+      "@dockflow/plugin-pcb/functions/*": ["./plugins/pcb/functions/*"]
     },
     "skipLibCheck": true,
     "strict": true,

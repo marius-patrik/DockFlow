@@ -1,10 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
-import { HierarchyRequiredField } from '@/components/kicad/hierarchy-required-field';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { parseSchematic, type Schematic } from '@/lib/kicad/schematic';
+import { parseSchematic, type Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   addSheet,
   addSheetPin,
@@ -21,8 +15,14 @@ import {
   sheetTree,
   syncSheetPins,
   updateSheet,
-} from '@/lib/kicad/schematic-hierarchy';
-import { schematicHierarchyFormErrors } from '@/lib/kicad/schematic-hierarchy-form-errors';
+} from '@dockflow/plugin-pcb/functions/schematic-hierarchy';
+import { schematicHierarchyFormErrors } from '@dockflow/plugin-pcb/functions/schematic-hierarchy-form-errors';
+import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
+import { HierarchyRequiredField } from '@/components/kicad/hierarchy-required-field';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface Props {
   /** Sheet currently being edited. */

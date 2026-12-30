@@ -1,10 +1,14 @@
+import { themeById } from '@dockflow/plugin-pcb/functions/customisation';
+import { placedPins, symbolDefFor } from '@dockflow/plugin-pcb/functions/schematic';
+import {
+  cursorGeometry,
+  rulerTicks,
+  visibleGrid,
+} from '@dockflow/plugin-pcb/functions/schematic-canvas';
+import { displayReference } from '@dockflow/plugin-pcb/functions/schematic-symbols';
+import { routeWire } from '@dockflow/plugin-pcb/functions/schematic-wiring';
+import { symbolGraphicsFor } from '@dockflow/plugin-pcb/functions/symbol-library';
 import { useEffect } from 'react';
-import { themeById } from '@/lib/kicad/customisation';
-import { placedPins, symbolDefFor } from '@/lib/kicad/schematic';
-import { cursorGeometry, rulerTicks, visibleGrid } from '@/lib/kicad/schematic-canvas';
-import { displayReference } from '@/lib/kicad/schematic-symbols';
-import { routeWire } from '@/lib/kicad/schematic-wiring';
-import { symbolGraphicsFor } from '@/lib/kicad/symbol-library';
 import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 
 export function useKicadSchematicCanvas(state: KicadPanelState) {

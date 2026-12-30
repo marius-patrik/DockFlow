@@ -1,3 +1,27 @@
+import { cycleSelection, formatMeasurement } from '@dockflow/plugin-pcb/functions/customisation';
+import {
+  coordinateReadout,
+  pinchView,
+  wheelView,
+  zoomPercent,
+} from '@dockflow/plugin-pcb/functions/schematic-canvas';
+import { dragSelection } from '@dockflow/plugin-pcb/functions/schematic-clipboard';
+import {
+  boxSelect,
+  deleteSelection,
+  historyState,
+  netHighlight,
+  pushHistory,
+  zoomPreset,
+} from '@dockflow/plugin-pcb/functions/schematic-editor';
+import {
+  addWire,
+  placeLabel,
+  routeWire,
+  snapEndpoint,
+  toggleJunction,
+  toggleNoConnect,
+} from '@dockflow/plugin-pcb/functions/schematic-wiring';
 import { BoardSyncSection } from '@/components/kicad/BoardSyncSection';
 import { DesignBlocksSection } from '@/components/kicad/DesignBlocksSection';
 import { SchematicCanvasSection } from '@/components/kicad/SchematicCanvasSection';
@@ -13,25 +37,6 @@ import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ctxAttrs } from '@/lib/context-target';
-import { cycleSelection, formatMeasurement } from '@/lib/kicad/customisation';
-import { coordinateReadout, pinchView, wheelView, zoomPercent } from '@/lib/kicad/schematic-canvas';
-import { dragSelection } from '@/lib/kicad/schematic-clipboard';
-import {
-  boxSelect,
-  deleteSelection,
-  historyState,
-  netHighlight,
-  pushHistory,
-  zoomPreset,
-} from '@/lib/kicad/schematic-editor';
-import {
-  addWire,
-  placeLabel,
-  routeWire,
-  snapEndpoint,
-  toggleJunction,
-  toggleNoConnect,
-} from '@/lib/kicad/schematic-wiring';
 import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 
 export function KicadSchematicSection({ state }: { state: KicadPanelState }) {

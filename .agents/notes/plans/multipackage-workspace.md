@@ -158,6 +158,25 @@ reach the panel through a typed forge-host registry the client
 registers before the panel, sidebar, connect dialog or repo
 selector loads, and the server github procedures import the plugin
 functions. Issue #319.
+functions; vector tranches (2026-12-30) moved the illustrator
+functions (lib/illustrator, 81 files) and then the Illustrator
+panel + components (54 files) into `plugins/vector`
+(`@dockflow/plugin-vector`) importing `@dockflow/lib/...`
+directly (shell components ColorPicker/NumericInput/Tip/
+FormErrorSummary/ui, account-mirror, confirm, prompt, toolbar),
+with remove-scoped-mirror + perf/resolve-progress moved into
+`packages/lib` behind shims; session, the typed illustrator
+tRPC API (list/fonts/glyphs queries, create/update mutations,
+59 imperative engine mutations by router name, shapes asserted
+at registration) and shell translation reach the panel through
+a typed vector-host registry the client registers before the
+panel loads. Client vector inventory 54 → 0. Pcb functions tranche
+(2026-12-30) moved lib/kicad (96 files) into `plugins/pcb`
+(`@dockflow/plugin-pcb`) importing `@dockflow/lib/...` directly;
+lib/kicad/zones stays in client (its Clipper2 pathfinder import is
+plugin-vector, and plugin→plugin edges stay zero) importing the
+pcb board/schematic functions, and client/server import the rest.
+Client pcb inventory 147 → 51. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

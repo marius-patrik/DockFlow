@@ -1,13 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { ErcMarker, Schematic } from '@/lib/kicad/schematic';
+import type { ErcMarker, Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   annotateProject,
   excludeMarker,
@@ -19,8 +10,17 @@ import {
   setPinConflict,
   setReference,
   setRuleSeverity,
-} from '@/lib/kicad/schematic-annotation-erc';
-import { ercReport } from '@/lib/kicad/schematic-checks';
+} from '@dockflow/plugin-pcb/functions/schematic-annotation-erc';
+import { ercReport } from '@dockflow/plugin-pcb/functions/schematic-checks';
+import { useMutation } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
 
 interface Props {

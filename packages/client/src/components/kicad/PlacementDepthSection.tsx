@@ -1,12 +1,9 @@
-import { useId, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { type Board, FOOTPRINT_LIBRARY, type FootprintInstance } from '@/lib/kicad/board';
-import { type BoardDesignSetup, resolveNetClass } from '@/lib/kicad/board-setup';
+import {
+  type Board,
+  FOOTPRINT_LIBRARY,
+  type FootprintInstance,
+} from '@dockflow/plugin-pcb/functions/board';
+import { type BoardDesignSetup, resolveNetClass } from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   copyGroup,
   courtyardHalos,
@@ -19,7 +16,14 @@ import {
   setItemsLocked,
   swapFootprint,
   updateFootprintsFromLibrary,
-} from '@/lib/kicad/placement-depth';
+} from '@dockflow/plugin-pcb/functions/placement-depth';
+import { useId, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 
 /**
  * Placement depth sidebar (slice 37): footprint properties/flags,

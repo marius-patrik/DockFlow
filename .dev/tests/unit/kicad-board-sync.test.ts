@@ -4,7 +4,7 @@ import {
   instantiateFootprint,
   parseBoard,
   serializeBoard,
-} from '../../../packages/client/src/lib/kicad/board';
+} from '@dockflow/plugin-pcb/functions/board';
 import {
   applyForwardAnnotation,
   backAnnotate,
@@ -12,11 +12,8 @@ import {
   planForwardAnnotation,
   symbolForFootprint,
   syncReportText,
-} from '../../../packages/client/src/lib/kicad/board-sync';
-import {
-  emptySchematic,
-  type PlacedSymbol,
-} from '../../../packages/client/src/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/board-sync';
+import { emptySchematic, type PlacedSymbol } from '@dockflow/plugin-pcb/functions/schematic';
 
 const R = 'Resistor_SMD:R_0603_1608Metric';
 const C = 'Capacitor_SMD:C_0603_1608Metric';

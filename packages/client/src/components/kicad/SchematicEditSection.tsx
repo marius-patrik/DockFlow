@@ -1,9 +1,4 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import type { Schematic } from '@/lib/kicad/schematic';
+import type { Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   clipboardToText,
   copyToClipboard,
@@ -11,7 +6,7 @@ import {
   type PasteAnnotation,
   parseClipboardText,
   pasteClipboard,
-} from '@/lib/kicad/schematic-clipboard';
+} from '@dockflow/plugin-pcb/functions/schematic-clipboard';
 import {
   alignSelection,
   applyInspectorEdit,
@@ -24,7 +19,12 @@ import {
   replaceFieldValues,
   rotateSelection,
   type SchematicItemKind,
-} from '@/lib/kicad/schematic-editor';
+} from '@dockflow/plugin-pcb/functions/schematic-editor';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { fetchSchematicClipboard, stashSchematicClipboard } from './schematic-clipboard-store';
 
 interface Props {

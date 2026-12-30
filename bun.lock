@@ -68,6 +68,7 @@
         "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
+        "@dockflow/plugin-pcb": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
         "@dockflow/plugin-terminal": "workspace:*",
@@ -192,6 +193,7 @@
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
+        "@dockflow/plugin-pcb": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
         "@mercuryworkshop/wisp-js": "^0.5.4",
@@ -317,6 +319,13 @@
         "@dockflow/lib": "workspace:*",
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
+      },
+    },
+    "plugins/pcb": {
+      "name": "@dockflow/plugin-pcb",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
       },
     },
     "plugins/sheet": {
@@ -536,6 +545,8 @@
     "@dockflow/plugin-git": ["@dockflow/plugin-git@workspace:plugins/git"],
 
     "@dockflow/plugin-layout": ["@dockflow/plugin-layout@workspace:plugins/layout"],
+
+    "@dockflow/plugin-pcb": ["@dockflow/plugin-pcb@workspace:plugins/pcb"],
 
     "@dockflow/plugin-sheet": ["@dockflow/plugin-sheet@workspace:plugins/sheet"],
 

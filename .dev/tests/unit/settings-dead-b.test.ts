@@ -3,6 +3,11 @@ import {
   imageWheelZooms,
   resolveImageCanvasColour,
 } from '@dockflow/plugin-image/functions/image-workspace';
+  DEFAULT_PCB_PREFERENCES,
+  nearestPinSnap,
+  pcbTouchTargetMinHeightPx,
+  resolvePcbReducedMotion,
+} from '@dockflow/plugin-pcb/functions/customisation';
 import {
   loadVectorPreferences,
   nudgeDistance,
@@ -26,6 +31,9 @@ import {
   pcbTouchTargetMinHeightPx,
   resolvePcbReducedMotion,
 } from '../../../packages/client/src/lib/kicad/customisation';
+  imageWheelZooms,
+  resolveImageCanvasColour,
+} from '../../../packages/client/src/lib/image-workspace';
 
 describe('settings dead keys group B wiring', () => {
   test('cad sketchSnapping/snapIncrementMm/angleSnapDeg', () => {

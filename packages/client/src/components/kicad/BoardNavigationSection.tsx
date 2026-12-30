@@ -1,8 +1,4 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import type { Board } from '@/lib/kicad/board';
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
 import {
   BOARD_ITEM_KINDS,
   type BoardItemKind,
@@ -19,7 +15,11 @@ import {
   normalizeBoardVisibility,
   normalizeSelectionFilter,
   zoomFit,
-} from '@/lib/kicad/board-navigation';
+} from '@dockflow/plugin-pcb/functions/board-navigation';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 /**
  * Navigate & inspect section (slice 40): find footprint/net/text with

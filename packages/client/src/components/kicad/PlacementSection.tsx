@@ -1,7 +1,4 @@
-import { useId, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import type { Board } from '@/lib/kicad/board';
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
 import {
   type AlignMode,
   alignFootprints,
@@ -13,7 +10,10 @@ import {
   type PlacementResult,
   setFootprintPosition,
   setFootprintsLocked,
-} from '@/lib/kicad/placement';
+} from '@dockflow/plugin-pcb/functions/placement';
+import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /**
  * Placement sidebar section (slice 10): exact position (X/Y/any angle/

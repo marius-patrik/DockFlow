@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
 import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
+import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
+import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/drawing';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { ToggleChips } from '../../../packages/client/src/components/github/shared';

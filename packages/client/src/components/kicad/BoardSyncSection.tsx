@@ -1,15 +1,15 @@
-import { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import type { Board } from '@/lib/kicad/board';
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
 import {
   applyForwardAnnotation,
   backAnnotate,
   footprintForSymbol,
   planForwardAnnotation,
   syncReportText,
-} from '@/lib/kicad/board-sync';
-import type { PlacedSymbol, Schematic } from '@/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/board-sync';
+import type { PlacedSymbol, Schematic } from '@dockflow/plugin-pcb/functions/schematic';
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 
 interface Props {
   board: Board;

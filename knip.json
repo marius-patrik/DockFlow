@@ -203,6 +203,13 @@
         "components/RepoSelector.tsx"
       ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/vector": {
+      "entry": ["components/IllustratorPanel.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    "plugins/pcb": {
+      "entry": ["functions/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

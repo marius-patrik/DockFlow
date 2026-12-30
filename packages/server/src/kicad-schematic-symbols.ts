@@ -17,12 +17,12 @@ import {
   symbolLinkStatus,
   symbolProperties,
   updateSymbolsFromLibrary,
-} from '@dockflow/client/lib/kicad/schematic-symbols';
+} from '@dockflow/plugin-pcb/functions/schematic-symbols';
 import {
   BUILTIN_SYMBOLS,
   symbolBodyStyles,
   symbolUnitCount,
-} from '@dockflow/client/lib/kicad/symbol-library';
+} from '@dockflow/plugin-pcb/functions/symbol-library';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

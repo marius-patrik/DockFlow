@@ -1,8 +1,12 @@
+import { KICAD_SCHEMATIC_SYMBOL_PREVIEW_STROKE_WIDTH_MM } from '@dockflow/plugin-pcb/functions/canvas-stroke-widths';
+import type { Schematic } from '@dockflow/plugin-pcb/functions/schematic';
+import { unitSuffix } from '@dockflow/plugin-pcb/functions/schematic-symbols';
+import {
+  type SymbolDef,
+  symbolGraphicsFor,
+  symbolPinsFor,
+} from '@dockflow/plugin-pcb/functions/symbol-library';
 import type { RefObject } from 'react';
-import { KICAD_SCHEMATIC_SYMBOL_PREVIEW_STROKE_WIDTH_MM } from '@/lib/kicad/canvas-stroke-widths';
-import type { Schematic } from '@/lib/kicad/schematic';
-import { unitSuffix } from '@/lib/kicad/schematic-symbols';
-import { type SymbolDef, symbolGraphicsFor, symbolPinsFor } from '@/lib/kicad/symbol-library';
 
 export interface PlacingSymbol {
   def: SymbolDef;

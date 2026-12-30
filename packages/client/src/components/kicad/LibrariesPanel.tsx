@@ -1,10 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useMemo, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
 import {
   applyPcmPlan,
   checkLibraryIntegrity,
@@ -25,7 +19,13 @@ import {
   toggleFavourite,
   type UsageState,
   upsertLibraryEntry,
-} from '@/lib/kicad/library-manager';
+} from '@dockflow/plugin-pcb/functions/library-manager';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMemo, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useTRPC } from '@/lib/trpc';
 
 /**

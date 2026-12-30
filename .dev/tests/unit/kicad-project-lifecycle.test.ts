@@ -22,7 +22,7 @@ import {
   revisionDiff,
   sanitizeProjectName,
   saveCopyPath,
-} from '../../../packages/client/src/lib/kicad/project-lifecycle';
+} from '@dockflow/plugin-pcb/functions/project-lifecycle';
 
 describe('new project wizard', () => {
   test('sanitises names and plans the file set', () => {

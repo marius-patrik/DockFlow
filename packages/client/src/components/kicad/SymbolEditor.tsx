@@ -1,18 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
-import { PanelSidebar } from '@/components/PanelSidebar';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   KICAD_SYMBOL_EDITOR_GRID_STROKE_WIDTH_MM,
   KICAD_SYMBOL_GRAPHIC_STROKE_WIDTH_MM,
   KICAD_SYMBOL_PIN_STROKE_WIDTH_MM,
-} from '@/lib/kicad/canvas-stroke-widths';
+} from '@dockflow/plugin-pcb/functions/canvas-stroke-widths';
 import {
   DEFAULT_PCB_PREFERENCES,
   type PcbPreferences,
   pcbGridPositions,
-} from '@/lib/kicad/customisation';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+} from '@dockflow/plugin-pcb/functions/customisation';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
 import {
   applyPinTable,
   builtinEditableSymbols,
@@ -29,7 +25,11 @@ import {
   symbolBounds,
   symbolFromPinList,
   wizardSymbol,
-} from '@/lib/kicad/symbol-editor';
+} from '@dockflow/plugin-pcb/functions/symbol-editor';
+import { useEffect, useMemo, useState } from 'react';
+import { PanelSidebar } from '@/components/PanelSidebar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 /**
  * Symbol sub-editor (slice 12, parity §3): library tree with search,
@@ -45,7 +45,7 @@ export function SymbolEditor({
 }: {
   preferences?: PcbPreferences;
   seed?: {
-    def: import('@/lib/kicad/symbol-library').SymbolDef;
+    def: import('@dockflow/plugin-pcb/functions/symbol-library').SymbolDef;
     copy: boolean;
     nonce: number;
   } | null;

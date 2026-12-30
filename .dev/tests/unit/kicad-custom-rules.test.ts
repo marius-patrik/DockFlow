@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, netIdFor } from '../../../packages/client/src/lib/kicad/board';
-import { runDrcFull } from '../../../packages/client/src/lib/kicad/board-drc';
+import { emptyBoard, netIdFor } from '@dockflow/plugin-pcb/functions/board';
+import { runDrcFull } from '@dockflow/plugin-pcb/functions/board-drc';
 import {
   defaultBoardDesignSetup,
   defaultNetClass,
-} from '../../../packages/client/src/lib/kicad/board-setup';
+} from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   CUSTOM_RULES_EXAMPLE,
   compileCondition,
@@ -16,6 +16,7 @@ import {
   serializeCustomRules,
   uncoupledLengthMm,
 } from '../../../packages/client/src/lib/kicad/custom-rules';
+} from '@dockflow/plugin-pcb/functions/custom-rules';
 
 const HV = `(version 1)
 # high voltage separation

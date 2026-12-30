@@ -3,7 +3,7 @@
  * `kicad.setup.*` and `kicad.board.*` validate the identical shape).
  */
 
-import type { Board } from '@dockflow/client/lib/kicad/board';
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
 import { z } from 'zod';
 
 export const pointInput = z.tuple([z.number(), z.number()]);

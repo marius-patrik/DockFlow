@@ -1,3 +1,5 @@
+import { editableFromBoardFootprint } from '@dockflow/plugin-pcb/functions/footprint-editor';
+import { newUuid } from '@dockflow/plugin-pcb/functions/schematic';
 import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
@@ -12,8 +14,6 @@ import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
 import { TransferPanel } from '@/components/kicad/TransferPanel';
 import { VerificationPanel } from '@/components/kicad/VerificationPanel';
-import { editableFromBoardFootprint } from '@/lib/kicad/footprint-editor';
-import { newUuid } from '@/lib/kicad/schematic';
 import { useToolbarContributions } from '@/lib/toolbar';
 import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 import { KicadSchematicSection } from './KicadSchematicSection';

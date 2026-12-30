@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/button';
 import type { Board } from '@/lib/kicad/board';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { ModelMesh, Vec3 } from '@/lib/kicad/model-mesh';
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
+import type { ModelMesh, Vec3 } from '@dockflow/plugin-pcb/functions/model-mesh';
 import {
   buildBoardScene,
   componentCollisions,
@@ -23,6 +26,13 @@ import { parseView3dPresentation } from '@/lib/kicad/view3d-presentation-setting
 import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
 import { KICAD_VIEW3D_PRESENTATION_KEY } from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
+} from '@dockflow/plugin-pcb/functions/view3d';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useTRPCClient } from '@/lib/trpc';
 
 const shade = (hex: string, factor: number, alpha = 1) => {

@@ -1,6 +1,11 @@
+import {
+  type Board,
+  FOOTPRINT_LIBRARY,
+  LAYER_COLOURS,
+  type ratsnest,
+} from '@dockflow/plugin-pcb/functions/board';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
-import { type Board, FOOTPRINT_LIBRARY, LAYER_COLOURS, type ratsnest } from '@/lib/kicad/board';
 
 /** Layers / place-footprint / nets lists for the PCB editor sidebar. */
 export function BoardSidebarLists({

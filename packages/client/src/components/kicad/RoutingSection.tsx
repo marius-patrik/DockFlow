@@ -1,11 +1,6 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import type { Board } from '@/lib/kicad/board';
-import { netName } from '@/lib/kicad/board';
-import type { BoardDesignSetup } from '@/lib/kicad/board-setup';
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
+import { netName } from '@dockflow/plugin-pcb/functions/board';
+import type { BoardDesignSetup } from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   type CornerMode,
   cleanupBoard,
@@ -23,7 +18,12 @@ import {
   unroute,
   type ViaSize,
   type ViaType,
-} from '@/lib/kicad/routing';
+} from '@dockflow/plugin-pcb/functions/routing';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 export interface DiffPairSize {
   width: number;

@@ -17,6 +17,9 @@
     "plugins/appearance",
     "plugins/git",
     "plugins/forge"
+    "plugins/forge",
+    "plugins/vector",
+    "plugins/pcb"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

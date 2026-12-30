@@ -1,18 +1,5 @@
 /** Part 2 of 2 — split from ../SchematicSymbolsSection.tsx; entry re-exports all parts. */
-import { useEffect, useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ctxAttrs } from '@/lib/context-target';
+
 import {
   applySymbolProperties,
   changeSymbol,
@@ -29,13 +16,27 @@ import {
   toggleFavouriteSymbol,
   unitSuffix,
   updateSymbolsFromLibrary,
-} from '@/lib/kicad/schematic-symbols';
+} from '@dockflow/plugin-pcb/functions/schematic-symbols';
 import {
   BUILTIN_SYMBOLS,
   type SymbolDef,
   symbolBodyStyles,
   symbolUnitCount,
-} from '@/lib/kicad/symbol-library';
+} from '@dockflow/plugin-pcb/functions/symbol-library';
+import { useEffect, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ctxAttrs } from '@/lib/context-target';
 import type { Props } from './part-01';
 import { SymbolPreview } from './part-01';
 

@@ -1,9 +1,5 @@
-import { useMemo, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { openBrowserTab } from '@/lib/browser-engine';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import type { Schematic } from '@/lib/kicad/schematic';
+import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
+import type { Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   applyGraphicOp,
   drawingSheetFrame,
@@ -12,7 +8,11 @@ import {
   plotSchematic,
   SCHEMATIC_TEXT_FONT_SIZE_MM,
   type SchematicGraphic,
-} from '@/lib/kicad/schematic-graphics';
+} from '@dockflow/plugin-pcb/functions/schematic-graphics';
+import { useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { openBrowserTab } from '@/lib/browser-engine';
 
 interface Props {
   schematic: Schematic;

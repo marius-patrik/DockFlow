@@ -1,12 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import type { Schematic } from '@/lib/kicad/schematic';
+import type { Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   type AssemblyVariant,
   BOM_PRESETS,
@@ -19,7 +11,15 @@ import {
   variantBomFile,
   variantSummary,
   withSymbolField,
-} from '@/lib/kicad/schematic-fields';
+} from '@dockflow/plugin-pcb/functions/schematic-fields';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 
 /**
  * Fields & BOM sub-editor (slice 22, §2): spreadsheet over all symbols
