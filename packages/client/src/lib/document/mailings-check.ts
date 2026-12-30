@@ -1,14 +1,20 @@
 /**
- * Document §8 Mailings: find-recipient-in-preview navigation and the
- * auto-check-for-errors simulated merge (Word's Check for Errors).
- * Pure: given the main-document template and the recipient table it
- * reports, in deterministic order, every problem a real merge would hit
- * — merge fields with no matching data-source field, empty values for
- * referenced fields, recipient validation problems and duplicate
- * recipients — alongside the simulated merge outcome, without
- * producing documents.
+ * Document §8 Mailings auto-check + preview find engine.
+ * Pure functions over the RecipientTable in `mailings.ts`: simulate a
+ * merge before finishing it (Word's "Auto check for errors") and find
+ * a recipient inside the merged preview. The simulation reports
+ * template fields the data source does not have, blank values for
+ * fields the template uses, and the recipient validation problems
+ * from `validateRecipients`; excluded and SkipIf-skipped records are
+ * counted, never flagged. Panel wiring remains separate checklist
+ * work.
  */
-import { type RecipientTable, runMerge, validateRecipients } from './mailings';
+import {
+  normalizeRecipientTable,
+  type RecipientTable,
+  runMerge,
+  validateRecipients,
+} from './mailings';
 
 const fold = (value: string) =>
   value
@@ -17,149 +23,117 @@ const fold = (value: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
 
-/** Tokens the merge renderer resolves itself, never data-source fields. */
-const BUILTIN_FIELDS = new Set(['addressblock', 'greetingline', 'mergerecord']);
+const PSEUDO_FIELDS = new Set(['addressblock', 'greetingline', 'mergerecord']);
 
 /**
- * Merge fields referenced by a template, in first-use order:
- * «Field» and {{Field}} placeholders, plus the field named by an
- * {{#if Field=value}} / {{SkipIf Field=value}} rule. Built-in
- * AddressBlock/GreetingLine/MergeRecord placeholders are excluded.
+ * Merge fields a template references, in first-use order: «Field»,
+ * {{Field}}, and the field of {{#if Field=value}} / {{SkipIf
+ * Field=value}} rules. AddressBlock, GreetingLine and MergeRecord
+ * are composed by the merge itself, not data-source fields.
  */
-export function templateMergeFields(template: string): string[] {
+export function mergeTemplateFields(template: string): string[] {
+  const text = typeof template === 'string' ? template : '';
   const fields: string[] = [];
   const seen = new Set<string>();
   const add = (raw: string) => {
     const field = raw.trim();
-    const key = fold(field);
-    if (!field || BUILTIN_FIELDS.has(key) || seen.has(key)) return;
-    seen.add(key);
+    if (!field || PSEUDO_FIELDS.has(fold(field)) || seen.has(fold(field))) return;
+    seen.add(fold(field));
     fields.push(field);
   };
-  for (const match of template.matchAll(/\{\{(?:#if|SkipIf)\s+([^}=]+)=[^}]*\}\}/g)) {
-    add(match[1] as string);
-  }
-  for (const match of template.matchAll(/«([^»]+)»|\{\{([^}]+)\}\}/g)) {
-    const token = (match[1] ?? match[2] ?? '').trim();
-    if (/^(#if|SkipIf|\/if|else)\b/.test(token)) continue;
-    add(token);
+  for (const match of text.matchAll(
+    /\{\{(?:#if|SkipIf)\s+([^}=]+)=[^}]*\}\}|«([^»]+)»|\{\{([^}]+)\}\}/g,
+  )) {
+    const field = ((match[1] ?? match[2] ?? match[3]) as string).trim();
+    if (field.startsWith('#') || field.startsWith('/') || field === 'else') continue;
+    add(field);
   }
   return fields;
 }
 
 export interface MergeCheckIssue {
-  /** Recipient index, or null for a document-level problem. */
-  index: number | null;
-  code:
-    | 'no-recipients'
-    | 'none-included'
-    | 'unknown-field'
-    | 'empty-field'
-    | 'duplicate-recipient'
-    | 'missing-name'
-    | 'missing-address'
-    | 'invalid-email';
-  field?: string;
-  /** For duplicate-recipient: the earlier record this one repeats. */
-  duplicateOf?: number;
+  index: number;
+  problems: string[];
 }
 
 export interface MergeCheckReport {
+  /** True when the simulated merge has no unknown fields or issues. */
   ok: boolean;
-  /** Fields the template references, first-use order. */
-  fields: string[];
-  /** Referenced fields with no matching data-source field. */
+  /** Included records simulated (documents + skipped). */
+  checked: number;
+  documents: { index: number; text: string }[];
+  skipped: number[];
+  /** Template fields with no matching data-source field, as written. */
   unknownFields: string[];
   issues: MergeCheckIssue[];
-  /** Simulated merge outcome over the included recipients. */
-  simulated: { documents: number; skipped: number; included: number };
 }
 
-/**
- * Auto-check for errors: simulate the merge and collect the full error
- * report. Document-level issues come first, then per-recipient issues
- * in record order. Only included recipients are checked, matching what
- * Finish & Merge would produce.
- */
-export function checkMergeErrors(template: string, table: RecipientTable): MergeCheckReport {
-  const fields = templateMergeFields(template);
-  const byFold = new Map(table.fields.map((field) => [fold(field), field]));
-  const unknownFields = fields.filter((field) => !byFold.has(fold(field)));
-  const issues: MergeCheckIssue[] = [];
-  const included = table.records.filter((_, i) => table.included[i]).length;
-
-  if (table.records.length === 0) issues.push({ index: null, code: 'no-recipients' });
-  else if (included === 0) issues.push({ index: null, code: 'none-included' });
-  for (const field of unknownFields) {
-    issues.push({ index: null, code: 'unknown-field', field });
-  }
-
-  const knownFields = fields
-    .map((field) => byFold.get(fold(field)))
+/** Simulate the merge and report every error Word would surface. */
+export function checkMerge(template: string, table: RecipientTable): MergeCheckReport {
+  const normalized = normalizeRecipientTable(table);
+  const text = typeof template === 'string' ? template : '';
+  const sourceByFold = new Map(normalized.fields.map((field) => [fold(field), field]));
+  const templateFields = mergeTemplateFields(text);
+  const unknownFields = templateFields.filter((field) => !sourceByFold.has(fold(field)));
+  const usedSourceFields = templateFields
+    .map((field) => sourceByFold.get(fold(field)))
     .filter((field): field is string => field !== undefined);
-  const validation = new Map(validateRecipients(table).map((issue) => [issue.index, issue]));
-  const seenRecords = new Map<string, number>();
-  table.records.forEach((record, index) => {
-    if (!table.included[index]) return;
-    for (const field of knownFields) {
-      if (!(record[field] ?? '').trim()) {
-        issues.push({ index, code: 'empty-field', field });
-      }
-    }
-    for (const problem of validation.get(index)?.problems ?? []) {
-      issues.push({ index, code: problem as MergeCheckIssue['code'] });
-    }
-    const key = table.fields.map((field) => fold(record[field] ?? '')).join('|');
-    const first = seenRecords.get(key);
-    if (first === undefined) seenRecords.set(key, index);
-    else issues.push({ index, code: 'duplicate-recipient', duplicateOf: first });
+
+  const merged = runMerge(text, normalized);
+  const skipped = new Set(merged.skipped);
+  const problemsByIndex = new Map<number, string[]>();
+  const addProblem = (index: number, problem: string) => {
+    const problems = problemsByIndex.get(index) ?? [];
+    if (!problems.includes(problem)) problems.push(problem);
+    problemsByIndex.set(index, problems);
+  };
+  for (const issue of validateRecipients(normalized))
+    if (!skipped.has(issue.index))
+      for (const problem of issue.problems) addProblem(issue.index, problem);
+  normalized.records.forEach((record, index) => {
+    if (!normalized.included[index] || skipped.has(index)) return;
+    for (const field of usedSourceFields)
+      if (!(record[field] ?? '').trim()) addProblem(index, `empty-field:${field}`);
   });
 
-  const simulated = runMerge(template, table);
+  const issues = [...problemsByIndex.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([index, problems]) => ({ index, problems }));
   return {
-    ok: issues.length === 0,
-    fields,
+    ok: unknownFields.length === 0 && issues.length === 0,
+    checked: normalized.included.filter(Boolean).length,
+    documents: merged.documents,
+    skipped: merged.skipped,
     unknownFields,
     issues,
-    simulated: {
-      documents: simulated.documents.length,
-      skipped: simulated.skipped.length,
-      included,
-    },
   };
 }
 
-export interface PreviewFindResult {
-  /** Every record index matching the query, in record order. */
-  matches: number[];
-  /** The match to preview next, wrapping around; null when no match. */
-  index: number | null;
+export interface PreviewHit {
+  /** Position in the preview documents array. */
+  position: number;
+  /** Recipient record index that produced the document. */
+  index: number;
 }
 
 /**
- * Find recipient in preview: folded (case/diacritic-insensitive)
- * substring search across every field, then step from the record
- * currently previewed to the next (or previous) match, wrapping at
- * the ends. An empty query matches every record.
+ * Find recipient in preview: folded substring search over the merged
+ * documents, starting after `startAfter` and wrapping once. An empty
+ * query or no match returns null.
  */
-export function findRecipientInPreview(
-  table: RecipientTable,
+export function findInPreview(
+  documents: readonly { index: number; text: string }[],
   query: string,
-  options: { from?: number; direction?: 'next' | 'previous' } = {},
-): PreviewFindResult {
-  const needle = fold(query);
-  const matches = table.records
-    .map((record, i) => ({ record, i }))
-    .filter(
-      ({ record }) =>
-        !needle || table.fields.some((field) => fold(record[field] ?? '').includes(needle)),
-    )
-    .map(({ i }) => i);
-  if (matches.length === 0) return { matches, index: null };
-  const from = options.from ?? -1;
-  if (options.direction === 'previous') {
-    const before = matches.filter((i) => i < from);
-    return { matches, index: before[before.length - 1] ?? (matches[matches.length - 1] as number) };
+  startAfter = -1,
+): PreviewHit | null {
+  const needle = fold(typeof query === 'string' ? query : '');
+  if (!needle || !Array.isArray(documents) || documents.length === 0) return null;
+  const start = Number.isFinite(startAfter) ? Math.floor(startAfter) : -1;
+  for (let step = 1; step <= documents.length; step++) {
+    const position = (((start + step) % documents.length) + documents.length) % documents.length;
+    const document = documents[position];
+    if (document && fold(document.text ?? '').includes(needle))
+      return { position, index: document.index };
   }
-  return { matches, index: matches.find((i) => i > from) ?? (matches[0] as number) };
+  return null;
 }

@@ -606,7 +606,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Update labels (propagate to all labels) — partial: `propagateLabelTemplate` engine in `mailings-envelope-labels.ts`, unit-tested; bar wiring remains
 - [ ] Update labels (propagate to all labels) — propagation engine `mailings-update-labels.ts` unit-tested (source body to every label with Next Record, stale/current report, empty-source fail-closed, same-label page); panel button remains
 - [x] Preview results; first/prev/next/last record navigation
-- [ ] Find recipient in preview; auto-check for errors (simulate merge, error report)
+- [ ] Find recipient in preview; auto-check for errors (simulate merge, error report) — engine `mailings-check.ts` (template-field extraction, simulated merge reporting unknown fields + blank used values + validation, excluded/SkipIf records counted not flagged, wrapping diacritic-folded preview find) unit-tested on branch agent/annie-refill0921-row43ac-mailings29; preview pane wiring remains
 - [ ] Rules (engine complete 2026-12-30: `mailings-rules.ts` Ask/Fill-in/Set Bookmark+Ref/Merge Sequence #/Next Record/Next Record If layered over If…Then…Else/Merge Record #/Skip Record If, `document.mailings.prompts`+`mergeWithRules` auto-MCP, unit-tested; panel rule-insert menu + Ask/Fill-in prompt dialog remain): Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
 - [x] Finish & merge: edit individual documents
 - [ ] Finish & merge: print documents (record range) (partial: finish-merge plan engine `mailings-finish.ts` — all/current/from–to/custom record range over included positions, copies + collation order, named refusals, unit-tested; dialog + print transport remain)
