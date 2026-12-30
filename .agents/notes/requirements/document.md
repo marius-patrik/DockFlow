@@ -90,11 +90,12 @@ when its clause verifies end-to-end in the live client (ADR-0022).
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0027 save queue](../decisions/0027-async-ownership-save-queue-account-epoch.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: the `document-*.md` slice contracts in
-  [plans/](../plans/) (design, layout, arrange, tables,
-  charts, fields, references, review, collaboration, content controls,
-  file formats, printing, accessibility, and the insert/draw/view
-  slices), [server-processing-phase-1](../plans/server-processing-phase-1.md)
+- Module requirements: the `document-*.md` contracts in this
+  directory (design, layout, arrange, tables, charts, fields,
+  references, review, collaboration, content controls, file
+  formats, printing, accessibility, and the insert/draw/view
+  modules), indexed in [README.md](README.md)
+- Plans: [server-processing-phase-1](../plans/server-processing-phase-1.md)
 - Sibling contracts: [shell.md](shell.md)
 
 ## Parity checklist
@@ -410,7 +411,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ## 4. Draw
 
-- [x] Drawing canvas insert — Insert > Drawing canvas, `documentDrawing` atom node, edit-in-place (.agents/notes/plans/document-draw.md)
+- [x] Drawing canvas insert — Insert > Drawing canvas, `documentDrawing` atom node, edit-in-place (.agents/notes/requirements/document-draw.md)
 - [x] Pens: ballpoint, pencil, highlighter, brush variants — pen kinds with distinct rendering (pencil texture, highlighter multiply, brush pressure)
 - [x] Pen colour, thickness, custom pen set (add/remove pens) — persisted pen set, colour/thickness/opacity per pen
 - [x] Eraser: stroke eraser, point eraser, segment eraser
@@ -491,7 +492,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ### Arrange
 
-> Landed 2026-12-27 (`.agents/notes/plans/document-arrange.md`): shared
+> Landed 2026-12-27 (`.agents/notes/requirements/document-arrange.md`): shared
 > `ObjectArrange` engine (`packages/client/src/lib/document/arrange.ts`) on every object
 > kind, Arrange section in the Layout bar, Selection pane, floating
 > Layout Options button, `document.arrange.*` auto-MCP, Typst
@@ -822,7 +823,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ## 12. Sections, Headers & Footers
 
-Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
+Built 2026-12-27 (`.agents/notes/requirements/document-sections.md`, engine
 `packages/client/src/lib/document/sections.ts`, Layout → Breaks, `document.sections.*`).
 
 - [x] Section model: each section own margins/orientation/size/columns/header-footer/line numbers/page numbering
@@ -991,7 +992,7 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 - [ ] File: Ctrl+N/O/S/P/W, F12 Save As, Ctrl+F12 Open, Alt+F4 close app equivalent — partial: catalogue + Save/Print wired; New/Open/Close are shell file commands
 - [x] Editing: Ctrl+X/C/V, Ctrl+Z/Y, F4 repeat, Ctrl+A, Ctrl+F/H/G, Shift+F4 find next
 - [ ] Formatting: Ctrl+B/I/U, Ctrl+Shift+W word underline, Ctrl+Shift+D double underline — word underline approximates words-only with single underline style
-> Landed 2026-12-28 (`.agents/notes/plans/document-keyboard-shortcuts.md`): one
+> Landed 2026-12-28 (`.agents/notes/requirements/document-keyboard-shortcuts.md`): one
 > catalogue (`packages/client/src/lib/document/keyboard-shortcut-catalogue.ts`, 131
 > commands EN/CS/SK) registered in the shell keybinding registry,
 > capture-phase editor dispatch merging `keybindings.overrides` with
@@ -1030,7 +1031,7 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 - [x] Macro dialog: run, step into, edit, create, delete, organizer — Macros bar (View menu), organizer copy/move document/template/global, unit-tested 2026-12-28
 - [x] Record macro (name, assign button/keyboard, store in, description) — Word naming rules enforced
 - [x] Stop/pause recording; relative references toggle — paused steps dropped, toggle stored on macro
-- [x] VBA editor equivalent or explicit non-support status documented — no VBA interpreter; declarative step editor instead, status in plans/document-macros.md + Macros bar
+- [x] VBA editor equivalent or explicit non-support status documented — no VBA interpreter; declarative step editor instead, status in requirements/document-macros.md + Macros bar
 - [ ] .docm macro preservation on open/save (macros not stripped silently) — VBA parts detected + preservation plan/warning in lib; wiring into docx save path pending §22
 - [x] Macro security: disable all / disable with notification / digitally signed only / enable all — four Trust Center levels verbatim, enable-content prompt
 - [x] Trust Center trusted documents/locations/publishers for macros
@@ -1056,7 +1057,7 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 - [x] Share permissions: view, comment, edit, expiry, password link — role/expiry/password/guest modelled, reshare owner-only, bar UI EN/CS/SK
 - [ ] Guest/anonymous link editing status — permission-modelled (guestAllowed), not exposed until link serving lands
 - [x] Offline edits queue + merge on reconnect; conflict surfacing UI — queue transforms over landed ops, collapsed ops surface as conflicts
-- [ ] Chat / meeting integration status (Teams-equivalent) — not hosted; status documented in plans/document-collaboration.md + bar
+- [ ] Chat / meeting integration status (Teams-equivalent) — not hosted; status documented in requirements/document-collaboration.md + bar
 - [x] Activity feed: edits, comments, shares — capped feed, newest-first, bar UI
 - [x] Document lock / check-out (exclusive edit) option — holder-only edit, bar toggle
 - [x] Co-authoring in headers/footers, tables, footnotes, text boxes — region-qualified presence/locks for every region
@@ -1067,7 +1068,7 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 > Slice 22 (2026-12-28): format registry + content sniffing +
 > compatibility checker + fidelity matrix + txt encodings live
 > (`packages/client/src/lib/document/file-formats.ts`, Formats bar in View menu,
-> contract `.agents/notes/plans/document-file-formats.md`, unit 17/17).
+> contract `.agents/notes/requirements/document-file-formats.md`, unit 17/17).
 > Conversion runs server-side (pandoc/Typst). Boxes below flip only
 > where the behaviour is real today; partial = engine path exists,
 > fidelity/dialog wiring still open.

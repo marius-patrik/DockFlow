@@ -82,7 +82,7 @@ for anyone, with the geometry kernel on the server.
   (slice plans alongside it: `cad-bodies.md`, `cad-export.md`,
   `cad-history-depth.md`, `cad-import.md`,
   `cad-sketch-dimensions.md`, `cad-sketch-geometry.md`,
-  `cad-viewport.md`, `cad-verification.md` and the other `cad-*.md`
+  `cad-viewport.md` and the other `cad-*.md`
   plans)
 - Decisions: [`../decisions/0029-cad-occt-kernel-worker.md`](../decisions/0029-cad-occt-kernel-worker.md),
   [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md),

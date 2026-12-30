@@ -401,8 +401,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   find/peek/minimap/overview colours read the vars; opening a result
   selects and decorates the matches on the line. New theme-managed
   `search.searchEditor.defaultNumberOfContextLines` setting (VS Code
-  profile ships 1 as layout data). Contract
-  `.agents/notes/plans/vscode-search-editor.md`. Parity 143 -> 145 checked /
+  profile ships 1 as layout data). Parity 143 -> 145 checked /
   506 open; §10 complete. Remaining slices: 3 (Codicon/Seti dependency
   pick), 9 remainder (when-clauses/long-tail keys), 10 remainder
   (debug/testing/extensions), 11.

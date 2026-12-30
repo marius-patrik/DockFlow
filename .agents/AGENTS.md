@@ -219,7 +219,8 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
   `kicad.*` auto-MCP, `.dev/scripts/kicad-smoke.ts`; Blender server-side `packages/client/src/lib/blender/`;
   Fusion OCCT worker. Document includes code mode + content
-  controls (contracts `document-code-merge.md`, `document-content-controls.md` in plans/).
+  controls (module requirements `document-code-merge.md`,
+  `document-content-controls.md` in `.agents/notes/requirements/`).
 - **Record the maintainer's Dockflow messages verbatim**:
   every Dockflow-related message from the maintainer appended same-turn to
   `.agents/notes/requests/YYYY-MM-DD.md` (format + redaction rules in its
