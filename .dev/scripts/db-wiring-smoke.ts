@@ -4493,12 +4493,23 @@ try {
     'keychain shares item filter applies before paging',
     sharesForItem.items.length === 2 && sharesForItem.nextCursor !== null,
   );
+  const [annotationNode] = await db
+    .insert(nodes)
+    .values({
+      ownerId: creatorId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: 'smoke.pdf',
+    })
+    .returning({ id: nodes.id });
+  if (!annotationNode) throw new Error('annotation node seed failed');
   const annotationRows = await db
     .insert(pdfAnnotations)
     .values([
       {
         userId: creatorId,
         workspaceId: workspace.id,
+        nodeId: annotationNode.id,
         fileKey: 'smoke.pdf',
         page: 2,
         type: 'note',
@@ -4508,6 +4519,7 @@ try {
       {
         userId: creatorId,
         workspaceId: workspace.id,
+        nodeId: annotationNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4517,6 +4529,7 @@ try {
       {
         userId: creatorId,
         workspaceId: workspace.id,
+        nodeId: annotationNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'highlight',
@@ -4526,6 +4539,7 @@ try {
       {
         userId: creatorId,
         workspaceId: workspace.id,
+        nodeId: annotationNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4535,6 +4549,7 @@ try {
       {
         userId: creatorId,
         workspaceId: workspace.id,
+        nodeId: annotationNode.id,
         fileKey: 'other.pdf',
         page: 1,
         type: 'note',
@@ -4544,6 +4559,7 @@ try {
       {
         userId: otherId,
         workspaceId: workspace.id,
+        nodeId: annotationNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
