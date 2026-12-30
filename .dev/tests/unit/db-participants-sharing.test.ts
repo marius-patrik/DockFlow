@@ -123,7 +123,15 @@ describe('migration 0052 carries backfill + RLS verbatim', () => {
   });
 
   test('all seven RLS policies ride the migration and the module', () => {
-    expect(NODE_SHARING_RLS_POLICIES).toHaveLength(7);
+    expect([...NODE_SHARING_RLS_POLICIES]).toEqual([
+      'conversation_participants_tenant_member_all',
+      'conversation_participants_self_select',
+      'conversation_participants_self_update',
+      'node_shares_tenant_member_all',
+      'node_shares_subject_select',
+      'share_links_tenant_member_all',
+      'share_links_token_select',
+    ]);
     const migrationStatements = parseSqlStatements(migration);
     // The RLS block rides the migration verbatim as one DO-block
     // statement (followed only by the FORCE-RLS privilege block),
@@ -141,12 +149,20 @@ describe('migration 0052 carries backfill + RLS verbatim', () => {
       'packages/server/src/backup.ts',
       'packages/server/src/context-bus/send-procedure.ts',
     ];
-    let ensures = 0;
-    for (const writer of writers) {
-      const src = readFileSync(path.join(root, writer), 'utf8');
-      ensures += src.split('ensureConversationParticipant(').length - 1;
-    }
-    // create + branch + backup restore + context-bus create.
-    expect(ensures).toBeGreaterThanOrEqual(4);
+    // Exact ensure sites per writer (row 4: no count floor):
+    // create + branch + append-heal, backup restore, context-bus create.
+    const ensures = Object.fromEntries(
+      writers.map((writer) => [
+        writer,
+        readFileSync(path.join(root, writer), 'utf8')
+          .split('\n')
+          .filter((line) => line.includes('await ensureConversationParticipant(')).length,
+      ]),
+    );
+    expect(ensures).toEqual({
+      'packages/server/src/agent/conversation-procedures.ts': 3,
+      'packages/server/src/backup.ts': 1,
+      'packages/server/src/context-bus/send-procedure.ts': 1,
+    });
   });
 });
