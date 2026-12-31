@@ -160,17 +160,37 @@ describe('derived audio projections (#1730)', () => {
     // formats (mp4, asf, cue, mid, mod) never ingest.
     expect([...AUDIO_FILE_EXTENSIONS].sort()).toEqual(
       [
-        'aac', 'aif', 'aiff', 'ape', 'dff', 'dsf', 'flac', 'm4a', 'm4b',
-        'mka', 'mp+', 'mp3', 'mpc', 'mpp', 'oga', 'ogg', 'opus', 'shn',
-        'tak', 'tta', 'wav', 'wave', 'webm', 'wma', 'wv',
+        'aac',
+        'aif',
+        'aiff',
+        'ape',
+        'dff',
+        'dsf',
+        'flac',
+        'm4a',
+        'm4b',
+        'mka',
+        'mp+',
+        'mp3',
+        'mpc',
+        'mpp',
+        'oga',
+        'ogg',
+        'opus',
+        'shn',
+        'tak',
+        'tta',
+        'wav',
+        'wave',
+        'webm',
+        'wma',
+        'wv',
       ].sort(),
     );
     // Tag write-back is the catalogue tagWriteback projection:
     expect(TAG_WRITEBACK_EXTENSIONS).toContain('mp4');
     expect(TAG_WRITEBACK_EXTENSIONS).toContain('mka');
-    expect(
-      TAG_WRITEBACK_EXTENSIONS.filter((ext) => ext === 'tak' || ext === 'shn'),
-    ).toEqual([]);
+    expect(TAG_WRITEBACK_EXTENSIONS.filter((ext) => ext === 'tak' || ext === 'shn')).toEqual([]);
   });
 
   test('patterns and lossless check share the catalogue definition', () => {
