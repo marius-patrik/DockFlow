@@ -10,15 +10,18 @@ import { readFileSync } from 'node:fs';
  */
 const MENU_FILES = [
   'packages/client/src/components/toolbar-items.tsx',
+  'packages/client/src/components/toolbar-dropdown-items.tsx',
+  'packages/client/src/components/toolbar-menubar-items.tsx',
   'packages/client/src/components/GlobalToolbar.tsx',
+  'packages/client/src/components/GlobalToolbar-toolbar-button.tsx',
+  'packages/client/src/components/GlobalToolbar-toolbar-row.tsx',
   'packages/client/src/components/panel-status-element.tsx',
   'packages/client/src/components/notifications-status-element.tsx',
   'packages/client/src/components/context-menu/context-submenu.tsx',
-  'packages/client/src/components/GlobalContextMenu.tsx',
 ];
 
 describe('menu available height', () => {
-  test('every vh menu height cap is also capped by --available-height', () => {
+  test('menu height caps use --available-height, never a hardcoded vh', () => {
     const caps: string[] = [];
     for (const file of MENU_FILES) {
       const source = readFileSync(file, 'utf8');
@@ -26,8 +29,10 @@ describe('menu available height', () => {
         caps.push(match[0]);
       }
     }
-    expect(caps.length).toBeGreaterThan(0);
-    expect(caps.filter((cap) => !cap.includes('var(--available-height)'))).toEqual([]);
+    expect(caps).toEqual([]);
+    for (const file of MENU_FILES) {
+      expect(readFileSync(file, 'utf8')).toContain('max-h-(--available-height)');
+    }
   });
 
   test('account identity rows truncate inside the fixed menu width', () => {

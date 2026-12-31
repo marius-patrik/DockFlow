@@ -74,7 +74,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
         </Tip>
         <DropdownMenuContent
           align="end"
-          className="max-h-[min(70vh,var(--available-height))] overflow-y-auto"
+          className="max-h-(--available-height) overflow-y-auto"
         >
           <ToolbarDropdownItems items={action.submenu} />
         </DropdownMenuContent>
@@ -309,7 +309,7 @@ function ToolbarRow({
           </Tip>
           <DropdownMenuContent
             align="end"
-            className="max-h-[min(70vh,var(--available-height))] overflow-y-auto"
+            className="max-h-(--available-height) overflow-y-auto"
           >
             <ToolbarDropdownItems items={overflow} />
             {customiseItems.length > 0 ? (

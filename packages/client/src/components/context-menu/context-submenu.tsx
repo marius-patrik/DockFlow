@@ -12,7 +12,7 @@ export function contextSubmenu(label: string, icon: ReactNode, items: ReactNode)
       <DropdownMenuSubTrigger>
         {icon} {label}
       </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="w-max min-w-60 max-w-(--available-width) max-h-[min(70vh,var(--available-height))] overflow-y-auto">
+      <DropdownMenuSubContent className="w-max min-w-60 max-w-(--available-width) max-h-(--available-height) overflow-y-auto">
         {items}
       </DropdownMenuSubContent>
     </DropdownMenuSub>
