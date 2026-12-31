@@ -1,11 +1,13 @@
-# Setup state + sync status (IMPROVEMENTS P0 #1, #2 element)
+# Setup state + sync status (IMPROVEMENTS P0 #1, #2 element) <!-- req:setup-state-0001 -->
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Setup checklist, setup-status and sync-status shell elements. Backup/restore and production serving remain open in [improvements.md](improvements.md).
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Setup checklist, setup-status and sync-status shell elements. Backup/restore and production serving remain open in [improvements.md](improvements.md). <!-- req:setup-state-0002 -->
 
-## Contract: `setup.status`
+## Contract: `setup.status` <!-- req:setup-state-0003 -->
 
-Public tRPC query (session optional; signed-out is a row, not an error).
+Public tRPC query (session optional; signed-out is a row, not an error). <!-- req:setup-state-0004 -->
 Returns `{ items, attention }` where each item is:
+
+<!-- req:setup-state-0005 -->
 
 ```ts
 {
@@ -17,7 +19,7 @@ Returns `{ items, attention }` where each item is:
 }
 ```
 
-`attention` counts items whose state is `attention`. Server checks, in
+`attention` counts items whose state is `attention`. Server checks, in <!-- req:setup-state-0006 -->
 order: session present; GitHub device-flow connection row (or linked
 GitHub account); LiteLLM gateway reachable (`fetchGatewayModels`, 1.5 s
 cap) and a provider key present in server env (presence only, names
@@ -26,33 +28,33 @@ from `.dev/ops/litellm/config.yaml`); Scramjet assets present on disk
 account; newest file under `data/backups/` (mtime) when present;
 social providers configured (`configuredProviders`).
 
-Every check degrades to `unknown` on error — setup status never throws
+Every check degrades to `unknown` on error — setup status never throws <!-- req:setup-state-0007 -->
 and never blocks the shell. Query is cheap and cacheable (client
 staleTime 30 s).
 
-## Surfaces
+## Surfaces <!-- req:setup-state-0008 -->
 
-- Empty workspace renders `SetupChecklist` (one-click fix per row:
+- Empty workspace renders `SetupChecklist` (one-click fix per row: <!-- req:setup-state-0009 -->
   sign-in dialog or the owning panel) under the existing actions.
-- `setup-status` shell element (status bar by default, movable):
+- `setup-status` shell element (status bar by default, movable): <!-- req:setup-state-0010 -->
   badge = attention count; click opens the same checklist in a dialog.
   Shell-layout v5 migration appends it once to saved layouts.
-- `sync-status` shell element (status bar by default, movable):
+- `sync-status` shell element (status bar by default, movable): <!-- req:setup-state-0011 -->
   saved / syncing / offline / conflict from `packages/client/src/lib/sync-status.ts`.
   Layout + settings save queues report start/success/failure; a
   `CONFLICT` tRPC error maps to conflict, other failures to offline.
   Browser online/offline events feed the same store. Shell-layout v6
   migration appends it once.
 
-## Verification
+## Verification <!-- req:setup-state-0012 -->
 
-`.dev/scripts/setup-status-smoke.ts` exercises the pure item builders
+`.dev/scripts/setup-status-smoke.ts` exercises the pure item builders <!-- req:setup-state-0013 -->
 (signed-out, all-ok, attention counting). Headless: empty workspace
 shows the checklist; status bar shows both elements.
 
-## Setup surface and panel menu — design and theme-var contract
+## Setup surface and panel menu — design and theme-var contract <!-- req:setup-state-0014 -->
 
-Surfaces: `SetupChecklist` (welcome surface, Help centre, and the
+Surfaces: `SetupChecklist` (welcome surface, Help centre, and the <!-- req:setup-state-0015 -->
 Setup dialog from `SetupStatusElement`; one shared component, dialog
 chrome matches it) and the panel menu (the pinned-list sidebar
 element, `PinnedListElement` in `shell-elements.tsx` — the Explorer /
@@ -60,7 +62,7 @@ Source Control / Repository / … rows). Status: implemented in code
 (component + registered vars below); live-view polish acceptance is
 not claimed here.
 
-Every painted dimension/colour is a theme var with a stock default,
+Every painted dimension/colour is a theme var with a stock default, <!-- req:setup-state-0016 -->
 registered in the theme registry (`packages/lib/src/theme-registry/`,
 groups `Setup` and `Panel menu`) so the theme editor exposes it and
 profile layers can pin it as data. No profile special-case components
@@ -70,7 +72,9 @@ or branches. Defaults chain into the palette (`--card`, `--primary`,
 root rem renders at 14px, so rem values land smaller than named —
 size vars are set for the measured px.
 
-Setup vars (registered default, dark = light unless noted):
+Setup vars (registered default, dark = light unless noted): <!-- req:setup-state-0017 -->
+
+<!-- req:setup-state-0018 -->
 
 | Var | Default |
 | --- | --- |
@@ -102,7 +106,9 @@ Setup vars (registered default, dark = light unless noted):
 | `--setup-chip-done-background` | `var(--primary)` |
 | `--setup-chip-done-foreground` | `var(--primary-foreground)` |
 
-Panel-menu vars (registered default, dark = light):
+Panel-menu vars (registered default, dark = light): <!-- req:setup-state-0019 -->
+
+<!-- req:setup-state-0020 -->
 
 | Var | Default |
 | --- | --- |
@@ -118,11 +124,11 @@ Panel-menu vars (registered default, dark = light):
 | `--panel-menu-badge-background` | `var(--primary)` |
 | `--panel-menu-badge-foreground` | `var(--primary-foreground)` |
 
-Panel-menu icons resolve through the three shared icon-size tokens
+Panel-menu icons resolve through the three shared icon-size tokens <!-- req:setup-state-0021 -->
 ([appearance.md](appearance.md)); there is no panel-menu icon-size
 var.
 
-Design: Setup is one flat list, no card-in-dialog. The dialog adds
+Design: Setup is one flat list, no card-in-dialog. The dialog adds <!-- req:setup-state-0022 -->
 only its surface and padding (its title is screen-reader-only; the
 checklist heading is the one visible title). Header is title + "n of
 5" and a thin progress line. Steps are single-line rows (plain icon,
@@ -143,12 +149,12 @@ live acceptance in issue #1593 — do not silently re-pin either
 side.) Flat/spacious defaults live in the `--setup-*` vars (transparent background/border, no
 shadow/padding), so a profile can still pin a card look as data.
 
-Panel menu: compact rows (density-chained height), icon + truncating
+Panel menu: compact rows (density-chained height), icon + truncating <!-- req:setup-state-0023 -->
 label, active row = accent/highlight surface + indicator bar + medium
 weight, hover surface, count badge as a pill, open-but-inactive dot.
 Collapsed rail keeps icon-only centring (existing index.css contract).
 
-Verification: unit tests for theme-registry coverage of these vars;
+Verification: unit tests for theme-registry coverage of these vars; <!-- req:setup-state-0024 -->
 theme-var usage index regenerated when vars change; headless
 screenshot of the welcome setup card, sidebar panel menu and Setup
 dialog.
