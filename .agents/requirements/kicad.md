@@ -137,9 +137,9 @@ with simulation and output generation on the server.
 - [x] Footprint library `.pretty/` directory of `.kicad_mod` read/write — slice 8, verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0051 -->
 - [x] Design rules file `.kicad_dru` read/write (custom rule language) — slice 8, verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0052 -->
 - [x] Worksheet / drawing sheet `.kicad_wks` read/write — slice 8, verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0053 -->
-- [ ] Legacy formats read: `.pro`, `.sch`, `.brd`, `.lib`, `.dcm`, `.mod` — partial (slice 21): all six detected/inventoried, `.lib`/`.mod` convert natively to `.kicad_sym`/`.kicad_mod`; legacy schematic/board/project geometry routes to KiCad's own converter with explicit guidance, never faked <!-- req:kicad-0054 -->
-- [ ] Legacy project migration to current formats with report — partial (slice 21): migration plan + per-file report + converted library contents via `kicad.project.lifecycle.legacyMigration`; legacy sch/brd/pro conversion remains guidance (see above) <!-- req:kicad-0055 -->
-- [ ] Open project from workspace file tree, omnibar, and recent list — partial (slice 41): recent-list open live in Project home (loads entry, bumps recency); file-tree/omnibar routing remains <!-- req:kicad-0056 -->
+- [ ] Legacy formats read: `.pro`, `.sch`, `.brd`, `.lib`, `.dcm`, `.mod` — Remaining: the clauses of this row not covered by the implemented part, verified end to end. Implemented part: implemented subset (slice 21): all six detected/inventoried, `.lib`/`.mod` convert natively to `.kicad_sym`/`.kicad_mod`; legacy schematic/board/project geometry routes to KiCad's own converter with explicit guidance, never faked <!-- req:kicad-0054 -->
+- [ ] Legacy project migration to current formats with report — Remaining: legacy sch/brd/pro conversion remains guidance. Implemented part: implemented subset (slice 21): migration plan + per-file report + converted library contents via `kicad.project.lifecycle.legacyMigration` <!-- req:kicad-0055 -->
+- [ ] Open project from workspace file tree, omnibar, and recent list — Remaining: file-tree/omnibar routing remains. Implemented part: implemented subset (slice 41): recent-list open live in Project home (loads entry, bumps recency <!-- req:kicad-0056 -->
 - [x] Recent projects list: pinned, remove, clear, missing-path state — slice 41 Project home UI (pin/remove/clear-unpinned/search/missing badge, per-account persisted) over slice 7 engine + `kicad.projectHome.recent`, verified .dev/tests/unit/kicad-project-home.test.ts + .dev/scripts/kicad-smoke.ts slice-41 checks <!-- req:kicad-0057 -->
 - [x] Project tree view: schematic sheets, board, libraries, outputs — slice 41 grouped tree in Project home over slice 6 classification + `kicad.projectHome.tree`, verified .dev/tests/unit/kicad-project-home.test.ts + .dev/scripts/kicad-smoke.ts slice-41 checks <!-- req:kicad-0058 -->
 - [x] Save project (all dirty documents, one command) — slice 21, verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0059 -->
@@ -175,7 +175,7 @@ with simulation and output generation on the server.
 - [x] Visual diff for board layers between revisions — slice 21, verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0085 -->
 - [x] Version history: list, preview, restore schematic/board snapshots — slice 21, verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0086 -->
 - [x] Lock file / single-writer presence indicator per document — slice 21, verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0087 -->
-- [ ] Co-authoring presence: cursors, selections, active sheet/layer — partial (slice 21): lock-file single-writer presence + stale detection; live cursors/selections remain <!-- req:kicad-0088 -->
+- [ ] Co-authoring presence: cursors, selections, active sheet/layer — Remaining: live cursors/selections remain. Implemented part: implemented subset (slice 21): lock-file single-writer presence + stale detection <!-- req:kicad-0088 -->
 - [ ] Comment pins on schematic and board with threads <!-- req:kicad-0089 -->
 - [x] Change log generated from annotation/DRC/ERC runs — slice 21, verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0090 -->
 
@@ -256,7 +256,7 @@ with simulation and output generation on the server.
 - [x] Drag wire segment, drag endpoint, break wire at point — slice 28 engine + procedures + Wiring section break-at-cursor <!-- req:kicad-0157 -->
 - [x] Delete wire segment vs whole net segment chain — slice 28 segment delete keeps remainder, chain delete removes connected wires <!-- req:kicad-0158 -->
 - [x] Wire styling: colour, thickness per net class / custom — slice 28 stroke colour/width model + round-trip, per-net assignment <!-- req:kicad-0159 -->
-- [ ] Connection graph recomputed incrementally on every edit (server) — partial slice 28: `compileNets` recomputes on every edit client-side and in server procedures; incremental graph pending <!-- req:kicad-0160 -->
+- [ ] Connection graph recomputed incrementally on every edit (server) — Remaining: incremental graph pending. Implemented part: slice 28: `compileNets` recomputes on every edit client-side and in server procedures <!-- req:kicad-0160 -->
 
 ### Labels and hierarchy <!-- req:kicad-0161 -->
 
@@ -323,8 +323,8 @@ with simulation and output generation on the server.
 - [x] Interactive HTML BOM (board view + table, highlight on hover) — slice 15, `kicad.output.interactiveBom`, verified unit tests + smoke <!-- req:kicad-0214 -->
 - [x] Variants: named assembly variants per project — slice 22, verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0215 -->
 - [x] Per-variant DNP, value, and field overrides — slice 22, verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0216 -->
-- [ ] Variant-aware BOM, pick-and-place, and schematic PDF — partial slice 22: variant BOM live; pick-and-place via §9 DNP variant bundle, schematic PDF pending <!-- req:kicad-0217 -->
-- [ ] Datasheet links open in Dockflow Browser tab — partial slice 22: datasheet/supplier links listed in Fields tab (new browser tab); Dockflow Browser routing pending <!-- req:kicad-0218 -->
+- [ ] Variant-aware BOM, pick-and-place, and schematic PDF — Remaining: pick-and-place via §9 DNP variant bundle, schematic PDF pending. Implemented part: slice 22: variant BOM live <!-- req:kicad-0217 -->
+- [ ] Datasheet links open in Dockflow Browser tab — Remaining: Dockflow Browser routing pending. Implemented part: slice 22: datasheet/supplier links listed in Fields tab (new browser tab <!-- req:kicad-0218 -->
 - [x] Manufacturer part number / supplier fields with search hooks — slice 22, verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0219 -->
 
 ### Graphics and text <!-- req:kicad-0220 -->
@@ -342,7 +342,7 @@ with simulation and output generation on the server.
 - [x] Plot schematic to PDF (all sheets, per-sheet, colour/BW) — slice 32, verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0229 -->
 - [x] Plot schematic to SVG, DXF, HPGL, PostScript — slice 32, verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0230 -->
 - [x] Print schematic with page setup and scaling — slice 32, verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0231 -->
-- [ ] Export netlist (§2 netlist) and BOM (§2 fields) from toolbar — partial slice 32: schematic plot from Graphics & page setup section; netlist/BOM toolbar buttons pending <!-- req:kicad-0232 -->
+- [ ] Export netlist (§2 netlist) and BOM (§2 fields) from toolbar — Remaining: netlist/BOM toolbar buttons pending. Implemented part: slice 32: schematic plot from Graphics & page setup section <!-- req:kicad-0232 -->
 - [x] Design blocks: save selection as reusable block with preview — slice 34, verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts slice-34 checks (391 kicad tools) <!-- req:kicad-0233 -->
 - [x] Design blocks: place block, library of blocks per project/account — slice 34, verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts slice-34 checks (391 kicad tools) <!-- req:kicad-0234 -->
 - [x] Hierarchical design block reuse with per-instance fields — slice 34, verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts slice-34 checks (391 kicad tools) <!-- req:kicad-0235 -->
@@ -361,22 +361,22 @@ with simulation and output generation on the server.
 - [x] Derived symbol (extends parent, overrides fields/graphics) — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0246 -->
 - [x] Symbol properties: description, keywords, datasheet, footprint filters — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0247 -->
 - [x] Default fields and field visibility/position templates — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0248 -->
-- [ ] Graphics: lines, rectangles, circles, arcs, polygons, Bézier, text — partial slice 12: model + preview render all shapes; canvas drawing tools pending <!-- req:kicad-0249 -->
-- [ ] Filled shapes (foreground/background/no fill), line width/style — partial slice 12: fill/stroke model + preview; editing UI pending <!-- req:kicad-0250 -->
-- [ ] Pin placement: name, number, electrical type, graphic style — partial slice 12: pin-table placement; canvas pin tool pending <!-- req:kicad-0251 -->
+- [ ] Graphics: lines, rectangles, circles, arcs, polygons, Bézier, text — Remaining: canvas drawing tools pending. Implemented part: slice 12: model + preview render all shapes <!-- req:kicad-0249 -->
+- [ ] Filled shapes (foreground/background/no fill), line width/style — Remaining: editing UI pending. Implemented part: slice 12: fill/stroke model + preview <!-- req:kicad-0250 -->
+- [ ] Pin placement: name, number, electrical type, graphic style — Remaining: canvas pin tool pending. Implemented part: slice 12: pin-table placement <!-- req:kicad-0251 -->
 - [x] Pin types: input, output, bidirectional, tri-state, passive, power in/out — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0252 -->
-- [ ] Pin graphic styles: line, inverted, clock, inverted clock, input low — partial slice 12: all styles in model, inverted/clock previewed <!-- req:kicad-0253 -->
-- [ ] Pin graphic styles: clock low, output low, edge clock, non-logic — partial slice 12: styles in model/checker; glyph preview pending <!-- req:kicad-0254 -->
+- [ ] Pin graphic styles: line, inverted, clock, inverted clock, input low — Remaining: the full behaviour beyond the implemented subset. Implemented part: slice 12: all styles in model, inverted/clock previewed <!-- req:kicad-0253 -->
+- [ ] Pin graphic styles: clock low, output low, edge clock, non-logic — Remaining: glyph preview pending. Implemented part: slice 12: styles in model/checker <!-- req:kicad-0254 -->
 - [x] Pin orientation, length, name/number text size and visibility — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0255 -->
 - [x] Pin alternate functions (pin alternates with own type/style) — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0256 -->
-- [ ] Multi-unit editing: common graphics vs per-unit graphics — partial slice 12: unit assignment + common/per-unit pins and graphics in model <!-- req:kicad-0257 -->
-- [ ] Alternate body style editing (De Morgan) — partial slice 12: bodyStyle 1/2 in model; alternate-body canvas pending <!-- req:kicad-0258 -->
+- [ ] Multi-unit editing: common graphics vs per-unit graphics — Remaining: the full behaviour beyond the implemented subset. Implemented part: slice 12: unit assignment + common/per-unit pins and graphics in model <!-- req:kicad-0257 -->
+- [ ] Alternate body style editing (De Morgan) — Remaining: alternate-body canvas pending. Implemented part: slice 12: bodyStyle 1/2 in model <!-- req:kicad-0258 -->
 - [x] Pin table editor: bulk edit names/numbers/types, sort, paste TSV — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0259 -->
 - [x] Pin checker: duplicate numbers, missing names, type warnings — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0260 -->
 - [x] Symbol checker: KLC-style rule checks with severities — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0261 -->
 - [x] Import symbol from other library / copy between libraries — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0262 -->
 - [x] Export symbol to new library — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0263 -->
-- [ ] Save symbol to library with write-permission handling — partial slice 12: .kicad_sym export download; in-place library write pending <!-- req:kicad-0264 -->
+- [ ] Save symbol to library with write-permission handling — Remaining: in-place library write pending. Implemented part: slice 12: .kicad_sym export download <!-- req:kicad-0264 -->
 - [ ] Undo/redo, grid/snap, zoom/pan parity with schematic canvas <!-- req:kicad-0265 -->
 - [x] Preview at schematic scale with fields rendered — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0266 -->
 - [x] Symbol wizard: DIP/QFP/BGA pin generators with numbering patterns — slice 12, verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0267 -->
@@ -389,27 +389,27 @@ with simulation and output generation on the server.
 - [x] New footprint wizard: SMD/BGA/QFN/through-hole generators — slice 13 chip/SOIC/QFP/QFN/BGA/DIP/header wizards, verified unit tests <!-- req:kicad-0272 -->
 - [x] Footprint properties: name, description, keywords, type (SMD/THT) — slice 13 properties in Footprint tab + `kicad.footprint.*` API <!-- req:kicad-0273 -->
 - [x] Attributes: exclude from BOM/position files, board-only, DNP — slice 13 attribute flags round-trip via `.kicad_mod` attr <!-- req:kicad-0274 -->
-- [ ] Pad placement: SMD, through-hole, edge connector, NPTH, aperture — partial slice 13: all pad types in model/table/wizards; canvas pad placement pending <!-- req:kicad-0275 -->
+- [ ] Pad placement: SMD, through-hole, edge connector, NPTH, aperture — Remaining: canvas pad placement pending. Implemented part: slice 13: all pad types in model/table/wizards <!-- req:kicad-0275 -->
 - [x] Pad shapes: circle, rectangle, oval, trapezoid, roundrect, custom — slice 13 pad model + `.kicad_mod` round-trip incl. rect_delta/custom primitives <!-- req:kicad-0276 -->
 - [x] Pad properties: number, size, drill (round/slot), layers, net — slice 13 pad table + API, drill oval slot round-trip <!-- req:kicad-0277 -->
 - [x] Pad properties: solder mask/paste margins, clearance, zone connection — slice 13 margins/clearance/zone_connect/paste-ratio round-trip, verified unit tests <!-- req:kicad-0278 -->
 - [x] Pad arrays: grid/linear/circular placement with numbering schemes — slice 13 row/column/serpentine/alphanumeric numbering, verified unit tests <!-- req:kicad-0279 -->
-- [ ] Custom pad shapes from graphic polygon primitives — partial slice 13: primitives model + `.kicad_mod` round-trip; canvas polygon drawing pending <!-- req:kicad-0280 -->
-- [ ] Graphic items on silk, fab, courtyard, assembly, user layers — partial slice 13: graphics model/preview/generators; canvas graphic tools pending <!-- req:kicad-0281 -->
-- [ ] Lines, rectangles, circles, arcs, polygons, Bézier, text, dimensions — partial slice 13: line/rect/circle/arc/poly/text model+preview; Bézier/dimensions pending <!-- req:kicad-0282 -->
+- [ ] Custom pad shapes from graphic polygon primitives — Remaining: canvas polygon drawing pending. Implemented part: slice 13: primitives model + `.kicad_mod` round-trip <!-- req:kicad-0280 -->
+- [ ] Graphic items on silk, fab, courtyard, assembly, user layers — Remaining: canvas graphic tools pending. Implemented part: slice 13: graphics model/preview/generators <!-- req:kicad-0281 -->
+- [ ] Lines, rectangles, circles, arcs, polygons, Bézier, text, dimensions — Remaining: Bézier/dimensions pending. Implemented part: slice 13: line/rect/circle/arc/poly/text model+preview <!-- req:kicad-0282 -->
 - [x] Reference/value text placement and properties — slice 13 wizards place REF**/value clear of courtyard <!-- req:kicad-0283 -->
 - [x] Courtyard generation with clearance setting — slice 13 generateCourtyard(clearance), verified unit tests <!-- req:kicad-0284 -->
 - [x] 3D model assignment: STEP/WRL path, offset, rotation, scale — slice 13 modelDefs offset/scale/rotate `.kicad_mod` round-trip, verified unit tests <!-- req:kicad-0285 -->
-- [ ] 3D preview of footprint with models (§6) — partial slice 13: model assignment + 2D preview; §6 board 3D renders placed footprints <!-- req:kicad-0286 -->
+- [ ] 3D preview of footprint with models (§6) — Remaining: the full behaviour beyond the implemented subset. Implemented part: slice 13: model assignment + 2D preview; §6 board 3D renders placed footprints <!-- req:kicad-0286 -->
 - [x] Footprint checker: courtyard, silk-over-pad, pad numbering rules — slice 13 checker + drill/annular/overlap/mask rules, verified unit tests <!-- req:kicad-0287 -->
 - [x] IPC-7351 naming helper and land-pattern calculators (§8) — slice 13 ipc7351Name + §8 land-pattern calculators (slice 4) <!-- req:kicad-0288 -->
 - [x] Import footprint from board / copy between libraries — slice 13 footprintFromBoardInstance + copyToLibrary, verified unit tests <!-- req:kicad-0289 -->
-- [ ] Export footprint to new library; save with permission handling — partial slice 13: `.kicad_mod`/`.pretty` export + copy to library; in-place save permissions pending <!-- req:kicad-0290 -->
+- [ ] Export footprint to new library; save with permission handling — Remaining: in-place save permissions pending. Implemented part: slice 13: `.kicad_mod`/`.pretty` export + copy to library <!-- req:kicad-0290 -->
 - [x] Pin/pad mapping check against associated symbol — slice 13 pinPadMapping (EP/MP excluded), verified unit tests <!-- req:kicad-0291 -->
 - [x] Footprint wizard: QFN/DFN exposed pad with thermal via array — slice 13 EP + thermal via grid + paste ratio, verified unit tests + smoke <!-- req:kicad-0292 -->
 - [x] Footprint wizard: BGA ball map editor with depopulation — slice 13 ballMap/depopulate + JEDEC letters, verified unit tests <!-- req:kicad-0293 -->
 - [x] Silkscreen polarity and pin-1 marker generators — slice 13 generateSilkscreen pin-1 dot + polarityMarker, verified unit tests <!-- req:kicad-0294 -->
-- [ ] Undo/redo, grid/snap, zoom/pan parity with PCB canvas — partial slice 13: SVG preview + pad table; canvas editing parity pending <!-- req:kicad-0295 -->
+- [ ] Undo/redo, grid/snap, zoom/pan parity with PCB canvas — Remaining: canvas editing parity pending. Implemented part: slice 13: SVG preview + pad table <!-- req:kicad-0295 -->
 
 ## 5. PCB Editor <!-- req:kicad-0296 -->
 
@@ -491,10 +491,10 @@ with simulation and output generation on the server.
 - [x] Length tuning: diff pair skew tuning tool — slice 42: per-pair Tune skew in Routing sidebar meanders shorter side, skew before/after reported, `kicad.routing.tuneSkew`, verified .dev/tests/unit/kicad-routing.test.ts slice-42 <!-- req:kicad-0365 -->
 - [x] Tuning settings: target length/delay, amplitude, spacing, style — slice 23 engine/API settings, panel target; verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0366 -->
 - [x] Live length/delay readout while routing and tuning — slice 23 sidebar net length/delay/via readout + skew, verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0367 -->
-- [ ] Track segment/chain selection, width edit, layer edit — partial slice 23: chain selection + width/layer edit engine/API; canvas track/via selection landed (click segment/via, shift-click selects whole chain, active-layer-preferred picking, chain highlight; verified .dev/tests/unit/kicad-routing.test.ts canvas picking suite), selected-track width/layer edit UI pending <!-- req:kicad-0368 -->
-- [ ] Drag track segment / corner (45° drag), drag via with tracks — partial slice 23 + row 34 third slice: drag engine/API with neighbour connectivity, same-net/layer-only following (via span joins layers), locked target refusal + locked neighbours reported, 45°/90° jog re-route of neighbours (free stretches), ambiguous corner refusal with net/layer scoping, detailed reports via `kicad.routing.dragSegment/dragCorner/dragVia`, verified .dev/tests/unit/kicad-routing.test.ts; canvas drag pending (needs row-34 selection slice) <!-- req:kicad-0369 -->
+- [ ] Track segment/chain selection, width edit, layer edit — Remaining: verified .dev/tests/unit/kicad-routing.test.ts canvas picking suite), selected-track width/layer edit UI pending. Implemented part: slice 23: chain selection + width/layer edit engine/API; canvas track/via selection landed (click segment/via, shift-click selects whole chain, active-layer-preferred picking, chain highlight <!-- req:kicad-0368 -->
+- [ ] Drag track segment / corner (45° drag), drag via with tracks — Remaining: canvas drag pending. Implemented part: slice 23 + row 34 third slice: drag engine/API with neighbour connectivity, same-net/layer-only following (via span joins layers), locked target refusal + locked neighbours reported, 45°/90° jog re-route of neighbours (free stretches), ambiguous corner refusal with net/layer scoping, detailed reports via `kicad.routing.dragSegment/dragCorner/dragVia`, verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0369 -->
 - [x] Break track, merge collinear segments, heal redundant segments — slice 23 + sidebar Heal, verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0370 -->
-- [ ] Delete track segment / chain / net; unroute selected — partial slice 23: unroute selected/net engine/API + sidebar Unroute net; canvas delete landed (delete tool click segment/via, shift-click deletes chain, locked kept+reported; Delete key removes chain selection), net-scope canvas delete pending <!-- req:kicad-0371 -->
+- [ ] Delete track segment / chain / net; unroute selected — Remaining: Delete key removes chain selection), net-scope canvas delete pending. Implemented part: slice 23: unroute selected/net engine/API + sidebar Unroute net; canvas delete landed (delete tool click segment/via, shift-click deletes chain, locked kept+reported <!-- req:kicad-0371 -->
 - [x] Global unroute, unroute by net class — slice 23 + sidebar Unroute all, verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0372 -->
 - [ ] Autorouter integration surface (§5 autorouting, plan decision) <!-- req:kicad-0373 -->
 - [x] Fanout tool for BGA/QFN escape routing — slice 23 (45° dog-bone stubs + escape vias, sidebar Fanout selected), verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0374 -->
@@ -524,7 +524,8 @@ with simulation and output generation on the server.
 - [x] Outline from DXF import, from footprint, from graphic conversion — slice 25 `kicad.graphics.outlineFromDxf/outlineFromFootprint/convertToOutline` + Graphics sidebar <!-- req:kicad-0394 -->
 - [x] Graphic shapes on silk/fab/courtyard/user layers — slice 25 line/rect/circle/arc/polygon on any layer, stroke types, filled shapes, plot expansion <!-- req:kicad-0395 -->
 - [x] Text items and text boxes with font, size, justify, mirroring — slice 25 `gr_text`/`gr_text_box` effects round-trip (size/thickness/bold/italic/justify/mirror/angle), canvas rendering <!-- req:kicad-0396 -->
-- [x] Barcodes / QR codes as board graphics (generated server-side) — slice 25 QR (server `qrcode` matrix) + Code 39 + EAN-13, manufactured as filled module polygons + caption; Code 128/DataMatrix remain <!-- req:kicad-0397 -->
+- [x] Barcodes / QR codes as board graphics (generated server-side) — slice 25 QR (server `qrcode` matrix) + Code 39 + EAN-13, manufactured as filled module polygons + caption <!-- req:kicad-0397 -->
+- [ ] Barcodes / QR codes as board graphics (generated server-side): remaining part — Remaining: Code 128/DataMatrix remain <!-- req:kicad-0617 -->
 - [x] Dimension items: aligned, orthogonal, leader, radial, angular — slice 25 dimension engine (value/geometry/arrows) + `dimension` node round-trip + canvas/plot rendering <!-- req:kicad-0398 -->
 - [x] Dimension properties: units, precision, text position, layer — slice 25 mm/mil/inch, precision, prefix/suffix, text position, arrow length, layer <!-- req:kicad-0399 -->
 - [x] Reference images on board (placement guides) — slice 25 image graphic with opacity, canvas guide rendering, excluded from manufacturing plots <!-- req:kicad-0400 -->
@@ -533,15 +534,15 @@ with simulation and output generation on the server.
 
 ### DRC and board analysis <!-- req:kicad-0403 -->
 
-- [ ] Run DRC: marker list, severity filter, click-to-locate, zoom — partial slice 2: marker list + click-to-locate done; severity filter pending <!-- req:kicad-0404 -->
+- [ ] Run DRC: marker list, severity filter, click-to-locate, zoom — Remaining: severity filter pending. Implemented part: slice 2: marker list + click-to-locate done <!-- req:kicad-0404 -->
 - [x] Checks: clearance, shorting, unconnected items, track width — slice 2, verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0405 -->
 - [x] Checks: via/hole sizes, annular ring, hole-to-hole, edge clearance — slice 9, verified .dev/tests/unit/kicad-board-setup.test.ts <!-- req:kicad-0406 -->
-- [ ] Checks: courtyard overlap, silk over copper, text height/thickness — partial slice 9: courtyard + silk-over-copper + text thickness done; text height pending (no text-height in board model) <!-- req:kicad-0407 -->
-- [ ] Checks: diff pair gap/length, length/skew constraints — partial slice 9: pair detection + length/skew/width checks done; gap check pending <!-- req:kicad-0408 -->
+- [ ] Checks: courtyard overlap, silk over copper, text height/thickness — Remaining: text height pending. Implemented part: slice 9: courtyard + silk-over-copper + text thickness done <!-- req:kicad-0407 -->
+- [ ] Checks: diff pair gap/length, length/skew constraints — Remaining: gap check pending. Implemented part: slice 9: pair detection + length/skew/width checks done <!-- req:kicad-0408 -->
 - [x] Checks: zone fill completeness, isolated copper, starved thermals — slice 24 `kicad.zones.drc` <!-- req:kicad-0409 -->
 - [ ] Checks: footprint library mismatch, missing footprint, DNP state <!-- req:kicad-0410 -->
-- [ ] DRC exclusions per marker with comment, stored in board — partial slice 9: exclusion engine/API done; board persistence + panel UI pending <!-- req:kicad-0411 -->
-- [ ] DRC severity configuration per rule — partial slice 9: severity engine/API done; panel UI pending <!-- req:kicad-0412 -->
+- [ ] DRC exclusions per marker with comment, stored in board — Remaining: board persistence + panel UI pending. Implemented part: slice 9: exclusion engine/API done <!-- req:kicad-0411 -->
+- [ ] DRC severity configuration per rule — Remaining: panel UI pending. Implemented part: slice 9: severity engine/API done <!-- req:kicad-0412 -->
 - [x] DRC report export (text/JSON/HTML) for CI — slice 9, verified .dev/tests/unit/kicad-board-setup.test.ts; panel File menu HTML <!-- req:kicad-0413 -->
 - [x] Connectivity check: net completion percentage, unrouted list — slice 9, verified .dev/tests/unit/kicad-board-setup.test.ts + ratsnest <!-- req:kicad-0414 -->
 - [x] Board statistics: counts, area, drill counts, layer usage — slice 9, verified .dev/tests/unit/kicad-board-setup.test.ts <!-- req:kicad-0415 -->
@@ -561,11 +562,11 @@ with simulation and output generation on the server.
 - [x] Layer switch hotkeys, layer pair switching for routing — slice 44 PageUp/PageDown cycle copper layers, Shift+PageUp swaps routing layer pair (status shows active/secondary), verified .dev/tests/unit/kicad-board-canvas.test.ts <!-- req:kicad-0427 -->
 - [x] Flip board view (mirror) for bottom-side work — slice 44 M / toolbar Flip board view mirrors rendering + pointer conversion about board centre, footprint glyphs counter-mirror <!-- req:kicad-0428 -->
 - [x] Ratsnest, zone fill, footprint text visibility toggles — slice 44 visibility state lifted to BoardEditor, renderer consumes all three (ratsnest skipped, zone outline-only, references hidden) <!-- req:kicad-0429 -->
-- [ ] Teardrops: add/remove on pads and vias, shape settings — partial slice 23: teardrop polygon engine/API; board rendering/settings pending <!-- req:kicad-0430 -->
+- [ ] Teardrops: add/remove on pads and vias, shape settings — Remaining: board rendering/settings pending. Implemented part: slice 23: teardrop polygon engine/API <!-- req:kicad-0430 -->
 - [x] Via stitching: grid fill of a zone/net with vias — slice 23 staggered grid inside polygon engine/API, verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0431 -->
 - [x] Via shielding along a track or zone edge — slice 23 flanking via rows engine/API, verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0432 -->
 - [x] Track/via cleanup: redundant vias, dangling tracks, zero-length — slice 23 cleanup report + apply, verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0433 -->
-- [ ] Board cleanup dialog with per-category counts and preview — partial slice 23: per-category counts + sidebar Cleanup; dialog preview pending <!-- req:kicad-0434 -->
+- [ ] Board cleanup dialog with per-category counts and preview — Remaining: dialog preview pending. Implemented part: slice 23: per-category counts + sidebar Cleanup <!-- req:kicad-0434 -->
 - [ ] Copper balancing / thieving pattern generation <!-- req:kicad-0435 -->
 - [ ] Slot/cutout handling in outline, zones, and DRC <!-- req:kicad-0436 -->
 - [ ] Castellated edge pads and edge-plating markers <!-- req:kicad-0437 -->
@@ -573,8 +574,8 @@ with simulation and output generation on the server.
 - [ ] Panelisation: step-and-repeat, mouse bites, V-score lines <!-- req:kicad-0439 -->
 - [x] Length/delay report per net and per diff pair — slice 23 net readout + diff-pair skew report, verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0440 -->
 - [ ] Impedance readout per track from stackup + geometry <!-- req:kicad-0441 -->
-- [ ] Current-density / voltage-drop estimate per net (PDN view) — partial (row 34): `pdnNetEstimate`/`pdnReport` nodal analysis over track+via copper (parallel paths share current, per-segment density/IPC-2221 utilisation/bottleneck, budget verdict, named refusals), verified .dev/tests/unit/kicad-pdn-analysis.test.ts; panel PDN view + zone/pour copper remain <!-- req:kicad-0442 -->
-- [ ] Thermal relief and zone connection override per pad — partial slice 24: per-zone connection style; per-pad override pending <!-- req:kicad-0443 -->
+- [ ] Current-density / voltage-drop estimate per net (PDN view) — Remaining: panel PDN view + zone/pour copper remain. Implemented part: implemented subset (row 34): `pdnNetEstimate`/`pdnReport` nodal analysis over track+via copper (parallel paths share current, per-segment density/IPC-2221 utilisation/bottleneck, budget verdict, named refusals), verified .dev/tests/unit/kicad-pdn-analysis.test.ts <!-- req:kicad-0442 -->
+- [ ] Thermal relief and zone connection override per pad — Remaining: per-pad override pending. Implemented part: slice 24: per-zone connection style <!-- req:kicad-0443 -->
 - [x] Blind/buried via span editing against stackup — slice 23 span validation per via type against copper stack, verified .dev/tests/unit/kicad-routing.test.ts <!-- req:kicad-0444 -->
 - [ ] Backdrilling / stub removal markers for high-speed vias <!-- req:kicad-0445 -->
 - [ ] Solder mask expansion and paste aperture ratio per pad <!-- req:kicad-0446 -->
@@ -583,12 +584,14 @@ with simulation and output generation on the server.
 ## 6. 3D Viewer <!-- req:kicad-0448 -->
 
 - [x] 3D board view: substrate, copper, silk, mask, paste, finish colours — slice 11 + 41 paste boxes from F.Paste/B.Paste pads, verified .dev/tests/unit/kicad-step-vrml.test.ts <!-- req:kicad-0449 -->
-- [x] STEP model rendering for footprints (tessellated server-side) — slice 41: AP203/AP214 faceted/edge-loop parser server-side (curved-surface faces diagnosed, OCCT tessellation pending), verified .dev/tests/unit/kicad-step-vrml.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0450 -->
+- [x] STEP model rendering for footprints (tessellated server-side) — slice 41: AP203/AP214 faceted/edge-loop parser server-side , verified .dev/tests/unit/kicad-step-vrml.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0450 -->
+- [ ] STEP model rendering for footprints (tessellated server-side): remaining part — Remaining: curved-surface faces diagnosed, OCCT tessellation pending <!-- req:kicad-0618 -->
 - [x] VRML (`.wrl`) model rendering — slice 41: VRML97 Transform/Shape/Material/IndexedFaceSet/Box/Sphere/Cylinder/Cone, KiCad mm convention, verified .dev/tests/unit/kicad-step-vrml.test.ts <!-- req:kicad-0451 -->
-- [x] Model offset/rotation/scale from footprint properties — slice 11: per-reference model overrides in scene options/API (footprint-property UI pending) <!-- req:kicad-0452 -->
+- [x] Model offset/rotation/scale from footprint properties — slice 11: per-reference model overrides in scene options/API <!-- req:kicad-0452 -->
+- [ ] Model offset/rotation/scale from footprint properties: remaining part — Remaining: footprint-property UI pending <!-- req:kicad-0619 -->
 - [x] Missing-model placeholder boxes with footprint outline — slice 11: placeholder kind + courtyard body, verified .dev/tests/unit/kicad-view3d.test.ts <!-- req:kicad-0453 -->
 - [x] Orbit, pan, zoom, preset views (top/bottom/iso/front/side) — slice 11 orbit/zoom/presets + slice 41 pan (shift/right-drag or pan toggle) in 3D tab <!-- req:kicad-0454 -->
-- [ ] Raytraced-quality render mode vs fast shaded mode — partial slice 41: fast vs high-quality shaded mode with shadow/AO approximation + specular reflections, named as such in UI; true raytracing remains <!-- req:kicad-0455 -->
+- [ ] Raytraced-quality render mode vs fast shaded mode — Remaining: true raytracing remains. Implemented part: slice 41: fast vs high-quality shaded mode with shadow/AO approximation + specular reflections, named as such in UI <!-- req:kicad-0455 -->
 - [x] Lighting, shadows, reflections, background colour/gradient — slice 41: light azimuth/intensity, ambient, soft shadows, specular reflections, background colour + gradient, presentation syncs per account via `kicad.view3dPresentation` in the Postgres settings record with local mirror (profile-sync tranche 2026-12-30, verified .dev/tests/unit/profile-sync.test.ts); verified unit normalisation + 3D tab controls (live view unverified) <!-- req:kicad-0456 -->
 - [x] Toggle: models, silk, copper, board body, axes, bounding boxes — slice 11 toggles + slice 41 axes/bounding-box overlays <!-- req:kicad-0457 -->
 - [x] Solder mask / finish colour from stackup settings — slice 11: mask colour + HASL/ENIG/OSP finish pickers <!-- req:kicad-0458 -->
@@ -616,8 +619,8 @@ with simulation and output generation on the server.
 - [x] Parameter sweep and Monte Carlo runs — slice 14, seeded reproducible Monte Carlo (gaussian/uniform tolerances), kicad.spice.sweep <!-- req:kicad-0478 -->
 - [x] Tuner: live component value sliders with re-run — slice 14, log-scale sliders per R/C/L/V/I <!-- req:kicad-0479 -->
 - [x] Waveform viewer: traces, cursors, measurements, FFT — slice 14, canvas viewer, A/B cursors with delta, min/max/pp/avg/RMS table, radix-2 FFT mode <!-- req:kicad-0480 -->
-- [ ] Probe placement on schematic (voltage/current/differential) — partial slice 14: probe net toggles + differential probe type in engine/API; on-canvas schematic probe placement pending <!-- req:kicad-0481 -->
-- [ ] Simulation directives as schematic text (`.tran`, `.ac`, …) — partial slice 14: directive parser + custom-command editor; schematic text items pending <!-- req:kicad-0482 -->
+- [ ] Probe placement on schematic (voltage/current/differential) — Remaining: on-canvas schematic probe placement pending. Implemented part: slice 14: probe net toggles + differential probe type in engine/API <!-- req:kicad-0481 -->
+- [ ] Simulation directives as schematic text (`.tran`, `.ac`, …) — Remaining: schematic text items pending. Implemented part: slice 14: directive parser + custom-command editor <!-- req:kicad-0482 -->
 - [x] Custom simulation command editor — slice 14, validated analysis directives only <!-- req:kicad-0483 -->
 - [x] Convergence options and ngspice option presets — slice 14, default/convergence/accurate/fast presets <!-- req:kicad-0484 -->
 - [x] Export waveform data CSV; export SPICE netlist — slice 14 <!-- req:kicad-0485 -->
@@ -644,10 +647,12 @@ with simulation and output generation on the server.
 
 ## 9. Manufacturing Outputs <!-- req:kicad-0504 -->
 
-- [x] Gerber (RS-274X) plot: layer selection, KiCad naming — slice 3, verified .dev/scripts/kicad-smoke.ts (fab naming presets pending §9) <!-- req:kicad-0505 -->
+- [x] Gerber (RS-274X) plot: layer selection, KiCad naming — slice 3, verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0505 -->
+- [ ] Gerber (RS-274X) plot: layer selection, KiCad naming: remaining part — Remaining: fab naming presets pending §9 <!-- req:kicad-0620 -->
 - [x] Gerber options: aperture macros, coordinate format, units — slice 15 (RoundRect macro, 4.5/4.6, mm/inch, origin), verified unit tests + smoke <!-- req:kicad-0506 -->
 - [x] Gerber X2 attributes (file function, netlist attributes) — slice 3, verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0507 -->
-- [x] Drill files: Excellon, separate/combined PTH+NPTH — slice 3, verified .dev/scripts/kicad-smoke.ts (slots pending pad model) <!-- req:kicad-0508 -->
+- [x] Drill files: Excellon, separate/combined PTH+NPTH — slice 3, verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0508 -->
+- [ ] Drill files: Excellon, separate/combined PTH+NPTH: remaining part — Remaining: slots pending pad model <!-- req:kicad-0621 -->
 - [x] Drill options: zeros format, units, origin, minimal header — slice 15, verified unit tests + smoke <!-- req:kicad-0509 -->
 - [x] Gerber + drill job file (`.gbrjob`) generation — slice 3, verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0510 -->
 - [x] Pick-and-place (position) files: CSV, ASCII, Gerber formats — slice 15 Gerber component file + DNP/variant filtering <!-- req:kicad-0511 -->
@@ -671,15 +676,15 @@ with simulation and output generation on the server.
 ## 10. Import / Export <!-- req:kicad-0528 -->
 
 - [x] Import Eagle project (`.sch`/`.brd` XML) schematic + board <!-- req:kicad-0529 -->
-- [ ] Import Altium project (`.PrjPcb`, `.SchDoc`, `.PcbDoc`) — partial slice 16: `.PrjPcb` manifest inventoried + binary OLE detected with ASCII/netlist-export guidance; binary SchDoc/PcbDoc geometry remains <!-- req:kicad-0530 -->
-- [ ] Import OrCAD / Allegro board (`.brd` via translator) — partial slice 16: binary `.brd` detected and routed to IPC-2581/ODB++/netlist translator exports, which import; native binary decode remains <!-- req:kicad-0531 -->
-- [ ] Import CADSTAR, PADS, gEDA/Lepton, EasyEDA designs — partial slice 16: EasyEDA JSON schematic/PCB, gEDA schematic and PADS ASCII board import; CADSTAR design (vs netlist) remains <!-- req:kicad-0532 -->
+- [ ] Import Altium project (`.PrjPcb`, `.SchDoc`, `.PcbDoc`) — Remaining: binary SchDoc/PcbDoc geometry remains. Implemented part: slice 16: `.PrjPcb` manifest inventoried + binary OLE detected with ASCII/netlist-export guidance <!-- req:kicad-0530 -->
+- [ ] Import OrCAD / Allegro board (`.brd` via translator) — Remaining: native binary decode remains. Implemented part: slice 16: binary `.brd` detected and routed to IPC-2581/ODB++/netlist translator exports, which import <!-- req:kicad-0531 -->
+- [ ] Import CADSTAR, PADS, gEDA/Lepton, EasyEDA designs — Remaining: CADSTAR design (vs netlist) remains. Implemented part: slice 16: EasyEDA JSON schematic/PCB, gEDA schematic and PADS ASCII board import <!-- req:kicad-0532 -->
 - [x] Import DXF graphics into board/schematic layers with scaling <!-- req:kicad-0533 -->
 - [x] Export DXF board layers with units and origin options <!-- req:kicad-0534 -->
 - [x] Import STEP board outline / enclosure reference model <!-- req:kicad-0535 -->
 - [x] Export STEP board (§6) and IDF (`.emn`/`.emp`) for MCAD <!-- req:kicad-0536 -->
 - [x] Import netlist (KiCad/Cadstar/OrcadPCB2/PADS) into board <!-- req:kicad-0537 -->
-- [ ] Import footprint/symbol libraries from Eagle/Altium formats — partial slice 16: Eagle `.lbr` symbols + footprints import (symbols embed into schematic); Altium SchLib/PcbLib binary remains <!-- req:kicad-0538 -->
+- [ ] Import footprint/symbol libraries from Eagle/Altium formats — Remaining: Altium SchLib/PcbLib binary remains. Implemented part: slice 16: Eagle `.lbr` symbols + footprints import (symbols embed into schematic <!-- req:kicad-0538 -->
 - [x] Import image as board/schematic graphic with scaling <!-- req:kicad-0539 -->
 - [x] Export schematic/board as SVG for documentation <!-- req:kicad-0540 -->
 - [x] Conversion report: mapped, approximated, and dropped items listed <!-- req:kicad-0541 -->
@@ -733,12 +738,12 @@ with simulation and output generation on the server.
 - [x] Cursor, grid, snap, and selection preferences per editor <!-- req:kicad-0583 -->
 - [x] Mouse/touchpad/trackpad gesture settings, touch support <!-- req:kicad-0584 -->
 - [x] High-contrast themes and colour-blind-safe layer palettes <!-- req:kicad-0585 -->
-- [ ] Keyboard-only operation of placement, routing, and dialogs — partial (slice 19: Tab cycles symbols/footprints, arrows nudge, R/F/Delete act, Enter places at cursor, Escape cancels; keyboard routing remains) <!-- req:kicad-0586 -->
+- [ ] Keyboard-only operation of placement, routing, and dialogs — Remaining: keyboard routing remains. Implemented part: implemented subset (slice 19: Tab cycles symbols/footprints, arrows nudge, R/F/Delete act, Enter places at cursor, Escape cancels <!-- req:kicad-0586 -->
 - [x] Screen-reader announcements: selection, net, ERC/DRC markers <!-- req:kicad-0587 -->
 - [x] Focus ring and reduced-motion compliance (Dockflow contract) <!-- req:kicad-0588 -->
-- [ ] i18n: full EN strings for every panel, dialog, and message — partial (slice 19: Preferences surface + announcements EN/CS/SK at full 1091-key parity; older sub-editor strings remain EN) <!-- req:kicad-0589 -->
-- [ ] i18n: full CS translation, reviewed terminology — partial (slice 19 Preferences/announcements; older sub-editors remain) <!-- req:kicad-0590 -->
-- [ ] i18n: full SK translation, reviewed terminology — partial (slice 19 Preferences/announcements; older sub-editors remain) <!-- req:kicad-0591 -->
+- [ ] i18n: full EN strings for every panel, dialog, and message — Remaining: older sub-editor strings remain EN. Implemented part: implemented subset (slice 19: Preferences surface + announcements EN/CS/SK at full 1091-key parity <!-- req:kicad-0589 -->
+- [ ] i18n: full CS translation, reviewed terminology — Remaining: older sub-editors remain. Implemented part: implemented subset (slice 19 Preferences/announcements <!-- req:kicad-0590 -->
+- [ ] i18n: full SK translation, reviewed terminology — Remaining: older sub-editors remain. Implemented part: implemented subset (slice 19 Preferences/announcements <!-- req:kicad-0591 -->
 - [x] Locale number/unit formatting follows account language <!-- req:kicad-0592 -->
 - [x] Help: in-app command search, hotkey reference, manual links <!-- req:kicad-0593 -->
 
@@ -752,9 +757,9 @@ with simulation and output generation on the server.
 - [x] `.kicad_sym` / `.kicad_mod` round-trip incl. derived symbols — slice 20 fixtures; derived resolve in symbol editor (slice 12) <!-- req:kicad-0600 -->
 - [x] `.kicad_dru` / `.kicad_wks` round-trip — slice 20 fixtures <!-- req:kicad-0601 -->
 - [x] Unknown s-expression nodes preserved verbatim on save <!-- req:kicad-0602 -->
-- [ ] UUIDs stable across open/save; sheet instance paths preserved — partial (slice 20: all UUIDs incl. pad/property stable, harness-verified; sheet instance paths regenerated) <!-- req:kicad-0603 -->
+- [ ] UUIDs stable across open/save; sheet instance paths preserved — Remaining: the clauses of this row not covered by the implemented part, verified end to end. Implemented part: implemented subset (slice 20: all UUIDs incl. pad/property stable, harness-verified; sheet instance paths regenerated <!-- req:kicad-0603 -->
 - [x] KiCad 7/8 files open and upgrade with conversion report — slice 20 `upgradeReport` + CLI upgrade (slice 18) <!-- req:kicad-0604 -->
-- [ ] Files saved by Dockflow open in KiCad with zero errors — partial (slice 20: semantic fixed-point + inventory verified; no KiCad binary on VM to open in) <!-- req:kicad-0605 -->
+- [ ] Files saved by Dockflow open in KiCad with zero errors — Remaining: the clauses of this row not covered by the implemented part, verified end to end. Implemented part: implemented subset (slice 20: semantic fixed-point + inventory verified; no KiCad binary on VM to open in <!-- req:kicad-0605 -->
 - [x] Coordinate precision: nanometre integer geometry internally — slice 20 harness checks every saved coordinate is an exact nm integer <!-- req:kicad-0606 -->
 - [x] Text encoding UTF-8 throughout, including CS/SK diacritics — slice 20 fixtures carry Ž/čau through every format <!-- req:kicad-0607 -->
 
@@ -762,9 +767,12 @@ with simulation and output generation on the server.
 
 - [x] Fixture corpus: KiCad-authored projects covering every section — slice 20 `KICAD_FIXTURES` (7 file kinds, KiCad-shaped) <!-- req:kicad-0609 -->
 - [x] Round-trip diff harness: file → Dockflow → file, semantic comparison — slice 20 `semanticDiff` + fixed-point checks <!-- req:kicad-0610 -->
-- [x] ERC/DRC fixture comparison against KiCad marker output — slice 20 fixture markers compared (expected-marker set; KiCad binary comparison remains) <!-- req:kicad-0611 -->
-- [x] Gerber diff harness: Dockflow plot vs KiCad plot, layer by layer — slice 20 per-layer golden hashes + first-difference line (vs golden, KiCad plot comparison remains) <!-- req:kicad-0612 -->
+- [x] ERC/DRC fixture comparison against KiCad marker output — slice 20 fixture markers compared (expected-marker set) <!-- req:kicad-0611 -->
+- [ ] ERC/DRC fixture comparison against KiCad marker output: remaining part — Remaining: KiCad binary comparison remains <!-- req:kicad-0622 -->
+- [x] Gerber diff harness: Dockflow plot vs KiCad plot, layer by layer — slice 20 per-layer golden hashes + first-difference line <!-- req:kicad-0612 -->
+- [ ] Gerber diff harness: Dockflow plot vs KiCad plot, layer by layer: remaining part — Remaining: vs golden, KiCad plot comparison remains <!-- req:kicad-0623 -->
 - [x] Drill/position/BOM golden-file comparisons — slice 20 (plot-date normalised) <!-- req:kicad-0613 -->
-- [x] Visual diff harness: schematic/board renders vs KiCad exports — slice 20 SVG structure diff across round-trip (KiCad export comparison remains) <!-- req:kicad-0614 -->
+- [x] Visual diff harness: schematic/board renders vs KiCad exports — slice 20 SVG structure diff across round-trip <!-- req:kicad-0614 -->
+- [ ] Visual diff harness: schematic/board renders vs KiCad exports: remaining part — Remaining: KiCad export comparison remains <!-- req:kicad-0624 -->
 - [x] Each box flipped only with a named verification (fixture/test/date) — slice 20 §14/§15 flips name fixture/test <!-- req:kicad-0615 -->
 - [x] Regression run on every engine change (server-side test suite) — slice 20 harness in unit tests + `kicad-smoke.ts` (verify) + `kicad.verify.run` MCP <!-- req:kicad-0616 -->

@@ -2036,7 +2036,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   transcript and Markdown export —
   `packages/lib/src/panel-ux/permission-decision-record.ts`, unit tests in
   `.dev/tests/unit/agent-keychain-ux.test.ts`.)
-- [x] **P2** Suggested prompts per context; voice input. (TODO row 63: <!-- req:ux-0232 -->
+- [x] **P2** Suggested prompts per context <!-- req:ux-0232 -->
+- [ ] **P2** Suggested prompts per context; voice input.: remaining part — Remaining: voice input. <!-- req:ux-0273 -->
   empty chat/assistant/ACP conversations offer prompts matched to the
   attached context-chip kinds — diff/terminal/db/page/issue/image/text
   — generic starters with no context, deduped and capped, EN/CS/SK,

@@ -211,6 +211,11 @@ if (inSection('static'))
 // overclaim remaining work. Zero duplicates, dependency-free.
 if (inSection('docs'))
   await run('checklist duplicates', ['bun', '.dev/scripts/checklist-duplicate-titles.ts']);
+// Requirements state: checkbox state matches row text — no remainder
+// clause in a checked row, every implemented subset in an open row
+// names what remains (issue #1815).
+if (inSection('docs'))
+  await run('requirements state', ['bun', '.dev/scripts/requirements-state.ts']);
 // Panel density: fixed-height bypasses density CSS cannot reach must
 // be zero (--strict is the zero condition, not a threshold).
 if (inSection('static'))

@@ -1,0 +1,48 @@
+import { describe, expect, test } from 'bun:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { reconcileChecklist, stateFindings } from '../../scripts/requirements-state';
+
+describe('requirements checkbox state', () => {
+  test('checked row with a remainder splits into checked + open remaining part', () => {
+    const text = '- [x] Zoom fit, zoom window — zoom fit live (zoom window remains)\n';
+    const next = reconcileChecklist(text);
+    expect(next).toContain('- [x] Zoom fit, zoom window — zoom fit live');
+    expect(next).toContain(
+      '- [ ] Zoom fit, zoom window: remaining part — Remaining: zoom window remains',
+    );
+    expect(stateFindings('x.md', next)).toEqual([]);
+  });
+
+  test('open partial row names what remains and what is implemented', () => {
+    const text = '- [ ] Curve add — partial slice 7: presets live; handle dragging remains\n';
+    const next = reconcileChecklist(text);
+    expect(next).toContain('Remaining: handle dragging remains');
+    expect(next).toContain('Implemented part: slice 7: presets live');
+    expect(stateFindings('x.md', next)).toEqual([]);
+  });
+
+  test('domain nouns are not hedges', () => {
+    const text = [
+      '- [x] Partial unique indexes for live rows — landed',
+      '- [x] Repeat objects remain live: edit source updates instances',
+      '- [x] Submit review, pending review batching — slice 2',
+    ].join('\n');
+    expect(stateFindings('x.md', text)).toEqual([]);
+    expect(reconcileChecklist(text)).toBe(text);
+  });
+
+  test('reconcile is idempotent', () => {
+    const text = '- [ ] Bevel — partial slices 4-5: operators live, modal drag remains\n';
+    const once = reconcileChecklist(text);
+    expect(reconcileChecklist(once)).toBe(once);
+  });
+
+  test('real requirements corpus state matches row text', () => {
+    const dir = path.resolve(import.meta.dir, '../../../.agents/requirements');
+    const findings = readdirSync(dir)
+      .filter((name) => name.endsWith('.md'))
+      .flatMap((name) => stateFindings(name, readFileSync(path.join(dir, name), 'utf8')));
+    expect(findings).toEqual([]);
+  });
+});
