@@ -175,8 +175,12 @@ describe('requirements row schema (issue #1814)', () => {
 });
 
 describe('real requirements corpus', () => {
+  // Parsed once: the corpus is 143 files / ~13k rows.
+  let cached: ReturnType<typeof loadRequirements> | null = null;
+  const realCorpus = () => (cached ??= loadRequirements(root));
+
   test('all files validate, every line classified, index current', () => {
-    const parsed = loadRequirements(root);
+    const parsed = realCorpus();
     const discovered = readdirSync(path.join(root, '.agents/requirements')).filter((f) =>
       f.endsWith('.md'),
     );
@@ -185,14 +189,18 @@ describe('real requirements corpus', () => {
     for (const file of parsed) {
       expect(file.rows.length).toBeGreaterThan(0);
       expect(file.classifiedLines).toBe(file.nonBlankLines);
-      for (const row of file.rows) expect(row.id).not.toBeNull();
     }
-    const indexOnDisk = readFileSync(path.join(root, REQUIREMENTS_INDEX), 'utf8');
-    expect(indexOnDisk).toBe(renderRequirementsIndex(parsed));
-  });
+    expect(parsed.flatMap((f) => f.rows).filter((r) => r.id === null)).toEqual([]);
+    // Parsed-structure equality (the --check gate itself is byte-exact).
+    const indexOnDisk = JSON.parse(readFileSync(path.join(root, REQUIREMENTS_INDEX), 'utf8')) as {
+      totals: { rows: number };
+    };
+    expect(indexOnDisk).toEqual(JSON.parse(renderRequirementsIndex(parsed)));
+    expect(indexOnDisk.totals.rows).toBe(requirementsTotals(parsed).rows);
+  }, 60_000);
 
   test('zero-checkbox files are enumerated, and parity counts derive from rows', () => {
-    const parsed = loadRequirements(root);
+    const parsed = realCorpus();
     const totals = requirementsTotals(parsed);
     expect(totals.filesWithoutCheckboxes).toBeGreaterThan(0);
     const withoutCheckboxes = parsed.filter((f) => !f.rows.some((r) => r.kind === 'checkbox'));
@@ -203,5 +211,5 @@ describe('real requirements corpus', () => {
     expect(parity.done).toBe(totals.checkbox.done);
     expect(parity.open).toBe(totals.checkbox.open);
     expect(parity.total).toBe(totals.checkbox.total);
-  });
+  }, 60_000);
 });
