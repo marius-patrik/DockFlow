@@ -50,6 +50,8 @@ export interface TemplateConfig {
 }
 
 export const FIELD_TYPES = new Set(['input', 'textarea', 'dropdown', 'checkboxes', 'markdown']);
-export { missingRequiredFields } from '../../../packages/lib/src/github-thread-discovery';
-export { renderIssueFormBody } from '../../../packages/lib/src/github-thread-discovery';
-export { hasThreadFilters } from '../../../packages/lib/src/github-thread-discovery';
+export {
+  hasThreadFilters,
+  missingRequiredFields,
+  renderIssueFormBody,
+} from '../../../packages/lib/src/github-thread-discovery';

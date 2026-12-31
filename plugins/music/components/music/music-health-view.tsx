@@ -1,4 +1,3 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -9,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { HeartPulse } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getMusicHost } from '../music-host/get-music-host';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

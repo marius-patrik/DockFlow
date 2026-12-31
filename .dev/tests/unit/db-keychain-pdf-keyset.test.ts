@@ -300,9 +300,7 @@ describe('keychain + pdf keyset pagination (§22)', () => {
   test('panel callers walk every page via fetchAllKeysetPages', () => {
     const panel = structure('plugins/keychain/components/use-keychain-panel.tsx');
     expect(panel.imports).toContain('@/lib/fetch-all-keyset-pages:fetchAllKeysetPages');
-    expect(panel.callArgs).toContain(
-      'client.keychain.items.list.query(cursor ? { cursor } : { })',
-    );
+    expect(panel.callArgs).toContain('client.keychain.items.list.query(cursor ? { cursor } : { })');
     expect(panel.callArgs).toContain(
       'fetchAllKeysetPages((cursor) => client.keychain.items.list.query(cursor ? { cursor } : { }),)',
     );

@@ -62,7 +62,7 @@ export class PanelErrorBoundary extends Component<
     return this.props.children;
   }
 }
-export { PanelError } from './panel-error';
 export { PanelEmpty } from './panel-empty';
+export { PanelError } from './panel-error';
 export { PanelLoading } from './panel-loading';
 export { SignInRequired } from './sign-in-required';

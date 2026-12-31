@@ -27,17 +27,17 @@ import {
 } from 'lucide-animated';
 import { Printer, ZoomIn, ZoomOut } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
-import type { PageSearchHighlight } from '../pdf/PdfPage';
-import { toolbarAnimatedIcon } from '../pdf/toolbar-animated-icon';
 import { bytesToBase64 } from '@/lib/bytes-to-base64';
+import { registerPdfCommandHandler } from '@/lib/register-pdf-command-handler';
+import { runPdfCommand } from '@/lib/run-pdf-command';
 import {
   OPEN_PDF_EVENT,
   PDF_HIGHLIGHT_COLORS,
   type PdfAnnotation,
   type PdfCommandAction,
 } from '../../functions/pdf';
-import { registerPdfCommandHandler } from '@/lib/register-pdf-command-handler';
-import { runPdfCommand } from '@/lib/run-pdf-command';
+import type { PageSearchHighlight } from '../pdf/PdfPage';
+import { toolbarAnimatedIcon } from '../pdf/toolbar-animated-icon';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
 
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {

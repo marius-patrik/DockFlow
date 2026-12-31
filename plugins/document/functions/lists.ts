@@ -104,9 +104,9 @@ export const NUMFMT: Record<string, string> = {
   none: 'none',
 };
 
+export { levelMarker } from './level-marker';
 export {
   type CaptionNumberStyle,
   type NumberedBlockResult,
   numberDocumentBlocks,
 } from './number-document-blocks';
-export { levelMarker } from './level-marker';

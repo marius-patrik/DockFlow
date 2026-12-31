@@ -16,8 +16,8 @@
  */
 
 import { buildBundle } from './build-bundle';
-import { formatBundle } from './format-bundle';
 import { parseNumstat } from './evidence-bundle-parse-numstat';
+import { formatBundle } from './format-bundle';
 
 export interface BundleFile {
   path: string;

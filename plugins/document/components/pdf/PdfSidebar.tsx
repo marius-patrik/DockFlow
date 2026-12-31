@@ -11,10 +11,10 @@ import {
 import { Trash2 } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from './hover-animated-icon';
 import { highlightColorCss } from '@/lib/highlight-color-css';
 import type { PdfAnnotation } from '../../functions/pdf';
 import type { PDFDocumentProxy, PdfOutlineItem } from '../../functions/pdf-engine';
+import { HoverAnimatedIcon } from './hover-animated-icon';
 
 export type PdfSidebarTab = 'thumbnails' | 'outline' | 'annotations';
 

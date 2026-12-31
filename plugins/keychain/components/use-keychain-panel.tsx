@@ -101,9 +101,7 @@ export function useKeychainPanel() {
     try {
       const [vaultRecord, itemRecords] = await Promise.all([
         client.keychain.vault.get.query(),
-        fetchAllKeysetPages((cursor) =>
-          client.keychain.items.list.query(cursor ? { cursor } : {}),
-        ),
+        fetchAllKeysetPages((cursor) => client.keychain.items.list.query(cursor ? { cursor } : {})),
       ]);
       useVaultStore.getState().setVault(vaultRecord);
       useVaultStore.getState().setRecords(itemRecords);

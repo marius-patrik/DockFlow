@@ -9,7 +9,6 @@ import { blobs, fileVersions } from './db/schema';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { encodeTupleCursor } from './encode-tuple-cursor';
 import { initiateMultipartBlobUpload } from './initiate-multipart-blob-upload';
-import { LocalBlobStore } from './blob-store';
 import { isSha256 } from './is-sha256';
 import { keysetPage } from './keyset-page';
 import { protectedProcedure, t } from './procedure';

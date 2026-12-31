@@ -1,6 +1,6 @@
+import { resolveRemoteServerEndpoints } from '@dockflow/lib/remote-servers/resolve-remote-server-endpoints';
 import { assertApiPath } from './active-endpoint-assert-api-path';
 import { activeEndpointState } from './active-endpoint-state';
-import { resolveRemoteServerEndpoints } from '@dockflow/lib/remote-servers/resolve-remote-server-endpoints';
 
 /** WebSocket URL for a path on the active server (ws/wss by scheme). */
 export function endpointWsUrl(path: string, fallbackOrigin?: string): string {

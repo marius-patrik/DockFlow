@@ -1,6 +1,6 @@
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 import type { RemoteSessionFailureKind, RemoteSessionState } from './connect-remote-server';
 import { setState } from './connect-remote-server-set-state';
-import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 
 export function failure(
   entry: RemoteServerEntry,

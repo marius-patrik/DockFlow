@@ -77,4 +77,3 @@ export function collectSidecarClosure(
     missingRequired: [...missingRequired].sort(),
   };
 }
-

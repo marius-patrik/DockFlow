@@ -2,8 +2,8 @@ import { CircleDot, GitCommitHorizontal, GitPullRequest, MessagesSquare, Star } 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
-import type { GitHubRoute } from '../../../functions/github-route';
 import { formatCount } from '@/lib/number-format/format-count';
+import type { GitHubRoute } from '../../../functions/github-route';
 import { LabelChips } from '../label-chips';
 import { relativeTime } from '../relative-time';
 import type { SearchItem } from './search-notifications-types';

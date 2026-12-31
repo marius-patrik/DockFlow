@@ -1,4 +1,3 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -9,6 +8,7 @@ import { Play, Save, Shuffle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EnergyArc } from '@/lib/music-automix';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Music slice 12: automix view — generates a harmonic DJ set from the

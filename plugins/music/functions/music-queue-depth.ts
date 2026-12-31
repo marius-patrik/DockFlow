@@ -57,8 +57,8 @@ export interface MusicQueueTiming {
   unknownDurationCount: number;
 }
 export { buildContextQueue } from '../../../packages/client/src/lib/build-context-queue';
+export { clearQueuedItems } from '../../../packages/client/src/lib/clear-queued-items';
 export { insertQueuedItems } from '../../../packages/client/src/lib/insert-queued-items';
 export { parseQueueDepthPrefs } from '../../../packages/client/src/lib/parse-queue-depth-prefs';
-export { clearQueuedItems } from '../../../packages/client/src/lib/clear-queued-items';
 export { queueSummary } from '../../../packages/client/src/lib/queue-summary';
 export { returnToContextIndex } from '../../../packages/client/src/lib/return-to-context-index';

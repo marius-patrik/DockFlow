@@ -1,5 +1,5 @@
-import { TERMINAL_SESSION_PREFIX } from './is-terminal-panel-id';
 import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
+import { TERMINAL_SESSION_PREFIX } from './is-terminal-panel-id';
 
 /** Lowest free extra-session id (`terminal:2`, `terminal:3`, …) given the
  * panel ids currently open, so closed numbers are reused. */

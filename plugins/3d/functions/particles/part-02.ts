@@ -261,5 +261,4 @@ export function evaluateParticleSystem(
     warnings,
   };
 }
-export type { ParticleOperator } from './particle-operator-types';
-export type { ParticleOperatorOptions } from './particle-operator-types';
+export type { ParticleOperator, ParticleOperatorOptions } from './particle-operator-types';

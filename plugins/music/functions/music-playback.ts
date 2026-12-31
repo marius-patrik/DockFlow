@@ -50,5 +50,5 @@ export const DEFAULT_PLAYBACK_PREFS: PlaybackPrefs = {
   eqGains: [...(EQ_PRESETS.flat ?? [])],
   outputVolumes: {},
 };
-export { sleepTimerExpired } from '../../../packages/client/src/lib/sleep-timer-expired';
 export { seekTarget } from '../../../packages/client/src/lib/seek-target';
+export { sleepTimerExpired } from '../../../packages/client/src/lib/sleep-timer-expired';

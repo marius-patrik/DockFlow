@@ -5,10 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { SocialPreviewValidation } from '../../functions/github-discovery';
 import { sniffSocialPreviewFormat } from '@/lib/sniff-social-preview-format';
 import { useTRPC } from '@/lib/trpc';
 import { validateSocialPreviewImage } from '@/lib/validate-social-preview-image';
+import type { SocialPreviewValidation } from '../../functions/github-discovery';
 import { splitRepo } from './split-repo';
 
 /** Social-preview image for the repo-home sidebar (PLAN row 92). */

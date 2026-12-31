@@ -1,4 +1,3 @@
-import { getPreferencesHost } from './preferences-host/get-preferences-host';
 import {
   type SettingsNavGrouping,
   settingsIntentGroup,
@@ -13,6 +12,7 @@ import {
 } from '@dockflow/lib/settings-surface';
 import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
 import { prefetchPlugins } from './lazy-editors';
+import { getPreferencesHost } from './preferences-host/get-preferences-host';
 import type { SettingsNavItem } from './SettingsNav';
 
 /**

@@ -14,6 +14,10 @@ import { recordRecentEntity } from '@dockflow/lib/switcher/record-recent-entity'
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { AcpView } from './agent/acp-view';
+import { AgentEmptyState } from './agent/agent-empty-state';
+import { AgentView } from './agent/agent-view';
 import {
   type AcpAgent,
   type Conversation,
@@ -21,10 +25,6 @@ import {
   loadMirror,
   saveMirror,
 } from './agent/api';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { AcpView } from './agent/acp-view';
-import { AgentEmptyState } from './agent/agent-empty-state';
-import { AgentView } from './agent/agent-view';
 import { AssistantView } from './agent/assistant-view';
 import { ConversationDialogs } from './agent/conversation-dialogs';
 import { ConversationSidebar } from './agent/conversation-sidebar';

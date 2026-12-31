@@ -255,13 +255,13 @@ export type ExtendLevel = (typeof EXTEND_LEVELS)[number];
 
 export type AutoFormatBlockKind =
   'heading1' | 'heading2' | 'heading3' | 'bullet' | 'ordered' | 'quote' | 'code' | 'horizontalRule';
+export { autoCorrectBeforeCursor } from './auto-correct-before-cursor';
 export { autoCorrectText } from './auto-correct-text';
 export { autoFormatBlock } from './auto-format-block';
-export { formattingSignature } from './formatting-signature';
-export { normalizeAutoCorrectOptions } from './normalize-auto-correct-options';
 export { expandAutoText } from './expand-auto-text';
 export { extendRangeAt } from './extend-range-at';
-export { autoCorrectBeforeCursor } from './auto-correct-before-cursor';
+export { formattingSignature } from './formatting-signature';
+export { normalizeAutoCorrectOptions } from './normalize-auto-correct-options';
 export { paragraphRangeAt } from './paragraph-range-at';
 export { sentenceRangeAt } from './sentence-range-at';
 export { wordRangeAt } from './word-range-at';

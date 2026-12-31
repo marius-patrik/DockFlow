@@ -1,4 +1,3 @@
-import { getDocumentHost } from './document-host/get-document-host';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import {
   FormErrorSummary,
@@ -27,10 +26,11 @@ import {
 import { Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from './pdf/hover-animated-icon';
 import { base64ToBytes } from '@/lib/base64-to-bytes';
 import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import type { PDFDocumentProxy } from '../functions/pdf-engine';
+import { getDocumentHost } from './document-host/get-document-host';
+import { HoverAnimatedIcon } from './pdf/hover-animated-icon';
 
 /**
  * PDF tools drawer for the Document panel: page management

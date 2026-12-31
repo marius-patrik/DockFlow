@@ -58,6 +58,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { getDiagramHost } from '../diagram-host/get-diagram-host';
 import { DiagramLoading } from '../flow/DiagramLoading';
+import { DiagramCommentsDialog } from '../flow/diagram-comments-dialog';
+import type { DiagramItem } from '../flow/diagram-item';
 import {
   blankDiagram,
   isUntouchedBlank,
@@ -66,8 +68,6 @@ import {
   newDiagramKey,
   saveLocalDiagrams,
 } from '../flow/diagram-storage';
-import { DiagramCommentsDialog } from '../flow/diagram-comments-dialog';
-import type { DiagramItem } from '../flow/diagram-item';
 import { DiagramTemplateGallery } from '../flow/diagram-template-gallery';
 import { loadDiagramMode } from '../flow/load-diagram-mode';
 import { renderDiagramSvg } from '../flow/render-diagram-svg';

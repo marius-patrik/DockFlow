@@ -205,14 +205,14 @@ export const EDITING_CATALOGUE = [
   { id: 'autocorrect', label: 'AutoCorrect options', shortcut: '' },
   { id: 'spellcheck', label: 'Check spelling as you type', shortcut: '' },
 ] as const;
-export { autoCorrectText } from './auto-correct-text';
 export { autoFormatLine } from '../../../packages/client/src/lib/auto-format-line';
 export { autoFormatText } from '../../../packages/client/src/lib/auto-format-text';
 export { detectHyperlink } from '../../../packages/client/src/lib/detect-hyperlink';
-export { selectAllShapeIds } from '../../../packages/client/src/lib/select-all-shape-ids';
 export { findSlideText } from '../../../packages/client/src/lib/find-slide-text';
 export { replaceSlideMatches } from '../../../packages/client/src/lib/replace-slide-matches';
+export { selectAllShapeIds } from '../../../packages/client/src/lib/select-all-shape-ids';
 export { selectObjectIds } from '../../../packages/client/src/lib/select-object-ids';
-export { highlightSegments } from '../../explorer/functions/workspace-search/highlight-segments';
 export { smartCutSpacing } from '../../../packages/client/src/lib/smart-cut-spacing';
 export { smartPasteSpacing } from '../../document/functions/smart-paste-spacing';
+export { highlightSegments } from '../../explorer/functions/workspace-search/highlight-segments';
+export { autoCorrectText } from './auto-correct-text';
