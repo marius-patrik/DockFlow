@@ -158,3 +158,43 @@ Verification: unit tests for theme-registry coverage of these vars; <!-- req:set
 theme-var usage index regenerated when vars change; headless
 screenshot of the welcome setup card, sidebar panel menu and Setup
 dialog.
+
+## Import / migrate (plan-converted 2026-12-30) <!-- req:setup-state-0025 -->
+
+Converted from `.agents/plans/import-migrate.md` (implemented). <!-- req:setup-state-0026 -->
+Contract for the welcome-surface import card
+(`packages/client/src/components/ImportMigrateCard.tsx`, mounted in
+`EmptyWorkspace` beside the sample-workspace card and setup
+checklist).
+
+- [x] VS Code settings: a `settings.json`/`settings.jsonc` file is <!-- req:setup-state-0027 -->
+  parsed as JSONC (comments and trailing commas tolerated) by
+  `parseVscodeSettings` (`packages/client/src/lib/import-migrate/`).
+  Keys with a Dockflow equivalent map to a settings patch; every
+  other key is reported as skipped with a reason, never silently
+  dropped. `workbench.colorCustomizations` converts through
+  `VSCODE_COLOR_MAP` into `appearance.themeVars` for the active
+  light/dark mode; `workbench.colorTheme` is reported skipped (a
+  name alone carries no colours — import the theme file instead).
+- [x] VS Code theme: a theme JSON document (`colors: {...}`) <!-- req:setup-state-0028 -->
+  converts through `profileFromFiles`/`vscodeThemeProfile` into a
+  colour-only user profile, added to
+  `appearance.profileState.userProfiles` (same store the profile
+  editor import writes).
+- [x] Browser bookmarks: a Netscape bookmark HTML export <!-- req:setup-state-0029 -->
+  (Chrome/Firefox/Safari) or a Chrome `Bookmarks` JSON file parses
+  (`parseBrowserBookmarks`) into `{url, title, folder}` entries; only
+  `http:`/`https:` URLs import, duplicates within the file collapse,
+  folder paths join with `/`. Apply writes through
+  `browser.bookmarks.add` (server dedupes by URL); bookmarks require
+  a signed-in account, preview does not.
+- [x] Preview + undo (both flows): nothing applies on file pick. The <!-- req:setup-state-0030 -->
+  card shows a preview first — mapped settings as
+  `key: current -> imported` plus the skipped list, or bookmark
+  counts (new vs already present, checked against
+  `browser.bookmarks.list` when signed in) with a sample. Apply is an
+  explicit button. After applying, Undo restores the exact prior
+  settings values (including unset), removes an imported theme
+  profile (restoring any profile it replaced), or deletes exactly
+  the bookmark rows the import created (pre-existing rows are never
+  touched).

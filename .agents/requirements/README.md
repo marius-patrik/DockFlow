@@ -76,6 +76,11 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Internationalisation and help](i18n-help.md) <!-- req:readme-0039 -->
 - [Native shell and updates](native-updates.md) <!-- req:readme-0040 -->
 - [Quality and CI](quality-ci.md) <!-- req:readme-0041 -->
+- [Autonomy](autonomy.md) <!-- req:readme-0071 -->
+- [Cordis plugin system](cordis.md) <!-- req:readme-0067 -->
+- [Multipackage workspace](multipackage.md) <!-- req:readme-0068 -->
+- [Custom links](custom-links.md) <!-- req:readme-0069 -->
+- [YAML data format](yaml.md) <!-- req:readme-0070 -->
 
 ## Checklists and reference <!-- req:readme-0042 -->
 
@@ -106,7 +111,7 @@ complete index of record. Do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
-190 documents, generated from this directory.
+195 documents, generated from this directory.
 
 ### agent (1)
 
@@ -131,6 +136,10 @@ complete index of record. Do not hand-edit between the markers.
 ### auth (1)
 
 - [auth.md](auth.md) — Auth requirements — status: implemented for email/password, TOTP, passkeys, and GitHub OAuth only; Google/Apple deferred
+
+### autonomy (1)
+
+- [autonomy.md](autonomy.md) — Autonomy requirements — status: implemented phases 1-2; Stryker dependency approval outstanding
 
 ### blender (8)
 
@@ -171,6 +180,14 @@ complete index of record. Do not hand-edit between the markers.
 ### code (1)
 
 - [code-quality.md](code-quality.md) — Code quality — current state + refactor queue <!-- req:code-quality-0001 -->
+
+### cordis (1)
+
+- [cordis.md](cordis.md) — Cordis plugin system requirements — status: approved 2026-12-29; facade, generated index, scope state, drop-in loader and plugins UI implemented; kernel services and plugin extractions in progress
+
+### custom (1)
+
+- [custom-links.md](custom-links.md) — Custom links requirements — status: approved 2026-12-29 except signed share links deferred; link core, executor, web handler and native scheme implemented; copy-link affordances and live verification remain
 
 ### customization (1)
 
@@ -266,7 +283,7 @@ complete index of record. Do not hand-edit between the markers.
 
 ### i18n (1)
 
-- [i18n-help.md](i18n-help.md) — Internationalisation and help requirements — status: implemented for EN/CS/SK, language packs and in-app help
+- [i18n-help.md](i18n-help.md) — Internationalisation and help requirements — status: implemented for EN/CS/SK, installed language packs and in-app help; built-in pack folder migration remains
 
 ### illustrator (1)
 
@@ -317,6 +334,10 @@ complete index of record. Do not hand-edit between the markers.
 ### motion (1)
 
 - [motion-and-focus.md](motion-and-focus.md) — Motion, micro-interactions and keyboard focus — requirements <!-- req:motion-and-focus-0001 -->
+
+### multipackage (1)
+
+- [multipackage.md](multipackage.md) — Multipackage workspace requirements — status: approved 2026-12-29; skeleton, lib, server, client packages and six plugin extractions landed; remaining plugins and resourcepacks migration in progress
 
 ### music (22)
 
@@ -480,5 +501,9 @@ complete index of record. Do not hand-edit between the markers.
 ### vscode (1)
 
 - [vscode.md](vscode.md) — VS Code — Full Parity Checklist <!-- req:vscode-0001 -->
+
+### yaml (1)
+
+- [yaml.md](yaml.md) — YAML data format requirements — status: implemented for Dockflow-owned config/data; tool-mandated JSON remains
 
 <!-- generated-index:end -->
