@@ -694,6 +694,24 @@ try {
     // toolbar mounted after a null first render never got its
     // ResizeObserver, so Document's actions clipped instead of
     // overflowing.
+    // Overflow into "More" is ResizeObserver-driven: wait for the
+    // toolbar to settle before measuring fit (assertion unchanged).
+    await page
+      .waitForFunction(
+        () => {
+          const toolbar = document.querySelector('[data-global-toolbar]');
+          if (!toolbar) return true;
+          const box = toolbar.getBoundingClientRect();
+          return [...toolbar.children].every((child) => {
+            if (child.hasAttribute('inert')) return true;
+            const rect = child.getBoundingClientRect();
+            return rect.width === 0 || (rect.left >= box.left - 1 && rect.right <= box.right + 1);
+          });
+        },
+        null,
+        { timeout: 5_000 },
+      )
+      .catch(() => undefined);
     const chromeFit = await page
       .evaluate(() => {
         const toolbar = document.querySelector('[data-global-toolbar]');
