@@ -262,13 +262,36 @@ def gh(*args):
     return json.loads(r.stdout) if r.stdout.strip() else None
 
 def queued_jobs():
-    runs = gh(f"repos/{REPO}/actions/workflows/ci.yml/runs?per_page=10") or {}
+    # Status-filtered, paginated: scanning only the latest 100 runs
+    # hid older queued runs once newer runs flooded past them
+    # (measured 2026-12-31: queued=0 with 7 portable jobs queued
+    # since 02:27 UTC on runs outside the latest-100 window, so no
+    # runner ever spawned for them).
     n = 0
-    for run in runs.get("workflow_runs", []):
-        if run["status"] not in ("queued", "in_progress"):
-            continue
-        jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100") or {}
-        n += sum(1 for j in jobs.get("jobs", []) if j["status"] == "queued" and LABEL in j.get("labels", []))
+    seen = set()
+    for status in ("queued", "in_progress"):
+        page = 1
+        while page <= 10:
+            runs = gh(f"repos/{REPO}/actions/workflows/ci.yml/runs"
+                      f"?status={status}&per_page=100&page={page}") or {}
+            batch = runs.get("workflow_runs", [])
+            if not batch:
+                break
+            for run in batch:
+                if run["id"] in seen:
+                    continue
+                seen.add(run["id"])
+                jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100") or {}
+                n += sum(1 for j in jobs.get("jobs", [])
+                         if j["status"] == "queued" and LABEL in j.get("labels", []))
+                # Exact backlog size is irrelevant past capacity;
+                # stop spending API calls (rate limit measured
+                # 2026-12-31 with per-poll full scans).
+                if n > CAPACITY + 4:
+                    return n
+            if len(batch) < 100:
+                break
+            page += 1
     return n
 
 def runners():
