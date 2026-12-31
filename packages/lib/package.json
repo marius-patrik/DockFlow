@@ -815,6 +815,10 @@
       "types": "./src/autoplay-plan.ts",
       "default": "./src/autoplay-plan.ts"
     },
+    "./base64-byte-length": {
+      "types": "./src/base64-byte-length.ts",
+      "default": "./src/base64-byte-length.ts"
+    },
     "./base64-to-bytes": {
       "types": "./src/base64-to-bytes.ts",
       "default": "./src/base64-to-bytes.ts"
