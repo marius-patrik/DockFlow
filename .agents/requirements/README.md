@@ -100,6 +100,9 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Customisation](customization.md) <!-- req:readme-0052 -->
 - [Improvements](improvements.md) <!-- req:readme-0053 -->
 - [Parity status inventories](parity-status.md) <!-- req:readme-0054 -->
+- [Native commands inventory](commands-inventory.md) <!-- req:readme-0066 -->
+- [Settings inventory](settings-inventory.md) <!-- req:readme-0067 -->
+- [tRPC inventory](trpc-inventory.md) <!-- req:readme-0068 -->
 - [Architecture](architecture.md) <!-- req:readme-0055 -->
 - [Gotchas](gotchas.md) <!-- req:readme-0056 -->
 - [Code quality](code-quality.md) <!-- req:readme-0057 -->

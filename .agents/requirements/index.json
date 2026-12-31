@@ -10,17 +10,17 @@
     "level"
   ],
   "totals": {
-    "files": 178,
-    "rows": 13849,
+    "files": 181,
+    "rows": 13862,
     "byKind": {
       "frontmatter": 12,
-      "heading": 1627,
+      "heading": 1630,
       "checkbox": 8858,
-      "bullet": 2441,
+      "bullet": 2444,
       "numbered": 56,
-      "prose": 767,
+      "prose": 771,
       "quote": 36,
-      "table": 13,
+      "table": 16,
       "code": 33,
       "rule": 6
     },
@@ -30,7 +30,7 @@
       "total": 8858
     },
     "filesWithCheckboxes": 17,
-    "filesWithoutCheckboxes": 161
+    "filesWithoutCheckboxes": 164
   },
   "files": [
     {
@@ -90,17 +90,20 @@
         ["readme-0052", "bullet", "none", 100, "readme-0042", null],
         ["readme-0053", "bullet", "none", 101, "readme-0042", null],
         ["readme-0054", "bullet", "none", 102, "readme-0042", null],
-        ["readme-0055", "bullet", "none", 103, "readme-0042", null],
-        ["readme-0056", "bullet", "none", 104, "readme-0042", null],
-        ["readme-0057", "bullet", "none", 105, "readme-0042", null],
-        ["readme-0058", "bullet", "none", 106, "readme-0042", null],
-        ["readme-0059", "bullet", "none", 107, "readme-0042", null],
-        ["readme-0060", "heading", "none", 109, "readme-0042", 2],
-        ["readme-0061", "prose", "none", 111, "readme-0060", null],
-        ["readme-0062", "heading", "none", 115, "readme-0060", 2],
-        ["readme-0063", "prose", "none", 117, "readme-0062", null],
-        ["readme-0064", "heading", "none", 121, "readme-0062", 2],
-        ["readme-0065", "prose", "none", 123, "readme-0064", null]
+        ["readme-0066", "bullet", "none", 103, "readme-0042", null],
+        ["readme-0067", "bullet", "none", 104, "readme-0042", null],
+        ["readme-0068", "bullet", "none", 105, "readme-0042", null],
+        ["readme-0055", "bullet", "none", 106, "readme-0042", null],
+        ["readme-0056", "bullet", "none", 107, "readme-0042", null],
+        ["readme-0057", "bullet", "none", 108, "readme-0042", null],
+        ["readme-0058", "bullet", "none", 109, "readme-0042", null],
+        ["readme-0059", "bullet", "none", 110, "readme-0042", null],
+        ["readme-0060", "heading", "none", 112, "readme-0042", 2],
+        ["readme-0061", "prose", "none", 114, "readme-0060", null],
+        ["readme-0062", "heading", "none", 118, "readme-0060", 2],
+        ["readme-0063", "prose", "none", 120, "readme-0062", null],
+        ["readme-0064", "heading", "none", 124, "readme-0062", 2],
+        ["readme-0065", "prose", "none", 126, "readme-0064", null]
       ]
     },
     {
@@ -1920,6 +1923,14 @@
         ["code-quality-0005", "prose", "none", 28, "code-quality-0003", null],
         ["code-quality-0006", "heading", "none", 34, "code-quality-0003", 2],
         ["code-quality-0007", "prose", "none", 36, "code-quality-0006", null]
+      ]
+    },
+    {
+      "file": ".agents/requirements/commands-inventory.md",
+      "rows": [
+        ["commands-inventory-0001", "heading", "none", 1, null, 1],
+        ["commands-inventory-0002", "prose", "none", 3, "commands-inventory-0001", null],
+        ["commands-inventory-0003", "table", "none", 14, "commands-inventory-0001", null]
       ]
     },
     {
@@ -9887,6 +9898,14 @@
       ]
     },
     {
+      "file": ".agents/requirements/settings-inventory.md",
+      "rows": [
+        ["settings-inventory-0001", "heading", "none", 1, null, 1],
+        ["settings-inventory-0002", "prose", "none", 3, "settings-inventory-0001", null],
+        ["settings-inventory-0003", "table", "none", 11, "settings-inventory-0001", null]
+      ]
+    },
+    {
       "file": ".agents/requirements/settings-theme.md",
       "rows": [
         ["settings-theme-0001", "frontmatter", "none", 1, null, null],
@@ -12635,6 +12654,15 @@
         ["test-floor-0011", "bullet", "none", 38, "test-floor-0007", null],
         ["test-floor-0012", "bullet", "none", 40, "test-floor-0007", null],
         ["test-floor-0013", "bullet", "none", 42, "test-floor-0007", null]
+      ]
+    },
+    {
+      "file": ".agents/requirements/trpc-inventory.md",
+      "rows": [
+        ["trpc-inventory-0001", "heading", "none", 1, null, 1],
+        ["trpc-inventory-0002", "prose", "none", 3, "trpc-inventory-0001", null],
+        ["trpc-inventory-0003", "prose", "none", 11, "trpc-inventory-0001", null],
+        ["trpc-inventory-0004", "table", "none", 15, "trpc-inventory-0001", null]
       ]
     },
     {
