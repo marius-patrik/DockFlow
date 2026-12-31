@@ -1,16 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { PANEL_IDS } from '../../../packages/lib/src/panel-ids';
 import { E2E_PANELS } from '../../scripts/e2e-panels';
 
 describe('e2e signed-in panel coverage', () => {
   test('covers every registered panel exactly once', () => {
-    const registry = readFileSync('packages/lib/src/panel-ids.ts', 'utf8');
-    const block = registry.match(/export const PANEL_IDS = \[([\s\S]*?)\] as const/);
-    const registered = [...(block?.[1] ?? '').matchAll(/'([a-z]+)'/g)].flatMap((m) =>
-      m[1] !== undefined ? [m[1]] : [],
-    );
-    expect(registered.length).toBeGreaterThan(0);
-    expect(E2E_PANELS.map((panel) => panel.id).sort()).toEqual([...registered].sort());
+    expect(E2E_PANELS.map((panel) => panel.id).sort()).toEqual([...PANEL_IDS].sort());
   });
 
   test('every panel has a clickable title and a render probe', () => {
