@@ -61,7 +61,13 @@ export interface ProbeMeasurement {
     | 'rail-pitch'
     | 'fractional'
     | 'target-size'
-    | 'alignment';
+    | 'alignment'
+    // Panel-interior constraints (measure-constraints.ts, #1867).
+    | 'clipping'
+    | 'overlap'
+    | 'min-size'
+    | 'centre-offset'
+    | 'control-symmetry';
   label: string;
   /** Measured px (gap, inset, pitch, or fractional remainder). */
   value: number;
