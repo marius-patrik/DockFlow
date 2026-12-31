@@ -85,9 +85,11 @@ describe('version column on settings/layouts/metadata (§10)', () => {
     const layoutsRouter = tsStructure(read('packages/server/src/layouts-router.ts'));
     const upsertLayout = tsStructure(read('packages/server/src/upsert-named-layout.ts'));
     expect(writeSettings.memberChains).toContain('userSettings.version');
-    expect(writeSettings.callArgs).toContain(
-      'assertRecordVersionCurrent(options.baseVersion, current?.version)',
-    );
+    // Stale base returns conflict-as-data (no 409), gated on both
+    // baseUpdatedAt and baseVersion inside the account lock.
+    expect(writeSettings.callArgs).toContain('settingsWriteConflict(current, options)');
+    expect(writeSettings.memberChains).toContain('options.baseVersion');
+    expect(writeSettings.memberChains).toContain('current?.version');
     expect(layoutsRouter.memberChains).toContain('layouts.version');
     expect(layoutsRouter.memberChains).toContain('input.baseVersion');
     expect(layoutsRouter.memberChains).toContain('row.version');
