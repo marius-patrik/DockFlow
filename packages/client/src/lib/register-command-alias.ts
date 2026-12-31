@@ -1,7 +1,9 @@
+import { registerCommandAlias as registerLibCommandAlias } from '@dockflow/lib/keybindings';
 import { aliases, type CommandAlias } from './keybindings';
 import { emit } from './keybindings-emit';
 
 export function registerCommandAlias(alias: CommandAlias): () => void {
+  const disposeLib = registerLibCommandAlias(alias);
   const existing = aliases.get(alias.id);
   aliases.set(alias.id, alias);
   if (
@@ -14,6 +16,7 @@ export function registerCommandAlias(alias: CommandAlias): () => void {
     emit();
   }
   return () => {
+    disposeLib();
     if (aliases.get(alias.id) === alias) {
       aliases.delete(alias.id);
       emit();

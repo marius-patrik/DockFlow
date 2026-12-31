@@ -9,8 +9,9 @@ updated: 2026-12-29
 
 Status: implemented. The dockable workspace, chrome, contribution <!-- req:shell-0003 -->
 systems, window manager, and layout editing described here are live in
-the client (PRD §4); the fully declarative layout tree is planned
-work in the backlog.
+the client (PRD §4); the declarative layout tree (schema, renderer,
+profiles-as-trees, shell rendering) is implemented, with the exact
+contract in [layout.md](layout.md).
 
 ## Purpose <!-- req:shell-0004 -->
 
@@ -31,8 +32,9 @@ movable, removable, and configurable through general mechanisms.
   area, a secondary panel area (`mod+j`), and a secondary sidebar edge
   area (`mod+alt+b`); each area's close-X closes its tabs and
   collapses it, and a same-side conflict flips the other area.
-- A desktop window manager offers tiling (columns/rows/grid/main+stack/ <!-- req:shell-0009 -->
-  spiral/monocle, directional focus/swap/resize, equalize) and floating
+- A desktop window manager offers tiling (columns/rows/grid/main-stack/ <!-- req:shell-0009 -->
+  main-bottom/center-main/bsp/spiral/monocle, directional
+  focus/swap/resize, equalize) and floating
   (drag/resize, z-order, always-on-top, snap with preview,
   picture-in-picture, minimize/restore) as peers; tile⇄float preserves
   geometry. Workspaces carry per-workspace layout and tiling memory,
@@ -59,8 +61,11 @@ movable, removable, and configurable through general mechanisms.
   palette.
 - Pinned apps place in the sidebar, an activity bar on any edge, a <!-- req:shell-0013 -->
   macOS-style floating dock, or a Windows-style bottom taskbar, with
-  drag-reorder and live switching. The sidebar collapses to a centred
-  icon rail and sits left or right.
+  drag-reorder and live switching. There is one primary shell sidebar
+  (one position/width/visibility; the activity rail is a section of
+  it) and an independent secondary sidebar — exact contract in
+  [layout.md](layout.md). The sidebar collapses to a centred icon
+  rail and sits left or right.
 - Clipboard cut/copy/paste/select-all appears in right-click menus <!-- req:shell-0014 -->
   everywhere with correct enablement, plus a persisted history manager
   (`mod+shift+v`); sensitive copies stay out of history.
@@ -137,9 +142,9 @@ console.
   [ADR-0023 secondary sidebar](../decisions/0023-secondary-sidebar-edge-area.md),
   [ADR-0025 pinned placement](../decisions/0025-pinned-apps-placement.md),
   [ADR-0026 global toolbar](../decisions/0026-global-toolbar-focused-target.md)
-- Plans: [desktop-tiling](../plans/desktop-tiling.md), <!-- req:shell-0032 -->
+- Contracts: desktop tiling, declarative layout and one shell <!-- req:shell-0032 -->
+  sidebar in [layout.md](layout.md);
   [global-toolbar](../requirements/global-toolbar.md),
-  [declarative-layout](../plans/declarative-layout.md),
   [layout-edit-everything](layout-edit-everything.md),
   [motion-and-focus](../requirements/motion-and-focus.md)
 - Sibling contracts: [settings-theme.md](settings-theme.md), <!-- req:shell-0033 -->
