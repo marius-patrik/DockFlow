@@ -192,7 +192,7 @@ _STATE = pathlib.Path(__file__).parent / ".measured-runner-ram.json"
 def _load_measured():
     try: return float(json.loads(_STATE.read_text())["gb"])
     except Exception: return None
-MEASURED_RAM_GB = _load_measured()
+MEASURED_RAM_GB = _load_measured() or _host_cfg.get("measuredRunnerRamGbSeed")
 
 
 def mem_gb():
