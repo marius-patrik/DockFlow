@@ -20,6 +20,9 @@ export interface LaunchpadInput {
   validPanelIds: readonly string[];
 }
 
+export type LaunchpadRecent =
+  { kind: 'file'; path: string } | { kind: 'conversation'; conversation: LaunchpadConversation };
+
 export interface Launchpad {
   /** Recent file paths, most-recent-first, deduped, capped. */
   files: string[];
@@ -27,6 +30,9 @@ export interface Launchpad {
   conversations: LaunchpadConversation[];
   /** Pinned panel ids in pin order, valid ids only, deduped, capped. */
   pinned: string[];
+  /** Single merged RECENT list (#1898): files+conversations interleaved
+   * by rank (file timestamps are not recorded), capped total. */
+  recent: LaunchpadRecent[];
   /** True when there is work to resume (files or conversations). */
   returning: boolean;
 }
@@ -34,6 +40,7 @@ export interface Launchpad {
 export const LAUNCHPAD_FILE_LIMIT = 6;
 export const LAUNCHPAD_CONVERSATION_LIMIT = 6;
 export const LAUNCHPAD_PINNED_LIMIT = 12;
+export const LAUNCHPAD_RECENT_LIMIT = 6;
 
 function dedupeCap(values: readonly string[], limit: number): string[] {
   const seen = new Set<string>();
@@ -63,9 +70,20 @@ export function buildLaunchpad(input: LaunchpadInput): Launchpad {
     input.pinnedPanels.filter((id) => valid.has(id)),
     LAUNCHPAD_PINNED_LIMIT,
   );
+  const recent: LaunchpadRecent[] = [];
+  for (let i = 0; recent.length < LAUNCHPAD_RECENT_LIMIT; i += 1) {
+    const file = files[i];
+    const conversation = conversations[i];
+    if (file === undefined && conversation === undefined) break;
+    if (file !== undefined && recent.length < LAUNCHPAD_RECENT_LIMIT)
+      recent.push({ kind: 'file', path: file });
+    if (conversation !== undefined && recent.length < LAUNCHPAD_RECENT_LIMIT)
+      recent.push({ kind: 'conversation', conversation });
+  }
   return {
     files,
     conversations,
+    recent,
     pinned,
     returning: files.length > 0 || conversations.length > 0,
   };

@@ -28,7 +28,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
     });
   };
   return {
-    version: 9,
+    version: 10,
     regions: {
       // Dockflow layout (2026-12-29): menubar, repo selector,
       // separator, omnibar (location selector + chevron inside it),
@@ -41,7 +41,6 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         omnibar === 'header'
           ? inst('omnibar', 'titlebar', { flexGrow: 1 })
           : inst('spacer', 'titlebar', { flexGrow: 1 }),
-        inst('toolbar-actions', 'titlebar'),
         inst('app-version', 'titlebar'),
         inst('layout-controls', 'titlebar'),
         ...(language === 'header' ? [inst('language-menu', 'titlebar')] : []),
@@ -51,6 +50,9 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
           ? [inst('secondary-sidebar-toggle', 'titlebar')]
           : []),
       ],
+      // Second generic bar below the titlebar (#1897): the global
+      // toolbar lives here in the Dockflow layout, not in the titlebar.
+      toolbar: [inst('toolbar-actions', 'toolbar')],
       statusbar: [
         ...(omnibar === 'statusbar' ? [inst('omnibar', 'statusbar', { flexGrow: 1 })] : []),
         inst('git-status', 'statusbar'),

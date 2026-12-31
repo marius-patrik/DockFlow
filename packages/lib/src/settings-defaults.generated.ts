@@ -73,6 +73,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'appearance.sidebarWidth': 256,
   'appearance.sidebarVisible': true,
   'appearance.titlebarVisible': true,
+  'appearance.toolbarVisible': true,
   'appearance.titlebarPlacement': 'inset',
   'appearance.statusbarVisible': true,
   'appearance.statusbarPlacement': 'inset',
