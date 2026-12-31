@@ -647,6 +647,7 @@
   --editor-line-number: var(--muted-foreground);
   --editor-line-number-active: var(--foreground);
   --editor-indent-guide: var(--border);
+  --editor-ruler-foreground: var(--border);
   --editor-widget-background: var(--popover);
   --editor-widget-foreground: var(--popover-foreground);
   --editor-widget-border: var(--border);
