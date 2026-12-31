@@ -14,7 +14,7 @@ import { useTRPCClient } from '@/lib/trpc';
 export function ClipboardSync() {
   const client = useTRPCClient();
   const { data: session } = useSession();
-  const userId = session?.user.id ?? null;
+  const userId = session?.user?.id ?? null;
   const loadedFor = useRef<string | null>(null);
 
   useEffect(() => {

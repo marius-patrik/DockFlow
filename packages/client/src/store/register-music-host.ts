@@ -23,7 +23,7 @@ registerMusicHost({
   useSession: () => {
     const session = useSession();
     return {
-      data: session.data
+      data: session.data?.user
         ? {
             user: {
               id: session.data.user.id,

@@ -14,6 +14,16 @@ import './scrollbars.css';
 import './text-flow.css';
 import './ux-foundations.css';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { initialiseActiveEndpoint } from '@dockflow/plugin-remote/functions/remote-servers/initialise-active-endpoint';
+
+// Point every endpoint at the persisted server synchronously,
+// before first render/query: native first launch must never query
+// the Tauri asset origin while the lazy startup gate loads.
+try {
+  initialiseActiveEndpoint();
+} catch (error) {
+  console.error('[dockflow] endpoint initialisation failed:', error);
+}
 
 // Hairlines snap to the physical pixel grid at fractional scaling
 // (125%/150%) before first paint, and re-snap on display change.

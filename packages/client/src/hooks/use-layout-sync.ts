@@ -24,7 +24,7 @@ export function useLayoutSync() {
   const trpc = useTRPC();
   const client = useTRPCClient();
   const { data: session } = useSession();
-  const userId = session?.user.id ?? null;
+  const userId = session?.user?.id ?? null;
   const appliedFor = useRef<string | null>(null);
   // Layout writes sequence through one revisioned queue; the debounce
   // only decides when to enqueue (.agents/requirements/async-ownership.md).

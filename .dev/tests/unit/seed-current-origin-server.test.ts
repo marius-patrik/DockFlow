@@ -114,3 +114,76 @@ describe('startup picker auto-open', () => {
     expect(currentOriginServer(seeded, 'not a url')).toBeNull();
   });
 });
+
+import {
+  endpointFetch,
+  getActiveRemoteServer,
+  setActiveRemoteServer,
+} from '../../../packages/lib/src/remote-servers/active-endpoint';
+import { initialiseActiveEndpoint } from '../../../plugins/remote/functions/remote-servers/initialise-active-endpoint';
+
+describe('native launch endpoint initialisation', () => {
+  test('persisted selection is active synchronously, before any query', () => {
+    const store = new Map<string, string>([
+      [
+        REMOTE_SERVER_REGISTRY_KEY,
+        JSON.stringify({
+          servers: [
+            {
+              id: 'local',
+              name: 'Local server',
+              origin: 'http://127.0.0.1:3001',
+              authMethod: 'system-login',
+              transport: 'direct',
+              ssh: null,
+              color: null,
+              icon: null,
+            },
+          ],
+          activeServerId: 'local',
+        }),
+      ],
+    ]);
+    const globals = globalThis as Record<string, unknown>;
+    const previous = globals.localStorage;
+    globals.localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    };
+    try {
+      setActiveRemoteServer(null);
+      initialiseActiveEndpoint();
+      expect(getActiveRemoteServer()?.origin).toBe('http://127.0.0.1:3001');
+    } finally {
+      setActiveRemoteServer(null);
+      if (previous === undefined) delete globals.localStorage;
+      else globals.localStorage = previous;
+    }
+  });
+
+  test('unpaired native client never queries the asset origin', async () => {
+    const globals = globalThis as Record<string, unknown>;
+    const previousWindow = globals.window;
+    const previousFetch = globals.fetch;
+    let fetched = false;
+    globals.window = { location: { origin: 'http://tauri.localhost' } };
+    globals.fetch = () => {
+      fetched = true;
+      return Promise.resolve(Response.json({}));
+    };
+    try {
+      setActiveRemoteServer(null);
+      await expect(endpointFetch('/api/auth/get-session')).rejects.toThrow(
+        'No Dockflow server paired yet',
+      );
+      await expect(endpointFetch('http://tauri.localhost/api/trpc/setup.status')).rejects.toThrow(
+        'No Dockflow server paired yet',
+      );
+      expect(fetched).toBe(false);
+    } finally {
+      if (previousWindow === undefined) delete globals.window;
+      else globals.window = previousWindow;
+      globals.fetch = previousFetch;
+    }
+  });
+});

@@ -199,7 +199,7 @@ export function AccountMenu({
     );
   }
 
-  if (!session) {
+  if (!session?.user) {
     if (variant === 'activity') {
       return (
         <Button

@@ -127,13 +127,18 @@ describe('withCorsHeaders', () => {
     expect(res.headers.get('access-control-allow-origin')).toBeNull();
     expect(res.headers.get('access-control-allow-credentials')).toBeNull();
   });
-  test('no-origin and health responses pass through untouched', () => {
+  test('no-origin passes through; health is wildcard uncredentialed, exact credentialed when trusted', () => {
     const plain = Response.json({ ok: true });
     expect(withCorsHeaders(req('/api/trpc/x'), plain, ALLOW)).toBe(plain);
-    const health = Response.json({ ok: true }, { headers: { 'access-control-allow-origin': '*' } });
-    const res = withCorsHeaders(req('/api/health', { origin: EVIL }), health, ALLOW);
-    expect(res.headers.get('access-control-allow-origin')).toBe('*');
-    expect(res.headers.get('access-control-allow-credentials')).toBeNull();
+    const health = () => Response.json({ ok: true });
+    const untrusted = withCorsHeaders(req('/api/health', { origin: EVIL }), health(), ALLOW);
+    expect(untrusted.headers.get('access-control-allow-origin')).toBe('*');
+    expect(untrusted.headers.get('access-control-allow-credentials')).toBeNull();
+    // A wildcard ACAO fails credentialed probes; trusted origins
+    // (incl. the native client) get the exact echo instead.
+    const trusted = withCorsHeaders(req('/api/health', { origin: CLIENT }), health(), ALLOW);
+    expect(trusted.headers.get('access-control-allow-origin')).toBe(CLIENT);
+    expect(trusted.headers.get('access-control-allow-credentials')).toBe('true');
   });
 });
 

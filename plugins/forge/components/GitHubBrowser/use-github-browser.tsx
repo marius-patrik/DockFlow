@@ -94,7 +94,7 @@ export function useGitHubBrowser({
   const [history, setHistory] = useState<GitHubRouteHistory>(() => initialRouteHistory(route));
   const historyRef = useRef(history);
   historyRef.current = history;
-  const userId = session?.user.id ?? null;
+  const userId = session?.user?.id ?? null;
   const { setActiveRepo, activeRepo, githubRepoRequest } = getForgeHost().useForgeStore();
 
   const status = useQuery({

@@ -130,7 +130,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
   // Depend on the user id, not the session object: Better Auth replaces
   // the object on refetch (window focus), which would tear down the
   // terminal + PTY and reconnect on every focus.
-  const userId = session?.user.id;
+  const userId = session?.user?.id;
   const fontSize = useSetting<number>('terminal.fontSize');
   const cursorStyle = useSetting<string>('terminal.cursorStyle');
   const cursorBlink = useSetting<boolean>('terminal.cursorBlink');

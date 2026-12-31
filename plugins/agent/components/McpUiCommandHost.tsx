@@ -13,7 +13,7 @@ import { getAgentHost } from './agent-host/get-agent-host';
 export function McpUiCommandHost() {
   const client = getAgentHost().useAgentClient();
   const { data: session } = getAgentHost().useSession();
-  const userId = session?.user.id ?? null;
+  const userId = session?.user?.id ?? null;
   const running = useRef(false);
 
   useEffect(() => {

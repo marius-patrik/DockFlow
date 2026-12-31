@@ -203,7 +203,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
       setValues(next);
       setSavedValues(next);
       applySettings(next);
-      if (session) {
+      if (session?.user) {
         const epoch = currentAccountEpoch();
         const userId = session.user.id;
         settingsSaveQueue.enqueue(async () => {
@@ -242,7 +242,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   // Account switch: the form reloads that account's own local mirror, so
   // the previous account's values never render or persist into this one.
   useEffect(() => {
-    const userId = session?.user.id ?? null;
+    const userId = session?.user?.id ?? null;
     if (formAccountRef.current === userId) return;
     if (formAccountRef.current === undefined && !userId) {
       formAccountRef.current = null;
@@ -258,7 +258,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
 
   // On sign-in: server copy wins if newer than the local copy.
   useEffect(() => {
-    if (!session || !serverSettings.data) return;
+    if (!session?.user || !serverSettings.data) return;
     if (serverAppliedFor.current === session.user.id) return;
     serverAppliedFor.current = session.user.id;
     const { data, updatedAt, version } = serverSettings.data;

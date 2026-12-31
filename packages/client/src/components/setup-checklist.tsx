@@ -60,7 +60,7 @@ export function SetupChecklist({
     {
       id: 'account',
       icon: Lock,
-      label: session ? `Signed in as ${session.user.email}` : 'Create your account',
+      label: session?.user?.email ? `Signed in as ${session.user.email}` : 'Create your account',
       hint: 'Syncs your workspace, settings and keychain across devices.',
       action: () => {
         if (!session) setAuthDialogOpen(true);

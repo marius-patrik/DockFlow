@@ -1,3 +1,4 @@
+import { isNativeClientOrigin } from './native-client-origin';
 import type { RemoteServerEntry } from './remote-server-types';
 import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints';
 
@@ -171,6 +172,24 @@ export function endpointFetch(
 ): Promise<Response> {
   const fallbackOrigin =
     typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
+  if (!active && isNativeClientOrigin(fallbackOrigin)) {
+    // Unpaired native client: there is no same-origin server, only
+    // the Tauri asset protocol, which answers /api/* with index.html.
+    // That malformed payload crashed React on first launch; refuse
+    // honestly instead and let the pairing picker do its job.
+    const raw = input instanceof Request ? input.url : String(input);
+    let pathname = raw;
+    try {
+      pathname = new URL(raw, fallbackOrigin).pathname;
+    } catch {
+      // Unparseable input falls through to fetch's own error.
+    }
+    if (pathname.startsWith('/api/')) {
+      return Promise.reject(
+        new Error('No Dockflow server paired yet: choose a server to continue'),
+      );
+    }
+  }
   const rewritten = rewriteEndpointRequest(input, init, fallbackOrigin);
   return fetch(rewritten.input, rewritten.init);
 }

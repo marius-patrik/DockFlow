@@ -404,7 +404,7 @@ function DockflowShell() {
   // Account identity for async work + mirrors: on sign-in/out/switch,
   // apply that account's own local settings before any sync write, so
   // values only ever belong to the current account.
-  const shellUserId = session?.user.id ?? null;
+  const shellUserId = session?.user?.id ?? null;
   // Identity is set synchronously during render (idempotent; epoch
   // bumps only on change) so children rendering after this point —
   // panel initialisers reading account-scoped mirrors — already see

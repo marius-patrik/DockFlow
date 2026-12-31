@@ -250,7 +250,7 @@ export function FlowPanel() {
   // refs and closures, but only session/server-list changes trigger it
   // (and the mergedFor guard makes it once per signed-in user).
   const mergeServerDiagrams = useEffectEvent(() => {
-    if (!session || !serverList.data) return;
+    if (!session?.user || !serverList.data) return;
     if (mergedFor.current === session.user.id) return;
     mergedFor.current = session.user.id;
     fireAndForget(
