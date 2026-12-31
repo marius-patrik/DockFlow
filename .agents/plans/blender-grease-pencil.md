@@ -31,7 +31,7 @@ are annotated with what this slice lands.
 - Presets: blank, stroke, monkey, scene line art (object bounds
   projected to strokes).
 - Brush catalogue: pencil, pen, ink, marker, airbrush, chalk,
-  fill, eraser point/stroke/soft with radius/strength/hardness/
+  fill, texture, textureFill, eraser point/stroke/soft with radius/strength/hardness/
   aspect/angle/jitter/stabilizer/pressure-curve defaults.
 - Drawing: stroke capture with stabilizer smoothing, seeded
   jitter, pressure radius/opacity, placement offset, auto-merge
@@ -65,7 +65,12 @@ layers, materials, keyframe insert/duplicate/blank, frame scrub,
 onion toggle, modifiers/effects add, SVG export readout.
 Edits run server-side; readout echoes the same engine.
 
+Raster fill (leakage/threshold) and texture brushes landed after
+slice 32 (issue #1609): `fillRegion` flood operator and
+texture/textureFill brushes, contract in
+`.agents/requirements/blender-grease-pencil.md`.
+
 Honest partials: viewport does not yet render evaluated strokes
 live (panel/server readout + draw pad echo, as physics/animation
-slices); fill leakage/threshold raster fill, texture brushes,
-geometry-nodes/compositor integration and PDF export stay open.
+slices); geometry-nodes/compositor integration and PDF export stay
+open.

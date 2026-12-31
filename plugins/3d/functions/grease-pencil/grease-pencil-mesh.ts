@@ -5,6 +5,7 @@ import type {
   Vec3,
 } from '../scene-types';
 import { keyframeAt } from './keyframe-at';
+import { greasePencilTextureFactor } from './texture-sample';
 
 /** Display/export mesh for a Grease Pencil data-block at a frame:
  * visible layers' held keyframe strokes as camera-agnostic ribbons
@@ -84,7 +85,13 @@ export function greasePencilMesh(
           )
           .map((v) => v / stroke.points.length) as Vec3;
         const centre = push(centroid, base, group.opacity);
-        const ring = stroke.points.map((p) => push(p.position, base, group.opacity * p.opacity));
+        const ring = stroke.points.map((p) =>
+          push(
+            p.position,
+            base,
+            group.opacity * p.opacity * greasePencilTextureFactor(stroke.texture, p.uv),
+          ),
+        );
         ring.forEach((vertex, i) => {
           faces.push([centre, vertex, ring[(i + 1) % ring.length] as number]);
         });
@@ -106,7 +113,8 @@ export function greasePencilMesh(
         let perp: Vec3 = [-dir[1] / len, dir[0] / len, 0];
         if (Math.hypot(...perp) < 0.01) perp = [1, 0, 0];
         const w = Math.max(point.radius, 0.001);
-        const opacity = group.opacity * point.opacity;
+        const opacity =
+          group.opacity * point.opacity * greasePencilTextureFactor(stroke.texture, point.uv);
         pairs.push([
           push(
             [

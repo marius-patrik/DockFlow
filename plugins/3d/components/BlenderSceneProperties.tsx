@@ -300,6 +300,7 @@ export function BlenderSceneProperties({
                     ? { onionSkinning: options.onionSkinning as never }
                     : {}),
                   ...(options?.brushSettings ? { brushSettings: options.brushSettings } : {}),
+                  ...(options?.fill ? { fill: options.fill } : {}),
                 }),
               )
             }

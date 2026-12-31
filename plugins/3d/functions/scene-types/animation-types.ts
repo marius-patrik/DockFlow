@@ -149,6 +149,21 @@ export interface BlenderGreasePencilPoint {
   color: [number, number, number, number];
   weight: number;
 }
+export type BlenderGreasePencilTexturePattern = 'checker' | 'dots' | 'stripes' | 'noise';
+export type BlenderGreasePencilTexturePlacement = 'stroke' | 'world';
+/** Texture-brush placement persisted on the stroke: pattern sampled
+ * at evaluation over each point's UV (arc length for `stroke`
+ * placement, XY for `world`), scaled/rotated/offset, blended by
+ * strength and capped by opacity. */
+export interface BlenderGreasePencilStrokeTexture {
+  pattern: BlenderGreasePencilTexturePattern;
+  placement: BlenderGreasePencilTexturePlacement;
+  scale: number;
+  rotation: number;
+  offset: [number, number];
+  opacity: number;
+  strength: number;
+}
 export interface BlenderGreasePencilStroke {
   id: string;
   materialId: string;
@@ -157,6 +172,7 @@ export interface BlenderGreasePencilStroke {
   capEnd: 'round' | 'flat';
   selected: boolean;
   fill: boolean;
+  texture?: BlenderGreasePencilStrokeTexture | undefined;
   points: BlenderGreasePencilPoint[];
 }
 export interface BlenderGreasePencilKeyframe {

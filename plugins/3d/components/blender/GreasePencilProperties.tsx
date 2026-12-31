@@ -31,6 +31,11 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
   const [brush, setBrush] = useState<GreasePencilBrush>('pencil');
   const [radius, setRadius] = useState(0.02);
   const [strength, setStrength] = useState(0.8);
+  const [fillThreshold, setFillThreshold] = useState(0);
+  const [fillLeakage, setFillLeakage] = useState(0);
+  const [texturePattern, setTexturePattern] = useState<string>('checker');
+  const [textureScale, setTextureScale] = useState(4);
+  const [textureOpacity, setTextureOpacity] = useState(1);
   const radiusId = useId();
   const strengthId = useId();
   const [modifierType, setModifierType] = useState<string>('mirror');
@@ -84,6 +89,12 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
             {evaluation && evaluation.ghosts.length > 0
               ? `, ${evaluation.ghosts.length} onion ghosts`
               : ''}
+            {evaluation
+              ? `, ${evaluation.layers.reduce(
+                  (sum, layer) => sum + layer.strokes.filter((stroke) => stroke.texture).length,
+                  0,
+                )} textured`
+              : ''}
           </p>
           <div
             role="application"
@@ -105,6 +116,18 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
                   positions: drawing.current,
                   radius,
                   strength,
+                  ...(brush === 'texture' || brush === 'textureFill'
+                    ? {
+                        brushSettings: {
+                          texture: {
+                            pattern: texturePattern as never,
+                            scale: textureScale,
+                            opacity: textureOpacity,
+                            strength,
+                          },
+                        },
+                      }
+                    : {}),
                 });
               }
               drawing.current = [];
@@ -149,6 +172,28 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
               />
             </label>
           </div>
+          <GreasePencilFillTextureControls
+            textured={brush === 'texture' || brush === 'textureFill'}
+            texturePattern={texturePattern}
+            setTexturePattern={setTexturePattern}
+            textureScale={textureScale}
+            setTextureScale={setTextureScale}
+            textureOpacity={textureOpacity}
+            setTextureOpacity={setTextureOpacity}
+            fillThreshold={fillThreshold}
+            setFillThreshold={setFillThreshold}
+            fillLeakage={fillLeakage}
+            setFillLeakage={setFillLeakage}
+            onFillCentre={() =>
+              onOperator('fillRegion', {
+                greasePencilId: gp.id,
+                frame,
+                position: [0, 0, 0],
+                strength,
+                fill: { threshold: fillThreshold, leakageFix: fillLeakage },
+              })
+            }
+          />
           <div className="flex items-center gap-1">
             <span className="text-xs text-muted-foreground">Frame {frame}</span>
             <input
@@ -359,5 +404,80 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
         </>
       )}
     </div>
+  );
+}
+
+interface FillTextureControlsProps {
+  textured: boolean;
+  texturePattern: string;
+  setTexturePattern: (value: string) => void;
+  textureScale: number;
+  setTextureScale: (value: number) => void;
+  textureOpacity: number;
+  setTextureOpacity: (value: number) => void;
+  fillThreshold: number;
+  setFillThreshold: (value: number) => void;
+  fillLeakage: number;
+  setFillLeakage: (value: number) => void;
+  onFillCentre: () => void;
+}
+
+/** Texture-brush and raster-fill controls for the Grease Pencil section. */
+function GreasePencilFillTextureControls(props: FillTextureControlsProps) {
+  const scaleId = useId();
+  const opacityId = useId();
+  const thresholdId = useId();
+  const leakageId = useId();
+  const numeric = (
+    id: string,
+    label: string,
+    value: number,
+    onChange: (value: number) => void,
+    step: number,
+    max?: number,
+  ) => (
+    <label htmlFor={id} className="block text-xs text-muted-foreground">
+      {label}
+      <NumericInput
+        id={id}
+        step={step}
+        min={0}
+        max={max}
+        className={selectClass}
+        value={value}
+        onChange={onChange}
+      />
+    </label>
+  );
+  return (
+    <>
+      {props.textured && (
+        <div className="grid grid-cols-3 gap-1">
+          <label className="block text-xs text-muted-foreground">
+            Texture
+            <ChoiceSelect
+              className={selectClass}
+              value={props.texturePattern}
+              onValueChange={props.setTexturePattern}
+            >
+              {GREASE_PENCIL_CATALOGUE.texturePatterns.map((entry) => (
+                <option key={entry} value={entry}>
+                  {entry}
+                </option>
+              ))}
+            </ChoiceSelect>
+          </label>
+          {numeric(scaleId, 'Tex scale', props.textureScale, props.setTextureScale, 0.5)}
+          {numeric(opacityId, 'Tex opacity', props.textureOpacity, props.setTextureOpacity, 0.1, 1)}
+        </div>
+      )}
+      <div className="grid grid-cols-3 items-end gap-1">
+        {numeric(thresholdId, 'Fill threshold', props.fillThreshold, props.setFillThreshold, 0.05)}
+        {numeric(leakageId, 'Fill leakage', props.fillLeakage, props.setFillLeakage, 0.05)}
+        <Button size="sm" variant="outline" onClick={props.onFillCentre}>
+          Fill centre
+        </Button>
+      </div>
+    </>
   );
 }
