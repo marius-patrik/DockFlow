@@ -24,7 +24,7 @@ function keymap(path: string): KeymapDoc['settings'] {
 }
 
 /** VS Code defaults for the next28 editor/workbench long tail. */
-const EXPECTED: Record<string, string> = {
+const EXPECTED = {
   'editor.action.organizeImports': 'alt+shift+o',
   'editor.action.peekImplementation': 'mod+shift+f12',
   'editor.action.inPlaceReplace.up': 'mod+shift+,',
@@ -37,7 +37,7 @@ const EXPECTED: Record<string, string> = {
   'editor.action.diffReview.prev': 'shift+f7',
   'editor.action.accessibleView': 'alt+f2',
   'workbench.action.pinEditor': 'mod+k shift+enter',
-};
+} as const;
 
 /** Diff/accessible keys only claim their key inside the editor. */
 const WHEN_CLAUSES: Record<string, string> = {
