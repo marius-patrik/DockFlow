@@ -10,6 +10,7 @@ import {
   Database,
   FilePenLine,
   FileText,
+  FolderGit2,
   FolderTree,
   GitBranch,
   Image,
@@ -41,6 +42,15 @@ import { lazyAnimatedIcon } from './lazy-animated-icon';
  * (animated/static/codicons), per-panel mapping overrides, custom uploaded SVGs,
  * colour mode/tint, size and stroke. Consumers keep using PANEL_ICONS[id]
  * as a component; resolution happens inside.
+ *
+ * This registry is also the canonical home of the general repository
+ * glyph: `folder-git` (lucide FolderGit2). The repository panel
+ * default and the sidebar Repository view point here (RepoIcon
+ * renders the same glyph across the plugin boundary),
+ * so pack/mapping/colour/`--icon-size` adjustability governs them
+ * uniformly. The `github` brand glyph stays registered for
+ * specifically-GitHub surfaces (GitHub rows, accounts, connect) and
+ * for users who map a panel to it explicitly.
  */
 export type AnimatedIcon = ComponentType<IconProps>;
 
@@ -74,6 +84,9 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   'file-pen-line': lazyAnimatedIcon('FilePenLine', FilePenLine, 'FilePenLine'),
   'file-text': lazyAnimatedIcon('FileText', FileText, 'FileText'),
   'folder-tree': lazyAnimatedIcon('FolderTree', FolderTree, 'FolderTree'),
+  // lucide-animated has no FolderGit glyph: the static form renders in
+  // every pack (lazyAnimatedIcon falls back when the name is absent).
+  'folder-git': lazyAnimatedIcon('FolderGit2', FolderGit2, 'FolderGit'),
   'git-branch': lazyAnimatedIcon('GitBranch', GitBranch, 'GitBranch'),
   github: lazyAnimatedIcon('Github', GithubStatic, 'Github'),
   key: lazyAnimatedIcon('Key', KeyRound, 'Key'),
@@ -100,6 +113,7 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   'file-pen-line': FilePenLine,
   'file-text': FileText,
   'folder-tree': FolderTree,
+  'folder-git': FolderGit2,
   'git-branch': GitBranch,
   github: GithubStatic,
   key: KeyRound,
@@ -121,10 +135,10 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
 
 export const PANEL_ICON_NAMES = Object.keys(ANIMATED);
 
-const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
+export const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   files: 'folder-tree',
   git: 'git-branch',
-  github: 'github',
+  github: 'folder-git',
   flow: 'workflow',
   data: 'database',
   agent: 'message-square',

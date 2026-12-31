@@ -3,7 +3,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { PANEL_ICONS } from '../../../packages/client/src/components/panel-icons';
+import {
+  DEFAULT_PANEL_ICON,
+  PANEL_ICON_NAMES,
+  PANEL_ICONS,
+} from '../../../packages/client/src/components/panel-icons';
+import { RepoIcon } from '../../../plugins/forge/components/RepoIcon';
+import { codiconName } from '../../../packages/client/src/lib/icon-pack/codicon-name';
 import { PANEL_IDS } from '../../../packages/lib/src/panel-ids';
 
 /**
@@ -42,5 +48,24 @@ describe('panel icons', () => {
     // And no two registrations share one animated lookup name.
     const lookupNames = registrations.map((match) => match[1]);
     expect(new Set(lookupNames).size).toBe(lookupNames.length);
+
+  test('general repository glyph is registered once and is the repository default', () => {
+    // `folder-git` resolves in the registry (both packs render it via
+    // the panel test above) and in the codicons pack; the `github`
+    // brand glyph stays registered for specifically-GitHub surfaces
+    // and explicit icon-theme mappings.
+    expect(PANEL_ICON_NAMES).toContain('folder-git');
+    expect(PANEL_ICON_NAMES).toContain('github');
+    expect(DEFAULT_PANEL_ICON.github).toBe('folder-git');
+    expect(codiconName('folder-git')).toBe('repo');
+    expect(codiconName('github')).toBe('github');
+  });
+
+  test('RepoIcon renders the same repository glyph sized from the icon tokens', () => {
+    const html = renderToString(createElement(RepoIcon));
+    expect(html).toContain('<svg');
+    expect(html).toContain('size-(--icon-size)');
+    const small = renderToString(createElement(RepoIcon, { className: 'size-(--icon-size-sm)' }));
+    expect(small).toContain('size-(--icon-size-sm)');
   });
 });
