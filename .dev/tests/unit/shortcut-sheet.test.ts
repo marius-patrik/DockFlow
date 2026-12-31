@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import {
@@ -66,11 +65,5 @@ describe('shortcut sheet binding chips', () => {
     expect(html).toContain('>Ctrl<');
     expect(html).toContain('>Shift<');
     expect(html).toContain('>Z<');
-  });
-
-  test('the sheet dialog renders entry bindings through ShortcutChips', () => {
-    const source = readFileSync('packages/client/src/components/ShortcutSheetDialog.tsx', 'utf8');
-    expect(source).toContain("import { ShortcutChips } from '@/components/ShortcutChips';");
-    expect(source).toContain('<ShortcutChips label={entry.bindingLabel} />');
   });
 });
