@@ -42,7 +42,7 @@ current same-change.
 - Preferences/Appearance: schema repo-root `settings.yaml` (canonical; <!-- req:architecture-0008 -->
   `settings.json` is a stale duplicate) (sections General/Layout/
   Appearance/per-app; every field described; cleanup contract
-  `.agents/plans/settings-cleanup.md`), custom renderer, shadcn field +
+  `.agents/requirements/settings.md`), custom renderer, shadcn field +
   zod, values localStorage + Postgres, per profile. Renamed keys keep
   permanent read aliases (`packages/client/src/lib/setting-key-aliases.ts`, migrated at
   every ingress by `migrateSettingKeys`); write current names only. Parametric theming `packages/client/src/lib/theme.ts`

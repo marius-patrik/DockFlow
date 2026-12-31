@@ -87,7 +87,7 @@ UI screenshots; the client smoke covers panel rendering.
 - Decisions: [ADR-0007 contribution systems](../decisions/0007-hook-contribution-systems.md), <!-- req:terminal-0023 -->
   [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [ADR-0026 global toolbar](../decisions/0026-global-toolbar-focused-target.md)
-- Plans: [vscode-terminal-profiles](../plans/vscode-terminal-profiles.md), <!-- req:terminal-0024 -->
+- Contracts: [vscode.md §31.6](vscode.md#316-terminal-profiles-and-shell-integration), <!-- req:terminal-0024 -->
   [repo-selector](../requirements/repo-selector.md) (new-terminal
   working directory), [ssh-hosts](../plans/ssh-hosts.md)
   (remote hosts)

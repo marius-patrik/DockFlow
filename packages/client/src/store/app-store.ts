@@ -1,12 +1,13 @@
+import { requestIllustratorOpen } from '@dockflow/lib/illustrator-open-request';
 import type { OmnibarLocation, TabDisplay } from '@dockflow/lib/shell-host/shell-host-types';
 import {
   documentPathFromPanelId,
-  isDocumentPath,
   openDocumentPath,
 } from '@dockflow/plugin-document/functions/document';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
+import { routeForPath } from '@/lib/file-types';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { keepPreviewOpen } from '../lib/keep-preview-open';
@@ -301,8 +302,16 @@ export const useAppStore = create<AppState>()(
         return refusal;
       },
       openFile: (path, options) => {
-        if (isDocumentPath(path)) {
+        // Canonical file-type routing (#1818): document and
+        // illustrator files open in their panels, the rest in the
+        // code editor.
+        const route = routeForPath(path);
+        if (route === 'document') {
           openDocumentPath(path);
+          return;
+        }
+        if (route === 'illustrator') {
+          requestIllustratorOpen(path);
           return;
         }
         set((state) => ({

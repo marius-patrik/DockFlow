@@ -36,7 +36,7 @@ system section.
 
 ## Contract <!-- req:sheet-cell-styles-0010 -->
 
-Model (, additive; defaults keep old <!-- req:sheet-cell-styles-0011 -->
+Model (`plugins/sheet/functions/sheet-model.ts`, additive; defaults keep old <!-- req:sheet-cell-styles-0011 -->
 snapshots valid):
 
 <!-- req:sheet-cell-styles-0012 -->

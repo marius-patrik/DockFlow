@@ -429,14 +429,6 @@ is listed; aliases run their target command.
 | `omnibar.focus` | Focus omnibar | General | `mod+l` | registry |
 | `outdent` | Outdent | Editor |  | editor action catalogue |
 | `palette.open` | Command palette / open file | General | `mod+k` | registry |
-| `pdf.highlight` | Highlight PDF selection | PDF | `mod+shift+h` | registry |
-| `pdf.note` | Add PDF note | PDF | `mod+shift+n` | registry |
-| `pdf.presentation` | PDF presentation mode | PDF | `mod+shift+p` | registry |
-| `pdf.rotate` | Rotate PDF page | PDF | `mod+shift+r` | registry |
-| `pdf.search` | Search in PDF | PDF | `mod+f` | registry |
-| `pdf.zoom-fit` | PDF fit width | PDF | `mod+0` | registry |
-| `pdf.zoom-in` | PDF zoom in | PDF | `mod+=` | registry |
-| `pdf.zoom-out` | PDF zoom out | PDF | `mod+-` | registry |
 | `redo` | Redo | Editor |  | editor action catalogue |
 | `removeSecondaryCursors` | Remove Secondary Cursors | Editor |  | editor action catalogue |
 | `scrollLineDown` | Scroll Line Down | Editor |  | editor action catalogue |

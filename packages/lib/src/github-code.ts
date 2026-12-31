@@ -7,6 +7,7 @@
  */
 
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { IMAGE_EXTENSIONS as REGISTRY_IMAGE_EXTENSIONS } from './file-types';
 import { GITHUB_DOTCOM, githubWebOrigin, normalizeGithubHostname } from './github-enterprise';
 
 function originFor(hostname?: string | null): string {
@@ -102,17 +103,9 @@ export function monacoLanguageForPath(path: string): string {
 export type FilePreviewKind =
   'markdown' | 'image' | 'csv' | 'notebook' | 'pdf' | 'geojson' | 'stl' | 'code' | 'binary';
 
-export const IMAGE_EXTENSIONS = new Set([
-  'png',
-  'jpg',
-  'jpeg',
-  'gif',
-  'webp',
-  'svg',
-  'bmp',
-  'ico',
-  'avif',
-]);
+// Derived from the canonical registry (#1818); svg previews as an
+// image here even though explorer routing sends it to Illustrator.
+export const IMAGE_EXTENSIONS = new Set([...REGISTRY_IMAGE_EXTENSIONS, 'svg']);
 
 /** How the file view renders a path before looking at its bytes. */
 export function filePreviewKind(path: string): FilePreviewKind {

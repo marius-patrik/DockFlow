@@ -50,7 +50,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract <!-- req:sheet-calculation-0013 -->
 
-Model (), defaulted so old saves stay valid: <!-- req:sheet-calculation-0014 -->
+Model (`plugins/sheet/functions/sheet-model.ts`), defaulted so old saves stay valid: <!-- req:sheet-calculation-0014 -->
 
 <!-- req:sheet-calculation-0015 -->
 
