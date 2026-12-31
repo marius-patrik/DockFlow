@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 import {
   createMergeDataSourceLink,
   dataSourceLinkCatalogue,
@@ -10,7 +9,8 @@ import {
   removeMergeData,
   reopenMergeDocument,
   serializeMergeDataSourceLink,
-} from '../../../packages/client/src/lib/document/mailings-data-source';
+} from '@dockflow/plugin-document/functions/mailings-data-source';
+import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 
 const table = parseRecipientText(
   'FirstName,LastName,City,Email\nJán,Novák,Bratislava,jan@example.sk\nEva,Horváthová,Košice,eva@example.sk',

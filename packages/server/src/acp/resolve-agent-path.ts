@@ -1,5 +1,7 @@
 import path from 'node:path';
-import { assertWorkspacePathAllowed, isEnvFile, isInternalWorkspacePath } from '../workspace-path';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { isEnvFile } from '../is-env-file';
+import { isInternalWorkspacePath } from '../is-internal-workspace-path';
 import { ROOT } from './acp-constants';
 
 // ---------------------------------------------------------------------------

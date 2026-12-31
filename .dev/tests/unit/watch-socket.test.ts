@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { type ClosableSocket, closeSocketQuietly } from '@/lib/close-socket-quietly';
+import { type ClosableSocket, closeSocketQuietly } from '@dockflow/lib/close-socket-quietly';
 import { watchReconnectDelay } from '@/lib/watch-reconnect-delay';
 import { tsStructure } from '../../scripts/ts-structure';
 
@@ -80,7 +80,7 @@ describe('useFileWatch wiring', () => {
   });
 
   test('cleanup goes through closeSocketQuietly', () => {
-    expect(watch.imports).toContain('@/lib/close-socket-quietly:closeSocketQuietly');
+    expect(watch.imports).toContain('@dockflow/lib/close-socket-quietly:closeSocketQuietly');
     expect(watch.callArgs).toContain('closeSocketQuietly(socket)');
   });
 
@@ -102,7 +102,7 @@ describe('dock error boundary', () => {
 });
 
 describe('TerminalPanel socket wiring', () => {
-  const terminal = structure('packages/client/src/panels/TerminalPanel.tsx');
+  const terminal = structure('plugins/terminal/components/TerminalPanel.tsx');
 
   test('connect is deferred a tick and cleanup closes quietly', () => {
     // StrictMode mount-unmount-remount must cancel before a socket
@@ -111,7 +111,7 @@ describe('TerminalPanel socket wiring', () => {
     expect(terminal.identifiers).toContain('connectTimer');
     expect(terminal.calls).toContain('setTimeout');
     expect(terminal.callArgs).toContain('clearTimeout(connectTimer)');
-    expect(terminal.imports).toContain('@/lib/close-socket-quietly:closeSocketQuietly');
+    expect(terminal.imports).toContain('@dockflow/lib/close-socket-quietly:closeSocketQuietly');
     expect(terminal.callArgs).toContain('closeSocketQuietly(socket)');
   });
 });

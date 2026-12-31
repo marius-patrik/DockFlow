@@ -1,5 +1,5 @@
 import { stat } from 'node:fs/promises';
-import { musicAcquisitions, musicTracks } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   acquisitionGate,
   classifyAcquisitionLink,
@@ -7,15 +7,16 @@ import {
   resolveImportTarget,
   scoreYoutubeCandidates,
   youtubeEmbedLocation,
-} from '@dockflow/client/lib/music-acquisition';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-acquisition';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicAcquisitions, musicTracks } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { musicAcquisitionsKeysetPage } from '../music-acquisitions-keyset-page';
 import { trackWaveformPeaks } from '../music-waveform';
-import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
+import { hostProcedure, protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { acquire } from './acquire';
 
 /** Link acquisition, waveform peaks and acquisition history procedures. */

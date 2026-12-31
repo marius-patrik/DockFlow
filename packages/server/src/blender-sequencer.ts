@@ -1,11 +1,11 @@
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   evaluateSequencer,
   normalizeSequencer,
   SEQUENCER_CATALOGUE,
   sequencerPlan,
-} from '@dockflow/client/lib/blender/sequencer';
-import { applySequencerOperator } from '@dockflow/client/lib/blender/sequencer-operators';
+} from '@dockflow/plugin-3d/functions/sequencer';
+import { applySequencerOperator } from '@dockflow/plugin-3d/functions/sequencer-operators';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadScene, saveDocument } from './blender-scene-store';

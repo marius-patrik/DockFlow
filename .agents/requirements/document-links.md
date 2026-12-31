@@ -4,7 +4,7 @@ Status: implemented. This file is the module contract code links to; <!-- req:do
 parity state and open clauses live in [document.md](document.md)
 (§3 Links). No profile special cases.
 
-## Engine — `packages/client/src/lib/document/links.ts` (pure, no tiptap imports) <!-- req:document-links-0003 -->
+## Engine — `plugins/document/functions/links.ts` (pure, no tiptap imports) <!-- req:document-links-0003 -->
 
 Shared by the editor Links bar and the server `document.insert.*` <!-- req:document-links-0004 -->
 procedures (auto-MCP), same pattern as `insert-pages.ts`. Document
@@ -47,14 +47,14 @@ extraction operates on the Tiptap JSON shape (`TiptapNode`).
 ## Document model <!-- req:document-links-0017 -->
 
 - Link mark: custom `DocumentLink` extension <!-- req:document-links-0018 -->
-  (`packages/client/src/components/document/link-extension.ts`) extending
+  (`plugins/document/components/document/link-extension.ts`) extending
   `@tiptap/extension-link` with a `title` attribute (ScreenTip
   tooltip); `href` / `target` / `rel` keep the stock attributes.
   StarterKit's built-in link is disabled in favour of it.
   `openOnClick: false` (Ctrl+click follows, Word behaviour),
   `autolink: true`, `linkOnPaste: true`.
 - Bookmark: inline atom node `bookmark` <!-- req:document-links-0019 -->
-  (`packages/client/src/components/document/bookmark-extension.ts`), `name`
+  (`plugins/document/components/document/bookmark-extension.ts`), `name`
   attribute, `data-bookmark` in HTML, a visible marker in the editor
   (hidden bookmarks render without the marker). Go To > Bookmark
   finds explicit bookmarks as well as headings.
@@ -74,7 +74,7 @@ extraction operates on the Tiptap JSON shape (`TiptapNode`).
 - `crossReferences` — targets extracted from a supplied Tiptap <!-- req:document-links-0024 -->
   document JSON, with display text per mode.
 
-## UI — `packages/client/src/components/document/DocumentLinksBar.tsx` <!-- req:document-links-0025 -->
+## UI — `plugins/document/components/document/DocumentLinksBar.tsx` <!-- req:document-links-0025 -->
 
 Transient bar (find/insert-bar pattern, no in-panel toolbar), <!-- req:document-links-0026 -->
 replacing the previous one-field link popover. Opened by the Link

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { STACKUP_PRESETS } from '@dockflow/plugin-pcb/functions/board-setup';
 import type { Track, Via } from '../../../packages/client/src/lib/kicad/board';
-import { STACKUP_PRESETS } from '../../../packages/client/src/lib/kicad/board-setup';
-import { pdnNetEstimate, pdnReport } from '../../../packages/client/src/lib/kicad/pdn-analysis';
+import { pdnNetEstimate, pdnReport } from '../../../plugins/pcb/functions/pdn-analysis';
 
 const stackup = STACKUP_PRESETS.find((entry) => entry.id === '2l-1.6')?.stackup;
 if (!stackup) throw new Error('missing 2l-1.6 preset');

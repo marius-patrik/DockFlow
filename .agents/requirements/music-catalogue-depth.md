@@ -3,8 +3,8 @@
 Status: implemented. This file is the module contract code links to; <!-- req:music-catalogue-depth-0002 -->
 parity state and open clauses live in the owning checklist
 [music.md](music.md) §Catalogue search & acquisition (measured
-10/21 checked, 11 open at conversion) and §Artist/album enrichment
-(measured 8/10 checked, 2 open). No new dependencies, no schema
+10/, at conversion) and §Artist/album enrichment
+(measured 8/, . No new dependencies, no schema
 change. Pure logic lives in
 `packages/client/src/lib/music-catalogue-depth.ts` so panel, server
 procedures (auto-MCP) and tests share one implementation; network

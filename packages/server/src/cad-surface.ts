@@ -1,13 +1,14 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   boundaryFillCatalogue,
   classifyBoundaryFillPoint,
   resolveBoundaryFill,
   resolveBoundaryFillCells,
-} from '@dockflow/client/lib/cad/boundary-fill';
+} from '@dockflow/plugin-cad/functions/boundary-fill';
 import {
   projectToSurface,
   projectToSurfaceCatalogue,
-} from '@dockflow/client/lib/cad/project-to-surface';
+} from '@dockflow/plugin-cad/functions/project-to-surface';
 import {
   continuityReport,
   projectCurve,
@@ -17,8 +18,7 @@ import {
   surfaceCatalogue,
   wrapCurve,
   zebraPlan,
-} from '@dockflow/client/lib/cad/surface';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-cad/functions/surface';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { cadSurfaceCreationProcedures } from './cad-surfaces';

@@ -1,18 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { applyOps } from '../../../packages/client/src/lib/document/collaboration';
-import {
-  diffTextOps,
-  parseCollaborationClientMessage,
-} from '../../../packages/client/src/lib/document/collaboration-transport';
-import {
-  buildKeychainShareLink,
-  keychainShareStatus,
-  openKeychainShare,
-  parseKeychainShareLink,
-  resolveShareLimits,
-  sealKeychainShare,
-} from '../../../packages/client/src/lib/keychain-sharing/keychain-share';
-import { sharedItemView } from '../../../packages/client/src/lib/keychain-sharing/shared-item-view';
+import { applyOps } from '@dockflow/plugin-document/functions/apply-ops';
+import { diffTextOps } from '@dockflow/plugin-document/functions/diff-text-ops';
+import { parseCollaborationClientMessage } from '@dockflow/plugin-document/functions/parse-collaboration-client-message';
+import { buildKeychainShareLink } from '@dockflow/plugin-keychain/functions/keychain-sharing/build-keychain-share-link';
+import { keychainShareStatus } from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share-status';
+import { openKeychainShare } from '@dockflow/plugin-keychain/functions/keychain-sharing/open-keychain-share';
+import { parseKeychainShareLink } from '@dockflow/plugin-keychain/functions/keychain-sharing/parse-keychain-share-link';
+import { resolveShareLimits } from '@dockflow/plugin-keychain/functions/keychain-sharing/resolve-share-limits';
+import { sealKeychainShare } from '@dockflow/plugin-keychain/functions/keychain-sharing/seal-keychain-share';
+import { sharedItemView } from '@dockflow/plugin-keychain/functions/keychain-sharing/shared-item-view';
 import {
   collaborationRoomStats,
   collaborationSocketData,

@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
+import { handoutGrid } from '../../../packages/client/src/lib/handout-grid';
+import { handoutPages } from '../../../packages/client/src/lib/handout-pages';
+import { parseSlideRange } from '../../../packages/client/src/lib/parse-slide-range';
+import { printJobOrder } from '../../../packages/client/src/lib/print-job-order';
+import { resolvePrintSlides } from '../../../packages/client/src/lib/resolve-print-slides';
 import {
   fitSlideToPage,
   HANDOUT_PER_PAGE,
-  handoutGrid,
-  handoutPages,
   PAPER_SIZES,
-  parseSlideRange,
-  printJobOrder,
   printPageSetup,
-  resolvePrintSlides,
-} from '../../../packages/client/src/lib/slide-print';
+} from '../../../plugins/slide/functions/slide-print';
 
 describe('slide print range', () => {
   test('custom range parses spans, singles, order and duplicates', () => {

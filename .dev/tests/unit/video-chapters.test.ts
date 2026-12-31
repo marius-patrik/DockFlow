@@ -1,26 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  chapterHotkeyConflicts,
-  chapterHotkeys,
-  chapterNavigation,
-  chaptersToFfmetadata,
-  chaptersToWebVtt,
-  editionCatalogue,
-  exportSkipMarkers,
-  formatChapterTime,
-  importSkipMarkers,
-  mapVirtualPosition,
-  mergeSkipMarkers,
-  normalizeChapters,
-  orderedTimeline,
-  parseFfmetadataChapters,
-  removeSkipMarker,
-  type SkipMarker,
-  sceneIndex,
-  searchChapters,
-  selectEdition,
-  upsertSkipMarker,
-} from '../../../packages/client/src/lib/video-chapters';
+import { chapterHotkeyConflicts } from '../../../packages/client/src/lib/chapter-hotkey-conflicts';
+import { chapterHotkeys } from '../../../packages/client/src/lib/chapter-hotkeys';
+import { chapterNavigation } from '../../../packages/client/src/lib/chapter-navigation';
+import { chaptersToFfmetadata } from '../../../packages/client/src/lib/chapters-to-ffmetadata';
+import { chaptersToWebVtt } from '../../../packages/client/src/lib/chapters-to-web-vtt';
+import { editionCatalogue } from '../../../packages/client/src/lib/edition-catalogue';
+import { exportSkipMarkers } from '../../../packages/client/src/lib/export-skip-markers';
+import { formatChapterTime } from '../../../packages/client/src/lib/format-chapter-time';
+import { importSkipMarkers } from '../../../packages/client/src/lib/import-skip-markers';
+import { mapVirtualPosition } from '../../../packages/client/src/lib/map-virtual-position';
+import { mergeSkipMarkers } from '../../../packages/client/src/lib/merge-skip-markers';
+import { normalizeChapters } from '../../../packages/client/src/lib/normalize-chapters';
+import { orderedTimeline } from '../../../packages/client/src/lib/ordered-timeline';
+import { parseFfmetadataChapters } from '../../../packages/client/src/lib/parse-ffmetadata-chapters';
+import { removeSkipMarker } from '../../../packages/client/src/lib/remove-skip-marker';
+import { sceneIndex } from '../../../packages/client/src/lib/scene-index';
+import { searchChapters } from '../../../packages/client/src/lib/search-chapters';
+import { selectEdition } from '../../../packages/client/src/lib/select-edition';
+import { upsertSkipMarker } from '../../../packages/client/src/lib/upsert-skip-marker';
+import type { SkipMarker } from '../../../packages/client/src/lib/video-chapters';
 
 const RAW = [
   { startSec: 720, title: 'Act one' },

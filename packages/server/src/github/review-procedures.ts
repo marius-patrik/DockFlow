@@ -1,11 +1,9 @@
-import { NOT_MINIMIZED } from '@dockflow/client/lib/github-comment-minimize';
-import {
-  fetchReviewThreadState,
-  normalizeReviewCommentReactions,
-  parseSuggestion,
-} from '@dockflow/client/lib/github-review-threads';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { fetchReviewThreadState } from '@dockflow/client/lib/fetch-review-thread-state';
+import { normalizeReviewCommentReactions } from '@dockflow/client/lib/normalize-review-comment-reactions';
+import { parseSuggestion } from '@dockflow/client/lib/parse-suggestion';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { NOT_MINIMIZED } from '@dockflow/plugin-forge/functions/github-comment-minimize';
 import { z } from 'zod';
 import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';
@@ -18,7 +16,7 @@ import {
   reviewEventInput,
   teamSlugInput,
 } from './github-inputs';
-import { mapUser } from './github-mappers';
+import { mapUser } from './map-user';
 import { runGithub } from './run-github';
 
 export const githubReviewProcedures = {

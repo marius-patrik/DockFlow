@@ -291,7 +291,7 @@ function parseTargetConfig(raw: unknown): ContextMenuTargetConfig | null {
   return Object.values(config).some((value) => value !== undefined) ? config : null;
 }
 
-const CUSTOM_KINDS: CustomActionKind[] = ['command', 'panel', 'file', 'url', 'shell'];
+export const CUSTOM_KINDS: CustomActionKind[] = ['command', 'panel', 'file', 'url', 'shell'];
 
 function parseCustomAction(raw: unknown): ContextMenuCustomAction | null {
   if (!isRecord(raw)) return null;

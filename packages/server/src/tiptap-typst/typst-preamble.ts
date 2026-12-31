@@ -1,16 +1,20 @@
-import { designTypst, normalizeDocumentDesign } from '@dockflow/client/lib/document/design';
+import { DEFAULT_PAGE_SETUP, type PageSetup } from '@dockflow/lib/document-types';
+import { designTypst, normalizeDocumentDesign } from '@dockflow/plugin-document/functions/design';
+import { gutterMarginAdjust } from '@dockflow/plugin-document/functions/gutter-margin-adjust';
 import {
   headerFooterTypst,
   normalizeHeaderFooter,
-} from '@dockflow/client/lib/document/header-footer';
-import { gutterMarginAdjust, layoutTypst } from '@dockflow/client/lib/document/layout';
-import { DEFAULT_PAGE_SETUP, type PageSetup } from '@dockflow/lib/document-types';
+} from '@dockflow/plugin-document/functions/header-footer';
+import { layoutTypst } from '@dockflow/plugin-document/functions/layout-typst';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
 
 export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
   const { pageClauses, lines: layoutLines } = layoutTypst(setup);
-  const gutter = gutterMarginAdjust(setup);
+  const gutter = gutterMarginAdjust({
+    gutterCm: setup.gutterCm ?? 0,
+    gutterPosition: setup.gutterPosition ?? 'left',
+  });
   const margin =
     gutter.leftCm || gutter.topCm
       ? `(top: ${setup.marginCm + gutter.topCm}cm, bottom: ${setup.marginCm}cm, left: ${setup.marginCm + gutter.leftCm}cm, right: ${setup.marginCm}cm)`

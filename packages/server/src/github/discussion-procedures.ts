@@ -1,10 +1,12 @@
-import { mapMinimizedState } from '@dockflow/client/lib/github-comment-minimize';
+import { mapMinimizedState } from '@dockflow/client/lib/map-minimized-state';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { protectedProcedure } from '../procedure';
+import { compact } from './compact';
 import { githubClient } from './github-client';
 import { nodeIdInput, ownerRepoInput } from './github-inputs';
-import { compact, type GraphqlAuthor, mapGraphqlAuthor } from './github-mappers';
+import type { GraphqlAuthor } from './github-mappers';
+import { mapGraphqlAuthor } from './map-graphql-author';
 import { runGithub } from './run-github';
 
 export const githubDiscussionProcedures = {

@@ -1,6 +1,5 @@
 import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { validateOpenSubtitlesCredentials } from '@dockflow/client/lib/service-keys/validate-opensubtitles-credentials';
 import {
   captionStatus,
   cuesToFormat,
@@ -18,23 +17,23 @@ import {
   validateCues,
 } from '@dockflow/client/lib/video-subtitles';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { validateOpenSubtitlesCredentials } from '@dockflow/plugin-keychain/functions/service-keys/validate-opensubtitles-credentials';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { downloadOpenSubtitles } from './opensubtitles/download-opensubtitles';
+import { legacyOpenSubtitlesFile } from './opensubtitles/legacy-open-subtitles-file';
 import {
   OpenSubtitlesAccountRequiredError,
   OpenSubtitlesNotConfiguredError,
   OpenSubtitlesProviderError,
 } from './opensubtitles/provider-request';
-import {
-  legacyOpenSubtitlesFile,
-  readOpenSubtitlesUserCredentials,
-} from './opensubtitles/read-opensubtitles-credentials';
+import { readOpenSubtitlesUserCredentials } from './opensubtitles/read-open-subtitles-user-credentials';
 import { resolveOpenSubtitlesCredentials } from './opensubtitles/resolve-opensubtitles-credentials';
 import { searchOpenSubtitles } from './opensubtitles/search-opensubtitles';
 import { storeOpenSubtitlesCredentials } from './opensubtitles/store-opensubtitles-credentials';
 import { hostProcedure, protectedProcedure } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /**
  * Video slice 10 (parity §7 Subtitles & Captions): external subtitle

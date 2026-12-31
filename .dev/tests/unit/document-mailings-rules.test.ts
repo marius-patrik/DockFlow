@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 import {
   evaluateRuleCondition,
   listMailingRules,
@@ -7,7 +6,8 @@ import {
   parseRuleCondition,
   runMailingRules,
   validateMailingRules,
-} from '../../../packages/client/src/lib/document/mailings-rules';
+} from '@dockflow/plugin-document/functions/mailings-rules';
+import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 
 const table = parseRecipientText(
   [

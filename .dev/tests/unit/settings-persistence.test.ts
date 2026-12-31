@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import { isCalendarDate } from '@/lib/is-calendar-date';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_KEY_ALIASES } from '@/lib/setting-key-aliases';
@@ -9,7 +10,7 @@ import {
   settingsServerUpdatedAt,
   settingsServerVersion,
 } from '@/lib/settings-save-queue';
-import { isCalendarDate, validateSettings } from '@/lib/settings-validation';
+import { validateSettings } from '@/lib/validate-settings';
 import schemaYaml from '../../../settings.yaml';
 
 const schemaJson = parseYaml(schemaYaml);

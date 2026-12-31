@@ -1,12 +1,14 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { type ContextMenuConfig, fillContextTemplate } from '@/lib/context-menu-config';
+import type { ContextMenuConfig } from '@/lib/context-menu-config';
 import type { ContextTarget } from '@/lib/context-target';
-import { runCommandById } from '@/lib/keybindings';
+import { fillContextTemplate } from '@/lib/fill-context-template';
 import { openFileInEditor, openPanel, PANEL_IDS, type PanelId } from '@/lib/layout';
-import { runActiveToolbarAction, type ToolbarAction } from '@/lib/toolbar';
+import { runActiveToolbarAction } from '@/lib/run-active-toolbar-action';
+import { runCommandById } from '@/lib/run-command-by-id';
+import type { ToolbarAction } from '@/lib/toolbar';
 
 /** Custom actions from the customization layer, executed against the
  * clicked target (templates filled from its payload). */

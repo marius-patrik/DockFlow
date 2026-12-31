@@ -1,5 +1,6 @@
 /** Video panel core state, playback engine and mutations (split from ../VideoPanel.tsx). */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useMutation } from '@tanstack/react-query';
 import type JASSUB from 'jassub';
 import { useCallback, useRef, useState } from 'react';
@@ -10,39 +11,30 @@ import type { SnapshotPreview } from '@/components/video/VideoSnapshotSection';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { addRecentMedia } from '@/lib/add-recent-media';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { normalizeOpenWithOptions } from '@/lib/normalize-open-with-options';
+import { parseAudioClientPrefs } from '@/lib/parse-audio-client-prefs';
+import { parseAudioPrefs } from '@/lib/parse-audio-prefs';
+import { parseDisplayPrefs } from '@/lib/parse-display-prefs';
+import { parseWindowPrefs } from '@/lib/parse-window-prefs';
+import { redactStreamUrl } from '@/lib/redact-stream-url';
+import { retryDelayMs } from '@/lib/retry-delay-ms';
 import { useTRPC } from '@/lib/trpc';
-import {
-  type AudioClientPrefs,
-  type AudioEffectsState,
-  type AudioPrefs,
-  parseAudioClientPrefs,
-  parseAudioPrefs,
-} from '@/lib/video-audio';
+import type { AudioClientPrefs, AudioEffectsState, AudioPrefs } from '@/lib/video-audio';
 import {
   DEINTERLACE_MODES,
   type DeinterlaceMode,
   type DisplayPrefs,
-  parseDisplayPrefs,
-  parseWindowPrefs,
   type WindowPrefs,
 } from '@/lib/video-display';
-import {
-  addRecentMedia,
-  normalizeOpenWithOptions,
-  type OpenWithOptions,
-  type QueueItem,
-  type RecentMedia,
-} from '@/lib/video-open';
-import { retryDelayMs } from '@/lib/video-playback';
+import type { OpenWithOptions, QueueItem, RecentMedia } from '@/lib/video-open';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
-import { redactStreamUrl } from '@/lib/video-privacy';
 import {
   DEFAULT_SUBTITLE_PREFERENCES,
   DEFAULT_SUBTITLE_STYLE,

@@ -39,7 +39,7 @@ describe('windows path normalization for static gates', () => {
     expect(
       checkFile(
         win('plugins/diagram/functions/a.ts'),
-        "import { x } from '../../sheet/functions/b';",
+        "import { x } from '@dockflow/plugin-sheet/functions/model';",
       ),
     ).toHaveLength(1);
     expect(

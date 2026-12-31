@@ -12,23 +12,19 @@ import {
 } from 'lucide-react';
 import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { LayoutGrid } from '@/components/AnimatedIcon';
+import { buildAppActions } from '@/components/context-menu/build-app-actions';
+import { buildClipboardActions } from '@/components/context-menu/build-clipboard-actions';
+import { buildFindInFilesActions } from '@/components/context-menu/build-find-in-files-actions';
+import { buildLayoutActions } from '@/components/context-menu/build-layout-actions';
+import { buildViewActions } from '@/components/context-menu/build-view-actions';
 import { buildBuiltinTargetActions } from '@/components/context-menu/builtin-target-actions';
-import {
-  buildClipboardActions,
-  runClipboardAction,
-} from '@/components/context-menu/clipboard-actions';
 import { contextSubmenu } from '@/components/context-menu/context-submenu';
 import { buildCustomActions } from '@/components/context-menu/custom-actions';
 import type { MenuState } from '@/components/context-menu/menu-state';
-import {
-  buildAppActions,
-  buildFindInFilesActions,
-  buildLayoutActions,
-  buildViewActions,
-} from '@/components/context-menu/scoped-action-lists';
+import { runClipboardAction } from '@/components/context-menu/run-clipboard-action';
 import { buildShellElementActions } from '@/components/context-menu/shell-element-actions';
 import { buildWindowActions } from '@/components/context-menu/window-actions';
-import { ToolbarDropdownItems } from '@/components/toolbar-items';
+import { ToolbarDropdownItems } from '@/components/toolbar-dropdown-items';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +34,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useSidebar } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
+import { bindingLabel } from '@/lib/binding-label';
 import {
   type ClipboardContextProvider,
   editableOf,
@@ -47,27 +44,26 @@ import {
   selectionHtml,
   selectionTextIn,
 } from '@/lib/clipboard';
-import { hasContextProducer, sendTargetToComposer } from '@/lib/context-bus';
-import {
-  contextGroupLabel,
-  contextGroupOrder,
-  contextMenuSectionsForContext,
-  customizeContextActions,
-  parseContextMenuConfig,
-  resolveContextMenuSections,
-} from '@/lib/context-menu-config';
-import {
-  type ContextTarget,
-  type MenuContext,
-  resolveContextActions,
-  resolveContextTarget,
-} from '@/lib/context-target';
+import { contextGroupLabel } from '@/lib/context-group-label';
+import { contextGroupOrder } from '@/lib/context-group-order';
+import { contextMenuSectionsForContext } from '@/lib/context-menu-config';
+import type { ContextTarget, MenuContext } from '@/lib/context-target';
+import { customizeContextActions } from '@/lib/customize-context-actions';
 import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { getToolbarContributions } from '@/lib/get-toolbar-contributions';
+import { groupContextActions } from '@/lib/group-context-actions';
+import { hasContextProducer } from '@/lib/has-context-producer';
 import { PANEL_IDS, splitPanelById } from '@/lib/layout';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
-import { parseHiddenStatusItems } from '@/lib/status-items';
-import { getToolbarContributions, groupContextActions, type ToolbarAction } from '@/lib/toolbar';
+import { parseContextMenuConfig } from '@/lib/parse-context-menu-config';
+import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
+import { resolveContextActions } from '@/lib/resolve-context-actions';
+import { resolveContextMenuSections } from '@/lib/resolve-context-menu-sections';
+import { resolveContextTarget } from '@/lib/resolve-context-target';
+import { sendTargetToComposer } from '@/lib/send-target-to-composer';
+import type { ToolbarAction } from '@/lib/toolbar';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 /**

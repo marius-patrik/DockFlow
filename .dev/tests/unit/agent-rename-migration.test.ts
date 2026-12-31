@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { pruneSerializedLayout } from '@/lib/layout/blob';
 import { PANEL_IDS } from '@/lib/layout/panel-registry';
+import { pruneSerializedLayout } from '@/lib/layout/prune-serialized-layout';
 
 describe('chat -> agent rename migration', () => {
   test('panel id is agent', () => {

@@ -5,7 +5,7 @@
  * Pure URL building so the exact destination is unit-tested; the
  * caller opens it in a new tab, nothing is sent silently.
  */
-const REPO = 'https://github.com/marius-patrik/DockFlow';
+export const REPO = 'https://github.com/marius-patrik/DockFlow';
 
 export function buildTranslationReportUrl(input: {
   locale: string;
@@ -32,9 +32,4 @@ export function buildTranslationReportUrl(input: {
   });
   return `${REPO}/issues/new?${params.toString()}`;
 }
-
-/** Where a contributor edits the shipped locale sources. */
-export function translationContributionUrl(locale: string): string {
-  const code = ['en', 'cs', 'sk'].includes(locale) ? locale : 'en';
-  return `${REPO}/tree/dev/packages/client/src/i18n/${code}`;
-}
+export { translationContributionUrl } from './translation-contribution-url';

@@ -1,106 +1,30 @@
 import { randomUUID } from 'node:crypto';
+import { buildTransferPayload } from '@dockflow/client/lib/build-transfer-payload';
+import { deviceOnline } from '@dockflow/client/lib/device-online';
+import { isMusicDeviceId } from '@dockflow/client/lib/is-music-device-id';
+import { normalizeDeviceCommand } from '@dockflow/client/lib/normalize-device-command';
+import { normalizeDeviceName } from '@dockflow/client/lib/normalize-device-name';
+import { normalizeDeviceState } from '@dockflow/client/lib/normalize-device-state';
+import { sortDevices } from '@dockflow/client/lib/sort-devices';
 import {
-  buildTransferPayload,
-  DEVICE_FORGET_MS,
-  deviceOnline,
-  extrapolatedPositionSec,
-  isMusicDeviceId,
   MAX_DEVICES_PER_ACCOUNT,
   MAX_QUEUED_COMMANDS,
   type MusicDeviceCommand,
   type MusicDeviceKind,
   type MusicDeviceRecord,
-  normalizeDeviceCommand,
-  normalizeDeviceName,
-  normalizeDeviceState,
-  sortDevices,
-} from '@dockflow/client/lib/music-devices';
+} from '@dockflow/plugin-music/functions/music-devices';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { accountDevices } from './music-devices-account-devices';
+import { publicDevice } from './music-devices-public-device';
 import { protectedProcedure } from './procedure';
 
-/**
- * Music slice 18: devices & remote control (Connect-style).
- * Per-account in-memory registry: every signed-in client heartbeats
- * its playback state and drains its remote-command queue; any client
- * (or MCP agent) can list devices, remote-control one, or transfer
- * the queue + position between devices. Registry state survives
- * panel close, not API restart (same contract as the analysis
- * queue). Pure logic in `packages/client/src/lib/music-devices.ts`; every procedure
- * auto-projects as an MCP tool.
- */
-
-interface DeviceEntry {
+export interface DeviceEntry {
   record: MusicDeviceRecord;
   commands: MusicDeviceCommand[];
 }
 
-const registry = new Map<string, Map<string, DeviceEntry>>();
-
-function accountDevices(userId: string): Map<string, DeviceEntry> {
-  let devices = registry.get(userId);
-  if (!devices) {
-    devices = new Map();
-    registry.set(userId, devices);
-  }
-  const cutoff = Date.now() - DEVICE_FORGET_MS;
-  for (const [id, entry] of devices) {
-    if (entry.record.lastSeenMs < cutoff) devices.delete(id);
-  }
-  return devices;
-}
-
-function publicDevice(entry: DeviceEntry, nowMs: number) {
-  const { record } = entry;
-  return {
-    deviceId: record.deviceId,
-    name: record.name,
-    kind: record.kind,
-    online: deviceOnline(record, nowMs),
-    lastSeenMs: record.lastSeenMs,
-    state: {
-      ...record.state,
-      positionSec: extrapolatedPositionSec(record, nowMs),
-    },
-  };
-}
-
-/** Public device list for other music procedures (slice 23 automation). */
-export function listMusicDevices(userId: string) {
-  const now = Date.now();
-  const devices = accountDevices(userId);
-  return sortDevices(
-    [...devices.values()].map((entry) => entry.record),
-    now,
-  ).map((record) => publicDevice(devices.get(record.deviceId) as DeviceEntry, now));
-}
-
-/**
- * Queue a command for a device from another music procedure.
- * Returns the target summary, or null when the device is unknown.
- */
-export function queueMusicDeviceCommand(
-  userId: string,
-  targetDeviceId: string,
-  rawCommand: Record<string, unknown>,
-  fromDeviceId = 'automation',
-) {
-  const devices = accountDevices(userId);
-  const target = devices.get(targetDeviceId);
-  if (!target) return null;
-  const command = normalizeDeviceCommand(rawCommand, {
-    id: randomUUID(),
-    fromDeviceId,
-    createdAtMs: Date.now(),
-  });
-  if (!command) return null;
-  target.commands = [...target.commands.slice(-(MAX_QUEUED_COMMANDS - 1)), command];
-  return {
-    deviceId: target.record.deviceId,
-    name: target.record.name,
-    online: deviceOnline(target.record, Date.now()),
-  };
-}
+export const registry = new Map<string, Map<string, DeviceEntry>>();
 
 const deviceIdInput = z.string().refine(isMusicDeviceId, 'Invalid device id');
 

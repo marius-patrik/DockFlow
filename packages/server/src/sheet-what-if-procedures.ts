@@ -3,18 +3,16 @@ import {
   sheetWorkbookSchema,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
+import { consolidate } from './consolidate';
+import { dataTable } from './data-table';
+import { deleteScenario } from './delete-scenario';
+import { flashFill } from './flash-fill';
+import { goalSeek } from './goal-seek';
+import { mergeScenarios } from './merge-scenarios';
 import { protectedProcedure } from './procedure';
-import {
-  consolidate,
-  dataTable,
-  deleteScenario,
-  flashFill,
-  goalSeek,
-  mergeScenarios,
-  scenarioSummary,
-  showScenario,
-  upsertScenario,
-} from './sheet-what-if';
+import { scenarioSummary } from './scenario-summary';
+import { showScenario } from './show-scenario';
+import { upsertScenario } from './upsert-scenario';
 
 /**
  * Data > What-If / Consolidate / Flash Fill procedures (slice 20,

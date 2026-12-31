@@ -1,49 +1,43 @@
-/** Part 3 of 3 — split from ../theme-stack.ts; entry re-exports all parts. */
-
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { dockflowContextMenuDefaults } from '@/lib/context-menu-config';
-import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
-import { parseYaml } from '@/lib/parse-yaml';
-import { stringifyYaml } from '@/lib/stringify-yaml';
-import type { ImportedTheme } from '@/lib/theme-import/imported-theme';
-import { isLightHex } from '@/lib/theme-import/is-light-hex';
-import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
-import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
-import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
-import { parseZedTheme } from '@/lib/theme-import/parse-zed-theme';
-import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { ImportedTheme } from '@dockflow/lib/theme-import/imported-theme';
+import { isLightHex } from '@dockflow/lib/theme-import/is-light-hex';
+import { parseItermColors } from '@dockflow/lib/theme-import/parse-iterm-colors';
+import { parseWindowsTerminalScheme } from '@dockflow/lib/theme-import/parse-windows-terminal-scheme';
+import { parseWindowsTheme } from '@dockflow/lib/theme-import/parse-windows-theme';
+import { parseZedTheme } from '@dockflow/lib/theme-import/parse-zed-theme';
+import { VSCODE_COLOR_MAP } from '@dockflow/lib/vscode-color-map';
 import {
   normaliseVscodeThemePath,
   parseVscodeThemeJsonc,
   resolveVscodeThemeInclude,
   vscodeThemeIncludeTargets,
-} from '@/lib/vscode-theme-include';
-import type {
-  ProfileFolder,
-  ProfileSettingsSnapshot,
-  ProfileState,
-  StackLayerRef,
-  ThemeLayerDoc,
-} from './part-01';
-import { dockflowLayout, THEME_LAYER_KINDS } from './part-01';
+} from '@dockflow/lib/vscode-theme-include';
+import { dockflowContextMenuDefaults, EMPTY_CONTEXT_MENU_CONFIG } from '@/lib/context-menu-config';
+import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
+import { parseYaml } from '../parse-yaml';
+import { stringifyYaml } from '../stringify-yaml';
+import { allProfiles } from './all-profiles';
+import { baseCoversResolved } from './base-covers-resolved';
+import { expandedProfileStack } from './expanded-profile-stack';
+import { findProfile } from './find-profile';
+import { isRecord } from './is-record';
+import { mergeLayerSettings } from './merge-layer-settings';
+import { parseProfileFolder } from './parse-profile-folder';
+import { parseProfileState } from './parse-profile-state';
 import {
-  allProfiles,
-  baseCoversResolved,
-  expandedProfileStack,
-  findProfile,
-  isRecord,
-  MANAGED,
-  mergeLayerSettings,
-  PROFILE_META_KEYS,
-  parseProfileFolder,
-  parseProfileState,
-  resolveStack,
-  SCHEMA_DEFAULTS,
-  sameValue,
-  settingsBucketId,
-  THEME_MANAGED_KEYS,
-  userOverrides,
-} from './part-02';
+  dockflowLayout,
+  type ProfileFolder,
+  type ProfileSettingsSnapshot,
+  type ProfileState,
+  type StackLayerRef,
+  THEME_LAYER_KINDS,
+  type ThemeLayerDoc,
+} from './part-01';
+import { MANAGED, PROFILE_META_KEYS, SCHEMA_DEFAULTS, THEME_MANAGED_KEYS } from './part-02';
+import { resolveStack } from './resolve-stack';
+import { sameValue } from './same-value';
+import { settingsBucketId } from './settings-bucket-id';
+import { userOverrides } from './user-overrides';
 
 /**
  * Stock defaults for non-schema extras, applied on a profile switch

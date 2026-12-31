@@ -2,8 +2,8 @@
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-browsing-depth-0002 -->
 parity state and open clauses live in the owning checklist
-[music.md](music.md) §Library browsing (measured 25/29 checked,
-4 open at conversion). No new dependencies, no profile special cases.
+[music.md](music.md) §Library browsing (measured 25/
+ at conversion). No new dependencies, no profile special cases.
 
 ## Engine <!-- req:music-browsing-depth-0003 -->
 

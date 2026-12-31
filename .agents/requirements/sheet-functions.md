@@ -13,7 +13,7 @@ through the sheet procedures (auto-MCP), the panel renders.
   `#NAME?`). Pure, no I/O; errors are `FormulaError` with Excel codes.
   `sheet-calc.ts` delegates unknown names to it with flattened argument
   values plus per-argument grids (for matrix/database functions).
-- Catalogue: `packages/client/src/lib/sheet-function-catalogue.ts` — data-only list of <!-- req:sheet-functions-0005 -->
+- Catalogue: `plugins/sheet/functions/sheet-function-catalogue.ts` — data-only list of <!-- req:sheet-functions-0005 -->
   every supported function (name, category, signature, description),
   shared by server procedure and panel. Search is diacritics-folded.
 - API: `sheet.functionCatalogue` (protected, auto-MCP) returns the <!-- req:sheet-functions-0006 -->
