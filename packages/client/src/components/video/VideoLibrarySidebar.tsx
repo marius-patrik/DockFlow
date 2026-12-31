@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Clapperboard, ListVideo, Plus, ScanSearch, Star } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { focusFormField } from '@/components/focus-form-field';
 import { FormErrorSummary } from '@/components/form-error-summary';
@@ -36,10 +36,13 @@ import { VideoSessionSection } from '@/components/video/VideoSessionSection';
 import { VideoCastSection } from '@/components/video/video-cast-section';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { parseIdList } from '@/lib/parse-id-list';
+import { serialiseIdList } from '@/lib/serialise-id-list';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useSetting } from '@/lib/use-setting';
 import type { RemoteCommand } from '@/lib/video-extensions';
 import { VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
+import { VIDEO_MENU_REVEAL_EVENT } from '@/lib/video-menus';
 import { fetchAllKeysetPages } from '../../lib/fetch-all-keyset-pages';
 /** Video library sidebar (slice 3): scan, continue watching, library
  * grid/list, playlists + smart playlists, bookmarks for current file. */
@@ -91,6 +94,33 @@ export function VideoLibrarySidebar({
   const dockedSpec = useSetting<string>('video.dockedSections');
   const docked = parseIdList(dockedSpec ?? '', VIDEO_DOCKED_SECTIONS).visible;
   const show = (id: (typeof VIDEO_DOCKED_SECTIONS)[number]) => docked.includes(id);
+  // Menu commands reveal their section (#1819): unhide it first when
+  // the docked-sections setting hides it, then scroll + focus it.
+  useEffect(() => {
+    const onReveal = (event: Event) => {
+      const section = (event as CustomEvent<{ section?: string }>).detail?.section;
+      if (!section) return;
+      const dockedId = VIDEO_DOCKED_SECTIONS.find((id) => id === section);
+      if (dockedId && !docked.includes(dockedId)) {
+        const parsed = parseIdList(dockedSpec ?? '', VIDEO_DOCKED_SECTIONS);
+        updateSettingsValues({
+          'video.dockedSections': serialiseIdList(
+            [...parsed.visible, dockedId],
+            parsed.hidden.filter((id) => id !== dockedId),
+          ),
+        });
+      }
+      requestAnimationFrame(() => {
+        const target = document.querySelector<HTMLElement>(
+          `[data-video-section="${CSS.escape(section)}"]`,
+        );
+        target?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        target?.focus({ preventScroll: true });
+      });
+    };
+    window.addEventListener(VIDEO_MENU_REVEAL_EVENT, onReveal);
+    return () => window.removeEventListener(VIDEO_MENU_REVEAL_EVENT, onReveal);
+  }, [docked, dockedSpec]);
   const queryClient = useQueryClient();
   const [folder, setFolder] = useState('.');
   const [search, setSearch] = useState('');
@@ -172,9 +202,21 @@ export function VideoLibrarySidebar({
       defaultWidth={288}
       className="flex min-w-0 max-w-[45%] flex-col gap-3 overflow-y-auto bg-card p-3 text-card-foreground"
     >
-      {openSection}
-      {playlistSection}
-      <div className="flex items-center gap-2 text-sm font-medium">
+      {openSection ? (
+        <div data-video-section="open" tabIndex={-1} className="outline-none">
+          {openSection}
+        </div>
+      ) : null}
+      {playlistSection ? (
+        <div data-video-section="playlist" tabIndex={-1} className="outline-none">
+          {playlistSection}
+        </div>
+      ) : null}
+      <div
+        className="flex items-center gap-2 text-sm font-medium outline-none"
+        data-video-section="library"
+        tabIndex={-1}
+      >
         <Clapperboard className="size-4" /> Library
         {stats.data ? (
           <span className="text-xs text-muted-foreground">
@@ -388,41 +430,93 @@ export function VideoLibrarySidebar({
           </Button>
         </section>
       ) : null}
-      {show('metadata') ? <VideoMetadataSection currentPath={currentPath} onPlay={onPlay} /> : null}
-      {displaySection}
-      {audioSection}
-      {subtitlesSection}
-      {show('network') ? (
-        <VideoNetworkSection
-          currentPath={currentPath}
-          onPlayUrl={onPlayUrl}
-          onPlayPath={(itemPath) => onPlay(itemPath, 0)}
-        />
+      {show('metadata') ? (
+        <div data-video-section="metadata" tabIndex={-1} className="outline-none">
+          <VideoMetadataSection currentPath={currentPath} onPlay={onPlay} />
+        </div>
       ) : null}
-      {show('cast') ? <VideoCastSection currentPath={currentPath} onPlayUrl={onPlayUrl} /> : null}
+      {displaySection ? (
+        <div data-video-section="display" tabIndex={-1} className="outline-none">
+          {displaySection}
+        </div>
+      ) : null}
+      {audioSection ? (
+        <div data-video-section="audio" tabIndex={-1} className="outline-none">
+          {audioSection}
+        </div>
+      ) : null}
+      {subtitlesSection ? (
+        <div data-video-section="subtitles" tabIndex={-1} className="outline-none">
+          {subtitlesSection}
+        </div>
+      ) : null}
+      {show('network') ? (
+        <div data-video-section="network" tabIndex={-1} className="outline-none">
+          <VideoNetworkSection
+            currentPath={currentPath}
+            onPlayUrl={onPlayUrl}
+            onPlayPath={(itemPath) => onPlay(itemPath, 0)}
+          />
+        </div>
+      ) : null}
+      {show('cast') ? (
+        <div data-video-section="cast" tabIndex={-1} className="outline-none">
+          <VideoCastSection currentPath={currentPath} onPlayUrl={onPlayUrl} />
+        </div>
+      ) : null}
       {show('extensions') ? (
-        <VideoExtensionsSection
-          currentTitle={currentTitle}
-          onPlayUrl={onPlayUrl}
-          onApplyFilter={onApplyFilter}
-          onRemoteCommand={onRemoteCommand}
-        />
+        <div data-video-section="extensions" tabIndex={-1} className="outline-none">
+          <VideoExtensionsSection
+            currentTitle={currentTitle}
+            onPlayUrl={onPlayUrl}
+            onApplyFilter={onApplyFilter}
+            onRemoteCommand={onRemoteCommand}
+          />
+        </div>
       ) : null}
       {show('disc') ? (
-        <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+        <div data-video-section="disc" tabIndex={-1} className="outline-none">
+          <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+        </div>
       ) : null}
-      {snapshotSection}
-      {show('convert') ? <VideoConvertSection currentPath={currentPath} /> : null}
-      {show('preferences') ? <VideoPreferencesSection /> : null}
-      <VideoInterfaceSection statusLine={statusLine} />
-      <VideoHotkeysSection />
+      {snapshotSection ? (
+        <div data-video-section="snapshot" tabIndex={-1} className="outline-none">
+          {snapshotSection}
+        </div>
+      ) : null}
+      {show('convert') ? (
+        <div data-video-section="convert" tabIndex={-1} className="outline-none">
+          <VideoConvertSection currentPath={currentPath} />
+        </div>
+      ) : null}
+      {show('preferences') ? (
+        <div data-video-section="preferences" tabIndex={-1} className="outline-none">
+          <VideoPreferencesSection />
+        </div>
+      ) : null}
+      <div data-video-section="interface" tabIndex={-1} className="outline-none">
+        <VideoInterfaceSection statusLine={statusLine} />
+      </div>
+      <div data-video-section="hotkeys" tabIndex={-1} className="outline-none">
+        <VideoHotkeysSection />
+      </div>
       <VideoPrivacySection />
-      <VideoPerformanceSection durationSec={positionSec} />
-      <VideoHardLimitsSection />
-      <VideoPipelineSection />
-      <VideoHomeSection onPlay={onPlay} />
+      <div data-video-section="performance" tabIndex={-1} className="outline-none">
+        <VideoPerformanceSection durationSec={positionSec} />
+      </div>
+      <div data-video-section="hardLimits" tabIndex={-1} className="outline-none">
+        <VideoHardLimitsSection />
+      </div>
+      <div data-video-section="pipeline" tabIndex={-1} className="outline-none">
+        <VideoPipelineSection />
+      </div>
+      <div data-video-section="home" tabIndex={-1} className="outline-none">
+        <VideoHomeSection onPlay={onPlay} />
+      </div>
       <VideoMenusSection currentPath={currentPath} />
-      <VideoEffectsSection />
+      <div data-video-section="effects" tabIndex={-1} className="outline-none">
+        <VideoEffectsSection />
+      </div>
       <VideoAccessSection onPlayUrl={onPlayUrl} />
       <VideoSessionSection positionSec={positionSec} />
       <VideoAndMoreSection queueLength={0} />
@@ -430,7 +524,9 @@ export function VideoLibrarySidebar({
       <VideoContainersSection currentPath={currentPath} />
       <VideoCodecsSection />
       <VideoAudioCodecsSection />
-      <VideoChaptersSection />
+      <div data-video-section="watch" tabIndex={-1} className="outline-none">
+        <VideoChaptersSection />
+      </div>
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}

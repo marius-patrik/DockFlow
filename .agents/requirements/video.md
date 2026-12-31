@@ -684,7 +684,7 @@ video-smoke all ok).
 - [x] Tools menu: effects/adjustments, media info, codec info, preferences, customise interface <!-- req:video-0508 -->
 - [x] View menu: playlist, library, minimal, advanced controls, status bar, OSD, docked panels <!-- req:video-0509 -->
 - [x] Help menu: shortcuts reference, about/version, update status, diagnostics export <!-- req:video-0510 -->
-- [ ] Every menu item also an omnibar command + MCP tool + rebindable keybinding — partial slice 30: every item carries command id + MCP procedure where one exists; omnibar registration + rebindable keys only where a hotkey already exists <!-- req:video-0511 -->
+- [x] Every menu item also an omnibar command + MCP tool + rebindable keybinding — #1819: all 57 menu items register as commands in the Video panel (7 via the hotkey catalogue, 50 from the menu catalogue with no default binding, all rebindable), appear in the palette and the video omnibar suggestions, menu rows are buttons running the command, and running one runs its dispatcher action, reveals its sidebar section (unhiding it when docked off), or closes the panel; MCP procedure where one exists <!-- req:video-0511 -->
 - [x] Menu state reflects live pipeline (disabled items explain why via tooltip) <!-- req:video-0512 -->
 
 ## 34. Effects & Filters (named VLC set) — slice 31: Effects sidebar section, catalogue (`packages/client/src/lib/video-effects.ts`), chain editor + presets + CPU cost, threshold, channel matrix, live adjustments, `video.effects*` auto-MCP <!-- req:video-0513 -->
