@@ -1,3 +1,5 @@
+import { CommentCard } from '../comment-card';
+import { CommentComposer } from '../comment-composer';
 /** Part 2 of 2 — split from ../discussions.tsx; entry re-exports all parts. */
 
 import {
