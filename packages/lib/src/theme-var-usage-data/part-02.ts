@@ -91,6 +91,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--card-grid-min-width': [
+    {
+      area: 'pcb',
+      count: 1,
+    },
+  ],
   '--chart-1': [
     {
       area: 'index.css',
@@ -482,12 +488,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--debug-icon-step-into': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--debug-icon-step-out': [
     {
       area: 'index.css',
       count: 1,

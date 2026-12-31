@@ -102,9 +102,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'git',
     titleKey: 'git',
     loader: () =>
-      import('@dockflow/plugin-git/components/GitPanel').then((module) => ({
-        default: module.GitPanel,
-      })),
+      import('@/store/register-git-host')
+        .then(() => import('@dockflow/plugin-git/components/GitPanel'))
+        .then((module) => ({ default: module.GitPanel })),
     loadingLabel: 'Loading Source Control…',
   },
   github: {
@@ -183,9 +183,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'slide',
     titleKey: 'slide.title',
     loader: () =>
-      import('@dockflow/plugin-slide/components/SlidePanel').then((m) => ({
-        default: m.SlidePanel,
-      })),
+      import('@/store/register-slide-host')
+        .then(() => import('@dockflow/plugin-slide/components/SlidePanel'))
+        .then((m) => ({ default: m.SlidePanel })),
     loadingLabel: 'Loading Slide…',
   },
   sheet: {
@@ -237,9 +237,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'blender',
     titleKey: 'blender',
     loader: () =>
-      import('@dockflow/plugin-3d/components/BlenderPanel').then((m) => ({
-        default: m.BlenderPanel,
-      })),
+      import('@/store/register-3d-host')
+        .then(() => import('@dockflow/plugin-3d/components/BlenderPanel'))
+        .then((m) => ({ default: m.BlenderPanel })),
     loadingLabel: 'Loading 3D Model…',
   },
   kicad: {
@@ -255,7 +255,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'cad',
     titleKey: 'cad',
     loader: () =>
-      import('@dockflow/plugin-cad/components/CadPanel').then((m) => ({ default: m.CadPanel })),
+      import('@/store/register-cad-host')
+        .then(() => import('@dockflow/plugin-cad/components/CadPanel'))
+        .then((m) => ({ default: m.CadPanel })),
     loadingLabel: 'Loading CAD…',
   },
   music: {

@@ -3,6 +3,7 @@ import { insetStatus } from './inset-status';
 import { measureAlignment } from './measure-alignment';
 import { measureMainCard } from './measure-main-card';
 import { measurePinned } from './measure-pinned';
+import { measureShellRoot } from './measure-shell-root';
 import { measureTargets } from './measure-targets';
 import { mid } from './mid';
 import type { ProbeInput, ProbeMeasurement, ProbeRect } from './probe-types';
@@ -102,6 +103,7 @@ export function measureGeometry(input: ProbeInput): ProbeMeasurement[] {
   }
 
   out.push(
+    ...measureShellRoot(input),
     ...measureMainCard(input),
     ...measurePinned(input),
     ...measureTargets(input),

@@ -4,6 +4,7 @@ import { cssColorToHex } from '../../../packages/client/src/lib/color/css-color-
 import { normalizeCssColor } from '../../../packages/client/src/lib/color/normalize-css-color';
 import { parseCssColor } from '../../../packages/client/src/lib/color/parse-css-color';
 import { rgbaToHex } from '../../../packages/client/src/lib/color/rgba-to-hex';
+import { withAlpha } from '../../../packages/client/src/lib/color/with-alpha';
 
 describe('clampToByte', () => {
   test('clamps and rounds into 0-255', () => {
@@ -110,3 +111,26 @@ describe('rgbaToHex / cssColorToHex / normalizeCssColor', () => {
 });
 // hsl is a supported polar interpolation space: red/blue meet at magenta.
 expect(parseCssColor('color-mix(in xyz, red, blue)')).toBeNull();
+
+describe('withAlpha', () => {
+  test('opaque source fades to the given fraction', () => {
+    expect(withAlpha('#ffffff', 0.8)).toBe('#ffffffcc');
+    expect(withAlpha('#000000', 0.45)).toBe('#00000073');
+  });
+
+  // #1834: dark --border is white at 10%; the column ruler derives
+  // withAlpha(border, 0.8) and must stay a faint hairline, never the
+  // near-opaque white line alpha replacement produced (#ffffffcc).
+  test('translucent source scales its own alpha, never brightens', () => {
+    const border = cssColorToHex('oklch(1 0 0 / 10%)');
+    expect(border).toBe('#ffffff1a');
+    expect(withAlpha(border ?? '', 0.8)).toBe('#ffffff15');
+    expect(withAlpha(border ?? '', 0.7)).toBe('#ffffff12');
+    expect(withAlpha('#ffffff2e', 0.45)).toBe('#ffffff15');
+  });
+
+  test('transparent stays transparent; unparseable passes through', () => {
+    expect(withAlpha('#12345600', 0.65)).toBe('#12345600');
+    expect(withAlpha('garbage', 0.5)).toBe('garbage');
+  });
+});

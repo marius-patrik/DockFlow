@@ -661,7 +661,8 @@ try {
             tabSelected: tab?.getAttribute('aria-selected') === 'true',
             loading: host?.querySelector('[role="status"][aria-label^="Loading"]') != null,
             probeInHost: text.includes(probe),
-            errorFallback: text.includes(`Unknown panel: ${id}`),
+            errorFallback:
+              text.includes(`Unknown panel: ${id}`) || text.includes('Sign in to use this panel'),
             contentElements,
           };
         },

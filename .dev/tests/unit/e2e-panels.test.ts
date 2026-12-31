@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { PANEL_IDS } from '../../../packages/lib/src/panel-ids';
 import { E2E_PANELS } from '../../scripts/e2e-panels';
+import { tsStructure } from '../../scripts/ts-structure';
 
 describe('e2e signed-in panel coverage', () => {
   test('covers every registered panel exactly once', () => {
@@ -13,6 +15,20 @@ describe('e2e signed-in panel coverage', () => {
       expect(panel.probe.length).toBeGreaterThan(0);
     }
     expect(new Set(E2E_PANELS.map((panel) => panel.title)).size).toBe(E2E_PANELS.length);
+  });
+
+  test('auth-gated plugin panels register their host before loading', () => {
+    // Without host registration the plugin session hook reads the
+    // signed-out default and the panel renders SignInRequired even
+    // for a signed-in user (CAD/Slide/3D and Source Control shipped
+    // that way; the sidebar loader registered the git host, the
+    // panel-registry loader did not).
+    const registry = tsStructure(
+      readFileSync('packages/client/src/lib/layout/panel-registry.ts', 'utf8'),
+    );
+    for (const host of ['cad', 'slide', '3d', 'git']) {
+      expect(registry.stringLiterals).toContain(`@/store/register-${host}-host`);
+    }
   });
 
   test('Preferences and Appearance probe surface-owned nav content', () => {

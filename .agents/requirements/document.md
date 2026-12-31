@@ -757,6 +757,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [x] Status bar: page X of Y, word count, proofing status, language, track changes, section, line/column, caps/num lock indicators — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0538 -->
 - [x] Status bar customization (right-click toggles) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0539 -->
 - [x] View buttons + zoom controls in status bar — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0540 -->
+- [x] Document status bar is one status-bar-token-height row that never wraps or clips: items are element-height, nowrap and shrink-0 in a horizontally scrolling min-w-0 strip, zoom pinned outside the strip, and nothing paints over the shell search / Ctrl+K below. <!-- req:document-0952 -->
 - [ ] Vertical scrollbar page thumbnails / heading tooltip while scrolling <!-- req:document-0541 -->
 - [x] Browse object selector (next/previous by type) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0542 -->
 - [ ] Mini toolbar on selection (font, size, bold/italic, colour, highlight, styles, bullets) <!-- req:document-0543 -->
