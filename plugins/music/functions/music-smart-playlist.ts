@@ -6,6 +6,7 @@
  * evaluation, auto-MCP), the panel rule builder (preview) and
  * .dev/scripts/music-smart-playlist-smoke.ts. No new dependencies.
  */
+import { isLosslessFormat as catalogueIsLosslessFormat } from '@dockflow/lib/music-formats';
 import { foldLibraryText, type LibraryTrackLike } from '@dockflow/lib/music-library';
 
 export const SMART_FIELDS = [
@@ -72,16 +73,6 @@ export interface SmartTrackLike extends LibraryTrackLike {
   lastPlayedAt?: string | Date | null;
 }
 
-export const LOSSLESS_FORMATS = new Set([
-  'flac',
-  'wav',
-  'wave',
-  'aiff',
-  'aif',
-  'alac',
-  'ape',
-  'wv',
-]);
 export const DAY_MS = 86_400_000;
 
 export function isLosslessFormat(format: string | null | undefined): boolean {
@@ -89,7 +80,7 @@ export function isLosslessFormat(format: string | null | undefined): boolean {
   return format
     .toLowerCase()
     .split(/[^a-z0-9]+/)
-    .some((part) => LOSSLESS_FORMATS.has(part));
+    .some((part) => catalogueIsLosslessFormat(part));
 }
 
 function timeMs(value: string | Date | null | undefined): number | null {

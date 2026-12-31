@@ -51,6 +51,7 @@ export interface SourceFile {
 export const NON_CONSUMPTION_FILES: ReadonlySet<string> = new Set([
   'packages/lib/src/settings-schema.ts',
   'packages/lib/src/settings-defaults.ts',
+  'packages/lib/src/settings-defaults.generated.ts',
   'packages/lib/src/settings-search/setting-synonyms.ts',
   'packages/client/src/lib/help/whats-new.ts',
   'packages/client/src/lib/editor-options/editor-setting-keys.ts',

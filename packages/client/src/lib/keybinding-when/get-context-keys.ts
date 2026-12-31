@@ -1,6 +1,4 @@
-import { contextKeys } from './context-keys';
-import type { ContextKeys } from './when-clause-types';
-
-export function getContextKeys(): ContextKeys {
-  return contextKeys;
-}
+/** Strangler shim: context-key state is single in
+ * @dockflow/lib/keybinding-when/context-keys, read by the canonical
+ * keybinding registry (#1730). Import from there in new code. */
+export { getContextKeys } from '@dockflow/lib/keybinding-when/context-keys';

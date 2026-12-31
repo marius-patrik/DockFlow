@@ -7,13 +7,9 @@ import { parse as parseYaml } from 'yaml';
 const ORDINALS = ['Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
 
 function overrides(path: string): Record<string, string> {
-  const doc = path.endsWith('.yaml')
-    ? (parseYaml(readFileSync(path, 'utf8')) as {
-        settings: Record<string, Record<string, string>>;
-      })
-    : (JSON.parse(readFileSync(path, 'utf8')) as {
-        settings: Record<string, Record<string, string>>;
-      });
+  const doc = parseYaml(readFileSync(path, 'utf8')) as {
+    settings: Record<string, Record<string, string>>;
+  };
   return doc.settings['keybindings.overrides'] ?? {};
 }
 
@@ -42,16 +38,13 @@ describe('vscode next23 editor-group focus (§16/§30)', () => {
     );
   });
 
-  test('VS Code keymap binds mod+1..9 to group focus, yaml=json', () => {
+  test('VS Code keymap binds mod+1..9 to group focus', () => {
     const yamlMap = overrides('.data/resourcepacks/vscode/profiles/keybindings.yaml');
-    const jsonMap = overrides('.data/resourcepacks/vscode/profiles/vscode-keybindings.json');
     expect(yamlMap['workbench.action.focusFirstEditorGroup']).toBe('mod+1');
     ORDINALS.forEach((name, i) => {
       const id = `workbench.action.focus${name}EditorGroup`;
       expect(yamlMap[id]).toBe(`mod+${i + 2}`);
-      expect(jsonMap[id]).toBe(`mod+${i + 2}`);
     });
     expect(yamlMap['workbench.action.focusLastEditorGroup']).toBe('mod+9');
-    expect(jsonMap['workbench.action.focusLastEditorGroup']).toBe('mod+9');
   });
 });

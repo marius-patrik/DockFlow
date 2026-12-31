@@ -1,7 +1,5 @@
-import {
-  type ExportableTrack,
-  LOSSLESS_FORMATS,
-} from '@dockflow/plugin-music/functions/music-playlist-tools';
+import { isLosslessFormat } from '@dockflow/lib/music-formats';
+import type { ExportableTrack } from '@dockflow/plugin-music/functions/music-playlist-tools';
 
 export function playlistStats(tracks: ExportableTrack[]): {
   count: number;
@@ -21,9 +19,7 @@ export function playlistStats(tracks: ExportableTrack[]): {
     count: tracks.length,
     totalDurationMs: tracks.reduce((sum, track) => sum + (track.durationMs ?? 0), 0),
     totalSizeBytes: tracks.reduce((sum, track) => sum + (track.sizeBytes ?? 0), 0),
-    losslessCount: tracks.filter((track) =>
-      LOSSLESS_FORMATS.has((track.format ?? '').toLowerCase()),
-    ).length,
+    losslessCount: tracks.filter((track) => isLosslessFormat(track.format)).length,
     artworkUrls,
   };
 }

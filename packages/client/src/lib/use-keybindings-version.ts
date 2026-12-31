@@ -1,16 +1,3 @@
-import { useSyncExternalStore } from 'react';
-import { keybindingsState, listeners } from './keybindings';
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-/** Re-render when commands/bindings change (menus, palette, settings). */
-export function useKeybindingsVersion(): number {
-  return useSyncExternalStore(
-    subscribe,
-    () => keybindingsState.version,
-    () => keybindingsState.version,
-  );
-}
+/** Strangler shim: the single canonical keybinding registry lives in
+ * @dockflow/lib/keybindings (#1730). Import from there in new code. */
+export { useKeybindingsVersion } from '@dockflow/lib/keybindings';

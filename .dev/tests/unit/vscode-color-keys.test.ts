@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseYaml } from '@dockflow/lib/parse-yaml';
 import { VSCODE_COLOR_MAP } from '@dockflow/lib/vscode-color-map';
 import { vscodeThemeProfile } from '@/lib/theme-stack';
-import vscodeColor from '../../../.data/resourcepacks/vscode/themes/vscode.json';
+import vscodeColorYaml from '../../../.data/resourcepacks/vscode/profiles/color.yaml';
 import { parseCss } from '../../scripts/css-rules';
 
-const darkVars = (
-  vscodeColor.settings['appearance.themeVars'] as {
-    dark: Record<string, string>;
-  }
-).dark;
+const vscodeColor = parseYaml<{
+  settings: Record<string, { dark: Record<string, string> }>;
+}>(vscodeColorYaml);
+const darkVars = vscodeColor.settings['appearance.themeVars']!.dark;
 
 describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   test('batch 6 keys map to dedicated vars with exact Dark Modern values', () => {
