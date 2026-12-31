@@ -120,13 +120,12 @@ current same-change.
   Full Word parity is not achievable custom — gaps documented to the maintainer.
 - Database: Postgres/MySQL/SQLite, saved connections, AES-256-GCM encrypted <!-- req:architecture-0016 -->
   passwords, SQL console read-only toggle default ON (engine-enforced).
-- Auth: Better Auth email/password live. GitHub via `gh` CLI device flow <!-- req:architecture-0017 -->
-  (no OAuth app): per-user `GH_CONFIG_DIR=data/gh/<user>/` (0700,
-  `--insecure-storage` for isolation), token encrypted in
-  `github_connections` (db-connection encryption), Octokit falls back to
-  it; `GH_BIN` override. Logout is local only, no GitHub revocation.
-  Google/Apple sign-in deferred (disabled); GitHub sign-in supports
-  own OAuth public client_id, PAT fallback and the `gh` device flow. Registration open; host access is
+- Auth: Better Auth email/password live. GitHub connection OAuth only <!-- req:architecture-0017 -->
+  (own OAuth public client_id, OAuth device flow over HTTPS; no
+  `gh` CLI login, no PAT login — Patrik 2026-12-31, issue #1839),
+  token encrypted in `github_connections`, Octokit falls back to
+  it. Logout is local only, no GitHub revocation.
+  Google/Apple sign-in deferred (disabled). Registration open; host access is
   the `user.host_access` flag (default false, read fresh per gated
   call): terminal/watch WS, files, git, database writes, ACP and
   gated MCP tools require it (`hostProcedure`,
