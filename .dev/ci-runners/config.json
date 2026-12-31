@@ -1,0 +1,49 @@
+{
+  "repo": "marius-patrik/DockFlow",
+  "label": "dockflow-ci",
+  "hosts": {
+    "linux-vm": {
+      "pollSeconds": 15,
+      "idleTimeoutSeconds": 180,
+      "namePrefix": "annie-vm",
+      "template": "~/actions-runner-dockflow",
+      "reserveFor": "agents (Rommie/subagents on VM; Patrik app is NOT on VM)",
+      "reserveCpu": 2,
+      "reserveRamGb": 1.5
+    },
+    "windows-desktop": {
+      "pollSeconds": 15,
+      "idleTimeoutSeconds": 180,
+      "namePrefix": "desktop",
+      "template": "C:\\actions-runner-dockflow",
+      "reserveFor": "Patrik app/server + user session on desktop",
+      "reserveCpu": 2,
+      "reserveRamGb": 1,
+      "measuredRunnerRamGbSeed": 0.35
+    },
+    "macos-mac": {
+      "pollSeconds": 15,
+      "idleTimeoutSeconds": 180,
+      "namePrefix": "mac",
+      "template": "~/actions-runner-dockflow",
+      "reserveFor": "Patrik user session on Mac",
+      "reserveCpu": 2,
+      "reserveRamGb": 2
+    }
+  },
+  "environment": "Jobs set up their own full environment in the workflow; runners provide only OS, git, gh auth for autoscaler registration, and runner binaries in template. No hand-maintained per-machine divergence: install scripts derive unit/task from this file.",
+  "recovery": "VM startup: guest boots minimal default.target, no user manager (bus unavailable, tested), system units in /etc do not survive replacement, persistent-home unit alone is not loaded. Fastest durable trigger is runtime-managed Muse hook polling 15s running ensure-linux.sh; cron watchdog backup (scheduler quota: 200 runs/day limit, 1m cadence impossible). Desktop: Scheduled Task at startup when machine on.",
+  "pool": {
+    "design": "GitHub-hosted + VM dynamic + desktop dynamic when on. Desktop is NOT always on; nothing depends on desktop reachable. Routing by job requirements, not host availability assumptions: queued portable jobs fall back to hosted when self-hosted pool offline rather than stall (existing DOCKFLOW_CI_POOL / ci-changes allocation).",
+    "hosted": "ubuntu-24.04 for hosted-by-design shards and fallback"
+  },
+  "orphanAgeSeconds": 3600,
+  "instanceCleanup": "Instance dir deleted after its one job, verified gone, retried every poll until gone (pending_deletes). Orphan dirs older than orphanAgeSeconds with no online runner registration are swept. Idle kill terminates the whole process tree first so no child holds files locked.",
+  "dynamic": {
+    "measuredRunnerRam": "Runtime-measured max RSS of a busy runner process tree on that host, persisted beside autoscaler; no estimated per-runner budget. Before first measurement at most one probe runner spawns above reserve, then scale uses measured value.",
+    "loadGate": "No spawn while load1 exceeds logical cpu count: reserved agents/app already saturate whole CPU.",
+    "priority": "Runners spawn below-normal priority (Windows BELOW_NORMAL, Unix nice 10) so reserved agents/app preempt CI; CI uses remaining whole CPU.",
+    "reasoning": "Patrik 2026-12-31: reserve space for agents; app is not on VM. VM reserve is for agents (measured hatch+git+gh ~3.2GiB RSS, load1 ~49/4cpu, avail ~1.9GiB: CI spawns none, agents responsive first). Desktop reserve is for Patrik app/server+user (WebView2+bun+Chrome several GiB; runner trees measured ~0.24GiB each over 11 runners, not estimated 2GiB). Capacity = queued jobs bounded by cpu-reserveCpu-running, avail RAM above reserveRam at measured runner RAM, load gate. No fixed cap; remaining whole CPU is CI's. Desktop per-runner tree measured 60s/10 runners max 64-1407MB mean-of-maxes ~461MB seed 0.5GiB, runtime mean-of-peaks overrides; 2 runners/remaining cpu. Retune measured: 15 runners CPU44-80% freeRAM2.5-3.5GiB per-tree max293-417MB queue31->15, so 3 runners/remaining cpu, seed0.35, reserveRam is avail floor for reserved growth (VM agents1.5 desktop app1 Mac2) plus reserveCpu2+below-normal priority.",
+    "runnersPerRemainingCpu": 3
+  }
+}

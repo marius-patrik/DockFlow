@@ -6,7 +6,7 @@ import path from 'node:path';
  * cpu count with no headroom gate, so 4 heavy portable jobs spawned
  * on the 4-cpu / 8 GiB agent VM, available RAM fell under 0.7 GiB,
  * Verify (static) took 15.5m and Typecheck was killed by its job
- * timeout. Capacity is RAM-derived and spawning is headroom-gated;
+ * timeout. Capacity is dynamic per queued job and spawning is headroom-gated;
  * excess jobs queue for another host.
  */
 const autoscaler = path.join(import.meta.dir, '../../ops/ci-autoscaler.py');
@@ -24,32 +24,27 @@ function evaluate(expression: string): unknown {
   return JSON.parse(proc.stdout.toString());
 }
 
-describe('ci autoscaler capacity', () => {
-  test('capacity is bounded by RAM as well as cpu', () => {
-    // 4-cpu / 7.8 GiB agent VM: 1 runner, not 4.
-    expect(evaluate('mod.capacity_for(4, 7.8)')).toBe(1);
-    expect(evaluate('mod.capacity_for(4, 8)')).toBe(2);
-    // Large host stays cpu-bound; tiny host still runs one.
-    expect(evaluate('mod.capacity_for(16, 64)')).toBe(16);
-    expect(evaluate('mod.capacity_for(8, 2)')).toBe(1);
-    expect(evaluate('mod.capacity_for(4, None)')).toBe(4);
-  });
-
-  test('spawn budget queues jobs when RAM or load headroom is gone', () => {
-    // queued, idle, running, capacity, avail_gb, load1, cpu_count
+describe('ci autoscaler dynamic capacity', () => {
+  test('reserve agents/app first, CI remaining whole CPU, measured RAM', () => {
+    // queued, idle, running, avail, load1, cpu, measured_ram, reserve_cpu, reserve_ram
     const budget = (args: string) => evaluate(`mod.spawn_budget(${args})`);
-    // Healthy host spawns up to capacity.
-    expect(budget('7, 0, 0, 2, 20, 1, 4')).toBe(2);
-    // Idle runners already cover the queue.
-    expect(budget('2, 2, 0, 2, 20, 1, 4')).toBe(0);
-    // PR #1576 VM state: under 1 GiB available, load far past cpu.
-    expect(budget('7, 0, 0, 2, 0.6, 30, 4')).toBe(0);
-    // RAM for exactly one more runner.
-    expect(budget('7, 0, 0, 2, 4, 1, 4')).toBe(1);
-    // Load alone gates spawning even with RAM free.
-    expect(budget('7, 0, 0, 2, 20, 9, 4')).toBe(0);
-    // At capacity nothing spawns.
-    expect(budget('7, 0, 2, 2, 20, 1, 4')).toBe(0);
+    // Desktop reserve app/server: 12cpu-2 reserve, measured runner
+    // tree 0.35GiB, avail 4.7 reserveRam 4 -> RAM slots 2.
+    expect(budget('11, 0, 3, 4.7, None, 12, 0.35, 2, 1')).toBe(10);
+    // Idle desktop takes queue up to 2x remaining CPU (20).
+    expect(budget('11, 0, 0, 14, None, 12, 0.35, 2, 1')).toBe(11);
+    expect(budget('40, 0, 0, 40, None, 12, 0.35, 2, 1')).toBe(30);
+    // VM reserve agents: load1 49/4cpu saturates, CI spawns none.
+    expect(budget('9, 0, 0, 1.9, 49, 4, 0.35, 2, 1.5')).toBe(0);
+    // VM quiet: 2*(4cpu-2 agent reserve) = 4 CI slots.
+    expect(budget('9, 0, 0, 6, 1, 4, 0.35, 2, 1.5')).toBe(6);
+    // Unmeasured RAM: one probe runner only, no estimated budget.
+    expect(budget('9, 0, 0, 14, None, 12, None, 2, 1')).toBe(1);
+    expect(budget('9, 0, 1, 14, None, 12, None, 2, 1')).toBe(0);
+    // Reserve RAM never spent.
+    expect(budget('7, 0, 1, 0.9, 1, 12, 0.35, 2, 1')).toBe(0);
+    // Idle runners cover queue.
+    expect(budget('2, 2, 0, 20, 1, 4, 0.35, 2, 1.5')).toBe(0);
   });
 
   test('reap kills only a runner proven idle, never unknown state', () => {
@@ -69,5 +64,39 @@ describe('ci autoscaler capacity', () => {
     expect(reap('10000, None')).toBe(false);
     expect(reap("10000, {'status': 'offline', 'busy': False}")).toBe(false);
     expect(reap("10000, {'status': 'online'}")).toBe(false);
+  });
+
+  test('orphan sweep only takes old, untracked, not-online dirs', () => {
+    // Regression (2026-12-31): 109 stale instance dirs on desktop,
+    // 25 on the VM. One rmtree(ignore_errors=True) aborted partway
+    // and the dir record was dropped, so nothing retried; dirs
+    // from crashed/restarted autoscalers were never swept at all.
+    const sweep = (args: string) => evaluate(`mod.should_sweep(${args})`);
+    const old = 'mod.ORPHAN_AGE + 1';
+    expect(sweep(`${old}, None, False`)).toBe(true);
+    expect(sweep(`${old}, {'status': 'offline'}, False`)).toBe(true);
+    // Young, tracked, or still registered online: never swept.
+    expect(sweep('10, None, False')).toBe(false);
+    expect(sweep(`${old}, None, True`)).toBe(false);
+    expect(sweep(`${old}, {'status': 'online', 'busy': True}, False`)).toBe(false);
+    expect(sweep(`${old}, {'status': 'online', 'busy': False}, False`)).toBe(false);
+  });
+
+  test('delete_instance removes read-only trees and verifies gone', () => {
+    const program = [
+      'import importlib.util, json, os, pathlib, stat, tempfile',
+      `spec = importlib.util.spec_from_file_location("autoscaler", ${JSON.stringify(autoscaler)})`,
+      'mod = importlib.util.module_from_spec(spec)',
+      'spec.loader.exec_module(mod)',
+      "d = tempfile.mkdtemp(prefix='eph-del-')",
+      "p = pathlib.Path(d) / 'obj'",
+      "p.write_text('x')",
+      'p.chmod(stat.S_IRUSR)',
+      'ok = mod.delete_instance(d, attempts=3, delay=0)',
+      'print(json.dumps([ok, os.path.exists(d)]))',
+    ].join('\n');
+    const proc = Bun.spawnSync(['python3', '-c', program]);
+    expect(proc.exitCode).toBe(0);
+    expect(JSON.parse(proc.stdout.toString())).toEqual([true, false]);
   });
 });

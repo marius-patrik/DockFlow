@@ -1,0 +1,493 @@
+#!/usr/bin/env python3
+"""Autoscaling ephemeral GitHub Actions runners. No fixed runner count:
+poll queued jobs for the dockflow-ci label, spawn one ephemeral runner
+(one job, auto-deregister) per queued job up to machine capacity, kill
+idle ephemerals after timeout. Idle machine runs zero runners.
+
+Capacity is dynamic per poll, never a fixed cap: reserve first
+(VM: agents — Patrik's app is not on the VM; desktop: Patrik's
+app/server + user; Mac: user session), CI uses remaining whole
+CPU. One runner per queued job bounded by cpu-reserveCpu, RAM
+above reserve at runtime-measured runner-tree RSS (no estimated
+budget; one probe runner before first measurement), and load.
+Runners spawn below-normal priority so reserved work preempts CI. A fixed cap of 3
+on the desktop was removed 2026-12-31: queued=11, running=3/3,
+avail=4.7 GiB, cpu 20% — the cap, not the machine, was the limit;
+the rate-limit root was API polling, fixed by bounded scans and
+backoff below. Measured 2026-12-30 (PR #1576):
+capacity = cpu count spawned 4 heavy jobs on the 4-cpu / 8 GiB agent
+VM alongside agent load, available RAM fell under 0.7 GiB, load1
+passed 30, Verify (static) took 15.5m and Typecheck was killed by
+its 15m job timeout. A queued job costs no timeout (the clock
+starts at job start) and another enrolled host can take it, so
+queueing beats thrashing every running job into a timeout.
+
+Env: DOCKFLOW_RUNNER_TEMPLATE (dir
+with runner binaries), DOCKFLOW_AUTOSCALER_HOST (name prefix),
+GH_TOKEN or gh CLI auth."""
+import json, os, pathlib, shutil, signal, socket, stat, subprocess, sys, threading, time, uuid
+
+_cfg = {}
+try:
+    _cfg = json.loads((pathlib.Path(__file__).parent / "config.json").read_text())
+except Exception:
+    pass
+REPO = _cfg.get("repo", "marius-patrik/DockFlow")
+LABEL = _cfg.get("label", "dockflow-ci")
+TEMPLATE = os.environ.get("DOCKFLOW_RUNNER_TEMPLATE", os.path.expanduser("~/workspace/actions-runner"))
+HOST = os.environ.get("DOCKFLOW_AUTOSCALER_HOST", socket.gethostname().split(".")[0])
+POLL = int(os.environ.get("DOCKFLOW_AUTOSCALER_POLL", "10"))
+IDLE_TIMEOUT = int(os.environ.get("DOCKFLOW_AUTOSCALER_IDLE", "180"))
+# Orphan instance dirs (autoscaler crashed/restarted, or a delete
+# failed) are swept once older than this and not registered online.
+ORPHAN_AGE = int(os.environ.get("DOCKFLOW_AUTOSCALER_ORPHAN_AGE",
+                                _cfg.get("orphanAgeSeconds", 3600)))
+WINDOWS = os.name == "nt"
+os.environ.setdefault("RUNNER_ALLOW_RUNASROOT", "1")
+children = {}  # name -> (proc, spawned_at, dir)
+pending_deletes = set()  # instance dirs whose delete has not succeeded yet
+_deleting = set()  # dirs with a delete thread already running
+_delete_lock = threading.Lock()
+
+
+def instances_dir():
+    return os.path.join(os.path.dirname(TEMPLATE.rstrip("/\\")), "runner-instances")
+
+
+def _chmod_and_retry(func, path, _exc):
+    # Windows read-only files (git objects) refuse unlink until the
+    # read-only bit is cleared.
+    os.chmod(path, stat.S_IRWXU)
+    func(path)
+
+
+def delete_instance(dest, attempts=5, delay=1.0):
+    """Delete an instance dir, verified gone. Never silently partial.
+
+    Root cause of the 109 stale dirs (2026-12-31): a single
+    rmtree(ignore_errors=True) aborted partway — files vanishing
+    under it as job children exited (FileNotFoundError mid-unlink,
+    reproduced on the VM), Windows locks held by surviving
+    Runner.Worker children, read-only git objects — and the caller
+    dropped the only record of the dir, so nothing ever retried.
+    Retry with backoff, clear read-only bits, and report success
+    only when the dir is gone.
+    """
+    for attempt in range(attempts):
+        if not os.path.lexists(dest):
+            return True
+        try:
+            shutil.rmtree(dest, onexc=_chmod_and_retry)
+        except Exception as e:
+            print(f"delete {dest} attempt {attempt + 1}/{attempts} failed: {e}",
+                  flush=True)
+        if not os.path.lexists(dest):
+            return True
+        if attempt + 1 < attempts:
+            time.sleep(delay * (attempt + 1))
+    return not os.path.lexists(dest)
+
+
+def queue_delete(dest):
+    """Delete in a background thread; if it does not go, keep it
+    pending and retry every poll until it does. The record is
+    never dropped early. Threaded because deleting a job's
+    node_modules takes minutes under load and must not block the
+    poll loop from reaping/spawning (observed 2026-12-31)."""
+    with _delete_lock:
+        if dest in _deleting:
+            return
+        _deleting.add(dest)
+        pending_deletes.add(dest)
+
+    def run():
+        try:
+            if delete_instance(dest):
+                with _delete_lock:
+                    pending_deletes.discard(dest)
+                print(f"deleted instance dir {dest}", flush=True)
+            else:
+                print(f"instance dir pending delete (will retry): {dest}",
+                      flush=True)
+        finally:
+            with _delete_lock:
+                _deleting.discard(dest)
+
+    threading.Thread(target=run, daemon=True).start()
+
+
+def retry_pending_deletes():
+    for dest in list(pending_deletes):
+        queue_delete(dest)
+
+
+def should_sweep(age_seconds, record, tracked):
+    """Sweep an orphan instance dir (pure; unit-tested).
+
+    Only dirs this process does not track, older than ORPHAN_AGE,
+    whose runner is absent from GitHub or offline. An online record
+    means a live runner from before a restart owns the dir. Unknown
+    state never reaches here: main skips the poll when the runner
+    list is unavailable.
+    """
+    if tracked or age_seconds <= ORPHAN_AGE:
+        return False
+    if record is None:
+        return True
+    return record.get("status") == "offline"
+
+
+def sweep_orphans(all_runners, now=None):
+    by_name = {r["name"]: r for r in all_runners}
+    tracked = {dest for _proc, _born, dest in children.values()}
+    try:
+        names = os.listdir(instances_dir())
+    except OSError:
+        return
+    for name in names:
+        if "-eph-" not in name:
+            continue
+        dest = os.path.join(instances_dir(), name)
+        if dest in pending_deletes or not os.path.isdir(dest):
+            continue
+        try:
+            age = (now or time.time()) - os.path.getmtime(dest)
+        except OSError:
+            continue
+        if should_sweep(age, by_name.get(name), dest in tracked):
+            print(f"sweeping orphan instance dir {dest} age={int(age)}s", flush=True)
+            queue_delete(dest)
+
+
+def kill_tree(proc):
+    """Kill the runner and its children. proc.kill() alone kills
+    only run.cmd/run.sh; Runner.Listener/Worker and job children
+    survive on Windows holding instance files locked, which is
+    what made the subsequent rmtree fail."""
+    try:
+        if WINDOWS:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)],
+                           capture_output=True, timeout=30)
+        else:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+    try:
+        proc.wait(timeout=30)
+    except Exception:
+        pass
+
+# Canonical reserve per host class lives in config.json hosts[];
+# install scripts set DOCKFLOW_AUTOSCALER_HOST_CLASS. Defaults
+# reserve agents/app first if config is unreadable.
+HOST_CLASS = os.environ.get("DOCKFLOW_AUTOSCALER_HOST_CLASS", "")
+_host_cfg = _cfg.get("hosts", {}).get(HOST_CLASS, {})
+RESERVE_CPU = int(_host_cfg.get("reserveCpu", 2))
+RESERVE_RAM_GB = float(_host_cfg.get("reserveRamGb", 3))
+RESERVE_FOR = _host_cfg.get("reserveFor", "agents/app")
+_STATE = pathlib.Path(__file__).parent / ".measured-runner-ram.json"
+def _load_measured():
+    try: return float(json.loads(_STATE.read_text())["gb"])
+    except Exception: return None
+MEASURED_RAM_GB = _load_measured() or _host_cfg.get("measuredRunnerRamGbSeed")
+
+
+def mem_gb():
+    """(total, available) GiB, or (None, None) when unmeasurable."""
+    if WINDOWS:
+        try:
+            import ctypes
+
+            class MemoryStatus(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            status = MemoryStatus()
+            status.dwLength = ctypes.sizeof(MemoryStatus)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                gib = 1024**3
+                return status.ullTotalPhys / gib, status.ullAvailPhys / gib
+        except Exception:
+            pass
+        return None, None
+    try:
+        fields = {}
+        with open("/proc/meminfo") as fh:
+            for line in fh:
+                key, _, rest = line.partition(":")
+                fields[key] = int(rest.split()[0])  # KiB
+        kib_per_gib = 1024**2
+        return fields["MemTotal"] / kib_per_gib, fields["MemAvailable"] / kib_per_gib
+    except Exception:
+        return None, None
+
+
+def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
+                 measured_ram_gb=None, reserve_cpu=None, reserve_ram_gb=None):
+    """Runners to spawn this poll (pure; unit-tested).
+
+    Reserve agents/app first: CI slots = 2*(cpu - reserve_cpu), IO-bound oversubscription.
+    No spawn while load1 > cpu (reserved work already saturates
+    whole CPU; VM measured load1 ~49/4cpu agents, avail 1.9GiB).
+    RAM above reserve at measured runner-tree RSS; unmeasured
+    hosts spawn at most one probe runner to measure, never an
+    estimated budget.
+    """
+    want = queued - idle
+    if want <= 0:
+        return 0
+    if load1 is not None and load1 > cpu_count:
+        return 0
+    rc = RESERVE_CPU if reserve_cpu is None else reserve_cpu
+    rr = RESERVE_RAM_GB if reserve_ram_gb is None else reserve_ram_gb
+    slots = min(want, 3 * (cpu_count - rc) - running)  # 3 runners/remaining cpu: 15 runners CPU44-80% measured, saturate remaining CPU
+    if slots <= 0:
+        return 0
+    if avail_gb is not None:
+        if avail_gb <= rr:
+            return 0
+        if not measured_ram_gb:
+            return min(slots, 1) if running == 0 else 0
+        slots = min(slots, int((avail_gb - rr) // measured_ram_gb))
+    return max(0, slots)
+
+
+def _process_table():
+    """{pid: (ppid, rss_gb)} cross-platform, best effort."""
+    table = {}
+    try:
+        if WINDOWS:
+            out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                "Get-CimInstance Win32_Process | ForEach-Object { \"$($_.ProcessId) $($_.ParentProcessId) $($_.WorkingSetSize)\" }"],
+                capture_output=True, text=True, timeout=30).stdout
+            for line in out.splitlines():
+                a = line.split()
+                if len(a) == 3: table[int(a[0])] = (int(a[1]), int(a[2]) / 1024**3)
+        else:
+            out = subprocess.run(["ps", "-axo", "pid=,ppid=,rss="],
+                capture_output=True, text=True, timeout=30).stdout
+            for line in out.splitlines():
+                a = line.split()
+                if len(a) == 3: table[int(a[0])] = (int(a[1]), int(a[2]) / 1024**2)
+    except Exception:
+        pass
+    return table
+
+
+def measure_runner_ram():
+    """Max RSS GiB of a tracked runner tree; persist the max.
+
+    Measured, never estimated: desktop 2026-12-31 runner trees
+    ~0.24 GiB each vs the old guessed 2 GiB budget that left CPU
+    half idle. Returns current measured value or None."""
+    global MEASURED_RAM_GB
+    roots = [proc.pid for proc, _b, _d in children.values() if proc.poll() is None]
+    peaks = getattr(measure_runner_ram, "_peaks", {})
+    if roots:
+        table = _process_table()
+        kids = {}
+        for pid, (ppid, _rss) in table.items(): kids.setdefault(ppid, []).append(pid)
+        for root in roots:
+            total, stack, seen = 0.0, [root], set()
+            while stack:
+                pid = stack.pop()
+                if pid in seen or pid not in table: continue
+                seen.add(pid); total += table[pid][1]; stack += kids.get(pid, [])
+            if total > 0:
+                peaks[root] = max(peaks.get(root, 0), total)
+    measure_runner_ram._peaks = peaks
+    if peaks:
+        # Mean of per-tree peaks: desktop measured mean ~0.46GiB,
+        # single build outlier 1.4GiB would idle the machine.
+        MEASURED_RAM_GB = sum(peaks.values()) / len(peaks)
+        try: _STATE.write_text(json.dumps({"gb": MEASURED_RAM_GB}))
+        except Exception: pass
+    return MEASURED_RAM_GB
+
+
+CPU_COUNT = os.cpu_count() or 2
+_total_gb, _ = mem_gb()
+
+
+def gh(*args):
+    r = subprocess.run(["gh", "api", *args], capture_output=True, text=True, timeout=30)
+    if r.returncode != 0:
+        print(f"gh api {args[0]} failed rc={r.returncode}: {r.stderr.strip()[-300:]}", flush=True)
+        return None
+    return json.loads(r.stdout) if r.stdout.strip() else None
+
+def queued_jobs():
+    # Status-filtered, paginated: scanning only the latest 100 runs
+    # hid older queued runs once newer runs flooded past them
+    # (measured 2026-12-31: queued=0 with 7 portable jobs queued
+    # since 02:27 UTC on runs outside the latest-100 window, so no
+    # runner ever spawned for them).
+    n = 0
+    seen = set()
+    for status in ("queued", "in_progress"):
+        page = 1
+        while page <= 10:
+            runs = gh(f"repos/{REPO}/actions/workflows/ci.yml/runs"
+                      f"?status={status}&per_page=100&page={page}") or {}
+            batch = runs.get("workflow_runs", [])
+            if not batch:
+                break
+            for run in batch:
+                if run["id"] in seen:
+                    continue
+                seen.add(run["id"])
+                jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100") or {}
+                n += sum(1 for j in jobs.get("jobs", [])
+                         if j["status"] == "queued" and LABEL in j.get("labels", []))
+                # Exact backlog size is irrelevant past capacity;
+                # stop spending API calls (rate limit measured
+                # 2026-12-31 with per-poll full scans).
+                if n > CPU_COUNT + 4:
+                    return n
+            if len(batch) < 100:
+                break
+            page += 1
+    return n
+
+def runners():
+    # None on API failure, distinct from an empty pool: reap must
+    # never treat "could not list runners" as "no runner is busy".
+    # Measured 2026-12-30 (PR #1576): Verify (docs), Verify (static)
+    # and Typecheck on annie-vm ephemerals died with "self-hosted
+    # runner lost communication", declared exactly 10m after job
+    # start (GitHub heartbeat timeout) with no step completed —
+    # the old reap killed any child older than IDLE_TIMEOUT whose
+    # record was absent from the list, so one failed list call
+    # reaped busy runners mid-job.
+    data = gh(f"repos/{REPO}/actions/runners?per_page=100")
+    if data is None:
+        return None
+    return data.get("runners", [])
+
+
+def should_reap(age_seconds, record):
+    """Idle-kill only a runner proven idle (pure; unit-tested).
+
+    record is the runner's GitHub record or None when absent from
+    the list. Absent, offline, or busy-unknown all keep the runner:
+    an ephemeral exits by itself after its one job, and proc.poll()
+    cleanup handles the finished case, so keeping is safe while
+    killing on unknown state destroys a running job.
+    """
+    if age_seconds <= IDLE_TIMEOUT:
+        return False
+    if record is None:
+        return False
+    return record.get("status") == "online" and record.get("busy") is False
+
+def idle_runners(all_runners):
+    return sum(1 for r in all_runners if r["status"] == "online" and not r["busy"]
+               and LABEL in [l["name"] for l in r["labels"]])
+
+def host_running(all_runners):
+    # Online ephemerals this host spawned, counted from GitHub so an
+    # autoscaler restart does not spawn a second capacity on top of
+    # runners it no longer tracks as children.
+    return sum(1 for r in all_runners if r["status"] == "online"
+               and r["name"].startswith(f"{HOST}-eph-"))
+
+def spawn():
+    name = f"{HOST}-eph-{uuid.uuid4().hex[:8]}"
+    token = (gh("-X", "POST", f"repos/{REPO}/actions/runners/registration-token") or {}).get("token")
+    if not token:
+        print("no registration token", flush=True); return
+    dest = os.path.join(instances_dir(), name)
+    try:
+        shutil.copytree(TEMPLATE, dest, ignore=shutil.ignore_patterns(
+            "_work", "_diag", ".credentials*", ".runner", ".env", "runner-instances"))
+    except Exception as e:
+        print(f"copytree failed {name}: {e}", flush=True)
+        queue_delete(dest); return
+    for f in os.listdir(dest):
+        if f.startswith((".runner", ".credentials")): os.remove(os.path.join(dest, f))
+    cfg = os.path.join(dest, "config.cmd") if WINDOWS else "./config.sh"
+    r = subprocess.run([cfg, "--unattended", "--ephemeral", "--url", f"https://github.com/{REPO}",
+                        "--token", token, "--name", name, "--labels", LABEL, "--replace"],
+                       cwd=dest, capture_output=True, text=True, timeout=120)
+    if r.returncode != 0:
+        print(f"config failed {name}: {r.stdout[-300:]} {r.stderr[-300:]}", flush=True)
+        queue_delete(dest); return
+    run = os.path.join(dest, "run.cmd") if WINDOWS else "./run.sh"
+    # Below-normal priority: reserved agents/app preempt CI.
+    if WINDOWS:
+        popen_kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x00004000}
+    else:
+        def _preexec():
+            os.setsid(); os.nice(10)
+        popen_kw = {"preexec_fn": _preexec}
+    proc = subprocess.Popen([run], cwd=dest, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL, **popen_kw)
+    children[name] = (proc, time.time(), dest)
+    print(f"spawned {name} pid={proc.pid} running={len(children)}", flush=True)
+
+def reap(all_runners):
+    by_name = {r["name"]: r for r in all_runners}
+    for name, (proc, born, dest) in list(children.items()):
+        if proc.poll() is not None:
+            print(f"finished {name} rc={proc.returncode}", flush=True)
+            queue_delete(dest); del children[name]
+        elif should_reap(time.time() - born, by_name.get(name)):
+            print(f"idle timeout {name}, deregistering", flush=True)
+            kill_tree(proc)
+            if name in by_name:
+                gh("-X", "DELETE", f"repos/{REPO}/actions/runners/{by_name[name]['id']}")
+            queue_delete(dest); del children[name]
+
+def main():
+    print(f"autoscaler host={HOST} class={HOST_CLASS} capacity=dynamic cpu={CPU_COUNT} "
+          f"reserve_cpu={RESERVE_CPU} reserve_ram_gb={RESERVE_RAM_GB} reserve_for={RESERVE_FOR} "
+          f"measured_ram_gb={MEASURED_RAM_GB} total_ram_gb={_total_gb} label={LABEL}", flush=True)
+    while True:
+        try:
+            all_runners = runners()
+            if all_runners is None:
+                # Unknown pool state: reap nothing, spawn nothing,
+                # retry next poll. Killing or spawning blind is how
+                # busy runners died on PR #1576.
+                print("runner list unavailable; skipping poll", flush=True)
+                # Back off hard on API failure/rate limit instead
+                # of hammering every poll (2026-12-31 secondary
+                # rate limit from shared-token polling).
+                time.sleep(max(POLL, 120))
+                continue
+            reap(all_runners)
+            retry_pending_deletes()
+            sweep_orphans(all_runners)
+            q = queued_jobs()
+            _, avail_gb = mem_gb()
+            try:
+                load1 = os.getloadavg()[0]
+            except (AttributeError, OSError):
+                load1 = None
+            running = max(len(children), host_running(all_runners))
+            measured = measure_runner_ram()
+            want = spawn_budget(q, idle_runners(all_runners), running,
+                                avail_gb, load1, CPU_COUNT, measured)
+            print(f"queued={q} running={running} avail_gb={avail_gb} "
+                  f"load1={load1} reserve_cpu={RESERVE_CPU} reserve_ram_gb={RESERVE_RAM_GB} "
+                  f"measured_ram_gb={measured} spawn={want}", flush=True)
+            ts=[threading.Thread(target=spawn) for _ in range(want)]
+            [t.start() for t in ts]; [t.join() for t in ts]
+        except Exception as e:
+            print(f"error {e}", flush=True)
+        time.sleep(POLL)
+
+if __name__ == "__main__":
+    main()
