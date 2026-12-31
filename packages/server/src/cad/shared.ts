@@ -140,7 +140,10 @@ export function prepareDesignWithReport(document: CadDesign): PreparedDesign {
       if (!result.solved) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
-          message: `Sketch ${feature.name} has conflicting constraints: ${result.conflictingConstraintIds.join(', ')}`,
+          message:
+            result.conflictingConstraintIds.length > 0
+              ? `Sketch ${feature.name} has conflicting constraints: ${result.conflictingConstraintIds.join(', ')}`
+              : `Sketch ${feature.name} could not be solved (status ${result.status}, residual ${result.residualNorm})`,
         });
       }
       if (result.redundantConstraintIds.length > 0) {

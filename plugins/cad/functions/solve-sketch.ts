@@ -54,6 +54,7 @@ function unpack(entities: CadSketchEntity[], params: number[]): CadSketchEntity[
     const o = num(offsets, i);
     if (entity.type === 'line')
       return {
+        ...(entity.role ? { role: entity.role } : {}),
         type: 'line',
         x1: num(params, o),
         y1: num(params, o + 1),
@@ -62,6 +63,7 @@ function unpack(entities: CadSketchEntity[], params: number[]): CadSketchEntity[
       };
     if (entity.type === 'arc')
       return {
+        ...(entity.role ? { role: entity.role } : {}),
         type: 'arc',
         x1: num(params, o),
         y1: num(params, o + 1),
@@ -71,6 +73,7 @@ function unpack(entities: CadSketchEntity[], params: number[]): CadSketchEntity[
         y2: num(params, o + 5),
       };
     return {
+      ...(entity.role ? { role: entity.role } : {}),
       type: 'circle',
       cx: num(params, o),
       cy: num(params, o + 1),
@@ -489,7 +492,40 @@ export interface CadDragTarget {
 
 const MAX_SOLVE_PARAMS = 400;
 
-export function solveSketch(
+/**
+ * Verdict when the dense solve cannot run (empty sketch, or the
+ * constrained subset alone exceeds the parameter cap): residuals at
+ * the current pose decide — already-satisfied constraints are solved
+ * (nothing needs to move), unsatisfied ones are named. Never report
+ * solved=false with an empty conflicting set.
+ */
+function unsolvedVerdict(
+  entities: CadSketchEntity[],
+  layout: Layout,
+  active: CadConstraint[],
+  dimensionValues: CadSolveResult['dimensionValues'],
+): CadSolveResult {
+  const view: SketchView = { entities, layout, params: pack(entities) };
+  const currentResiduals = active.map((c) => residuals(view, c));
+  const conflicting =
+    layout.count === 0
+      ? []
+      : active.filter((_, i) => Math.hypot(...(currentResiduals[i] ?? [])) > 1e-6).map((c) => c.id);
+  return {
+    entities,
+    status: conflicting.length > 0 ? 'conflicting' : 'under-constrained',
+    solved: conflicting.length === 0,
+    dof: layout.count,
+    residualNorm: Math.sqrt(currentResiduals.flat().reduce((sum, v) => sum + v * v, 0)),
+    iterations: 0,
+    redundantConstraintIds: [],
+    conflictingConstraintIds: conflicting,
+    unconstrainedEntities: entities.map((_, i) => i),
+    dimensionValues,
+  };
+}
+
+function solveSketchCore(
   entities: CadSketchEntity[],
   constraints: CadConstraint[],
   drag?: CadDragTarget,
@@ -500,20 +536,8 @@ export function solveSketch(
     .filter(isDimension)
     .map((c) => ({ id: c.id, value: measureDimension(entities, c) }));
 
-  if (layout.count === 0 || layout.count > MAX_SOLVE_PARAMS) {
-    return {
-      entities,
-      status: 'under-constrained',
-      solved: layout.count === 0,
-      dof: layout.count,
-      residualNorm: 0,
-      iterations: 0,
-      redundantConstraintIds: [],
-      conflictingConstraintIds: [],
-      unconstrainedEntities: entities.map((_, i) => i),
-      dimensionValues,
-    };
-  }
+  if (layout.count === 0 || layout.count > MAX_SOLVE_PARAMS)
+    return unsolvedVerdict(entities, layout, active, dimensionValues);
 
   let params = pack(entities);
   const allResiduals = (p: number[]) => {
@@ -615,4 +639,112 @@ export function solveSketch(
       .filter(isDimension)
       .map((c) => ({ id: c.id, value: measureDimension(solvedEntities, c) })),
   };
+}
+
+/** Remap a constraint's entity indexes through `indexOf` (subset solve). */
+function remapConstraint(constraint: CadConstraint, indexOf: Map<number, number>): CadConstraint {
+  const entity = (index: number) => indexOf.get(index) ?? index;
+  const point = (ref: CadPointRef): CadPointRef => ({ ...ref, entity: entity(ref.entity) });
+  switch (constraint.kind) {
+    case 'coincident':
+    case 'distance':
+    case 'distanceX':
+    case 'distanceY':
+      return { ...constraint, a: point(constraint.a), b: point(constraint.b) };
+    case 'pointOnObject':
+    case 'midpoint':
+    case 'pointLineDistance':
+      return { ...constraint, point: point(constraint.point), entity: entity(constraint.entity) };
+    case 'collinear':
+    case 'concentric':
+    case 'tangent':
+    case 'equal':
+    case 'parallel':
+    case 'perpendicular':
+    case 'angle':
+      return { ...constraint, a: entity(constraint.a), b: entity(constraint.b) };
+    case 'horizontal':
+    case 'vertical':
+    case 'length':
+    case 'radius':
+    case 'diameter':
+      return { ...constraint, entity: entity(constraint.entity) };
+    case 'fix':
+      return { ...constraint, point: point(constraint.point) };
+    case 'symmetry':
+      return {
+        ...constraint,
+        a: point(constraint.a),
+        b: point(constraint.b),
+        axis: entity(constraint.axis),
+      };
+  }
+}
+
+/**
+ * Solve a sketch. Only entities a constraint (or the drag target)
+ * touches enter the dense solve; unconstrained entities — spline
+ * samples, pattern/offset copies the panel buttons append — pass
+ * through unchanged, so a large sketch whose constraints cover a
+ * small subset still solves instead of tripping the parameter cap
+ * and failing the whole recompute with no conflicting constraint
+ * to name. DOF and the unconstrained set still cover every entity.
+ */
+export function solveSketch(
+  entities: CadSketchEntity[],
+  constraints: CadConstraint[],
+  drag?: CadDragTarget,
+): CadSolveResult {
+  const active = constraints.filter((c) => !(isDimension(c) && (c as { driven?: boolean }).driven));
+  const referenced = new Set<number>();
+  for (const constraint of active)
+    for (const index of constraintEntityIndexes(constraint)) referenced.add(index);
+  if (drag) referenced.add(drag.point.entity);
+  const subsetIndexes = [...referenced]
+    .filter((i) => i >= 0 && i < entities.length)
+    .sort((a, b) => a - b);
+  if (subsetIndexes.length === referenced.size && subsetIndexes.length < entities.length) {
+    const indexOf = new Map(subsetIndexes.map((index, position) => [index, position]));
+    const subset = subsetIndexes.map((index) => entities[index] as CadSketchEntity);
+    const subsetConstraints = constraints
+      .filter((c) => constraintEntityIndexes(c).every((index) => indexOf.has(index)))
+      .map((c) => remapConstraint(c, indexOf));
+    const result = solveSketchCore(
+      subset,
+      subsetConstraints,
+      drag
+        ? {
+            ...drag,
+            point: { ...drag.point, entity: indexOf.get(drag.point.entity) ?? drag.point.entity },
+          }
+        : undefined,
+    );
+    const merged = entities.map((entity, index) => {
+      const position = indexOf.get(index);
+      return position === undefined ? entity : (result.entities[position] as CadSketchEntity);
+    });
+    const unreferenced = entities.map((_, i) => i).filter((i) => !indexOf.has(i));
+    const unreferencedParams = unreferenced.reduce(
+      (sum, i) => sum + layoutOf([entities[i] as CadSketchEntity]).count,
+      0,
+    );
+    const dof = result.dof + unreferencedParams;
+    return {
+      ...result,
+      entities: merged,
+      status:
+        result.solved && result.status === 'fully-constrained' && dof > 0
+          ? 'under-constrained'
+          : result.status,
+      dof,
+      unconstrainedEntities: [
+        ...unreferenced,
+        ...result.unconstrainedEntities.map((position) => subsetIndexes[position] as number),
+      ].sort((a, b) => a - b),
+      dimensionValues: constraints
+        .filter(isDimension)
+        .map((c) => ({ id: c.id, value: measureDimension(merged, c) })),
+    };
+  }
+  return solveSketchCore(entities, constraints, drag);
 }
