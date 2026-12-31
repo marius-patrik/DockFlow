@@ -1,7 +1,10 @@
 # Release assets for all platforms, server + client
-# (.agents/requirements/release-assets.md). One version scheme: semver
-# parts sum to the commit count, never resetting; tag v<count>.
-# Dispatch from main for a real release, or push a v<count> tag.
+# (.agents/requirements/release-assets.md). One canonical version:
+# build number = commit count, version 0.1.<build> exactly, tag
+# v0.1.<build>[-dev] — GitHub, installer, manifest and in-client
+# display all carry the identical version (issue #1905). Computed
+# once in the full-history version job; build jobs consume it.
+# Dispatch from main for a real release, or push a v0.1.<build> tag.
 name: Release
 
 "on":
@@ -30,8 +33,8 @@ name: Release
         default: ""
   push:
     tags:
-      - "v[0-9]+"
-      - "v[0-9]+-dev"
+      - "v*.*.*"
+      - "v*.*.*-dev"
 
 permissions:
   contents: read
@@ -74,6 +77,10 @@ jobs:
     name: Server ${{ matrix.label }}
     needs: version
     runs-on: ${{ matrix.runner }}
+    env:
+      # Canonical build number from the version job: APP_VERSION
+      # derivation in this shallow checkout must not recount history.
+      DOCKFLOW_COMMIT_COUNT: ${{ needs.version.outputs.count }}
     strategy:
       fail-fast: false
       matrix:
@@ -105,8 +112,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-bun-
       - run: bun install --frozen-lockfile
-      - name: Stamp version (semver parts sum to commit count)
-        run: bun .dev/scripts/release-version.ts --stamp
+      - name: Stamp canonical version from the version job
+        run: bun .dev/scripts/release-version.ts --stamp-version "${{ needs.version.outputs.version }}"
       - name: Build web client
         run: bun run build
       - name: Bundle server + stage Bun runtime
@@ -151,6 +158,8 @@ jobs:
     name: Client ${{ matrix.label }}
     needs: version
     runs-on: ${{ matrix.runner }}
+    env:
+      DOCKFLOW_COMMIT_COUNT: ${{ needs.version.outputs.count }}
     strategy:
       fail-fast: false
       matrix:
@@ -217,8 +226,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ matrix.target }}-cargo-
       - run: bun install --frozen-lockfile
-      - name: Stamp version (semver parts sum to commit count)
-        run: bun .dev/scripts/release-version.ts --stamp
+      - name: Stamp canonical version from the version job
+        run: bun .dev/scripts/release-version.ts --stamp-version "${{ needs.version.outputs.version }}"
       # Signing is opt-in via secrets; absent secrets = unsigned build
       # (honest gaps in .agents/requirements/release-assets.md).
       - name: Import Apple signing certificate (when configured)
@@ -287,6 +296,7 @@ jobs:
           bun .dev/scripts/collect-client-assets.ts \
             --bundle-dir "apps/native/target/${{ matrix.target }}/release/bundle" \
             --name-prefix "dockflow-client-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
+            --version "${{ needs.version.outputs.version }}" \
             --out-dir release-assets
       - uses: actions/upload-artifact@v4
         with:

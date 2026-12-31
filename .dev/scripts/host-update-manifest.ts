@@ -19,7 +19,7 @@
  * client `latest.json`).
  *
  *   bun .dev/scripts/host-update-manifest.ts --assets-dir release-assets \
- *     --version 0.1.4120 --tag v4121 --sha <git-sha> --channel stable
+ *     --version 0.1.4121 --tag v0.1.4121 --sha <git-sha> --channel stable
  */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';

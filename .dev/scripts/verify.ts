@@ -116,7 +116,7 @@ async function run(
 // --- Version manifest drift: one scheme, every manifest in
 // version-manifests.ts carries the root version. ------------------
 if (inSection('docs')) {
-  // Version gate: equality + the semver-sum scheme + bun.lock agreement,
+  // Version gate: equality + the canonical scheme + bun.lock agreement,
   // so a uniformly legacy-stamped (0.0.<count>) tree also fails.
   const check = checkVersionManifests(root);
   record(

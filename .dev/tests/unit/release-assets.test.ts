@@ -4,9 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { serveWebClient } from '../../../packages/server/src/serve-web-client';
 import { assertArchiveComplete } from '../../scripts/assert-archive-complete';
+import { assertFullHistory } from '../../scripts/assert-full-history';
 import { buildReleaseNotes } from '../../scripts/build-release-notes';
-import { clientAssetName } from '../../scripts/collect-client-assets';
+import { bundleVersion, clientAssetName } from '../../scripts/collect-client-assets';
 import { collectSidecarClosure } from '../../scripts/collect-sidecar-closure';
+import { explicitReleaseVersion } from '../../scripts/explicit-release-version';
 import { formatBytes } from '../../scripts/format-bytes';
 import { formatChecksumLine } from '../../scripts/format-checksum-line';
 import { missingArchivePaths } from '../../scripts/missing-archive-paths';
@@ -15,31 +17,62 @@ import {
   REQUIRED_ARCHIVE_PATHS,
   SIDECAR_PACKAGES,
 } from '../../scripts/package-server';
-import { parseReleaseTag } from '../../scripts/parse-release-tag';
+import { isReleaseTagForVersion, parseReleaseTag } from '../../scripts/parse-release-tag';
 import { releaseVersionFromCommitCount } from '../../scripts/release-version-from-commit-count';
 
 describe('release version = commit count', () => {
   test('tag and bundle forms, monotonic, never resets', () => {
-    // One scheme: semver parts sum to the commit count, base carries
-    // the chosen major/minor (0.1.x here), tag names the count.
-    expect(releaseVersionFromCommitCount(2348, '0.1.0')).toEqual({
-      commitCount: 2348,
-      version: '0.1.2347',
-      tag: 'v2348',
+    // One canonical version: build 7915 is 0.1.7915 exactly and the
+    // GitHub tag matches it, v0.1.7915-dev on the dev channel.
+    expect(releaseVersionFromCommitCount(7915, '0.1.6241', 'dev')).toEqual({
+      commitCount: 7915,
+      version: '0.1.7915',
+      tag: 'v0.1.7915-dev',
     });
+    expect(releaseVersionFromCommitCount(7915, '0.1.6241').tag).toBe('v0.1.7915');
     expect(releaseVersionFromCommitCount(10000, '0.1.0').commitCount).toBeGreaterThan(9999);
+  });
+
+  test('explicit stamp version is consumed as-is, validated, no count read', () => {
+    expect(explicitReleaseVersion('0.1.7915', '0.1.6241', 'dev')).toEqual({
+      commitCount: 7915,
+      version: '0.1.7915',
+      tag: 'v0.1.7915-dev',
+    });
+    expect(() => explicitReleaseVersion('0.1.0', '0.1.6241')).toThrow('no build number');
+    expect(() => explicitReleaseVersion('0.2.7915', '0.1.6241')).toThrow('major/minor');
+    expect(() => explicitReleaseVersion('7915', '0.1.6241')).toThrow('--stamp-version must be');
+    expect(() => explicitReleaseVersion('', '0.1.6241')).toThrow('--stamp-version must be');
+  });
+
+  test('count-derived stamping refuses a shallow checkout', () => {
+    expect(() => assertFullHistory(true)).toThrow('shallow checkout');
+    expect(() => assertFullHistory(false)).not.toThrow();
+  });
+
+  test('installer bundle filenames carry the canonical version', () => {
+    expect(bundleVersion('Dockflow_0.1.7915_x64-setup.exe')).toBe('0.1.7915');
+    expect(bundleVersion('Dockflow_0.1.0_x64-setup.exe')).toBe('0.1.0');
+    expect(bundleVersion('dockflow_0.1.7915_amd64.deb')).toBe('0.1.7915');
+    expect(bundleVersion('Dockflow-0.1.7915-1.x86_64.rpm')).toBe('0.1.7915');
+    expect(bundleVersion('Dockflow.app.tar.gz')).toBeNull();
   });
 
   test('rejects non-positive, fractional and MSI-overflowing counts', () => {
     expect(() => releaseVersionFromCommitCount(0, '0.1.0')).toThrow();
     expect(() => releaseVersionFromCommitCount(1.5, '0.1.0')).toThrow();
-    expect(() => releaseVersionFromCommitCount(65537, '0.1.0')).toThrow();
+    expect(() => releaseVersionFromCommitCount(65536, '0.1.0')).toThrow();
   });
 
-  test('parses only v<count> tags', () => {
-    expect(parseReleaseTag('v2348')).toBe(2348);
-    expect(parseReleaseTag('v0.1.0')).toBeNull();
+  test('parses only v<version>[-dev] tags, bare v<build> is not a release tag', () => {
+    expect(parseReleaseTag('v0.1.7915')).toBe(7915);
+    expect(parseReleaseTag('v0.1.7915-dev')).toBe(7915);
+    expect(parseReleaseTag('v7915-dev')).toBeNull();
+    expect(parseReleaseTag('v7915')).toBeNull();
     expect(parseReleaseTag('release-1')).toBeNull();
+    expect(isReleaseTagForVersion('v0.1.7915-dev', '0.1.7915')).toBe(true);
+    expect(isReleaseTagForVersion('v7915-dev', '0.1.7915')).toBe(false);
+    expect(isReleaseTagForVersion('v0.1.7914-dev', '0.1.7915')).toBe(false);
   });
 });
 
@@ -52,17 +85,17 @@ describe('release checksums and notes', () => {
 
   test('notes carry changes, assets, run/install, signing honesty', () => {
     const notes = buildReleaseNotes({
-      tag: 'v2348',
-      previousTag: 'v2300',
+      tag: 'v0.1.2348',
+      previousTag: 'v0.1.2300',
       subjects: ['Add thing', 'Fix other'],
       assets: [
-        { name: 'dockflow-server-v2348-linux-x64.tar.gz', bytes: 123_000_000 },
+        { name: 'dockflow-server-v0.1.2348-linux-x64.tar.gz', bytes: 123_000_000 },
         { name: 'SHA256SUMS', bytes: 200 },
       ],
     });
-    expect(notes).toContain('Changes since v2300');
+    expect(notes).toContain('Changes since v0.1.2300');
     expect(notes).toContain('- Add thing');
-    expect(notes).toContain('dockflow-server-v2348-linux-x64.tar.gz');
+    expect(notes).toContain('dockflow-server-v0.1.2348-linux-x64.tar.gz');
     expect(notes).toContain('unsigned');
     expect(notes).toContain('sha256sum -c SHA256SUMS');
   });
@@ -106,14 +139,14 @@ describe('server sidecars', () => {
 
 describe('client asset names', () => {
   test('maps every Tauri bundle kind, skips the rest', () => {
-    const prefix = 'dockflow-client-v2348-windows-x64';
-    expect(clientAssetName('Dockflow_0.0.2348_x64-setup.exe', prefix)).toBe(`${prefix}-setup.exe`);
-    expect(clientAssetName('Dockflow_0.0.2348_x64_en-US.msi', prefix)).toBe(`${prefix}.msi`);
+    const prefix = 'dockflow-client-v0.1.2348-windows-x64';
+    expect(clientAssetName('Dockflow_0.1.2348_x64-setup.exe', prefix)).toBe(`${prefix}-setup.exe`);
+    expect(clientAssetName('Dockflow_0.1.2348_x64_en-US.msi', prefix)).toBe(`${prefix}.msi`);
     expect(clientAssetName('Dockflow.app.tar.gz', prefix)).toBe(`${prefix}.app.tar.gz`);
-    expect(clientAssetName('dockflow_0.0.2348_amd64.AppImage', prefix)).toBe(`${prefix}.AppImage`);
-    expect(clientAssetName('dockflow_0.0.2348_amd64.deb', prefix)).toBe(`${prefix}.deb`);
-    expect(clientAssetName('Dockflow-0.0.2348-1.x86_64.rpm', prefix)).toBe(`${prefix}.rpm`);
-    expect(clientAssetName('Dockflow_0.0.2348_aarch64.dmg', prefix)).toBe(`${prefix}.dmg`);
+    expect(clientAssetName('dockflow_0.1.2348_amd64.AppImage', prefix)).toBe(`${prefix}.AppImage`);
+    expect(clientAssetName('dockflow_0.1.2348_amd64.deb', prefix)).toBe(`${prefix}.deb`);
+    expect(clientAssetName('Dockflow-0.1.2348-1.x86_64.rpm', prefix)).toBe(`${prefix}.rpm`);
+    expect(clientAssetName('Dockflow_0.1.2348_aarch64.dmg', prefix)).toBe(`${prefix}.dmg`);
     expect(clientAssetName('Dockflow.app.tar.gz.sig', prefix)).toBe(`${prefix}.app.tar.gz.sig`);
   });
 });

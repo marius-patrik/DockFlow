@@ -1,16 +1,15 @@
 /**
  * Commit-count version (.agents/plans/commit-count-versioning.md):
- * semver parts sum to the total git commit count, never resetting
- * (commit 6347 can be `3.6340.4`). Major increments on `main`
- * promotion; dev merges increment minor or patch by PR tag; the base
- * version in the root package.json carries the chosen major/minor and
- * patch is the remainder.
+ * version is `<major>.<minor>.<build>` exactly, build number = total
+ * git commit count, never resetting (build 7915 is `0.1.7915`).
+ * Major increments on `main` promotion; the base version in the root
+ * package.json carries the chosen major/minor.
  *
  *   bun .dev/scripts/app-version.ts           print the current version
  *   bun .dev/scripts/app-version.ts --write   stamp every manifest
  *                                        (version-manifests.ts)
  *   bun .dev/scripts/app-version.ts --check   gate: every manifest
- *                                        carries the one semver-sum
+ *                                        carries the one canonical
  *                                        version; exit 1 naming drift
  *
  * The stamp is the release/promotion snapshot for packaged builds

@@ -6,7 +6,9 @@ import { deriveAppVersion } from './packages/server/src/derive-app-version';
 
 /**
  * Commit-count version (.agents/plans/commit-count-versioning.md):
- * semver parts sum to the total git commit count, never resetting.
+ * `<major>.<minor>.<build>`, build = total git commit count, never
+ * resetting. Release builds pass DOCKFLOW_COMMIT_COUNT from the
+ * version job so this shallow checkout derives the canonical build.
  * Injected at dev/build start so the displayed version equals the
  * commit built from; merges restart the dev server, which recomputes it. No .git (packaged
  * source) falls back to the stamped package.json version. Derivation
