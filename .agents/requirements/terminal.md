@@ -55,7 +55,10 @@ dockable workspace as every other app, starting in the active repo.
 `terminal.shellIntegration`, `terminal.commandBlocks`,
 `terminal.commandHistory`, `terminal.copyOnSelection`,
 `terminal.cursorBlink` and `terminal.cursorStyle`,
-`terminal.fontFamily` and `terminal.fontSize`, `terminal.renderer`,
+`terminal.fontFamily` and `terminal.fontSize`,
+`terminal.backgroundColor` and `terminal.foregroundColor` (empty
+follows the app theme; the editor has the matching `editor.*Color`
+settings), `terminal.renderer`,
 `terminal.scrollback`, `terminal.screenReaderMode`,
 `terminal.bellAnnounce`, and `terminal.tabTitle`. The xterm theme
 follows the shell theme variables.
