@@ -68,6 +68,9 @@ export interface ChoiceSelectProps {
   id?: string;
   name?: string;
   title?: string;
+  /** Trigger size; `default` matches the NumericInput/Input height
+   * and --input-radius, `sm` is the compact density-sm height. */
+  size?: 'sm' | 'default';
   className?: string;
   'aria-label'?: string;
   children?: React.ReactNode;
@@ -81,6 +84,7 @@ export function ChoiceSelect({
   multiple,
   disabled,
   id,
+  size = 'sm',
   className,
   children,
   ...rest
@@ -109,7 +113,7 @@ export function ChoiceSelect({
     >
       <SelectTrigger
         id={id}
-        size="sm"
+        size={size}
         className={className}
         aria-label={rest['aria-label']}
         title={rest.title}
