@@ -1,5 +1,8 @@
 /** Part 3 of 3 — split from ../illustrator-formats.ts; entry re-exports all parts. */
+
+import { readFile, stat } from 'node:fs/promises';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { encodeBmp } from '@dockflow/plugin-vector/functions/illustrator/encode-bmp';
 import { encodePsd } from '@dockflow/plugin-vector/functions/illustrator/encode-psd';
@@ -27,14 +30,77 @@ import {
 import type { PsdLayerInput } from '@dockflow/plugin-vector/functions/illustrator/psd-types';
 import type { RasterImage } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';
 import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { TRPCError } from '@trpc/server';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { convertDwgToDxf } from '../convert-dwg-to-dxf';
 import { protectedProcedure } from '../procedure';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { documentInput, marksInput, PDF_PRESETS } from './part-01';
 import { importPdf, printSettingsInput } from './part-02';
 import { renderPdf } from './render-pdf';
+
+/** Import vector bytes by content detection (§1/§26), shared by the
+ * upload and workspace-path open routes (#1818). */
+async function importVectorBytes(bytes: Buffer, filename: string) {
+  const detected = detectVectorFormat(bytes, filename);
+  const name = filename.replace(/\.[^.]+$/, '') || 'Imported artwork';
+  switch (detected.format) {
+    case 'svg':
+      return {
+        document: importSvg(bytes.toString('utf8'), name),
+        report: { format: 'svg', objects: 0, conversions: [detected.detail] },
+      };
+    case 'svgz': {
+      const svg = gunzipSync(bytes).toString('utf8');
+      return {
+        document: importSvg(svg, name),
+        report: {
+          format: 'svgz',
+          objects: 0,
+          conversions: ['gzip decompressed, then SVG import'],
+        },
+      };
+    }
+    case 'eps':
+      return importEps(bytes.toString('latin1'), name);
+    case 'dxf':
+      return importDxf(bytes.toString('utf8'), name);
+    case 'dwg': {
+      // LibreDWG server-side (row 57): DWG -> DXF -> pure importer.
+      // Missing dwg2dxf fails closed with an actionable error.
+      const dxf = await convertDwgToDxf(bytes);
+      const imported = importDxf(dxf, name);
+      return {
+        document: imported.document,
+        report: {
+          format: 'dwg',
+          objects: imported.report.objects,
+          conversions: [
+            'DWG converted to DXF by LibreDWG dwg2dxf, then DXF import',
+            ...imported.report.conversions,
+          ],
+        },
+      };
+    }
+    case 'ai':
+    case 'pdf':
+      return importPdf(bytes, name);
+    default:
+      return {
+        document: createDocument(name),
+        report: {
+          format: detected.format,
+          objects: 0,
+          conversions: [
+            `${detected.detail}: no vector importer for this format yet (raster files place as images in §15)`,
+          ],
+        },
+      };
+  }
+}
 
 export const illustratorFormatsProcedures = {
   /** Export PDF with a preset, marks/bleed, XMP (§26). */
@@ -103,63 +169,36 @@ export const illustratorFormatsProcedures = {
         filename: z.string().max(300).default('artwork'),
       }),
     )
+    .mutation(async ({ input }) =>
+      importVectorBytes(Buffer.from(input.base64, 'base64'), input.filename),
+    ),
+  /** Open a workspace artwork file by path (#1818 explorer routing:
+   * .ai/.ait/.svg/.svgz/.eps/.dxf/.dwg). Same guards as document
+   * readFile: workspace path resolution + internal-dir refusal. */
+  importWorkspaceFile: protectedProcedure
+    .input(z.object({ path: z.string().min(1).max(1024) }))
     .mutation(async ({ input }) => {
-      const bytes = Buffer.from(input.base64, 'base64');
-      const detected = detectVectorFormat(bytes, input.filename);
-      const name = input.filename.replace(/\.[^.]+$/, '') || 'Imported artwork';
-      switch (detected.format) {
-        case 'svg':
-          return {
-            document: importSvg(bytes.toString('utf8'), name),
-            report: { format: 'svg', objects: 0, conversions: [detected.detail] },
-          };
-        case 'svgz': {
-          const svg = gunzipSync(bytes).toString('utf8');
-          return {
-            document: importSvg(svg, name),
-            report: {
-              format: 'svgz',
-              objects: 0,
-              conversions: ['gzip decompressed, then SVG import'],
-            },
-          };
-        }
-        case 'eps':
-          return importEps(bytes.toString('latin1'), name);
-        case 'dxf':
-          return importDxf(bytes.toString('utf8'), name);
-        case 'dwg': {
-          // LibreDWG server-side (row 57): DWG -> DXF -> pure importer.
-          // Missing dwg2dxf fails closed with an actionable error.
-          const dxf = await convertDwgToDxf(bytes);
-          const imported = importDxf(dxf, name);
-          return {
-            document: imported.document,
-            report: {
-              format: 'dwg',
-              objects: imported.report.objects,
-              conversions: [
-                'DWG converted to DXF by LibreDWG dwg2dxf, then DXF import',
-                ...imported.report.conversions,
-              ],
-            },
-          };
-        }
-        case 'ai':
-        case 'pdf':
-          return importPdf(bytes, name);
-        default:
-          return {
-            document: createDocument(name),
-            report: {
-              format: detected.format,
-              objects: 0,
-              conversions: [
-                `${detected.detail}: no vector importer for this format yet (raster files place as images in §15)`,
-              ],
-            },
-          };
+      const { abs, rel } = resolveWorkspacePath(input.path);
+      await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
+      const info = await stat(abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'stat illustrator workspace file',
+          error,
+          'absent or unreadable path is reported as not found below',
+        );
+        return null;
+      });
+      if (!info || info.isDirectory()) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${rel}` });
       }
+      if (info.size > 64 * 1024 * 1024) {
+        throw new TRPCError({
+          code: 'PAYLOAD_TOO_LARGE',
+          message: `File larger than 64 MB: ${rel}`,
+        });
+      }
+      const bytes = await readFile(abs);
+      return importVectorBytes(bytes, rel.split('/').pop() ?? rel);
     }),
   exportEps: protectedProcedure
     .input(

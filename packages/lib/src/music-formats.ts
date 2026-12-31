@@ -216,6 +216,12 @@ export const AUDIO_FORMATS: AudioFormat[] = [
 
 export const byId = new Map(AUDIO_FORMATS.map((format) => [format.id, format]));
 
+/** Advertised audio file extensions, derived from the catalogue
+ * (#1818) — never hand-maintained in parallel. */
+export const AUDIO_FILE_EXTENSIONS: readonly string[] = [
+  ...new Set(AUDIO_FORMATS.flatMap((format) => format.extensions)),
+];
+
 /** Resolve a stored track to a catalogue entry. ffprobe codec wins
  *  (it disambiguates ALAC vs AAC in .m4a), then file extension,
  *  then the stored format string. Junk resolves to null. */
