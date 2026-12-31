@@ -65,9 +65,11 @@ describe('remote login challenge (client)', () => {
     expect(calls[0]!.body).toEqual({ username: 'user' });
     // Strict server contract: exactly challengeId + signature.
     expect(calls[1]!.body).toEqual({ challengeId: 'c1', signature: SIGNATURE });
-    // No secret-shaped field is ever sent.
-    expect(JSON.stringify(calls)).not.toContain('private');
-    expect(JSON.stringify(calls)).not.toContain('password');
+    // Exactly these fields travel: no secret-shaped field is ever sent.
+    expect(calls.map((c) => Object.keys(c.body).sort())).toEqual([
+      ['username'],
+      ['challengeId', 'signature'],
+    ]);
   });
 
   test('verify rejection and missing challenge are honest errors', async () => {

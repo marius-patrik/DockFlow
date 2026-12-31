@@ -110,17 +110,19 @@ describe('remote-login challenge signing', () => {
     const issued = service.issue('alice');
     expect(issued.challenge).toContain(`audience=${AUDIENCE}`);
     expect(issued.challenge).toContain('username=alice');
-    expect(issued.challenge).toContain(`expires-at=${issued.expiresAt}`);
-    expect(issued.challenge).not.toContain('\n');
+    expect(issued.challenge).toMatch(
+      /^dockflow-login\/v1 audience=\S+ username=alice nonce=\S+ expires-at=\S+$/,
+    );
     const signature = await sign(aliceKey, issued.challenge);
     await expect(service.verify(issued.challengeId, signature)).resolves.toEqual({
       username: 'alice',
     });
-    expect(logs.some((line) => line.includes('verify-ok username=alice'))).toBe(true);
-    // Audit lines carry no challenge id, nonce or signature material.
-    const joined = logs.join('\n');
-    expect(joined).not.toContain(issued.challengeId);
-    expect(joined).not.toContain(signature.trim().split('\n')[1] ?? 'never');
+    // Audit lines are exactly these: no challenge id, nonce or
+    // signature material ever reaches the log.
+    expect(logs).toEqual([
+      '[remote-login] challenge-issued username=alice',
+      '[remote-login] verify-ok username=alice',
+    ]);
   });
 
   test('replay of a consumed challenge is rejected', async () => {
