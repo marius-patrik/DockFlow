@@ -425,6 +425,8 @@
   --panel-sidebar-handle-width: 6px;
   --panel-sidebar-handle-background: transparent;
   --panel-sidebar-handle-hover-background: var(--ring);
+  /* Image */
+  --image-tool-rail-width: 4rem;
   /* Dock */
   --dock-background: var(--popover);
   --dock-foreground: var(--popover-foreground);

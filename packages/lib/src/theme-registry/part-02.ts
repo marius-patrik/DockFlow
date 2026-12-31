@@ -356,6 +356,11 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--ring)',
     'var(--ring)',
   ),
+  // Image editor tool rail: default leaves a 28px content box at the
+  // 14px root (4rem rail - padding - border - both scrollbar gutters),
+  // exactly the icon-button size; children fill the content box, so
+  // narrower values shrink targets instead of clipping them.
+  length('Image', 'image-tool-rail-width', 'Tool rail width', '4rem', 3, 8, 0.25, 'rem'),
   color('Dock', 'dock-background', 'Dock background', 'var(--popover)', 'var(--popover)'),
   color(
     'Dock',
