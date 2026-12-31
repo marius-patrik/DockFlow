@@ -89,6 +89,7 @@ export { collapseAllOutline } from '../../../packages/client/src/lib/collapse-al
 export { collapseAllSections } from '../../../packages/client/src/lib/collapse-all-sections';
 export { fitZoomPercent } from '../../../packages/client/src/lib/fit-zoom-percent';
 export { grayscaleFilter } from '../../../packages/client/src/lib/grayscale-filter';
+export { moveSection } from '../../../packages/client/src/lib/move-section';
 export { moveSlide } from '../../../packages/client/src/lib/move-slide';
 export { notesPageModel } from '../../../packages/client/src/lib/notes-page-model';
 export { outlineDemote } from '../../../packages/client/src/lib/outline-demote';
