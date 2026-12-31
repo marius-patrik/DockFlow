@@ -168,12 +168,20 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const profileState = parseProfileState(rawValues['appearance.profileState']);
   // Lazy built-in profile layers: stored live values carry the resolved
   // look until they arrive, then re-resolve against the real documents.
-  void ensureStackProfiles(profileState).then((loaded) => {
-    if (loaded) applySettings(rawValues);
-  });
-  void ensureAllBuiltinProfiles().then((loaded) => {
-    if (loaded) applySettings(rawValues);
-  });
+  void ensureStackProfiles(profileState)
+    .then((loaded) => {
+      if (loaded) applySettings(rawValues);
+    })
+    .catch((error: unknown) => {
+      console.error('Failed to load stack profiles', error);
+    });
+  void ensureAllBuiltinProfiles()
+    .then((loaded) => {
+      if (loaded) applySettings(rawValues);
+    })
+    .catch((error: unknown) => {
+      console.error('Failed to load built-in profiles', error);
+    });
   const values = resolveThemedValues(rawValues, profileState);
   // Applied-profile stamp: capture tooling waits on both attributes
   // instead of screenshotting the pre-load default render.

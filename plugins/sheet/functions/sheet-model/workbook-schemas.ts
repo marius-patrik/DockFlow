@@ -295,12 +295,12 @@ export const sheetWorkbookSchema = z.object({
   /** Watch Window cells (slice 18). */
   watches: z.array(sheetWatchSchema).max(256).default([]),
   /** Built-in cell styles deleted from this workbook's gallery (slice 15). */
-  calculation: sheetCalculationSchema.default(() => defaultCalculation()),
+  calculation: sheetCalculationSchema.default(() => sheetCalculationSchema.parse({})),
   scenarios: z.array(sheetScenarioSchema).max(256).default([]),
   comments: z.array(sheetCommentSchema).max(65536).default([]),
   notes: z.array(sheetNoteSchema).max(65536).default([]),
-  review: sheetReviewSettingsSchema.default(() => defaultReviewSettings()),
-  view: sheetViewSettingsSchema.default(() => defaultViewSettings()),
+  review: sheetReviewSettingsSchema.default(() => sheetReviewSettingsSchema.parse({})),
+  view: sheetViewSettingsSchema.default(() => sheetViewSettingsSchema.parse({})),
   customViews: z.array(sheetCustomViewSchema).max(256).default([]),
   sheetViews: z.array(sheetSheetViewSchema).max(256).default([]),
   windows: z.array(sheetWorkbookWindowSchema).max(64).default([]),

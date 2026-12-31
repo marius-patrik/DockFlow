@@ -87,7 +87,8 @@ async function run(
     // their named zero/baseline condition) record warn, not fail,
     // and still echo their measured lines.
     record(name, opts.allowFail ? 'warn' : 'fail', `exit ${code}, ${secs}s`);
-    const lines = `${out}\n${err}`.replace(/\u001b\[[0-9;]*m/g, '').trim().split('\n');
+    const ansi = new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g');
+    const lines = `${out}\n${err}`.replace(ansi, '').trim().split('\n');
     if (opts.allowFail && opts.echo) {
       for (const line of lines) {
         if (opts.echo.test(line)) console.log(`    ${line}`);
