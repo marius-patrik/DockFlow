@@ -1,16 +1,17 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
-import { versionForCommitCount } from './packages/client/src/lib/help/version-for-commit-count';
+import { deriveAppVersion } from './packages/server/src/derive-app-version';
 
 /**
  * Commit-count version (.agents/plans/commit-count-versioning.md):
  * semver parts sum to the total git commit count, never resetting.
  * Injected at dev/build start so the displayed version equals the
  * commit built from; merges restart the dev server, which recomputes it. No .git (packaged
- * source) falls back to the stamped package.json version.
+ * source) falls back to the stamped package.json version. Derivation
+ * is shared with the server and the version scripts
+ * (packages/server/src/derive-app-version.ts).
  */
 function appVersion(): string {
   const pkg = JSON.parse(
@@ -18,24 +19,7 @@ function appVersion(): string {
   ) as {
     version: string;
   };
-  const override = Number(process.env.DOCKFLOW_COMMIT_COUNT);
-  let count = Number.isFinite(override) && override > 0 ? Math.floor(override) : null;
-  if (count === null) {
-    try {
-      const parsed = Number(
-        execFileSync('git', ['rev-list', '--count', 'HEAD'], {
-          cwd: import.meta.dirname,
-          encoding: 'utf8',
-          timeout: 10000,
-        }).trim(),
-      );
-      count = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-    } catch {
-      count = null;
-    }
-  }
-  if (count === null) return pkg.version;
-  return versionForCommitCount(pkg.version, count);
+  return deriveAppVersion({ baseVersion: pkg.version, cwd: import.meta.dirname });
 }
 
 export default defineConfig({

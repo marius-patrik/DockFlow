@@ -1,15 +1,15 @@
 /**
  * Every Dockflow version manifest, discovered from the tree so a new
- * package or app is stamped automatically: root, `packages/*` and
- * `apps/*` package.json, `packages/*` and `apps/*` Cargo.toml, and
- * every `apps/*` Tauri config. One
- * scheme everywhere (.agents/plans/commit-count-versioning.md):
- * semver parts sum to the total commit count. Stamping also rewrites
- * the workspace versions recorded in bun.lock, so a committed stamp
- * keeps `bun install --frozen-lockfile` green. `app-version.ts
- * --write` (promotion snapshot) and `release-version.ts --stamp`
- * (CI checkout) both stamp through here, so no manifest can drift
- * onto its own scheme.
+ * package, plugin or app is stamped automatically: root plus
+ * `packages/*`, `plugins/*` and `apps/*` package.json and Cargo.toml,
+ * and every `apps/*` Tauri config. One scheme everywhere
+ * (.agents/plans/commit-count-versioning.md): semver parts sum to the
+ * total commit count. Stamping also rewrites the workspace versions
+ * recorded in bun.lock, so a committed stamp keeps
+ * `bun install --frozen-lockfile` green. `app-version.ts --write`
+ * (promotion snapshot) and `release-version.ts --stamp` (CI checkout)
+ * both stamp through here, so no manifest can drift onto its own
+ * scheme.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -36,15 +36,67 @@ function childManifests(
     .map((relative) => ({ path: relative, kind }));
 }
 
+/**
+ * Parents whose children are bun workspaces: their package.json
+ * versions are also recorded in bun.lock, so discovery, the lock
+ * stamp and the lock check all derive from this one list — adding a
+ * workspace parent here covers its manifests and lock entries
+ * together, never one without the other.
+ */
+const WORKSPACE_PARENTS = ['packages', 'plugins'] as const;
+
+/** Every parent scanned for version manifests (`apps/*` are not bun workspaces). */
+const MANIFEST_PARENTS = [...WORKSPACE_PARENTS, 'apps'] as const;
+
 /** All version manifests under `root`, in stable stamp order. */
 export function versionManifests(root: string): VersionManifest[] {
   const manifests: VersionManifest[] = [{ path: 'package.json', kind: 'json' }];
-  manifests.push(...childManifests(root, 'packages', 'package.json', 'json'));
-  manifests.push(...childManifests(root, 'apps', 'package.json', 'json'));
-  manifests.push(...childManifests(root, 'packages', 'Cargo.toml', 'cargo'));
-  manifests.push(...childManifests(root, 'apps', 'Cargo.toml', 'cargo'));
+  for (const parent of MANIFEST_PARENTS) {
+    manifests.push(...childManifests(root, parent, 'package.json', 'json'));
+  }
+  for (const parent of MANIFEST_PARENTS) {
+    manifests.push(...childManifests(root, parent, 'Cargo.toml', 'cargo'));
+  }
   manifests.push(...childManifests(root, 'apps', 'tauri.conf.json', 'json'));
   return manifests;
+}
+
+const WORKSPACE_MANIFEST = new RegExp(`^(?:${WORKSPACE_PARENTS.join('|')})/[^/]+/package\\.json$`);
+
+/** Discovered manifests bun records as workspaces in bun.lock. */
+function workspaceManifestPaths(manifestPaths: string[]): string[] {
+  return manifestPaths.filter((manifest) => WORKSPACE_MANIFEST.test(manifest));
+}
+
+interface LockWorkspaceVersion {
+  /** Workspace directory as recorded in bun.lock, e.g. `plugins/image`. */
+  workspace: string;
+  version: string;
+}
+
+/**
+ * One bun.lock workspace entry: `"<parent>/<name>": { "name": …,
+ * "version": … }`. Derived from WORKSPACE_PARENTS so the lock stamp
+ * and check can never cover a narrower set than discovery.
+ */
+const LOCK_WORKSPACE_VERSION = new RegExp(
+  `"((?:${WORKSPACE_PARENTS.join('|')})/[^"]+)": (\\{\\s*\\n\\s*"name": "[^"]+",\\s*\\n\\s*"version": ")([^"]*)(")`,
+  'g',
+);
+
+function lockWorkspaceVersions(lock: string): LockWorkspaceVersion[] {
+  return [...lock.matchAll(LOCK_WORKSPACE_VERSION)].map((entry) => ({
+    workspace: entry[1] as string,
+    version: entry[3] as string,
+  }));
+}
+
+function lockCountProblem(lockCount: number, manifestCount: number): string {
+  const parents = WORKSPACE_PARENTS.map((parent) => `${parent}/*`).join(', ');
+  return (
+    `bun.lock records ${lockCount} workspace versions for ` +
+    `${manifestCount} workspace manifests (${parents})`
+  );
 }
 
 const JSON_VERSION = /"version":\s*"([^"]*)"/;
@@ -92,13 +144,19 @@ export function stampVersionManifests(root: string, version: string): string[] {
   let lockNext: string | null = null;
   if (existsSync(lockFile)) {
     const lock = readFileSync(lockFile, 'utf8');
-    lockNext = lock.replace(
-      /("packages\/[^"]+": \{\s*\n\s*"name": "[^"]+",\s*\n\s*"version": ")[^"]*(")/g,
-      `$1${version}$2`,
-    );
-    if (lockNext === lock && !lock.includes(`"version": "${version}"`)) {
-      throw new Error('no workspace version entries found in bun.lock');
+    // Refuse before writing anything when bun.lock and the discovered
+    // workspace manifests disagree in count (a workspace added or
+    // removed without `bun install`): stamping only the entries the
+    // lock happens to record would leave the rest silently unstamped.
+    const lockVersions = lockWorkspaceVersions(lock);
+    const workspaceManifests = workspaceManifestPaths(planned.map(({ manifest }) => manifest.path));
+    if (lockVersions.length !== workspaceManifests.length) {
+      throw new Error(
+        `${lockCountProblem(lockVersions.length, workspaceManifests.length)}; ` +
+          'run bun install so bun.lock records every workspace, then stamp again',
+      );
     }
+    lockNext = lock.replace(LOCK_WORKSPACE_VERSION, `"$1": $2${version}$4`);
   }
   for (const { file, next } of planned) writeFileSync(file, next);
   if (lockNext !== null) writeFileSync(lockFile, lockNext);
@@ -151,24 +209,14 @@ export function checkVersionManifests(root: string): VersionManifestCheck {
   }
   const lockFile = path.join(root, 'bun.lock');
   if (existsSync(lockFile)) {
-    const lock = readFileSync(lockFile, 'utf8');
-    const lockVersions = [
-      ...lock.matchAll(
-        /"packages\/[^"]+": \{\s*\n\s*"name": "[^"]+",\s*\n\s*"version": "([^"]*)"/g,
-      ),
-    ].map((entry) => entry[1] as string);
-    const workspaceManifests = Object.keys(versions).filter((manifest) =>
-      /^packages\/[^/]+\/package\.json$/.test(manifest),
-    );
+    const lockVersions = lockWorkspaceVersions(readFileSync(lockFile, 'utf8'));
+    const workspaceManifests = workspaceManifestPaths(Object.keys(versions));
     if (lockVersions.length !== workspaceManifests.length) {
-      problems.push(
-        `bun.lock records ${lockVersions.length} workspace versions for ` +
-          `${workspaceManifests.length} packages/* manifests`,
-      );
+      problems.push(lockCountProblem(lockVersions.length, workspaceManifests.length));
     }
-    for (const lockVersion of lockVersions) {
-      if (lockVersion !== rootVersion) {
-        problems.push(`bun.lock workspace version ${lockVersion} != ${rootVersion}`);
+    for (const { workspace, version } of lockVersions) {
+      if (version !== rootVersion) {
+        problems.push(`bun.lock workspace ${workspace} version ${version} != ${rootVersion}`);
       }
     }
   }
