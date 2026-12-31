@@ -1,6 +1,3 @@
-import { useShellLayoutConfig } from '../../../packages/lib/src/shell-host/use-shell-layout-config';
-import { useSelectedShellInstance } from '../../../packages/lib/src/shell-host/use-selected-shell-instance';
-import { setSelectedShellInstance } from '../../../packages/lib/src/shell-host/set-selected-shell-instance';
 /**
  * Shell layout editor content (palette + inspector + region visibility),
  * hosted by the `layout` Dockview tab (LayoutEditorPanel). Lazy-loaded
