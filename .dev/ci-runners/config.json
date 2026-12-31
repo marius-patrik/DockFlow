@@ -1,0 +1,11 @@
+{
+  "repo": "marius-patrik/DockFlow",
+  "label": "dockflow-ci",
+  "hosts": {
+    "linux-vm": { "capacity": 4, "pollSeconds": 3, "idleTimeoutSeconds": 180, "namePrefix": "annie-vm", "template": "~/actions-runner-dockflow" },
+    "windows-desktop": { "capacity": 4, "pollSeconds": 5, "idleTimeoutSeconds": 180, "namePrefix": "desktop", "template": "C:\\actions-runner-dockflow" }
+  },
+  "capacityReasoning": "VM: 4 ephemeral proven busy in parallel. Desktop: 12 logical processors / 16 GiB RAM, CI jobs are heavy (typecheck/build/headless); 4 leaves headroom for Patrik's live client and OS, replaces 3 fixed with dynamic 0-4. Raise only with measured memory headroom.",
+  "environment": "Jobs set up their own full environment in the workflow; runners provide only OS, git, gh auth for autoscaler registration, and runner binaries in template. No hand-maintained per-machine divergence: install scripts derive unit/task from this file.",
+  "recovery": "VM: Muse hook polls every 15s (runtime-managed, survives VM replacement), runs ensure-linux.sh which reinstalls systemd unit if missing/inactive. Cron watchdog is backup only. Desktop: Scheduled Task at startup + restart-on-failure supervises autoscaler."
+}
