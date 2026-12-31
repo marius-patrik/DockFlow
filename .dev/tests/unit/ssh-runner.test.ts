@@ -153,6 +153,26 @@ describe('ssh runner helpers', () => {
     });
   });
 
+  test('tauri runner signs challenges locally, signature only', async () => {
+    const calls: [string, Record<string, unknown>][] = [];
+    const signature =
+      '-----BEGIN SSH SIGNATURE-----\nU1NIU0lH\n-----END SSH SIGNATURE-----';
+    const runner = createTauriSshRunner(async (command, args) => {
+      calls.push([command, args]);
+      return { signature };
+    });
+    expect(await runner.signChallenge('chal-123', '~/.ssh/work')).toBe(signature);
+    expect(await runner.signChallenge('chal-123', null)).toBe(signature);
+    expect(calls).toEqual([
+      ['ssh_sign_challenge', { challenge: 'chal-123', identityFile: '~/.ssh/work' }],
+      ['ssh_sign_challenge', { challenge: 'chal-123', identityFile: null }],
+    ]);
+    const broken = createTauriSshRunner(async () => ({ signature: 'not-a-signature' }));
+    await expect(broken.signChallenge('chal-123', null)).rejects.toThrow(
+      'returned no signature',
+    );
+  });
+
   test('tunnel start failure carries the run result for classification', async () => {
     const runner = createTauriSshRunner(async () => ({
       exitCode: 255,
