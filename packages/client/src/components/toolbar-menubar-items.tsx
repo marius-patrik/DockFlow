@@ -25,7 +25,7 @@ export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
                 {item.icon ? <item.icon /> : null}
                 <ActionLabel item={item} />
               </MenubarSubTrigger>
-              <MenubarSubContent className="max-h-[70vh] overflow-y-auto">
+              <MenubarSubContent className="max-h-(--available-height) overflow-y-auto">
                 <ToolbarMenubarItems items={item.submenu} />
               </MenubarSubContent>
             </MenubarSub>

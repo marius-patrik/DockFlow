@@ -41,7 +41,7 @@ export function ToolbarButton({
         <Tip content={action.label} shortcut={action.shortcut} consequence={action.consequence}>
           <DropdownMenuTrigger render={button} />
         </Tip>
-        <DropdownMenuContent align="end" className="max-h-[70vh] overflow-y-auto">
+        <DropdownMenuContent align="end" className="max-h-(--available-height) overflow-y-auto">
           <ToolbarDropdownItems items={action.submenu} />
         </DropdownMenuContent>
       </DropdownMenu>

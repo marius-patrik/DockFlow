@@ -1,25 +1,16 @@
-import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
 import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
 import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
 import { ChevronLeft, ChevronRight, Columns2, List, PictureInPicture2, Rows2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';
-import { PanelPickerItems } from '@/components/PanelPickerItems';
+import { Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';
+import { PanelMenuContent } from '@/components/PanelMenu';
+import { panelPickerSection } from '@/components/PanelPickerItems';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
+import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
 import { nextTabIndex } from '@/lib/accessibility/next-tab-index';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
@@ -58,6 +49,7 @@ function NewTabMenu({
   group: IDockviewHeaderActionsProps['group'];
   align: 'start' | 'end';
 }) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu>
       <Tip content="New tab">
@@ -76,47 +68,49 @@ function NewTabMenu({
           }
         />
       </Tip>
-      <DropdownMenuContent align={align} className="w-52">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>New tab</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => openPanelInGroup('document', group)}>
-            {(() => {
-              const Icon = PANEL_ICONS.document;
-              return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
-            })()}
-            New document / code file
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => openPanelInGroup('flow', group)}>
-            {(() => {
-              const Icon = PANEL_ICONS.flow;
-              return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
-            })()}
-            New diagram
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <PanelPickerItems label="Panels" onOpenPanel={(id) => openPanelInGroup(id, group)} />
-      </DropdownMenuContent>
+      <PanelMenuContent
+        align={align}
+        searchPlaceholder={t('panelUx.searchPanels')}
+        emptyLabel={t('panelUx.noPanelsMatch')}
+        sections={[
+          {
+            label: 'New tab',
+            items: [
+              {
+                id: 'new-document',
+                title: 'New document / code file',
+                icon: (() => {
+                  const Icon = PANEL_ICONS.document;
+                  return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
+                })(),
+                onSelect: () => openPanelInGroup('document', group),
+              },
+              {
+                id: 'new-diagram',
+                title: 'New diagram',
+                icon: (() => {
+                  const Icon = PANEL_ICONS.flow;
+                  return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
+                })(),
+                onSelect: () => openPanelInGroup('flow', group),
+              },
+            ],
+          },
+          panelPickerSection({
+            label: 'Panels',
+            onOpenPanel: (id) => openPanelInGroup(id, group),
+          }),
+        ]}
+      />
     </DropdownMenu>
   );
 }
 
-/** Tab overflow menu: every tab in the group, searchable (§20 shell). */
+/** Tab list: every tab in the group, as the canonical panel menu. */
 function TabOverflowMenu({ panels }: { panels: IDockviewHeaderActionsProps['panels'] }) {
   const { t } = useTranslation();
-  const [query, setQuery] = useState('');
-  const tabs = panels.map((panel) => ({
-    id: panel.id,
-    title: panel.title ?? panel.id,
-    panel,
-  }));
-  const visible = filterTabsByQuery(tabs, query);
   return (
-    <DropdownMenu
-      onOpenChange={(open) => {
-        if (!open) setQuery('');
-      }}
-    >
+    <DropdownMenu>
       <Tip content={t('panelUx.allTabs')}>
         <DropdownMenuTrigger
           render={
@@ -133,49 +127,35 @@ function TabOverflowMenu({ panels }: { panels: IDockviewHeaderActionsProps['pane
           }
         />
       </Tip>
-      <DropdownMenuContent align="end" className="w-64">
-        <div className="p-1">
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => event.stopPropagation()}
-            placeholder={t('panelUx.searchTabs')}
-            aria-label={t('panelUx.searchTabs')}
-            className="h-7 text-xs"
-          />
-        </div>
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{t('panelUx.allTabs')}</DropdownMenuLabel>
-          {visible.length === 0 ? (
-            <DropdownMenuItem disabled>{t('panelUx.noTabsMatch')}</DropdownMenuItem>
-          ) : (
-            visible.map(({ id, title, panel }) => {
-              const filePath = pathFromPanelId(id);
-              const Icon = PANEL_ICONS[panelIconId(id) as keyof typeof PANEL_ICONS];
-              return (
-                <DropdownMenuItem
-                  key={id}
-                  aria-current={panel.api.isActive || undefined}
-                  onClick={() => panel.api.setActive()}
-                >
-                  {filePath ? (
-                    <FileTypeIcon
-                      name={filePath.split('/').pop() ?? title}
-                      className="size-(--icon-size) shrink-0"
-                    />
-                  ) : Icon ? (
-                    <Icon className="size-(--icon-size) shrink-0" animateOnHover />
-                  ) : null}
-                  <span className="min-w-0 flex-1 truncate">{title}</span>
-                  {panel.api.isActive ? (
-                    <Check className="size-(--icon-size-sm) shrink-0" aria-hidden="true" />
-                  ) : null}
-                </DropdownMenuItem>
-              );
-            })
-          )}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
+      <PanelMenuContent
+        align="end"
+        searchPlaceholder={t('panelUx.searchTabs')}
+        emptyLabel={t('panelUx.noTabsMatch')}
+        sections={[
+          {
+            label: t('panelUx.allTabs'),
+            items: panels.map((panel) => {
+              const title = panel.title ?? panel.id;
+              const filePath = pathFromPanelId(panel.id);
+              const Icon = PANEL_ICONS[panelIconId(panel.id) as keyof typeof PANEL_ICONS];
+              return {
+                id: panel.id,
+                title,
+                active: panel.api.isActive,
+                icon: filePath ? (
+                  <FileTypeIcon
+                    name={filePath.split('/').pop() ?? title}
+                    className="size-(--icon-size) shrink-0"
+                  />
+                ) : Icon ? (
+                  <Icon className="size-(--icon-size) shrink-0" animateOnHover />
+                ) : undefined,
+                onSelect: () => panel.api.setActive(),
+              };
+            }),
+          },
+        ]}
+      />
     </DropdownMenu>
   );
 }
