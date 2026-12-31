@@ -1,8 +1,7 @@
-# Release assets: headless / integrated / brainless classes, desktop
-# + iOS + Android, from the canonical matrix
-# (.dev/scripts/release-asset-matrix.ts, issue #1900). Version
-# 0.1.<build> everywhere; tag v0.1.<build> (dev v0.1.<build>-dev).
-# Dispatch from main for a real release, or push a v0.1.<build> tag.
+# Release assets for all platforms, server + client
+# (.agents/requirements/release-assets.md). One version scheme: semver
+# parts sum to the commit count, never resetting; tag v<count>.
+# Dispatch from main for a real release, or push a v<count> tag.
 name: Release
 
 "on":
@@ -31,8 +30,8 @@ name: Release
         default: ""
   push:
     tags:
-      - "v[0-9]+.[0-9]+.[0-9]+"
-      - "v[0-9]+.[0-9]+.[0-9]+-dev"
+      - "v[0-9]+"
+      - "v[0-9]+-dev"
 
 permissions:
   contents: read
@@ -53,9 +52,6 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       sha: ${{ steps.version.outputs.sha }}
-      headless-matrix: ${{ steps.matrices.outputs.headless }}
-      desktop-matrix: ${{ steps.matrices.outputs.desktop }}
-      mobile-matrix: ${{ steps.matrices.outputs.mobile }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,14 +69,9 @@ jobs:
           else
             bun .dev/scripts/release-version.ts --github-output $DEV
           fi
-      - id: matrices
-        run: |
-          for job in headless desktop mobile; do
-            echo "$job=$(bun .dev/scripts/release-asset-matrix.ts --github-matrix $job)" >> "$GITHUB_OUTPUT"
-          done
 
-  headless:
-    name: Headless ${{ matrix.label }}
+  server:
+    name: Server ${{ matrix.label }}
     needs: version
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -114,9 +105,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-bun-
       - run: bun install --frozen-lockfile
-      - name: Stamp version 0.1.<build>
+      - name: Stamp version (semver parts sum to commit count)
         run: bun .dev/scripts/release-version.ts --stamp
-      - name: Bundle headless server + stage Bun runtime
+      - name: Build web client
+        run: bun run build
+      - name: Bundle server + stage Bun runtime
         shell: bash
         run: |
           mkdir -p release-staging
@@ -141,16 +134,21 @@ jobs:
           bun .dev/scripts/package-server.ts \
             --server-js release-staging/server.js \
             --bun-binary release-staging/bun-binary \
-            --name "dockflow-headless-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
+            --name "dockflow-server-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
             --out-dir release-assets
+      - name: Package web client
+        if: matrix.web
+        shell: bash
+        run: |
+          tar -czf "release-assets/dockflow-web-${{ needs.version.outputs.tag }}.tar.gz" -C dist .
       - uses: actions/upload-artifact@v4
         with:
-          name: dockflow-headless-${{ matrix.label }}
+          name: dockflow-server-${{ matrix.label }}
           path: release-assets/*
           if-no-files-found: error
 
-  desktop:
-    name: ${{ matrix.class }} ${{ matrix.label }}
+  client:
+    name: Client ${{ matrix.label }}
     needs: version
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -219,7 +217,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ matrix.target }}-cargo-
       - run: bun install --frozen-lockfile
-      - name: Stamp version 0.1.<build>
+      - name: Stamp version (semver parts sum to commit count)
         run: bun .dev/scripts/release-version.ts --stamp
       # Signing is opt-in via secrets; absent secrets = unsigned build
       # (honest gaps in .agents/requirements/release-assets.md).
@@ -260,24 +258,7 @@ jobs:
           $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
           $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
           "WINDOWS_CERTIFICATE_THUMBPRINT=$($cert.Thumbprint)" >> $env:GITHUB_ENV
-      - name: Stage integrated server bundle (integrated class only)
-        if: matrix.class == 'integrated'
-        shell: bash
-        run: |
-          mkdir -p release-staging
-          bun build packages/server/src/index.ts --target=bun \
-            --external @parcel/watcher --external sharp --external dugite \
-            --external @vscode/ripgrep --external embedded-postgres \
-            --external clipper2-wasm --external harfbuzzjs \
-            --external @napi-rs/canvas \
-            --outfile release-staging/server.js
-          bun -e "require('node:fs').copyFileSync(process.execPath, 'release-staging/bun-binary')"
-          bun .dev/scripts/package-server.ts \
-            --server-js release-staging/server.js \
-            --bun-binary release-staging/bun-binary \
-            --name integrated --out-dir release-staging \
-            --stage-dir apps/native/server-bundle
-      - name: Build Tauri ${{ matrix.class }}
+      - name: Build Tauri client
         shell: bash
         env:
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
@@ -298,10 +279,6 @@ jobs:
           if [ -n "$config_json" ]; then
             config_args=(--config "$config_json")
           fi
-          if [ "${{ matrix.class }}" = "integrated" ]; then
-            export DOCKFLOW_INTEGRATED=1
-            config_args+=(--config tauri.integrated.conf.json)
-          fi
           bun run tauri build --target ${{ matrix.target }} \
             --bundles ${{ matrix.bundles }} "${config_args[@]}"
       - name: Collect client assets
@@ -309,86 +286,17 @@ jobs:
         run: |
           bun .dev/scripts/collect-client-assets.ts \
             --bundle-dir "apps/native/target/${{ matrix.target }}/release/bundle" \
-            --name-prefix "dockflow-${{ matrix.class }}-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
+            --name-prefix "dockflow-client-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
             --out-dir release-assets
       - uses: actions/upload-artifact@v4
         with:
-          name: dockflow-${{ matrix.class }}-${{ matrix.label }}
+          name: dockflow-client-${{ matrix.label }}
           path: release-assets/*
           if-no-files-found: error
-
-  mobile:
-    name: brainless ${{ matrix.label }}
-    needs: version
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        ${{ fromJSON(needs.version.outputs.mobile-matrix) }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.version.outputs.sha }}
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
-      - name: Install Rust stable + target
-        shell: bash
-        run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
-          rustup target add ${{ matrix.target }}
-      - run: bun install --frozen-lockfile
-      - name: Stamp version 0.1.<build>
-        run: bun .dev/scripts/release-version.ts --stamp
-      # Brainless only: mobile cannot host embedded Postgres + Bun.
-      # Android: debug-signed APK + unsigned AAB until a release
-      # keystore secret exists. iOS: unsigned simulator .app until
-      # Apple team signing secrets exist (no store claim).
-      - name: Build Android brainless
-        if: startsWith(matrix.label, 'android')
-        shell: bash
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
-        run: |
-          cd apps/native
-          bun x tauri android init --ci
-          if [ "${{ matrix.bundles }}" = "apk,aab" ]; then
-            bun x tauri android build --apk --aab --target aarch64
-          else
-            bun x tauri android build --apk --target x86_64
-          fi
-      - name: Build iOS brainless (simulator, unsigned)
-        if: startsWith(matrix.label, 'ios')
-        shell: bash
-        run: |
-          cd apps/native
-          bun x tauri ios init --ci
-          bun x tauri ios build --target aarch64-sim --no-sign
-      - name: Collect mobile assets
-        shell: bash
-        run: |
-          mkdir -p release-assets
-          prefix="dockflow-brainless-${{ needs.version.outputs.tag }}-${{ matrix.label }}"
-          find apps/native/gen -name "*.apk" -exec cp {} "release-assets/$prefix.apk" \; -quit
-          find apps/native/gen -name "*.aab" -exec cp {} "release-assets/$prefix.aab" \; -quit
-          app="$(find apps/native/gen -name "*.app" -type d | head -1)"
-          if [ -n "$app" ]; then
-            tar -czf "release-assets/$prefix-simulator.app.tar.gz" -C "$(dirname "$app")" "$(basename "$app")"
-          fi
-          ls -la release-assets
-          test -n "$(ls release-assets)"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dockflow-brainless-${{ matrix.label }}
-          path: release-assets/*
-          if-no-files-found: error
-
 
   release:
     name: Publish release
-    needs: [version, headless, desktop, mobile]
+    needs: [version, server, client]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -412,7 +320,7 @@ jobs:
           pattern: dockflow-*
           path: release-assets
           merge-multiple: true
-      - name: Updater manifests per class (when signed bundles exist)
+      - name: Updater manifest (latest.json, when signed bundles exist)
         run: |
           bun .dev/scripts/updater-manifest.ts --assets-dir release-assets \
             --version "${{ needs.version.outputs.version }}" --tag "$TAG"
@@ -446,14 +354,6 @@ jobs:
             --manifest release-assets/host-manifest.json \
             --signature release-assets/host-manifest.json.sig \
             --channel ${{ inputs.channel || 'stable' }} --version "${{ needs.version.outputs.version }}"
-      - name: Verify asset matrix + version (gate)
-        shell: bash
-        run: |
-          dev_flag=""
-          if [ "${{ inputs.channel }}" = "dev" ]; then dev_flag="--dev"; fi
-          bun .dev/scripts/release-asset-matrix.ts --check-assets \
-            --version "${{ needs.version.outputs.version }}" $dev_flag \
-            $(ls release-assets)
       - name: Checksums
         run: bun .dev/scripts/release-checksums.ts release-assets
       - name: Release notes
@@ -491,7 +391,7 @@ jobs:
           # prereleases still reach installed clients/hosts; asset URLs
           # inside the manifests point at this versioned release.
           manifests=()
-          for f in latest.json latest-brainless.json latest-integrated.json host-manifest.json host-manifest.json.sig; do
+          for f in latest.json host-manifest.json host-manifest.json.sig; do
             if [ -f "release-assets/$f" ]; then manifests+=("release-assets/$f"); fi
           done
           if [ "${#manifests[@]}" -eq 0 ]; then
