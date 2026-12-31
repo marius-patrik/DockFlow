@@ -14,6 +14,9 @@ CRUD; editing belongs to the per-file editor and Document tabs it opens.
 
 - Tree with file-type icons, live filesystem updates, and a sidebar <!-- req:files-0006 -->
   highlight derived from the active panel that clears on close.
+  Clicking a folder row expands/collapses it in both the sidebar
+  tree and the Explorer panel (single-click by default,
+  `workbench.treeExpandMode`), including with the hover preview on.
 - Ripgrep-backed search; document-type files open in a Document tab, <!-- req:files-0007 -->
   other files in editor tabs.
 - Tools live in the chrome: global toolbar, omnibar (files), context <!-- req:files-0008 -->

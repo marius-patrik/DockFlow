@@ -1,4 +1,12 @@
-import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { mergeProps } from '@base-ui/react/merge-props';
+import {
+  Children,
+  cloneElement,
+  type HTMLAttributes,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { resolveTooltipCopy } from '../microcopy/resolve-tooltip-copy';
 import { useSetting } from '../settings';
 import { ShortcutChips } from './ShortcutChips';
@@ -16,6 +24,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
  *   renders (`resolveTooltipCopy`). Icon-only controls keep theirs.
  * Styling/delay come from the shadcn Tooltip + appearance settings
  * (tooltipsEnabled, tooltipDelay via TooltipProvider in App).
+ *
+ * Tip is a transparent wrapper, never a prop sink: when another
+ * trigger (collapsible, menu, popover) renders Tip as its target,
+ * the props it injects — onClick, aria-expanded, aria-controls —
+ * are merged onto the wrapped element, handlers composed. Dropping
+ * them silently kills the trigger (Explorer folder rows stopped
+ * expanding when their hover-preview Tip swallowed the collapsible
+ * trigger's click, issue #1829).
  */
 export interface TooltipOptions {
   content?: ReactNode;
@@ -54,10 +70,17 @@ export function Tip({
   side = 'bottom',
   repeatVisibleLabel = false,
   children,
-}: TooltipOptions & { children: ReactNode }) {
+  ...triggerProps
+}: TooltipOptions & { children: ReactNode } & HTMLAttributes<HTMLElement>) {
   const enabled = useSetting<boolean>('appearance.tooltipsEnabled');
+  const child = isValidElement(children)
+    ? cloneElement(
+        children as ReactElement,
+        mergeProps(children.props as HTMLAttributes<HTMLElement>, triggerProps),
+      )
+    : children;
   if (enabled === false || !isValidElement(children)) {
-    return <>{children}</>;
+    return <>{child}</>;
   }
   const copy =
     typeof content === 'string' || content == null
@@ -69,10 +92,10 @@ export function Tip({
         })
       : null;
   if (typeof content === 'string' || content == null) {
-    if (!copy) return <>{children}</>;
+    if (!copy) return <>{child}</>;
     return (
       <Tooltip>
-        <TooltipTrigger render={children as ReactElement} />
+        <TooltipTrigger render={child as ReactElement} />
         <TooltipContent side={side} className="flex max-w-64 flex-col gap-0.5">
           {copy.action || copy.shortcut ? (
             <span className="flex items-center gap-2">
@@ -89,7 +112,7 @@ export function Tip({
   }
   return (
     <Tooltip>
-      <TooltipTrigger render={children as ReactElement} />
+      <TooltipTrigger render={child as ReactElement} />
       <TooltipContent side={side} className="flex items-center gap-2">
         <span className="whitespace-pre-line">{content}</span>
         {shortcut ? <ShortcutChips label={shortcut} /> : null}
