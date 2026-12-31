@@ -26,9 +26,7 @@ function blockVars(css: string, selector: string): Map<string, string> {
 /** Class tokens a module actually carries, from its parsed structure. */
 const classTokens = (path: string): string[] => {
   const structure = tsStructure(read(path));
-  return [...structure.stringLiterals, ...structure.templates].flatMap((text) =>
-    text.split(/\s+/),
-  );
+  return [...structure.stringLiterals, ...structure.templates].flatMap((text) => text.split(/\s+/));
 };
 
 /**

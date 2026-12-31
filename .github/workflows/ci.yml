@@ -339,6 +339,13 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
+      # Explorer sandbox dumps the postgres:17 service with pg_dump;
+      # the runner default client (16) refuses a newer server.
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
       # Headless e2e tooling lives outside the repo (no repo dependency,
       # same layout as ~/workspace/tools/pwtest locally). Pinned to the
       # playwright-core version the local pwtest uses. The browser +

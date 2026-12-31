@@ -41,7 +41,7 @@ describe('wrapper constraint contract', () => {
       readFileSync('packages/lib/src/components/ui/scroll-area.tsx', 'utf8'),
     );
     expect(structure.stringLiterals).toContain(
-      'flex touch-none transition-colors select-none data-horizontal:h-(--scrollbar-width) data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-(--scrollbar-width) data-vertical:border-s data-vertical:border-s-transparent',
+      'flex touch-none bg-(--scrollbar-track) transition-colors select-none data-horizontal:h-(--scrollbar-width) data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-(--scrollbar-width) data-vertical:border-s data-vertical:border-s-transparent',
     );
     expect(structure.stringLiterals).toContain(
       'relative flex-1 rounded-(--scrollbar-thumb-radius) bg-(--scrollbar-thumb) hover:bg-(--scrollbar-thumb-hover) active:bg-(--scrollbar-thumb-active)',

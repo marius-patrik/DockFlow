@@ -13,7 +13,7 @@ import { TruncatedText } from '@/components/TruncatedText';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
-import { keepEditorTabOpen, requestClosePanelById, type PanelId } from '@/lib/layout';
+import { keepEditorTabOpen, type PanelId, requestClosePanelById } from '@/lib/layout';
 import { useAppStore } from '@/store/app-store';
 import { shouldCloseOnMiddleClick } from '../lib/should-close-on-middle-click';
 import { useSetting } from '../lib/use-setting';

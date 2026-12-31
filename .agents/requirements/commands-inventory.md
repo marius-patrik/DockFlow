@@ -220,6 +220,7 @@ is listed; aliases run their target command.
 | `edit.clipboard-history` | Clipboard history | Edit | `mod+shift+v` | registry |
 | `edit.redo` | Redo | Edit | `mod+shift+z` | registry |
 | `edit.undo` | Undo | Edit | `mod+z` | registry |
+| `editor.action.accessibleView` | Open accessible view | Editor |  | editor action catalogue |
 | `editor.action.addCommentLine` | Add Comment Line | Editor |  | editor action catalogue |
 | `editor.action.addSelectionToNextFindMatch` | Add selection to next find match | Editor |  | editor action catalogue |
 | `editor.action.autoFix` | Auto Fix | Editor |  | editor action catalogue |
@@ -232,6 +233,8 @@ is listed; aliases run their target command.
 | `editor.action.copyLinesDownAction` | Copy line down | Editor |  | editor action catalogue |
 | `editor.action.copyLinesUpAction` | Copy line up | Editor |  | editor action catalogue |
 | `editor.action.deleteLines` | Delete line | Editor |  | editor action catalogue |
+| `editor.action.diffReview.next` | Next change | Editor |  | editor action catalogue |
+| `editor.action.diffReview.prev` | Previous change | Editor |  | editor action catalogue |
 | `editor.action.formatDocument` | Format document | Editor |  | editor action catalogue |
 | `editor.action.formatSelection` | Format selection | Editor |  | editor action catalogue |
 | `editor.action.goToImplementation` | Go To Implementation | Editor |  | editor action catalogue |
@@ -575,7 +578,7 @@ is listed; aliases run their target command.
 | `window.cascade-floating` | Cascade floating windows | Window |  | registry |
 | `window.centre-floating` | Centre floating window | Window |  | registry |
 | `window.close` | Close window | Window |  | registry |
-| `window.close-panel` | Close active panel | Window | `mod+w` | registry |
+| `window.close-panel` | Close active panel | Window |  | registry |
 | `window.cycle-display-zones` | Cycle display zones layout | Window |  | registry |
 | `window.cycle-floating` | Cycle floating windows | Window |  | registry |
 | `window.cycle-floating-reverse` | Cycle floating windows (reverse) | Window |  | registry |
@@ -663,6 +666,7 @@ is listed; aliases run their target command.
 | `workbench.action.openSettings` | Open Settings (UI) (alias of general.settings) | Preferences |  | vscode alias catalogue, registry |
 | `workbench.action.openSettingsJson` | Open User Settings (JSON) (alias of general.settings-json) | Preferences |  | vscode alias catalogue, registry |
 | `workbench.action.openWalkthrough` | Open Walkthrough... (alias of help.tour) | Help |  | vscode alias catalogue, registry |
+| `workbench.action.pinEditor` | Pin Editor (alias of window.toggle-pin-tab) | View |  | vscode alias catalogue, registry |
 | `workbench.action.previousEditor` | Open Previous Editor (alias of window.previous-editor-in-tab-order) | View |  | vscode alias catalogue, registry |
 | `workbench.action.quickOpen` | Go to File... (alias of palette.open) | View |  | vscode alias catalogue, registry |
 | `workbench.action.reopenClosedEditor` | Reopen Closed Editor (alias of window.reopen-closed) | View |  | vscode alias catalogue, registry |

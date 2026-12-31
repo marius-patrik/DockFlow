@@ -12,7 +12,7 @@
  * restore drops and recreates its contents.
  */
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, globSync, mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import type { SandboxSnapshotter, SnapshotHandle } from './runner';
 
@@ -50,6 +50,25 @@ function run(command: string, args: string[], env: Record<string, string>): void
     throw new Error(
       `sandbox: ${command} exited ${result.status}: ${(result.stderr ?? '').slice(0, 500)}`,
     );
+}
+
+/**
+ * pg_dump/pg_restore matching the server major: a client older than
+ * the server refuses to dump (CI service is postgres:17, the runner
+ * default client is 16). Prefer the newest versioned install under
+ * /usr/lib/postgresql/<major>/bin, then PATH. DOCKFLOW_PG_BIN_DIR
+ * overrides (directory containing both tools).
+ */
+export function pgTool(name: 'pg_dump' | 'pg_restore'): string {
+  const override = process.env.DOCKFLOW_PG_BIN_DIR;
+  if (override) return path.join(override, name);
+  const versioned = globSync(`/usr/lib/postgresql/*/bin/${name}`)
+    .sort((a, b) => {
+      const major = (entry: string) => Number(entry.split('/')[4] ?? 0);
+      return major(b) - major(a);
+    })
+    .at(0);
+  return versioned ?? name;
 }
 
 /** Split a postgres URL so the password travels via PGPASSWORD, never argv. */
@@ -90,7 +109,7 @@ export function createServerSandbox(options: ServerSandboxOptions): SandboxSnaps
       if (options.databaseUrl) {
         const dumpPath = path.join(options.snapshotDir, `${handle.id}.dump`);
         const { args, env } = pgEnv(options.databaseUrl);
-        run('pg_dump', [...args, '-Fc', '-f', dumpPath], env);
+        run(pgTool('pg_dump'), [...args, '-Fc', '-f', dumpPath], env);
         stored.dumpPath = dumpPath;
       }
       if (options.filesDir && existsSync(options.filesDir)) {
@@ -110,7 +129,11 @@ export function createServerSandbox(options: ServerSandboxOptions): SandboxSnaps
         if (!stored.dumpPath || !existsSync(stored.dumpPath))
           throw new Error(`sandbox: snapshot "${handle.label}" has no database dump`);
         const { args, env } = pgEnv(options.databaseUrl);
-        run('pg_restore', [...args, '--clean', '--if-exists', '--no-owner', stored.dumpPath], env);
+        run(
+          pgTool('pg_restore'),
+          [...args, '--clean', '--if-exists', '--no-owner', stored.dumpPath],
+          env,
+        );
       }
       if (options.filesDir && stored.filesCopy) {
         rmSync(options.filesDir, { recursive: true, force: true });

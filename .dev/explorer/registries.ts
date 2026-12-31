@@ -535,13 +535,13 @@ export const KNOWN_EXTENSION_EXPORTS: readonly KnownExtensionExport[] = [
     exportName: 'ILLUSTRATOR_EXTENSIONS',
     source: 'packages/lib/src/file-types.ts',
     enumerated: false,
-    note: 'canonical file-type registry set, not yet a divergence domain',
+    note: 'canonical illustrator set in the file-type registry, not yet a divergence domain',
   },
   {
     exportName: 'IMAGE_EXTENSIONS',
     source: 'packages/lib/src/file-types.ts',
     enumerated: false,
-    note: 'canonical file-type registry set, not yet a divergence domain',
+    note: 'canonical image set in the file-type registry, not yet a divergence domain',
   },
   {
     exportName: 'IMAGE_EXTENSIONS',

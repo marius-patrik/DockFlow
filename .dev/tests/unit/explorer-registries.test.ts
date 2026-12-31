@@ -38,14 +38,14 @@ describe('explorer registry enumeration', () => {
       panel: 25,
       'setting-section': 17,
       setting: 483,
-      keybinding: 278,
+      keybinding: 282,
       'context-menu-target': 45,
       'context-menu-action': 171,
-      command: 454,
+      command: 457,
       'file-extension': 191,
       'trpc-procedure': 3297,
     });
-    expect(entries.length).toBe(4961);
+    expect(entries.length).toBe(4968);
     // Every entry is traceable and uniquely keyable for the
     // unit 1/4 accounting (which throws on duplicate ids).
     for (const entry of entries) {
@@ -72,7 +72,7 @@ describe('explorer registry enumeration', () => {
     const keybindings = entries.filter((e) => e.kind === 'keybinding');
     const byPack = (pack: string) =>
       keybindings.filter((e) => e.source.includes(`/${pack}/`)).length;
-    expect(byPack('vscode')).toBe(223);
+    expect(byPack('vscode')).toBe(227);
     expect(byPack('zed')).toBe(55);
     // 109 vscode + 1 zed when-clauses ride on the entries verbatim.
     expect(keybindings.filter((e) => e.when !== undefined).length).toBe(110);
@@ -108,7 +108,7 @@ describe('explorer registry enumeration', () => {
     const bySource = (suffix: string) => commands.filter((e) => e.source.endsWith(suffix)).length;
     expect(bySource('#CAD_COMMANDS')).toBe(22);
     expect(bySource('#DEBUG_COMMANDS')).toBe(17);
-    expect(bySource('#EDITOR_ACTION_COMMANDS')).toBe(163);
+    expect(bySource('#EDITOR_ACTION_COMMANDS')).toBe(166);
     expect(bySource('#PCB_COMMANDS')).toBe(63);
     expect(bySource('#MUSIC_COMMANDS')).toBe(14);
     expect(bySource('#QUICK_ACCESS_COMMANDS')).toBe(14);
