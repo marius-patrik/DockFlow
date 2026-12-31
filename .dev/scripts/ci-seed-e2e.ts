@@ -58,7 +58,16 @@ if (!signUp.ok && signUp.status !== 422 && !signupClosed) {
   process.exit(1);
 }
 
-const client = new Client({ connectionString: process.env.DATABASE_URL });
+// Pin the namespace search_path like the server pool does: "user" and
+// account live in the auth schema (migration 0064), and a bare client
+// on a fresh CI database (role dockflow, not a separated app/migrator
+// role whose search_path namespaceSql pins) resolves unqualified
+// names against public only and dies with 42P01 relation "user" does
+// not exist even after migrations created auth."user".
+const client = new Client({
+  connectionString: process.env.DATABASE_URL,
+  options: '-c search_path=app,auth,system,public,pg_temp',
+});
 await client.connect();
 try {
   const hashed = await hashPassword(password);

@@ -316,7 +316,13 @@ try {
     // Better Auth user deletion is not enabled on this server, so the
     // throwaway account is removed straight from the database it was
     // created in (passkey/session/account rows cascade from user).
-    const cleanup = new Client(process.env.DATABASE_URL);
+    // "user" lives in the auth schema (migration 0064); pin the
+    // namespace search_path or a bare client hits 42P01 on a
+    // database whose role has no pinned search_path (fresh CI).
+    const cleanup = new Client({
+      connectionString: process.env.DATABASE_URL,
+      options: '-c search_path=app,auth,system,public,pg_temp',
+    });
     try {
       await cleanup.connect();
       const deleted = await cleanup.query('DELETE FROM "user" WHERE email = $1', [email]);
