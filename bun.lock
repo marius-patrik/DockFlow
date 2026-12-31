@@ -513,7 +513,6 @@
         "@dockflow/lib": "workspace:*",
         "@tanstack/react-query": "^5.108.10",
         "@tauri-apps/api": "^2.13.0",
-        "@tauri-apps/plugin-updater": "^2",
         "lucide-react": "^1.96.0",
         "qrcode": "^1.5.4",
         "react": "^19.3.1",
