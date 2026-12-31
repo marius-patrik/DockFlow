@@ -164,7 +164,11 @@
 .dockflow-doc-editor .tiptap mark {
   /* Default when no colour attr; multicolour highlights carry an
      inline background-color from the extension, which wins. */
-  background: color-mix(in srgb, var(--chat-find-match-highlight-background, var(--accent)) 45%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--chat-find-match-highlight-background, var(--accent)) 45%,
+    transparent
+  );
   color: inherit;
   border-radius: 2px;
   padding: 0 0.1em;

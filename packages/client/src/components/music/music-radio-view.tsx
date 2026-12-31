@@ -415,7 +415,7 @@ function SeededRadio({
             size="sm"
             type="button"
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
-            onClick={() => onPlayLocalIds?.(radio.data?.picks.map((p) => p.id))}
+            onClick={() => onPlayLocalIds?.(radio.data?.picks.map((p) => p.id) ?? [])}
           >
             <Play className="size-4" /> {t('music.radioPlay')}
           </Button>

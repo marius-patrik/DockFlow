@@ -250,8 +250,8 @@ export function Board3dView({
           for (const idx of quads) {
             const verts = idx.map((i) => corners[i]!) as Vec3[];
             faces.push({
-              pts: idx.map((i) => [p[i]?.[0], p[i]?.[1]]),
-              depth: idx.reduce((sum, i) => sum + p[i]?.[2], 0) / 4,
+              pts: idx.map((i) => [p[i]?.[0] ?? 0, p[i]?.[1] ?? 0] as [number, number]),
+              depth: idx.reduce((sum, i) => sum + (p[i]?.[2] ?? 0), 0) / 4,
               colour: faceColour(
                 selected === box.reference ? '#f59e0b' : box.colour,
                 normalOf(verts[0]!, verts[1]!, verts[2]!),

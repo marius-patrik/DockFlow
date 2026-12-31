@@ -83,8 +83,7 @@ export const COUNT_PATTERNS: Record<string, RegExp> = {
   // max-h-[28rem] / translate-y-[2.5rem]: literal rem/em utility
   // bypasses the spacing scale (max-h-112 / translate-y-10) and
   // variables. calc()/var() forms stay legal.
-  arbitraryRemEmUtility:
-    /(?<![\w-])[a-z][a-z0-9-]*-\[-?\d+(?:\.\d+)?(?:rem|em)\]/g,
+  arbitraryRemEmUtility: /(?<![\w-])[a-z][a-z0-9-]*-\[-?\d+(?:\.\d+)?(?:rem|em)\]/g,
   // bg-[#fff] / text-[rgb(…)] / ring-[oklch(…]: literal colour
   // utility bypasses theme colour variables.
   arbitraryColorClass:
