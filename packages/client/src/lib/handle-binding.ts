@@ -1,6 +1,6 @@
 import { bindingFor } from './binding-for';
 import { isChordPrefix } from './is-chord-prefix';
-import { CHORD_TIMEOUT_MS, commands, keybindingsState } from './keybindings';
+import { CHORD_TIMEOUT_MS, keybindingsState } from './keybindings';
 import { commandEnabled } from './keybindings-command-enabled';
 import { listCommands } from './list-commands';
 import { resolveCommandId } from './resolve-command-id';
@@ -15,7 +15,11 @@ function runBoundCommand(binding: string, typing: boolean): boolean {
   const candidates = listCommands().filter((command) => {
     if (!command.handler) return false;
     // An alias whose target is not currently registered must not swallow the key.
-    if (command.aliasOf && !commands.get(resolveCommandId(command.id))?.handler) return false;
+    if (
+      command.aliasOf &&
+      !listCommands().some((target) => target.id === resolveCommandId(command.id) && target.handler)
+    )
+      return false;
     if (!commandEnabled(command)) return false;
     if (bindingFor(command.id) !== binding) return false;
     if (typing && !binding.includes('mod') && !command.allowInInput) return false;

@@ -37,12 +37,12 @@ import { VideoCastSection } from '@/components/video/video-cast-section';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { parseIdList } from '@/lib/parse-id-list';
 import { serialiseIdList } from '@/lib/serialise-id-list';
-import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useSetting } from '@/lib/use-setting';
 import type { RemoteCommand } from '@/lib/video-extensions';
-import { VIDEO_MENU_REVEAL_EVENT } from '@/lib/video-menus';
 import { VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
+import { VIDEO_MENU_REVEAL_EVENT } from '@/lib/video-menus';
 import { fetchAllKeysetPages } from '../../lib/fetch-all-keyset-pages';
 /** Video library sidebar (slice 3): scan, continue watching, library
  * grid/list, playlists + smart playlists, bookmarks for current file. */

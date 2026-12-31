@@ -164,7 +164,6 @@ export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
     ],
   );
 
-
   // ---- toolbar contributions ----------------------------------------------
   const zoomLabel = `${Math.round(scale * 100)}%`;
   useToolbarContributions(panelId, {

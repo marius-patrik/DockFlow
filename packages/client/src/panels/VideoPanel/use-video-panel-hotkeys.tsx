@@ -13,6 +13,7 @@ import { cycleAspect } from '@/lib/cycle-aspect';
 import { cycleCrop } from '@/lib/cycle-crop';
 import { cycleTrackIndex } from '@/lib/cycle-track-index';
 import { getSettingsValues } from '@/lib/get-settings-values';
+import { closePanelById } from '@/lib/layout/close-panel-by-id';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { nextTimeDisplayMode } from '@/lib/next-time-display-mode';
 import { nextZoom } from '@/lib/next-zoom';
@@ -20,6 +21,7 @@ import { parseVideoOmnibarCommand } from '@/lib/parse-video-omnibar-command';
 import { percentSeekTarget } from '@/lib/percent-seek-target';
 import { presetRate } from '@/lib/preset-rate';
 import { registerCommand } from '@/lib/register-command';
+import { runCommandById } from '@/lib/run-command-by-id';
 import { stepRate } from '@/lib/step-rate';
 import { stepVolume } from '@/lib/step-volume';
 import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
@@ -27,8 +29,6 @@ import { useSetting } from '@/lib/use-setting';
 import { DEINTERLACE_MODES, FIT_MODES } from '@/lib/video-display';
 import { VIDEO_CONTROL_ACTIONS } from '@/lib/video-extensions';
 import { VIDEO_HOTKEY_WHEN, VIDEO_HOTKEYS } from '@/lib/video-hotkeys';
-import { closePanelById } from '@/lib/layout/close-panel-by-id';
-import { runCommandById } from '@/lib/run-command-by-id';
 import {
   VIDEO_MENU_ITEMS,
   VIDEO_MENU_REVEAL_EVENT,

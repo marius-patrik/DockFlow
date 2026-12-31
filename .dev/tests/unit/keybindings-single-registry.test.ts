@@ -3,20 +3,13 @@ import * as lib from '@dockflow/lib/keybindings';
 import { registerOmnibarFocusHandler } from '@dockflow/lib/omnibar';
 import * as client from '@/lib/keybindings';
 
-// #1730 P0: two live registries diverged — settings wrote overrides to
-// the lib registry while the shell dispatched from the client copy, so
-// overrides never fired, a rebind (spread of the empty client record)
-// wiped prior overrides, and lib-registered commands (omnibar mod+l,
-// the 8 PDF commands) never fired. One canonical registry in
-// @dockflow/lib; the client module is a re-export shim.
-describe('single keybinding registry (#1730)', () => {
-  test('client module is the lib registry, same function identity', () => {
-    expect(client.registerCommand).toBe(lib.registerCommand);
-    expect(client.handleBinding).toBe(lib.handleBinding);
-    expect(client.getBindingOverrides).toBe(lib.getBindingOverrides);
-    expect(client.setBindingOverrides).toBe(lib.setBindingOverrides);
-  });
-
+// #1819: two registries (client shell + @dockflow/lib for plugins)
+// diverged — lib-registered commands (omnibar mod+l) never fired in
+// the shell, and overrides written through one settings copy were
+// invisible to readers of the other. The client modules now present
+// one merged registry: lib commands list/dispatch/run through the
+// shell, alias/override writes dual-register.
+describe('single visible keybinding registry (#1819)', () => {
   test('overrides written via lib are visible and dispatch via client', () => {
     const ran: string[] = [];
     const dispose = client.registerCommand({

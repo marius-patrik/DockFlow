@@ -49,4 +49,3 @@ export type PdfCommandAction =
   | 'next-page'
   | 'prev-page'
   | 'presentation';
-
