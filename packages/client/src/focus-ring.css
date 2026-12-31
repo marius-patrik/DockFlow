@@ -6,7 +6,21 @@
    Fields carrying their own ring utility keep theirs; Monaco, xterm,
    Dockview tabs and the Tiptap editor render their own focus.
    Separate file: index.css is a god-file (row 28) and touching it trips
-   the line-count lint in preflight. */
+   the line-count lint in preflight.
+
+   The ring is a box-shadow, never an outline (#1865): an outline does
+   not follow border-radius in every engine (WebKit paints it
+   rectangular), so the Explorer input got a square highlight around
+   its rounded --input-radius corners. A box-shadow ring follows the
+   field's own radius token everywhere and matches the canonical
+   Input's focus-visible:ring-(length:--ring-width) ring-ring/50
+   exactly. Canonical field slots are excluded by data-slot, not only
+   by the class substring: this sheet is unlayered and loads after
+   index.css, so it would beat the layered outline-none utility and
+   double-paint a square outline the moment a caller class merge or a
+   utility rename stopped the substring from matching. The canonical
+   component owns its rounded-token ring. Forced-colors mode still
+   paints its real outline: forced-colors.css loads after this file. */
 :is(
   input:not([type="hidden"]),
   select,
@@ -16,11 +30,36 @@
   [role="searchbox"],
   [role="combobox"],
   [role="spinbutton"]
-):focus-visible:not([class*="focus-visible:ring"]):not(.dv-tab *):not(.monaco-editor *):not(
-  .xterm *
-):not(.tiptap):not(.tiptap *) {
-  outline: var(--ring-width) solid var(--ring);
-  outline-offset: 1px;
+):focus-visible:not([class*="focus-visible:ring"]):not(
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="select-trigger"],
+  [data-slot="input-group-control"]
+):not(.dv-tab *):not(.monaco-editor *):not(.xterm *):not(.tiptap):not(.tiptap *) {
+  outline: none;
+  box-shadow: 0 0 0 var(--ring-width) color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+/* High contrast recolours outlines in index.css; the field ring is a
+   shadow now, so it takes the contrast border colour at full strength
+   instead of ring/50. */
+html[data-high-contrast="on"]
+  :is(
+    input:not([type="hidden"]),
+    select,
+    textarea,
+    [contenteditable="true"],
+    [role="textbox"],
+    [role="searchbox"],
+    [role="combobox"],
+    [role="spinbutton"]
+  ):focus-visible:not([class*="focus-visible:ring"]):not(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"],
+    [data-slot="input-group-control"]
+  ):not(.dv-tab *):not(.monaco-editor *):not(.xterm *):not(.tiptap):not(.tiptap *) {
+  box-shadow: 0 0 0 var(--ring-width) var(--contrast-border);
 }
 
 /* Role-based controls and editable surfaces the shell rule misses

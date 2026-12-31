@@ -7,10 +7,17 @@ const entry = readFileSync('packages/client/src/index.tsx', 'utf8');
 const shell = parseCss(readFileSync('packages/client/src/index.css', 'utf8'));
 
 describe('field focus ring (UX §8, TODO row 42)', () => {
-  test('fields get the shell ring; ring-utility fields keep theirs', () => {
+  test('fields get a rounded shadow ring; ring-utility fields keep theirs', () => {
+    // #1865: the field ring is a box-shadow (follows the field's own
+    // border-radius token, e.g. --input-radius, in every engine), never
+    // an outline (rectangular in WebKit — the square Explorer highlight).
     const ringRules = sheet.rules.filter(
-      (rule) => rule.declarations.outline === 'var(--ring-width) solid var(--ring)',
+      (rule) =>
+        rule.declarations['box-shadow'] ===
+        '0 0 0 var(--ring-width) color-mix(in oklab, var(--ring) 50%, transparent)',
     );
+    expect(ringRules.length).toBe(1);
+    expect(ringRules[0]?.declarations.outline).toBe('none');
     const covered = ringRules.map((rule) => rule.selector).join(' ');
     for (const field of [
       'input:not([type="hidden"])',
@@ -22,6 +29,25 @@ describe('field focus ring (UX §8, TODO row 42)', () => {
       ':focus-visible:not([class*="focus-visible:ring"])',
     ]) {
       expect(covered).toContain(field);
+    }
+    // No field rule paints an outline ring any more; the outline rules
+    // left in the sheet are the role-control and shell-control rules.
+    const outlineRules = sheet.rules.filter(
+      (rule) => rule.declarations.outline === 'var(--ring-width) solid var(--ring)',
+    );
+    for (const rule of outlineRules) {
+      expect(rule.selector).not.toContain('input:not([type="hidden"])');
+    }
+  });
+
+  test('canonical field slots own their ring, excluded by data-slot', () => {
+    // The class-substring exclusion alone is fragile: this unlayered
+    // sheet beats the layered outline-none utility, so a caller class
+    // merge that drops the ring utility would let the global rule
+    // double-paint over the canonical rounded-token ring (#1865).
+    const covered = sheet.rules.map((rule) => rule.selector).join(' ');
+    for (const slot of ['input', 'textarea', 'select-trigger', 'input-group-control']) {
+      expect(covered).toContain(`[data-slot="${slot}"]`);
     }
   });
 
