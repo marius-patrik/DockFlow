@@ -1,5 +1,5 @@
 import type { ContextItem } from '@/lib/context-bus-core';
-import { openPanel } from '@/lib/layout';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { type ContextDestination, useContextBus } from './context-bus';
 
 /** Attach ready-made items (+ optional instruction) and open Agent. */
@@ -11,7 +11,7 @@ export function sendItemsToComposer(
   if (options?.destination) bus.setDestination(options.destination);
   if (options?.message) bus.setPendingMessage(options.message);
   bus.addChips(items);
-  openPanel('agent');
+  getShellHost().openPanel('agent');
   window.dispatchEvent(
     new CustomEvent('dockflow:context-composer', {
       detail: { destination: options?.destination ?? bus.destination },

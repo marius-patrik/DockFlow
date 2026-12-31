@@ -40,6 +40,7 @@ export interface ShellHost {
   omnibarVisible: () => boolean;
   subscribeOmnibarVisible: (listener: () => void) => () => void;
   openAuthDialog: () => void;
+  openPanel: (panelId: string) => void;
   language: () => string | undefined;
   ensureLanguage: (code: string) => Promise<void> | void;
 }

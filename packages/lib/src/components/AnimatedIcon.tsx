@@ -150,14 +150,14 @@ function useOpticalStrokeWidth(
 
 // --- wrapper ------------------------------------------------------------------
 
-const TRIGGER_SELECTOR =
+export const TRIGGER_SELECTOR =
   'button, a, [role="button"], [role="menuitem"], [role="menuitemcheckbox"], ' +
   '[role="menuitemradio"], [role="option"], [role="tab"], .group, [data-icon-hover]';
 
 /** Tailwind size utilities that should drive the svg size via the wrapper.
  *  Also matches variant-prefixed utilities (`group-data-[…]:size-4`);
  *  `max-w-`/`min-h-` don't match because the letter follows a `-`. */
-const SIZE_CLASS = /(?:^|[\s:])(?:size-|[hw]-)/;
+export const SIZE_CLASS = /(?:^|[\s:])(?:size-|[hw]-)/;
 
 export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): ComponentType<IconProps> {
   function AnimatedIcon({

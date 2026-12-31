@@ -49,6 +49,7 @@
   },
   "dependencies": {
     "@dockflow/lib": "workspace:*",
+    "@dockflow/sdk": "workspace:*",
     "@tanstack/react-query": "^5.108.10",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-updater": "^2",

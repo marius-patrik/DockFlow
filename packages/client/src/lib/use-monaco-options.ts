@@ -7,7 +7,8 @@ import { getSettingsValues } from '@/lib/get-settings-values';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { subscribeSettings } from '@/lib/subscribe-settings';
 import { useSetting } from '@/lib/use-setting';
-import { useAppStore } from '@/store/app-store';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
+import { useZenMode } from '@dockflow/lib/shell-host/use-zen-mode';
 
 /**
  * Shared editor options so every Monaco surface (Code, diff, SQL, Diagram,
@@ -17,7 +18,7 @@ import { useAppStore } from '@/store/app-store';
  * Caller options win; nested minimap/scrollbar/guides/padding merge.
  */
 export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEditorOptions {
-  const resolvedTheme = useAppStore((state) => state.resolvedTheme);
+  const resolvedTheme = useResolvedTheme();
   const themeVars = useSetting<unknown>('appearance.themeVars');
   const density = useSetting<string>('appearance.density');
   const motion = useSetting<string>('appearance.motion');
@@ -27,7 +28,7 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
     getSettingsValues,
     getSettingsValues,
   );
-  const zenMode = useAppStore((state) => state.zenMode);
+  const zenMode = useZenMode();
   const zenHideLineNumbers = useSetting<boolean>('general.zenHideLineNumbers');
   // Overrides are memoised by value: callers pass inline objects, so the
   // JSON key decides recomputation and the latest object is read via ref.

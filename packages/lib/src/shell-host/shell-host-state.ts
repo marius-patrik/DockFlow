@@ -32,6 +32,7 @@ export const shellHostState: {
     omnibarVisible: () => true,
     subscribeOmnibarVisible: () => () => {},
     openAuthDialog: () => {},
+    openPanel: () => {},
     language: () => undefined,
     ensureLanguage: () => {},
   },

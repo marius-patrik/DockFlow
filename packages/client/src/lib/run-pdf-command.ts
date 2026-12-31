@@ -1,8 +1,8 @@
 import { commandHandlers, type PdfCommandAction } from '@dockflow/plugin-document/functions/pdf';
-import { useAppStore } from '@/store/app-store';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 
 export function runPdfCommand(action: PdfCommandAction): boolean {
-  const active = useAppStore.getState().activePanelId;
+  const active = getShellHost().activePanelId();
   if (!active) return false;
   const handler = commandHandlers.get(active);
   if (!handler) return false;

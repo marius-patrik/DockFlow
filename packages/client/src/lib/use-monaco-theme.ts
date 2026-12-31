@@ -3,7 +3,7 @@ import { buildMonacoTheme } from '@dockflow/plugin-code/functions/build-monaco-t
 import * as monaco from 'monaco-editor';
 import { useEffect } from 'react';
 import { useSetting } from '@/lib/use-setting';
-import { useAppStore } from '@/store/app-store';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 
 /**
  * Apply the Dockflow Monaco theme and keep it applied: re-derives when the
@@ -12,7 +12,7 @@ import { useAppStore } from '@/store/app-store';
  * and theme-editor edits land there even if a setting identity is reused).
  */
 export function useMonacoTheme(): string {
-  const resolvedTheme = useAppStore((state) => state.resolvedTheme);
+  const resolvedTheme = useResolvedTheme();
   const themeVars = useSetting<unknown>('appearance.themeVars');
   const accentColor = useSetting<unknown>('appearance.accentColor');
   const density = useSetting<unknown>('appearance.density');

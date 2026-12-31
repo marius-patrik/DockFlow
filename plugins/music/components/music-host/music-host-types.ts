@@ -205,7 +205,7 @@ export interface MusicInputs {
   deviceSources: void;
   devices: void;
   duplicatePlaylist: { id: number; };
-  dynamicMixes: void | { limit?: number | undefined; seed?: string | undefined; followedArtists?: string[] | undefined; blendArtists?: (string | { artist: string; weight: number; })[] | undefined; mood?: "focus" | "workout" | "chill" | undefined; decade?: number | undefined; seedTrackId?: number | undefined; externalCandidates?: { title: string; artist: string; source: string; ref: string; album?: string | undefined; year?: number | null | undefined; }[] | undefined; } | undefined;
+  dynamicMixes: { limit?: number | undefined; seed?: string | undefined; followedArtists?: string[] | undefined; blendArtists?: (string | { artist: string; weight: number; })[] | undefined; mood?: "focus" | "workout" | "chill" | undefined; decade?: number | undefined; seedTrackId?: number | undefined; externalCandidates?: { title: string; artist: string; source: string; ref: string; album?: string | undefined; year?: number | null | undefined; }[] | undefined; } | void | undefined;
   enhancePlaylist: { id: number; limit?: number | undefined; };
   enrichmentArtistPage: { artist: string; mbid?: string | null | undefined; };
   enrichmentOverview: { popularityLimit?: number | undefined; };

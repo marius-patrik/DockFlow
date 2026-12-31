@@ -13,11 +13,11 @@ import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { themeValue } from '@/lib/theme-value';
 import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useSetting } from '@/lib/use-setting';
-import { useAppStore } from '@/store/app-store';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 import { SearchBox } from './shell-edit-generated-forms-search-box';
 
 function ThemeVariableField({ variable }: { variable: ThemeVariable }) {
-  const mode = useAppStore((state) => state.resolvedTheme);
+  const mode = useResolvedTheme();
   const rawOverrides = useSetting<unknown>('appearance.themeVars');
   const overrides = parseThemeOverrides(rawOverrides);
   const value = themeValue(variable, mode, overrides);

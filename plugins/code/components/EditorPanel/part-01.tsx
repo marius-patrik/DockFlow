@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { getCodeHost } from '../code-host/get-code-host';
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
@@ -107,7 +108,7 @@ export function publishEditorActions(editor: MountedEditor, panelId: string) {
     const action = editor.getAction(actionId);
     if (!action) return false;
     editor.focus();
-    void action.run();
+    fireAndForget('editor action', action.run());
     return true;
   });
   editor.onDidDispose(dispose);
@@ -357,7 +358,8 @@ export function RealFileEditor({ path }: { path: string }) {
     lspServer && workspaceRoot && lspEnabled !== false && lspServerStatus?.state !== 'unavailable',
   );
   useEffect(() => {
-    if (lspActive && lspServer) void ensureLspClient(lspServer, workspaceRoot);
+    if (lspActive && lspServer)
+      fireAndForget('lsp client', ensureLspClient(lspServer, workspaceRoot));
   }, [lspActive, lspServer, workspaceRoot]);
   useUserSnippets(Boolean(session));
   const [draft, setDraft] = useState<string | null>(null);
@@ -463,17 +465,20 @@ export function RealFileEditor({ path }: { path: string }) {
   saveRef.current = () => {
     if (readonly || !dirty || save.isPending || conflict) return;
     if (formatOnSave && editorRef.current) {
-      void editorRef.current
-        .getAction('editor.action.formatDocument')
-        ?.run()
-        .then(() => {
-          const formatted = applyFileSaveOptions(
-            editorRef.current?.getValue() ?? content,
-            resolveFileSaveOptions(getSettingsValues()),
-          );
-          setDraft(formatted);
-          save.mutate({ path, content: formatted, encoding: fileEncoding });
-        });
+      fireAndForget(
+        'editor format-on-save',
+        editorRef.current
+          .getAction('editor.action.formatDocument')
+          ?.run()
+          .then(() => {
+            const formatted = applyFileSaveOptions(
+              editorRef.current?.getValue() ?? content,
+              resolveFileSaveOptions(getSettingsValues()),
+            );
+            setDraft(formatted);
+            save.mutate({ path, content: formatted, encoding: fileEncoding });
+          }),
+      );
       return;
     }
     const transformed = applyFileSaveOptions(content, resolveFileSaveOptions(getSettingsValues()));

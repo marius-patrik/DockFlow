@@ -16,18 +16,22 @@ import { useSetting } from './settings';
 
 export type { MotionPreference } from './motion-preference/resolve-motion-preference';
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-let reducedMotionQuery: MediaQueryList | null = null;
+export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+/** Mutable media-query cache shared by the split motion-preference units. */
+export const motionPreferenceState: { reducedMotionQuery: MediaQueryList | null } = {
+  reducedMotionQuery: null,
+};
 
 function subscribeOsReducedMotion(onChange: () => void): () => void {
-  reducedMotionQuery ??= window.matchMedia(REDUCED_MOTION_QUERY);
-  reducedMotionQuery.addEventListener('change', onChange);
-  return () => reducedMotionQuery?.removeEventListener('change', onChange);
+  motionPreferenceState.reducedMotionQuery ??= window.matchMedia(REDUCED_MOTION_QUERY);
+  motionPreferenceState.reducedMotionQuery.addEventListener('change', onChange);
+  return () => motionPreferenceState.reducedMotionQuery?.removeEventListener('change', onChange);
 }
 
 function osReducedMotionSnapshot(): boolean {
-  reducedMotionQuery ??= window.matchMedia(REDUCED_MOTION_QUERY);
-  return reducedMotionQuery.matches;
+  motionPreferenceState.reducedMotionQuery ??= window.matchMedia(REDUCED_MOTION_QUERY);
+  return motionPreferenceState.reducedMotionQuery.matches;
 }
 
 /** Live OS `prefers-reduced-motion`, one shared listener. */
