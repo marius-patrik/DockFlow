@@ -146,7 +146,11 @@
     "yaml": "2.9.1"
   },
   "trustedDependencies": [
+    "@embedded-postgres/darwin-arm64",
+    "@embedded-postgres/darwin-x64",
+    "@embedded-postgres/linux-arm64",
     "@embedded-postgres/linux-x64",
+    "@embedded-postgres/windows-x64",
     "@parcel/watcher",
     "dugite"
   ]
