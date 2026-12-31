@@ -25,8 +25,8 @@
       "rule": 6
     },
     "checkbox": {
-      "done": 4907,
-      "open": 3814,
+      "done": 4908,
+      "open": 3813,
       "total": 8721
     },
     "filesWithCheckboxes": 17,
@@ -13957,7 +13957,7 @@
         ["video-0508", "checkbox", "done", 684, "video-0502", null],
         ["video-0509", "checkbox", "done", 685, "video-0502", null],
         ["video-0510", "checkbox", "done", 686, "video-0502", null],
-        ["video-0511", "checkbox", "open", 687, "video-0502", null],
+        ["video-0511", "checkbox", "done", 687, "video-0502", null],
         ["video-0512", "checkbox", "done", 688, "video-0502", null],
         ["video-0513", "heading", "none", 690, "video-0502", 2],
         ["video-0514", "checkbox", "done", 692, "video-0513", null],
