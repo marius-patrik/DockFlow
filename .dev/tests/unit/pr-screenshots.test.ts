@@ -6,7 +6,13 @@ import {
 import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed-entries';
 import { devScreenshotPrefix } from '../../scripts/dev-screenshot-prefix';
 import { planScreenshots } from '../../scripts/plan-screenshots';
-import { COMMENT_MARKER, MAX_SURFACES, SIGN_IN_BUTTON_TEXT } from '../../scripts/pr-screenshots';
+import {
+  COMMENT_MARKER,
+  MAX_SURFACES,
+  SCREENSHOT_SURFACES,
+  SIGN_IN_BUTTON_TEXT,
+  surfacePanel,
+} from '../../scripts/pr-screenshots';
 import { resolveDiffBase } from '../../scripts/resolve-diff-base';
 import { screenshotComment } from '../../scripts/screenshot-comment';
 import { screenshotSummary } from '../../scripts/screenshot-summary';
@@ -65,6 +71,17 @@ describe('PR screenshot surface planning', () => {
     ]);
     expect(plan.surfaces).toHaveLength(MAX_SURFACES);
     expect(plan.omitted).toEqual(['browser', 'music']);
+  });
+});
+
+describe('PR screenshot surface verification', () => {
+  test('every non-shell surface maps to the e2e panel it must render', () => {
+    for (const surface of SCREENSHOT_SURFACES) {
+      if (surface.id === 'shell') expect(surfacePanel(surface)).toBeUndefined();
+      else expect(surfacePanel(surface)?.title).toBeDefined();
+    }
+    const cad = SCREENSHOT_SURFACES.find((surface) => surface.id === 'cad');
+    expect(cad && surfacePanel(cad)).toEqual({ id: 'cad', title: 'CAD', probe: 'CAD' });
   });
 });
 
