@@ -1,31 +1,27 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildBrowseSoapResponse,
-  buildContentDirectoryDidl,
-  buildDeviceDescription,
-  buildRendererMetadata,
-  buildRendererTranscodeArgs,
-  buildSoapEnvelope,
-  buildSsdpSearch,
-  classifySsdpDevice,
-  decideRendererPlayback,
-  dedupeSsdpResponses,
-  formatRelTime,
-  mimeForExtension,
-  parsePositionInfo,
-  parseRelTime,
-  parseSinkProtocolInfo,
-  parseSoapFault,
-  parseSoapValue,
-  parseTransportInfo,
-  rendererProfileById,
-  rendererSoapCall,
-} from '../../../packages/client/src/lib/video-cast';
-import {
-  parseDidlLite,
-  parseSsdpResponse,
-  parseUpnpDeviceDescription,
-} from '../../../packages/client/src/lib/video-streaming';
+import { buildBrowseSoapResponse } from '../../../packages/client/src/lib/build-browse-soap-response';
+import { buildContentDirectoryDidl } from '../../../packages/client/src/lib/build-content-directory-didl';
+import { buildDeviceDescription } from '../../../packages/client/src/lib/build-device-description';
+import { buildRendererMetadata } from '../../../packages/client/src/lib/build-renderer-metadata';
+import { buildRendererTranscodeArgs } from '../../../packages/client/src/lib/build-renderer-transcode-args';
+import { buildSoapEnvelope } from '../../../packages/client/src/lib/build-soap-envelope';
+import { buildSsdpSearch } from '../../../packages/client/src/lib/build-ssdp-search';
+import { classifySsdpDevice } from '../../../packages/client/src/lib/classify-ssdp-device';
+import { decideRendererPlayback } from '../../../packages/client/src/lib/decide-renderer-playback';
+import { dedupeSsdpResponses } from '../../../packages/client/src/lib/dedupe-ssdp-responses';
+import { formatRelTime } from '../../../packages/client/src/lib/format-rel-time';
+import { mimeForExtension } from '../../../packages/client/src/lib/mime-for-extension';
+import { parseDidlLite } from '../../../packages/client/src/lib/parse-didl-lite';
+import { parsePositionInfo } from '../../../packages/client/src/lib/parse-position-info';
+import { parseRelTime } from '../../../packages/client/src/lib/parse-rel-time';
+import { parseSinkProtocolInfo } from '../../../packages/client/src/lib/parse-sink-protocol-info';
+import { parseSoapFault } from '../../../packages/client/src/lib/parse-soap-fault';
+import { parseSoapValue } from '../../../packages/client/src/lib/parse-soap-value';
+import { parseSsdpResponse } from '../../../packages/client/src/lib/parse-ssdp-response';
+import { parseTransportInfo } from '../../../packages/client/src/lib/parse-transport-info';
+import { parseUpnpDeviceDescription } from '../../../packages/client/src/lib/parse-upnp-device-description';
+import { rendererProfileById } from '../../../packages/client/src/lib/renderer-profile-by-id';
+import { rendererSoapCall } from '../../../packages/client/src/lib/renderer-soap-call';
 
 describe('SSDP discovery engine', () => {
   test('M-SEARCH datagram carries host, man, mx and target', () => {

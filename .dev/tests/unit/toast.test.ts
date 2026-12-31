@@ -82,15 +82,13 @@ describe('decision toasts route to the inbox (§13)', () => {
   });
 
   test('a decision survives read-all, clear-all and the cap until its action runs', async () => {
-    const {
-      appendNotification,
-      clearNotifications,
-      getNotifications,
-      markAllNotificationsRead,
-      markNotificationsRead,
-      recordNotification,
-      runNotificationAction,
-    } = await import('@/lib/notifications');
+    const { appendNotification } = await import('@/lib/append-notification');
+    const { clearNotifications } = await import('@/lib/clear-notifications');
+    const { getNotifications } = await import('@/lib/get-notifications');
+    const { markAllNotificationsRead } = await import('@/lib/mark-all-notifications-read');
+    const { markNotificationsRead } = await import('@/lib/mark-notifications-read');
+    const { recordNotification } = await import('@/lib/record-notification');
+    const { runNotificationAction } = await import('@/lib/run-notification-action');
     let ran = 0;
     recordNotification({
       toastId: 'decision-test-1',

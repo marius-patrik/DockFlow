@@ -42,7 +42,7 @@ export interface DeadKeyEntry {
 }
 
 export interface SourceFile {
-  /** Repo-relative path, e.g. packages/lib/src/settings.ts */
+  /** Repo-relative path, e.g. packages/client/src/lib/settings.ts */
   file: string;
   content: string;
 }
@@ -51,10 +51,11 @@ export interface SourceFile {
 export const NON_CONSUMPTION_FILES: ReadonlySet<string> = new Set([
   'packages/lib/src/settings-schema.ts',
   'packages/lib/src/settings-defaults.ts',
-  'packages/client/src/lib/settings-search/setting-synonyms.ts',
+  'packages/lib/src/settings-defaults.generated.ts',
+  'packages/lib/src/settings-search/setting-synonyms.ts',
   'packages/client/src/lib/help/whats-new.ts',
   'packages/client/src/lib/editor-options/editor-setting-keys.ts',
-  'packages/client/src/lib/workbench-options/workspace-setting-keys.ts',
+  'plugins/preferences/functions/workspace-setting-keys.ts',
   'packages/lib/src/theme-stack.ts',
   'packages/lib/src/setting-key-aliases.ts',
   'packages/lib/src/migrate-setting-keys.ts',
@@ -62,7 +63,7 @@ export const NON_CONSUMPTION_FILES: ReadonlySet<string> = new Set([
 
 export const NON_CONSUMPTION_PREFIXES: readonly string[] = [
   'packages/client/src/i18n/',
-  'packages/client/src/lib/settings-search/',
+  'packages/lib/src/settings-search/',
 ];
 
 export function isNonConsumptionFile(rawFile: string): boolean {
@@ -238,6 +239,7 @@ export function collectSourceFiles(root: string): SourceFile[] {
   return globSync('{packages/{client,lib,server}/src,plugins}/**/*.{ts,tsx}', { cwd: root })
     .map(toPosixPath)
     .filter((file) => !isNonConsumptionFile(file))
+    .filter((file) => !file.includes('node_modules/') && !isNonConsumptionFile(file))
     .map((file) => ({ file, content: readFileSync(path.join(root, file), 'utf8') }));
 }
 

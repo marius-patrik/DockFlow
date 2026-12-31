@@ -1,3 +1,6 @@
+import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
+import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
 import { ChevronLeft, ChevronRight, Columns2, List, PictureInPicture2, Rows2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -20,7 +23,6 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { nextTabIndex } from '@/lib/accessibility/next-tab-index';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { FileTypeIcon } from '@/lib/file-icons';
 import {
   closeSecondaryPanel,
   closeSecondarySidebar,
@@ -29,11 +31,8 @@ import {
   openPanelInGroup,
   pathFromPanelId,
 } from '@/lib/layout';
-import { filterTabsByQuery } from '@/lib/panel-ux/filter-tabs-by-query';
-import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
-
 /**
  * Where the "+" new-tab button sits in each group tab bar
  * (`appearance.tabPlusAlignment`): 'right' (default) with the layout

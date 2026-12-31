@@ -1,6 +1,17 @@
 /** presentations router procedures, part 2 of 4 — merged by ../presentations.ts. */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { alignShapes } from '@dockflow/client/lib/align-shapes';
+import { distributeShapes } from '@dockflow/client/lib/distribute-shapes';
+import { findSlideText } from '@dockflow/client/lib/find-slide-text';
+import { groupShapes } from '@dockflow/client/lib/group-shapes';
+import { makeGalleryShape } from '@dockflow/client/lib/make-gallery-shape';
+import { quickStylePatch } from '@dockflow/client/lib/quick-style-patch';
+import { replaceSlideMatches } from '@dockflow/client/lib/replace-slide-matches';
+import { rotateShapes } from '@dockflow/client/lib/rotate-shapes';
+import { ungroupShapes } from '@dockflow/client/lib/ungroup-shapes';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { autoCorrectText } from '@dockflow/plugin-slide/functions/auto-correct-text';
 import {
   addComment,
   applyWordArt,
@@ -20,27 +31,17 @@ import {
   searchEmoji,
   setCommentResolved,
   symbolFromCode,
-} from '@dockflow/client/lib/slide-comments-text';
+} from '@dockflow/plugin-slide/functions/slide-comments-text';
 import {
-  alignShapes,
-  distributeShapes,
-  groupShapes,
-  makeGalleryShape,
   QUICK_STYLES,
-  quickStylePatch,
-  rotateShapes,
   SHAPE_CATEGORIES,
   SHAPE_GALLERY,
-  ungroupShapes,
-} from '@dockflow/client/lib/slide-drawing';
+} from '@dockflow/plugin-slide/functions/slide-drawing';
 import {
-  autoCorrectText,
   DEFAULT_AUTOCORRECT,
   EDITING_CATALOGUE,
-  findSlideText,
-  replaceSlideMatches,
-} from '@dockflow/client/lib/slide-editing';
-import { stepFontSize } from '@dockflow/client/lib/slide-font';
+} from '@dockflow/plugin-slide/functions/slide-editing';
+import { stepFontSize } from '@dockflow/plugin-slide/functions/slide-font';
 import {
   actionVerdict,
   chartToGrid,
@@ -53,7 +54,7 @@ import {
   normaliseLink,
   resolveLink,
   searchIcons,
-} from '@dockflow/client/lib/slide-illustrations';
+} from '@dockflow/plugin-slide/functions/slide-illustrations';
 import {
   buildPhotoAlbumDeck,
   drawnTableShape,
@@ -71,16 +72,19 @@ import {
   searchStockImages,
   TABLE_GRID_COLS,
   TABLE_GRID_ROWS,
-} from '@dockflow/client/lib/slide-insert';
+} from '@dockflow/plugin-slide/functions/slide-insert';
 import {
   classifyMediaSource,
   makeMediaShape,
   mediaCatalogue,
   searchStockVideos,
-} from '@dockflow/client/lib/slide-media';
-import { slideDeckSchema, slideSchema, slideShapeSchema } from '@dockflow/client/lib/slide-model';
-import { convertSmartArtToParagraphs } from '@dockflow/client/lib/slide-paragraph';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-slide/functions/slide-media';
+import {
+  slideDeckSchema,
+  slideSchema,
+  slideShapeSchema,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { convertSmartArtToParagraphs } from '@dockflow/plugin-slide/functions/slide-paragraph';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { fetchUpstream } from '../fetch-upstream';

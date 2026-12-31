@@ -1,28 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyBackgroundFill,
-  applyColorVariant,
-  applyDesignIdea,
-  applyThemeScope,
-  backgroundCss,
-  backgroundStyleFill,
-  DESIGN_THEMES,
-  designIdeas,
-  parseThemeXml,
-  resetSlideBackground,
-  resizeDeck,
-  rotateHue,
-  saveCustomTheme,
-  themeColors,
-  themeToXml,
-  visibleSlideShapes,
-  withThemeColors,
-} from '../../../packages/client/src/lib/slide-design';
+import { applyBackgroundFill } from '../../../packages/client/src/lib/apply-background-fill';
+import { applyColorVariant } from '../../../packages/client/src/lib/apply-color-variant';
+import { applyDesignIdea } from '../../../packages/client/src/lib/apply-design-idea';
+import { applyThemeScope } from '../../../packages/client/src/lib/apply-theme-scope';
+import { backgroundCss } from '../../../packages/client/src/lib/background-css';
+import { backgroundStyleFill } from '../../../packages/client/src/lib/background-style-fill';
+import { designIdeas } from '../../../packages/client/src/lib/design-ideas';
+import { parseThemeXml } from '../../../packages/client/src/lib/parse-theme-xml';
+import { resetSlideBackground } from '../../../packages/client/src/lib/reset-slide-background';
+import { resizeDeck } from '../../../packages/client/src/lib/resize-deck';
+import { rotateHue } from '../../../packages/client/src/lib/rotate-hue';
+import { saveCustomTheme } from '../../../packages/client/src/lib/slide-design-save-custom-theme';
+import { themeToXml } from '../../../packages/client/src/lib/slide-design-theme-to-xml';
+import { themeColors } from '../../../packages/client/src/lib/theme-colors';
+import { visibleSlideShapes } from '../../../packages/client/src/lib/visible-slide-shapes';
+import { withThemeColors } from '../../../packages/client/src/lib/with-theme-colors';
+import { DESIGN_THEMES } from '../../../plugins/slide/functions/slide-design';
 import {
   blankDeck,
   slideBackgroundFillSchema,
   slideDeckSchema,
-} from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-model';
 
 describe('slide design (slice 15)', () => {
   test('catalogue themes carry 12 colours; slots sync text/background/accent', () => {

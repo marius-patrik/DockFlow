@@ -1,25 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addChartCategory,
-  addChartSeries,
-  applyChartQuickLayout,
-  axisTicks,
-  boxStats,
-  CHART_TYPES,
-  changeChartType,
-  chartDataToText,
-  defaultChart,
-  formatChartNumber,
-  histogramBins,
-  linearRegression,
-  movingAverage,
-  normalizeChart,
-  parseChartDataText,
-  removeChartCategory,
-  removeChartSeries,
-  setChartCell,
-} from '../../../packages/client/src/lib/document/chart';
-import { chartSvg } from '../../../packages/client/src/lib/document/chart-svg';
+import { addChartCategory } from '@dockflow/plugin-document/functions/add-chart-category';
+import { addChartSeries } from '@dockflow/plugin-document/functions/add-chart-series';
+import { applyChartQuickLayout } from '@dockflow/plugin-document/functions/apply-chart-quick-layout';
+import { axisTicks } from '@dockflow/plugin-document/functions/axis-ticks';
+import { boxStats } from '@dockflow/plugin-document/functions/box-stats';
+import { changeChartType } from '@dockflow/plugin-document/functions/change-chart-type';
+import { CHART_TYPES } from '@dockflow/plugin-document/functions/chart';
+import { chartDataToText } from '@dockflow/plugin-document/functions/chart-data-to-text';
+import { chartSvg } from '@dockflow/plugin-document/functions/chart-svg';
+import { defaultChart } from '@dockflow/plugin-document/functions/default-chart';
+import { formatChartNumber } from '@dockflow/plugin-document/functions/format-chart-number';
+import { histogramBins } from '@dockflow/plugin-document/functions/histogram-bins';
+import { linearRegression } from '@dockflow/plugin-document/functions/linear-regression';
+import { movingAverage } from '@dockflow/plugin-document/functions/moving-average';
+import { normalizeChart } from '@dockflow/plugin-document/functions/normalize-chart';
+import { parseChartDataText } from '@dockflow/plugin-document/functions/parse-chart-data-text';
+import { removeChartCategory } from '@dockflow/plugin-document/functions/remove-chart-category';
+import { removeChartSeries } from '@dockflow/plugin-document/functions/remove-chart-series';
+import { setChartCell } from '@dockflow/plugin-document/functions/set-chart-cell';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('document chart engine', () => {

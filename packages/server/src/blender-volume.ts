@@ -3,15 +3,15 @@ import {
   defaultPointCloud,
   normalizePointCloud,
   pointCloudStatistics,
-} from '@dockflow/client/lib/blender/evaluate-point-cloud';
+} from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
 import {
   applyVolumeOperator,
   defaultVolume,
   normalizeVolume,
   volumeSlice,
   volumeStatistics,
-} from '@dockflow/client/lib/blender/evaluate-volume';
-import type { BlenderObject } from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/evaluate-volume';
+import type { BlenderObject } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadObject, saveDocument } from './blender-scene-store';

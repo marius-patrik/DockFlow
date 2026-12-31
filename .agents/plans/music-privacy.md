@@ -4,7 +4,7 @@ Contract for `.agents/requirements/music.md` § Privacy, safety & legal.
 No new dependencies. Everything below is general mechanism, no
 profile special cases; every new procedure auto-projects as MCP.
 
-## Pure engine `packages/client/src/lib/music-privacy.ts`
+## Pure engine `plugins/music/functions/music-privacy.ts`
 
 - `validateMusicUpload({ filename, sizeBytes, header })` — allowlist
   of audio extensions, decoded-size cap, magic-byte sniff per format

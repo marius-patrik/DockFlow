@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { HonestProgress } from '@dockflow/lib/components/ui/progress';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -177,7 +179,7 @@ export function EngineSection({ doc }: { doc: Doc }) {
         )}
         <div className={rowCls}>
           <span className={labelCls}>Menus</span>
-          <input
+          <Input
             className={inputCls}
             placeholder="Search commands…"
             aria-label="Search commands"
@@ -206,22 +208,22 @@ export function EngineSection({ doc }: { doc: Doc }) {
         )}
         <div className={rowCls}>
           <span className={labelCls}>Shortcuts</span>
-          <input
+          <Input
             className={inputCls}
             placeholder="Search shortcuts…"
             aria-label="Search shortcuts"
             value={shortcutQuery}
             onChange={(e) => setShortcutQuery(e.target.value)}
           />
-          <select
+          <ChoiceSelect
             aria-label="Shortcut platform"
             className={inputCls}
             value={platform}
-            onChange={(e) => setPlatform(e.target.value as typeof platform)}
+            onValueChange={(e) => setPlatform(e as typeof platform)}
           >
             <option value="windows">Windows/Linux</option>
             <option value="mac">macOS</option>
-          </select>
+          </ChoiceSelect>
           {shortcuts.data && (
             <span className={labelCls}>
               {shortcuts.data.total} bindings · {shortcuts.data.conflicts.shellConflicts.length}{' '}

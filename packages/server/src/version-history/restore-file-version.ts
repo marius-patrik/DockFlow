@@ -1,7 +1,8 @@
-import { blobs, fileVersions } from '@dockflow/client/db/blob-schema';
-import { nodes } from '@dockflow/client/db/nodes-schema';
 import { and, eq, sql } from 'drizzle-orm';
-import { type AuditOutboxTx, writeAuditAndOutbox } from '../audit-outbox';
+import type { AuditOutboxTx } from '../audit-outbox';
+import { blobs, fileVersions } from '../db/blob-schema';
+import { nodes } from '../db/nodes-schema';
+import { writeAuditAndOutbox } from '../write-audit-and-outbox';
 
 /**
  * Restore a file version (database.md §10): a new `file_versions`

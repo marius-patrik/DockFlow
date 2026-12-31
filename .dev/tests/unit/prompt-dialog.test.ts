@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { currentPrompt, resolvePrompt } from '../../../packages/client/src/lib/prompt/prompt-store';
+import { currentPrompt } from '../../../packages/client/src/lib/prompt/current-prompt';
 import { promptText } from '../../../packages/client/src/lib/prompt/prompt-text';
+import { resolvePrompt } from '../../../packages/client/src/lib/prompt/resolve-prompt';
 import { tsStructure } from '../../scripts/ts-structure';
 
 describe('shared prompt dialog queue', () => {

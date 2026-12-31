@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  type Breakpoint,
-  breakpointSections,
-  decideBreakpointHit,
-  hitConditionMet,
-  parseHitCondition,
-  renderLogMessage,
-  validateBreakpoints,
-} from '../../../packages/client/src/lib/debug-breakpoints';
+import type { Breakpoint } from '@dockflow/plugin-code/functions/debug-breakpoints';
+import { breakpointSections } from '../../../packages/client/src/lib/breakpoint-sections';
+import { decideBreakpointHit } from '../../../packages/client/src/lib/decide-breakpoint-hit';
+import { hitConditionMet } from '../../../packages/client/src/lib/hit-condition-met';
+import { parseHitCondition } from '../../../packages/client/src/lib/parse-hit-condition';
+import { renderLogMessage } from '../../../packages/client/src/lib/render-log-message';
+import { validateBreakpoints } from '../../../packages/client/src/lib/validate-breakpoints';
 
 const line: Breakpoint = {
   id: 'bp1',

@@ -1,4 +1,4 @@
-import { sessionForPath } from '../host';
+import { sessionForPath } from '../session-for-path';
 import type { WorkspaceEditLike } from '../workspace-edit';
 import { checkedPath } from './checked-path';
 

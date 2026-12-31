@@ -52,7 +52,6 @@ import { defaultPaintOptions, type PaintOptions } from './illustrator/PaintPanel
 import type { IsolationState } from './illustrator/use-vector-slice5';
 import { IllustratorRenderer, type ViewTransform } from './illustrator/webgpu-renderer';
 import { getVectorHost } from './vector-host/get-vector-host';
-
 /** Illustrator panel state: document, tool, selection, view, session and
  * persistence effects. Split from IllustratorPanel.tsx (ratchet god-file
  * split); behaviour is unchanged, stages chain via ReturnType. */
@@ -105,6 +104,7 @@ export type Tool =
   | 'gradient'
   | 'mesh'
   | 'artboard';
+
 export const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
   { id: 'direct', label: 'Direct Selection', shortcut: 'A' },
@@ -155,11 +155,10 @@ export const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'mesh', label: 'Mesh', shortcut: 'U' },
   { id: 'artboard', label: 'Artboard', shortcut: 'Shift+O' },
 ];
-const STORAGE_KEY = 'dockflow:illustrator:document';
 
 function loadLocal(): VectorDocument {
   try {
-    const raw = readScopedMirror(STORAGE_KEY);
+    const raw = readScopedMirror(VECTOR_WORKSPACE_STORAGE_KEY);
     if (raw) return normalizeDocument(JSON.parse(raw));
   } catch {
     /* fresh document */
@@ -377,7 +376,7 @@ export function useIllustratorState() {
     });
   }, []);
   useEffect(() => {
-    writeScopedMirror(STORAGE_KEY, JSON.stringify(doc));
+    writeScopedMirror(VECTOR_WORKSPACE_STORAGE_KEY, JSON.stringify(doc));
   }, [doc]);
   useEffect(() => {
     writeScopedMirror('dockflow:illustrator:drawing', JSON.stringify(drawingOptions));
