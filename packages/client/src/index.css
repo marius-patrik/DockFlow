@@ -5539,23 +5539,24 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   padding-inline: var(--input-padding-x);
   padding-block: var(--input-padding-y);
 }
-/* Explicit inset utilities (search-icon fields: pl-7/pl-8, trailing
-   controls: pr-20) must win over the density padding above — this
-   unlayered rule otherwise beats the layered Tailwind utilities and
-   the placeholder renders under the icon. */
-[data-slot="input"][class~="pl-7"] {
+/* Explicit inset utilities (search-icon fields: ps-7/pl-7, trailing
+   controls: pe-20/pr-20) must win over the density padding above —
+   this unlayered rule otherwise beats the layered Tailwind utilities
+   and the placeholder renders under the icon. Logical (ps/pe) and
+   physical (pl/pr) spellings both occur; AppSearchInput uses ps-7. */
+[data-slot="input"]:is([class~="ps-7"], [class~="pl-7"]) {
   padding-inline-start: calc(var(--spacing) * 7);
 }
-[data-slot="input"][class~="pl-8"] {
+[data-slot="input"]:is([class~="ps-8"], [class~="pl-8"]) {
   padding-inline-start: calc(var(--spacing) * 8);
 }
-[data-slot="input"][class~="pl-9"] {
+[data-slot="input"]:is([class~="ps-9"], [class~="pl-9"]) {
   padding-inline-start: calc(var(--spacing) * 9);
 }
-[data-slot="input"][class~="pr-8"] {
+[data-slot="input"]:is([class~="pe-8"], [class~="pr-8"]) {
   padding-inline-end: calc(var(--spacing) * 8);
 }
-[data-slot="input"][class~="pr-20"] {
+[data-slot="input"]:is([class~="pe-20"], [class~="pr-20"]) {
   padding-inline-end: calc(var(--spacing) * 20);
 }
 /* A wrapping tabs list (Repository panel: 13 tabs) needs auto height;
