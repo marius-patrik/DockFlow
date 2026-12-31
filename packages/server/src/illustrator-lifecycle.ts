@@ -1,25 +1,25 @@
+import { addVersion } from '@dockflow/plugin-vector/functions/illustrator/add-version';
+import { applyDocumentSetup } from '@dockflow/plugin-vector/functions/illustrator/apply-document-setup';
+import { builtinTemplates } from '@dockflow/plugin-vector/functions/illustrator/builtin-templates';
+import { changeColourProfile } from '@dockflow/plugin-vector/functions/illustrator/change-colour-profile';
+import { compareVersions } from '@dockflow/plugin-vector/functions/illustrator/compare-versions';
+import { createFromSpec } from '@dockflow/plugin-vector/functions/illustrator/create-from-spec';
+import { documentFonts } from '@dockflow/plugin-vector/functions/illustrator/document-fonts';
+import { documentSetup } from '@dockflow/plugin-vector/functions/illustrator/document-setup';
+import { instantiateTemplate } from '@dockflow/plugin-vector/functions/illustrator/instantiate-template';
 import {
-  addVersion,
-  applyDocumentSetup,
-  builtinTemplates,
-  changeColourProfile,
-  compareVersions,
-  createFromSpec,
-  documentFonts,
-  documentSetup,
   INTENT_PRESETS,
-  instantiateTemplate,
-  makeUserTemplate,
-  normalizeTemplates,
-  planSave,
-  replaceFont,
   SAVE_FORMATS,
-  specFromPreset,
-  templateCategories,
 } from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
+import { replaceFont } from '@dockflow/plugin-vector/functions/illustrator/lifecycle-replace-font';
+import { makeUserTemplate } from '@dockflow/plugin-vector/functions/illustrator/make-user-template';
 import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { normalizeTemplates } from '@dockflow/plugin-vector/functions/illustrator/normalize-templates';
+import { planSave } from '@dockflow/plugin-vector/functions/illustrator/plan-save';
+import { specFromPreset } from '@dockflow/plugin-vector/functions/illustrator/spec-from-preset';
+import { templateCategories } from '@dockflow/plugin-vector/functions/illustrator/template-categories';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

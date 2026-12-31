@@ -31,7 +31,7 @@ import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { toPosixPath } from './posix-path';
 
-const root = path.resolve(import.meta.dir, '../..');
+export const root = path.resolve(import.meta.dir, '../..');
 
 export interface HighlightFinding {
   file: string;
@@ -58,14 +58,14 @@ export const GATED_SCOPES: string[] = [
  */
 export const KNOWN_FINDINGS: Record<string, number> = {};
 
-const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_modules/'];
+export const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_modules/'];
 
 // A conditional class string: `cond && '… bg-accent …'`,
 // `cond ? '… bg-muted …'`, or the ternary branch on its own line
 // (`? '… bg-accent …'`). Bare paints only: alpha tints
 // (bg-accent/50) and bg-accent-foreground are different paints, and
 // variant-prefixed tints (hover:bg-accent) are stripped first.
-const CONDITIONAL_SELECTED_PAINT =
+export const CONDITIONAL_SELECTED_PAINT =
   /(?:&&|\?)\s*['"`][^'"`\n]*(?<![\w:/-])bg-(?:accent|muted)(?![\w/-])[^'"`\n]*['"`]/;
 
 export function isGated(rawFile: string): boolean {

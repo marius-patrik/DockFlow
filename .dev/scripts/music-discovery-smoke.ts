@@ -5,16 +5,15 @@
  * neighbours, recent-search maintenance, and MCP projection of the
  * discovery procedures.
  */
-import {
-  artistTopTracks,
-  audioFeatureNeighbours,
-  buildHomeSections,
-  type DiscoveryTrack,
-  pushRecentSearch,
-  recommendTracks,
-  searchMusicLibrary,
-  similarArtists,
-} from '../../packages/client/src/lib/music-discovery';
+
+import { artistTopTracks } from '../../packages/client/src/lib/artist-top-tracks';
+import { audioFeatureNeighbours } from '../../packages/client/src/lib/audio-feature-neighbours';
+import { buildHomeSections } from '../../packages/client/src/lib/build-home-sections';
+import type { DiscoveryTrack } from '../../packages/client/src/lib/music-discovery';
+import { pushRecentSearch } from '../../packages/client/src/lib/push-recent-search';
+import { recommendTracks } from '../../packages/client/src/lib/recommend-tracks';
+import { searchMusicLibrary } from '../../packages/client/src/lib/search-music-library';
+import { similarArtists } from '../../packages/client/src/lib/similar-artists';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

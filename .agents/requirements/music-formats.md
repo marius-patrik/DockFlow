@@ -2,8 +2,8 @@
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-formats-0002 -->
 parity state and open clauses live in the owning checklist
-[music.md](music.md) §Formats & codecs (measured 17/23 checked,
-6 open at conversion).
+[music.md](music.md) §Formats & codecs (measured 17/
+ at conversion).
 
 ## Engine <!-- req:music-formats-0003 -->
 

@@ -2,9 +2,16 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { deletePrintPreset } from '../../functions/illustrator/delete-print-preset';
+import { exportPrintPresets } from '../../functions/illustrator/export-print-presets';
+import { importPrintPresets } from '../../functions/illustrator/import-print-presets';
+import { loadVectorPreferences } from '../../functions/illustrator/load-vector-preferences';
 import { normalizeDocument, type VectorDocument } from '../../functions/illustrator/model';
+import { normalizePrintPresets } from '../../functions/illustrator/normalize-print-presets';
 import {
   convertColorMode,
   defaultPrintSettings,
@@ -12,20 +19,16 @@ import {
   preflight,
   separations,
 } from '../../functions/illustrator/prepress';
-import {
-  deletePrintPreset,
-  exportPrintPresets,
-  importPrintPresets,
-  MEDIA_PRESETS,
-  normalizePrintPresets,
-  type PrintPreset,
-  printSummary,
-  readAttributes,
-  setAttributes,
-  upsertPrintPreset,
-} from '../../functions/illustrator/print-system';
+import { printSummary } from '../../functions/illustrator/print-summary';
+import { MEDIA_PRESETS, type PrintPreset } from '../../functions/illustrator/print-system';
+import { readAttributes } from '../../functions/illustrator/read-attributes';
+import { resolveVectorBlackExport } from '../../functions/illustrator/resolve-vector-black-export';
+import { setAttributes } from '../../functions/illustrator/set-attributes';
+import { upsertPrintPreset } from '../../functions/illustrator/upsert-print-preset';
 import { getVectorHost } from '../vector-host/get-vector-host';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /** Prepress panel (slice 7, parity §1/§21/§26): document setup,
  * separations preview, preflight, print, format export/import, package.
@@ -109,16 +112,23 @@ export function PrepressPanel({
           document,
           preset: preset as never,
           marks: print.marks,
+          blackExport: resolveVectorBlackExport(loadVectorPreferences()),
         });
         downloadBase64(result.filename, result.base64, 'application/pdf');
       } else if (format === 'ai' || format === 'ait') {
         const result = await client.illustrator.exportAi.mutate({
           document,
           template: format === 'ait',
+          pdfCompatible: loadVectorPreferences().fileHandling.pdfCompatibility,
+          blackExport: resolveVectorBlackExport(loadVectorPreferences()),
         });
         downloadBase64(result.filename, result.base64, 'application/pdf');
       } else if (format === 'eps') {
-        const result = await client.illustrator.exportEps.mutate({ document, marks: print.marks });
+        const result = await client.illustrator.exportEps.mutate({
+          document,
+          marks: print.marks,
+          blackExport: resolveVectorBlackExport(loadVectorPreferences()),
+        });
         download(result.filename, new Blob([result.text], { type: 'application/postscript' }));
       } else if (format === 'dxf') {
         const result = await client.illustrator.exportDxf.mutate({ document });
@@ -132,13 +142,17 @@ export function PrepressPanel({
       } else {
         const result = await client.illustrator.exportRaster.mutate({
           document,
-          format: format as 'png' | 'jpeg' | 'tiff' | 'webp' | 'gif' | 'bmp' | 'tga',
+          format: format as 'png' | 'jpeg' | 'tiff' | 'webp' | 'gif' | 'bmp' | 'tga' | 'psd',
           scale: 2,
         });
         downloadBase64(
           result.filename,
           result.base64,
-          format === 'tga' ? 'image/x-tga' : `image/${format}`,
+          format === 'tga'
+            ? 'image/x-tga'
+            : format === 'psd'
+              ? 'image/vnd.adobe.photoshop'
+              : `image/${format}`,
         );
       }
     });
@@ -196,7 +210,7 @@ export function PrepressPanel({
       />
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Title</span>
-        <input
+        <Input
           className="w-36 rounded border bg-transparent px-1 py-0.5"
           defaultValue={doc.metadata.title}
           key={doc.metadata.title}
@@ -205,7 +219,7 @@ export function PrepressPanel({
       </label>
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Author</span>
-        <input
+        <Input
           className="w-36 rounded border bg-transparent px-1 py-0.5"
           defaultValue={doc.metadata.author}
           key={doc.metadata.author}
@@ -220,14 +234,11 @@ export function PrepressPanel({
       <p className={panelHeading}>Separations preview</p>
       {sep.plates.map((plate) => (
         <label key={plate.name} className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={!hiddenPlates.includes(plate.name)}
-            onChange={(e) =>
+            onCheckedChange={(e) =>
               setHiddenPlates((hidden) =>
-                e.target.checked
-                  ? hidden.filter((name) => name !== plate.name)
-                  : [...hidden, plate.name],
+                e ? hidden.filter((name) => name !== plate.name) : [...hidden, plate.name],
               )
             }
           />
@@ -285,7 +296,7 @@ export function PrepressPanel({
       />
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Artboard range</span>
-        <input
+        <Input
           className="w-24 rounded border bg-transparent px-1 py-0.5 text-end"
           defaultValue={print.range}
           onBlur={(e) => setPrint({ ...print, range: e.target.value })}
@@ -499,10 +510,9 @@ export function PrepressPanel({
         ] as const
       ).map(([key, label]) => (
         <label key={key} className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={print[key]}
-            onChange={(e) => setPrint({ ...print, [key]: e.target.checked })}
+            onCheckedChange={(e) => setPrint({ ...print, [key]: e })}
           />
           {label}
         </label>
@@ -516,12 +526,9 @@ export function PrepressPanel({
         ] as const
       ).map(([key, label]) => (
         <label key={key} className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={print.marks[key]}
-            onChange={(e) =>
-              setPrint({ ...print, marks: { ...print.marks, [key]: e.target.checked } })
-            }
+            onCheckedChange={(e) => setPrint({ ...print, marks: { ...print.marks, [key]: e } })}
           />
           {label}
         </label>
@@ -568,7 +575,7 @@ export function PrepressPanel({
       <p className={panelHeading}>{t('vectorPrint.presets')}</p>
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Preset name</span>
-        <input
+        <Input
           className="w-36 rounded border bg-transparent px-1 py-0.5"
           value={presetName}
           onChange={(e) => setPresetName(e.target.value)}
@@ -672,13 +679,12 @@ export function PrepressPanel({
           </p>
           {attributes.items.map((item) => (
             <label key={item.id} className="flex items-center gap-2 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={item.overprint}
-                onChange={(e) =>
+                onCheckedChange={(e) =>
                   onDoc(
                     setAttributes(doc, attributes.nodeId, {
-                      overprint: e.target.checked,
+                      overprint: e,
                       overprintItemId: item.id,
                     }),
                   )
@@ -688,28 +694,24 @@ export function PrepressPanel({
             </label>
           ))}
           <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={attributes.knockout}
-              onChange={(e) =>
-                onDoc(setAttributes(doc, attributes.nodeId, { knockout: e.target.checked }))
-              }
+              onCheckedChange={(e) => onDoc(setAttributes(doc, attributes.nodeId, { knockout: e }))}
             />
             Knockout shape
           </label>
           <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={attributes.knockoutGroup}
-              onChange={(e) =>
-                onDoc(setAttributes(doc, attributes.nodeId, { knockoutGroup: e.target.checked }))
+              onCheckedChange={(e) =>
+                onDoc(setAttributes(doc, attributes.nodeId, { knockoutGroup: e }))
               }
             />
             Knockout group
           </label>
           <label className="flex items-center justify-between gap-2 text-xs">
             <span className="text-muted-foreground">URL</span>
-            <input
+            <Input
               className="w-36 rounded border bg-transparent px-1 py-0.5"
               defaultValue={attributes.hyperlink}
               key={attributes.hyperlink}
@@ -755,6 +757,7 @@ export function PrepressPanel({
           'gif',
           'bmp',
           'tga',
+          'psd',
           'package',
         ].map((format) => (
           <Button key={format} size="sm" variant="outline" onClick={() => void exportAs(format)}>

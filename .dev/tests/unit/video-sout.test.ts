@@ -1,21 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applySoutUrlOptions,
-  applyWatchCommand,
-  buildSapPacket,
-  buildSdp,
-  buildTeeOutput,
-  clampTtl,
-  hardwareEncoderStatus,
-  isMulticastHost,
-  normalizeRoomCode,
-  parseSapHeader,
-  parseSoutDestination,
-  projectedWatchPosition,
-  validateWatchAgent,
-  type WatchState,
-  watchDriftAction,
-} from '../../../packages/client/src/lib/video-sout';
+import { applySoutUrlOptions } from '../../../packages/client/src/lib/apply-sout-url-options';
+import { applyWatchCommand } from '../../../packages/client/src/lib/apply-watch-command';
+import { buildSapPacket } from '../../../packages/client/src/lib/build-sap-packet';
+import { buildSdp } from '../../../packages/client/src/lib/build-sdp';
+import { buildTeeOutput } from '../../../packages/client/src/lib/build-tee-output';
+import { clampTtl } from '../../../packages/client/src/lib/clamp-ttl';
+import { hardwareEncoderStatus } from '../../../packages/client/src/lib/hardware-encoder-status';
+import { isMulticastHost } from '../../../packages/client/src/lib/is-multicast-host';
+import { normalizeRoomCode } from '../../../packages/client/src/lib/normalize-room-code';
+import { parseSapHeader } from '../../../packages/client/src/lib/parse-sap-header';
+import { parseSoutDestination } from '../../../packages/client/src/lib/parse-sout-destination';
+import { projectedWatchPosition } from '../../../packages/client/src/lib/projected-watch-position';
+import { validateWatchAgent } from '../../../packages/client/src/lib/validate-watch-agent';
+import type { WatchState } from '../../../packages/client/src/lib/video-sout';
+import { watchDriftAction } from '../../../packages/client/src/lib/watch-drift-action';
 
 describe('sout destination + TTL', () => {
   test('parses schemes and multicast ranges', () => {

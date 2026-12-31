@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { MidiEvent, MidiFile } from '../../../packages/client/src/lib/music-midi';
-import { parseMidiFile } from '../../../packages/client/src/lib/music-midi';
+import type { MidiEvent, MidiFile } from '@dockflow/plugin-music/functions/music-midi';
+
 import {
   midiNoteBendSegments,
   midiPitchBendAt,
   midiPitchBendAutomation,
 } from '../../../packages/client/src/lib/music-midi-pitch-bend';
+import { parseMidiFile } from '../../../packages/client/src/lib/parse-midi-file';
 
 function fileOf(events: MidiEvent[]): MidiFile {
   return { format: 1, ticksPerQuarter: 480, smpte: undefined, tracks: [{ events }] };

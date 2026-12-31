@@ -1,0 +1,86 @@
+import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process';
+import { MAX_RESPONSE_BYTES, pending, REQUEST_TIMEOUT_MS } from './cad-kernel';
+import { failAll } from './cad-kernel-fail-all';
+import { kernelPython } from './cad-kernel-kernel-python';
+import { kernelScript } from './cad-kernel-kernel-script';
+
+let nextId = 1;
+
+let worker: ChildProcessWithoutNullStreams | null = null;
+
+let buffer = '';
+
+function ensureWorker(): ChildProcessWithoutNullStreams {
+  if (worker && !worker.killed) return worker;
+  const child = spawn(kernelPython(), [kernelScript()], {
+    stdio: ['pipe', 'pipe', 'pipe'],
+    env: { ...process.env, PYTHONUNBUFFERED: '1' },
+  });
+  worker = child;
+  buffer = '';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk: string) => {
+    buffer += chunk;
+    if (buffer.length > MAX_RESPONSE_BYTES) {
+      child.kill('SIGKILL');
+      failAll(new Error('CAD kernel response exceeded size cap'));
+      return;
+    }
+    let newline = buffer.indexOf('\n');
+    while (newline >= 0) {
+      const line = buffer.slice(0, newline);
+      buffer = buffer.slice(newline + 1);
+      newline = buffer.indexOf('\n');
+      if (!line.trim()) continue;
+      try {
+        const message = JSON.parse(line) as {
+          id: number;
+          ok: boolean;
+          result?: unknown | undefined;
+          error?: string | undefined;
+        };
+        const entry = pending.get(message.id);
+        if (!entry) continue;
+        pending.delete(message.id);
+        clearTimeout(entry.timer);
+        if (message.ok) entry.resolve(message.result);
+        else entry.reject(new Error(message.error ?? 'CAD kernel error'));
+      } catch {
+        // Non-protocol stdout is ignored; stderr carries diagnostics.
+      }
+    }
+  });
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', (chunk: string) => {
+    console.error(`[cad-kernel] ${chunk.trimEnd()}`);
+  });
+  child.on('exit', (code) => {
+    if (worker === child) worker = null;
+    failAll(new Error(`CAD kernel worker exited (${code ?? 'signal'})`));
+  });
+  child.on('error', (error) => {
+    if (worker === child) worker = null;
+    failAll(error);
+  });
+  return child;
+}
+
+export async function callCadKernel<T>(request: Record<string, unknown>): Promise<T> {
+  const child = ensureWorker();
+  const id = nextId++;
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      child.kill('SIGKILL');
+      reject(new Error('CAD kernel request timed out'));
+    }, REQUEST_TIMEOUT_MS);
+    pending.set(id, { resolve: resolve as (value: unknown) => void, reject, timer });
+    child.stdin.write(`${JSON.stringify({ id, ...request })}\n`, (error) => {
+      if (error) {
+        pending.delete(id);
+        clearTimeout(timer);
+        reject(error);
+      }
+    });
+  });
+}

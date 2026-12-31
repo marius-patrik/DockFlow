@@ -1,20 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { blankDeck, blankSlide } from '../../../packages/client/src/lib/slide-model';
-import {
-  captionText,
-  clearTimings,
-  copyCustomShow,
-  createCustomShow,
-  jumpToSlideNumber,
-  keepShowInk,
-  normalizeShowSettings,
-  presenterModel,
-  rehearseKeep,
-  removeCustomShow,
-  showKeyAction,
-  showSequence,
-  showSummary,
-} from '../../../packages/client/src/lib/slide-show';
+import { captionText } from '../../../packages/client/src/lib/caption-text';
+import { clearTimings } from '../../../packages/client/src/lib/clear-timings';
+import { copyCustomShow } from '../../../packages/client/src/lib/copy-custom-show';
+import { createCustomShow } from '../../../packages/client/src/lib/create-custom-show';
+import { jumpToSlideNumber } from '../../../packages/client/src/lib/jump-to-slide-number';
+import { keepShowInk } from '../../../packages/client/src/lib/keep-show-ink';
+import { normalizeShowSettings } from '../../../packages/client/src/lib/normalize-show-settings';
+import { presenterModel } from '../../../packages/client/src/lib/presenter-model';
+import { rehearseKeep } from '../../../packages/client/src/lib/rehearse-keep';
+import { removeCustomShow } from '../../../packages/client/src/lib/remove-custom-show';
+import { showKeyAction } from '../../../packages/client/src/lib/show-key-action';
+import { showSequence } from '../../../packages/client/src/lib/show-sequence';
+import { showSummary } from '../../../packages/client/src/lib/show-summary';
+import { blankDeck, blankSlide } from '../../../plugins/slide/functions/slide-model';
 
 function deck3() {
   const deck = blankDeck();

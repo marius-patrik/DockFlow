@@ -1,13 +1,14 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   AUTO_CAPTION_OBJECT_TYPES,
   applyAutoCaptions,
   DEFAULT_AUTO_CAPTION_SETTINGS,
-} from '@dockflow/client/lib/document/auto-caption';
+} from '@dockflow/plugin-document/functions/auto-caption';
 import {
   applyCitationEdit,
   collectCitationInstances,
   convertCitationToStaticText,
-} from '@dockflow/client/lib/document/citation-edit';
+} from '@dockflow/plugin-document/functions/citation-edit';
 import {
   BACKGROUND_PATTERNS,
   BACKGROUND_TEXTURES,
@@ -25,7 +26,7 @@ import {
   STYLE_SETS,
   themeToThmxXml,
   WATERMARK_GALLERY,
-} from '@dockflow/client/lib/document/design';
+} from '@dockflow/plugin-document/functions/design';
 import {
   extractPrintStyles,
   normalizePrintSettings,
@@ -37,7 +38,7 @@ import {
   printRenderManifest,
   printToPdfOptions,
   printWhatContent,
-} from '@dockflow/client/lib/document/printing';
+} from '@dockflow/plugin-document/functions/printing';
 import {
   AUTHORITY_CATEGORIES,
   analyseReferences,
@@ -53,7 +54,7 @@ import {
   SOURCE_TYPES,
   TOC_GALLERY,
   TOC_STYLES,
-} from '@dockflow/client/lib/document/references';
+} from '@dockflow/plugin-document/functions/references';
 import {
   applySubdocumentOp,
   collectSections,
@@ -71,8 +72,7 @@ import {
   sectPrXml,
   setLinkToPrevious,
   setSectionStartType,
-} from '@dockflow/client/lib/document/sections';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-document/functions/sections';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { protectedProcedure, t } from '../../procedure';

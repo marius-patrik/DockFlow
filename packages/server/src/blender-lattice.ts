@@ -2,7 +2,7 @@ import {
   applyLatticeOperator,
   type LatticeOperator,
   latticeStatistics,
-} from '@dockflow/client/lib/blender/evaluate-lattice';
+} from '@dockflow/plugin-3d/functions/evaluate-lattice';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { latticeInput, latticeOperatorInput } from './blender-lattice-input';

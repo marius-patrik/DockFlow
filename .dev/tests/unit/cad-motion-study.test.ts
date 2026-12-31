@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateAssembly } from '../../../packages/client/src/lib/cad/assembly';
+import { evaluateAssembly } from '@dockflow/plugin-cad/functions/assembly';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   applyMotionStudy,
   type MotionStudy,
@@ -8,8 +9,7 @@ import {
   resolveMotionPlayback,
   sampleMotionStudy,
   validateMotionStudy,
-} from '../../../packages/client/src/lib/cad/motion-study';
-import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/motion-study';
 
 function design(): CadDesign {
   return {

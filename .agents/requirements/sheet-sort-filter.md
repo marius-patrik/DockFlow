@@ -31,7 +31,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract <!-- req:sheet-sort-filter-0008 -->
 
-Pure engine `packages/client/src/lib/sheet-sort-filter.ts` over `SheetWorkbook` <!-- req:sheet-sort-filter-0009 -->
+Pure engine `plugins/sheet/functions/sheet-sort-filter.ts` over `SheetWorkbook` <!-- req:sheet-sort-filter-0009 -->
 (server-side processing rule: procedures run it; the panel renders
 options and applies the returned workbook):
 

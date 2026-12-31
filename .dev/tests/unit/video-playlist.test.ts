@@ -1,24 +1,22 @@
 import { describe, expect, test } from 'bun:test';
+import { chapterIndexAt } from '../../../packages/client/src/lib/chapter-index-at';
+import { chapterMarkers } from '../../../packages/client/src/lib/chapter-markers';
+import { dedupePlaylistRows } from '../../../packages/client/src/lib/dedupe-playlist-rows';
+import { filterPlaylistRows } from '../../../packages/client/src/lib/filter-playlist-rows';
+import { insertPlayNext } from '../../../packages/client/src/lib/insert-play-next';
+import { movePlaylistItem } from '../../../packages/client/src/lib/move-playlist-item';
+import { nextPlayIndex } from '../../../packages/client/src/lib/next-play-index';
+import { normalizeItemMetadataPatch } from '../../../packages/client/src/lib/normalize-item-metadata-patch';
+import { parseBookmarks } from '../../../packages/client/src/lib/parse-bookmarks';
 import { virtualWindow } from '../../../packages/client/src/lib/perf/virtual-window';
-import {
-  chapterIndexAt,
-  chapterMarkers,
-  chapterStepTarget,
-  dedupePlaylistRows,
-  filterPlaylistRows,
-  insertPlayNext,
-  movePlaylistItem,
-  nextPlayIndex,
-  normalizeItemMetadataPatch,
-  type PlaylistRow,
-  parseBookmarks,
-  playlistTotals,
-  scanDeadEntries,
-  serializeBookmarks,
-  serializeXspf,
-  shufflePlaylistOrder,
-  sortPlaylistRows,
-} from '../../../packages/client/src/lib/video-playlist';
+import { playlistTotals } from '../../../packages/client/src/lib/playlist-totals';
+import { scanDeadEntries } from '../../../packages/client/src/lib/scan-dead-entries';
+import { serializeBookmarks } from '../../../packages/client/src/lib/serialize-bookmarks';
+import { serializeXspf } from '../../../packages/client/src/lib/serialize-xspf';
+import { shufflePlaylistOrder } from '../../../packages/client/src/lib/shuffle-playlist-order';
+import { sortPlaylistRows } from '../../../packages/client/src/lib/sort-playlist-rows';
+import type { PlaylistRow } from '../../../packages/client/src/lib/video-playlist';
+import { chapterStepTarget } from '../../../packages/client/src/lib/video-playlist-chapter-step-target';
 
 function row(id: number, title: string, extra: Partial<PlaylistRow> = {}): PlaylistRow {
   return {

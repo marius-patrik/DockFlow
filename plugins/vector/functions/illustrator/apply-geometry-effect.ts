@@ -1,0 +1,410 @@
+import { densifySubpaths } from './densify-subpaths';
+import type { EffectBounds } from './effects';
+import { ellipseSubpaths } from './effects-ellipse-subpaths';
+import { mapSubpathPoints } from './map-subpath-points';
+import { flattenSubpath, type LiveEffect, type Subpath, type Vec } from './model';
+import { offsetSubpaths } from './offset-subpaths';
+import { seededRandom } from './seeded-random';
+import { subpathsBounds } from './subpaths-bounds';
+import { warpPoint } from './warp-effect';
+
+const roundedRectSubpaths = (b: EffectBounds, radius: number): Subpath[] => {
+  const r = Math.min(radius, b.width / 2, b.height / 2);
+  const k = 0.5522847498 * r;
+  const corner = (cx: number, cy: number, sx: number, sy: number) => ({
+    point: { x: cx + sx * r, y: cy },
+    inHandle: { x: cx + sx * r, y: cy - sy * k },
+    outHandle: { x: cx + sx * (r - k), y: cy - sy * r },
+  });
+  void corner;
+  const pts: { point: Vec; inHandle?: Vec | undefined; outHandle?: Vec | undefined }[] = [
+    { point: { x: b.x + r, y: b.y } },
+    {
+      point: { x: b.x + b.width, y: b.y + r },
+      inHandle: { x: b.x + b.width - r + k, y: b.y },
+    },
+    { point: { x: b.x + b.width, y: b.y + b.height - r } },
+    {
+      point: { x: b.x + b.width - r, y: b.y + b.height },
+      inHandle: { x: b.x + b.width, y: b.y + b.height - r + k },
+    },
+    { point: { x: b.x + r, y: b.y + b.height } },
+    {
+      point: { x: b.x, y: b.y + b.height - r },
+      inHandle: { x: b.x + r - k, y: b.y + b.height },
+    },
+    { point: { x: b.x, y: b.y + r } },
+    { point: { x: b.x + r, y: b.y }, inHandle: { x: b.x, y: b.y + r - k } },
+  ];
+  return [{ closed: true, anchors: pts }];
+};
+
+function roundCornersSubpaths(subpaths: Subpath[], radius: number): Subpath[] {
+  return subpaths.map((sp) => {
+    if (!sp.closed || sp.anchors.length < 3) return sp;
+    const pts = sp.anchors.map((a) => a.point);
+    const anchors: Subpath['anchors'] = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i - 1 + n) % n];
+      const p = pts[i];
+      const next = pts[(i + 1) % n];
+      if (prev === undefined || p === undefined || next === undefined) continue;
+      const dPrev = Math.hypot(p.x - prev.x, p.y - prev.y);
+      const dNext = Math.hypot(next.x - p.x, next.y - p.y);
+      const r = Math.min(radius, dPrev / 2, dNext / 2);
+      if (r <= 0.01) {
+        anchors.push({ point: p });
+        continue;
+      }
+      const a = {
+        x: p.x + ((prev.x - p.x) / (dPrev || 1)) * r,
+        y: p.y + ((prev.y - p.y) / (dPrev || 1)) * r,
+      };
+      const b = {
+        x: p.x + ((next.x - p.x) / (dNext || 1)) * r,
+        y: p.y + ((next.y - p.y) / (dNext || 1)) * r,
+      };
+      anchors.push({ point: a, outHandle: p });
+      anchors.push({ point: b, inHandle: p });
+    }
+    return { closed: true, anchors };
+  });
+}
+
+function scribbleSubpaths(
+  subpaths: Subpath[],
+  effect: Extract<LiveEffect, { kind: 'scribble' }>,
+): Subpath[] {
+  const bounds = subpathsBounds(subpaths);
+  const expand = (effect.overlap / 100) * Math.min(bounds.width, bounds.height) * 0.25;
+  const box = {
+    x: bounds.x - expand,
+    y: bounds.y - expand,
+    width: bounds.width + expand * 2,
+    height: bounds.height + expand * 2,
+  };
+  const polygons = subpaths.filter((sp) => sp.closed).map((sp) => flattenSubpath(sp, 16));
+  const inside = (p: Vec): boolean => {
+    if (polygons.length === 0) return true;
+    return polygons.some((poly) => {
+      let hit = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const a = poly[i];
+        const b = poly[j];
+        if (a === undefined || b === undefined) continue;
+        if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
+          hit = !hit;
+      }
+      return hit;
+    });
+  };
+  const rad = (effect.angle * Math.PI) / 180;
+  const dir = { x: Math.cos(rad), y: Math.sin(rad) };
+  const normal = { x: -dir.y, y: dir.x };
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const extent = Math.hypot(box.width, box.height);
+  const random = seededRandom(effect.seed);
+  const lines: Subpath[] = [];
+  for (let offset = -extent / 2; offset <= extent / 2; offset += Math.max(effect.spacing, 1)) {
+    const jitter = (random() - 0.5) * (effect.variation / 100) * effect.spacing;
+    const base = {
+      x: centre.x + normal.x * (offset + jitter),
+      y: centre.y + normal.y * (offset + jitter),
+    };
+    let run: Vec[] = [];
+    const flush = () => {
+      if (run.length > 1) lines.push({ closed: false, anchors: run.map((point) => ({ point })) });
+      run = [];
+    };
+    for (let t = -extent / 2; t <= extent / 2; t += 4) {
+      const curve =
+        Math.sin((t / Math.max(effect.spacing, 1)) * Math.PI) *
+        (effect.curviness / 100) *
+        effect.spacing *
+        0.5;
+      const p = {
+        x: base.x + dir.x * t + normal.x * curve,
+        y: base.y + dir.y * t + normal.y * curve,
+      };
+      if (inside(p)) run.push(p);
+      else flush();
+    }
+    flush();
+  }
+  return lines;
+}
+
+function arrowheadSubpaths(
+  subpaths: Subpath[],
+  effect: Extract<LiveEffect, { kind: 'add-arrowheads' }>,
+): Subpath[] {
+  const extra: Subpath[] = [];
+  const head = (tip: Vec, toward: Vec, kind: string): Subpath | null => {
+    if (kind === 'none') return null;
+    const size = 12 * (effect.scale / 100);
+    const dx = tip.x - toward.x;
+    const dy = tip.y - toward.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const px = -uy;
+    const py = ux;
+    if (kind === 'circle')
+      return (
+        ellipseSubpaths({
+          x: tip.x - size / 2,
+          y: tip.y - size / 2,
+          width: size,
+          height: size,
+        })[0] ?? null
+      );
+    if (kind === 'bar') {
+      return {
+        closed: false,
+        anchors: [
+          { point: { x: tip.x + px * size * 0.6, y: tip.y + py * size * 0.6 } },
+          { point: { x: tip.x - px * size * 0.6, y: tip.y - py * size * 0.6 } },
+        ],
+      };
+    }
+    const back = { x: tip.x - ux * size, y: tip.y - uy * size };
+    const spread = kind === 'diamond' ? size * 0.45 : size * 0.4;
+    const points =
+      kind === 'diamond'
+        ? [
+            tip,
+            { x: back.x + px * spread, y: back.y + py * spread },
+            { x: tip.x - ux * size * 2, y: tip.y - uy * size * 2 },
+            { x: back.x - px * spread, y: back.y - py * spread },
+          ]
+        : [
+            tip,
+            { x: back.x + px * spread, y: back.y + py * spread },
+            { x: back.x - px * spread, y: back.y - py * spread },
+          ];
+    return { closed: true, anchors: points.map((point) => ({ point })) };
+  };
+  for (const sp of subpaths) {
+    if (sp.closed || sp.anchors.length < 2) continue;
+    const firstAnchor = sp.anchors[0];
+    const secondAnchor = sp.anchors[1];
+    const lastAnchor = sp.anchors[sp.anchors.length - 1];
+    const beforeLastAnchor = sp.anchors[sp.anchors.length - 2];
+    if (!firstAnchor || !secondAnchor || !lastAnchor || !beforeLastAnchor) continue;
+    const first = firstAnchor.point;
+    const second = secondAnchor.point;
+    const last = lastAnchor.point;
+    const beforeLast = beforeLastAnchor.point;
+    const startHead = head(first, second, effect.start);
+    const endHead = head(last, beforeLast, effect.end);
+    if (startHead) extra.push(startHead);
+    if (endHead) extra.push(endHead);
+  }
+  return [...subpaths, ...extra];
+}
+
+/**
+ * Geometry for one effect. Returns null for effects evaluation handles
+ * as appearance/shadow/copy transforms rather than a geometry map.
+ */
+export function applyGeometryEffect(
+  subpaths: Subpath[],
+  effect: LiveEffect,
+  bounds: EffectBounds,
+): Subpath[] | null {
+  const centre = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+  const segment = Math.max(Math.min(bounds.width, bounds.height) / 24, 2);
+  const dense = () => densifySubpaths(subpaths, segment);
+  switch (effect.kind) {
+    case 'warp':
+      return mapSubpathPoints(dense(), (p) => {
+        const mapped = warpPoint(
+          (p.x - bounds.x) / bounds.width,
+          (p.y - bounds.y) / bounds.height,
+          effect.style,
+          effect.bend,
+          effect.horizontal,
+          effect.vertical,
+        );
+        return {
+          x: bounds.x + mapped.x * bounds.width,
+          y: bounds.y + mapped.y * bounds.height,
+        };
+      });
+    case 'pucker-bloat': {
+      const maxR = Math.hypot(bounds.width, bounds.height) / 2 || 1;
+      return mapSubpathPoints(dense(), (p) => {
+        const r = Math.hypot(p.x - centre.x, p.y - centre.y) / maxR;
+        const factor = 1 - (effect.amount / 100) * (1 - r) * 0.8;
+        return { x: centre.x + (p.x - centre.x) * factor, y: centre.y + (p.y - centre.y) * factor };
+      });
+    }
+    case 'roughen': {
+      const random = seededRandom(effect.seed);
+      const step = Math.max(Math.min(bounds.width, bounds.height) / Math.max(effect.detail, 1), 2);
+      return mapSubpathPoints(densifySubpaths(subpaths, step), (p) => ({
+        x: p.x + (random() - 0.5) * 2 * effect.size,
+        y: p.y + (random() - 0.5) * 2 * effect.size,
+      }));
+    }
+    case 'tweak': {
+      const random = seededRandom(effect.seed);
+      return mapSubpathPoints(subpaths, (p) => ({
+        x: p.x + (random() - 0.5) * 2 * effect.horizontal,
+        y: p.y + (random() - 0.5) * 2 * effect.vertical,
+      }));
+    }
+    case 'twist': {
+      const maxR = Math.hypot(bounds.width, bounds.height) / 2 || 1;
+      return mapSubpathPoints(dense(), (p) => {
+        const r = Math.hypot(p.x - centre.x, p.y - centre.y) / maxR;
+        const angle = ((effect.angle * Math.PI) / 180) * Math.max(0, 1 - r);
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const dx = p.x - centre.x;
+        const dy = p.y - centre.y;
+        return { x: centre.x + dx * cos - dy * sin, y: centre.y + dx * sin + dy * cos };
+      });
+    }
+    case 'zigzag': {
+      return subpaths.map((sp) => {
+        const flat = flattenSubpath(sp, 8);
+        const points: Vec[] = [];
+        const count = sp.closed ? flat.length : flat.length - 1;
+        for (let i = 0; i < count; i++) {
+          const a = flat[i];
+          const b = flat[(i + 1) % flat.length];
+          if (a === undefined || b === undefined) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          points.push(a);
+          for (let ridge = 1; ridge <= effect.ridges; ridge++) {
+            const t = ridge / (effect.ridges + 1);
+            const sign = ridge % 2 === 0 ? -1 : 1;
+            points.push({
+              x: a.x + dx * t + nx * effect.size * sign,
+              y: a.y + dy * t + ny * effect.size * sign,
+            });
+          }
+        }
+        const lastFlat = flat[flat.length - 1];
+        if (!sp.closed && lastFlat) points.push(lastFlat);
+        return { closed: sp.closed, anchors: points.map((point) => ({ point })) };
+      });
+    }
+    case 'free-distort': {
+      const [tl, tr, br, bl] = effect.corners;
+      return mapSubpathPoints(dense(), (p) => {
+        const u = (p.x - bounds.x) / bounds.width;
+        const v = (p.y - bounds.y) / bounds.height;
+        const top = { x: tl.x + (tr.x - tl.x) * u, y: tl.y + (tr.y - tl.y) * u };
+        const bottom = { x: bl.x + (br.x - bl.x) * u, y: bl.y + (br.y - bl.y) * u };
+        return {
+          x: bounds.x + (top.x + (bottom.x - top.x) * v) * bounds.width,
+          y: bounds.y + (top.y + (bottom.y - top.y) * v) * bounds.height,
+        };
+      });
+    }
+    case 'convert-to-shape': {
+      const width = effect.mode === 'absolute' ? effect.width : bounds.width + effect.width;
+      const height = effect.mode === 'absolute' ? effect.height : bounds.height + effect.height;
+      const box = {
+        x: centre.x - width / 2,
+        y: centre.y - height / 2,
+        width: Math.max(width, 1),
+        height: Math.max(height, 1),
+      };
+      if (effect.shape === 'ellipse') return ellipseSubpaths(box);
+      if (effect.shape === 'rounded-rectangle') return roundedRectSubpaths(box, effect.radius);
+      return [
+        {
+          closed: true,
+          anchors: [
+            { point: { x: box.x, y: box.y } },
+            { point: { x: box.x + box.width, y: box.y } },
+            { point: { x: box.x + box.width, y: box.y + box.height } },
+            { point: { x: box.x, y: box.y + box.height } },
+          ],
+        },
+      ];
+    }
+    case 'round-corners':
+      return roundCornersSubpaths(subpaths, effect.radius);
+    case 'offset-path':
+      return offsetSubpaths(dense(), effect.offset);
+    case 'crop-marks': {
+      const { offset, length } = effect;
+      const x1 = bounds.x - offset;
+      const x2 = bounds.x + bounds.width + offset;
+      const y1 = bounds.y - offset;
+      const y2 = bounds.y + bounds.height + offset;
+      const line = (a: Vec, b: Vec): Subpath => ({
+        closed: false,
+        anchors: [{ point: a }, { point: b }],
+      });
+      return [
+        ...subpaths,
+        line({ x: x1 - length, y: bounds.y }, { x: x1, y: bounds.y }),
+        line({ x: bounds.x, y: y1 - length }, { x: bounds.x, y: y1 }),
+        line({ x: x2, y: bounds.y }, { x: x2 + length, y: bounds.y }),
+        line({ x: bounds.x + bounds.width, y: y1 - length }, { x: bounds.x + bounds.width, y: y1 }),
+        line(
+          { x: x1 - length, y: bounds.y + bounds.height },
+          { x: x1, y: bounds.y + bounds.height },
+        ),
+        line({ x: bounds.x, y: y2 }, { x: bounds.x, y: y2 + length }),
+        line(
+          { x: x2, y: bounds.y + bounds.height },
+          { x: x2 + length, y: bounds.y + bounds.height },
+        ),
+        line({ x: bounds.x + bounds.width, y: y2 }, { x: bounds.x + bounds.width, y: y2 + length }),
+      ];
+    }
+    case 'scribble':
+      return scribbleSubpaths(subpaths, effect);
+    case 'add-arrowheads':
+      return arrowheadSubpaths(subpaths, effect);
+    case 'puppet-warp': {
+      // Expansion grows the mesh falloff radius; pin depth weights overlap
+      // (front pins dominate where pins compete, §14).
+      const falloff = 25 * Math.max(0.1, 1 + effect.expansion / 10) ** 2;
+      const pins = effect.pins.map((pin, index) => ({
+        from: {
+          x: bounds.x + pin.from.x * bounds.width,
+          y: bounds.y + pin.from.y * bounds.height,
+        },
+        delta: {
+          x: (pin.to.x - pin.from.x) * bounds.width,
+          y: (pin.to.y - pin.from.y) * bounds.height,
+        },
+        depthWeight: 1 + Math.max(0, pin.depth ?? index) * 0.25,
+      }));
+      const step =
+        effect.density === 'more'
+          ? segment / 2
+          : effect.density === 'fewer'
+            ? segment * 2
+            : segment;
+      return mapSubpathPoints(densifySubpaths(subpaths, step), (p) => {
+        let weightSum = 0;
+        let dx = 0;
+        let dy = 0;
+        for (const pin of pins) {
+          const dist2 = (p.x - pin.from.x) ** 2 + (p.y - pin.from.y) ** 2;
+          const weight = pin.depthWeight / (dist2 + falloff);
+          weightSum += weight;
+          dx += pin.delta.x * weight;
+          dy += pin.delta.y * weight;
+        }
+        if (weightSum === 0) return p;
+        return { x: p.x + dx / weightSum, y: p.y + dy / weightSum };
+      });
+    }
+    default:
+      return null;
+  }
+}

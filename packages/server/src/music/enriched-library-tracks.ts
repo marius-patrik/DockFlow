@@ -1,6 +1,6 @@
-import { musicHistory, musicTracks } from '@dockflow/client/db/schema';
 import { desc, eq } from 'drizzle-orm';
-import { requireDb } from '../procedure';
+import { musicHistory, musicTracks } from '../db/schema';
+import { requireDb } from '../require-db';
 
 /** Library tracks enriched with play count + last played (smart rules). */
 export async function enrichedLibraryTracks(userId: string) {

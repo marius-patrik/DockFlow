@@ -3,7 +3,7 @@ import { chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fetchUpstream } from '../fetch-upstream';
-import { tailscaleBinDir } from './paths';
+import { tailscaleBinDir } from './tailscale-bin-dir';
 
 const ARCH: Record<string, string> = { x64: 'amd64', arm64: 'arm64', ia32: '386', arm: 'arm' };
 

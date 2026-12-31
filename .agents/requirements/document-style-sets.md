@@ -6,7 +6,7 @@ parity state and open clauses live in [document.md](document.md)
 
 ## Model <!-- req:document-style-sets-0003 -->
 
-- `DocumentStyle` (existing, `packages/client/src/lib/document/styles.ts`) gains <!-- req:document-style-sets-0004 -->
+- `DocumentStyle` (existing, ) gains <!-- req:document-style-sets-0004 -->
   optional `linkedId` (paragraph↔character pair), `latent`
   (semi-hidden until used) and `unhideWhenUsed`. Normalisation fills
   defaults; old saves stay valid.
@@ -26,7 +26,7 @@ parity state and open clauses live in [document.md](document.md)
 
 ## Style sets <!-- req:document-style-sets-0007 -->
 
-- A set is data (`packages/client/src/lib/document/style-sets/`): id, name, <!-- req:document-style-sets-0008 -->
+- A set is data (): id, name, <!-- req:document-style-sets-0008 -->
   description, `docDefaults` (font family/size, line spacing, space
   after, colour) and built-in style overrides. Built-in sets:
   Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint,

@@ -1,13 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyVolumeOperator,
-  defaultVolume,
-  evaluateVolumeMesh,
-  normalizeVolume,
-  volumeSlice,
-  volumeStatistics,
-} from '../../../packages/client/src/lib/blender/evaluate-volume';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
+
+import { applyVolumeOperator } from '@dockflow/plugin-3d/functions/apply-volume-operator';
+import { defaultVolume } from '@dockflow/plugin-3d/functions/default-volume';
+import { evaluateVolumeMesh } from '@dockflow/plugin-3d/functions/evaluate-volume-mesh';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-statistics';
+import { normalizeVolume } from '@dockflow/plugin-3d/functions/normalize-volume';
+import { volumeSlice } from '@dockflow/plugin-3d/functions/volume-slice';
+import { volumeStatistics } from '@dockflow/plugin-3d/functions/volume-statistics';
 
 describe('volume objects', () => {
   test('fog preset thresholds to the exact domain box', () => {

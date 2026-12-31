@@ -1,4 +1,4 @@
-import type { MetadataFieldMap } from '@dockflow/client/lib/music-metadata-depth/index';
+import type { MetadataFieldMap } from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 
 /** Junk-repair a stored file-metadata snapshot into a field map. */
 export function parseMetadataFieldMap(value: unknown): MetadataFieldMap {

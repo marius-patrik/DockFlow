@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard } from '../../../packages/client/src/lib/kicad/board';
-import { emptySchematic } from '../../../packages/client/src/lib/kicad/schematic';
+import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
+import { emptySchematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   actionPluginClasses,
   applyScriptMutations,
@@ -11,7 +11,7 @@ import {
   parsePluginMetadata,
   scanScriptSafety,
   splitCommandLine,
-} from '../../../packages/client/src/lib/kicad/scripting';
+} from '@dockflow/plugin-pcb/functions/scripting';
 import { executeCli, runPythonScript } from '../../../packages/server/src/kicad-script-runner';
 
 const boardWithR1 = () => {

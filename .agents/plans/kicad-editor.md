@@ -4,50 +4,50 @@ Status: slice 1 (schematic) + slice 2 (PCB layout editor: board model,
 `.kicad_pcb` round-trip, forward annotation, placement, 45° routing/vias,
 zones, outline, ratsnest, DRC) + slice 3 (manufacturing outputs:
 Gerber RS-274X/X2, Excellon drill, pick-and-place, grouped BOM,
-IPC-D-356, `.gbrjob`, preflight; `packages/client/src/lib/kicad/manufacturing.ts`,
+IPC-D-356, `.gbrjob`, preflight; `plugins/pcb/functions/manufacturing.ts`,
 `kicad.output.*` server procedures auto-projected as MCP tools, panel
 File-menu downloads) + slice 4 (calculators §8: track/via/spacing,
 transmission lines, attenuators, regulators, E-series, colour code, RF,
-board properties, IPC-7351 land patterns; `packages/client/src/lib/kicad/calculators.ts`,
+board properties, IPC-7351 land patterns; `plugins/pcb/functions/calculators.ts`,
 `kicad.calculator.*` MCP tools, Calculators sub-editor tab with
 insert-as-text and per-account localStorage state) + slice 5 (annotation
 scope/order/keep-reset/fill-gaps, expanded ERC with pin-conflict matrix,
 severity config, exclusions and text/JSON report, netlist export
-KiCad/Cadstar/OrCAD/PADS/SPICE; `packages/client/src/lib/kicad/schematic-checks.ts`,
+KiCad/Cadstar/OrCAD/PADS/SPICE; `plugins/pcb/functions/schematic-checks.ts`,
 `kicad.schematic.annotate/erc/netlistExport` MCP tools, panel File-menu
 actions) + slice 6 (project files: `.kicad_pro`/`.kicad_prl` JSON with
 unknown-key preservation, text/path variables, project tree, archive
-manifest; `packages/client/src/lib/kicad/project.ts`, `kicad.project.*` MCP tools) +
+manifest; `plugins/pcb/functions/project.ts`, `kicad.project.*` MCP tools) +
 slice 7 (templates + archive: 8 built-in templates across Arduino
 shield / Raspberry Pi HAT / Eurocard / fab-preset categories with
 outline+stackup+rules, variable substitution on instantiation,
 save-as-template `meta/info.html`+`icon.svg`+`template.json` bundle,
 zip archive/unarchive with path-traversal + size caps, recent-projects
-pin/remove/clear/missing engine; `packages/client/src/lib/kicad/project-templates.ts`,
+pin/remove/clear/missing engine; `plugins/pcb/functions/project-templates.ts`,
 `project-archive.ts`, panel File-menu New-from-template + Archive
 project) + slice 8 (library/rule/worksheet formats: `.kicad_sym` read/write,
 `.pretty/` of `.kicad_mod` with pads/graphics/models/preserved unknown nodes,
 `.kicad_dru` custom rules parse/serialize/validate, `.kicad_wks` drawing
 sheet + default title-block sheet, paper sizes + title_block engine;
-`packages/client/src/lib/kicad/library-files.ts`, `kicad.files.*` MCP tools) + slice 9
+`plugins/pcb/functions/library-files.ts`, `kicad.files.*` MCP tools) + slice 9
 (board setup: copper layers 1-32 + technical-layer toggles in the setup
 model, physical stackup with 2L/4L/6L impedance fab presets and
 `(setup (stackup ...))` s-expression round-trip, net classes with
 pattern + membership assignment and effective-clearance resolution,
 global constraints, predefined sizes, mm/mil/inch per-field parsing,
-expanded DRC in `packages/client/src/lib/kicad/board-drc.ts` — net-class clearance,
+expanded DRC in `plugins/pcb/functions/board-drc.ts` — net-class clearance,
 via/hole/annular/hole-to-hole/copper-to-edge/silk/text/diff-pair
 checks, severity config + exclusions, text/JSON/HTML report —
 connectivity percentage and board statistics;
-`packages/client/src/lib/kicad/board-setup.ts`, `kicad.setup.*` MCP tools, Board setup
+`plugins/pcb/functions/board-setup.ts`, `kicad.setup.*` MCP tools, Board setup
 sidebar section in the PCB editor) + slice 10 (placement operations:
 courtyard-edge align, equal-centre distribute, grid/circle arrange,
 linear/grid/circular arrays with sequential reference numbering,
 duplicate-with-next-reference, exact X/Y/any-angle/side position edits,
 footprint lock enforced across drag/rotate/flip/delete/group ops;
-`packages/client/src/lib/kicad/placement.ts`, `kicad.placement.*` MCP tools, Placement
+`plugins/pcb/functions/placement.ts`, `kicad.placement.*` MCP tools, Placement
 sidebar section with Shift-click multi-select) + slice 11 (3D viewer:
-scene engine `packages/client/src/lib/kicad/view3d.ts` — substrate from Edge.Cuts,
+scene engine `plugins/pcb/functions/view3d.ts` — substrate from Edge.Cuts,
 copper/silk surface boxes, component bodies with library-id height
 estimates + per-reference model offset/rotation/scale/height overrides
 and missing-model placeholders, bottom-side parts below the board,
@@ -59,18 +59,18 @@ with pin graphic styles/alternates/units/De Morgan body styles, filled
 graphics, fields with visibility/position, derived symbols with resolve,
 DIP/QFP/BGA wizards, pin-table TSV bulk edit, datasheet pin-list import,
 pin + KLC-style checker, library tree/search, fields table, copy/export/
-import `.kicad_sym`; `packages/client/src/lib/kicad/symbol-editor.ts`, `kicad.symbol.*`
+import `.kicad_sym`; `plugins/pcb/functions/symbol-editor.ts`, `kicad.symbol.*`
 MCP tools, Symbol sub-editor tab with SVG preview) + slice 13
 (footprint editor §4: editable model over `.kicad_mod` with pad
 margins/clearance/zone-connection/custom primitives and 3D model
-offset/scale/rotate round-trip (`packages/client/src/lib/kicad/footprint-file.ts` split
+offset/scale/rotate round-trip (`plugins/pcb/functions/footprint-file.ts` split
 out of library-files), chip/SOIC/QFP/QFN/BGA/DIP/header wizards with
 QFN exposed pad + thermal via array and BGA ball-map depopulation, pad
 arrays with row/column/serpentine/alphanumeric numbering, courtyard +
 silkscreen pin-1/polarity generators, checker (courtyard/silk-over-pad/
 numbering/drill/annular/overlap), IPC-7351 naming, pin/pad mapping,
 pad-table TSV, import-from-board, copy/export/import `.pretty`;
-`packages/client/src/lib/kicad/footprint-editor.ts` + footprint-checks/library-tree/
+`plugins/pcb/functions/footprint-editor.ts` + footprint-checks/library-tree/
 pad-table/bounds, `kicad.footprint.*` MCP tools (148 kicad tools),
 Footprint sub-editor tab with SVG preview) + slice 14 (simulation §7:
 ngspice 42 server binary in `~/workspace/tools/ngspice` — approved
@@ -82,7 +82,7 @@ diode/BJT/MOSFET/op-amp/switch models + user `.model`/`.subckt`
 library text, OP/DC/AC/tran/noise/TF/PZ/disto analyses, parameter
 sweep + seeded Monte Carlo, tuner sliders, waveform viewer with
 cursors/measurements/FFT/magnitude-phase, convergence diagnostics and
-option presets, CSV/netlist export, named setups; `packages/client/src/lib/kicad/spice.ts`,
+option presets, CSV/netlist export, named setups; `plugins/pcb/functions/spice.ts`,
 `kicad.spice.*` MCP tools (155 kicad tools), Simulation sub-editor tab) + slice 15 (manufacturing outputs §9
 completion: Gerber aperture-macro/coordinate-format/unit/origin options,
 Excellon zero/unit/origin/minimal-header options, pick-and-place Gerber
@@ -92,7 +92,7 @@ per-layer SVG/DXF/HPGL/PostScript/PDF plots with scale/mirror/colour,
 assembly + fabrication drawings SVG/PDF, interactive HTML BOM, named
 job sets with directory + manifest + server zip packaging, board
 fingerprint stale-output detection in preflight, variant bundles with
-DNP reports; `packages/client/src/lib/kicad/manufacturing-outputs.ts` +
+DNP reports; `plugins/pcb/functions/manufacturing-outputs.ts` +
 `manufacturing-plots.ts`, output router extracted to
 `packages/server/src/kicad-output.ts`, `kicad.output.*` MCP tools (164 kicad
 tools), Outputs sub-editor tab with preflight/preset/job/variant
@@ -106,7 +106,7 @@ units/origin, STEP AP214 faceted-B-rep board export + STEP
 outline/enclosure profile import, IDF 3.0 `.emn`/`.emp` export +
 `.emn` import, schematic/board SVG documentation export, raster
 image import scaled to mm; every importer returns a mapped/
-approximated/dropped conversion report; `packages/client/src/lib/kicad/eagle-import.ts`
+approximated/dropped conversion report; `plugins/pcb/functions/eagle-import.ts`
 + `import-export.ts` + `interchange.ts`, `kicad.transfer.*` MCP tools
 (181 kicad tools), Transfer sub-editor tab) + slice 17 (libraries +
 content manager §11: `sym-lib-table`/`fp-lib-table` parse/serialize
@@ -119,7 +119,7 @@ parametric filters (engineering ranges), favourites/recent usage,
 datasheet/3D presence indicators, embedded library copies, PCM
 repository metadata parse + SSRF-guarded fetch, install/update/
 remove planning with KiCad-version compatibility, update checks,
-legacy `.lib`/`.mod` migration; `packages/client/src/lib/kicad/library-manager.ts`
+legacy `.lib`/`.mod` migration; `plugins/pcb/functions/library-manager.ts`
 + `library-legacy.ts`, `kicad.libraries.*` MCP tools (201 kicad
 tools), Libraries sub-editor tab) + slice 18 (Python scripting,
 plugins + headless CLI §12: sandboxed server Python subprocess —
@@ -131,7 +131,7 @@ objects; mutations collected in Python, validated and applied in
 TypeScript; PCM-compatible plugin metadata + project/account
 discovery with shadowing; `kicad-cli`-style executor with ERC/DRC
 exit codes + JSON, export jobs, upgrade, job sets via the §9
-engine; `packages/client/src/lib/kicad/scripting.ts` +
+engine; `plugins/pcb/functions/scripting.ts` +
 `packages/server/src/kicad-script-runner.ts`, `kicad.scripting.*` MCP tools
 (209 kicad tools), Scripting sub-editor tab) + slice 19
 (customisation/keyboard/accessibility/i18n §13: 60-command catalogue
@@ -146,17 +146,17 @@ preferences, wheel/pinch/two-finger/touch gestures, reduced-motion
 (symbol/wire/label/footprint/pad/track/via/zone/net/sheet/canvas),
 omnibar over symbols/footprints/nets/sheets/commands, locale
 mm/mil/inch formatting, EN/CS/SK Preferences surface + screen-reader
-announcements, keyboard Tab-cycle/nudge/place; `packages/client/src/lib/kicad/customisation.ts`,
+announcements, keyboard Tab-cycle/nudge/place; `plugins/pcb/functions/customisation.ts`,
 `kicad.customisation.*` MCP tools (222 kicad tools), Preferences
 sub-editor tab) + slice 20 (file formats + verification §14/§15:
-`packages/client/src/lib/kicad/round-trip.ts` — format/version detection, KiCad 7/8
+`plugins/pcb/functions/round-trip.ts` — format/version detection, KiCad 7/8
 upgrade reports, semantic s-expression diff, round-trip fidelity
 report per file kind, 7-fixture corpus, ERC/DRC fixture comparison,
 golden manufacturing outputs, SVG visual diff; pad/property UUIDs
 and board setup children (stackup) now survive save, worksheet
 tbtext name fixed; `kicad.verify.*` MCP tools (229 kicad tools),
 Verification sub-editor tab) + slice 21 (project lifecycle §1:
-`packages/client/src/lib/kicad/project-lifecycle.ts` — new-project wizard validation,
+`plugins/pcb/functions/project-lifecycle.ts` — new-project wizard validation,
 save-all/save-as (rename + library-table relink to `${KIPRJMOD}`)/
 save-a-copy planning, autosave policy per document kind + rotating
 backups + crash-recovery offers, external-change detection
@@ -169,7 +169,7 @@ change log; `kicad.project.lifecycle.*` MCP tools (248 kicad tools),
 Project sub-editor tab) + slice 22 (schematic fields/BOM/variants §2:
 placed-symbol model carries datasheet, ordered custom fields with
 visibility, unit and dnp/in_bom/on_board/exclude_from_sim flags through
-`.kicad_sch` round-trip; `packages/client/src/lib/kicad/schematic-fields.ts` — fields
+`.kicad_sch` round-trip; `plugins/pcb/functions/schematic-fields.ts` — fields
 table, bulk + regex field editing, grouping, named assembly variants
 with per-reference DNP/value/footprint/field overrides, preset BOMs
 (KiCad/JLCPCB/PCBWay/assembly/procurement) with DNP omit/mark and
@@ -177,7 +177,7 @@ procurement-identity grouping, supplier/datasheet search links;
 legacy grouped BOM honours DNP/in_bom/datasheet;
 `kicad.schematic.fields.*` MCP tools (256 kicad tools), Fields
 sub-editor tab) + slice 23 (routing + track editing §5:
-`packages/client/src/lib/kicad/routing.ts` — 45°/90°/free corner modes, collision
+`plugins/pcb/functions/routing.ts` — 45°/90°/free corner modes, collision
 highlight, walk-around clearance-halo detours, push-and-shove of
 tracks with heal corner smoothing, through/blind/buried/microvia
 span rules against the copper stack + type cycling, width choices
@@ -194,7 +194,7 @@ sidebar section driving the canvas route/via tools) + slice 24
 (zones, keepouts and copper §5: full zone model round-trip — name,
 multi-layer, hatch, pad connection, min thickness, fill mode,
 thermal gap/spoke width/count/angle, corner smoothing, island
-removal, keepout rule areas, filled polygons; `packages/client/src/lib/kicad/zones.ts`
+removal, keepout rule areas, filled polygons; `plugins/pcb/functions/zones.ts`
 Clipper2 server fill with clearance halos, thermal spokes,
 higher-priority/keepout subtraction, min-thickness opening and
 connected-component island removal, hatched fill lines, keepout
@@ -205,13 +205,13 @@ filled rendering + Gerber/plots from filled polygons) + slice 25
 table graphic kinds with file round-trip, outline analysis and
 DXF/footprint/graphic sources, dimension value/geometry for aligned/
 orthogonal/leader/radial/angular, QR/Code 39/EAN-13 barcodes,
-stackup/drill tables, board/drill origins; `packages/client/src/lib/kicad/board-graphics.ts`,
+stackup/drill tables, board/drill origins; `plugins/pcb/functions/board-graphics.ts`,
 `kicad.graphics.*` MCP tools (313 kicad tools), Graphics sidebar
 section) + slice 26
 (schematic editor depth §2: item bounds, box selection contain/
 intersect with kind filter, find/replace, block operations,
 align/distribute, inspector, net highlight, zoom presets, named
-history; `packages/client/src/lib/kicad/schematic-editor.ts`,
+history; `plugins/pcb/functions/schematic-editor.ts`,
 `kicad.schematicEditor.*` MCP tools (322 kicad tools), Schematic
 edit sidebar section; contract `.agents/plans/kicad-schematic-editor.md`)
 implemented

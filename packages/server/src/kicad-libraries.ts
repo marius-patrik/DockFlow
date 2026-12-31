@@ -6,8 +6,8 @@
  * upstream fetch with a size cap.
  */
 
-import { builtinEditableFootprints } from '@dockflow/client/lib/kicad/footprint-editor';
-import { parseSymbolLibraryText } from '@dockflow/client/lib/kicad/library-files';
+import { builtinEditableFootprints } from '@dockflow/plugin-pcb/functions/footprint-editor';
+import { parseSymbolLibraryText } from '@dockflow/plugin-pcb/functions/library-files';
 import {
   applyPcmPlan,
   buildCatalogue,
@@ -32,8 +32,8 @@ import {
   toggleFavourite,
   type UsageState,
   upsertLibraryEntry,
-} from '@dockflow/client/lib/kicad/library-manager';
-import { builtinEditableSymbols } from '@dockflow/client/lib/kicad/symbol-editor';
+} from '@dockflow/plugin-pcb/functions/library-manager';
+import { builtinEditableSymbols } from '@dockflow/plugin-pcb/functions/symbol-editor';
 import { z } from 'zod';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, t } from './procedure';

@@ -1,8 +1,8 @@
 import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CadRecomputeResult } from '@dockflow/client/lib/cad-types';
-import { resolveTool } from './tool-path';
+import type { CadRecomputeResult } from '@dockflow/plugin-cad/functions/cad-types';
+import { resolveTool } from './resolve-tool';
 
 /**
  * OCCT kernel worker pool (slice 1: one warm worker, crash-isolated).
@@ -12,8 +12,8 @@ import { resolveTool } from './tool-path';
  * output cap. A kernel crash fails one recompute, never the API.
  */
 
-const MAX_RESPONSE_BYTES = 128 * 1024 * 1024;
-const REQUEST_TIMEOUT_MS = 60_000;
+export const MAX_RESPONSE_BYTES = 128 * 1024 * 1024;
+export const REQUEST_TIMEOUT_MS = 60_000;
 
 export function cadKernelPythonCandidates(platform: string = process.platform): string[][] {
   // Windows venvs use Scripts/python.exe; POSIX uses bin/python.
@@ -59,7 +59,7 @@ interface Pending {
 let worker: ChildProcessWithoutNullStreams | null = null;
 let buffer = '';
 let nextId = 1;
-const pending = new Map<number, Pending>();
+export const pending = new Map<number, Pending>();
 
 function failAll(error: Error): void {
   for (const entry of pending.values()) {

@@ -146,6 +146,30 @@ describe('requirements row schema (issue #1814)', () => {
     expect(again.changed.size).toBe(0);
   });
 
+  test('generated doc-index block is a projection, not requirements rows', () => {
+    const parsed = parseRequirementsFile(
+      FILE,
+      [
+        '# Demo <!-- req:demo-0001 -->',
+        '',
+        '<!-- generated-index:start -->',
+        '',
+        '### family (1)',
+        '',
+        '- [demo.md](demo.md) — Demo',
+        '',
+        '<!-- generated-index:end -->',
+        '',
+        '- [ ] real row <!-- req:demo-0002 -->',
+        '',
+      ].join('\n'),
+    );
+    expect(parsed.diagnostics).toEqual([]);
+    expect(validateRequirements([parsed])).toEqual([]);
+    expect(parsed.rows.map((r) => r.id)).toEqual(['demo-0001', 'demo-0002']);
+    expect(parsed.classifiedLines).toBe(parsed.nonBlankLines);
+  });
+
   test('generated index is derived from the rows and detects drift', () => {
     const parsed = [
       parseRequirementsFile(

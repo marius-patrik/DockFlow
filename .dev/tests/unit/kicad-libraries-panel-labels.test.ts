@@ -5,7 +5,7 @@ import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
 const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
 
 describe('KiCad Libraries panel labels (#1844)', () => {
-  const panel = read('packages/client/src/components/kicad/LibrariesPanel.tsx');
+  const panel = read('plugins/pcb/components/kicad/LibrariesPanel.tsx');
 
   test('cards and rows size to their two lines, never fixed button chrome', () => {
     expect(panel).not.toContain('h-7');
@@ -20,6 +20,7 @@ describe('KiCad Libraries panel labels (#1844)', () => {
     expect(panel).toContain('text={entry.nickname}');
     expect(panel).toContain('text={entry.uri}');
     expect(panel).not.toContain('title=');
+    expect(panel).toContain("from '@dockflow/lib/components/TruncatedText'");
   });
 
   test('card and label-column widths are adjustable theme tokens', () => {

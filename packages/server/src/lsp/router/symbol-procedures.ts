@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { hostProcedure } from '../../procedure';
-import { sessionById, sessionForPath } from '../host';
+import { sessionById } from '../session-by-id';
+import { sessionForPath } from '../session-for-path';
 import { checkedPath } from './checked-path';
 import { compactSymbols } from './compact-symbols';
 import { pathInput } from './router-inputs';

@@ -15,27 +15,9 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { checklistItemTitle } from './checklist-item-title';
 
-export function checklistItemTitle(text: string): string {
-  let title = (text.replace(/\s*<!-- req:[a-z0-9-]+ -->/g, '').split(' — ')[0] ?? '')
-    .replace(/^\*\*P\d\*\* /, '')
-    .trim();
-  let previous: string;
-  do {
-    previous = title;
-    title = title.replace(/\s*\((?:slice|partial|settings batch|see |§)[^)]*\)\s*$/i, '').trim();
-  } while (title !== previous);
-  return title.toLowerCase().replace(/\s+/g, ' ');
-}
-
-export function checklistDuplicateTitles(text: string): string[] {
-  const seen = new Map<string, number>();
-  for (const match of text.matchAll(/^- \[[ x]\] (?:\*\*P\d\*\* )?(.+)$/gm)) {
-    const title = checklistItemTitle(match[1] ?? '');
-    if (title) seen.set(title, (seen.get(title) ?? 0) + 1);
-  }
-  return [...seen.entries()].filter(([, count]) => count > 1).map(([title]) => title);
-}
+export { checklistItemTitle };
 
 if (import.meta.main) {
   const root = path.resolve(import.meta.dir, '../..');
@@ -54,4 +36,13 @@ if (import.meta.main) {
   if (failures === 0)
     console.log(`checklist-duplicates: ok — no duplicate items in ${files.length} files`);
   process.exit(failures ? 1 : 0);
+}
+
+export function checklistDuplicateTitles(text: string): string[] {
+  const seen = new Map<string, number>();
+  for (const match of text.matchAll(/^- \[[ x]\] (?:\*\*P\d\*\* )?(.+)$/gm)) {
+    const title = checklistItemTitle(match[1] ?? '');
+    if (title) seen.set(title, (seen.get(title) ?? 0) + 1);
+  }
+  return [...seen.entries()].filter(([, count]) => count > 1).map(([title]) => title);
 }

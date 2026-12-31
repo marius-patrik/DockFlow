@@ -17,14 +17,15 @@ import {
   resolveVscodeThemeInclude,
   vscodeThemeIncludeTargets,
 } from '../vscode-theme-include';
-import type {
-  ProfileFolder,
-  ProfileSettingsSnapshot,
-  ProfileState,
-  StackLayerRef,
-  ThemeLayerDoc,
+import {
+  dockflowLayout,
+  type ProfileFolder,
+  type ProfileSettingsSnapshot,
+  type ProfileState,
+  type StackLayerRef,
+  THEME_LAYER_KINDS,
+  type ThemeLayerDoc,
 } from './part-01';
-import { dockflowLayout, THEME_LAYER_KINDS } from './part-01';
 import {
   allProfiles,
   baseCoversResolved,

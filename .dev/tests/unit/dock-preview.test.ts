@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { dockPreviewCaption } from '@/lib/dock-preview/dock-preview-caption';
-import { resolveDockPreview } from '@/lib/dock-preview/resolve-dock-preview';
+import { dockPreviewCaption } from '@dockflow/plugin-preferences/functions/dock-preview/dock-preview-caption';
+import { resolveDockPreview } from '@dockflow/plugin-preferences/functions/dock-preview/resolve-dock-preview';
 
 const junk = {
   placement: undefined,
