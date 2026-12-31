@@ -61,7 +61,6 @@ import { trpcErrorLogLine } from './trpc-error-log';
 import { handleVideoRequest } from './video';
 import { handleWallpaperRequest } from './wallpaper/handle-wallpaper-request';
 
-const _port = Number(process.env.API_PORT ?? 3001);
 // Fail fast at startup when DATABASE_URL/env is unconfigured; auth and
 // server config are lazy so importing the router (CI smokes, no .env)
 // never throws (#351).

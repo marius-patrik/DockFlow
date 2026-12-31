@@ -51,7 +51,9 @@ export interface ServerConfig {
 
 type Env = Record<string, string | undefined>;
 
-const DEV_CLIENT_ORIGIN = 'http://127.0.0.1:5173';
+export const DEFAULT_SERVER_PORT = 3001;
+export const DEV_CLIENT_PORT = 5173;
+const DEV_CLIENT_ORIGIN = `http://127.0.0.1:${DEV_CLIENT_PORT}`;
 const PLACEHOLDER_SECRETS = new Set(['replace-with-a-long-random-secret', 'secret', 'changeme']);
 
 function firstSet(env: Env, names: string[]): string | undefined {
@@ -89,7 +91,7 @@ function originOf(value: string, envName: string): string {
 }
 
 function parsePort(raw: string | undefined): number {
-  if (raw === undefined) return 3001;
+  if (raw === undefined) return DEFAULT_SERVER_PORT;
   const port = Number(raw);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error(`PORT must be an integer between 1 and 65535, got: ${raw}`);
@@ -162,11 +164,33 @@ function resolveCookiePolicy(
   return { cookieSameSite, cookieSecure: publicHttps, warnings };
 }
 
+/**
+ * The only reader of PORT/API_PORT in server code: PORT wins over the
+ * legacy API_PORT, default DEFAULT_SERVER_PORT. Callers that need just
+ * the bind port (assistant/ACP MCP URLs) use this instead of restating
+ * `Number(process.env.API_PORT ?? 3001)`, which ignored PORT.
+ */
+export function resolveServerPort(env: Env): number {
+  return parsePort(firstSet(env, ['PORT', 'API_PORT']));
+}
+
+/**
+ * Tailscale serve target port: an explicit target wins, then PORT (the
+ * bind port a production deployment serves on), else the dev client
+ * port. Distinct from resolveServerPort, whose default is the API
+ * port; reading PORT here keeps that precedence in one module.
+ */
+export function resolveServeTargetPort(env: Env, explicitPort?: number): number {
+  if (explicitPort !== undefined) return explicitPort;
+  const raw = firstSet(env, ['PORT']);
+  return raw === undefined ? DEV_CLIENT_PORT : parsePort(raw);
+}
+
 /** Pure env → config resolution; throws on invalid/unsafe config. */
 export function resolveServerConfig(env: Env): ServerConfig {
   const production = env.NODE_ENV === 'production';
   const host = firstSet(env, ['HOST', 'API_HOST']) ?? '127.0.0.1';
-  const port = parsePort(firstSet(env, ['PORT', 'API_PORT']));
+  const port = resolveServerPort(env);
 
   const configuredPublicUrl = firstSet(env, ['PUBLIC_URL', 'BETTER_AUTH_URL']);
   const publicUrl = configuredPublicUrl
@@ -185,7 +209,7 @@ export function resolveServerConfig(env: Env): ServerConfig {
       publicUrl,
       `http://127.0.0.1:${port}`,
       `http://localhost:${port}`,
-      ...(production ? [] : [DEV_CLIENT_ORIGIN, 'http://localhost:5173']),
+      ...(production ? [] : [DEV_CLIENT_ORIGIN, `http://localhost:${DEV_CLIENT_PORT}`]),
       ...extraOrigins,
     ]),
   ];

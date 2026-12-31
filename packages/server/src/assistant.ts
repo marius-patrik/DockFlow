@@ -10,6 +10,7 @@ import { effectiveAccountRole } from './account-role';
 import { assistantBridgeDir } from './assistant-bridge-dir';
 import { isMachineOwner } from './machine-owner';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { resolveServerPort } from './resolve-server-config';
 
 /**
  * Assistant bridge: a file-based mailbox between Dockflow's Agent panel and
@@ -131,7 +132,7 @@ export async function sendAssistantMessage(
     // Dockflow directly with the bearer token from Dockflow's .env
     // (DOCKFLOW_MCP_TOKEN); the token itself never enters the payload.
     mcp: {
-      url: `http://127.0.0.1:${Number(process.env.API_PORT ?? 3001)}/api/mcp`,
+      url: `http://127.0.0.1:${resolveServerPort(process.env)}/api/mcp`,
       auth: 'Bearer DOCKFLOW_MCP_TOKEN',
       bearerConfigured: Boolean(process.env.DOCKFLOW_MCP_TOKEN),
     },

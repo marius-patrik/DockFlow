@@ -1,3 +1,5 @@
+import { resolveServerPort } from '../resolve-server-config';
+
 /**
  * ACP consumption of the MCP server (.agents/plans/mcp-app-api.md):
  * spawned agents get Dockflow itself as an MCP server when a bearer
@@ -11,7 +13,7 @@ export function dockflowMcpServersForAcp(): Array<{
 }> {
   const token = process.env.DOCKFLOW_MCP_TOKEN;
   if (!token) return [];
-  const port = Number(process.env.API_PORT ?? 3001);
+  const port = resolveServerPort(process.env);
   return [
     {
       type: 'http',
