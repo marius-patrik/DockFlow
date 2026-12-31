@@ -331,6 +331,75 @@ export function isSmokeBlockerError(text: string): boolean {
   return !IGNORED_ERROR.test(text);
 }
 
+/** Third-party console warnings that are not Dockflow defects. App
+ * warnings block: a warning the app emits is an error it chose not
+ * to throw, and the no-client-errors gate counts it. */
+const IGNORED_WARNING =
+  /ResizeObserver loop|\[HMR\]|\[vite\]|rsbuild.*hmr|extension|React DevTools|Download the React DevTools|source ?map|Monaco.*deprecated|deprecated.*Monaco/i;
+
+export function isSmokeBlockerConsole(type: string, text: string): boolean {
+  if (type === 'error') return isSmokeBlockerError(text);
+  if (type === 'warning') return !IGNORED_WARNING.test(text) && !IGNORED_ERROR.test(text);
+  return false;
+}
+
+/** Init script installed before any app code: captures unhandled
+ * promise rejections Playwright's pageerror may not surface. The
+ * runner drains `window.__dockflowSmokeRejections` after settle. */
+export const SMOKE_REJECTION_INIT_SCRIPT = `
+window.__dockflowSmokeRejections = [];
+window.addEventListener('unhandledrejection', (event) => {
+  const reason = event.reason;
+  window.__dockflowSmokeRejections.push(
+    String(reason && reason.stack ? reason.stack : reason).slice(0, 500),
+  );
+});
+`;
+
+/**
+ * tRPC error payload inside an HTTP 200 (batch array or single):
+ * `{ error: { message, code } }` / `{ result: { error } }` shapes.
+ * Returns the error detail, or null when the payload is clean.
+ * Non-JSON bodies are not tRPC payloads and return null.
+ */
+export function trpcErrorFromPayload(body: string): string | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return null;
+  }
+  const entries = Array.isArray(parsed) ? parsed : [parsed];
+  for (const entry of entries) {
+    if (!entry || typeof entry !== 'object') continue;
+    const record = entry as Record<string, unknown>;
+    const result =
+      record.result && typeof record.result === 'object'
+        ? (record.result as Record<string, unknown>)
+        : null;
+    const error = record.error ?? result?.error;
+    if (!error) continue;
+    if (typeof error === 'string') return error;
+    if (typeof error === 'object') {
+      const e = error as Record<string, unknown>;
+      const message = typeof e.message === 'string' ? e.message : 'tRPC error';
+      const code = typeof e.code === 'number' || typeof e.code === 'string' ? ` (${e.code})` : '';
+      return `${message}${code}`;
+    }
+    return 'tRPC error';
+  }
+  return null;
+}
+
+/** True for tRPC endpoint URLs whose 200 bodies must be inspected. */
+export function isTrpcUrl(url: string): boolean {
+  try {
+    return new URL(url).pathname.includes('/trpc');
+  } catch {
+    return url.includes('/trpc');
+  }
+}
+
 /**
  * Network failures that count as blockers: same-origin API/app
  * responses at 400+ and failed requests, minus aborts (navigation /
@@ -338,7 +407,9 @@ export function isSmokeBlockerError(text: string): boolean {
  */
 export function isSmokeBlockerResponse(url: string, status: number, origin: string): boolean {
   if (status < 400) return false;
-  if (!url.startsWith(origin)) return false;
+  // Cross-origin API failures count: the client depends on that API
+  // wherever it is hosted. Cross-origin non-API (fonts, tiles) does not.
+  if (!url.startsWith(origin) && !isApiUrl(url)) return false;
   // Auth attempt outcomes are judged by the sign-in verdict itself;
   // counting their 4xx again would triple-report one blocker.
   if (url.includes('/api/auth/')) return false;
@@ -346,19 +417,36 @@ export function isSmokeBlockerResponse(url: string, status: number, origin: stri
   return true;
 }
 
+export function isApiUrl(url: string): boolean {
+  try {
+    return /\/(api|trpc)(\/|$)/.test(new URL(url).pathname);
+  } catch {
+    return false;
+  }
+}
+
 export function isSmokeBlockerRequestFailure(
   url: string,
   failure: string,
   origin: string,
 ): boolean {
-  if (!url.startsWith(origin)) return false;
+  if (!url.startsWith(origin) && !isApiUrl(url)) return false;
   if (/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT|NS_BINDING_ABORTED/i.test(failure)) return false;
   return true;
 }
 
 export interface SmokeBlocker {
   where: string;
-  kind: 'console' | 'page' | 'network' | 'panel' | 'menu' | 'sign-in';
+  kind:
+    | 'console'
+    | 'warning'
+    | 'page'
+    | 'rejection'
+    | 'network'
+    | 'trpc'
+    | 'panel'
+    | 'menu'
+    | 'sign-in';
   detail: string;
 }
 

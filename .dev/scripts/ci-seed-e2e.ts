@@ -24,7 +24,10 @@
  * refuse. Operator flow: seed, verify, then delete the test accounts
  * with delete-test-accounts.ts --apply.
  */
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { hashPassword } from 'better-auth/crypto';
 import { Client } from 'pg';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
@@ -102,3 +105,47 @@ try {
   await client.end();
 }
 console.log('ci-seed-e2e: e2e account ready with host access');
+
+// Seeded realistic workspace fixture (CI, or DOCKFLOW_E2E_FIXTURE=1 locally):
+// the no-client-errors gate must exercise live-data error paths a
+// fresh empty account never triggers — git changes, binary and
+// secret-named files (.credentials_rsaparams class), documents that
+// open diff editors. Created under the server workspace root (cwd);
+// CI checkouts are disposable, local operator runs opt in explicitly.
+if (process.env.DOCKFLOW_E2E_FIXTURE === '1' || process.env.CI === 'true') {
+  const fixture = path.join(process.cwd(), '.e2e-fixture');
+  mkdirSync(fixture, { recursive: true });
+  writeFileSync(path.join(fixture, 'changed.txt'), 'e2e fixture line one\nline two\n');
+  writeFileSync(
+    path.join(fixture, 'document.md'),
+    '# E2E fixture document\n\nDiff-opening content.\n',
+  );
+  writeFileSync(
+    path.join(fixture, '.credentials_rsaparams'),
+    Buffer.from([0, 1, 2, 3, 255, 254, 0, 9]),
+  );
+  writeFileSync(path.join(fixture, 'binary.bin'), Buffer.from([137, 80, 78, 71, 0, 0, 0, 13]));
+  try {
+    execFileSync('git', ['init', '-q', fixture]);
+    execFileSync('git', ['-C', fixture, 'add', 'changed.txt', 'document.md']);
+    execFileSync('git', [
+      '-C',
+      fixture,
+      '-c',
+      'user.email=e2e@example.com',
+      '-c',
+      'user.name=E2E',
+      'commit',
+      '-qm',
+      'fixture',
+    ]);
+    writeFileSync(
+      path.join(fixture, 'changed.txt'),
+      'e2e fixture line one changed\nline two\nline three\n',
+    );
+  } catch (error) {
+    console.error(`ci-seed-e2e: fixture git setup failed: ${String(error)}`);
+    process.exit(1);
+  }
+  console.log('ci-seed-e2e: realistic workspace fixture ready at .e2e-fixture');
+}
