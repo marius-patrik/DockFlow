@@ -105,7 +105,7 @@ complete index of record. Do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
-177 documents, generated from this directory.
+189 documents, generated from this directory.
 
 ### agent (1)
 
@@ -271,8 +271,11 @@ complete index of record. Do not hand-edit between the markers.
 
 - [illustrator.md](illustrator.md) — Illustrator — Adobe Illustrator Parity Checklist <!-- req:illustrator-0001 -->
 
-### image (1)
+### image (4)
 
+- [image-detail-verification.md](image-detail-verification.md) — Image additional detail verification (§41, slice 26) <!-- req:image-detail-verification-0001 -->
+- [image-filter-verification.md](image-filter-verification.md) — Image filter-by-filter verification (§35, slice 20) <!-- req:image-filter-verification-0001 -->
+- [image-raw-verification.md](image-raw-verification.md) — Image Camera Raw panel-by-panel verification (§36, slice 21) <!-- req:image-raw-verification-0001 -->
 - [image.md](image.md) — Image requirements — status: partial
 
 ### improvements (1)
@@ -283,11 +286,18 @@ complete index of record. Do not hand-edit between the markers.
 
 - [keychain.md](keychain.md) — Keychain requirements (`keychain`) <!-- req:keychain-0001 -->
 
-### kicad (4)
+### kicad (11)
 
+- [kicad-board-canvas.md](kicad-board-canvas.md) — KiCad PCB canvas & navigation (slice 44) <!-- req:kicad-board-canvas-0001 -->
+- [kicad-board-navigation.md](kicad-board-navigation.md) — KiCad board navigation, inspect, measure, find (slice 40) <!-- req:kicad-board-navigation-0001 -->
+- [kicad-board-setup.md](kicad-board-setup.md) — KiCad board setup completion (slice 33) <!-- req:kicad-board-setup-0001 -->
+- [kicad-board-sync.md](kicad-board-sync.md) — KiCad board synchronisation (slice 31) <!-- req:kicad-board-sync-0001 -->
 - [kicad-custom-rules.md](kicad-custom-rules.md) — KiCad custom design rules (`.kicad_dru`) — slice 35 contract <!-- req:kicad-custom-rules-0001 -->
 - [kicad-design-rule-settings.md](kicad-design-rule-settings.md) — KiCad design-rule settings depth — slice 36 contract <!-- req:kicad-design-rule-settings-0001 -->
 - [kicad-placement-depth.md](kicad-placement-depth.md) — KiCad placement depth — slice 37 contract <!-- req:kicad-placement-depth-0001 -->
+- [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md) — KiCad schematic clipboard + drag-keep-connections (slice 43) <!-- req:kicad-schematic-clipboard-0001 -->
+- [kicad-schematic-editor.md](kicad-schematic-editor.md) — KiCad schematic editor depth (slice 26) <!-- req:kicad-schematic-editor-0001 -->
+- [kicad-view3d-models.md](kicad-view3d-models.md) — KiCad 3D viewer models & presentation (slice 41, parity §6) <!-- req:kicad-view3d-models-0001 -->
 - [kicad.md](kicad.md) — KiCad — PCB Designer Parity Checklist <!-- req:kicad-0001 -->
 
 ### layout (2)
@@ -418,8 +428,10 @@ complete index of record. Do not hand-edit between the markers.
 
 - [shell.md](shell.md) — Shell requirements — status: implemented
 
-### slide (3)
+### slide (5)
 
+- [slide-record.md](slide-record.md) — Slide Record (§9, slice 19) <!-- req:slide-record-0001 -->
+- [slide-review.md](slide-review.md) — Slide Review (§10, slice 20) <!-- req:slide-review-0001 -->
 - [slide-show.md](slide-show.md) — Slide §8 Slide Show (slice 18) <!-- req:slide-show-0001 -->
 - [slide-transitions.md](slide-transitions.md) — Slide §6 Transitions (slice 16) <!-- req:slide-transitions-0001 -->
 - [slide.md](slide.md) — Slide — PowerPoint Parity Checklist <!-- req:slide-0001 -->
