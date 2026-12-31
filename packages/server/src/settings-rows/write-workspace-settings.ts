@@ -55,7 +55,7 @@ export async function writeWorkspaceSettings(
         .values({
           workspaceId,
           key: upsert.key,
-          value: upsert.value,
+          value: upsert.value === null ? sql`'null'::jsonb` : upsert.value,
           schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
           updatedBy,
           updatedAt,
@@ -63,7 +63,7 @@ export async function writeWorkspaceSettings(
         .onConflictDoUpdate({
           target: [workspaceSettings.workspaceId, workspaceSettings.key],
           set: {
-            value: upsert.value,
+            value: upsert.value === null ? sql`'null'::jsonb` : upsert.value,
             schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
             updatedBy,
             updatedAt,

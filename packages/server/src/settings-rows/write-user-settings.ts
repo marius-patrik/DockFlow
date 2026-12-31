@@ -62,14 +62,14 @@ export async function writeUserSettings(
         .values({
           userId,
           key: upsert.key,
-          value: upsert.value,
+          value: upsert.value === null ? sql`'null'::jsonb` : upsert.value,
           schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
           updatedAt,
         })
         .onConflictDoUpdate({
           target: [userSettings.userId, userSettings.key],
           set: {
-            value: upsert.value,
+            value: upsert.value === null ? sql`'null'::jsonb` : upsert.value,
             schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
             updatedAt,
             version: sql`${userSettings.version} + 1`,
