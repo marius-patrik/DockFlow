@@ -4,7 +4,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--accent': [
     {
       area: 'client',
-      count: 3,
+      count: 6,
     },
     {
       area: 'index.css',
@@ -330,7 +330,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--background': [
     {
       area: 'client',
-      count: 3,
+      count: 4,
     },
     {
       area: 'index.css',

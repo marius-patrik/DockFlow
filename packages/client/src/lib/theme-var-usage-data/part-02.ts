@@ -187,6 +187,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--chat-find-match-highlight-background': [
     {
+      area: 'client',
+      count: 2,
+    },
+    {
       area: 'index.css',
       count: 1,
     },
@@ -483,16 +487,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 4,
-    },
-  ],
-  '--density-control-height': [
-    {
-      area: 'index.css',
-      count: 10,
-    },
-    {
-      area: 'client',
-      count: 1,
     },
   ],
 };
