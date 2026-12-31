@@ -4,7 +4,7 @@ Status: implemented. This file is the module contract code links to; <!-- req:do
 parity state and open clauses live in [document.md](document.md)
 (§3 Tables). No profile special cases.
 
-## Engine — `packages/client/src/lib/document/insert-tables.ts` (pure, no tiptap imports) <!-- req:document-insert-tables-0003 -->
+## Engine — `plugins/document/functions/insert-tables.ts` (pure, no tiptap imports) <!-- req:document-insert-tables-0003 -->
 
 Operates on plain Tiptap JSON blocks, shared by the editor table bar and <!-- req:document-insert-tables-0004 -->
 the server `document.insert.*` procedures (auto-MCP), same pattern as

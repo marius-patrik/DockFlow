@@ -62,4 +62,4 @@ Procedures (auto-MCP): `image.rawPanelCatalogue`, <!-- req:image-raw-verificatio
 `image.verifyRawPanels`, `image.rawPanelProbe`, `image.rawHistogram`.
 Panel: Camera Raw panels & verification section (search, apply a panel's
 probe develop to the active layer, verify-all evidence, histogram
-readout). Compound §36 boxes stay unchecked until every clause verifies.
+readout). Compound § stay unchecked until every clause verifies.

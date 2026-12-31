@@ -113,7 +113,7 @@ export function isCurrentAccount(epoch: number): boolean;
 - Clipboard: server merge and sync completions check the epoch; items <!-- req:async-ownership-0030 -->
   recorded under one account sync only to that account.
 
-### 3. Vault lock epoch (`packages/client/src/lib/keychain-vault.ts`) <!-- req:async-ownership-0031 -->
+### 3. Vault lock epoch (`plugins/keychain/functions/keychain-vault.ts`) <!-- req:async-ownership-0031 -->
 
 - The vault store carries `epoch`, incremented on every lock, unlock, <!-- req:async-ownership-0032 -->
   and vault identity change.

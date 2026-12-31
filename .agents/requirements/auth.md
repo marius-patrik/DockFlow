@@ -141,7 +141,7 @@ sign-up/server-config part of `.agents/plans/remote-server-login.md`
   Auth session user as a read-only additional field (`input: false`
   — clients cannot set it at sign-up or profile update). The flag
   is read fresh from Postgres on every gated call
-  (`packages/server/src/host-access.ts`), so revoking it takes effect
+  (), so revoking it takes effect
   immediately, without waiting for session refresh.
 - [x] Gated surfaces (`hostProcedure` / explicit check): terminal + <!-- req:auth-0035 -->
   file-watch WebSockets (`/api/terminal`, `/api/watch`); `files.*`

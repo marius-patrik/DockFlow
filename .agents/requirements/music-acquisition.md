@@ -3,14 +3,14 @@
 Status: implemented. This file is the module contract code links to; <!-- req:music-acquisition-0002 -->
 parity state and open clauses live in the owning checklist
 [music.md](music.md) §Catalogue search & acquisition (measured
-10/21 checked, 11 open at conversion). The umbrella acquisition
+10/, at conversion). The umbrella acquisition
 contract is [music-app.md](music-app.md) §6.1; catalogue depth is
 [music-catalogue-depth.md](music-catalogue-depth.md) and free-provider
 sources are [music-remote-sources.md](music-remote-sources.md).
 
 ## Contract <!-- req:music-acquisition-0003 -->
 
-Pure engine `packages/client/src/lib/music-acquisition.ts`: <!-- req:music-acquisition-0004 -->
+Pure engine `plugins/music/functions/music-acquisition.ts`: <!-- req:music-acquisition-0004 -->
 
 - Paste-link classification: magnet info-hash, YouTube <!-- req:music-acquisition-0005 -->
   video/playlist, Jamendo/Internet Archive/Audius, direct HTTP

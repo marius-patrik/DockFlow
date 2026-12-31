@@ -147,7 +147,7 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   never `process.env`. Root internal dirs `data/` (GitHub tokens in
   `data/gh/*/hosts.yml`, profile mirrors, SQLite files), `.git/` and
   `.postgres-data/` are refused read+write by the shared guard
-  (requested and symlink-resolved; nested `packages/client/src/data/` stays ordinary),
+  (requested and symlink-resolved; nested  stays ordinary),
   hidden in listings/search/watcher/git, and `data/` is gitignored.
   Built-in DB internal tables are hidden/blocked unless the owner
   account (Assistant-bridge rule) enables `database.showInternalTables`

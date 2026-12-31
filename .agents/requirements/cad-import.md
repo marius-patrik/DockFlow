@@ -69,7 +69,7 @@ Caps (bounded zod in `cad-input.ts`, so panel saves keep imports): <!-- req:cad-
 source base64 ≤ 96 MB in the procedure, ≤ 32 MB stored in a feature;
 mesh ≤ 150k triangles stored (binary base64); sketch entities ≤ 20k per import. Document bound raised 4 → 16 MB for import payloads.
 
-## Engine (`packages/client/src/lib/cad/import.ts`, pure) <!-- req:cad-import-0014 -->
+## Engine (`plugins/cad/functions/import.ts`, pure) <!-- req:cad-import-0014 -->
 
 - `CAD_IMPORT_FORMATS` catalogue: extension, kind <!-- req:cad-import-0015 -->
   (solid/sketch/mesh/status), decoder, status note.
