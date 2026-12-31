@@ -10,6 +10,10 @@ import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { keepPreviewOpen } from '../lib/keep-preview-open';
+import { editorOpenerState } from './editor-opener-state';
+
+export { editorOpenerState } from './editor-opener-state';
+
 import { pushMru } from '../lib/push-mru';
 import { toggleReadonlyPath } from '../lib/toggle-readonly-path';
 
@@ -202,14 +206,6 @@ interface AppState {
   setActiveDatabaseTable: (table: { schema: string; table: string } | null) => void;
   requestConversation: (id: number, label?: string) => void;
 }
-
-/**
- * The layout module registers how to open/focus the editor panel here, so the
- * store does not need to import the layout module (which imports the store).
- */
-export const editorOpenerState: {
-  current: ((path: string, options?: { permanent?: boolean }) => void) | null;
-} = { current: null };
 
 export const useAppStore = create<AppState>()(
   persist(
