@@ -1,15 +1,18 @@
 /**
- * Parity checkbox counter (.agents/requirements/styling-engine.md §Y): every
- * .agents/requirements/*.md discovered by directory listing, including
- * the styling and UX checklists. A new requirements file is counted
- * with no code change. Counts are informational — parity volume is
- * not a pass/fail gate.
+ * Parity checkbox counter, derived from the canonical requirements
+ * row enumeration (`.dev/scripts/requirements-rows.ts`, issue #1814):
+ * checkbox rows are counted from the same parse that validates every
+ * row kind in every `.agents/requirements/*.md` file. Counts are
+ * informational — parity volume is not a pass/fail gate.
  *
  * Usage: bun .dev/scripts/parity-count.ts [--json]
  */
 import path from 'node:path';
 import { collectParityCounts } from './collect-parity-counts';
+import { countCheckboxes } from './count-checkboxes';
 import { totalParityCounts } from './total-parity-counts';
+
+export { collectParityCounts, countCheckboxes, totalParityCounts };
 
 export interface ParityCount {
   /** Repo-relative path, e.g. .agents/requirements/vscode.md */

@@ -1,6 +1,23 @@
+/**
+ * Duplicate checklist items hide real remaining work: a stale open copy
+ * of an already-checked item (left by union merges) inflates the open
+ * count and reads as not done, and a checked copy of an open item
+ * overclaims. An item's identity is its title: the text before the
+ * ` — ` status-annotation separator, with trailing parenthetical
+ * status annotations (`(slice …)`, `(partial …)`, `(see …)`) stripped.
+ * The stable req id carrier (`.dev/scripts/requirements-rows.ts`) is
+ * stripped first, so unique ids never mask a duplicate title. Titles
+ * therefore never contain ` — ` themselves (use `:`), and two
+ * items in one file sharing a title are duplicates to merge, or
+ * underspecified titles to disambiguate. Zero duplicates is the gate.
+ *
+ *   bun .dev/scripts/checklist-duplicate-titles.ts   # requirements/*.md
+ */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { checklistItemTitle } from './checklist-item-title';
+
+export { checklistItemTitle };
 
 if (import.meta.main) {
   const root = path.resolve(import.meta.dir, '../..');

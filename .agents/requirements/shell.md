@@ -2,35 +2,36 @@
 title: Shell requirements
 status: implemented
 updated: 2026-12-29
+# req:shell-0001
 ---
 
-# Shell
+# Shell <!-- req:shell-0002 -->
 
-Status: implemented. The dockable workspace, chrome, contribution
+Status: implemented. The dockable workspace, chrome, contribution <!-- req:shell-0003 -->
 systems, window manager, and layout editing described here are live in
 the client (PRD §4); the fully declarative layout tree is planned
 work in the backlog.
 
-## Purpose
+## Purpose <!-- req:shell-0004 -->
 
-One desktop-style workspace holds every app: a unified chrome surface
+One desktop-style workspace holds every app: a unified chrome surface <!-- req:shell-0005 -->
 (sidebar, titlebar, statusbar) around a rounded inset main card, with
 content-focused panels and tools in the chrome. Form follows function:
 every surface earns its shape from its job, and every element is
 movable, removable, and configurable through general mechanisms.
 
-## Behaviour and interfaces
+## Behaviour and interfaces <!-- req:shell-0006 -->
 
-- The registered panel set is the `PANEL_IDS` registry
+- The registered panel set is the `PANEL_IDS` registry <!-- req:shell-0007 -->
   (`packages/client/src/lib/layout/panel-ids.ts`); the tab-group `+` menu, command
   palette, and context-menu View → Panels all enumerate the same
   catalogue. Dynamic tabs add per-file editor, per-page browser,
   search-editor, extra terminal, and per-file document tabs.
-- Dockview provides split, float, maximise, and drag between the main
+- Dockview provides split, float, maximise, and drag between the main <!-- req:shell-0008 -->
   area, a secondary panel area (`mod+j`), and a secondary sidebar edge
   area (`mod+alt+b`); each area's close-X closes its tabs and
   collapses it, and a same-side conflict flips the other area.
-- A desktop window manager offers tiling (columns/rows/grid/main+stack/
+- A desktop window manager offers tiling (columns/rows/grid/main+stack/ <!-- req:shell-0009 -->
   spiral/monocle, directional focus/swap/resize, equalize) and floating
   (drag/resize, z-order, always-on-top, snap with preview,
   picture-in-picture, minimize/restore) as peers; tile⇄float preserves
@@ -38,38 +39,38 @@ movable, removable, and configurable through general mechanisms.
   an overview with mini-map thumbnails, window rules (panel glob →
   placement, applied on open), sticky windows, show-desktop,
   duplicate workspace, and a scratchpad workspace.
-- Panels carry content only. Tools register through contribution
+- Panels carry content only. Tools register through contribution <!-- req:shell-0010 -->
   systems: the global toolbar (`toolbar-actions` shell element,
   focused-target actions first, then the active panel's actions),
   target-aware context menus, the rebindable keybinding registry with
   when-clauses, custom tooltips, and omnibar contributions driven by
   the active panel. `Cmd+K` opens the global palette; `mod+l` focuses
   the omnibar; Escape returns.
-- Default layout: titlebar menubar, repo selector, separator, omnibar
+- Default layout: titlebar menubar, repo selector, separator, omnibar <!-- req:shell-0011 -->
   (location selector and chevron inside it), global toolbar, version,
   layout controls; pinned apps and file tree in the sidebar with the
   account menu at its bottom; git/setup/sync status and the sidebar
   toggle in the statusbar. The host selector lives in the account menu
   and is placeable as a shell element instead.
-- Shell layout edit mode moves 34 element types between titlebar,
+- Shell layout edit mode moves 34 element types between titlebar, <!-- req:shell-0012 -->
   statusbar, and sidebar, with an inspector, add-element palette, and
   reset; it is reachable from the View menu, `Cmd+Shift+L`,
   Appearance, the account menu, right-click on chrome, and the
   palette.
-- Pinned apps place in the sidebar, an activity bar on any edge, a
+- Pinned apps place in the sidebar, an activity bar on any edge, a <!-- req:shell-0013 -->
   macOS-style floating dock, or a Windows-style bottom taskbar, with
   drag-reorder and live switching. The sidebar collapses to a centred
   icon rail and sits left or right.
-- Clipboard cut/copy/paste/select-all appears in right-click menus
+- Clipboard cut/copy/paste/select-all appears in right-click menus <!-- req:shell-0014 -->
   everywhere with correct enablement, plus a persisted history manager
   (`mod+shift+v`); sensitive copies stay out of history.
-- Save runs through the File menu and Cmd+S. Panel error boundaries
+- Save runs through the File menu and Cmd+S. Panel error boundaries <!-- req:shell-0015 -->
   contain failures, corrupt or unknown panels in saved layouts are
   skipped, and right-clicking a non-active tab acts on that tab.
 
-## Data and persistence
+## Data and persistence <!-- req:shell-0016 -->
 
-Layout, workspace, pinned apps, window rules, and shell-element
+Layout, workspace, pinned apps, window rules, and shell-element <!-- req:shell-0017 -->
 placement persist in localStorage and Postgres per account; the newer
 copy wins on sign-in. Layout remember/recover prunes corrupt blobs,
 reset closes all, and saved pop-out layouts restore as floating
@@ -77,9 +78,9 @@ windows. Saves go through the revisioned save queue with account-epoch
 guards (see [data-server-api.md](data-server-api.md)). Dragging writes
 to the DOM per frame and commits state once on release.
 
-## Configuration
+## Configuration <!-- req:shell-0018 -->
 
-Everything visual and behavioural is configurable through the settings
+Everything visual and behavioural is configurable through the settings <!-- req:shell-0019 -->
 schema and theme registry (see
 [settings-theme.md](settings-theme.md)): `general.panelToolbar`
 (auto/always/never — an app renders its own toolbar only when the
@@ -94,40 +95,40 @@ shape, highlight style, density, sidebar side and width (180–480),
 secondary-area side/width/toggle location, and motion. Profiles set
 defaults as data; no profile gets special-case components.
 
-## Invariants and security
+## Invariants and security <!-- req:shell-0020 -->
 
-- One uniform spacing token (`--shell-spacing`) governs every gap,
+- One uniform spacing token (`--shell-spacing`) governs every gap, <!-- req:shell-0021 -->
   with one owner per container and per junction; tab style chooses
   shape only and one highlight token drives every active indication.
-- Explorer file/folder context menus keep primary verbs top-level
+- Explorer file/folder context menus keep primary verbs top-level <!-- req:shell-0022 -->
   and collect secondary actions into New/Organize/Music submenus
   (default grouping only; `general.contextMenu` regroups freely,
   panel contributions duplicating target actions are deduped and the
   rest collect into the Panel submenu). Explorer file names
   left-align with their icon in tree, gallery and columns rows.
-- One button system and exactly three adjustable icon-size tokens
+- One button system and exactly three adjustable icon-size tokens <!-- req:shell-0023 -->
   serve the whole UI; animated icons respect reduced motion.
-- The titlebar carries no decorative window-control buttons, and
+- The titlebar carries no decorative window-control buttons, and <!-- req:shell-0024 -->
   shared dialogs are in-app prompt/confirm and DatePicker.
-- Context-menu customisation transforms hook contributions; it never
+- Context-menu customisation transforms hook contributions; it never <!-- req:shell-0025 -->
   invents actions, and clipboard actions always render at the root.
-- Shell state is per account: a different account never sees another
+- Shell state is per account: a different account never sees another <!-- req:shell-0026 -->
   account's layout, recents, or clipboard history.
 
-## Verification
+## Verification <!-- req:shell-0027 -->
 
-`bun run verify` covers the shell through unit tests (highlight token,
+`bun run verify` covers the shell through unit tests (highlight token, <!-- req:shell-0028 -->
 raw buttons, panel icons, icon-size tokens), the headless geometry
 probe asserting junctions against the spacing token per built-in
 profile, e2e flows, and screenshots for UI changes. Live verification
 is the signed-in client with every panel rendering and a clean
 console.
 
-## Links
+## Links <!-- req:shell-0029 -->
 
-- Product: [PRD §4–§5](../PRD.md); rules: [AGENTS.md](../AGENTS.md);
+- Product: [PRD §4–§5](../PRD.md); rules: [AGENTS.md](../AGENTS.md); <!-- req:shell-0030 -->
   work list: GitHub issues
-- Decisions: [ADR-0003 Dockview](../decisions/0003-dockview-layout.md),
+- Decisions: [ADR-0003 Dockview](../decisions/0003-dockview-layout.md), <!-- req:shell-0031 -->
   [ADR-0007 contribution systems](../decisions/0007-hook-contribution-systems.md),
   [ADR-0008 omnibar](../decisions/0008-omnibar-contributions.md),
   [ADR-0009 spacing token](../decisions/0009-unified-chrome-spacing-token.md),
@@ -136,11 +137,11 @@ console.
   [ADR-0023 secondary sidebar](../decisions/0023-secondary-sidebar-edge-area.md),
   [ADR-0025 pinned placement](../decisions/0025-pinned-apps-placement.md),
   [ADR-0026 global toolbar](../decisions/0026-global-toolbar-focused-target.md)
-- Plans: [desktop-tiling](../plans/desktop-tiling.md),
+- Plans: [desktop-tiling](../plans/desktop-tiling.md), <!-- req:shell-0032 -->
   [global-toolbar](../requirements/global-toolbar.md),
   [declarative-layout](../plans/declarative-layout.md),
   [layout-edit-everything](layout-edit-everything.md),
   [motion-and-focus](../requirements/motion-and-focus.md)
-- Sibling contracts: [settings-theme.md](settings-theme.md),
+- Sibling contracts: [settings-theme.md](settings-theme.md), <!-- req:shell-0033 -->
   [data-server-api.md](data-server-api.md),
   [quality-ci.md](quality-ci.md)

@@ -716,20 +716,28 @@ try {
       .evaluate(() => {
         const toolbar = document.querySelector('[data-global-toolbar]');
         const coach = document.querySelector('[data-coach-mark]');
-        if (!toolbar) return { toolbar: false, clipped: 0, coach: Boolean(coach) };
+        if (!toolbar) return { toolbar: false, clipped: 0, coach: Boolean(coach), detail: '' };
         const box = toolbar.getBoundingClientRect();
-        const clipped = [...toolbar.children].filter((child) => {
+        const clippedChildren = [...toolbar.children].filter((child) => {
           if (child.hasAttribute('inert')) return false;
           const rect = child.getBoundingClientRect();
           return rect.width > 0 && (rect.left < box.left - 1 || rect.right > box.right + 1);
-        }).length;
-        return { toolbar: true, clipped, coach: Boolean(coach) };
+        });
+        const detail = clippedChildren
+          .map((child) => {
+            const rect = child.getBoundingClientRect();
+            const label =
+              child.getAttribute('aria-label') ?? child.textContent?.trim().slice(0, 40) ?? '';
+            return `${label} [${Math.round(rect.left)},${Math.round(rect.right)}] box [${Math.round(box.left)},${Math.round(box.right)}]`;
+          })
+          .join('; ');
+        return { toolbar: true, clipped: clippedChildren.length, coach: Boolean(coach), detail };
       })
-      .catch(() => ({ toolbar: false, clipped: -1, coach: false }));
+      .catch(() => ({ toolbar: false, clipped: -1, coach: false, detail: '' }));
     check(
       `panel ${panel.title} titlebar toolbar fits`,
       chromeFit.clipped === 0,
-      chromeFit.toolbar ? `${chromeFit.clipped} clipped` : 'no toolbar actions',
+      chromeFit.toolbar ? `${chromeFit.clipped} clipped ${chromeFit.detail}` : 'no toolbar actions',
     );
     check(`panel ${panel.title} no tour overlay`, !chromeFit.coach);
   }

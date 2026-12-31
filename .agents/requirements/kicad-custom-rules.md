@@ -1,15 +1,17 @@
-# KiCad custom design rules (`.kicad_dru`) — slice 35 contract
+# KiCad custom design rules (`.kicad_dru`) — slice 35 contract <!-- req:kicad-custom-rules-0001 -->
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist.
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:kicad-custom-rules-0002 -->
 
-## Model
+## Model <!-- req:kicad-custom-rules-0003 -->
 
-The rule file text lives on the board design setup as
+The rule file text lives on the board design setup as <!-- req:kicad-custom-rules-0004 -->
 `BoardDesignSetup.customRules?: string` (absent = no custom rules;
 old saves stay valid). The text is the source of truth — exactly the
 `.kicad_dru` file KiCad keeps beside the project — so import/export
 is the text itself, and the editor edits text, never a parallel AST
 store.
+
+<!-- req:kicad-custom-rules-0005 -->
 
 ```lisp
 (version 1)
@@ -22,16 +24,16 @@ store.
   (constraint track_width (min 0.5mm) (opt 0.8mm)))
 ```
 
-## Engine (`plugins/pcb/functions/custom-rules.ts`, pure)
+## Engine (`plugins/pcb/functions/custom-rules.ts`, pure) <!-- req:kicad-custom-rules-0006 -->
 
-- `parseCustomRules(text)` → `{ version, rules, errors }`. Errors
+- `parseCustomRules(text)` → `{ version, rules, errors }`. Errors <!-- req:kicad-custom-rules-0007 -->
   carry line/column and never throw: unknown constraint kinds,
   malformed conditions, bad units, duplicate rule names, missing
   condition/constraint are all reported; well-formed rules still
   parse. `#` comments and KiCad's s-expression shape are honoured.
-- `serializeCustomRules(rules)` → canonical `.kicad_dru` text;
+- `serializeCustomRules(rules)` → canonical `.kicad_dru` text; <!-- req:kicad-custom-rules-0008 -->
   parse∘serialize is a fixed point on rule content.
-- Constraint catalogue (`CUSTOM_RULE_CONSTRAINTS`): clearance,
+- Constraint catalogue (`CUSTOM_RULE_CONSTRAINTS`): clearance, <!-- req:kicad-custom-rules-0009 -->
   creepage, track_width, via_diameter, via_hole, via_count, hole_size,
   hole_clearance, edge_clearance, silk_clearance,
   courtyard_clearance, diff_pair_gap, diff_pair_uncoupled, length,
@@ -49,7 +51,7 @@ store.
   straight = 180; a `deg` suffix is accepted and normalised away),
   or enum
   (`zone_connection`: solid/thermal/none/thru-hole-thermal).
-- Condition language: `A.`/`B.` item properties — `Net`/`NetName`,
+- Condition language: `A.`/`B.` item properties — `Net`/`NetName`, <!-- req:kicad-custom-rules-0010 -->
   `NetClass`, `Layer`, `Type` (track/via/pad/zone/footprint/graphic/text/hole),
   `Reference`, `Value`, `Width`, `Hole_Size`, `Diameter` — string
   and numeric literals, property-to-property comparisons
@@ -64,17 +66,17 @@ store.
   (aliases `insideCourtyard`/`insideArea`; resolved against board
   geometry when a board is supplied).
   Unknown properties/functions are parse errors, not silent false.
-- Item descriptors (`RuleItem`): `{ type, net, netClass, layer,
+- Item descriptors (`RuleItem`): `{ type, net, netClass, layer, <!-- req:kicad-custom-rules-0011 -->
   reference, value, widthMm, holeMm, diameterMm, x, y }` — built
   from board tracks/vias/pads/zones/footprints/graphics by
   `boardRuleItems(board, setup)`, or supplied directly by the
   tester/API.
-- Resolution: rules apply in file order; for one constraint kind
+- Resolution: rules apply in file order; for one constraint kind <!-- req:kicad-custom-rules-0012 -->
   the last matching rule wins field-wise (min/opt/max merge), and
   the tester reports every matching rule plus the winner per kind.
   `resolveCustomConstraints(rules, a, b?, board?)` returns the
   merged constraint set with provenance (rule name per kind).
-- DRC integration (`runDrcFull`): when `setup.customRules` parses
+- DRC integration (`runDrcFull`): when `setup.customRules` parses <!-- req:kicad-custom-rules-0013 -->
   with rules, clearance/creepage raise the required gap for
   matching track/pad pairs, track_width min/max, via_diameter
   min/max, hole_size min/max, edge_clearance, silk_clearance,
@@ -95,21 +97,21 @@ store.
   geometry as clearance) — stated in the marker, never faked as a
   routed surface path.
 
-## Server (`kicad.setup.*`, auto-MCP)
+## Server (`kicad.setup.*`, auto-MCP) <!-- req:kicad-custom-rules-0014 -->
 
-- `customRulesCatalogue` — constraint kinds, condition properties
+- `customRulesCatalogue` — constraint kinds, condition properties <!-- req:kicad-custom-rules-0015 -->
   and functions, example file.
-- `customRulesParse` — text → rules + errors (editor validation).
-- `customRulesTest` — text + item A (+ optional B, optional board)
+- `customRulesParse` — text → rules + errors (editor validation). <!-- req:kicad-custom-rules-0016 -->
+- `customRulesTest` — text + item A (+ optional B, optional board) <!-- req:kicad-custom-rules-0017 -->
   → matching rules, merged constraints with provenance.
-- `customRulesResolve` — setup + net pair → effective clearance
+- `customRulesResolve` — setup + net pair → effective clearance <!-- req:kicad-custom-rules-0018 -->
   including custom rules (what routing/DRC will demand).
-- `setupInput.customRules` carries the text through every setup
+- `setupInput.customRules` carries the text through every setup <!-- req:kicad-custom-rules-0019 -->
   procedure; `kicad.setup.drc` enforces it.
 
-## Panel
+## Panel <!-- req:kicad-custom-rules-0020 -->
 
-Board Setup section gains a **Custom rules** editor: monospace
+Board Setup section gains a **Custom rules** editor: monospace <!-- req:kicad-custom-rules-0021 -->
 textarea with a syntax-highlighted preview (keywords, strings,
 numbers, comments), live error list with line numbers, constraint
 catalogue readout, import/export of the `.kicad_dru` text
@@ -118,11 +120,11 @@ layer fields → matching rules + winning constraints). Strings
 EN/CS/SK under `kicadRules.*`. No profile special cases; the
 editor is ordinary panel content, tools stay in the titlebar.
 
-## Verification
+## Verification <!-- req:kicad-custom-rules-0022 -->
 
-- `.dev/tests/unit/kicad-custom-rules.test.ts`: parse/serialize
+- `.dev/tests/unit/kicad-custom-rules.test.ts`: parse/serialize <!-- req:kicad-custom-rules-0023 -->
   round-trip, error reporting, condition evaluation (operators,
   functions, precedence), resolution order/provenance, DRC
   enforcement per constraint kind.
-- `.dev/scripts/kicad-smoke.ts` slice-35 checks + MCP tool names.
-- Biome clean on touched files; bun-build panel + server.
+- `.dev/scripts/kicad-smoke.ts` slice-35 checks + MCP tool names. <!-- req:kicad-custom-rules-0024 -->
+- Biome clean on touched files; bun-build panel + server. <!-- req:kicad-custom-rules-0025 -->

@@ -1,14 +1,14 @@
-# Blender animation — contract (parity §13, slice 31)
+# Blender animation — contract (parity §13, slice 31) <!-- req:blender-animation-0001 -->
 
-Status: implemented. This file is the module contract code links to;
+Status: implemented. This file is the module contract code links to; <!-- req:blender-animation-0002 -->
 parity state and open clauses live in the owning requirements
 checklist [`blender.md`](blender.md) §13. No new dependencies, no
 profile special cases. Compound parity boxes stay unchecked with
 slice annotations until every clause verifies.
 
-## Model
+## Model <!-- req:blender-animation-0003 -->
 
-`document.animation?: BlenderAnimationData` (absent on older scenes):
+`document.animation?: BlenderAnimationData` (absent on older scenes): <!-- req:blender-animation-0004 -->
 frame range/step, fps, preview range, time remapping (old/new),
 auto-keying (on, add/replace, only active keying set), active action,
 actions (fake user, slots), F-curves (data path + array index,
@@ -18,38 +18,38 @@ modifiers), drivers (type, expression, variables), NLA tracks/strips
 solo/lock), markers (camera bind), shape keys (basis + relative,
 value, mute, pin), user keying sets.
 
-## Engine (`packages/client/src/lib/blender/animation.ts`, pure, shared)
+## Engine (`packages/client/src/lib/blender/animation.ts`, pure, shared) <!-- req:blender-animation-0005 -->
 
-- `normalizeAnimation(document)`: junk repair, sort/dedupe keys.
-- F-curve evaluation: constant/linear/Bézier (handle solve) +
+- `normalizeAnimation(document)`: junk repair, sort/dedupe keys. <!-- req:blender-animation-0006 -->
+- F-curve evaluation: constant/linear/Bézier (handle solve) + <!-- req:blender-animation-0007 -->
   easing equations (sine…elastic, in/out/in-out), extrapolation
   constant/linear, modifiers generator/built-in/cycles/noise
   (deterministic)/limits/stepped.
-- Keying: built-in + user keying sets resolve to data paths;
+- Keying: built-in + user keying sets resolve to data paths; <!-- req:blender-animation-0008 -->
   insert keyframes from current object transforms (loc/rot/scale),
   auto-key replace/add; delete/duplicate/move/scale/snap/clean/
   sample/decimate keys (dope-sheet/graph tools).
-- Actions: create/duplicate/fake-user/stash/push-down to NLA.
-- NLA evaluation: strip time mapping + blend modes over base values,
+- Actions: create/duplicate/fake-user/stash/push-down to NLA. <!-- req:blender-animation-0009 -->
+- NLA evaluation: strip time mapping + blend modes over base values, <!-- req:blender-animation-0010 -->
   track mute/solo/lock, influence, extrapolation.
-- Drivers: averaged/sum/min/max/scripted; expression namespace
+- Drivers: averaged/sum/min/max/scripted; expression namespace <!-- req:blender-animation-0011 -->
   frame/pi + whitelisted math, variables from object transforms /
   distance / rotational difference — parsed, never eval'd.
-- Shape keys: add (from mix), value/mute/pin, mirror/transfer by
+- Shape keys: add (from mix), value/mute/pin, mirror/transfer by <!-- req:blender-animation-0012 -->
   name, evaluated offsets summary.
-- Bake action: sample evaluated values per frame step into a new
+- Bake action: sample evaluated values per frame step into a new <!-- req:blender-animation-0013 -->
   action; markers add/rename/bind camera; timeline readout
   (frame, keyframe neighbours, marker hits).
 
-## Procedures (auto-MCP)
+## Procedures (auto-MCP) <!-- req:blender-animation-0014 -->
 
-`blender.animation`, `blender.animationEvaluate` (values at frame:
+`blender.animation`, `blender.animationEvaluate` (values at frame: <!-- req:blender-animation-0015 -->
 action + NLA + drivers), `blender.animationOperator`. Edits run
 server-side; the panel echoes the same engine.
 
-## Panel
+## Panel <!-- req:blender-animation-0016 -->
 
-Animation sidebar section: frame scrub + range/fps, play state
+Animation sidebar section: frame scrub + range/fps, play state <!-- req:blender-animation-0017 -->
 (client clock), insert keyframe (loc/rot/scale), keying set picker,
 auto-key toggle, action list, curve readout at frame, markers,
 NLA tracks/strips, drivers, shape keys, bake.

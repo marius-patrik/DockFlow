@@ -65,34 +65,32 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   mutation-testing dependency, for example, may be an intended gate
   that was never wired, and a dead-code check cannot tell that from
   dead weight.
-
-- **Everything configurable**: ultracustomizable is the goal --- every
-  visual/behavioural value (theme vars, shell layout, keybindings,
-  highlight/button/shadow styles, placements, sizes, motion) is
-  user-configurable through the general customisation system (settings
-  schema + theme registry), never hardcoded per surface. Consistency
-  means one setting/token applied identically on every surface, not one
-  fixed look: a style that only changes some surfaces, or a setting that
-  changes nothing, is a dead-setting bug and gets fixed same-change.
-  Never cut customisation for simplicity; make it consistent and
-  discoverable.
-
-- **No profile or person special cases** (hard rule; app is for anyone,
-  no hardcoded assistant/owner identity --- per-install config
-  e.g. `DOCKFLOW_ASSISTANT_NAME`): everything goes through the
-  customisation system; no profile gets special-case components or
-  `if (profile === …)` branches. If a profile look (e.g. VS Code exact
-  match, `.agents/plans/vscode-profile.md`) needs something, add a
-  general customisation option usable by all profiles.
-
-- **Plan first, proper contracts**: before building a feature/system,
-  write the plan + contract in `.agents/plans/` (types, APIs, JSON
-  schemas, hook interfaces, persistence, migration); build against it.
-  Implemented behaviour is requirements: every implemented panel and
-  system has current requirements in `.agents/requirements/` (index
-  `.agents/requirements/README.md`, coverage gate-tested against the
-  panel registry), updated in the same change when reality changes,
-  linking the detailed future plans in `.agents/plans/`. There is no
+- **Everything configurable**: ultracustomizable is the
+  goal — every visual/behavioural value (theme vars, shell layout,
+  keybindings, highlight/button/shadow styles, placements, sizes, motion)
+  is user-configurable through the general customisation system (settings
+  schema + theme registry), never hardcoded per surface. Consistency means
+  one setting/token applied identically on every surface, not one fixed
+  look: a style that only changes some surfaces, or a setting that changes
+  nothing, is a dead-setting bug and gets fixed same-change. Never cut
+  customisation for simplicity; make it consistent and discoverable.
+- **No profile or person special cases** (hard rule; app is for anyone, no hardcoded assistant/owner identity — per-install config e.g. `DOCKFLOW_ASSISTANT_NAME`): everything
+  goes through the customisation system; no profile gets special-case
+  components or `if (profile === …)` branches. If a profile look (e.g.
+  VS Code exact match, `.agents/plans/vscode-profile.md`) needs something,
+  add a general customisation option usable by all profiles.
+- **Plan first, proper contracts**: before building a
+  feature/system, write the plan + contract in `.agents/plans/` (types,
+  APIs, JSON schemas, hook interfaces, persistence, migration); build
+  against it. Implemented behaviour is requirements: every implemented
+  panel and system has current requirements in `.agents/requirements/`
+  (index `.agents/requirements/README.md`, coverage gate-tested against
+  the panel registry), updated in the same change when reality changes,
+  linking the detailed future plans in `.agents/plans/`. Every block in
+  a requirements file is an enumerable row with a stable `req:` id
+  under the one canonical schema in `.dev/scripts/requirements-rows.ts`
+  (generated `.agents/requirements/index.json`, gate `--check`); new
+  rows get ids from its `--assign`, never by hand-renumbering. There is no
   contracts directory: a contract is either a plan (future) or
   requirements (implemented). Architecture decisions live in
   `.agents/decisions/`.

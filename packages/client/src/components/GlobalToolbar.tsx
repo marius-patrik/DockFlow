@@ -246,7 +246,7 @@ function ToolbarRow({
       ? reservedPx +
         widths.reduce((sum, width) => sum + width, 0) +
         GAP_PX * Math.max(0, actions.length - 1) +
-        (overflow.length > 0 ? OVERFLOW_BUTTON_PX : 0)
+        OVERFLOW_BUTTON_PX
       : undefined;
 
   return (
