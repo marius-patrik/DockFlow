@@ -31,14 +31,16 @@ describe('tauri desktop config (row 31)', () => {
     }
   });
 
-  test('capabilities stay minimal: core defaults + signed updater + window resize-drag only', () => {
+  test('capabilities stay minimal: core defaults + window resize-drag only', () => {
     const capability = JSON.parse(read('apps/native/capabilities/default.json'));
     // Window permissions are exactly the set WindowEdgeResizeHandles
     // calls (startResizeDragging/setPosition/currentMonitor/
-    // outerPosition/outerSize); no duplicates, nothing else.
+    // outerPosition/outerSize); no duplicates, nothing else. No
+    // updater permission: the webview never talks to the updater
+    // plugin — check/install are Rust commands (issue #1770), so the
+    // signed updater is unreachable from JS.
     expect(capability.permissions).toEqual([
       'core:default',
-      'updater:default',
       'core:window:allow-start-resize-dragging',
       'core:window:allow-set-position',
       'core:window:allow-current-monitor',

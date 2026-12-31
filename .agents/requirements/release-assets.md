@@ -48,7 +48,7 @@ Status: implemented. Canonical matrix: `.dev/scripts/release-asset-matrix.ts` (i
 
 ## Signing and auto-update, per class <!-- req:release-assets-0025 -->
 
-- Brainless desktop updates via signed `latest-brainless.json` (legacy `latest.json` mirrors it for pre-matrix clients); integrated via signed `latest-integrated.json`; headless via signed `host-manifest.json`. Manifests mirror to the rolling `updater`/`updater-dev` release. No signing secret = no manifest, never an unsigned one. <!-- req:release-assets-0026 -->
+- Brainless desktop updates via signed `latest-brainless.json` (legacy `latest.json` mirrors it for pre-matrix clients); integrated via signed `latest-integrated.json`; headless via signed `host-manifest.json`. Manifests mirror to the rolling `updater`/`updater-dev` release; the native shell selects the endpoint per `update.channel` in Rust (`apps/native/src/native_update.rs`: stable reads `updater`, insider reads `updater-dev`), because the updater plugin's JS API cannot set endpoints and the webview must never supply a manifest URL. No signing secret = no manifest, never an unsigned one. <!-- req:release-assets-0026 -->
 
 - macOS Developer ID + notarisation activate when `APPLE_*` secrets exist; until then Gatekeeper warns. Windows Authenticode activates when `WINDOWS_CERTIFICATE` exists; until then SmartScreen warns. <!-- req:release-assets-0027 -->
 
