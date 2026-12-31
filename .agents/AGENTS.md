@@ -334,6 +334,15 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   `.dev/tests/unit/highlight-token.test.ts` registry vars +
   `.dev/scripts/highlight-surfaces.ts --gate` surface tranches).
 
+- One radius system: `--radius` (Shape, theme editor) is the single
+  canonical corner radius; the `--radius-xs/sm/md/lg/xl/2xl/3xl/4xl/full`
+  scale and every surface radius token derive from it by default
+  (explicit profile/editor pins win; flush surfaces stay square).
+  Bare Tailwind `rounded` is rebound to `--radius-sm` in index.css;
+  controls use `--input-radius`/`--button-radius`, list/highlight
+  rows the concentric or `--radius-md` step (gate
+  `.dev/tests/unit/radius-system.test.ts`).
+
 - One button system: every app button is the canonical `Button`
   (`packages/client/src/components/ui/button.tsx`, variants
   default/outline/secondary/ ghost/destructive/link/row/plain,
