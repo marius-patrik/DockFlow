@@ -27,8 +27,8 @@ export function GitHubPanel() {
     enabled: Boolean(session),
   });
   const oauthLinked = status.data?.some((account) => account.providerId === 'github') ?? false;
-  // GitHub CLI device-flow connection (no OAuth app needed); the server
-  // falls back to its stored token when no provider token exists.
+  // OAuth connection; the server falls back to its stored token
+  // when no provider token exists.
   const githubAuth = useQuery({
     ...trpc.githubAuth.me.queryOptions(),
     enabled: Boolean(session),

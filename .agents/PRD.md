@@ -200,7 +200,8 @@ Codespaces and Copilot settings, and EN/CS/SK throughout. Links open
 in-app; "Open in browser tab" is an explicit context action targeting
 Dockflow's Browser tab. Parity 171/176
 (`.agents/requirements/github.md`); contract
-`.agents/plans/github-client.md`. Connection options are in §7.
+`.agents/plans/github-client.md`. GitHub connection (OAuth only)
+is in §7.
 
 ### 5.5 Terminal --- done
 
@@ -520,15 +521,19 @@ optional action.
 
 Social sign-in uses the services' APIs, not only authentication:
 
-- **GitHub** supports all connection options: the `gh` CLI device flow
-  (live, no OAuth app needed), an own OAuth app (provider wired with
-  service scopes and account linking, enabled by host configuration),
-  and a personal access token pasted into the connect dialog.
-
-- **Google** (Drive/Calendar/Gmail read scopes) and **Apple** providers
-  are wired and enabled by host configuration; both are deferred
-  direction (§10). Apple sign-in additionally requires a paid developer
-  account and a verified HTTPS domain on the host.
+- **GitHub** connection is OAuth only (Patrik, 2026-12-31; issue
+  #1839): the OAuth app (public client_id only, OAuth device flow
+  over HTTPS, no client secret; host-configurable client_id,
+  enable/disable, registered-host binding and scopes — see
+  `.agents/requirements/auth.md`). The `gh` CLI login and the
+  personal access token (PAT) login options are removed; a PAT is
+  never accepted to connect an account. (PAT account-management
+  web links in the GitHub account UI are a separate account
+  surface, not a login path.)
+- **Google** (Drive/Calendar/Gmail read scopes) and **Apple**
+  providers are wired and enabled by host configuration; both are
+  deferred direction (§10). Apple sign-in additionally requires a paid
+  developer account and a verified HTTPS domain on the host.
 
 ## 8. Security requirements
 
@@ -538,9 +543,10 @@ the client bundle; `.env` files are refused by file APIs (except
 symlink guards cover all file access; SQLite files are confined to
 `data/`; agent filesystem and terminal access are confined to the
 project root with an environment allowlist. Database connection
-passwords and GitHub tokens are AES-256-GCM encrypted at rest, with
-per-user `gh` configuration. The keychain is zero-knowledge --- the
-server stores ciphertext only --- sensitive copies never enter clipboard
+passwords and GitHub OAuth tokens are AES-256-GCM encrypted at
+rest, with no per-user `gh` configuration and no PAT stored for
+login. The keychain is zero-knowledge — the
+server stores ciphertext only — sensitive copies never enter clipboard
 history, and the clipboard clears after a keychain copy. The browser
 proxy refuses loopback and metadata addresses, its transport and fetch
 routes are auth-gated, and private tabs are never persisted. The SQL
@@ -589,20 +595,17 @@ direction that list implements.
 - **Under review, approval deferred:** the Cordis plugin system (each
   plugin package removable, disableable, and addable at runtime, one
   manifest projecting its surfaces, typed services and events, core
-  booting with any or all plugins absent), the multipackage tree, deep
-  links, and a host-update mechanism. Planning for these is review
-  material, not implementation approval.
-
-- **Later direction:** a Project Management app, game development, full
-  MIDI parity, a companion browser extension, language packs as
-  runtime-editable locale files in resource packs, per-user API keys in
-  the Keychain (§6), GitHub personal-access-token connection (§7), and a
-  hosted Dockflow instance as a future option behind the self-hosting
-  primary (§2).
-
+  booting with any or all plugins absent), the multipackage tree,
+  deep links, and a host-update mechanism. Planning for these is
+  review material, not implementation approval.
+- **Later direction:** a Project Management app, game development,
+  full MIDI parity, a companion browser extension, language packs as
+  runtime-editable locale files in resource packs, per-user API keys
+  in the Keychain (§6), and a hosted Dockflow instance as a future
+  option behind the self-hosting primary (§2).
 - **Deferred sign-in:** Google and Apple sign-in stay deferred (§7);
-  GitHub keeps all options.
-
+  GitHub connection is OAuth only, with the `gh` CLI and PAT login
+  options removed (§7).
 - **Access model:** host login is the gate; anyone-invites are not
   approved and the invite mechanism is being rethought before any invite
   product ships (§2).

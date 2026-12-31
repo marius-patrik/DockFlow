@@ -78,7 +78,6 @@ render_unit() {
     -e "s|@DOCKFLOW_NGSPICE_BIN@|$(sed_escape "$DOCKFLOW_NGSPICE_BIN")|g" \
     -e "s|@PANDOC_BIN@|$(sed_escape "$PANDOC_BIN")|g" \
     -e "s|@TYPST_BIN@|$(sed_escape "$TYPST_BIN")|g" \
-    -e "s|@GH_BIN@|$(sed_escape "$GH_BIN")|g" \
     -e "s|@DOCKFLOW_TUNNEL_HOST@|$(sed_escape "$DOCKFLOW_TUNNEL_HOST")|g" \
     -e "s|@DOCKFLOW_SSH_BIN@|$(sed_escape "$DOCKFLOW_SSH_BIN")|g" \
     -e "s|@DOCKFLOW_SSH_CONFIG@|$(sed_escape "$DOCKFLOW_SSH_CONFIG")|g" \
@@ -480,12 +479,6 @@ if [ "${DOCKFLOW_SKIP_CAD_VENV:-}" != 1 ] && \
     echo "$DOCKFLOW_PYTHON_BIN not found: CAD kernel venv not rebuilt"
   fi
 fi
-
-# GitHub device-flow login spawns the GitHub CLI (GH_BIN) from the API
-# server. It is a system package, not installed here; warn only, the
-# rest of the stack works without it.
-command -v gh >/dev/null 2>&1 || [ -x "$GH_BIN" ] || \
-  echo "gh (GitHub CLI) not found: Connect GitHub device flow unavailable (set GH_BIN)"
 
 # shellcheck disable=SC2086
 "$DOCKFLOW_SYSTEMCTL_BIN" is-active $UNITS
