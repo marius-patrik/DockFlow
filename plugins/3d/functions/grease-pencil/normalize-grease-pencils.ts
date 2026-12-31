@@ -8,6 +8,7 @@ import { createGreasePencil } from './create-grease-pencil';
 import { defaultGreasePencilMaterial } from './default-grease-pencil-material';
 import { finite } from './finite';
 import { normalizePoint } from './normalize-point';
+import { normalizeGreasePencilTexture } from './texture-sample';
 import { uid } from './uid';
 
 export function normalizeGreasePencils(document: BlenderSceneDocument): BlenderGreasePencil[] {
@@ -51,6 +52,9 @@ export function normalizeGreasePencils(document: BlenderSceneDocument): BlenderG
             materialId: gp.materials.some((m) => m.id === stroke.materialId)
               ? stroke.materialId
               : (gp.activeMaterialId ?? ''),
+            ...(stroke.texture
+              ? { texture: normalizeGreasePencilTexture(stroke.texture) }
+              : { texture: undefined }),
             points: (Array.isArray(stroke.points) ? stroke.points : []).map(normalizePoint),
           }),
         );

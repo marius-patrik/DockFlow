@@ -30,6 +30,15 @@ const pointInput = z.object({
   color: rgba,
   weight: num,
 });
+const textureInput = z.object({
+  pattern: z.enum(GREASE_PENCIL_CATALOGUE.texturePatterns),
+  placement: z.enum(GREASE_PENCIL_CATALOGUE.texturePlacements),
+  scale: num,
+  rotation: num,
+  offset: z.tuple([num, num]),
+  opacity: num,
+  strength: num,
+});
 const strokeInput = z.object({
   id,
   materialId: id,
@@ -38,6 +47,7 @@ const strokeInput = z.object({
   capEnd: z.enum(['round', 'flat']),
   selected: z.boolean(),
   fill: z.boolean(),
+  texture: textureInput.optional(),
   points: z.array(pointInput).max(100000),
 });
 export const greasePencilInput = z.object({
@@ -182,6 +192,7 @@ export const greasePencilProcedures = {
           'updateMaterial',
           'setActiveMaterial',
           'drawStroke',
+          'fillRegion',
           'erase',
           'sculptStroke',
           'vertexPaint',
@@ -242,6 +253,20 @@ export const greasePencilProcedures = {
             jitter: num.optional(),
             stabilizer: num.optional(),
             pressureCurve: z.enum(['linear', 'soft', 'hard']).optional(),
+            texture: textureInput.partial().optional(),
+          })
+          .optional(),
+        fill: z
+          .object({
+            threshold: num.optional(),
+            extend: num.optional(),
+            dilate: num.optional(),
+            erode: num.optional(),
+            invert: z.boolean().optional(),
+            transparentAreas: z.boolean().optional(),
+            unoccluded: z.boolean().optional(),
+            leakageFix: num.optional(),
+            cellSize: num.optional(),
           })
           .optional(),
       }),
@@ -265,6 +290,7 @@ export const greasePencilProcedures = {
         evaluation: result.evaluation ?? null,
         svg: result.svg ?? null,
         converted: result.converted ?? null,
+        fill: result.fill ?? null,
         greasePencils: document.greasePencils ?? [],
         catalogue: GREASE_PENCIL_CATALOGUE,
       };
