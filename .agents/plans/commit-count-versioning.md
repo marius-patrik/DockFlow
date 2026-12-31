@@ -13,9 +13,13 @@ never resetting.
 - The base version in `package.json` carries the chosen major/minor.
   Everything else is automatic.
 - **Exact at runtime, never committed:** committing a stamped count
-  would self-increment and lag by one, so the count is derived:
-  - Client: `rsbuild.config.ts` computes `git rev-list --count HEAD`
-    at dev/build start and injects `__DOCKFLOW_APP_VERSION__`;
+  would self-increment and lag by one, so the count is derived by the
+  one shared derivation, `packages/server/src/derive-app-version.ts`
+  over `packages/server/src/read-commit-count.ts` (the only
+  `git rev-list --count HEAD` read; release tooling uses it strictly,
+  with no env override):
+  - Client: `rsbuild.config.ts` derives at dev/build start and
+    injects `__DOCKFLOW_APP_VERSION__`;
     `packages/client/src/lib/help/app-version.ts` (`APP_VERSION`, `APP_COMMIT_COUNT`)
     is the single source for Settings header, Dockflow title bar /
     VS Code status bar element, About and diagnostics
@@ -27,12 +31,14 @@ never resetting.
 - **Fallbacks:** no `.git` (packaged source) uses the stamped
   `package.json` version; `DOCKFLOW_COMMIT_COUNT` env overrides the
   count for packaged builds that know it.
-- **Every manifest, one scheme:** root + `packages/*` package.json,
-  `apps/*` Cargo.toml and `apps/native/tauri.conf.json` all carry the
-  same stamped version, discovered from the tree by
-  `.dev/scripts/version-manifests.ts` (a new package/app is stamped
-  automatically; stamping also rewrites the workspace versions in
-  `bun.lock` so frozen installs stay green). Release builds stamp
+- **Every manifest, one scheme:** root + `packages/*`, `plugins/*`
+  and `apps/*` package.json and Cargo.toml and
+  `apps/native/tauri.conf.json` all carry the same stamped version,
+  discovered from the tree by `.dev/scripts/version-manifests.ts`
+  (a new package/plugin/app is stamped automatically; stamping also
+  rewrites the `packages/*` + `plugins/*` workspace versions in
+  `bun.lock` so frozen installs stay green, and refuses when the
+  lock and the discovered workspaces disagree in count). Release builds stamp
   the same scheme in the CI checkout (`release-version.ts --stamp`),
   so the Tauri updater's `latest.json` version and the installed
   bundle version compare in commit order; the release tag `v<count>`
@@ -50,10 +56,13 @@ never resetting.
 ## Verification
 
 - Unit: `.dev/tests/unit/app-version.test.ts` (no-reset, monotonic,
-  fallback, Tauri sync, placement) and
+  fallback, Tauri sync, placement),
   `.dev/tests/unit/version-manifests.test.ts` (every committed
-  manifest agrees, stamp discovery incl. bun.lock, release version
-  updater-ordered).
+  manifest agrees, stamp discovery incl. plugins + bun.lock, planted
+  plugin/lock drift named by the gate, release version
+  updater-ordered) and `.dev/tests/unit/derive-app-version.test.ts`
+  (shared derivation: override, fallback, parts sum to the checkout
+  count).
 - `bun .dev/scripts/app-version.ts` prints the semver whose parts sum
   to the rev-list count.
 - After merge + dev/API restart + hard-reload: Settings header and

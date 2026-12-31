@@ -42,6 +42,14 @@
       "correctness": {
         "noUnusedVariables": "error",
         "noUnusedImports": "error"
+      },
+      "a11y": {
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": {
+            "inputComponents": ["ChoiceSelect", "Checkbox", "Input", "Textarea", "RadioGroupItem"]
+          }
+        }
       }
     }
   },
@@ -78,7 +86,10 @@
       }
     },
     {
-      "includes": ["packages/client/src/theme-defaults.generated.css"],
+      "includes": [
+        "packages/client/src/theme-defaults.generated.css",
+        "packages/lib/src/settings-defaults.generated.ts"
+      ],
       "formatter": {
         "enabled": false
       }

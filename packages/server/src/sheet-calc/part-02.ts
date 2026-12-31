@@ -1,11 +1,16 @@
 /** Part 2 of 3 — split from ../sheet-calc.ts; entry re-exports all parts. */
 import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { expandStructuredReferences } from '@dockflow/plugin-sheet/functions/sheet-tables';
-import { dateToExcelSerial, excelSerialToDate, matchesCriteria } from '../sheet-criteria';
+import { dateToExcelSerial } from '../date-to-excel-serial';
+import { excelSerialToDate } from '../excel-serial-to-date';
+import { matchesCriteria } from '../matches-criteria';
 import { FormulaError, type FormulaNode, FormulaParser } from '../sheet-formula-parser';
 import { evaluateExtendedFunction } from '../sheet-functions';
+import { displayedDecimals } from './displayed-decimals';
 import type { CellValue, ComputedCell, SheetCalculatorOptions } from './part-01';
-import { DATE1904_OFFSET, displayedDecimals, toNumber, toText, truthy } from './part-01';
+import { DATE1904_OFFSET, toText } from './part-01';
+import { toNumber } from './to-number';
+import { truthy } from './truthy';
 
 export class SheetCalculator {
   private cache = new Map<string, CellValue>();

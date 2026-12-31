@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
-import {
-  advancedFilter,
-  applyFilter,
-  clearFilter,
-  createCustomList,
-  deleteCustomList,
-  filterValues,
-  listCustomLists,
-  parseCustomListEntries,
-  removeDuplicates,
-  setAutoFilter,
-  sortRange,
-  textToColumns,
-} from '../../../plugins/sheet/functions/sheet-sort-filter';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { advancedFilter } from '../../../packages/client/src/lib/advanced-filter';
+import { applyFilter } from '../../../packages/client/src/lib/apply-filter';
+import { clearFilter } from '../../../packages/client/src/lib/clear-filter';
+import { createCustomList } from '../../../packages/client/src/lib/create-custom-list';
+import { deleteCustomList } from '../../../packages/client/src/lib/delete-custom-list';
+import { filterValues } from '../../../packages/client/src/lib/filter-values';
+import { listCustomLists } from '../../../packages/client/src/lib/list-custom-lists';
+import { parseCustomListEntries } from '../../../packages/client/src/lib/parse-custom-list-entries';
+import { removeDuplicates } from '../../../packages/client/src/lib/remove-duplicates';
+import { setAutoFilter } from '../../../packages/client/src/lib/set-auto-filter';
+import { sortRange } from '../../../packages/client/src/lib/sort-range';
+import { textToColumns } from '../../../packages/client/src/lib/text-to-columns';
 
 function fixture(): SheetWorkbook {
   const wb = blankWorkbook('Data');

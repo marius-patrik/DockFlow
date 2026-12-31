@@ -15,14 +15,17 @@
 import { existsSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { isBlockedHostname, isBlockedUrl } from '../../packages/client/src/lib/browser-blocklist';
+import {
+  isBlockedHostname,
+  isBlockedUrl,
+} from '@dockflow/plugin-browser/functions/browser-blocklist';
 import {
   browserCodecDecode,
   browserCodecEncode,
   normalizeOmniboxInput,
   proxiedUrl,
   unproxiedUrl,
-} from '../../packages/client/src/lib/browser-url';
+} from '@dockflow/plugin-browser/functions/browser-url';
 import {
   assertUpstreamAllowed,
   type BrowserSocketData,

@@ -15,16 +15,14 @@ import {
 import { PANEL_IDS } from '@dockflow/lib/panel-ids';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
 import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
+import { addLayoutElement } from '@dockflow/plugin-layout/functions/declarative-layout/add-layout-element';
+import { collectLayoutDiagnostics } from '@dockflow/plugin-layout/functions/declarative-layout/collect-layout-diagnostics';
+import { layoutContainerIds } from '@dockflow/plugin-layout/functions/declarative-layout/layout-container-ids';
+import { layoutElementCatalogue } from '@dockflow/plugin-layout/functions/declarative-layout/layout-element-catalogue';
+import { moveLayoutNode } from '@dockflow/plugin-layout/functions/declarative-layout/move-layout-node';
+import { removeLayoutNode } from '@dockflow/plugin-layout/functions/declarative-layout/remove-layout-node';
+import { restoreLayoutNode } from '@dockflow/plugin-layout/functions/declarative-layout/restore-layout-node';
 import { useMemo, useState } from 'react';
-import { collectLayoutDiagnostics } from '../../functions/declarative-layout/collect-layout-diagnostics';
-import {
-  addLayoutElement,
-  layoutContainerIds,
-  moveLayoutNode,
-  removeLayoutNode,
-  restoreLayoutNode,
-} from '../../functions/declarative-layout/edit-layout-document';
-import { layoutElementCatalogue } from '../../functions/declarative-layout/layout-element-catalogue';
 import { LayoutNodeView } from './LayoutNodeView';
 
 /**

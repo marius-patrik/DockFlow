@@ -57,9 +57,6 @@ DOCKFLOW_PANDOC_ARCH=${DOCKFLOW_PANDOC_ARCH:-linux-amd64}
 PANDOC_BIN=${PANDOC_BIN:-$DOCKFLOW_TOOLS_DIR/pandoc-$DOCKFLOW_PANDOC_VERSION/bin/pandoc}
 TYPST_BIN=${TYPST_BIN:-$DOCKFLOW_TOOLS_DIR/typst-$DOCKFLOW_TYPST_TARGET/typst}
 DOCKFLOW_NGSPICE_BIN=${DOCKFLOW_NGSPICE_BIN:-$DOCKFLOW_TOOLS_DIR/ngspice/usr/bin/ngspice}
-if [ -z "${GH_BIN:-}" ]; then
-  GH_BIN=$(command -v gh || printf '%s' /usr/bin/gh)
-fi
 # Music acquisition tools ensure-stack.sh reinstalls after a VM
 # replacement (TODO row 64): yt-dlp standalone release binary, aria2
 # Ubuntu .debs extracted with an LD_LIBRARY_PATH wrapper.

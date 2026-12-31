@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  type CadDesign,
+  type CadDrawingDimension,
+  type CadHoleFeature,
+  type CadMassProperties,
+  type CadRecomputeResult,
+  defaultCadDesign,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
   drawingBendRows,
   drawingBomRows,
   drawingHoleRows,
@@ -9,16 +17,8 @@ import {
   holeFeatures,
   renumberBalloons,
   toleranceText,
-} from '../../../packages/client/src/lib/cad/drawing-tables';
-import { createDefaultDrawing } from '../../../packages/client/src/lib/cad/drawings';
-import {
-  type CadDesign,
-  type CadDrawingDimension,
-  type CadHoleFeature,
-  type CadMassProperties,
-  type CadRecomputeResult,
-  defaultCadDesign,
-} from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/drawing-tables';
+import { createDefaultDrawing } from '@dockflow/plugin-cad/functions/drawings';
 
 function hole(overrides: Partial<CadHoleFeature> = {}): CadHoleFeature {
   return {

@@ -5,8 +5,8 @@ import {
   parseGeoJson,
   parseStl,
   parseTopics,
-} from '../../../packages/client/src/lib/github-repo-home';
-import { parseGitHubUrl } from '../../../packages/client/src/lib/github-route';
+} from '../../../plugins/forge/functions/github-repo-home';
+import { parseGitHubUrl } from '../../../plugins/forge/functions/github-route';
 
 describe('parseGeoJson', () => {
   test('feature collection with polygon, line and point', () => {

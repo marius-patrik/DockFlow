@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   projectToSurface,
   projectToSurfaceCatalogue,
-} from '../../../packages/client/src/lib/cad/project-to-surface';
+} from '@dockflow/plugin-cad/functions/project-to-surface';
 
 const closeVec = (actual: readonly number[] | null, expected: readonly number[]) => {
   expect(actual).not.toBeNull();

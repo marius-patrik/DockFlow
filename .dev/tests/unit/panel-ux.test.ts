@@ -1,63 +1,59 @@
 import { describe, expect, test } from 'bun:test';
 import { nextDiagramSelection } from '@dockflow/plugin-diagram/functions/diagram/next-diagram-selection';
-import { appendDictation } from '../../../packages/client/src/lib/panel-ux/append-dictation';
-import { branchTitle } from '../../../packages/client/src/lib/panel-ux/branch-title';
-import { buildErDiagram } from '../../../packages/client/src/lib/panel-ux/build-er-diagram';
-import { classifyGitHubState } from '../../../packages/client/src/lib/panel-ux/classify-github-state';
-import { classifySqlRisk } from '../../../packages/client/src/lib/panel-ux/classify-sql-risk';
-import {
-  conversationExportFilename,
-  conversationMarkdown,
-} from '../../../packages/client/src/lib/panel-ux/conversation-markdown';
-import { countdownSeconds } from '../../../packages/client/src/lib/panel-ux/countdown-seconds';
-import { dictationLocale } from '../../../packages/client/src/lib/panel-ux/dictation-locale';
-import { diffRows } from '../../../packages/client/src/lib/panel-ux/diff-rows';
-import { erEdges } from '../../../packages/client/src/lib/panel-ux/er-edges';
-import { exportProgress } from '../../../packages/client/src/lib/panel-ux/export-progress';
-import { exportScheduleDue } from '../../../packages/client/src/lib/panel-ux/export-schedule-due';
-import { exportScheduleNextRun } from '../../../packages/client/src/lib/panel-ux/export-schedule-next-run';
-import { filterSchemaEntries } from '../../../packages/client/src/lib/panel-ux/filter-schema-entries';
-import { filterTabsByQuery } from '../../../packages/client/src/lib/panel-ux/filter-tabs-by-query';
+import { terminalFindMatches } from '@dockflow/plugin-terminal/functions/terminal-find-matches';
+import { terminalLinkRanges } from '@dockflow/plugin-terminal/functions/terminal-link-ranges';
+import { appendDictation } from '../../../packages/lib/src/panel-ux/append-dictation';
+import { branchTitle } from '../../../packages/lib/src/panel-ux/branch-title';
+import { buildErDiagram } from '../../../packages/lib/src/panel-ux/build-er-diagram';
+import { classifySqlRisk } from '../../../packages/lib/src/panel-ux/classify-sql-risk';
+import { conversationExportFilename } from '../../../packages/lib/src/panel-ux/conversation-export-filename';
+import { conversationMarkdown } from '../../../packages/lib/src/panel-ux/conversation-markdown';
+import { countdownSeconds } from '../../../packages/lib/src/panel-ux/countdown-seconds';
+import { dictationLocale } from '../../../packages/lib/src/panel-ux/dictation-locale';
+import { diffRows } from '../../../packages/lib/src/panel-ux/diff-rows';
+import { erEdges } from '../../../packages/lib/src/panel-ux/er-edges';
+import { exportProgress } from '../../../packages/lib/src/panel-ux/export-progress';
+import { exportScheduleDue } from '../../../packages/lib/src/panel-ux/export-schedule-due';
+import { exportScheduleNextRun } from '../../../packages/lib/src/panel-ux/export-schedule-next-run';
+import { filterSchemaEntries } from '../../../packages/lib/src/panel-ux/filter-schema-entries';
+import { filterTabsByQuery } from '../../../packages/lib/src/panel-ux/filter-tabs-by-query';
 import {
   formatRowCopy,
   ROW_COPY_FORMATS,
-} from '../../../packages/client/src/lib/panel-ux/format-row-copy';
-import { formatRowsExport } from '../../../packages/client/src/lib/panel-ux/format-rows-export';
-import { githubCreatePrefill } from '../../../packages/client/src/lib/panel-ux/github-create-prefill';
-import { githubQuotaNotice } from '../../../packages/client/src/lib/panel-ux/github-quota-notice';
-import { gridCellTarget } from '../../../packages/client/src/lib/panel-ux/grid-cell-target';
-import { groupConversations } from '../../../packages/client/src/lib/panel-ux/group-conversations';
-import { nextGridCell } from '../../../packages/client/src/lib/panel-ux/next-grid-cell';
-import { nextTriageIndex } from '../../../packages/client/src/lib/panel-ux/next-triage-index';
-import { panelIconId } from '../../../packages/client/src/lib/panel-ux/panel-icon-id';
-import { parseExportSchedules } from '../../../packages/client/src/lib/panel-ux/parse-export-schedules';
-import { parseForeignKey } from '../../../packages/client/src/lib/panel-ux/parse-foreign-key';
-import { parseQueryHistoryStore } from '../../../packages/client/src/lib/panel-ux/parse-query-history-store';
+} from '../../../packages/lib/src/panel-ux/format-row-copy';
+import { formatRowsExport } from '../../../packages/lib/src/panel-ux/format-rows-export';
+import { gridCellTarget } from '../../../packages/lib/src/panel-ux/grid-cell-target';
+import { groupConversations } from '../../../packages/lib/src/panel-ux/group-conversations';
+import { loadQueryHistoryStore } from '../../../packages/lib/src/panel-ux/load-query-history-store';
+import { nextGridCell } from '../../../packages/lib/src/panel-ux/next-grid-cell';
+import { nextTriageIndex } from '../../../packages/lib/src/panel-ux/next-triage-index';
+import { panelIconId } from '../../../packages/lib/src/panel-ux/panel-icon-id';
+import { parseExportSchedules } from '../../../packages/lib/src/panel-ux/parse-export-schedules';
+import { parseForeignKey } from '../../../packages/lib/src/panel-ux/parse-foreign-key';
+import { parseQueryHistoryStore } from '../../../packages/lib/src/panel-ux/parse-query-history-store';
 import {
   parseSavedThreadFilters,
   type SavedThreadFilter,
-} from '../../../packages/client/src/lib/panel-ux/parse-saved-thread-filters';
-import { permissionOptionScope } from '../../../packages/client/src/lib/panel-ux/permission-option-scope';
-import {
-  loadQueryHistoryStore,
-  saveQueryHistoryStore,
-} from '../../../packages/client/src/lib/panel-ux/query-history-storage';
-import { recordQueryRun } from '../../../packages/client/src/lib/panel-ux/record-query-run';
-import { removeExportSchedule } from '../../../packages/client/src/lib/panel-ux/remove-export-schedule';
-import { removeSavedQuery } from '../../../packages/client/src/lib/panel-ux/remove-saved-query';
-import { removeSavedThreadFilter } from '../../../packages/client/src/lib/panel-ux/remove-saved-thread-filter';
-import { rowsExportFileName } from '../../../packages/client/src/lib/panel-ux/rows-export-file-name';
-import { savedQueryName } from '../../../packages/client/src/lib/panel-ux/saved-query-name';
-import { sqlRowCountPreview } from '../../../packages/client/src/lib/panel-ux/sql-row-count-preview';
-import { suggestedPrompts } from '../../../packages/client/src/lib/panel-ux/suggested-prompts';
-import { tabHoverPreview } from '../../../packages/client/src/lib/panel-ux/tab-hover-preview';
-import { terminalFindMatches } from '../../../packages/client/src/lib/panel-ux/terminal-find-matches';
-import { terminalLinkRanges } from '../../../packages/client/src/lib/panel-ux/terminal-link-ranges';
-import { upsertExportSchedule } from '../../../packages/client/src/lib/panel-ux/upsert-export-schedule';
-import { upsertSavedQuery } from '../../../packages/client/src/lib/panel-ux/upsert-saved-query';
-import { upsertSavedThreadFilter } from '../../../packages/client/src/lib/panel-ux/upsert-saved-thread-filter';
-import { wholeTableExportFileName } from '../../../packages/client/src/lib/panel-ux/whole-table-export-file-name';
+} from '../../../packages/lib/src/panel-ux/parse-saved-thread-filters';
+import { permissionOptionScope } from '../../../packages/lib/src/panel-ux/permission-option-scope';
+import { recordQueryRun } from '../../../packages/lib/src/panel-ux/record-query-run';
+import { removeExportSchedule } from '../../../packages/lib/src/panel-ux/remove-export-schedule';
+import { removeSavedQuery } from '../../../packages/lib/src/panel-ux/remove-saved-query';
+import { removeSavedThreadFilter } from '../../../packages/lib/src/panel-ux/remove-saved-thread-filter';
+import { rowsExportFileName } from '../../../packages/lib/src/panel-ux/rows-export-file-name';
+import { saveQueryHistoryStore } from '../../../packages/lib/src/panel-ux/save-query-history-store';
+import { savedQueryName } from '../../../packages/lib/src/panel-ux/saved-query-name';
+import { sqlRowCountPreview } from '../../../packages/lib/src/panel-ux/sql-row-count-preview';
+import { suggestedPrompts } from '../../../packages/lib/src/panel-ux/suggested-prompts';
+import { tabHoverPreview } from '../../../packages/lib/src/panel-ux/tab-hover-preview';
+import { upsertExportSchedule } from '../../../packages/lib/src/panel-ux/upsert-export-schedule';
+import { upsertSavedQuery } from '../../../packages/lib/src/panel-ux/upsert-saved-query';
+import { upsertSavedThreadFilter } from '../../../packages/lib/src/panel-ux/upsert-saved-thread-filter';
+import { wholeTableExportFileName } from '../../../packages/lib/src/panel-ux/whole-table-export-file-name';
 import { diagramSnapGuides } from '../../../plugins/diagram/functions/diagram-snap-guides';
+import { classifyGitHubState } from '../../../plugins/forge/functions/classify-github-state';
+import { githubCreatePrefill } from '../../../plugins/forge/functions/github-create-prefill';
+import { githubQuotaNotice } from '../../../plugins/forge/functions/github-quota-notice';
 
 describe('panel UX helpers (§20)', () => {
   test('triage keys move, clamp at ends, jump Home/End', () => {

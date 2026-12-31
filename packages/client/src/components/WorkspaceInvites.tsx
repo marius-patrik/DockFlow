@@ -1,9 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
-import { PanelError, PanelLoading } from '@/components/PanelStates';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { NumericInput } from '@/components/numeric-input';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {

@@ -6,7 +6,8 @@ import {
   MIRROR_DYNAMIC_PREFIXES,
   MIRROR_REGISTRY,
 } from '../../../packages/lib/src/account-mirror/mirror-registry';
-import { EXCLUDED_SCOPES, GATED_SCOPES, scanTree } from '../../scripts/silent-catch';
+import { EXCLUDED_SCOPES, GATED_SCOPES } from '../../scripts/silent-catch';
+import { scanTree } from '../../scripts/silent-catch-scan-tree';
 
 /**
  * PLAN rows 5+6 (issue #577): silent-catch / fire-and-forget gate

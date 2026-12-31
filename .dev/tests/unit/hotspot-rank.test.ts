@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  countBranches,
-  formatHotspots,
-  isRankable,
-  parseNumstat,
-  scoreHotspots,
-} from '../../scripts/hotspot-rank';
+import { countBranches } from '../../scripts/count-branches';
+import { formatHotspots } from '../../scripts/format-hotspots';
+import { parseNumstat } from '../../scripts/hotspot-rank-parse-numstat';
+import { isRankable } from '../../scripts/is-rankable';
+import { scoreHotspots } from '../../scripts/score-hotspots';
 
 describe('hotspot-rank', () => {
   test('parseNumstat counts commits once per file and sums lines', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { explainPlanSql } from '../../../packages/client/src/lib/panel-ux/explain-plan-sql';
-import { parseExplainPlan } from '../../../packages/client/src/lib/panel-ux/parse-explain-plan';
+import { explainPlanSql } from '@dockflow/lib/panel-ux/explain-plan-sql';
+import { parseExplainPlan } from '@dockflow/lib/panel-ux/parse-explain-plan';
 
 describe('explainPlanSql', () => {
   test('builds per-engine explain without executing', () => {

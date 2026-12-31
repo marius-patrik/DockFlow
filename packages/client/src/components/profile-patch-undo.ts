@@ -1,7 +1,7 @@
 import i18n from '@/i18n';
-import { updateSettingsValues } from '@/lib/settings';
 import { restorePatch } from '@/lib/undo/restore-patch';
-import { recordVersion } from '@/lib/version-history/version-history-store';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { recordVersion } from '@/lib/version-history/record-version';
 import { showUndoToast } from './undo-toast';
 
 /**

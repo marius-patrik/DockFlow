@@ -14,22 +14,7 @@ its own toolbar from the same registry. The
 default Dockflow layout hides the titlebar and puts the sidebar toggle
 at the right edge of the status bar, so panel toolbars are its norm.
 
-## Current state found by audit (2026-12-27) <!-- req:global-toolbar-0005 -->
-
-- The toolbar hook registry (`packages/client/src/lib/toolbar.ts`) already collects <!-- req:global-toolbar-0006 -->
-  per-panel `menus` / `actions` / `context` / `status` contributions and
-  the shell renders the active panel's set.
-- The `toolbar-actions` shell element renders `actions` as icon buttons, <!-- req:global-toolbar-0007 -->
-  and shell-layout edit mode can place it in any region — but the default
-  layout and every built-in profile omit it, so panel actions are
-  invisible until the user adds the element by hand.
-- Contributions key on the active panel only; there is no focused-target <!-- req:global-toolbar-0008 -->
-  layer inside a panel.
-- In-panel toolbars that remain: Browser slim nav row, Document mode <!-- req:global-toolbar-0009 -->
-  bar, PDF page bar (inside Document). Everything else already registers
-  contributions.
-
-## Contract <!-- req:global-toolbar-0010 -->
+## Contract <!-- req:global-toolbar-0005 -->
 
 ### 1. The component <!-- req:global-toolbar-0011 -->
 
@@ -42,7 +27,7 @@ at the right edge of the status bar, so panel toolbars are its norm.
   default layout hides the titlebar region (elements stay placed;
   unhiding restores menubar + global toolbar) unless a location
   setting seeds an element into the header.
-- Every built-in profile layout (`.data/resourcepacks/*/layouts/*.json`) places it in <!-- req:global-toolbar-0014 -->
+- Every built-in profile layout (`.data/resourcepacks/*/profiles/layout.yaml`) places it in <!-- req:global-toolbar-0014 -->
   the titlebar.
 - Saved layouts migrate once: shell-layout config version 2 → 3 appends <!-- req:global-toolbar-0015 -->
   `toolbar-actions` to the titlebar when it is placed nowhere; removing

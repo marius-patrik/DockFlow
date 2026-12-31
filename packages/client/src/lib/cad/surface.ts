@@ -12,7 +12,7 @@ import type {
   CadRuledDirectionType,
   CadSurfaceExtensionType,
   CadSurfaceKeep,
-} from '../cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
 
 export type {
   CadPatchEdgeCondition,

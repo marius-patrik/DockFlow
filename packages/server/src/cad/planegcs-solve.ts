@@ -1,10 +1,10 @@
-import { planegcsPrimitives } from '@dockflow/client/lib/cad/planegcs-primitives';
-import { solveSketch } from '@dockflow/client/lib/cad/solve-sketch';
 import type {
   CadConstraint,
   CadSketchEntity,
   CadSolveResult,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import { planegcsPrimitives } from '@dockflow/plugin-cad/functions/planegcs-primitives';
+import { solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';
 import { DebugMode, make_gcs_wrapper } from '@salusoft89/planegcs';
 
 /**

@@ -1,20 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
+import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
+import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { parse as parseYaml } from 'yaml';
-import { EDITOR_ACTION_COMMANDS } from '@/lib/editor-actions';
-import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
 const YAML_PATH = '.data/resourcepacks/vscode/profiles/keybindings.yaml';
-const JSON_PATH = '.data/resourcepacks/vscode/profiles/vscode-keybindings.json';
 
 function overrides(path: string): Record<string, string> {
-  const doc = path.endsWith('.yaml')
-    ? (parseYaml(readFileSync(path, 'utf8')) as {
-        settings: Record<string, Record<string, string>>;
-      })
-    : (JSON.parse(readFileSync(path, 'utf8')) as {
-        settings: Record<string, Record<string, string>>;
-      });
+  const doc = parseYaml(readFileSync(path, 'utf8')) as {
+    settings: Record<string, Record<string, string>>;
+  };
   return doc.settings['keybindings.overrides'] ?? {};
 }
 
@@ -78,16 +73,10 @@ describe('vscode next22 keymap (§16)', () => {
     }
   });
 
-  test('yaml and json keymaps agree on shared ids; label is VS Code', () => {
-    const yamlMap = overrides(YAML_PATH);
-    const jsonDoc = JSON.parse(readFileSync(JSON_PATH, 'utf8')) as { label: string };
-    const jsonMap = overrides(JSON_PATH);
-    expect(jsonDoc.label).toBe('VS Code keybindings');
-    for (const [id, binding] of Object.entries(jsonMap)) {
-      if (id in yamlMap && id !== 'workbench.action.terminal.toggleTerminal') {
-        expect(yamlMap[id]).toBe(binding);
-      }
-    }
+  test('keymap label is VS Code', () => {
+    const doc = parseYaml(readFileSync(YAML_PATH, 'utf8')) as { label: string };
+    expect(doc.label).toBe('VS Code keybindings');
+    expect(Object.keys(overrides(YAML_PATH)).length).toBeGreaterThan(0);
   });
 
   test('theme-stack imports profile layers from resourcepacks that exist', () => {

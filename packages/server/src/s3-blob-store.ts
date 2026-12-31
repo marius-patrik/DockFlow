@@ -1,4 +1,5 @@
 import { createHash, createHmac } from 'node:crypto';
+import { blobStorageKey } from './blob-storage-key';
 import {
   type BlobHead,
   type BlobMultipartListing,
@@ -7,11 +8,10 @@ import {
   type BlobPresignedGet,
   type BlobPutResult,
   type BlobStore,
-  blobStorageKey,
-  isSha256,
   LocalBlobStore,
-  sha256Hex,
 } from './blob-store';
+import { isSha256 } from './is-sha256';
+import { sha256Hex } from './sha256-hex';
 
 /**
  * S3-compatible BlobStore (database.md §9): private bucket on

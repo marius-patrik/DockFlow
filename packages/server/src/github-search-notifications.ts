@@ -1,5 +1,8 @@
-import { buildSearchQuery, GITHUB_SEARCH_TYPES } from '@dockflow/client/lib/github-search';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import {
+  buildSearchQuery,
+  GITHUB_SEARCH_TYPES,
+} from '@dockflow/plugin-forge/functions/github-search';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';

@@ -74,15 +74,15 @@ serializer dropped, exactly as the client implementation reported.
 ## Implementation map <!-- req:server-processing-phase-1-0018 -->
 
 - `packages/server/src/pdf-operations.ts` — pdf-lib logic (moved from <!-- req:server-processing-phase-1-0019 -->
-  `packages/client/src/lib/document-pdf.ts`, which is deleted).
+  , which is deleted).
 - `packages/server/src/pdf-text-extraction.ts` — pdf.js legacy build under Bun <!-- req:server-processing-phase-1-0020 -->
   (`pdfjs-dist/legacy/build/pdf.mjs`, `standardFontDataUrl`/`cMapUrl`
   resolved from the installed package) + line reconstruction +
-  `extractedTextToTiptap` (moved from `packages/client/src/lib/pdf-engine.ts`).
+  `extractedTextToTiptap` (moved from ).
 - `packages/server/src/tiptap-typst.ts` — serializer/parser/preamble (moved from <!-- req:server-processing-phase-1-0021 -->
-  `packages/client/src/lib/document-typst.ts`, which is deleted; outline/plain-text UI
-  derivations move to `packages/client/src/lib/document-outline.ts`).
-- `packages/client/src/lib/document.ts` — shared contract types (`PdfFormField`, <!-- req:server-processing-phase-1-0022 -->
+  , which is deleted; outline/plain-text UI
+  derivations move to `plugins/document/functions/document-outline.ts`).
+-  — shared contract types (`PdfFormField`, <!-- req:server-processing-phase-1-0022 -->
   `RedactRect`, `TiptapNode`, `PageSetup`) + mirrored client interface
   extended with the new procedures.
 - `PdfTools.tsx` / `DocumentPanel.tsx` — send bytes/edits, receive <!-- req:server-processing-phase-1-0023 -->

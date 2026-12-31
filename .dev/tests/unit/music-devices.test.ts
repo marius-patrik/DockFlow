@@ -1,20 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildTransferPayload,
-  defaultDeviceName,
-  detectDeviceKind,
-  deviceOnline,
-  emptyDeviceState,
-  extrapolatedPositionSec,
-  isMusicDeviceId,
-  isWirelessOutput,
-  latencyCompensationSec,
-  type MusicDeviceRecord,
-  normalizeDeviceCommand,
-  normalizeDeviceState,
-  normalizeTransferPayload,
-  sortDevices,
-} from '../../../packages/client/src/lib/music-devices';
+import type { MusicDeviceRecord } from '@dockflow/plugin-music/functions/music-devices';
+import { buildTransferPayload } from '../../../packages/client/src/lib/build-transfer-payload';
+import { defaultDeviceName } from '../../../packages/client/src/lib/default-device-name';
+import { detectDeviceKind } from '../../../packages/client/src/lib/detect-device-kind';
+import { deviceOnline } from '../../../packages/client/src/lib/device-online';
+import { emptyDeviceState } from '../../../packages/client/src/lib/empty-device-state';
+import { extrapolatedPositionSec } from '../../../packages/client/src/lib/extrapolated-position-sec';
+import { isMusicDeviceId } from '../../../packages/client/src/lib/is-music-device-id';
+import { isWirelessOutput } from '../../../packages/client/src/lib/is-wireless-output';
+import { latencyCompensationSec } from '../../../packages/client/src/lib/latency-compensation-sec';
+import { normalizeDeviceCommand } from '../../../packages/client/src/lib/normalize-device-command';
+import { normalizeDeviceState } from '../../../packages/client/src/lib/normalize-device-state';
+import { normalizeTransferPayload } from '../../../packages/client/src/lib/normalize-transfer-payload';
+import { sortDevices } from '../../../packages/client/src/lib/sort-devices';
 
 function record(partial: Partial<MusicDeviceRecord> = {}): MusicDeviceRecord {
   return {

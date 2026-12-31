@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  exportRecipientList,
+  mailingsExportCatalogue,
+} from '@dockflow/plugin-document/functions/mailings-export';
+import {
   parseRecipientText,
   type RecipientTable,
 } from '../../../packages/client/src/lib/document/mailings';
-import {
-  exportRecipientList,
-  mailingsExportCatalogue,
-} from '../../../packages/client/src/lib/document/mailings-export';
 
 const table: RecipientTable = {
   fields: ['FirstName', 'LastName', 'City'],

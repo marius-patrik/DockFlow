@@ -1,4 +1,13 @@
 /** Part 2 of 3 — split from ../ProfileStackEditor.tsx; entry re-exports all parts. */
+
+import { parseVsCodeIconThemeDocuments } from '@dockflow/lib/vscode-format/icon-theme-document';
+import { codeProfileFromProfile } from '@dockflow/plugin-code/functions/code-profile/code-profile-from-profile';
+import { parseCodeProfile } from '@dockflow/plugin-code/functions/code-profile/parse-code-profile';
+import { profileFromCodeProfile } from '@dockflow/plugin-code/functions/code-profile/profile-from-code-profile';
+import { serializeCodeProfile } from '@dockflow/plugin-code/functions/code-profile/serialize-code-profile';
+import { serializeVsCodeFileIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-file-icon-theme';
+import { serializeVsCodeProductIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-product-icon-theme';
+import { BRAND_ICONS, BrandIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { useMutation } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -33,11 +42,6 @@ import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { codeProfileFromProfile } from '@/lib/code-profile/code-profile-from-profile';
-import { parseCodeProfile } from '@/lib/code-profile/parse-code-profile';
-import { profileFromCodeProfile } from '@/lib/code-profile/profile-from-code-profile';
-import { serializeCodeProfile } from '@/lib/code-profile/serialize-code-profile';
-import { BRAND_ICONS, BrandIcon } from '@/lib/file-icons';
 import { buildIconPack } from '@/lib/icon-pack/build-icon-pack';
 import { mergeIconPack } from '@/lib/icon-pack/merge-icon-pack';
 import { parseIconPack } from '@/lib/icon-pack/parse-icon-pack';
@@ -47,8 +51,6 @@ import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { buildProfileImportReport } from '@/lib/profile-import/build-profile-import-report';
 import { profilePreviewSwatches } from '@/lib/profile-preview/profile-preview-swatches';
-import { unzipFiles, zipFiles } from '@/lib/profile-zip';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   allProfiles,
   BUILTIN_PROFILES,
@@ -70,9 +72,11 @@ import {
   THEME_LAYER_KINDS,
 } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
-import { parseVsCodeIconThemeDocuments } from '@/lib/vscode-format/icon-theme-document';
-import { serializeVsCodeFileIconTheme } from '@/lib/vscode-format/serialize-vscode-file-icon-theme';
-import { serializeVsCodeProductIconTheme } from '@/lib/vscode-format/serialize-vscode-product-icon-theme';
+import { getSettingsValues } from '../../lib/get-settings-values';
+import { unzipFiles } from '../../lib/unzip-files';
+import { updateSettingsValues } from '../../lib/update-settings-values';
+import { useSetting } from '../../lib/use-setting';
+import { zipFiles } from '../../lib/zip-files';
 import { profileSyncInput } from './part-01';
 import { AddLayerRow } from './part-03';
 import { snapshotProfileLayers } from './snapshot-profile-layers';

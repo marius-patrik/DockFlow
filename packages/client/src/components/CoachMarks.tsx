@@ -8,7 +8,7 @@ import { markCoachMarkSeen } from '@/lib/coach-marks/mark-coach-mark-seen';
 import { nextCoachMark } from '@/lib/coach-marks/next-coach-mark';
 import { parseSeenCoachMarks } from '@/lib/coach-marks/parse-seen-coach-marks';
 import { placeCoachMark } from '@/lib/coach-marks/place-coach-mark';
-import { useReducedMotion } from '@/lib/motion-preference';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { useAppStore } from '@/store/app-store';
 
 const CARD_WIDTH = 320;

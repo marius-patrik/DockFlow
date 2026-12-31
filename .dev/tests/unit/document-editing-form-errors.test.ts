@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { documentEditingFormErrors } from '../../../packages/client/src/lib/document/document-editing-form-errors';
+import { documentEditingFormErrors } from '@dockflow/plugin-document/functions/document-editing-form-errors';
 
 const messages = {
   required: 'This field is required.',

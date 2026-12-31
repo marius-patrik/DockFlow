@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { registerCommand, runCommandById } from '../../../packages/client/src/lib/keybindings';
 import { commandArgumentError } from '../../../packages/client/src/lib/palette/command-argument-error';
+import { registerCommand } from '../../../packages/client/src/lib/register-command';
+import { runCommandById } from '../../../packages/client/src/lib/run-command-by-id';
 
 const path = { prompt: 'File path', placeholder: 'packages/client/src/App.tsx' };
 

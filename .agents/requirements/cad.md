@@ -1,7 +1,7 @@
 # CAD — panel requirements <!-- req:cad-0001 -->
 
 Status: partial (PRD §5.17). Panel id `cad`, component <!-- req:cad-0002 -->
-`packages/client/src/panels/CadPanel.tsx`. Fusion 360 parity 627/749 in
+`plugins/cad/components/CadPanel.tsx`. Fusion 360 parity 627/749 in
 [`fusion360.md`](fusion360.md);
 parity work is deferred behind the client-working freeze.
 
@@ -43,7 +43,7 @@ for anyone, with the geometry kernel on the server.
   ([`../decisions/0029-cad-occt-kernel-worker.md`](../decisions/0029-cad-occt-kernel-worker.md));
   the client sends feature edits and renders tessellated results.
 - Designs persist per account in Postgres (`cad_designs`, <!-- req:cad-0016 -->
-  `packages/client/src/db/tables/cad-designs.ts`) with a localStorage mirror; the
+  `packages/server/src/db/tables/cad-designs.ts`) with a localStorage mirror; the
   newer copy wins on sign-in.
 
 ## Configuration <!-- req:cad-0017 -->

@@ -66,16 +66,23 @@ mock.module('@/lib/settings', () => ({
   applySettings: () => {},
   updateSettingsValues: () => {},
   confirmDestructiveEnabled: () => false,
+  settingsListeners: new Set(),
+  settingsState: { currentValues: {} },
+  WALLPAPER_KEYS: [],
 }));
 mock.module('@/components/ui/toast', () => ({ toast: { add: () => {} } }));
 
 const { buildBuiltinTargetActions } = await import(
   '@/components/context-menu/builtin-target-actions'
 );
-const { buildClipboardActions } = await import('@/components/context-menu/clipboard-actions');
+const { buildClipboardActions } = await import('@/components/context-menu/build-clipboard-actions');
 const { buildCustomActions } = await import('@/components/context-menu/custom-actions');
-const { buildAppActions, buildFindInFilesActions, buildLayoutActions, buildViewActions } =
-  await import('@/components/context-menu/scoped-action-lists');
+const { buildAppActions } = await import('@/components/context-menu/build-app-actions');
+const { buildFindInFilesActions } = await import(
+  '@/components/context-menu/build-find-in-files-actions'
+);
+const { buildLayoutActions } = await import('@/components/context-menu/build-layout-actions');
+const { buildViewActions } = await import('@/components/context-menu/build-view-actions');
 const { buildShellElementActions } = await import(
   '@/components/context-menu/shell-element-actions'
 );

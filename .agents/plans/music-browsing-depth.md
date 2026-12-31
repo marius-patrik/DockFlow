@@ -3,7 +3,7 @@
 Contract for closing Library browsing boxes in `.agents/requirements/music.md`.
 No new dependencies, no profile special cases.
 
-## Engine (`packages/client/src/lib/music-browsing-depth.ts`, pure)
+## Engine (`plugins/music/functions/music-browsing-depth.ts`, pure)
 
 Input: `BrowsingTrack` = `LibraryTrackLike` + optional `playCount`,
 `explicit`, `downloaded`, `location` (path for folder tree).

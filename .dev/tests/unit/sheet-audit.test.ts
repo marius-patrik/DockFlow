@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addWatch,
-  errorCheck,
-  evaluateSteps,
-  removeWatch,
-  setShowFormulas,
-  traceDependents,
-  tracePrecedents,
-} from '../../../packages/server/src/sheet-audit';
-import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { addWatch } from '../../../packages/server/src/add-watch';
+import { errorCheck } from '../../../packages/server/src/error-check';
+import { evaluateSteps } from '../../../packages/server/src/evaluate-steps';
+import { removeWatch } from '../../../packages/server/src/remove-watch';
+import { setShowFormulas } from '../../../packages/server/src/set-show-formulas';
+import { traceDependents } from '../../../packages/server/src/trace-dependents';
+import { tracePrecedents } from '../../../packages/server/src/trace-precedents';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Audit');

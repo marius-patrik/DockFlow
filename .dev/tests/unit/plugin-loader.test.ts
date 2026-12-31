@@ -3,14 +3,12 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { EMPTY_PLUGIN_SCOPE_STATE } from '@dockflow/lib/plugin';
-import {
-  availablePluginIds,
-  pluginCatalog,
-  pluginDiagnostics,
-  reloadPluginsForInstallState,
-} from '../../../packages/server/src/plugin-availability';
-import { startPluginLoader } from '../../../packages/server/src/plugin-loader';
+import { availablePluginIds } from '../../../packages/server/src/available-plugin-ids';
+import { pluginCatalog } from '../../../packages/server/src/plugin-catalog';
+import { pluginDiagnostics } from '../../../packages/server/src/plugin-diagnostics';
 import { scanPluginFolders } from '../../../packages/server/src/plugin-scan';
+import { reloadPluginsForInstallState } from '../../../packages/server/src/reload-plugins-for-install-state';
+import { startPluginLoader } from '../../../packages/server/src/start-plugin-loader';
 
 // Folder scanner + server loader (Cordis plan D4 + runtime
 // drop-ins, issue #570): the folder is the source of truth,
