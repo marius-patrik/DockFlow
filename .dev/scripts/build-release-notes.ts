@@ -18,7 +18,7 @@ export function buildReleaseNotes(input: ReleaseNotesInput): string {
     .map((asset) => `| \`${asset.name}\` | ${formatBytes(asset.bytes)} |`)
     .join('\n');
 
-  return `Dockflow ${input.tag} — version is the commit count, so it only ever increases.
+  return `Dockflow ${input.tag} — version 0.1.<build>, build is the commit count.
 
 ## Changes${since}
 
@@ -30,36 +30,46 @@ ${changes}
 | --- | --- |
 ${assetRows}
 
-Client assets are the Tauri desktop app; server assets are the Bun
-server bundle with its Bun runtime (web client in \`dist/\`, served same-origin);
-\`dockflow-web-*\` is the static web client on its own.
+Three asset classes (canonical matrix:
+\`.dev/scripts/release-asset-matrix.ts\`):
 
-## Run the server
+- \`dockflow-headless-*\` — server only, no UI. Exposes pairing for
+  brainless clients.
+- \`dockflow-integrated-*\` — server + client in one desktop install.
+  Pairs with its bundled local server automatically.
+- \`dockflow-brainless-*\` — client only (desktop, Android, iOS), no
+  embedded server or database. Pairs with a remote server; the API
+  base is configurable in the app and persisted.
 
-Extract the server archive for your platform, copy \`.env.example\` to
-\`.env\` and fill it in (database URL, auth secret), then from the
-extracted directory:
+Version \`0.1.<build>\` is identical in the tag, these asset names,
+the installer and the version shown inside the client.
+
+## Run headless
+
+Extract the headless archive for your platform, copy \`.env.example\`
+to \`.env\` and fill it in (database URL, auth secret), then:
 
 \`\`\`sh
 ./dockflow-server          # Windows: .\\dockflow-server.cmd
 \`\`\`
 
-It serves the web client and API on \`http://127.0.0.1:3001\`
-(\`API_PORT\` overrides). Keep \`node_modules/\`, \`bun\` and \`server.js\` together —
-they carry the native sidecars (file watcher, image/git/search
-binaries, embedded Postgres). External tools (pandoc, typst, ffmpeg,
-yt-dlp, ngspice, gh) are not bundled; features using them need them
-installed separately.
+It serves the API and pairing endpoints on \`http://127.0.0.1:3001\`
+(\`API_PORT\` overrides) and no web UI. Keep \`node_modules/\`, \`bun\`
+and \`server.js\` together — they carry the native sidecars. External
+tools (pandoc, typst, ffmpeg, yt-dlp, ngspice, gh) are not bundled.
 
-## Install the client
+## Install integrated or brainless
 
 - macOS: open the \`.dmg\`, drag Dockflow to Applications.
 - Windows: run the NSIS \`.exe\` (or install the \`.msi\`).
 - Linux: install the \`.deb\`/\`.rpm\`, or run the \`.AppImage\`.
+- Android: install the \`.apk\` (debug-signed until a release keystore
+  exists). iOS: simulator \`.app\` only until Apple signing exists —
+  not a store/TestFlight build.
 
-The desktop client does not yet pair with a server (its API base is
-not configurable yet) — use the server archive's web client for a
-working end-to-end install.
+Integrated needs no server setup. Brainless asks for a server on
+first run; add your headless/integrated server origin there and it
+persists.
 
 ## Verify downloads
 
@@ -75,7 +85,9 @@ Assets also carry a GitHub build-provenance attestation
 These builds are **unsigned**: no Apple Developer ID/notarisation
 (Gatekeeper: right-click → Open on first launch), no Windows
 Authenticode (SmartScreen will warn), unsigned Linux packages and
-server binaries, and no Tauri auto-updater yet. Checksums and the
+headless binaries, debug-signed Android and unsigned iOS simulator
+builds. Desktop auto-update is signed per class
+(\`latest-brainless.json\` / \`latest-integrated.json\`). Checksums and the
 provenance attestation above are the integrity story until signing
 lands.
 `;

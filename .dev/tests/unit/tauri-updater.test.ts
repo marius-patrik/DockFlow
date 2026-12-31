@@ -52,16 +52,16 @@ describe('tauri updater + signing (row 111)', () => {
 
   test('manifest maps signed bundles to platform entries with release URLs', () => {
     const manifest = buildUpdaterManifest({
-      version: '0.0.4121',
-      tag: 'v4121',
+      version: '0.1.4121',
+      tag: 'v0.1.4121',
       pubDate: '2026-12-28T00:00:00.000Z',
       signatures: {
-        'dockflow-client-v4121-macos-arm64.app.tar.gz.sig': 'sig-mac\n',
-        'dockflow-client-v4121-windows-x64-setup.exe.sig': 'sig-win',
-        'dockflow-client-v4121-linux-x64.AppImage.sig': 'sig-linux',
+        'dockflow-brainless-v0.1.4121-macos-arm64.app.tar.gz.sig': 'sig-mac\n',
+        'dockflow-brainless-v0.1.4121-windows-x64-setup.exe.sig': 'sig-win',
+        'dockflow-brainless-v0.1.4121-linux-x64.AppImage.sig': 'sig-linux',
       },
     });
-    expect(manifest?.version).toBe('0.0.4121');
+    expect(manifest?.version).toBe('0.1.4121');
     expect(Object.keys(manifest?.platforms ?? {}).sort()).toEqual([
       'darwin-aarch64',
       'linux-x86_64',
@@ -69,10 +69,10 @@ describe('tauri updater + signing (row 111)', () => {
     ]);
     expect(manifest?.platforms['darwin-aarch64']).toEqual({
       signature: 'sig-mac',
-      url: 'https://github.com/marius-patrik/DockFlow/releases/download/v4121/dockflow-client-v4121-macos-arm64.app.tar.gz',
+      url: 'https://github.com/marius-patrik/DockFlow/releases/download/v0.1.4121/dockflow-brainless-v0.1.4121-macos-arm64.app.tar.gz',
     });
     expect(
-      buildUpdaterManifest({ version: '0.0.1', tag: 'v1', pubDate: 'x', signatures: {} }),
+      buildUpdaterManifest({ version: '0.1.1', tag: 'v0.1.1', pubDate: 'x', signatures: {} }),
     ).toBeNull();
   });
 
@@ -101,11 +101,11 @@ describe('tauri updater + signing (row 111)', () => {
 describe('release update UX (TODO row 69)', () => {
   test('manifest carries changelog notes for the offer', () => {
     const manifest = buildUpdaterManifest({
-      version: '0.0.5000',
-      tag: 'v5000',
+      version: '0.1.5000',
+      tag: 'v0.1.5000',
       pubDate: '2026-12-28T00:00:00.000Z',
       notes: 'Faster panels\nFixes',
-      signatures: { 'dockflow-client-v5000-linux-x64.AppImage.sig': 'sig' },
+      signatures: { 'dockflow-brainless-v0.1.5000-linux-x64.AppImage.sig': 'sig' },
     });
     expect(manifest?.notes).toBe('Faster panels\nFixes');
   });
