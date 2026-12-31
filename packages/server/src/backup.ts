@@ -178,8 +178,15 @@ export const backupRouter = t.router({
         : undefined;
     if (input.settings) {
       // Per-key diff write; the sentinel version bumps so writers
-      // based on the pre-restore settings conflict (§10).
-      await writeUserSettings(db, userId, input.settings);
+      // based on the pre-restore settings conflict (§10). Restore
+      // names no base, so it keeps last-write semantics and the
+      // conflict-as-data result is always null here; a conflict
+      // surfacing anyway fails the restore instead of counting a
+      // settings record that was never written.
+      const restoredSettings = await writeUserSettings(db, userId, input.settings);
+      if (restoredSettings.conflict) {
+        throw new Error('Backup settings restore conflicted with the stored settings');
+      }
       restored += 1;
     }
     if (input.layouts && input.layouts.length > 0) {

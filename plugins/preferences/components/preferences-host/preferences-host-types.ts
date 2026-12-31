@@ -50,10 +50,16 @@ export interface SettingsRecordAnswer {
   version: number | null;
 }
 
-/** settings.save answer: the new base stamp. */
+/** settings.save answer: the new base stamp, or the stored record
+ * as `conflict` data when the save's base was stale (no 409). */
 export interface SettingsSaveAnswer {
   updatedAt: string;
   version: number;
+  conflict: {
+    data: Record<string, unknown>;
+    updatedAt: string;
+    version: number | null;
+  } | null;
 }
 
 /** admin.status answer fields the panel reads (host-access gating). */
