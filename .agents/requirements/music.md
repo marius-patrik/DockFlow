@@ -163,7 +163,7 @@ discovery and listening history, for anyone.
 - [x] Scan progress with counts, ETA, cancel, and error list — Performance scan progress/ETA/cancel checkpoint + `music.scanProgress` (slices 25/39) <!-- req:music-0052 -->
 - [x] Import from Explorer panel (send-to Music) — Open in Music / Add to Music library (slice 22, verified slice 39 catalogue) <!-- req:music-0053 -->
 - [x] Import from browser downloads / clipboard audio files — dropped/picked download files classify + import in Music → Sources (slice 39) <!-- req:music-0054 -->
-- [ ] Upload audio files from client device to server library (resumable, chunked) — validated upload live + `music.uploadPlan` chunk/resume plan (slice 39); chunk transport remains <!-- req:music-0055 -->
+- [ ] Upload audio files from client device to server library (resumable, chunked) — Remaining: chunk transport remains. Implemented part: validated upload live + `music.uploadPlan` chunk/resume plan (slice 39 <!-- req:music-0055 -->
 - [x] Import M3U/M3U8/PLS/XSPF playlists with relative-path resolution (slice 14: base-folder resolution, matching report) <!-- req:music-0056 -->
 - [x] Import iTunes/Music library XML (slice 14: every embedded playlist imported, master lists skipped) <!-- req:music-0057 -->
 - [x] Import Spotify/Apple Music playlist exports (CSV/JSON/text tracklists, matched to local files) (slice 14: ISRC/location/normalised artist-title matching with confidence) <!-- req:music-0058 -->
@@ -185,19 +185,20 @@ discovery and listening history, for anyone.
 ## Library residency — client device ⇄ server DB <!-- req:music-0073 -->
 
 - [x] Client-device folder source via File System Access API (handles persisted in IndexedDB, permission re-grant flow) — Residency → Folders on this device: picker, IndexedDB handles + manifest, one-click re-grant, rescan syncs register/update/mark-missing (slice 44) <!-- req:music-0074 -->
-- [x] Client-device files source (picked files / drag-and-drop, session or OPFS library) — picked/dropped files register as client tracks and play from the device file (slices 39/44; OPFS persistence remains) <!-- req:music-0075 -->
+- [x] Client-device files source (picked files / drag-and-drop, session or OPFS library) — picked/dropped files register as client tracks and play from the device file (slices 39/44) <!-- req:music-0075 -->
+- [ ] Client-device files source (picked files / drag-and-drop, session or OPFS library): remaining part — Remaining: OPFS persistence remains <!-- req:music-0567 -->
 - [ ] Tauri native folder source (dialog, fs watch, native paths per device) <!-- req:music-0076 -->
 - [x] Firefox/Safari fallback (directory input import, upload-to-server offer) — capability-detected directory-input snapshot import + upload-these-to-server offer (slice 44) <!-- req:music-0077 -->
 - [ ] Server library source (uploaded files, Postgres catalogue + content-addressed object store, dedupe by hash) <!-- req:music-0078 -->
-- [ ] Resumable chunked upload to server library with progress/cancel — engine on branch `agent/annie-even-68-70`: `planChunkedUpload` (clamped chunk size, hash-dedupe short-circuit, named refusals), `uploadProgress` ack/resume accounting, session pause/resume/cancel/fail machine, `music.chunkedUploadPlan/Progress`; byte transport + panel progress UI remain <!-- req:music-0079 -->
+- [ ] Resumable chunked upload to server library with progress/cancel — Remaining: byte transport + panel progress UI remain. Implemented part: engine on branch `agent/annie-even-68-70`: `planChunkedUpload` (clamped chunk size, hash-dedupe short-circuit, named refusals), `uploadProgress` ack/resume accounting, session pause/resume/cancel/fail machine, `music.chunkedUploadPlan/Progress` <!-- req:music-0079 -->
 - [ ] Mixed library: client + server + remote copies in one browse/search/playlists (slice 34: copies unified in Residency view + resolver; slice 44: client folders sync into the same catalogue; unified one-row-per-recording browse/search engine + `music.residencyUnifiedRows` API landed on `agent/annie-even-64-66` — ISRC/blob-hash/folded-metadata grouping, merged locations/badges/winner, folded query; unit-tested in `.dev/tests/unit/music-residency.test.ts`; panel browse/search/playlists wiring remains) <!-- req:music-0080 -->
 - [x] Track locations model (multiple copies per recording, preferred copy, availability states) — primary row copy + stored extra copies in external_refs, deduped, one preferred (slice 34) <!-- req:music-0081 -->
 - [x] Playback resolver picks best available copy (same-device, server original/transcode, free stream, relay, YouTube embed) — scored candidates with skip reasons, preferred/lossless/bitrate-cap aware (slice 34) <!-- req:music-0082 -->
 - [x] Residency badges per track/album (this device / server / remote) and storage filters — Residency section badges + all/this-device/server/remote/multi-copy/unavailable filters (slice 34) <!-- req:music-0083 -->
-- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept (slice 44: FSA scan + `music.clientSourceSync` register/update/mark-missing live; transient analysis upload remains) <!-- req:music-0084 -->
+- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept — Remaining: transient analysis upload remains. Implemented part: slice 44: FSA scan + `music.clientSourceSync` register/update/mark-missing live <!-- req:music-0084 -->
 - [ ] Client-device playback with server unreachable (catalogued tracks) (slice 44: granted folder handles play straight from the device file; catalogue/queue still server-backed) <!-- req:music-0085 -->
 - [ ] Exotic codec on client file via transient server transcode (keep-transcode offered) <!-- req:music-0086 -->
-- [ ] Owner-device relay: other devices stream from the owning client while it is online (consent, caps) — engine on branch `agent/annie-refill0921-row36-musicres`: `planRelayStream` (same-device/offline/stale, consent denied/needed/expired, concurrency + period caps, bitrate-cap transcode estimate, metered/battery warnings), session request/approve/stream/suspend-resume/end/expire/cap machine + byte accounting, `music.relayPlan`; byte-relay transport + panel consent UI remain <!-- req:music-0087 -->
+- [ ] Owner-device relay: other devices stream from the owning client while it is online (consent, caps) — Remaining: byte-relay transport + panel consent UI remain. Implemented part: engine on branch `agent/annie-refill0921-row36-musicres`: `planRelayStream` (same-device/offline/stale, consent denied/needed/expired, concurrency + period caps, bitrate-cap transcode estimate, metered/battery warnings), session request/approve/stream/suspend-resume/end/expire/cap machine + byte accounting, `music.relayPlan` <!-- req:music-0087 -->
 - [x] Device-offline / permission-needed states with one-click recovery actions — `recoveryActionsFor` + `music.residencyRecovery`: re-grant, rescan, pick again, play another copy, remove copy (slice 44) <!-- req:music-0088 -->
 - [ ] Copy/move client -> server ("make available everywhere") with hash verify (slice 44: validated `music.copyMovePlan` with quota/hash-verify steps in Residency view; chunk transport remains) <!-- req:music-0089 -->
 - [ ] Copy/move server -> client folder (FSA/Tauri write, queued until device online) (slice 44: queue-for-device plan validated; write execution remains) <!-- req:music-0090 -->
@@ -213,18 +214,20 @@ discovery and listening history, for anyone.
 - [x] Diacritics-insensitive catalogue search with exact-match ranking (CZ/SK artists first-class) <!-- req:music-0098 -->
 - [x] Artist catalogue page (discography, aliases, credits) even with nothing owned — MusicBrainz artist page + grouped discography (albums/EPs/singles/other) in Music → Catalogue (slice 35) <!-- req:music-0099 -->
 - [x] Album/track catalogue page (metadata, artwork, ISRC, credits, lyrics) — release page with label/catno/barcode/artwork + full tracklist; lyrics via LRCLIB route (slice 35) <!-- req:music-0100 -->
-- [ ] Lyrics for catalogue tracks (LRCLIB synced, Genius metadata/link within terms) — LRCLIB synced/plain live; Genius link-out remains (slice 35) <!-- req:music-0101 -->
+- [ ] Lyrics for catalogue tracks (LRCLIB synced, Genius metadata/link within terms) — Remaining: Genius link-out remains. Implemented part: LRCLIB synced/plain live <!-- req:music-0101 -->
 - [ ] Catalogue hit actions: stream free provider, YouTube match/embed, import local, acquire via link, add to playlist/wishlist — `catalogueHitActions` resolves every action with enabled/reason; wishlist/artist/album wired in Catalogue section, rest in their surfaces (slice 35) <!-- req:music-0102 -->
 - [x] Wishlist / wanted list from catalogue (notify when a source appears) — deduped wishlist, owned/wanted matching vs library (ISRC then folded name), newly-available list is the notify surface (slice 35) <!-- req:music-0103 -->
 - [ ] Stream from free providers (Jamendo, Internet Archive, Audius) with licence display — licence display engine + `acquisitionLicence` (slice 45), fail-closed eligibility with badge/deed/obligations (CC incl. long-form names, public domain, source downloadable flag; unstated/all-rights-reserved/stream-only refused); stream surface remains <!-- req:music-0104 -->
 - [ ] Download from free providers into chosen residency (client folder or server) — eligibility decision above gates `acquisitionPlan` (attestation waived only where the licence clearly permits download, otherwise required); server download via `music.remoteDownload` (slice 33), client-folder execution remains <!-- req:music-0105 -->
-- [x] Paste magnet link to download + import (torrent client, progress, seeding off by default/caps) — aria2 `--seed-time=0`, attestation-gated, safety+dedupe gate before import, history row (slice 45); live progress/cancel remains <!-- req:music-0106 -->
+- [x] Paste magnet link to download + import (torrent client, progress, seeding off by default/caps) — aria2 `--seed-time=0`, attestation-gated, safety+dedupe gate before import, history row (slice 45) <!-- req:music-0106 -->
+- [ ] Paste magnet link to download + import (torrent client, progress, seeding off by default/caps): remaining part — Remaining: live progress/cancel remains <!-- req:music-0568 -->
 - [x] Paste YouTube link to download + import (yt-dlp best audio, metadata/thumbnail sidecars) — yt-dlp bestaudio 200M cap, attestation-gated, safety+dedupe gate (slice 45); sidecar metadata via probe on import <!-- req:music-0107 -->
-- [x] Paste direct HTTP audio / free-provider link to download + import — direct HTTP via shared capped upstream fetch, safety+dedupe gate (slice 45); free-provider links classify + fail-closed licence eligibility in `acquisitionPlan`, download surface remains <!-- req:music-0108 -->
+- [x] Paste direct HTTP audio / free-provider link to download + import — direct HTTP via shared capped upstream fetch, safety+dedupe gate (slice 45) <!-- req:music-0108 -->
+- [ ] Paste direct HTTP audio / free-provider link to download + import: remaining part — Remaining: free-provider links classify + fail-closed licence eligibility in `acquisitionPlan`, download surface remains <!-- req:music-0569 -->
 - [ ] Auto-match YouTube sources for catalogue/library tracks (scored candidates, official channel ranked, confirm low confidence) — scoring engine + `acquisitionYoutubeMatch`, confirm below 0.85 (slice 45); candidate fetching remains <!-- req:music-0109 -->
 - [ ] YouTube embed playback as a track location (official player) — `youtubeEmbedLocation` nocookie embed in acquisition plan (slice 45); player wiring remains <!-- req:music-0110 -->
 - [ ] Acquisition pipeline: classify, rights attestation, quarantine download, probe/sanitise, match, enrich, import — classify/gate/job machine + quarantine safety/dedupe wired (slice 45); match/enrich stages remain <!-- req:music-0111 -->
-- [ ] Album acquisition (multi-file torrent/playlist) imported as album set with per-track matching — multi-file import live; `matchAlbumSet` per-track matching engine (slice 45), set UI remains <!-- req:music-0112 -->
+- [ ] Album acquisition (multi-file torrent/playlist) imported as album set with per-track matching — Remaining: `matchAlbumSet` per-track matching engine (slice 45), set UI remains. Implemented part: multi-file import live <!-- req:music-0112 -->
 - [x] Dedupe on import (fingerprint + hash; skip/replace/add-copy choices) — hash dedupe wired into acquire (skip, existing returned); fingerprint + replace/add-copy decision engine `dedupeDecision` (slice 45) <!-- req:music-0113 -->
 - [ ] Import target choice per acquisition (server DB or client-device folder, queued if device offline) — `resolveImportTarget` queued-offline in acquisition plan (slice 45); client-folder execution remains <!-- req:music-0114 -->
 - [ ] Acquisition job history with status, errors, retry, cancel, resume — history rows + job state machine with retry/cancel/resume transitions (slice 45); live-job control remains <!-- req:music-0115 -->
@@ -243,7 +246,7 @@ discovery and listening history, for anyone.
 - [x] WebM audio playback — browser-native route (slice 28) <!-- req:music-0126 -->
 - [x] WMA playback via server transcode — auto-transcode on stream, host scan imports .wma (slice 28) <!-- req:music-0127 -->
 - [x] APE/Monkey's Audio via server transcode — auto-transcode on stream, scan/upload accept .ape (slice 28) <!-- req:music-0128 -->
-- [ ] Musepack/WavPack/TAK/TTA via server transcode — Musepack/WavPack/TTA transcode routes live (slice 28); TAK decode depends on the ffmpeg build and is stated as status, never faked <!-- req:music-0129 -->
+- [ ] Musepack/WavPack/TAK/TTA via server transcode — Remaining: the clauses of this row not covered by the implemented part, verified end to end. Implemented part: Musepack/WavPack/TTA transcode routes live (slice 28); TAK decode depends on the ffmpeg build and is stated as status, never faked <!-- req:music-0129 -->
 - [x] DSF/DFF (DSD) via server transcode to PCM — transcode route, scan/upload accept .dsf/.dff (slice 28) <!-- req:music-0130 -->
 - [ ] MIDI file playback (server synth to audio) — catalogue `render` route stated plainly (slice 28); synth is a dependency decision (slice PLAN 101: `music-midi.ts` SMF parser + tempo-map note timeline + sample-accurate render schedule with velocity gain; synth rendering remains) <!-- req:music-0131 -->
 - [ ] Tracker modules (MOD/XM/IT/S3M) via server render — catalogue `render` route stated plainly (slice 28); renderer is a dependency decision <!-- req:music-0132 -->
@@ -270,21 +273,24 @@ discovery and listening history, for anyone.
 - [x] Artist images from library folders — artist-image stems on host import, served per track (slice 29) <!-- req:music-0151 -->
 - [x] Lyrics embedded in tags (plain + synced LRC) — embedded lyrics + synced detection stored and shown (slice 29) <!-- req:music-0152 -->
 - [x] ReplayGain tags read (track + album gain/peak) — track/album gain+peak read, edited and written back (slice 29) <!-- req:music-0153 -->
-- [x] BPM, musical key, rating, play count from tags where present (slice 6: BPM/key/rating from ffprobe tags; play count remains history-derived) — BPM/key/rating (slice 6) + tag play count (slice 29) <!-- req:music-0154 -->
+- [x] BPM, musical key, rating, play count from tags where present (slice 6: BPM/key/rating from ffprobe tags) — BPM/key/rating (slice 6) + tag play count (slice 29) <!-- req:music-0154 -->
+- [ ] BPM, musical key, rating, play count from tags where present: remaining part — Remaining: play count remains history-derived <!-- req:music-0570 -->
 - [x] ISRC, barcode, catalogue number, label, copyright fields — extended_metadata fields, editor + write-back (slice 29) <!-- req:music-0155 -->
 - [x] MusicBrainz IDs in tags honoured — recording/release/artist IDs read, edited, auto-tag + Cover Art Archive keyed by them (slice 29) <!-- req:music-0156 -->
 - [x] Tag editor (single track, all fields) <!-- req:music-0157 -->
 - [x] Batch tag editor (multi-select, common fields, per-field clear) <!-- req:music-0158 -->
 - [x] Tag write-back to files (server-side, format-correct, atomic) — copy-on-write ffmpeg remux to a new content-addressed object; smoke-verified MP3/FLAC/M4A/Ogg/Opus, WAV RIFF-INFO subset (slice 29) <!-- req:music-0159 -->
 - [x] Artwork replace/remove/embed from file or URL — URL/upload/Cover Art Archive/remove + optional embed; sharp-validated (slice 29) <!-- req:music-0160 -->
-- [x] Filename-to-tag and tag-to-filename patterns (slice 6: filename-to-tag import fallback for common patterns; tag-to-filename pending) — `%artist%/%album%/%track%…` patterns both ways + preview procedure (slice 29) <!-- req:music-0161 -->
+- [x] Filename-to-tag and tag-to-filename patterns (slice 6: filename-to-tag import fallback for common patterns) — `%artist%/%album%/%track%…` patterns both ways + preview procedure (slice 29) <!-- req:music-0161 -->
+- [ ] Filename-to-tag and tag-to-filename patterns: remaining part — Remaining: tag-to-filename pending <!-- req:music-0571 -->
 - [x] Auto-tag from MusicBrainz (release lookup by fingerprint/metadata) — metadata/ISRC lookup with scored candidates, server-side re-fetch on apply; fingerprint is the separate box below (slice 29) <!-- req:music-0162 -->
 - [x] Acoustic fingerprint identification (Chromaprint/AcoustID) — `music.identifyTrack` fingerprints server-resident tracks with fpcalc (`DOCKFLOW_FPCALC`) and looks up AcoustID with the account key from Keychain → Service keys; matches apply through auto-tag; missing key/binary are named errors <!-- req:music-0163 -->
 - [x] Cover art fetch from MusicBrainz Cover Art Archive — front-1200 by release ID (slice 29) <!-- req:music-0164 -->
 - [x] Lyrics fetch from LRCLIB (synced where available) <!-- req:music-0165 -->
 - [ ] Artist bio/image fetch from MusicBrainz/Wikipedia (cached, attributed) <!-- req:music-0166 -->
 - [x] Genre normalisation / genre tree editing — alias folding + hierarchy, genre tree, rename/merge with undo (slice 29) <!-- req:music-0167 -->
-- [x] Album grouping rules (album artist, compilation flag, disc handling) (slice 6: album-artist grouping + disc/track order; compilation flag pending) — album-artist + compilation + disc order (slices 6/29) <!-- req:music-0168 -->
+- [x] Album grouping rules (album artist, compilation flag, disc handling) (slice 6: album-artist grouping + disc/track order) — album-artist + compilation + disc order (slices 6/29) <!-- req:music-0168 -->
+- [ ] Album grouping rules (album artist, compilation flag, disc handling): remaining part — Remaining: compilation flag pending <!-- req:music-0572 -->
 - [x] Various-artists/compilation handling — compilation flag / Various Artists album-artist groups by album alone (slice 29) <!-- req:music-0169 -->
 - [x] Classical metadata (work, movement, conductor, orchestra, soloist) — extended fields read/edited/written (slice 29) <!-- req:music-0170 -->
 - [x] Sort-name fields (artist/album sort order) — artist/album/title sort fields + derived sort names in sorting/grouping (slice 29) <!-- req:music-0171 -->
@@ -302,7 +308,7 @@ discovery and listening history, for anyone.
 - [ ] Gapless playback (album-accurate, no silence inserted) <!-- req:music-0181 -->
 - [ ] Crossfade (0-12s, configurable curve) (slice 12: plan computes 2/5/8/12s with equal-power/s-curve/linear; dual-deck playback execution pending) <!-- req:music-0182 -->
 - [ ] Automix-style transition (beat/energy-aware crossfade) (slice 12: transition scoring + crossfade plan per pair — seconds/curve/tempo-adjust/silence-aware start; playback engine executing the fade pending) <!-- req:music-0183 -->
-- [ ] Volume control with mute and per-output memory — volume/mute live; per-output memory model in prefs (slice 32), device-switch wiring remains <!-- req:music-0184 -->
+- [ ] Volume control with mute and per-output memory — Remaining: per-output memory model in prefs (slice 32), device-switch wiring remains. Implemented part: volume/mute live <!-- req:music-0184 -->
 - [x] ReplayGain / loudness normalisation (track/album/off, pre-amp) — peak-safe gain from RG tags or analysed LUFS (target −14) on graph gain node (slice 32) <!-- req:music-0185 -->
 - [x] Equaliser (10-band graphic, presets, custom, per-output) — 10-band WebAudio EQ + presets/custom sliders executed in graph (slice 32 verified; per-output memory in prefs) <!-- req:music-0186 -->
 - [ ] Parametric EQ (advanced mode) <!-- req:music-0187 -->
@@ -506,7 +512,8 @@ discovery and listening history, for anyone.
 - [x] Missing-album detection (in discography, not in library) — variant-suffix-insensitive base-title matching against MusicBrainz release groups (slice 16) <!-- req:music-0367 -->
 - [x] Follow artist (new-release alerts from free sources) — follow list (local) + `music.followedNewReleases` MusicBrainz check since follow date, alerts in Enrichment view (slice 16) <!-- req:music-0368 -->
 - [x] Artist top tracks from own play counts — `music.artistTopTracks` ranked by plays, favourite/rating tie-break (slice 15) <!-- req:music-0369 -->
-- [x] Related/similar artists (ListenBrainz/MusicBrainz) — MusicBrainz artist relations + local similar-artist engine on the artist page; ListenBrainz pending keys (slice 16) <!-- req:music-0370 -->
+- [x] Related/similar artists (ListenBrainz/MusicBrainz) — MusicBrainz artist relations + local similar-artist engine on the artist page <!-- req:music-0370 -->
+- [ ] Related/similar artists (ListenBrainz/MusicBrainz): remaining part — Remaining: ListenBrainz pending keys <!-- req:music-0573 -->
 - [x] Album credits and liner notes (booklet images) — `music.albumCredits`: MusicBrainz artist credit/labels/catalogue/barcode/packaging + Cover Art Archive images incl. booklet/liner scans (slice 16) <!-- req:music-0371 -->
 - [x] Release variants grouping (deluxe/remaster/regional) — library albums grouped by base title with variant kind + preferred edition (slice 16) <!-- req:music-0372 -->
 - [x] Explicit/clean version badges — from title/album markers, shown on top/popular tracks with library counts (slice 16) <!-- req:music-0373 -->
@@ -534,7 +541,8 @@ discovery and listening history, for anyone.
 - [x] Custom station URL add with metadata (ICY titles) <!-- req:music-0391 -->
 - [x] Station favourites and recently played <!-- req:music-0392 -->
 - [ ] Record radio stream to file (server, scheduled) (slice 42: scheduled recording plan validation `music.radioRecordingPlan`; capture transport pending) <!-- req:music-0393 -->
-- [x] Song radio (endless from seed track, library + free sources) — seeded radio engine, refill via excludeIds, artist spacing (slice 42; library source, free-source seeding remains) <!-- req:music-0394 -->
+- [x] Song radio (endless from seed track, library + free sources) — seeded radio engine, refill via excludeIds, artist spacing (slice 42) <!-- req:music-0394 -->
+- [ ] Song radio (endless from seed track, library + free sources): remaining part — Remaining: library source, free-source seeding remains <!-- req:music-0574 -->
 - [x] Artist radio — seeded radio, seed-artist weighted + spacing (slice 42) <!-- req:music-0395 -->
 - [x] Genre/mood radio — genre match + mood tempo/energy ranges (focus/chill/workout/party/sleep/drive) (slice 42) <!-- req:music-0396 -->
 - [ ] Live concert streams from free sources (Internet Archive live music) <!-- req:music-0397 -->
@@ -599,10 +607,11 @@ discovery and listening history, for anyone.
 - [ ] DLNA/UPnP renderer output (server pushes to LAN device) <!-- req:music-0448 -->
 - [ ] Chromecast output where platform allows <!-- req:music-0449 -->
 - [ ] AirPlay via OS output picker guidance (Tauri/macOS) <!-- req:music-0450 -->
-- [ ] Bluetooth output indication and latency compensation — partial (slice 18): wireless output labelled when the platform exposes it, output-latency compensation applied on transfer; live output picker remains <!-- req:music-0451 -->
+- [ ] Bluetooth output indication and latency compensation — Remaining: live output picker remains. Implemented part: implemented subset (slice 18): wireless output labelled when the platform exposes it, output-latency compensation applied on transfer <!-- req:music-0451 -->
 - [ ] Multi-room sync playback (server-coordinated, drift correction) <!-- req:music-0452 -->
-- [ ] Headphone detection pause/resume where platform allows — partial (slice 18): labelled headphone output disappearing mid-playback pauses; resume + unlabelled outputs remain <!-- req:music-0453 -->
-- [x] Car mode (large targets, voice-friendly, Android Auto/CarPlay via Tauri mobile later) — large-target transport in the Devices view; voice/Android Auto/CarPlay remain Tauri-mobile work (slice 18) <!-- req:music-0454 -->
+- [ ] Headphone detection pause/resume where platform allows — Remaining: resume + unlabelled outputs remain. Implemented part: implemented subset (slice 18): labelled headphone output disappearing mid-playback pauses <!-- req:music-0453 -->
+- [x] Car mode (large targets, voice-friendly, Android Auto/CarPlay via Tauri mobile later) — large-target transport in the Devices view <!-- req:music-0454 -->
+- [ ] Car mode (large targets, voice-friendly, Android Auto/CarPlay via Tauri mobile later): remaining part — Remaining: voice/Android Auto/CarPlay remain Tauri-mobile work <!-- req:music-0575 -->
 
 ## Offline & downloads <!-- req:music-0455 -->
 
@@ -647,7 +656,8 @@ discovery and listening history, for anyone.
 ## Settings & customisation <!-- req:music-0489 -->
 
 - [x] Audio quality settings (stream/download, per network) — `music.streamQuality`/`meteredStreamQuality`/`downloadQuality`; metered = save-data/cellular/slow type, stream URL carries `?quality=` (slice 20) <!-- req:music-0490 -->
-- [x] Normalisation, crossfade, gapless, automix toggles — `music.normalise`/`crossfadeSec`/`gapless`/`automix` settings (slice 20; dual-deck crossfade execution remains, slice 12) <!-- req:music-0491 -->
+- [x] Normalisation, crossfade, gapless, automix toggles — `music.normalise`/`crossfadeSec`/`gapless`/`automix` settings (slice 20) <!-- req:music-0491 -->
+- [ ] Normalisation, crossfade, gapless, automix toggles: remaining part — Remaining: dual-deck crossfade execution remains, slice 12 <!-- req:music-0576 -->
 - [x] EQ presets management — custom presets save/apply/delete in Music → Settings, built-ins protected (slice 20) <!-- req:music-0492 -->
 - [x] Library roots and scan schedule settings — `music.libraryRoots` editor in Music → Settings (workspace-relative validation, host-gated `music.libraryRootStatus`, scan-now chunked), scheduled scan on panel open when `music.scanIntervalHours` is due (slice 27) <!-- req:music-0493 -->
 - [x] Metadata sources and auto-tag behaviour settings — `music.metadataSources` priority + `music.autoTag` (slice 20) <!-- req:music-0494 -->
@@ -727,6 +737,7 @@ discovery and listening history, for anyone.
 - [x] Per-account isolation of library/history/playlists (slice 26: every music query account-scoped incl. export/delete; verified across router) <!-- req:music-0558 -->
 - [x] Path traversal protection on library roots and downloads (workspace path guard + internal-dir refusal; slice 26: client manifest guard + delete-my-data unlink confined to object store) <!-- req:music-0559 -->
 - [x] Upload type/size validation and malware-safe handling (no exec) (slice 26: `validateMusicUpload` extension allowlist + 200 MB cap + magic-byte agreement + double-extension/executable refusal, wired into `uploadToLibrary`; files only probed/decoded) <!-- req:music-0560 -->
-- [x] Rate limits on remote source APIs with caching (slice 26: per-provider token buckets + TTL response cache for MusicBrainz/Deezer/iTunes/LRCLIB, 429 Retry-After back-off, live state in Privacy view; radio/podcast/enrichment fetchers remain to adopt) <!-- req:music-0561 -->
+- [x] Rate limits on remote source APIs with caching (slice 26: per-provider token buckets + TTL response cache for MusicBrainz/Deezer/iTunes/LRCLIB, 429 Retry-After back-off, live state in Privacy view) <!-- req:music-0561 -->
+- [ ] Rate limits on remote source APIs with caching: remaining part — Remaining: radio/podcast/enrichment fetchers remain to adopt <!-- req:music-0577 -->
 - [x] Explicit-content labelling from metadata (slice 26: iTunes `trackExplicitness` through catalogue merge, provider-first `explicitLabel`, badges in catalogue rows, explicit filter honours metadata) <!-- req:music-0562 -->
 - [x] Data export (history, playlists, favourites) and account deletion cascade (slice 26: `music.exportMyData` full JSON incl. favourites/queue/stations/podcasts/shares with server locations stripped; `music.deleteMyMusicData` typed-confirm + MCP-gated, unlinks unshared objects; account deletion cascades via FK `onDelete: cascade` on every music table) <!-- req:music-0563 -->
