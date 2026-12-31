@@ -55,6 +55,7 @@ export { equalizeSplits } from './layout/equalize-splits';
 export { floatActivePanel } from './layout/float-active-panel';
 export { floatGroup } from './layout/float-group';
 export { floatPanelById } from './layout/float-panel-by-id';
+export { focusEditorGroup } from './layout/focus-editor-group';
 export { focusFirstEditorGroup } from './layout/focus-first-editor-group';
 export { focusWindowDirection } from './layout/focus-window-direction';
 export { getWindowsMeta } from './layout/get-windows-meta';
