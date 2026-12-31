@@ -14,6 +14,25 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
     }
   });
 
+  test('the stable gutter covers exactly the overflow utilities (issue #1824)', () => {
+    // The shell root never scrolls (fixed-height frame, panels
+    // scroll internally), so the gutter set is the panel scroll
+    // containers only: reserving it on the root put
+    // --scrollbar-width of dead space on the right window edge
+    // with none on the left.
+    const gutter = sheet.rules.filter((rule) => rule.declarations['scrollbar-gutter']);
+    expect(gutter.map((rule) => rule.selectors)).toEqual([
+      [
+        '.overflow-auto',
+        '.overflow-y-auto',
+        '.overflow-x-auto',
+        '.overflow-scroll',
+        '.overflow-y-scroll',
+        '.overflow-x-scroll',
+      ],
+    ]);
+  });
+
   test('hover does not widen the scrollbar', () => {
     expect(sheet.declaration('*::-webkit-scrollbar:hover', 'width')).toBe('var(--scrollbar-width)');
     expect(sheet.declaration('*::-webkit-scrollbar:hover', 'height')).toBe(

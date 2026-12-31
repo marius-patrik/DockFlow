@@ -16,7 +16,6 @@ describe('reserved space (CLS, UX §10)', () => {
     const gutter = sheet.rules.filter((rule) => rule.declarations['scrollbar-gutter']);
     expect(gutter.map((rule) => rule.declarations['scrollbar-gutter'])).toEqual(['stable']);
     expect(gutter[0]?.selectors).toEqual([
-      'html',
       '.overflow-auto',
       '.overflow-y-auto',
       '.overflow-x-auto',
