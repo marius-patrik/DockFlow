@@ -20,6 +20,7 @@ import { resolveActionShortcutHint } from '@/lib/menu/resolve-action-shortcut-hi
 import { partitionToolbarOverflow } from '@/lib/partition-toolbar-overflow';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import type { MergedContributions, ToolbarAction } from '@/lib/toolbar';
+import { toolbarButtonShowsLabel } from '@/lib/toolbar-button-label';
 import { applyToolbarCustomisation } from '@/lib/toolbar-customisation/apply-toolbar-customisation';
 import { moveToolbarAction } from '@/lib/toolbar-customisation/move-toolbar-action';
 import { resolveToolbarCustomisation } from '@/lib/toolbar-customisation/resolve-toolbar-customisation';
@@ -48,11 +49,16 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
   useKeybindingsVersion();
   const hint = resolveActionShortcutHint(action, bindingLabel);
   const pressed = action.checked === true;
+  // A button that shows its label (icons-labels mode, or an icon-less
+  // action in icons mode) sizes to the label; icon-only sizing would
+  // squeeze the nowrap label into a fixed square overlapping its
+  // neighbours (toolbar-button-label.ts).
+  const labelVisible = toolbarButtonShowsLabel(showLabel, Boolean(action.icon));
   const button = (
     <Button
       variant="ghost"
-      size={showLabel ? 'sm' : 'icon'}
-      className={`${showLabel ? 'h-7 gap-1.5 px-2 text-xs' : 'size-7'} shrink-0 ${
+      size={labelVisible ? 'sm' : 'icon'}
+      className={`${labelVisible ? 'h-7 gap-1.5 px-2 text-xs' : 'size-7'} shrink-0 ${
         action.destructive ? 'text-destructive hover:text-destructive' : ''
       }`}
       disabled={action.disabled}
@@ -62,7 +68,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
       onClick={action.submenu?.length ? undefined : () => action.onSelect?.()}
     >
       {action.icon ? <action.icon className="size-4" /> : null}
-      {showLabel || !action.icon ? <span className="whitespace-nowrap">{action.label}</span> : null}
+      {labelVisible ? <span className="whitespace-nowrap">{action.label}</span> : null}
       {action.submenu?.length ? <ChevronDown className="size-3 opacity-60" /> : null}
     </Button>
   );
