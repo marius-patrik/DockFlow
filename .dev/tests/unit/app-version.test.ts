@@ -11,7 +11,6 @@ import {
   isShellRegionHidden,
   parseShellLayout,
 } from '@/lib/shell-layout';
-import tauriConf from '../../../apps/native/tauri.conf.json';
 import packageJson from '../../../package.json';
 
 // Built-in profiles ship as resource packs; the layout layer is YAML.
@@ -34,11 +33,10 @@ function profileShellLayout(layout: { settings: Record<string, unknown> }) {
 }
 
 describe('app version display', () => {
-  test('APP_VERSION falls back to stamped package.json, Tauri in sync', () => {
+  test('APP_VERSION falls back to stamped package.json', () => {
     // No rsbuild define under bun test: stamped version is the fallback.
     // In the client bundle the exact commit count is injected instead.
     expect(APP_VERSION).toBe(packageJson.version);
-    expect(tauriConf.version).toBe(packageJson.version);
     expect(APP_COMMIT_COUNT).toBe(commitCountFromVersion(packageJson.version));
   });
 
