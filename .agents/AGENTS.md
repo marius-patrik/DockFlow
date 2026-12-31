@@ -210,9 +210,13 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   (`packages/client/src/components/Tip.tsx`, never native `title=`),
   omnibar contributions (`useOmnibarContribution`). Shell-aware
   defaults: `detectShellKind()` is the only Tauri probe;
-  browser-reserved Word bindings carry a catalogue `webBinding` remap
-  (align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web), overrides win
-  both shells.
+  browser-reserved bindings carry a registry `webBinding` remap
+  (Word align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web; close-tab
+  Mod+W native → Mod+Alt+W web, Mod+W still accepted where a browser
+  delivers it), overrides win both shells. macOS Tauri menu is the
+  standard menu minus predefined Close Window, so Cmd+W reaches the
+  webview and closes the active tab, never the window; macOS terminal
+  keeps Ctrl+W for the shell.
 
 - **One global toolbar for every tab** (ADR-0026, contract
   `.agents/requirements/global-toolbar.md`): `GlobalToolbar` component,

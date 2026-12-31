@@ -95,6 +95,52 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .setup(|app| {
+            // macOS: Tauri's implicit default menu puts predefined
+            // Close Window items (Cmd+W) in File and Window, and macOS
+            // resolves menu key equivalents before the webview sees a
+            // keydown — Cmd+W would close the whole window instead of
+            // the active Dockflow tab. Install the standard menu minus
+            // those items so Cmd+W reaches the frontend keybinding
+            // registry (`window.close-panel`, rebindable there); the
+            // window still closes via its traffic light and Cmd+Q.
+            // Windows/Linux get no default menu accelerator for
+            // Ctrl+W, so the webview already receives it.
+            #[cfg(target_os = "macos")]
+            {
+                use tauri::menu::{MenuBuilder, SubmenuBuilder};
+                let app_name = app.handle().package_info().name.clone();
+                let app_menu = SubmenuBuilder::new(app.handle(), app_name)
+                    .about(None)
+                    .separator()
+                    .services()
+                    .separator()
+                    .hide()
+                    .hide_others()
+                    .show_all()
+                    .separator()
+                    .quit()
+                    .build()?;
+                let edit_menu = SubmenuBuilder::new(app.handle(), "Edit")
+                    .undo()
+                    .redo()
+                    .separator()
+                    .cut()
+                    .copy()
+                    .paste()
+                    .select_all()
+                    .build()?;
+                let view_menu = SubmenuBuilder::new(app.handle(), "View").fullscreen().build()?;
+                let window_menu = SubmenuBuilder::new(app.handle(), "Window")
+                    .minimize()
+                    .maximize()
+                    .separator()
+                    .bring_all_to_front()
+                    .build()?;
+                let menu = MenuBuilder::new(app.handle())
+                    .items(&[&app_menu, &edit_menu, &view_menu, &window_menu])
+                    .build()?;
+                let _ = app.set_menu(menu);
+            }
             // Cold start: the link that launched the app.
             if let Ok(Some(urls)) = app.deep_link().get_current() {
                 queue_deep_links(app.handle(), urls);
