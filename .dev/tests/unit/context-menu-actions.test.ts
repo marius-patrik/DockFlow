@@ -9,6 +9,7 @@ mock.module('@/lib/layout', () => ({
   openPanel: () => {},
   openFileInEditor: () => {},
   closePanelById: () => {},
+  requestClosePanelById: async () => true,
   floatPanelById: () => {},
   maximizePanelById: () => {},
   activatePanelById: () => {},
