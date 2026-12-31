@@ -37,7 +37,7 @@ import {
   applyEditorGroupLayout,
   closeActivePanel,
   editorPanelId,
-  focusFirstEditorGroup,
+  focusEditorGroup,
   moveActivePanelToSecondarySidebar,
   openPanel,
   openSearchEditor,
@@ -462,13 +462,30 @@ export function registerShellViewCommands(deps: {
       defaultBinding: '',
       handler: () => window.close(),
     }),
-    registerCommand({
-      id: 'view.focus-first-group',
-      label: 'Focus first editor group',
-      category: 'View',
-      defaultBinding: '',
-      handler: () => focusFirstEditorGroup(),
-    }),
+    // Editor-group focus (VS Code Ctrl+1..9): first..eighth + last,
+    // all through focusEditorGroup; a group that does not exist
+    // leaves focus unchanged.
+    ...(
+      [
+        ['view.focus-first-group', 'Focus first editor group', 1],
+        ['view.focus-group-2', 'Focus second editor group', 2],
+        ['view.focus-group-3', 'Focus third editor group', 3],
+        ['view.focus-group-4', 'Focus fourth editor group', 4],
+        ['view.focus-group-5', 'Focus fifth editor group', 5],
+        ['view.focus-group-6', 'Focus sixth editor group', 6],
+        ['view.focus-group-7', 'Focus seventh editor group', 7],
+        ['view.focus-group-8', 'Focus eighth editor group', 8],
+        ['view.focus-last-group', 'Focus last editor group', 'last'],
+      ] as const
+    ).map(([id, label, target]) =>
+      registerCommand({
+        id,
+        label,
+        category: 'View',
+        defaultBinding: '',
+        handler: () => focusEditorGroup(target),
+      }),
+    ),
     registerCommand({
       id: 'view.move-panel-to-secondary-sidebar',
       label: 'Move panel to secondary sidebar',
