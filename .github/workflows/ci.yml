@@ -342,8 +342,9 @@ jobs:
       # Explorer sandbox dumps the postgres:17 service with pg_dump;
       # the runner default client (16) refuses a newer server.
       - name: Install PostgreSQL 17 client
+        if: ${{ matrix.part == 'explorer' }}
         run: |
-          sudo apt-get update -qq
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y -qq postgresql-client-17
 
       # Headless e2e tooling lives outside the repo (no repo dependency,
