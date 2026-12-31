@@ -13,7 +13,9 @@ export function emptyWorkspaceReservesTabBarTop(input: {
   tabBarPosition: unknown;
 }): boolean {
   if (resolveTabBarVisibility(input.tabBarVisibility) === 'auto-hide-empty') return false;
-  return input.tabBarPosition !== 'bottom' &&
+  return (
+    input.tabBarPosition !== 'bottom' &&
     input.tabBarPosition !== 'left' &&
-    input.tabBarPosition !== 'right';
+    input.tabBarPosition !== 'right'
+  );
 }

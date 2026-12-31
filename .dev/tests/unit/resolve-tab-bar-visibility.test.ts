@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { resolveTabBarVisibility } from '../../../packages/client/src/lib/tab-bar-visibility/resolve-tab-bar-visibility';
 import { emptyWorkspaceReservesTabBarTop } from '../../../packages/client/src/lib/tab-bar-visibility/resolve-empty-workspace-top-reserve';
+import { resolveTabBarVisibility } from '../../../packages/client/src/lib/tab-bar-visibility/resolve-tab-bar-visibility';
 
 describe('resolveTabBarVisibility', () => {
   test('auto-hide-empty passes through', () => {

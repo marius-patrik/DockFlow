@@ -33,8 +33,8 @@ import {
 } from '@/lib/layout';
 import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 import { useSetting } from '@/lib/settings';
-import { emptyWorkspaceReservesTabBarTop } from '@/lib/tab-bar-visibility/resolve-empty-workspace-top-reserve';
 import { isShellRegionHidden } from '@/lib/shell-layout';
+import { emptyWorkspaceReservesTabBarTop } from '@/lib/tab-bar-visibility/resolve-empty-workspace-top-reserve';
 import { allProfiles, parseProfileState } from '@/lib/theme-stack';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -165,9 +165,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     // Below the empty-group tab bar while it paints at the top
     // (header height includes its border, like EdgeAreaEmptyHint's
     // content box); no reserve when the bar is hidden or elsewhere.
-    top: reservesTabBarTop
-      ? `calc(${sideInset('top')} + var(--tabbar-height))`
-      : sideInset('top'),
+    top: reservesTabBarTop ? `calc(${sideInset('top')} + var(--tabbar-height))` : sideInset('top'),
     bottom: sideInset('bottom'),
     left: sideInset('left'),
     right: sideInset('right'),
