@@ -18,6 +18,8 @@ settings:
   appearance.mainCorners: rounded
   appearance.floatingCorners: rounded
   general.omnibarLocation: activity-bar
+  general.commandPalettePlacement: bottom-left
+  general.omnibarBackdropStyle: none
   general.pinnedPlacement: activity-bar-bottom
   general.activityBarAlign: center
   general.activityBarStartButton: true

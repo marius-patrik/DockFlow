@@ -1840,6 +1840,26 @@ sections:
         min: 0
         max: 100
         step: 1
+      - key: general.commandPalettePlacement
+        label: Command palette placement
+        description: Where the command palette anchors when it opens. The Windows profile places it bottom-left, Start-search style. Applies immediately.
+        type: select
+        default: top-center
+        options:
+          - label: Top centre
+            value: top-center
+          - label: Centre
+            value: center
+          - label: Top left
+            value: top-left
+          - label: Top right
+            value: top-right
+          - label: Bottom left
+            value: bottom-left
+          - label: Bottom centre
+            value: bottom-center
+          - label: Bottom right
+            value: bottom-right
       - key: appearance.uiIconPack
         label: UI icon pack
         description: Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react, Codicons = VS Code product icons.

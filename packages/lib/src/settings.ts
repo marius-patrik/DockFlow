@@ -50,6 +50,7 @@ import { setNotificationPreferences } from './notification-preferences/notificat
 import { resolveNotificationPreferences } from './notification-preferences/resolve-notification-preferences';
 import { setOsNotificationPreferences } from './os-notifications/os-notification-gate';
 import { resolveOsNotificationPreferences } from './os-notifications/resolve-os-notification-preferences';
+import { resolveCommandPalettePlacement } from './palette/resolve-command-palette-placement';
 import { resolveOmnibarBackdrop } from './palette/resolve-omnibar-backdrop';
 import { recordSettingsHistory } from './settings-history/settings-history-store';
 import { getShellHost } from './shell-host/get-shell-host';
@@ -768,6 +769,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   });
   document.documentElement.style.setProperty('--omnibar-backdrop', backdrop.background);
   document.documentElement.style.setProperty('--omnibar-backdrop-filter', backdrop.filter);
+  document.documentElement.dataset.commandPalettePlacement = resolveCommandPalettePlacement(
+    values['general.commandPalettePlacement'],
+  );
 
   // Parametric theme overrides apply last (win over accent colour).
   const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);

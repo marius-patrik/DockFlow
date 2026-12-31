@@ -73,6 +73,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.omnibarBackdropBlur',
   'general.omnibarBackdropColor',
   'general.omnibarBackdropOpacity',
+  'general.commandPalettePlacement',
   'general.secondaryPanelEnabled',
   'general.secondaryPanelLocation',
   'general.tilingLayout',
