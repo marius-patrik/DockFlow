@@ -293,15 +293,16 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
+      - name: Set up Docker Buildx (layer cache)
+        uses: docker/setup-buildx-action@v3
+
       - name: Create database schema
-        run: |
-          bun install --frozen-lockfile
-          bun run db:push
+        run: bun run db:push
         timeout-minutes: 5
 
       - name: Build app image and run smokes inside it
@@ -468,7 +469,11 @@ jobs:
     name: Lint
     needs: changes
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    # OS-independent gate: hosted elastic pool, not the desktop
+    # portable queue (measured 2026-12-31 queue 31, portable jobs
+    # median 2.5-2.7m each waiting behind desktop contention while
+    # hosted runners idle). Same script, same coverage.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Check out repository
@@ -484,7 +489,11 @@ jobs:
     name: Format
     needs: changes
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    # OS-independent gate: hosted elastic pool, not the desktop
+    # portable queue (measured 2026-12-31 queue 31, portable jobs
+    # median 2.5-2.7m each waiting behind desktop contention while
+    # hosted runners idle). Same script, same coverage.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Check out repository
