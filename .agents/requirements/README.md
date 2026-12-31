@@ -129,7 +129,7 @@ complete index of record. Do not hand-edit between the markers.
 
 ### auth (1)
 
-- [auth.md](auth.md) — Auth requirements — status: implemented for email/password, TOTP, passkeys, and GitHub own OAuth app + device flow + PAT; Google/Apple deferred
+- [auth.md](auth.md) — Auth requirements — status: implemented for email/password, TOTP, passkeys, and GitHub OAuth only; Google/Apple deferred
 
 ### blender (8)
 

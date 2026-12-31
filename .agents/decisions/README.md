@@ -28,7 +28,7 @@
 - [ADR-0015: Keychain: client-side envelope crypto + virtual passkey authenticator](0015-keychain-client-crypto-virtual-authenticator.md) — Accepted 2026-12-27
 - [ADR-0016: Document: Tiptap + Typst backend + pandoc/LaTeX](0016-document-tiptap-typst-pandoc.md) — Accepted 2026-12-27 — amended 2026-12-29
 - [ADR-0017: Everything through the server; client frontend only](0017-server-processing-client-frontend.md) — Accepted 2026-12-27
-- [ADR-0018: GitHub login via gh CLI device flow (plus OAuth/PAT options)](0018-github-gh-device-flow.md) — Accepted 2026-12-27 — amended 2026-12-29
+- [ADR-0018: GitHub login via OAuth only](0018-github-gh-device-flow.md) — Accepted 2026-12-27; amended 2026-12-29 and 2026-12-31 (the 2026-12-31 amendment below is the current decision and supersedes the `gh` CLI and PAT login paths) — amended 2026-12-31
 - [ADR-0019: Preferences/Appearance: settings schema + custom renderer](0019-settings-schema-custom-renderer.md) — Accepted 2026-12-27 — amended 2026-12-29
 - [ADR-0020: Unified clipboard system + history manager](0020-clipboard-system.md) — Accepted 2026-12-27
 - [ADR-0021: Interactive Diagram editor on React Flow](0021-interactive-diagram-react-flow.md) — Accepted 2026-12-27
