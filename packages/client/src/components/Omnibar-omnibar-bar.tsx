@@ -1,5 +1,7 @@
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import { firstSuggestionHighlight } from '@dockflow/lib/omnibar/first-suggestion-highlight';
+import { moveSuggestionHighlight } from '@dockflow/lib/omnibar/move-suggestion-highlight';
 import { cn } from 'cn';
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -129,7 +131,7 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
         .then((results) => {
           if (fetchSeq.current !== seq) return;
           setSuggestions(results ?? []);
-          setHighlighted(-1);
+          setHighlighted(firstSuggestionHighlight(results ?? []));
           setDropdownOpen(true);
         })
         .catch(() => {
@@ -217,15 +219,11 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     if (event.key === 'ArrowDown' && hasSuggestions) {
       event.preventDefault();
       setDropdownOpen(true);
-      setHighlighted((current) =>
-        suggestions.length === 0 ? -1 : (current + 1) % suggestions.length,
-      );
+      setHighlighted((current) => moveSuggestionHighlight(suggestions, current, 1));
     } else if (event.key === 'ArrowUp' && hasSuggestions) {
       event.preventDefault();
       setDropdownOpen(true);
-      setHighlighted((current) =>
-        suggestions.length === 0 ? -1 : current <= 0 ? suggestions.length - 1 : current - 1,
-      );
+      setHighlighted((current) => moveSuggestionHighlight(suggestions, current, -1));
     } else if (event.key === 'Enter' && !(multiline && event.shiftKey)) {
       event.preventDefault();
       const suggestion = dropdownOpen ? suggestions[highlighted] : undefined;
@@ -432,6 +430,7 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
         <div
           id={listboxId}
           role="listbox"
+          onMouseLeave={() => setHighlighted(firstSuggestionHighlight(suggestions))}
           aria-label={contribution.modeLabel}
           className={cn(
             'absolute start-0 z-50 max-h-80 overflow-y-auto rounded-(--popover-radius) border border-border bg-popover p-1 text-popover-foreground shadow-(--popover-shadow)',

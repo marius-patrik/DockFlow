@@ -65,7 +65,7 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
       <DropdownMenuContent
         side={region === 'statusbar' ? 'top' : 'bottom'}
         align="end"
-        className="max-h-[70vh] w-80 overflow-y-auto"
+        className="max-h-(--available-height) w-80 overflow-y-auto"
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel data-notification-center-header>Notifications</DropdownMenuLabel>
