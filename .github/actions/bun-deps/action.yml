@@ -1,6 +1,9 @@
 # Shared CI provisioning: Bun + dependency cache + frozen install.
 # One definition for every job that needs node_modules, so cache keys
-# and the Bun version cannot drift between jobs.
+# and the Bun version cannot drift between jobs. The cache path
+# lists below are generated from the root package.json workspaces
+# by .dev/scripts/workspace-registry.ts (`bun run
+# workspaces:generate`); do not hand-edit them.
 #
 # node_modules itself is cached keyed by bun.lock (round 2): an
 # exact hit skips `bun install` entirely. The cache is saved only
@@ -68,8 +71,8 @@ runs:
           packages/lib/node_modules
           packages/server/node_modules
           plugins/diagram/node_modules
-          plugins/document/node_modules
           plugins/layout/node_modules
+          plugins/document/node_modules
           plugins/sheet/node_modules
           plugins/image/node_modules
           plugins/vector/node_modules
@@ -114,8 +117,8 @@ runs:
           packages/lib/node_modules
           packages/server/node_modules
           plugins/diagram/node_modules
-          plugins/document/node_modules
           plugins/layout/node_modules
+          plugins/document/node_modules
           plugins/sheet/node_modules
           plugins/image/node_modules
           plugins/vector/node_modules

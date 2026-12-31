@@ -19,6 +19,14 @@
       "entry": ["src/index.tsx", "src/panels/*.tsx"],
       "project": ["src/**/*.{ts,tsx}"]
     },
+    "packages/core": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
+    "packages/framework": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
     "packages/lib": {
       "entry": [
         "src/accessibility/*.ts",
@@ -129,13 +137,17 @@
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
-    "plugins/diagram": {
-      "entry": ["components/FlowPanel.tsx", "functions/diagram-model.ts"],
-      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    "packages/sdk": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/server": {
       "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],
       "project": ["src/**/*.{ts,tsx}"]
+    },
+    "plugins/diagram": {
+      "entry": ["components/FlowPanel.tsx", "functions/diagram-model.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/layout": {
       "entry": ["components/LayoutEditorPanel.tsx"],
