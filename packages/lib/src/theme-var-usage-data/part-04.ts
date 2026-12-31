@@ -475,7 +475,17 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
   ],
+  '--inspector-row-gap': [
+    {
+      area: 'cad',
+      count: 3,
+    },
+  ],
   '--label-fade-width': [
+    {
+      area: 'document',
+      count: 1,
+    },
     {
       area: 'index.css',
       count: 1,
@@ -485,18 +495,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'client',
       count: 1,
-    },
-  ],
-  '--layout-controls-radius': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--layout-controls-size': [
-    {
-      area: 'index.css',
-      count: 2,
     },
   ],
 };
