@@ -982,7 +982,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   account-scoped (7-day expiry, caps, secret-named fields never
   stored), restore with a "recovered" notice + discard, clear on
   submit; adopted in GitHub create issue/pull and new-file forms.
-  Remaining: adopt in the remaining long forms. Phase 27 detail: chat drafts per conversation across Agent/ACP/assistant-bridge composers, debounced write + flush on unmount/pagehide, clear-on-send writes through, unit tests 9/9. Phase 8: reload/close confirms while editor files are dirty.)
+  Remaining: adopt in the remaining long forms. Phase 27 detail: chat drafts per conversation across Agent/ACP/assistant composers, debounced write + flush on unmount/pagehide, clear-on-send writes through, unit tests 9/9. Phase 8: reload/close confirms while editor files are dirty.)
   Evidence 2026-12-29: form recovery adopted in Source Control commit message + Database row form with recovered notice/discard, secret-named fields dropped.
 - [x] **P0** Sync conflicts surfaced with diff/choice; local copy always <!-- req:ux-0133 -->
   kept until resolved; sync status visible (synced/syncing/offline/
@@ -1079,7 +1079,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   action deep-linking via `conversationRequest` + `openPanel`, and
   2+ waiting requests show a queue count above the cards. Non-ACP
   completion now shares the mechanism: gateway agent turns and
-  Assistant bridge replies notify on finish with the same deep link,
+  Assistant replies notify on finish with the same deep link,
   and video convert/merge background jobs notify on the observed
   active → done/failed transition (`resolveBackgroundTaskNotifications`
   + `buildBackgroundTaskToast` in `packages/client/src/lib/background-notifications/`, <!-- req:ux-0142 -->
@@ -2427,7 +2427,7 @@ stay with the account across profile switches):
   never surfaces the previous account's drafts. Reads/writes fail
   silent (quota, private mode). Draft ids are kind-prefixed
   (`chat:<id>`, `acp:<id>`, `assistant:<id>`) across the Agent, ACP
-  agent and assistant-bridge composers.
+  agent and assistant composers.
 - The draft hook loads the saved draft synchronously (no flash of <!-- req:ux-0292 -->
   empty composer), writes debounced at 300ms with a flush on unmount,
   and clearing (send, cancel edit) writes through immediately so a

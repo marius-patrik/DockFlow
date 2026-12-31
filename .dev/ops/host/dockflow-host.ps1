@@ -33,7 +33,6 @@ $env:PGPORT = '55432' # 5432 often in Windows excluded port ranges
 $env:DOCKFLOW_TOOLS_DIR = Join-Path $Root 'tools'
 $env:PANDOC_BIN = Join-Path $Root 'tools\pandoc-3.8.2.1\pandoc.exe'
 $env:TYPST_BIN = Join-Path $Root 'tools\typst-x86_64-pc-windows-msvc\typst.exe'
-$env:ASSISTANT_BRIDGE_DIR = Join-Path $Root 'data\assistant-bridge'
 $Bun = (Get-Command bun -ErrorAction SilentlyContinue).Source
 if (-not $Bun) { $Bun = Join-Path $env:USERPROFILE '.bun\bin\bun.exe' }
 function Log($m) { "$(Get-Date -Format o) $m" | Tee-Object -Append (Join-Path $LogDir 'host.log') }

@@ -8,7 +8,7 @@ import { workspaceIdColumn } from '../workspace-id-column';
 /**
  * Agent conversations for the Agent panel. `kind` is 'chat' (LiteLLM gateway),
  * 'acp' (coding agent over the Agent Client Protocol, `agentId` = preset id)
- * or 'assistant' (file bridge to Assistant). `model` is the LiteLLM model name for
+ * or 'assistant' (direct-API assistant). `model` is the LiteLLM model name for
  * kind 'chat'. Title starts empty and is auto-filled from the first user
  * message when the client does not set one.
  */
