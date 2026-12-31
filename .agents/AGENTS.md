@@ -65,6 +65,12 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   mutation-testing dependency, for example, may be an intended gate
   that was never wired, and a dead-code check cannot tell that from
   dead weight.
+- **Define once, canonically, in a form everything else derives
+  from, including copies.** Anything hand-maintained in parallel is
+  a second definition, and the design is wrong. If it cannot be
+  enumerated from the definition, the design is wrong.
+- **Do not compensate, fix the root.** Prose and process carry
+  judgement only, never what structure can enforce.
 - **Everything configurable**: ultracustomizable is the
   goal — every visual/behavioural value (theme vars, shell layout,
   keybindings, highlight/button/shadow styles, placements, sizes, motion)

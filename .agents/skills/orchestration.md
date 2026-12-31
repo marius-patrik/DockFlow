@@ -25,3 +25,7 @@ structure as results return.
   the gate or drop the approach, and say what changed and why.
 - Dispatch only work the maintainer confirmed. A discussion leads to
   a proposed task first.
+- Dispatch and skill/role design follow the fix-the-root rule in
+  `.agents/AGENTS.md` (Binding rules): never add process layers,
+  prose instructions or coordinator structure to compensate for
+  structure that is wrong underneath.

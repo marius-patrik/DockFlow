@@ -34,3 +34,6 @@ Build one bounded unit against its contract and prove it done.
   gate is wrong as a maintainer decision.
 - Report evidence, caveats and residuals with the result (see
   evidence). Name what was not verified as not verified.
+- Build against the canonical-definition rule in `.agents/AGENTS.md`
+  (Binding rules): derive from the definition, including copies;
+  never hand-maintain a parallel copy.
