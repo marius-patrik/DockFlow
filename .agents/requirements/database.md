@@ -392,7 +392,8 @@ already state.
   the participant cursor, not per-message receipts; history pages by
   keyset cursor, never OFFSET; attachments are blobs + node
   references. (Decision D3 proposed separate tables; §23 chat box
-  tracks the current-shape remainder.)
+  tracks the current-shape remainder.) Owner: #1021 under DB
+  programme #224 (assigned 2026-12-31).
 - [x] Search language and extractors: FTS config `'simple'` by
   default (filenames, code, mixed EN/CS/SK; stemming is wrong for
   identifiers), per-workspace language config is a later setting;
@@ -440,7 +441,9 @@ already state.
   refcount GC, in that order; soft delete is never erasure.
   (`host_access` stays a user property orthogonal to workspace
   role: workspace editor never implies host access, host access
-  never implies workspace membership.)
+  never implies workspace membership.) Owner: #1023 under DB
+  programme #224 (assigned 2026-12-31), reconciling this box
+  against the checked §2 export/erasure evidence above.
 - [x] OAuth grants for MCP/API (full contract in
   [auth.md](auth.md)): Dockflow is an OAuth 2.1 authorization server
   on the Better Auth session, no new dependency; tables

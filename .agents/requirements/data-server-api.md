@@ -170,7 +170,8 @@ pack, multiple options each.
   (code check 2026-12-30); which form survives, and whether packs
   move to root `resourcepacks/` packages
   ([multipackage.md](multipackage.md)), is the open remainder —
-  recorded, not decided here.
+  recorded, not decided here. Owner: multipackage programme #319
+  (pack move #1066; assigned 2026-12-31).
 - `.data/plugins/` holds runtime drop-in plugins
   ([cordis.md](cordis.md)); `.data/plugin-runtime/<id>/` holds their
   per-fingerprint import snapshots. Durable plugin data lives

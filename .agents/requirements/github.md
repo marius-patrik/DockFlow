@@ -320,11 +320,16 @@ Converted from `.agents/plans/github-client.md` (slices 1-44),
 `.agents/plans/github-dependabot-fix.md` (slice 44) and
 `.agents/plans/github-without-gh-cli.md` (issue #1591). The parity
 checklist above already carries the per-surface boxes; below is only
-the contract residue it does not state. The four open boxes above
-(PAT list/create/revoke, sessions/security log, pin/unpin,
-convert-to-discussion native) are the no-API remainder (#304);
-social-preview upload likewise has no API and stays display/download
-only.
+the contract residue it does not state. Counts, reconciled
+2026-12-31: the parity checklist above is 172/176 checked with
+exactly four open boxes (PAT list/create/revoke, sessions/security
+log, pin/unpin, convert-to-discussion native); those four plus
+social-preview upload — which likewise has no API, stays
+display/download only, and is not a parity-checklist box — are the
+five no-API items of #304. This section adds 7 checked / 1 open
+(the `gh`-removal box, #1591), so the whole file is 179 checked /
+5 open. The 171/176 figure in the github-client plan is stale by
+one flipped box.
 
 - [x] Server contract: all GitHub traffic is server-side through
   Octokit with the signed-in user's token; the client is frontend

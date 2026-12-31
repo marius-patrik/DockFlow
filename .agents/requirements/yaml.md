@@ -60,4 +60,6 @@ Tracked YAML includes the per-pack profile layers and
 the per-kind resourcepack layer files
 (`.data/resourcepacks/<pack>/{layouts,themes,icons,profiles}/<pack>*.json`)
 beside the YAML profile layers — see [data-server-api.md](data-server-api.md)
-for the `.data/` layout contract and its open remainder.
+for the `.data/` layout contract and its open remainder (canonical
+on-disk layer form, owned by multipackage programme #319, pack move
+#1066).
