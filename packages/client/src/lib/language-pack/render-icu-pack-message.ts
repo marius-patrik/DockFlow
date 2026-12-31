@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { formatIcuMessage, type IcuValues } from './format-icu-message';
 import { icuMissingValueState } from './icu-missing-value-state';
 import type { LanguagePack } from './language-pack-types';
@@ -24,12 +25,22 @@ export function renderIcuPackMessage(
     return formatIcuMessage(resolved.message, resolved.locale, values, {
       missingValue: icuMissingValueState.configured,
     });
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'render ICU pack message',
+      error,
+      'a pattern that fails under the configured missing-value policy retries with placeholders kept',
+    );
     try {
       return formatIcuMessage(resolved.message, resolved.locale, values, {
         missingValue: 'keep',
       });
-    } catch {
+    } catch (retryError) {
+      ignoreCaughtError(
+        'render ICU pack message with placeholders kept',
+        retryError,
+        'an unformattable pattern falls back to the i18next-resolved string',
+      );
       return null;
     }
   }

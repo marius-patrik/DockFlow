@@ -7,6 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
 import { ensureLanguage, refreshLanguagePacks } from '@/i18n';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { flattenTranslations, type TranslationTree } from '@/lib/i18n-parity/flatten-translations';
 import { buildTranslationReportUrl } from '@/lib/i18n-polish/build-translation-report-url';
 import { translationContributionUrl } from '@/lib/i18n-polish/translation-contribution-url';
@@ -145,7 +146,10 @@ export function TranslationFlowItems() {
                 onClick={() => {
                   setLanguagePackEnabled(id, !pack.enabled);
                   changed();
-                  void refreshLanguagePacks(Object.keys(pack.messages));
+                  fireAndForget(
+                    'refresh language packs after enable/disable',
+                    refreshLanguagePacks(Object.keys(pack.messages)),
+                  );
                 }}
               >
                 {t(pack.enabled ? 'languageMenu.disablePack' : 'languageMenu.enablePack', {
@@ -156,7 +160,10 @@ export function TranslationFlowItems() {
                 onClick={() => {
                   removeLanguagePack(id);
                   changed();
-                  void refreshLanguagePacks(Object.keys(pack.messages));
+                  fireAndForget(
+                    'refresh language packs after remove',
+                    refreshLanguagePacks(Object.keys(pack.messages)),
+                  );
                 }}
               >
                 {t('languageMenu.removePack', { name: pack.manifest.name })}
