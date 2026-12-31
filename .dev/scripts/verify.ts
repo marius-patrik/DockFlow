@@ -453,6 +453,9 @@ if (inSection('headless') && noHeadless) {
       for (const s of smokesInLane('headless', root))
         await run(`headless smoke: ${s.name}`, ['bun', 'run', s.path], {
           timeoutMs: s.timeoutMs,
+          // Smoke verdicts must reach CI logs; a bare exit code is
+          // not a diagnosis.
+          echo: /^(client-smoke:|BLOCKER|ok\s|FAIL)/,
         });
     // Exhaustive explorer cell (issue #1735): frontier-empty
     // certificate or named remainder; findings fail. Full space
