@@ -658,11 +658,16 @@ export function DocumentPanel(props: { api?: { id: string } }) {
     } catch {
       // ignore
     }
-    return resolveDocumentAppMode(panelId, stored);
+    void stored;
+    return 'rich';
   });
   const switchAppMode = (next: DocumentAppMode) => {
-    // Code mode is an in-session choice only: never persist it, so
-    // reopening Document always lands in the WYSIWYG editor.
+    // Code is a separate app again (Patrik 2026-12-31): switching opens
+    // the Code panel instead of a mode inside Document.
+    if (next === 'code') {
+      void import('@/lib/layout').then((m) => m.openPanel('code'));
+      return;
+    }
     setAppMode(next);
     try {
       removeScopedMirror(DOCUMENT_APP_MODE_KEY);

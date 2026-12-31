@@ -142,6 +142,12 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
         .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
+  code: {
+    id: 'code',
+    titleKey: 'document.appModeCode',
+    loader: () => import('@/panels/EditorPanel').then((m) => ({ default: m.EditorPanel })),
+    loadingLabel: 'Loading code…',
+  },
   image: {
     id: 'image',
     titleKey: 'image.title',
@@ -272,6 +278,10 @@ const DYNAMIC_PANEL_SOURCES = {
         .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
+  legacyCode: {
+    loader: () => import('@/panels/EditorPanel').then((m) => ({ default: m.EditorPanel })),
+    loadingLabel: 'Loading code…',
+  },
   searchEditor: {
     loader: () =>
       import('@/panels/SearchEditorPanel').then((m) => ({ default: m.SearchEditorPanel })),
@@ -309,8 +319,8 @@ function panelSourceForId(id: string): { source: PanelSource; boundaryLabel: str
     return { source: DYNAMIC_PANEL_SOURCES.documentFile, boundaryLabel: 'Panel' };
   if (id.startsWith(TERMINAL_SESSION_PREFIX))
     return { source: DYNAMIC_PANEL_SOURCES.terminalSession, boundaryLabel: panelTitle(id) };
-  if (id === 'editor' || id === 'pdf')
-    return { source: DYNAMIC_PANEL_SOURCES.legacyDocument, boundaryLabel: 'Panel' };
+  if (id === 'editor') return { source: DYNAMIC_PANEL_SOURCES.legacyCode, boundaryLabel: 'Panel' };
+  if (id === 'pdf') return { source: DYNAMIC_PANEL_SOURCES.legacyDocument, boundaryLabel: 'Panel' };
   return null;
 }
 
@@ -443,6 +453,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
       () => import('@dockflow/plugin-diagram/components/FlowPanel'),
     ),
   document: () => import('@/panels/DocumentPanel'),
+  code: () => import('@/panels/EditorPanel'),
   browser: () => import('@/panels/BrowserPanel'),
   keychain: () => import('@/panels/KeychainPanel'),
   github: () => import('@/panels/GitHubPanel'),
@@ -520,7 +531,7 @@ export function panelTitle(id: string): string {
     const number = terminalSessionNumber(id);
     return number !== null && number >= 2 ? `${i18n.t('terminal')} ${number}` : i18n.t('terminal');
   }
-  if (id === 'editor') return i18n.t('document.title');
+  if (id === 'editor') return i18n.t('document.appModeCode');
   const definition = PANEL_REGISTRY[id as PanelId];
   return definition ? i18n.t(definition.titleKey) : id;
 }

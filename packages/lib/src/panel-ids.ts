@@ -9,6 +9,7 @@ export const PANEL_IDS = [
   'browser',
   'keychain',
   'document',
+  'code',
   'image',
   'slide',
   'sheet',

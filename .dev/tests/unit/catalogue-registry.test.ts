@@ -27,6 +27,7 @@ const EXPECTED_PANEL_IDS: PanelId[] = [
   'browser',
   'keychain',
   'document',
+  'code',
   'image',
   'slide',
   'sheet',

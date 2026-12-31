@@ -1,45 +1,28 @@
-# Document requirements — Document + Code merge
+# Document requirements — Document and Code are separate apps
 
-Status: implemented. This file is the module contract code links to;
-parity state and open clauses live in [document.md](document.md)
-(Document app modes). No profile special cases.
-
-Decision: merge the Document and Code tabs into one Document app.
+Status: implemented. Supersedes the earlier Document + Code merge
+decision (Patrik, 2026-12-31: no way to open the code editor, so Code
+is a separate app again).
 
 ## Model
 
-- One app panel: `document`. The standalone Code app panel (`editor`)
-  leaves `PANEL_IDS`, pinned defaults, profile pinned lists, the new-tab
-  menu, prefetch and the MCP panel catalogue.
-- The Document app has two app modes, switched from the titlebar
-  toolbar / View menu (no in-panel header):
-  - `rich` — the existing Document workspace (WYSIWYG/Typst/LaTeX/
-    Markdown/PDF modes, templates, empty state).
-  - `code` — the former Code panel's untitled Monaco buffer
-    (`UntitledCodeEditor`, localStorage draft, Save As opens the saved
-    file's tab).
-- Mode persists per browser in localStorage `dockflow-document-app-mode`
-  (`rich` | `code`); junk values resolve to `rich`
-  (`resolveDocumentAppMode`).
-- Per-file code tabs keep their internal ids (`editor:<path>`, Monaco,
-  LSP, preview-tab semantics) and per-file document tabs keep
-  `document:<path>`; both are file tabs of the one Document app, opened
-  by file type as before. Window rules globbing `editor:*` keep working.
+- Two app panels: `document` (rich document workspace) and `code`
+  (Monaco code editor, untitled buffer, Save As opens the saved file).
+- Both appear in `PANEL_IDS`, pinned/new-tab menus, prefetch, the MCP
+  panel catalogue and e2e panel list, derived from the canonical
+  panel registry.
+- Document's View menu Code entry opens the Code panel; Document
+  itself always lands in rich mode.
+- Per-file code tabs keep `editor:<path>` ids and per-file document
+  tabs keep `document:<path>`; routing by file type is unchanged.
 
 ## Migration
 
-- Saved layouts containing the legacy `editor` panel restore through the
-  `editor` Dockview component alias, which renders the Document app in
-  `code` mode; the tab title resolves to Document.
-- Pinned-panel lists migrate `editor` → `document`, deduped, order
-  preserved (`migratePinnedPanels`, applied in settings merge); profile
-  data ships `document` directly.
-- Start-panel / open-by-id paths that named `editor` fall through to the
-  Document app via the alias; new code surfaces `document` only.
+- Saved layouts with legacy `editor` panel restore as the Code app.
+- Pinned-panel lists migrate `editor` → `code`, deduped, order
+  preserved (`migratePinnedPanels`).
 
 ## Verification
 
-- Unit: mode resolution + pinned migration.
-- Build touched panels; headless: one Document entry in pinned/new-tab,
-  mode switch rich ⇄ code, legacy `editor` layout restores as Document
-  code mode, code file tab still opens.
+- Unit: catalogue exact ID set including `code`, pinned migration.
+- Headless: Code entry opens Monaco panel; Document opens rich.

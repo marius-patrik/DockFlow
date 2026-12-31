@@ -4,6 +4,7 @@ import {
   CircleAlert,
   CircuitBoard,
   Clapperboard,
+  Code2,
   Compass,
   Database,
   FilePenLine,
@@ -83,6 +84,7 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   music: lazyAnimatedIcon('Workflow', Music2, 'Music'),
   clapperboard: lazyAnimatedIcon('Workflow', Clapperboard, 'Clapperboard'),
   'circle-alert': lazyAnimatedIcon('CircleAlert', CircleAlert, 'CircleAlert'),
+  code: lazyAnimatedIcon('Code2', Code2, 'Code2'),
 };
 
 const STATIC: Record<string, ComponentType<IconProps>> = {
@@ -108,6 +110,7 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   music: Music2,
   clapperboard: Clapperboard,
   'circle-alert': CircleAlert,
+  code: Code2,
 };
 
 export const PANEL_ICON_NAMES = Object.keys(ANIMATED);
@@ -122,6 +125,7 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   browser: 'compass',
   keychain: 'key',
   document: 'file-text',
+  code: 'code',
   illustrator: 'pen-tool',
   slide: 'presentation',
   sheet: 'table',
@@ -235,6 +239,9 @@ function KeychainPanelIcon(props: IconProps) {
 function DocumentPanelIcon(props: IconProps) {
   return <PanelIconWithTheme panelId="document" {...props} />;
 }
+function CodePanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="code" {...props} />;
+}
 function IllustratorPanelIcon(props: IconProps) {
   return <PanelIconWithTheme panelId="illustrator" {...props} />;
 }
@@ -291,6 +298,7 @@ export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = {
   browser: BrowserPanelIcon,
   keychain: KeychainPanelIcon,
   document: DocumentPanelIcon,
+  code: CodePanelIcon,
   illustrator: IllustratorPanelIcon,
   slide: SlidePanelIcon,
   sheet: SheetPanelIcon,

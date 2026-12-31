@@ -8,7 +8,7 @@ export function migratePinnedPanels(raw: unknown): string[] {
   const migrated: string[] = [];
   for (const entry of raw) {
     if (typeof entry !== 'string') continue;
-    const id = entry === 'editor' ? 'document' : entry;
+    const id = entry === 'editor' ? 'code' : entry;
     if (!migrated.includes(id)) migrated.push(id);
   }
   return migrated;
