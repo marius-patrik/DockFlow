@@ -24,9 +24,9 @@ export interface RenderedPluginIndex {
 }
 
 export interface RenderPluginIndexOptions {
-  /** Import prefix from the client module to the `plugins/` root. */
+  /** Workspace package prefix for plugin imports (`<prefix>-<id>/…`). */
   clientImportBase?: string;
-  /** Import prefix from the server module to the `plugins/` root. */
+  /** Workspace package prefix for plugin imports (`<prefix>-<id>/…`). */
   serverImportBase?: string;
 }
 
@@ -98,8 +98,10 @@ function renderModule(
       // specifier drops the extension so the generated module
       // typechecks under bundler resolution without
       // allowImportingTsExtensions.
+      // Cross-package imports use the plugin's workspace package
+      // name, never a relative path out of the importing package.
       `    load: () => import(${JSON.stringify(
-        `${importBase}/${entry.id}/${(entryPath ?? '').replace(/\.tsx?$/, '')}`,
+        `${importBase}-${entry.id}/${(entryPath ?? '').replace(/\.tsx?$/, '')}`,
       )}),`,
       '  },',
     );
@@ -148,13 +150,8 @@ export function renderPluginIndex(
     .sort((a, b) => a.id.localeCompare(b.id));
   const hash = inputHash(JSON.stringify(entries));
   return {
-    client: renderModule(
-      entries,
-      'client',
-      options.clientImportBase ?? '../../../../plugins',
-      hash,
-    ),
-    server: renderModule(entries, 'server', options.serverImportBase ?? '../../../plugins', hash),
+    client: renderModule(entries, 'client', options.clientImportBase ?? '@dockflow/plugin', hash),
+    server: renderModule(entries, 'server', options.serverImportBase ?? '@dockflow/plugin', hash),
     services: renderServices(entries, hash),
     diagnostics: composed.diagnostics,
   };

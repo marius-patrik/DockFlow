@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShortcutChips } from '@/components/ShortcutChips';
@@ -6,26 +7,25 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { bindingLabel } from '@/lib/binding-label';
+import { dismissFeatureTip } from '@/lib/feature-tips/dismiss-feature-tip';
+import { markFeatureTipShown } from '@/lib/feature-tips/mark-feature-tip-shown';
+import { optOutFeatureTips } from '@/lib/feature-tips/opt-out-feature-tips';
 import { parseFeatureTipState } from '@/lib/feature-tips/parse-feature-tip-state';
 import { pickFeatureTip } from '@/lib/feature-tips/pick-feature-tip';
-import {
-  dismissFeatureTip,
-  markFeatureTipShown,
-  optOutFeatureTips,
-} from '@/lib/feature-tips/update-feature-tip-state';
-import { bindingLabel, listCommands, runCommandById } from '@/lib/keybindings';
 import { openPanel, PANEL_IDS, type PanelId, panelTitle } from '@/lib/layout';
+import { listCommands } from '@/lib/list-commands';
 import { appDiscovery } from '@/lib/personalised-start/app-discovery';
 import { greetingPeriod } from '@/lib/personalised-start/greeting-period';
 import { parseUsedApps } from '@/lib/personalised-start/parse-used-apps';
 import { personalisedStartVisible } from '@/lib/personalised-start/personalised-start-visible';
 import { recordUsedApps } from '@/lib/personalised-start/record-used-apps';
 import { shortcutOfTheDay } from '@/lib/personalised-start/shortcut-of-the-day';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { runCommandById } from '@/lib/run-command-by-id';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
-
-const STORAGE_KEY = 'dockflow-feature-tips-v1';
+export const STORAGE_KEY = 'dockflow-feature-tips-v1';
 const PERSONALISED_KEY = 'dockflow-personalised-start-v1';
 const USED_APPS_KEY = 'dockflow-used-apps-v1';
 

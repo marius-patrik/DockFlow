@@ -9,9 +9,9 @@ updated: 2026-12-30
 
 Status: partial (PRD §5.22). Slices 1–6 of the plan are merged — <!-- req:remote-0003 -->
 managed per-account Tailscale client plus SSH host management in one
-tab. Open gap: live login verification is a PLAN TODO row, and a
-Dockflow host-update mechanism is under review
-(PRD §10). Userspace networking limits are stated in the panel:
+tab. Open gap: live login verification is a PLAN TODO row. Host update:
+manifest signing implemented, auto-update defaults approval in
+DECISIONS (PRD §10). Userspace networking limits are stated in the panel:
 host-wide exit-node/subnet routing needs a kernel TUN daemon (system
 mode).
 
@@ -48,7 +48,7 @@ link and QR, and reaches their machines from the same tab.
 
 ## API, data and persistence <!-- req:remote-0010 -->
 
-- Shared types `packages/client/src/lib/tailscale-types.ts` (`TailscaleStatus`, <!-- req:remote-0011 -->
+- Shared types `plugins/remote/functions/tailscale-types.ts` (`TailscaleStatus`, <!-- req:remote-0011 -->
   `TailscalePeer`). tRPC `remote.*` (host-access gated, auto-projected
   as MCP tools): `tailscaleStatus`, `tailscaleInstall`,
   `tailscaleUp`, `tailscaleLoginUrl`, `tailscaleDown`,

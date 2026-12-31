@@ -51,7 +51,7 @@ Shared by the editor Shapes bar, the shape node view and the server <!-- req:doc
 ## Document model <!-- req:document-shapes-icons-0012 -->
 
 - Block atom node `documentShape` <!-- req:document-shapes-icons-0013 -->
-  (`packages/client/src/components/document/shape-extension.ts`), one `shape`
+  (`plugins/document/components/document/shape-extension.ts`), one `shape`
   attribute (the normalised model), `data-document-shape` JSON in
   HTML, node view renders `shapeSvg` at width/height cm with
   rotation/flips. Selected shape is edited from the Shapes bar.
@@ -67,7 +67,7 @@ Shared by the editor Shapes bar, the shape node view and the server <!-- req:doc
   (agents insert shapes with the identical engine the UI runs).
 - `icons` — search the icon catalogue. <!-- req:document-shapes-icons-0018 -->
 
-## UI — `packages/client/src/components/document/DocumentShapesBar.tsx` <!-- req:document-shapes-icons-0019 -->
+## UI — `plugins/document/components/document/DocumentShapesBar.tsx` <!-- req:document-shapes-icons-0019 -->
 
 Transient bar (picture/insert-bar pattern, no in-panel toolbar), <!-- req:document-shapes-icons-0020 -->
 opened by the Insert > Shapes / Icons actions.

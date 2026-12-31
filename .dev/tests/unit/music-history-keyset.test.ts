@@ -94,13 +94,13 @@ describe('music history SQL filter (§22)', () => {
       cursor: { playedAt: new Date('2026-12-30T10:00:00.000Z'), id: 8 },
     });
     const { sql, params } = dialect.sqlToQuery(where as never);
-    expect(sql).toContain('"music_history"."user_id" = $1');
-    expect(sql).toContain('"music_history"."played_at" >=');
-    expect(sql).toContain('"music_history"."played_at" <=');
+    expect(sql).toContain('"app"."music_history"."user_id" = $1');
+    expect(sql).toContain('"app"."music_history"."played_at" >=');
+    expect(sql).toContain('"app"."music_history"."played_at" <=');
     expect(sql).toContain('translate(lower(concat_ws');
     expect(sql).toContain("escape '\\'");
-    expect(sql).toContain('"music_history"."played_at" <');
-    expect(sql).toContain('"music_history"."id" <');
+    expect(sql).toContain('"app"."music_history"."played_at" <');
+    expect(sql).toContain('"app"."music_history"."id" <');
     // Query words fold diacritics and escape LIKE wildcards.
     expect(params).toContain('%dvorak%');
     expect(params).toContain('%100\\%%');
@@ -117,7 +117,7 @@ describe('music history SQL filter (§22)', () => {
       cursor: null,
     });
     const { sql, params } = dialect.sqlToQuery(where as never);
-    expect(sql).toBe('"music_history"."user_id" = $1');
+    expect(sql).toBe('"app"."music_history"."user_id" = $1');
     expect(params).toEqual(['user-1']);
   });
 });

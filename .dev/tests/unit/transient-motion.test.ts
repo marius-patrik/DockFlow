@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  resolveDockAttention,
-  resolveEditorCursorBlinking,
-  resolveEditorCursorStyle,
-  resolveTransientMotion,
-} from '../../../packages/client/src/lib/transient-motion';
+import { resolveDockAttention } from '../../../packages/client/src/lib/resolve-dock-attention';
+import { resolveEditorCursorBlinking } from '../../../packages/client/src/lib/resolve-editor-cursor-blinking';
+import { resolveEditorCursorStyle } from '../../../packages/client/src/lib/resolve-editor-cursor-style';
+import { resolveTransientMotion } from '../../../packages/client/src/lib/resolve-transient-motion';
 
 describe('transient motion tokens', () => {
   test('valid choices pass, junk falls back per layer', () => {

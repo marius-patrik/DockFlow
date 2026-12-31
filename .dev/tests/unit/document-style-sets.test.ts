@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { applyStyleSet } from '../../../packages/client/src/lib/document/style-sets/apply-style-set';
-import { BUILTIN_STYLE_SETS } from '../../../packages/client/src/lib/document/style-sets/builtin-style-sets';
-import { clearDirectFormatting } from '../../../packages/client/src/lib/document/style-sets/clear-direct-formatting';
-import { clearStyleKeepingDirect } from '../../../packages/client/src/lib/document/style-sets/clear-style-keeping-direct';
-import { linkedStyleForSelection } from '../../../packages/client/src/lib/document/style-sets/linked-style-for-selection';
-import { nextStyleId } from '../../../packages/client/src/lib/document/style-sets/next-style-id';
-import { normalizeStyleSets } from '../../../packages/client/src/lib/document/style-sets/normalize-style-sets';
-import { parseStylesXml } from '../../../packages/client/src/lib/document/style-sets/parse-styles-xml';
-import { resetToStyleSet } from '../../../packages/client/src/lib/document/style-sets/reset-to-style-set';
-import { resolveWithDirect } from '../../../packages/client/src/lib/document/style-sets/resolve-with-direct';
-import { saveAsStyleSet } from '../../../packages/client/src/lib/document/style-sets/save-as-style-set';
-import { stylesXml } from '../../../packages/client/src/lib/document/style-sets/styles-xml';
-import { visibleStyles } from '../../../packages/client/src/lib/document/style-sets/visible-styles';
-import { withStyleSeparator } from '../../../packages/client/src/lib/document/style-sets/with-style-separator';
+import { applyStyleSet } from '@dockflow/plugin-document/functions/style-sets/apply-style-set';
+import { BUILTIN_STYLE_SETS } from '@dockflow/plugin-document/functions/style-sets/builtin-style-sets';
+import { clearDirectFormatting } from '@dockflow/plugin-document/functions/style-sets/clear-direct-formatting';
+import { clearStyleKeepingDirect } from '@dockflow/plugin-document/functions/style-sets/clear-style-keeping-direct';
+import { linkedStyleForSelection } from '@dockflow/plugin-document/functions/style-sets/linked-style-for-selection';
+import { nextStyleId } from '@dockflow/plugin-document/functions/style-sets/next-style-id';
+import { normalizeStyleSets } from '@dockflow/plugin-document/functions/style-sets/normalize-style-sets';
+import { parseStylesXml } from '@dockflow/plugin-document/functions/style-sets/parse-styles-xml';
+import { resetToStyleSet } from '@dockflow/plugin-document/functions/style-sets/reset-to-style-set';
+import { resolveWithDirect } from '@dockflow/plugin-document/functions/style-sets/resolve-with-direct';
+import { saveAsStyleSet } from '@dockflow/plugin-document/functions/style-sets/save-as-style-set';
+import { stylesXml } from '@dockflow/plugin-document/functions/style-sets/styles-xml';
+import { visibleStyles } from '@dockflow/plugin-document/functions/style-sets/visible-styles';
+import { withStyleSeparator } from '@dockflow/plugin-document/functions/style-sets/with-style-separator';
 import {
   DOCUMENT_STYLES,
   documentStyle,
@@ -20,7 +20,7 @@ import {
   paragraphStyleCss,
   styleCatalogue,
   styleShortcutMatches,
-} from '../../../packages/client/src/lib/document/styles';
+} from '@dockflow/plugin-document/functions/styles';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 const setById = (id: string) => {

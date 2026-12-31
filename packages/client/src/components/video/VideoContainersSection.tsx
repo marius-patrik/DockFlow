@@ -1,14 +1,12 @@
 import { Boxes } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Input } from '@/components/ui/input';
-import {
-  classifyContainer,
-  containerPlan,
-  containersCatalogue,
-  imageSequencePlan,
-} from '@/lib/video-containers';
+import { classifyContainer } from '@/lib/classify-container';
+import { containerPlan } from '@/lib/container-plan';
+import { containersCatalogue } from '@/lib/containers-catalogue';
+import { imageSequencePlan } from '@/lib/image-sequence-plan';
 
 /**
  * Video slice 37 sidebar section (parity §2): container catalogue with

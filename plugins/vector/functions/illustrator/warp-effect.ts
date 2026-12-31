@@ -18,6 +18,19 @@ export function warpPoint(
   horizontal = 0,
   vertical = 0,
 ): Vec {
+  // Junk-tolerant: a non-finite coordinate falls back to the centre and
+  // a non-finite slider to no distortion, so evaluated geometry never
+  // gains NaN/Infinity points from a corrupt effect or envelope spec.
+  if (![u, v, bend, horizontal, vertical].every(Number.isFinite)) {
+    return warpPoint(
+      Number.isFinite(u) ? u : 0.5,
+      Number.isFinite(v) ? v : 0.5,
+      style,
+      Number.isFinite(bend) ? bend : 0,
+      Number.isFinite(horizontal) ? horizontal : 0,
+      Number.isFinite(vertical) ? vertical : 0,
+    );
+  }
   const b = (bend / 100) * 0.5;
   const cu = u - 0.5;
   const cv = v - 0.5;

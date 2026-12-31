@@ -13,7 +13,11 @@
  * assertion diffs are separate engines; this one only answers "what
  * did the runner actually report, and where does it land in the tree".
  */
-import type { TestNode, TestRunner, TestStatus } from '@/lib/vscode-testing';
+import type {
+  TestNode,
+  TestRunner,
+  TestStatus,
+} from '@dockflow/plugin-code/functions/vscode-testing';
 
 export type ObservedStatus = Extract<TestStatus, 'passed' | 'failed' | 'skipped'>;
 

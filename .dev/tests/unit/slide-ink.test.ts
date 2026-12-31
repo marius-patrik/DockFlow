@@ -1,22 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  type InkPoint,
-  inkBounds,
-  isInk,
-  lassoSelectIds,
-  makeInkShape,
-  moveInk,
-  PEN_PRESETS,
-  pointErase,
-  replayDurationMs,
-  replayPointsAt,
-  resizeInk,
-  rulerSnap,
-  simplifyInk,
-  strokeEraseIds,
-  strokeLengthIn,
-} from '../../../packages/client/src/lib/slide-ink';
-import { makeSlideShape } from '../../../packages/client/src/lib/slide-model';
+import { inkBounds } from '../../../packages/client/src/lib/ink-bounds';
+import { isInk } from '../../../packages/client/src/lib/is-ink';
+import { lassoSelectIds } from '../../../packages/client/src/lib/lasso-select-ids';
+import { makeInkShape } from '../../../packages/client/src/lib/make-ink-shape';
+import { moveInk } from '../../../packages/client/src/lib/move-ink';
+import { pointErase } from '../../../packages/client/src/lib/point-erase';
+import { replayDurationMs } from '../../../packages/client/src/lib/replay-duration-ms';
+import { replayPointsAt } from '../../../packages/client/src/lib/replay-points-at';
+import { resizeInk } from '../../../packages/client/src/lib/resize-ink';
+import { rulerSnap } from '../../../packages/client/src/lib/ruler-snap';
+import { simplifyInk } from '../../../packages/client/src/lib/simplify-ink';
+import { strokeEraseIds } from '../../../packages/client/src/lib/stroke-erase-ids';
+import { strokeLengthIn } from '../../../packages/client/src/lib/stroke-length-in';
+import { type InkPoint, PEN_PRESETS } from '../../../plugins/slide/functions/slide-ink';
+import { makeSlideShape } from '../../../plugins/slide/functions/slide-model';
 
 const pt = (x: number, y: number, t = 0): InkPoint => ({
   x,

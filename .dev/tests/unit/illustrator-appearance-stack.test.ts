@@ -1,36 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addAppearanceItem,
-  clearAppearance,
-  duplicateAppearanceItem,
-  moveAppearanceItem,
-  removeAppearanceItem,
-} from '@dockflow/plugin-vector/functions/illustrator/appearance';
-import {
-  appearanceRows,
-  appearanceTarget,
-  applyGraphicStyleToNodes,
-  breakGraphicStyleLink,
-  copyAppearanceRowToNode,
-  copyAppearanceToNode,
-  createGraphicStyle,
-  deleteGraphicStyle,
-  documentDefaultAppearance,
-  duplicateAppearanceRow,
-  exportGraphicStyleLibrary,
-  filterGraphicStyles,
-  GRAPHIC_STYLE_LIBRARIES,
-  importGraphicStyleLibrary,
-  moveAppearanceRow,
-  openGraphicStyleLibrary,
-  redefineGraphicStyle,
-  removeAppearanceRow,
-  reorderAppearanceRow,
-  setAppearanceTarget,
-  setDefaultAppearance,
-  setGraphicStyleOptions,
-} from '@dockflow/plugin-vector/functions/illustrator/appearance-stack';
+import { addAppearanceItem } from '@dockflow/plugin-vector/functions/illustrator/add-appearance-item';
+import { appearanceRows } from '@dockflow/plugin-vector/functions/illustrator/appearance-rows';
+import { GRAPHIC_STYLE_LIBRARIES } from '@dockflow/plugin-vector/functions/illustrator/appearance-stack';
+import { appearanceTarget } from '@dockflow/plugin-vector/functions/illustrator/appearance-target';
+import { applyGraphicStyleToNodes } from '@dockflow/plugin-vector/functions/illustrator/apply-graphic-style-to-nodes';
+import { breakGraphicStyleLink } from '@dockflow/plugin-vector/functions/illustrator/break-graphic-style-link';
+import { clearAppearance } from '@dockflow/plugin-vector/functions/illustrator/clear-appearance';
+import { copyAppearanceRowToNode } from '@dockflow/plugin-vector/functions/illustrator/copy-appearance-row-to-node';
+import { copyAppearanceToNode } from '@dockflow/plugin-vector/functions/illustrator/copy-appearance-to-node';
+import { createGraphicStyle } from '@dockflow/plugin-vector/functions/illustrator/create-graphic-style';
+import { deleteGraphicStyle } from '@dockflow/plugin-vector/functions/illustrator/delete-graphic-style';
+import { documentDefaultAppearance } from '@dockflow/plugin-vector/functions/illustrator/document-default-appearance';
+import { duplicateAppearanceItem } from '@dockflow/plugin-vector/functions/illustrator/duplicate-appearance-item';
+import { duplicateAppearanceRow } from '@dockflow/plugin-vector/functions/illustrator/duplicate-appearance-row';
 import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { exportGraphicStyleLibrary } from '@dockflow/plugin-vector/functions/illustrator/export-graphic-style-library';
+import { filterGraphicStyles } from '@dockflow/plugin-vector/functions/illustrator/filter-graphic-styles';
+import { importGraphicStyleLibrary } from '@dockflow/plugin-vector/functions/illustrator/import-graphic-style-library';
 import {
   type Appearance,
   createDocument,
@@ -41,6 +27,16 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { moveAppearanceItem } from '@dockflow/plugin-vector/functions/illustrator/move-appearance-item';
+import { moveAppearanceRow } from '@dockflow/plugin-vector/functions/illustrator/move-appearance-row';
+import { openGraphicStyleLibrary } from '@dockflow/plugin-vector/functions/illustrator/open-graphic-style-library';
+import { redefineGraphicStyle } from '@dockflow/plugin-vector/functions/illustrator/redefine-graphic-style';
+import { removeAppearanceItem } from '@dockflow/plugin-vector/functions/illustrator/remove-appearance-item';
+import { removeAppearanceRow } from '@dockflow/plugin-vector/functions/illustrator/remove-appearance-row';
+import { reorderAppearanceRow } from '@dockflow/plugin-vector/functions/illustrator/reorder-appearance-row';
+import { setAppearanceTarget } from '@dockflow/plugin-vector/functions/illustrator/set-appearance-target';
+import { setDefaultAppearance } from '@dockflow/plugin-vector/functions/illustrator/set-default-appearance';
+import { setGraphicStyleOptions } from '@dockflow/plugin-vector/functions/illustrator/set-graphic-style-options';
 
 const rect = (id: string, x = 0): VectorNode => ({
   kind: 'path',

@@ -1,14 +1,15 @@
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   normalizeScripting,
   SCRIPTING_CATALOGUE,
   scriptingReadout,
-} from '@dockflow/client/lib/blender/scripting';
-import { applyScriptingOperator } from '@dockflow/client/lib/blender/scripting-operators';
+} from '@dockflow/plugin-3d/functions/scripting';
+import { applyScriptingOperator } from '@dockflow/plugin-3d/functions/scripting-operators';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Scripting procedures (slice 36), spread into the blender router
  * so they auto-project as MCP tools. Scripts execute server-side in

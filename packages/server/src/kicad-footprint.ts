@@ -32,7 +32,7 @@ import {
   polarityMarker,
   searchFootprints,
   wizardFootprint,
-} from '@dockflow/client/lib/kicad/footprint-editor';
+} from '@dockflow/plugin-pcb/functions/footprint-editor';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

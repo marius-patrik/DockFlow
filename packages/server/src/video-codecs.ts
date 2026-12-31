@@ -1,10 +1,8 @@
-import {
-  classifyVideoCodec,
-  codecsCatalogue,
-  displayGeometryPlan,
-  hdrPlan,
-  videoCodecPlan,
-} from '@dockflow/client/lib/video-codecs';
+import { classifyVideoCodec } from '@dockflow/client/lib/classify-video-codec';
+import { codecsCatalogue } from '@dockflow/client/lib/codecs-catalogue';
+import { displayGeometryPlan } from '@dockflow/client/lib/display-geometry-plan';
+import { hdrPlan } from '@dockflow/client/lib/hdr-plan';
+import { videoCodecPlan } from '@dockflow/client/lib/video-codec-plan';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

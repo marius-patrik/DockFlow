@@ -1,10 +1,9 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import type { ImagePanelState } from '@dockflow/plugin-image/components/use-image-panel';
 import { Trash2 } from 'lucide-react';
 import { FILTER_CATALOGUE } from '../functions/image-filter-catalogue';
 import { ImagePanelLayersSection } from './ImagePanelLayersSection';
-import type { ImagePanelState } from './use-image-panel';
-
 export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) {
   const {
     docId,

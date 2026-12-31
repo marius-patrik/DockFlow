@@ -11,8 +11,7 @@ import { type ExrCompression, encodeExrRgba, encodeRadianceHdr } from '../image-
 import { floatTiff } from '../image-hdr';
 import type { ImageDocument, ImageLayer } from './part-01';
 import { newId } from './part-01';
-import type { Rgb } from './part-03';
-import { compositeFloatLayers, exportPng, pngOf, rawOf, selectionAlpha } from './part-03';
+import { compositeFloatLayers, exportPng, pngOf, type Rgb, rawOf, selectionAlpha } from './part-03';
 
 export async function sampleColor(
   doc: ImageDocument,

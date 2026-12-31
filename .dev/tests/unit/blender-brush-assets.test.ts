@@ -1,25 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  builtinBrushAssets,
-  normalizeBrushAssets,
-  removeBrushAsset,
-  uniqueBrushAssetName,
-  upsertBrushAsset,
-} from '../../../packages/client/src/lib/blender/brush-assets';
-import { defaultPaintBrush } from '../../../packages/client/src/lib/blender/paint';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
-import type { Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
+import { brushTextureWeight } from '@dockflow/plugin-3d/functions/brush-texture-weight';
+import { builtinBrushAssets } from '@dockflow/plugin-3d/functions/builtin-brush-assets';
+import { defaultBrushTexture } from '@dockflow/plugin-3d/functions/default-brush-texture';
+import { normalizeBrushAssets } from '@dockflow/plugin-3d/functions/normalize-brush-assets';
+import { normalizeBrushTexture } from '@dockflow/plugin-3d/functions/normalize-brush-texture';
+import { defaultPaintBrush } from '@dockflow/plugin-3d/functions/paint';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
+import { removeBrushAsset } from '@dockflow/plugin-3d/functions/remove-brush-asset';
+import type { Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   applySculptStroke,
   defaultSculptBrush,
   sculptPressureResponse,
   stabilizeStroke,
-} from '../../../packages/client/src/lib/blender/sculpt';
-import {
-  brushTextureWeight,
-  defaultBrushTexture,
-  normalizeBrushTexture,
-} from '../../../packages/client/src/lib/blender/sculpt-texture';
+} from '@dockflow/plugin-3d/functions/sculpt';
+import { uniqueBrushAssetName } from '@dockflow/plugin-3d/functions/unique-brush-asset-name';
+import { upsertBrushAsset } from '@dockflow/plugin-3d/functions/upsert-brush-asset';
 
 const dab = (co: Vec3, normal: Vec3 = [0, 1, 0], pressure = 1) => ({ co, normal, pressure });
 

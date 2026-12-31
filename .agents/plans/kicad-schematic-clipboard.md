@@ -12,7 +12,7 @@ cases; engine pure, panel renders, procedures auto-MCP. Stacked on
 slice 42 tip (`agent/pcb-parity-slice42`, unmerged) so slices 37–43
 land whole.
 
-## Engine (`packages/client/src/lib/kicad/schematic-clipboard.ts`, pure)
+## Engine (`plugins/pcb/functions/schematic-clipboard.ts`, pure)
 
 - **Clipboard payload** — versioned JSON document
   (`format: 'dockflow.kicad.schematic-clipboard'`, `version: 1`) carrying

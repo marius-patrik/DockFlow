@@ -17,15 +17,16 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { buildBackgroundTaskToast } from '@/lib/background-notifications/build-background-task-toast';
 import { resolveBackgroundTaskNotifications } from '@/lib/background-notifications/resolve-background-task-notifications';
-import { openPanel } from '@/lib/layout/panels';
-import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { openPanel } from '@/lib/layout/open-panel';
+import { backgroundNotificationSettings } from '@/lib/notification-preferences/background-notification-settings';
 import { useTRPC } from '@/lib/trpc';
+import { validateCustomProfile } from '@/lib/validate-custom-profile';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
-import { LOGO_POSITIONS, type LogoPosition, validateCustomProfile } from '@/lib/video-recording';
+import { LOGO_POSITIONS, type LogoPosition } from '@/lib/video-recording';
 import { useAppStore } from '@/store/app-store';
 import { VideoWatchSection } from '../VideoWatchSection';
 import { AUDIO_CODECS, CONTAINERS, VIDEO_CODECS } from './part-01';

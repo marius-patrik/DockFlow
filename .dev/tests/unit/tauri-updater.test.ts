@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { checkNativeUpdate } from '@/lib/native-update/check-native-update';
+import { checkNativeUpdate } from '@dockflow/plugin-remote/functions/native-update/check-native-update';
 import { clientAssetName } from '../../scripts/collect-client-assets';
 import { tauriReleaseConfig } from '../../scripts/tauri-release-config';
 import { buildUpdaterManifest } from '../../scripts/updater-manifest';
@@ -112,7 +112,7 @@ describe('release update UX (TODO row 69)', () => {
 
   test('notes excerpt shows changelog lines then the hint', async () => {
     const { formatNativeUpdateNotes } = await import(
-      '@/lib/native-update/format-native-update-notes'
+      '@dockflow/plugin-remote/functions/native-update/format-native-update-notes'
     );
     expect(formatNativeUpdateNotes('# Faster\n\nFixes', 'Signed.')).toBe('Faster · Fixes\nSigned.');
     expect(formatNativeUpdateNotes('', 'Signed.')).toBe('Signed.');

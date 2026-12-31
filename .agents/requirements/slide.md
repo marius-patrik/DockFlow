@@ -36,7 +36,7 @@ server, so a deck round-trips between Dockflow and PowerPoint files.
 
 ### API, data and persistence <!-- req:slide-0011 -->
 
-- Deck model `packages/client/src/lib/slide-model.ts`, shared client/server and <!-- req:slide-0012 -->
+- Deck model `plugins/slide/functions/slide-model.ts`, shared client/server and <!-- req:slide-0012 -->
   zod-validated: `SlideDeck` (title, size, theme, footer options,
   properties, final flag, slides), `Slide` (background, notes, layout,
   hidden, transition, shapes), `SlideShape` (kind, geometry in inches,
@@ -735,9 +735,9 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 ## 19. Printing & Handouts <!-- req:slide-0564 -->
 
 - [ ] Print backstage: printer picker, copies, collation, printer properties <!-- req:slide-0565 -->
-- [ ] Print range: all slides, selection, current slide, custom range, sections — partial 2026-12-29: print engine `packages/client/src/lib/slide-print.ts` (all/current/selection/custom resolution, custom range parse with named errors, hidden-slide option, unit-tested); sections and print backstage UI remain <!-- req:slide-0566 -->
+- [ ] Print range: all slides, selection, current slide, custom range, sections — partial 2026-12-29: print engine `plugins/slide/functions/slide-print.ts` (all/current/selection/custom resolution, custom range parse with named errors, hidden-slide option, unit-tested); sections and print backstage UI remain <!-- req:slide-0566 -->
 - [ ] Print layout: full-page slides <!-- req:slide-0567 -->
-- [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order — partial 2026-12-29: handout layout engine in `packages/client/src/lib/slide-print.ts` (grids 1/2/3/4/6/9, note lines on 3, horizontal/vertical fill, collated/uncollated copy order, unit-tested); rendering and preview remain <!-- req:slide-0568 -->
+- [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order — partial 2026-12-29: handout layout engine in `plugins/slide/functions/slide-print.ts` (grids 1/2/3/4/6/9, note lines on 3, horizontal/vertical fill, collated/uncollated copy order, unit-tested); rendering and preview remain <!-- req:slide-0568 -->
 - [ ] Print notes pages, outline view printing <!-- req:slide-0569 -->
 - [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups — partial 2026-12-30: frame + scale-to-fit placement engine in `packages/client/src/lib/slide-print.ts` (`fitSlideToPage`: centred in printable area, aspect-preserving, overflow named, frame rect hugs placed slide, unit-tested); high-quality/comments rendering remain <!-- req:slide-0570 -->
 - [ ] Colour / grayscale / pure black-and-white printing <!-- req:slide-0571 -->

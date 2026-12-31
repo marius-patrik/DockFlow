@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { validateDeployKey } from '../../../packages/client/src/components/github/validate-deploy-key';
 import { validateRequiredText } from '../../../packages/client/src/lib/form-errors/validate-required-text';
+import { validateDeployKey } from '../../../plugins/forge/components/github/validate-deploy-key';
 
 const base = {
   titleLabel: 'Title',

@@ -5,14 +5,12 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import {
-  activeCueIndex,
-  contrastRatio,
-  paletteColourAt,
-  parseCaptions,
-  parseVoiceCommand,
-  scrimOpacityForContrast,
-} from '../../packages/client/src/lib/music-accessibility';
+import { activeCueIndex } from '../../packages/client/src/lib/active-cue-index';
+import { contrastRatio } from '../../packages/client/src/lib/contrast-ratio';
+import { paletteColourAt } from '../../packages/client/src/lib/palette-colour-at';
+import { parseCaptions } from '../../packages/client/src/lib/parse-captions';
+import { parseVoiceCommand } from '../../packages/client/src/lib/parse-voice-command';
+import { scrimOpacityForContrast } from '../../packages/client/src/lib/scrim-opacity-for-contrast';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

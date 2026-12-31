@@ -1,4 +1,9 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell extraction enabling diagram components move). Import from
- * '@dockflow/lib/keybinding-when/context-keys' in new code. */
-export * from '@dockflow/lib/keybinding-when/context-keys';
+import type { ContextKeys } from './when-clause-types';
+
+/**
+ * Context-key registry for when-clauses: surfaces publish named
+ * values (`editorTextFocus`, `activePanelId`, …), keybinding
+ * when-clauses read them. The shell republishes its keys on every
+ * keydown so they are always current; panels may publish their own.
+ */
+export const contextKeys: ContextKeys = {};

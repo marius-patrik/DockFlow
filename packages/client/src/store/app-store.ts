@@ -1,13 +1,21 @@
 import type { OmnibarLocation, TabDisplay } from '@dockflow/lib/shell-host/shell-host-types';
+import {
+  documentPathFromPanelId,
+  isDocumentPath,
+  openDocumentPath,
+} from '@dockflow/plugin-document/functions/document';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
-import { documentPathFromPanelId, isDocumentPath, openDocumentPath } from '@/lib/document';
-import { pushMru } from '@/lib/mru-tabs';
-import { keepPreviewOpen } from '@/lib/preview-tabs';
-import { toggleReadonlyPath } from '@/lib/readonly-editor';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
+import { keepPreviewOpen } from '../lib/keep-preview-open';
+import { editorOpenerState } from './editor-opener-state';
+
+export { editorOpenerState } from './editor-opener-state';
+
+import { pushMru } from '../lib/push-mru';
+import { toggleReadonlyPath } from '../lib/toggle-readonly-path';
 
 /** Where the secondary panel area (Dockview edge group) sits. */
 export type SecondaryPanelLocation = 'bottom' | 'right' | 'left' | 'top';
@@ -199,18 +207,6 @@ interface AppState {
   requestConversation: (id: number, label?: string) => void;
 }
 
-/**
- * The layout module registers how to open/focus the editor panel here, so the
- * store does not need to import the layout module (which imports the store).
- */
-let editorOpener: ((path: string, options?: { permanent?: boolean }) => void) | null = null;
-
-export function registerEditorOpener(
-  opener: ((path: string, options?: { permanent?: boolean }) => void) | null,
-) {
-  editorOpener = opener;
-}
-
 export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
@@ -313,7 +309,7 @@ export const useAppStore = create<AppState>()(
           selectedFile: path,
           recentFiles: [path, ...state.recentFiles.filter((entry) => entry !== path)].slice(0, 20),
         }));
-        editorOpener?.(path, options);
+        editorOpenerState.current?.(path, options);
       },
       setLayoutBlob: (blob, updatedAt) =>
         set({

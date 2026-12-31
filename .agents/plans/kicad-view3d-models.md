@@ -1,12 +1,12 @@
 # KiCad 3D viewer models & presentation (PCB slice 41, parity §6)
 
 Contract for the §6 remainder. Slice 11 shipped the box scene
-(`packages/client/src/lib/kicad/view3d.ts`), orbit canvas, collisions, glTF/VRML export.
+(`plugins/pcb/functions/view3d.ts`), orbit canvas, collisions, glTF/VRML export.
 This slice adds real footprint models and presentation controls.
 
 ## Model space
 
-One evaluated form: `ModelMesh` (`packages/client/src/lib/kicad/model-mesh.ts`) —
+One evaluated form: `ModelMesh` (`plugins/pcb/functions/model-mesh.ts`) —
 triangulated faces, vertices in mm, right-handed z-up model space
 (x right, y back, z up), optional `#rrggbb` colour and opacity.
 Parsers normalise into it; the scene compiler places meshes; canvas,

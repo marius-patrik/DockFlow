@@ -10,18 +10,14 @@
  * Dimensions mm, KiCad convention (x right, y down).
  */
 
-export { footprintBounds } from './footprint-bounds';
-export {
-  checkFootprint,
-  ipc7351Name,
-  pinPadMapping,
-} from './footprint-checks';
+export { checkFootprint } from '@dockflow/plugin-pcb/functions/check-footprint';
+export { footprintBounds } from '@dockflow/plugin-pcb/functions/footprint-bounds';
 export type {
   EditableFootprint,
   EditorPad,
   PadShape,
   PadType,
-} from './footprint-editor/part-01';
+} from '@dockflow/plugin-pcb/functions/footprint-editor/part-01';
 /** Split into declaration parts under ./footprint-editor/ so no single file is a god-file. */
 export {
   bgaBallMap,
@@ -34,7 +30,7 @@ export {
   PAD_TYPES,
   polarityMarker,
   wizardFootprint,
-} from './footprint-editor/part-01';
+} from '@dockflow/plugin-pcb/functions/footprint-editor/part-01';
 export {
   applyPadArray,
   builtinEditableFootprints,
@@ -45,12 +41,10 @@ export {
   importFootprint,
   importFootprintLibrary,
   padArrayPads,
-} from './footprint-editor/part-02';
-export {
-  footprintLibraryTree,
-  searchFootprints,
-} from './footprint-library-tree';
-export {
-  applyPadTable,
-  padTableTsv,
-} from './footprint-pad-table';
+} from '@dockflow/plugin-pcb/functions/footprint-editor/part-02';
+export { footprintLibraryTree } from '@dockflow/plugin-pcb/functions/footprint-library-tree';
+export { applyPadTable } from '@dockflow/plugin-pcb/functions/footprint-pad-table';
+export { ipc7351Name } from '@dockflow/plugin-pcb/functions/ipc7351-name';
+export { padTableTsv } from '@dockflow/plugin-pcb/functions/pad-table-tsv';
+export { pinPadMapping } from '@dockflow/plugin-pcb/functions/pin-pad-mapping';
+export { searchFootprints } from '@dockflow/plugin-pcb/functions/search-footprints';
