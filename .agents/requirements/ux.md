@@ -559,7 +559,13 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   appropriate: the shared ScrollArea floats its thumb + edge fades
   over content; native containers reserve the stable gutter so
   content never shifts. Specimen
-  `~/workspace/screenshots/todo-final-a/specimen.png`.)
+  `~/workspace/screenshots/todo-final-a/specimen.png`. One style
+  everywhere (#1860): native overflow, the shared ScrollArea thumb
+  and Monaco all derive width/thumb/hover/active/track/radius from
+  the adjustable `--scrollbar-*` tokens; a side-by-side Monaco diff
+  shows exactly one vertical scrollbar (the modified pane's, the
+  original pane's duplicate hidden on mount + CSS guard,
+  `hideDiffOriginalScrollbar`, unit-tested).)
 - [x] **P1** Dividers/borders: one hairline system; elevation/shadow scale <!-- req:ux-0079 -->
   for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:
   `--border-width` hairline token; `--shadow-sm/md/lg` scale consumed

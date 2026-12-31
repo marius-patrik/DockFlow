@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { hideDiffOriginalScrollbar } from '@/lib/scroll/hide-diff-original-scrollbar';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import type { SelectedDiff } from './part-01';
@@ -238,6 +239,7 @@ export function DiffView({
       language={languageFor(selected.path)}
       theme={monacoTheme}
       options={monacoOptions}
+      onMount={hideDiffOriginalScrollbar}
     />
   );
 }

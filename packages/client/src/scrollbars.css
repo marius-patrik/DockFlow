@@ -160,3 +160,24 @@ html,
   content-visibility: auto;
   contain-intrinsic-size: auto 28px;
 }
+
+/*
+ * Monaco scrollbars carry the same adjustable tokens as native
+ * overflow and the shared ScrollArea: slider radius here (colours
+ * and size derive from the --scrollbar-thumb and --scrollbar-width
+ * tokens in lib/monaco.ts + lib/monaco-theme-palette.ts).
+ *
+ * One vertical scrollbar per diff: both sub-editors inherit
+ * scrollbar.vertical auto from the shared options, so the
+ * original pane rendered a duplicate beside the modified pane.
+ * hideDiffOriginalScrollbar turns it off on mount (layout reclaims
+ * the gutter); this guard keeps it hidden if a later options
+ * re-apply (theme/density change) turns it back on.
+ */
+.monaco-editor .scrollbar .slider {
+  border-radius: var(--scrollbar-thumb-radius);
+}
+
+.monaco-diff-editor .original-in-monaco-diff-editor .scrollbar.vertical {
+  display: none;
+}

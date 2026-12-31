@@ -35,6 +35,7 @@ import {
   type RevealLineRequest,
   scanSymbols,
 } from '@/lib/outline';
+import { hideDiffOriginalScrollbar } from '@/lib/scroll/hide-diff-original-scrollbar';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
 import {
@@ -745,6 +746,7 @@ export function RealFileEditor({ path }: { path: string }) {
             original={file.data.content}
             modified={content}
             options={{ ...monacoOptions, readOnly: true, renderSideBySide: true }}
+            onMount={hideDiffOriginalScrollbar}
           />
         ) : (
           <Editor
