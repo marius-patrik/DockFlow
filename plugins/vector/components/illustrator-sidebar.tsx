@@ -170,7 +170,7 @@ export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
               aria-pressed={sidebarTab === id}
               aria-expanded={sidebarTab === id && !panelCollapsed}
               className={cn(
-                'min-w-0 flex-auto px-2 py-1.5 text-caption font-medium whitespace-nowrap',
+                'min-w-0 flex-auto justify-start px-2 py-1.5 text-start text-caption font-medium whitespace-nowrap',
                 sidebarTab === id
                   ? 'bg-(--highlight-fill) text-(--highlight-foreground)'
                   : 'text-muted-foreground',
