@@ -37,15 +37,15 @@ describe('explorer registry enumeration', () => {
     expect(countsByKind).toEqual({
       panel: 24,
       'setting-section': 17,
-      setting: 476,
+      setting: 479,
       keybinding: 278,
       'context-menu-target': 43,
       'context-menu-action': 140,
-      command: 454,
-      'file-extension': 167,
-      'trpc-procedure': 3254,
+      command: 577,
+      'file-extension': 278,
+      'trpc-procedure': 3297,
     });
-    expect(entries.length).toBe(4853);
+    expect(entries.length).toBe(5133);
     // Every entry is traceable and uniquely keyable for the
     // unit 1/4 accounting (which throws on duplicate ids).
     for (const entry of entries) {
@@ -61,7 +61,7 @@ describe('explorer registry enumeration', () => {
     expect(panels.map((e) => e.id)).toContain('settings');
     expect(panels[0]?.source).toBe('packages/lib/src/panel-ids.ts#PANEL_IDS');
     const settings = all().entries.filter((e) => e.kind === 'setting');
-    expect(new Set(settings.map((e) => e.id)).size).toBe(476);
+    expect(new Set(settings.map((e) => e.id)).size).toBe(479);
     expect(settings.map((e) => e.id)).toContain('general.language');
     const sections = all().entries.filter((e) => e.kind === 'setting-section');
     expect(sections.map((e) => e.id)).toContain('appearance');
@@ -115,6 +115,7 @@ describe('explorer registry enumeration', () => {
     expect(bySource('#CLI_COMMANDS')).toBe(16);
     expect(bySource('#MATH_COMMANDS')).toBe(50);
     expect(bySource('#KEYBOARD_COMMANDS')).toBe(70);
+    expect(bySource('#KNOWN_COMMANDS')).toBe(123);
     expect(
       commands.filter(
         (e) => e.source === 'packages/client/src/lib/video-and-more.ts#REMOTE_COMMANDS',
@@ -129,11 +130,16 @@ describe('explorer registry enumeration', () => {
     expect(commands.find((e) => e.id === 'workbench.action.debug.start')?.when).toBe(
       "debugState == 'inactive'",
     );
-    // The known duplicate-id gap (formulation track A owns the fix):
-    // two REMOTE_COMMANDS arrays, quick-access defaults, MATH_COMMANDS
-    // undo/redo.
+    // The known duplicate-id gaps (formulation track A owns the fix):
+    // two REMOTE_COMMANDS arrays, quick-access defaults repeating
+    // quick-access/editor commands, and the LaTeX vocabulary
+    // (KNOWN_COMMANDS) overlapping the MATH_COMMANDS gallery keys.
     const duplicates = duplicateEntryGroups(commands);
-    expect(duplicates.map((d) => `${d.id}:${d.sources.length}`)).toEqual([
+    expect(duplicates).toHaveLength(55);
+    const appDuplicates = duplicates.filter(
+      (d) => !d.sources.some((s) => s.endsWith('#KNOWN_COMMANDS')),
+    );
+    expect(appDuplicates.map((d) => `${d.id}:${d.sources.length}`)).toEqual([
       'mute:2',
       'next:2',
       'pause:2',
@@ -145,16 +151,23 @@ describe('explorer registry enumeration', () => {
       'undo:3',
       'volume:2',
     ]);
+    const latexDuplicates = duplicates.filter((d) =>
+      d.sources.some((s) => s.endsWith('#KNOWN_COMMANDS')),
+    );
+    expect(latexDuplicates).toHaveLength(45);
+    expect(latexDuplicates.every((d) => d.sources.some((s) => s.endsWith('#MATH_COMMANDS')))).toBe(
+      true,
+    );
   });
 
   test('static scan fails on an unregistered *_COMMANDS / *EXTENSIONS export', () => {
     const commands = scanCommandExports(root);
-    expect(commands.found.length).toBe(16);
+    expect(commands.found.length).toBe(21);
     expect(commands.unregistered).toEqual([]);
     expect(commands.stale).toEqual([]);
     expect(commands.unscannable).toEqual([]);
     const extensions = scanExtensionExports(root);
-    expect(extensions.found.length).toBe(19);
+    expect(extensions.found.length).toBe(41);
     expect(extensions.unregistered).toEqual([]);
     expect(extensions.stale).toEqual([]);
     expect(extensions.unscannable).toEqual([]);
@@ -188,29 +201,43 @@ describe('explorer registry gaps', () => {
     const byDomain = new Map(divergence.map((d) => [d.domain, d]));
     // Client and server document sets agree exactly.
     expect(byDomain.get('document')?.divergent).toEqual([]);
-    expect(byDomain.get('document')?.sets.map((s) => s.count)).toEqual([10, 10]);
-    // Four audio sets disagree on 12 extensions, and on dot style.
+    expect(byDomain.get('document')?.sets.map((s) => s.count)).toEqual([13, 13]);
+    // Five audio sets (catalogue, native, shell, server, tag
+    // writeback) disagree on 20 extensions, and on dot style.
     const audio = byDomain.get('audio');
     expect(audio?.sets.map((s) => `${s.count}/${s.dotStyle}`)).toEqual([
-      '19/bare',
+      '25/bare',
+      '11/bare',
       '11/dot',
-      '20/bare',
-      '20/dot',
+      '25/dot',
+      '24/bare',
     ]);
     expect(audio?.divergent.map((d) => d.extension)).toEqual([
+      'aif',
+      'aiff',
       'alac',
       'ape',
       'dff',
       'dsf',
       'm4b',
       'mka',
+      'mp+',
       'mp4',
       'mpc',
+      'mpp',
       'oga',
+      'shn',
+      'tak',
       'tta',
+      'wave',
       'webm',
+      'wma',
       'wv',
     ]);
+    // Binary document sets disagree only on pdf; image sets only
+    // on svg (github-code adds it to the registry set).
+    expect(byDomain.get('document-binary')?.divergent.map((d) => d.extension)).toEqual(['pdf']);
+    expect(byDomain.get('image')?.divergent.map((d) => d.extension)).toEqual(['svg']);
     // Two video sets: library (16) is a strict subset of open (26).
     const video = byDomain.get('video');
     expect(video?.sets.map((s) => s.count)).toEqual([16, 26]);
@@ -230,30 +257,25 @@ describe('explorer registry gaps', () => {
 
   test('non-exported extension sets are named as unenumerable gaps', () => {
     const sets = scanNonExportedExtensionSets(root);
-    expect(sets.length).toBe(23);
+    expect(sets.length).toBe(7);
     const byName = (name: string) => sets.filter((s) => s.name === name);
-    // A fifth audio set hides unexported in music-library-sources.
-    expect(
-      byName('AUDIO_EXT')
-        .map((s) => s.form)
-        .sort(),
-    ).toEqual(['array', 'regex', 'set']);
-    expect(
-      sets.find((s) => s.source.endsWith('music-library-sources.ts') && s.name === 'AUDIO_EXT')
-        ?.values?.length,
-    ).toBe(20);
-    expect(sets.find((s) => s.name === 'WRITEABLE_EXTENSIONS')?.values?.length).toBe(20);
-    // Regex/record forms cannot be read as literal value lists.
-    expect(sets.find((s) => s.name === 'MEDIA_EXTENSIONS')?.form).toBe('regex');
+    // One unexported audio set remains, computed (values unreadable).
+    expect(byName('AUDIO_EXT').map((s) => s.form)).toEqual(['array']);
+    expect(byName('AUDIO_EXT')[0]?.values).toBeNull();
+    expect(sets.find((s) => s.name === 'BINARY_EXTENSIONS')?.values?.length).toBe(43);
+    expect(sets.find((s) => s.name === 'COMPOUND_EXTENSIONS')?.values?.length).toBe(9);
+    // Computed/record forms cannot be read as literal value lists.
+    expect(sets.find((s) => s.name === 'WRITEABLE_EXTENSIONS')?.values).toBeNull();
+    expect(sets.find((s) => s.name === 'INPUT_EXT')?.form).toBe('record');
     expect(sets.find((s) => s.name === 'INPUT_EXT')?.values).toBeNull();
   }, 60_000);
 
   test('tRPC procedures enumerate statically with no unresolved expressions', () => {
     const { trpc } = all();
-    expect(trpc.procedures.length).toBe(3254);
+    expect(trpc.procedures.length).toBe(3297);
     expect(trpc.unresolved).toEqual([]);
     const ids = new Set(trpc.procedures.map((p) => p.id));
-    expect(ids.size).toBe(3254);
+    expect(ids.size).toBe(3297);
     for (const id of [
       'health',
       'me',

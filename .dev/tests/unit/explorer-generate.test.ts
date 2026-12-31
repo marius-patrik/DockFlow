@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseYaml } from '../../../packages/lib/src/parse-yaml';
-import schemaYaml from '../../../settings.yaml';
+import { SETTINGS_SCHEMA } from '../../../packages/lib/src/settings-schema';
 import {
   bytesToBase64,
   CONCURRENCY_CLASSES,
@@ -29,7 +28,10 @@ import {
   textArbitrary,
 } from '../../explorer/generate';
 
-const schema = parseYaml<ExplorerSettingsSchema>(schemaYaml);
+// Canonical schema, not raw settings.yaml: select options that
+// enumerate a registry (general.startPanel -> panel catalogue)
+// are derived in settings-schema.ts and absent from the YAML.
+const schema: ExplorerSettingsSchema = SETTINGS_SCHEMA;
 const allFields = schema.sections.flatMap((s) => s.fields.map((f) => ({ section: s, field: f })));
 
 describe('explorer generation: seed and determinism', () => {
@@ -115,7 +117,7 @@ describe('explorer generation: settings from the live schema', () => {
   test('every field type in settings.yaml is covered, unknown types throw', () => {
     const counts = settingsFieldTypeCounts(schema);
     expect(Object.values(counts).reduce((sum, n) => sum + n, 0)).toBe(allFields.length);
-    expect(allFields.length).toBeGreaterThan(400);
+    expect(allFields.length).toBe(479);
     expect(() => settingValueClasses({ key: 'x', type: 'mystery' })).toThrow(/unknown/);
     expect(() => settingValueClasses({ key: 'x', type: 'select', options: [] })).toThrow();
   });
