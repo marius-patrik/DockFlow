@@ -27,6 +27,14 @@ import { useSetting } from '@/lib/use-setting';
 import { DEINTERLACE_MODES, FIT_MODES } from '@/lib/video-display';
 import { VIDEO_CONTROL_ACTIONS } from '@/lib/video-extensions';
 import { VIDEO_HOTKEY_WHEN, VIDEO_HOTKEYS } from '@/lib/video-hotkeys';
+import { closePanelById } from '@/lib/layout/close-panel-by-id';
+import { runCommandById } from '@/lib/run-command-by-id';
+import {
+  VIDEO_MENU_ITEMS,
+  VIDEO_MENU_REVEAL_EVENT,
+  type VideoMenuItem,
+  videoMenuCommandPlan,
+} from '@/lib/video-menus';
 import type { VideoPanelControls } from './use-video-panel-controls';
 import type { VideoPanelCore } from './use-video-panel-core';
 import type { VideoPanelOpen } from './use-video-panel-open';
@@ -283,17 +291,51 @@ export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & Vide
   // the dispatcher closure fresh without re-registering.
   const runHotkeyActionRef = useRef(runHotkeyAction);
   runHotkeyActionRef.current = runHotkeyAction;
+  // Menu commands (#1819, video.md §33): every VLC menu item is a real
+  // command — palette, omnibar and rebindable keybinding. Items whose
+  // command already exists as a hotkey keep that registration; the
+  // other fifty register here with no default binding. Running one
+  // runs its dispatcher action, reveals its sidebar section, or
+  // closes the panel (Media → Close video panel).
+  const runMenuItem = useCallback(
+    (menuItem: VideoMenuItem) => {
+      const plan = videoMenuCommandPlan(menuItem);
+      if (plan.kind === 'action') runHotkeyAction(plan.action);
+      else if (plan.kind === 'close') closePanelById('video');
+      else {
+        window.dispatchEvent(
+          new CustomEvent(VIDEO_MENU_REVEAL_EVENT, { detail: { section: plan.section } }),
+        );
+      }
+    },
+    [runHotkeyAction],
+  );
+  const runMenuItemRef = useRef(runMenuItem);
+  runMenuItemRef.current = runMenuItem;
   useEffect(() => {
-    const disposers = VIDEO_HOTKEYS.map((hotkey) =>
-      registerCommand({
-        id: hotkey.commandId,
-        label: `Video: ${hotkey.label}`,
-        category: 'Video',
-        defaultBinding: hotkey.defaultBinding,
-        whenClause: VIDEO_HOTKEY_WHEN,
-        handler: () => runHotkeyActionRef.current(hotkey.action),
-      }),
-    );
+    const hotkeyIds = new Set(VIDEO_HOTKEYS.map((hotkey) => hotkey.commandId));
+    const disposers = [
+      ...VIDEO_HOTKEYS.map((hotkey) =>
+        registerCommand({
+          id: hotkey.commandId,
+          label: `Video: ${hotkey.label}`,
+          category: 'Video',
+          defaultBinding: hotkey.defaultBinding,
+          whenClause: VIDEO_HOTKEY_WHEN,
+          handler: () => runHotkeyActionRef.current(hotkey.action),
+        }),
+      ),
+      ...VIDEO_MENU_ITEMS.filter((menuItem) => !hotkeyIds.has(menuItem.commandId)).map((menuItem) =>
+        registerCommand({
+          id: menuItem.commandId,
+          label: `Video: ${menuItem.label}`,
+          category: 'Video',
+          defaultBinding: '',
+          whenClause: VIDEO_HOTKEY_WHEN,
+          handler: () => runMenuItemRef.current(menuItem),
+        }),
+      ),
+    ];
     return () => {
       for (const dispose of disposers) dispose();
     };
@@ -302,8 +344,8 @@ export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & Vide
     placeholder: 'Video command (play, seek +30, volume 50, rate 1.5) or stream URL',
     modeLabel: 'Video',
     icon: Clapperboard,
-    suggestions: (query) =>
-      VIDEO_CONTROL_ACTIONS.filter((action) =>
+    suggestions: (query) => [
+      ...VIDEO_CONTROL_ACTIONS.filter((action) =>
         action.label.toLowerCase().includes(query.trim().toLowerCase()),
       ).map((action) => ({
         id: action.id,
@@ -312,6 +354,20 @@ export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & Vide
         icon: Clapperboard,
         onSelect: () => runControlAction(action.id),
       })),
+      // Every menu item is an omnibar command too (§33): selecting it
+      // runs the same registered command the menu row runs.
+      ...VIDEO_MENU_ITEMS.filter((menuItem) =>
+        `${menuItem.menu} ${menuItem.label} ${menuItem.commandId}`
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+      ).map((menuItem) => ({
+        id: menuItem.commandId,
+        label: menuItem.label,
+        description: menuItem.commandId,
+        icon: Clapperboard,
+        onSelect: () => runCommandById(menuItem.commandId),
+      })),
+    ],
     onSubmit: (value) => {
       const command = parseVideoOmnibarCommand(value);
       if (command) runControlAction(command.actionId, command.value);
