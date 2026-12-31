@@ -6,22 +6,16 @@ import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockvi
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  DOCUMENT_FILE_COMPONENT,
-  documentPathFromPanelId,
-  LEGACY_PDF_FILE_COMPONENT,
-} from '@/lib/document';
+import { documentPathFromPanelId } from '@/lib/document';
 import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import {
-  BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
-  EDITOR_FILE_COMPONENT,
+  DOCKVIEW_COMPONENT_NAMES,
   PANEL_IDS,
   type PanelId,
   panelTitle,
   pathFromPanelId,
   SEARCH_EDITOR_PREFIX,
-  TERMINAL_SESSION_COMPONENT,
   TERMINAL_SESSION_PREFIX,
 } from '@/lib/layout/panel-registry';
 import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
@@ -53,15 +47,10 @@ export function isValidBlob(value: unknown): value is LayoutBlob {
   return blob.version === 1 && Boolean(blob.layout) && typeof blob.layout === 'object';
 }
 
-const KNOWN_COMPONENTS = new Set<string>([
-  ...PANEL_IDS,
-  EDITOR_FILE_COMPONENT,
-  BROWSER_PAGE_COMPONENT,
-  DOCUMENT_FILE_COMPONENT,
-  LEGACY_PDF_FILE_COMPONENT,
-  TERMINAL_SESSION_COMPONENT,
-  'pdf',
-]);
+// Derived from the one component-name definition (#1730): the hand
+// list here had drifted and pruned search-editor/editor panels out
+// of saved layouts.
+const KNOWN_COMPONENTS = new Set<string>(DOCKVIEW_COMPONENT_NAMES);
 
 type SerializedNode = {
   type?: string | undefined;
@@ -428,7 +417,10 @@ export function initLayout(event: DockviewReadyEvent) {
   // unless a start panel is explicitly set in settings).
   if (dockApi.panels.length === 0) {
     const startPanel = loadLocalSettings().values['general.startPanel'];
-    if (startPanel === 'editor') {
+    if (startPanel === 'chat') {
+      // Legacy Chat start panel: renamed to Agent.
+      openPanel('agent');
+    } else if (startPanel === 'editor') {
       // Legacy Code start panel: Document app in code mode.
       try {
         writeScopedMirror(DOCUMENT_APP_MODE_KEY, 'code');

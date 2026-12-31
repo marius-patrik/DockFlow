@@ -395,22 +395,29 @@ function RegistryPanel(props: IDockviewPanelProps) {
  * dynamic per-file editor component; saved layouts restore editor:<path>
  * panels through it, with the path in params). Every key renders through
  * RegistryPanel, which resolves the panel source from the instance id. */
+/**
+ * Every Dockview content-component name that exists: the panel
+ * catalogue plus the dynamic/legacy components. This is the one
+ * definition both the Dockview component map and saved-layout
+ * pruning (layout/blob.ts) derive from (#1730) — a component added
+ * here restores from saved layouts in the same change.
+ */
+export const DOCKVIEW_COMPONENT_NAMES: readonly string[] = [
+  ...PANEL_IDS,
+  BROWSER_PAGE_COMPONENT,
+  DOCUMENT_FILE_COMPONENT,
+  LEGACY_PDF_FILE_COMPONENT,
+  'editor',
+  'pdf',
+  SEARCH_EDITOR_COMPONENT,
+  EDITOR_FILE_COMPONENT,
+  TERMINAL_SESSION_COMPONENT,
+];
+
 export const dockviewComponents: Record<
   string,
   FunctionComponent<IDockviewPanelProps>
-> = Object.fromEntries(
-  [
-    ...PANEL_IDS,
-    BROWSER_PAGE_COMPONENT,
-    DOCUMENT_FILE_COMPONENT,
-    LEGACY_PDF_FILE_COMPONENT,
-    'editor',
-    'pdf',
-    SEARCH_EDITOR_COMPONENT,
-    EDITOR_FILE_COMPONENT,
-    TERMINAL_SESSION_COMPONENT,
-  ].map((key) => [key, RegistryPanel]),
-);
+> = Object.fromEntries(DOCKVIEW_COMPONENT_NAMES.map((key) => [key, RegistryPanel]));
 
 export const dockviewTabComponents = {
   [EDITOR_FILE_TAB]: DockviewTab,
@@ -428,48 +435,14 @@ export const dockviewTabComponents = {
  */
 export type { PrefetchStrategy };
 
-const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
-  files: () => import('@/panels/FileExplorerPanel'),
-  settings: () => import('@/panels/SettingsPanel'),
-  appearance: () => import('@/panels/AppearancePanel'),
-  git: () => import('@/panels/GitPanel'),
-  terminal: () => import('@/panels/TerminalPanel'),
-  problems: () => import('@/panels/ProblemsPanel'),
-  remote: () => import('@/panels/RemotePanel'),
-  data: () => import('@/panels/DatabasePanel'),
-  agent: () => import('@/panels/AgentPanel'),
-  flow: () =>
-    import('@/store/register-diagram-host').then(
-      () => import('@dockflow/plugin-diagram/components/FlowPanel'),
-    ),
-  document: () => import('@/panels/DocumentPanel'),
-  browser: () => import('@/panels/BrowserPanel'),
-  keychain: () => import('@/panels/KeychainPanel'),
-  github: () => import('@/panels/GitHubPanel'),
-  illustrator: () => import('@dockflow/plugin-vector/components/IllustratorPanel'),
-  image: () => import('@dockflow/plugin-image/components/ImagePanel'),
-  kicad: () => import('@/panels/KicadPanel'),
-  cad: () => import('@/panels/CadPanel'),
-  blender: () => import('@/panels/BlenderPanel'),
-  sheet: () =>
-    import('@/store/register-sheet-host').then(
-      () => import('@dockflow/plugin-sheet/components/SheetPanel'),
-    ),
-  slide: () => import('@/panels/SlidePanel'),
-  music: () => import('@/panels/MusicPanel'),
-  video: () => import('@/panels/VideoPanel'),
-  layout: () =>
-    import('@/store/register-shell-host').then(
-      () => import('@dockflow/plugin-layout/components/LayoutEditorPanel'),
-    ),
-};
-
 const prefetchedPanels = new Set<PanelId>();
 
 /** Hover/focus intent prefetch: load one panel chunk right now.
  * Resolves when the chunk settles so idle warming can stay sequential. */
 export function prefetchPanel(id: string): Promise<void> {
-  const loader = PANEL_PREFETCH[id as PanelId];
+  // Derived from the registry (#1730): prefetch runs the exact loader
+  // opening the panel runs, host registration included.
+  const loader = PANEL_REGISTRY[id as PanelId]?.loader;
   if (!loader || prefetchedPanels.has(id as PanelId)) return Promise.resolve();
   prefetchedPanels.add(id as PanelId);
   return loader()

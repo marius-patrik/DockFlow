@@ -129,49 +129,8 @@ sections:
         description: Panel opened on launch when no layout is remembered. None = empty workspace.
         type: select
         default: none
-        options:
-          - value: none
-            label: None (empty workspace)
-          - value: files
-            label: Explorer
-          - value: git
-            label: Source Control
-          - value: github
-            label: Repository
-          - value: editor
-            label: Code
-          - value: flow
-            label: Diagram
-          - value: data
-            label: Database
-          - value: chat
-            label: Chat
-          - value: browser
-            label: Browser
-          - value: keychain
-            label: Keychain
-          - value: document
-            label: Document
-          - value: image
-            label: Image
-          - value: slide
-            label: Slide
-          - value: sheet
-            label: Sheet
-          - value: illustrator
-            label: Vector
-          - value: terminal
-            label: Terminal
-          - value: blender
-            label: 3D Model
-          - value: kicad
-            label: PCB
-          - value: cad
-            label: CAD
-          - value: video
-            label: Video
-          - value: settings
-            label: Settings
+        # Options derived from the canonical panel catalogue in
+        # packages/lib/src/settings-schema.ts (#1730); do not list here.
       - key: general.prefetchStrategy
         label: Panel prefetch
         description: Which panel chunks warm up on idle so first opens are instant. Pinned warms pinned apps, Recents warms panels in your saved layout, All warms every panel, Off warms none. Hovering a pinned app always warms it.
