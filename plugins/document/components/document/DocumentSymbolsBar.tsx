@@ -1,8 +1,10 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { FormErrorSummary, focusFormField } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
@@ -290,11 +292,11 @@ export function DocumentSymbolsBar({
           <div className="flex flex-wrap items-end gap-2">
             <label className={LABEL_CLASS}>
               {t('document.symFont', 'Font')}
-              <select
+              <ChoiceSelect
                 className={SELECT_CLASS}
                 value={fontId}
-                onChange={(event) => {
-                  setFontId(event.target.value);
+                onValueChange={(event) => {
+                  setFontId(event);
                   setSubsetId('');
                 }}
               >
@@ -303,14 +305,14 @@ export function DocumentSymbolsBar({
                     {entry.label}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className={LABEL_CLASS}>
               {t('document.symSubset', 'Subset')}
-              <select
+              <ChoiceSelect
                 className={SELECT_CLASS}
                 value={subsetId}
-                onChange={(event) => setSubsetId(event.target.value)}
+                onValueChange={(event) => setSubsetId(event)}
               >
                 <option value="">{t('document.symAllSubsets', 'All subsets')}</option>
                 {subsets.map((subset) => (
@@ -318,7 +320,7 @@ export function DocumentSymbolsBar({
                     {subset.label}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className={LABEL_CLASS} htmlFor="document-symbol-search">
               {t('document.symSearch', 'Search name or code')}
@@ -466,18 +468,18 @@ export function DocumentSymbolsBar({
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            <select
+            <ChoiceSelect
               aria-label={t('document.eqStructures', 'Structures')}
               className={SELECT_CLASS}
               value={structureKind}
-              onChange={(e) => setStructureKind(e.target.value)}
+              onValueChange={(e) => setStructureKind(e)}
             >
               {[...new Set(EQUATION_STRUCTURES.map((entry) => entry.kind))].map((kind) => (
                 <option key={kind} value={kind}>
                   {kind}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             {EQUATION_STRUCTURES.filter((entry) => entry.kind === structureKind).map((entry) => (
               <Button
                 key={entry.id}
@@ -492,18 +494,18 @@ export function DocumentSymbolsBar({
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            <select
+            <ChoiceSelect
               aria-label={t('document.eqSymbolGallery', 'Math symbols')}
               className={SELECT_CLASS}
               value={mathGalleryId}
-              onChange={(e) => setMathGalleryId(e.target.value)}
+              onValueChange={(e) => setMathGalleryId(e)}
             >
               {MATH_SYMBOL_GALLERIES.map((gallery) => (
                 <option key={gallery.id} value={gallery.id}>
                   {gallery.label}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             {(MATH_SYMBOL_GALLERIES.find((g) => g.id === mathGalleryId)?.symbols ?? []).map(
               (entry) => (
                 <Button
@@ -533,21 +535,21 @@ export function DocumentSymbolsBar({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <label className="flex items-center gap-1">
               {t('document.eqFormat', 'Format')}
-              <select
+              <ChoiceSelect
                 className={SELECT_CLASS}
                 value={equationFormat}
-                onChange={(e) => setEquationFormat(e.target.value as 'professional' | 'linear')}
+                onValueChange={(e) => setEquationFormat(e as 'professional' | 'linear')}
               >
                 <option value="professional">{t('document.eqProfessional', 'Professional')}</option>
                 <option value="linear">{t('document.eqLinear', 'Linear')}</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex items-center gap-1">
               {t('document.eqJustification', 'Justification')}
-              <select
+              <ChoiceSelect
                 className={SELECT_CLASS}
                 value={justification}
-                onChange={(e) => setJustification(e.target.value)}
+                onValueChange={(e) => setJustification(e)}
               >
                 <option value="left">{t('document.hfLeft', 'Left')}</option>
                 <option value="center">{t('document.hfCenter', 'Centre')}</option>
@@ -555,19 +557,19 @@ export function DocumentSymbolsBar({
                 <option value="centered-group">
                   {t('document.eqCenteredGroup', 'Centered as group')}
                 </option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex items-center gap-1">
               {t('document.eqNumbering', 'Numbering')}
-              <select
+              <ChoiceSelect
                 className={SELECT_CLASS}
                 value={numbering}
-                onChange={(e) => setNumbering(e.target.value)}
+                onValueChange={(e) => setNumbering(e)}
               >
                 <option value="right">{t('document.hfRight', 'Right')}</option>
                 <option value="left">{t('document.hfLeft', 'Left')}</option>
                 <option value="none">{t('document.eqNone', 'None')}</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <span
               className={
@@ -639,10 +641,9 @@ export function DocumentSymbolsBar({
               {equationSource ? equationPreview(equationSource) : ''}
             </span>
             <label className="flex items-center gap-1 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={equationDisplay}
-                onChange={(event) => setEquationDisplay(event.target.checked)}
+                onCheckedChange={(event) => setEquationDisplay(event)}
               />
               {t('document.symDisplayEquation', 'Display equation')}
             </label>
@@ -736,17 +737,17 @@ export function DocumentSymbolsBar({
           <div className="flex flex-wrap items-end gap-2">
             <label className={LABEL_CLASS}>
               {t('document.symEmojiCategory', 'Category')}
-              <select
+              <ChoiceSelect
                 className={SELECT_CLASS}
                 value={emojiCategory}
-                onChange={(event) => setEmojiCategory(event.target.value)}
+                onValueChange={(event) => setEmojiCategory(event)}
               >
                 {EMOJI_CATEGORIES.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.label}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className={LABEL_CLASS} htmlFor="document-emoji-search">
               {t('document.symSearch', 'Search name or code')}

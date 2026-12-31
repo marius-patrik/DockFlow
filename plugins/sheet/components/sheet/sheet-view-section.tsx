@@ -1,7 +1,10 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { useState } from 'react';
@@ -71,13 +74,12 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
   };
   const toggle = (label: string, value: boolean, input: object) => (
     <label className="flex items-center gap-1 px-1 pt-1 text-xs">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={value}
-        onChange={(e) =>
+        onCheckedChange={(e) =>
           act('setViewToggles', {
             sheetId,
-            ...Object.fromEntries(Object.entries(input).map(([k]) => [k, e.target.checked])),
+            ...Object.fromEntries(Object.entries(input).map(([k]) => [k, e])),
           })
         }
       />
@@ -186,7 +188,7 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
       </div>
       <ZoomPresets onZoom={(next) => act('setZoom', { sheetId, zoom: next })} />
       <div className="px-1 pt-1">
-        <input
+        <Input
           className={inputCls}
           value={selection}
           onChange={(e) => setSelection(e.target.value)}
@@ -346,10 +348,10 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
         </Button>
       </div>
       <div className="flex gap-1 px-1 pt-1">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={layout}
-          onChange={(e) => setLayout(e.target.value)}
+          onValueChange={(e) => setLayout(e)}
           aria-label={t('sheet.view.arrangeAll')}
         >
           {['tiled', 'horizontal', 'vertical', 'cascade'].map((l) => (
@@ -357,7 +359,7 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
               {t(`sheet.view.layout.${l}`)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           variant="outline"
           size="sm"
@@ -371,7 +373,7 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
       <WindowList workbook={workbook} act={act} />
       <h4 className={headCls}>{t('sheet.view.customViews')}</h4>
       <div className="px-1 pt-1">
-        <input
+        <Input
           className={inputCls}
           value={viewName}
           onChange={(e) => setViewName(e.target.value)}

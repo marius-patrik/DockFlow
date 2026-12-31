@@ -1,6 +1,3 @@
-import { keybindingsState } from './keybindings';
-
-/** While Settings captures a new binding, global commands must not fire. */
-export function setKeybindingCapture(active: boolean) {
-  keybindingsState.captureActive = active;
-}
+/** Strangler shim: the single canonical keybinding registry lives in
+ * @dockflow/lib/keybindings (#1730). Import from there in new code. */
+export { setKeybindingCapture } from '@dockflow/lib/keybindings';

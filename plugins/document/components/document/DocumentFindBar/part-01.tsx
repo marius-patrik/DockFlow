@@ -1,6 +1,8 @@
 /** Part 1 of 2 — split from ../DocumentFindBar.tsx; entry re-exports all parts. */
 
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
@@ -366,19 +368,18 @@ export function AdvancedOptions({
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1">
       {OPTION_KEYS.map((key) => (
         <label key={key} className="flex cursor-pointer items-center gap-1 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={options[key]}
-            onChange={(event) => onOptions({ ...options, [key]: event.target.checked })}
+            onCheckedChange={(event) => onOptions({ ...options, [key]: event })}
           />
           {optionLabels[key]}
         </label>
       ))}
-      <select
+      <ChoiceSelect
         aria-label={t('document.findFormat', 'Format')}
         className="h-7 rounded-md border border-border bg-background px-1 text-xs"
         value={formatFilter}
-        onChange={(event) => onFormatFilter(event.target.value)}
+        onValueChange={(event) => onFormatFilter(event)}
       >
         <option value="">{t('document.findAnyFormat', 'Any formatting')}</option>
         <option value="bold">{t('document.bold', 'Bold')}</option>
@@ -394,13 +395,13 @@ export function AdvancedOptions({
             </option>
           ))}
         </optgroup>
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         aria-label={t('document.findSpecial', 'Special')}
         className="h-7 rounded-md border border-border bg-background px-1 text-xs"
         value=""
-        onChange={(event) => {
-          if (event.target.value) onInsertSpecial(event.target.value);
+        onValueChange={(event) => {
+          if (event) onInsertSpecial(event);
         }}
       >
         <option value="">{t('document.findSpecial', 'Special')}</option>
@@ -409,7 +410,7 @@ export function AdvancedOptions({
             {label} ({code})
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </div>
   );
 }

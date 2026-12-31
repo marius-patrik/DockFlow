@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
 import type { MetaballOperator } from '../../functions/evaluate-metaball';
@@ -80,25 +81,25 @@ export function MetaballProperties({
         />
         <label className="block text-xs text-muted-foreground">
           Display
-          <select
+          <ChoiceSelect
             aria-label="Metaball display"
             className="mt-0.5 w-full rounded-md border border-border bg-background px-1 py-1 text-xs"
             value={metaball.display}
-            onChange={(e) => set({ display: e.target.value as BlenderMetaball['display'] })}
+            onValueChange={(e) => set({ display: e as BlenderMetaball['display'] })}
           >
             <option value="mesh">Mesh</option>
             <option value="wire">Wire</option>
             <option value="bounds">Bounds</option>
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-1">
         <span className="text-xs text-muted-foreground">Element</span>
-        <select
+        <ChoiceSelect
           aria-label="Active element"
           className="rounded-md border border-border bg-background px-1 py-0.5 text-xs"
           value={index}
-          onChange={(e) => setElementIndex(Number(e.target.value))}
+          onValueChange={(e) => setElementIndex(Number(e))}
         >
           {metaball.elements.map((candidate, i) => (
             <option key={candidate.id ?? `${candidate.type}-${i}`} value={i}>
@@ -106,16 +107,16 @@ export function MetaballProperties({
               {candidate.negative ? ', negative' : ''})
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label="Element type"
           className="rounded-md border border-border bg-background px-1 py-0.5 text-xs"
           value={element.type}
-          onChange={(e) =>
+          onValueChange={(e) =>
             onMetaballOperator({
               type: 'setElementType',
               elementIndex: index,
-              elementType: e.target.value as MetaballElementType,
+              elementType: e as MetaballElementType,
             })
           }
         >
@@ -124,7 +125,7 @@ export function MetaballProperties({
               {type.replace(/^./, (c) => c.toUpperCase())}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="grid grid-cols-3 gap-1">
         {(['co', 'size', 'rotation'] as const).map((field) =>

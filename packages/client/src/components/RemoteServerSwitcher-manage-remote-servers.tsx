@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import type {
   RemoteServerEntry,
   RemoteServerRegistry,
@@ -88,10 +89,10 @@ export function ManageRemoteServers({
   const select = (key: 'authMethod' | 'transport', label: string, options: [string, string][]) => (
     <label htmlFor={`remote-server-${key}`} className="grid gap-1 text-xs">
       <span>{label}</span>
-      <select
+      <ChoiceSelect
         id={`remote-server-${key}`}
         value={form[key]}
-        onChange={set(key)}
+        onValueChange={(event) => set(key)({ target: { value: event } })}
         className="h-8 rounded-md border bg-transparent px-2"
       >
         {options.map(([value, text]) => (
@@ -99,7 +100,7 @@ export function ManageRemoteServers({
             {text}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 

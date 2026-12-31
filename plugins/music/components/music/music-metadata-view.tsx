@@ -5,6 +5,8 @@ import {
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
@@ -375,7 +377,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                   {t('music.metadataArtworkUrl')}
                   <RequiredMark />
                 </label>
-                <input
+                <Input
                   id="music-artwork-url"
                   value={artworkUrl}
                   aria-required
@@ -469,11 +471,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                 {t('music.metadataArtworkRemove')}
               </Button>
               <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={embed}
-                  onChange={(event) => setEmbed(event.target.checked)}
-                />
+                <Checkbox checked={embed} onCheckedChange={(event) => setEmbed(event)} />
                 {t('music.metadataEmbed')}
               </label>
             </div>
@@ -648,7 +646,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
               {t('music.metadataGenreFrom')}
               <RequiredMark />
             </label>
-            <input
+            <Input
               id="music-genre-from"
               value={genreFrom}
               aria-required
@@ -673,7 +671,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
               {t('music.metadataGenreTo')}
               <RequiredMark />
             </label>
-            <input
+            <Input
               id="music-genre-to"
               value={genreTo}
               aria-required
@@ -725,7 +723,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
       <section className="rounded-md border p-3">
         <p className="mb-2 text-sm font-medium">{t('music.metadataFilenamePattern')}</p>
         <div className="flex flex-col gap-2">
-          <input
+          <Input
             value={pattern}
             onChange={(event) => setPattern(event.target.value)}
             aria-label={t('music.metadataFilenamePattern')}
@@ -734,7 +732,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
           <p className="text-sm text-muted-foreground">
             {t('music.metadataFilenamePreview')}: {filename.data?.preview || '—'}
           </p>
-          <input
+          <Input
             value={patternFilename}
             onChange={(event) => setPatternFilename(event.target.value)}
             placeholder={t('music.metadataFilenameParse')}
@@ -755,11 +753,10 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
           <div className="flex flex-wrap gap-3 text-sm">
             {(Object.keys(splitRules) as Array<keyof typeof splitRules>).map((rule) => (
               <label key={rule} className="flex items-center gap-1.5">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={splitRules[rule]}
-                  onChange={(event) =>
-                    setSplitRules((current) => ({ ...current, [rule]: event.target.checked }))
+                  onCheckedChange={(event) =>
+                    setSplitRules((current) => ({ ...current, [rule]: event }))
                   }
                 />
                 {t(`music.metadataSplit_${rule}`)}

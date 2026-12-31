@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
@@ -130,25 +131,25 @@ export function HoleThreadSection({
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs">
           {t('cadHoleThread.fit')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={fit}
-            onChange={(e) => setFit(e.target.value as CadHoleFit)}
+            onValueChange={(e) => setFit(e as CadHoleFit)}
           >
             {(['none', 'clearance', 'tapped', 'threaded'] as const).map((v) => (
               <option key={v} value={v}>
                 {t(`cadHoleThread.fit_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadHoleThread.standard')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={standard}
-            onChange={(e) => {
-              const next = e.target.value as CadThreadSpec['standard'];
+            onValueChange={(e) => {
+              const next = e as CadThreadSpec['standard'];
               setStandard(next);
               setSize(THREAD_CATALOGUE[next][0]?.size ?? 'M6');
               setCls(THREAD_CLASSES[next][0] ?? '');
@@ -159,88 +160,88 @@ export function HoleThreadSection({
                 {v}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadHoleThread.size')}
-          <select className={selectClass} value={size} onChange={(e) => setSize(e.target.value)}>
+          <ChoiceSelect className={selectClass} value={size} onValueChange={(e) => setSize(e)}>
             {THREAD_CATALOGUE[standard].map((s) => (
               <option key={s.size} value={s.size}>
                 {s.size}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadHoleThread.class')}
-          <select className={selectClass} value={cls} onChange={(e) => setCls(e.target.value)}>
+          <ChoiceSelect className={selectClass} value={cls} onValueChange={(e) => setCls(e)}>
             {THREAD_CLASSES[standard].map((v) => (
               <option key={v} value={v}>
                 {v}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadHoleThread.handedness')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={handedness}
-            onChange={(e) => setHandedness(e.target.value as 'right' | 'left')}
+            onValueChange={(e) => setHandedness(e as 'right' | 'left')}
           >
             <option value="right">{t('cadHoleThread.rightHand')}</option>
             <option value="left">{t('cadHoleThread.leftHand')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadHoleThread.depthType')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={depthType}
-            onChange={(e) => setDepthType(e.target.value as CadHoleDepthType)}
+            onValueChange={(e) => setDepthType(e as CadHoleDepthType)}
           >
             {(['distance', 'through-all', 'to-object'] as const).map((v) => (
               <option key={v} value={v}>
                 {t(`cadHoleThread.depth_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadHoleThread.placement')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={placement}
-            onChange={(e) => setPlacement(e.target.value as typeof placement)}
+            onValueChange={(e) => setPlacement(e as typeof placement)}
           >
             {(['face', 'sketch', 'concentric'] as const).map((v) => (
               <option key={v} value={v}>
                 {t(`cadHoleThread.placement_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadHoleThread.mode')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={mode}
-            onChange={(e) => setMode(e.target.value as typeof mode)}
+            onValueChange={(e) => setMode(e as typeof mode)}
           >
             <option value="cosmetic">{t('cadHoleThread.cosmetic')}</option>
             <option value="modelled">{t('cadHoleThread.modelled')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadHoleThread.lengthType')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={lengthType}
-            onChange={(e) => setLengthType(e.target.value as typeof lengthType)}
+            onValueChange={(e) => setLengthType(e as typeof lengthType)}
           >
             <option value="full">{t('cadHoleThread.fullLength')}</option>
             <option value="partial">{t('cadHoleThread.partialLength')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-hole-depth">
           {t('cadHoleThread.depth')}

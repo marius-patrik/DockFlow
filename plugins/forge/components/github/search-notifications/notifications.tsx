@@ -4,6 +4,7 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -197,16 +198,16 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
             ]}
             onChange={setFilter}
           />
-          <select
+          <ChoiceSelect
             aria-label={t('repository.inbox.groupAria')}
             className={selectClassName}
             value={groupBy}
-            onChange={(event) => setGroupBy(event.target.value as NotificationGroupBy)}
+            onValueChange={(event) => setGroupBy(event as NotificationGroupBy)}
           >
             <option value="repo">{t('repository.inbox.groupRepo')}</option>
             <option value="date">{t('repository.inbox.groupDate')}</option>
             <option value="none">{t('repository.inbox.groupNone')}</option>
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"
@@ -419,18 +420,18 @@ export function RepoWatchSettings({
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs">
       <span className="font-medium text-muted-foreground">{t('repository.inbox.watchLevel')}</span>
-      <select
+      <ChoiceSelect
         aria-label={t('repository.inbox.watchRepoAria')}
         className={selectClassName}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {repos.map((fullName) => (
           <option key={fullName} value={fullName}>
             {fullName}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <ToggleChips
         ariaLabel={t('repository.inbox.watchLevel')}
         value={level}

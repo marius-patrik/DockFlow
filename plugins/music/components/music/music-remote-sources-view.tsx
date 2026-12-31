@@ -1,7 +1,10 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
 import {
@@ -230,11 +233,10 @@ export function MusicRemoteSourcesView({
               key={source.id}
               className="flex items-start gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 className="mt-1"
                 checked={prefs[source.id]}
-                onChange={() => toggleSource(source.id)}
+                onCheckedChange={() => toggleSource(source.id)}
                 aria-label={source.name}
               />
               <span className="min-w-0 flex-1">
@@ -272,7 +274,7 @@ export function MusicRemoteSourcesView({
           setSubmitted(query.trim());
         }}
       >
-        <input
+        <Input
           className="min-w-0 flex-1 rounded-md border bg-transparent px-2 py-1.5 text-sm"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -356,10 +358,10 @@ export function MusicRemoteSourcesView({
             </Button>
           ))}
           {browseSource === 'internet-archive' && (
-            <select
+            <ChoiceSelect
               className="rounded-md border bg-transparent px-2 py-1 text-xs"
               value={collection}
-              onChange={(event) => setCollection(event.target.value)}
+              onValueChange={(event) => setCollection(event)}
               aria-label={t('music.remoteCollection')}
             >
               {(catalogue.data?.archiveCollections ?? []).map((entry) => (
@@ -367,7 +369,7 @@ export function MusicRemoteSourcesView({
                   {entry.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           )}
         </div>
         {(browse.data?.sources ?? [])

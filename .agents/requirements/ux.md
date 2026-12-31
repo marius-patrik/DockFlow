@@ -581,8 +581,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   every built-in profile, light + dark — accept: automated contrast
   audit in verify over theme vars. (`.dev/scripts/contrast-audit.ts` in
   verify, zero failures required, no pinned baseline; audits defaults
-  plus every built-in profile's `profiles/color.yaml` colour layer and
-  its `themes/<pack>.json` copy, light + dark, over the declared pairs
+  plus every built-in profile's `profiles/color.yaml` colour layer,
+  light + dark, over the declared pairs
   in `packages/client/src/lib/contrast/`. Measured 2026-12-29: `contrast-audit: ok
   (0 failures)`.)
 - [x] **P0** Semantic colour roles (surface/raised/overlay, text tiers, <!-- req:ux-0084 -->

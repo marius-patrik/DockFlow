@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -107,10 +108,9 @@ export function RepoSocialActions({
               placeholder={t('repository.socialPage.forkNameOptional')}
             />
             <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={defaultBranchOnly}
-                onChange={(event) => setDefaultBranchOnly(event.target.checked)}
+                onCheckedChange={(event) => setDefaultBranchOnly(event)}
               />
               {t('repository.socialPage.defaultBranchOnly')}
             </label>

@@ -2,6 +2,7 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useEffect, useMemo, useState } from 'react';
 
 import { defaultPathfinderOptions } from '../../functions/illustrator/default-pathfinder-options';
@@ -152,7 +153,7 @@ export function PathOpsPanel({
   const check = (label: string, value: boolean, onChange: (v: boolean) => void) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(e) => onChange(e)} />
     </label>
   );
 

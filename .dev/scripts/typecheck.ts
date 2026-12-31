@@ -11,7 +11,10 @@
  * program, repeat runs only recheck what changed. Coverage is the
  * union of the shards = tsconfig.json's include, unit-tested
  * (.dev/tests/unit/typecheck.test.ts) so a new packages/client/src/ area cannot silently
- * fall out of typechecking.
+ * fall out of typechecking. Shard roots derive from the workspace
+ * registry (.dev/scripts/workspace-registry.ts, issue #1730):
+ * membership comes from the root package.json, so a new workspace
+ * joins a shard instead of silently escaping the local gate.
  *
  *   bun run typecheck              # local: sharded + incremental
  *   bun run typecheck -- --full    # one tsc over everything
@@ -30,6 +33,7 @@ import { parseLoadThresholds } from './parse-load-thresholds';
 import { shardConfig } from './shard-config';
 import { runTsc } from './typecheck-run-tsc';
 import { waitForLoad } from './wait-for-load';
+import { TYPECHECK_SHARDS } from './workspace-registry';
 
 async function main() {
   const argv = process.argv.slice(2);
@@ -120,26 +124,9 @@ async function main() {
 
 export const root = path.resolve(import.meta.dir, '../..');
 
-/** Root-file partition of tsconfig.json's include (pure, tested). */
-export const SHARDS: Record<string, string[]> = {
-  components: ['packages/client/src/components'],
-  'client-lib': ['packages/client/src/lib'],
-  lib: ['packages/lib/src'],
-  server: ['packages/server/src'],
-  app: [
-    'packages/client/src/panels',
-    'packages/client/src/i18n',
-    'packages/client/src/hooks',
-    'packages/client/src/store',
-    'packages/client/src/App.tsx',
-    'packages/client/src/index.tsx',
-    'packages/client/src/rsbuild-env.d.ts',
-    'packages/client/src/untyped-packages.d.ts',
-  ],
-  plugins: ['plugins'],
-  scripts: ['.dev/scripts'],
-  tests: ['.dev/tests', 'rsbuild.config.ts', 'drizzle.config.ts'],
-};
+/** Root-file partition of tsconfig.json's include, derived from
+ * the workspace registry (pure, tested). */
+export const SHARDS: Record<string, string[]> = TYPECHECK_SHARDS;
 
 /** tsconfig.json include roots the shards must jointly cover. */
 export const FULL_INCLUDE = [

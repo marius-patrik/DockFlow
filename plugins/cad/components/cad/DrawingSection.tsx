@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation } from '@tanstack/react-query';
 import { Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -295,12 +297,12 @@ export function DrawingSection({
       )}
       {drawing && sheet && (
         <>
-          <select
+          <ChoiceSelect
             aria-label="Drawing"
             className={selectClass}
             value={drawing.id}
-            onChange={(event) => {
-              setSelectedId(event.target.value);
+            onValueChange={(event) => {
+              setSelectedId(event);
               setGenerated(null);
             }}
           >
@@ -309,38 +311,36 @@ export function DrawingSection({
                 {entry.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           {outOfDate && (
             <p className="text-xs font-medium text-destructive">
               Out of date — model changed since generation. Update the drawing.
             </p>
           )}
           <div className="grid grid-cols-2 gap-1">
-            <select
+            <ChoiceSelect
               aria-label="Drawing standard"
               className={selectClass}
               value={drawing.standard}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 updateDrawing({
                   ...drawing,
-                  standard: event.target.value as CadDrawing['standard'],
+                  standard: event as CadDrawing['standard'],
                 })
               }
             >
               <option value="ISO">ISO</option>
               <option value="ASME">ASME</option>
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label="Sheet size"
               className={selectClass}
               value={sheet.preset}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 updateDrawing({
                   ...drawing,
                   sheets: drawing.sheets.map((entry, index) =>
-                    index === 0
-                      ? { ...entry, preset: event.target.value as typeof entry.preset }
-                      : entry,
+                    index === 0 ? { ...entry, preset: event as typeof entry.preset } : entry,
                   ),
                 })
               }
@@ -351,15 +351,15 @@ export function DrawingSection({
                 </option>
               ))}
               <option value="custom">Custom</option>
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label="General tolerance"
               className={selectClass}
               value={drawing.generalTolerance ?? 'medium'}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 updateDrawing({
                   ...drawing,
-                  generalTolerance: event.target.value as CadDrawing['generalTolerance'],
+                  generalTolerance: event as CadDrawing['generalTolerance'],
                 })
               }
             >
@@ -367,7 +367,7 @@ export function DrawingSection({
               <option value="medium">ISO 2768-m</option>
               <option value="coarse">ISO 2768-c</option>
               <option value="very-coarse">ISO 2768-v</option>
-            </select>
+            </ChoiceSelect>
             <Button
               type="button"
               size="sm"
@@ -472,11 +472,10 @@ export function DrawingSection({
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="flex items-center gap-1" htmlFor={`drawing-table-${key}`}>
-                <input
+                <Checkbox
                   id={`drawing-table-${key}`}
-                  type="checkbox"
                   checked={drawing.tables?.[key]?.enabled ?? false}
-                  onChange={(event) => {
+                  onCheckedChange={(event) => {
                     const tables = drawing.tables ?? {};
                     const current = tables[key];
                     updateDrawing({
@@ -486,13 +485,13 @@ export function DrawingSection({
                         [key]:
                           key === 'bom'
                             ? {
-                                enabled: event.target.checked,
+                                enabled: event,
                                 mode: tables.bom?.mode ?? 'parts-only',
                                 sort: tables.bom?.sort ?? 'item',
                                 position: tables.bom?.position ?? [300, 250],
                               }
                             : {
-                                enabled: event.target.checked,
+                                enabled: event,
                                 position: current?.position ?? [300, 190],
                               },
                       },
@@ -503,18 +502,18 @@ export function DrawingSection({
               </label>
             ))}
           </div>
-          <select
+          <ChoiceSelect
             aria-label="BOM mode"
             className={selectClass}
             value={drawing.tables?.bom?.mode ?? 'parts-only'}
-            onChange={(event) =>
+            onValueChange={(event) =>
               updateDrawing({
                 ...drawing,
                 tables: {
                   ...drawing.tables,
                   bom: {
                     enabled: drawing.tables?.bom?.enabled ?? true,
-                    mode: event.target.value as 'structured' | 'parts-only',
+                    mode: event as 'structured' | 'parts-only',
                     sort: drawing.tables?.bom?.sort ?? 'item',
                     position: drawing.tables?.bom?.position ?? [300, 250],
                   },
@@ -524,7 +523,7 @@ export function DrawingSection({
           >
             <option value="parts-only">BOM parts only</option>
             <option value="structured">BOM structured</option>
-          </select>
+          </ChoiceSelect>
 
           <div className="flex flex-wrap gap-1">
             <Button
@@ -568,18 +567,18 @@ export function DrawingSection({
                   bends {generated.generated.bends.length}
                 </span>
                 {generated.sheetsSvg.length > 1 && (
-                  <select
+                  <ChoiceSelect
                     aria-label="Preview sheet"
                     className={selectClass}
                     value={sheetIndex}
-                    onChange={(event) => setSheetIndex(Number(event.target.value))}
+                    onValueChange={(event) => setSheetIndex(Number(event))}
                   >
                     {generated.generated.sheets.map((entry, index) => (
                       <option key={entry.sheetId} value={index}>
                         Sheet {index + 1}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                 )}
               </div>
               <img

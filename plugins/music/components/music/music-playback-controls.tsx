@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { eqPresetName } from '@dockflow/lib/eq-preset-name';
 import { Moon, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -83,17 +85,17 @@ export function MusicPlaybackControls({
         />
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           {t('music.speed')}
-          <select
+          <ChoiceSelect
             value={prefs.speed}
             className="rounded-md border bg-transparent px-1 py-0.5"
-            onChange={(event) => onPrefs({ ...prefs, speed: Number(event.target.value) })}
+            onValueChange={(event) => onPrefs({ ...prefs, speed: Number(event) })}
           >
             {SPEED_STEPS.map((step) => (
               <option key={step} value={step}>
                 {step}×
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <Button
           variant="plain"
@@ -107,7 +109,7 @@ export function MusicPlaybackControls({
         </Button>
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           <Moon className="size-4" />
-          <select
+          <ChoiceSelect
             aria-label={t('music.sleepTimer')}
             value={
               sleepTimer == null
@@ -119,8 +121,8 @@ export function MusicPlaybackControls({
                     : String(Math.round((sleepTimer.endsAtMs - Date.now()) / 60_000))
             }
             className="rounded-md border bg-transparent px-1 py-0.5"
-            onChange={(event) => {
-              const value = event.target.value;
+            onValueChange={(event) => {
+              const value = event;
               if (value === 'off') onSleepTimer(null);
               else if (value === 'track') onSleepTimer({ kind: 'end-of-track' });
               else if (value === 'context') onSleepTimer({ kind: 'end-of-context' });
@@ -139,7 +141,7 @@ export function MusicPlaybackControls({
             ))}
             <option value="track">{t('music.sleepEndOfTrack')}</option>
             <option value="context">{t('music.sleepEndOfContext')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         {buffering && (
           <span className="text-xs text-muted-foreground">{t('music.buffering')}…</span>
@@ -197,20 +199,20 @@ export function MusicPlaybackControls({
         <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           <label className="flex items-center gap-1">
             {t('music.replayGain')}
-            <select
+            <ChoiceSelect
               value={prefs.replayGainMode}
               className="rounded-md border bg-transparent px-1 py-0.5"
-              onChange={(event) =>
+              onValueChange={(event) =>
                 onPrefs({
                   ...prefs,
-                  replayGainMode: event.target.value as PlaybackPrefs['replayGainMode'],
+                  replayGainMode: event as PlaybackPrefs['replayGainMode'],
                 })
               }
             >
               <option value="off">{t('music.replayGainOff')}</option>
               <option value="track">{t('music.replayGainTrack')}</option>
               <option value="album">{t('music.replayGainAlbum')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           {(
             [
@@ -237,18 +239,16 @@ export function MusicPlaybackControls({
             </label>
           ))}
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={prefs.mono}
-              onChange={(event) => onPrefs({ ...prefs, mono: event.target.checked })}
+              onCheckedChange={(event) => onPrefs({ ...prefs, mono: event })}
             />
             {t('music.mono')}
           </label>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={prefs.nightMode}
-              onChange={(event) => onPrefs({ ...prefs, nightMode: event.target.checked })}
+              onCheckedChange={(event) => onPrefs({ ...prefs, nightMode: event })}
             />
             {t('music.nightMode')}
           </label>

@@ -6,6 +6,7 @@
  * validation and shared-library access. Pure; server procedures in
  * `packages/server/src/music-library-sources.ts`.
  */
+import { AUDIO_FILE_EXTENSIONS } from './music-formats';
 
 export const LIBRARY_SOURCE_KINDS = [
   'local-folder',
@@ -228,28 +229,8 @@ export function dedupeLibrarySources(sources: readonly LibrarySource[]): Library
 
 // --- Ingest classification ---------------------------------------------------
 
-export const AUDIO_EXT = new Set([
-  'mp3',
-  'm4a',
-  'aac',
-  'alac',
-  'flac',
-  'wav',
-  'aiff',
-  'aif',
-  'ogg',
-  'oga',
-  'opus',
-  'webm',
-  'wma',
-  'ape',
-  'mpc',
-  'wv',
-  'tta',
-  'dsf',
-  'dff',
-  'm4b',
-]);
+// Derived from the audio format catalogue (#1730).
+export const AUDIO_EXT = new Set(AUDIO_FILE_EXTENSIONS);
 export const PLAYLIST_EXT = new Set(['m3u', 'm3u8', 'pls', 'xspf', 'cue']);
 export const ARTWORK_EXT = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
 export const LYRICS_EXT = new Set(['lrc', 'txt']);

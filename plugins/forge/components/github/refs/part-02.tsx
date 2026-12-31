@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { cherryPickGuidance } from '@dockflow/plugin-forge/functions/cherry-pick-guidance';
 import { commitSubject } from '@dockflow/plugin-forge/functions/commit-subject';
 import { revertGuidance } from '@dockflow/plugin-forge/functions/revert-guidance';
@@ -308,11 +309,11 @@ export function CommitOpsSection({
         )}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <ChoiceSelect
           aria-label={t('repository.refs.targetBranch')}
           className={selectClassName}
           value={targetBranch}
-          onChange={(event) => setTargetBranch(event.target.value)}
+          onValueChange={(event) => setTargetBranch(event)}
         >
           {(branches.data ?? []).map((branch) => (
             <option key={branch.name} value={branch.name}>
@@ -322,7 +323,7 @@ export function CommitOpsSection({
           {branches.data?.some((branch) => branch.name === targetBranch) ? null : (
             <option value={targetBranch}>{targetBranch}</option>
           )}
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="outline"
@@ -429,11 +430,11 @@ export function TagsTab({ fullName }: { fullName: string }) {
             className="h-8 w-44"
             aria-label={t('repository.refs.tagNameAria')}
           />
-          <select
+          <ChoiceSelect
             aria-label={t('repository.refs.tagTargetBranch')}
             className={selectClassName}
             value={sha}
-            onChange={(event) => setSha(event.target.value)}
+            onValueChange={(event) => setSha(event)}
           >
             <option value="">{t('repository.refs.branchHead')}</option>
             {(branches.data ?? []).map((branch) => (
@@ -441,7 +442,7 @@ export function TagsTab({ fullName }: { fullName: string }) {
                 {branch.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Input
             value={message}
             onChange={(event) => setMessage(event.target.value)}

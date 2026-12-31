@@ -1,11 +1,13 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -201,11 +203,11 @@ export function FieldsPanel({
     <div className="min-h-0 flex-1 space-y-3 overflow-auto p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">Variant</span>
-        <select
+        <ChoiceSelect
           aria-label="Active variant"
           className="h-8 rounded-md border bg-background px-2"
           value={activeVariant}
-          onChange={(event) => setActiveVariant(event.target.value)}
+          onValueChange={(event) => setActiveVariant(event)}
         >
           <option value="">Base design</option>
           {variants.map((candidate) => (
@@ -213,7 +215,7 @@ export function FieldsPanel({
               {candidate.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <span className="grid gap-1">
           <label htmlFor="kicad-variant-name" className="text-xs text-muted-foreground">
             New variant name
@@ -257,18 +259,18 @@ export function FieldsPanel({
           className="mx-1 h-5 w-(--menu-separator-height) shrink-0 self-center bg-(--menu-separator-color)"
           aria-hidden
         />
-        <select
+        <ChoiceSelect
           aria-label="BOM preset"
           className="h-8 rounded-md border bg-background px-2"
           value={preset}
-          onChange={(event) => setPreset(event.target.value as BomPresetId)}
+          onValueChange={(event) => setPreset(event as BomPresetId)}
         >
           {BOM_PRESETS.map((candidate) => (
             <option key={candidate.id} value={candidate.id}>
               {candidate.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button size="sm" onClick={downloadBom}>
           Download BOM{variant ? ` (${variant.name})` : ''}
         </Button>
@@ -291,18 +293,18 @@ export function FieldsPanel({
 
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">Bulk edit</span>
-        <select
+        <ChoiceSelect
           aria-label="Bulk edit field"
           className="h-8 rounded-md border bg-background px-2"
           value={bulkField}
-          onChange={(event) => setBulkField(event.target.value)}
+          onValueChange={(event) => setBulkField(event)}
         >
           {columns.map((column) => (
             <option key={column} value={column}>
               {column}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Input
           className="h-8 w-40"
           placeholder="Find (regex, optional)"
@@ -409,19 +411,17 @@ export function FieldsPanel({
                   </td>
                 ))}
                 <td className="px-2">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     aria-label={`${row.reference} do not populate`}
                     checked={row.dnp}
-                    onChange={(event) => toggleFlag(row.uuid, 'dnp', event.target.checked)}
+                    onCheckedChange={(event) => toggleFlag(row.uuid, 'dnp', event)}
                   />
                 </td>
                 <td className="px-2">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     aria-label={`${row.reference} in BOM`}
                     checked={row.inBom}
-                    onChange={(event) => toggleFlag(row.uuid, 'inBom', event.target.checked)}
+                    onCheckedChange={(event) => toggleFlag(row.uuid, 'inBom', event)}
                   />
                 </td>
               </tr>
@@ -465,10 +465,9 @@ export function FieldsPanel({
             {variant.name} override for {selected.reference}:
           </span>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={variant.overrides[selected.reference]?.dnp ?? selected.dnp ?? false}
-              onChange={(event) => setOverride({ dnp: event.target.checked })}
+              onCheckedChange={(event) => setOverride({ dnp: event })}
             />
             DNP in this variant
           </label>

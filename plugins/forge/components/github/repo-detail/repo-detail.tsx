@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { hasThreadFilters } from '@dockflow/plugin-forge/functions/has-thread-filters';
 /** Part 1 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
 
@@ -383,16 +384,16 @@ export function RepoDetail({
 
         <TabsContent value="issues" className="min-h-0 flex-1">
           <div className="flex items-center gap-2 px-3 pt-2">
-            <select
+            <ChoiceSelect
               aria-label={t('repository.detailPage.issueState')}
               className={selectClassName}
               value={issueState}
-              onChange={(event) => setIssueState(event.target.value as typeof issueState)}
+              onValueChange={(event) => setIssueState(event as typeof issueState)}
             >
               <option value="open">{t('repository.detailPage.stateOpen')}</option>
               <option value="closed">{t('repository.detailPage.stateClosed')}</option>
               <option value="all">{t('repository.detailPage.stateAll')}</option>
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               className="ms-auto"
@@ -482,16 +483,16 @@ export function RepoDetail({
 
         <TabsContent value="pulls" className="min-h-0 flex-1">
           <div className="flex items-center gap-2 px-3 pt-2">
-            <select
+            <ChoiceSelect
               aria-label={t('repository.detailPage.pullState')}
               className={selectClassName}
               value={pullState}
-              onChange={(event) => setPullState(event.target.value as typeof pullState)}
+              onValueChange={(event) => setPullState(event as typeof pullState)}
             >
               <option value="open">{t('repository.detailPage.stateOpen')}</option>
               <option value="closed">{t('repository.detailPage.stateClosed')}</option>
               <option value="all">{t('repository.detailPage.stateAll')}</option>
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               className="ms-auto"

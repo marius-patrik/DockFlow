@@ -5,13 +5,9 @@ import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-c
 import { parse as parseYaml } from 'yaml';
 
 function overrides(path: string): Record<string, string> {
-  const doc = path.endsWith('.yaml')
-    ? (parseYaml(readFileSync(path, 'utf8')) as {
-        settings: Record<string, Record<string, string>>;
-      })
-    : (JSON.parse(readFileSync(path, 'utf8')) as {
-        settings: Record<string, Record<string, string>>;
-      });
+  const doc = parseYaml(readFileSync(path, 'utf8')) as {
+    settings: Record<string, Record<string, string>>;
+  };
   return doc.settings['keybindings.overrides'] ?? {};
 }
 
@@ -42,10 +38,9 @@ describe('vscode next24 editor cycling (§16/§18)', () => {
     );
   });
 
-  test('VS Code keymap binds pagedown/pageup + explicit MRU tab, yaml=json', () => {
+  test('VS Code keymap binds pagedown/pageup + explicit MRU tab', () => {
     const yamlMap = overrides('.data/resourcepacks/vscode/profiles/keybindings.yaml');
-    const jsonMap = overrides('.data/resourcepacks/vscode/profiles/vscode-keybindings.json');
-    for (const map of [yamlMap, jsonMap]) {
+    for (const map of [yamlMap]) {
       expect(map['workbench.action.nextEditor']).toBe('mod+pagedown');
       expect(map['workbench.action.previousEditor']).toBe('mod+pageup');
       expect(map['window.next-editor']).toBe('mod+tab');

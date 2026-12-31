@@ -1,6 +1,7 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -135,11 +136,7 @@ export function ProtectionDialog({
             ] as const
           ).map(([label, value, setter]) => (
             <label key={label} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={value}
-                onChange={(event) => setter(event.target.checked)}
-              />
+              <Checkbox checked={value} onCheckedChange={(event) => setter(event)} />
               {label}
             </label>
           ))}

@@ -1,5 +1,8 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { outlineInfo } from '@dockflow/lib/outline-info';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
@@ -118,7 +121,7 @@ export function SheetOutlineSection(props: Props) {
           </Button>
         ))}
       </div>
-      <input
+      <Input
         className={inputCls}
         value={range}
         onChange={(e) => setRange(e.target.value)}
@@ -218,41 +221,40 @@ export function SheetOutlineSection(props: Props) {
             ] as const
           ).map(([key, value]) => (
             <label key={key} className="flex items-center gap-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={value}
-                onChange={(e) => run((wb) => props.setSettings(wb, { [key]: e.target.checked }))}
+                onCheckedChange={(e) => run((wb) => props.setSettings(wb, { [key]: e }))}
               />
               {t(`sheet.outline.${key}`)}
             </label>
           ))}
         </div>
       ) : null}
-      <input
+      <Input
         className={inputCls}
         value={subtotalRange}
         onChange={(e) => setSubtotalRange(e.target.value)}
         aria-label={t('sheet.outline.subtotalRange')}
         placeholder={t('sheet.outline.subtotalRange')}
       />
-      <input
+      <Input
         className={inputCls}
         value={groupBy}
         onChange={(e) => setGroupBy(e.target.value)}
         aria-label={t('sheet.outline.groupBy')}
         placeholder={t('sheet.outline.groupBy')}
       />
-      <input
+      <Input
         className={inputCls}
         value={columns}
         onChange={(e) => setColumns(e.target.value)}
         aria-label={t('sheet.outline.columns')}
         placeholder={t('sheet.outline.columns')}
       />
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={fn}
-        onChange={(e) => setFn(e.target.value as SubtotalFunction)}
+        onValueChange={(e) => setFn(e as SubtotalFunction)}
         aria-label={t('sheet.outline.fn')}
       >
         {FUNCTIONS.map((value) => (
@@ -260,13 +262,9 @@ export function SheetOutlineSection(props: Props) {
             {value}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <label className="flex items-center gap-2 px-1 text-xs">
-        <input
-          type="checkbox"
-          checked={pageBreak}
-          onChange={(e) => setPageBreak(e.target.checked)}
-        />
+        <Checkbox checked={pageBreak} onCheckedChange={(e) => setPageBreak(e)} />
         {t('sheet.outline.pageBreak')}
       </label>
       <div className="flex flex-wrap gap-1">

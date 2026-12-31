@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -102,17 +103,17 @@ export function RemoteHostForm({ core }: { core: ReturnType<typeof useRemotePane
         })}
         <label htmlFor="remote-host-auth" className="grid gap-1 text-xs">
           <span>{t('hosts.authMethod')}</span>
-          <select
+          <ChoiceSelect
             id="remote-host-auth"
             value={hostAuth}
-            onChange={(e) => setHostAuth(e.target.value as HostAuthMethod)}
+            onValueChange={(e) => setHostAuth(e as HostAuthMethod)}
             className="h-9 rounded-md border bg-transparent px-2 text-sm"
           >
             <option value="agent">{t('hosts.authAgent')}</option>
             <option value="identity-file">{t('hosts.authIdentityFile')}</option>
             <option value="keychain-key">{t('hosts.authKeychainKey')}</option>
             <option value="keychain-password">{t('hosts.authKeychainPassword')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         {hostAuth.startsWith('keychain') ? (
           <label htmlFor="remote-host-credential" className="grid gap-1 text-xs">
@@ -120,10 +121,10 @@ export function RemoteHostForm({ core }: { core: ReturnType<typeof useRemotePane
               {t('hosts.credentialItem')}
               <RequiredMark />
             </span>
-            <select
+            <ChoiceSelect
               id="remote-host-credential"
               value={hostCredentialItem}
-              onChange={(e) => setHostCredentialItem(e.target.value)}
+              onValueChange={(e) => setHostCredentialItem(e)}
               aria-required
               aria-invalid={errorFor('credential') ? true : undefined}
               aria-describedby={errorFor('credential') ? 'remote-host-credential-error' : undefined}
@@ -139,7 +140,7 @@ export function RemoteHostForm({ core }: { core: ReturnType<typeof useRemotePane
                     {i.record.title}
                   </option>
                 ))}
-            </select>
+            </ChoiceSelect>
             {errorFor('credential') ? (
               <span id="remote-host-credential-error" className="text-destructive">
                 {errorFor('credential')}

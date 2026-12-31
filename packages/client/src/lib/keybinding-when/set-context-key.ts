@@ -1,7 +1,4 @@
-import { contextKeys } from './context-keys';
-import type { ContextKeyValue } from './when-clause-types';
-
-export function setContextKey(name: string, value: ContextKeyValue): void {
-  if (value === undefined) delete contextKeys[name];
-  else contextKeys[name] = value;
-}
+/** Strangler shim: context-key state is single in
+ * @dockflow/lib/keybinding-when/context-keys, read by the canonical
+ * keybinding registry (#1730). Import from there in new code. */
+export { setContextKey } from '@dockflow/lib/keybinding-when/context-keys';

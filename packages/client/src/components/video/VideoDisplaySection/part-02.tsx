@@ -1,4 +1,6 @@
 /** Part 2 of 2 — split from ../VideoDisplaySection.tsx; entry re-exports all parts. */
+
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Monitor, PictureInPicture2, RotateCw, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -98,15 +100,15 @@ export function VideoDisplaySection({
 
       <label className={labelClass}>
         <span className="w-24 shrink-0">Aspect ratio</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={display.aspect}
           aria-label="Aspect ratio"
-          onChange={(event) =>
+          onValueChange={(event) =>
             onDisplay(
               normalizeDisplay({
                 ...display,
-                aspect: event.target.value as DisplayState['aspect'],
+                aspect: event as DisplayState['aspect'],
               }),
             )
           }
@@ -116,7 +118,7 @@ export function VideoDisplaySection({
               {preset}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       {display.aspect === 'custom' ? (
         <div className="flex gap-1">
@@ -141,15 +143,15 @@ export function VideoDisplaySection({
       ) : null}
       <label className={labelClass}>
         <span className="w-24 shrink-0">Crop</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={display.crop}
           aria-label="Crop"
-          onChange={(event) =>
+          onValueChange={(event) =>
             onDisplay(
               normalizeDisplay({
                 ...display,
-                crop: event.target.value as DisplayState['crop'],
+                crop: event as DisplayState['crop'],
                 cropRect: null,
               }),
             )
@@ -160,7 +162,7 @@ export function VideoDisplaySection({
               {preset}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       {display.crop === 'custom' ? (
         <div className="flex gap-1">
@@ -277,14 +279,12 @@ export function VideoDisplaySection({
 
       <label className={labelClass}>
         <span className="w-24 shrink-0">Fit mode</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={display.fit}
           aria-label="Fit mode"
-          onChange={(event) =>
-            onDisplay(
-              normalizeDisplay({ ...display, fit: event.target.value as DisplayState['fit'] }),
-            )
+          onValueChange={(event) =>
+            onDisplay(normalizeDisplay({ ...display, fit: event as DisplayState['fit'] }))
           }
         >
           {FIT_MODES.map((mode) => (
@@ -292,7 +292,7 @@ export function VideoDisplaySection({
               {mode}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="flex items-center gap-1">
         <span className="w-24 shrink-0 text-xs text-muted-foreground">Zoom</span>
@@ -521,18 +521,18 @@ export function VideoDisplaySection({
 
       <label className={labelClass}>
         <span className="w-24 shrink-0">Deinterlace</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={deint}
           aria-label="Deinterlace mode"
-          onChange={(event) => setDraftDeinterlace(event.target.value as DeinterlaceMode)}
+          onValueChange={(event) => setDraftDeinterlace(event as DeinterlaceMode)}
         >
           {DEINTERLACE_MODES.map((mode) => (
             <option key={mode} value={mode}>
               {mode}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <Toggle
         label="Inverse telecine (detelecine)"
@@ -554,35 +554,33 @@ export function VideoDisplaySection({
       />
       <label className={labelClass}>
         <span className="w-24 shrink-0">HDR tone map</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={fx.toneMap}
           aria-label="HDR tone mapping curve"
-          onChange={(event) => setFx({ toneMap: event.target.value as EffectsState['toneMap'] })}
+          onValueChange={(event) => setFx({ toneMap: event as EffectsState['toneMap'] })}
         >
           {TONE_MAP_CURVES.map((curve) => (
             <option key={curve} value={curve}>
               {curve}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <label className={labelClass}>
         <span className="w-24 shrink-0">Colour space</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={fx.colourSpace}
           aria-label="Colour space conversion"
-          onChange={(event) =>
-            setFx({ colourSpace: event.target.value as EffectsState['colourSpace'] })
-          }
+          onValueChange={(event) => setFx({ colourSpace: event as EffectsState['colourSpace'] })}
         >
           {COLOUR_SPACES.map((space) => (
             <option key={space} value={space}>
               {space}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <p className="text-xs text-muted-foreground">{gamut}; ICC profile follows the browser.</p>
 
@@ -595,13 +593,13 @@ export function VideoDisplaySection({
         className="h-8 text-xs"
       />
       <div className="flex gap-1">
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={fx.overlay.logoPosition}
           aria-label="Logo position"
-          onChange={(event) =>
+          onValueChange={(event) =>
             setOverlay({
-              logoPosition: event.target.value as EffectsState['overlay']['logoPosition'],
+              logoPosition: event as EffectsState['overlay']['logoPosition'],
             })
           }
         >
@@ -610,7 +608,7 @@ export function VideoDisplaySection({
               {position}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
       <Slider
         label="Logo opacity"
@@ -649,12 +647,12 @@ export function VideoDisplaySection({
       />
       <label className={labelClass}>
         <span className="w-24 shrink-0">Scope overlay</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={fx.overlay.scope}
           aria-label="Scope overlay"
-          onChange={(event) =>
-            setOverlay({ scope: event.target.value as EffectsState['overlay']['scope'] })
+          onValueChange={(event) =>
+            setOverlay({ scope: event as EffectsState['overlay']['scope'] })
           }
         >
           {SCOPE_OVERLAYS.map((scopeOption) => (
@@ -662,7 +660,7 @@ export function VideoDisplaySection({
               {scopeOption}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
 
       <div className="flex gap-1">
@@ -698,15 +696,15 @@ export function VideoDisplaySection({
       </div>
       <label className={labelClass}>
         <span className="w-24 shrink-0">Persist</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={scope}
           aria-label="Display persistence scope"
-          onChange={(event) => onScope(event.target.value as DisplayScope)}
+          onValueChange={(event) => onScope(event as DisplayScope)}
         >
           <option value="global">Globally</option>
           <option value="per-file">Per file</option>
-        </select>
+        </ChoiceSelect>
       </label>
 
       <h4 className="pt-1 text-xs font-semibold text-muted-foreground">Window</h4>

@@ -1,6 +1,9 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { addGuide } from '@dockflow/plugin-slide/functions/add-guide';
 import { addSection } from '@dockflow/plugin-slide/functions/add-section';
 import { clampZoom } from '@dockflow/plugin-slide/functions/clamp-zoom';
@@ -76,10 +79,9 @@ export function SlideViewSection(props: SlideViewSectionProps) {
     props.onReplaceDeck(setViewSettings(deck, patch));
   const check = (label: string, value: boolean, key: keyof SlideViewSettings) => (
     <label className="flex items-center gap-2 text-sm">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={value}
-        onChange={(e) => set({ [key]: e.target.checked } as Partial<SlideViewSettings>)}
+        onCheckedChange={(e) => set({ [key]: e } as Partial<SlideViewSettings>)}
       />
       {label}
     </label>
@@ -92,13 +94,13 @@ export function SlideViewSection(props: SlideViewSectionProps) {
   ) => (
     <label className="flex flex-col gap-1 text-sm">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value as T)}>
+      <ChoiceSelect className={inputClass} value={value} onValueChange={(e) => onChange(e as T)}>
         {options.map((option) => (
           <option key={option} value={option}>
             {option}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
@@ -453,7 +455,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
 
       <h4 className="mt-1 font-medium">{t('slide.viewSections')}</h4>
       <div className="flex gap-2">
-        <input
+        <Input
           className={inputClass}
           value={sectionName}
           placeholder={t('slide.viewSectionName')}
@@ -541,7 +543,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
             </Button>
           </div>
           <div className="flex gap-1">
-            <input
+            <Input
               className={inputClass}
               value={rename[section.name] ?? section.name}
               aria-label={t('slide.viewRenameSection')}

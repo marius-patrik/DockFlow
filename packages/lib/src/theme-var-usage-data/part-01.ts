@@ -3,6 +3,10 @@
 export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number }[]> = {
   '--accent': [
     {
+      area: 'document',
+      count: 3,
+    },
+    {
       area: 'pcb',
       count: 2,
     },
@@ -361,6 +365,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
     {
+      area: 'document',
+      count: 1,
+    },
+    {
       area: 'pcb',
       count: 1,
     },
@@ -494,12 +502,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--breadcrumb-hover-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--breadcrumb-hover-foreground': [
     {
       area: 'index.css',
       count: 1,

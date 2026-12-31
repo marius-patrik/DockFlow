@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -119,15 +120,15 @@ export function InlineCommentForm({
             </span>
           ) : null}
         </span>
-        <select
+        <ChoiceSelect
           aria-label={t('repository.thread.diffSide')}
           className={selectClassName}
           value={side}
-          onChange={(event) => setSide(event.target.value as DiffSide)}
+          onValueChange={(event) => setSide(event as DiffSide)}
         >
           <option value="RIGHT">{t('repository.thread.newRight')}</option>
           <option value="LEFT">{t('repository.thread.oldLeft')}</option>
-        </select>
+        </ChoiceSelect>
         <span className="text-muted-foreground">{t('repository.thread.queuedTogether')}</span>
       </span>
       <span className="grid gap-1">

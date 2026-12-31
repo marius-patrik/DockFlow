@@ -1,4 +1,5 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -83,16 +84,16 @@ export function PullDetail({
         <StateBadge state={data.merged ? 'merged' : data.state} draft={data.draft} />
         {data.state === 'open' && !data.merged ? (
           <span className="ms-auto flex items-center gap-1.5">
-            <select
+            <ChoiceSelect
               aria-label={t('repository.thread.mergeMethod')}
               className={selectClassName}
               value={mergeMethod}
-              onChange={(event) => setMergeMethod(event.target.value as typeof mergeMethod)}
+              onValueChange={(event) => setMergeMethod(event as typeof mergeMethod)}
             >
               <option value="merge">{t('repository.thread.mergeCommit')}</option>
               <option value="squash">{t('repository.thread.squash')}</option>
               <option value="rebase">{t('repository.thread.rebase')}</option>
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               className="h-7"

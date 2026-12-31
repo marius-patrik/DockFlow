@@ -1,6 +1,8 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useId, useMemo, useState } from 'react';
 import { hexToLinear, linearToHex } from '../../functions/materials';
@@ -103,19 +105,19 @@ export function ShaderNodeProperties({
         </span>
       </label>
       <div className="flex gap-1">
-        <select
+        <ChoiceSelect
           id={addId}
           aria-label="Node type"
           className={selectClass}
           value={addType}
-          onChange={(e) => setAddType(e.target.value)}
+          onValueChange={(e) => setAddType(e)}
         >
           {catalogue.map((def) => (
             <option key={def.type} value={def.type}>
               {def.category} · {def.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="outline"
@@ -193,13 +195,13 @@ export function ShaderNodeProperties({
               className="block text-xs text-muted-foreground"
             >
               {prop}
-              <select
+              <ChoiceSelect
                 id={`shader-prop-${prop}`}
                 aria-label={prop}
                 className={selectClass}
                 value={String(selected.props[prop] ?? options[0])}
-                onChange={(e) =>
-                  onOperator('setProp', { nodeId: selected.id, prop, propValue: e.target.value })
+                onValueChange={(e) =>
+                  onOperator('setProp', { nodeId: selected.id, prop, propValue: e })
                 }
               >
                 {options.map((option) => (
@@ -207,7 +209,7 @@ export function ShaderNodeProperties({
                     {option}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
           ))}
           {Object.entries(selected.props)
@@ -219,14 +221,13 @@ export function ShaderNodeProperties({
                   className="flex items-center justify-between text-xs text-muted-foreground"
                 >
                   {prop}
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={value}
-                    onChange={(e) =>
+                    onCheckedChange={(e) =>
                       onOperator('setProp', {
                         nodeId: selected.id,
                         prop,
-                        propValue: e.target.checked,
+                        propValue: e,
                       })
                     }
                   />
@@ -291,16 +292,16 @@ export function ShaderNodeProperties({
                 {socket.tooltip && (
                   <span className="block text-xs text-muted-foreground">{socket.tooltip}</span>
                 )}
-                <select
+                <ChoiceSelect
                   aria-label={`${socket.name} link`}
                   className={selectClass}
                   value={link ? `${link.fromNode}|${link.fromSocket}` : ''}
-                  onChange={(e) => {
-                    if (!e.target.value) {
+                  onValueChange={(e) => {
+                    if (!e) {
                       onOperator('unlink', { nodeId: selected.id, socket: socket.name });
                       return;
                     }
-                    const [fromNode, fromSocket] = e.target.value.split('|');
+                    const [fromNode, fromSocket] = e.split('|');
                     onOperator('link', {
                       link: {
                         fromNode: fromNode as string,
@@ -317,7 +318,7 @@ export function ShaderNodeProperties({
                       {source.label}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
                 {!link && socket.type === 'float' && (
                   <NumericInput
                     id={`shader-${selected.id}-${socket.name}`}

@@ -1,6 +1,7 @@
 import { RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -460,7 +461,7 @@ export function SketchSection({
           {t('cadSketch.text')}
           <RequiredMark />
         </label>
-        <input
+        <Input
           id="cad-sketch-text"
           aria-required
           aria-invalid={textError ? true : undefined}
@@ -684,7 +685,7 @@ export function SketchSection({
             ))}
           </ul>
         )}
-        <input
+        <Input
           aria-label={t('cadSketch.dim.expression')}
           className="h-8 w-full rounded-md border bg-transparent px-2 text-xs"
           value={dimExpression}

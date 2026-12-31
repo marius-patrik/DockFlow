@@ -36,8 +36,8 @@
     "assets"
   ],
   "scripts": {
-    "dev": "rsbuild dev --config ../../rsbuild.config.ts",
-    "build": "rsbuild build --config ../../rsbuild.config.ts",
+    "dev": "bun ../../.dev/scripts/generate-settings-defaults.ts && rsbuild dev --config ../../rsbuild.config.ts",
+    "build": "bun ../../.dev/scripts/generate-settings-defaults.ts && rsbuild build --config ../../rsbuild.config.ts",
     "preview": "rsbuild preview --config ../../rsbuild.config.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useId, useMemo, useState } from 'react';
@@ -57,18 +58,18 @@ function SelectField<T extends string>(props: {
   return (
     <label htmlFor={id} className="block text-xs text-muted-foreground">
       {props.label}
-      <select
+      <ChoiceSelect
         id={id}
         className={selectClass}
         value={props.value}
-        onChange={(event) => props.onChange(event.target.value as T)}
+        onValueChange={(event) => props.onChange(event as T)}
       >
         {props.options.map((option) => (
           <option key={option} value={option}>
             {option}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 }

@@ -1,6 +1,8 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -231,14 +233,14 @@ export function MaterialProperties({
         Material library
         <RequiredMark />
         <span className="flex gap-1">
-          <select
+          <ChoiceSelect
             id={libraryId}
             className={selectClass}
             aria-required
             aria-invalid={libraryError ? true : undefined}
             value={libraryName}
-            onChange={(e) => {
-              setLibraryName(e.target.value);
+            onValueChange={(e) => {
+              setLibraryName(e);
               setLibraryError('');
             }}
           >
@@ -248,7 +250,7 @@ export function MaterialProperties({
                 {entry.category} · {entry.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"
@@ -274,11 +276,11 @@ export function MaterialProperties({
       {activeSlot && (
         <label className="block text-xs text-muted-foreground" htmlFor="material-picker">
           Slot material
-          <select
+          <ChoiceSelect
             id="material-picker"
             className={selectClass}
             value={activeSlot.materialId ?? ''}
-            onChange={(e) => onSlot('assignMaterial', activeIndex, e.target.value || null)}
+            onValueChange={(e) => onSlot('assignMaterial', activeIndex, e || null)}
           >
             <option value="">(none)</option>
             {materials.map((entry) => (
@@ -287,7 +289,7 @@ export function MaterialProperties({
                 {entry.fakeUser ? ' (fake user)' : ''}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       )}
 
@@ -499,91 +501,84 @@ export function MaterialProperties({
           <div className="grid grid-cols-2 gap-1">
             <label className="text-xs text-muted-foreground" htmlFor="material-blend">
               Blend mode
-              <select
+              <ChoiceSelect
                 id="material-blend"
                 className={selectClass}
                 value={material.blendMode}
-                onChange={(e) =>
-                  setMaterial({ blendMode: e.target.value as BlenderMaterial['blendMode'] })
-                }
+                onValueChange={(e) => setMaterial({ blendMode: e as BlenderMaterial['blendMode'] })}
               >
                 <option value="opaque">Opaque</option>
                 <option value="alphaClip">Alpha clip</option>
                 <option value="alphaBlend">Alpha blend</option>
                 <option value="alphaHashed">Alpha hashed</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="text-xs text-muted-foreground" htmlFor="material-shadow">
               Shadow mode
-              <select
+              <ChoiceSelect
                 id="material-shadow"
                 className={selectClass}
                 value={material.shadowMode}
-                onChange={(e) =>
-                  setMaterial({ shadowMode: e.target.value as BlenderMaterial['shadowMode'] })
+                onValueChange={(e) =>
+                  setMaterial({ shadowMode: e as BlenderMaterial['shadowMode'] })
                 }
               >
                 <option value="opaque">Opaque</option>
                 <option value="alphaClip">Alpha clip</option>
                 <option value="alphaBlend">Alpha blend</option>
                 <option value="none">None</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="text-xs text-muted-foreground" htmlFor="material-displacement">
               Displacement
-              <select
+              <ChoiceSelect
                 id="material-displacement"
                 className={selectClass}
                 value={material.displacementMethod}
-                onChange={(e) =>
+                onValueChange={(e) =>
                   setMaterial({
-                    displacementMethod: e.target.value as BlenderMaterial['displacementMethod'],
+                    displacementMethod: e as BlenderMaterial['displacementMethod'],
                   })
                 }
               >
                 <option value="bump">Bump only</option>
                 <option value="displacement">Displacement only</option>
                 <option value="both">Both</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="text-xs text-muted-foreground" htmlFor="material-preview">
               Preview
-              <select
+              <ChoiceSelect
                 id="material-preview"
                 className={selectClass}
                 value={material.preview}
-                onChange={(e) =>
-                  setMaterial({ preview: e.target.value as BlenderMaterial['preview'] })
-                }
+                onValueChange={(e) => setMaterial({ preview: e as BlenderMaterial['preview'] })}
               >
                 <option value="sphere">Sphere</option>
                 <option value="cube">Cube</option>
                 <option value="hair">Hair</option>
                 <option value="cloth">Cloth</option>
-              </select>
+              </ChoiceSelect>
             </label>
           </div>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={material.backfaceCulling}
-              onChange={(e) => setMaterial({ backfaceCulling: e.target.checked })}
+              onCheckedChange={(e) => setMaterial({ backfaceCulling: e })}
             />
             Backface culling
           </label>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={material.transparentShadow}
-              onChange={(e) => setMaterial({ transparentShadow: e.target.checked })}
+              onCheckedChange={(e) => setMaterial({ transparentShadow: e })}
             />
             Transparent shadow
           </label>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={material.useNodes}
-              onChange={(e) => setMaterial({ useNodes: e.target.checked })}
+              onCheckedChange={(e) => setMaterial({ useNodes: e })}
             />
             Use nodes
           </label>

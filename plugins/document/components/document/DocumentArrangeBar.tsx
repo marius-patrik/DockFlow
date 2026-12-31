@@ -1,5 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import type { PageSetup } from '@dockflow/lib/document-types';
 import type { Editor } from '@tiptap/react';
 import { useMemo, useState } from 'react';
@@ -187,23 +190,23 @@ export function DocumentArrangeBar({
   ) => (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <select
+      <ChoiceSelect
         id={id}
         className="h-7 rounded-md border bg-background px-1 text-xs text-foreground"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
             {optionLabel}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
   const toggle = (label: string, value: boolean, onChange: (value: boolean) => void) => (
     <label className="flex items-center gap-1 text-xs text-muted-foreground">
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(e) => onChange(e)} />
       {label}
     </label>
   );
@@ -362,7 +365,7 @@ export function DocumentArrangeBar({
         )}
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           {t('document.arrangeWrapPoints', 'Wrap points (x,y;…)')}
-          <input
+          <Input
             className="h-7 w-44 rounded-md border bg-background px-1 text-xs text-foreground"
             value={wrapPointText}
             placeholder={arrange.wrapPoints.map((p) => `${p.x},${p.y}`).join(';')}
@@ -488,13 +491,12 @@ export function DocumentArrangeBar({
           .sort((a, b) => b.arrange.zOrder - a.arrange.zOrder || b.index - a.index)
           .map((object) => (
             <span key={object.index} className="flex items-center gap-1 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 aria-label={object.name}
                 checked={checked.includes(object.index)}
-                onChange={(event) =>
+                onCheckedChange={(event) =>
                   setChecked((value) =>
-                    event.target.checked
+                    event
                       ? [...value, object.index]
                       : value.filter((index) => index !== object.index),
                   )

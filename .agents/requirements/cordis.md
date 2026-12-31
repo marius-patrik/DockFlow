@@ -216,7 +216,7 @@ States per plugin, per scope (install default, account override): <!-- req:cordi
 `installed`, `enabled`/`disabled`, `removed`, plus transient
 `loading/unloading/failed` from the fiber.
 
-- [x] Enable scope + load order state ( <!-- req:cordis-0043 -->
+- [x] Enable scope + load order state (<!-- req:cordis-0043 -->
   `packages/server/src/plugin-scope.ts`, `plugin_scope_state`):
   folder dictates availability, install is the default, account
   overrides, both scopes enable/disable and reorder — wholesale

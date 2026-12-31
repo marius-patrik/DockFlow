@@ -1,4 +1,5 @@
 import { adaptiveProfile } from '@dockflow/lib/adaptive-profile';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useQuery } from '@tanstack/react-query';
 import { AudioLines, Download } from 'lucide-react';
 import { useState } from 'react';
@@ -107,17 +108,17 @@ export function MusicFormatsView(props: { trackId: number | null; trackTitle: st
         <p className="mb-2 text-sm font-medium">{t('music.formatsAdaptive')}</p>
         <label className="flex items-center gap-2 text-sm">
           {t('music.formatsPreferred')}
-          <select
+          <ChoiceSelect
             className="rounded-md border bg-background px-2 py-1"
             value={preferred}
-            onChange={(event) => setPreferred(event.target.value)}
+            onValueChange={(event) => setPreferred(event)}
           >
             {(catalogue.data?.profiles ?? []).map((entry) => (
               <option key={entry.id} value={entry.id}>
                 {entry.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <p className="mt-2 text-sm text-muted-foreground">
           {t('music.formatsAdaptiveResult', {

@@ -35,7 +35,12 @@ Biome, Monaco, xterm.js (Bun PTY). Workspace packages:
 server in `packages/server/src/`) and `packages/lib/` (`@dockflow/lib`,
 shared contracts/facades; `@dockflow/lib/plugin` is the Cordis plugin
 facade, `cordis` exact-pinned there only), Bun workspaces from the root
-`package.json` with the isolated linker (`bunfig.toml`); cross-package
+`package.json` with the isolated linker (`bunfig.toml`) --- that array
+is the canonical membership, and the Dockerfile manifest COPY lines,
+bun-deps cache paths, `knip.json` workspaces and typecheck shards
+derive from it through `.dev/scripts/workspace-registry.ts`
+(`bun run workspaces:generate` / `workspaces:check`; exemptions live
+there with reasons, never hand-restate the list); cross-package
 imports go through the package names (`@dockflow/client/lib/…`,
 `@dockflow/server/db/…`, `@dockflow/server/trpc` type-only from the
 client), never relative paths across the package boundary. Feature
@@ -538,7 +543,8 @@ binding cores that stay here:
   `--quick` skips build + headless): docs presence, parity checkbox
   counts, format, lint, typecheck, unit tests, build, dead-code check
   (knip, `knip.json`; zero dead files/deps/exports), smoke tests
-  (`.dev/scripts/*-smoke.ts`, app run in a container in CI), headless
+  (smoke lane derived by `.dev/scripts/smoke-registry.ts`, app run in
+  a container in CI), headless
   screenshot/DOM + flow tests (`.dev/scripts/e2e-flow.ts`,
   `bun run test:e2e`) when Chrome + dev server are available. Contract:
   `.agents/requirements/test-floor.md`. Exit 1 on any failure; report
