@@ -74,6 +74,7 @@ export {
   openPanelInGroup,
   openSearchEditor,
   reopenClosedEditor,
+  requestClosePanelById,
   splitPanel,
   splitPanelById,
   togglePinPanelById,

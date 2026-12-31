@@ -110,7 +110,14 @@ export function registerShellWindowCommands(deps: {
       id: 'window.close-panel',
       label: 'Close active panel',
       category: 'Window',
+      // Cmd/Ctrl+W: native (Tauri) delivers it once the macOS menu stops
+      // claiming it (apps/native); a normal browser tab reserves it for
+      // closing the browser tab, so web defaults to mod+alt+w and still
+      // accepts mod+w where a browser delivers it (app window/fullscreen).
       defaultBinding: 'mod+w',
+      webBinding: 'mod+alt+w',
+      // macOS terminal keeps Ctrl+W (shell word-erase); Cmd+W closes.
+      terminalCtrlPassthrough: true,
       handler: closeActivePanel,
     }),
     registerCommand({

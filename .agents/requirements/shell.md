@@ -45,7 +45,14 @@ movable, removable, and configurable through general mechanisms.
   target-aware context menus, the rebindable keybinding registry with
   when-clauses, custom tooltips, and omnibar contributions driven by
   the active panel. `Cmd+K` opens the global palette; `mod+l` focuses
-  the omnibar; Escape returns.
+  the omnibar; Escape returns. `mod+w` (`window.close-panel`, rebindable)
+  closes the active tab through the same dirty/terminal confirms as the
+  tab close button: native Tauri delivers Cmd/Ctrl+W (the macOS menu
+  carries no predefined Close Window item, so Cmd+W never closes the
+  window), a normal browser tab reserves Cmd/Ctrl+W for itself so the
+  web default is `mod+alt+w` (with `mod+w` still accepted where a
+  browser delivers it, e.g. app window/fullscreen), and a macOS
+  terminal keeps Ctrl+W for shell word-erase while Cmd+W closes.
 - Default layout: titlebar menubar, repo selector, separator, omnibar <!-- req:shell-0011 -->
   (location selector and chevron inside it), global toolbar, version,
   layout controls; pinned apps and file tree in the sidebar with the

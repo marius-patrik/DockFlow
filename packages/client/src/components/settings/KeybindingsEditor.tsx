@@ -20,6 +20,7 @@ import {
   bindingFor,
   bindingFromEvent,
   conflictsFor,
+  defaultBindingFor,
   formatBinding,
   getBindingOverrides,
   getWhenClauseOverrides,
@@ -137,8 +138,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
   const resetBinding = (commandId: string) => {
     const next = { ...getBindingOverrides() };
     if (commandId in stackBindings()) {
-      next[commandId] =
-        listCommands().find((command) => command.id === commandId)?.defaultBinding ?? '';
+      next[commandId] = defaultBindingFor(commandId);
     } else {
       delete next[commandId];
     }
@@ -169,8 +169,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
   const resetAllBindings = () => {
     const next: Record<string, string> = {};
     for (const commandId of Object.keys(stackBindings())) {
-      next[commandId] =
-        listCommands().find((command) => command.id === commandId)?.defaultBinding ?? '';
+      next[commandId] = defaultBindingFor(commandId);
     }
     updateSettingsValues({
       'keybindings.overrides': next,
