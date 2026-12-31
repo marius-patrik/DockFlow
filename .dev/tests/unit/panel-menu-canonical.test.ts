@@ -20,8 +20,8 @@ describe('canonical panel menu', () => {
     expect(groupHeader.jsxUsages.filter((tag) => tag.startsWith('PanelMenuContent'))).toHaveLength(2);
     expect(edgeHint.jsxUsages.some((tag) => tag.startsWith('PanelMenuContent'))).toBe(true);
     for (const surface of [groupHeader, edgeHint]) {
-      expect(surface.jsxTags).not.toContain('DropdownMenuContent');
-      expect(surface.jsxTags).not.toContain('DropdownMenuItem');
+      expect(surface.jsxTags.filter((tag) => tag === 'DropdownMenuContent')).toEqual([]);
+      expect(surface.jsxTags.filter((tag) => tag === 'DropdownMenuItem')).toEqual([]);
       expect(surface.stringLiterals.filter((value) => /^w-\d+$/.test(value))).toEqual([]);
     }
   });
@@ -29,6 +29,6 @@ describe('canonical panel menu', () => {
   test('panel picker is a section of the canonical menu, not a renderer', () => {
     const picker = structure('packages/client/src/components/PanelPickerItems.tsx');
     expect(picker.identifiers).toContain('panelPickerSection');
-    expect(picker.jsxTags).not.toContain('DropdownMenuItem');
+    expect(picker.jsxTags.filter((tag) => tag === 'DropdownMenuItem')).toEqual([]);
   });
 });

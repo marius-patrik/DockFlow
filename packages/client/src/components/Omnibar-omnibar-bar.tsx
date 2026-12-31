@@ -17,8 +17,8 @@ import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { getActiveOmnibarContribution } from '@/lib/get-active-omnibar-contribution';
 import type { OmnibarSuggestion } from '@/lib/omnibar';
-import { firstSuggestionHighlight } from '@/lib/omnibar/first-suggestion-highlight';
-import { moveSuggestionHighlight } from '@/lib/omnibar/move-suggestion-highlight';
+import { firstSuggestionHighlight } from '@dockflow/lib/omnibar/first-suggestion-highlight';
+import { moveSuggestionHighlight } from '@dockflow/lib/omnibar/move-suggestion-highlight';
 import { openGlobalPalette } from '@/lib/open-global-palette';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { registerOmnibarFocusHandler } from '@/lib/register-omnibar-focus-handler';

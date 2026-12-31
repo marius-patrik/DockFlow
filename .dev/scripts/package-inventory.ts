@@ -491,6 +491,7 @@ export const SHELL_COMPONENT_FILES = new Set([
   'NumericInput.tsx',
   'Omnibar.tsx',
   'OnboardingProfilePicker.tsx',
+  'PanelMenu.tsx',
   'PanelPickerItems.tsx',
   'PanelSidebar.tsx',
   'PanelStates.tsx',
