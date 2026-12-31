@@ -3,13 +3,12 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { commitCountFromVersion } from '../../../packages/client/src/lib/help/commit-count-from-version';
-import { releaseVersionFromCommitCount } from '../../scripts/release-version';
-import {
-  checkVersionManifests,
-  manifestVersions,
-  stampVersionManifests,
-  versionManifests,
-} from '../../scripts/version-manifests';
+import { checkVersionManifests } from '../../scripts/check-version-manifests';
+import { manifestVersions } from '../../scripts/manifest-versions';
+import { releaseVersionFromCommitCount } from '../../scripts/release-version-from-commit-count';
+import { stampVersionManifests } from '../../scripts/stamp-version-manifests';
+import { lockWorkspaceVersions, versionManifests } from '../../scripts/version-manifests';
+import { WORKSPACES } from '../../scripts/workspace-registry';
 
 const repoRoot = path.resolve(import.meta.dir, '../../..');
 
@@ -31,39 +30,30 @@ function write(root: string, relative: string, text: string): void {
 describe('one version scheme across every manifest', () => {
   test('committed manifests all carry the same stamped version', () => {
     const versions = manifestVersions(repoRoot);
-    expect(Object.keys(versions).sort()).toEqual([
-      'apps/cli/Cargo.toml',
-      'apps/native/Cargo.toml',
-      'apps/native/tauri.conf.json',
-      'apps/tui/Cargo.toml',
-      'package.json',
-      'packages/client/package.json',
-      'packages/core/package.json',
-      'packages/framework/package.json',
-      'packages/lib/package.json',
-      'packages/sdk/package.json',
-      'packages/server/package.json',
-      'plugins/diagram/package.json',
-      'plugins/document/package.json',
-      'plugins/image/package.json',
-      'plugins/layout/package.json',
-      'plugins/sheet/package.json',
-      'plugins/vector/package.json',
-    ]);
+    expect(Object.keys(versions).sort()).toEqual(
+      [
+        'apps/cli/Cargo.toml',
+        'apps/native/Cargo.toml',
+        'apps/native/tauri.conf.json',
+        'apps/tui/Cargo.toml',
+        'package.json',
+        ...WORKSPACES.map((dir) => `${dir}/package.json`),
+      ].sort(),
+    );
     const stamped = new Set(Object.values(versions));
     expect(stamped.size).toBe(1);
     const [version] = [...stamped] as [string];
     // Parts sum to a real commit count, and bun.lock records the same
     // workspace versions so frozen installs stay green.
     expect(commitCountFromVersion(version)).toBeGreaterThan(0);
-    const lock = readFileSync(path.join(repoRoot, 'bun.lock'), 'utf8');
-    const lockVersions = [
-      ...lock.matchAll(
-        /"(?:packages|plugins)\/[^"]+": \{\s*\n\s*"name": "[^"]+",\s*\n\s*"version": "([^"]*)"/g,
-      ),
-    ].map((match) => match[1]);
-    // 6 packages/* + 6 plugins/* workspaces, all at the stamped version.
-    expect(lockVersions).toEqual(Array.from({ length: 12 }, () => version));
+    const lockVersions = lockWorkspaceVersions(
+      readFileSync(path.join(repoRoot, 'bun.lock'), 'utf8'),
+    );
+    // Every workspace (packages/* + plugins/*) at the stamped version.
+    expect(lockVersions.map((entry) => entry.workspace).sort()).toEqual([...WORKSPACES].sort());
+    expect(lockVersions.map((entry) => entry.version)).toEqual(
+      Array.from({ length: WORKSPACES.length }, () => version),
+    );
   });
 
   test('stamp discovers new packages/plugins/apps and rewrites every manifest + bun.lock', () => {
@@ -98,10 +88,13 @@ describe('one version scheme across every manifest', () => {
     expect(stamped).toContain('bun.lock');
     expect(new Set(Object.values(manifestVersions(root)))).toEqual(new Set(['3.6340.4']));
     // Dependency versions are not the package version and stay put.
-    const cargo = readFileSync(path.join(root, 'apps/newapp/Cargo.toml'), 'utf8');
-    const dependencies = cargo.slice(cargo.indexOf('[dependencies]'));
-    const clapVersion = dependencies.match(/^clap = \{ version = "([^"]*)" \}$/m)?.[1];
-    expect(clapVersion).toBe('4');
+    const cargoLines = readFileSync(path.join(root, 'apps/newapp/Cargo.toml'), 'utf8')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    expect(cargoLines.slice(cargoLines.indexOf('[dependencies]') + 1)).toEqual([
+      'clap = { version = "4" }',
+    ]);
     const lock = JSON.parse(
       readFileSync(path.join(root, 'bun.lock'), 'utf8').replace(/,\s*([}\]])/g, '$1'),
     ) as { workspaces: Record<string, { version: string }> };

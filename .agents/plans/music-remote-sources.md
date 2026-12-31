@@ -3,7 +3,7 @@
 Contract for the Free & legal remote sources parity section. No new
 dependencies: direct REST clients we write (music-app.md §862
 recommendation) over the shared SSRF-guarded `fetchUpstream`; pure
-parsing/ranking/licence logic in `packages/client/src/lib/music-remote-sources.ts` so
+parsing/ranking/licence logic in `plugins/music/functions/music-remote-sources.ts` so
 panel, server procedures (auto-MCP) and tests share one implementation.
 
 ## Scope

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { migrateThemeVars } from '../../../packages/client/src/lib/migrate-theme-vars';
-import { parseThemeOverrides } from '../../../packages/client/src/lib/theme';
+import { parseThemeOverrides } from '../../../packages/client/src/lib/parse-theme-overrides';
+import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
 import { THEME_VAR_ALIASES } from '../../../packages/client/src/lib/theme-var-aliases';
-import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
 
 describe('theme var aliases', () => {
   test('no alias present returns the input unchanged', () => {

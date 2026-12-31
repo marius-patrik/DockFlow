@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseYaml } from '@/lib/parse-yaml';
+import { parseYaml } from '@dockflow/lib/parse-yaml';
+import { VSCODE_COLOR_MAP } from '@dockflow/lib/vscode-color-map';
 import { vscodeThemeProfile } from '@/lib/theme-stack';
-import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
 import vscodeColorYaml from '../../../.data/resourcepacks/vscode/profiles/color.yaml';
 import { parseCss } from '../../scripts/css-rules';
 

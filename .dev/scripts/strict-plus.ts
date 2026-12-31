@@ -1,35 +1,7 @@
-/**
- * Strict-plus TypeScript zero gate: flags beyond `strict` are either
- * adopted in tsconfig.json (normal typecheck enforces them) or their
- * error count must be zero, at which point they get adopted. No
- * baselines (2026-12-29: drop ratchets, CI requires zero).
- *
- * Heavy: one tsc run per unadopted flag. Run through the semaphore:
- *   bun .dev/scripts/heavy-gate.ts -- bun .dev/scripts/strict-plus.ts
- * Usage: bun .dev/scripts/strict-plus.ts [--flag <name>]
- */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-
-const root = path.resolve(import.meta.dir, '../..');
-export const STRICT_PLUS_FLAGS = [
-  'verbatimModuleSyntax',
-  'exactOptionalPropertyTypes',
-  'noUncheckedIndexedAccess',
-] as const;
-
-export function adoptedFlags(tsconfigText: string): Set<string> {
-  const adopted = new Set<string>();
-  for (const flag of STRICT_PLUS_FLAGS) {
-    if (new RegExp(`"${flag}"\\s*:\\s*true`).test(tsconfigText)) adopted.add(flag);
-  }
-  return adopted;
-}
-
-/** Count tsc diagnostics in output (lines like `packages/client/src/x.ts(1,2): error TS1234:`). */
-export function countDiagnostics(output: string): number {
-  return output.match(/: error TS\d+:/g)?.length ?? 0;
-}
+import { adoptedFlags } from './adopted-flags';
+import { countDiagnostics } from './count-diagnostics';
 
 async function measure(flag: string): Promise<number> {
   const tsc = path.join(root, 'node_modules/.bin/tsc');
@@ -69,6 +41,14 @@ async function measure(flag: string): Promise<number> {
     );
   return count;
 }
+
+const root = path.resolve(import.meta.dir, '../..');
+
+export const STRICT_PLUS_FLAGS = [
+  'verbatimModuleSyntax',
+  'exactOptionalPropertyTypes',
+  'noUncheckedIndexedAccess',
+] as const;
 
 if (import.meta.main) {
   const adopted = adoptedFlags(readFileSync(path.join(root, 'tsconfig.json'), 'utf8'));

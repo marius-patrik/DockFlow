@@ -1,25 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { paintColorAt } from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { applyPatternToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-pattern-to-selection';
+import { builtinPatternLibraries } from '@dockflow/plugin-vector/functions/illustrator/builtin-pattern-libraries';
+import { defaultPatternPaint } from '@dockflow/plugin-vector/functions/illustrator/default-pattern-paint';
+import { expandPattern } from '@dockflow/plugin-vector/functions/illustrator/expand-pattern';
+import { exportPatternLibrary } from '@dockflow/plugin-vector/functions/illustrator/export-pattern-library';
+import { importPatternLibrary } from '@dockflow/plugin-vector/functions/illustrator/import-pattern-library';
 import {
   createDocument,
   normalizePaint,
   type VectorNode,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  applyPatternToSelection,
-  builtinPatternLibraries,
-  defaultPatternPaint,
-  expandPattern,
-  exportPatternLibrary,
-  importPatternLibrary,
-  patternFromSelection,
-  patternLocalPoint,
-  patternPitch,
-  patternPlacements,
-  transformPatternOnly,
-  updatePatternSwatch,
-} from '@dockflow/plugin-vector/functions/illustrator/patterns';
+import { paintColorAt } from '@dockflow/plugin-vector/functions/illustrator/paint-color-at';
+import { patternFromSelection } from '@dockflow/plugin-vector/functions/illustrator/pattern-from-selection';
+import { patternLocalPoint } from '@dockflow/plugin-vector/functions/illustrator/pattern-local-point';
+import { patternPitch } from '@dockflow/plugin-vector/functions/illustrator/pattern-pitch';
+import { patternPlacements } from '@dockflow/plugin-vector/functions/illustrator/pattern-placements';
 import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { transformPatternOnly } from '@dockflow/plugin-vector/functions/illustrator/transform-pattern-only';
+import { updatePatternSwatch } from '@dockflow/plugin-vector/functions/illustrator/update-pattern-swatch';
 
 function rect(id: string, x = 0, y = 0): VectorNode {
   return {

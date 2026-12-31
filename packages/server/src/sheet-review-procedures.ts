@@ -1,22 +1,20 @@
 import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
+import { addComment } from './add-comment';
+import { addNote } from './add-note';
+import { commentNavigation } from './comment-navigation';
+import { convertNotesToComments } from './convert-notes-to-comments';
+import { deleteComment } from './delete-comment';
+import { deleteNote } from './delete-note';
+import { editCommentMessage } from './edit-comment-message';
+import { editNote } from './edit-note';
 import { protectedProcedure } from './procedure';
-import {
-  addComment,
-  addNote,
-  commentNavigation,
-  convertNotesToComments,
-  deleteComment,
-  deleteNote,
-  editCommentMessage,
-  editNote,
-  replyComment,
-  reviewAccessibility,
-  setChartAltText,
-  setCommentResolved,
-  setReviewSettings,
-  workbookStatistics,
-} from './sheet-review';
+import { replyComment } from './reply-comment';
+import { reviewAccessibility } from './review-accessibility';
+import { setChartAltText } from './set-chart-alt-text';
+import { setCommentResolved } from './set-comment-resolved';
+import { setReviewSettings } from './set-review-settings';
+import { workbookStatistics } from './sheet-review-workbook-statistics';
 
 /**
  * Review procedures (slice 22, .agents/requirements/sheet-review.md), spread into

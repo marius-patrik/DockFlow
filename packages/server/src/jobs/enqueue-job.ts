@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { redactAuditValue } from '../audit-outbox';
 import { notifyPayload } from '../notify-payload';
+import { redactAuditValue } from '../redact-audit-value';
 import type { EnqueueJobInput, JobsExecutor } from './job-types';
 
 /**

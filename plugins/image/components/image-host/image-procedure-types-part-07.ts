@@ -80,6 +80,10 @@ export interface ImageProcedureTypesPart07 {
         replies: number;
         mentions: string[];
       };
+      mentions: {
+        notifications: import('../../functions/image-collaboration/part-01').MentionNotification[];
+        unread: number;
+      };
       presence: import('../../functions/image-collaboration/part-01').PresenceEntry[];
       lock: import('../../functions/image-collaboration/part-01').EditLock | null;
       sync: {
@@ -136,6 +140,17 @@ export interface ImageProcedureTypesPart07 {
         resolved: number;
         replies: number;
         mentions: string[];
+      };
+    };
+  };
+  markMentionsRead: {
+    kind: 'mutation';
+    input: { id: string; notificationIds?: string[] | undefined };
+    output: {
+      marked: number;
+      mentions: {
+        notifications: import('../../functions/image-collaboration/part-01').MentionNotification[];
+        unread: number;
       };
     };
   };
@@ -279,6 +294,7 @@ export interface ImageProcedureTypesPart07 {
         | null
         | undefined;
       selectionLabel?: string | null | undefined;
+      selection?: { x: number; y: number; width: number; height: number } | null | undefined;
       layerId?: string | null | undefined;
     };
     output: {

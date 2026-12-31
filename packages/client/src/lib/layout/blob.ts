@@ -2,44 +2,45 @@
  * Layout blob load/reset + Dockview init wiring. Split from layout.ts.
  */
 
+import {
+  DOCUMENT_APP_MODE_KEY,
+  documentPathFromPanelId,
+} from '@dockflow/plugin-document/functions/document';
 import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { documentPathFromPanelId } from '@/lib/document';
 import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import {
   BROWSER_PAGE_PREFIX,
-  DOCKVIEW_COMPONENT_NAMES,
   PANEL_IDS,
   type PanelId,
-  panelTitle,
-  pathFromPanelId,
   SEARCH_EDITOR_PREFIX,
   TERMINAL_SESSION_PREFIX,
-} from '@/lib/layout/panel-registry';
+} from '@/lib/layout/panel-ids';
+import { DOCKVIEW_COMPONENT_NAMES, panelTitle, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
 import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot';
 import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';
-import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
 import { loadLocalSettings } from '@/lib/settings';
-import { parseWindowsMeta } from '@/lib/window-manager/workspace-model';
-import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
-import {
-  api,
-  disposables,
-  globalSlot,
-  preservingWindowsMeta,
-  setApi,
-  setApplying,
-  setDisposables,
-  setLastOpenTarget,
-  setWindowsMeta,
-} from './core';
-import { ensureAreaGroup } from './edge-actions';
-import { areaGroup, type EdgeArea, groupPosition, panelArea, sidebarArea } from './edge-areas';
+import { type LayoutBlob, useAppStore } from '@/store/app-store';
+import { registerEditorOpener } from '@/store/register-editor-opener';
+import { parseWindowsMeta } from '../window-manager/parse-windows-meta';
+import { areaGroup } from './area-group';
+import { globalSlot } from './core';
+import { type EdgeArea, panelArea, sidebarArea } from './edge-areas';
+import { ensureAreaGroup } from './ensure-area-group';
+import { groupPosition } from './group-position';
 import { openDocumentFile, openFileInEditor, openPanel } from './panels';
-import { saveLayout, schedulePersist, syncStore } from './sync';
+import { saveLayout } from './save-layout';
+import { schedulePersist } from './schedule-persist';
+import { api, setApi } from './set-api';
+import { setApplying } from './set-applying';
+import { disposables, setDisposables } from './set-disposables';
+import { setLastOpenTarget } from './set-last-open-target';
+import { preservingWindowsMeta } from './set-preserving-windows-meta';
+import { setWindowsMeta } from './set-windows-meta';
+import { syncStore } from './sync-store';
 
 export function isValidBlob(value: unknown): value is LayoutBlob {
   if (!value || typeof value !== 'object') return false;
@@ -50,9 +51,9 @@ export function isValidBlob(value: unknown): value is LayoutBlob {
 // Derived from the one component-name definition (#1730): the hand
 // list here had drifted and pruned search-editor/editor panels out
 // of saved layouts.
-const KNOWN_COMPONENTS = new Set<string>(DOCKVIEW_COMPONENT_NAMES);
+export const KNOWN_COMPONENTS = new Set<string>(DOCKVIEW_COMPONENT_NAMES);
 
-type SerializedNode = {
+export type SerializedNode = {
   type?: string | undefined;
   data?: unknown | undefined;
   [key: string]: unknown;

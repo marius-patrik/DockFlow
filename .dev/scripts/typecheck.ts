@@ -25,74 +25,15 @@
  * shards pure overhead, and the required Typecheck check stays the
  * exact single-program gate it always was.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseLoadThresholds, waitForLoad } from './load-aware';
+import { dedupeDiagnostics } from './dedupe-diagnostics';
+import { parseLoadThresholds } from './parse-load-thresholds';
+import { shardConfig } from './shard-config';
+import { runTsc } from './typecheck-run-tsc';
+import { waitForLoad } from './wait-for-load';
 import { TYPECHECK_SHARDS } from './workspace-registry';
-
-const root = path.resolve(import.meta.dir, '../..');
-
-/** Root-file partition of tsconfig.json's include, derived from
- * the workspace registry (pure, tested). */
-export const SHARDS: Record<string, string[]> = TYPECHECK_SHARDS;
-
-/** tsconfig.json include roots the shards must jointly cover. */
-export const FULL_INCLUDE = [
-  'packages',
-  'plugins',
-  '.dev/scripts',
-  '.dev/tests',
-  'rsbuild.config.ts',
-  'drizzle.config.ts',
-];
-
-/** Ambient declarations every shard program needs (full include
- * pulls them in as roots; a shard that imports the untyped packages
- * without them fails TS7016 — measured). */
-export const AMBIENT = [
-  'packages/client/src/rsbuild-env.d.ts',
-  'packages/client/src/untyped-packages.d.ts',
-];
-
-/** Generated per-shard tsconfig body (pure, tested). */
-export function shardConfig(name: string): object {
-  return {
-    extends: '../../tsconfig.json',
-    compilerOptions: {
-      noEmit: true,
-      incremental: true,
-      tsBuildInfoFile: `./${name}.tsbuildinfo`,
-    },
-    include: [...new Set([...(SHARDS[name] ?? []), ...AMBIENT])].map((p) => `../../${p}`),
-  };
-}
-
-/** Dedupe identical diagnostic lines across shards (a lib error is
- * reported by every shard that imports it); order preserved. */
-export function dedupeDiagnostics(lines: string[]): string[] {
-  const seen = new Set<string>();
-  return lines.filter((l) => {
-    if (!/error TS\d+/.test(l)) return true;
-    if (seen.has(l)) return false;
-    seen.add(l);
-    return true;
-  });
-}
-
-function tscBin(): string {
-  const local = path.join(root, 'node_modules', '.bin', 'tsc');
-  return existsSync(local) ? local : 'tsc';
-}
-
-async function runTsc(args: string[]): Promise<{ code: number; out: string }> {
-  const proc = Bun.spawn([tscBin(), ...args], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
-  const [out, err, code] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  return { code, out: `${out}${err}` };
-}
 
 async function main() {
   const argv = process.argv.slice(2);
@@ -180,5 +121,29 @@ async function main() {
     `typecheck PASS (${names.length} shard(s), incremental, ${((Date.now() - started) / 1000).toFixed(1)}s)`,
   );
 }
+
+export const root = path.resolve(import.meta.dir, '../..');
+
+/** Root-file partition of tsconfig.json's include, derived from
+ * the workspace registry (pure, tested). */
+export const SHARDS: Record<string, string[]> = TYPECHECK_SHARDS;
+
+/** tsconfig.json include roots the shards must jointly cover. */
+export const FULL_INCLUDE = [
+  'packages',
+  'plugins',
+  '.dev/scripts',
+  '.dev/tests',
+  'rsbuild.config.ts',
+  'drizzle.config.ts',
+];
+
+/** Ambient declarations every shard program needs (full include
+ * pulls them in as roots; a shard that imports the untyped packages
+ * without them fails TS7016 — measured). */
+export const AMBIENT = [
+  'packages/client/src/rsbuild-env.d.ts',
+  'packages/client/src/untyped-packages.d.ts',
+];
 
 if (import.meta.main) await main();

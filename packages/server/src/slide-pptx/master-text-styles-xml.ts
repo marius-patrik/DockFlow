@@ -1,4 +1,7 @@
-import type { SlideMaster, SlideMasterTextStyle } from '@dockflow/client/lib/slide-model';
+import type {
+  SlideMaster,
+  SlideMasterTextStyle,
+} from '@dockflow/plugin-slide/functions/slide-model';
 import { EMU_PER_INCH } from './emu-per-inch';
 import { escapeXml } from './escape-xml';
 import { hexColor } from './hex-color';

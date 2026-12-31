@@ -47,7 +47,7 @@ scan-now/scheduled chunked scans, `music.trackColumns`
 order/visibility driving track-list detail lines, autoplay-similar
 queue-end wiring (`music.autoplaySimilar` ranked with reasons),
 14 rebindable Music keybindings. Pure
-`packages/client/src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
+`plugins/music/functions/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
 `.dev/scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
 flipped (213 checked / 275 open); scrobble token flow remains
 (keys). Contract `.agents/plans/music-settings-depth.md`.
@@ -65,7 +65,7 @@ provider-first labelling + row badges, full per-account JSON
 export (`music.exportMyData`, locations stripped) and
 typed-confirm MCP-gated `music.deleteMyMusicData` (rows in
 FK-safe order + unshared server objects; account deletion
-cascades via FKs). Pure `packages/client/src/lib/music-privacy.ts`, EN/CS/SK
+cascades via FKs). Pure `plugins/music/functions/music-privacy.ts`, EN/CS/SK
 strings, unit tests 14/14, `.dev/scripts/music-privacy-smoke.ts`
 all ok. 10 parity boxes flipped (209 checked / 279 open);
 per-track CC badge remains with CC catalogue integration.
@@ -81,7 +81,7 @@ thumbnails 64–512 WebP in a 256 MB LRU-pruned disk cache
 `music.scanHostFolder` (≤250/chunk, progress/ETA/cancel/resume
 checkpoint in the new Performance section), Now Playing/visualizer
 + Performance lazy out of the initial panel chunk, preload policy +
-playback-start budget maths. Pure `packages/client/src/lib/music-performance.ts`,
+playback-start budget maths. Pure `plugins/music/functions/music-performance.ts`,
 EN/CS/SK strings, unit tests 12/12, `.dev/scripts/music-performance-
 smoke.ts` all ok (100k search ~5 ms). 6 parity boxes flipped
 (199 checked / 289 open). Contract `.agents/requirements/music-performance.md`.
@@ -95,7 +95,7 @@ track-change announcements, EN/CS/SK voice commands (Web Speech
 API where provided, typed fallback, same parser), podcast
 captions (feed transcript fetch SSRF-guarded, VTT/SRT/
 Podcasting-2.0-JSON parser, active-cue follow, click-to-seek).
-Pure `packages/client/src/lib/music-accessibility.ts`, server
+Pure `plugins/music/functions/music-accessibility.ts`, server
 `music.accessibilityCatalogue/episodeCaptions/parseCaptions/
 voiceCommand` auto-MCP, EN/CS/SK strings, unit tests 12/12,
 `.dev/scripts/music-accessibility-smoke.ts` all ok. 9 parity boxes
@@ -112,7 +112,7 @@ natural-language smart playlists (`music.smartPlaylistFromText`
 preview + create over the rules API), and host-gated HMAC-signed
 webhook hooks (track.change, playlist.*, queue.changed; retries +
 delivery log, per-account JSON state). Panel Automation section,
-EN/CS/SK strings, pure `packages/client/src/lib/music-automation.ts`, unit tests
+EN/CS/SK strings, pure `plugins/music/functions/music-automation.ts`, unit tests
 10/10, `.dev/scripts/music-automation-smoke.ts` all ok (loopback webhook
 + signature). 7 parity boxes flipped (184 checked / 304 open);
 MCP & automation section complete. Contract
@@ -130,11 +130,11 @@ pending playback request that drains when the panel mounts; Add to
 Music library imports only), host-gating audit (filesystem roots +
 downloads already `hostProcedure`; shared transcode-cache clear
 host-gated too). Pure target/audio-path/playback-request logic in
-`packages/client/src/lib/music-shell.ts`, EN/CS/SK strings, unit tests 10/10.
+`plugins/music/functions/music-shell.ts`, EN/CS/SK strings, unit tests 10/10.
 6 parity boxes flipped (177 checked / 311 open); Shell integration
 section complete. Slice 21 (shell integration) implemented
 2026-12-27:
-now-playing snapshot store (`packages/client/src/lib/music-shell.ts`) published by the
+now-playing snapshot store (`plugins/music/functions/music-shell.ts`) published by the
 panel, optional `music-status` shell element (any region, click opens
 Music, play/pause/next), 8 rebindable transport commands in the central
 keybinding registry (palette-visible, mod+alt defaults) alongside Media
@@ -155,7 +155,7 @@ auto-tag, lyrics/metadata source priorities, sidebar + home section
 order/visibility (sidebar wired), custom EQ presets
 (save/apply/delete), scrobble service config (Last.fm/ListenBrainz/
 Libre.fm; token flow + submission remain, keys). Pure logic
-`packages/client/src/lib/music-settings.ts`, EN/CS/SK strings, unit tests 9/9.
+`plugins/music/functions/music-settings.ts`, EN/CS/SK strings, unit tests 9/9.
 13 parity boxes flipped (161 checked / 327 open). Slice 19
 (offline & downloads) implemented 2026-12-27:
 Offline panel view downloads albums/artists/playlists/smart
@@ -171,7 +171,7 @@ filter, portable ZIP export (`Artist/Album/01 - Title` + M3U8),
 phone-sync manifest + QR (phone signs in on the same network and
 downloads from Offline). `music.offlineCollections/offlinePlan/
 offlineStorage/clearTranscodeCache/portableExport/syncManifest`
-auto-MCP, EN/CS/SK strings. Pure logic `packages/client/src/lib/music-offline.ts`,
+auto-MCP, EN/CS/SK strings. Pure logic `plugins/music/functions/music-offline.ts`,
 verified `.dev/scripts/music-offline-smoke.ts` (real ffmpeg transcode
 cache) + unit tests. 9 parity boxes flipped (148 checked / 340
 open). Slice 18 (devices & remote control) implemented 2026-12-27:
@@ -185,7 +185,7 @@ position + volume to another device (source paused, wireless-output
 latency compensated); labelled headphone output disappearing
 mid-playback pauses. `music.deviceHeartbeat/devices/deviceCommand/
 transferPlayback/deviceForget` auto-MCP, EN/CS/SK strings. Pure
-logic `packages/client/src/lib/music-devices.ts`, verified
+logic `plugins/music/functions/music-devices.ts`, verified
 `.dev/scripts/music-devices-smoke.ts` + unit tests. 5 parity boxes
 flipped (139 checked / 349 open); DLNA/Chromecast/AirPlay outputs
 and multi-room sync remain. Slice 17 (social & sharing) implemented
@@ -203,7 +203,7 @@ socialProfilePage/followAccount/blockAccount/createShare/myShares/
 revokeShare/resolveShare/likeShare/commentShare/deleteShareComment/
 reportShare/saveSharedToLibrary/shareCard/activityFeed` auto-MCP,
 Share & social panel view, EN/CS/SK strings, 7 new tables
-(db:push on merge). Pure logic `packages/client/src/lib/music-social.ts`, verified
+(db:push on merge). Pure logic `plugins/music/functions/music-social.ts`, verified
 `.dev/scripts/music-social-smoke.ts` + unit tests. 9 parity boxes flipped
 (134 checked / 354 open); collaborative queue/listening party remain.
 Slice 16 (artist/album enrichment) implemented 2026-12-27:
@@ -216,7 +216,7 @@ grouping, explicit/clean badges, own-stats track popularity;
 `music.enrichmentOverview/artistPage/followedNewReleases/albumCredits/
 releaseVariants/trackPopularity` auto-MCP, Enrichment panel view,
 EN/CS/SK strings, 1 h in-process upstream cache + serialised
-MusicBrainz requests. Pure logic `packages/client/src/lib/music-enrichment.ts`,
+MusicBrainz requests. Pure logic `plugins/music/functions/music-enrichment.ts`,
 verified `.dev/scripts/music-enrichment-smoke.ts` + unit tests + live
 MusicBrainz discography check (Yzomandias). 7 parity boxes flipped
 (125 checked / 363 open); album reviews and scrobble-service
@@ -232,7 +232,7 @@ rotation) with per-track reasons, similar artists, artist top tracks
 and audio-feature neighbours; `music.globalSearch/home/
 recommendations/similarArtists/artistTopTracks/audioNeighbours`
 auto-MCP, Discover panel view, EN/CS/SK strings. Pure logic
-`packages/client/src/lib/music-discovery.ts`, verified
+`plugins/music/functions/music-discovery.ts`, verified
 `.dev/scripts/music-discovery-smoke.ts` + unit tests. 7 parity boxes
 flipped (118 checked / 370 open); lyric-line search (lyrics not stored
 locally), external new releases and ListenBrainz remain. Slice 14
@@ -250,8 +250,8 @@ by 8 fields, playlist stats (count/duration/size/lossless/duplicates)
 with artwork collage; `music.previewPlaylistImport/importPlaylistFile/
 exportPlaylistFile/mergePlaylists/dedupePlaylist/sortPlaylist/
 playlistStats` auto-MCP, Playlist tools panel view, EN/CS/SK strings.
-Pure logic `packages/client/src/lib/music-playlist-io.ts` +
-`packages/client/src/lib/music-playlist-tools.ts`, verified
+Pure logic `plugins/music/functions/music-playlist-io.ts` +
+`plugins/music/functions/music-playlist-tools.ts`, verified
 `.dev/scripts/music-playlist-io-smoke.ts` + unit tests. 7 parity boxes
 flipped (111 checked / 377 open); import-from-URL, sort undo and
 playlist-detail filter/collage UI remain. Slice 13 (DJ creation
@@ -263,7 +263,7 @@ playlist-to-mixtape export (single file, equal-power crossfades,
 per-track normalise, embedded chapters on MP3/M4A plus a CUE sheet,
 non-server-resident tracks skipped and reported);
 `music.clipExport/convertTrack/mixtapeExport` auto-MCP, Create panel
-view, EN/CS/SK strings. Pure logic `packages/client/src/lib/music-creation.ts`,
+view, EN/CS/SK strings. Pure logic `plugins/music/functions/music-creation.ts`,
 verified `.dev/scripts/music-creation-smoke.ts` (real renders, chapters
 probed back) + unit tests. 4 parity boxes flipped (104 checked / 384
 open); DJ decks/hot cues/beatgrid/record-mix remain. Slice 12
@@ -278,7 +278,7 @@ harmonic-next candidates, deterministic seeded smart shuffle with
 artist-spacing repair; `music.automixPlan/harmonicNext/
 automixSavePlaylist` auto-MCP, Automix panel view (generate, transition
 readout, play-as-queue, save-as-playlist), EN/CS/SK strings. Pure logic
-`packages/client/src/lib/music-automix.ts`, verified `.dev/scripts/music-automix-smoke.ts`.
+`plugins/music/functions/music-automix.ts`, verified `.dev/scripts/music-automix-smoke.ts`.
 3 parity boxes flipped (100 checked / 388 open); crossfade execution in
 the playback engine (dual deck) remains. Slice 11 (server audio
 analysis) implemented 2026-12-27:
@@ -296,7 +296,7 @@ opt-in) and Analysis panel view (coverage, averages, Camelot
 distribution, energetic/loudest/quietest rankings);
 `music.analyzeTrack/analyzeLibrary/analysisQueue/
 analysisQueueControl/analysisOverview` auto-MCP. Pure logic
-`packages/client/src/lib/music-analysis.ts`, verified `.dev/scripts/music-analysis-smoke.ts`
+`plugins/music/functions/music-analysis.ts`, verified `.dev/scripts/music-analysis-smoke.ts`
 (120 BPM click, C-major/A-minor chords, loudnorm parse). 8 parity
 boxes flipped (97 checked / 391 open). Slice 10 (Now Playing +
 visualizers) implemented 2026-12-27:
@@ -310,7 +310,7 @@ server waveform overview (`music.waveform`, ffmpeg mono-8kHz peaks,
 cached, owned server-resident tracks; click-to-seek peak strip),
 synced lyrics in Now Playing with per-track remembered offset
 (+/-250 ms steps), optional track-change notifications (hidden tab
-only, permission on enable). Pure logic `packages/client/src/lib/music-visualizer.ts`,
+only, permission on enable). Pure logic `plugins/music/functions/music-visualizer.ts`,
 verified `.dev/scripts/music-visualizer-smoke.ts` + generated-tone ffmpeg
 peaks. 16 parity boxes flipped (89 checked / 399 open). Slice 9 (podcasts) implemented 2026-12-27: subscribe by
 RSS/Atom feed URL or Apple directory search, episode sync on refresh
@@ -319,7 +319,7 @@ RSS/Atom feed URL or Apple directory search, episode sync on refresh
 timestamped bookmarks with notes, OPML import/export, same-origin
 episode proxy with Range forwarding; `music.podcast*` auto-MCP,
 tables music_podcasts/music_podcast_episodes/music_podcast_bookmarks
-(db:push required on merge). Pure logic `packages/client/src/lib/music-podcast.ts`,
+(db:push required on merge). Pure logic `plugins/music/functions/music-podcast.ts`,
 verified `.dev/scripts/music-podcast-smoke.ts` + live directory search and
 live feed parse. 5 parity boxes flipped (73 checked / 415 open).
 Slice 8 (internet radio) implemented 2026-12-27: Radio Browser
@@ -331,7 +331,7 @@ snapshot unless private mode), Icecast/Shoutcast playback through a
 same-origin SSRF-guarded stream proxy (HLS direct), ICY now-playing
 title + bitrate polled server-side; `music.radioStations/radioSearch/
 radioAddStation/radioToggleFavourite/radioRemoveStation/radioRecordPlay/
-radioNowPlaying` auto-MCP. Pure logic `packages/client/src/lib/music-radio.ts`, verified
+radioNowPlaying` auto-MCP. Pure logic `plugins/music/functions/music-radio.ts`, verified
 `.dev/scripts/music-radio-smoke.ts` + live Radio Browser search. 5 parity
 boxes flipped (68 checked / 420 open). Slice 7 (listening stats + history) implemented 2026-12-27:
 period dashboard (7/30/90/365 days, all time) with top
@@ -343,7 +343,7 @@ CSV/JSON export, delete-history (all / before / range), private
 listening mode (plays not recorded, persisted locally);
 `music.statistics({period})`, `music.history({query,period})`,
 `music.exportHistory`, `music.deleteHistory` auto-MCP. Pure logic
-`packages/client/src/lib/music-stats.ts`, verified `.dev/scripts/music-stats-smoke.ts`.
+`plugins/music/functions/music-stats.ts`, verified `.dev/scripts/music-stats-smoke.ts`.
 8 parity boxes flipped (63 checked / 425 open). Slice 6 (metadata power) implemented 2026-12-27: album-artist/
 composer/genre/year/track/disc/rating/BPM/musical-key columns (db:push
 required on merge), ffprobe tag extraction (ID3/Vorbis/MP4 names) +
@@ -355,7 +355,7 @@ album-artist grouping with disc/track order, metadata search/sort
 CSV/JSON export, smart-playlist fields genre/composer/album-artist/
 year/rating/BPM/key + Top rated template (7 templates),
 `music.updateTrackMetadata`/`music.metadataFacets` auto-MCP. Pure
-logic `packages/client/src/lib/music-metadata.ts`, verified
+logic `plugins/music/functions/music-metadata.ts`, verified
 `.dev/scripts/music-metadata-smoke.ts` (7 checks). 8 parity boxes flipped
 (55 checked / 433 open). Slice 5 (smart playlists) implemented 2026-12-27: rule builder
 (field/operator/value, all/any), live server evaluation over library +
@@ -365,15 +365,15 @@ read), limit by most/least recent/most played/day-seeded random,
 played, lossless, recently played), preview count, static snapshot,
 edit rules; `music.createSmartPlaylist/updateSmartPlaylistRules/
 previewSmartPlaylist/smartPlaylistTemplates/snapshotSmartPlaylist`
-auto-MCP. Pure logic `packages/client/src/lib/music-smart-playlist.ts`, verified
+auto-MCP. Pure logic `plugins/music/functions/music-smart-playlist.ts`, verified
 `.dev/scripts/music-smart-playlist-smoke.ts` (10 checks). 6 parity boxes
 flipped (47 checked / 441 open). Slice 4 (playback engine) implemented 2026-12-27: WebAudio
 10-band EQ (32Hz-16kHz shelves/peaking, 8 presets + custom sliders),
 playback speed 0.5-3x with pitch preservation, volume/mute, seek
 -10s/+30s, A-B loop, sleep timer (minutes/end-of-track), buffering
 indicator, error-skip recovery, next-track preload; prefs persist in
-localStorage. Pure logic `packages/client/src/lib/music-playback.ts`, controls
-`packages/client/src/components/music/music-playback-controls.tsx`, verified
+localStorage. Pure logic `plugins/music/functions/music-playback.ts`, controls
+`plugins/music/components/music/music-playback-controls.tsx`, verified
 `.dev/scripts/music-playback-smoke.ts` (21 checks). 10 parity boxes flipped
 (41 checked / 447 open). Slice 3 (library browsing/history) implemented 2026-12-27:
 songs/albums/artists/favourites/recent views with in-library
@@ -383,7 +383,7 @@ added), album/artist grouping with play-context, `music_history` table
 (auto-MCP), statistics view (counts/hours/size/residency, most-played,
 recently played/added), M3U8/CSV/JSON export, Media Session lock-screen
 controls, synced LRC lyrics with active-line highlight + click-to-seek.
-Pure logic in `packages/client/src/lib/music-library.ts`, verified
+Pure logic in `plugins/music/functions/music-library.ts`, verified
 `.dev/scripts/music-library-smoke.ts` (17 checks). Slice 2 (queue/playlists)
 implemented 2026-12-27: persisted
 `music_queue` per account (item snapshots, context label, shuffle/repeat,
@@ -425,27 +425,6 @@ S3), scrobbling/stats, device handoff, offline downloads, DJ tools, and
 server-side audio analysis (loudness, BPM, key, stems). No commercial
 catalogue and no DRM circumvention — parity is in features and polish,
 not in licensed content.
-
-## Current state (audit, 2026-12-27)
-
-- No music/audio code, panel, router, tables, or dependencies exist yet.
-  No `ffmpeg` usage in the repo; binaries live in `~/workspace/tools/`
-  (typst, pandoc, headless Chrome) — ffmpeg would join them.
-- Panels register toolbar/context/keybinding/omnibar contributions;
-  content-only panels with in-panel sidebars are the established shape.
-  Playback must outlive the panel, so the engine is shell-level (like
-  the clipboard manager / MCP UI host), with the panel as one surface.
-- Server: Bun + tRPC + Postgres + websocket; heavy work already runs
-  server-side (pandoc/Typst/pdf, OCCT kernel worker). Binary payloads
-  travel base64 over tRPC today; audio streaming needs HTTP range
-  requests on a dedicated route (see §5), not tRPC.
-- Every `music.*` tRPC procedure becomes an MCP tool automatically
-  (ADR-0028); destructive ops get confirmation gates.
-- Host-access flag exists: server filesystem roots, uploads, downloads,
-  acquisition jobs, and tag write-back are host-gated; registration
-  stays open. Client-device folders are the user's own device: the
-  browser/Tauri permission prompt is the gate, handles never leave the
-  device (see §2.1).
 
 ## 1. Panel + shell contract
 

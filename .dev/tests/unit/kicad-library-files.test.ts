@@ -15,10 +15,10 @@ import {
   serializeSymbolLibrary,
   serializeTitleBlock,
   serializeWorksheet,
-  validateDesignRules,
-} from '../../../packages/client/src/lib/kicad/library-files';
-import { PAPER_SIZES_MM } from '../../../packages/client/src/lib/kicad/schematic-graphics';
-import { BUILTIN_SYMBOLS } from '../../../packages/client/src/lib/kicad/symbol-library';
+} from '@dockflow/plugin-pcb/functions/library-files';
+import { PAPER_SIZES_MM } from '@dockflow/plugin-pcb/functions/schematic-graphics';
+import { BUILTIN_SYMBOLS } from '@dockflow/plugin-pcb/functions/symbol-library';
+import { validateDesignRules } from '@dockflow/plugin-pcb/functions/validate-design-rules';
 
 describe('kicad library files', () => {
   test('.kicad_sym round-trips builtin symbols', () => {

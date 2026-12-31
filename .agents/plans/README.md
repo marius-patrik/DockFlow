@@ -275,7 +275,7 @@ index only by leaving the directory (retention rule above).
 
 ### settings (2)
 
-- [settings-cleanup.md](settings-cleanup.md) — Settings cleanup
+- [settings-cleanup.md](settings-cleanup.md) — Settings cleanup — contract
 - [settings-per-profile.md](settings-per-profile.md) — Settings per profile
 
 ### setup (1)

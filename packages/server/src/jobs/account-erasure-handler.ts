@@ -1,14 +1,12 @@
 import { rm } from 'node:fs/promises';
-import {
-  type AccountErasureTransfer,
-  eraseAccountData,
-  planAccountErasure,
-} from '../account-erasure';
-import { writeAuditAndOutbox } from '../audit-outbox';
+import type { AccountErasureTransfer } from '../account-erasure';
+import { eraseAccountData } from '../erase-account-data';
 import { loadAccountErasureContext } from '../load-account-erasure-context';
 import { nodePermissionCache } from '../node-permissions';
-import { userWorkspaceRoot } from '../user-workspace-data';
+import { planAccountErasure } from '../plan-account-erasure';
+import { userWorkspaceRoot } from '../user-workspace-root';
 import { setRlsUserId } from '../workspace-rls';
+import { writeAuditAndOutbox } from '../write-audit-and-outbox';
 import { jobPayloadString } from './job-payload';
 import { type ClaimedJob, JOB_KINDS, type JobHandler } from './job-types';
 

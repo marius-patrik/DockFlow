@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard } from '../../../packages/client/src/lib/kicad/board';
+import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
 import {
   addStackupCopperLayer,
   applyBoardTheme,
@@ -8,15 +8,15 @@ import {
   builtinLayerPresets,
   exportBoardTheme,
   magneticSnap,
-  normalizeAppearance,
   normalizeGrid,
   parseBoardTheme,
   removeStackupEntry,
   resolveLayerDisplay,
   saveLayerPreset,
   updateStackupEntry,
-} from '../../../packages/client/src/lib/kicad/board-appearance';
-import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/board-setup';
+} from '@dockflow/plugin-pcb/functions/board-appearance';
+import { defaultBoardDesignSetup } from '@dockflow/plugin-pcb/functions/board-setup';
+import { normalizeAppearance } from '@dockflow/plugin-pcb/functions/normalize-appearance';
 
 describe('kicad board appearance (slice 33)', () => {
   test('themes catalogue + export/import round-trip, junk refused', () => {

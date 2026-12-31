@@ -18,19 +18,12 @@
  * exact count at start, so a stamp lagging by the stamp commit itself
  * is expected and harmless. Run --write on promotion dev -> main.
  */
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { deriveAppVersion } from '../../packages/server/src/derive-app-version';
-import { checkVersionManifests, stampVersionManifests } from './version-manifests';
+import { checkVersionManifests } from './check-version-manifests';
+import { currentAppVersion } from './current-app-version';
+import { stampVersionManifests } from './stamp-version-manifests';
 
-const root = path.resolve(import.meta.dir, '../..');
-
-export function currentAppVersion(cwd: string = root): string {
-  const pkg = JSON.parse(readFileSync(path.join(cwd, 'package.json'), 'utf8')) as {
-    version: string;
-  };
-  return deriveAppVersion({ baseVersion: pkg.version, cwd });
-}
+export const root = path.resolve(import.meta.dir, '../..');
 
 if (import.meta.main) {
   if (process.argv.includes('--check')) {

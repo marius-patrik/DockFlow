@@ -1,39 +1,44 @@
 import path from 'node:path';
-import { checkDatabase } from '@dockflow/client/db/index';
-import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
 import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { acpEventsResponse } from './acp';
-import { activeRepoRoot } from './active-repo';
+import { activeRepoRoot } from './active-repo-root';
 import { handleAgentRequest } from './agent';
-import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { resolveCollabRoute } from './collab-routing/resolve-collab-route';
-import { corsGate, withCorsHeaders } from './cors';
+import { corsGate } from './cors-gate';
 import { assertRlsEnforcement } from './database/assert-rls-enforcement';
 import { startExportScheduleRunner } from './database/export-schedules/export-schedule-runner';
+import { checkDatabase } from './db/index';
+import { runWithRlsContext } from './db/run-with-rls-context';
 import { startDbMaintenance } from './db-maintenance';
 import {
   type DiagramCursorSocketData,
   diagramCursorHandlers,
   diagramCursorSocketData,
 } from './diagram-cursors/relay-hub';
+import { collaborationSocketData } from './document-collaboration/collaboration-socket-data';
 import {
   type CollaborationSocketData,
-  collaborationSocketData,
   documentCollaborationHandlers,
 } from './document-collaboration/room-hub';
-import { hasHostAccess } from './host-access';
-import { ownedHostById } from './hosts/active-host';
-import { getHostCredential, materialiseCredential } from './hosts/credential-session';
+import { getAuth } from './get-auth';
+import { getServerConfig } from './get-server-config';
+import { hasHostAccess } from './has-host-access';
+import { diffWatchSnapshots } from './hosts/diff-watch-snapshots';
 import { effectiveHost } from './hosts/effective-host';
-import { diffWatchSnapshots, remoteWatchSnapshot, type WatchSnapshot } from './hosts/remote-watch';
-import { shellQuote, sshArgs } from './hosts/ssh-args';
-import { userSshHome } from './hosts/user-ssh-dir';
+import { getHostCredential } from './hosts/get-host-credential';
+import { materialiseCredential } from './hosts/materialise-credential';
+import { ownedHostById } from './hosts/owned-host-by-id';
+import type { WatchSnapshot } from './hosts/remote-watch';
+import { remoteWatchSnapshot } from './hosts/remote-watch-snapshot';
+import { shellQuote } from './hosts/shell-quote';
+import { sshArgs } from './hosts/ssh-args';
+import { userSshHome } from './hosts/user-ssh-home';
 import { idempotencyBatchRefusal } from './idempotency-batch-refusal';
 import { builtInJobHandlers } from './jobs/built-in-job-handlers';
 import { startJobsWorker } from './jobs/start-jobs-worker';
@@ -44,22 +49,24 @@ import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
 import { handleOauthRequest, oauthMetadata } from './oauth/handle-oauth-request';
 import { builtInOutboxConsumers } from './outbox-consumers';
-import { startOutboxRelay } from './outbox-relay';
+import { parseTerminalArgsParam } from './parse-terminal-args-param';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
-import { startServerPlugins } from './plugin-loader';
 import { resolveRequestId, withRequestIdHeader } from './request-id';
 import { resolveHealth } from './resolve-health';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
 import { resolveTerminalShell } from './resolve-terminal-shell';
 import { serveWebClient } from './serve-web-client';
-import { parseTerminalArgsParam, shellIntegrationLaunch } from './shell-integration';
+import { shellIntegrationLaunch } from './shell-integration-launch';
 import { startCacheInvalidationListener } from './start-cache-invalidation-listener';
+import { startOutboxRelay } from './start-outbox-relay';
+import { startServerPlugins } from './start-server-plugins';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 import { trpcErrorLogLine } from './trpc-error-log';
 import { handleVideoRequest } from './video';
 import { handleWallpaperRequest } from './wallpaper/handle-wallpaper-request';
+import { withCorsHeaders } from './with-cors-headers';
 
 // Fail fast at startup when DATABASE_URL/env is unconfigured; auth and
 // server config are lazy so importing the router (CI smokes, no .env)

@@ -1,6 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { TRPCError } from '@trpc/server';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { assertPdfMagic } from './assert-pdf-magic';
 import { MAX_PDF_BYTES } from './pdf-constants';
 

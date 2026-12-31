@@ -1,17 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  autoFormatAsYouType,
-  clickAndType,
-  detectSmartTags,
-  ImeComposition,
-  moveCaretBidi,
-  renderFormattingMarks,
-  selectionReadout,
-  squiggleKind,
-  stripInvisibleCharacters,
-  UndoStack,
-  wordCountWordRules,
-} from '../../../packages/client/src/lib/document/core-editing';
+import { autoFormatAsYouType } from '@dockflow/plugin-document/functions/auto-format-as-you-type';
+import { clickAndType } from '@dockflow/plugin-document/functions/click-and-type';
+import { ImeComposition, UndoStack } from '@dockflow/plugin-document/functions/core-editing';
+import { detectSmartTags } from '@dockflow/plugin-document/functions/detect-smart-tags';
+import { moveCaretBidi } from '@dockflow/plugin-document/functions/move-caret-bidi';
+import { renderFormattingMarks } from '@dockflow/plugin-document/functions/render-formatting-marks';
+import { selectionReadout } from '@dockflow/plugin-document/functions/selection-readout';
+import { squiggleKind } from '@dockflow/plugin-document/functions/squiggle-kind';
+import { stripInvisibleCharacters } from '@dockflow/plugin-document/functions/strip-invisible-characters';
+import { wordCountWordRules } from '@dockflow/plugin-document/functions/word-count-word-rules';
 
 describe('core editing engine §23', () => {
   test('special characters strip + formatting marks render', () => {

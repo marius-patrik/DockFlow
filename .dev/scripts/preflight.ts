@@ -22,7 +22,10 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { findTestWeakening } from './ci-classify';
+import { checkableFiles } from './checkable-files';
+import { findTestWeakening } from './find-test-weakening';
+import { planEditAllowed } from './plan-edit-allowed';
+import { resolveBiome } from './resolve-biome';
 import { smokeRegistry } from './smoke-registry';
 
 const root = path.resolve(import.meta.dir, '../..');
@@ -32,47 +35,6 @@ const base: string = (baseIdx >= 0 ? argv[baseIdx + 1] : undefined) ?? 'origin/d
 const fix = argv.includes('--fix');
 const stagedOnly = argv.includes('--staged');
 const pushGate = argv.includes('--push');
-
-/** Slices claim outside PLAN; only the integrator batch updates it. */
-export function planEditAllowed(changed: string[], integrator: boolean): boolean {
-  return integrator || !changed.some((f) => f === '.agents/PLAN.md' || f === 'PLAN.md');
-}
-
-/** Files Biome can check (pure, unit-tested). */
-export function checkableFiles(files: string[]): string[] {
-  return files.filter((f) => /\.(ts|tsx|js|jsx|json|css)$/.test(f));
-}
-
-/** Biome binary: this worktree's install, else the main checkout's
- * (linked worktrees share it via the git common dir), else PATH. */
-export function resolveBiome(
-  rootDir: string,
-  commonDir: string | undefined,
-  exists: (p: string) => boolean = existsSync,
-): string {
-  const candidates = [
-    path.join(rootDir, 'node_modules', '.bin', 'biome'),
-    ...(commonDir
-      ? [path.join(path.resolve(rootDir, commonDir), '..', 'node_modules', '.bin', 'biome')]
-      : []),
-  ];
-  return candidates.find((c) => exists(c)) ?? 'biome';
-}
-
-/** Push-path enforcement decision (pure, unit-tested): preflight
- * gates a push of exactly the checked-out branch (the sanctioned
- * github-push path; VM hooks are wiped by the git wrapper, so this
- * is the VM enforcement). Batch/--all pushes of other branches are
- * gated by land-all's own verify; explicit skip is loud, never
- * silent. */
-export function shouldPreflight(input: {
-  branches: string[];
-  current: string;
-  skip: boolean;
-}): boolean {
-  if (input.skip) return false;
-  return input.branches.length === 1 && input.branches[0] === input.current && input.current !== '';
-}
 
 async function run(cmd: string[]): Promise<{ code: number; out: string }> {
   let proc: Bun.Subprocess<'ignore', 'pipe', 'pipe'>;

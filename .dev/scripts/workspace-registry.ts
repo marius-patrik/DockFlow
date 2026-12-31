@@ -47,9 +47,8 @@ export interface WorkspaceExemption {
  * Every workspace absent from a derived surface, with the reason.
  * `packages/core`, `packages/framework` and `packages/sdk` are
  * dependency-free stubs whose only export is `.`: an isolated
- * install creates no `node_modules` content for them to cache,
- * and `@dockflow/<name>` resolves through their package exports
- * without a tsconfig path alias. They are present in the
+ * install creates no `node_modules` content for them to cache.
+ * They are present in the
  * Dockerfile, knip and typecheck derivations like every other
  * workspace.
  */
@@ -68,21 +67,6 @@ export const WORKSPACE_EXEMPTIONS: readonly WorkspaceExemption[] = [
     workspace: 'packages/sdk',
     surface: 'bun-deps-cache',
     reason: 'declares no dependencies, so there is no node_modules content to cache',
-  },
-  {
-    workspace: 'packages/core',
-    surface: 'tsconfig-paths',
-    reason: 'only export is ".", which resolves through package exports; no subpath alias needed',
-  },
-  {
-    workspace: 'packages/framework',
-    surface: 'tsconfig-paths',
-    reason: 'only export is ".", which resolves through package exports; no subpath alias needed',
-  },
-  {
-    workspace: 'packages/sdk',
-    surface: 'tsconfig-paths',
-    reason: 'only export is ".", which resolves through package exports; no subpath alias needed',
   },
 ];
 
@@ -383,6 +367,7 @@ export const KNIP_WORKSPACE_CONFIG: Record<string, KnipWorkspaceConfig> = {
       'src/tab-sizing.ts',
       'src/theme-import/*.ts',
       'src/theme-registry.ts',
+      'src/theme-var-usage-data.ts',
       'src/theme-registry/*.ts',
       'src/theme-schedule/*.ts',
       'src/theme-stack.ts',
@@ -415,6 +400,23 @@ export const KNIP_WORKSPACE_CONFIG: Record<string, KnipWorkspaceConfig> = {
       'src/confirm/*.ts',
       'src/profile-sync/*.ts',
       'src/perf/*.ts',
+      'src/app-search-input-visible.ts',
+      'src/resolve-app-search-inputs.ts',
+      'src/use-app-search-input.ts',
+      'src/close-socket-quietly.ts',
+      'src/terminal-sessions/*.ts',
+      'src/confirm/*.ts',
+      'src/context-bus-core.ts',
+      'src/form-recovery/*.ts',
+      'src/panel-states/*.ts',
+      'src/scroll/*.ts',
+      'src/smart-defaults/*.ts',
+      'src/clipper-boolean.ts',
+      'src/number-format/*.ts',
+      'src/components/panel-states/*.tsx',
+      'src/panel-ux/*.ts',
+      'src/perf/*.ts',
+      'src/send-key/*.ts',
     ],
     project: ['src/**/*.{ts,tsx}'],
   },
@@ -435,7 +437,12 @@ export const KNIP_WORKSPACE_CONFIG: Record<string, KnipWorkspaceConfig> = {
     project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
   },
   'plugins/document': {
-    entry: ['components/PdfPanel.tsx', 'components/PdfTools.tsx'],
+    entry: [
+      'components/DocumentPanel.tsx',
+      'components/PdfPanel.tsx',
+      'components/PdfTools.tsx',
+      'functions/*.ts',
+    ],
     project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
   },
   'plugins/sheet': {
@@ -447,11 +454,119 @@ export const KNIP_WORKSPACE_CONFIG: Record<string, KnipWorkspaceConfig> = {
     project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
   },
   'plugins/image': {
-    entry: ['components/ImagePanel.tsx'],
+    entry: ['components/ImagePanel.tsx', 'components/ImagePanelIcon.tsx', 'functions/*.ts'],
     project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
   },
   'plugins/vector': {
-    entry: ['components/IllustratorPanel.tsx'],
+    entry: ['components/IllustratorPanel.tsx', 'functions/*.ts'],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/code': {
+    entry: [
+      'components/EditorBreadcrumbs.tsx',
+      'components/EditorExternalChangeBanner.tsx',
+      'components/ProblemsPanel.tsx',
+      'functions/editor-breadcrumb-segments.ts',
+      'functions/filter-problem-files.ts',
+    ],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/terminal': {
+    entry: ['components/TerminalPanel.tsx'],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/appearance': {
+    entry: ['components/AppearancePanel.tsx', 'components/ThemeEditor.tsx'],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/git': {
+    entry: ['components/GitPanel.tsx', 'components/SourceControl.tsx'],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/forge': {
+    entry: [
+      'components/GitHubPanel.tsx',
+      'components/GitHubBrowser.tsx',
+      'components/GitHubConnectDialog.tsx',
+      'components/RepoSelector.tsx',
+    ],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/pcb': {
+    entry: ['components/KicadPanel.tsx', 'functions/*.ts'],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/keychain': {
+    entry: [
+      'components/KeychainPanel.tsx',
+      'components/KeychainBridgeHost.tsx',
+      'components/keychain-share-redeem-host.tsx',
+      'functions/*.ts',
+    ],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/3d': {
+    entry: ['components/BlenderPanel.tsx', 'functions/*.ts'],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/preferences': {
+    entry: ['components/SettingsPanel.tsx', 'components/SettingsButton.tsx', 'functions/*.ts'],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/cad': {
+    entry: ['components/CadPanel.tsx', 'functions/*.ts'],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/browser': {
+    entry: ['components/BrowserPanel.tsx', 'functions/*.ts'],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/slide': {
+    entry: ['components/SlidePanel.tsx', 'functions/*.ts'],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/remote': {
+    entry: [
+      'components/RemotePanel.tsx',
+      'components/HostSwitcher.tsx',
+      'components/RemoteServerSwitcher.tsx',
+      'components/HostAccessAdmin.tsx',
+      'functions/**/*.ts',
+    ],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/explorer': {
+    entry: [
+      'components/FileExplorerPanel.tsx',
+      'components/SearchEditorPanel.tsx',
+      'components/FileTree.tsx',
+      'components/SearchView.tsx',
+      'components/file-icons.tsx',
+      'functions/**/*.ts',
+    ],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/agent': {
+    entry: [
+      'components/AgentPanel.tsx',
+      'components/McpUiCommandHost.tsx',
+      'components/agent/api.ts',
+      'components/agent/markdown.tsx',
+      'functions/**/*.ts',
+    ],
+    project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
+  },
+  'plugins/database': {
+    entry: ['functions/**/*.ts'],
+    project: ['functions/**/*.ts'],
+  },
+  'plugins/music': {
+    entry: [
+      'components/MusicPanel.tsx',
+      'components/MusicStatusElement.tsx',
+      'components/client-entry.ts',
+      'functions/**/*.ts',
+    ],
     project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
   },
 };
@@ -575,8 +690,7 @@ export function renderKnipJson(
 
 /**
  * Typecheck shard partition, derived from membership. The client
- * partition by `src/` area and the server shard carrying the
- * client's db tree are the delta; every other `packages/*`
+ * partition by `src/` area is the delta; every other `packages/*`
  * workspace joins the `packages` shard by its `src/` root and
  * `plugins/*` workspaces are covered by the `plugins` root (or
  * their own roots when one is exempt). A workspace outside
@@ -626,10 +740,8 @@ export function typecheckShards(
   );
   if (plugins.length > 0) shards.plugins = anyPluginExempt ? plugins : ['plugins'];
   if (covered('packages/server')) {
-    shards.server = [
-      'packages/server/src',
-      ...(covered('packages/client') ? ['packages/client/src/db'] : []),
-    ];
+    // The db tree lives under packages/server/src/db, inside this root.
+    shards.server = ['packages/server/src'];
   }
   if (covered('packages/client')) {
     shards.app = [

@@ -41,12 +41,12 @@ describe('settings tab deep-link (setup pick-a-look)', () => {
   });
 
   test('setup profile step opens Settings on Profiles & themes, not the form', () => {
-    const checklist = structure('packages/client/src/components/SetupChecklist.tsx');
+    const checklist = structure('packages/client/src/components/setup-checklist.tsx');
     expect(checklist.callArgs).toContain("requestSettingsTab('profiles')");
     expect(checklist.callArgs).toContain("openPanel('settings')");
-    const panel = structure('packages/client/src/panels/SettingsPanel/use-settings-panel.tsx');
+    const panel = structure('plugins/preferences/components/use-settings-panel.tsx');
     expect(panel.callArgs).toContain('consumePendingSettingsTab()');
-    const nav = structure('packages/client/src/panels/SettingsPanel/settings-nav-items.ts');
+    const nav = structure('plugins/preferences/components/settings-nav-items.ts');
     expect(nav.stringProperties.label).toContain('Profiles & themes');
     expect(nav.comparisons).toContain("tab === 'profiles'");
   });

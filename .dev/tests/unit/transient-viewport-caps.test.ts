@@ -31,7 +31,7 @@ function viewportCaps(file: string): string[] {
  */
 describe('transient surfaces fit the viewport (UX §11)', () => {
   test('sheet caps height, scrolls, and side sheets keep a margin', () => {
-    expect(viewportCaps('packages/client/src/components/ui/sheet.tsx')).toEqual([
+    expect(viewportCaps('packages/lib/src/components/ui/sheet.tsx')).toEqual([
       'data-[side=left]:max-w-[calc(100%-2rem)]',
       'data-[side=right]:max-w-[calc(100%-2rem)]',
       'max-h-[100dvh]',
@@ -59,7 +59,7 @@ describe('transient surfaces fit the viewport (UX §11)', () => {
   });
 
   test('menu/select min-width floors yield to available width', () => {
-    expect(viewportCaps('packages/client/src/components/ui/dropdown-menu.tsx')).toEqual([
+    expect(viewportCaps('packages/lib/src/components/ui/dropdown-menu.tsx')).toEqual([
       'max-h-(--available-height)',
       'max-w-(--available-width)',
       'min-w-[min(10rem,var(--available-width))]',

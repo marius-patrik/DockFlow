@@ -1,13 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  AMBIENT,
-  dedupeDiagnostics,
-  FULL_INCLUDE,
-  SHARDS,
-  shardConfig,
-} from '../../scripts/typecheck';
+import { dedupeDiagnostics } from '../../scripts/dedupe-diagnostics';
+import { shardConfig } from '../../scripts/shard-config';
+import { AMBIENT, FULL_INCLUDE, SHARDS } from '../../scripts/typecheck';
 import { uncoveredTypecheckWorkspaces, WORKSPACES } from '../../scripts/workspace-registry';
 
 const root = path.resolve(import.meta.dir, '..', '..', '..');

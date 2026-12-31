@@ -4,8 +4,8 @@ import {
   type CadBendChainElement,
   cutAcrossBend,
   foldFlatPoint,
-} from '../../../packages/client/src/lib/cad/cut-across-bend';
-import { bendAllowance } from '../../../packages/client/src/lib/cad/sheet-metal';
+} from '@dockflow/plugin-cad/functions/cut-across-bend';
+import { bendAllowance } from '@dockflow/plugin-cad/functions/sheet-metal';
 
 // Leg 40, 90° up bend (r=2, t=2, K=0.44 → neutral radius 2.88), leg 20.
 const allowance = bendAllowance(90, 2, 2, 0.44);

@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { parseThemeXml, themeToXml } from '../../../packages/client/src/lib/slide-design';
-import {
-  createSlideFromLayout,
-  SLIDE_LAYOUTS,
-} from '../../../packages/client/src/lib/slide-layouts';
+import { createSlideFromLayout } from '../../../packages/client/src/lib/create-slide-from-layout';
+import { parseThemeXml } from '../../../packages/client/src/lib/parse-theme-xml';
+import { themeToXml } from '../../../packages/client/src/lib/slide-design-theme-to-xml';
+import { SLIDE_LAYOUTS } from '../../../plugins/slide/functions/slide-layouts';
 import {
   applyLayoutDefToSlide,
   applyMaster,
@@ -33,12 +32,12 @@ import {
   setPlaceholderPrompt,
   updateHandoutMaster,
   withDefaultStyle,
-} from '../../../packages/client/src/lib/slide-masters';
+} from '../../../plugins/slide/functions/slide-masters';
 import {
   blankDeck,
   makeSlideShape,
   slideDeckSchema,
-} from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-model';
 
 describe('slide masters §12', () => {
   test('legacy deck parses and synthesises default master with 11 layouts', () => {

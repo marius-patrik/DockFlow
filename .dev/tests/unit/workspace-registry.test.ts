@@ -174,7 +174,7 @@ describe('workspace registry derived surfaces', () => {
     expect(shards.packages).toEqual(['packages/alpha/src']);
     expect(shards.lib).toEqual(['packages/lib/src']);
     expect(shards.plugins).toEqual(['plugins']);
-    expect(shards.server).toEqual(['packages/server/src', 'packages/client/src/db']);
+    expect(shards.server).toEqual(['packages/server/src']);
     expect(
       uncoveredTypecheckWorkspaces(
         ['packages/client', 'packages/lib', 'packages/server', 'packages/alpha', 'plugins/gamma'],

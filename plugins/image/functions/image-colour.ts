@@ -1,6 +1,6 @@
 /**
  * Image slice 29 (§44): colour management & ICC verification — pure
- * rules split by domain under packages/client/src/lib/image-colour/; this barrel
+ * rules split by domain under plugins/image/functions/image-colour/; this barrel
  * keeps one import surface for panel, server probes and tests.
  */
 export * from './image-colour/catalogue';

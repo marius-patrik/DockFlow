@@ -3,18 +3,18 @@ import {
   AUDIO_FILE_EXTENSIONS,
   AUDIO_FILE_PATTERN,
   AUDIO_FORMATS,
-  adaptiveProfile,
-  channelLayout,
-  classifyAudioFormat,
   isLosslessFormat,
   NATIVE_AUDIO_PATTERN,
-  normaliseChapters,
-  parseCueSheet,
-  qualityBadge,
   TAG_WRITEBACK_EXTENSIONS,
   TRANSCODE_PROFILES,
-  transcodePlan,
-} from '../../../packages/client/src/lib/music-formats';
+} from '@dockflow/lib/music-formats';
+import { adaptiveProfile } from '../../../packages/client/src/lib/adaptive-profile';
+import { channelLayout } from '../../../packages/client/src/lib/channel-layout';
+import { classifyAudioFormat } from '../../../packages/client/src/lib/classify-audio-format';
+import { parseCueSheet } from '../../../packages/client/src/lib/music-formats-parse-cue-sheet';
+import { normaliseChapters } from '../../../packages/client/src/lib/normalise-chapters';
+import { qualityBadge } from '../../../packages/client/src/lib/quality-badge';
+import { transcodePlan } from '../../../packages/client/src/lib/transcode-plan';
 
 describe('music formats catalogue', () => {
   test('covers the parity formats with routes', () => {

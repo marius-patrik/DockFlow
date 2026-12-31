@@ -2,9 +2,9 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import type { SheetCalculation, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SheetCalculation, SheetWorkbook } from '../../functions/sheet-model';
 
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
 const btnCls =

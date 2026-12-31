@@ -9,9 +9,9 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SheetWorkbook } from '../../functions/sheet-model';
 
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
 const btnCls =

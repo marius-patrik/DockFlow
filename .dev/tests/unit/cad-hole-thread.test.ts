@@ -4,7 +4,7 @@ import {
   resolveHolePlan,
   resolveThread,
   threadCallout,
-} from '../../../packages/client/src/lib/cad/hole-thread';
+} from '@dockflow/plugin-cad/functions/hole-thread';
 
 describe('cad hole-thread engine (slice 28)', () => {
   test('ISO metric resolution: M6 tap drill, minor, clearance', () => {

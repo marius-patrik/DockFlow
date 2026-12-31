@@ -26,10 +26,10 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { resolveChromeBin } from './chrome-bin';
+import { checkVersionManifests } from './check-version-manifests';
+import { resolveChromeBin } from './resolve-chrome-bin';
 import { smokesInLane } from './smoke-registry';
 import { sectionsForShard, type VerifySection } from './verify-shards';
-import { checkVersionManifests } from './version-manifests';
 
 const root = path.resolve(import.meta.dir, '../..');
 const quick = process.argv.includes('--quick');
@@ -89,7 +89,8 @@ async function run(
     // their named zero/baseline condition) record warn, not fail,
     // and still echo their measured lines.
     record(name, opts.allowFail ? 'warn' : 'fail', `exit ${code}, ${secs}s`);
-    const lines = `${out}\n${err}`.trim().split('\n');
+    const ansi = new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g');
+    const lines = `${out}\n${err}`.replace(ansi, '').trim().split('\n');
     if (opts.allowFail && opts.echo) {
       for (const line of lines) {
         if (opts.echo.test(line)) console.log(`    ${line}`);
@@ -98,7 +99,11 @@ async function run(
     }
     // Failure lines first (smoke FAILs / tsc errors sit far above the
     // tail), then the tail for context.
-    const failures = lines.filter((l) => /^(FAIL|.*\(fail\))|error TS\d+/.test(l)).slice(0, 40);
+    const failureIdx = lines
+      .map((l, i) => (/FAIL|\(fail\)|error TS\d+|error[: ]|Unhandled/.test(l) ? i : -1))
+      .filter((i) => i >= 0)
+      .slice(0, 40);
+    const failures = failureIdx.flatMap((i) => lines.slice(Math.max(0, i - 3), i + 4));
     const shown = [...failures, ...lines.slice(-15)];
     console.log(shown.map((l) => `    ${l}`).join('\n'));
     return false;

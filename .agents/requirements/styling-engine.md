@@ -246,7 +246,7 @@ parameter values. Every row must be a Dockflow parameter:
   changes propagate
 - [x] Length vars carry min/max/step for editor sliders <!-- req:styling-engine-0062 -->
 - [x] Text vars get structured editors instead of free text <!-- req:styling-engine-0063 -->
-  (`ThemeVarStructuredEditor` over pure `packages/client/src/lib/theme-var-editor/`:
+  (`ThemeVarStructuredEditor` over pure `plugins/appearance/functions/`:
   shadow layers, font-stack list with preview, keyword enums
   (transform/border-style/align/display/weight), easing presets +
   control points, filter amount, OpenType feature toggles, length

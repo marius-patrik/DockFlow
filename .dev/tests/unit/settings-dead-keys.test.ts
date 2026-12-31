@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  evaluateDeadKeys,
-  extractDefinedKeys,
-  findConsumedKeys,
-  isNonConsumptionFile,
-} from '../../scripts/settings-dead-keys';
+import { evaluateDeadKeys } from '../../scripts/evaluate-dead-keys';
+import { extractDefinedKeys } from '../../scripts/extract-defined-keys';
+import { findConsumedKeys } from '../../scripts/find-consumed-keys';
+import { isNonConsumptionFile } from '../../scripts/is-non-consumption-file';
 
 const KEYS = [
   'general.quietHours',
@@ -68,7 +66,7 @@ describe('findConsumedKeys', () => {
       { file: 'packages/lib/src/settings-schema.ts', content: "'video.osdPosition'" },
       { file: 'packages/client/src/i18n/cs.ts', content: "'video.osdPosition': 'Pozice'," },
       {
-        file: 'packages/client/src/lib/settings-search/setting-synonyms.ts',
+        file: 'packages/lib/src/settings-search/setting-synonyms.ts',
         content: "'video.osdPosition': 'osd position',",
       },
       { file: 'packages/lib/src/theme-stack.ts', content: "'general.tilingLayout'," },
@@ -117,11 +115,11 @@ describe('findConsumedKeys', () => {
 describe('isNonConsumptionFile', () => {
   test('i18n and settings-search prefixes are excluded, product code is not', () => {
     expect(isNonConsumptionFile('packages/client/src/i18n/sk.ts')).toBe(true);
-    expect(
-      isNonConsumptionFile('packages/client/src/lib/settings-search/score-setting-match.ts'),
-    ).toBe(true);
+    expect(isNonConsumptionFile('packages/lib/src/settings-search/score-setting-match.ts')).toBe(
+      true,
+    );
     expect(isNonConsumptionFile('packages/lib/src/settings.ts')).toBe(false);
-    expect(isNonConsumptionFile('packages/client/src/panels/SettingsPanel.tsx')).toBe(false);
+    expect(isNonConsumptionFile('plugins/preferences/components/SettingsPanel.tsx')).toBe(false);
   });
 });
 

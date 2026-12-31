@@ -1,7 +1,7 @@
 # Appearance — panel requirements <!-- req:appearance-0001 -->
 
 Status: done (PRD §5.23, §4). Panel id `appearance`, component <!-- req:appearance-0002 -->
-`packages/client/src/panels/AppearancePanel.tsx` (the settings surface
+`plugins/appearance/components/AppearancePanel.tsx` (the settings surface
 `appearance`). Stacking profiles are built and verified headless;
 data/profiles folder mirroring awaits a server restart on the
 serving host.

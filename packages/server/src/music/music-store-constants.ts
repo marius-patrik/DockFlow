@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { AUDIO_FILE_EXTENSIONS } from '@dockflow/client/lib/music-formats';
+import { AUDIO_FILE_EXTENSIONS } from '@dockflow/lib/music-formats';
 
 export const OBJECTS_DIR = path.join(process.cwd(), 'data', 'music', 'objects');
 export const STAGING_DIR = path.join(process.cwd(), 'data', 'music', 'staging');

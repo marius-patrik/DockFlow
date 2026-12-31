@@ -5,12 +5,13 @@ import { focusFormField } from '@dockflow/lib/components/FormErrorSummary';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { CollabRequiredField } from '@dockflow/plugin-image/components/image/collab-required-field';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { getImageHost } from '../image-host/get-image-host';
 import type { ImageOutputs } from '../image-host/image-host-types';
-import { CollabRequiredField } from './collab-required-field';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
@@ -118,6 +119,7 @@ export function CollaborationSection({
   const reply = useMutation(trpc.image.replyComment.mutationOptions(refresh));
   const resolve = useMutation(trpc.image.resolveComment.mutationOptions(refresh));
   const deleteComment = useMutation(trpc.image.deleteComment.mutationOptions(refresh));
+  const markMentionsRead = useMutation(trpc.image.markMentionsRead.mutationOptions(refresh));
   const heartbeat = useMutation(trpc.image.presenceHeartbeat.mutationOptions());
   const acquireLock = useMutation(trpc.image.acquireEditLock.mutationOptions(refresh));
   const releaseLock = useMutation(trpc.image.releaseEditLock.mutationOptions(refresh));
@@ -140,6 +142,7 @@ export function CollaborationSection({
       id: string;
       cursor: { x: number; y: number };
       selectionLabel: string | null;
+      selection: { x: number; y: number; width: number; height: number } | null;
       layerId: string | null;
     },
   });
@@ -150,6 +153,15 @@ export function CollaborationSection({
         id: doc.id,
         cursor: { x: commentX / 100, y: commentY / 100 },
         selectionLabel: doc.selection ? `${doc.selection.kind} selection` : null,
+        selection:
+          doc.selection && doc.width > 0 && doc.height > 0
+            ? {
+                x: doc.selection.x / doc.width,
+                y: doc.selection.y / doc.height,
+                width: doc.selection.width / doc.width,
+                height: doc.selection.height / doc.height,
+              }
+            : null,
         layerId: activeLayer,
       },
     };
@@ -298,7 +310,12 @@ export function CollaborationSection({
           <>
             <div className="text-xs opacity-80">
               Your role: {data.role} · {data.sync.message} · presence:{' '}
-              {data.presence.map((p) => p.name).join(', ') || 'just you'}
+              {data.presence
+                .map(
+                  (p) =>
+                    `${p.name}${p.cursor ? ` @${Math.round(p.cursor.x * 100)}%,${Math.round(p.cursor.y * 100)}%` : ''}${p.selection ? ` [${Math.round(p.selection.width * 100)}%×${Math.round(p.selection.height * 100)}% selection]` : ''}`,
+                )
+                .join(', ') || 'just you'}
               {data.lock ? ` · edit lock held by ${data.lock.name}` : ' · no edit lock'}
             </div>
             <div className={rowCls}>
@@ -496,7 +513,43 @@ export function CollaborationSection({
             <div>
               <div className={labelCls}>
                 Comments ({data.comments.unresolved} unresolved / {data.comments.total})
+                {data.mentions.unread > 0
+                  ? ` · ${data.mentions.unread} unread @mention${data.mentions.unread === 1 ? '' : 's'}`
+                  : ''}
               </div>
+              {data.mentions.notifications.length > 0 && (
+                <div className="mb-1">
+                  {data.mentions.notifications.slice(0, 5).map((n) => (
+                    <div key={n.id} className={rowCls}>
+                      <span className={n.readAt ? 'opacity-60' : ''}>
+                        {n.readAt ? '○' : '●'} {n.authorName} mentioned you: {n.excerpt}
+                      </span>
+                      {!n.readAt && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={markMentionsRead.isPending}
+                          onClick={() =>
+                            markMentionsRead.mutate({ id: doc.id, notificationIds: [n.id] })
+                          }
+                        >
+                          Mark read
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                  {data.mentions.unread > 1 && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={markMentionsRead.isPending}
+                      onClick={() => markMentionsRead.mutate({ id: doc.id })}
+                    >
+                      Mark all mentions read
+                    </Button>
+                  )}
+                </div>
+              )}
               <CollabRequiredField
                 id="image-collab-comment-body"
                 label="Pin comment"

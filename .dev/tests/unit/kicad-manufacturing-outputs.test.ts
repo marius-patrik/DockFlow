@@ -1,16 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  emptyBoard,
-  instantiateFootprint,
-  netIdFor,
-} from '../../../packages/client/src/lib/kicad/board';
+import { emptyBoard, instantiateFootprint, netIdFor } from '@dockflow/plugin-pcb/functions/board';
 import {
   boardFingerprint,
   plotDrill,
-  plotGerbers,
   positionFile,
   preflight,
-} from '../../../packages/client/src/lib/kicad/manufacturing';
+} from '@dockflow/plugin-pcb/functions/manufacturing';
 import {
   assemblyDrawing,
   BUILTIN_JOBS,
@@ -22,8 +17,9 @@ import {
   plotLayer,
   runOutputJob,
   variantBundle,
-} from '../../../packages/client/src/lib/kicad/manufacturing-outputs';
-import { emptySchematic } from '../../../packages/client/src/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/manufacturing-outputs';
+import { plotGerbers } from '@dockflow/plugin-pcb/functions/plot-gerbers';
+import { emptySchematic } from '@dockflow/plugin-pcb/functions/schematic';
 
 function fixtureBoard() {
   const board = emptyBoard();
