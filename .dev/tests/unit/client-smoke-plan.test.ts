@@ -167,6 +167,23 @@ describe('client smoke safe-click classification', () => {
     expect(classifySmokeControl({ label: '  ' }).click).toBe(false);
     expect(classifySmokeControl({ label: 'Refresh', smokeOptOut: true }).click).toBe(false);
   });
+
+  test('declared effect at the definition site beats label verbs', () => {
+    // A view-only control whose label carries an unsafe verb is
+    // clicked when it declares data-smoke="safe"; a declared skip
+    // is never clicked however benign the label.
+    expect(classifySmokeControl({ label: 'Delete view', smokeEffect: 'safe' })).toEqual({
+      click: true,
+    });
+    expect(classifySmokeControl({ label: 'Refresh', smokeEffect: 'skip' }).click).toBe(false);
+    // Declaration never overrides submit/disabled/hidden.
+    expect(
+      classifySmokeControl({ label: 'Delete view', smokeEffect: 'safe', type: 'submit' }).click,
+    ).toBe(false);
+    expect(
+      classifySmokeControl({ label: 'Delete view', smokeEffect: 'safe', disabled: true }).click,
+    ).toBe(false);
+  });
 });
 
 describe('client smoke blocker classification', () => {

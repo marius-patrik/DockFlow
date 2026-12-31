@@ -11,6 +11,15 @@
  * show/hide, expand, preview, search, sort, refresh, zoom, toggle a
  * view) stay clickable. Everything skipped is reported with the
  * reason, never silently ignored.
+ *
+ * Declared effect beats label guessing: a control that knows its
+ * own effect declares it at the definition site with
+ * `data-smoke="safe"` (view-only; clicked even when its label
+ * carries an unsafe verb) or `data-smoke="skip"` (never clicked).
+ * The verb list is only the fallback for undeclared controls;
+ * retiring it needs every control bound to a declared effect,
+ * which is a maintainer programme decision (issue #1730), not a
+ * silent coverage cut.
  */
 export interface SmokeControl {
   label: string;
@@ -18,6 +27,9 @@ export interface SmokeControl {
   disabled?: boolean;
   visible?: boolean;
   smokeOptOut?: boolean;
+  /** Effect declared at the control's definition site
+   * (`data-smoke="safe" | "skip"`); overrides label verbs. */
+  smokeEffect?: 'safe' | 'skip';
   /** Where the control lives: inside a panel, in the global toolbar
    * (per-panel actions), or shell chrome shared by every panel. */
   scope?: 'panel' | 'toolbar' | 'shell';
