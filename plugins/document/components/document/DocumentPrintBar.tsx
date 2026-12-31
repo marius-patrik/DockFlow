@@ -1,8 +1,10 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import type { PageSetup } from '@dockflow/lib/document-types';
 import type { Editor } from '@tiptap/react';
@@ -69,7 +71,7 @@ function PrintToggle({
 }) {
   return (
     <label className="flex items-center gap-1 text-xs">
-      <input type="checkbox" checked={value} onChange={(event) => onChange(event.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(event) => onChange(event)} />
       {label}
     </label>
   );
@@ -89,17 +91,17 @@ function PrintSelect({
   return (
     <label className="flex items-center gap-1 text-xs">
       {label}
-      <select
+      <ChoiceSelect
         className="rounded border border-border bg-transparent px-1 py-0.5 text-xs"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 }
@@ -177,7 +179,7 @@ export function DocumentPrintBar({
   return (
     <section
       aria-label={t('document.printTitle', 'Print')}
-      className="flex max-h-[32rem] shrink-0 flex-col gap-2 overflow-auto border-b border-border bg-(--shell-background) px-2 py-2"
+      className="flex max-h-128 shrink-0 flex-col gap-2 overflow-auto border-b border-border bg-(--shell-background) px-2 py-2"
     >
       <div className="flex flex-wrap items-center gap-2">
         <strong className="text-sm">{t('document.printTitle', 'Print')}</strong>

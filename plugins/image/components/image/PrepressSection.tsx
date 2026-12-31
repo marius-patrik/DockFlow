@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -76,7 +78,7 @@ export function PrepressSection({ doc }: { doc: Doc }) {
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search prepress checks"
             className={inputCls}
             placeholder="Search prepress…"
@@ -142,18 +144,18 @@ export function PrepressSection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label>
             Halftone channel{' '}
-            <select
+            <ChoiceSelect
               aria-label="Halftone channel"
               className={inputCls}
               value={channel}
-              onChange={(e) => setChannel(e.target.value)}
+              onValueChange={(e) => setChannel(e)}
             >
               {['cyan', 'magenta', 'yellow', 'black'].map((name) => (
                 <option key={name} value={name}>
                   {name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center gap-1">
             lpi{' '}
@@ -175,18 +177,18 @@ export function PrepressSection({ doc }: { doc: Doc }) {
           </div>
           <label>
             shape{' '}
-            <select
+            <ChoiceSelect
               aria-label="Halftone dot shape"
               className={inputCls}
               value={shape}
-              onChange={(e) => setShape(e.target.value as typeof shape)}
+              onValueChange={(e) => setShape(e as typeof shape)}
             >
               {(['round', 'diamond', 'square', 'ellipse', 'line'] as const).map((name) => (
                 <option key={name} value={name}>
                   {name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <Button
             size="sm"

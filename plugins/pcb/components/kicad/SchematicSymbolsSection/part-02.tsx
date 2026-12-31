@@ -2,8 +2,10 @@
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -311,11 +313,11 @@ export function SchematicSymbolsSection(props: Props) {
           {selectedDef && symbolUnitCount(selectedDef) > 1 && (
             <div className="flex items-center gap-1">
               <label htmlFor="kicad-swap-unit">Swap gate with unit</label>
-              <select
+              <ChoiceSelect
                 id="kicad-swap-unit"
                 className="rounded-md border bg-background px-1 py-0.5"
                 value={swapUnit}
-                onChange={(event) => setSwapUnit(Number(event.target.value))}
+                onValueChange={(event) => setSwapUnit(Number(event))}
               >
                 {Array.from({ length: symbolUnitCount(selectedDef) }, (_, index) => index + 1)
                   .filter((unit) => unit !== (selected.unit ?? 1))
@@ -324,7 +326,7 @@ export function SchematicSymbolsSection(props: Props) {
                       {unitSuffix(unit)}
                     </option>
                   ))}
-              </select>
+              </ChoiceSelect>
               <Button
                 size="sm"
                 variant="outline"
@@ -345,28 +347,28 @@ export function SchematicSymbolsSection(props: Props) {
           )}
           <div className="flex flex-wrap items-center gap-1">
             <label htmlFor="kicad-change-symbol">Change symbol</label>
-            <select
+            <ChoiceSelect
               id="kicad-change-symbol"
               className="min-w-0 flex-1 rounded-md border bg-background px-1 py-0.5"
               value={changeLibId}
-              onChange={(event) => setChangeLibId(event.target.value)}
+              onValueChange={(event) => setChangeLibId(event)}
             >
               {BUILTIN_SYMBOLS.map((def) => (
                 <option key={def.libId} value={def.libId}>
                   {def.libId}
                 </option>
               ))}
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label="Field merge mode"
               className="rounded-md border bg-background px-1 py-0.5"
               value={mergeMode}
-              onChange={(event) => setMergeMode(event.target.value as FieldMergeMode)}
+              onValueChange={(event) => setMergeMode(event as FieldMergeMode)}
             >
               <option value="keep">Keep fields</option>
               <option value="library">Library fields</option>
               <option value="reset">Reset fields</option>
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               variant="outline"
@@ -501,47 +503,47 @@ export function SchematicSymbolsSection(props: Props) {
                 </label>
                 <label className="flex items-center gap-1" htmlFor="kicad-prop-angle">
                   Angle
-                  <select
+                  <ChoiceSelect
                     id="kicad-prop-angle"
                     className="rounded-md border bg-background px-1 py-1"
                     value={draft.angle}
                     aria-label="Orientation"
-                    onChange={(event) => setDraft({ ...draft, angle: Number(event.target.value) })}
+                    onValueChange={(event) => setDraft({ ...draft, angle: Number(event) })}
                   >
                     {[0, 90, 180, 270].map((angle) => (
                       <option key={angle} value={angle}>
                         {angle}°
                       </option>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                 </label>
                 <label className="flex items-center gap-1" htmlFor="kicad-prop-mirror">
                   Mirror
-                  <select
+                  <ChoiceSelect
                     id="kicad-prop-mirror"
                     className="rounded-md border bg-background px-1 py-1"
                     value={draft.mirror ?? ''}
                     aria-label="Mirror"
-                    onChange={(event) =>
+                    onValueChange={(event) =>
                       setDraft({
                         ...draft,
-                        mirror: (event.target.value || null) as 'x' | 'y' | null,
+                        mirror: (event || null) as 'x' | 'y' | null,
                       })
                     }
                   >
                     <option value="">None</option>
                     <option value="x">X</option>
                     <option value="y">Y</option>
-                  </select>
+                  </ChoiceSelect>
                 </label>
                 {draft.unitCount > 1 && (
                   <label className="flex items-center gap-1">
                     Unit
-                    <select
+                    <ChoiceSelect
                       className="rounded-md border bg-background px-1 py-1"
                       value={draft.unit}
                       aria-label="Unit"
-                      onChange={(event) => setDraft({ ...draft, unit: Number(event.target.value) })}
+                      onValueChange={(event) => setDraft({ ...draft, unit: Number(event) })}
                     >
                       {Array.from({ length: draft.unitCount }, (_, index) => index + 1).map(
                         (unit) => (
@@ -550,23 +552,23 @@ export function SchematicSymbolsSection(props: Props) {
                           </option>
                         ),
                       )}
-                    </select>
+                    </ChoiceSelect>
                   </label>
                 )}
                 {draft.bodyStyles.length > 1 && (
                   <label className="flex items-center gap-1">
                     Body
-                    <select
+                    <ChoiceSelect
                       className="rounded-md border bg-background px-1 py-1"
                       value={draft.bodyStyle}
                       aria-label="Body style"
-                      onChange={(event) =>
-                        setDraft({ ...draft, bodyStyle: Number(event.target.value) as 1 | 2 })
+                      onValueChange={(event) =>
+                        setDraft({ ...draft, bodyStyle: Number(event) as 1 | 2 })
                       }
                     >
                       <option value={1}>Normal</option>
                       <option value={2}>De Morgan</option>
-                    </select>
+                    </ChoiceSelect>
                   </label>
                 )}
               </div>
@@ -580,10 +582,9 @@ export function SchematicSymbolsSection(props: Props) {
                   ] as const
                 ).map(([key, label]) => (
                   <label key={key} className="flex items-center gap-1">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={draft[key]}
-                      onChange={(event) => setDraft({ ...draft, [key]: event.target.checked })}
+                      onCheckedChange={(event) => setDraft({ ...draft, [key]: event })}
                     />
                     {label}
                   </label>
@@ -617,15 +618,14 @@ export function SchematicSymbolsSection(props: Props) {
                     }
                   />
                   <label className="flex items-center gap-1">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={field.visible}
                       aria-label={`Show ${field.name} on sheet`}
-                      onChange={(event) =>
+                      onCheckedChange={(event) =>
                         setDraft({
                           ...draft,
                           fields: draft.fields.map((entry, i) =>
-                            i === index ? { ...entry, visible: event.target.checked } : entry,
+                            i === index ? { ...entry, visible: event } : entry,
                           ),
                         })
                       }

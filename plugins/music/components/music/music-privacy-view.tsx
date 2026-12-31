@@ -1,5 +1,6 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, ShieldCheck, Trash2 } from 'lucide-react';
@@ -124,7 +125,7 @@ export function MusicPrivacyView(props: { privateMode: boolean }) {
         </Button>
         <p className="mt-3 mb-1 text-sm text-muted-foreground">{t('music.privacyDeleteHint')}</p>
         <div className="flex items-center gap-2">
-          <input
+          <Input
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}
             placeholder="DELETE"

@@ -2,9 +2,12 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -62,7 +65,7 @@ function Check({
 }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={checked} onCheckedChange={(e) => onChange(e)} />
       {label}
     </label>
   );
@@ -190,22 +193,22 @@ export function SlideFontSection({
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Caps</span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={selected.caps}
-            onChange={(e) => onShape({ caps: e.target.value as SlideShape['caps'] })}
+            onValueChange={(e) => onShape({ caps: e as SlideShape['caps'] })}
           >
             <option value="none">None</option>
             <option value="small">Small caps</option>
             <option value="all">All caps</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Character spacing</span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={String(selected.charSpacingPt)}
-            onChange={(e) => onShape({ charSpacingPt: Number(e.target.value) })}
+            onValueChange={(e) => onShape({ charSpacingPt: Number(e) })}
           >
             {CHAR_SPACING_PRESETS.map((p) => (
               <option key={p.id} value={p.pt}>
@@ -215,7 +218,7 @@ export function SlideFontSection({
             {!CHAR_SPACING_PRESETS.some((p) => p.pt === selected.charSpacingPt) && (
               <option value={selected.charSpacingPt}>{selected.charSpacingPt} pt</option>
             )}
-          </select>
+          </ChoiceSelect>
         </label>
         <label htmlFor="slide-font-char-spacing" className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Spacing (pt, custom)</span>
@@ -243,42 +246,40 @@ export function SlideFontSection({
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Ligatures</span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={selected.ligatures}
-            onChange={(e) => onShape({ ligatures: e.target.value as SlideShape['ligatures'] })}
+            onValueChange={(e) => onShape({ ligatures: e as SlideShape['ligatures'] })}
           >
             <option value="none">None</option>
             <option value="standard">Standard only</option>
             <option value="discretionary">Discretionary</option>
             <option value="historical">Historical</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Number form</span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={selected.numberForm}
-            onChange={(e) => onShape({ numberForm: e.target.value as SlideShape['numberForm'] })}
+            onValueChange={(e) => onShape({ numberForm: e as SlideShape['numberForm'] })}
           >
             <option value="default">Default</option>
             <option value="lining">Lining</option>
             <option value="oldstyle">Old-style</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Number spacing</span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={selected.numberSpacing}
-            onChange={(e) =>
-              onShape({ numberSpacing: e.target.value as SlideShape['numberSpacing'] })
-            }
+            onValueChange={(e) => onShape({ numberSpacing: e as SlideShape['numberSpacing'] })}
           >
             <option value="default">Default</option>
             <option value="proportional">Proportional</option>
             <option value="tabular">Tabular</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label htmlFor="slide-font-stylistic-set" className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">Stylistic set (0 = none)</span>
@@ -340,7 +341,7 @@ export function SlideFontSection({
           {t('slide.substitutedWith', 'substituted with')} {substituteFont(selected.fontFamily)}
         </p>
       )}
-      <input
+      <Input
         className={inputClass}
         placeholder={t('slide.searchFonts', 'Search fonts…')}
         aria-label={t('slide.searchFonts', 'Search fonts…')}
@@ -419,10 +420,10 @@ export function SlideFontSection({
       <div className="flex items-end gap-2">
         <label className="flex flex-1 flex-col gap-1">
           <span className="text-xs text-muted-foreground">Size</span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={String(selected.fontSize)}
-            onChange={(e) => onShape({ fontSize: Number(e.target.value) })}
+            onValueChange={(e) => onShape({ fontSize: Number(e) })}
           >
             {FONT_SIZES.map((s) => (
               <option key={s} value={s}>
@@ -432,7 +433,7 @@ export function SlideFontSection({
             {!(FONT_SIZES as readonly number[]).includes(selected.fontSize) && (
               <option value={selected.fontSize}>{selected.fontSize}</option>
             )}
-          </select>
+          </ChoiceSelect>
         </label>
         <label htmlFor="slide-font-custom-size" className="flex flex-1 flex-col gap-1">
           <span className="text-xs text-muted-foreground">Custom size</span>
@@ -470,12 +471,11 @@ export function SlideFontSection({
       {characterControls}
       <label className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">Change case</span>
-        <select
+        <ChoiceSelect
           className={inputClass}
           value=""
-          onChange={(e) => {
-            if (e.target.value)
-              onShape({ text: changeCase(selected.text, e.target.value as ChangeCaseMode) });
+          onValueChange={(e) => {
+            if (e) onShape({ text: changeCase(selected.text, e as ChangeCaseMode) });
           }}
         >
           <option value="">Change case…</option>
@@ -484,7 +484,7 @@ export function SlideFontSection({
           <option value="upper">UPPERCASE</option>
           <option value="capitalize">Capitalize Each Word</option>
           <option value="toggle">tOGGLE cASE</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <Button
         variant="outline"

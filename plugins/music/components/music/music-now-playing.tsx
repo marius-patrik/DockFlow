@@ -4,7 +4,9 @@ import { artworkPalette } from '@dockflow/lib/artwork-palette';
 import { bassEnergy } from '@dockflow/lib/bass-energy';
 import { beatPulse } from '@dockflow/lib/beat-pulse';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { frameLevels } from '@dockflow/lib/frame-levels';
 import { lyricsOffsetKey } from '@dockflow/lib/lyrics-offset-key';
 import { parseLyricsOffsets } from '@dockflow/lib/parse-lyrics-offsets';
@@ -442,12 +444,12 @@ export function MusicNowPlayingView(props: Props) {
                 <Maximize className="size-5" />
               </Button>
               {props.playlists.length > 0 && props.track.trackId != null && (
-                <select
+                <ChoiceSelect
                   aria-label={t('music.addToPlaylist')}
                   className="rounded-md border bg-background px-2 py-1 text-sm"
                   value=""
-                  onChange={(event) => {
-                    if (event.target.value) props.onAddToPlaylist(Number(event.target.value));
+                  onValueChange={(event) => {
+                    if (event) props.onAddToPlaylist(Number(event));
                   }}
                 >
                   <option value="">{t('music.addToPlaylist')}</option>
@@ -456,7 +458,7 @@ export function MusicNowPlayingView(props: Props) {
                       {playlist.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               )}
             </div>
             {!props.track.live && props.durationMs > 0 && (
@@ -578,15 +580,15 @@ export function MusicNowPlayingView(props: Props) {
               {t(`music.visualizer_${preset.id}`)}
             </Button>
           ))}
-          <select
+          <ChoiceSelect
             aria-label={t('music.visualizerMode')}
             className="rounded-md border bg-background px-2 py-1"
             value={prefs.mode}
-            onChange={(event) => {
+            onValueChange={(event) => {
               setVisualizerOff(false);
               setPrefs((current) => ({
                 ...current,
-                mode: event.target.value as VisualizerPrefs['mode'],
+                mode: event as VisualizerPrefs['mode'],
               }));
             }}
           >
@@ -595,14 +597,14 @@ export function MusicNowPlayingView(props: Props) {
                 {t(`music.visualizer_${mode}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <label className="flex items-center gap-1">
             {t('music.visualizerFps')}
-            <select
+            <ChoiceSelect
               className="rounded-md border bg-background px-1 py-1"
               value={prefs.fpsCap}
-              onChange={(event) =>
-                setPrefs((current) => ({ ...current, fpsCap: Number(event.target.value) }))
+              onValueChange={(event) =>
+                setPrefs((current) => ({ ...current, fpsCap: Number(event) }))
               }
             >
               {[12, 30, 60, 0].map((fps) => (
@@ -610,15 +612,15 @@ export function MusicNowPlayingView(props: Props) {
                   {fps === 0 ? t('music.visualizerFpsMax') : fps}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1">
             {t('music.visualizerQuality')}
-            <select
+            <ChoiceSelect
               className="rounded-md border bg-background px-1 py-1"
               value={prefs.fftSize}
-              onChange={(event) =>
-                setPrefs((current) => ({ ...current, fftSize: Number(event.target.value) }))
+              onValueChange={(event) =>
+                setPrefs((current) => ({ ...current, fftSize: Number(event) }))
               }
             >
               {[512, 1024, 2048, 4096, 8192].map((size) => (
@@ -626,14 +628,13 @@ export function MusicNowPlayingView(props: Props) {
                   {size}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={prefs.notifyOnTrackChange}
-              onChange={(event) => {
-                const enabled = event.target.checked;
+              onCheckedChange={(event) => {
+                const enabled = event;
                 setPrefs((current) => ({ ...current, notifyOnTrackChange: enabled }));
                 if (enabled && 'Notification' in window && Notification.permission === 'default')
                   void Notification.requestPermission();

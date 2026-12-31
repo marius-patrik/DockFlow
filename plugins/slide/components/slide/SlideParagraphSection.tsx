@@ -1,8 +1,11 @@
 import { List, Workflow } from '@dockflow/lib/components/AnimatedIcon';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
 import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -74,7 +77,7 @@ function Check({
 }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={checked} onCheckedChange={(e) => onChange(e)} />
       {label}
     </label>
   );
@@ -194,14 +197,14 @@ function Ruler({
           {selected.tabStops.map((stop, i) => (
             <div key={tabStopIds[i]} className="flex items-center gap-1">
               <span className="w-14 text-xs">{stop.posIn} in</span>
-              <select
+              <ChoiceSelect
                 aria-label="Tab stop alignment"
                 className={inputClass}
                 value={stop.align}
-                onChange={(e) =>
+                onValueChange={(e) =>
                   onShape({
                     tabStops: selected.tabStops.map((s, j) =>
-                      j === i ? { ...s, align: e.target.value as typeof s.align } : s,
+                      j === i ? { ...s, align: e as typeof s.align } : s,
                     ),
                   })
                 }
@@ -210,15 +213,15 @@ function Ruler({
                 <option value="center">Centre</option>
                 <option value="right">Right</option>
                 <option value="decimal">Decimal</option>
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 aria-label="Tab leader"
                 className={inputClass}
                 value={stop.leader}
-                onChange={(e) =>
+                onValueChange={(e) =>
                   onShape({
                     tabStops: selected.tabStops.map((s, j) =>
-                      j === i ? { ...s, leader: e.target.value as typeof s.leader } : s,
+                      j === i ? { ...s, leader: e as typeof s.leader } : s,
                     ),
                   })
                 }
@@ -227,7 +230,7 @@ function Ruler({
                 <option value="dot">……</option>
                 <option value="dash">------</option>
                 <option value="underscore">______</option>
-              </select>
+              </ChoiceSelect>
               <Button
                 variant="outline"
                 size="sm"
@@ -273,10 +276,10 @@ function SmartArtConvertBlock({
   const smartArtCategories = [...new Set(SMARTART_LAYOUTS.map((layout) => layout.category))];
   const smartArtLayoutSelect = (value: string, onChange: (layoutId: string) => void) => (
     <Field label={t('slide.smartArtLayout', 'SmartArt layout')}>
-      <select
+      <ChoiceSelect
         className={inputClass}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onValueChange={(e) => onChange(e)}
         aria-label={t('slide.smartArtLayout', 'SmartArt layout')}
       >
         {smartArtCategories.map((category) => (
@@ -294,7 +297,7 @@ function SmartArtConvertBlock({
             ))}
           </optgroup>
         ))}
-      </select>
+      </ChoiceSelect>
     </Field>
   );
   return (
@@ -323,10 +326,10 @@ function SmartArtConvertBlock({
           {smartArtLayoutSelect(smartArtOptions.layoutId, setSmartArtLayoutChoice)}
           <div className="grid grid-cols-2 gap-2">
             <Field label={t('slide.smartArtGrouping', 'Paragraph grouping')}>
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={smartArtGrouping}
-                onChange={(e) => setSmartArtGrouping(e.target.value as SmartArtGrouping)}
+                onValueChange={(e) => setSmartArtGrouping(e as SmartArtGrouping)}
                 aria-label={t('slide.smartArtGrouping', 'Paragraph grouping')}
               >
                 <option value="grouped">
@@ -338,7 +341,7 @@ function SmartArtConvertBlock({
                 <option value="topOnly">
                   {t('slide.smartArtGroupingTopOnly', 'Top level only')}
                 </option>
-              </select>
+              </ChoiceSelect>
             </Field>
             <Num
               label={t('slide.smartArtMaxNodes', 'Max nodes')}
@@ -485,15 +488,15 @@ export function SlideParagraphSection({
         />
       </div>
       <Field label="AutoFit">
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={selected.autoFit}
-          onChange={(e) => onShape({ autoFit: e.target.value as SlideShape['autoFit'] })}
+          onValueChange={(e) => onShape({ autoFit: e as SlideShape['autoFit'] })}
         >
           <option value="none">Do not autofit</option>
           <option value="shrink">Shrink text on overflow</option>
           <option value="resize">Resize shape to fit text</option>
-        </select>
+        </ChoiceSelect>
       </Field>
       <div className="flex flex-wrap gap-x-3 gap-y-1">
         <Check
@@ -588,7 +591,7 @@ export function SlideParagraphSection({
           </fieldset>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Custom bullet character">
-              <input
+              <Input
                 className={inputClass}
                 maxLength={8}
                 value={selected.bulletChar}
@@ -657,19 +660,17 @@ export function SlideParagraphSection({
       {selected.listType === 'number' && (
         <>
           <Field label="Numbering style">
-            <select
+            <ChoiceSelect
               className={inputClass}
               value={selected.numberStyle}
-              onChange={(e) =>
-                onShape({ numberStyle: e.target.value as SlideShape['numberStyle'] })
-              }
+              onValueChange={(e) => onShape({ numberStyle: e as SlideShape['numberStyle'] })}
             >
               {NUMBER_STYLES.map((style) => (
                 <option key={style.id} value={style.id}>
                   {style.label}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </Field>
           <div className="grid grid-cols-2 gap-2">
             <Num
@@ -680,7 +681,7 @@ export function SlideParagraphSection({
               onChange={(v) => onShape({ numberStart: Math.round(v) })}
             />
             <Field label="Custom format (%1 = number)">
-              <input
+              <Input
                 className={inputClass}
                 placeholder="§%1."
                 aria-label="§%1"
@@ -723,7 +724,7 @@ export function SlideParagraphSection({
       </fieldset>
       <div className="grid grid-cols-2 gap-2">
         <Field label="Line spacing">
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={
               selected.lineSpacingMode !== 'multiple'
@@ -731,11 +732,10 @@ export function SlideParagraphSection({
                 : (LINE_SPACING_PRESETS.find((p) => p.multiple === selected.lineHeight)?.id ??
                   'multiple')
             }
-            onChange={(e) => {
-              const preset = LINE_SPACING_PRESETS.find((p) => p.id === e.target.value);
+            onValueChange={(e) => {
+              const preset = LINE_SPACING_PRESETS.find((p) => p.id === e);
               if (preset) onShape({ lineSpacingMode: 'multiple', lineHeight: preset.multiple });
-              else if (e.target.value === 'exact' || e.target.value === 'atLeast')
-                onShape({ lineSpacingMode: e.target.value });
+              else if (e === 'exact' || e === 'atLeast') onShape({ lineSpacingMode: e });
               else onShape({ lineSpacingMode: 'multiple' });
             }}
           >
@@ -747,7 +747,7 @@ export function SlideParagraphSection({
             <option value="multiple">Multiple</option>
             <option value="exact">Exact</option>
             <option value="atLeast">At least</option>
-          </select>
+          </ChoiceSelect>
         </Field>
         {selected.lineSpacingMode === 'multiple' ? (
           <Num
@@ -768,29 +768,27 @@ export function SlideParagraphSection({
           />
         )}
         <Field label="Text direction">
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={selected.textDirection}
-            onChange={(e) =>
-              onShape({ textDirection: e.target.value as SlideShape['textDirection'] })
-            }
+            onValueChange={(e) => onShape({ textDirection: e as SlideShape['textDirection'] })}
           >
             <option value="horizontal">Horizontal</option>
             <option value="rotate90">Rotate 90°</option>
             <option value="rotate270">Rotate 270°</option>
             <option value="stacked">Stacked</option>
-          </select>
+          </ChoiceSelect>
         </Field>
         <Field label="Align text in shape">
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={selected.valign}
-            onChange={(e) => onShape({ valign: e.target.value as SlideShape['valign'] })}
+            onValueChange={(e) => onShape({ valign: e as SlideShape['valign'] })}
           >
             <option value="top">Top</option>
             <option value="middle">Middle</option>
             <option value="bottom">Bottom</option>
-          </select>
+          </ChoiceSelect>
         </Field>
       </div>
       {dialogControls}

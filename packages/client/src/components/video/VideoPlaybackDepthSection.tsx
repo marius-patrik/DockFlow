@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Gauge } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -99,39 +101,38 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
       <p className="text-xs text-muted-foreground">{t('video.playbackDepth.intro')}</p>
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.stopBehaviour')}
-        <select
+        <ChoiceSelect
           aria-label={t('video.playbackDepth.stopBehaviour')}
           className={selectClass}
           value={prefs.stopBehaviour}
-          onChange={(e) => update({ stopBehaviour: e.target.value as StopBehaviour })}
+          onValueChange={(e) => update({ stopBehaviour: e as StopBehaviour })}
         >
           <option value="keep-position">{t('video.playbackDepth.stopKeep')}</option>
           <option value="clear-position">{t('video.playbackDepth.stopClear')}</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <p className="text-xs text-muted-foreground">
         {t('video.playbackDepth.resumeAt', { sec: Math.round(stop.resumeSec) })}
       </p>
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.loop')}
-        <select
+        <ChoiceSelect
           aria-label={t('video.playbackDepth.loop')}
           className={selectClass}
           value={prefs.loop}
-          onChange={(e) => update({ loop: e.target.value as LoopMode })}
+          onValueChange={(e) => update({ loop: e as LoopMode })}
         >
           <option value="off">{t('video.playbackDepth.loopOff')}</option>
           <option value="one">{t('video.playbackDepth.loopOne')}</option>
           <option value="all">{t('video.playbackDepth.loopAll')}</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.shuffle')}
-        <input
+        <Checkbox
           aria-label={t('video.playbackDepth.shuffle')}
-          type="checkbox"
           checked={prefs.shuffle}
-          onChange={(e) => update({ shuffle: e.target.checked })}
+          onCheckedChange={(e) => update({ shuffle: e })}
         />
       </div>
       <p className="text-xs text-muted-foreground">
@@ -158,20 +159,19 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
       </p>
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.osdEnabled')}
-        <input
+        <Checkbox
           aria-label={t('video.playbackDepth.osdEnabled')}
-          type="checkbox"
           checked={prefs.osdEnabled}
-          onChange={(e) => update({ osdEnabled: e.target.checked })}
+          onCheckedChange={(e) => update({ osdEnabled: e })}
         />
       </div>
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.osdPosition')}
-        <select
+        <ChoiceSelect
           aria-label={t('video.playbackDepth.osdPosition')}
           className={selectClass}
           value={prefs.osdPosition}
-          onChange={(e) => update({ osdPosition: e.target.value as OsdPosition })}
+          onValueChange={(e) => update({ osdPosition: e as OsdPosition })}
         >
           {(['top-left', 'top-center', 'bottom-left', 'bottom-center'] as OsdPosition[]).map(
             (position) => (
@@ -180,7 +180,7 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
               </option>
             ),
           )}
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.osdDuration')}

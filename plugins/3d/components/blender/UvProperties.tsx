@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
@@ -236,18 +237,18 @@ export function UvProperties({
       <div className="grid grid-cols-2 gap-2">
         <label htmlFor={methodId} className="block text-xs text-muted-foreground">
           Unwrap method
-          <select
+          <ChoiceSelect
             id={methodId}
             className={selectClass}
             value={method}
-            onChange={(event) => setMethod(event.target.value as UvUnwrapMethod)}
+            onValueChange={(event) => setMethod(event as UvUnwrapMethod)}
           >
             {METHODS.map((entry) => (
               <option key={entry.value} value={entry.value}>
                 {entry.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label htmlFor={angleId} className="block text-xs text-muted-foreground">
           Angle limit°

@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useId, useState } from 'react';
 import {
@@ -64,18 +66,18 @@ export function BakeProperties({ document, object, onBake, onBakeAll }: Props) {
       <h3 className="text-xs font-semibold">Baking</h3>
       <label htmlFor={typeId} className="block text-xs text-muted-foreground">
         Bake type
-        <select
+        <ChoiceSelect
           id={typeId}
           className={selectClass}
           value={settings.type}
-          onChange={(e) => patch({ type: e.target.value as BakeType })}
+          onValueChange={(e) => patch({ type: e as BakeType })}
         >
           {BAKE_TYPE_CATALOGUE.map((entry) => (
             <option key={entry.type} value={entry.type}>
               {entry.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       {info && <p className="text-xs text-muted-foreground">{info.description}</p>}
       <div className="grid grid-cols-2 gap-2">
@@ -87,11 +89,11 @@ export function BakeProperties({ document, object, onBake, onBakeAll }: Props) {
       {uvMaps.length > 0 && (
         <label htmlFor="bake-uv-map" className="block text-xs text-muted-foreground">
           UV map
-          <select
+          <ChoiceSelect
             id="bake-uv-map"
             className={selectClass}
             value={settings.uvMap}
-            onChange={(e) => patch({ uvMap: e.target.value })}
+            onValueChange={(e) => patch({ uvMap: e })}
           >
             <option value="">Render map</option>
             {uvMaps.map((map) => (
@@ -99,16 +101,16 @@ export function BakeProperties({ document, object, onBake, onBakeAll }: Props) {
                 {map.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       )}
       <label htmlFor={imageSelectId} className="block text-xs text-muted-foreground">
         Target image
-        <select
+        <ChoiceSelect
           id={imageSelectId}
           className={selectClass}
           value={imageId}
-          onChange={(e) => setImageId(e.target.value)}
+          onValueChange={(e) => setImageId(e)}
         >
           <option value="">New image from naming pattern</option>
           {(document.images ?? []).map((image) => (
@@ -116,7 +118,7 @@ export function BakeProperties({ document, object, onBake, onBakeAll }: Props) {
               {image.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <label htmlFor="bake-naming-pattern" className="block text-xs text-muted-foreground">
         Naming pattern {'{object} {material} {type} {tile}'}
@@ -153,7 +155,7 @@ export function BakeProperties({ document, object, onBake, onBakeAll }: Props) {
           ] as const
         ).map(([label, checked, apply]) => (
           <label key={label} className="flex items-center gap-1">
-            <input type="checkbox" checked={checked} onChange={(e) => apply(e.target.checked)} />
+            <Checkbox checked={checked} onCheckedChange={(e) => apply(e)} />
             {label}
           </label>
         ))}
@@ -180,11 +182,11 @@ export function BakeProperties({ document, object, onBake, onBakeAll }: Props) {
           </div>
           <label htmlFor={cageId} className="block text-xs text-muted-foreground">
             Cage object
-            <select
+            <ChoiceSelect
               id={cageId}
               className={selectClass}
               value={settings.cageObjectId ?? ''}
-              onChange={(e) => patch({ cageObjectId: e.target.value || null })}
+              onValueChange={(e) => patch({ cageObjectId: e || null })}
             >
               <option value="">No cage</option>
               {otherObjects.map((other) => (
@@ -192,7 +194,7 @@ export function BakeProperties({ document, object, onBake, onBakeAll }: Props) {
                   {other.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <p className="text-xs text-muted-foreground">
             Sources: every other visible mesh object in the scene.

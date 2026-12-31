@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput, OptionalNumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation } from '@tanstack/react-query';
@@ -161,18 +162,18 @@ export function ElectronicsSection({
         }}
       />
       {links.length > 0 && (
-        <select
+        <ChoiceSelect
           className={selectClass}
           aria-label="Linked PCB"
           value={link?.id ?? ''}
-          onChange={(event) => setSelectedId(event.target.value)}
+          onValueChange={(event) => setSelectedId(event)}
         >
           {links.map((l) => (
             <option key={l.id} value={l.id}>
               {l.name} · {l.components.length} components · {l.source}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       )}
       {link && (
         <div className="space-y-2">

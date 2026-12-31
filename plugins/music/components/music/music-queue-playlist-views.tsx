@@ -1,7 +1,9 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { clearQueuedItems } from '@dockflow/lib/clear-queued-items';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { parseQueueDepthPrefs } from '@dockflow/lib/parse-queue-depth-prefs';
 import { queueSummary } from '@dockflow/lib/queue-summary';
 import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
@@ -186,33 +188,31 @@ export function MusicQueueView({
           </Button>
         )}
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={prefs.showEndTime}
-            onChange={(event) => setPrefs({ ...prefs, showEndTime: event.target.checked })}
+            onCheckedChange={(event) => setPrefs({ ...prefs, showEndTime: event })}
           />
           {t('music.queueShowEndTime')}
         </label>
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={prefs.showOriginBadges}
-            onChange={(event) => setPrefs({ ...prefs, showOriginBadges: event.target.checked })}
+            onCheckedChange={(event) => setPrefs({ ...prefs, showOriginBadges: event })}
           />
           {t('music.queueShowBadges')}
         </label>
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           {t('music.queuePlayNextOrder')}
-          <select
+          <ChoiceSelect
             value={prefs.playNextOrder}
-            onChange={(event) =>
-              setPrefs({ ...prefs, playNextOrder: event.target.value as 'fifo' | 'lifo' })
+            onValueChange={(event) =>
+              setPrefs({ ...prefs, playNextOrder: event as 'fifo' | 'lifo' })
             }
             className="rounded-md border bg-background px-1 py-0.5"
           >
             <option value="fifo">{t('music.queuePlayNextFifo')}</option>
             <option value="lifo">{t('music.queuePlayNextLifo')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       {queue.items.length === 0 && (

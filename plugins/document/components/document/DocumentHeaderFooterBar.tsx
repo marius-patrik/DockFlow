@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { OptionalNumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import type {
   HeaderFooterConfig,
@@ -135,11 +137,7 @@ export function DocumentHeaderFooterBar({
 
   const toggle = (label: string, checked: boolean, onChange: (value: boolean) => void) => (
     <label className="flex items-center gap-1 text-xs">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
+      <Checkbox checked={checked} onCheckedChange={(event) => onChange(event)} />
       {label}
     </label>
   );
@@ -202,16 +200,16 @@ export function DocumentHeaderFooterBar({
             )}
             <label className="flex flex-col gap-0.5 text-xs">
               <span className="text-muted-foreground">{t('document.hfPosition', 'Position')}</span>
-              <select
+              <ChoiceSelect
                 className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
                 value={pageNumber.position}
                 aria-label={t('document.hfPosition', 'Position')}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   apply({
                     ...config,
                     pageNumber: {
                       ...pageNumber,
-                      position: event.target.value as typeof pageNumber.position,
+                      position: event as typeof pageNumber.position,
                     },
                   })
                 }
@@ -220,22 +218,22 @@ export function DocumentHeaderFooterBar({
                 <option value="bottom">{t('document.hfBottom', 'Bottom of page')}</option>
                 <option value="margin-left">{t('document.hfMarginLeft', 'Left margin')}</option>
                 <option value="margin-right">{t('document.hfMarginRight', 'Right margin')}</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex flex-col gap-0.5 text-xs">
               <span className="text-muted-foreground">
                 {t('document.hfAlignment', 'Alignment')}
               </span>
-              <select
+              <ChoiceSelect
                 className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
                 value={pageNumber.alignment}
                 aria-label={t('document.hfAlignment', 'Alignment')}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   apply({
                     ...config,
                     pageNumber: {
                       ...pageNumber,
-                      alignment: event.target.value as typeof pageNumber.alignment,
+                      alignment: event as typeof pageNumber.alignment,
                     },
                   })
                 }
@@ -243,20 +241,20 @@ export function DocumentHeaderFooterBar({
                 <option value="left">{t('document.hfLeft', 'Left')}</option>
                 <option value="center">{t('document.hfCenter', 'Centre')}</option>
                 <option value="right">{t('document.hfRight', 'Right')}</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex flex-col gap-0.5 text-xs">
               <span className="text-muted-foreground">{t('document.hfFormat', 'Format')}</span>
-              <select
+              <ChoiceSelect
                 className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
                 value={pageNumber.format}
                 aria-label={t('document.hfFormat', 'Format')}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   apply({
                     ...config,
                     pageNumber: {
                       ...pageNumber,
-                      format: event.target.value as PageNumberFormat,
+                      format: event as PageNumberFormat,
                     },
                   })
                 }
@@ -266,7 +264,7 @@ export function DocumentHeaderFooterBar({
                     {t(`document.hfFormatName.${format}`, format)}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label htmlFor="document-hf-start-at" className="flex flex-col gap-0.5 text-xs">
               <span className="text-muted-foreground">
@@ -301,16 +299,16 @@ export function DocumentHeaderFooterBar({
                 <span className="text-muted-foreground">
                   {t('document.hfChapterSeparator', 'Separator')}
                 </span>
-                <select
+                <ChoiceSelect
                   className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
                   value={pageNumber.chapterSeparator}
                   aria-label={t('document.hfChapterSeparator', 'Separator')}
-                  onChange={(event) =>
+                  onValueChange={(event) =>
                     apply({
                       ...config,
                       pageNumber: {
                         ...pageNumber,
-                        chapterSeparator: event.target.value as typeof pageNumber.chapterSeparator,
+                        chapterSeparator: event as typeof pageNumber.chapterSeparator,
                       },
                     })
                   }
@@ -320,7 +318,7 @@ export function DocumentHeaderFooterBar({
                       {separator}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
             ) : null}
             <Button

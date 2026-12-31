@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -185,31 +187,31 @@ export function FormSection({
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs">
           {t('cadForm.primitive')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={primitive}
-            onChange={(e) => setPrimitive(e.target.value as CadFormPrimitive)}
+            onValueChange={(e) => setPrimitive(e as CadFormPrimitive)}
           >
             {FORM_PRIMITIVES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadForm.prim_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadForm.displayMode')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={displayMode}
-            onChange={(e) => setDisplayMode(e.target.value as CadFormDisplayMode)}
+            onValueChange={(e) => setDisplayMode(e as CadFormDisplayMode)}
           >
             {FORM_DISPLAY_MODES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadForm.display_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-form-size-x">
           {t('cadForm.sizeX')}
@@ -243,17 +245,17 @@ export function FormSection({
         </label>
         <label className="text-xs">
           {t('cadForm.selectionMode')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={selectionMode}
-            onChange={(e) => setSelectionMode(e.target.value as CadFormSelectionMode)}
+            onValueChange={(e) => setSelectionMode(e as CadFormSelectionMode)}
           >
             {FORM_SELECTION_MODES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadForm.sel_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-form-selection">
           {t('cadForm.selectionIndex')}
@@ -274,10 +276,10 @@ export function FormSection({
         </label>
         <label className="text-xs">
           {t('cadForm.symmetryPlane')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={symmetry}
-            onChange={(e) => setSymmetry(e.target.value)}
+            onValueChange={(e) => setSymmetry(e)}
           >
             <option value="none">{t('cadForm.sym_none')}</option>
             {FORM_SYMMETRY_PLANES.map((v) => (
@@ -285,7 +287,7 @@ export function FormSection({
                 {v}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-form-thicken">
           {t('cadForm.thicken')}
@@ -293,20 +295,20 @@ export function FormSection({
         </label>
         <label className="text-xs">
           {t('cadForm.convertTarget')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={convert}
-            onChange={(e) => setConvert(e.target.value as CadFormConvertTarget)}
+            onValueChange={(e) => setConvert(e as CadFormConvertTarget)}
           >
             {FORM_CONVERT_TARGETS.map((v) => (
               <option key={v} value={v}>
                 {t(`cadForm.convert_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" checked={crease} onChange={(e) => setCrease(e.target.checked)} />
+          <Checkbox checked={crease} onCheckedChange={(e) => setCrease(e)} />
           {t('cadForm.creaseFirstEdge')}
         </label>
       </div>
@@ -374,17 +376,17 @@ export function FormSection({
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="text-xs">
           {t('cadForm.primitive')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={bodyPrimitive}
-            onChange={(e) => setBodyPrimitive(e.target.value as CadFormPrimitive)}
+            onValueChange={(e) => setBodyPrimitive(e as CadFormPrimitive)}
           >
             {FORM_PRIMITIVES.map((value) => (
               <option key={value} value={value}>
                 {t(`cadForm.primitive_${value}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-form-size">
           {t('cadForm.size')}
@@ -401,33 +403,31 @@ export function FormSection({
         </label>
         <label className="text-xs">
           {t('cadForm.displayMode')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={draft.displayMode ?? 'smoothBox'}
-            onChange={(e) =>
-              commitDraft({ ...draft, displayMode: e.target.value as CadFormDisplayMode })
-            }
+            onValueChange={(e) => commitDraft({ ...draft, displayMode: e as CadFormDisplayMode })}
           >
             {FORM_DISPLAY_MODES.map((value) => (
               <option key={value} value={value}>
                 {t(`cadForm.display_${value}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadForm.selectionMode')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={mode}
-            onChange={(e) => setMode(e.target.value as CadFormSelectionMode)}
+            onValueChange={(e) => setMode(e as CadFormSelectionMode)}
           >
             {FORM_SELECTION_MODES.map((value) => (
               <option key={value} value={value}>
                 {t(`cadForm.selection_${value}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-form-selection-id">
           {t('cadForm.selectionId')}
@@ -467,14 +467,14 @@ export function FormSection({
         </label>
         <label className="text-xs">
           {t('cadForm.finish')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={finish}
-            onChange={(e) => setFinish(e.target.value as 'solid' | 'surface')}
+            onValueChange={(e) => setFinish(e as 'solid' | 'surface')}
           >
             <option value="solid">{t('cadForm.finish_solid')}</option>
             <option value="surface">{t('cadForm.finish_surface')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-form-body-thicken">
           {t('cadForm.thicken')}

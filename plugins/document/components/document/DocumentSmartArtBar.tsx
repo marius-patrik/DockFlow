@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
@@ -116,18 +117,18 @@ export function DocumentSmartArtBar({ editor, onClose }: { editor: Editor; onClo
   ) => (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <select
+      <ChoiceSelect
         id={id}
         className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {options.map((option) => (
           <option key={option} value={option}>
             {t(`document.smartArtOption.${option}`, option)}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
@@ -165,18 +166,18 @@ export function DocumentSmartArtBar({ editor, onClose }: { editor: Editor; onClo
           className="flex items-center gap-1 text-xs text-muted-foreground"
         >
           {t('document.shapeCategory', 'Category')}
-          <select
+          <ChoiceSelect
             id="document-smartart-category"
             className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
             value={category}
-            onChange={(event) => setCategory(event.target.value as SmartArtCategory)}
+            onValueChange={(event) => setCategory(event as SmartArtCategory)}
           >
             {SMARTART_CATEGORIES.map((entry) => (
               <option key={entry} value={entry}>
                 {t(`document.smartArtCategoryName.${entry}`, entry)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <span className="flex-1" />
         <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={onClose}>
@@ -213,18 +214,18 @@ export function DocumentSmartArtBar({ editor, onClose }: { editor: Editor; onClo
               className="flex items-center gap-1 text-xs text-muted-foreground"
             >
               {t('document.smartArtLayout', 'Layout')}
-              <select
+              <ChoiceSelect
                 id="document-smartart-layout"
                 className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
                 value={graphic.layoutId}
-                onChange={(event) => replace(changeSmartArtLayout(graphic, event.target.value))}
+                onValueChange={(event) => replace(changeSmartArtLayout(graphic, event))}
               >
                 {SMARTART_LAYOUTS.map((entry) => (
                   <option key={entry.id} value={entry.id}>
                     {entry.id}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             {selectField(
               'document-smartart-colours',

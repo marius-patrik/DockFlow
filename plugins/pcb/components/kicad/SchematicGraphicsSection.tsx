@@ -1,5 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMemo, useState } from 'react';
 import { downloadBoardFiles } from '../../functions/download-board-files';
 import type { Schematic } from '../../functions/schematic';
@@ -153,7 +156,7 @@ export function SchematicGraphicsSection(props: Props) {
       <p className="font-medium">Graphics &amp; page setup</p>
       <label className="flex flex-col gap-0.5">
         Text / table cell
-        <input className={inputClass} value={text} onChange={(e) => setText(e.target.value)} />
+        <Input className={inputClass} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
       <div className="flex flex-wrap gap-1">
         {['text', 'text_box', 'rectangle', 'circle', 'polyline', 'arc', 'bezier', 'table'].map(
@@ -254,15 +257,15 @@ export function SchematicGraphicsSection(props: Props) {
       <div className="grid grid-cols-2 gap-1">
         <label className="flex flex-col gap-0.5">
           Paper
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={setup.paper}
-            onChange={(e) => patchSetup({ paper: e.target.value }, 'Page setup paper')}
+            onValueChange={(e) => patchSetup({ paper: e }, 'Page setup paper')}
           >
             {Object.keys(PAPER_SIZES_MM).map((paper) => (
               <option key={paper}>{paper}</option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <div className="flex flex-col gap-0.5">
           Margins (mm)
@@ -278,17 +281,16 @@ export function SchematicGraphicsSection(props: Props) {
         </div>
       </div>
       <label className="flex items-center gap-1.5">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={setup.portrait}
-          onChange={(e) => patchSetup({ portrait: e.target.checked }, 'Page setup orientation')}
+          onCheckedChange={(e) => patchSetup({ portrait: e }, 'Page setup orientation')}
         />
         Portrait
       </label>
       {(['title', 'company', 'date', 'revision'] as const).map((field) => (
         <label key={field} className="flex flex-col gap-0.5 capitalize">
           {field}
-          <input
+          <Input
             className={inputClass}
             value={setup.titleBlock[field]}
             onChange={(e) =>
@@ -307,28 +309,28 @@ export function SchematicGraphicsSection(props: Props) {
       <div className="grid grid-cols-3 gap-1">
         <label className="flex flex-col gap-0.5">
           Plot
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={format}
-            onChange={(e) => setFormat(e.target.value as typeof format)}
+            onValueChange={(e) => setFormat(e as typeof format)}
           >
             {['pdf', 'svg', 'dxf', 'hpgl', 'ps'].map((f) => (
               <option key={f} value={f}>
                 {f.toUpperCase()}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex flex-col gap-0.5">
           Sheets
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={scope}
-            onChange={(e) => setScope(e.target.value as typeof scope)}
+            onValueChange={(e) => setScope(e as typeof scope)}
           >
             <option value="sheet">This sheet</option>
             <option value="all">All sheets</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <div className="flex flex-col gap-0.5">
           Scale
@@ -344,7 +346,7 @@ export function SchematicGraphicsSection(props: Props) {
         </div>
       </div>
       <label className="flex items-center gap-1.5">
-        <input type="checkbox" checked={colour} onChange={(e) => setColour(e.target.checked)} />
+        <Checkbox checked={colour} onCheckedChange={(e) => setColour(e)} />
         Colour (off = black &amp; white)
       </label>
       <Button

@@ -1,4 +1,5 @@
 import { clipboardPreview } from '@dockflow/lib/clipboard-preview';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { serializeClipboardPayload } from '@dockflow/lib/serialize-clipboard-payload';
 import {
@@ -81,17 +82,17 @@ export function SlideClipboardPane({
       </div>
       <label className="text-xs text-muted-foreground">
         {t('slide.defaultPaste')}
-        <select
+        <ChoiceSelect
           className="mt-1 w-full rounded-md border bg-transparent px-2 py-1 text-sm text-foreground"
           value={defaultMode}
-          onChange={(e) => onDefaultMode(e.target.value as PasteMode)}
+          onValueChange={(e) => onDefaultMode(e as PasteMode)}
         >
           {PASTE_MODES.map((mode) => (
             <option key={mode} value={mode}>
               {pasteModeLabel(mode)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <Button
         variant="secondary"

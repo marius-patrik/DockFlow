@@ -1,6 +1,8 @@
 import { handleRovingKeyDown } from '@dockflow/lib/accessibility/handle-roving-key-down';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -174,18 +176,18 @@ export function DocumentShapesBar({
   ) => (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <select
+      <ChoiceSelect
         id={id}
         className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {options.map((option) => (
           <option key={option} value={option}>
             {t(`document.shapeOption.${option}`, option)}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
@@ -219,18 +221,18 @@ export function DocumentShapesBar({
             className="flex items-center gap-1 text-xs text-muted-foreground"
           >
             {t('document.shapeCategory', 'Category')}
-            <select
+            <ChoiceSelect
               id="document-shape-category"
               className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
               value={category}
-              onChange={(event) => setCategory(event.target.value as ShapeCategory)}
+              onValueChange={(event) => setCategory(event as ShapeCategory)}
             >
               {SHAPE_CATEGORIES.map((entry) => (
                 <option key={entry} value={entry}>
                   {t(`document.shapeCategoryName.${entry}`, entry)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
         ) : (
           <Input
@@ -242,11 +244,7 @@ export function DocumentShapesBar({
           />
         )}
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={lockDrawing}
-            onChange={(event) => setLockDrawing(event.target.checked)}
-          />
+          <Checkbox checked={lockDrawing} onCheckedChange={(event) => setLockDrawing(event)} />
           {t('document.shapeLockDrawing', 'Lock drawing mode')}
         </label>
         <span className="flex-1" />
@@ -356,19 +354,14 @@ export function DocumentShapesBar({
             (v) => patch({ outlineDash: v as DocumentShape['outlineDash'] }),
           )}
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={shape.arrowStart}
-              onChange={(e) => patch({ arrowStart: e.target.checked })}
+              onCheckedChange={(e) => patch({ arrowStart: e })}
             />
             {t('document.shapeArrowStart', 'Arrow start')}
           </label>
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={shape.arrowEnd}
-              onChange={(e) => patch({ arrowEnd: e.target.checked })}
-            />
+            <Checkbox checked={shape.arrowEnd} onCheckedChange={(e) => patch({ arrowEnd: e })} />
             {t('document.shapeArrowEnd', 'Arrow end')}
           </label>
           {selectField(
@@ -396,16 +389,16 @@ export function DocumentShapesBar({
             className="flex items-center gap-1 text-xs text-muted-foreground"
           >
             {t('document.shapeChange', 'Change shape')}
-            <select
+            <ChoiceSelect
               id="document-shape-change"
               className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
               value={shape.kind === 'shape' ? shape.shapeId : ''}
-              onChange={(event) => {
+              onValueChange={(event) => {
                 editor
                   .chain()
                   .focus()
                   .updateAttributes('documentShape', {
-                    shape: changeShape(shape, event.target.value),
+                    shape: changeShape(shape, event),
                   })
                   .run();
               }}
@@ -416,7 +409,7 @@ export function DocumentShapesBar({
                   {entry.id}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           {selectField(
             'document-shape-direction',
@@ -433,11 +426,7 @@ export function DocumentShapesBar({
             (v) => patch({ textAlign: v as DocumentShape['textAlign'] }),
           )}
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={shape.autofit}
-              onChange={(e) => patch({ autofit: e.target.checked })}
-            />
+            <Checkbox checked={shape.autofit} onCheckedChange={(e) => patch({ autofit: e })} />
             {t('document.shapeAutofit', 'Autofit text')}
           </label>
           {numberField(

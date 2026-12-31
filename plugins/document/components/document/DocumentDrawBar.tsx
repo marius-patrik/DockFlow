@@ -1,8 +1,10 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -250,18 +252,18 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
   ) => (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <select
+      <ChoiceSelect
         id={id}
         className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {options.map((option) => (
           <option key={option} value={option}>
             {t(`document.drawOption.${option}`, option)}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
@@ -435,7 +437,7 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
           (v) => setEraserMode(v as EraserMode),
         )}
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
-          <input type="checkbox" checked={rulerOn} onChange={(e) => setRulerOn(e.target.checked)} />
+          <Checkbox checked={rulerOn} onCheckedChange={(e) => setRulerOn(e)} />
           {t('document.drawRuler', 'Ruler')}
         </label>
         {numberField(
@@ -633,14 +635,13 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
           (v) => setDrawing((c) => ({ ...c, rotation: v })),
         )}
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={drawing.annotation}
-            onChange={(e) =>
+            onCheckedChange={(e) =>
               setDrawing((c) => ({
                 ...c,
-                annotation: e.target.checked,
-                background: e.target.checked ? 'transparent' : '#ffffff',
+                annotation: e,
+                background: e ? 'transparent' : '#ffffff',
               }))
             }
           />

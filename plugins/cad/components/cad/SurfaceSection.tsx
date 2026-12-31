@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
@@ -113,17 +114,17 @@ function SurfaceModellingSection({ design, onChange }: SurfaceSectionProps) {
         </label>
         <label className="text-xs">
           {t('cadSurface.edgeCondition')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={edgeCondition}
-            onChange={(e) => setEdgeCondition(e.target.value as CadPatchNamedEdgeCondition)}
+            onValueChange={(e) => setEdgeCondition(e as CadPatchNamedEdgeCondition)}
           >
             {PATCH_EDGE_CONDITIONS.map((v) => (
               <option key={v} value={v}>
                 {t(`cadSurface.edge_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-surface-guide">
           {t('cadSurface.guideHeight')}
@@ -131,31 +132,31 @@ function SurfaceModellingSection({ design, onChange }: SurfaceSectionProps) {
         </label>
         <label className="text-xs">
           {t('cadSurface.directionType')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={directionType}
-            onChange={(e) => setDirectionType(e.target.value as CadRuledDirectionType)}
+            onValueChange={(e) => setDirectionType(e as CadRuledDirectionType)}
           >
             {RULED_DIRECTION_TYPES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadSurface.direction_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadSurface.plane')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={plane}
-            onChange={(e) => setPlane(e.target.value as (typeof SURFACE_PLANES)[number])}
+            onValueChange={(e) => setPlane(e as (typeof SURFACE_PLANES)[number])}
           >
             {SURFACE_PLANES.map((v) => (
               <option key={v} value={v}>
                 {v}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-surface-offset">
           {t('cadSurface.offset')}
@@ -163,17 +164,17 @@ function SurfaceModellingSection({ design, onChange }: SurfaceSectionProps) {
         </label>
         <label className="text-xs">
           {t('cadSurface.keep')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={keep}
-            onChange={(e) => setKeep(e.target.value as CadSurfaceKeep)}
+            onValueChange={(e) => setKeep(e as CadSurfaceKeep)}
           >
             {SURFACE_KEEPS.map((v) => (
               <option key={v} value={v}>
                 {t(`cadSurface.keep_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-surface-extend">
           {t('cadSurface.extendDistance')}
@@ -185,17 +186,17 @@ function SurfaceModellingSection({ design, onChange }: SurfaceSectionProps) {
         </label>
         <label className="text-xs">
           {t('cadSurface.extensionType')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={extensionType}
-            onChange={(e) => setExtensionType(e.target.value as CadSurfaceExtensionType)}
+            onValueChange={(e) => setExtensionType(e as CadSurfaceExtensionType)}
           >
             {SURFACE_EXTENSION_TYPES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadSurface.extension_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-surface-radius">
           {t('cadSurface.radius')}
@@ -519,17 +520,17 @@ function SurfacesCreationSection({ design, onChange }: SurfaceSectionProps) {
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs">
           {t('cadSurfaces.kind')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={kind}
-            onChange={(e) => setKind(e.target.value as typeof kind)}
+            onValueChange={(e) => setKind(e as typeof kind)}
           >
             {SURFACE_KINDS.map((v) => (
               <option key={v} value={v}>
                 {t(`cadSurfaces.kind_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-surface-width">
           {t('cadSurfaces.width')}
@@ -545,87 +546,87 @@ function SurfacesCreationSection({ design, onChange }: SurfaceSectionProps) {
         </label>
         <label className="text-xs">
           {t('cadSurfaces.orientation')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={orientation}
-            onChange={(e) => setOrientation(e.target.value as typeof orientation)}
+            onValueChange={(e) => setOrientation(e as typeof orientation)}
           >
             {SWEEP_ORIENTATIONS.map((v) => (
               <option key={v} value={v}>
                 {t(`cadSurfaces.orientation_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadSurfaces.edgeCondition')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={condition}
-            onChange={(e) => setCondition(e.target.value as CadPatchEdgeCondition)}
+            onValueChange={(e) => setCondition(e as CadPatchEdgeCondition)}
           >
             {EDGE_CONDITIONS.map((v) => (
               <option key={v} value={v}>
                 {v.toUpperCase()}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadSurfaces.directionType')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={directionType}
-            onChange={(e) => setDirectionType(e.target.value as CadRuledDirectionType)}
+            onValueChange={(e) => setDirectionType(e as CadRuledDirectionType)}
           >
             {SURFACES_RULED_DIRECTION_TYPES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadSurfaces.direction_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadSurfaces.keepSide')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={keepSide}
-            onChange={(e) => setKeepSide(e.target.value as CadTrimKeepSide)}
+            onValueChange={(e) => setKeepSide(e as CadTrimKeepSide)}
           >
             {TRIM_KEEP_SIDES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadSurfaces.keep_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadSurfaces.extendEdge')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={extendEdge}
-            onChange={(e) => setExtendEdge(e.target.value as CadExtendEdge)}
+            onValueChange={(e) => setExtendEdge(e as CadExtendEdge)}
           >
             {EXTEND_EDGES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadSurfaces.edge_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadSurfaces.extensionType')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={extensionType}
-            onChange={(e) => setExtensionType(e.target.value as CadExtendType)}
+            onValueChange={(e) => setExtensionType(e as CadExtendType)}
           >
             {EXTEND_TYPES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadSurfaces.extension_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-surface-distance">
           {t('cadSurfaces.distance')}

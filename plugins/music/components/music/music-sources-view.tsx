@@ -1,6 +1,8 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { classifyIngestFiles } from '@dockflow/lib/classify-ingest-files';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { planChunkedUpload } from '@dockflow/lib/plan-chunked-upload';
 import {
   LIBRARY_SOURCE_KINDS,
@@ -143,21 +145,21 @@ export function MusicSourcesView() {
         <div className="mt-2 flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-1 text-xs">
             {t('music.sourcesKind')}
-            <select
+            <ChoiceSelect
               className="rounded-md border bg-background px-2 py-1.5 text-sm"
               value={kind}
-              onChange={(event) => setKind(event.target.value as LibrarySourceKind)}
+              onValueChange={(event) => setKind(event as LibrarySourceKind)}
             >
               {LIBRARY_SOURCE_KINDS.map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs">
             URL
-            <input
+            <Input
               className="rounded-md border bg-background px-2 py-1.5 text-sm"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
@@ -167,7 +169,7 @@ export function MusicSourcesView() {
           </label>
           <label className="flex flex-col gap-1 text-xs">
             {t('music.sourcesUsername')}
-            <input
+            <Input
               className="rounded-md border bg-background px-2 py-1.5 text-sm"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
@@ -175,7 +177,7 @@ export function MusicSourcesView() {
           </label>
           <label className="flex flex-col gap-1 text-xs">
             {t('music.sourcesPassword')}
-            <input
+            <Input
               type="password"
               className="rounded-md border bg-background px-2 py-1.5 text-sm"
               value={password}
@@ -184,7 +186,7 @@ export function MusicSourcesView() {
           </label>
           <label className="flex flex-col gap-1 text-xs">
             {t('music.sourcesBucket')}
-            <input
+            <Input
               className="rounded-md border bg-background px-2 py-1.5 text-sm"
               value={bucket}
               onChange={(event) => setBucket(event.target.value)}
@@ -192,7 +194,7 @@ export function MusicSourcesView() {
           </label>
           <label className="flex flex-col gap-1 text-xs">
             {t('music.sourcesRegion')}
-            <input
+            <Input
               className="rounded-md border bg-background px-2 py-1.5 text-sm"
               value={region}
               onChange={(event) => setRegion(event.target.value)}
@@ -202,7 +204,7 @@ export function MusicSourcesView() {
           </label>
           <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs">
             {t('music.sourcesPath')}
-            <input
+            <Input
               className="rounded-md border bg-background px-2 py-1.5 text-sm"
               value={path}
               onChange={(event) => setPath(event.target.value)}

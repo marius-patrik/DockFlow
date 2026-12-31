@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useState } from 'react';
 import type { LatticeOperator } from '../../functions/evaluate-lattice';
 import { latticeStatistics } from '../../functions/evaluate-lattice';
@@ -63,31 +65,28 @@ export function LatticeProperties({ lattice, onUpdateLattice, onLatticeOperator 
         {AXES.map(({ axis, label, interpolation }) => (
           <label key={axis} className="block text-xs text-muted-foreground">
             Interpolation {label}
-            <select
+            <ChoiceSelect
               className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
               value={lattice[interpolation]}
-              onChange={(e) =>
+              onValueChange={(e) =>
                 onLatticeOperator({
                   type: 'setInterpolation',
                   axis,
-                  interpolation: e.target.value as LatticeInterpolation,
+                  interpolation: e as LatticeInterpolation,
                 })
               }
             >
               <option value="linear">Linear</option>
               <option value="cardinal">Cardinal</option>
               <option value="bspline">B-Spline</option>
-            </select>
+            </ChoiceSelect>
           </label>
         ))}
       </div>
       <label className="flex items-center gap-2 text-xs text-muted-foreground">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={lattice.useOutside}
-          onChange={(e) =>
-            onLatticeOperator({ type: 'setUseOutside', useOutside: e.target.checked })
-          }
+          onCheckedChange={(e) => onLatticeOperator({ type: 'setUseOutside', useOutside: e })}
         />
         Outside (deform vertices beyond the lattice box)
       </label>

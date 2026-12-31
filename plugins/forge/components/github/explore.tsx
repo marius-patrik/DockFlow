@@ -1,5 +1,6 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -8,6 +9,7 @@ import {
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -295,11 +297,7 @@ export function ImportRepoButton({ navigate }: { navigate: Navigate }) {
               />
             </div>
             <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={isPrivate}
-                onChange={(event) => setIsPrivate(event.target.checked)}
-              />
+              <Checkbox checked={isPrivate} onCheckedChange={(event) => setIsPrivate(event)} />
               {t('repository.discovery.privateRepository')}
             </label>
           </div>
@@ -335,18 +333,18 @@ function TrendingTab({ navigate }: { navigate: Navigate }) {
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
-        <select
+        <ChoiceSelect
           aria-label={t('repository.discovery.trendingWindow')}
           className={selectClassName}
           value={window}
-          onChange={(event) => setWindow(event.target.value as TrendingWindow)}
+          onValueChange={(event) => setWindow(event as TrendingWindow)}
         >
           {TRENDING_WINDOWS.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Input
           value={language}
           onChange={(event) => setLanguage(event.target.value)}
@@ -477,18 +475,18 @@ function MarketplaceTab({ navigate }: { navigate: Navigate }) {
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
-        <select
+        <ChoiceSelect
           aria-label={t('repository.discovery.marketplaceCategory')}
           className={selectClassName}
           value={category}
-          onChange={(event) => setCategory(event.target.value)}
+          onValueChange={(event) => setCategory(event)}
         >
           {MARKETPLACE_CATEGORIES.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}

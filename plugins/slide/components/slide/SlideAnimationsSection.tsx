@@ -1,5 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -156,25 +159,25 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
         ))}
       </div>
       <div className="flex gap-1">
-        <input
+        <Input
           className={inputClass}
           placeholder={t('slide.animationSearch', { defaultValue: 'Search effects' })}
           aria-label={t('slide.animationSearch', { defaultValue: 'Search effects' })}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select
+        <ChoiceSelect
           aria-label={t('a11y.animationTier')}
           className={inputClass}
           value={tier}
-          onChange={(e) => setTier(e.target.value)}
+          onValueChange={(e) => setTier(e)}
         >
           <option value="all">All tiers</option>
           <option value="basic">Basic</option>
           <option value="subtle">Subtle</option>
           <option value="moderate">Moderate</option>
           <option value="exciting">Exciting</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="grid max-h-44 grid-cols-2 gap-1 overflow-y-auto">
         {gallery.map((effect) => (
@@ -352,11 +355,11 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
           </div>
           <label className="flex flex-col gap-1 text-xs text-muted-foreground">
             Change effect (keeps timing)
-            <select
+            <ChoiceSelect
               className={inputClass}
               value={`${entry.category}:${entry.effect}`}
-              onChange={(e) => {
-                const [cat, effect] = e.target.value.split(':') as [AnimationCategory, string];
+              onValueChange={(e) => {
+                const [cat, effect] = e.split(':') as [AnimationCategory, string];
                 replaceSlide(changeAnimation(slide, selected.id, entry.id, cat, effect));
               }}
             >
@@ -368,29 +371,27 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                   {effect.category}: {effect.label}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="grid grid-cols-2 gap-2">
             <label className="flex flex-col gap-1 text-xs text-muted-foreground">
               Start
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={entry.start}
-                onChange={(e) => patch({ start: e.target.value as SlideAnimationEntry['start'] })}
+                onValueChange={(e) => patch({ start: e as SlideAnimationEntry['start'] })}
               >
                 <option value="on-click">On Click</option>
                 <option value="with-previous">With Previous</option>
                 <option value="after-previous">After Previous</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex flex-col gap-1 text-xs text-muted-foreground">
               Direction
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={entry.direction}
-                onChange={(e) =>
-                  patch({ direction: e.target.value as SlideAnimationEntry['direction'] })
-                }
+                onValueChange={(e) => patch({ direction: e as SlideAnimationEntry['direction'] })}
               >
                 {[
                   'none',
@@ -409,16 +410,14 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                     {d}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex flex-col gap-1 text-xs text-muted-foreground">
               Sequence
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={entry.sequence}
-                onChange={(e) =>
-                  patch({ sequence: e.target.value as SlideAnimationEntry['sequence'] })
-                }
+                onValueChange={(e) => patch({ sequence: e as SlideAnimationEntry['sequence'] })}
               >
                 {[
                   'as-one',
@@ -436,14 +435,14 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                     {d}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex flex-col gap-1 text-xs text-muted-foreground">
               Repeat
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={String(entry.repeatCount)}
-                onChange={(e) => patch({ repeatCount: Number(e.target.value) })}
+                onValueChange={(e) => patch({ repeatCount: Number(e) })}
               >
                 <option value="0">Once</option>
                 <option value="1">2 times</option>
@@ -451,7 +450,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                 <option value="4">5 times</option>
                 <option value="-1">Until next click</option>
                 <option value="-2">Until end of slide</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label
               htmlFor={`slide-anim-duration-${entry.id}`}
@@ -523,11 +522,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="flex items-center gap-1 text-sm">
-                <input
-                  type="checkbox"
-                  checked={entry[key]}
-                  onChange={(e) => patch({ [key]: e.target.checked })}
-                />
+                <Checkbox checked={entry[key]} onCheckedChange={(e) => patch({ [key]: e })} />
                 {label}
               </label>
             ))}
@@ -535,54 +530,54 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
           <div className="grid grid-cols-2 gap-2">
             <label className="flex flex-col gap-1 text-xs text-muted-foreground">
               After animation
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={entry.afterEffect}
-                onChange={(e) =>
-                  patch({ afterEffect: e.target.value as SlideAnimationEntry['afterEffect'] })
+                onValueChange={(e) =>
+                  patch({ afterEffect: e as SlideAnimationEntry['afterEffect'] })
                 }
               >
                 <option value="none">Don't dim</option>
                 <option value="dim">Dim</option>
                 <option value="hide-after">Hide after animation</option>
                 <option value="hide-next-click">Hide on next click</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex flex-col gap-1 text-xs text-muted-foreground">
               Sound
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={entry.sound}
-                onChange={(e) => patch({ sound: e.target.value })}
+                onValueChange={(e) => patch({ sound: e })}
               >
                 {ANIMATION_SOUNDS.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex flex-col gap-1 text-xs text-muted-foreground">
               Trigger
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={entry.triggerKind}
-                onChange={(e) =>
-                  patch({ triggerKind: e.target.value as SlideAnimationEntry['triggerKind'] })
+                onValueChange={(e) =>
+                  patch({ triggerKind: e as SlideAnimationEntry['triggerKind'] })
                 }
               >
                 <option value="none">None</option>
                 <option value="click-shape">On click of object</option>
                 <option value="bookmark">On bookmark</option>
-              </select>
+              </ChoiceSelect>
             </label>
             {entry.triggerKind === 'click-shape' && (
               <label className="flex flex-col gap-1 text-xs text-muted-foreground">
                 Trigger object
-                <select
+                <ChoiceSelect
                   className={inputClass}
                   value={entry.triggerShapeId}
-                  onChange={(e) => patch({ triggerShapeId: e.target.value })}
+                  onValueChange={(e) => patch({ triggerShapeId: e })}
                 >
                   <option value="">Choose…</option>
                   {slide.shapes
@@ -592,13 +587,13 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                         {s.name || s.text.split('\n')[0] || s.kind}
                       </option>
                     ))}
-                </select>
+                </ChoiceSelect>
               </label>
             )}
             {entry.triggerKind === 'bookmark' && (
               <label className="flex flex-col gap-1 text-xs text-muted-foreground">
                 Bookmark
-                <input
+                <Input
                   className={inputClass}
                   value={entry.triggerBookmark}
                   onChange={(e) => patch({ triggerBookmark: e.target.value })}

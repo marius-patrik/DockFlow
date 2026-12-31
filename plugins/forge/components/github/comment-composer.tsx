@@ -1,5 +1,6 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -97,10 +98,10 @@ export function CommentComposer({
         ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <ChoiceSelect
           className={selectClassName}
           value={selectedReply}
-          onChange={(event) => setSelectedReply(event.target.value)}
+          onValueChange={(event) => setSelectedReply(event)}
           aria-label={t('repository.savedReplies')}
         >
           <option value="">{t('repository.savedRepliesPlaceholder')}</option>
@@ -109,7 +110,7 @@ export function CommentComposer({
               {reply.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="ghost"

@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import type { TiptapNode } from '@dockflow/lib/document-types';
 import type { Editor } from '@tiptap/react';
@@ -104,17 +106,17 @@ export function DocumentReferencesBar({
         <div className="flex flex-wrap items-end gap-2">
           <label className={LABEL_CLASS}>
             {t('document.refTocStyle', 'Style')}
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={toc.style}
-              onChange={(e) => setToc({ ...toc, style: e.target.value as TocOptions['style'] })}
+              onValueChange={(e) => setToc({ ...toc, style: e as TocOptions['style'] })}
             >
               {TOC_STYLES.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label htmlFor="document-ref-levels" className={LABEL_CLASS}>
             {t('document.refLevels', 'Levels')}
@@ -130,23 +132,22 @@ export function DocumentReferencesBar({
           </label>
           <label className={LABEL_CLASS}>
             {t('document.refLeader', 'Leader')}
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={toc.leader}
-              onChange={(e) => setToc({ ...toc, leader: e.target.value as TocOptions['leader'] })}
+              onValueChange={(e) => setToc({ ...toc, leader: e as TocOptions['leader'] })}
             >
               {TOC_LEADERS.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={toc.hyperlinks}
-              onChange={(e) => setToc({ ...toc, hyperlinks: e.target.checked })}
+              onCheckedChange={(e) => setToc({ ...toc, hyperlinks: e })}
             />
             {t('document.refHyperlinks', 'Hyperlinks instead of page numbers')}
           </label>
@@ -185,14 +186,14 @@ export function DocumentReferencesBar({
         <div className="flex flex-wrap items-end gap-2">
           <label className={LABEL_CLASS}>
             {t('document.refNoteKind', 'Kind')}
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={noteKind}
-              onChange={(e) => setNoteKind(e.target.value as 'footnote' | 'endnote')}
+              onValueChange={(e) => setNoteKind(e as 'footnote' | 'endnote')}
             >
               <option value="footnote">{t('document.refFootnote', 'Footnote')}</option>
               <option value="endnote">{t('document.refEndnote', 'Endnote')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <label htmlFor="document-ref-note-text" className={`${LABEL_CLASS} flex-1`}>
             {t('document.refNoteText', 'Note text')}
@@ -228,31 +229,31 @@ export function DocumentReferencesBar({
         <div className="flex flex-wrap items-end gap-2">
           <label className={LABEL_CLASS}>
             {t('document.refStyle', 'Style')}
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={style}
-              onChange={(e) => setStyle(e.target.value as CitationStyle)}
+              onValueChange={(e) => setStyle(e as CitationStyle)}
             >
               {CITATION_STYLES.map((s) => (
                 <option key={s} value={s}>
                   {s.toUpperCase()}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className={LABEL_CLASS}>
             {t('document.refSourceType', 'Type')}
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={sourceType}
-              onChange={(e) => setSourceType(e.target.value)}
+              onValueChange={(e) => setSourceType(e)}
             >
               {SOURCE_TYPES.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label htmlFor="document-ref-author" className={LABEL_CLASS}>
             {t('document.refAuthor', 'Author')}
@@ -400,17 +401,17 @@ export function DocumentReferencesBar({
         <div className="flex flex-wrap items-end gap-2">
           <label className={LABEL_CLASS}>
             {t('document.refCategory', 'Category')}
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onValueChange={(e) => setCategory(e)}
             >
               {AUTHORITY_CATEGORIES.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label htmlFor="document-ref-long-citation" className={`${LABEL_CLASS} flex-1`}>
             {t('document.refLongCitation', 'Long citation')}

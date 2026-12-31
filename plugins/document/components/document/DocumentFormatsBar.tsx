@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -32,10 +33,10 @@ export function DocumentFormatsBar({ editor, onClose }: { editor: Editor; onClos
         <span className="text-xs font-medium">{t('document.formats', 'File formats')}</span>
         <label className="flex items-center gap-1 text-xs">
           {t('document.formatsSaveAs', 'Save as')}
-          <select
+          <ChoiceSelect
             aria-label={t('document.formatsSaveAs', 'Save as')}
             value={targetId}
-            onChange={(event) => setTargetId(event.target.value)}
+            onValueChange={(event) => setTargetId(event)}
             className="h-7 rounded border border-border bg-transparent text-xs"
           >
             {DOCUMENT_FORMATS.map((format) => (
@@ -44,7 +45,7 @@ export function DocumentFormatsBar({ editor, onClose }: { editor: Editor; onClos
                 {format.write === 'none' ? ` — ${t('document.formatsGap', 'documented gap')}` : ''}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <span className="text-xs text-muted-foreground">
           {t('document.formatsFidelity', 'Fidelity')}: {report.fidelityScore}%

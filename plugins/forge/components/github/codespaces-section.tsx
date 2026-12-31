@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -161,9 +162,9 @@ export function CodespacesSection() {
           aria-label={t('repository.codespaces.branchForNew')}
         />
         {machines.data?.length ? (
-          <select
+          <ChoiceSelect
             value={machine}
-            onChange={(event) => setMachine(event.target.value)}
+            onValueChange={(event) => setMachine(event)}
             className="h-7 rounded-md border bg-transparent px-1 text-xs"
             aria-label={t('repository.codespaces.machineType')}
           >
@@ -173,7 +174,7 @@ export function CodespacesSection() {
                 {machineLabel(entry)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         ) : null}
         <Button
           size="sm"

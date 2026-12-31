@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   ChevronFirst,
   ChevronLast,
@@ -315,10 +317,10 @@ export function VideoTransport(props: VideoTransportProps) {
           </span>
           <label className="flex items-center gap-1">
             Speed
-            <select
+            <ChoiceSelect
               aria-label="Playback speed"
               value={String(props.rate)}
-              onChange={(event) => props.onRate(Number(event.target.value))}
+              onValueChange={(event) => props.onRate(Number(event))}
             >
               {RATE_PRESETS.map((preset) => (
                 <option key={preset} value={preset}>
@@ -328,13 +330,12 @@ export function VideoTransport(props: VideoTransportProps) {
               {RATE_PRESETS.includes(props.rate as (typeof RATE_PRESETS)[number]) ? null : (
                 <option value={props.rate}>{props.rate}×</option>
               )}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={props.preservePitch}
-              onChange={(event) => props.onPreservePitch(event.target.checked)}
+              onCheckedChange={(event) => props.onPreservePitch(event)}
             />
             Keep pitch
           </label>
@@ -349,15 +350,13 @@ export function VideoTransport(props: VideoTransportProps) {
                 ? ` ${formatPlaybackTime(props.abLoop.aSec)}${props.abLoop.bSec !== null ? `–${formatPlaybackTime(props.abLoop.bSec)}` : '–…'}`
                 : ''}
             </Button>
-            <select
+            <ChoiceSelect
               aria-label="A-B loop repeats"
               value={
                 props.abLoop.repeatsLeft === null ? 'forever' : String(props.abLoop.repeatsLeft)
               }
-              onChange={(event) =>
-                props.onAbRepeats(
-                  event.target.value === 'forever' ? null : Number(event.target.value),
-                )
+              onValueChange={(event) =>
+                props.onAbRepeats(event === 'forever' ? null : Number(event))
               }
             >
               <option value="forever">repeat ∞</option>
@@ -366,7 +365,7 @@ export function VideoTransport(props: VideoTransportProps) {
                   {count + 1}× total
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </span>
           <form
             className="flex items-center gap-1"
@@ -450,14 +449,11 @@ export function VideoTransport(props: VideoTransportProps) {
           </label>
           <label className="flex items-center gap-1">
             Sub fps
-            <select
+            <ChoiceSelect
               aria-label="Subtitle authored fps"
               value={props.subtitleFpsFrom === null ? '' : String(props.subtitleFpsFrom)}
-              onChange={(event) =>
-                props.onSubtitleFps(
-                  event.target.value ? Number(event.target.value) : null,
-                  props.subtitleFpsTo,
-                )
+              onValueChange={(event) =>
+                props.onSubtitleFps(event ? Number(event) : null, props.subtitleFpsTo)
               }
             >
               <option value="">—</option>
@@ -466,16 +462,13 @@ export function VideoTransport(props: VideoTransportProps) {
                   {fps}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             →
-            <select
+            <ChoiceSelect
               aria-label="Media fps"
               value={props.subtitleFpsTo === null ? '' : String(props.subtitleFpsTo)}
-              onChange={(event) =>
-                props.onSubtitleFps(
-                  props.subtitleFpsFrom,
-                  event.target.value ? Number(event.target.value) : null,
-                )
+              onValueChange={(event) =>
+                props.onSubtitleFps(props.subtitleFpsFrom, event ? Number(event) : null)
               }
             >
               <option value="">—</option>
@@ -484,42 +477,36 @@ export function VideoTransport(props: VideoTransportProps) {
                   {fps}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1">
             At end
-            <select
+            <ChoiceSelect
               aria-label="End of media behaviour"
               value={props.endBehaviour}
-              onChange={(event) => props.onEndBehaviour(event.target.value as EndBehaviour)}
+              onValueChange={(event) => props.onEndBehaviour(event as EndBehaviour)}
             >
               <option value="next">next</option>
               <option value="loop">loop</option>
               <option value="stop">stop</option>
               <option value="library">show library</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
-              checked={props.showMs}
-              onChange={(event) => props.onShowMs(event.target.checked)}
-            />
+            <Checkbox checked={props.showMs} onCheckedChange={(event) => props.onShowMs(event)} />
             ms
           </label>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={props.osdEnabled}
-              onChange={(event) => props.onOsdEnabled(event.target.checked)}
+              onCheckedChange={(event) => props.onOsdEnabled(event)}
             />
             OSD
           </label>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={props.videoHidden}
-              onChange={(event) => props.onVideoHidden(event.target.checked)}
+              onCheckedChange={(event) => props.onVideoHidden(event)}
             />
             Audio only
           </label>

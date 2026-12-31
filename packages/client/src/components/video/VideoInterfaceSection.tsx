@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { ChevronDown, ChevronUp, LayoutPanelLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -49,11 +51,10 @@ function IdListEditor<T extends string>({
           const visible = state.visible.includes(id);
           return (
             <li key={id} className="flex items-center gap-1 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 aria-label={`${visible ? t('video.interface.hide') : t('video.interface.show')} ${id}`}
                 checked={visible}
-                onChange={() => save(toggleId(state, id))}
+                onCheckedChange={() => save(toggleId(state, id))}
               />
               <span className={visible ? '' : 'text-muted-foreground line-through'}>{id}</span>
               {reorderable && visible ? (
@@ -105,10 +106,9 @@ export function VideoInterfaceSection({
   const columns = parsePlaylistColumns(playlistColumns ?? '');
   const toggle = (key: string, value: boolean, label: string) => (
     <label className="flex items-center gap-2 text-xs">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={value}
-        onChange={(event) => updateSettingsValues({ [key]: event.target.checked })}
+        onCheckedChange={(event) => updateSettingsValues({ [key]: event })}
       />
       {label}
     </label>
@@ -120,11 +120,11 @@ export function VideoInterfaceSection({
       </div>
       <label className="flex items-center justify-between gap-2 text-xs">
         {t('video.interface.viewMode')}
-        <select
+        <ChoiceSelect
           aria-label={t('video.interface.viewMode')}
           className="h-7 rounded-md border bg-background px-1 text-xs"
           value={viewMode ?? 'normal'}
-          onChange={(event) => updateSettingsValues({ 'video.viewMode': event.target.value })}
+          onValueChange={(event) => updateSettingsValues({ 'video.viewMode': event })}
         >
           {VIDEO_VIEW_MODES.map((mode) => (
             <option key={mode} value={mode}>
@@ -137,7 +137,7 @@ export function VideoInterfaceSection({
               )}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <IdListEditor
         label={t('video.interface.toolbarControls')}
@@ -194,16 +194,16 @@ export function VideoInterfaceSection({
       {toggle('video.statusReadout', statusReadout !== false, t('video.interface.statusReadout'))}
       <label className="flex items-center justify-between gap-2 text-xs">
         {t('video.interface.reducedMotion')}
-        <select
+        <ChoiceSelect
           aria-label={t('video.interface.reducedMotion')}
           className="h-7 rounded-md border bg-background px-1 text-xs"
           value={reducedMotion ?? 'auto'}
-          onChange={(event) => updateSettingsValues({ 'video.reducedMotion': event.target.value })}
+          onValueChange={(event) => updateSettingsValues({ 'video.reducedMotion': event })}
         >
           <option value="auto">Auto</option>
           <option value="on">On</option>
           <option value="off">Off</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {toggle('video.highContrast', highContrast === true, t('video.interface.highContrast'))}
       {toggle(

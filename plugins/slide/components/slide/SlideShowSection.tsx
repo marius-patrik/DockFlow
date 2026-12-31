@@ -1,5 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { clearTimings } from '@dockflow/plugin-slide/functions/clear-timings';
 import { copyCustomShow } from '@dockflow/plugin-slide/functions/copy-custom-show';
 import { createCustomShow } from '@dockflow/plugin-slide/functions/create-custom-show';
@@ -35,12 +38,11 @@ export function SlideShowSection(props: SlideShowSectionProps) {
     props.onReplaceDeck({ ...deck, showSettings: normalizeShowSettings({ ...s, ...patch }) });
   const check = (label: string, value: boolean, patch: Partial<SlideShowSettings>) => (
     <label className="flex items-center gap-2 text-sm">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={value}
-        onChange={(e) => {
+        onCheckedChange={(e) => {
           const key = Object.keys(patch)[0];
-          if (key) set({ ...patch, [key]: e.target.checked });
+          if (key) set({ ...patch, [key]: e });
         }}
       />
       {label}
@@ -94,15 +96,15 @@ export function SlideShowSection(props: SlideShowSectionProps) {
       </div>
       <label className="flex flex-col gap-1 text-sm">
         {t('slide.showType', { defaultValue: 'Show type' })}
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={s.type}
-          onChange={(e) => set({ type: e.target.value as SlideShowSettings['type'] })}
+          onValueChange={(e) => set({ type: e as SlideShowSettings['type'] })}
         >
           <option value="speaker">Presented by speaker (full screen)</option>
           <option value="individual">Browsed by individual (window)</option>
           <option value="kiosk">Browsed at kiosk (loop, Esc only)</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {check(t('slide.showLoop', { defaultValue: 'Loop continuously until Esc' }), s.loop, {
         loop: s.loop,
@@ -124,15 +126,15 @@ export function SlideShowSection(props: SlideShowSectionProps) {
       )}
       <label className="flex flex-col gap-1 text-sm">
         {t('slide.showSlides', { defaultValue: 'Show slides' })}
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={s.slidesMode}
-          onChange={(e) => set({ slidesMode: e.target.value as SlideShowSettings['slidesMode'] })}
+          onValueChange={(e) => set({ slidesMode: e as SlideShowSettings['slidesMode'] })}
         >
           <option value="all">All</option>
           <option value="range">Range</option>
           <option value="custom">Custom show</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {s.slidesMode === 'range' && (
         <div className="grid grid-cols-2 gap-1">
@@ -157,11 +159,11 @@ export function SlideShowSection(props: SlideShowSectionProps) {
         </div>
       )}
       {s.slidesMode === 'custom' && (
-        <select
+        <ChoiceSelect
           aria-label="Custom show"
           className={inputClass}
           value={s.customShowName}
-          onChange={(e) => set({ customShowName: e.target.value })}
+          onValueChange={(e) => set({ customShowName: e })}
         >
           <option value="">—</option>
           {deck.customShows.map((c) => (
@@ -169,44 +171,44 @@ export function SlideShowSection(props: SlideShowSectionProps) {
               {c.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       )}
       <label className="flex flex-col gap-1 text-sm">
         {t('slide.showAdvance', { defaultValue: 'Advance slides' })}
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={s.advanceMode}
-          onChange={(e) => set({ advanceMode: e.target.value as SlideShowSettings['advanceMode'] })}
+          onValueChange={(e) => set({ advanceMode: e as SlideShowSettings['advanceMode'] })}
         >
           <option value="manual">Manually</option>
           <option value="timings">Using timings if present</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {check(t('slide.presenterView', { defaultValue: 'Presenter view' }), s.presenterView, {
         presenterView: s.presenterView,
       })}
       <div className="grid grid-cols-2 gap-1">
-        <select
+        <ChoiceSelect
           className={inputClass}
           aria-label="Show on"
           value={s.showOnDisplay}
-          onChange={(e) => set({ showOnDisplay: e.target.value })}
+          onValueChange={(e) => set({ showOnDisplay: e })}
         >
           <option value="primary">Primary display</option>
           <option value="secondary">Secondary display</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={inputClass}
           aria-label="Resolution"
           value={s.resolution}
-          onChange={(e) => set({ resolution: e.target.value })}
+          onValueChange={(e) => set({ resolution: e })}
         >
           {['auto', '1920x1080', '1280x720', '1024x768'].map((r) => (
             <option key={r} value={r}>
               {r}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
       {check(t('slide.playNarrations', { defaultValue: 'Play narrations' }), s.playNarrations, {
         playNarrations: s.playNarrations,
@@ -224,24 +226,24 @@ export function SlideShowSection(props: SlideShowSectionProps) {
       })}
       {s.captions && (
         <div className="grid grid-cols-3 gap-1">
-          <select
+          <ChoiceSelect
             className={inputClass}
             aria-label="Caption language"
             value={s.captionLanguage}
-            onChange={(e) => set({ captionLanguage: e.target.value })}
+            onValueChange={(e) => set({ captionLanguage: e })}
           >
             {['en', 'cs', 'sk'].map((l) => (
               <option key={l} value={l}>
                 {l}
               </option>
             ))}
-          </select>
-          <select
+          </ChoiceSelect>
+          <ChoiceSelect
             className={inputClass}
             aria-label="Caption position"
             value={s.captionPosition}
-            onChange={(e) =>
-              set({ captionPosition: e.target.value as SlideShowSettings['captionPosition'] })
+            onValueChange={(e) =>
+              set({ captionPosition: e as SlideShowSettings['captionPosition'] })
             }
           >
             {['bottom', 'top', 'below'].map((l) => (
@@ -249,13 +251,13 @@ export function SlideShowSection(props: SlideShowSectionProps) {
                 {l}
               </option>
             ))}
-          </select>
-          <select
+          </ChoiceSelect>
+          <ChoiceSelect
             className={inputClass}
             aria-label="Caption size"
             value={s.captionFontSize}
-            onChange={(e) =>
-              set({ captionFontSize: e.target.value as SlideShowSettings['captionFontSize'] })
+            onValueChange={(e) =>
+              set({ captionFontSize: e as SlideShowSettings['captionFontSize'] })
             }
           >
             {['small', 'medium', 'large'].map((l) => (
@@ -263,7 +265,7 @@ export function SlideShowSection(props: SlideShowSectionProps) {
                 {l}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </div>
       )}
       <h4 className="text-sm font-medium">
@@ -307,7 +309,7 @@ export function SlideShowSection(props: SlideShowSectionProps) {
         </div>
       ))}
       <div className="flex gap-1">
-        <input
+        <Input
           className={inputClass}
           value={customName}
           placeholder="New custom show name"

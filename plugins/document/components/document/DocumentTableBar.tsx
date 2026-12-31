@@ -1,7 +1,9 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import {
   distributeColumnWidths,
@@ -313,18 +315,18 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
           )}
           <label className="flex flex-col gap-0.5 text-xs">
             <span className="text-muted-foreground">{t('document.tableAutoFit', 'AutoFit')}</span>
-            <select
+            <ChoiceSelect
               value={spec.autoFit}
               aria-label={t('document.tableAutoFit', 'AutoFit')}
               className="h-7 rounded-md border border-border bg-background px-1 text-xs"
-              onChange={(event) => patchSpec({ autoFit: event.target.value as TableAutoFit })}
+              onValueChange={(event) => patchSpec({ autoFit: event as TableAutoFit })}
             >
               <option value="fixed">{t('document.tableAutoFitFixed', 'Fixed column width')}</option>
               <option value="contents">
                 {t('document.tableAutoFitContents', 'Fit to contents')}
               </option>
               <option value="window">{t('document.tableAutoFitWindow', 'Fit to window')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           {spec.autoFit === 'fixed'
             ? numberField(
@@ -338,10 +340,9 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
               )
             : null}
           <label className="flex h-7 items-center gap-1 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={spec.rememberDimensions}
-              onChange={(event) => patchSpec({ rememberDimensions: event.target.checked })}
+              onCheckedChange={(event) => patchSpec({ rememberDimensions: event })}
             />
             {t('document.tableRemember', 'Remember dimensions')}
           </label>
@@ -375,17 +376,17 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
           <span className="text-muted-foreground">
             {t('document.tableSeparator', 'Separate text at')}
           </span>
-          <select
+          <ChoiceSelect
             value={separator}
             aria-label={t('document.tableSeparator', 'Separate text at')}
             className="h-7 rounded-md border border-border bg-background px-1 text-xs"
-            onChange={(event) => setSeparator(event.target.value as TableSeparator)}
+            onValueChange={(event) => setSeparator(event as TableSeparator)}
           >
             <option value="paragraphs">{t('document.tableSepParagraphs', 'Paragraphs')}</option>
             <option value="tabs">{t('document.tableSepTabs', 'Tabs')}</option>
             <option value="commas">{t('document.tableSepCommas', 'Commas')}</option>
             <option value="other">{t('document.tableSepOther', 'Other')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         {separator === 'other' ? (
           <Input
@@ -397,11 +398,7 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
           />
         ) : null}
         <label className="flex h-7 items-center gap-1 text-xs">
-          <input
-            type="checkbox"
-            checked={headerRow}
-            onChange={(event) => setHeaderRow(event.target.checked)}
-          />
+          <Checkbox checked={headerRow} onCheckedChange={(event) => setHeaderRow(event)} />
           {t('document.tableHeaderRow', 'Header row')}
         </label>
         <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={convertSelectionToTable}>
@@ -424,14 +421,12 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
               <span className="text-muted-foreground">
                 {t('document.tableStyle', 'Table style')}
               </span>
-              <select
+              <ChoiceSelect
                 value={properties.styleId}
                 aria-label={t('document.tableStyle', 'Table style')}
                 className="h-7 rounded-md border border-border bg-background px-1 text-xs"
-                onChange={(event) =>
-                  applyStyle(
-                    normalizeTableProperties({ ...properties, styleId: event.target.value }),
-                  )
+                onValueChange={(event) =>
+                  applyStyle(normalizeTableProperties({ ...properties, styleId: event }))
                 }
               >
                 {tableStyleGallery().map((group) => (
@@ -446,24 +441,24 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
                     ))}
                   </optgroup>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex items-center gap-1 text-xs">
               <span className="text-muted-foreground">
                 {t('document.tableAlignment', 'Alignment')}
               </span>
-              <select
+              <ChoiceSelect
                 value={properties.alignment}
                 aria-label={t('document.tableAlignment', 'Alignment')}
                 className="h-7 rounded-md border border-border bg-background px-1 text-xs"
-                onChange={(event) =>
-                  patchProperties({ alignment: event.target.value as TableProperties['alignment'] })
+                onValueChange={(event) =>
+                  patchProperties({ alignment: event as TableProperties['alignment'] })
                 }
               >
                 <option value="left">{t('document.tableAlignLeft', 'Left')}</option>
                 <option value="center">{t('document.tableAlignCenter', 'Center')}</option>
                 <option value="right">{t('document.tableAlignRight', 'Right')}</option>
-              </select>
+              </ChoiceSelect>
             </label>
             {(
               [
@@ -476,14 +471,13 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
               ] as const
             ).map(([key, labelKey, fallback]) => (
               <label key={key} className="flex h-7 items-center gap-1 text-xs">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={properties.styleOptions[key]}
-                  onChange={(event) =>
+                  onCheckedChange={(event) =>
                     applyStyle(
                       normalizeTableProperties({
                         ...properties,
-                        styleOptions: { ...properties.styleOptions, [key]: event.target.checked },
+                        styleOptions: { ...properties.styleOptions, [key]: event },
                       }),
                     )
                   }
@@ -492,10 +486,9 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
               </label>
             ))}
             <label className="flex h-7 items-center gap-1 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={properties.repeatHeaderRows}
-                onChange={(event) => patchProperties({ repeatHeaderRows: event.target.checked })}
+                onCheckedChange={(event) => patchProperties({ repeatHeaderRows: event })}
               />
               {t('document.tableRepeatHeader', 'Repeat header rows')}
             </label>

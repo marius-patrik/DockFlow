@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
@@ -89,7 +90,7 @@ export function MusicSidebarSection() {
         </Button>
       </div>
       <div className="shrink-0 px-2 pb-1">
-        <input
+        <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('music.searchLibrary')}

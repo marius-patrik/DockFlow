@@ -2,6 +2,7 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { activeCueIndex } from '@dockflow/lib/active-cue-index';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { episodeResumeSec } from '@dockflow/lib/episode-resume-sec';
@@ -552,7 +553,7 @@ export function MusicPodcastView({
                 );
               }}
             >
-              <input
+              <Input
                 value={bookmarkNote}
                 onChange={(event) => setBookmarkNote(event.target.value)}
                 placeholder={t('music.podcastBookmarkNote')}
@@ -636,7 +637,7 @@ export function MusicPodcastView({
       >
         <p className="mb-2 text-sm font-medium">{t('music.podcastDirectory')}</p>
         <div className="flex gap-2">
-          <input
+          <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('music.podcastSearch')}
@@ -735,7 +736,7 @@ export function MusicPodcastView({
       >
         <p className="mb-2 text-sm font-medium">{t('music.podcastSubscribe')}</p>
         <div className="flex gap-2">
-          <input
+          <Input
             value={feedUrl}
             onChange={(event) => setFeedUrl(event.target.value)}
             placeholder={t('music.podcastFeedUrl')}
