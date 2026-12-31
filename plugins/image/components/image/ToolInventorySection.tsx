@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -39,7 +40,7 @@ export function ToolInventorySection({ doc }: { doc: Doc }) {
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search tools"
             className={inputCls}
             placeholder="Search tool, group, shortcut, procedure…"

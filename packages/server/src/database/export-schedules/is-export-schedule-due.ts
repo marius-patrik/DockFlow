@@ -1,4 +1,4 @@
-import { exportScheduleNextRun } from '@dockflow/client/lib/panel-ux/export-schedule-next-run';
+import { exportScheduleNextRun } from '@dockflow/lib/panel-ux/export-schedule-next-run';
 
 /**
  * Due decision for the server scheduled-export runner (PLAN row

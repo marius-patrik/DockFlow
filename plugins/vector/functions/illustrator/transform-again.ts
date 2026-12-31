@@ -1,21 +1,8 @@
-/**
- * Transform Again (parity §14, PLAN 72): record the last dialog transform
- * and repeat it (Ctrl+D semantics) with copy chaining. Pure, shared
- * client/server; canvas key wiring remains.
- *
- * Pivot semantics match Illustrator: an Alt-click pivot is absolute, so
- * repeated rotate/reflect/scale copies fan around the same point; a
- * reference-point pivot is re-derived from each repeat's selection, so
- * move/rotate chains walk across the canvas.
- */
-
+import { applyDialogTransform } from './apply-dialog-transform';
+import { describeTransform } from './describe-transform';
 import type { VectorDocument } from './model';
-import {
-  applyDialogTransform,
-  type DialogTransform,
-  type DialogTransformOptions,
-  type ReferencePoint,
-} from './transform-system';
+import { validSpec } from './transform-again-valid-spec';
+import type { DialogTransform, ReferencePoint } from './transform-system';
 
 export interface LastTransform {
   spec: DialogTransform;
@@ -26,66 +13,6 @@ export interface LastTransform {
   /** Set only when pivotMode is 'absolute' (Alt-click pivot). */
   pivot?: { x: number; y: number } | undefined;
   referencePoint: ReferencePoint;
-}
-
-const finite = (...values: (number | undefined)[]): boolean =>
-  values.every((v) => v === undefined || Number.isFinite(v));
-
-function validSpec(spec: DialogTransform): boolean {
-  switch (spec.kind) {
-    case 'move':
-      return finite(spec.dx, spec.dy) && (spec.dx !== 0 || spec.dy !== 0);
-    case 'rotate':
-      return finite(spec.angle) && spec.angle % 360 !== 0;
-    case 'reflect':
-      return spec.axis === 'angle' ? finite(spec.angle) : true;
-    case 'scale':
-      return (
-        finite(spec.scaleX, spec.scaleY) &&
-        spec.scaleX !== 0 &&
-        spec.scaleY !== 0 &&
-        !(spec.scaleX === 100 && spec.scaleY === 100)
-      );
-    case 'shear':
-      return finite(spec.angle) && spec.angle !== 0;
-  }
-}
-
-/**
- * Record a dialog transform for Transform Again. Returns null for a
- * no-op/invalid transform so Ctrl+D never repeats nothing silently.
- */
-export function recordTransform(
-  spec: DialogTransform,
-  options: DialogTransformOptions = {},
-): LastTransform | null {
-  if (!validSpec(spec)) return null;
-  if (options.pivot && !finite(options.pivot.x, options.pivot.y)) return null;
-  return {
-    spec,
-    copy: options.copy ?? false,
-    scaleStrokes: options.scaleStrokes ?? false,
-    transformFills: options.transformFills ?? true,
-    pivotMode: options.pivot ? 'absolute' : 'reference',
-    pivot: options.pivot ? { x: options.pivot.x, y: options.pivot.y } : undefined,
-    referencePoint: options.referencePoint ?? 4,
-  };
-}
-
-/** Menu label, e.g. `Transform Again: Rotate 90°`. */
-export function describeTransform(spec: DialogTransform): string {
-  switch (spec.kind) {
-    case 'move':
-      return `Move ${spec.dx}, ${spec.dy}`;
-    case 'rotate':
-      return `Rotate ${spec.angle}°`;
-    case 'reflect':
-      return spec.axis === 'angle' ? `Reflect ${spec.angle ?? 0}° axis` : `Reflect ${spec.axis}`;
-    case 'scale':
-      return `Scale ${spec.scaleX}% × ${spec.scaleY}%`;
-    case 'shear':
-      return `Shear ${spec.angle}° ${spec.axis}`;
-  }
 }
 
 export interface TransformAgainResult {
@@ -152,3 +79,5 @@ export function transformAgain(
     label: `Transform Again: ${describeTransform(last.spec)}`,
   };
 }
+export { describeTransform } from './describe-transform';
+export { recordTransform } from './record-transform';

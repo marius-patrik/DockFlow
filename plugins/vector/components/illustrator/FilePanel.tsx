@@ -1,74 +1,74 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { useEffect, useMemo, useState } from 'react';
+
+import { addVersion } from '../../functions/illustrator/add-version';
+import { applyDocumentSetup } from '../../functions/illustrator/apply-document-setup';
+import { bestClipboardFormat } from '../../functions/illustrator/best-clipboard-format';
+import { builtinTemplates } from '../../functions/illustrator/builtin-templates';
+import { changeColourProfile } from '../../functions/illustrator/change-colour-profile';
+import { clearRecents } from '../../functions/illustrator/clear-recents';
+import { compareVersions } from '../../functions/illustrator/compare-versions';
+import { contentHash } from '../../functions/illustrator/content-hash';
+import { CORE_CATALOGUE } from '../../functions/illustrator/core-engine';
+import { corpusCoverage } from '../../functions/illustrator/corpus-coverage';
+import { createFromSpec } from '../../functions/illustrator/create-from-spec';
+import { defaultAutosave } from '../../functions/illustrator/default-autosave';
+import { defaultSaveOptions } from '../../functions/illustrator/default-save-options';
+import { deterministicExport } from '../../functions/illustrator/deterministic-export';
+import { documentFonts } from '../../functions/illustrator/document-fonts';
+import { documentSetup } from '../../functions/illustrator/document-setup';
+import { CLIPBOARD_FORMATS, FORMAT_MATRIX } from '../../functions/illustrator/format-fidelity';
+import { formatLength } from '../../functions/illustrator/format-length';
+import { instantiateTemplate } from '../../functions/illustrator/instantiate-template';
+import { intentPresets } from '../../functions/illustrator/intent-presets';
 import {
-  CORE_CATALOGUE,
-  deterministicExport,
-  performanceBudget,
-  sceneGraphAudit,
-  spatialIndex,
-  virtualisationPlan,
-} from '../../functions/illustrator/core-engine';
-import {
-  bestClipboardFormat,
-  CLIPBOARD_FORMATS,
-  contentHash,
-  FORMAT_MATRIX,
-  placedFileMatrix,
-  roundTripDiff,
-} from '../../functions/illustrator/format-fidelity';
-import {
-  addVersion,
-  applyDocumentSetup,
-  builtinTemplates,
   COLOUR_PROFILES,
-  changeColourProfile,
-  clearRecents,
-  compareVersions,
-  createFromSpec,
   DOCUMENT_UNITS,
   type DocumentIntent,
   type DocumentSession,
   type DocumentUnit,
-  type DocumentVersion,
-  defaultAutosave,
-  defaultSaveOptions,
-  documentFonts,
-  documentSetup,
-  formatLength,
   INTENT_PRESETS,
-  instantiateTemplate,
-  intentPresets,
-  makeUserTemplate,
-  normalizeRecents,
-  normalizeTemplates,
-  normalizeVersions,
-  planSave,
-  pointsToUnit,
-  type RecentEntry,
-  reconcileRecents,
-  recordRecent,
-  removeRecent,
-  replaceFont,
   SAVE_FORMATS,
   type SaveFormat,
   type SaveOptions,
-  specFromPreset,
-  type TemplateDef,
-  templateCategories,
-  toggleRecentPin,
-  unitToPoints,
 } from '../../functions/illustrator/lifecycle';
+import { replaceFont } from '../../functions/illustrator/lifecycle-replace-font';
+import type {
+  DocumentVersion,
+  RecentEntry,
+  TemplateDef,
+} from '../../functions/illustrator/lifecycle-templates';
+import { makeUserTemplate } from '../../functions/illustrator/make-user-template';
 import type { VectorDocument } from '../../functions/illustrator/model';
-import {
-  corpusCoverage,
-  performanceFixture,
-  REGRESSION_SUITE,
-  roundTripHarness,
-} from '../../functions/illustrator/verification';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { normalizeRecents } from '../../functions/illustrator/normalize-recents';
+import { normalizeTemplates } from '../../functions/illustrator/normalize-templates';
+import { normalizeVersions } from '../../functions/illustrator/normalize-versions';
+import { performanceBudget } from '../../functions/illustrator/performance-budget';
+import { performanceFixture } from '../../functions/illustrator/performance-fixture';
+import { placedFileMatrix } from '../../functions/illustrator/placed-file-matrix';
+import { planSave } from '../../functions/illustrator/plan-save';
+import { pointsToUnit } from '../../functions/illustrator/points-to-unit';
+import { reconcileRecents } from '../../functions/illustrator/reconcile-recents';
+import { recordRecent } from '../../functions/illustrator/record-recent';
+import { removeRecent } from '../../functions/illustrator/remove-recent';
+import { roundTripDiff } from '../../functions/illustrator/round-trip-diff';
+import { roundTripHarness } from '../../functions/illustrator/round-trip-harness';
+import { sceneGraphAudit } from '../../functions/illustrator/scene-graph-audit';
+import { spatialIndex } from '../../functions/illustrator/spatial-index';
+import { specFromPreset } from '../../functions/illustrator/spec-from-preset';
+import { templateCategories } from '../../functions/illustrator/template-categories';
+import { toggleRecentPin } from '../../functions/illustrator/toggle-recent-pin';
+import { unitToPoints } from '../../functions/illustrator/unit-to-points';
+import { REGRESSION_SUITE } from '../../functions/illustrator/verification';
+import { virtualisationPlan } from '../../functions/illustrator/virtualisation-plan';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const RECENTS_KEY = 'dockflow:illustrator:recents';
 const TEMPLATES_KEY = 'dockflow:illustrator:templates';
@@ -201,7 +201,7 @@ export function FilePanel({
       />
       <label className="block text-xs">
         Name
-        <input
+        <Input
           className={input}
           value={spec.name}
           onChange={(e) => setSpec({ ...spec, name: e.target.value })}
@@ -427,7 +427,7 @@ export function FilePanel({
       <h3 className={panelHeading}>Save</h3>
       <label className="block text-xs">
         Name
-        <input className={input} value={saveName} onChange={(e) => setSaveName(e.target.value)} />
+        <Input className={input} value={saveName} onChange={(e) => setSaveName(e.target.value)} />
       </label>
       <Sel
         label="Format"
@@ -436,26 +436,23 @@ export function FilePanel({
         onCommit={(format) => setSaveOptions({ ...saveOptions, format })}
       />
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={saveOptions.pdfCompatible}
-          onChange={(e) => setSaveOptions({ ...saveOptions, pdfCompatible: e.target.checked })}
+          onCheckedChange={(e) => setSaveOptions({ ...saveOptions, pdfCompatible: e })}
         />
         PDF-compatible content (.ai)
       </label>
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={saveOptions.embedIccProfile}
-          onChange={(e) => setSaveOptions({ ...saveOptions, embedIccProfile: e.target.checked })}
+          onCheckedChange={(e) => setSaveOptions({ ...saveOptions, embedIccProfile: e })}
         />
         Embed ICC profile
       </label>
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={saveOptions.includeLinkedFiles}
-          onChange={(e) => setSaveOptions({ ...saveOptions, includeLinkedFiles: e.target.checked })}
+          onCheckedChange={(e) => setSaveOptions({ ...saveOptions, includeLinkedFiles: e })}
         />
         Include linked files
       </label>
@@ -503,10 +500,9 @@ export function FilePanel({
         </Button>
       </div>
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={autosave.enabled}
-          onChange={(e) => setAutosave({ ...autosave, enabled: e.target.checked })}
+          onCheckedChange={(e) => setAutosave({ ...autosave, enabled: e })}
         />
         AutoSave
       </label>
@@ -561,7 +557,7 @@ export function FilePanel({
         (key) => (
           <label key={key} className="block text-xs capitalize">
             {key}
-            <input
+            <Input
               className={input}
               value={doc.metadata[key]}
               onChange={(e) =>
@@ -573,7 +569,7 @@ export function FilePanel({
       )}
       <label className="block text-xs">
         Keywords (comma separated)
-        <input
+        <Input
           className={input}
           value={doc.metadata.keywords.join(', ')}
           onChange={(e) =>
@@ -630,13 +626,12 @@ export function FilePanel({
         }
       />
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={setup.transparencyGrid.show}
-          onChange={(e) =>
+          onCheckedChange={(e) =>
             onDoc(
               applyDocumentSetup(doc, {
-                transparencyGrid: { ...setup.transparencyGrid, show: e.target.checked },
+                transparencyGrid: { ...setup.transparencyGrid, show: e },
               }),
             )
           }
@@ -691,7 +686,7 @@ export function FilePanel({
       ))}
       <label className="block text-xs">
         Find font
-        <input
+        <Input
           className={input}
           value={fontFrom}
           onChange={(e) => setFontFrom(e.target.value)}
@@ -701,7 +696,7 @@ export function FilePanel({
       </label>
       <label className="block text-xs">
         Replace with
-        <input className={input} value={fontTo} onChange={(e) => setFontTo(e.target.value)} />
+        <Input className={input} value={fontTo} onChange={(e) => setFontTo(e.target.value)} />
       </label>
       <Button
         variant="ghost"

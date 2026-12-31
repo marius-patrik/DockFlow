@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableColumns, getTableName, is } from 'drizzle-orm';
 import { getTableConfig, PgTable } from 'drizzle-orm/pg-core';
-import { JSONB_SIZE_CAPS } from '../../../packages/client/src/db/jsonb-size-check';
-import * as schema from '../../../packages/client/src/db/schema';
+import { JSONB_SIZE_CAPS } from '../../../packages/server/src/db/jsonb-size-check';
+import * as schema from '../../../packages/server/src/db/schema';
 
 /**
  * database.md §3: every JSONB column carries a DB size-cap CHECK and
@@ -24,8 +24,8 @@ const jsonbTables = tables
 
 describe('jsonb guards (database.md §3)', () => {
   test('schema enumerates the jsonb tables', () => {
-    expect(jsonbTables.length).toBe(26);
-    expect(jsonbTables.reduce((sum, entry) => sum + entry.jsonbColumns.length, 0)).toBe(34);
+    expect(jsonbTables.length).toBe(28);
+    expect(jsonbTables.reduce((sum, entry) => sum + entry.jsonbColumns.length, 0)).toBe(36);
   });
 
   test('every jsonb column has a size-cap CHECK', () => {

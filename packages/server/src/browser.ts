@@ -24,7 +24,7 @@
 // slice, .agents/requirements/code-quality.md); this path remains the migration barrel
 // re-exporting the same public API, so importers are untouched.
 export { assertUpstreamAllowed } from './browser/assert-upstream-allowed';
-export { browserAssetPaths } from './browser/browser-assets';
+export { browserAssetPaths } from './browser/browser-asset-paths';
 export { browserRouter } from './browser/browser-router';
 export type { BrowserSocketData } from './browser/browser-socket-data';
 export { browserWebSocketHandlers } from './browser/browser-websocket-handlers';

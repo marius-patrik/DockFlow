@@ -1,3 +1,7 @@
+import { smartArtBoxStyle } from '@dockflow/plugin-document/functions/smartart/smart-art-box-style';
+import { smartArtSvg } from '@dockflow/plugin-document/functions/smartart/smart-art-svg';
+import { smartArtToShapes } from '@dockflow/plugin-document/functions/smartart/smart-art-to-shapes';
+
 /**
  * Word Insert > Illustrations > SmartArt engine (parity §3): layout
  * catalogue as data (8 categories × 3 layouts), the DocumentSmartArt
@@ -12,7 +16,7 @@
 export type {
   DocumentSmartArt,
   SmartArtCategory,
-} from './smartart/part-01';
+} from '@dockflow/plugin-document/functions/smartart/part-01';
 /** Split into declaration parts under ./smartart/ so no single file is a god-file. */
 export {
   addSmartArtItem,
@@ -29,10 +33,6 @@ export {
   setSmartArtItemLevel,
   setSmartArtItemText,
   smartArtToText,
-} from './smartart/part-01';
-export {
-  smartArtBoxStyle,
-  smartArtGeometry,
-  smartArtSvg,
-  smartArtToShapes,
-} from './smartart/part-02';
+} from '@dockflow/plugin-document/functions/smartart/part-01';
+export { smartArtGeometry } from '@dockflow/plugin-document/functions/smartart/part-02';
+export { smartArtBoxStyle, smartArtSvg, smartArtToShapes };

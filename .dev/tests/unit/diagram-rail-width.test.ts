@@ -11,7 +11,10 @@ describe('diagram shape rail width token (verdict group D, rail off-centre)', ()
     expect(variable?.light).toBe('4rem');
 
     const rendered = renderThemeDefaultsCss(THEME_VARIABLES);
-    const root = rendered.slice(rendered.indexOf(':root {'), rendered.indexOf('\n}', rendered.indexOf(':root {')));
+    const root = rendered.slice(
+      rendered.indexOf(':root {'),
+      rendered.indexOf('\n}', rendered.indexOf(':root {')),
+    );
     const declarations = new Map(
       [...root.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((match) => [match[1], match[2]?.trim()]),
     );

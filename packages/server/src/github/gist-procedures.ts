@@ -1,10 +1,10 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
 import { gistFilenameInput, gistIdInput } from './github-inputs';
-import { mapUser } from './github-mappers';
+import { mapUser } from './map-user';
 import { runGithub } from './run-github';
 
 export const githubGistProcedures = {

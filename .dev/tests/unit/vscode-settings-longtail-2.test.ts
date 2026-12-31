@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { associatedLanguage } from '../../../packages/client/src/lib/workbench-options/associated-language';
-import { nestFileEntries } from '../../../packages/client/src/lib/workbench-options/nest-file-entries';
-import { parseFileAssociations } from '../../../packages/client/src/lib/workbench-options/parse-file-associations';
+import { associatedLanguage } from '@dockflow/plugin-preferences/functions/associated-language';
+import { nestFileEntries } from '@dockflow/plugin-preferences/functions/nest-file-entries';
+import { parseFileAssociations } from '@dockflow/plugin-preferences/functions/parse-file-associations';
 import {
   DEFAULT_FILE_NESTING_PATTERNS,
   parseFileNestingPatterns,
-} from '../../../packages/client/src/lib/workbench-options/parse-file-nesting-patterns';
-import { WORKSPACE_SETTING_KEYS } from '../../../packages/client/src/lib/workbench-options/workspace-setting-keys';
+} from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
 
 const file = (name: string) => ({ name, type: 'file' as const });
 const dir = (name: string) => ({ name, type: 'directory' as const });

@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -47,7 +49,7 @@ export function TypeShapeVerifySection({ doc }: { doc: Doc }) {
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search type and shape checks"
             className={inputCls}
             placeholder="Search type/shape checks…"
@@ -99,33 +101,33 @@ export function TypeShapeVerifySection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             Shape
-            <select
+            <ChoiceSelect
               aria-label="Preview shape"
               className={inputCls}
               value={shape}
-              onChange={(e) => setShape(e.target.value as PreviewShape)}
+              onValueChange={(e) => setShape(e as PreviewShape)}
             >
               {(['rounded-rect', 'ellipse', 'star', 'polygon'] as const).map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1">
             Warp
-            <select
+            <ChoiceSelect
               aria-label="Preview text warp"
               className={inputCls}
               value={warp}
-              onChange={(e) => setWarp(e.target.value as PreviewWarp)}
+              onValueChange={(e) => setWarp(e as PreviewWarp)}
             >
               {(['arc', 'bulge', 'wave', 'twist', 'none'] as const).map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center gap-1">
             Bend

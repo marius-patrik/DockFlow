@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { measureGeometry } from '../../../packages/lib/src/geometry-probe/measure-geometry';
-import type { ProbeInput, ProbeRect } from '../../../packages/lib/src/geometry-probe/probe-types';
-import { resolveTokenPx } from '../../../packages/lib/src/geometry-probe/resolve-token-px';
-import {
-  formatProbeValue,
-  summariseMeasurements,
-} from '../../../packages/lib/src/geometry-probe/summarise-measurements';
+import { formatProbeValue } from '../../../packages/client/src/lib/geometry-probe/format-probe-value';
+import { measureGeometry } from '../../../packages/client/src/lib/geometry-probe/measure-geometry';
+import type {
+  ProbeInput,
+  ProbeRect,
+} from '../../../packages/client/src/lib/geometry-probe/probe-types';
+import { resolveTokenPx } from '../../../packages/client/src/lib/geometry-probe/resolve-token-px';
+import { summariseMeasurements } from '../../../packages/client/src/lib/geometry-probe/summarise-measurements';
 
 const rect = (id: string, left: number, top: number, right: number, bottom: number): ProbeRect => ({
   id,
@@ -49,10 +50,15 @@ describe('geometry probe engine', () => {
     expect(summary.counts.fail).toBe(0);
     expect(summary.counts.warn).toBe(0);
     expect(summary.counts.pass).toBeGreaterThanOrEqual(6);
-    // Right/bottom main insets are the half gap (2px); left/top face
-    // chrome and are not asserted against the window edge.
+    // Main insets are the half gap (2px) from chrome edges (left/top)
+    // and the window edge (right); bottom faces the statusbar far
+    // beyond half gap in this fixture and is not asserted.
     const main = measurements.filter((m) => m.kind === 'main-inset');
-    expect(main.map((m) => m.id)).toEqual(['main:inset-right']);
+    expect(main.map((m) => m.id)).toEqual([
+      'main:inset-left',
+      'main:inset-top',
+      'main:inset-right',
+    ]);
     expect(main.every((m) => m.value === 2 && m.status === 'pass')).toBe(true);
   });
 

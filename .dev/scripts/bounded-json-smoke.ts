@@ -1,9 +1,6 @@
-import {
-  jsonObjectInput,
-  jsonObjectWithinBytes,
-  jsonValueInput,
-  jsonValueWithinBytes,
-} from '../../packages/server/src/bounded-json';
+import { jsonObjectInput, jsonValueInput } from '../../packages/server/src/bounded-json';
+import { jsonObjectWithinBytes } from '../../packages/server/src/json-object-within-bytes';
+import { jsonValueWithinBytes } from '../../packages/server/src/json-value-within-bytes';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

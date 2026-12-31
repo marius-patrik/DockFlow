@@ -1,10 +1,6 @@
-import { getDb } from '@dockflow/client/db/index';
-import {
-  type WorkspaceRole,
-  workspaceMembers,
-  workspaces,
-} from '@dockflow/client/db/workspace-schema';
 import { and, eq, isNull } from 'drizzle-orm';
+import { getDb } from '../db/index';
+import { type WorkspaceRole, workspaceMembers, workspaces } from '../db/workspace-schema';
 import { setRlsUserId } from '../workspace-rls';
 
 /**

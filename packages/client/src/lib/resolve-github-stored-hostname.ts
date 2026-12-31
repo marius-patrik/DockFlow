@@ -1,4 +1,4 @@
-import { normalizeGithubHostname } from './github-enterprise';
+import { normalizeGithubHostname } from './normalize-github-hostname';
 
 /**
  * Hostname of a persisted GitHub connection (PLAN row 58 sessions

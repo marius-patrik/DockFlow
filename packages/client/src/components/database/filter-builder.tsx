@@ -1,3 +1,8 @@
+import {
+  ROW_FILTER_OPERATORS,
+  type RowFilterCondition,
+  type RowFilterOperator,
+} from '@dockflow/lib/panel-ux/row-filter-condition';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -10,11 +15,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import i18n from '@/i18n';
-import {
-  ROW_FILTER_OPERATORS,
-  type RowFilterCondition,
-  type RowFilterOperator,
-} from '@/lib/panel-ux/row-filter-condition';
 
 const OPERATOR_LABEL_KEYS: Record<RowFilterOperator, string> = {
   contains: 'panelUx.filterOpContains',

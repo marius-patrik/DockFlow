@@ -4,18 +4,17 @@
  * compensation, remote-command validation, transfer payloads, and
  * MCP projection of the device procedures.
  */
-import {
-  buildTransferPayload,
-  defaultDeviceName,
-  detectDeviceKind,
-  deviceOnline,
-  emptyDeviceState,
-  extrapolatedPositionSec,
-  latencyCompensationSec,
-  type MusicDeviceRecord,
-  normalizeDeviceCommand,
-  normalizeDeviceState,
-} from '../../packages/client/src/lib/music-devices';
+
+import type { MusicDeviceRecord } from '@dockflow/plugin-music/functions/music-devices';
+import { buildTransferPayload } from '../../packages/client/src/lib/build-transfer-payload';
+import { defaultDeviceName } from '../../packages/client/src/lib/default-device-name';
+import { detectDeviceKind } from '../../packages/client/src/lib/detect-device-kind';
+import { deviceOnline } from '../../packages/client/src/lib/device-online';
+import { emptyDeviceState } from '../../packages/client/src/lib/empty-device-state';
+import { extrapolatedPositionSec } from '../../packages/client/src/lib/extrapolated-position-sec';
+import { latencyCompensationSec } from '../../packages/client/src/lib/latency-compensation-sec';
+import { normalizeDeviceCommand } from '../../packages/client/src/lib/normalize-device-command';
+import { normalizeDeviceState } from '../../packages/client/src/lib/normalize-device-state';
 import { musicDeviceProcedures } from '../../packages/server/src/music-devices';
 
 let failures = 0;

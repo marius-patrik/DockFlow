@@ -1,26 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildMusicOmnibarSuggestions,
-  formatNowPlaying,
-  getMusicNowPlaying,
-  isMusicAudioPath,
-  MUSIC_COMMANDS,
-  musicContextBody,
-  musicPlaybackPending,
-  musicShellHandlerMounted,
-  musicTargetActionIds,
-  musicTargetFromPayload,
-  musicTargetKey,
-  musicTargetPayload,
-  nextRepeatMode,
-  parseMusicOmnibarCommand,
-  publishMusicNowPlaying,
-  registerMusicPlaybackHandler,
-  registerMusicShellHandler,
-  requestMusicPlayback,
-  runMusicShellCommand,
-  subscribeMusicNowPlaying,
-} from '@/lib/music-shell';
+import { buildMusicOmnibarSuggestions } from '@/lib/build-music-omnibar-suggestions';
+import { formatNowPlaying } from '@/lib/format-now-playing';
+import { getMusicNowPlaying } from '@/lib/get-music-now-playing';
+import { isMusicAudioPath } from '@/lib/is-music-audio-path';
+import { musicContextBody } from '@/lib/music-context-body';
+import { musicPlaybackPending } from '@/lib/music-playback-pending';
+import { MUSIC_COMMANDS } from '@/lib/music-shell';
+import { musicShellHandlerMounted } from '@/lib/music-shell-handler-mounted';
+import { musicTargetActionIds } from '@/lib/music-target-action-ids';
+import { musicTargetFromPayload } from '@/lib/music-target-from-payload';
+import { musicTargetKey } from '@/lib/music-target-key';
+import { musicTargetPayload } from '@/lib/music-target-payload';
+import { nextRepeatMode } from '@/lib/next-repeat-mode';
+import { parseMusicOmnibarCommand } from '@/lib/parse-music-omnibar-command';
+import { publishMusicNowPlaying } from '@/lib/publish-music-now-playing';
+import { registerMusicPlaybackHandler } from '@/lib/register-music-playback-handler';
+import { registerMusicShellHandler } from '@/lib/register-music-shell-handler';
+import { requestMusicPlayback } from '@/lib/request-music-playback';
+import { runMusicShellCommand } from '@/lib/run-music-shell-command';
+import { subscribeMusicNowPlaying } from '@/lib/subscribe-music-now-playing';
 
 const tracks = [
   { id: 1, title: 'Co Ty Oči??', artist: 'Yzomandias', album: 'J. Eden' },

@@ -1,9 +1,12 @@
+import { boolRings } from './bool-rings';
+
 /**
  * Pathfinder boolean set (.agents/plans/illustrator-editor.md slice 3,
  * parity §6) over Clipper2 WASM. Shared: the server router loads the
  * WASM and wraps this as the `illustrator.pathfinder` MCP tool.
  */
 export type Ring = [number, number][];
+
 export interface ClipperLike {
   PathsD: new () => {
     push_back(p: unknown): void;
@@ -18,92 +21,15 @@ export interface ClipperLike {
   DifferenceD(a: unknown, b: unknown, fill: unknown, precision: number): object;
   XorD(a: unknown, b: unknown, fill: unknown, precision: number): object;
 }
-export function toClipperPaths(c: ClipperLike, rings: Ring[]) {
-  const paths = new c.PathsD();
-  for (const ring of rings) {
-    const path = new c.PathD();
-    for (const [x, y] of ring) path.push_back(new c.PointD(x, y, 0));
-    paths.push_back(path);
-  }
-  return paths;
-}
-export function fromClipperPaths(paths: {
-  size(): number;
-  get(i: number): { size(): number; get(j: number): { x: number; y: number } };
-}): Ring[] {
-  const rings: Ring[] = [];
-  for (let i = 0; i < paths.size(); i++) {
-    const path = paths.get(i);
-    const ring: Ring = [];
-    for (let j = 0; j < path.size(); j++) {
-      const p = path.get(j);
-      ring.push([p.x, p.y]);
-    }
-    if (ring.length >= 3) rings.push(ring);
-  }
-  return rings;
-}
-type BoolOp = 'union' | 'intersect' | 'difference' | 'xor';
 
-const ringArea = (ring: Ring): number => {
-  let area = 0;
-  for (let i = 0; i < ring.length; i++) {
-    const [x1 = 0, y1 = 0] = ring[i] ?? [];
-    const [x2 = 0, y2 = 0] = ring[(i + 1) % ring.length] ?? [];
-    area += x1 * y2 - x2 * y1;
-  }
-  return area / 2;
-};
+export type BoolOp = 'union' | 'intersect' | 'difference' | 'xor';
 
-/**
- * Boolean robustness (§6): drop duplicate/coincident points and
- * zero-area sliver rings before Clipper2 sees them; self-intersecting
- * and hole rings keep their meaning through the boolean.
- */
-export function sanitizeRing(ring: Ring, epsilon = 1e-9): Ring {
-  const points: Ring = [];
-  for (const point of ring) {
-    const last = points[points.length - 1];
-    if (!last || Math.hypot(point[0] - last[0], point[1] - last[1]) > epsilon) {
-      points.push(point);
-    }
-  }
-  while (points.length > 1) {
-    const firstPoint = points[0];
-    const lastPoint = points[points.length - 1];
-    if (!firstPoint || !lastPoint) break;
-    if (Math.hypot(firstPoint[0] - lastPoint[0], firstPoint[1] - lastPoint[1]) > epsilon) break;
-    points.pop();
-  }
-  if (points.length < 3) return [];
-  // Signed area cancels on self-intersecting (bowtie) rings, so sliver
-  // detection uses the bounding box: collinear rings have none.
-  const xs = points.map((p) => p[0]);
-  const ys = points.map((p) => p[1]);
-  const bboxArea = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
-  return bboxArea > epsilon && (Math.abs(ringArea(points)) > epsilon || bboxArea > 1) ? points : [];
-}
-
-export const sanitizeRings = (rings: Ring[], epsilon = 1e-9): Ring[] =>
-  rings.map((ring) => sanitizeRing(ring, epsilon)).filter((ring) => ring.length >= 3);
-
-export function boolRings(c: ClipperLike, op: BoolOp, subjectIn: Ring[], clipIn: Ring[]): Ring[] {
-  const subject = sanitizeRings(subjectIn);
-  const clip = sanitizeRings(clipIn);
-  if (subject.length === 0) return op === 'union' || op === 'xor' ? clip : [];
-  if (clip.length === 0) return op === 'intersect' ? [] : subject;
-  const fn = { union: c.UnionD, intersect: c.IntersectD, difference: c.DifferenceD, xor: c.XorD }[
-    op
-  ];
-  return fromClipperPaths(
-    fn.call(c, toClipperPaths(c, subject), toClipperPaths(c, clip), c.FillRule.NonZero, 3) as never,
-  );
-}
 export interface PathfinderPiece {
   rings: Ring[];
   /** Index of the operand whose appearance the piece carries. */
   operand: number;
 }
+
 /**
  * Full Pathfinder set (parity §6). Operands are bottom-to-top (front =
  * last). Divide/trim/merge/crop/outline return one piece per resulting
@@ -198,3 +124,5 @@ export function pathfinder(
       throw new Error(`Unknown pathfinder op ${op}`);
   }
 }
+export { fromClipperPaths } from './from-clipper-paths';
+export { toClipperPaths } from './to-clipper-paths';

@@ -131,14 +131,8 @@ export const profilesRouter = t.router({
       )
         .sort((a, b) => a.localeCompare(b))
         .filter((entry) => !cursor || entry > cursor.key);
-      const page = keysetPage(
-        entries.slice(0, limit + 1).map((entry) => ({ entry })),
-        limit,
-        (row) => ({ key: row.entry, id: row.entry }),
-        encodeTupleCursor,
-      );
-      const profiles: unknown[] = [];
-      for (const { entry } of page.items) {
+      const profiles: { entry: string; manifest: unknown; layers: Record<string, unknown> }[] = [];
+      for (const entry of entries) {
         try {
           const manifest = parseYaml(
             await readFile(path.join(base, entry, 'profile.yaml'), 'utf8').catch(() =>
@@ -157,11 +151,20 @@ export const profilesRouter = t.router({
               // missing layer file is fine
             }
           }
-          profiles.push({ manifest, layers });
+          profiles.push({ entry, manifest, layers });
         } catch {
-          // not a profile folder; skip
+          // not a profile folder; excluded before paging
         }
       }
-      return { profiles, nextCursor: page.nextCursor };
+      const page = keysetPage(
+        profiles.slice(0, limit + 1),
+        limit,
+        (row) => ({ key: row.entry, id: row.entry }),
+        encodeTupleCursor,
+      );
+      return {
+        items: page.items.map(({ manifest, layers }) => ({ manifest, layers })),
+        nextCursor: page.nextCursor,
+      };
     }),
 });

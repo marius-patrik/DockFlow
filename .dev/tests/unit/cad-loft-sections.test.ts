@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { type LoftVec3, loftSections } from '../../../packages/client/src/lib/cad/loft-sections';
+import { type LoftVec3, loftSections } from '@dockflow/plugin-cad/functions/loft-sections';
 
 const square = (z: number, half = 10): LoftVec3[] => [
   [-half, -half, z],
