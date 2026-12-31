@@ -61,6 +61,11 @@ function GithubStatic({ size, className, style }: IconProps) {
   );
 }
 
+// One glyph per icon name: the animated lookup name is the icon's own
+// name, never another icon's. Names with no lucide-animated equivalent
+// (presentation, table, circuit-board, music, clapperboard, ...) are
+// absent from the animated set, so lazyAnimatedIcon keeps their own
+// static glyph instead of borrowing a neighbour's animated one.
 const ANIMATED: Record<string, AnimatedIcon> = {
   box: lazyAnimatedIcon('Box', Box, 'Box'),
   compass: lazyAnimatedIcon('Compass', Compass, 'Compass'),
@@ -76,13 +81,13 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   'layout-dashboard': lazyAnimatedIcon('LayoutDashboard', LayoutDashboard, 'LayoutDashboard'),
   terminal: lazyAnimatedIcon('Terminal', Terminal, 'Terminal'),
   workflow: lazyAnimatedIcon('Workflow', Workflow, 'Workflow'),
-  presentation: lazyAnimatedIcon('Workflow', Presentation, 'Presentation'),
-  table: lazyAnimatedIcon('Workflow', Table2, 'Table'),
+  presentation: lazyAnimatedIcon('Presentation', Presentation, 'Presentation'),
+  table: lazyAnimatedIcon('Table', Table2, 'Table'),
   image: ImagePanelIcon,
   'pen-tool': lazyAnimatedIcon('PenTool', PenTool, 'PenTool'),
-  'circuit-board': lazyAnimatedIcon('Workflow', CircuitBoard, 'CircuitBoard'),
-  music: lazyAnimatedIcon('Workflow', Music2, 'Music'),
-  clapperboard: lazyAnimatedIcon('Workflow', Clapperboard, 'Clapperboard'),
+  'circuit-board': lazyAnimatedIcon('CircuitBoard', CircuitBoard, 'CircuitBoard'),
+  music: lazyAnimatedIcon('Music', Music2, 'Music'),
+  clapperboard: lazyAnimatedIcon('Clapperboard', Clapperboard, 'Clapperboard'),
   'circle-alert': lazyAnimatedIcon('CircleAlert', CircleAlert, 'CircleAlert'),
 };
 
