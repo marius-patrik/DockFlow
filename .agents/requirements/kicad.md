@@ -3,9 +3,17 @@
 ## Implemented requirements <!-- req:kicad-0002 -->
 
 Status: partial (PRD §5.16). Panel id `kicad`, component <!-- req:kicad-0003 -->
-`plugins/pcb/components/KicadPanel.tsx` (`@dockflow/plugin-pcb`). KiCad parity 456/531 in
-[`kicad.md`](kicad.md); parity work is
-deferred behind the client-working freeze.
+`plugins/pcb/components/KicadPanel.tsx` (`@dockflow/plugin-pcb`). Counted boxes at the
+last contract extraction: 466 checked / 71 open in the checklist
+below, which is the parity record; checklist annotations record
+slices through 44, beyond the master plan's slice-26 status
+history. Parity work is deferred behind the client-working
+freeze. The exact contract extracted from the master plan and the
+slice plans, merged and deduplicated with status checked against
+code, is in the Contract sections below and the module contracts
+linked there; future remainder, open decisions and honest
+partials are not in this header and live in the open checklist
+boxes.
 
 ### Purpose <!-- req:kicad-0004 -->
 
@@ -71,17 +79,229 @@ with simulation and output generation on the server.
 - UI changes carry screenshots; behaviour changes flip the matching <!-- req:kicad-0029 -->
   requirements box in the same change.
 
+### Contract — panel and sub-editors <!-- req:kicad-0617 -->
+
+- One panel (`kicad`, `plugins/pcb/components/KicadPanel.tsx`), <!-- req:kicad-0618 -->
+  content-focused, tools in the titlebar via the global toolbar.
+  Inside the panel, sub-editors present as tabs: Schematic
+  (`.kicad_sch` sheet set, Canvas2D), PCB (`.kicad_pcb` board),
+  Symbol (`.kicad_sym` library entry, Canvas2D), Footprint
+  (`.kicad_mod` library entry) and 3D (board + models), plus the
+  Calculators, Simulation, Outputs, Transfer, Libraries,
+  Scripting, Preferences, Project, Fields and Verification
+  surfaces the slices added.
+- Project home is the panel's empty state: recent projects, <!-- req:kicad-0619 -->
+  templates, and the project tree (sheets, board, libraries,
+  outputs). Opening a `.kicad_pro`, `.kicad_sch` or `.kicad_pcb`
+  file from Files, omnibar or the file tree routes into this panel
+  at the matching sub-editor.
+- Each sub-editor registers toolbar actions through <!-- req:kicad-0620 -->
+  `useToolbarFocus` (focused selection first, then panel actions),
+  context-menu contributions per target type (`kicad-symbol`,
+  `kicad-footprint`, `kicad-pad`, `kicad-track`, `kicad-net`,
+  `kicad-sheet`, and the slice-19 target set), keybindings under
+  the `kicad.*` namespace with Dockflow and KiCad-default presets,
+  and omnibar contributions (symbols, footprints, nets, sheets,
+  commands).
+- Sidebars inside the panel follow the main sidebar's styling: <!-- req:kicad-0621 -->
+  sheet navigator, layers/appearance and selection inspector,
+  library tree. Inspectors are content and stay in-panel. The
+  panel renders its own toolbar only when the global toolbar is
+  unplaced.
+- Save flows through File menu / Cmd+S and saves every dirty <!-- req:kicad-0622 -->
+  document in the project. The panel chunk is lazy-loaded and
+  idle-prefetched; geometry, 3D and simulation code loads inside
+  the panel chunk only.
+
+### Contract — document models <!-- req:kicad-0623 -->
+
+Authoritative models live on the server. The client receives a <!-- req:kicad-0624 -->
+renderable view model (flattened geometry, style, hit-test index)
+and sends edit operations; the server applies, validates and
+returns diffs.
+
+- **Schematic graph**: sheets (hierarchy via sheet instances), <!-- req:kicad-0625 -->
+  embedded symbol definitions, variants and ERC exclusions. A
+  sheet carries symbols (reference, value, fields, units, flags
+  including dnp/in_bom/on_board/exclude_from_sim), wires, buses,
+  junctions, labels (local/global/hierarchical), sheet instances
+  with sheet pins, graphics, texts, images and no-connects.
+  Connectivity is a derived graph recomputed server-side: pins,
+  wire endpoints, junctions and labels form nodes, and label scope
+  rules (local/global/hierarchical/power) merge nodes into nets.
+  The netlist is a pure function of the schematic graph plus
+  annotation state, so ERC, BOM, simulation netlists and forward
+  annotation share one compiler.
+- **PCB geometry**: stackup, net classes, custom design rules, <!-- req:kicad-0626 -->
+  footprints (pads, graphics, fields, model references, symbol
+  path identity), tracks, vias, arcs, zones (polygon, fill
+  settings, filled geometry), graphics, dimensions, Edge.Cuts
+  outline and DRC exclusions. Nets are identified by name and
+  class; connectivity (ratsnest, unrouted list) is a derived graph
+  over pads, tracks, vias and zone fills per layer.
+- **Libraries**: a `.kicad_sym` file is a list of symbol <!-- req:kicad-0627 -->
+  definitions (graphics, pins, units, fields, derived-symbol
+  links); a `.pretty` directory is a list of footprint definitions
+  (pads, graphics, 3D model references). Library tables (global
+  and project) map nicknames to locations, with global/project
+  precedence and shadow reporting; choosers query a server-side
+  index over fields for parametric search.
+- **Netlist sync**: identity is the sheet-instance UUID path, <!-- req:kicad-0628 -->
+  stable across reference renames. Forward annotation (F8) diffs
+  the compiled netlist against the board and returns a change
+  report the user previews before the server applies it as one
+  undoable transaction; back annotation flows reference, value
+  and footprint changes from board to schematic. Cross-probing
+  rides the same identity. The exact slice contract is
+  [kicad-board-sync.md](kicad-board-sync.md).
+
+### Contract — rendering and server split <!-- req:kicad-0629 -->
+
+- Schematic and Symbol render on Canvas2D with a retained scene <!-- req:kicad-0630 -->
+  list, spatial index for hit-testing and dirty-region redraw;
+  vector text uses the KiCad stroke font metrics so sheet
+  rendering matches KiCad plots. The PCB canvas renders the board
+  view model with layer visibility, opacity, solo and
+  high-contrast appearance from the board setup contract
+  ([kicad-board-setup.md](kicad-board-setup.md)); navigation,
+  measure and inspect are the
+  [kicad-board-navigation.md](kicad-board-navigation.md) engine
+  with canvas gestures from
+  [kicad-board-canvas.md](kicad-board-canvas.md). The 3D viewer
+  renders the placed scene from
+  [kicad-view3d-models.md](kicad-view3d-models.md) (parsed STEP/VRML
+  model meshes, enclosure overlay, paste boxes, presentation
+  settings) on a canvas with pan, axes/bounding-box overlays,
+  click-measure, configurable PNG export and cross-probing.
+- The server owns s-expression parsing/serialising, schematic <!-- req:kicad-0631 -->
+  connectivity and netlist compilation, ERC, annotation, DRC, zone
+  filling, ratsnest, clearance geometry, Gerber/drill/position/
+  IPC/ODB++ generation, SPICE runs, STEP/VRML model parsing,
+  library indexing, import translators, BOM generation and
+  sandboxed Python plugin execution. The client owns rendering,
+  input capture, selection/tool state, optimistic echo and view
+  state.
+- Interactive routing is tiered: the preview tier renders the <!-- req:kicad-0632 -->
+  in-progress segment, 45° corner and clearance halo locally per
+  pointer move; the assist tier sends the proposed path to the
+  server (debounced, or on segment commit) for push-and-shove and
+  walk-around resolution, live DRC markers and length/skew
+  readouts, and the client reconciles its echo; the commit tier
+  lands the routed chain as one undoable transaction with full
+  DRC validation. The same tiers cover dragging footprints with
+  connected tracks and length tuning.
+
+### Contract — API and persistence <!-- req:kicad-0633 -->
+
+- tRPC router `kicad` (`packages/server/src/kicad.ts` plus the <!-- req:kicad-0634 -->
+  `packages/server/src/kicad-*.ts` procedure modules),
+  session-gated, owner-scoped, zod-validated inputs; every
+  procedure is auto-projected as an MCP tool (ADR-0028). Edit
+  operations are a discriminated union per document type; every
+  mutation returns the authoritative diff plus fresh check
+  markers, so client state is always a reconciliation of server
+  truth. Procedure families cover project lifecycle, schematic
+  checks/fields/editor/clipboard, board setup/sync/navigation,
+  routing, zones, graphics, placement, custom rules, design-rule
+  settings, manufacturing outputs, calculators, simulation,
+  libraries, transfer (import/export), scripting, customisation,
+  verification and the 3D viewer.
+- Project files on disk (workspace) are the interchange format; <!-- req:kicad-0635 -->
+  the server reads and writes them in place through the
+  workspace-path guard. Per-account Postgres and localStorage
+  hold recent projects, panel/view state, global library tables,
+  calculator state, hotkey/theme choices, simulation setups,
+  output job sets and panel preferences
+  (`dockflow-kicad-prefs-<account>` localStorage mirror).
+- Undo history is server-side per document session with named <!-- req:kicad-0636 -->
+  steps. Autosave, rotating backups and crash recovery follow
+  the project-lifecycle contract; external changes reload when
+  clean and prompt when dirty.
+
+### Contract — settled dependency decisions <!-- req:kicad-0637 -->
+
+These picks are settled and in code; they are not open decisions. <!-- req:kicad-0638 -->
+
+<!-- req:kicad-0639 -->
+
+| Area | Settled choice | Evidence in code |
+| --- | --- | --- |
+| Geometry kernel | Clipper2 (`clipper2-wasm`) server-side for zone fill and clearance | `packages/server/src/kicad-zones.ts` |
+| Interactive router | Custom push-and-shove/walk-around on the server, 45°/90°/free corner modes, diff pairs, length tuning | `packages/client/src/lib/kicad/routing.ts` |
+| SPICE | ngspice server binary, host-gated argv-only runner, validated user SPICE text (no `.control`/shell) | `packages/server/src/kicad-spice.ts` |
+| File format parser | Custom s-expression parser/serialiser in TypeScript with unknown-node preservation; no `kicad-cli` subprocess | library-files, round-trip engines |
+| Libraries | Native KiCad library formats and PCM package metadata; official libraries drop in unchanged | `plugins/pcb/functions/library-manager.ts` |
+| 3D models | Custom STEP (AP203/AP214 subset) and VRML97 parsers into one `ModelMesh` form, canvas presentation; no three.js scene in this panel | [kicad-view3d-models.md](kicad-view3d-models.md) |
+| Gerber/drill writers | Custom, golden-file tested | manufacturing engines |
+| DXF | Custom reader/writer subset with `$INSUNITS` scaling and layer mapping | interchange engine |
+| Waveform plotting | Custom canvas | Simulation panel |
+| Barcode/QR | `qrcode` server-side for QR matrices; Code 39/EAN-13 encoded in the graphics engine | `packages/server/src/kicad-graphics.ts` |
+| Sequencing | Schematic first, PCB viewer/editor after, sync as the joining slice | landed slice order |
+
+KiCad itself is GPL-3.0; Dockflow reimplements formats and <!-- req:kicad-0640 -->
+behaviour (file formats are facts, the s-expression grammar is
+documented) and does not link KiCad code.
+
+### Contract — formats and round-trip fidelity <!-- req:kicad-0641 -->
+
+- Native formats: `.kicad_pro` and `.kicad_prl` (JSON, unknown <!-- req:kicad-0642 -->
+  keys preserved), `.kicad_sch`, `.kicad_pcb`, `.kicad_sym`,
+  `.kicad_mod`, `.kicad_dru`, `.kicad_wks` (s-expressions).
+  Legacy KiCad formats and Eagle/Altium/OrCAD/EasyEDA/gEDA/PADS
+  import each return a mapped/approximated/dropped conversion
+  report.
+- The parser keeps unknown s-expression nodes verbatim in the AST <!-- req:kicad-0643 -->
+  and re-emits them on save, so newer KiCad fields survive a
+  Dockflow edit. UUIDs, sheet-instance paths, annotation and
+  exclusion state round-trip; embedded symbols keep schematics
+  self-contained exactly as KiCad writes them. Serialisation
+  matches KiCad's formatting conventions so git diffs stay
+  minimal and reviewable.
+- Manufacturing outputs generate from the same board model the <!-- req:kicad-0644 -->
+  editor shows: Gerber RS-274X/X2, Excellon drill, pick-and-place,
+  grouped BOM, IPC-D-356, IPC-2581C, ODB++, per-layer plots,
+  assembly/fabrication drawings, interactive HTML BOM, job sets
+  with manifest and zip packaging, and preflight with
+  stale-output fingerprint detection.
+
+### Contract — scale and verification <!-- req:kicad-0645 -->
+
+- Board scale target: 32 copper layers, 10k footprints, 100k <!-- req:kicad-0646 -->
+  track segments, streamed to the client in viewport chunks; DRC
+  and zone fill run as cancellable server jobs with progress past
+  interactive sizes. Simulation runs cap at a server time budget
+  with partial waveform streaming; Monte Carlo batches
+  server-side. Python plugins run sandboxed server-side with
+  CPU/memory/time limits, audit hooks refusing file/process/
+  network access, and a capability-scoped API.
+- Verification: the round-trip engine <!-- req:kicad-0647 -->
+  (`plugins/pcb/functions/round-trip.ts`) detects
+  format/version, reports KiCad 7/8 upgrades, diffs s-expressions
+  semantically and reports fidelity per file kind over a fixture
+  corpus; ERC/DRC fixture comparison diffs marker sets against
+  KiCad's own reports; manufacturing outputs have golden-file
+  comparisons; `.dev/scripts/kicad-smoke.ts` exercises procedures
+  and outputs and unit tests run under
+  `bun test ./.dev/tests/unit`. A parity box flips only on
+  end-to-end verification, with the verification named inline.
+
 ### Links <!-- req:kicad-0030 -->
 
 - PRD §5.16: [`../../PRD.md`](../PRD.md) <!-- req:kicad-0031 -->
 - Requirements: [`kicad.md`](kicad.md) <!-- req:kicad-0032 -->
-- Plan: [`../plans/kicad-editor.md`](../plans/kicad-editor.md) <!-- req:kicad-0033 -->
-  (slice plans alongside it: `kicad-board-canvas.md`,
-  `kicad-board-navigation.md`,
-  `kicad-board-setup.md`, `kicad-board-sync.md`,
-  `kicad-custom-rules.md`, `kicad-design-rule-settings.md`,
-  `kicad-placement-depth.md`, `kicad-schematic-clipboard.md`,
-  `kicad-schematic-editor.md`, `kicad-view3d-models.md`)
+- Plan: [`../plans/kicad-editor.md`](../plans/kicad-editor.md) <!-- req:kicad-0648 -->
+  (future remainder and sequencing; the implemented contract is
+  the Contract sections above)
+- Module contracts: [kicad-board-canvas.md](kicad-board-canvas.md), <!-- req:kicad-0033 -->
+  [kicad-board-navigation.md](kicad-board-navigation.md),
+  [kicad-board-setup.md](kicad-board-setup.md),
+  [kicad-board-sync.md](kicad-board-sync.md),
+  [kicad-custom-rules.md](kicad-custom-rules.md),
+  [kicad-design-rule-settings.md](kicad-design-rule-settings.md),
+  [kicad-placement-depth.md](kicad-placement-depth.md),
+  [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md),
+  [kicad-schematic-editor.md](kicad-schematic-editor.md),
+  [kicad-view3d-models.md](kicad-view3d-models.md)
 - Decisions: [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md), <!-- req:kicad-0034 -->
   [`../decisions/0017-server-processing-client-frontend.md`](../decisions/0017-server-processing-client-frontend.md),
   [`../decisions/0028-entire-app-api-as-mcp.md`](../decisions/0028-entire-app-api-as-mcp.md)
@@ -103,7 +323,10 @@ with simulation and output generation on the server.
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs KiCad 9 fixture`).
 >
-> Contract and sequencing: `.agents/plans/kicad-editor.md`. Target reference:
+> Contract: the Contract sections in the implemented-requirements
+> header above and the module contracts linked there. Future
+> remainder and sequencing: `.agents/plans/kicad-editor.md`.
+> Target reference:
 > KiCad 9.x file formats and behaviour; each fixture records the exact KiCad
 > version that produced it.
 
