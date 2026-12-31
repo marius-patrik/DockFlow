@@ -67,6 +67,7 @@ duplicate or malformed id, an unclassified line, or a stale index.
 ## Dynamic tabs and systems <!-- req:readme-0032 -->
 
 - [Code editor and search tabs](editor.md) <!-- req:readme-0033 -->
+- [Language servers (LSP)](lsp.md) <!-- req:readme-0066 -->
 - [Shell](shell.md) <!-- req:readme-0034 -->
 - [Settings and theme](settings-theme.md) <!-- req:readme-0035 -->
 - [Authentication](auth.md) <!-- req:readme-0036 -->
