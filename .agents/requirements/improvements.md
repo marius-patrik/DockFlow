@@ -31,7 +31,7 @@ budgets/baselines/ratchets — measure and report real numbers.
 4. **One command registry.** Every action registers once <!-- req:improvements-0008 -->
    `{id, label, category, icon, binding?, when, run}`; toolbar,
    context menu, palette, omnibar and keybindings editor render from
-   it. Plan: `.agents/plans/command-registry.md`.
+   it. Plan: .
 5. **God-file splits** per `.agents/requirements/code-quality.md`, one <!-- req:improvements-0009 -->
    panel/domain per change when next touched.
 6. **Single-source docs.** Rules in `.agents/AGENTS.md`, product in <!-- req:improvements-0010 -->

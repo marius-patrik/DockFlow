@@ -6,7 +6,7 @@ parity state and open clauses live in [document.md](document.md)
 
 ## Dictate <!-- req:document-dictate-editor-0003 -->
 
-- Pure engine `packages/client/src/lib/document/dictation.ts`: <!-- req:document-dictate-editor-0004 -->
+- Pure engine `plugins/document/functions/dictation.ts`: <!-- req:document-dictate-editor-0004 -->
   `parseDictation(transcript, language)` → ordered segments
   (`{kind:'text', text}` | `{kind:'action', action}`), actions:
   `new-paragraph`, `new-line`, `delete-word`, `delete-sentence`, `undo`,
@@ -35,7 +35,7 @@ parity state and open clauses live in [document.md](document.md)
 
 ## Editor pane <!-- req:document-dictate-editor-0008 -->
 
-- Pure engine `packages/client/src/lib/document/proofing.ts`: <!-- req:document-dictate-editor-0009 -->
+- Pure engine `plugins/document/functions/proofing.ts`: <!-- req:document-dictate-editor-0009 -->
   `analyzeProofing(paragraphs, options)` → `{ score, wordCount,
   categories, issues }`. Categories follow Word Editor: spelling,
   grammar, clarity, conciseness, formality, vocabulary, punctuation.

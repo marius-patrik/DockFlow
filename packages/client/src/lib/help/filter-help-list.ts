@@ -1,4 +1,4 @@
-import { normalizeSearchText } from '@/lib/palette/normalize-search-text';
+import { normalizeSearchText } from '@dockflow/lib/palette/normalize-search-text';
 
 /**
  * Filter a long help list (what's-new entries, docs corpus) by a typed

@@ -1,22 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  boundingBoxHit,
-  boundsMovingPoints,
-  directHitTest,
-  hoverAnchor,
-  moveDirectionHandle,
-  moveSegment,
-  selectionOverlay,
-  snappedMoveDelta,
-  toggleAnchorRefs,
-} from '@dockflow/plugin-vector/functions/illustrator/direct-selection';
+import { boundingBoxHit } from '@dockflow/plugin-vector/functions/illustrator/bounding-box-hit';
+import { boundsMovingPoints } from '@dockflow/plugin-vector/functions/illustrator/bounds-moving-points';
+import { directHitTest } from '@dockflow/plugin-vector/functions/illustrator/direct-hit-test';
+import { hoverAnchor } from '@dockflow/plugin-vector/functions/illustrator/hover-anchor';
 import {
   createDocument,
   defaultAppearance,
   type VectorDocument,
   type VectorNode,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
-import { moveAnchors } from '@dockflow/plugin-vector/functions/illustrator/selection';
+import { moveAnchors } from '@dockflow/plugin-vector/functions/illustrator/move-anchors';
+import { moveDirectionHandle } from '@dockflow/plugin-vector/functions/illustrator/move-direction-handle';
+import { moveSegment } from '@dockflow/plugin-vector/functions/illustrator/move-segment';
+import { selectionOverlay } from '@dockflow/plugin-vector/functions/illustrator/selection-overlay';
+import { snappedMoveDelta } from '@dockflow/plugin-vector/functions/illustrator/snapped-move-delta';
+import { toggleAnchorRefs } from '@dockflow/plugin-vector/functions/illustrator/toggle-anchor-refs';
 
 const curve = (id: string, dx = 0, dy = 0): VectorNode => ({
   kind: 'path',

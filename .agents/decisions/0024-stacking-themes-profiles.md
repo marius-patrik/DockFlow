@@ -24,7 +24,7 @@
   tweaks are the diff between stored values and the last resolved stack
   snapshot (`base`), and built-ins are never mutated.
 - **Settings are per profile** (
-  `.agents/plans/settings-per-profile.md`): the profile state carries a
+  `.agents/requirements/settings-theme.md`): the profile state carries a
   settings snapshot per profile bucket inside the same settings record
   (localStorage + Postgres); a switch captures the outgoing profile's
   live values and restores the incoming profile's, first visit inherits
@@ -44,7 +44,7 @@
   and a taskbar-like status bar for Windows.
 
 - **Inheritance + keybindings layer** (2026-12-27,
-  `.agents/plans/styling-profile-inheritance.md`): a manifest may
+  `.agents/requirements/styling-engine.md` §W): a manifest may
   `extends` another profile — activation stacks the parent chain's
   layers first, the child overrides per key, cycles/missing parents
   stop the walk. `keybindings.json` is a sixth layer kind setting

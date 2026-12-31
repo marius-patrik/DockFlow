@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { EDITOR_SETTING_KEYS } from '@/lib/editor-options/editor-setting-keys';
-import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-editor-settings-options';
+import { EDITOR_SETTING_KEYS } from '@dockflow/plugin-code/functions/editor-options/editor-setting-keys';
+import { resolveEditorSettingsOptions } from '@dockflow/plugin-code/functions/editor-options/resolve-editor-settings-options';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import schemaJsonYaml from '../../../settings.yaml';

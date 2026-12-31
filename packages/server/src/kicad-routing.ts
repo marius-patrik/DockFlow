@@ -8,7 +8,7 @@
  * kicad router as `kicad.routing.*`, auto-projected as MCP tools.
  */
 
-import { copperLayerNames } from '@dockflow/client/lib/kicad/board-setup';
+import { copperLayerNames } from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   arcTrack,
   breakTrack,
@@ -48,7 +48,7 @@ import {
   viaStitching,
   walkAroundPath,
   widthChoices,
-} from '@dockflow/client/lib/kicad/routing';
+} from '@dockflow/plugin-pcb/functions/routing';
 import { z } from 'zod';
 import { boardInput, pointInput, toBoard } from './kicad-board-input';
 import { setupInput, toSetup } from './kicad-setup';

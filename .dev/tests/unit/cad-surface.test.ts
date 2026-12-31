@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  continuityReport,
-  projectCurve,
-  resolveSurface,
-  silhouetteSplitLine,
-  surfaceBrowser,
-  surfaceCatalogue,
-  wrapCurve,
-  zebraPlan,
-} from '../../../packages/client/src/lib/cad/surface';
+
+import { continuityReport } from '@dockflow/plugin-cad/functions/continuity-report';
+import { projectCurve } from '@dockflow/plugin-cad/functions/project-curve';
+import { resolveSurface } from '@dockflow/plugin-cad/functions/resolve-surface';
+import { silhouetteSplitLine } from '@dockflow/plugin-cad/functions/silhouette-split-line';
+import { surfaceBrowser } from '@dockflow/plugin-cad/functions/surface-browser';
+import { surfaceCatalogue } from '@dockflow/plugin-cad/functions/surface-surface-catalogue';
+import { wrapCurve } from '@dockflow/plugin-cad/functions/wrap-curve';
+import { zebraPlan } from '@dockflow/plugin-cad/functions/zebra-plan';
 
 describe('cad surface depth (slice 32)', () => {
   test('catalogue lists operations and option sets', () => {

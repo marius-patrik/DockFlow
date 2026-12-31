@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
   applyAutoCaptions,
   autoCaptionForObject,
   normalizeAutoCaptionSettings,
-} from '../../../packages/client/src/lib/document/auto-caption';
-import { crossReferenceDisplay } from '../../../packages/client/src/lib/document/links';
+} from '@dockflow/plugin-document/functions/auto-caption';
+import { crossReferenceDisplay } from '@dockflow/plugin-document/functions/links';
 import {
   analyseReferences,
   bibliographyEntries,
@@ -25,8 +26,7 @@ import {
   swapNotes,
   tableOfFigures,
   tocEntries,
-} from '../../../packages/client/src/lib/document/references';
-import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
+} from '@dockflow/plugin-document/functions/references';
 
 const heading = (level: number, text: string): TiptapNode => ({
   type: 'heading',
@@ -216,7 +216,7 @@ describe('document references', () => {
     ]);
     expect(once.skippedExisting).toBe(1);
     expect(once.skippedInline).toBe(1);
-    expect(once.doc.content?.map((node) => node.type)).toEqual([
+    expect(once.doc.content?.map((node: TiptapNode) => node.type)).toEqual([
       'heading',
       'documentCaption',
       'table',

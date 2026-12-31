@@ -1,15 +1,13 @@
-import {
-  activeLyricIndex,
-  exportTrackList,
-  groupAlbums,
-  groupArtists,
-  type LibraryTrackLike,
-  libraryStatistics,
-  parseSyncedLyrics,
-  rankByPlays,
-  searchLibrary,
-  sortLibraryTracks,
-} from '../../packages/client/src/lib/music-library';
+import { activeLyricIndex } from '../../packages/client/src/lib/active-lyric-index';
+import { exportTrackList } from '../../packages/client/src/lib/export-track-list';
+import { groupAlbums } from '../../packages/client/src/lib/group-albums';
+import { groupArtists } from '../../packages/client/src/lib/group-artists';
+import { libraryStatistics } from '../../packages/client/src/lib/library-statistics';
+import type { LibraryTrackLike } from '../../packages/client/src/lib/music-library';
+import { parseSyncedLyrics } from '../../packages/client/src/lib/parse-synced-lyrics';
+import { rankByPlays } from '../../packages/client/src/lib/rank-by-plays';
+import { searchLibrary } from '../../packages/client/src/lib/search-library';
+import { sortLibraryTracks } from '../../packages/client/src/lib/sort-library-tracks';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

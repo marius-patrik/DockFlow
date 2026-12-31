@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyCellFormat,
-  formatCatalogue,
-  mergeCells,
-  previewNumberFormat,
-  unmergeCells,
-} from '../../../plugins/sheet/functions/sheet-format';
-import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { applyCellFormat } from '../../../packages/client/src/lib/apply-cell-format';
+import { formatCatalogue } from '../../../packages/client/src/lib/format-catalogue';
+import { mergeCells } from '../../../packages/client/src/lib/merge-cells';
+import { previewNumberFormat } from '../../../packages/client/src/lib/preview-number-format';
+import { unmergeCells } from '../../../packages/client/src/lib/unmerge-cells';
 
 function seeded(): SheetWorkbook {
   const workbook = blankWorkbook('Format');

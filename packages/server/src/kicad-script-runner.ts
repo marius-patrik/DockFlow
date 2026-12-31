@@ -12,13 +12,19 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type Board, parseBoard, runDrc, serializeBoard } from '@dockflow/client/lib/kicad/board';
-import { drcReport, runDrcFull } from '@dockflow/client/lib/kicad/board-drc';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  type Board,
+  parseBoard,
+  runDrc,
+  serializeBoard,
+} from '@dockflow/plugin-pcb/functions/board';
+import { drcReport, runDrcFull } from '@dockflow/plugin-pcb/functions/board-drc';
 import {
   exportBoardSvg,
   exportSchematicSvg,
   exportStep,
-} from '@dockflow/client/lib/kicad/interchange';
+} from '@dockflow/plugin-pcb/functions/interchange';
 import {
   bomFile,
   gerberJobFile,
@@ -26,28 +32,31 @@ import {
   plotDrill,
   plotGerbers,
   positionFile,
-} from '@dockflow/client/lib/kicad/manufacturing';
-import { BUILTIN_JOBS, runOutputJob } from '@dockflow/client/lib/kicad/manufacturing-outputs';
-import { fabricationDrawing } from '@dockflow/client/lib/kicad/manufacturing-plots';
+} from '@dockflow/plugin-pcb/functions/manufacturing';
+import { BUILTIN_JOBS, runOutputJob } from '@dockflow/plugin-pcb/functions/manufacturing-outputs';
+import { fabricationDrawing } from '@dockflow/plugin-pcb/functions/manufacturing-plots';
 import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '@dockflow/client/lib/kicad/schematic';
-import { ercReport, exportNetlist, runErcFull } from '@dockflow/client/lib/kicad/schematic-checks';
+} from '@dockflow/plugin-pcb/functions/schematic';
+import {
+  ercReport,
+  exportNetlist,
+  runErcFull,
+} from '@dockflow/plugin-pcb/functions/schematic-checks';
 import {
   applyScriptMutations,
   cliHelp,
   parseCliCommand,
   type ScriptMutation,
-} from '@dockflow/client/lib/kicad/scripting';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-pcb/functions/scripting';
 
-const PYTHON = process.env.DOCKFLOW_PYTHON ?? 'python3';
-const RESULT_MARKER = '__DOCKFLOW_RESULT__';
+export const PYTHON = process.env.DOCKFLOW_PYTHON ?? 'python3';
+export const RESULT_MARKER = '__DOCKFLOW_RESULT__';
 
 /** Python harness: pcbnew/dockflow shims + sandbox, then user code. */
-const HARNESS = String.raw`
+export const HARNESS = String.raw`
 import io, json, math, sys, types
 
 payload = json.loads(sys.stdin.read())

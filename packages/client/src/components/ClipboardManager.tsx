@@ -23,6 +23,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/toast';
+import { bindingLabel } from '@/lib/binding-label';
 import {
   type ClipboardHistoryItem,
   clearClipboardHistory,
@@ -35,8 +36,8 @@ import {
   useClipboardHistory,
   useClipboardManagerOpen,
 } from '@/lib/clipboard';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
 
 /**
  * Clipboard manager: history browser (search / pin / delete / clear /

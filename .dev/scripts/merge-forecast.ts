@@ -1,3 +1,5 @@
+import { collectForecasts } from './collect-forecasts';
+import { summariseForecasts } from './summarise-forecasts';
 /**
  * Merge-conflict forecast (.agents/plans/autonomy.md item 16).
  *
@@ -34,7 +36,7 @@
 export type ForecastRisk = 'clean' | 'low' | 'medium' | 'high';
 
 /** Files every slice touches; conflicts there are union-resolvable. */
-const HOT_PATTERNS: RegExp[] = [
+export const HOT_PATTERNS: RegExp[] = [
   /^packages\/client\/src\/lib\/help\/whats-new\.ts$/,
   /^(\.agents\/PLAN\.md|PLAN\.md)$/,
   /^packages\/client\/src\/i18n\//,
@@ -43,10 +45,6 @@ const HOT_PATTERNS: RegExp[] = [
   /^\.agents\/AGENTS\.md$/,
   /^\.agents\/plans\/autonomy\.md$/,
 ];
-
-export function isHotFile(path: string): boolean {
-  return HOT_PATTERNS.some((pattern) => pattern.test(path));
-}
 
 export interface BranchForecast {
   branch: string;
@@ -63,128 +61,11 @@ export interface BranchForecast {
   score: number;
 }
 
-export function forecastBranch(input: {
-  branch: string;
-  ahead: number;
-  behind: number;
-  branchFiles: string[];
-  baseFilesSinceBase: string[];
-}): BranchForecast {
-  const baseSet = new Set(input.baseFilesSinceBase);
-  const overlap = [...new Set(input.branchFiles.filter((f) => baseSet.has(f)))].sort();
-  const hotOverlap = overlap.filter(isHotFile);
-  const codeOverlap = overlap.filter((f) => !isHotFile(f));
-  let risk: ForecastRisk;
-  if (overlap.length === 0) risk = 'clean';
-  else if (codeOverlap.length === 0) risk = 'low';
-  else if (codeOverlap.length >= 5 || (codeOverlap.length >= 2 && input.behind >= 50))
-    risk = 'high';
-  else risk = 'medium';
-  const score = codeOverlap.length * 10 + hotOverlap.length + Math.min(input.behind, 200) / 100;
-  return {
-    branch: input.branch,
-    ahead: input.ahead,
-    behind: input.behind,
-    changedFiles: new Set(input.branchFiles).size,
-    overlap,
-    codeOverlap,
-    hotOverlap,
-    risk,
-    score: Math.round(score * 100) / 100,
-  };
-}
-
 export interface PairOverlap {
   a: string;
   b: string;
   /** Shared code files (hot files excluded — everyone touches them). */
   files: string[];
-}
-
-export function pairwiseOverlap(branches: { branch: string; files: string[] }[]): PairOverlap[] {
-  const pairs: PairOverlap[] = [];
-  for (let i = 0; i < branches.length; i++) {
-    for (let j = i + 1; j < branches.length; j++) {
-      const a = branches[i];
-      const b = branches[j];
-      if (!a || !b) continue;
-      const bSet = new Set(b.files);
-      const files = [...new Set(a.files.filter((f) => bSet.has(f) && !isHotFile(f)))].sort();
-      if (files.length > 0) pairs.push({ a: a.branch, b: b.branch, files });
-    }
-  }
-  return pairs.sort((x, y) => y.files.length - x.files.length || x.a.localeCompare(y.a));
-}
-
-/** Landing order: cleanest forecast first, then least behind. */
-export function landingOrder(forecasts: BranchForecast[]): BranchForecast[] {
-  return [...forecasts].sort(
-    (x, y) => x.score - y.score || x.behind - y.behind || x.branch.localeCompare(y.branch),
-  );
-}
-
-export function summariseForecasts(forecasts: BranchForecast[]): Record<ForecastRisk, number> {
-  const counts: Record<ForecastRisk, number> = { clean: 0, low: 0, medium: 0, high: 0 };
-  for (const f of forecasts) counts[f.risk]++;
-  return counts;
-}
-
-function git(args: string[], cwd: string): string {
-  const result = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
-  return result.exitCode === 0 ? result.stdout.toString() : '';
-}
-
-function gitOk(args: string[], cwd: string): boolean {
-  return Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' }).exitCode === 0;
-}
-
-function nameOnly(range: string, cwd: string): string[] {
-  return git(['diff', '--name-only', range], cwd)
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-}
-
-export function collectForecasts(
-  cwd: string,
-  base: string,
-  onlyBranches: string[],
-): { forecasts: BranchForecast[]; pairs: PairOverlap[] } {
-  const all = git(['for-each-ref', '--format=%(refname:short)', 'refs/heads/agent/'], cwd)
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const branches = onlyBranches.length > 0 ? onlyBranches : all;
-  const baseFilesCache = new Map<string, string[]>();
-  const forecasts: BranchForecast[] = [];
-  const branchFilesList: { branch: string; files: string[] }[] = [];
-  for (const branch of branches) {
-    if (!gitOk(['rev-parse', '--verify', '--quiet', branch], cwd)) continue;
-    if (gitOk(['merge-base', '--is-ancestor', branch, base], cwd)) continue;
-    const mergeBase = git(['merge-base', base, branch], cwd).trim();
-    if (!mergeBase) continue;
-    const counts = git(['rev-list', '--left-right', '--count', `${base}...${branch}`], cwd)
-      .trim()
-      .split(/\s+/)
-      .map(Number);
-    const branchFiles = nameOnly(`${mergeBase}..${branch}`, cwd);
-    let baseFiles = baseFilesCache.get(mergeBase);
-    if (!baseFiles) {
-      baseFiles = nameOnly(`${mergeBase}..${base}`, cwd);
-      baseFilesCache.set(mergeBase, baseFiles);
-    }
-    forecasts.push(
-      forecastBranch({
-        branch,
-        ahead: counts[1] ?? 0,
-        behind: counts[0] ?? 0,
-        branchFiles,
-        baseFilesSinceBase: baseFiles,
-      }),
-    );
-    branchFilesList.push({ branch, files: branchFiles });
-  }
-  return { forecasts: landingOrder(forecasts), pairs: pairwiseOverlap(branchFilesList) };
 }
 
 if (import.meta.main) {

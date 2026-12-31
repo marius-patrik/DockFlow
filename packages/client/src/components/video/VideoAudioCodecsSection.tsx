@@ -1,13 +1,12 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { AudioLines } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
-import {
-  audioCodecPlan,
-  audioCodecsCatalogue,
-  classifyAudioCodec,
-  selectAudioTrack,
-} from '@/lib/video-audio-codecs';
+import { audioCodecPlan } from '@/lib/audio-codec-plan';
+import { audioCodecsCatalogue } from '@/lib/audio-codecs-catalogue';
+import { classifyAudioCodec } from '@/lib/classify-audio-codec';
+import { selectAudioTrack } from '@/lib/select-audio-track';
 
 /**
  * Video slice 39 sidebar section (parity §4): audio codec catalogue
@@ -57,7 +56,7 @@ export function VideoAudioCodecsSection() {
   const toggle = (label: string, checked: boolean, onChange: (value: boolean) => void) => (
     <label className="flex items-center justify-between gap-2 text-sm">
       {label}
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={checked} onCheckedChange={(e) => onChange(e)} />
     </label>
   );
   return (

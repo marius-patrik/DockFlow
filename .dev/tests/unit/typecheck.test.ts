@@ -1,13 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  AMBIENT,
-  dedupeDiagnostics,
-  FULL_INCLUDE,
-  SHARDS,
-  shardConfig,
-} from '../../scripts/typecheck';
+import { dedupeDiagnostics } from '../../scripts/dedupe-diagnostics';
+import { shardConfig } from '../../scripts/shard-config';
+import { AMBIENT, FULL_INCLUDE, SHARDS } from '../../scripts/typecheck';
+import { uncoveredTypecheckWorkspaces, WORKSPACES } from '../../scripts/workspace-registry';
 
 const root = path.resolve(import.meta.dir, '..', '..', '..');
 
@@ -28,8 +25,10 @@ describe('typecheck shards (same coverage as full tsc)', () => {
       if (entry.endsWith('.css')) continue;
       expect(srcRoots.filter((r) => r === entry)).toHaveLength(1);
     }
-    expect(roots).toContain('packages/lib/src');
-    expect(roots).toContain('packages/server/src');
+    // Every workspace from the registry (root package.json) is
+    // covered by a shard root, so a new workspace cannot silently
+    // escape the local typecheck gate (issue #1730).
+    expect(uncoveredTypecheckWorkspaces(WORKSPACES, SHARDS)).toEqual([]);
     expect(srcRoots).toHaveLength(
       readdirSync(path.join(root, 'packages/client/src')).filter((e) => !e.endsWith('.css')).length,
     );

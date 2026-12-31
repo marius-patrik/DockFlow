@@ -1,52 +1,57 @@
+import { activeArtboard } from '@dockflow/plugin-vector/functions/illustrator/active-artboard';
+import { allArtboardPresets } from '@dockflow/plugin-vector/functions/illustrator/all-artboard-presets';
+import { applyLayerComp } from '@dockflow/plugin-vector/functions/illustrator/apply-layer-comp';
+import { arrangeNode } from '@dockflow/plugin-vector/functions/illustrator/arrange-node';
 import {
-  artboardGuides,
-  visibleArtboards,
-} from '@dockflow/plugin-vector/functions/illustrator/artboard-view';
+  arrangeAvailability,
+  arrangeSelection,
+} from '@dockflow/plugin-vector/functions/illustrator/arrange-selection';
+import { artboardGuides } from '@dockflow/plugin-vector/functions/illustrator/artboard-guides';
+import {
+  applyArtboardResize,
+  artboardResizeHandles,
+  artboardResizeReadout,
+} from '@dockflow/plugin-vector/functions/illustrator/artboard-resize';
+import { captureLayerComp } from '@dockflow/plugin-vector/functions/illustrator/capture-layer-comp';
+import { collectInNewLayer } from '@dockflow/plugin-vector/functions/illustrator/collect-in-new-layer';
+import { convertRectangleToArtboard } from '@dockflow/plugin-vector/functions/illustrator/convert-rectangle-to-artboard';
+import { createArtboard } from '@dockflow/plugin-vector/functions/illustrator/create-artboard';
+import { createLayer } from '@dockflow/plugin-vector/functions/illustrator/create-layer';
+import { deleteArtboard } from '@dockflow/plugin-vector/functions/illustrator/delete-artboard';
+import { deleteLayer } from '@dockflow/plugin-vector/functions/illustrator/delete-layer';
+import { duplicateArtboard } from '@dockflow/plugin-vector/functions/illustrator/duplicate-artboard';
+import { duplicateLayer } from '@dockflow/plugin-vector/functions/illustrator/duplicate-layer';
+import { fitArtboardToArtwork } from '@dockflow/plugin-vector/functions/illustrator/fit-artboard-to-artwork';
+import { flattenArtwork } from '@dockflow/plugin-vector/functions/illustrator/flatten-artwork';
+import { groupNodes } from '@dockflow/plugin-vector/functions/illustrator/group-nodes';
+import { isolateLayerVisibility } from '@dockflow/plugin-vector/functions/illustrator/isolate-layer-visibility';
+import { layerTargetState } from '@dockflow/plugin-vector/functions/illustrator/layer-target-state';
+import { layerTree } from '@dockflow/plugin-vector/functions/illustrator/layer-tree';
+import { lockAllAbove } from '@dockflow/plugin-vector/functions/illustrator/lock-all-above';
+import { lockOtherLayers } from '@dockflow/plugin-vector/functions/illustrator/lock-other-layers';
+import { mergeLayers } from '@dockflow/plugin-vector/functions/illustrator/merge-layers';
 import {
   normalizeDocument,
   type VectorDocument,
   type VectorNode,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  activeArtboard,
-  allArtboardPresets,
-  applyLayerComp,
-  arrangeNode,
-  captureLayerComp,
-  collectInNewLayer,
-  convertRectangleToArtboard,
-  createArtboard,
-  createLayer,
-  deleteArtboard,
-  deleteLayer,
-  duplicateArtboard,
-  duplicateLayer,
-  fitArtboardToArtwork,
-  flattenArtwork,
-  groupNodes,
-  isolateLayerVisibility,
-  layerTargetState,
-  layerTree,
-  lockAllAbove,
-  lockOtherLayers,
-  mergeLayers,
-  moveArtboard,
-  navigateArtboard,
-  parseArtboardRange,
-  pasteNodes,
-  pasteOnAllArtboards,
-  rearrangeArtboards,
-  releaseArtboardsToRectangles,
-  releaseToLayers,
-  reorderArtboard,
-  searchLayers,
-  sendToLayer,
-  ungroupNode,
-  updateArtboard,
-  updateLayer,
-} from '@dockflow/plugin-vector/functions/illustrator/structure';
+import { moveArtboard } from '@dockflow/plugin-vector/functions/illustrator/move-artboard';
+import { navigateArtboard } from '@dockflow/plugin-vector/functions/illustrator/navigate-artboard';
+import { parseArtboardRange } from '@dockflow/plugin-vector/functions/illustrator/parse-artboard-range';
+import { pasteNodes } from '@dockflow/plugin-vector/functions/illustrator/paste-nodes';
+import { pasteOnAllArtboards } from '@dockflow/plugin-vector/functions/illustrator/paste-on-all-artboards';
+import { rearrangeArtboards } from '@dockflow/plugin-vector/functions/illustrator/rearrange-artboards';
+import { releaseArtboardsToRectangles } from '@dockflow/plugin-vector/functions/illustrator/release-artboards-to-rectangles';
+import { releaseToLayers } from '@dockflow/plugin-vector/functions/illustrator/release-to-layers';
+import { reorderArtboard } from '@dockflow/plugin-vector/functions/illustrator/reorder-artboard';
+import { searchLayers } from '@dockflow/plugin-vector/functions/illustrator/search-layers';
+import { sendToLayer } from '@dockflow/plugin-vector/functions/illustrator/send-to-layer';
+import { ungroupNode } from '@dockflow/plugin-vector/functions/illustrator/ungroup-node';
+import { updateArtboard } from '@dockflow/plugin-vector/functions/illustrator/update-artboard';
+import { updateLayer } from '@dockflow/plugin-vector/functions/illustrator/update-layer';
+import { visibleArtboards } from '@dockflow/plugin-vector/functions/illustrator/visible-artboards';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**
@@ -200,6 +205,38 @@ export const illustratorStructureProcedures = {
     .mutation(({ input }) => ({
       document: fitArtboardToArtwork(doc(input), input.artboardId, input.nodeIds),
     })),
+  /** Resize-handle drag (§2): handles + live readout for the resized board. */
+  resizeArtboard: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        artboardId: id,
+        handle: z.enum(['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']),
+        point: z.object({ x: z.number(), y: z.number() }),
+        constrainProportions: z.boolean().default(false),
+        fromCentre: z.boolean().default(false),
+        snap: z.number().min(0).max(10000).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const document = applyArtboardResize(
+        doc(input),
+        input.artboardId,
+        input.handle,
+        input.point,
+        {
+          constrainProportions: input.constrainProportions,
+          fromCentre: input.fromCentre,
+          snap: input.snap,
+        },
+      );
+      const board = document.artboards.find((b) => b.id === input.artboardId);
+      return {
+        document,
+        handles: board ? artboardResizeHandles(board) : [],
+        readout: board ? artboardResizeReadout(board) : null,
+      };
+    }),
   convertRectangleToArtboard: protectedProcedure
     .input(z.object({ document: documentInput, nodeId: id }))
     .mutation(({ input }) => ({
@@ -345,6 +382,18 @@ export const illustratorStructureProcedures = {
     .mutation(({ input }) => ({
       document: arrangeNode(doc(input), input.nodeId, input.direction),
     })),
+  arrangeNodes: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: ids,
+        direction: z.enum(['front', 'forward', 'backward', 'back']),
+      }),
+    )
+    .mutation(({ input }) => arrangeSelection(doc(input), input.nodeIds, input.direction)),
+  arrangeAvailability: protectedProcedure
+    .input(z.object({ document: documentInput, nodeIds: ids }))
+    .query(({ input }) => arrangeAvailability(doc(input), input.nodeIds)),
   groupNodes: protectedProcedure
     .input(z.object({ document: documentInput, nodeIds: ids }))
     .mutation(({ input }) => ({ document: groupNodes(doc(input), input.nodeIds) })),

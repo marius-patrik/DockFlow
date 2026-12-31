@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { parseBugReport } from '../../../packages/client/src/lib/tailscale/parse-bug-report';
-import { parseTailscaleStatus } from '../../../packages/client/src/lib/tailscale/parse-tailscale-status';
+import { parseBugReport } from '../../../plugins/remote/functions/tailscale/parse-bug-report';
+import { parseTailscaleStatus } from '../../../plugins/remote/functions/tailscale/parse-tailscale-status';
 
 describe('tailscale health + peer detail (slice 5)', () => {
   test('health warnings and cert domains parse, junk filtered', () => {

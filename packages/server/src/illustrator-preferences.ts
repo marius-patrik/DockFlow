@@ -1,22 +1,24 @@
+import { constrainSnapAngle } from '@dockflow/plugin-vector/functions/illustrator/constrain-snap-angle';
+import { convertUnit } from '@dockflow/plugin-vector/functions/illustrator/convert-unit';
+import { exportPreferences } from '@dockflow/plugin-vector/functions/illustrator/export-preferences';
+import { historyCap } from '@dockflow/plugin-vector/functions/illustrator/history-cap';
+import { importPreferences } from '@dockflow/plugin-vector/functions/illustrator/import-preferences';
+import { isGreeked } from '@dockflow/plugin-vector/functions/illustrator/is-greeked';
+import { normalizePreferencesStrict } from '@dockflow/plugin-vector/functions/illustrator/normalize-preferences-strict';
+import { nudgeDistance } from '@dockflow/plugin-vector/functions/illustrator/nudge-distance';
+import { preferenceDiff } from '@dockflow/plugin-vector/functions/illustrator/preference-diff';
+import { preferenceFieldCount } from '@dockflow/plugin-vector/functions/illustrator/preference-field-count';
 import {
-  constrainSnapAngle,
-  convertUnit,
-  exportPreferences,
-  historyCap,
-  importPreferences,
-  isGreeked,
-  normalizePreferencesStrict,
-  nudgeDistance,
   PREFERENCE_CATALOGUE,
-  preferenceDiff,
-  preferenceFieldCount,
-  resetPreferences,
-  richBlack,
-  scratchQuotaCheck,
-  searchPreferences,
+  vectorHyphenation,
+  vectorPluginsFolder,
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
+import { resetPreferences } from '@dockflow/plugin-vector/functions/illustrator/reset-preferences';
+import { richBlack } from '@dockflow/plugin-vector/functions/illustrator/rich-black';
+import { scratchQuotaCheck } from '@dockflow/plugin-vector/functions/illustrator/scratch-quota-check';
+import { searchPreferences } from '@dockflow/plugin-vector/functions/illustrator/search-preferences';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-29 procedures (parity §23 Preferences), auto-MCP. */
@@ -72,6 +74,8 @@ export const illustratorPreferencesProcedures = {
             blackDisplay: richBlack(prefs, 'display'),
             blackExport: richBlack(prefs, 'export'),
             quota: scratchQuotaCheck(prefs, input.usedMb ?? 0),
+            hyphenation: vectorHyphenation(prefs, { hyphenate: false, language: 'en' }),
+            pluginsFolder: vectorPluginsFolder(prefs),
             converted: input.convert
               ? convertUnit(input.convert.value, input.convert.from, input.convert.to)
               : null,

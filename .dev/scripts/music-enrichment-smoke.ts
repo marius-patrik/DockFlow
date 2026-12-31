@@ -6,19 +6,18 @@
  * projection of the enrichment procedures. Fixture payloads keep the
  * smoke offline; live MusicBrainz checks run manually per slice.
  */
-import {
-  discographyCompleteness,
-  type EnrichmentTrack,
-  explicitBadge,
-  groupReleaseVariants,
-  newReleasesSince,
-  parseAlbumCredits,
-  parseCoverArtImages,
-  parseMusicBrainzArtist,
-  parseReleaseGroups,
-  toggleFollowedArtist,
-  trackPopularity,
-} from '../../packages/client/src/lib/music-enrichment';
+
+import { discographyCompleteness } from '../../packages/client/src/lib/discography-completeness';
+import { explicitBadge } from '../../packages/client/src/lib/explicit-badge';
+import { groupReleaseVariants } from '../../packages/client/src/lib/group-release-variants';
+import type { EnrichmentTrack } from '../../packages/client/src/lib/music-enrichment';
+import { parseMusicBrainzArtist } from '../../packages/client/src/lib/music-enrichment-parse-music-brainz-artist';
+import { newReleasesSince } from '../../packages/client/src/lib/new-releases-since';
+import { parseAlbumCredits } from '../../packages/client/src/lib/parse-album-credits';
+import { parseCoverArtImages } from '../../packages/client/src/lib/parse-cover-art-images';
+import { parseReleaseGroups } from '../../packages/client/src/lib/parse-release-groups';
+import { toggleFollowedArtist } from '../../packages/client/src/lib/toggle-followed-artist';
+import { trackPopularity } from '../../packages/client/src/lib/track-popularity';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

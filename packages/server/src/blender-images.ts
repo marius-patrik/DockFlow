@@ -12,9 +12,9 @@ import {
   samplePaintChannel,
   setImagePixels,
   uniqueImageName,
-} from '@dockflow/client/lib/blender/images';
-import { normalizeMaterials } from '@dockflow/client/lib/blender/materials';
-import type { BlenderSceneDocument, Vec3 } from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/images';
+import { normalizeMaterials } from '@dockflow/plugin-3d/functions/materials';
+import type { BlenderSceneDocument, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import sharp from 'sharp';
 import { z } from 'zod';

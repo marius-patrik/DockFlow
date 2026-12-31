@@ -1,12 +1,13 @@
 import type { ClipboardCursor } from './encode-clipboard-cursor';
 
 /**
- * Decode a clipboard keyset cursor from
- * `encode-clipboard-cursor.ts`. Malformed cursors fail closed
- * with a named error — never a silent restart from the first
- * page, which would re-deliver rows as if new.
+ * Decode a clipboard keyset cursor (database.md §22). Malformed
+ * cursors fail closed with a named error — never a silent
+ * restart from the first page, which would re-deliver rows as
+ * if new. Absent cursor is the first page.
  */
-export function decodeClipboardCursor(value: string): ClipboardCursor {
+export function decodeClipboardCursor(value: string | undefined): ClipboardCursor | null {
+  if (!value) return null;
   let parsed: unknown;
   try {
     parsed = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));

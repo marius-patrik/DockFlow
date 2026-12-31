@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, normalize } from 'node:path';
 
 const ROOT = join(import.meta.dir, '..', '..', '..');
 const NESTED = [
@@ -20,7 +20,13 @@ describe('nested per-area AGENTS.md', () => {
       const path = join(ROOT, rel);
       expect(existsSync(path), rel).toBe(true);
       const text = readFileSync(path, 'utf8');
-      expect(text, rel).toContain('.agents/AGENTS.md');
+      // Every markdown link target, resolved against the file's own
+      // directory: the root-rules pointer must land exactly on
+      // .agents/AGENTS.md (a bare mention in prose does not count).
+      const linkTargets = Array.from(text.matchAll(/\]\(([^)]+)\)/g), (match) =>
+        normalize(join(dirname(rel), match[1] ?? '')),
+      );
+      expect(linkTargets, rel).toContain('.agents/AGENTS.md');
       const lines = text.trimEnd().split('\n').length;
       expect(lines, `${rel} lines`).toBeLessThanOrEqual(45);
       expect(lines, `${rel} lines`).toBeGreaterThanOrEqual(10);

@@ -1,3 +1,4 @@
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
   DOCUMENT_STYLES,
   type DocumentStyle,
@@ -5,12 +6,12 @@ import {
   styleCatalogue,
   stylesInUse,
   typstStyleDefinitions,
-} from '@dockflow/client/lib/document/styles';
-import type { TiptapNode } from '@dockflow/lib/document-types';
-import { getActiveCatalogue, setActiveCatalogue } from './active-catalogue';
-import { resetHeadingLabels } from './active-heading-labels';
-import { setActiveDocument } from './active-references';
+} from '@dockflow/plugin-document/functions/styles';
 import { blockToTypst } from './block-to-typst';
+import { getActiveCatalogue } from './get-active-catalogue';
+import { resetHeadingLabels } from './reset-heading-labels';
+import { setActiveCatalogue } from './set-active-catalogue';
+import { setActiveDocument } from './set-active-document';
 
 export interface TypstSerializeResult {
   source: string;

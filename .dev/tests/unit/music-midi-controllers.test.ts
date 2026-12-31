@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { MidiEvent, MidiFile } from '../../../packages/client/src/lib/music-midi';
-import { parseMidiFile } from '../../../packages/client/src/lib/music-midi';
+import { parseMidiFile } from '../../../packages/client/src/lib/parse-midi-file';
+import type { MidiEvent, MidiFile } from '../../../plugins/music/functions/music-midi';
 import {
   midiControllerAutomation,
   midiControllerDefaults,
   midiControllerStateAt,
   midiNoteControllerSegments,
-} from '../../../packages/client/src/lib/music-midi-controllers';
+} from '../../../plugins/music/functions/music-midi-controllers';
 
 function fileOf(events: MidiEvent[]): MidiFile {
   return { format: 1, ticksPerQuarter: 480, smpte: undefined, tracks: [{ events }] };

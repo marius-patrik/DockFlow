@@ -14,9 +14,9 @@ import {
   parseMusicBrainzRecordingSearch,
   pickArtworkFilename,
   splitArtists,
-} from '../../../packages/client/src/lib/music-metadata-depth';
-import { mergeExtendedMetadata } from '../../../packages/client/src/lib/music-metadata-depth/merge-extended-metadata';
-import type { ExtendedMusicMetadata } from '../../../packages/client/src/lib/music-metadata-depth/types';
+} from '@dockflow/plugin-music/functions/music-metadata-depth';
+import { mergeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/merge-extended-metadata';
+import type { ExtendedMusicMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/types';
 
 type ExtendedMusicMetadataPatch = Partial<ExtendedMusicMetadata> & { genre?: string };
 

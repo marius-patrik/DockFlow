@@ -7,7 +7,7 @@
  * (auto-MCP) share this engine.
  */
 
-export type { SchematicItemKind } from './schematic-editor/part-01';
+export type { SchematicItemKind } from '@dockflow/plugin-pcb/functions/schematic-editor/part-01';
 /** Split into declaration parts under ./schematic-editor/ so no single file is a god-file. */
 export {
   alignSelection,
@@ -25,11 +25,11 @@ export {
   schematicBounds,
   schematicItems,
   selectionCentre,
-} from './schematic-editor/part-01';
+} from '@dockflow/plugin-pcb/functions/schematic-editor/part-01';
 export type {
   SchematicHistory,
   SchematicView,
-} from './schematic-editor/part-02';
+} from '@dockflow/plugin-pcb/functions/schematic-editor/part-02';
 export {
   applyInspectorEdit,
   clampScale,
@@ -42,4 +42,4 @@ export {
   redoHistory,
   undoHistory,
   zoomPreset,
-} from './schematic-editor/part-02';
+} from '@dockflow/plugin-pcb/functions/schematic-editor/part-02';

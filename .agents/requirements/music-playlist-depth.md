@@ -2,7 +2,7 @@
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-playlist-depth-0002 -->
 parity state and open clauses live in the owning checklist
-[music.md](music.md) §Playlists (measured 20/22 checked, 2 open at
+[music.md](music.md) §Playlists (measured 20/, at
 conversion). No new dependencies, no profile special cases.
 
 ## Model <!-- req:music-playlist-depth-0003 -->

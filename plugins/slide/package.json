@@ -1,0 +1,70 @@
+{
+  "name": "@dockflow/plugin-slide",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/SlidePanel/*": {
+      "types": "./components/SlidePanel/*.tsx",
+      "default": "./components/SlidePanel/*.tsx"
+    },
+    "./components/slide-host/*": {
+      "types": "./components/slide-host/*.ts",
+      "default": "./components/slide-host/*.ts"
+    },
+    "./components/slide/*": {
+      "types": "./components/slide/*.tsx",
+      "default": "./components/slide/*.tsx"
+    },
+    "./components/slide/SlideShapeView/*": {
+      "types": "./components/slide/SlideShapeView/*.tsx",
+      "default": "./components/slide/SlideShapeView/*.tsx"
+    },
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./package.json": "./package.json",
+    "./functions/slide-animations/*": {
+      "types": "./functions/slide-animations/*.ts",
+      "default": "./functions/slide-animations/*.ts"
+    },
+    "./functions/slide-illustrations/*": {
+      "types": "./functions/slide-illustrations/*.ts",
+      "default": "./functions/slide-illustrations/*.ts"
+    },
+    "./functions/slide-masters/*": {
+      "types": "./functions/slide-masters/*.ts",
+      "default": "./functions/slide-masters/*.ts"
+    },
+    "./functions/slide-model/*": {
+      "types": "./functions/slide-model/*.ts",
+      "default": "./functions/slide-model/*.ts"
+    },
+    "./functions/slide-review/*": {
+      "types": "./functions/slide-review/*.ts",
+      "default": "./functions/slide-review/*.ts"
+    }
+  },
+  "files": [
+    "components",
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5",
+    "zod": "^4.6.7"
+  }
+}
