@@ -74,6 +74,7 @@ pub fn run() {
             ssh_runner::ssh_probe,
             ssh_runner::ssh_tunnel_start,
             ssh_runner::ssh_tunnel_stop,
+            ssh_runner::ssh_sign_challenge,
             restart_app,
             take_pending_deep_links
         ]);

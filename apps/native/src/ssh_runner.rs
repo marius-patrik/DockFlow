@@ -17,10 +17,20 @@
 //! kills it. One tunnel per server; different servers use different
 //! local ports (derived client-side) so a switch can prove the new
 //! server before the old tunnel is stopped.
+//!
+//! `ssh_sign_challenge` is the local half of challenge login: the
+//! server issues a challenge, this machine signs it with the user's
+//! own key (system `ssh-keygen -Y sign -n dockflow-login`), and only
+//! the armoured signature travels back. No private key, passphrase
+//! or other secret is read by this code, returned, or sent anywhere:
+//! the identity is handed to ssh-keygen as a path, and the public
+//! half (`.pub`) is preferred so an agent/keychain-held key signs
+//! without the private file being opened by ssh-keygen at all.
 
 use std::collections::HashMap;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::net::TcpStream;
+use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -256,9 +266,193 @@ pub fn ssh_tunnel_stop(tunnels: State<'_, SshTunnels>, server_id: String) -> Res
     Ok(())
 }
 
+const SIGN_NAMESPACE: &str = "dockflow-login";
+const MAX_CHALLENGE_LEN: usize = 8192;
+/// Agent/keychain confirmation prompts are user-paced; allow a minute.
+const SIGN_TIMEOUT: Duration = Duration::from_secs(60);
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct SshSignResult {
+    /// Armoured SSHSIG (`-----BEGIN SSH SIGNATURE-----` …). The only
+    /// thing that leaves this machine for the server to verify.
+    pub signature: String,
+}
+
+fn validate_challenge(challenge: &str) -> Result<(), String> {
+    if challenge.is_empty() || challenge.len() > MAX_CHALLENGE_LEN {
+        return Err("invalid login challenge".into());
+    }
+    // The challenge is signed byte-for-byte; refuse anything that
+    // could smuggle terminal/control sequences into the signer.
+    if challenge.chars().any(|c| c.is_control()) {
+        return Err("invalid login challenge".into());
+    }
+    Ok(())
+}
+
+fn validate_identity_path(path: &str) -> Result<(), String> {
+    if path.is_empty() || path.len() > MAX_ARG_LEN || path.starts_with('-') {
+        return Err("invalid identity file".into());
+    }
+    if path.chars().any(|c| c.is_control()) {
+        return Err("invalid identity file".into());
+    }
+    Ok(())
+}
+
+fn home_dir() -> Option<PathBuf> {
+    std::env::var_os("HOME")
+        .filter(|v| !v.is_empty())
+        .or_else(|| std::env::var_os("USERPROFILE").filter(|v| !v.is_empty()))
+        .map(PathBuf::from)
+}
+
+/// `~`/`~/…` expansion ssh-keygen does not do itself (the shell
+/// normally would). Anything else is taken literally.
+fn expand_home(path: &str, home: Option<&PathBuf>) -> PathBuf {
+    if path == "~" {
+        if let Some(home) = home {
+            return home.clone();
+        }
+    }
+    for prefix in ["~/", "~\\"] {
+        if let Some(rest) = path.strip_prefix(prefix) {
+            if let Some(home) = home {
+                return home.join(rest);
+            }
+        }
+    }
+    PathBuf::from(path)
+}
+
+/// Identity candidates for one signing attempt, best first.
+///
+/// The `.pub` half comes first when it exists: `ssh-keygen -Y sign
+/// -f key.pub` delegates to the agent/keychain when the key lives
+/// there, and falls back to the sibling private file when it does
+/// not — either way this code never opens key material. The private
+/// path itself is the second candidate (path only, same guarantee).
+/// With no configured identity the default is `~/.ssh/id_ed25519`
+/// (plus its `.pub`). Existence is metadata only.
+fn identity_candidates(
+    identity_file: Option<&str>,
+    home: Option<&PathBuf>,
+    exists: impl Fn(&PathBuf) -> bool,
+) -> Result<Vec<PathBuf>, String> {
+    let base = match identity_file {
+        Some(path) => {
+            validate_identity_path(path)?;
+            expand_home(path, home)
+        }
+        None => home
+            .ok_or("cannot locate home directory for the default SSH identity")?
+            .join(".ssh")
+            .join("id_ed25519"),
+    };
+    let name = base
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let candidates: Vec<PathBuf> = if name.ends_with(".pub") {
+        vec![base.clone()]
+    } else {
+        let public = base.with_file_name(format!("{name}.pub"));
+        vec![public, base.clone()]
+    };
+    let present: Vec<PathBuf> = candidates.into_iter().filter(|p| exists(p)).collect();
+    if present.is_empty() {
+        return Err(format!(
+            "no SSH identity found at {} (or its .pub half); configure an identity file for this server or load the key into your agent/keychain",
+            base.display()
+        ));
+    }
+    Ok(present)
+}
+
+/// Fixed argv, built here — the client supplies only the challenge
+/// (stdin) and an optional identity path, never flags.
+fn sign_argv(identity: &PathBuf) -> Vec<String> {
+    vec![
+        "-Y".into(),
+        "sign".into(),
+        "-n".into(),
+        SIGN_NAMESPACE.into(),
+        "-f".into(),
+        identity.to_string_lossy().into_owned(),
+    ]
+}
+
+fn sign_with_identity(identity: &PathBuf, challenge: &str) -> Result<String, String> {
+    let mut child = Command::new("ssh-keygen")
+        .args(sign_argv(identity))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("failed to spawn ssh-keygen: {e}"))?;
+    // Exact challenge bytes, nothing appended: the server verifies
+    // the signature over the challenge it issued.
+    let bytes = challenge.as_bytes().to_vec();
+    let writer = child.stdin.take().map(|mut stdin| {
+        std::thread::spawn(move || {
+            let _ = stdin.write_all(&bytes);
+        })
+    });
+    let result = wait_bounded(child, SIGN_TIMEOUT);
+    if let Some(writer) = writer {
+        let _ = writer.join();
+    }
+    let signature = result.stdout.trim().to_string();
+    if result.exit_code == 0
+        && signature.starts_with("-----BEGIN SSH SIGNATURE-----")
+        && signature.ends_with("-----END SSH SIGNATURE-----")
+    {
+        return Ok(signature);
+    }
+    let detail = result.stderr.trim();
+    Err(if detail.is_empty() {
+        format!("ssh-keygen signing failed (exit {})", result.exit_code)
+    } else {
+        // Bounded, signer-authored text only; never key material.
+        detail.chars().take(512).collect()
+    })
+}
+
+/// Sign a server-issued login challenge locally. Only the signature
+/// is returned; the private key never leaves this machine and is
+/// never read by Dockflow.
+#[tauri::command]
+pub async fn ssh_sign_challenge(
+    challenge: String,
+    identity_file: Option<String>,
+) -> Result<SshSignResult, String> {
+    validate_challenge(&challenge)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = home_dir();
+        let candidates = identity_candidates(
+            identity_file.as_deref(),
+            home.as_ref(),
+            |path| path.exists(),
+        )?;
+        let mut last_error = String::from("ssh-keygen signing failed");
+        for candidate in &candidates {
+            match sign_with_identity(candidate, &challenge) {
+                Ok(signature) => return Ok(SshSignResult { signature }),
+                Err(error) => last_error = error,
+            }
+        }
+        Err(last_error)
+    })
+    .await
+    .map_err(|e| format!("ssh sign task failed: {e}"))?
+}
+
 #[cfg(test)]
 mod tests {
-    use super::validate_argv;
+    use super::{
+        expand_home, identity_candidates, sign_argv, validate_argv, validate_challenge, PathBuf,
+    };
 
     fn argv(parts: &[&str]) -> Vec<String> {
         parts.iter().map(|s| s.to_string()).collect()
@@ -305,5 +499,64 @@ mod tests {
         ] {
             assert!(validate_argv(&bad).is_err(), "{bad:?}");
         }
+    }
+
+    #[test]
+    fn sign_argv_is_fixed_and_namespaced() {
+        assert_eq!(
+            sign_argv(&PathBuf::from("/home/u/.ssh/id_ed25519.pub")),
+            vec![
+                "-Y",
+                "sign",
+                "-n",
+                "dockflow-login",
+                "-f",
+                "/home/u/.ssh/id_ed25519.pub"
+            ]
+        );
+    }
+
+    #[test]
+    fn challenge_validation_bounds_and_rejects_control() {
+        assert!(validate_challenge("dockflow-login:v1:abc123").is_ok());
+        assert!(validate_challenge("").is_err());
+        assert!(validate_challenge(&"x".repeat(8193)).is_err());
+        assert!(validate_challenge("abc\ndef").is_err());
+        assert!(validate_challenge("abc\0def").is_err());
+    }
+
+    #[test]
+    fn identity_candidates_prefer_public_half_for_agent() {
+        let home = PathBuf::from("/home/u");
+        let all = identity_candidates(None, Some(&home), |_| true).unwrap();
+        assert_eq!(
+            all,
+            vec![
+                PathBuf::from("/home/u/.ssh/id_ed25519.pub"),
+                PathBuf::from("/home/u/.ssh/id_ed25519"),
+            ]
+        );
+        // Private only: still signable via the path.
+        let private_only = identity_candidates(None, Some(&home), |p| {
+            !p.to_string_lossy().ends_with(".pub")
+        })
+        .unwrap();
+        assert_eq!(private_only, vec![PathBuf::from("/home/u/.ssh/id_ed25519")]);
+        // Agent/keychain only (.pub present, private absent).
+        let public_only = identity_candidates(Some("~/.ssh/work"), Some(&home), |p| {
+            p.to_string_lossy().ends_with(".pub")
+        })
+        .unwrap();
+        assert_eq!(public_only, vec![PathBuf::from("/home/u/.ssh/work.pub")]);
+        // Explicit .pub is used as-is; missing identity errors honestly.
+        let explicit_pub =
+            identity_candidates(Some("/keys/id.pub"), Some(&home), |_| true).unwrap();
+        assert_eq!(explicit_pub, vec![PathBuf::from("/keys/id.pub")]);
+        assert!(identity_candidates(None, Some(&home), |_| false).is_err());
+        assert!(identity_candidates(Some("-oProxyCommand=evil"), Some(&home), |_| true).is_err());
+        assert_eq!(
+            expand_home("~/a b/id", Some(&home)),
+            PathBuf::from("/home/u/a b/id")
+        );
     }
 }
