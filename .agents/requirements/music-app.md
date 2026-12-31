@@ -81,7 +81,11 @@ secrets only.
 - Context-menu target types: `music-track`, `music-album`,
   `music-artist`, `music-playlist` (`music-*` ctx targets, primary
   play/play-next/queue + grouped favourite/metadata/send/remove),
-  customisable through the context-menu layer.
+  customisable through the context-menu layer. Future remainder
+  (tracked in #1698): the `music-queue-item`, `music-station` and
+  `music-episode` target types with grouped, customisable actions,
+  so queue rows, radio stations and podcast episodes carry their
+  own context menus instead of falling back to track actions.
 - Omnibar: diacritics-folded library suggestions play on select;
   pause/next/shuffle verbs EN/CS/SK; submit falls back to catalogue
   search. Command palette: transport + rebindable Music commands
@@ -91,7 +95,11 @@ secrets only.
   (Open in Music imports through host-gated `music.importFromHost`
   and plays via a pending playback request that drains when the
   panel mounts; Add to Music library imports only); context-bus
-  send-track-to-chat carries the queue as a text item.
+  send-track-to-chat carries the queue as a text item. Audio-only
+  extensions are shared with the Video panel (both in "Open
+  with"); which panel is the routing-table default for audio-only
+  files is the open maintainer decision tracked in #289, stated
+  in [video-player.md](video-player.md).
 - Persistence: library catalogue/queue/playlists/history in
   Postgres per account + localStorage mirror ("data everywhere");
   audio bytes live wherever their source lives. Queue and playback
@@ -176,6 +184,16 @@ dedupe, playlist and MCP surfaces only ever see the abstraction.
 (quota, device-online, hash-verify steps, only-copy confirmation
 gate) in [music-residency-depth.md](music-residency-depth.md).
 
+Future remainder (tracked in #1693): an OPFS in-browser library
+store — the Firefox/Safari fallback where File System Access
+handles are unavailable (`webkitdirectory`/drag-and-drop import
+into OPFS instead of session-only files or upload-to-server), and
+downloaded files + artwork in Cache Storage/OPFS as the offline
+cache, evicted by quota with the server remaining authoritative
+for the catalogue. Until it lands, client-device persistence in
+those browsers is session-only and the checklist box in
+[music.md](music.md) stays annotated "OPFS persistence remains".
+
 ## Server processing split
 
 Server (authoritative, heavy): library scan, tag parse + write,
@@ -194,7 +212,8 @@ Client (frontend only): rendering lists/pages/player/lyrics/
 visualizers; audio rendering (decode + WebAudio graph: EQ,
 loudness gain, analyser taps); optimistic queue/playlist/favourite
 edits reconciled on server revision; offline cache in Cache
-Storage; custodian of client-resident bytes (handles, manifest,
+Storage/OPFS (OPFS store is the #1693 future remainder above);
+custodian of client-resident bytes (handles, manifest,
 local playback). The client never computes catalogue metadata
 authoritatively.
 

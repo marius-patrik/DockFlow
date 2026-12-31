@@ -25,6 +25,10 @@ subtitles burn in server-side), **system ffmpeg/ffprobe subprocess**
 (binary path env-configurable via `DOCKFLOW_FFMPEG`/
 `DOCKFLOW_FFPROBE`, so a pinned jellyfin-ffmpeg drops in when a GPU
 host exists; no npm ffmpeg wrapper, typed argv builder is ours).
+Ops requirement (tracked with decision D2 in #1707): reinstalling
+system ffmpeg on VM replacement must enter
+`.dev/ops/ensure-stack.sh`, so a rebuilt host restores the media
+engine instead of silently losing transcode/probe.
 CPU encode is the assumption: realtime 4K HEVC transcode is not
 assumed, and the ladder + segment cache exist because of this.
 
@@ -42,7 +46,13 @@ assumed, and the ladder + segment cache exist because of this.
   .xspf .iso`) route to Video from Explorer, omnibar, drag-drop and
   clipboard paste; ffprobe sniffing wins over extension; "Open
   with" lists Video for every routable type. Opening a
-  folder/playlist creates a queue session.
+  folder/playlist creates a queue session. Audio-only extensions
+  are shared with the Music panel: both panels appear in "Open
+  with", audio-only files currently play in Video with
+  visualisation/cover art, and which panel is the routing-table
+  default for audio-only files is an open maintainer decision
+  tracked in #289 (shared routing table decides; the decision,
+  once made, is recorded here and in `music-app.md`).
 - Global toolbar (no secondary headers in panel): panel actions
   Open, Open URL, Play/Pause, Stop, Previous/Next, Loop, Shuffle,
   Fullscreen, PiP, Snapshot, Record, Cast submenu; focused-target
@@ -362,7 +372,9 @@ default.
   `video.audioCatalogue`, `video.replayGainScan`; client
   output-device `setSinkId`, spectrum/scope/VU/cover visualisation
   overlay (same-origin only), queue crossfade fades + gapless
-  preload.
+  preload. Future remainder (tracked in #1708): true HRTF
+  headphone virtualisation beyond the bs2b crossfeed/binaural
+  status above (the music spatial/HRTF item in #1698 is separate).
 - **Slice 13 — playlist & queue (§11) + chapters/bookmarks (§14)**:
   virtualised playlist table with column sort/filter, drag-reorder,
   duplicates, dead-entry + duplicate clean, metadata edit, M3U/XSPF
@@ -398,6 +410,11 @@ default.
   mouse-wheel action/step + snapshot format/pattern wired,
   language-order ranking + filename-pattern engines;
   `video.preferencesCatalogue/Validate/Reset/Export/Import/Search`.
+  Future remainder (tracked in #1710): playback consumption of the
+  remaining preference defaults (EQ, language, cache and
+  stream-chain defaults) — a preference that changes nothing in
+  playback is a dead setting, so each default either wires into
+  playback or is explicitly reclassified.
 - **Slice 17 — snapshot & frame capture (§18)**: PNG/JPEG snapshot
   with subtitles/adjustments/crop toggles, original vs display
   resolution, sequential naming into a workspace save folder (shared

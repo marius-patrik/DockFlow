@@ -112,8 +112,10 @@ discovery and listening history, for anyone.
   [music-residency](music-residency.md),
   [music-residency-depth](music-residency-depth.md),
   [music-settings-depth](music-settings-depth.md)
-- Plan (future remainder): [`../plans/music-app.md`](../plans/music-app.md)
-  and the other `music-*.md` slice plans alongside it
+- Future remainder: GitHub issue #288 and its child issues (the
+  live remainder by concern); exact contract is
+  [music-app.md](music-app.md) plus the `music-*.md` module
+  contracts above
 - Decisions: [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md),
   [`../decisions/0015-keychain-client-crypto-virtual-authenticator.md`](../decisions/0015-keychain-client-crypto-virtual-authenticator.md),
   [`../decisions/0028-entire-app-api-as-mcp.md`](../decisions/0028-entire-app-api-as-mcp.md)
