@@ -92,6 +92,7 @@ export { deleteGuide } from '../../image/functions/image-canvas';
 export { fitZoomPercent } from '../../../packages/client/src/lib/fit-zoom-percent';
 export { grayscaleFilter } from '../../../packages/client/src/lib/grayscale-filter';
 export { moveGuide } from '../../image/functions/image-canvas';
+export { moveSection } from '../../../packages/client/src/lib/move-section';
 export { moveSlide } from '../../../packages/client/src/lib/move-slide';
 export { normalizeViewSettings } from './normalize-view-settings';
 export { notesPageModel } from '../../../packages/client/src/lib/notes-page-model';
