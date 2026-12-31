@@ -436,7 +436,7 @@ function ManageRemoteServers({
         id={`remote-server-${key}`}
         value={form[key]}
         placeholder={placeholder}
-        onValueChange={(value) => set(key)({ target: { value } })}
+        onChange={(event) => set(key)(event)}
       />
     </label>
   );

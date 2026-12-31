@@ -18,7 +18,7 @@ const EMPTY = '\u0000dockflow-empty-option';
 interface ChoiceOption {
   value: string;
   label: string;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 function textOf(node: React.ReactNode): string {
@@ -38,7 +38,7 @@ function collectOptions(children: React.ReactNode, group?: string): ChoiceOption
     const props = child.props as {
       value?: string | number;
       label?: string;
-      disabled?: boolean;
+      disabled?: boolean | undefined;
       children?: React.ReactNode;
     };
     if (child.type === 'optgroup') {
@@ -63,7 +63,7 @@ export interface ChoiceSelectProps {
   onValueChange?: (value: string) => void;
   onValuesChange?: (values: string[]) => void;
   multiple?: boolean;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   required?: boolean;
   id?: string;
   name?: string;

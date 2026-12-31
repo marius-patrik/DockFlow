@@ -251,7 +251,7 @@ export function DocumentWorkspaceDialogs({
               <Label htmlFor="document-paper-size">{t('document.paper', 'Paper size')}</Label>
               <ChoiceSelect
                 id="document-paper-size"
-                className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
+                className="rounded-md border border-input bg-transparent px-2 text-sm"
                 value={pageSetup.paper}
                 onValueChange={(event) =>
                   applyPageSetup({ ...pageSetup, paper: event as PaperSizeId })
@@ -271,7 +271,7 @@ export function DocumentWorkspaceDialogs({
               </Label>
               <ChoiceSelect
                 id="document-margin-preset"
-                className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
+                className="rounded-md border border-input bg-transparent px-2 text-sm"
                 value={marginPresetFor(pageSetup)}
                 onValueChange={(event) => {
                   const preset = event as MarginPresetId | 'custom';

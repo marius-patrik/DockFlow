@@ -201,7 +201,7 @@ export function RebaseDialog({
                   <span className="min-w-0 flex-1 truncate text-sm">{row.message}</span>
                   <ChoiceSelect
                     aria-label={`Action for ${row.shortHash}`}
-                    className="h-7 shrink-0 rounded-md border border-border bg-background px-1 text-xs"
+                    className="shrink-0 rounded-md border border-border bg-background px-1 text-xs"
                     value={row.action}
                     onValueChange={(event) =>
                       updateRow(row.hash, { action: event as RebaseAction })
@@ -217,7 +217,7 @@ export function RebaseDialog({
                   <Input
                     value={row.reword}
                     aria-label={`New message for ${row.shortHash}`}
-                    className="h-7 text-sm"
+                    className="text-sm"
                     onChange={(event) => updateRow(row.hash, { reword: event.target.value })}
                   />
                 ) : null}

@@ -103,7 +103,7 @@ export function RemoteHostForm({ core }: { core: ReturnType<typeof useRemotePane
             id="remote-host-auth"
             value={hostAuth}
             onValueChange={(e) => setHostAuth(e as HostAuthMethod)}
-            className="h-9 rounded-md border bg-transparent px-2 text-sm"
+            className="rounded-md border bg-transparent px-2 text-sm"
           >
             <option value="agent">{t('hosts.authAgent')}</option>
             <option value="identity-file">{t('hosts.authIdentityFile')}</option>
@@ -124,7 +124,7 @@ export function RemoteHostForm({ core }: { core: ReturnType<typeof useRemotePane
               aria-required
               aria-invalid={errorFor('credential') ? true : undefined}
               aria-describedby={errorFor('credential') ? 'remote-host-credential-error' : undefined}
-              className="h-9 rounded-md border bg-transparent px-2 text-sm"
+              className="rounded-md border bg-transparent px-2 text-sm"
             >
               <option value="">
                 {vaultStatus === 'unlocked' ? t('hosts.credentialItem') : t('hosts.unlockKeychain')}
