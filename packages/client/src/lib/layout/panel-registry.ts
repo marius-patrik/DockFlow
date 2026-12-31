@@ -17,12 +17,26 @@ import {
   TERMINAL_SESSION_PREFIX,
 } from '@dockflow/plugin-terminal/functions/terminal-sessions/is-terminal-panel-id';
 import type { IDockviewPanelProps } from 'dockview-react';
-import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
+import {
+  type ComponentType,
+  createElement,
+  type FunctionComponent,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+} from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
 import { PanelToolbar } from '@/components/GlobalToolbar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import i18n from '@/i18n';
 import { createPrefetchScheduler } from '@/lib/create-prefetch-scheduler';
+import { edgeThemeSize } from '@/lib/layout/edge-areas-edge-theme-size';
+import {
+  PANEL_MIN_HEIGHT_DEFAULT,
+  PANEL_MIN_WIDTH_DEFAULT,
+  panelConstraints,
+} from '@/lib/layout/panel-constraints';
 import {
   BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
@@ -417,6 +431,35 @@ function LazyPanelContent({
  */
 function RegistryPanel(props: IDockviewPanelProps) {
   const resolved = panelSourceForId(props.api.id);
+  // Panel minimum size (#1842): every panel gets Dockview constraints
+  // from the adjustable `--panel-min-width`/`--panel-min-height`
+  // tokens, so no group can be sash-dragged or restored into a narrow
+  // strip that fragments text and clips buttons. Applied here, the
+  // one renderer every panel mounts through, so restored layouts are
+  // re-clamped on mount too. Re-read on every render (profile/token
+  // edits re-render the shell) and on location change (grid <-> edge
+  // swaps which axis the edge token bounds); the ref keeps
+  // setConstraints to actual changes only. Tokens are read via
+  // edgeThemeSize directly rather than edge-areas' `edgeMinSize` to
+  // avoid an import cycle (edge-areas -> sync -> this module); same
+  // fallback and clamp as there.
+  const appliedConstraints = useRef('');
+  useEffect(() => {
+    const apply = () => {
+      const constraints = panelConstraints(props.api.location, {
+        minWidth: edgeThemeSize('--panel-min-width', PANEL_MIN_WIDTH_DEFAULT, 0, 640),
+        minHeight: edgeThemeSize('--panel-min-height', PANEL_MIN_HEIGHT_DEFAULT, 0, 480),
+        edgeMinSize: edgeThemeSize('--secondary-panel-min-size', 96, 48, 400),
+      });
+      const key = JSON.stringify(constraints);
+      if (key === appliedConstraints.current) return;
+      appliedConstraints.current = key;
+      props.api.setConstraints(constraints);
+    };
+    apply();
+    const subscription = props.api.onDidLocationChange(apply);
+    return () => subscription.dispose();
+  });
   return createElement(
     'div',
     {
