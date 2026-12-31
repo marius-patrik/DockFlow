@@ -21,3 +21,4 @@ export const NOT_MINIMIZED: CommentMinimizedState = {
   minimizedReason: null,
   viewerCanMinimize: false,
 };
+export { minimizedReasonKey } from '../../../packages/lib/src/github-comment-minimize';

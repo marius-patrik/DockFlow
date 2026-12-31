@@ -141,3 +141,22 @@ export const VBA_STATUS =
 
 export const OFFICE_SCRIPTS_STATUS =
   'Office Scripts / web add-ins are not hosted. The supported automation surface is Dockflow declarative macros plus the app MCP API; add-in manifests are preserved as package parts where present but not loaded.';
+export { canRunMacro } from './can-run-macro';
+export { createMacro } from './create-macro';
+export { defaultTrustCenter } from './default-trust-center';
+export { deleteMacro } from './delete-macro';
+export { deserializeMacroLibrary } from './deserialize-macro-library';
+export { organizerTransfer } from './organizer-transfer';
+export { pauseRecording } from './pause-recording';
+export { recordStep } from './record-step';
+export { resumeRecording } from './resume-recording';
+export { runMacro } from './run-macro';
+export { serializeMacroLibrary } from './serialize-macro-library';
+export { setRelativeReferences } from './set-relative-references';
+export { startDebugSession } from './start-debug-session';
+export { startRecording } from './start-recording';
+export { stepInto } from './step-into';
+export { stopRecording } from './stop-recording';
+export { upsertMacro } from './upsert-macro';
+export { validateMacroName } from './validate-macro-name';
+export { validateMacroStep } from './validate-macro-step';

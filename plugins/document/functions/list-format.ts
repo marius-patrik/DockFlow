@@ -75,3 +75,4 @@ export const ROMAN: Array<[number, string]> = [
   [4, 'IV'],
   [1, 'I'],
 ];
+export { normalizeListFormat } from './normalize-list-format';

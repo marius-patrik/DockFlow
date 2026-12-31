@@ -7,5 +7,4 @@ Area notes live under `.agents/notes/`:
 
 Decisions, plans, requests and requirements live directly under
 `.agents/`. Binding rules live in [`../AGENTS.md`](../AGENTS.md),
-product status in [`../PRD.md`](../PRD.md), and the work list in
-[`../PLAN.md`](../PLAN.md).
+product status in [`../PRD.md`](../PRD.md), and the work list in GitHub issues.

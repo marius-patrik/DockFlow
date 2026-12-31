@@ -155,8 +155,14 @@ export interface AgentApi {
   agent: {
     models: Query<void, AgentOutputs['agent']['models']>;
     conversations: {
-      list: Query<void, AgentOutputs['agent']['conversations']['list']>;
-      trash: Query<void, AgentOutputs['agent']['conversations']['trash']>;
+      list: Query<
+        { limit?: number; cursor?: string },
+        AgentOutputs['agent']['conversations']['list']
+      >;
+      trash: Query<
+        { limit?: number; cursor?: string },
+        AgentOutputs['agent']['conversations']['trash']
+      >;
     };
     messages: {
       list: Query<{ conversationId: number }, AgentOutputs['agent']['messages']['list']>;

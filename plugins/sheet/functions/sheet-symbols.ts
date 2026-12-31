@@ -139,3 +139,5 @@ export const SHEET_SYMBOLS: SheetSymbol[] = Object.entries(SUBSETS).flatMap(([su
 );
 
 export const MAX_RECENT_SYMBOLS = 24;
+
+export { insertSymbol } from './insert-symbol';

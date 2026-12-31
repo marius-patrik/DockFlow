@@ -12,3 +12,5 @@ export const EMPTY_SHELL_INTEGRATION_STATE: ShellIntegrationState = {
   promptSeen: false,
   lastCommand: null,
 };
+export { applyOsc7Cwd } from './apply-osc7-cwd';
+export { applyShellIntegrationOsc } from './apply-shell-integration-osc';

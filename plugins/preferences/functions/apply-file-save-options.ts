@@ -24,3 +24,4 @@ export function applyFileSaveOptions(content: string, options: FileSaveOptions):
   const normalised = result.replace(/\r\n/g, '\n');
   return target === 'crlf' ? normalised.replace(/\n/g, '\r\n') : normalised;
 }
+export { resolveFileSaveOptions } from './resolve-file-save-options';

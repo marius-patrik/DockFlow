@@ -96,3 +96,19 @@ export interface SelectionPaneRow {
   locked: boolean;
   groupId: string;
 }
+export { groupMemberIds } from '../../../packages/client/src/lib/group-member-ids';
+export { makeGalleryShape } from '../../../packages/client/src/lib/make-gallery-shape';
+export { alignShapes } from '../../../packages/client/src/lib/align-shapes';
+export { distributeShapes } from '../../../packages/client/src/lib/distribute-shapes';
+export { galleryShape } from '../../../packages/client/src/lib/gallery-shape';
+export { groupShapes } from '../../../packages/client/src/lib/group-shapes';
+export { moveShapeInZOrder } from '../../../packages/client/src/lib/move-shape-in-z-order';
+export { pushRecentShape } from '../../../packages/client/src/lib/push-recent-shape';
+export { quickStylePatch } from '../../../packages/client/src/lib/quick-style-patch';
+export { rotateShapes } from '../../../packages/client/src/lib/rotate-shapes';
+export { searchShapeGallery } from '../../../packages/client/src/lib/search-shape-gallery';
+export { selectionPaneRows } from '../../../packages/client/src/lib/selection-pane-rows';
+export { ungroupShapes } from '../../../packages/client/src/lib/ungroup-shapes';
+export { fillCss } from '../../../packages/client/src/lib/fill-css';
+export { shapeEffectCss } from '../../../packages/client/src/lib/shape-effect-css';
+export { shapeTransform3d } from '../../../packages/client/src/lib/shape-transform3d';

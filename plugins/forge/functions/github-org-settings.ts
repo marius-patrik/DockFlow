@@ -142,3 +142,4 @@ export interface SamlState {
   /** Human summary for the settings header. */
   summary: string;
 }
+export { isValidActionsName } from '../../../packages/lib/src/github-org-settings';

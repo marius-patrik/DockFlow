@@ -8,7 +8,7 @@ updated: 2026-12-30
 
 Status: implemented. The verify gate, CI sharding, landing rules, and
 zero-defect standards below are live (AGENTS.md § Verification,
-§ Landing, § Autonomy & gates); TODO holds everything except editor
+§ Landing, § Gates); TODO holds everything except editor
 parity checklist work, which lives in BACKLOG.
 
 ## Purpose
@@ -69,8 +69,8 @@ numbers are measured, timestamped, and reconciled before quoting.
 
 ## Data and persistence
 
-The work list is `.agents/PLAN.md` (TODO/BACKLOG/DECISIONS tables,
-one row one task, sequential numbering, done rows removed), updated
+The work list is GitHub issues (one task per issue, full plan,
+acceptance and progress on the issue), updated
 in the same change as every completion, merge, request, or decision.
 Product requirements live in `.agents/PRD.md`, binding rules in
 `.agents/AGENTS.md`, decisions in `.agents/decisions/`, requirements
@@ -83,10 +83,8 @@ history is the record of the past.
 
 Risk tiers (`bun .dev/scripts/risk-tier.ts`) scale review: 0 docs-only,
 1 ordinary, 2 schema/auth/deps/large, 3 gates/CI/secrets/rules.
-Capacity is load-aware with a landing WIP cap — max load means max
-landed, not max started — and heavy commands run through the
-semaphore. Desktop self-hosted runners serve named checks when online
-for non-fork heads, with hosted fallback.
+Heavy commands run through the semaphore. Desktop self-hosted runners
+serve named checks when online for non-fork heads, with hosted fallback.
 
 ## Invariants and security
 
@@ -116,7 +114,7 @@ to the total) in every status report.
 ## Links
 
 - Product: [PRD §3, §9–§10](../PRD.md); rules:
-  [AGENTS.md](../AGENTS.md); work list: [PLAN.md](../PLAN.md)
+  [AGENTS.md](../AGENTS.md); work list: GitHub issues
 - Decisions: [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0034 text-safe foregrounds](../decisions/0034-verify-gate-text-safe-foregrounds.md),
   [ADR-0035 CI verify environment](../decisions/0035-ci-verify-environment-and-icon-resolution.md),

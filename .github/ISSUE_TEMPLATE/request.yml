@@ -1,0 +1,58 @@
+name: Request
+description: Record a maintainer request as an issue, with the exact words kept verbatim.
+title: "[Request] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Requests are issues, not files. The verbatim field holds the
+        maintainer's exact words and is never edited afterwards;
+        interpretation, plan and progress go in their own fields and
+        comments. Do not include secrets, tokens, or `.env` values —
+        redact them in the verbatim field and note the redaction.
+  - type: input
+    id: date
+    attributes:
+      label: Date
+      description: When the request was stated, maintainer's local time.
+      placeholder: "2026-12-30 22:47 CET"
+    validations:
+      required: true
+  - type: textarea
+    id: verbatim
+    attributes:
+      label: Verbatim request
+      description: >-
+        The maintainer's exact words — wording, spelling, punctuation and
+        line breaks unchanged. This record is never edited; if a later
+        message supersedes it, open or link a new request issue instead.
+    validations:
+      required: true
+  - type: textarea
+    id: interpretation
+    attributes:
+      label: Interpretation
+      description: >-
+        What the agent understands the request to mean, stated separately
+        from the verbatim record. The interpretation is the agent's; the
+        verbatim field is the maintainer's.
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan and acceptance
+      description: >-
+        The full plan for this request and what counts as done, or a link
+        to the owning issue that holds them. Progress is tracked in this
+        issue's comments.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: The verbatim field is the maintainer's exact words, unedited.
+          required: true
+        - label: This request contains no secrets, tokens, or `.env` values.
+          required: true

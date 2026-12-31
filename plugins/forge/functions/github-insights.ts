@@ -37,3 +37,5 @@ export interface PackageSummaryLike {
   repository: string | null;
   updatedAt: string | null;
 }
+export { barHeights } from '../../../packages/lib/src/github-insights';
+export { filterPackages } from '../../../packages/lib/src/github-insights';

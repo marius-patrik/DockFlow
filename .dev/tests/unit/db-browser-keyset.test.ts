@@ -32,7 +32,7 @@ const methodCalls = (rel: string) =>
     (match) => `${match[1]}(${match[2]!.replace(/\s+/g, ' ').trim()})`,
   );
 const parseCreateIndexes = (sql: string) =>
-  [...sql.matchAll(/CREATE INDEX "([^"]+)" ON "([^"]+)" USING btree \(([^)]+)\)/g)].map(
+  [...sql.matchAll(/CREATE INDEX (?:IF NOT EXISTS )?"([^"]+)" ON "([^"]+)" USING btree \(([^)]+)\)/g)].map(
     (match) => ({
       name: match[1],
       table: match[2],

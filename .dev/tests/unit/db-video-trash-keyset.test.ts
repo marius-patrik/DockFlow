@@ -309,8 +309,8 @@ describe('video bookmarks + conversations trash keyset pagination (§22)', () =>
       'packages/server/src/db/migrations/0063_video-bookmarks-keyset-index.sql',
     );
     expect(sqlStatements(migration)).toEqual([
-      'DROP INDEX "video_bookmarks_user_path_idx"',
-      'CREATE INDEX "video_bookmarks_user_path_idx" ON "video_bookmarks" USING btree ("user_id","path","position_sec","id")',
+      'DROP INDEX IF EXISTS "video_bookmarks_user_path_idx"',
+      'CREATE INDEX IF NOT EXISTS "video_bookmarks_user_path_idx" ON "video_bookmarks" USING btree ("user_id","path","position_sec","id")',
     ]);
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];

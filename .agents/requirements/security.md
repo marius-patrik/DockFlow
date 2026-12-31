@@ -96,7 +96,7 @@ specific error raised.
 ## Links
 
 - Product: [PRD §8](../PRD.md); rules: [AGENTS.md](../AGENTS.md);
-  work list: [PLAN.md](../PLAN.md); disclosure: [SECURITY.md](../../SECURITY.md)
+  work list: GitHub issues; disclosure: [SECURITY.md](../../SECURITY.md)
 - Decisions: [ADR-0015 keychain crypto](../decisions/0015-keychain-client-crypto-virtual-authenticator.md),
   [ADR-0014 Scramjet browser](../decisions/0014-scramjet-browser-deferred-extension.md),
   [ADR-0020 clipboard](../decisions/0020-clipboard-system.md),

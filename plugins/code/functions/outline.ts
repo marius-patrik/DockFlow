@@ -76,3 +76,4 @@ export function scanSymbols(content: string): EditorSymbol[] {
   });
   return symbols;
 }
+export { consumePendingReveal } from '../../../packages/client/src/lib/consume-pending-reveal';

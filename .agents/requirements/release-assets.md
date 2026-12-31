@@ -1,6 +1,6 @@
 # Release assets — requirements
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Releases publish from `main` promotion via `.github/workflows/release.yml`; unsigned releases are fine, signing secrets are deferred PLAN DECISIONS. This file ships in the server package as `RELEASE.md` (`.dev/scripts/package-server.ts`).
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Releases publish from `main` promotion via `.github/workflows/release.yml`; unsigned releases are fine, signing secrets are deferred pending a maintainer decision. This file ships in the server package as `RELEASE.md` (`.dev/scripts/package-server.ts`).
 
 ## Version contract
 
@@ -158,10 +158,10 @@ in the release notes, not hidden.
 - **Server binaries**: unsigned on every platform; verify with
   `SHA256SUMS` + provenance attestation.
 
-## Follow-ups (queued in PLAN.md)
+## Follow-ups (queued as GitHub issues)
 
 1. Signing certs: Apple Developer ID + notarisation, Windows
-   Authenticode (PLAN DECISIONS rows 157-158, deferred; unsigned
+   Authenticode (deferred pending a maintainer decision; unsigned
    releases are fine).
-2. Production serving setup (PLAN BACKLOG row 21) and hosted
-   instance as future work only (row 113); self-hosting is primary.
+2. Production serving setup and hosted
+   instance as future work only; self-hosting is primary.

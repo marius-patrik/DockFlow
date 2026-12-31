@@ -12,7 +12,7 @@ every clause verifies. Counts are measured by
 Future work is a plan in `.agents/plans/`, linked from the owning
 requirements file. A contract is either a plan (future) or requirements
 (implemented); there is no contracts directory. Product status lives in
-`.agents/PRD.md`, the work list in `.agents/PLAN.md`, and architecture
+`.agents/PRD.md`, the work list in GitHub issues, and architecture
 decisions in `.agents/decisions/`.
 
 A change that adds a panel or system, or changes its behaviour, API,

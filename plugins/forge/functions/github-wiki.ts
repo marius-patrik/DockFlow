@@ -45,3 +45,4 @@ export interface WikiHistoryEntry {
   date: string;
   message: string;
 }
+export { rewriteWikiLinks } from '../../../packages/lib/src/github-wiki';

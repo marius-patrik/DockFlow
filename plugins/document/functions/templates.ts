@@ -182,3 +182,6 @@ export const BLOCK_NODE_TYPES = new Set([
   'tableCell',
   'tableHeader',
 ]);
+export { templatePreviewBlocks } from './template-preview-blocks';
+export { sourceStatistics } from './source-statistics';
+export { tiptapStatistics } from './tiptap-statistics';

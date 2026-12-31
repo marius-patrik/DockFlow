@@ -23,3 +23,4 @@ export type CollaborationServerMessage =
   | { type: 'error'; message: string };
 
 export const MAX_OP_TEXT = 100_000;
+export { diffTextOps } from './diff-text-ops';

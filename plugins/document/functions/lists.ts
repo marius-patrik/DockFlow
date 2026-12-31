@@ -109,3 +109,4 @@ export {
   type NumberedBlockResult,
   numberDocumentBlocks,
 } from './number-document-blocks';
+export { levelMarker } from './level-marker';

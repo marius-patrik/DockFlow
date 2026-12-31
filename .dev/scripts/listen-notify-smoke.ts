@@ -320,9 +320,9 @@ try {
     10_000,
   );
 
-  await stopRelay();
+  await stopRelay?.();
   stopRelay = undefined;
-  await stopCacheListener();
+  await stopCacheListener?.();
   stopCacheListener = undefined;
   await getPool()?.end();
 } catch (error) {

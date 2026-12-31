@@ -175,8 +175,8 @@ describe('clipboard keyset pagination (§22)', () => {
     ]);
     const migration = read('packages/server/src/db/migrations/0059_clipboard-keyset-index.sql');
     expect(parseSqlStatements(migration)).toEqual([
-      'DROP INDEX "clipboard_items_user_idx"',
-      'CREATE INDEX "clipboard_items_user_idx" ON "clipboard_items" USING btree ("user_id","pinned" DESC,"updated_at" DESC,"id" DESC)',
+      'DROP INDEX IF EXISTS "clipboard_items_user_idx"',
+      'CREATE INDEX IF NOT EXISTS "clipboard_items_user_idx" ON "clipboard_items" USING btree ("user_id","pinned" DESC,"updated_at" DESC,"id" DESC)',
     ]);
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];

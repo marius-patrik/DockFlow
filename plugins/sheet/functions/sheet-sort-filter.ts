@@ -79,3 +79,10 @@ export interface SortOptions {
   caseSensitive?: boolean | undefined;
   orientation?: 'topToBottom' | 'leftToRight' | undefined;
 }
+
+export { applyFilter } from './apply-filter';
+export { clearFilter } from './clear-filter';
+export { removeDuplicates } from './remove-duplicates';
+export { setAutoFilter } from './set-auto-filter';
+export { sortRange } from './sort-range';
+export { textToColumns } from './text-to-columns';

@@ -36,3 +36,6 @@ export { monaco };
 
 export type MonacoEditorOptions = monaco.editor.IStandaloneEditorConstructionOptions &
   monaco.editor.IDiffEditorConstructionOptions;
+export { registerMonacoClipboard } from '../../../packages/client/src/lib/register-monaco-clipboard';
+export { useMonacoOptions } from '../../../packages/client/src/lib/use-monaco-options';
+export { useMonacoTheme } from '../../../packages/client/src/lib/use-monaco-theme';

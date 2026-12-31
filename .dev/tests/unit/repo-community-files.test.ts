@@ -55,11 +55,17 @@ describe('repo community files', () => {
   test('PR template has sections and points at the work list', () => {
     const template = markdown('.github/pull_request_template.md');
     expect(template.headings).toEqual(['Summary', 'Scope', 'Verification', 'Notes']);
-    expect(template.codeSpans).toContain('.agents/PLAN.md');
+    expect(template.codeSpans).toContain('.agents/AGENTS.md');
   });
 
   test('issue forms parse with name, description, and required fields', () => {
-    const forms = ['bug_report.yml', 'feature_request.yml', 'question.yml', 'translation.yml'];
+    const forms = [
+      'bug_report.yml',
+      'feature_request.yml',
+      'question.yml',
+      'request.yml',
+      'translation.yml',
+    ];
     for (const form of forms) {
       const parsed = parseYaml<{
         name?: string;

@@ -194,3 +194,21 @@ export interface BoxStats {
   q3: number;
   max: number;
 }
+export { addChartCategory } from './add-chart-category';
+export { addChartSeries } from './add-chart-series';
+export { applyChartQuickLayout } from './apply-chart-quick-layout';
+export { changeChartType } from './change-chart-type';
+export { defaultChart } from './default-chart';
+export { normalizeChart } from './normalize-chart';
+export { parseChartDataText } from './parse-chart-data-text';
+export { removeChartCategory } from './remove-chart-category';
+export { removeChartSeries } from './remove-chart-series';
+export { setChartCell } from './set-chart-cell';
+export { chartBoxStyle } from './chart-box-style';
+export { chartToText } from './chart-to-text';
+export { categoryColour } from './category-colour';
+export { chartSchemeColours } from './chart-scheme-colours';
+export { formatChartNumber } from './format-chart-number';
+export { seriesColour } from './series-colour';
+export { visibleCategories } from './visible-categories';
+export { visibleSeries } from './visible-series';

@@ -19,3 +19,7 @@ export interface SealedShare {
   shareKey: string;
   encryptedPayload: string;
 }
+export { openKeychainShare } from './open-keychain-share';
+export { parseKeychainShareLink } from './parse-keychain-share-link';
+export { buildKeychainShareLink } from './build-keychain-share-link';
+export { sealKeychainShare } from './seal-keychain-share';

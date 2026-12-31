@@ -8,3 +8,4 @@ export const TERMINAL_SESSION_COMPONENT = 'terminal-session';
 export function isTerminalPanelId(id: string | null | undefined): boolean {
   return id === 'terminal' || (id?.startsWith(TERMINAL_SESSION_PREFIX) ?? false);
 }
+export { terminalSessionNumber } from './terminal-session-number';

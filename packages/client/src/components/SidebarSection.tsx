@@ -92,6 +92,11 @@ const MusicSidebarSection = lazy(() =>
       default: m.MusicSidebarSection,
     })),
 );
+const TestingView = lazy(() =>
+  import('@dockflow/plugin-code/components/vscode/TestingView').then((m) => ({
+    default: m.TestingView,
+  })),
+);
 
 /**
  * Sidebar lower section: the old static "Files" group label is now a
@@ -402,7 +407,9 @@ export function SidebarSection() {
         ) : view === 'outline' ? (
           <OutlineView />
         ) : view === 'testing' ? (
-          <TestingView />
+          <Suspense fallback={<Skeleton className="m-2 h-24" />}>
+            <TestingView />
+          </Suspense>
         ) : view === 'music' ? (
           <Suspense fallback={<Skeleton className="m-2 h-24" />}>
             <MusicSidebarSection />

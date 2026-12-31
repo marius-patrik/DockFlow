@@ -11,7 +11,10 @@ import { escapeTypstString } from './escape-typst-string';
 
 export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
   const { pageClauses, lines: layoutLines } = layoutTypst(setup);
-  const gutter = gutterMarginAdjust(setup);
+  const gutter = gutterMarginAdjust({
+    gutterCm: setup.gutterCm ?? 0,
+    gutterPosition: setup.gutterPosition ?? 'left',
+  });
   const margin =
     gutter.leftCm || gutter.topCm
       ? `(top: ${setup.marginCm + gutter.topCm}cm, bottom: ${setup.marginCm}cm, left: ${setup.marginCm + gutter.leftCm}cm, right: ${setup.marginCm}cm)`

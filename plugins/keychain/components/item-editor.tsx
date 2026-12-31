@@ -397,3 +397,5 @@ export function ItemEditor({
     </div>
   );
 }
+export { draftFromItem } from './draft-from-item';
+export { ItemView } from './item-view';

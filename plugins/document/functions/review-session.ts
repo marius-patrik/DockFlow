@@ -109,3 +109,17 @@ export interface ProtectionSession extends ProtectSettings {
   passwordGate: string;
   blockedAuthors: string[];
 }
+export { authorColour } from './review-session-author-colour';
+export { detectProofingLanguage } from './detect-proofing-language';
+export { normalizeReadAloud } from './normalize-read-aloud';
+export { settleComparedRevision } from './settle-compared-revision';
+export { splitReadAloudSentences } from './split-read-aloud-sentences';
+export { startProtection } from './start-protection';
+export { stopProtection } from './stop-protection';
+export { translateGlossary } from './translate-glossary';
+export { adjacentRevisionIndex } from './adjacent-revision-index';
+export { applyProofingAction } from './apply-proofing-action';
+export { normalizeProofingSession } from './normalize-proofing-session';
+export { normalizeProtectionSession } from './normalize-protection-session';
+export { normalizeTrackDisplay } from './normalize-track-display';
+export { runProofingCheck } from './run-proofing-check';

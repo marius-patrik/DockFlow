@@ -68,3 +68,13 @@ export interface HeaderFooterContext {
   fileName?: string | undefined;
   path?: string | undefined;
 }
+
+export { applyMarginPreset } from './apply-margin-preset';
+export { copyPageSetup } from './copy-page-setup';
+export { resetPageBreaks } from './reset-page-breaks';
+export { setBackgroundPicture } from './set-background-picture';
+export { setHeaderFooter } from './set-header-footer';
+export { setPageBreak } from './set-page-break';
+export { setPageSetup } from './set-page-setup';
+export { setPrintArea } from './set-print-area';
+export { setPrintTitles } from './set-print-titles';

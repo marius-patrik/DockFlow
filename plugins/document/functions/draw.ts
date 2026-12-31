@@ -121,3 +121,18 @@ export interface InkShapeResult {
 }
 
 export { strokeBounds } from './stroke-bounds';
+export { addPen } from './add-pen';
+export { applyInkToShape } from './apply-ink-to-shape';
+export { defaultDocumentDrawing } from './default-document-drawing';
+export { drawingSvg } from './drawing-svg';
+export { eraseInk } from './erase-ink';
+export { formatInk } from './format-ink';
+export { lassoSelect } from './lasso-select';
+export { moveInk } from './move-ink';
+export { normalizeDocumentDrawing } from './normalize-document-drawing';
+export { normalizePenSet } from './normalize-pen-set';
+export { removePen } from './remove-pen';
+export { replayDurationMs } from './replay-duration-ms';
+export { replayStrokes } from './replay-strokes';
+export { snapToRuler } from './snap-to-ruler';
+export { drawingBoxStyle } from './drawing-box-style';

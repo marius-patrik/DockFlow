@@ -301,10 +301,10 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     const panel = structure('plugins/keychain/components/use-keychain-panel.tsx');
     expect(panel.imports).toContain('@/lib/fetch-all-keyset-pages:fetchAllKeysetPages');
     expect(panel.callArgs).toContain(
-      'client.keychain.items.list.query(cursor ? { cursor } : undefined)',
+      'client.keychain.items.list.query(cursor ? { cursor } : { })',
     );
     expect(panel.callArgs).toContain(
-      'fetchAllKeysetPages((cursor) => client.keychain.items.list.query(cursor ? { cursor } : undefined),)',
+      'fetchAllKeysetPages((cursor) => client.keychain.items.list.query(cursor ? { cursor } : { }),)',
     );
     const viewer = structure('packages/client/src/store/register-document-host.ts');
     expect(viewer.imports).toContain('@/lib/fetch-all-keyset-items:fetchAllKeysetItems');
@@ -349,11 +349,11 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     );
     expect(sqlStatements(migration)).toEqual([
       'DROP INDEX IF EXISTS "keychain_items_user_idx"',
-      'CREATE INDEX "keychain_items_user_idx" ON "keychain_items" USING btree ("user_id","title","id")',
-      'DROP INDEX "keychain_shares_user_idx"',
-      'CREATE INDEX "keychain_shares_user_idx" ON "keychain_shares" USING btree ("user_id","created_at" DESC,"id" DESC)',
-      'DROP INDEX "pdf_annotations_user_file_idx"',
-      'CREATE INDEX "pdf_annotations_user_file_idx" ON "pdf_annotations" USING btree ("user_id","file_key","page","created_at","id")',
+      'CREATE INDEX IF NOT EXISTS "keychain_items_user_idx" ON "keychain_items" USING btree ("user_id","title","id")',
+      'DROP INDEX IF EXISTS "keychain_shares_user_idx"',
+      'CREATE INDEX IF NOT EXISTS "keychain_shares_user_idx" ON "keychain_shares" USING btree ("user_id","created_at" DESC,"id" DESC)',
+      'DROP INDEX IF EXISTS "pdf_annotations_user_file_idx"',
+      'CREATE INDEX IF NOT EXISTS "pdf_annotations_user_file_idx" ON "pdf_annotations" USING btree ("user_id","file_key","page","created_at","id")',
     ]);
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];

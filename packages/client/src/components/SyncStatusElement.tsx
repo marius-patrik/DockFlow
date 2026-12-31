@@ -24,7 +24,7 @@ import { applySettings } from '@/lib/apply-settings';
 import { loadLayout } from '@/lib/layout';
 import { reportSyncSuccess } from '@/lib/report-sync-success';
 import { saveLocalSettings } from '@/lib/settings';
-import { noteSettingsServerUpdatedAt } from '@/lib/settings-save-queue';
+import { noteSettingsServerUpdatedAt, noteSettingsServerVersion } from '@/lib/settings-save-queue';
 import { clearPendingSyncConflict } from '@/lib/sync-conflict/clear-pending-sync-conflict';
 import { summariseSettingValue } from '@/lib/sync-conflict/summarise-setting-value';
 import { usePendingSyncConflict } from '@/lib/sync-conflict/use-pending-sync-conflict';

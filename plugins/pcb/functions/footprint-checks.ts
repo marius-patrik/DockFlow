@@ -21,3 +21,6 @@ export interface PinPadMapping {
   padsWithoutPins: string[];
   ok: boolean;
 }
+export { checkFootprint } from './footprint-editor';
+export { ipc7351Name } from './ipc7351-name';
+export { pinPadMapping } from './pin-pad-mapping';
