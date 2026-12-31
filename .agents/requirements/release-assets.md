@@ -133,18 +133,22 @@ in the release notes, not hidden.
 ## Signing and auto-update <!-- req:release-assets-0028 -->
 
 - **Tauri updater (signed, live mechanism)**: `tauri-plugin-updater` <!-- req:release-assets-0029 -->
-  in the native shell, pubkey + endpoint in
-  `apps/native/tauri.conf.json` (`plugins.updater`). The private key
+  in the native shell, pubkey + stable endpoint in
+  `apps/native/tauri.conf.json` (`plugins.updater`); the endpoint is
+  overridden per `update.channel` in Rust
+  (`apps/native/src/native_update.rs`: stable → `updater` manifest,
+  insider → `updater-dev`). The private key
   lives only in the `TAURI_SIGNING_PRIVATE_KEY` repo secret.
   Release builds pass `bundle.createUpdaterArtifacts` via
   `.dev/scripts/tauri-release-config.ts` when the secret exists, collect
   the `.sig` updater bundles, and `.dev/scripts/updater-manifest.ts`
   writes `latest.json` (platform entries -> versioned release asset
   URLs). The manifest publishes on the release and mirrors to the
-  rolling `updater` prerelease, which is the endpoint installed
-  clients read (`releases/download/updater/latest.json`), so
-  prerelease builds still update. The app checks once per launch
-  and offers Install, then Restart; signatures verify natively
+  rolling `updater` prerelease, which is the endpoint stable
+  clients read (`releases/download/updater/latest.json`); dev
+  releases mirror to `updater-dev`, the insider endpoint, so
+  prerelease builds still update on their channel. The app checks
+  once per launch and offers Install, then Restart; signatures verify natively
   against the pubkey before install.
 - **macOS**: hardened runtime + `minimumSystemVersion` 11.0 in the <!-- req:release-assets-0030 -->
   bundle config. Developer ID signing + notarisation activate when
