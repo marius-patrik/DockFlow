@@ -416,6 +416,17 @@ matches live placement settings, derived tree when they diverge),
 (pre-tree arrangement), with total fallback to the derived
 whole-shell tree for absent/malformed/window-less trees.
 
+Not yet implemented (contract below is the target, live remainders
+owned by issue #1696): breakpoint variants in the renderer, panels
+as elements placeable outside the window area (`panel:<id>` is in
+the edit-mode catalogue today but renders as a labelled placeholder
+outside the Dockview tab area), placement-settings retirement into
+tree seeds, and catalogue generation from the registry
+(`layout.schema.json` + `$schema` in layout files, generated docs
+page, MCP `layout.elements` tool — none of these exists in code
+today; the edit-mode palette is the only generated catalogue
+surface). Do not read those clauses below as shipped behaviour.
+
 Layout has no VS Code equivalent, so `layout.json` is a Dockflow
 format in the same spirit: plain JSON, settings keys inside it stay
 VS Code-style dotted keys.
@@ -509,7 +520,8 @@ Rules:
   everywhere.
 - Breakpoint variants are part of the schema: a container declares
   `{ "maxWidth": 900, "props": {…} }` or an alternate `children`
-  list, and the renderer picks by measured width.
+  list, and the renderer picks by measured width (renderer support
+  not yet implemented — live remainder in #1696).
 - Unknown elements/props never crash: an unknown element renders a
   labelled placeholder in edit mode and nothing in normal mode, and
   is reported in the layout diagnostics. Unknown props are preserved
@@ -553,10 +565,12 @@ interface ElementDef {
   (command-bound: `{ "command": "workbench.action.…" }`), `group`
   (titled collapsible section). Command-bound primitives make menus/
   toolbars declarable too, converging with the context-menu config.
-- The catalogue is generated from the registry: edit-mode palette,
-  JSON schema file for editors (`layout.schema.json`, `$schema` in
-  every layout file), docs page, and an MCP tool (`layout.elements`)
-  so agents compose layouts through the same contract.
+- The catalogue is generated from the registry: edit-mode palette
+  (implemented), and — not yet implemented, owned by #1696 — a JSON
+  schema file for editors (`layout.schema.json`, `$schema` in every
+  layout file), a generated docs page, and an MCP tool
+  (`layout.elements`) so agents compose layouts through the same
+  contract.
 - Registration is the extension point: a new feature ships an element
   def + component and is immediately placeable in any profile/user
   layout with zero shell changes. No element reads the active profile

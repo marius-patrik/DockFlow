@@ -208,7 +208,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
   reduced/off + OS query collapse all durations app-wide and gate JS
   motion (dock magnification, icons) via `packages/client/src/lib/motion-preference.ts`
-  (`useReducedMotion`, `.agents/plans/ux-phase5.md`); one 2px
+  (`useReducedMotion`); one 2px
   `var(--ring)` keyboard ring everywhere (global `:focus-visible` fallback
   in index.css); colour/opacity/transform transitions only, panel switches
   instant. UX foundations (`packages/client/src/ux-foundations.css`): pressed feedback, concentric radii, pixel-snapped hairlines (`packages/client/src/lib/pixel-snap/`), touch/density reaching panel controls (audit `.dev/scripts/density-audit.ts --strict`, 0 bypasses), `--border-width` hairline as sole 1px owner (border/divide/ring/outline + hardcoded CSS sites), elevation tokens as sole shadow owner, colour-vision presets, scheduled theme switch and editor/terminal font picker — gate `.dev/tests/unit/ux-foundations.test.ts`.

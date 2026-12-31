@@ -184,8 +184,18 @@ through general mechanisms, identical for every profile and user.
   | `inlineChat.enabled` | `inlineAgent.enabled` |
 
 - Dead keys: every schema key has a live consumer
-  (`.dev/scripts/settings-dead-keys.ts`). Non-schema extras ride in
-  the same record by design (`general.pinnedPanels`,
+  (`.dev/scripts/settings-dead-keys.ts`). Group C audit scope
+  (2026-12-28): `music.*`, `video.*`, `browser.*`, `database.*`,
+  `chat.*` plus notification keys
+  (`general.notificationsDoNotDisturb`, `general.notify*`) — 104
+  schema keys; there are no `media.*`/`repository.*`/`agents.*`/
+  `advanced.*`/`remote.*`/`privacy.*` settings keys (those areas
+  have no settings section), and the browser/chat/database/
+  notification keys all had live consumers. `video.skipWatchedDefault`
+  (default `false`) and `video.rememberRecent` (default `true`) are
+  wired behaviour (PR #92; consumed via
+  `packages/client/src/lib/video-preferences/`), not dead keys.
+  Non-schema extras ride in the same record by design (`general.pinnedPanels`,
   `general.shellLayout`, `general.contextMenu`,
   `keybindings.overrides`, `appearance.themeVars`,
   `appearance.profileState`, icon mappings/custom icons). Removed as

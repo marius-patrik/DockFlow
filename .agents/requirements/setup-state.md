@@ -131,10 +131,16 @@ short label, chevron) with per-step icon chips and a done state
 a semibold label and the only one-line hint text. Server detail
 paragraphs are not repeated in the dialog — attention items the steps
 do not cover get one quiet line of labels. Footer carries dismiss.
-Readable type: measured 18px title, 15px labels, 14px hint at 1.5
+Readable type: the registered defaults above render at 19.25px
+title (`1.375rem`), 15.75px labels (`1.125rem`) and 14px hint
+(`1rem`) at the 14px root rem — measured ≈19/16/14px — at 1.5
 line-height in `--setup-hint-foreground` (80% foreground mix, not
-muted), short hints, generous row padding. Flat/spacious defaults
-live in the `--setup-*` vars (transparent background/border, no
+muted), short hints, generous row padding. (The plan's final
+flat-list text named 18/15/14px and a 30rem width; the registry
+ships 36rem and the sizes above. Reconciling the registry to
+18/15/14px/30rem or explicitly accepting the registered values is
+live acceptance in issue #1593 — do not silently re-pin either
+side.) Flat/spacious defaults live in the `--setup-*` vars (transparent background/border, no
 shadow/padding), so a profile can still pin a card look as data.
 
 Panel menu: compact rows (density-chained height), icon + truncating
