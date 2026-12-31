@@ -275,10 +275,11 @@ export const KNIP_WORKSPACE_CONFIG: Record<string, KnipWorkspaceConfig> = {
     entry: [
       '.dev/scripts/*.ts',
       '.dev/tests/**/*.test.ts',
+      '.dev/explorer/run.ts',
       'rsbuild.config.ts',
       'drizzle.config.ts',
     ],
-    project: ['.dev/scripts/*.ts', '.dev/tests/**/*.ts'],
+    project: ['.dev/scripts/*.ts', '.dev/tests/**/*.ts', '.dev/explorer/**/*.ts'],
   },
   'packages/client': {
     entry: ['src/index.tsx', 'src/panels/*.tsx'],

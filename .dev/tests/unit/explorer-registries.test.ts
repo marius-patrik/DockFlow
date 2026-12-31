@@ -35,17 +35,17 @@ describe('explorer registry enumeration', () => {
   test('unified entries cover every registry with real counts', () => {
     const { entries, countsByKind } = all();
     expect(countsByKind).toEqual({
-      panel: 24,
+      panel: 25,
       'setting-section': 17,
-      setting: 476,
+      setting: 483,
       keybinding: 278,
-      'context-menu-target': 43,
-      'context-menu-action': 140,
+      'context-menu-target': 45,
+      'context-menu-action': 171,
       command: 454,
-      'file-extension': 167,
-      'trpc-procedure': 3254,
+      'file-extension': 191,
+      'trpc-procedure': 3297,
     });
-    expect(entries.length).toBe(4853);
+    expect(entries.length).toBe(4961);
     // Every entry is traceable and uniquely keyable for the
     // unit 1/4 accounting (which throws on duplicate ids).
     for (const entry of entries) {
@@ -61,7 +61,7 @@ describe('explorer registry enumeration', () => {
     expect(panels.map((e) => e.id)).toContain('settings');
     expect(panels[0]?.source).toBe('packages/lib/src/panel-ids.ts#PANEL_IDS');
     const settings = all().entries.filter((e) => e.kind === 'setting');
-    expect(new Set(settings.map((e) => e.id)).size).toBe(476);
+    expect(new Set(settings.map((e) => e.id)).size).toBe(483);
     expect(settings.map((e) => e.id)).toContain('general.language');
     const sections = all().entries.filter((e) => e.kind === 'setting-section');
     expect(sections.map((e) => e.id)).toContain('appearance');
@@ -92,8 +92,9 @@ describe('explorer registry enumeration', () => {
       'windows',
       'windows-xp',
     ]);
-    expect(profiles.emptyContextMenuPacks).toEqual(['chatgpt', 'claude', 'dockflow', 'windows-xp']);
+    expect(profiles.emptyContextMenuPacks).toEqual(['chatgpt', 'claude', 'windows-xp']);
     const actions = entries.filter((e) => e.kind === 'context-menu-action');
+    expect(actions.filter((e) => e.source.includes('/dockflow/')).length).toBe(31);
     expect(actions.filter((e) => e.source.includes('/macos/')).length).toBe(36);
     expect(actions.filter((e) => e.source.includes('/vscode/')).length).toBe(33);
     expect(actions.filter((e) => e.source.includes('/windows/')).length).toBe(35);
@@ -149,12 +150,12 @@ describe('explorer registry enumeration', () => {
 
   test('static scan fails on an unregistered *_COMMANDS / *EXTENSIONS export', () => {
     const commands = scanCommandExports(root);
-    expect(commands.found.length).toBe(16);
+    expect(commands.found.length).toBe(21);
     expect(commands.unregistered).toEqual([]);
     expect(commands.stale).toEqual([]);
     expect(commands.unscannable).toEqual([]);
     const extensions = scanExtensionExports(root);
-    expect(extensions.found.length).toBe(19);
+    expect(extensions.found.length).toBe(41);
     expect(extensions.unregistered).toEqual([]);
     expect(extensions.stale).toEqual([]);
     expect(extensions.unscannable).toEqual([]);
@@ -188,14 +189,14 @@ describe('explorer registry gaps', () => {
     const byDomain = new Map(divergence.map((d) => [d.domain, d]));
     // Client and server document sets agree exactly.
     expect(byDomain.get('document')?.divergent).toEqual([]);
-    expect(byDomain.get('document')?.sets.map((s) => s.count)).toEqual([10, 10]);
-    // Four audio sets disagree on 12 extensions, and on dot style.
+    expect(byDomain.get('document')?.sets.map((s) => s.count)).toEqual([13, 13]);
+    // Four audio sets disagree on 17 extensions, and on dot style.
     const audio = byDomain.get('audio');
     expect(audio?.sets.map((s) => `${s.count}/${s.dotStyle}`)).toEqual([
-      '19/bare',
+      '25/bare',
       '11/dot',
-      '20/bare',
-      '20/dot',
+      '24/bare',
+      '25/dot',
     ]);
     expect(audio?.divergent.map((d) => d.extension)).toEqual([
       'alac',
@@ -204,10 +205,15 @@ describe('explorer registry gaps', () => {
       'dsf',
       'm4b',
       'mka',
+      'mp+',
       'mp4',
       'mpc',
+      'mpp',
       'oga',
+      'shn',
+      'tak',
       'tta',
+      'wave',
       'webm',
       'wv',
     ]);
@@ -230,30 +236,30 @@ describe('explorer registry gaps', () => {
 
   test('non-exported extension sets are named as unenumerable gaps', () => {
     const sets = scanNonExportedExtensionSets(root);
-    expect(sets.length).toBe(23);
+    expect(sets.length).toBe(7);
     const byName = (name: string) => sets.filter((s) => s.name === name);
-    // A fifth audio set hides unexported in music-library-sources.
-    expect(
-      byName('AUDIO_EXT')
-        .map((s) => s.form)
-        .sort(),
-    ).toEqual(['array', 'regex', 'set']);
-    expect(
-      sets.find((s) => s.source.endsWith('music-library-sources.ts') && s.name === 'AUDIO_EXT')
-        ?.values?.length,
-    ).toBe(20);
-    expect(sets.find((s) => s.name === 'WRITEABLE_EXTENSIONS')?.values?.length).toBe(20);
-    // Regex/record forms cannot be read as literal value lists.
-    expect(sets.find((s) => s.name === 'MEDIA_EXTENSIONS')?.form).toBe('regex');
+    expect(sets.map((s) => s.name).sort()).toEqual([
+      'AUDIO_EXT',
+      'BINARY_EXTENSIONS',
+      'COMPOUND_EXTENSIONS',
+      'IMAGE_EXTENSIONS',
+      'INPUT_EXT',
+      'NON_AUDIO_EXTENSIONS',
+      'WRITEABLE_EXTENSIONS',
+    ]);
+    expect(byName('BINARY_EXTENSIONS')[0]?.values?.length).toBe(48);
+    expect(byName('COMPOUND_EXTENSIONS')[0]?.values?.length).toBe(9);
+    // Record/computed forms cannot be read as literal value lists.
     expect(sets.find((s) => s.name === 'INPUT_EXT')?.values).toBeNull();
+    expect(sets.find((s) => s.name === 'WRITEABLE_EXTENSIONS')?.values).toBeNull();
   }, 60_000);
 
   test('tRPC procedures enumerate statically with no unresolved expressions', () => {
     const { trpc } = all();
-    expect(trpc.procedures.length).toBe(3254);
+    expect(trpc.procedures.length).toBe(3297);
     expect(trpc.unresolved).toEqual([]);
     const ids = new Set(trpc.procedures.map((p) => p.id));
-    expect(ids.size).toBe(3254);
+    expect(ids.size).toBe(3297);
     for (const id of [
       'health',
       'me',

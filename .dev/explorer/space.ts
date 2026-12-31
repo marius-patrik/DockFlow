@@ -22,6 +22,7 @@ export const EXPLORER_PANELS = [
   'browser',
   'keychain',
   'document',
+  'code',
   'image',
   'slide',
   'sheet',
@@ -56,10 +57,6 @@ export const EXPLORER_PROFILES = [
  * from the generation unit's descriptors by the runner.
  */
 export const EXPLORER_DATA_CLASSES = ['empty', 'seeded', 'generated-files', 'git-states'] as const;
-
-export type ExplorerPanel = (typeof EXPLORER_PANELS)[number];
-export type ExplorerProfile = (typeof EXPLORER_PROFILES)[number];
-export type ExplorerDataClass = (typeof EXPLORER_DATA_CLASSES)[number];
 
 /** Full cross product, deterministic: profile, data class, panel. */
 export function explorerCells(): ShardCell[] {

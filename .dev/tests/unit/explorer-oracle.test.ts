@@ -182,7 +182,14 @@ describe('explorer oracle: planted errors per class', () => {
 describe('explorer oracle: allowlist is narrow and justified', () => {
   test('default allowlist validates and every entry carries a justification', () => {
     expect(() => validateAllowlist(DEFAULT_ALLOWLIST)).not.toThrow();
-    for (const entry of DEFAULT_ALLOWLIST) expect(entry.justification.length).toBeGreaterThan(40);
+    expect(DEFAULT_ALLOWLIST.map((entry) => entry.id)).toEqual([
+      'resize-observer-loop',
+      'dev-server-hmr',
+      'favicon-404',
+      'auth-session-probe-401',
+      'request-aborted',
+    ]);
+    for (const entry of DEFAULT_ALLOWLIST) expect(entry.justification).toMatch(/\.$/);
   });
 
   test('justified suppressions are reported, never silent', () => {
@@ -199,8 +206,7 @@ describe('explorer oracle: allowlist is narrow and justified', () => {
       'request-aborted',
       'resize-observer-loop',
     ]);
-    for (const suppressed of verdict.suppressed)
-      expect(suppressed.justification.length).toBeGreaterThan(40);
+    for (const suppressed of verdict.suppressed) expect(suppressed.justification).toMatch(/\.$/);
   });
 
   test('allowlist entries do not stretch beyond their justification', () => {

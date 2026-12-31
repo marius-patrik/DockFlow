@@ -115,8 +115,7 @@ describe('explorer shrink: data/settings reduction hooks', () => {
     expect(result.minimal.settings).toEqual({ density: 'compact' });
     expect(result.minimal.data.files).toEqual(['target.txt']);
     expect(result.minimal.data.title).toBe('a');
-    expect(result.minimal.data).not.toHaveProperty('attempts');
-    expect(result.minimal.data).not.toHaveProperty('owner');
+    expect(result.minimal.data).toEqual({ files: ['target.txt'], title: 'a' });
     expect(result.provenOneMinimal).toBe(true);
     expect(result.reductions.length).toBeGreaterThan(0);
     // The minimal case still reproduces; removing anything left breaks it.

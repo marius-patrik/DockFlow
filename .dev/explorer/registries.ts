@@ -28,22 +28,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { CAD_COMMANDS } from '../../plugins/cad/functions/customisation';
 import { DEBUG_COMMANDS } from '../../packages/client/src/lib/debug-commands';
-import { DOCUMENT_EXTENSIONS as CLIENT_DOCUMENT_EXTENSIONS } from '../../packages/lib/src/document';
-import {
-  DEFAULT_QUICK_ACCESS_COMMANDS,
-  QUICK_ACCESS_COMMANDS,
-} from '../../plugins/document/functions/quick-access-toolbar';
-import { MATH_COMMANDS } from '../../plugins/document/functions/symbols/part-02';
-import { EDITOR_ACTION_COMMANDS } from '../../plugins/code/functions/editor-actions';
-import { WIKI_EXTENSIONS } from '../../plugins/forge/functions/github-wiki';
-import { PCB_COMMANDS } from '../../plugins/pcb/functions/customisation/part-02';
-import { CLI_COMMANDS } from '../../plugins/pcb/functions/scripting';
-import { ARTWORK_EXTENSIONS } from '../../plugins/music/functions/music-metadata-depth/artwork-candidate-names';
-import { CLIENT_AUDIO_EXTENSIONS } from '../../packages/client/src/lib/music-residency-depth';
-import { MUSIC_AUDIO_EXTENSIONS, MUSIC_COMMANDS } from '../../packages/client/src/lib/music-shell';
-import { TAG_WRITEBACK_EXTENSIONS } from '../../plugins/music/functions/music-tag-writeback';
 import { REMOTE_COMMANDS as VIDEO_AND_MORE_REMOTE_COMMANDS } from '../../packages/client/src/lib/video-and-more';
 import { REMOTE_COMMANDS as VIDEO_EXTENSIONS_REMOTE_COMMANDS } from '../../packages/client/src/lib/video-extensions';
 import { VIDEO_EXTENSIONS } from '../../packages/client/src/lib/video-library';
@@ -52,6 +37,9 @@ import {
   VIDEO_FILE_EXTENSIONS,
 } from '../../packages/client/src/lib/video-open';
 import { SUBTITLE_EXTENSIONS } from '../../packages/client/src/lib/video-subtitles/part-01';
+import { DOCUMENT_EXTENSIONS as CLIENT_DOCUMENT_EXTENSIONS } from '../../packages/lib/src/document';
+import { CLIENT_AUDIO_EXTENSIONS } from '../../packages/lib/src/music-residency-depth';
+import { MUSIC_AUDIO_EXTENSIONS, MUSIC_COMMANDS } from '../../packages/lib/src/music-shell';
 import { PANEL_IDS } from '../../packages/lib/src/panel-ids';
 import { parseYaml } from '../../packages/lib/src/parse-yaml';
 import { ALL_FIELDS, SETTINGS_SCHEMA } from '../../packages/lib/src/settings-schema';
@@ -60,7 +48,19 @@ import {
   DOCUMENT_EXTENSIONS as SERVER_DOCUMENT_EXTENSIONS,
 } from '../../packages/server/src/document/shared-parts/part-01';
 import { AUDIO_EXTENSIONS as SERVER_AUDIO_EXTENSIONS } from '../../packages/server/src/music/music-store-constants';
+import { CAD_COMMANDS } from '../../plugins/cad/functions/customisation';
+import { EDITOR_ACTION_COMMANDS } from '../../plugins/code/functions/editor-actions';
+import {
+  DEFAULT_QUICK_ACCESS_COMMANDS,
+  QUICK_ACCESS_COMMANDS,
+} from '../../plugins/document/functions/quick-access-toolbar';
+import { MATH_COMMANDS } from '../../plugins/document/functions/symbols/part-02';
+import { WIKI_EXTENSIONS } from '../../plugins/forge/functions/github-wiki';
 import { KEYBOARD_COMMANDS } from '../../plugins/image/functions/image-access-formats/part-01';
+import { ARTWORK_EXTENSIONS } from '../../plugins/music/functions/music-metadata-depth/artwork-candidate-names';
+import { TAG_WRITEBACK_EXTENSIONS } from '../../plugins/music/functions/music-tag-writeback';
+import { PCB_COMMANDS } from '../../plugins/pcb/functions/customisation/part-02';
+import { CLI_COMMANDS } from '../../plugins/pcb/functions/scripting';
 import { enumerateTrpcProcedures, type TrpcEnumeration } from './registries-trpc';
 
 export type RegistryKind =
@@ -198,7 +198,7 @@ export const KNOWN_COMMAND_EXPORTS: readonly KnownCommandExport[] = [
   },
   {
     exportName: 'MUSIC_COMMANDS',
-    source: 'packages/client/src/lib/music-shell.ts',
+    source: 'packages/lib/src/music-shell.ts',
     enumerated: true,
   },
   {
@@ -232,7 +232,7 @@ export const KNOWN_COMMAND_EXPORTS: readonly KnownCommandExport[] = [
   },
   {
     exportName: 'MAX_QUEUED_COMMANDS',
-    source: 'packages/client/src/lib/music-devices.ts',
+    source: 'packages/lib/src/music-devices.ts',
     enumerated: false,
     note: 'numeric queue cap, not a command array',
   },
@@ -241,6 +241,36 @@ export const KNOWN_COMMAND_EXPORTS: readonly KnownCommandExport[] = [
     source: 'packages/client/src/lib/vscode-extension-commands.ts',
     enumerated: false,
     note: 'numeric manifest cap, not a command array',
+  },
+  {
+    exportName: 'PCB_COMMANDS',
+    source: 'packages/client/src/lib/kicad/customisation.ts',
+    enumerated: false,
+    note: 'duplicate of the PCB command set enumerated from plugins/pcb',
+  },
+  {
+    exportName: 'PCB_COMMANDS',
+    source: 'plugins/pcb/functions/customisation/pcb-commands.ts',
+    enumerated: false,
+    note: 'duplicate of the PCB command set enumerated from customisation/part-02.ts',
+  },
+  {
+    exportName: 'MAX_QUEUED_COMMANDS',
+    source: 'plugins/music/functions/music-devices.ts',
+    enumerated: false,
+    note: 'numeric queue cap, not a command array',
+  },
+  {
+    exportName: 'KNOWN_COMMANDS',
+    source: 'plugins/document/functions/equations.ts',
+    enumerated: false,
+    note: 'equation command name set, not shell commands',
+  },
+  {
+    exportName: 'MATH_COMMANDS',
+    source: 'plugins/document/functions/symbols/equation-and-ink.ts',
+    enumerated: false,
+    note: 'duplicate of the math command record enumerated from symbols/part-02.ts',
   },
 ];
 
@@ -296,7 +326,7 @@ export function enumerateCommandEntries(): UnifiedRegistryEntry[] {
       CLI_COMMANDS.map((c) => c.path),
     ),
     ...commandEntries(
-      'packages/client/src/lib/music-shell.ts#MUSIC_COMMANDS',
+      'packages/lib/src/music-shell.ts#MUSIC_COMMANDS',
       MUSIC_COMMANDS.map((c) => c.id),
     ),
     ...commandEntries(
@@ -365,13 +395,13 @@ export const KNOWN_EXTENSION_EXPORTS: readonly KnownExtensionExport[] = [
   },
   {
     exportName: 'CLIENT_AUDIO_EXTENSIONS',
-    source: 'packages/client/src/lib/music-residency-depth.ts',
+    source: 'packages/lib/src/music-residency-depth.ts',
     enumerated: true,
     domain: 'audio',
   },
   {
     exportName: 'MUSIC_AUDIO_EXTENSIONS',
-    source: 'packages/client/src/lib/music-shell.ts',
+    source: 'packages/lib/src/music-shell.ts',
     enumerated: true,
     domain: 'audio',
   },
@@ -413,13 +443,13 @@ export const KNOWN_EXTENSION_EXPORTS: readonly KnownExtensionExport[] = [
   },
   {
     exportName: 'FORMAT_EXTENSIONS',
-    source: 'packages/client/src/lib/blender/rendering/part-02.ts',
+    source: 'plugins/3d/functions/rendering/render-plan-types.ts',
     enumerated: false,
     note: 'record of render-format -> extension, not a file-type set; values repeat (exr)',
   },
   {
     exportName: 'MERGE_OUTPUT_EXTENSIONS',
-    source: 'packages/client/src/lib/document/mailings-output-names.ts',
+    source: 'plugins/document/functions/mailings-output-names.ts',
     enumerated: false,
     note: 'record of merge-output kind -> extension, not a file-type set; values repeat (pdf)',
   },
@@ -446,6 +476,138 @@ export const KNOWN_EXTENSION_EXPORTS: readonly KnownExtensionExport[] = [
     source: 'packages/client/src/lib/vscode-extension-colors.ts',
     enumerated: false,
     note: 'numeric cap, not a file-type set',
+  },
+  {
+    exportName: 'DOCUMENT_FILE_EXTENSIONS',
+    source: 'packages/client/src/lib/file-types.ts',
+    enumerated: false,
+    note: 'canonical file-type registry set; document domain enumerated from document.ts',
+  },
+  {
+    exportName: 'ILLUSTRATOR_EXTENSIONS',
+    source: 'packages/client/src/lib/file-types.ts',
+    enumerated: false,
+    note: 'canonical file-type registry set, not yet a divergence domain',
+  },
+  {
+    exportName: 'IMAGE_EXTENSIONS',
+    source: 'packages/client/src/lib/file-types.ts',
+    enumerated: false,
+    note: 'canonical file-type registry set, not yet a divergence domain',
+  },
+  {
+    exportName: 'MUSIC_FILE_EXTENSIONS',
+    source: 'packages/client/src/lib/file-types.ts',
+    enumerated: false,
+    note: 'canonical file-type registry set; audio domain enumerated from music sets',
+  },
+  {
+    exportName: 'VIDEO_FILE_EXTENSIONS',
+    source: 'packages/client/src/lib/file-types.ts',
+    enumerated: false,
+    note: 'canonical file-type registry set; video domain enumerated from video-open.ts',
+  },
+  {
+    exportName: 'IMAGE_EXTENSIONS',
+    source: 'packages/client/src/lib/video-metadata.ts',
+    enumerated: false,
+    note: 'duplicate image set, not a divergence domain',
+  },
+  {
+    exportName: 'MEDIA_EXTENSIONS',
+    source: 'packages/client/src/lib/video-network.ts',
+    enumerated: false,
+    note: 'combined media set, not a single-domain set',
+  },
+  {
+    exportName: 'BINARY_DOCUMENT_EXTENSIONS',
+    source: 'packages/lib/src/document.ts',
+    enumerated: false,
+    note: 'binary subset enumerated as BINARY_EXTENSIONS',
+  },
+  {
+    exportName: 'DOCUMENT_FILE_EXTENSIONS',
+    source: 'packages/lib/src/file-types.ts',
+    enumerated: false,
+    note: 'canonical file-type registry set; document domain enumerated from document.ts',
+  },
+  {
+    exportName: 'ILLUSTRATOR_EXTENSIONS',
+    source: 'packages/lib/src/file-types.ts',
+    enumerated: false,
+    note: 'canonical file-type registry set, not yet a divergence domain',
+  },
+  {
+    exportName: 'IMAGE_EXTENSIONS',
+    source: 'packages/lib/src/file-types.ts',
+    enumerated: false,
+    note: 'canonical file-type registry set, not yet a divergence domain',
+  },
+  {
+    exportName: 'IMAGE_EXTENSIONS',
+    source: 'packages/lib/src/github-code.ts',
+    enumerated: false,
+    note: 'duplicate image set, not a divergence domain',
+  },
+  {
+    exportName: 'WIKI_EXTENSIONS',
+    source: 'packages/lib/src/github-wiki.ts',
+    enumerated: false,
+    note: 'duplicate of the wiki set enumerated from plugins/forge',
+  },
+  {
+    exportName: 'AUDIO_FILE_EXTENSIONS',
+    source: 'packages/lib/src/music-formats.ts',
+    enumerated: false,
+    note: 'audio domain enumerated from the music audio sets',
+  },
+  {
+    exportName: 'NATIVE_AUDIO_EXTENSIONS',
+    source: 'packages/lib/src/music-formats.ts',
+    enumerated: false,
+    note: 'audio subset, not a divergence domain',
+  },
+  {
+    exportName: 'TAG_WRITEBACK_EXTENSIONS',
+    source: 'packages/lib/src/music-formats.ts',
+    enumerated: false,
+    note: 'duplicate of the tag-writeback set enumerated from plugins/music',
+  },
+  {
+    exportName: 'EXTENSIONS',
+    source: 'packages/server/src/document-tools.ts',
+    enumerated: false,
+    note: 'document tool extension set, not a divergence domain',
+  },
+  {
+    exportName: 'EXTENSIONS',
+    source: 'plugins/3d/functions/images.ts',
+    enumerated: false,
+    note: 'image set for 3d, not a divergence domain',
+  },
+  {
+    exportName: 'DANGEROUS_EXTENSIONS',
+    source: 'plugins/music/functions/music-privacy.ts',
+    enumerated: false,
+    note: 'privacy blocklist, not a file-type set',
+  },
+  {
+    exportName: 'PLAYLIST_EXTENSIONS',
+    source: 'plugins/music/functions/video-open.ts',
+    enumerated: false,
+    note: 'duplicate of the playlist set enumerated from client video-open.ts',
+  },
+  {
+    exportName: 'VIDEO_FILE_EXTENSIONS',
+    source: 'plugins/music/functions/video-open.ts',
+    enumerated: false,
+    note: 'duplicate of the video set enumerated from client video-open.ts',
+  },
+  {
+    exportName: 'PROJECT_EXTENSIONS',
+    source: 'plugins/pcb/functions/project-lifecycle.ts',
+    enumerated: false,
+    note: 'pcb project set, not a divergence domain',
   },
 ];
 
@@ -485,12 +647,12 @@ function extensionSets(): ExtensionSet[] {
       raw: ARTWORK_EXTENSIONS,
     },
     {
-      source: 'packages/client/src/lib/music-residency-depth.ts#CLIENT_AUDIO_EXTENSIONS',
+      source: 'packages/lib/src/music-residency-depth.ts#CLIENT_AUDIO_EXTENSIONS',
       domain: 'audio',
       raw: CLIENT_AUDIO_EXTENSIONS,
     },
     {
-      source: 'packages/client/src/lib/music-shell.ts#MUSIC_AUDIO_EXTENSIONS',
+      source: 'packages/lib/src/music-shell.ts#MUSIC_AUDIO_EXTENSIONS',
       domain: 'audio',
       raw: MUSIC_AUDIO_EXTENSIONS,
     },
