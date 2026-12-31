@@ -1,6 +1,2 @@
-import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
-import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function replayPointsAt(shape: SlideShape, atMs: number): InkPoint[] {
-  return shape.inkPoints.filter((p) => p.t <= atMs);
-}
+/** Moved to plugins/slide/functions/replay-points-at.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { replayPointsAt } from '@dockflow/plugin-slide/functions/replay-points-at';
