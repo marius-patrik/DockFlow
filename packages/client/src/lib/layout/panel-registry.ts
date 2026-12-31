@@ -102,9 +102,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'git',
     titleKey: 'git',
     loader: () =>
-      import('@dockflow/plugin-git/components/GitPanel').then((module) => ({
-        default: module.GitPanel,
-      })),
+      import('@/store/register-git-host')
+        .then(() => import('@dockflow/plugin-git/components/GitPanel'))
+        .then((module) => ({ default: module.GitPanel })),
     loadingLabel: 'Loading Source Control…',
   },
   github: {

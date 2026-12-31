@@ -20,11 +20,13 @@ describe('e2e signed-in panel coverage', () => {
   test('auth-gated plugin panels register their host before loading', () => {
     // Without host registration the plugin session hook reads the
     // signed-out default and the panel renders SignInRequired even
-    // for a signed-in user (CAD/Slide/3D shipped that way).
+    // for a signed-in user (CAD/Slide/3D and Source Control shipped
+    // that way; the sidebar loader registered the git host, the
+    // panel-registry loader did not).
     const registry = tsStructure(
       readFileSync('packages/client/src/lib/layout/panel-registry.ts', 'utf8'),
     );
-    for (const host of ['cad', 'slide', '3d']) {
+    for (const host of ['cad', 'slide', '3d', 'git']) {
       expect(registry.stringLiterals).toContain(`@/store/register-${host}-host`);
     }
   });
