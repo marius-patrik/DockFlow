@@ -208,7 +208,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--ring-width': [
     {
       area: 'client',
-      count: 3,
+      count: 4,
     },
   ],
   '--sash-color': [

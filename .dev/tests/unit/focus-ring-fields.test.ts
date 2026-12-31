@@ -30,14 +30,21 @@ describe('field focus ring (UX §8, TODO row 42)', () => {
     ]) {
       expect(covered).toContain(field);
     }
-    // No field rule paints an outline ring any more; the outline rules
-    // left in the sheet are the role-control and shell-control rules.
+    // Exactly two outline-ring rules remain in the sheet, and they are
+    // the role-control and shell-control rules: fields take the shadow
+    // ring above, so a field outline rule would show up here as a third
+    // rule (or displace one of these two).
     const outlineRules = sheet.rules.filter(
       (rule) => rule.declarations.outline === 'var(--ring-width) solid var(--ring)',
     );
-    for (const rule of outlineRules) {
-      expect(rule.selector).not.toContain('input:not([type="hidden"])');
-    }
+    expect(outlineRules.map((rule) => rule.declarations['outline-offset'])).toEqual([
+      '1px',
+      '1px',
+    ]);
+    expect(outlineRules[0]?.selector).toContain('[role="menuitem"]');
+    expect(outlineRules[1]?.selector).toContain(
+      ':is(button, a, summary, [role="button"], [role="tab"], [tabindex]):focus-visible',
+    );
   });
 
   test('canonical field slots own their ring, excluded by data-slot', () => {
