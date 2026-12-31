@@ -89,10 +89,11 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
       regions[region].push(instance);
     }
   }
-  // Migration: layouts saved before the clipboard element existed may
-  // also lack the secondary-panel toggle (invisible button bug). If
-  // neither is placed anywhere, append both to the status bar. Removing
-  // just one later sticks; only removing both re-adds them.
+  // Migration (pre-v1 only, #1898): layouts saved before the clipboard
+  // element existed may also lack the secondary-panel toggle (invisible
+  // button bug). Append both once for those layouts. Any versioned
+  // layout that lacks them removed them deliberately — removal must
+  // persist, so never re-add on versioned configs.
   const hiddenRegions = SHELL_REGIONS.map(({ id }) => id).filter(
     (id) => Array.isArray(raw.hiddenRegions) && raw.hiddenRegions.includes(id),
   );
@@ -102,6 +103,7 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   );
   if (
     !statusbarHidden &&
+    !(typeof raw.version === 'number' && raw.version >= 1) &&
     !placed.has('clipboard-button') &&
     !placed.has('secondary-panel-toggle')
   ) {
@@ -223,7 +225,12 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
       );
     }
   }
-  return { version: 9, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
+  // v9 -> v10 (#1897): the generic toolbar bar instance now exists.
+  // Saved/profile layouts keep their items where they are (other
+  // profiles keep the toolbar in the titlebar); the Dockflow profile
+  // data and the fresh default place the global toolbar in the new
+  // bar. An empty toolbar bar renders nothing outside edit mode.
+  return { version: 10, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
 }
 
 export function isShellElementPlaced(config: ShellLayoutConfig, elementId: string): boolean {

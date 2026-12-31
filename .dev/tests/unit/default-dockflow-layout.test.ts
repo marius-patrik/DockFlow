@@ -15,17 +15,17 @@ import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action
 describe('default Dockflow layout', () => {
   test('seed matches the screenshot arrangement', () => {
     const config = defaultShellLayout();
-    const ids = (region: 'titlebar' | 'statusbar' | 'sidebar') =>
+    const ids = (region: 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar') =>
       config.regions[region].map((instance) => instance.elementId);
     expect(ids('titlebar')).toEqual([
       'menubar',
       'repo-selector',
       'separator',
       'omnibar',
-      'toolbar-actions',
       'app-version',
       'layout-controls',
     ]);
+    expect(ids('toolbar')).toEqual(['toolbar-actions']);
     expect(ids('statusbar')).toEqual([
       'git-status',
       'setup-status',
@@ -48,6 +48,8 @@ describe('default Dockflow layout', () => {
     expect(doc.settings['appearance.sidebarCollapsed']).toBe(false);
     expect(doc.settings['appearance.sidebarCollapseMode']).toBe('hidden');
     expect(doc.settings['general.locationSwitcherIconPosition']).toBe('left');
+    expect(doc.settings['appearance.tabBarVisibility']).toBe('auto-hide-empty');
+    expect(doc.settings['appearance.toolbarVisible']).toBe(true);
   });
 
   test('chevrons resolve decorative through the action resolver', () => {
@@ -72,9 +74,9 @@ describe('default Dockflow layout', () => {
         sidebar: [{ instanceId: 'account-menu@sidebar', elementId: 'account-menu' }],
       },
     });
-    const ids = (region: 'titlebar' | 'statusbar' | 'sidebar') =>
+    const ids = (region: 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar') =>
       migrated?.regions[region].map((instance) => instance.elementId);
-    expect(migrated?.version).toBe(9);
+    expect(migrated?.version).toBe(10);
     expect(ids('titlebar')).toEqual([
       'menubar',
       'repo-selector',

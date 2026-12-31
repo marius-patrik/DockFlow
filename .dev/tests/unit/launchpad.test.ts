@@ -62,6 +62,7 @@ describe('launchpad sections', () => {
       files: [],
       conversations: [],
       pinned: ['files'],
+      recent: [],
       returning: false,
     });
   });

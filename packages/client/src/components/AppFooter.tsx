@@ -1,4 +1,4 @@
-import { ShellRegion } from '@/components/shell-region';
+import { ShellBar } from '@/components/shell-bar';
 import { useChromePlan } from '@/hooks/use-breakpoint';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { useSetting } from '@/lib/use-setting';
@@ -21,13 +21,13 @@ export function AppFooter() {
   const plan = useChromePlan();
   if ((hidden || !statusBarVisible) && !editMode) return null;
   return (
-    <footer
-      data-shell-region-chrome="statusbar"
-      data-breakpoint={plan.breakpoint}
-      data-statusbar-shed-level={plan.statusbarShedLevel}
-      className="flex h-(--statusbar-height-px) shrink-0 items-center bg-(--statusbar-background) px-(--shell-spacing) text-(length:--statusbar-font-size,0.75rem) text-(--statusbar-foreground) border-t border-(--statusbar-border)"
-    >
-      <ShellRegion region="statusbar" className="flex-1 gap-(--shell-spacing) self-stretch" />
-    </footer>
+    <ShellBar
+      bar="statusbar"
+      chromeAttrs={{
+        'data-breakpoint': plan.breakpoint,
+        'data-statusbar-shed-level': String(plan.statusbarShedLevel),
+      }}
+      className="h-(--statusbar-height-px) bg-(--statusbar-background) text-(length:--statusbar-font-size,0.75rem) text-(--statusbar-foreground) border-t border-(--statusbar-border)"
+    />
   );
 }

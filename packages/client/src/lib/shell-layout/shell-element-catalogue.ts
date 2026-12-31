@@ -1,10 +1,64 @@
-export type ShellRegionId = 'titlebar' | 'statusbar' | 'sidebar';
+export type ShellRegionId = 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar';
 
-export const SHELL_REGIONS: { id: ShellRegionId; label: string }[] = [
-  { id: 'titlebar', label: 'Titlebar' },
-  { id: 'statusbar', label: 'Status bar' },
-  { id: 'sidebar', label: 'Sidebar' },
+/**
+ * One canonical generic bar container definition (#1897). Every shell
+ * bar — titlebar, the second toolbar bar below it, status bar and the
+ * sidebar/activity column — is an instance of this one definition:
+ * placement + orientation + order + visibility key are data here, and
+ * the region list, element allowed-regions, visibility-key map and
+ * chrome rendering all derive from it. Adding another bar instance is
+ * a new entry here (plus profile data placing items in it), never a
+ * new special-case component. Items are per-instance shell element
+ * instances persisted in the layout config.
+ */
+export interface ShellBarDef {
+  id: ShellRegionId;
+  label: string;
+  placement: 'top' | 'bottom' | 'side';
+  orientation: 'horizontal' | 'vertical';
+  /** Stack order within the placement (top bars: titlebar, then toolbar). */
+  order: number;
+  visibilityKey: string;
+}
+
+export const SHELL_BARS: ShellBarDef[] = [
+  {
+    id: 'titlebar',
+    label: 'Titlebar',
+    placement: 'top',
+    orientation: 'horizontal',
+    order: 0,
+    visibilityKey: 'appearance.titlebarVisible',
+  },
+  {
+    id: 'toolbar',
+    label: 'Toolbar bar',
+    placement: 'top',
+    orientation: 'horizontal',
+    order: 1,
+    visibilityKey: 'appearance.toolbarVisible',
+  },
+  {
+    id: 'statusbar',
+    label: 'Status bar',
+    placement: 'bottom',
+    orientation: 'horizontal',
+    order: 0,
+    visibilityKey: 'appearance.statusbarVisible',
+  },
+  {
+    id: 'sidebar',
+    label: 'Sidebar',
+    placement: 'side',
+    orientation: 'vertical',
+    order: 0,
+    visibilityKey: 'appearance.sidebarVisible',
+  },
 ];
+
+export const SHELL_REGIONS: { id: ShellRegionId; label: string }[] = SHELL_BARS.map(
+  ({ id, label }) => ({ id, label }),
+);
 
 export interface ShellElementStyle {
   background?: string | undefined;
@@ -48,8 +102,8 @@ export interface ShellElementInstance {
 }
 
 export interface ShellLayoutConfig {
-  /** 9 = titlebar omnibar layout migration applied (see parseShellLayout). */
-  version: 9;
+  /** 10 = generic bar container: toolbar bar instance exists (see parseShellLayout). */
+  version: 10;
   regions: Record<ShellRegionId, ShellElementInstance[]>;
   /**
    * Regions whose chrome bar is not rendered at all (elements stay
@@ -65,11 +119,9 @@ export interface ShellLayoutConfig {
  * "Show titlebar / status bar / sidebar"). One general mechanism: the
  * keys, the Customize Layout menu and shell edit mode all write the
  * same hiddenRegions state. */
-export const SHELL_REGION_VISIBILITY_KEYS: Record<ShellRegionId, string> = {
-  titlebar: 'appearance.titlebarVisible',
-  statusbar: 'appearance.statusbarVisible',
-  sidebar: 'appearance.sidebarVisible',
-};
+export const SHELL_REGION_VISIBILITY_KEYS: Record<ShellRegionId, string> = Object.fromEntries(
+  SHELL_BARS.map((bar) => [bar.id, bar.visibilityKey]),
+) as Record<ShellRegionId, string>;
 
 export interface ShellElementDef {
   id: string;
@@ -84,9 +136,11 @@ export interface ShellElementDef {
   defaultFlexShrink?: number;
 }
 
-export const ALL: ShellRegionId[] = ['titlebar', 'statusbar', 'sidebar'];
+export const ALL: ShellRegionId[] = SHELL_BARS.map((bar) => bar.id);
 
-export const BARS: ShellRegionId[] = ['titlebar', 'statusbar'];
+export const BARS: ShellRegionId[] = SHELL_BARS.filter(
+  (bar) => bar.orientation === 'horizontal',
+).map((bar) => bar.id);
 
 export const SHELL_ELEMENTS: ShellElementDef[] = [
   {
@@ -228,7 +282,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
   },
   {
     id: 'clipboard-button',
-    label: 'Clipboard history',
+    label: 'Clipboard',
     description: 'Open the clipboard history manager.',
     allowedRegions: ALL,
     settingsKeys: [

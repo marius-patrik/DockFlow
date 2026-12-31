@@ -678,6 +678,7 @@ export default {
     startAgent: 'Start a agent',
     newDocument: 'New document',
     search: 'Search…',
+    recent: 'Recent',
     recentFiles: 'Recent files',
     recentConversations: 'Recent conversations',
     pinnedApps: 'Pinned apps',

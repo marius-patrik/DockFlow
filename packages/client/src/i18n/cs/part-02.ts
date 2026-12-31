@@ -650,6 +650,7 @@ export default {
     startAgent: 'Zahájit agent',
     newDocument: 'Nový dokument',
     search: 'Hledat…',
+    recent: 'Nedávné',
     recentFiles: 'Nedávné soubory',
     recentConversations: 'Nedávné konverzace',
     pinnedApps: 'Připnuté aplikace',
