@@ -1,14 +1,12 @@
-import {
-  defaultBlend,
-  defaultEnvelope,
-  defaultRepeat,
-  makeBlend,
-  makeEnvelope,
-  makeRepeat,
-} from '@dockflow/plugin-vector/functions/illustrator/containers';
+import { applyEffectToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-effect-to-selection';
+import { defaultBlend } from '@dockflow/plugin-vector/functions/illustrator/default-blend';
+import { defaultEnvelope } from '@dockflow/plugin-vector/functions/illustrator/default-envelope';
+import { defaultRepeat } from '@dockflow/plugin-vector/functions/illustrator/default-repeat';
 import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
-import { applyEffectToSelection } from '@dockflow/plugin-vector/functions/illustrator/effects';
 import { expandAppearance } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { makeBlend } from '@dockflow/plugin-vector/functions/illustrator/make-blend';
+import { makeEnvelope } from '@dockflow/plugin-vector/functions/illustrator/make-envelope';
+import { makeRepeat } from '@dockflow/plugin-vector/functions/illustrator/make-repeat';
 import {
   createDocument,
   defaultAppearance,
@@ -195,7 +193,12 @@ check(
 );
 
 // Slice 24: patterns (§8).
-const patterns24 = await import('@dockflow/plugin-vector/functions/illustrator/patterns');
+const patterns24 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/builtin-pattern-libraries')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/default-pattern-paint')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/pattern-pitch')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/pattern-placements')),
+};
 const { illustratorPatternProcedures: patternProcs24 } = await import(
   '../../packages/server/src/illustrator-patterns'
 );
@@ -227,27 +230,23 @@ import {
   strokePolygons,
 } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer';
 // --- Slice 2: appearance stack, colour, gradients/patterns, stroke ------
-import {
-  addAppearanceItem,
-  addUsedColorsToSwatches,
-  applyGraphicStyle,
-  BUILTIN_GRAPHIC_STYLES,
-  deleteUnusedSwatches,
-  paintColorAt,
-  proxyPaint,
-  recolorDocument,
-  remapDocumentColors,
-  setProxyPaint,
-  usedColors,
-} from '@dockflow/plugin-vector/functions/illustrator/appearance';
-import {
-  contrastRatio,
-  harmonyColors,
-  hexToCmyk,
-  hexToHsb,
-  hsbToHex,
-} from '@dockflow/plugin-vector/functions/illustrator/colour';
+import { addAppearanceItem } from '@dockflow/plugin-vector/functions/illustrator/add-appearance-item';
+import { addUsedColorsToSwatches } from '@dockflow/plugin-vector/functions/illustrator/add-used-colors-to-swatches';
+import { BUILTIN_GRAPHIC_STYLES } from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { applyGraphicStyle } from '@dockflow/plugin-vector/functions/illustrator/apply-graphic-style';
+import { contrastRatio } from '@dockflow/plugin-vector/functions/illustrator/colour-contrast-ratio';
+import { deleteUnusedSwatches } from '@dockflow/plugin-vector/functions/illustrator/delete-unused-swatches';
+import { harmonyColors } from '@dockflow/plugin-vector/functions/illustrator/harmony-colors';
+import { hexToCmyk } from '@dockflow/plugin-vector/functions/illustrator/hex-to-cmyk';
+import { hexToHsb } from '@dockflow/plugin-vector/functions/illustrator/hex-to-hsb';
+import { hsbToHex } from '@dockflow/plugin-vector/functions/illustrator/hsb-to-hex';
 import { normalizeDocument, strokeItem } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { paintColorAt } from '@dockflow/plugin-vector/functions/illustrator/paint-color-at';
+import { proxyPaint } from '@dockflow/plugin-vector/functions/illustrator/proxy-paint';
+import { recolorDocument } from '@dockflow/plugin-vector/functions/illustrator/recolor-document';
+import { remapDocumentColors } from '@dockflow/plugin-vector/functions/illustrator/remap-document-colors';
+import { setProxyPaint } from '@dockflow/plugin-vector/functions/illustrator/set-proxy-paint';
+import { usedColors } from '@dockflow/plugin-vector/functions/illustrator/used-colors';
 
 const legacy = normalizeDocument({
   version: 1,
@@ -471,7 +470,15 @@ check(
 check('svg round-trip keeps swatches', fancyBack.swatches.length === fancy.swatches.length);
 
 // Slice 31: i18n depth (§25).
-const i18n31 = await import('@dockflow/plugin-vector/functions/illustrator/i18n');
+const i18n31 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/collate')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/format-number')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/lookup-term')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/missing-translations')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/parse-measurement')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/smart-quotes')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/spell-check')),
+};
 const { illustratorI18nProcedures: i18nProcs31 } = await import(
   '../../packages/server/src/illustrator-i18n'
 );
@@ -495,23 +502,21 @@ console.log('illustrator slice 2 smoke: all ok');
 
 // --- Slice 3: path operations + transforms -------------------------------
 import { triangulateRings } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer';
-import {
-  addAnchorPoints,
-  alignNodes,
-  distributeNodes,
-  joinNodes,
-  makeCompoundPath,
-  recogniseShape,
-  reflectMatrix,
-  releaseCompoundPath,
-  reverseSubpaths,
-  rotateMatrix,
-  scissorsCut,
-  selectionCentre,
-  simplifySubpaths,
-  transformEach,
-  transformNode,
-} from '@dockflow/plugin-vector/functions/illustrator/path-ops';
+import { addAnchorPoints } from '@dockflow/plugin-vector/functions/illustrator/add-anchor-points';
+import { alignNodes } from '@dockflow/plugin-vector/functions/illustrator/align-nodes';
+import { distributeNodes } from '@dockflow/plugin-vector/functions/illustrator/distribute-nodes';
+import { joinNodes } from '@dockflow/plugin-vector/functions/illustrator/join-nodes';
+import { makeCompoundPath } from '@dockflow/plugin-vector/functions/illustrator/make-compound-path';
+import { recogniseShape } from '@dockflow/plugin-vector/functions/illustrator/recognise-shape';
+import { reflectMatrix } from '@dockflow/plugin-vector/functions/illustrator/reflect-matrix';
+import { releaseCompoundPath } from '@dockflow/plugin-vector/functions/illustrator/release-compound-path';
+import { reverseSubpaths } from '@dockflow/plugin-vector/functions/illustrator/reverse-subpaths';
+import { rotateMatrix } from '@dockflow/plugin-vector/functions/illustrator/rotate-matrix';
+import { scissorsCut } from '@dockflow/plugin-vector/functions/illustrator/scissors-cut';
+import { selectionCentre } from '@dockflow/plugin-vector/functions/illustrator/selection-centre';
+import { simplifySubpaths } from '@dockflow/plugin-vector/functions/illustrator/simplify-subpaths';
+import { transformEach } from '@dockflow/plugin-vector/functions/illustrator/transform-each';
+import { transformNode } from '@dockflow/plugin-vector/functions/illustrator/transform-node';
 
 const rectNode = (id: string, x: number, y: number, w = 40, h = 40) => ({
   kind: 'shape' as const,
@@ -679,6 +684,8 @@ console.log('illustrator slice 3 smoke: all ok');
 // Pathfinder full set through the server implementation + Clipper2.
 import { pathfinder } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 
+// Pathfinder full set through the server implementation + Clipper2.
+
 const sq = (x: number, y: number, s: number): [number, number][][] => [
   [
     [x, y],
@@ -736,20 +743,28 @@ check(
 );
 check('pathfinder outline faces', pathfinder(c as never, 'outline', operands).length === 3);
 // --- Slice 4: Type ---------------------------------------------------------
-const {
-  changeCase,
-  smartPunctuation,
-  hyphenationPoints,
-  wrapText,
-  createOutlines,
-  linkThread,
-  threadChain,
-  findReplaceInDocument,
-  resolveTextAttrs,
-} = await import('@dockflow/plugin-vector/functions/illustrator/text');
-const { layoutTextNode, listFonts, listGlyphs } = await import(
-  '../../packages/server/src/illustrator-text'
+const { changeCase } = await import('@dockflow/plugin-vector/functions/illustrator/change-case');
+const { smartPunctuation } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/smart-punctuation'
 );
+const { hyphenationPoints } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/text-hyphenation-points'
+);
+const { wrapText } = await import('@dockflow/plugin-vector/functions/illustrator/wrap-text');
+const { createOutlines } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/create-outlines'
+);
+const { linkThread } = await import('@dockflow/plugin-vector/functions/illustrator/link-thread');
+const { threadChain } = await import('@dockflow/plugin-vector/functions/illustrator/thread-chain');
+const { findReplaceInDocument } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/find-replace-in-document'
+);
+const { resolveTextAttrs } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/resolve-text-attrs'
+);
+const { layoutTextNode } = await import('../../packages/server/src/layout-text-node');
+const { listFonts } = await import('../../packages/server/src/list-fonts');
+const { listGlyphs } = await import('../../packages/server/src/list-glyphs');
 check('change case title', changeCase('hello brave WORLD', 'title') === 'Hello Brave World');
 check(
   'change case sentence',
@@ -835,20 +850,16 @@ check(
   liveSvg.includes('font-family="Noto Serif"') && liveSvg.includes('text-anchor="middle"'),
 );
 
+import { applySymbolismTool } from '@dockflow/plugin-vector/functions/illustrator/apply-symbolism-tool';
 // Slice 5: brushes, symbols, masks, transparency.
 import {
   applyBrush,
   expandStrokeItem,
 } from '@dockflow/plugin-vector/functions/illustrator/brushes';
 import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
-import {
-  makeClippingMask,
-  makeOpacityMask,
-} from '@dockflow/plugin-vector/functions/illustrator/masks';
-import {
-  applySymbolismTool,
-  placeSymbolInstance,
-} from '@dockflow/plugin-vector/functions/illustrator/symbols';
+import { makeClippingMask } from '@dockflow/plugin-vector/functions/illustrator/make-clipping-mask';
+import { makeOpacityMask } from '@dockflow/plugin-vector/functions/illustrator/make-opacity-mask';
+import { placeSymbolInstance } from '@dockflow/plugin-vector/functions/illustrator/place-symbol-instance';
 
 const slice5Doc = createDocument();
 slice5Doc.nodes = [
@@ -990,11 +1001,21 @@ check(
 );
 
 // Slice 7: formats + prepress.
-const { exportDxf, exportEps, importDxf, importEps } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/formats'
+const { exportDxf } = await import('@dockflow/plugin-vector/functions/illustrator/export-dxf');
+const { exportEps } = await import('@dockflow/plugin-vector/functions/illustrator/export-eps');
+const { importDxf } = await import('@dockflow/plugin-vector/functions/illustrator/import-dxf');
+const { importEps } = await import('@dockflow/plugin-vector/functions/illustrator/import-eps');
+const { separations } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/prepress/separations'
 );
-const { separations, preflight, planPrintPages, defaultPrintSettings } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/prepress'
+const { preflight } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/prepress/preflight'
+);
+const { planPrintPages } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/prepress/plan-print-pages'
+);
+const { defaultPrintSettings } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/prepress/default-print-settings'
 );
 const slice7Doc = createDocument('Slice 7');
 slice7Doc.colorMode = 'cmyk';
@@ -1032,9 +1053,11 @@ check('eps export cmyk + marks', eps.includes('setcmykcolor') && eps.includes('%
 check('eps import round-trip', importEps(eps).document.nodes.length >= 1);
 check('dxf round-trip', importDxf(exportDxf(slice7Doc)).report.objects === 1);
 process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
-const { illustratorFormatsProcedures, renderPdf, importPdf } = await import(
-  '../../packages/server/src/illustrator-formats'
+const { illustratorFormatsProcedures } = await import(
+  '../../packages/server/src/illustrator-formats/part-03'
 );
+const { renderPdf } = await import('../../packages/server/src/illustrator-formats/render-pdf');
+const { importPdf } = await import('../../packages/server/src/illustrator-formats/part-02');
 check(
   'slice-7 procedures present for MCP projection',
   'exportPdf' in illustratorFormatsProcedures &&
@@ -1057,17 +1080,33 @@ const foreignBack = await importPdf(foreignPdf.bytes, 'Foreign');
 check('foreign pdf artwork extraction', foreignBack.document.nodes.length >= 1);
 
 // Slice 35: print & prepress depth (§21).
-const {
-  normalizePrintSettings,
-  printSummary,
-  screeningTable,
-  upsertPrintPreset,
-  importPrintPresets,
-  exportPrintPresets,
-  flattenerRegions,
-  readAttributes,
-  setAttributes,
-} = await import('@dockflow/plugin-vector/functions/illustrator/print-system');
+const { normalizePrintSettings } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings'
+);
+const { printSummary } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/print-summary'
+);
+const { screeningTable } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/screening-table'
+);
+const { upsertPrintPreset } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/upsert-print-preset'
+);
+const { importPrintPresets } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/import-print-presets'
+);
+const { exportPrintPresets } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/export-print-presets'
+);
+const { flattenerRegions } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/flattener-regions'
+);
+const { readAttributes } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/read-attributes'
+);
+const { setAttributes } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/set-attributes'
+);
 const { illustratorPrintProcedures } = await import('../../packages/server/src/illustrator-print');
 check(
   'slice-35 procedures present for MCP projection',
@@ -1119,11 +1158,18 @@ check(
 );
 
 // Slice 8: trace, perspective, variables, graphs, actions, script.
-const { tracePixels, defaultTraceOptions } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/trace'
+const { tracePixels } = await import('@dockflow/plugin-vector/functions/illustrator/trace-pixels');
+const { defaultTraceOptions } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/default-trace-options'
 );
-const { createGraph, playAction, runScript, captureDataSet, applyDataSet } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/automation'
+const { createGraph } = await import('@dockflow/plugin-vector/functions/illustrator/create-graph');
+const { playAction } = await import('@dockflow/plugin-vector/functions/illustrator/play-action');
+const { runScript } = await import('@dockflow/plugin-vector/functions/illustrator/run-script');
+const { captureDataSet } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/capture-data-set'
+);
+const { applyDataSet } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/apply-data-set'
 );
 const { illustratorAutomationProcedures } = await import(
   '../../packages/server/src/illustrator-automation'
@@ -1196,12 +1242,20 @@ check(
 );
 
 // Slice 9: 3D effects, web/export, workspaces, accessibility.
-const { evaluateThreeD } = await import('@dockflow/plugin-vector/functions/illustrator/three-d');
+const { evaluateThreeD } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/evaluate-three-d'
+);
 const { defaultEffect: defaultEffect9 } = await import(
   '@dockflow/plugin-vector/functions/illustrator/effect-catalog'
 );
-const { planArtboardExports, quantizePalette, slicesFromGuides } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/web-export'
+const { planArtboardExports } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/web-export/plan-artboard-exports'
+);
+const { quantizePalette } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/web-export/quantize-palette'
+);
+const { slicesFromGuides } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/web-export/slices-from-guides'
 );
 const { illustratorWebProcedures } = await import('../../packages/server/src/illustrator-web');
 check(
@@ -1245,7 +1299,13 @@ check(
 check('slices from guides', slicesFromGuides(slice7Doc).length >= 1);
 
 // Slice 10: artboards + layers structure.
-const structure = await import('@dockflow/plugin-vector/functions/illustrator/structure');
+const structure = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/create-artboard')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/create-layer')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/layer-tree')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/parse-artboard-range')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/release-to-layers')),
+};
 const { illustratorStructureProcedures } = await import(
   '../../packages/server/src/illustrator-structure'
 );
@@ -1279,10 +1339,22 @@ check(
 );
 
 // Slice 11: selection & path editing.
-const selection11 = await import('@dockflow/plugin-vector/functions/illustrator/selection');
-const selectionTransform11 = await import(
-  '@dockflow/plugin-vector/functions/illustrator/selection-transform'
-);
+const selection11 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/apply-saved-selection')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/copy-nodes')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/magic-wand')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/paste-clipboard')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/save-selection')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/select-all')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/select-inverse')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/select-same')),
+};
+const selectionTransform11 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/apply-transform-spec')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/identity-transform')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/selection-transform-hit-test')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/find-by-name')),
+};
 const { illustratorSelectionProcedures } = await import(
   '../../packages/server/src/illustrator-selection'
 );
@@ -1337,7 +1409,14 @@ check(
 );
 
 // Slice 12: file / home lifecycle.
-const lifecycle12 = await import('@dockflow/plugin-vector/functions/illustrator/lifecycle');
+const lifecycle12 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/add-version')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/builtin-templates')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/create-from-spec')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/instantiate-template')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/plan-save')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/record-recent')),
+};
 const { illustratorLifecycleProcedures } = await import(
   '../../packages/server/src/illustrator-lifecycle'
 );
@@ -1384,7 +1463,12 @@ check(
 );
 
 // Slice 13: live shapes + primitives.
-const shapes13 = await import('@dockflow/plugin-vector/functions/illustrator/shapes');
+const shapes13 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/create-shape-node')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/drag-shape-bounds')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/shape-svg-element')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/tilde-duplicate-offsets')),
+};
 const { illustratorShapeProcedures } = await import('../../packages/server/src/illustrator-shapes');
 check(
   'slice-13 procedures present for MCP projection',
@@ -1495,7 +1579,14 @@ check(
 );
 
 // Slice 15: Shape Builder / Live Paint / Shaper.
-const livePaint15 = await import('@dockflow/plugin-vector/functions/illustrator/live-paint');
+const livePaint15 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/expand-live-paint')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/make-live-paint')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/make-shaper-group')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/paint-live-paint-face')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/shape-builder')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/shaper-scribble')),
+};
 const { illustratorLivePaintProcedures } = await import(
   '../../packages/server/src/illustrator-live-paint'
 );
@@ -1589,7 +1680,14 @@ const scribbled15 = livePaint15.shaperScribble(
 check('shaper scribble combine', scribbled15.action === 'combine');
 
 // Slice 16: intersection/tangent guides, snap, stylus width, preview, free transform.
-const finish16 = await import('@dockflow/plugin-vector/functions/illustrator/drawing-finish');
+const finish16 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/free-transform-nodes')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/path-intersections')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/pencil-width-points')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/smart-guides-complete')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/snap-drawing-point-complete')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/stroke-preview')),
+};
 const { illustratorDrawingProcedures: drawing16 } = await import(
   '../../packages/server/src/illustrator-drawing'
 );
@@ -1640,8 +1738,14 @@ check(
 );
 
 // Slice 17: canvas Live Shape widgets + preview bounds.
-const widgets17 = await import('@dockflow/plugin-vector/functions/illustrator/shape-widgets');
-const shapes17 = await import('@dockflow/plugin-vector/functions/illustrator/shapes');
+const widgets17 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/apply-shape-widget-drag')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/cycle-shape-corner-type')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/shape-widgets')),
+};
+const shapes17 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/create-shape-node')),
+};
 const { illustratorShapeProcedures: shapeProcs17 } = await import(
   '../../packages/server/src/illustrator-shapes'
 );
@@ -1690,7 +1794,13 @@ check(
 );
 
 // Slice 18: direct selection + bounding box canvas completion.
-const direct18 = await import('@dockflow/plugin-vector/functions/illustrator/direct-selection');
+const direct18 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/bounding-box-hit')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/direct-hit-test')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/move-direction-handle')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/selection-overlay')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/snapped-move-delta')),
+};
 const { illustratorSelectionProcedures: selectionProcs18 } = await import(
   '../../packages/server/src/illustrator-selection'
 );
@@ -1787,7 +1897,14 @@ check(
 );
 
 // Slice 19: path operations completion (§6).
-const pathOps19 = await import('@dockflow/plugin-vector/functions/illustrator/path-operations');
+const pathOps19 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/apply-pathfinder-options')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/default-pathfinder-options')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/path-direction')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/simplify-with-options')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/split-into-grid')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/trim-mark-subpaths')),
+};
 const { illustratorPathOperationsProcedures: pathProcs19 } = await import(
   '../../packages/server/src/illustrator-path-operations'
 );
@@ -1888,7 +2005,15 @@ check(
 );
 
 // Slice 20: appearance panel stack + graphic styles (§7).
-const appearance20 = await import('@dockflow/plugin-vector/functions/illustrator/appearance-stack');
+const appearance20 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/appearance-rows')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/apply-graphic-style-to-nodes')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/create-graphic-style')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/export-graphic-style-library')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/import-graphic-style-library')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/open-graphic-style-library')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/reorder-appearance-row')),
+};
 const { illustratorAppearanceProcedures: appearanceProcs20 } = await import(
   '../../packages/server/src/illustrator-appearance'
 );
@@ -1983,7 +2108,16 @@ check(
 );
 
 // Slice 22: gradients depth (§8).
-const gradients22 = await import('@dockflow/plugin-vector/functions/illustrator/gradients');
+const gradients22 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/add-freeform-line')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/apply-gradient-drag')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/create-gradient-mesh')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/default-gradient-paint')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/gradient-annotator')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/sample-freeform')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/sample-gradient-stops')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/set-gradient-stop')),
+};
 const { illustratorGradientProcedures: gradientProcs22 } = await import(
   '../../packages/server/src/illustrator-gradients'
 );
@@ -2027,7 +2161,11 @@ const mesh22 = gradients22.createGradientMesh(paint22, 2, 2, { appearance: 'to-c
 check('slice22 mesh create/sample', mesh22.mesh?.points.length === 9);
 
 // Slice 25: type depth (§10).
-const type25 = await import('@dockflow/plugin-vector/functions/illustrator/type-system');
+const type25 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/compose-paragraph')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/scanline-spans')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/spellcheck')),
+};
 const { illustratorTypeProcedures: typeProcs25 } = await import(
   '../../packages/server/src/illustrator-type'
 );
@@ -2059,7 +2197,10 @@ check(
 );
 
 // Slice 26: transforms (§14).
-const transform26 = await import('@dockflow/plugin-vector/functions/illustrator/transform-system');
+const transform26 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/dialog-transform-matrix')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/parse-unit-expression')),
+};
 const { illustratorTransformProcedures: transformProcs26 } = await import(
   '../../packages/server/src/illustrator-transforms'
 );
@@ -2078,7 +2219,10 @@ check(
 );
 
 // Slice 27: align panel depth (§13).
-const align27 = await import('@dockflow/plugin-vector/functions/illustrator/align-system');
+const align27 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/align-objects')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/distribute-objects')),
+};
 check(
   'slice27 procedures present (auto-MCP)',
   'alignOp' in transformProcs26 && 'alignCatalogue' in transformProcs26,
@@ -2113,7 +2257,13 @@ check(
 }
 
 // Slice 28: view system (§18).
-const view28 = await import('@dockflow/plugin-vector/functions/illustrator/view-system');
+const view28 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/define-perspective-grid')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/grid-lines')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/preview-status')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/ruler-ticks')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/zoom-at-point')),
+};
 const { illustratorViewProcedures: viewProcs28 } = await import(
   '../../packages/server/src/illustrator-view'
 );
@@ -2131,7 +2281,13 @@ check(
 );
 
 // Slice 29: preferences depth (§23).
-const prefs29 = await import('@dockflow/plugin-vector/functions/illustrator/preferences');
+const prefs29 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/convert-unit')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/normalize-preferences-strict')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/preference-diff')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/preference-field-count')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/search-preferences')),
+};
 const { illustratorPreferencesProcedures: prefProcs29 } = await import(
   '../../packages/server/src/illustrator-preferences'
 );
@@ -2151,7 +2307,14 @@ check(
 );
 
 // Slice 30: accessibility depth (§24).
-const a11y30 = await import('@dockflow/plugin-vector/functions/illustrator/accessibility');
+const a11y30 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/accessibility-tree')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/alt-text-audit')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/contrast-presets')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/accessibility-contrast-ratio')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/keyboard-nav-stops')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/announce')),
+};
 const { illustratorAccessibilityProcedures: a11yProcs30 } = await import(
   '../../packages/server/src/illustrator-accessibility'
 );
@@ -2172,7 +2335,15 @@ check(
 );
 
 // Slice 32: formats depth (§26).
-const fmt32 = await import('@dockflow/plugin-vector/functions/illustrator/format-fidelity');
+const fmt32 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/format-fidelity')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/audit-svg')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/content-hash')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/detect-format')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/placed-file-matrix')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/round-trip-diff')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/summarise-import-report')),
+};
 const { illustratorFormatFidelityProcedures: fmtProcs32 } = await import(
   '../../packages/server/src/illustrator-format-fidelity'
 );
@@ -2195,7 +2366,12 @@ check(
 );
 
 // Slice 33: core engine (§27).
-const core33 = await import('@dockflow/plugin-vector/functions/illustrator/core-engine');
+const core33 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/core-engine')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/coalesce-history')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/performance-budget')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/scene-graph-audit')),
+};
 const { illustratorCoreProcedures: coreProcs33 } = await import(
   '../../packages/server/src/illustrator-core'
 );
@@ -2215,7 +2391,14 @@ check(
 );
 
 // Slice 34: verification harness (§28).
-const ver34 = await import('@dockflow/plugin-vector/functions/illustrator/verification');
+const ver34 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/corpus-coverage')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/performance-fixture')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/plate-diff')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/type-diff')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/validate-ledger')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/visual-diff')),
+};
 const { illustratorVerificationProcedures: verProcs34 } = await import(
   '../../packages/server/src/illustrator-verification'
 );

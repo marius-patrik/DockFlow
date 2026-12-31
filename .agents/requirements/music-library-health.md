@@ -9,7 +9,7 @@ quarantine list, per-source storage quota/usage, and backup/restore
 of the library database + playlists. No new dependencies; ffprobe and
 the content-addressed object store are already in the stack.
 
-## Pure engine — `packages/client/src/lib/music-library-health.ts` <!-- req:music-library-health-0004 -->
+## Pure engine — `plugins/music/functions/music-library-health.ts` <!-- req:music-library-health-0004 -->
 
 Input is a plain `HealthTrack` shape (id, title, artist, album, <!-- req:music-library-health-0005 -->
 durationMs, isrc, residency, location, format, sizeBytes, source,

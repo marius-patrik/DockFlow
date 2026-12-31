@@ -1,6 +1,3 @@
-import { parseA1Range } from './sheet-a1-range';
-import type { SheetWorkbook } from './sheet-model';
-
 /**
  * Insert > Symbols engine (.agents/requirements/sheet-links-symbols.md):
  * searchable symbol/emoji catalogue grouped by subset, recently used
@@ -131,82 +128,16 @@ const SUBSETS: Record<string, [string, string][]> = {
   ],
 };
 
-export const SHEET_SYMBOL_SUBSETS = Object.keys(SUBSETS);
-
 function codeOf(char: string): string {
-  const point = char.codePointAt(0) ?? 0;
-  return `U+${point.toString(16).toUpperCase().padStart(4, '0')}`;
+  return `U+${(char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}`;
 }
+
+export const SHEET_SYMBOL_SUBSETS = Object.keys(SUBSETS);
 
 export const SHEET_SYMBOLS: SheetSymbol[] = Object.entries(SUBSETS).flatMap(([subset, entries]) =>
   entries.map(([char, name]) => ({ char, name, subset, code: codeOf(char) })),
 );
 
-/** Search by name, subset, character or code point (e.g. U+00A9). */
-export function searchSymbols(
-  input: { query?: string | undefined; subset?: string | undefined } = {},
-): {
-  symbols: SheetSymbol[];
-  subsets: string[];
-} {
-  const query = input.query?.trim().toLowerCase();
-  const symbols = SHEET_SYMBOLS.filter((symbol) => {
-    if (input.subset && symbol.subset !== input.subset) return false;
-    if (!query) return true;
-    return (
-      symbol.name.toLowerCase().includes(query) ||
-      symbol.subset.includes(query) ||
-      symbol.char === input.query?.trim() ||
-      symbol.code.toLowerCase() === query ||
-      symbol.code.toLowerCase().replace('u+', '') === query.replace(/^u\+/, '')
-    );
-  });
-  return { symbols, subsets: SHEET_SYMBOL_SUBSETS };
-}
+export const MAX_RECENT_SYMBOLS = 24;
 
-const MAX_RECENT_SYMBOLS = 24;
-
-/**
- * Insert a symbol into a cell (append to existing text by default,
- * Excel inserts at the cursor; the sidebar appends), and record it
- * as most-recently-used on the workbook.
- */
-export function insertSymbol(
-  workbook: SheetWorkbook,
-  input: {
-    sheetName?: string | undefined;
-    cell: string;
-    symbol: string;
-    mode?: 'append' | 'replace' | undefined;
-  },
-): { workbook: SheetWorkbook; value: string; recentSymbols: string[] } {
-  const symbol = input.symbol;
-  if (!symbol || [...symbol].length > 4) throw new Error(`Invalid symbol: ${symbol}`);
-  const range = parseA1Range(input.cell);
-  if (!range || range.startRow !== range.endRow || range.startColumn !== range.endColumn) {
-    throw new Error(`Invalid cell: ${input.cell}`);
-  }
-  const next = structuredClone(workbook);
-  const sheet =
-    (input.sheetName &&
-      Object.values(next.sheets).find(
-        (s) => s.name.toLowerCase() === input.sheetName?.toLowerCase(),
-      )) ||
-    next.sheets[next.sheetOrder[0] as string];
-  if (!sheet) throw new Error('Workbook has no sheets');
-  sheet.cellData[String(range.startRow)] ??= {};
-  const row = sheet.cellData[String(range.startRow)] as Record<
-    string,
-    { v?: string | number | boolean | null; t?: number; f?: string }
-  >;
-  const cell = row[String(range.startColumn)] ?? {};
-  if (cell.f) throw new Error('Cannot insert a symbol into a formula cell');
-  const existing = typeof cell.v === 'string' ? cell.v : cell.v == null ? '' : String(cell.v);
-  const value = input.mode === 'replace' ? symbol : existing + symbol;
-  row[String(range.startColumn)] = { ...cell, v: value, t: 1 };
-  next.recentSymbols = [symbol, ...(next.recentSymbols ?? []).filter((s) => s !== symbol)].slice(
-    0,
-    MAX_RECENT_SYMBOLS,
-  );
-  return { workbook: next, value, recentSymbols: next.recentSymbols };
-}
+export { insertSymbol } from './insert-symbol';

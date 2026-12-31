@@ -33,7 +33,7 @@ current same-change.
   version 2 (v1→v2 migration appends the secondary-sidebar toggle).
 - Diagram: interactive-first React Flow visual editor (lazy chunk <!-- req:architecture-0007 -->
   `DiagramVisualEditor.tsx`) + Monaco code view; bidirectional sync in
-  `packages/client/src/lib/diagram-model.ts` (flowchart subset parse/generate). Persisted
+  `plugins/diagram/functions/diagram-model.ts` (flowchart subset parse/generate). Persisted
   source of truth stays Mermaid `code` (localStorage + Postgres `diagrams`,
   name/code only — no JSON column/migration); layout/actor/note/routing ride
   in a trailing `%% dockflow:visual {json}` comment. Non-flowchart types stay
@@ -42,7 +42,7 @@ current same-change.
 - Preferences/Appearance: schema repo-root `settings.yaml` (canonical; <!-- req:architecture-0008 -->
   `settings.json` is a stale duplicate) (sections General/Layout/
   Appearance/per-app; every field described; cleanup contract
-  `.agents/plans/settings-cleanup.md`), custom renderer, shadcn field +
+  `.agents/requirements/settings.md`), custom renderer, shadcn field +
   zod, values localStorage + Postgres, per profile. Renamed keys keep
   permanent read aliases (`packages/client/src/lib/setting-key-aliases.ts`, migrated at
   every ingress by `migrateSettingKeys`); write current names only. Parametric theming `packages/client/src/lib/theme.ts`
@@ -87,7 +87,7 @@ current same-change.
   (compact = sidebar, comfortable = tab; tab wrappers keep
   toolbar/omnibar/diff). Sidebar diff click parks a pending selection
   (`requestGitDiff`) and opens the Git tab; Outline/Search line jumps
-  park a reveal request (`packages/client/src/lib/outline.ts`, editor consumes it).
+  park a reveal request (, editor consumes it).
   `git.discard` endpoint: worktree/staged/untracked modes.
 - Agent: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project <!-- req:architecture-0012 -->
   root; Assistant bridge via `~/workspace/assistant-bridge/{inbox,outbox,processed}`
@@ -104,9 +104,9 @@ current same-change.
   fmt-none). Metadata plaintext for search (documented trade-off).
   Page→vault requests go through the one shell-mounted
   `KeychainBridgeHost` (lazy chunk): source binds to a registered
-  Browser iframe (`packages/client/src/lib/browser-frame-registry.ts`), page identity is
+  Browser iframe (`plugins/browser/functions/browser-frame-registry.ts`), page identity is
   the panel-read proxied URL, rpId/autofill host validate against it
-  (`packages/client/src/lib/keychain-bridge-validation.ts`), user confirms every secret
+  (`plugins/keychain/functions/keychain-bridge-validation.ts`), user confirms every secret
   release, responses are origin-pinned. Contract:
   `.agents/requirements/browser-keychain-trust-boundary.md`.
 - Document: one editor any file type; Tiptap WYSIWYG + Typst source + <!-- req:architecture-0015 -->
@@ -120,22 +120,21 @@ current same-change.
   Full Word parity is not achievable custom — gaps documented to the maintainer.
 - Database: Postgres/MySQL/SQLite, saved connections, AES-256-GCM encrypted <!-- req:architecture-0016 -->
   passwords, SQL console read-only toggle default ON (engine-enforced).
-- Auth: Better Auth email/password live. GitHub via `gh` CLI device flow <!-- req:architecture-0017 -->
-  (no OAuth app): per-user `GH_CONFIG_DIR=data/gh/<user>/` (0700,
-  `--insecure-storage` for isolation), token encrypted in
-  `github_connections` (db-connection encryption), Octokit falls back to
-  it; `GH_BIN` override. Logout is local only, no GitHub revocation.
-  Google/Apple sign-in deferred (disabled); GitHub sign-in supports
-  own OAuth public client_id, PAT fallback and the `gh` device flow. Registration open; host access is
+- Auth: Better Auth email/password live. GitHub connection OAuth only <!-- req:architecture-0017 -->
+  (own OAuth public client_id, OAuth device flow over HTTPS; no
+  `gh` CLI login, no PAT login — Patrik 2026-12-31, issue #1839),
+  token encrypted in `github_connections`, Octokit falls back to
+  it. Logout is local only, no GitHub revocation.
+  Google/Apple sign-in deferred (disabled). Registration open; host access is
   the `user.host_access` flag (default false, read fresh per gated
   call): terminal/watch WS, files, git, database writes, ACP and
   gated MCP tools require it (`hostProcedure`,
-  `packages/server/src/host-access.ts`, contract `.agents/plans/host-access.md`).
+  , contract `.agents/plans/host-access.md`).
   Owner grants per account in Preferences → Host access.
 - Clipboard: one API `packages/client/src/lib/clipboard.ts` (migration barrel; <!-- req:architecture-0018 -->
   implementations one function per file in `packages/client/src/lib/clipboard/`, shared
   state in named `*-state.ts` modules; same pattern for
-  `packages/client/src/lib/keychain-crypto/` and `packages/server/src/db-drivers/` — god-file
+  `plugins/keychain/functions/keychain-crypto` and `packages/server/src/db-drivers/` — god-file
   splits phase 1, 2026-12-27) (write/read text/rich/image,
   execCommand fallback, permission-denied toasts); never call
   `navigator.clipboard` ad hoc. History localStorage + Postgres
@@ -160,7 +159,7 @@ current same-change.
 
 ## Remote server host shell (2026-12-28) <!-- req:architecture-0020 -->
 
-Client-owned registry (`packages/client/src/lib/remote-servers/`), no hardcoded <!-- req:architecture-0021 -->
+Client-owned registry (`plugins/remote/functions/remote-servers/`), no hardcoded <!-- req:architecture-0021 -->
 server. ssh-forward entries: Tauri runner (`apps/native/src/ssh_runner.rs`,
 probe/tunnel/stop, native argv allowlist, stdin closed, no passwords)
 → probe `id -un` → TOFU fingerprint persisted per server

@@ -50,7 +50,7 @@ the maintainer's own enrolment + sign-in on the desktop origin
   `/passkey/verify-registration` at 60s / 10,
   `/passkey/generate-authenticate-options` at 60s / 20, in
   `rateLimit.customRules`.
-- Schema (`packages/client/src/db/auth-schema.ts`): `passkey` table <!-- req:passkeys-0013 -->
+- Schema (`packages/server/src/db/auth-schema.ts`): `passkey` table <!-- req:passkeys-0013 -->
   per plugin — id PK, name?, publicKey, userId FK cascade,
   credentialID, counter, deviceType, backedUp, transports?,
   createdAt, aaguid?. Additive.

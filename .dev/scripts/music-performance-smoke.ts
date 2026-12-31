@@ -5,13 +5,11 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import {
-  BoundedCache,
-  buildMusicSearchIndex,
-  planScan,
-  searchMusicIndex,
-} from '../../packages/client/src/lib/music-performance';
+import { buildMusicSearchIndex } from '../../packages/client/src/lib/build-music-search-index';
+import { BoundedCache } from '../../packages/client/src/lib/music-performance';
 import { virtualWindow } from '../../packages/client/src/lib/perf/virtual-window';
+import { planScan } from '../../packages/client/src/lib/plan-scan';
+import { searchMusicIndex } from '../../packages/client/src/lib/search-music-index';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

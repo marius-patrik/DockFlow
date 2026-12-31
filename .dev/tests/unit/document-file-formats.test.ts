@@ -1,21 +1,21 @@
 import { describe, expect, test } from 'bun:test';
+import { checkCompatibility } from '@dockflow/plugin-document/functions/check-compatibility';
+import { compressedImageSize } from '@dockflow/plugin-document/functions/compressed-image-size';
+import { decodeText } from '@dockflow/plugin-document/functions/decode-text';
+import { detectTextEncoding } from '@dockflow/plugin-document/functions/detect-text-encoding';
+import { encodeText } from '@dockflow/plugin-document/functions/encode-text';
+import { fidelityOutcome } from '@dockflow/plugin-document/functions/fidelity-outcome';
 import {
-  checkCompatibility,
-  compressedImageSize,
   DOCUMENT_FORMATS,
-  decodeText,
-  detectTextEncoding,
-  encodeText,
   FIDELITY_FEATURES,
-  fidelityOutcome,
-  formatForExtension,
-  formatMismatch,
-  planSaveAs,
-  preferredClipboardFormat,
-  readableFormats,
-  scanDocumentFeatures,
-  sniffFormat,
-} from '../../../packages/client/src/lib/document/file-formats';
+} from '@dockflow/plugin-document/functions/file-formats';
+import { formatForExtension } from '@dockflow/plugin-document/functions/format-for-extension';
+import { formatMismatch } from '@dockflow/plugin-document/functions/format-mismatch';
+import { planSaveAs } from '@dockflow/plugin-document/functions/plan-save-as';
+import { preferredClipboardFormat } from '@dockflow/plugin-document/functions/preferred-clipboard-format';
+import { readableFormats } from '@dockflow/plugin-document/functions/readable-formats';
+import { scanDocumentFeatures } from '@dockflow/plugin-document/functions/scan-document-features';
+import { sniffFormat } from '@dockflow/plugin-document/functions/sniff-format';
 
 const zipWith = (marker: string) =>
   new Uint8Array([0x50, 0x4b, 0x03, 0x04, ...new TextEncoder().encode(marker)]);

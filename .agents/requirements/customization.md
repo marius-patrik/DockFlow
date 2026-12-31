@@ -14,7 +14,8 @@ General options still to complete: <!-- req:customization-0003 -->
 - Type scale registration with weight/tracking inputs; chrome <!-- req:customization-0004 -->
   dimensions in rem, registered in the theme editor.
 - Shared resizable panel sidebar with persisted per-panel width. <!-- req:customization-0005 -->
-- Icon size and stroke through the shared icon tokens everywhere. <!-- req:customization-0006 -->
+- Icon size and stroke through the three shared icon tokens <!-- req:customization-0006 -->
+  ([appearance.md](appearance.md)) everywhere.
 - Registry-generated CSS defaults, with profile variables checked <!-- req:customization-0007 -->
   against the registry.
 - Per-panel chrome colour through theme variables for every editor <!-- req:customization-0008 -->

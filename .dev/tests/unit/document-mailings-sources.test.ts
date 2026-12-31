@@ -8,7 +8,7 @@ import {
   recipientTableFromGrid,
   recipientTableFromServerSource,
   recipientTableFromWorkbook,
-} from '../../../packages/client/src/lib/document/mailings-sources';
+} from '@dockflow/plugin-document/functions/mailings-sources';
 
 describe('document mailings existing-list sources', () => {
   test('coerces typed cells and names error/formula cells', () => {

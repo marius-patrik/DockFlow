@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { searchChunks } from '../../../packages/client/src/db/search-schema';
+import { chunkSearchBody } from '../../../packages/server/src/chunk-search-body';
 import { SEARCH_EMBEDDING_HNSW_SQL } from '../../../packages/server/src/db/search-embedding-sql';
+import { searchChunks } from '../../../packages/server/src/db/search-schema';
+import { deleteSearchChunks } from '../../../packages/server/src/delete-search-chunks';
+import { replaceSearchChunks } from '../../../packages/server/src/replace-search-chunks';
 import {
-  chunkSearchBody,
-  deleteSearchChunks,
   reciprocalRankFusion,
-  replaceSearchChunks,
   SEARCH_CHUNK_CHARS,
   SEARCH_EMBEDDING_DIMENSIONS,
   searchProjection,
@@ -21,7 +21,7 @@ describe('search projection schema', () => {
     expect(indexNames).toContain('search_chunks_vector_gin_idx');
     expect(indexNames).toContain('search_chunks_title_trgm_gin_idx');
     expect(indexNames).toContain('search_chunks_node_idx');
-    expect(indexNames).toContain('search_chunks_entity_chunk_idx');
+    expect(indexNames).toContain('search_chunks_node_chunk_idx');
     const nodeColumn = config.columns.find((column) => column.name === 'node_id');
     expect(nodeColumn?.name).toBe('node_id');
     expect(config.foreignKeys.map((fk) => fk.getName())).toContain(
@@ -77,8 +77,7 @@ describe('replaceSearchChunks', () => {
     };
     const count = await replaceSearchChunks(tx, {
       userId: 'u1',
-      entityType: 'document',
-      entityId: 'd1',
+      nodeId: 'node-1',
       title: 'Title',
       body: 'hello searchable world',
     });
@@ -88,13 +87,12 @@ describe('replaceSearchChunks', () => {
       userId: 'u1',
       chunkIndex: 0,
       title: 'Title',
-      nodeId: null,
+      nodeId: 'node-1',
     });
 
     const cleared = await replaceSearchChunks(tx, {
       userId: 'u1',
-      entityType: 'document',
-      entityId: 'd1',
+      nodeId: 'node-1',
       title: '',
       body: ' ',
     });
@@ -103,8 +101,6 @@ describe('replaceSearchChunks', () => {
       'chunkIndex',
       'embedding',
       'embeddingModel',
-      'entityId',
-      'entityType',
       'nodeId',
       'title',
       'userId',
@@ -118,7 +114,7 @@ describe('replaceSearchChunks', () => {
       insert: () => ({ values: async () => {} }),
     };
     await expect(
-      replaceSearchChunks(tx, { userId: '', entityType: 'x', entityId: 'y', title: '', body: 'z' }),
+      replaceSearchChunks(tx, { userId: '', nodeId: 'node-1', title: '', body: 'z' }),
     ).rejects.toThrow('userId');
   });
 });
@@ -127,14 +123,13 @@ describe('searchProjection', () => {
   test('maps rows and fail-closed on empty user/query', async () => {
     const db = {
       execute: async () => ({
-        rows: [{ entity_type: 'document', entity_id: 'd1', title: 'T', snippet: 's', rank: 0.5 }],
+        rows: [{ kind: 'document', node_id: 'node-1', title: 'T', snippet: 's', rank: 0.5 }],
       }),
     };
     expect(await searchProjection(db, 'u1', 'hello')).toEqual([
       {
-        entityType: 'document',
-        entityId: 'd1',
-        nodeId: null,
+        kind: 'document',
+        nodeId: 'node-1',
         title: 'T',
         snippet: 's',
         rank: 0.5,
@@ -159,18 +154,16 @@ describe('search projection workspace/node stamping', () => {
     };
     await replaceSearchChunks(tx, {
       userId: 'u1',
-      entityType: 'document',
-      entityId: 'd1',
+      nodeId: 'node-1',
       title: 'Notes',
       body: 'searchable body',
       workspaceId: 'ws-1',
-      nodeId: 'node-1',
     });
     expect(inserted).toHaveLength(1);
     expect(inserted[0]).toMatchObject({ workspaceId: 'ws-1', nodeId: 'node-1' });
   });
 
-  test('deleteSearchChunks clears one entity and validates scope', async () => {
+  test('deleteSearchChunks clears one node and validates scope', async () => {
     let deleted = 0;
     const tx = {
       delete: () => ({
@@ -180,11 +173,9 @@ describe('search projection workspace/node stamping', () => {
       }),
       insert: () => ({ values: async () => {} }),
     };
-    await deleteSearchChunks(tx, { userId: 'u1', entityType: 'document', entityId: 'd1' });
+    await deleteSearchChunks(tx, { userId: 'u1', nodeId: 'node-1' });
     expect(deleted).toBe(1);
-    await expect(
-      deleteSearchChunks(tx, { userId: 'u1', entityType: '', entityId: 'd1' }),
-    ).rejects.toThrow('entityType');
+    await expect(deleteSearchChunks(tx, { userId: 'u1', nodeId: '' })).rejects.toThrow('nodeId');
   });
 });
 
@@ -194,8 +185,7 @@ describe('searchProjection fused ranking options', () => {
       execute: async () => ({
         rows: [
           {
-            entity_type: 'document',
-            entity_id: 'd1',
+            kind: 'document',
             node_id: 'node-1',
             title: 'Quarterly notes',
             snippet: 'quarterly',
@@ -209,8 +199,7 @@ describe('searchProjection fused ranking options', () => {
     };
     expect(await searchProjection(db, 'u1', 'quarterly', { fuzzyThreshold: 0.2 })).toEqual([
       {
-        entityType: 'document',
-        entityId: 'd1',
+        kind: 'document',
         nodeId: 'node-1',
         title: 'Quarterly notes',
         snippet: 'quarterly',
@@ -261,8 +250,7 @@ describe('hybrid search fusion (row 26)', () => {
     };
     await replaceSearchChunks(tx, {
       userId: 'u1',
-      entityType: 'document',
-      entityId: 'd1',
+      nodeId: 'node-1',
       title: 'Notes',
       body: 'semantic body',
       embeddings: [embedding(7)],
@@ -273,8 +261,7 @@ describe('hybrid search fusion (row 26)', () => {
     await expect(
       replaceSearchChunks(tx, {
         userId: 'u1',
-        entityType: 'document',
-        entityId: 'd1',
+        nodeId: 'node-1',
         title: 'Notes',
         body: 'semantic body',
         embeddings: [embedding(7), null],
@@ -284,8 +271,7 @@ describe('hybrid search fusion (row 26)', () => {
     await expect(
       replaceSearchChunks(tx, {
         userId: 'u1',
-        entityType: 'document',
-        entityId: 'd1',
+        nodeId: 'node-1',
         title: 'Notes',
         body: 'semantic body',
         embeddings: [embedding(7)],

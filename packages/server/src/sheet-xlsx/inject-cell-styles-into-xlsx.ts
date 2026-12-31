@@ -1,18 +1,16 @@
-import { cellStyleCatalogue } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
+import { cellStyleCatalogue } from '@dockflow/client/lib/sheet-cell-styles-cell-style-catalogue';
 import {
   columnLetters,
   type SheetCellStyle,
   type SheetWorkbook,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
 import JSZip from 'jszip';
-import {
-  attr,
-  escapeXml,
-  sectionInner,
-  setAttr,
-  splitChildren,
-  worksheetPaths,
-} from './cell-styles-xml';
+import { attr } from './attr';
+import { escapeXml } from './escape-xml';
+import { sectionInner } from './section-inner';
+import { setAttr } from './set-attr';
+import { splitChildren } from './split-children';
+import { worksheetPaths } from './worksheet-paths';
 
 function argb(hex: string): string {
   return `FF${hex.replace('#', '').toUpperCase()}`;

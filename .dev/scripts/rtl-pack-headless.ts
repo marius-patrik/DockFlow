@@ -20,7 +20,8 @@ import {
 } from '../../packages/lib/src/language-pack/language-pack-registry';
 import type { LanguagePack } from '../../packages/lib/src/language-pack/language-pack-types';
 import { applyHtmlDirection } from '../../packages/lib/src/layout-direction/apply-html-direction';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 
 const FIXTURE_PACK: LanguagePack = {
   manifest: {

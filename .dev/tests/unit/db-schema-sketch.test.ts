@@ -21,7 +21,7 @@ import {
   userSettings,
   workspaceMembers,
   workspaces,
-} from '../../../packages/client/src/db/schema';
+} from '../../../packages/server/src/db/schema';
 
 /**
  * DB checklist §23 concrete schema sketch (PLAN row 8, issue #224):

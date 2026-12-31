@@ -2,8 +2,8 @@
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-residency-0002 -->
 parity state and open clauses live in the owning checklist
-[music.md](music.md) §Library residency (measured 8/22 checked,
-14 open at conversion). Client-device depth on top of this model is
+[music.md](music.md) §Library residency (measured 8/
+ at conversion). Client-device depth on top of this model is
 [music-residency-depth.md](music-residency-depth.md); the umbrella
 residency contract is [music-app.md](music-app.md) §2.1. No new
 dependencies, no schema change: a track row stays the recording,

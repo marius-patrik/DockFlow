@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addToWishlist,
-  catalogueHitActions,
-  catalogueProviderStatus,
-  groupDiscography,
-  parseDiscography,
-  parseDiscogsResults,
-  parseMusicBrainzArtist,
-  parseMusicBrainzRelease,
-  parseWishlist,
-  wishlistStatus,
-} from '../../../packages/client/src/lib/music-catalogue-depth';
+import { addToWishlist } from '../../../packages/client/src/lib/add-to-wishlist';
+import { catalogueHitActions } from '../../../packages/client/src/lib/catalogue-hit-actions';
+import { catalogueProviderStatus } from '../../../packages/client/src/lib/catalogue-provider-status';
+import { groupDiscography } from '../../../packages/client/src/lib/group-discography';
+import { parseMusicBrainzArtist } from '../../../packages/client/src/lib/music-catalogue-depth-parse-music-brainz-artist';
+import { parseDiscography } from '../../../packages/client/src/lib/parse-discography';
+import { parseDiscogsResults } from '../../../packages/client/src/lib/parse-discogs-results';
+import { parseMusicBrainzRelease } from '../../../packages/client/src/lib/parse-music-brainz-release';
+import { parseWishlist } from '../../../packages/client/src/lib/parse-wishlist';
+import { wishlistStatus } from '../../../packages/client/src/lib/wishlist-status';
 
 describe('catalogue providers', () => {
   test('discogs needs token, others ready', () => {

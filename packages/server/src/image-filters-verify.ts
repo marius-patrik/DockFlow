@@ -1,7 +1,7 @@
 /**
  * Image slice 38 (§53): server filters engine — live document
  * availability report, composite preview, deterministic probes.
- * Pure rules live in packages/client/src/lib/image-filters.ts.
+ * Pure rules live in plugins/image/functions/image-filters.ts.
  */
 
 import { FILTER_CATALOGUE } from '@dockflow/plugin-image/functions/image-filter-catalogue';

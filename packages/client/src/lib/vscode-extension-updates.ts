@@ -22,7 +22,7 @@
 import {
   type ExtensionsAutoUpdate,
   resolveExtensionsAutoUpdate,
-} from './workbench-options/resolve-settings-batch4';
+} from '@dockflow/lib/workbench-options/resolve-settings-batch4';
 
 export type { ExtensionsAutoUpdate };
 

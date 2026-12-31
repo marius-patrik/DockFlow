@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
@@ -108,20 +109,18 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
               {doc.profile ?? 'srgb'}
               {doc.proof ? ` · proof ${doc.proof.simulate}` : ''}
             </div>
-            <select
+            <ChoiceSelect
               aria-label="Colour mode"
               className="bg-transparent"
               value={colorForm.mode}
-              onChange={(e) =>
-                setColorForm((f) => ({ ...f, mode: e.target.value as typeof f.mode }))
-              }
+              onValueChange={(e) => setColorForm((f) => ({ ...f, mode: e as typeof f.mode }))}
             >
               {['rgb', 'grayscale', 'cmyk', 'lab', 'indexed', 'duotone', 'bitmap'].map((m) => (
                 <option key={m} value={m}>
                   {m.toUpperCase()}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <label>
               Indexed colours {colorForm.colors}
               <input
@@ -147,20 +146,18 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
             >
               Convert mode
             </Button>
-            <select
+            <ChoiceSelect
               aria-label="Working profile"
               className="bg-transparent"
               value={colorForm.profile}
-              onChange={(e) =>
-                setColorForm((f) => ({ ...f, profile: e.target.value as typeof f.profile }))
-              }
+              onValueChange={(e) => setColorForm((f) => ({ ...f, profile: e as typeof f.profile }))}
             >
               {['srgb', 'adobe-rgb', 'prophoto', 'display-p3'].map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <div className="flex flex-wrap gap-1">
               <Button
                 size="sm"
@@ -655,19 +652,18 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
               {layer.styles ? ' fx' : ''}
               {layer.maskPngBase64 ? ' ▦' : ''}
             </Button>
-            <select
+            <ChoiceSelect
               aria-label="Blend mode"
               value={layer.blendMode}
               className="bg-transparent text-xs"
-              onChange={(e) =>
+              onValueChange={(e) =>
                 docId &&
                 updateLayer.mutate({
                   id: docId,
                   layerId: layer.id,
                   blendMode:
-                    LAYER_BLEND_MODES.find(
-                      (mode): mode is LayerBlendMode => mode === e.target.value,
-                    ) ?? 'normal',
+                    LAYER_BLEND_MODES.find((mode): mode is LayerBlendMode => mode === e) ??
+                    'normal',
                 })
               }
             >
@@ -676,7 +672,7 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
                   {m}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               variant="ghost"
               size="default"
@@ -778,15 +774,15 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
           </div>
           <label>
             Paint target
-            <select
+            <ChoiceSelect
               aria-label="Paint target"
               className="ms-1 bg-transparent"
               value={editTarget}
-              onChange={(e) => setEditTarget(e.target.value as 'layer' | 'mask')}
+              onValueChange={(e) => setEditTarget(e as 'layer' | 'mask')}
             >
               <option value="layer">Layer</option>
               <option value="mask">Mask</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <label>
             Layer opacity
@@ -815,17 +811,17 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
         </div>
       )}
       {(list.data?.length ?? 0) > 1 && (
-        <select
+        <ChoiceSelect
           aria-label="Open document"
           value={docId ?? ''}
-          onChange={(e) => setDocId(e.target.value)}
+          onValueChange={(e) => setDocId(e)}
         >
-          {list.data!.map((d) => (
+          {list.data?.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       )}
     </>
   );

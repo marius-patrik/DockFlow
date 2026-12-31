@@ -35,7 +35,8 @@ export interface SkipSite {
 
 export const MAX_QUARANTINE_DAYS = 30;
 
-const SKIP_PATTERN = /\b(?:test|it|describe)\.(?:skip|todo)\s*\(|\b(?:xit|xdescribe|xtest)\s*\(/;
+export const SKIP_PATTERN =
+  /\b(?:test|it|describe)\.(?:skip|todo)\s*\(|\b(?:xit|xdescribe|xtest)\s*\(/;
 
 /** Blank string literals and line comments so a skip mentioned inside
  * fixture data or prose (e.g. a test-discovery preview string) is not

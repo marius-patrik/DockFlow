@@ -1,9 +1,3 @@
-/**
- * Build the canonical payload (PLAN row 75): deterministic, sorted
- * `contents` modules grouped by namespace, VS Code `{name}` placeholders
- * (i18next `{{name}}` converts on the way in), header array first.
- * Same messages in -> byte-identical payload out, so exports diff clean.
- */
 import { canonicalNamespaceForKey } from './canonical-namespace-for-key';
 
 export interface CanonicalPayload {
@@ -39,9 +33,4 @@ export function buildCanonicalPayload(
     '': options.header ?? ['Dockflow language pack. Edit freely; reinstall to apply.'],
     contents,
   };
-}
-
-/** Namespaces a canonical payload carries, sorted (manifest projection). */
-export function canonicalNamespaces(messages: Record<string, string>): string[] {
-  return [...new Set(Object.keys(messages).map(canonicalNamespaceForKey))].sort();
 }

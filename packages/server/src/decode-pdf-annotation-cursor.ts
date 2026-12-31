@@ -1,12 +1,12 @@
 import type { PdfAnnotationCursor } from './encode-pdf-annotation-cursor';
 
 /**
- * Decode a `pdf.annotations.list` keyset cursor. Malformed
- * cursors fail closed with a named error — never a silent restart
- * from the first page, which would re-deliver annotations as if
- * new.
+ * Decode a pdf-annotations keyset cursor (database.md §22).
+ * Malformed cursors fail closed with a named error — never a
+ * silent restart from the first page. Absent cursor is page one.
  */
-export function decodePdfAnnotationCursor(value: string): PdfAnnotationCursor {
+export function decodePdfAnnotationCursor(value: string | undefined): PdfAnnotationCursor | null {
+  if (!value) return null;
   let parsed: unknown;
   try {
     parsed = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));
@@ -23,7 +23,7 @@ export function decodePdfAnnotationCursor(value: string): PdfAnnotationCursor {
     Number.isNaN(Date.parse(cursor.createdAt)) ||
     typeof cursor.id !== 'number' ||
     !Number.isInteger(cursor.id) ||
-    cursor.id <= 0
+    cursor.id < 1
   ) {
     throw new Error('Invalid pagination cursor');
   }

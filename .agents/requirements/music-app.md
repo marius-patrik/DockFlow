@@ -2,8 +2,8 @@
 
 Status: implemented in slices; this file is the umbrella module <!-- req:music-app-0002 -->
 contract code links to. Parity state and open clauses live in the
-owning checklist [music.md](music.md) (measured 362/488 checked,
-126 open at conversion; parity deferred behind the client-working
+owning checklist [music.md](music.md) (measured 362/
+ at conversion; parity deferred behind the client-working
 freeze). Slice contracts with their own files are not repeated here:
 [music-accessibility.md](music-accessibility.md),
 [music-acquisition.md](music-acquisition.md),
@@ -327,7 +327,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   volume/mute, seek −10 s/+30 s, A-B loop, sleep timer, buffering
   indicator, error-skip recovery, next-track preload; prefs persist
   in localStorage. Pure logic
-  `packages/client/src/lib/music-playback.ts`.
+  .
 - **Slice 5 — smart playlists**: rule builder (field/operator/value, <!-- req:music-app-0055 -->
   all/any), live server evaluation (`kind`/`rules` on
   `music_playlists`, trackIds resolved on read), limit by
@@ -342,7 +342,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   Genres/Composers/Years views, metadata search/sort/statistics/ <!-- req:music-app-0058 -->
   export, smart-playlist metadata fields;
   `music.updateTrackMetadata`/`music.metadataFacets`. Pure logic
-  `packages/client/src/lib/music-metadata.ts`. Depth:
+  . Depth:
   [music-metadata-depth.md](music-metadata-depth.md).
 - **Slice 7 — stats + history**: period dashboard (7/30/90/365 days, <!-- req:music-app-0059 -->
   all time), top tracks/artists/albums/genres, listening-clock
@@ -350,7 +350,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   with CSV/JSON export, delete-history, private listening mode;
   `music.statistics`, `music.history`, `music.exportHistory`,
   `music.deleteHistory`. Pure logic
-  `packages/client/src/lib/music-stats.ts`.
+  `plugins/music/functions/music-stats.ts`.
 - **Slice 8 — internet radio**: Radio Browser search/browse <!-- req:music-app-0060 -->
   (server-side, hidebroken, click-ordered, deduped), custom station
   URLs with PLS/M3U resolution, `music_stations`, favourites +
@@ -375,7 +375,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   reduced-motion caps), server waveform overview (`music.waveform`,
   ffmpeg mono-8 kHz peaks, cached, owned server-resident tracks),
   synced lyrics with per-track offset, opt-in notifications. Pure
-  logic `packages/client/src/lib/music-visualizer.ts`.
+  logic .
 - **Slice 11 — server audio analysis**: loudness via ffmpeg <!-- req:music-app-0063 -->
   loudnorm (integrated LUFS, true peak, LRA, peak-capped gain), BPM
   (onset-envelope autocorrelation), key + Camelot (chromagram +
@@ -413,7 +413,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   `music.previewPlaylistImport/importPlaylistFile/
   exportPlaylistFile/mergePlaylists/dedupePlaylist/sortPlaylist/
   playlistStats`. Pure logic
-  `packages/client/src/lib/music-playlist-io.ts` +
+   +
   `music-playlist-tools.ts`.
 - **Slice 15 — global search + discovery**: typo-tolerant <!-- req:music-app-0067 -->
   diacritics-folded search across tracks/albums/artists/playlists
@@ -451,7 +451,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   wireless-output latency compensation, labelled headphone output
   disappearing pauses playback; `music.deviceHeartbeat/devices/
   deviceCommand/transferPlayback/deviceForget`. Pure logic
-  `packages/client/src/lib/music-devices.ts`.
+  .
 - **Slice 19 — offline & downloads**: Offline view downloads <!-- req:music-app-0073 -->
   albums/artists/playlists/smart playlists/favourites into Cache
   Storage at original/high-256/normal-128/low-64 quality (AAC
@@ -462,7 +462,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   (`Artist/Album/01 - Title` + M3U8), phone-sync manifest + QR;
   `music.offlineCollections/offlinePlan/offlineStorage/
   clearTranscodeCache/portableExport/syncManifest`. Pure logic
-  `packages/client/src/lib/music-offline.ts`.
+  .
 - **Slice 20 — settings & customisation**: canonical `music.*` <!-- req:music-app-0074 -->
   settings section synced per account (Settings → Music + Music →
   Settings view editing the same values): stream/download quality
@@ -471,7 +471,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   density/artwork size/accent, storage limit, scan interval,
   auto-tag, lyrics/metadata source priorities, sidebar + home
   section order/visibility, custom EQ presets, scrobble service
-  config. Pure logic `packages/client/src/lib/music-settings.ts`.
+  config. Pure logic .
   Depth: [music-settings-depth.md](music-settings-depth.md).
 - **Slices 21–22 — shell integration**: now-playing snapshot store, <!-- req:music-app-0075 -->
   `music-status` shell element, rebindable transport commands,

@@ -13,18 +13,22 @@ const read = (relative: string) =>
  */
 describe('apps/search symmetry', () => {
   test('pinned surface passes its one buttonSize to search in both orientations', () => {
-    const pinned = read('packages/client/src/components/PinnedApps/part-02.tsx');
-    expect(pinned).toContain('orientation="vertical"');
-    expect(pinned).toContain('controlSize={buttonSize}');
-    expect(pinned).toContain('iconSize={compact ? 16 : 20}');
-    expect(pinned).toContain('<ActivityBarOmnibar controlSize={buttonSize} />');
+    const vertical = read('packages/client/src/components/PinnedApps/pinned-activity-bar.tsx');
+    expect(vertical).toContain('orientation="vertical"');
+    expect(vertical).toContain('controlSize={buttonSize}');
+    expect(vertical).toContain('iconSize={compact ? 16 : 20}');
+    const horizontal = read(
+      'packages/client/src/components/PinnedApps/pinned-activity-bar-horizontal.tsx',
+    );
+    expect(horizontal).toContain('<ActivityBarOmnibar controlSize={buttonSize} />');
     // Apps/start icon follows the same compact icon size as pinned apps.
-    expect(pinned).toContain('<LayoutGrid size={compact ? 16 : 20} animateOnHover />');
+    expect(horizontal).toContain('<LayoutGrid size={compact ? 16 : 20} animateOnHover />');
   });
 
   test('search sizes from controlSize, not a second height definition', () => {
-    const omnibar = read('packages/client/src/components/Omnibar.tsx');
-    expect(omnibar).toContain("controlSize ?? 'var(--chrome-element-height)'");
+    const bar = read('packages/client/src/components/Omnibar-omnibar-bar.tsx');
+    expect(bar).toContain("controlSize ?? 'var(--chrome-element-height)'");
+    const omnibar = read('packages/client/src/components/activity-bar-omnibar.tsx');
     expect(omnibar).toContain("width: controlSize ?? 'var(--activitybar-button-size)'");
     expect(omnibar).toContain('<Search size={iconSize ?? 20} animateOnHover />');
   });

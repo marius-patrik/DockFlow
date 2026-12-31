@@ -1,5 +1,5 @@
-import { motionPathSvg } from '@dockflow/client/lib/slide-animations';
-import type { SlideAnimationEntry } from '@dockflow/client/lib/slide-model';
+import { motionPathSvg } from '@dockflow/plugin-slide/functions/slide-animations';
+import type { SlideAnimationEntry } from '@dockflow/plugin-slide/functions/slide-model';
 import { ANIMATION_PRESET_IDS, PRESET_CLASS } from './animation-preset-ids';
 
 /** One preset effect node (slice 17): entr/emph/exit via animEffect,

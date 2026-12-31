@@ -1,7 +1,8 @@
-import { writeAuditAndOutbox } from '../audit-outbox';
+import { eraseWorkspaceData } from '../erase-workspace-data';
 import { nodePermissionCache } from '../node-permissions';
-import { eraseWorkspaceData, workspaceErasureRefusal } from '../workspace-data';
+import { workspaceErasureRefusal } from '../workspace-erasure-refusal';
 import { setRlsUserId } from '../workspace-rls';
+import { writeAuditAndOutbox } from '../write-audit-and-outbox';
 import { jobPayloadUuid, jobRequestingUserId } from './job-payload';
 import { JOB_KINDS, type JobHandler } from './job-types';
 import { loadJobWorkspace } from './load-job-workspace';

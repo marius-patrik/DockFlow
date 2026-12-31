@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { type Board, emptyBoard } from '../../../packages/client/src/lib/kicad/board';
+import { type Board, emptyBoard } from '@dockflow/plugin-pcb/functions/board';
 import {
   boardItems,
   boxSelect,
@@ -16,7 +16,7 @@ import {
   normalizeSelectionFilter,
   snapPoint,
   zoomFit,
-} from '../../../packages/client/src/lib/kicad/board-navigation';
+} from '@dockflow/plugin-pcb/functions/board-navigation';
 
 const board = (): Board => ({
   ...emptyBoard(),

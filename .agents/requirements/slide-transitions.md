@@ -64,7 +64,7 @@ to the full catalogue, `direction`, `orientation`, `inOut`,
 
 ## Engine / server / panel <!-- req:slide-transitions-0015 -->
 
-Pure engine `packages/client/src/lib/slide-transitions.ts`: catalogue with <!-- req:slide-transitions-0016 -->
+Pure engine `plugins/slide/functions/slide-transitions.ts`: catalogue with <!-- req:slide-transitions-0016 -->
 categories + option specs, `normalizeTransition` (junk-tolerant,
 option pruning per kind), `transitionPlan` (CSS animation name +
 keyframes + duration after reduced-motion), sound catalogue +
