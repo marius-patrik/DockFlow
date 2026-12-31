@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -191,17 +192,17 @@ export function PointCloudProperties({
         </label>
         <label className="block text-xs text-muted-foreground">
           Type
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={attributeType}
-            onChange={(e) => setAttributeType(e.target.value as PointAttributeType)}
+            onValueChange={(e) => setAttributeType(e as PointAttributeType)}
           >
             <option value="float">Float</option>
             <option value="int">Integer</option>
             <option value="bool">Boolean</option>
             <option value="vector">Vector</option>
             <option value="color">Colour</option>
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       <FormErrorSummary errors={attributeErrors} />

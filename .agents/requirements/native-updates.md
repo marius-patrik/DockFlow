@@ -167,7 +167,7 @@ residue.
 - [x] Fallbacks: no `.git` (packaged source) uses the stamped <!-- req:native-updates-0037 -->
   `package.json` version; `DOCKFLOW_COMMIT_COUNT` env overrides the
   count for packaged builds that know it.
-- [x] Every manifest, one scheme: root + `packages/*` package.json, <!-- req:native-updates-0038 -->
+- [x] Every manifest, one scheme: root + package.json, <!-- req:native-updates-0038 -->
   `apps/*` Cargo.toml and `apps/native/tauri.conf.json` carry the
   same stamped version, discovered from the tree by
   `.dev/scripts/version-manifests.ts` (a new package/app is stamped
@@ -211,7 +211,7 @@ until the product feature lands, and is deleted when it does.
   channel/version; `--pubkey`/`DOCKFLOW_UPDATE_PUBKEY` for
   self-hosters). No signing secret means no host manifest is
   published — never an unsigned one.
-- [x] D2 defaults, decided 2026-12-30 and implemented in the shipped <!-- req:native-updates-0043 -->
+- [x] D2 defaults, decided and implemented in the shipped <!-- req:native-updates-0043 -->
   client defaults (`settings.yaml`, `SETTING_DEFAULTS`,
   `resolveUpdateChannel`: unset/junk resolves to `stable`, explicit
   `none`/`insider` honoured): stable is the default channel with

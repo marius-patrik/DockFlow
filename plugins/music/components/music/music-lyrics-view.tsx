@@ -1,5 +1,8 @@
 import { alignLyricsTranslation } from '@dockflow/lib/align-lyrics-translation';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { karaokeProgress } from '@dockflow/lib/karaoke-progress';
 import { lyricsAvailability } from '@dockflow/lib/lyrics-availability';
 import { parseEnhancedLyrics } from '@dockflow/lib/parse-enhanced-lyrics';
@@ -77,7 +80,7 @@ export function MusicLyricsView() {
 
       <label className="flex flex-col gap-1 text-sm">
         {t('music.lyricsPaste')}
-        <textarea
+        <Textarea
           className="min-h-32 rounded-md border bg-transparent p-2 font-mono text-xs"
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -141,7 +144,7 @@ export function MusicLyricsView() {
 
       <label className="flex flex-col gap-1 text-sm">
         {t('music.lyricsTranslationPaste')}
-        <textarea
+        <Textarea
           className="min-h-20 rounded-md border bg-transparent p-2 font-mono text-xs"
           value={translation}
           onChange={(event) => setTranslation(event.target.value)}
@@ -173,17 +176,17 @@ export function MusicLyricsView() {
         >
           {t('music.lyricsShareSnippet')}
         </Button>
-        <select
+        <ChoiceSelect
           className="rounded-md border bg-transparent px-2 py-1"
           value={target}
-          onChange={(event) => setTarget(event.target.value as 'sidecar' | 'embedded')}
+          onValueChange={(event) => setTarget(event as 'sidecar' | 'embedded')}
           aria-label={t('music.lyricsSaveTarget')}
         >
           <option value="sidecar">{t('music.lyricsSaveSidecar')}</option>
           <option value="embedded">{t('music.lyricsSaveEmbedded')}</option>
-        </select>
+        </ChoiceSelect>
         {target === 'sidecar' && (
-          <input
+          <Input
             className="rounded-md border bg-transparent px-2 py-1"
             value={trackFileName}
             onChange={(event) => setTrackFileName(event.target.value)}

@@ -157,7 +157,7 @@ A link is a GET from an untrusted context. It is never a CSRF cannon: <!-- req:c
   parseable link (the "basically every API action" guarantee,
   enforced like MCP projection), if not already covered by the
   harness above.
-- [ ] Installed-app and live-browser verification (#1090): install <!-- req:custom-links-0034 -->
+- [ ] Installed-app and live-browser verification: install <!-- req:custom-links-0034 -->
   the native build; cold-start open of
   `dockflow://action/ui.openPanel?panelId=appearance&tab=profiles`
   launches, focuses and opens Appearance, Profiles & themes with no

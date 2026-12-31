@@ -65,7 +65,7 @@ lands. Positive contract: this document states what the system does.
      save-login).
 - Responses post to the requesting frame with <!-- req:browser-keychain-trust-boundary-0024 -->
   `targetOrigin: location.origin`.
-- Host matching (`packages/client/src/lib/keychain-autofill.ts`): exact host, or page <!-- req:browser-keychain-trust-boundary-0025 -->
+- Host matching (`plugins/keychain/functions/keychain-autofill.ts`): exact host, or page <!-- req:browser-keychain-trust-boundary-0025 -->
   host is a subdomain of the item host. Sibling subdomains and reverse
   subdomain relations stay unmatched. Hosts normalise through `URL`
   (IDNA, case, trailing dot). The public-suffix set covers common

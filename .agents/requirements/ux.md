@@ -1,6 +1,6 @@
 # Dockflow — Production-Grade UX Programme <!-- req:ux-0001 -->
 
-> **Status (2026-12-29): 1 open box = 1 PLAN TODO (first-success guided human run, §Definition). Diagram cursors and browser tab groups are implemented (below). Keychain sharing expiry and Document collaboration transport are implemented (below). Desktop client verified signed-in 24/24 panels, console clean; CI green. User-visible naming: Agent (not Chat), Preferences + Appearance (not Settings). <!-- req:ux-0002 -->
+> **Status (2026-12-29): box = 1 PLAN TODO (first-success guided human run, §Definition). Diagram cursors and browser tab groups are implemented (below). Keychain sharing expiry and Document collaboration transport are implemented (below). Desktop client verified signed-in 24/24 panels, console clean; CI green. User-visible naming: Agent (not Chat), Preferences + Appearance (not Settings). <!-- req:ux-0002 -->
 
 > **Self-maintaining, always current**. <!-- req:ux-0003 -->
 > This is the exhaustive checklist that takes Dockflow to commercial
@@ -23,7 +23,7 @@ Measured by `bun .dev/scripts/production-bar.ts` (verify static report; <!-- req
 checked). A box flips when its sections are fully checked and its
 own accept evidence exists; the first-success box additionally
 needs the guided human run. Current: script reports 8/8 criteria
-met, 7/8 boxes checked — first success human run remains.
+met, 7/ checked — first success human run remains.
 
 - [ ] **P0** A first-time user reaches a first success (open a file, run <!-- req:ux-0013 -->
   a command, ask the Agent, save a password) within 60 seconds, guided,
@@ -358,7 +358,7 @@ ask the question in the title, state the consequence in the body and
 label buttons with their outcomes; toasts are past tense and specific;
 personality only in low-stakes copy, never in errors or security. The
 mechanical half is the lint wordlist in
-`packages/client/src/lib/microcopy/check-voice.ts` (blame, jargon, Yes/No outcomes),
+ (blame, jargon, Yes/No outcomes),
 unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 
 - [x] **P0** Voice guide: sentence case, verbs first, no blame, no jargon <!-- req:ux-0055 -->
@@ -581,8 +581,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   every built-in profile, light + dark — accept: automated contrast
   audit in verify over theme vars. (`.dev/scripts/contrast-audit.ts` in
   verify, zero failures required, no pinned baseline; audits defaults
-  plus every built-in profile's `profiles/color.yaml` colour layer and
-  its `themes/<pack>.json` copy, light + dark, over the declared pairs
+  plus every built-in profile's `profiles/color.yaml` colour layer,
+  light + dark, over the declared pairs
   in `packages/client/src/lib/contrast/`. Measured 2026-12-29: `contrast-audit: ok
   (0 failures)`.)
 - [x] **P0** Semantic colour roles (surface/raised/overlay, text tiers, <!-- req:ux-0084 -->
@@ -810,7 +810,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 - [x] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/ <!-- req:ux-0110 -->
   send; rollback with explanation on failure. (Stage/unstage done:
   Source Control lists move on click via pure
-  `packages/client/src/lib/git-status/apply-optimistic-stage.ts`, reconcile against
+  `plugins/git/functions/git-status/apply-optimistic-stage.ts`, reconcile against
   the refetched status on settle, roll back to the pre-click
   snapshot with a named explanation toast when git refuses; unit
   tests `optimistic-stage.test.ts`. Save rides the revisioned
@@ -853,7 +853,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 - [x] **P2** Perceived-speed details: instant echo, caret never lags, <!-- req:ux-0115 -->
   streaming text renders per-token without reflow storms. (TODO row
   45: streaming Markdown splits into memoised blocks —
-  `packages/client/src/lib/markdown/split-markdown-blocks.ts` — so appended tokens
+  `plugins/document/functions/split-markdown-blocks.ts` — so appended tokens
   re-render only the tail block, earlier blocks byte-identical;
   loose lists/blockquotes/fences stay whole; unit tests 7/7 incl.
   append-stability invariant. Composer @mention search debounced 150 ms off the keystroke path, prior results kept, stale answers dropped; send echo instant per optimistic box above.)
@@ -1059,7 +1059,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   labelled "Needs your decision" in the bell, and resolved only
   when the action runs from toast or bell; dismissing the toast
   leaves the decision owed. Remaining: screenshot evidence.)
-- [x] **P1** Agent/background task completion notifies with deep link; <!-- req:ux-0141 -->
+- [x] **P1** task completion notifies with deep link; <!-- req:ux-0141 -->
   permission requests queue visibly with context. (Deep-link mechanism:
   `toast.add({ data: { panelId } })` records a bell entry that opens
   that panel, unit-tested. ACP turn completion and each new
@@ -1719,7 +1719,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   palette score ties break by locale collation, numeric-aware;
   sorting through one cached `Intl.Collator` per locale — Explorer
   entries and shortcut groups order by the app locale
-  (`packages/client/src/lib/locale-text/compare-locale-text.ts`); cheat-sheet labels
+  (`packages/lib/src/locale-text/compare-locale-text.ts`); cheat-sheet labels
   relabel physical bindings with the layout cap via
   `navigator.keyboard.getLayoutMap` — KeyY reads Z on QWERTZ
   (`layout-key-label.ts`); unit tests ux-checklist-d.)
@@ -1827,7 +1827,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 - [x] **P2** Inline blame/hover docs when language services land. <!-- req:ux-0204 -->
   (Language services landed: Monaco's native LSP client registers
   hover/completion/definition providers per server
-  (`packages/client/src/lib/lsp-client.ts`), built-in TS/JS workers cover the rest,
+  (`plugins/code/functions/lsp-client.ts`), built-in TS/JS workers cover the rest,
   and `editor.action.showHover` is in the palette catalogue.
   Inline blame ships as the current-line end-of-line annotation
   behind `git.blame.editorDecoration.enabled`, localised
@@ -2017,7 +2017,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   previews + 10 MB cap, @-chips and draft text persist per account;
   `chat.sendKey`/`agent.sendKey` gates all composers. Attachments
   now persist per account + conversation beside the draft
-  (`packages/client/src/lib/agent-attachments/`, 2M-char persistence cap, 7-day
+  (`plugins/agent/functions/agent-attachments`, 2M-char persistence cap, 7-day
   expiry, send/clear removes the stored copy; larger files stay
   session-only with an explained notice EN/CS/SK); unit tests in
   `.dev/tests/unit/agent-keychain-ux.test.ts`.)
@@ -2036,7 +2036,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   transcript and Markdown export —
   `packages/lib/src/panel-ux/permission-decision-record.ts`, unit tests in
   `.dev/tests/unit/agent-keychain-ux.test.ts`.)
-- [x] **P2** Suggested prompts per context; voice input. (TODO row 63: <!-- req:ux-0232 -->
+- [x] **P2** Suggested prompts per context <!-- req:ux-0232 -->
+- [ ] **P2** Suggested prompts per context; voice input.: remaining part — Remaining: voice input. <!-- req:ux-0298 -->
   empty chat/assistant/ACP conversations offer prompts matched to the
   attached context-chip kinds — diff/terminal/db/page/issue/image/text
   — generic starters with no context, deduped and capped, EN/CS/SK,
@@ -2046,7 +2047,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   interim words live, final transcripts appended to the draft for
   review and never sent, recognition locale follows the UI language,
   blocked/not-heard states explain themselves EN/CS/SK, no mic where
-  recognition is absent; `packages/client/src/components/chat/voice-dictation.tsx`,
+  recognition is absent; `plugins/agent/components/agent/voice-dictation.tsx`,
   unit tests in `.dev/tests/unit/panel-ux.test.ts`.)
 
 ### Browser <!-- req:ux-0233 -->
@@ -2165,7 +2166,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   lap, `.dev/tests/unit/theme-stack.test.ts`. Live switch-tour screenshot
   set automated: `bun run visual:switch-tour` clicks every profile
   card forward + reverse in one signed-out session, screenshots each
-  stop to `.dev/tests/visual/switch-tour/` and fails unless each stop is
+  stop to  and fails unless each stop is
   active with its seeded per-profile tweak restored.)
 
 ## 21. Trust, privacy & safety UX <!-- req:ux-0253 -->
@@ -2210,7 +2211,7 @@ Evidence (group F): `packages/client/src/lib/trust/` permission-prompt catalogue
 
 ## 23. Measurement & verification (how we know) <!-- req:ux-0263 -->
 
-Evidence (group F): `packages/client/src/lib/measurement/` screenshot matrix (panel × state × profile × width, diff/update via `.dev/scripts/visual-regression.ts`), a11y audit (names/target/contrast), keyboard task scripts, copy lint wired into verify static (`.dev/scripts/copy-lint.ts`), heuristic-review record validator; positive tests `.dev/tests/unit/ux-checklist-f.test.ts`. <!-- req:ux-0264 -->
+Evidence (group F): `packages/client/src/lib/measurement/` screenshot matrix (panel × state × profile × width, diff/update via `.dev/scripts/visual-regression.ts`), a11y audit (names/target/contrast), keyboard task scripts, copy lint wired into verify static (), heuristic-review record validator; positive tests `.dev/tests/unit/ux-checklist-f.test.ts`. <!-- req:ux-0264 -->
 
 - [x] **P0** Screenshot regression set: shell + every panel × <!-- req:ux-0265 -->
   {empty, loaded, error} × {Dockflow, VS Code, Claude, macOS, Windows}
@@ -2405,7 +2406,7 @@ stay with the account across profile switches):
 
 ### Agent chat drafts <!-- req:ux-0289 -->
 
-- Pure engine `packages/client/src/lib/agent-drafts/`: a draft map <!-- req:ux-0290 -->
+- Pure engine `plugins/agent/functions/agent-drafts`: a draft map <!-- req:ux-0290 -->
   `Record<draftId, { text, updatedAt }>` with junk-tolerant parsing
   (non-objects, non-string text and bad timestamps dropped; text
   capped at 20,000 chars; map capped at the 100 most recent drafts)

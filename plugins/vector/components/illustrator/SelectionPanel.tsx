@@ -1,4 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useState } from 'react';
 
@@ -162,18 +165,18 @@ export function SelectionPanel(props: {
 
       <SectionTitle>Select same / object</SectionTitle>
       <div className="flex gap-1">
-        <select
+        <ChoiceSelect
           aria-label="Same criterion"
           className="min-w-0 flex-1 rounded border bg-background px-1 py-1 text-xs"
           value={same}
-          onChange={(e) => setSame(e.target.value as SameCriterion)}
+          onValueChange={(e) => setSame(e as SameCriterion)}
         >
           {SAME.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <PanelButton
           onClick={() =>
             selectedIds[0]
@@ -185,18 +188,18 @@ export function SelectionPanel(props: {
         </PanelButton>
       </div>
       <div className="flex gap-1">
-        <select
+        <ChoiceSelect
           aria-label="Object criterion"
           className="min-w-0 flex-1 rounded border bg-background px-1 py-1 text-xs"
           value={objectKind}
-          onChange={(e) => setObjectKind(e.target.value as ObjectCriterion)}
+          onValueChange={(e) => setObjectKind(e as ObjectCriterion)}
         >
           {OBJECTS.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <PanelButton
           onClick={() => {
             const result = selectObject(doc, objectKind);
@@ -219,11 +222,7 @@ export function SelectionPanel(props: {
           ] as const
         ).map(([key, label]) => (
           <label key={key} className="flex items-center gap-1">
-            <input
-              type="checkbox"
-              checked={wand[key]}
-              onChange={(e) => setWand({ ...wand, [key]: e.target.checked })}
-            />
+            <Checkbox checked={wand[key]} onCheckedChange={(e) => setWand({ ...wand, [key]: e })} />
             {label}
           </label>
         ))}
@@ -247,7 +246,7 @@ export function SelectionPanel(props: {
 
       <SectionTitle>Saved selections</SectionTitle>
       <div className="flex gap-1">
-        <input
+        <Input
           aria-label="Saved selection name"
           className="min-w-0 flex-1 rounded border bg-background px-1 py-1 text-xs"
           placeholder="Name"
@@ -326,10 +325,9 @@ export function SelectionPanel(props: {
         <PanelButton onClick={() => paste('offset')}>Paste centred</PanelButton>
       </div>
       <label className="flex items-center gap-1 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={doc.pasteRemembersLayers}
-          onChange={(e) => props.onDoc({ ...doc, pasteRemembersLayers: e.target.checked })}
+          onCheckedChange={(e) => props.onDoc({ ...doc, pasteRemembersLayers: e })}
         />
         Paste remembers layers
       </label>
@@ -441,11 +439,7 @@ export function SelectionPanel(props: {
       </div>
       <div className="flex flex-wrap items-center gap-1">
         <label className="flex items-center gap-1 text-xs">
-          <input
-            type="checkbox"
-            checked={move.copy}
-            onChange={(e) => setMove({ ...move, copy: e.target.checked })}
-          />
+          <Checkbox checked={move.copy} onCheckedChange={(e) => setMove({ ...move, copy: e })} />
           Copy
         </label>
         <PanelButton
@@ -475,7 +469,7 @@ export function SelectionPanel(props: {
 
       <SectionTitle>Find object</SectionTitle>
       <div className="flex gap-1">
-        <input
+        <Input
           aria-label="Find object by name"
           className="min-w-0 flex-1 rounded border bg-background px-1 py-1 text-xs"
           placeholder="Object name"
@@ -515,11 +509,7 @@ export function SelectionPanel(props: {
         ] as const
       ).map(([key, label]) => (
         <label key={key} className="flex items-center gap-1 text-xs">
-          <input
-            type="checkbox"
-            checked={doc.viewPrefs[key]}
-            onChange={(e) => pref({ [key]: e.target.checked })}
-          />
+          <Checkbox checked={doc.viewPrefs[key]} onCheckedChange={(e) => pref({ [key]: e })} />
           {label}
         </label>
       ))}

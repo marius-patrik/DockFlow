@@ -181,7 +181,7 @@ Contracts: `plugins/diagram/functions/diagram-cursors/` + <!-- req:shell-0037 --
   `.dev/scripts/cursors-deeplinks-harness.ts`, gate
   `.dev/tests/unit/verify-cursors-deeplinks.test.ts`) proves the
   above through the real modules.
-- [ ] Live two-window verification (#1088): same diagram in two real <!-- req:shell-0041 -->
+- [ ] Live two-window verification: same diagram in two real <!-- req:shell-0041 -->
   signed-in browser windows on the serving host (second window a
   second account or browser profile for a distinct name/colour);
   window B shows one peer cursor chip

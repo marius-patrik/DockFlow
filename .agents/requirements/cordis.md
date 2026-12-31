@@ -120,14 +120,14 @@ permission prompts.
   `packages/client/src/lib/plugins.generated.client.ts`, server
   `packages/server/src/plugins.generated.server.ts`, services merge
   `packages/lib/src/plugin/services.generated.d.ts`.
-- [x] The folder scanner (`packages/server/src/plugin-scan.ts`) reads <!-- req:cordis-0025 -->
+- [x] The folder scanner reads <!-- req:cordis-0025 -->
   `manifest.json` only from both roots; the server loader
   (`packages/server/src/plugin-loader.ts`) composes against persisted
   install state at boot, registers availability + diagnostics
   (`plugins.state` surfaces both), enables server entries in load
   order (in-tree through generated thunks, drop-ins by dynamic
   import), and re-composes on drop-in folder change.
-- [x] The client host (`packages/client/src/lib/plugin-host.ts`) <!-- req:cordis-0026 -->
+- [x] The client host <!-- req:cordis-0026 -->
   composes the generated client index against install + account
   state and enables client entries, loading lazily only when the
   generated index is non-empty.
@@ -216,7 +216,7 @@ States per plugin, per scope (install default, account override): <!-- req:cordi
 `installed`, `enabled`/`disabled`, `removed`, plus transient
 `loading/unloading/failed` from the fiber.
 
-- [x] Enable scope + load order state (`packages/lib/src/plugin/`, <!-- req:cordis-0043 -->
+- [x] Enable scope + load order state (<!-- req:cordis-0043 -->
   `packages/server/src/plugin-scope.ts`, `plugin_scope_state`):
   folder dictates availability, install is the default, account
   overrides, both scopes enable/disable and reorder — wholesale
@@ -384,7 +384,7 @@ data deletion.
 
 - [ ] Core boots with zero plugins; absent-plugin smoke matrix green <!-- req:cordis-0079 -->
   in CI.
-- [ ] Any `plugins/*` package can be disabled, removed, and <!-- req:cordis-0080 -->
+- [ ] Any package can be disabled, removed, and <!-- req:cordis-0080 -->
   re-added at runtime from the plugins UI with no reload, no crash,
   tombstones in saved layouts, data/settings intact on return.
 - [ ] New plugin = new folder only (gate-proven zero outside edits); <!-- req:cordis-0081 -->

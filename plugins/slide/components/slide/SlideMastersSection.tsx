@@ -1,5 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { resizeDeck } from '@dockflow/plugin-slide/functions/resize-deck';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -86,11 +89,11 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
 
       <label className="flex flex-col gap-1 text-sm">
         {t('slide.mastersMaster')}
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={master.id}
-          onChange={(e) => {
-            setMasterId(e.target.value);
+          onValueChange={(e) => {
+            setMasterId(e);
             setLayoutId('');
           }}
         >
@@ -99,9 +102,9 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
               {m.name} ({m.theme.name}){m.preserve ? ' · preserved' : ''}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
-      <input
+      <Input
         className={inputClass}
         aria-label={t('slide.mastersRenameMaster')}
         value={master.name}
@@ -147,10 +150,9 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
         </Button>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={master.preserve}
-          onChange={(e) => apply(setMasterPreserve(deck, master.id, e.target.checked))}
+          onCheckedChange={(e) => apply(setMasterPreserve(deck, master.id, e))}
         />
         {t('slide.mastersPreserve')}
       </label>
@@ -219,7 +221,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
           </Button>
         ))}
       </div>
-      <input
+      <Input
         className={inputClass}
         aria-label={t('slide.mastersRenameLayout')}
         value={layout.name}
@@ -283,28 +285,27 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
         </Button>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={layout.showInGallery}
-          onChange={(e) => apply(setLayoutGallery(deck, master.id, layout.id, e.target.checked))}
+          onCheckedChange={(e) => apply(setLayoutGallery(deck, master.id, layout.id, e))}
         />
         {t('slide.mastersShowGallery')}
       </label>
 
       <h4 className="text-sm font-medium">{t('slide.mastersPlaceholders')}</h4>
       <div className="flex gap-1">
-        <select
+        <ChoiceSelect
           className={inputClass}
           aria-label={t('slide.mastersPlaceholderType')}
           value={placeholderType}
-          onChange={(e) => setPlaceholderType(e.target.value as SlidePlaceholderType)}
+          onValueChange={(e) => setPlaceholderType(e as SlidePlaceholderType)}
         >
           {PLACEHOLDER_TYPES.map((p) => (
             <option key={p.id} value={p.id}>
               {p.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           variant="outline"
           size="sm"
@@ -329,7 +330,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
               {t('slide.mastersRemove')}
             </Button>
           </div>
-          <input
+          <Input
             className={inputClass}
             aria-label={t('slide.mastersPrompt')}
             value={p.prompt}
@@ -358,12 +359,12 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
       ))}
 
       <h4 className="text-sm font-medium">{t('slide.mastersTheme')}</h4>
-      <select
+      <ChoiceSelect
         className={inputClass}
         aria-label={t('slide.mastersTheme')}
         value={master.theme.name}
-        onChange={(e) => {
-          const theme = DESIGN_THEMES.find((candidate) => candidate.name === e.target.value);
+        onValueChange={(e) => {
+          const theme = DESIGN_THEMES.find((candidate) => candidate.name === e);
           if (theme) apply(applyMasterTheme(deck, master.id, theme));
         }}
       >
@@ -372,7 +373,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
             {theme.name}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <div className="grid grid-cols-6 gap-1">
         {Array.from({ length: 12 }, (_, i) => i + 1).map((style) => (
           <Button
@@ -390,11 +391,11 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
       </div>
       <label className="flex flex-col gap-1 text-sm">
         {t('slide.mastersSlideSize')}
-        <select
+        <ChoiceSelect
           className={inputClass}
           value=""
-          onChange={(e) => {
-            const preset = SLIDE_SIZE_PRESETS.find((p) => p.id === e.target.value);
+          onValueChange={(e) => {
+            const preset = SLIDE_SIZE_PRESETS.find((p) => p.id === e);
             if (preset) apply(resizeDeck(deck, preset.widthIn, preset.heightIn, 'fit'));
           }}
         >
@@ -406,7 +407,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
               {preset.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       {(
         [
@@ -418,7 +419,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
       ).map(([key, label]) => (
         <label key={key} className="flex flex-col gap-1 text-sm">
           {label}
-          <input
+          <Input
             className={inputClass}
             value={master.theme[key]}
             onChange={(e) =>
@@ -448,13 +449,13 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
       <h4 className="text-sm font-medium">{t('slide.mastersHandout')}</h4>
       <label className="flex flex-col gap-1 text-sm">
         {t('slide.mastersSlidesPerPage')}
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={deck.handoutMaster.slidesPerPage}
-          onChange={(e) =>
+          onValueChange={(e) =>
             apply(
               updateHandoutMaster(deck, {
-                slidesPerPage: Number(e.target.value) as 1 | 2 | 3 | 4 | 6 | 9,
+                slidesPerPage: Number(e) as 1 | 2 | 3 | 4 | 6 | 9,
               }),
             )
           }
@@ -464,7 +465,7 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
               {n}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <p className="text-xs text-muted-foreground">
         {deck.handoutMaster.placeholders.map((p) => p.type).join(' · ')}

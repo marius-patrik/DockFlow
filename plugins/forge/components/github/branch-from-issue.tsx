@@ -4,6 +4,7 @@ import {
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -187,11 +188,7 @@ export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }
             ) : null}
           </div>
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={sendToAgent}
-              onChange={(event) => setSendToAgent(event.target.checked)}
-            />
+            <Checkbox checked={sendToAgent} onCheckedChange={(event) => setSendToAgent(event)} />
             {t('contextBus.sendIssueToAgent', { defaultValue: 'Send issue to agent' })}
           </label>
         </div>

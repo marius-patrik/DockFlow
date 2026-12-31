@@ -144,7 +144,7 @@ get DOM types and no Bun types, server/plugin-functions the reverse.
   lockfile. Biome stays one root config (vendor exemptions move with
   the vendor code into `lib`). Knip gains workspace entries; its
   ignore list shrinks as deps get owners.
-- [x] Isolated linker adopted 2026-12-29 (`bunfig.toml` <!-- req:multipackage-0025 -->
+- [x] Isolated linker adopted (`bunfig.toml` <!-- req:multipackage-0025 -->
   `[install] linker = "isolated"`): cross-workspace phantom imports
   are blocked (server cannot import client-only deps, client cannot
   import server-only deps). Root-declared deps stay visible to every
@@ -165,15 +165,15 @@ get DOM types and no Bun types, server/plugin-functions the reverse.
 
 ## Current state vs target (2026-12-30) <!-- req:multipackage-0029 -->
 
-- [x] `apps/native` moved (Tauri). <!-- req:multipackage-0030 -->
-- [x] Workspace skeleton, `packages/lib`, `packages/server`, <!-- req:multipackage-0031 -->
+- [x] moved (Tauri). <!-- req:multipackage-0030 -->
+- [x] Workspace skeleton, <!-- req:multipackage-0031 -->
   `packages/client` exist as workspace packages.
-- [x] Prep inventory: `.dev/scripts/package-inventory.ts` + unit <!-- req:multipackage-0032 -->
+- [x] Prep inventory: + unit <!-- req:multipackage-0032 -->
   gate maps every `packages/client/src/` file to its target package
   (unmapped = 0 required; new domain segments fail by name until
   classified). Anything not in a plugin, client, server, or lib does
   not exist; the unmapped count is a gate that only shrinks.
-- [x] Plugin packages extracted so far: `plugins/diagram` <!-- req:multipackage-0033 -->
+- [x] Plugin packages extracted so far: <!-- req:multipackage-0033 -->
   (functions, then components/panel, importing `@dockflow/lib/...`
   directly; session, server diagrams API, open-diagram requests and
   lazy Monaco reach the panel through a diagram-host registry the
@@ -268,7 +268,7 @@ of green `dev`.
 - [ ] Clean-checkout `bun install`; dev stack, health, headless <!-- req:multipackage-0056 -->
   panels, e2e green; desktop live client loads; native build
   verified on Mac/CI.
-- [ ] Tree exactly as decided; `packages/client/src/` and `@/` gone; <!-- req:multipackage-0057 -->
+- [ ] Tree exactly as decided; and `@/` gone; <!-- req:multipackage-0057 -->
   every file accounted for by the inventory gate.
 - [ ] Per-package affected typecheck works; full typecheck no longer <!-- req:multipackage-0058 -->
   OOMs under normal parallel load (measured).

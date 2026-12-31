@@ -1,7 +1,10 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useMemo, useState } from 'react';
@@ -59,7 +62,7 @@ function A11yToggle({
 }) {
   return (
     <label className="flex items-center gap-1 text-xs">
-      <input type="checkbox" checked={value} onChange={(event) => onChange(event.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(event) => onChange(event)} />
       {label}
     </label>
   );
@@ -261,11 +264,11 @@ export function DocumentAccessibilityBar({
         </label>
         <label htmlFor="a11y-language" className="flex items-center gap-1 text-xs">
           {t('document.a11yLanguage', 'Language')}
-          <select
+          <ChoiceSelect
             id="a11y-language"
             value={metadata.language}
             className="h-6 rounded border border-border bg-transparent text-xs"
-            onChange={(event) => setMetadata({ language: event.target.value })}
+            onValueChange={(event) => setMetadata({ language: event })}
           >
             <option value="">{t('document.a11yLanguageNone', 'Not set')}</option>
             {A11Y_LANGUAGES.map((language) => (
@@ -273,7 +276,7 @@ export function DocumentAccessibilityBar({
                 {language.label} ({language.tag})
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <A11yToggle
           label={t('document.a11yCheckOnSave', 'Check on save')}
@@ -353,11 +356,11 @@ export function DocumentAccessibilityBar({
             </p>
           ) : (
             <>
-              <select
+              <ChoiceSelect
                 aria-label={t('document.a11yAltTarget', 'Object')}
                 value={target?.index ?? 0}
                 className="h-6 rounded border border-border bg-transparent text-xs"
-                onChange={(event) => setTargetIndex(Number(event.target.value))}
+                onValueChange={(event) => setTargetIndex(Number(event))}
               >
                 {targets.map((entry) => (
                   <option key={entry.index} value={entry.index}>
@@ -369,7 +372,7 @@ export function DocumentAccessibilityBar({
                         : ` — ${t('document.a11yMissing', 'missing')}`}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               <Input
                 aria-label={t('document.a11yAltTitle', 'Alt text title')}
                 placeholder={t('document.a11yAltTitle', 'Alt text title')}
@@ -377,7 +380,7 @@ export function DocumentAccessibilityBar({
                 className="h-6 text-xs"
                 onChange={(event) => setAltTitle(event.target.value)}
               />
-              <textarea
+              <Textarea
                 aria-label={t('document.a11yAltDescription', 'Alt text description')}
                 placeholder={t('document.a11yAltDescription', 'Alt text description')}
                 value={altDescription}

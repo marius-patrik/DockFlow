@@ -2,8 +2,8 @@
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-residency-depth-0002 -->
 parity state and open clauses live in the owning checklist
-[music.md](music.md) §Library residency (measured 8/22 checked,
-14 open at conversion). It extends the locations model in
+[music.md](music.md) §Library residency (measured 8/
+ at conversion). It extends the locations model in
 [music-residency.md](music-residency.md), it does not supersede it.
 No new dependencies, no schema change. Pure logic in
 `packages/client/src/lib/music-residency-depth.ts`; procedures in

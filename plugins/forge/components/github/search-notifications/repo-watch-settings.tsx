@@ -1,4 +1,5 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useTRPC } from '@dockflow/lib/trpc';
@@ -45,18 +46,18 @@ export function RepoWatchSettings({
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs">
       <span className="font-medium text-muted-foreground">{t('repository.inbox.watchLevel')}</span>
-      <select
+      <ChoiceSelect
         aria-label={t('repository.inbox.watchRepoAria')}
         className={selectClassName}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {repos.map((fullName) => (
           <option key={fullName} value={fullName}>
             {fullName}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <ToggleChips
         ariaLabel={t('repository.inbox.watchLevel')}
         value={level}

@@ -1,6 +1,8 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { formatExportDuration } from '@dockflow/lib/format-export-duration';
@@ -128,9 +130,9 @@ export function MusicCreationView() {
           <>
             <label className="flex flex-col gap-1 text-sm">
               {t('music.creationTrack')}
-              <select
+              <ChoiceSelect
                 value={selectedTrackId ?? ''}
-                onChange={(event) => setTrackId(Number(event.target.value))}
+                onValueChange={(event) => setTrackId(Number(event))}
                 className={inputClass}
               >
                 {serverTracks.map((track) => (
@@ -139,20 +141,20 @@ export function MusicCreationView() {
                     {track.title}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <div className="flex flex-wrap items-end gap-2">
               <label className="flex flex-col gap-1 text-sm">
                 {t('music.creationKind')}
-                <select
+                <ChoiceSelect
                   value={kind}
-                  onChange={(event) => setKind(event.target.value as typeof kind)}
+                  onValueChange={(event) => setKind(event as typeof kind)}
                   className={inputClass}
                 >
                   <option value="ringtone">{t('music.creationKind_ringtone')}</option>
                   <option value="sample">{t('music.creationKind_sample')}</option>
                   <option value="clip">{t('music.creationKind_clip')}</option>
-                </select>
+                </ChoiceSelect>
               </label>
               <label className="flex flex-col gap-1 text-sm" htmlFor="music-creation-start">
                 {t('music.creationStart')}
@@ -203,9 +205,9 @@ export function MusicCreationView() {
               </label>
               <label className="flex flex-col gap-1 text-sm">
                 {t('music.creationFormat')}
-                <select
+                <ChoiceSelect
                   value={format}
-                  onChange={(event) => setFormat(event.target.value as MusicExportFormat)}
+                  onValueChange={(event) => setFormat(event as MusicExportFormat)}
                   className={inputClass}
                 >
                   {MUSIC_EXPORT_FORMATS.map((value) => (
@@ -213,23 +215,18 @@ export function MusicCreationView() {
                       {value.toUpperCase()}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <label className="flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={normalise}
-                  onChange={(event) => setNormalise(event.target.checked)}
-                />
+                <Checkbox checked={normalise} onCheckedChange={(event) => setNormalise(event)} />
                 {t('music.creationNormalise')}
               </label>
               <label className="flex items-center gap-1.5">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={saveToLibrary}
-                  onChange={(event) => setSaveToLibrary(event.target.checked)}
+                  onCheckedChange={(event) => setSaveToLibrary(event)}
                 />
                 {t('music.creationSaveToLibrary')}
               </label>
@@ -302,9 +299,9 @@ export function MusicCreationView() {
             <div className="flex flex-wrap items-end gap-2">
               <label className="flex flex-col gap-1 text-sm">
                 {t('music.creationPlaylist')}
-                <select
+                <ChoiceSelect
                   value={selectedPlaylistId ?? ''}
-                  onChange={(event) => setPlaylistId(Number(event.target.value))}
+                  onValueChange={(event) => setPlaylistId(Number(event))}
                   className={inputClass}
                 >
                   {manualPlaylists.map((playlist) => (
@@ -312,7 +309,7 @@ export function MusicCreationView() {
                       {playlist.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
               <label className="flex flex-col gap-1 text-sm" htmlFor="music-creation-crossfade">
                 {t('music.creationCrossfade')}
@@ -328,9 +325,9 @@ export function MusicCreationView() {
               </label>
               <label className="flex flex-col gap-1 text-sm">
                 {t('music.creationFormat')}
-                <select
+                <ChoiceSelect
                   value={mixtapeFormat}
-                  onChange={(event) => setMixtapeFormat(event.target.value as typeof mixtapeFormat)}
+                  onValueChange={(event) => setMixtapeFormat(event as typeof mixtapeFormat)}
                   className={inputClass}
                 >
                   {(['mp3', 'm4a', 'flac', 'ogg', 'opus'] as const).map((value) => (
@@ -338,7 +335,7 @@ export function MusicCreationView() {
                       {value.toUpperCase()}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
               <Button
                 variant="outline"

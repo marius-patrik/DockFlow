@@ -1,6 +1,9 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput, OptionalNumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -135,18 +138,18 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
   ) => (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <select
+      <ChoiceSelect
         id={id}
         className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {options.map((option) => (
           <option key={option} value={option}>
             {t(`document.chartOption.${option}`, option)}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
@@ -192,11 +195,7 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
 
   const toggle = (label: string, checked: boolean, onChange: (value: boolean) => void) => (
     <label className="flex items-center gap-1 text-xs text-muted-foreground">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
+      <Checkbox checked={checked} onCheckedChange={(event) => onChange(event)} />
       {label}
     </label>
   );
@@ -210,18 +209,18 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
           className="flex items-center gap-1 text-xs text-muted-foreground"
         >
           {t('document.shapeCategory', 'Category')}
-          <select
+          <ChoiceSelect
             id="document-chart-category"
             className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
             value={category}
-            onChange={(event) => setCategory(event.target.value as ChartCategory)}
+            onValueChange={(event) => setCategory(event as ChartCategory)}
           >
             {CHART_CATEGORIES.map((entry) => (
               <option key={entry} value={entry}>
                 {t(`document.chartCategoryName.${entry}`, entry)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <span className="flex-1" />
         <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={onClose}>
@@ -258,18 +257,18 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
               className="flex items-center gap-1 text-xs text-muted-foreground"
             >
               {t('document.chartType', 'Type')}
-              <select
+              <ChoiceSelect
                 id="document-chart-type"
                 className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
                 value={chart.typeId}
-                onChange={(event) => replace(changeChartType(chart, event.target.value))}
+                onValueChange={(event) => replace(changeChartType(chart, event))}
               >
                 {CHART_TYPES.map((entry) => (
                   <option key={entry.id} value={entry.id}>
                     {entry.id}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <Input
               aria-label={t('document.chartTitle', 'Chart title')}
@@ -459,14 +458,13 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
                     <tr key={key}>
                       <td className="p-0.5">
                         <div className="flex items-center gap-1">
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             aria-label={`${t('document.chartShowCategory', 'Show category')} ${categoryName}`}
                             checked={!chart.hiddenCategories[categoryIndex]}
-                            onChange={(event) =>
+                            onCheckedChange={(event) =>
                               patch({
                                 hiddenCategories: chart.hiddenCategories.map((hidden, index) =>
-                                  index === categoryIndex ? !event.target.checked : hidden,
+                                  index === categoryIndex ? !event : hidden,
                                 ),
                               })
                             }
@@ -567,11 +565,11 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
                   (value) => patchSeries(seriesIndex, { explosion: value }),
                   { min: 0, max: 100, step: 1 },
                 )}
-                <select
+                <ChoiceSelect
                   aria-label={`${series.name} ${t('document.chartSeriesColour', 'fill colour')}`}
                   className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
                   value={series.colour}
-                  onChange={(event) => patchSeries(seriesIndex, { colour: event.target.value })}
+                  onValueChange={(event) => patchSeries(seriesIndex, { colour: event })}
                 >
                   <option value="">{t('document.chartAuto', 'Auto')}</option>
                   {(
@@ -582,13 +580,13 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
                       {colour}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </span>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <textarea
+            <Textarea
               aria-label={t('document.chartPasteData', 'Paste data (TSV/CSV)')}
               placeholder={t('document.chartPasteData', 'Paste data (TSV/CSV)')}
               className="h-14 w-64 rounded-md border border-border bg-transparent px-2 py-1 text-xs"

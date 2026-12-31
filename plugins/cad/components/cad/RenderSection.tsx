@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { HonestProgress } from '@dockflow/lib/components/ui/progress';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -238,10 +240,10 @@ export function RenderSection({
 
       {scene ? (
         <div className="space-y-2">
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={scene.id}
-            onChange={(event) => setSceneId(event.target.value)}
+            onValueChange={(event) => setSceneId(event)}
             aria-label="Render scene"
           >
             {scenes.map((entry) => (
@@ -249,14 +251,14 @@ export function RenderSection({
                 {entry.name}
               </option>
             ))}
-          </select>
-          <select
+          </ChoiceSelect>
+          <ChoiceSelect
             className={selectClass}
             value={scene.environmentId}
-            onChange={(event) =>
+            onValueChange={(event) =>
               updateScene({
                 ...scene,
-                environmentId: event.target.value as CadRenderScene['environmentId'],
+                environmentId: event as CadRenderScene['environmentId'],
               })
             }
             aria-label="Environment"
@@ -267,7 +269,7 @@ export function RenderSection({
               </option>
             ))}
             <option value="custom">Custom image…</option>
-          </select>
+          </ChoiceSelect>
           {scene.environmentId === 'custom' && (
             <Input
               type="file"
@@ -387,22 +389,16 @@ export function RenderSection({
               ] as Array<[string, boolean, (value: boolean) => void]>
             ).map(([label, checked, apply]) => (
               <label key={label} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={(event) => apply(event.target.checked)}
-                />
+                <Checkbox checked={checked} onCheckedChange={(event) => apply(event)} />
                 {label}
               </label>
             ))}
           </div>
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={scene.resolution.preset}
-            onChange={(event) => {
-              const preset = RENDER_RESOLUTION_PRESETS.find(
-                (entry) => entry.preset === event.target.value,
-              );
+            onValueChange={(event) => {
+              const preset = RENDER_RESOLUTION_PRESETS.find((entry) => entry.preset === event);
               if (preset) updateScene({ ...scene, resolution: { ...preset } });
             }}
             aria-label="Resolution"
@@ -412,7 +408,7 @@ export function RenderSection({
                 {entry.preset} {entry.width}×{entry.height}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <div className="flex flex-wrap gap-1">
             <Button size="sm" variant="secondary" onClick={() => void runRender(true)}>
               Preview
@@ -562,10 +558,10 @@ export function RenderSection({
       {storyboard && (
         <div className="space-y-2">
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={storyboard.id}
-              onChange={(event) => setStoryboardId(event.target.value)}
+              onValueChange={(event) => setStoryboardId(event)}
               aria-label="Storyboard"
             >
               {storyboards.map((entry) => (
@@ -573,14 +569,14 @@ export function RenderSection({
                   {entry.name} ({entry.kind})
                 </option>
               ))}
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               className={selectClass}
               value={storyboard.kind}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 updateStoryboard({
                   ...storyboard,
-                  kind: event.target.value as CadStoryboard['kind'],
+                  kind: event as CadStoryboard['kind'],
                 })
               }
               aria-label="Storyboard kind"
@@ -588,7 +584,7 @@ export function RenderSection({
               <option value="assembly">Assembly</option>
               <option value="exploded">Exploded</option>
               <option value="presentation">Presentation</option>
-            </select>
+            </ChoiceSelect>
           </div>
           <div className="flex flex-wrap gap-1">
             {(['explode', 'transform', 'camera', 'visibility'] as const).map((kind) => (
@@ -667,12 +663,9 @@ export function RenderSection({
             </div>
           )}
           <label className="flex items-center gap-1 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={storyboard.trailLines}
-              onChange={(event) =>
-                updateStoryboard({ ...storyboard, trailLines: event.target.checked })
-              }
+              onCheckedChange={(event) => updateStoryboard({ ...storyboard, trailLines: event })}
             />
             Trail lines
           </label>

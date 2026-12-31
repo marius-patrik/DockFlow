@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Anchor, Box, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -93,10 +95,10 @@ export function BodiesSection({
 
       <label className="text-xs">
         {t('cadBodies.activeComponent')}
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={active}
-          onChange={(event) => run(() => activateComponent(design, event.target.value))}
+          onValueChange={(event) => run(() => activateComponent(design, event))}
         >
           <option value={ROOT_COMPONENT_ID}>{t('cadBodies.rootComponent')}</option>
           {components.map((instance) => (
@@ -104,7 +106,7 @@ export function BodiesSection({
               {instance.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
 
       <ul className="mt-2 space-y-2">
@@ -129,14 +131,12 @@ export function BodiesSection({
                 {row.visible ? <Eye className="size-3" /> : <EyeOff className="size-3" />}
               </Button>
             </div>
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={row.materialId ?? ''}
               aria-label={t('cadBodies.material')}
-              onChange={(event) =>
-                run(() =>
-                  assignBodyMaterial(ensureBody(row), row.bodyId, event.target.value || null),
-                )
+              onValueChange={(event) =>
+                run(() => assignBodyMaterial(ensureBody(row), row.bodyId, event || null))
               }
             >
               <option value="">{t('cadBodies.materialDefault')}</option>
@@ -145,7 +145,7 @@ export function BodiesSection({
                   {material.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <div className="text-xs text-muted-foreground">
               {t(`cadBodies.kind_${row.kind}`)} · {t('cadBodies.volume')}{' '}
               {row.mass.volume.toFixed(1)} mm³ · {t('cadBodies.area')} {row.mass.area.toFixed(1)}{' '}
@@ -240,14 +240,11 @@ export function BodiesSection({
           </div>
           {components.map((instance) => (
             <label key={instance.id} className="flex items-center gap-1 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={groupMembers.includes(instance.id)}
-                onChange={(event) =>
+                onCheckedChange={(event) =>
                   setGroupMembers((members) =>
-                    event.target.checked
-                      ? [...members, instance.id]
-                      : members.filter((id) => id !== instance.id),
+                    event ? [...members, instance.id] : members.filter((id) => id !== instance.id),
                   )
                 }
               />

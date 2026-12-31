@@ -1,5 +1,6 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import type { LivePaintGapSize } from '../../functions/illustrator/model';
 import { btn, type PaintOptions } from './PaintPanel';
 import { panelHeading, panelSection } from './panel-controls';
@@ -123,10 +124,9 @@ export function PaintPanel({
       </div>
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Merge same-fill faces on expand</span>
-        <input
-          type="checkbox"
+        <Checkbox
           checked={options.mergeSameFill}
-          onChange={(e) => set({ mergeSameFill: e.target.checked })}
+          onCheckedChange={(e) => set({ mergeSameFill: e })}
         />
       </label>
       {paintSelection && (paintSelection.faceId || paintSelection.edgeId) && (

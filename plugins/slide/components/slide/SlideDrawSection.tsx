@@ -1,5 +1,7 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { inkToShape } from '@dockflow/plugin-slide/functions/ink-to-shape';
 import { isInk } from '@dockflow/plugin-slide/functions/is-ink';
 import { recogniseInk } from '@dockflow/plugin-slide/functions/recognise-ink';
@@ -174,16 +176,16 @@ export function SlideDrawSection(props: {
             })
           }
         />
-        <select
+        <ChoiceSelect
           aria-label={t('slide.drawInkThickness', { defaultValue: 'Ink thickness' })}
           className="rounded-md border bg-transparent px-2 py-1 text-sm"
           value={draw.pen.widthPt}
-          onChange={(e) =>
+          onValueChange={(e) =>
             setPen({
               ...draw.pen,
               id: 'custom',
               label: t('slide.drawCustomPen', { defaultValue: 'Custom' }),
-              widthPt: Number(e.target.value),
+              widthPt: Number(e),
             })
           }
         >
@@ -192,7 +194,7 @@ export function SlideDrawSection(props: {
               {w} pt
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           variant="plain"
           size="none"
@@ -249,18 +251,16 @@ export function SlideDrawSection(props: {
         />
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={draw.touchMode}
-          onChange={(e) => props.onDraw({ ...draw, touchMode: e.target.checked })}
+          onCheckedChange={(e) => props.onDraw({ ...draw, touchMode: e })}
         />
         {t('slide.drawTouchMode', { defaultValue: 'Touch mode (larger spacing)' })}
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={draw.stylusOnly}
-          onChange={(e) => props.onDraw({ ...draw, stylusOnly: e.target.checked })}
+          onCheckedChange={(e) => props.onDraw({ ...draw, stylusOnly: e })}
         />
         {t('slide.drawStylusOnly', {
           defaultValue: 'Draw with stylus only (pressure + tilt)',
@@ -317,16 +317,16 @@ export function SlideDrawSection(props: {
                 )
               }
             />
-            <select
+            <ChoiceSelect
               aria-label={t('slide.drawSelectedInkThickness', {
                 defaultValue: 'Selected ink thickness',
               })}
               className="rounded-md border bg-transparent px-2 py-1 text-sm"
               value={selected.inkWidthPt}
-              onChange={(e) =>
+              onValueChange={(e) =>
                 props.onShapes(
                   slide.shapes.map((s) =>
-                    s.id === selected.id ? { ...s, inkWidthPt: Number(e.target.value) } : s,
+                    s.id === selected.id ? { ...s, inkWidthPt: Number(e) } : s,
                   ),
                 )
               }
@@ -336,17 +336,17 @@ export function SlideDrawSection(props: {
                   {w} pt
                 </option>
               ))}
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label={t('slide.drawSelectedInkLineStyle', {
                 defaultValue: 'Selected ink line style',
               })}
               className="rounded-md border bg-transparent px-2 py-1 text-sm"
               value={selected.dash}
-              onChange={(e) =>
+              onValueChange={(e) =>
                 props.onShapes(
                   slide.shapes.map((s) =>
-                    s.id === selected.id ? { ...s, dash: e.target.value as SlideShape['dash'] } : s,
+                    s.id === selected.id ? { ...s, dash: e as SlideShape['dash'] } : s,
                   ),
                 )
               }
@@ -354,7 +354,7 @@ export function SlideDrawSection(props: {
               <option value="solid">{t('slide.drawSolid', { defaultValue: 'Solid' })}</option>
               <option value="dash">{t('slide.drawDash', { defaultValue: 'Dash' })}</option>
               <option value="dot">{t('slide.drawDot', { defaultValue: 'Dot' })}</option>
-            </select>
+            </ChoiceSelect>
           </div>
         </div>
       )}
@@ -381,18 +381,18 @@ export function SlideDrawSection(props: {
               ? t('slide.drawPause', { defaultValue: 'Pause' })
               : t('slide.drawPlay', { defaultValue: 'Play' })}
           </Button>
-          <select
+          <ChoiceSelect
             aria-label={t('slide.drawReplaySpeed', { defaultValue: 'Replay speed' })}
             className="rounded-md border bg-transparent px-2 py-1 text-sm"
             value={speed}
-            onChange={(e) => setSpeed(Number(e.target.value))}
+            onValueChange={(e) => setSpeed(Number(e))}
           >
             {[0.5, 1, 2, 4].map((v) => (
               <option key={v} value={v}>
                 {v}×
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             variant="plain"
             size="none"

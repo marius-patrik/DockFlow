@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { applyTransitionToAll } from '@dockflow/plugin-slide/functions/apply-transition-to-all';
 import { applyTransitionToSection } from '@dockflow/plugin-slide/functions/apply-transition-to-section';
 import { blankTransition } from '@dockflow/plugin-slide/functions/blank-transition';
@@ -106,10 +108,10 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           <span className="text-xs text-muted-foreground">
             {t('slide.transitionDirection', { defaultValue: 'Direction (from)' })}
           </span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={tr.direction}
-            onChange={(e) => set({ direction: e.target.value as SlideTransition['direction'] })}
+            onValueChange={(e) => set({ direction: e as SlideTransition['direction'] })}
           >
             {['left', 'right', 'top', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']
               .filter((d) => info.options.includes('directionDiag') || d.length <= 6)
@@ -118,7 +120,7 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
                   {d}
                 </option>
               ))}
-          </select>
+          </ChoiceSelect>
         </label>
       )}
       {info.options.includes('orientation') && (
@@ -126,14 +128,14 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           <span className="text-xs text-muted-foreground">
             {t('slide.transitionOrientation', { defaultValue: 'Orientation' })}
           </span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={tr.orientation}
-            onChange={(e) => set({ orientation: e.target.value as SlideTransition['orientation'] })}
+            onValueChange={(e) => set({ orientation: e as SlideTransition['orientation'] })}
           >
             <option value="horizontal">Horizontal</option>
             <option value="vertical">Vertical</option>
-          </select>
+          </ChoiceSelect>
         </label>
       )}
       {info.options.includes('inOut') && (
@@ -141,14 +143,14 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           <span className="text-xs text-muted-foreground">
             {t('slide.transitionInOut', { defaultValue: 'In / Out' })}
           </span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={tr.inOut}
-            onChange={(e) => set({ inOut: e.target.value as SlideTransition['inOut'] })}
+            onValueChange={(e) => set({ inOut: e as SlideTransition['inOut'] })}
           >
             <option value="out">Out</option>
             <option value="in">In</option>
-          </select>
+          </ChoiceSelect>
         </label>
       )}
       {info.options.includes('shape') && (
@@ -156,17 +158,17 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           <span className="text-xs text-muted-foreground">
             {t('slide.transitionShape', { defaultValue: 'Shape' })}
           </span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={tr.shape}
-            onChange={(e) => set({ shape: e.target.value as SlideTransition['shape'] })}
+            onValueChange={(e) => set({ shape: e as SlideTransition['shape'] })}
           >
             {['circle', 'diamond', 'plus', 'box'].map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       )}
       {info.options.includes('pattern') && (
@@ -174,14 +176,14 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           <span className="text-xs text-muted-foreground">
             {t('slide.transitionPattern', { defaultValue: 'Pattern' })}
           </span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={tr.pattern}
-            onChange={(e) => set({ pattern: e.target.value as SlideTransition['pattern'] })}
+            onValueChange={(e) => set({ pattern: e as SlideTransition['pattern'] })}
           >
             <option value="horizontal">Horizontal</option>
             <option value="vertical">Vertical</option>
-          </select>
+          </ChoiceSelect>
         </label>
       )}
       {info.options.includes('spokes') && (
@@ -189,17 +191,17 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           <span className="text-xs text-muted-foreground">
             {t('slide.transitionSpokes', { defaultValue: 'Spokes' })}
           </span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={tr.spokes}
-            onChange={(e) => set({ spokes: Number(e.target.value) as SlideTransition['spokes'] })}
+            onValueChange={(e) => set({ spokes: Number(e) as SlideTransition['spokes'] })}
           >
             {[1, 2, 4, 8].map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       )}
       {info.options.includes('contentScope') && (
@@ -207,25 +209,19 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           <span className="text-xs text-muted-foreground">
             {t('slide.transitionScope', { defaultValue: 'Animate' })}
           </span>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={tr.contentScope}
-            onChange={(e) =>
-              set({ contentScope: e.target.value as SlideTransition['contentScope'] })
-            }
+            onValueChange={(e) => set({ contentScope: e as SlideTransition['contentScope'] })}
           >
             <option value="slide">Whole slide</option>
             <option value="placeholders">Placeholders</option>
-          </select>
+          </ChoiceSelect>
         </label>
       )}
       {info.options.includes('throughBlack') && (
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={tr.throughBlack}
-            onChange={(e) => set({ throughBlack: e.target.checked })}
-          />
+          <Checkbox checked={tr.throughBlack} onCheckedChange={(e) => set({ throughBlack: e })} />
           {t('slide.transitionThroughBlack', { defaultValue: 'Through black' })}
         </label>
       )}
@@ -260,22 +256,16 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
         </p>
       )}
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={deck.transitionAutoPreview}
-          onChange={(e) =>
-            props.onReplaceDeck({ ...deck, transitionAutoPreview: e.target.checked })
-          }
+          onCheckedChange={(e) => props.onReplaceDeck({ ...deck, transitionAutoPreview: e })}
         />
         {t('slide.transitionAutoPreview', { defaultValue: 'Auto-preview on apply' })}
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={deck.transitionReducedMotion}
-          onChange={(e) =>
-            props.onReplaceDeck({ ...deck, transitionReducedMotion: e.target.checked })
-          }
+          onCheckedChange={(e) => props.onReplaceDeck({ ...deck, transitionReducedMotion: e })}
         />
         {t('slide.transitionReducedMotion', {
           defaultValue: 'Reduced motion (heavy transitions fade)',
@@ -304,12 +294,12 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
         <span className="text-xs text-muted-foreground">
           {t('slide.transitionSound', { defaultValue: 'Sound' })}
         </span>
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={tr.sound}
-          onChange={(e) => {
-            if (e.target.value === 'custom') soundRef.current?.click();
-            else set({ sound: e.target.value, soundDataUrl: '' });
+          onValueChange={(e) => {
+            if (e === 'custom') soundRef.current?.click();
+            else set({ sound: e, soundDataUrl: '' });
           }}
         >
           {TRANSITION_SOUNDS.map((s) => (
@@ -320,7 +310,7 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
           <option value="custom">
             {t('slide.transitionSoundFile', { defaultValue: 'Other sound…' })}
           </option>
-        </select>
+        </ChoiceSelect>
       </label>
       <input
         ref={soundRef}
@@ -335,20 +325,12 @@ export function SlideTransitionsSection(props: SlideTransitionsSectionProps) {
       />
       {tr.sound !== 'none' && (
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={tr.soundLoop}
-            onChange={(e) => set({ soundLoop: e.target.checked })}
-          />
+          <Checkbox checked={tr.soundLoop} onCheckedChange={(e) => set({ soundLoop: e })} />
           {t('slide.transitionSoundLoop', { defaultValue: 'Loop until next sound' })}
         </label>
       )}
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={tr.advanceOnClick}
-          onChange={(e) => set({ advanceOnClick: e.target.checked })}
-        />
+        <Checkbox checked={tr.advanceOnClick} onCheckedChange={(e) => set({ advanceOnClick: e })} />
         {t('slide.transitionAdvanceClick', { defaultValue: 'Advance on mouse click' })}
       </label>
       <label htmlFor="slide-transition-advance-after" className="flex flex-col gap-1">

@@ -1,5 +1,7 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useId, useState } from 'react';
 import type { BrushAsset } from '../../functions/brush-assets';
 import type { BlenderMesh, Vec3 } from '../../functions/scene-types';
@@ -90,18 +92,18 @@ export function SculptProperties({
       </p>
       <label htmlFor={brushId} className="block text-xs text-muted-foreground">
         Brush
-        <select
+        <ChoiceSelect
           id={brushId}
           className={selectClass}
           value={brush.type}
-          onChange={(e) => set({ type: e.target.value as SculptBrush['type'] })}
+          onValueChange={(e) => set({ type: e as SculptBrush['type'] })}
         >
           {SCULPT_BRUSHES.map((type) => (
             <option key={type} value={type}>
               {brushLabel(type)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="grid grid-cols-2 gap-2">
         <NumberField label="Radius" value={brush.radius} onChange={(radius) => set({ radius })} />
@@ -216,46 +218,46 @@ export function SculptProperties({
       </p>
       <label className="block text-xs text-muted-foreground">
         Stroke method
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={brush.strokeMethod ?? 'space'}
-          onChange={(e) => set({ strokeMethod: e.target.value as SculptBrush['strokeMethod'] })}
+          onValueChange={(e) => set({ strokeMethod: e as SculptBrush['strokeMethod'] })}
         >
           {SCULPT_STROKE_METHODS.map((method) => (
             <option key={method} value={method}>
               {brushLabel(method)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <label className="block text-xs text-muted-foreground">
         Pose mode
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={brush.poseMode ?? 'rotate'}
-          onChange={(e) => set({ poseMode: e.target.value as SculptBrush['poseMode'] })}
+          onValueChange={(e) => set({ poseMode: e as SculptBrush['poseMode'] })}
         >
           {['rotate', 'scale', 'squash'].map((mode) => (
             <option key={mode} value={mode}>
               {brushLabel(mode)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <label htmlFor={falloffId} className="block text-xs text-muted-foreground">
         Falloff
-        <select
+        <ChoiceSelect
           id={falloffId}
           className={selectClass}
           value={brush.falloff}
-          onChange={(e) => set({ falloff: e.target.value as SculptBrush['falloff'] })}
+          onValueChange={(e) => set({ falloff: e as SculptBrush['falloff'] })}
         >
           {['smooth', 'sharp', 'root', 'linear', 'constant', 'custom'].map((falloff) => (
             <option key={falloff} value={falloff}>
               {brushLabel(falloff)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <FalloffCurveEditor
         label="Falloff curve"
@@ -277,25 +279,20 @@ export function SculptProperties({
       />
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={brush.invert}
-            onChange={(e) => set({ invert: e.target.checked })}
-          />
+          <Checkbox checked={brush.invert} onCheckedChange={(e) => set({ invert: e })} />
           Invert
         </label>
         {(['X', 'Y', 'Z'] as const).map((axis, i) => (
           <label key={axis} className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={brush.symmetryLock?.[i] ?? false}
-              onChange={(e) => {
+              onCheckedChange={(e) => {
                 const symmetryLock = [...(brush.symmetryLock ?? [false, false, false])] as [
                   boolean,
                   boolean,
                   boolean,
                 ];
-                symmetryLock[i] = e.target.checked;
+                symmetryLock[i] = e;
                 set({ symmetryLock });
               }}
             />
@@ -304,12 +301,11 @@ export function SculptProperties({
         ))}
         {(['X', 'Y', 'Z'] as const).map((axis, i) => (
           <label key={axis} className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={brush.symmetry[i]}
-              onChange={(e) => {
+              onCheckedChange={(e) => {
                 const symmetry = [...brush.symmetry] as [boolean, boolean, boolean];
-                symmetry[i] = e.target.checked;
+                symmetry[i] = e;
                 set({ symmetry });
               }}
             />
@@ -418,18 +414,18 @@ export function SculptProperties({
       <p className="text-xs font-medium text-muted-foreground">Filter</p>
       <label htmlFor={filterId} className="block text-xs text-muted-foreground">
         Type
-        <select
+        <ChoiceSelect
           id={filterId}
           className={selectClass}
           value={filter}
-          onChange={(e) => setFilter(e.target.value as SculptFilterType)}
+          onValueChange={(e) => setFilter(e as SculptFilterType)}
         >
           {SCULPT_FILTERS.map((type) => (
             <option key={type} value={type}>
               {brushLabel(type)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="grid grid-cols-2 gap-2">
         <NumberField label="Filter strength" value={filterStrength} onChange={setFilterStrength} />

@@ -1,6 +1,7 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
@@ -332,16 +333,16 @@ export function DocumentDesignBar({
             {(['heading', 'body'] as const).map((slot) => (
               <label key={slot} className={labelClass}>
                 {t(`document.designFont.${slot}`, slot)}
-                <select
+                <ChoiceSelect
                   className={selectClass}
                   value={design.fonts[slot]}
-                  onChange={(event) =>
+                  onValueChange={(event) =>
                     patch({
                       themeId: 'custom',
-                      fonts: { ...design.fonts, [slot]: event.target.value },
+                      fonts: { ...design.fonts, [slot]: event },
                       defaults:
                         slot === 'body'
-                          ? { ...design.defaults, fontFamily: event.target.value }
+                          ? { ...design.defaults, fontFamily: event }
                           : design.defaults,
                     })
                   }
@@ -351,7 +352,7 @@ export function DocumentDesignBar({
                       {family.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
             ))}
             <label className={labelClass} htmlFor="design-number-1">
@@ -468,14 +469,14 @@ export function DocumentDesignBar({
           <div className="grid gap-2">
             <label className={labelClass}>
               {t('document.designBorderStyle', 'Style')}
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={design.pageBorder.style}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   patch({
                     pageBorder: {
                       ...design.pageBorder,
-                      style: event.target.value as DocumentDesign['pageBorder']['style'],
+                      style: event as DocumentDesign['pageBorder']['style'],
                     },
                   })
                 }
@@ -485,19 +486,19 @@ export function DocumentDesignBar({
                     {t(`document.designBorderKind.${style}`, style)}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             {design.pageBorder.style === 'art' && (
               <label className={labelClass}>
                 {t('document.designBorderArt', 'Art')}
-                <select
+                <ChoiceSelect
                   className={selectClass}
                   value={design.pageBorder.art}
-                  onChange={(event) =>
+                  onValueChange={(event) =>
                     patch({
                       pageBorder: {
                         ...design.pageBorder,
-                        art: event.target.value as DocumentDesign['pageBorder']['art'],
+                        art: event as DocumentDesign['pageBorder']['art'],
                       },
                     })
                   }
@@ -507,7 +508,7 @@ export function DocumentDesignBar({
                       {art}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
             )}
             <label className={labelClass} htmlFor="design-number-6">
@@ -542,14 +543,14 @@ export function DocumentDesignBar({
             </label>
             <label className={labelClass}>
               {t('document.designBorderApplyTo', 'Apply to')}
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={design.pageBorder.applyTo}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   patch({
                     pageBorder: {
                       ...design.pageBorder,
-                      applyTo: event.target.value as DocumentDesign['pageBorder']['applyTo'],
+                      applyTo: event as DocumentDesign['pageBorder']['applyTo'],
                     },
                   })
                 }
@@ -557,7 +558,7 @@ export function DocumentDesignBar({
                 <option value="all">{t('document.designApplyAll', 'Whole document')}</option>
                 <option value="first">{t('document.designApplyFirst', 'First page only')}</option>
                 <option value="section">{t('document.designApplySection', 'This section')}</option>
-              </select>
+              </ChoiceSelect>
             </label>
           </div>
           <HexColorPicker

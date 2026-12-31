@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import type { GitHubTemplate, TemplateField } from '@dockflow/lib/github-thread-discovery';
@@ -36,18 +38,13 @@ function FormField({
           onChange={(event) => onChange(event.target.value)}
         />
       ) : field.type === 'dropdown' ? (
-        <select
+        <ChoiceSelect
           aria-label={field.label}
           className={selectClassName}
           multiple={field.multiple}
           value={field.multiple ? selected : (selected[0] ?? '')}
-          onChange={(event) =>
-            onChange(
-              field.multiple
-                ? [...event.target.selectedOptions].map((option) => option.value)
-                : event.target.value,
-            )
-          }
+          onValueChange={(event) => onChange(event)}
+          onValuesChange={(event) => onChange(event)}
         >
           {field.multiple ? null : <option value="">{t('repository.filterBar.select')}</option>}
           {field.options.map((option) => (
@@ -55,19 +52,16 @@ function FormField({
               {option}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       ) : field.type === 'checkboxes' ? (
         <div className="grid gap-1">
           {field.options.map((option) => (
             <label key={option} className="flex items-center gap-1.5 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={selected.includes(option)}
-                onChange={(event) =>
+                onCheckedChange={(event) =>
                   onChange(
-                    event.target.checked
-                      ? [...selected, option]
-                      : selected.filter((entry) => entry !== option),
+                    event ? [...selected, option] : selected.filter((entry) => entry !== option),
                   )
                 }
               />

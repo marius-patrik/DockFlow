@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useEffect, useId, useMemo, useState } from 'react';
 import {
   type AnimationOperator,
@@ -134,10 +136,10 @@ export function AnimationProperties({ document, selected, onOperator }: Props) {
       <div className="grid grid-cols-2 gap-1">
         <label className="block text-xs text-muted-foreground">
           Keying set
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={keyingSet}
-            onChange={(event) => setKeyingSet(event.target.value)}
+            onValueChange={(event) => setKeyingSet(event)}
           >
             {Object.keys(BUILTIN_KEYING_SETS).map((set) => (
               <option key={set} value={set}>
@@ -149,14 +151,13 @@ export function AnimationProperties({ document, selected, onOperator }: Props) {
                 {set.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex items-end gap-2 pb-2 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={data.autoKey}
-            onChange={(event) =>
-              onOperator('updateSettings', { settings: { autoKey: event.target.checked } })
+            onCheckedChange={(event) =>
+              onOperator('updateSettings', { settings: { autoKey: event } })
             }
           />
           Auto-keying
@@ -226,20 +227,18 @@ export function AnimationProperties({ document, selected, onOperator }: Props) {
           </Button>
         </div>
         {data.actions.length > 1 && (
-          <select
+          <ChoiceSelect
             className={selectClass}
             aria-label="Active action"
             value={data.activeActionId ?? ''}
-            onChange={(event) =>
-              onOperator('setActiveAction', { actionId: event.target.value, frame })
-            }
+            onValueChange={(event) => onOperator('setActiveAction', { actionId: event, frame })}
           >
             {data.actions.map((entry) => (
               <option key={entry.id} value={entry.id}>
                 {entry.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         )}
       </div>
       {values.length > 0 && (

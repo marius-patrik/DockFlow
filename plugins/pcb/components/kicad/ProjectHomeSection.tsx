@@ -1,6 +1,8 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
@@ -247,10 +249,10 @@ export function ProjectHomeSection({
             onChange={(event) => setGalleryQuery(event.target.value)}
             className="w-44"
           />
-          <select
+          <ChoiceSelect
             aria-label={t('kicadProjectHome.category')}
             value={category}
-            onChange={(event) => setCategory(event.target.value)}
+            onValueChange={(event) => setCategory(event)}
             className="rounded border bg-transparent px-2 py-1"
           >
             <option value="">{t('kicadProjectHome.allCategories')}</option>
@@ -259,7 +261,7 @@ export function ProjectHomeSection({
                 {entry.category} ({entry.count})
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button size="sm" variant="outline" onClick={() => templateRef.current?.click()}>
             {t('kicadProjectHome.scanUserTemplates')}
           </Button>
@@ -330,10 +332,10 @@ export function ProjectHomeSection({
       <div className="space-y-2">
         <span className="font-medium">{t('kicadProjectHome.titleBlock')}</span>
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <ChoiceSelect
             aria-label={t('kicadProjectHome.paper')}
             value={paper}
-            onChange={(event) => setPaper(event.target.value)}
+            onValueChange={(event) => setPaper(event)}
             className="rounded border bg-transparent px-2 py-1"
           >
             {Object.keys(PAPER_SIZES_MM).map((size) => (
@@ -341,13 +343,9 @@ export function ProjectHomeSection({
                 {size}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
-              checked={portrait}
-              onChange={(event) => setPortrait(event.target.checked)}
-            />
+            <Checkbox checked={portrait} onCheckedChange={(event) => setPortrait(event)} />
             {t('kicadProjectHome.portrait')}
           </label>
           {(

@@ -5,6 +5,7 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
@@ -95,11 +96,7 @@ export function DesignRuleSettingsSection({
   const toggle = (label: string, checked: boolean, onChange: (checked: boolean) => void) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
+      <Checkbox checked={checked} onCheckedChange={(event) => onChange(event)} />
     </label>
   );
 

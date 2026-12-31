@@ -1,4 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useId, useMemo, useRef, useState } from 'react';
@@ -112,17 +113,17 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
           <div className="grid grid-cols-3 gap-1">
             <label className="block text-xs text-muted-foreground">
               Brush
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={brush}
-                onChange={(event) => setBrush(event.target.value as GreasePencilBrush)}
+                onValueChange={(event) => setBrush(event as GreasePencilBrush)}
               >
                 {GREASE_PENCIL_CATALOGUE.brushes.map((entry) => (
                   <option key={entry} value={entry}>
                     {entry}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label htmlFor={radiusId} className="block text-xs text-muted-foreground">
               Radius
@@ -281,31 +282,31 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
           <div className="grid grid-cols-2 gap-1">
             <label className="block text-xs text-muted-foreground">
               Modifier
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={modifierType}
-                onChange={(event) => setModifierType(event.target.value)}
+                onValueChange={(event) => setModifierType(event)}
               >
                 {GREASE_PENCIL_CATALOGUE.modifiers.map((entry) => (
                   <option key={entry} value={entry}>
                     {entry}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="block text-xs text-muted-foreground">
               Effect
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={effectType}
-                onChange={(event) => setEffectType(event.target.value)}
+                onValueChange={(event) => setEffectType(event)}
               >
                 {GREASE_PENCIL_CATALOGUE.effects.map((entry) => (
                   <option key={entry} value={entry}>
                     {entry}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
           </div>
           <div className="flex flex-wrap gap-1">

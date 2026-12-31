@@ -1,4 +1,5 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -6,6 +7,7 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { ConflictChooser } from '@dockflow/lib/components/panel-states/ConflictChooser';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { resolveConflictChoice } from '@dockflow/lib/panel-states/resolve-conflict-choice';
@@ -167,11 +169,7 @@ export function VersionsSection({
           className="h-7 min-w-0 flex-1 text-xs"
         />
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={milestone}
-            onChange={(event) => setMilestone(event.target.checked)}
-          />
+          <Checkbox checked={milestone} onCheckedChange={(event) => setMilestone(event)} />
           {t('cadVersions.milestone')}
         </label>
         <Button
@@ -380,13 +378,11 @@ export function VersionsSection({
       {branches.length > 0 && (
         <div className="mb-2 space-y-1">
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               aria-label={t('cadVersions.mergeSource')}
               className="min-w-0 flex-1 rounded-md border bg-transparent px-1 py-1 text-xs"
               value={mergeSource ?? ''}
-              onChange={(event) =>
-                setMergeSource(event.target.value ? Number(event.target.value) : null)
-              }
+              onValueChange={(event) => setMergeSource(event ? Number(event) : null)}
             >
               <option value="">{t('cadVersions.mergeSource')}</option>
               {branches.map((entry) => (
@@ -394,7 +390,7 @@ export function VersionsSection({
                   {entry.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               type="button"
               size="sm"

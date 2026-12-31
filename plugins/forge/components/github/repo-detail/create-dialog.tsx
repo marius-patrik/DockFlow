@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { missingRequiredFields } from '@dockflow/plugin-forge/functions/missing-required-fields';
 import { renderIssueFormBody } from '@dockflow/plugin-forge/functions/render-issue-form-body';
 /** Part 2 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
@@ -223,11 +225,11 @@ export function CreateDialog({
                   {t('repository.detailPage.headBranch')}
                   <RequiredMark />
                 </label>
-                <select
+                <ChoiceSelect
                   id="github-create-head"
                   className={selectClassName}
                   value={head}
-                  onChange={(event) => setHead(event.target.value)}
+                  onValueChange={(event) => setHead(event)}
                   aria-required="true"
                   aria-invalid={!!headError}
                   aria-describedby={headError ? 'github-create-head-error' : undefined}
@@ -238,7 +240,7 @@ export function CreateDialog({
                       {branch}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
                 {headError ? (
                   <span id="github-create-head-error" className="text-destructive">
                     {headError.message}
@@ -246,11 +248,11 @@ export function CreateDialog({
                 ) : null}
               </span>
               <span>→</span>
-              <select
+              <ChoiceSelect
                 aria-label={t('repository.detailPage.baseBranch')}
                 className={selectClassName}
                 value={baseBranch}
-                onChange={(event) => setBaseBranch(event.target.value)}
+                onValueChange={(event) => setBaseBranch(event)}
               >
                 {[defaultBranch, ...branches.filter((branch) => branch !== defaultBranch)].map(
                   (branch) => (
@@ -259,13 +261,9 @@ export function CreateDialog({
                     </option>
                   ),
                 )}
-              </select>
+              </ChoiceSelect>
               <label className="flex items-center gap-1 text-muted-foreground">
-                <input
-                  type="checkbox"
-                  checked={draft}
-                  onChange={(event) => setDraft(event.target.checked)}
-                />
+                <Checkbox checked={draft} onCheckedChange={(event) => setDraft(event)} />
                 {t('repository.detailPage.draft')}
               </label>
             </div>
@@ -276,11 +274,11 @@ export function CreateDialog({
                 {t('repository.detailPage.template')}
                 {!blankAllowed ? <RequiredMark /> : null}
               </label>
-              <select
+              <ChoiceSelect
                 id="github-create-template"
                 className={selectClassName}
                 value={templatePath}
-                onChange={(event) => chooseTemplate(event.target.value)}
+                onValueChange={(event) => chooseTemplate(event)}
                 aria-required={!blankAllowed || undefined}
                 aria-invalid={!!templateError}
                 aria-describedby={templateError ? 'github-create-template-error' : undefined}
@@ -298,7 +296,7 @@ export function CreateDialog({
                     {entry.description ? ` — ${entry.description}` : ''}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               {templateError ? (
                 <span id="github-create-template-error" className="text-xs text-destructive">
                   {templateError.message}

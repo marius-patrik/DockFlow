@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
@@ -126,59 +127,59 @@ export function PatternSection({
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs">
           {t('cadPattern.mirrorFace')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={mirrorFace}
-            onChange={(e) => setMirrorFace(e.target.value as CadMirrorFace)}
+            onValueChange={(e) => setMirrorFace(e as CadMirrorFace)}
           >
             {MIRROR_FACES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadPattern.face_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadPattern.targetType')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={targetType}
-            onChange={(e) => setTargetType(e.target.value as CadPatternTargetType)}
+            onValueChange={(e) => setTargetType(e as CadPatternTargetType)}
           >
             {TARGET_TYPES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadPattern.target_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadPattern.patternType')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={patternType}
-            onChange={(e) => setPatternType(e.target.value as typeof patternType)}
+            onValueChange={(e) => setPatternType(e as typeof patternType)}
           >
             {PATTERN_TYPES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadPattern.type_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadPattern.spacingType')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={spacingType}
-            onChange={(e) => setSpacingType(e.target.value as typeof spacingType)}
+            onValueChange={(e) => setSpacingType(e as typeof spacingType)}
           >
             {SPACING_TYPES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadPattern.spacing_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-pattern-count-x">
           {t('cadPattern.countX')}
@@ -207,31 +208,31 @@ export function PatternSection({
         </label>
         <label className="text-xs">
           {t('cadPattern.orientation')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={orientation}
-            onChange={(e) => setOrientation(e.target.value as typeof orientation)}
+            onValueChange={(e) => setOrientation(e as typeof orientation)}
           >
             {ORIENTATIONS.map((v) => (
               <option key={v} value={v}>
                 {t(`cadPattern.orientation_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadPattern.computeType')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={computeType}
-            onChange={(e) => setComputeType(e.target.value as CadPatternComputeType)}
+            onValueChange={(e) => setComputeType(e as CadPatternComputeType)}
           >
             {COMPUTE_TYPES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadPattern.compute_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       <div className="mt-2 text-xs text-muted-foreground">

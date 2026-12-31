@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
@@ -339,26 +341,26 @@ export function DocumentLinksBar({
         <div className="flex flex-wrap items-end gap-2">
           <label className={LABEL_CLASS}>
             <span className="text-muted-foreground">{t('document.linkKind', 'Link to')}</span>
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={kind}
               aria-label={t('document.linkKind', 'Link to')}
-              onChange={(event) => setKind(event.target.value as HyperlinkKind)}
+              onValueChange={(event) => setKind(event as HyperlinkKind)}
             >
               <option value="web">{t('document.linkKindWeb', 'Web page')}</option>
               <option value="email">{t('document.linkKindEmail', 'Email address')}</option>
               <option value="file">{t('document.linkKindFile', 'File')}</option>
               <option value="place">{t('document.linkKindPlace', 'Place in this document')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           {kind === 'place' ? (
             <label className={LABEL_CLASS}>
               <span className="text-muted-foreground">{t('document.linkPlace', 'Place')}</span>
-              <select
+              <ChoiceSelect
                 className={SELECT_CLASS}
                 value={address}
                 aria-label={t('document.linkPlace', 'Place')}
-                onChange={(event) => setAddress(event.target.value)}
+                onValueChange={(event) => setAddress(event)}
               >
                 <option value="">{t('document.linkPlaceChoose', 'Choose…')}</option>
                 {bookmarks.map((bookmark) => (
@@ -371,7 +373,7 @@ export function DocumentLinksBar({
                     {heading.text || heading.slug}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
           ) : (
             <label className={LABEL_CLASS} htmlFor="document-link-address">
@@ -437,11 +439,11 @@ export function DocumentLinksBar({
             <span className="text-muted-foreground">
               {t('document.linkTargetFrame', 'Target frame')}
             </span>
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={targetFrame}
               aria-label={t('document.linkTargetFrame', 'Target frame')}
-              onChange={(event) => setTargetFrame(event.target.value)}
+              onValueChange={(event) => setTargetFrame(event)}
             >
               {TARGET_FRAMES.map((frame) => (
                 <option key={frame} value={frame}>
@@ -452,7 +454,7 @@ export function DocumentLinksBar({
                       : frame}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <Button size="sm" className="h-7 text-xs" onClick={applyHyperlink}>
             {t('document.apply', 'Apply')}
@@ -487,24 +489,20 @@ export function DocumentLinksBar({
             {t('document.bookmarkAdd', 'Add')}
           </Button>
           <label className="flex items-center gap-1 text-xs">
-            <input
-              type="checkbox"
-              checked={showHidden}
-              onChange={(event) => setShowHidden(event.target.checked)}
-            />
+            <Checkbox checked={showHidden} onCheckedChange={(event) => setShowHidden(event)} />
             {t('document.bookmarkHidden', 'Hidden bookmarks')}
           </label>
           <label className={LABEL_CLASS}>
             <span className="text-muted-foreground">{t('document.bookmarkSort', 'Sort by')}</span>
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={sortBy}
               aria-label={t('document.bookmarkSort', 'Sort by')}
-              onChange={(event) => setSortBy(event.target.value as 'name' | 'location')}
+              onValueChange={(event) => setSortBy(event as 'name' | 'location')}
             >
               <option value="name">{t('document.bookmarkSortName', 'Name')}</option>
               <option value="location">{t('document.bookmarkSortLocation', 'Location')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex max-h-28 w-full flex-col overflow-y-auto">
             {visibleBookmarks.length === 0 ? (
@@ -544,12 +542,12 @@ export function DocumentLinksBar({
             <span className="text-muted-foreground">
               {t('document.xrefType', 'Reference type')}
             </span>
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={xrefType}
               aria-label={t('document.xrefType', 'Reference type')}
-              onChange={(event) => {
-                setXrefType(event.target.value as CrossReferenceType);
+              onValueChange={(event) => {
+                setXrefType(event as CrossReferenceType);
                 setXrefId('');
               }}
             >
@@ -558,15 +556,15 @@ export function DocumentLinksBar({
                   {t(`document.xrefTypeName.${type}`, type)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className={LABEL_CLASS}>
             <span className="text-muted-foreground">{t('document.xrefTarget', 'For which')}</span>
-            <select
+            <ChoiceSelect
               className={`${SELECT_CLASS} max-w-72`}
               value={xrefTarget?.id ?? ''}
               aria-label={t('document.xrefTarget', 'For which')}
-              onChange={(event) => setXrefId(event.target.value)}
+              onValueChange={(event) => setXrefId(event)}
             >
               {xrefTargets.length === 0 ? (
                 <option value="">{t('document.xrefNone', 'None in this document')}</option>
@@ -579,29 +577,25 @@ export function DocumentLinksBar({
                   </option>
                 ))
               )}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className={LABEL_CLASS}>
             <span className="text-muted-foreground">{t('document.xrefMode', 'Insert as')}</span>
-            <select
+            <ChoiceSelect
               className={SELECT_CLASS}
               value={xrefMode}
               aria-label={t('document.xrefMode', 'Insert as')}
-              onChange={(event) => setXrefMode(event.target.value as CrossReferenceMode)}
+              onValueChange={(event) => setXrefMode(event as CrossReferenceMode)}
             >
               {CROSS_REFERENCE_MODES.map((mode) => (
                 <option key={mode} value={mode}>
                   {t(`document.xrefModeName.${mode}`, mode)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1 text-xs">
-            <input
-              type="checkbox"
-              checked={xrefAsLink}
-              onChange={(event) => setXrefAsLink(event.target.checked)}
-            />
+            <Checkbox checked={xrefAsLink} onCheckedChange={(event) => setXrefAsLink(event)} />
             {t('document.xrefAsHyperlink', 'Insert as hyperlink')}
           </label>
           <Button

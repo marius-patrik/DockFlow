@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -304,15 +305,15 @@ export function PagesSettings({ fullName }: { fullName: string }) {
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
           {t('repository.settingsPage.folder')}
-          <select
+          <ChoiceSelect
             aria-label={t('repository.settingsPage.folder')}
             className={selectClassName}
             value={path}
-            onChange={(event) => setPath(event.target.value as '/' | '/docs')}
+            onValueChange={(event) => setPath(event as '/' | '/docs')}
           >
             <option value="/">{t('repository.settingsPage.rootFolder')}</option>
             <option value="/docs">/docs</option>
-          </select>
+          </ChoiceSelect>
         </div>
         {site ? (
           <div className="grid gap-1 text-xs text-muted-foreground">
@@ -380,18 +381,18 @@ export function ModerationSettings({ fullName }: { fullName: string }) {
               </span>
             ) : null}
           </span>
-          <select
+          <ChoiceSelect
             className={selectClassName}
             value={limits.data.limit ?? 'no_limit'}
-            onChange={(event) =>
+            onValueChange={(event) =>
               setLimits.mutate({
                 ...base,
-                limit: event.target.value as
+                limit: event as
                   | 'existing_users'
                   | 'contributors_only'
                   | 'collaborators_only'
                   | 'no_limit',
-                expiry: event.target.value === 'no_limit' ? undefined : 'one_week',
+                expiry: event === 'no_limit' ? undefined : 'one_week',
               })
             }
           >
@@ -405,7 +406,7 @@ export function ModerationSettings({ fullName }: { fullName: string }) {
             <option value="collaborators_only">
               {t('repository.settingsPage.limitCollaborators')}
             </option>
-          </select>
+          </ChoiceSelect>
         </label>
       ) : null}
     </SettingsSection>

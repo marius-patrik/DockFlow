@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import {
   bindingFromEvent,
@@ -227,11 +229,11 @@ export function DocumentShortcutsBar({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <select
+        <ChoiceSelect
           className="rounded border border-border bg-transparent px-1 py-0.5 text-xs"
           aria-label={t('document.shortcutsCategory', 'Category')}
           value={category}
-          onChange={(event) => setCategory(event.target.value as ShortcutCategory | 'all')}
+          onValueChange={(event) => setCategory(event as ShortcutCategory | 'all')}
         >
           <option value="all">{t('document.shortcutsAllCategories', 'All categories')}</option>
           {SHORTCUT_CATEGORIES.map((value) => (
@@ -239,12 +241,12 @@ export function DocumentShortcutsBar({
               {categoryLabel(value)}
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className="rounded border border-border bg-transparent px-1 py-0.5 text-xs"
           aria-label={t('document.shortcutsTemplate', 'Save changes in')}
           value={store.active}
-          onChange={(event) => switchTemplate(event.target.value)}
+          onValueChange={(event) => switchTemplate(event)}
         >
           <option value={DEFAULT_TEMPLATE}>{DEFAULT_TEMPLATE}</option>
           {Object.keys(store.templates).map((name) => (
@@ -252,7 +254,7 @@ export function DocumentShortcutsBar({
               {name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Input
           className="h-6 w-32 px-1 text-xs"
           placeholder={t('document.shortcutsNewTemplate', 'New template')}
@@ -266,21 +268,17 @@ export function DocumentShortcutsBar({
         <Button type="button" size="sm" variant="ghost" onClick={addTemplate}>
           {t('document.shortcutsAddTemplate', 'Add template')}
         </Button>
-        <select
+        <ChoiceSelect
           className="rounded border border-border bg-transparent px-1 py-0.5 text-xs"
           aria-label={t('document.shortcutsPlatform', 'Key labels')}
           value={platform}
-          onChange={(event) => setPlatform(event.target.value as ShortcutPlatform)}
+          onValueChange={(event) => setPlatform(event as ShortcutPlatform)}
         >
           <option value="windows">Windows</option>
           <option value="macos">macOS</option>
-        </select>
+        </ChoiceSelect>
         <label className="flex items-center gap-1 text-xs">
-          <input
-            type="checkbox"
-            checked={showKeytips}
-            onChange={(event) => setShowKeytips(event.target.checked)}
-          />
+          <Checkbox checked={showKeytips} onCheckedChange={(event) => setShowKeytips(event)} />
           {t('document.shortcutsKeytips', 'Ribbon keytips')}
         </label>
         <span className="flex-1" />

@@ -5,6 +5,7 @@
  * density — pure functions over library tracks, shared by panel,
  * server procedures and tests.
  */
+import { isLosslessFormat } from '@dockflow/lib/music-formats';
 import {
   foldLibraryText,
   groupAlbums,
@@ -22,19 +23,8 @@ export interface BrowsingTrack extends LibraryTrackLike {
   bitrateKbps?: number | null;
 }
 
-export const LOSSLESS_FORMATS = new Set([
-  'flac',
-  'alac',
-  'wav',
-  'aiff',
-  'ape',
-  'dsf',
-  'dff',
-  'wv',
-  'tta',
-]);
 export function isLosslessTrack(track: BrowsingTrack): boolean {
-  return LOSSLESS_FORMATS.has((track.format ?? '').toLowerCase().replace(/^\./, ''));
+  return isLosslessFormat(track.format);
 }
 
 function albumArtistOf(track: BrowsingTrack): string {

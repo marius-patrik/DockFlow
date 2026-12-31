@@ -1,4 +1,5 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -6,7 +7,9 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useRef, useState } from 'react';
@@ -438,15 +441,11 @@ export function ColourPanel({
       {warning && <p className="text-xs text-warning">⚠ {warning}</p>}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <label className="flex items-center gap-1">
-          <input type="checkbox" checked={spot} onChange={(e) => setSpot(e.target.checked)} />
+          <Checkbox checked={spot} onCheckedChange={(e) => setSpot(e)} />
           Spot
         </label>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={globalSwatch}
-            onChange={(e) => setGlobalSwatch(e.target.checked)}
-          />
+          <Checkbox checked={globalSwatch} onCheckedChange={(e) => setGlobalSwatch(e)} />
           Global
         </label>
         <Button
@@ -523,11 +522,10 @@ export function ColourPanel({
                 Open
               </Button>
               <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={persistent}
                   aria-label={`Keep ${library.name} open`}
-                  onChange={(e) => onDoc(setPersistentLibrary(doc, library.name, e.target.checked))}
+                  onCheckedChange={(e) => onDoc(setPersistentLibrary(doc, library.name, e))}
                 />
                 Persistent
               </label>
@@ -578,7 +576,7 @@ export function ColourPanel({
         Swatch library JSON
         <RequiredMark />
       </label>
-      <textarea
+      <Textarea
         id="illustrator-swatch-library-json"
         value={libraryJson}
         aria-required
@@ -625,18 +623,12 @@ export function ColourPanel({
           <span className="min-w-0 flex-1 truncate">
             {group.name} <span className="text-muted-foreground">({group.swatchIds.length})</span>
           </span>
-          <select
+          <ChoiceSelect
             aria-label={`Harmony link for ${group.name}`}
             className="h-7 rounded border bg-background px-1 text-xs"
             value={group.harmony ?? ''}
-            onChange={(event) =>
-              onDoc(
-                setGroupHarmony(
-                  doc,
-                  group.id,
-                  event.target.value ? (event.target.value as HarmonyRule) : null,
-                ),
-              )
+            onValueChange={(event) =>
+              onDoc(setGroupHarmony(doc, group.id, event ? (event as HarmonyRule) : null))
             }
           >
             <option value="">No harmony</option>
@@ -647,7 +639,7 @@ export function ColourPanel({
                 </option>
               ),
             )}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="ghost"
@@ -680,11 +672,7 @@ export function ColourPanel({
         onCommit={setVariation}
       />
       <label className="flex items-center gap-1 text-xs">
-        <input
-          type="checkbox"
-          checked={limitGuide}
-          onChange={(e) => setLimitGuide(e.target.checked)}
-        />
+        <Checkbox checked={limitGuide} onCheckedChange={(e) => setLimitGuide(e)} />
         Limit to swatch library
       </label>
       {variationRows.map((row) => (
@@ -733,19 +721,11 @@ export function ColourPanel({
       </div>
       <div className="flex flex-wrap gap-2 text-xs">
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={preserveTints}
-            onChange={(e) => setPreserveTints(e.target.checked)}
-          />
+          <Checkbox checked={preserveTints} onCheckedChange={(e) => setPreserveTints(e)} />
           Preserve tints
         </label>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={preserveSpot}
-            onChange={(e) => setPreserveSpot(e.target.checked)}
-          />
+          <Checkbox checked={preserveSpot} onCheckedChange={(e) => setPreserveSpot(e)} />
           Preserve spot/global
         </label>
       </div>

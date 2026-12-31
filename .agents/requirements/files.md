@@ -17,8 +17,13 @@ CRUD; editing belongs to the per-file editor and Document tabs it opens.
   Clicking a folder row expands/collapses it in both the sidebar
   tree and the Explorer panel (single-click by default,
   `workbench.treeExpandMode`), including with the hover preview on.
-- Ripgrep-backed search; document-type files open in a Document tab, <!-- req:files-0007 -->
-  other files in editor tabs.
+- Ripgrep-backed search; file routing derives from the canonical <!-- req:files-0007 -->
+  file-type registry (`packages/client/src/lib/file-types.ts`, #1818):
+  advertised readable document formats open in a Document tab,
+  `.ai`/`.ait`/`.svg`/`.svgz`/`.eps`/`.dxf`/`.dwg` open in the
+  Illustrator panel by workspace path, other files in editor tabs.
+  Advertised equals openable: a format that cannot open says so in
+  its catalogue instead of being listed readable.
 - Tools live in the chrome: global toolbar, omnibar (files), context <!-- req:files-0008 -->
   menu, and keybindings, per the contribution systems.
 - The active repo from the repo selector drives the tree root. <!-- req:files-0009 -->
