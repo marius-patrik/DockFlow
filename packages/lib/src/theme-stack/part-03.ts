@@ -1,6 +1,6 @@
 /** Part 3 of 3 — split from ../theme-stack.ts; entry re-exports all parts. */
 import { ignoreCaughtError } from '../caught-error/ignore-caught-error';
-import { EMPTY_CONTEXT_MENU_CONFIG } from '../context-menu-config';
+import { dockflowContextMenuDefaults } from '../context-menu-config';
 import { DEFAULT_PINNED_PANELS } from '../default-pinned-panels';
 import { parseYaml } from '../parse-yaml';
 import { stringifyYaml } from '../stringify-yaml';
@@ -57,7 +57,10 @@ export const PROFILE_EXTRA_DEFAULTS: Record<string, unknown> = {
   // No stock tree: a profile without one derives it from its layer
   // settings; null clears the outgoing profile's tree on switch.
   'general.declarativeLayout': null,
-  'general.contextMenu': EMPTY_CONTEXT_MENU_CONFIG,
+  // The Dockflow profile is the defaults: its context-menu layer is
+  // the registry derivation, so the stock default is that same config
+  // (other profiles' layers merge over it per field).
+  'general.contextMenu': dockflowContextMenuDefaults(),
   'keybindings.overrides': {},
   'keybindings.whenClauses': {},
   'appearance.themeVars': {},
