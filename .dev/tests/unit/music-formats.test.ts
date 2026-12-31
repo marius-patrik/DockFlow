@@ -156,16 +156,21 @@ describe('derived audio projections (#1730)', () => {
     for (const ext of ['tak', 'shn', 'mka', 'wave', 'm4b', 'mpc', 'tta', 'dsf']) {
       expect(AUDIO_FILE_EXTENSIONS).toContain(ext);
     }
-    // Video containers / sidecars / render-only formats never ingest:
-    for (const ext of ['mp4', 'asf', 'cue', 'mid', 'mod']) {
-      expect(AUDIO_FILE_EXTENSIONS).not.toContain(ext);
-    }
-    expect(new Set(AUDIO_FILE_EXTENSIONS).size).toBe(AUDIO_FILE_EXTENSIONS.length);
+    // Exact derived set: video containers / sidecars / render-only
+    // formats (mp4, asf, cue, mid, mod) never ingest.
+    expect([...AUDIO_FILE_EXTENSIONS].sort()).toEqual(
+      [
+        'aac', 'aif', 'aiff', 'ape', 'dff', 'dsf', 'flac', 'm4a', 'm4b',
+        'mka', 'mp+', 'mp3', 'mpc', 'mpp', 'oga', 'ogg', 'opus', 'shn',
+        'tak', 'tta', 'wav', 'wave', 'webm', 'wma', 'wv',
+      ].sort(),
+    );
     // Tag write-back is the catalogue tagWriteback projection:
     expect(TAG_WRITEBACK_EXTENSIONS).toContain('mp4');
     expect(TAG_WRITEBACK_EXTENSIONS).toContain('mka');
-    expect(TAG_WRITEBACK_EXTENSIONS).not.toContain('tak');
-    expect(TAG_WRITEBACK_EXTENSIONS).not.toContain('shn');
+    expect(
+      TAG_WRITEBACK_EXTENSIONS.filter((ext) => ext === 'tak' || ext === 'shn'),
+    ).toEqual([]);
   });
 
   test('patterns and lossless check share the catalogue definition', () => {
