@@ -98,7 +98,8 @@ export function explorerShards(count: number): Shard[] {
     group.push(cell);
     groups.set(key, group);
   }
-  if (groups.size < count) return partitionShards(EXPLORER_PANELS, EXPLORER_PROFILES, EXPLORER_DATA_CLASSES, count);
+  if (groups.size < count)
+    return partitionShards(EXPLORER_PANELS, EXPLORER_PROFILES, EXPLORER_DATA_CLASSES, count);
   const shards: ShardCell[][] = Array.from({ length: count }, () => []);
   [...groups.values()].forEach((group, index) => {
     shards[index % count]?.push(...group);
