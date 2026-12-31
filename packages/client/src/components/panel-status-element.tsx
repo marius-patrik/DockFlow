@@ -61,7 +61,7 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
         <DropdownMenuContent
           side={region === 'statusbar' ? 'top' : 'bottom'}
           align="end"
-          className="max-h-[70vh] overflow-y-auto"
+          className="max-h-[min(70vh,var(--available-height))] overflow-y-auto"
         >
           {item.menu.map((entry) => (
             <div key={entry.id}>
