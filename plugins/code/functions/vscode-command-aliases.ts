@@ -80,7 +80,7 @@ export const VSCODE_COMMAND_ALIASES: readonly CommandAlias[] = [
     id: 'workbench.action.files.newUntitledFile',
     label: 'New Untitled Text File',
     category: 'File',
-    targetId: 'panel.open.editor',
+    targetId: 'panel.open.document',
   },
   { id: 'workbench.action.files.save', label: 'Save', category: 'File', targetId: 'file.save' },
   {
@@ -416,6 +416,18 @@ export const VSCODE_COMMAND_ALIASES: readonly CommandAlias[] = [
     targetId: 'editor.show-all-symbols',
   },
 ];
+
+/** Aliases whose target is not a registered command id. The catalogue
+ * header promises only real handlers are listed; the gate test feeds
+ * this the registered-id set derived from the registration sites, so a
+ * dangling alias (which would silently no-op in the palette) fails CI
+ * instead of shipping. */
+export function danglingAliasTargets(
+  aliases: readonly CommandAlias[],
+  registeredIds: ReadonlySet<string>,
+): CommandAlias[] {
+  return aliases.filter((alias) => !registeredIds.has(alias.targetId));
+}
 
 export function registerVscodeCommandAliases(): () => void {
   const disposers = VSCODE_COMMAND_ALIASES.map((alias) => registerCommandAlias(alias));
