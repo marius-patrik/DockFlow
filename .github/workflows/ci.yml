@@ -112,26 +112,16 @@ jobs:
           # .dev/scripts/verify.ts checks documentation freshness from Git history.
           fetch-depth: 0
 
+      # Every job sets up its full environment unconditionally:
+      # no runner is assumed to provide Bun (or have it on PATH),
+      # whatever happens to be installed on the host.
       - name: Set up Bun
-        if: runner.environment == 'github-hosted' || runner.os == 'Windows'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
-      # Linux self-hosted (Percy VM ephemeral) runners ship Bun
-      # installed (e.g. /opt/hatch-image/bin/bun) but not on the
-      # runner PATH, and setup-bun's download is proxy-blocked
-      # there; expose the installed Bun instead. GITHUB_PATH
-      # applies to subsequent steps, so this precedes the shard.
-      - name: Add installed Bun to PATH (Linux self-hosted)
-        if: runner.environment != 'github-hosted' && runner.os != 'Windows'
-        shell: bash
-        run: |
-          for dir in /opt/hatch-image/bin "$HOME/.bun/bin"; do
-            if [ -x "$dir/bun" ]; then
-              echo "$dir" >> "$GITHUB_PATH"
-            fi
-          done
+      - name: Verify Bun
+        run: bun --version
 
       # Dependency-free gates: no bun install, no cache restore.
       - name: Verify docs shard
