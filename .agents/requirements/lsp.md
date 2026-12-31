@@ -2,11 +2,12 @@
 title: LSP requirements
 status: implemented (slices 0-5), remainder excluded for step 3
 updated: 2026-12-30
+# req:lsp-0001
 ---
 
-# LSP — language intelligence for editor and agents
+# LSP — language intelligence for editor and agents <!-- req:lsp-0002 -->
 
-Step 2 of the plans conversion (2026-12-30, base `origin/dev`
+Step 2 of the plans conversion (2026-12-30, base `origin/dev` <!-- req:lsp-0003 -->
 `e27992a78`): the exact requirements from `.agents/plans/lsp.md`,
 deduplicated against [`editor.md`](editor.md) and
 [`problems.md`](problems.md), which keep their panel contracts and
@@ -18,9 +19,9 @@ the verification record quoted. Decision record: ADR-0031
 (native MonacoLspClient + `vscode-languageserver-protocol` types,
 approved by the maintainer).
 
-## Status
+## Status <!-- req:lsp-0004 -->
 
-Slices 0–5 shipped 2026-12-27 per the source plan: host/session/
+Slices 0–5 shipped 2026-12-27 per the source plan: host/session/ <!-- req:lsp-0005 -->
 document registry, push+pull diagnostics, TypeScript `tsc --lsp`,
 editor client + definition opener, agent `lsp.*` read tools,
 `.dev/scripts/lsp-smoke.ts` (slice 0+1); agent rename/prepareRename/
@@ -42,22 +43,22 @@ state/source/version, diagnostics totals, stderr logs, explicit
 install, restart, `lsp.stop`) (slice 5). The remainder is excluded
 in the last section, not a current requirement.
 
-## Purpose and principles
+## Purpose and principles <!-- req:lsp-0006 -->
 
-Real language intelligence everywhere code appears, from one system:
+Real language intelligence everywhere code appears, from one system: <!-- req:lsp-0007 -->
 the editor (Code panel + every Monaco surface that edits code) and
 agents (Chat, ACP agents, Assistant, external MCP clients) share the
 same servers, workspace state, open-document state and diagnostics
 cache, on the host where the code lives (local or the selected SSH
 host).
 
-1. One server-side LSP host owns every language-server process;
+1. One server-side LSP host owns every language-server process; <!-- req:lsp-0008 -->
    editor and agents are two clients of it, so an agent sees the
    editor's unsaved buffer and the editor sees agent edits.
-2. Server processing: language servers run server-side (or on the
+2. Server processing: language servers run server-side (or on the <!-- req:lsp-0009 -->
    SSH host), never in the browser; the client renders Monaco
    providers.
-3. Full LSP 3.17+ surface (pull + push diagnostics, semantic
+3. Full LSP 3.17+ surface (pull + push diagnostics, semantic <!-- req:lsp-0010 -->
    tokens, inlay hints), not a completion-only interim. Editor
    surface: diagnostics, completion, signature help, hover,
    definition/declaration/type-definition/implementation,
@@ -66,14 +67,16 @@ host).
    range/on-type/on-save), semantic tokens, inlay hints, folding,
    selection range, document highlight, links, colours, code lens,
    call + type hierarchy, linked editing.
-4. Ultracustomizable: per-language/per-server settings, keybindings,
+4. Ultracustomizable: per-language/per-server settings, keybindings, <!-- req:lsp-0011 -->
    theme-token mapping for semantic tokens, profile layers restyle
    every LSP surface.
-5. No silent installs, no silent execution: a language server is
+5. No silent installs, no silent execution: a language server is <!-- req:lsp-0012 -->
    arbitrary code execution; installs and first runs are explicit,
    pinned, checksummed, host-access gated.
 
-## Architecture
+## Architecture <!-- req:lsp-0013 -->
+
+<!-- req:lsp-0014 -->
 
 ```
 Monaco (Code panel, diff, SQL, source editors)
@@ -91,7 +94,7 @@ Language server process, stdio JSON-RPC (Content-Length framing)
   SSH:    ssh <host> -- <command>  (system OpenSSH)
 ```
 
-Server host (`packages/server/src/lsp/`, one function per file):
+Server host (`packages/server/src/lsp/`, one function per file): <!-- req:lsp-0015 -->
 `registry.ts` declarative server definitions; `resolve-server.ts`
 picks definition + command for (language, workspace, host) in
 registry order; sessions are one process per
@@ -126,7 +129,7 @@ dirty dot; closed files edit on the host with base-version check);
 `workspace/didChangeWatchedFiles` from the file watcher (local) /
 polling fallback (SSH), filtered by server-registered watchers.
 
-Workspace and URI identity: workspace is the active repo root on the
+Workspace and URI identity: workspace is the active repo root on the <!-- req:lsp-0016 -->
 selected host or the host default path; multi-root
 `workspaceFolders` = repo root + added roots, one server process
 per root set. Document URIs are real `file://` URIs on the target
@@ -137,9 +140,9 @@ buffers use `untitled:` URIs, with a scratch file under
 untitled, promoted on save-as. `.env*` and secret files are never
 sent to a language server; plaintext highlighting only.
 
-## Editor client
+## Editor client <!-- req:lsp-0017 -->
 
-Monaco's native LSP client (`monaco.lsp.MonacoLspClient` in
+Monaco's native LSP client (`monaco.lsp.MonacoLspClient` in <!-- req:lsp-0018 -->
 monaco-editor 0.58) registers completion, hover,
 definition/declaration/type-definition/implementation, references,
 rename, code actions, code lens, document/range/on-type formatting,
@@ -163,9 +166,9 @@ settings JSON, logs, restart). Semantic-token colours map through
 `--editor-semantic-*` theme vars; inlay-hint style/size are theme
 vars; squiggle colours are theme-derived.
 
-## Agents: `lsp.*` tRPC to MCP
+## Agents: `lsp.*` tRPC to MCP <!-- req:lsp-0019 -->
 
-Host-access gated like `files.*`; auto-projected as
+Host-access gated like `files.*`; auto-projected as <!-- req:lsp-0020 -->
 `dockflow_lsp_*` MCP tools (ADR-0028); ACP agents via `mcpServers`
 wiring, Chat via meta-tools, Assistant via bridge. Tools are
 position-based and return compact, capped, structured results
@@ -187,9 +190,9 @@ an agent lease (editor buffer if open, else host disk), keeps them
 warm for the session, and pulls fresh diagnostics after
 `files.write`/applyEdit before answering `lsp.diagnostics`.
 
-## Registry, resolution and installs
+## Registry, resolution and installs <!-- req:lsp-0021 -->
 
-Declarative entries in `packages/server/src/lsp/registry.ts` (data,
+Declarative entries in `packages/server/src/lsp/registry.ts` (data, <!-- req:lsp-0022 -->
 not code paths): `id`, display name, languages + extensions, root
 markers, command candidates, version probe, install recipes per
 platform, default settings + settings schema, env, capability
@@ -198,9 +201,9 @@ workspace/host: workspace-local (`node_modules/.bin`, `.venv/bin`,
 …) → Dockflow-managed install → bundled → PATH. Managed installs
 live in `data/language-servers/<hostId>/<serverId>/<version>/` (SSH
 host: `~/.local/share/dockflow/language-servers/…`), pinned version
-+ checksum, installed only on explicit user/agent-confirmed action.
++ checksum, installed only on explicit user/agent-confirmed action. <!-- req:lsp-0023 -->
 
-Tier 1 (16 servers in code): TypeScript (`tsc --lsp --stdio` for
+Tier 1 (16 servers in code): TypeScript (`tsc --lsp --stdio` for <!-- req:lsp-0024 -->
 TS ≥ 7 project-local, `typescript-language-server` for TS ≤ 6;
 exactly one TS server per workspace, picked by the project's own
 `typescript` version — TS 7 dropped `tsserver.js` and reports
@@ -213,7 +216,7 @@ Install recipes: project dependency or managed pinned npm package
 where applicable, hint recipes for native binaries (rustup/GitHub
 release, `go install …@<pin>`, system package/LLVM release).
 
-Settings (per-profile aware): `lsp.enabled`, `lsp.autoStart`,
+Settings (per-profile aware): `lsp.enabled`, `lsp.autoStart`, <!-- req:lsp-0025 -->
 `lsp.idleShutdownMinutes`, `lsp.diagnostics.*` (severity floor,
 problems panel, status counts), `editor.inlayHints`,
 `editor.semanticHighlighting`, `editor.formatOnSave` (routes to the
@@ -221,9 +224,9 @@ LSP formatter), `lsp.servers.<id>.{enabled,command,args,settings,env}`
 overrides; server settings pass through `workspace/configuration`
 verbatim.
 
-## Security, trust and performance
+## Security, trust and performance <!-- req:lsp-0026 -->
 
-Host-access gate on every `lsp.*` procedure and the WS upgrade;
+Host-access gate on every `lsp.*` procedure and the WS upgrade; <!-- req:lsp-0027 -->
 session auth identical to terminal WS. Installs: pinned versions,
 checksum verification, explicit confirmation, no `curl | sh`
 recipes; recipes are argv templates. Server→client requests are
@@ -248,9 +251,9 @@ hand-rolled providers; hand-rolled framing +
 servers are external processes from the registry, never bundled
 into the Dockflow binary.
 
-## Verification
+## Verification <!-- req:lsp-0028 -->
 
-`.dev/scripts/lsp-smoke.ts` spawns the host against a fixture
+`.dev/scripts/lsp-smoke.ts` spawns the host against a fixture <!-- req:lsp-0029 -->
 workspace + TS server and asserts initialize/diagnostics/definition/
 rename edits, with a mock language server for deterministic protocol
 tests (framing, cancellation, applyEdit, pull diagnostics); headless
@@ -262,16 +265,16 @@ Dockflow repo TS file shows real diagnostics/completion/hover/
 definition and agent `dockflow_lsp_diagnostics` after an edit
 returns the new error.
 
-## Links
+## Links <!-- req:lsp-0030 -->
 
-- Requirements: [`editor.md`](editor.md), [`problems.md`](problems.md),
+- Requirements: [`editor.md`](editor.md), [`problems.md`](problems.md), <!-- req:lsp-0031 -->
   [`vscode.md`](vscode.md) §21 (parity slice only)
-- Decisions: [ADR-0031](../decisions/0031-lsp-host-editor-and-agents.md),
+- Decisions: [ADR-0031](../decisions/0031-lsp-host-editor-and-agents.md), <!-- req:lsp-0032 -->
   [ADR-0028](../decisions/0028-entire-app-api-as-mcp.md)
 
-## Excluded future remainder for step 3
+## Excluded future remainder for step 3 <!-- req:lsp-0033 -->
 
-Not current requirements; step 3 owns these in a proper issue
+Not current requirements; step 3 owns these in a proper issue <!-- req:lsp-0034 -->
 (full plan + acceptance + progress, shipped slices above as
 progress): trust prompt (first start in a workspace asks once,
 remembered per user+host+workspace; agent-initiated start uses the
