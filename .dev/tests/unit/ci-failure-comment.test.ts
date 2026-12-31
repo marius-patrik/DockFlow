@@ -48,7 +48,16 @@ describe('ciFailureComment', () => {
     expect(rootFiles(LOG)).toContain('.dev/tests/unit/example.test.ts');
     expect(failingTests(LOG)).toEqual(['example > renders the thing [12.00ms]']);
     expect(logExcerpt(LOG)).toContain('expect(received).toBe(expected)');
-    expect(logExcerpt(LOG)).not.toContain('2027-01-01T');
+    expect(logExcerpt(LOG)).toBe(
+      [
+        'bun test .dev/tests/unit/example.test.ts',
+        '(fail) example > renders the thing [12.00ms]',
+        'error: expect(received).toBe(expected)',
+        '  at packages/client/src/panels/Example.tsx:42:7',
+        '  at packages/client/src/panels/Example.tsx:42:7',
+        '##[error]Process completed with exit code 1.',
+      ].join('\n'),
+    );
   });
 
   test('first failure creates the one per-head comment with exact detail', () => {
@@ -88,7 +97,7 @@ describe('ciFailureComment', () => {
       '2027-01-01T00:04:00Z',
     );
     expect(green).toContain('### ✅ CI passed on `abcdef012`');
-    expect(green).not.toContain('❌ CI failure');
+    expect(green.match(/❌ CI failure/g) ?? []).toHaveLength(0);
     expect(green.match(/ci-failure-section workflow=CI/g)).toHaveLength(1);
   });
 
@@ -96,6 +105,6 @@ describe('ciFailureComment', () => {
     const other = reconcileCommentBody(null, report({ headSha: '000000000000' }), 't0');
     const fresh = reconcileCommentBody(other, report(), 't1');
     expect(fresh).toContain(commentMarker('abcdef0123456789'));
-    expect(fresh).not.toContain('000000000');
+    expect(fresh.match(/000000000/g) ?? []).toHaveLength(0);
   });
 });
