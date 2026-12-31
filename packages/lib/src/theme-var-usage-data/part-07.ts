@@ -267,11 +267,19 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--scrollbar-thumb': [
     {
+      area: 'client',
+      count: 2,
+    },
+    {
       area: 'index.css',
       count: 2,
     },
   ],
   '--scrollbar-thumb-active': [
+    {
+      area: 'client',
+      count: 1,
+    },
     {
       area: 'index.css',
       count: 1,
@@ -279,17 +287,29 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--scrollbar-thumb-hover': [
     {
+      area: 'client',
+      count: 1,
+    },
+    {
       area: 'index.css',
       count: 1,
     },
   ],
   '--scrollbar-thumb-radius': [
     {
+      area: 'client',
+      count: 1,
+    },
+    {
       area: 'index.css',
       count: 1,
     },
   ],
   '--scrollbar-track': [
+    {
+      area: 'client',
+      count: 2,
+    },
     {
       area: 'index.css',
       count: 2,
@@ -298,7 +318,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--scrollbar-width': [
     {
       area: 'client',
-      count: 2,
+      count: 4,
     },
     {
       area: 'index.css',
@@ -496,24 +516,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--settings-header-foreground': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--settings-header-hover-foreground': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--settings-modified-item-indicator': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--settings-number-input-background': [
     {
       area: 'index.css',
       count: 1,

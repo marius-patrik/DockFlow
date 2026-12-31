@@ -497,10 +497,4 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--debug-icon-step-into': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
 };
