@@ -13,12 +13,17 @@
  *    containers that hide their scrollbar ([scrollbar-width:none])
  *    keep no gutter because the utility classes below only match
  *    auto/scroll overflow, and gutter follows the used scrollbar.
+ *    The root (`html`) is deliberately excluded: the shell is a
+ *    fixed-height (`h-dvh`) app whose panels scroll internally, so
+ *    the root never scrolls — a stable gutter there only reserves
+ *    --scrollbar-width of dead space on the right edge of the
+ *    window, with no matching space on the left (issue #1824,
+ *    measured 10px right vs 0px left at a 1600px viewport).
  * 2. index.css widened the WebKit scrollbar on hover
  *    (--scrollbar-width -> --scrollbar-hover-width), reflowing the
  *    scrolled content under the pointer. Width is now constant;
  *    hover feedback is the thumb colour instead.
  */
-html,
 .overflow-auto,
 .overflow-y-auto,
 .overflow-x-auto,

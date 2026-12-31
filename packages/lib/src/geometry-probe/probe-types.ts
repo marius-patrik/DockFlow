@@ -24,6 +24,13 @@ export interface ProbeInput {
   mainGap: number;
   viewport: { width: number; height: number };
   regions: ProbeRegion[];
+  /**
+   * Shell root box (`[data-window-backdrop]`, the fixed-height app
+   * frame), when present. It must fill the viewport exactly: any
+   * inset is dead space on that window edge alone (a reserved root
+   * scrollbar gutter measured 10px right vs 0px left, issue #1824).
+   */
+  shellRoot?: ProbeRect | undefined;
   /** `.dockflow-main-card` positioning box, when present. */
   mainCard?: ProbeRect | undefined;
   /**
@@ -48,6 +55,7 @@ export interface ProbeMeasurement {
   kind:
     | 'sibling-gap'
     | 'region-inset'
+    | 'shell-inset'
     | 'main-inset'
     | 'dock-offset'
     | 'rail-pitch'
