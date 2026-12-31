@@ -69,13 +69,38 @@ runs:
         # were extracted (only 6 of 23 listed), so a cache hit skipped
         # install with most plugins/*/node_modules missing and the
         # router import failed in CI (lazy-auth) while passing locally.
-        # Derived glob, not a hand list: hand list missed
-        # core/framework/sdk workspaces.
         path: |
           node_modules
-          packages/*/node_modules
-          plugins/*/node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-glob-v3-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+          packages/client/node_modules
+          packages/core/node_modules
+          packages/framework/node_modules
+          packages/sdk/node_modules
+          packages/lib/node_modules
+          packages/server/node_modules
+          plugins/diagram/node_modules
+          plugins/layout/node_modules
+          plugins/document/node_modules
+          plugins/sheet/node_modules
+          plugins/image/node_modules
+          plugins/vector/node_modules
+          plugins/code/node_modules
+          plugins/terminal/node_modules
+          plugins/appearance/node_modules
+          plugins/git/node_modules
+          plugins/forge/node_modules
+          plugins/pcb/node_modules
+          plugins/keychain/node_modules
+          plugins/3d/node_modules
+          plugins/preferences/node_modules
+          plugins/cad/node_modules
+          plugins/browser/node_modules
+          plugins/slide/node_modules
+          plugins/remote/node_modules
+          plugins/explorer/node_modules
+          plugins/agent/node_modules
+          plugins/database/node_modules
+          plugins/music/node_modules
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v4-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
 
     - name: Cache Bun dependencies
       if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
@@ -114,10 +139,35 @@ runs:
         # were extracted (only 6 of 23 listed), so a cache hit skipped
         # install with most plugins/*/node_modules missing and the
         # router import failed in CI (lazy-auth) while passing locally.
-        # Derived glob, not a hand list: hand list missed
-        # core/framework/sdk workspaces.
         path: |
           node_modules
-          packages/*/node_modules
-          plugins/*/node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-glob-v3-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+          packages/client/node_modules
+          packages/core/node_modules
+          packages/framework/node_modules
+          packages/sdk/node_modules
+          packages/lib/node_modules
+          packages/server/node_modules
+          plugins/diagram/node_modules
+          plugins/layout/node_modules
+          plugins/document/node_modules
+          plugins/sheet/node_modules
+          plugins/image/node_modules
+          plugins/vector/node_modules
+          plugins/code/node_modules
+          plugins/terminal/node_modules
+          plugins/appearance/node_modules
+          plugins/git/node_modules
+          plugins/forge/node_modules
+          plugins/pcb/node_modules
+          plugins/keychain/node_modules
+          plugins/3d/node_modules
+          plugins/preferences/node_modules
+          plugins/cad/node_modules
+          plugins/browser/node_modules
+          plugins/slide/node_modules
+          plugins/remote/node_modules
+          plugins/explorer/node_modules
+          plugins/agent/node_modules
+          plugins/database/node_modules
+          plugins/music/node_modules
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v4-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
