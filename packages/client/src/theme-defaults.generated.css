@@ -717,10 +717,10 @@
   --breadcrumb-item-padding-x: 4px;
   --breadcrumb-item-radius: var(--radius-sm);
   /* Terminal */
-  --terminal-background: #0a0a0a;
-  --terminal-foreground: #e5e5e5;
-  --terminal-cursor: #e5e5e5;
-  --terminal-selection: #ffffff33;
+  --terminal-background: var(--background);
+  --terminal-foreground: var(--foreground);
+  --terminal-cursor: var(--highlight-color);
+  --terminal-selection: var(--selection);
   --terminal-black: #000000;
   --terminal-red: #cd3131;
   --terminal-green: #0dbc79;
@@ -1160,10 +1160,6 @@
   --search-match-background: #f8c9ab;
   --editor-find-match-background: #a8ac94;
   /* Terminal */
-  --terminal-background: #ffffff;
-  --terminal-foreground: #171717;
-  --terminal-cursor: #171717;
-  --terminal-selection: #00000022;
   --terminal-green: #00bc00;
   --terminal-yellow: #949800;
   --terminal-blue: #0451a5;

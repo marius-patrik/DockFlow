@@ -497,10 +497,38 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   },
 
   // --- Terminal (xterm) ------------------------------------------------------
-  color('Terminal', 'terminal-background', 'Terminal background', '#0a0a0a', '#ffffff'),
-  color('Terminal', 'terminal-foreground', 'Terminal foreground', '#e5e5e5', '#171717'),
-  color('Terminal', 'terminal-cursor', 'Terminal cursor', '#e5e5e5', '#171717'),
-  color('Terminal', 'terminal-selection', 'Terminal selection', '#ffffff33', '#00000022'),
+  // Surface colours default to var() chains into the shell palette, like
+  // the editor above: the terminal uses the app theme unless a profile,
+  // theme override, or the terminal.*Color settings pin it. The ANSI
+  // palette below stays terminal-specific.
+  color(
+    'Terminal',
+    'terminal-background',
+    'Terminal background',
+    'var(--background)',
+    'var(--background)',
+  ),
+  color(
+    'Terminal',
+    'terminal-foreground',
+    'Terminal foreground',
+    'var(--foreground)',
+    'var(--foreground)',
+  ),
+  color(
+    'Terminal',
+    'terminal-cursor',
+    'Terminal cursor',
+    'var(--highlight-color)',
+    'var(--highlight-color)',
+  ),
+  color(
+    'Terminal',
+    'terminal-selection',
+    'Terminal selection',
+    'var(--selection)',
+    'var(--selection)',
+  ),
   color('Terminal', 'terminal-black', 'ANSI black', '#000000', '#000000'),
   color('Terminal', 'terminal-red', 'ANSI red', '#cd3131', '#cd3131'),
   color('Terminal', 'terminal-green', 'ANSI green', '#0dbc79', '#00bc00'),

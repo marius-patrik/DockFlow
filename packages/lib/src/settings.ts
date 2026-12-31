@@ -52,6 +52,7 @@ import { setOsNotificationPreferences } from './os-notifications/os-notification
 import { resolveOsNotificationPreferences } from './os-notifications/resolve-os-notification-preferences';
 import { resolveCommandPalettePlacement } from './palette/resolve-command-palette-placement';
 import { resolveOmnibarBackdrop } from './palette/resolve-omnibar-backdrop';
+import { resolveSurfaceColorVars } from './resolve-surface-color-vars';
 import { recordSettingsHistory } from './settings-history/settings-history-store';
 import { getShellHost } from './shell-host/get-shell-host';
 import { onShellHostRegistered } from './shell-host/on-shell-host-registered';
@@ -776,6 +777,14 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // Parametric theme overrides apply last (win over accent colour).
   const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);
   applyThemeOverrides(themeOverrides, resolved, accent);
+  // Editor/terminal colour settings pin their surface; empty follows
+  // the app theme (the variables' var() chain defaults).
+  for (const [variable, value] of Object.entries(
+    resolveSurfaceColorVars(values, themeOverrides[resolved]),
+  )) {
+    if (value === null) document.documentElement.style.removeProperty(variable);
+    else document.documentElement.style.setProperty(variable, value);
+  }
   // applyThemeOverrides clears previously applied vars, which would drop
   // the iconSize-derived base token above; restore it unless the theme
   // itself overrides --icon-size. Pinned small/large tokens stay.

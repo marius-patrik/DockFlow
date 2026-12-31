@@ -1,3 +1,4 @@
+import { resolveSurfaceColorVars } from '@dockflow/lib/resolve-surface-color-vars';
 import { ensureStackProfiles, profileStackApplied } from '@dockflow/lib/theme-stack';
 import { formatWindowTitle } from '@dockflow/lib/workbench-options/format-window-title';
 import { resolveShowTabs } from '@dockflow/lib/workbench-options/resolve-show-tabs';
@@ -694,6 +695,14 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // Parametric theme overrides apply last (win over accent colour).
   const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);
   applyThemeOverrides(themeOverrides, resolved, accent);
+  // Editor/terminal colour settings pin their surface; empty follows
+  // the app theme (the variables' var() chain defaults).
+  for (const [variable, value] of Object.entries(
+    resolveSurfaceColorVars(values, themeOverrides[resolved]),
+  )) {
+    if (value === null) document.documentElement.style.removeProperty(variable);
+    else document.documentElement.style.setProperty(variable, value);
+  }
   // applyThemeOverrides clears previously applied vars, which would drop
   // the iconSize-derived base token above; restore it unless the theme
   // itself overrides --icon-size. Pinned small/large tokens stay.
