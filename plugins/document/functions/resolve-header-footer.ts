@@ -2,7 +2,7 @@ import type {
   HeaderFooterConfig,
   HeaderFooterVariant,
   HeaderFooterZones,
-} from '@/lib/document-types';
+} from '@dockflow/lib/document-types';
 import { displayedPageNumber } from './displayed-page-number';
 import { formatPageNumber } from './format-page-number';
 import type { HeaderFooterContext, ResolvedHeaderFooter } from './header-footer';

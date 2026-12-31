@@ -13,4 +13,4 @@ export {
   frames,
   type RegisteredBrowserFrame,
   registerBrowserFrame,
-} from '@/lib/browser-frame-registry';
+} from '@dockflow/lib/browser-frame-registry';

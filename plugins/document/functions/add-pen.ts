@@ -1,11 +1,3 @@
-import type { PenDefinition } from './draw';
-import { normalizePenSet } from './normalize-pen-set';
-
-/** Add a custom pen (unique id) / remove one (never below one pen). */
-export function addPen(pens: PenDefinition[], pen: Omit<PenDefinition, 'id'>): PenDefinition[] {
-  const base = pen.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'pen';
-  let id = base;
-  let n = 2;
-  while (pens.some((p) => p.id === id)) id = `${base}-${n++}`;
-  return normalizePenSet([...pens, { ...pen, id }]);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/add-pen' in new code. */
+export * from '@dockflow/lib/document/add-pen';

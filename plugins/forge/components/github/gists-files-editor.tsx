@@ -1,13 +1,13 @@
+import { RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import { suggestFileName } from '@dockflow/lib/smart-defaults/suggest-file-name';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { RequiredMark } from '@/components/required-mark';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import type { gistDraftErrors } from '../../functions/github-gist-draft-errors';
-import { suggestFileName } from '@/lib/smart-defaults/suggest-file-name';
 import type { FileDraft } from './gists';
 import { newDraft } from './gists-new-draft';
 

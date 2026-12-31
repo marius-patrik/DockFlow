@@ -1,4 +1,4 @@
-import type { SubdocumentEntry } from '@/lib/document-types';
+import type { SubdocumentEntry } from '@dockflow/lib/document-types';
 
 /** Master-document subdocument ops (§12); junk-tolerant list model. */
 export function normalizeSubdocuments(value: unknown): SubdocumentEntry[] {

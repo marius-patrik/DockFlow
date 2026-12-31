@@ -1,9 +1,3 @@
-import { blankSlide } from './blank-slide';
-import { type SlideDeck, slideDeckSchema } from './part-02';
-
-export function blankDeck(): SlideDeck {
-  return slideDeckSchema.parse({
-    title: 'Untitled presentation',
-    slides: [blankSlide('Untitled presentation')],
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/slide/slide-model/blank-deck' in new code. */
+export * from '@dockflow/lib/slide/slide-model/blank-deck';

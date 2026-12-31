@@ -3,18 +3,18 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { PanelSidebar } from '@dockflow/lib/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { fetchAllBlenderPages } from '@dockflow/lib/fetch-all-blender-pages';
 import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
 import {
   BLENDER_LAYOUT_SETTINGS_KEY,
   BLENDER_WORKSPACE_LAYOUT_KEY,
 } from '@dockflow/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
+import { useTRPCClient } from '@dockflow/sdk/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Download, Eye, EyeOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { fetchAllBlenderPages } from '@/lib/fetch-all-blender-pages';
-import { useTRPCClient } from '@/lib/trpc';
 import {
   type BrushAsset,
   builtinBrushAssets,

@@ -1,4 +1,4 @@
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@dockflow/lib/components/ui/switch';
 
 /** Label + switch row; the switch fires the mutation immediately. */
 export function ToggleRow({

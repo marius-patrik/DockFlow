@@ -1,4 +1,4 @@
-import type { HeaderFooterConfig } from '@/lib/document-types';
+import type { HeaderFooterConfig } from '@dockflow/lib/document-types';
 import { HEADER_GALLERY } from './header-footer';
 
 export function applyHeaderGallery(

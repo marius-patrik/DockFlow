@@ -1,21 +1,3 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function clearNarration(deck: SlideDeck, slideIndex?: number): SlideDeck {
-  return {
-    ...deck,
-    slides: deck.slides.map((slide, i) =>
-      slideIndex === undefined || i === slideIndex
-        ? {
-            ...slide,
-            recording: {
-              ...slide.recording,
-              narrationDataUrl: '',
-              narrationMime: '',
-              narrationDurationMs: 0,
-              recordedAt: '',
-            },
-          }
-        : slide,
-    ),
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/clear-narration' in new code. */
+export * from '@dockflow/lib/clear-narration';

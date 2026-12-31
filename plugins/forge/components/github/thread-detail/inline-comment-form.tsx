@@ -1,15 +1,17 @@
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { suggestionBlock } from '@dockflow/lib/suggestion-block';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { suggestionBlock } from '@/lib/suggestion-block';
 import { selectClassName } from '../shared';
 import type { DiffSide, QueuedReviewComment } from './thread-detail-types';
 

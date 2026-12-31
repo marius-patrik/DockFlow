@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { FileNestingPattern } from './nest-explorer-entries';
 
 function cleanPatterns(raw: Iterable<readonly [unknown, unknown]>): FileNestingPattern[] {

@@ -1,18 +1,3 @@
-import { SPECIAL_CLASSES } from './find-replace';
-import { escapeRegExp } from './find-replace-escape-reg-exp';
-
-/** Plain (non-wildcard) search text with ^ codes expanded. */
-export function plainToRegExpSource(query: string): string {
-  let out = '';
-  for (let i = 0; i < query.length; i++) {
-    const ch = query[i] as string;
-    const next = query[i + 1];
-    if (ch === '^' && next !== undefined && SPECIAL_CLASSES[next]) {
-      out += SPECIAL_CLASSES[next];
-      i++;
-    } else {
-      out += escapeRegExp(ch);
-    }
-  }
-  return out;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/find-replace-plain-to-reg-exp-source' in new code. */
+export * from '@dockflow/lib/document/find-replace-plain-to-reg-exp-source';

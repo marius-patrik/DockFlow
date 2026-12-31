@@ -1,5 +1,3 @@
-import type { ErcSettings } from './schematic-types';
-
-export function defaultErcSettings(): ErcSettings {
-  return { severities: {}, exclusions: [], pinConflicts: {}, gridMm: 1.27 };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic/default-erc-settings' in new code. */
+export * from '@dockflow/lib/pcb/schematic/default-erc-settings';

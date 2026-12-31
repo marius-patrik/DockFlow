@@ -1,26 +1,3 @@
-import { defaultPageSetup } from '../schematic-graphics';
-import { defaultErcSettings } from './default-erc-settings';
-import { newUuid } from './new-uuid';
-import type { Schematic } from './schematic-types';
-
-export function emptySchematic(): Schematic {
-  return {
-    uuid: newUuid(),
-    paper: 'A4',
-    symbols: [],
-    wires: [],
-    labels: [],
-    junctions: [],
-    noConnects: [],
-    busEntries: [],
-    busAliases: [],
-    netColors: {},
-    sheets: [],
-    subsheets: {},
-    embeddedSymbols: [],
-    ercSettings: defaultErcSettings(),
-    graphics: [],
-    pageSetup: defaultPageSetup(),
-    preserved: [],
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic/empty-schematic' in new code. */
+export * from '@dockflow/lib/pcb/schematic/empty-schematic';

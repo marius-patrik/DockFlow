@@ -1,8 +1,3 @@
-import { atom } from '../atom';
-import { list } from '../list';
-import type { SList } from '../sexpr';
-
-export function colorNode(hex: string): SList {
-  const v = Number.parseInt(hex.replace('#', ''), 16) || 0;
-  return list(atom('color'), atom((v >> 16) & 255), atom((v >> 8) & 255), atom(v & 255), atom(1));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic-graphics/color-node' in new code. */
+export * from '@dockflow/lib/pcb/schematic-graphics/color-node';

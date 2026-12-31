@@ -1,5 +1,3 @@
-import { COVER_TEMPLATES, type CoverTemplate } from './insert-pages';
-
-export function coverTemplate(id: unknown): CoverTemplate {
-  return COVER_TEMPLATES.find((template) => template.id === id) ?? COVER_TEMPLATES[0]!;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/cover-template' in new code. */
+export * from '@dockflow/lib/document/cover-template';

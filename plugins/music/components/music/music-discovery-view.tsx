@@ -1,20 +1,20 @@
-import { getMusicHost } from '../music-host/get-music-host';
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { parseRecentSearches, pushRecentSearch } from '@dockflow/lib/music-discovery';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { useSetting } from '@dockflow/lib/settings';
 import { useQuery } from '@tanstack/react-query';
 import { Play, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { parseRecentSearches, pushRecentSearch } from '@/lib/music-discovery';
 import {
   MUSIC_HOME_SECTIONS,
   normaliseSections,
   orderHomeSections,
 } from '../../functions/music-settings';
-import { useSetting } from '@/lib/settings';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Music slice 15: Discover view — instant typo-tolerant global search

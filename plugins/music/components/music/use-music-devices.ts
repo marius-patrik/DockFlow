@@ -1,13 +1,13 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { defaultDeviceName } from '@dockflow/lib/default-device-name';
+import { detectDeviceKind } from '@dockflow/lib/detect-device-kind';
+import { isMusicDeviceId } from '@dockflow/lib/is-music-device-id';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { defaultDeviceName } from '@/lib/default-device-name';
-import { detectDeviceKind } from '@/lib/detect-device-kind';
-import { isMusicDeviceId } from '@/lib/is-music-device-id';
 import type { MusicDeviceCommand, MusicDeviceState } from '../../functions/music-devices';
+import { getMusicHost } from '../music-host/get-music-host';
 
 export interface MusicDeviceHandlers {
   play: () => void;

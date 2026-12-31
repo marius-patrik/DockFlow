@@ -1,9 +1,9 @@
+import { Input } from '@dockflow/lib/components/ui/input';
+import { fieldValueOf } from '@dockflow/lib/field-value-of';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Input } from '@/components/ui/input';
-import { fieldValueOf } from '@/lib/field-value-of';
 import type { ProjectField, ProjectItem } from '../../functions/github-projects';
-import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from './github-error-toast';
 import { selectClassName } from './shared';
 import { useInvalidateGitHub } from './use-invalidate-git-hub';

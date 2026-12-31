@@ -1,6 +1,6 @@
-import type { Board } from '@dockflow/plugin-pcb/functions/board';
-import { exportIdf } from '@dockflow/plugin-pcb/functions/export-idf';
-import { exportStep } from '@dockflow/plugin-pcb/functions/export-step';
+import type { Board } from '@dockflow/lib/pcb/board';
+import { exportIdf } from '@dockflow/lib/pcb/export-idf';
+import { exportStep } from '@dockflow/lib/pcb/export-step';
 import type { CadElectronicsLink } from './cad-types';
 
 /** ECAD exchange: populated-board STEP + IDF from the link snapshot. */

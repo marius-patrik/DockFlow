@@ -1,16 +1,16 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import {
   parseSavedThreadFilters,
   SAVED_THREAD_FILTERS_KEY,
   type SavedThreadFilter,
-} from '@/lib/panel-ux/parse-saved-thread-filters';
-import { removeSavedThreadFilter } from '@/lib/panel-ux/remove-saved-thread-filter';
-import { upsertSavedThreadFilter } from '@/lib/panel-ux/upsert-saved-thread-filter';
+} from '@dockflow/lib/panel-ux/parse-saved-thread-filters';
+import { removeSavedThreadFilter } from '@dockflow/lib/panel-ux/remove-saved-thread-filter';
+import { upsertSavedThreadFilter } from '@dockflow/lib/panel-ux/upsert-saved-thread-filter';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { selectClassName } from './shared';
 import { EMPTY_THREAD_FILTERS, type ThreadFilterValue } from './thread-discovery';
 

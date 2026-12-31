@@ -1,4 +1,3 @@
-/** Shape of a user style id; survives HTML before definitions load. */
-export function isUserStyleId(id: unknown): id is string {
-  return typeof id === 'string' && /^user-[a-z0-9][a-z0-9-]{0,60}$/.test(id);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/styles/is-user-style-id' in new code. */
+export * from '@dockflow/lib/document/styles/is-user-style-id';

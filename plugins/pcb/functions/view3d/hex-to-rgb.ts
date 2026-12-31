@@ -1,4 +1,3 @@
-export const hexToRgb = (hex: string): [number, number, number] => {
-  const n = Number.parseInt(hex.replace('#', ''), 16);
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-};
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/view3d/hex-to-rgb' in new code. */
+export * from '@dockflow/lib/pcb/view3d/hex-to-rgb';

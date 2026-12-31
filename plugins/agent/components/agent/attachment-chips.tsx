@@ -1,7 +1,7 @@
+import { X } from '@dockflow/lib/components/AnimatedIcon';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { File as FileIcon } from 'lucide-react';
-import { X } from '@/components/AnimatedIcon';
-import { Button } from '@/components/ui/button';
-import { withContentKeys } from '@/lib/with-content-keys';
 import type { Attachment } from './composer';
 
 export function AttachmentChips({

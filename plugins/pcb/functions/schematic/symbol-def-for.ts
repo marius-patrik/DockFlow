@@ -1,9 +1,3 @@
-import { BUILTIN_SYMBOLS, type SymbolDef } from '../symbol-library';
-import type { Schematic } from './schematic-types';
-
-export function symbolDefFor(schematic: Schematic, libId: string): SymbolDef | undefined {
-  return (
-    schematic.embeddedSymbols.find((def) => def.libId === libId) ??
-    BUILTIN_SYMBOLS.find((def) => def.libId === libId)
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic/symbol-def-for' in new code. */
+export * from '@dockflow/lib/pcb/schematic/symbol-def-for';

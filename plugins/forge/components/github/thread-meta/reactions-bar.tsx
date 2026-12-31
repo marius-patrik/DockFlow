@@ -1,8 +1,8 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from '../github-error-toast';
 import { useInvalidateGitHub } from '../use-invalidate-git-hub';
 import { REACTIONS } from './thread-meta-types';

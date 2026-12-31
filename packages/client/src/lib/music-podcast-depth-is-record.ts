@@ -1,3 +1,3 @@
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/music-podcast-depth-is-record' in new code. */
+export * from '@dockflow/lib/music-podcast-depth-is-record';

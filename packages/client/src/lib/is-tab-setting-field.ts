@@ -1,7 +1,3 @@
-import type { SettingField } from '@/lib/settings';
-import { hasTabWord } from './layout-edit-forms-has-tab-word';
-
-/** Every settings field that shapes the tab bar / tabs. */
-export function isTabSettingField(field: SettingField): boolean {
-  return hasTabWord(field.key) && !field.key.startsWith('database.');
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/is-tab-setting-field' in new code. */
+export * from '@dockflow/lib/is-tab-setting-field';

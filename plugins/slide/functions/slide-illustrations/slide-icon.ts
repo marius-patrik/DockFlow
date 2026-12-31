@@ -1,5 +1,3 @@
-import { SLIDE_ICONS, type SlideIcon } from './part-01';
-
-export function slideIcon(id: string): SlideIcon | null {
-  return SLIDE_ICONS.find((i) => i.id === id) ?? null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/slide/slide-illustrations/slide-icon' in new code. */
+export * from '@dockflow/lib/slide/slide-illustrations/slide-icon';

@@ -1,5 +1,3 @@
-import { nameWords } from './layout-edit-forms-name-words';
-
-export function hasTabWord(name: string): boolean {
-  return nameWords(name).some((word) => word === 'tab' || word === 'tabs' || word === 'tabbar');
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/layout-edit-forms-has-tab-word' in new code. */
+export * from '@dockflow/lib/layout-edit-forms-has-tab-word';

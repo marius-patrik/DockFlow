@@ -1,4 +1,3 @@
-import type { SList } from '../sexpr';
-import { num } from './num';
-
-export const pointOf = (node: SList | undefined): [number, number] => [num(node, 1), num(node, 2)];
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board/point-of' in new code. */
+export * from '@dockflow/lib/pcb/board/point-of';

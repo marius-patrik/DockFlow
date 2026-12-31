@@ -1,3 +1,3 @@
-export function quoteSheetName(name: string): string {
-  return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-links-quote-sheet-name' in new code. */
+export * from '@dockflow/lib/sheet/sheet-links-quote-sheet-name';

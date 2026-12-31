@@ -1,7 +1,7 @@
+import { toast } from '@dockflow/lib/components/ui/toast';
 import type { FileUIPart } from 'ai';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/components/ui/toast';
 import { PERSISTED_ATTACHMENT_MAX_CHARS } from '../../functions/agent-attachments/agent-attachment-types';
 import { readPersistedAttachments } from '../../functions/agent-attachments/read-persisted-attachments';
 import { writePersistedAttachments } from '../../functions/agent-attachments/write-persisted-attachments';

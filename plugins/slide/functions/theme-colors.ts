@@ -1,8 +1,3 @@
-import { deriveThemeColors } from './derive-theme-colors';
-import { THEME_COLOR_SLOTS } from './slide-design';
-import type { SlideTheme } from './slide-model';
-
-export function themeColors(theme: SlideTheme): string[] {
-  const derived = deriveThemeColors(theme);
-  return THEME_COLOR_SLOTS.map((_, i) => theme.colors[i] ?? derived[i] ?? '');
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/slide/theme-colors' in new code. */
+export * from '@dockflow/lib/slide/theme-colors';

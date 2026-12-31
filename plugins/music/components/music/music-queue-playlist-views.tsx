@@ -1,7 +1,7 @@
-import { Button } from '@dockflow/lib/components/ui/button';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
 import {
   ChevronDown,
   ChevronUp,
@@ -17,13 +17,6 @@ import {
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  clearQueuedItems,
-  type MusicQueueDepthPrefs,
-  parseQueueDepthPrefs,
-  queueSummary,
-  returnToContextIndex,
-} from '../../functions/music-queue-depth';
-import {
   dedupeQueue,
   emptyQueue,
   type MusicQueueItem,
@@ -35,6 +28,13 @@ import {
   removeQueueItem,
   shuffleQueue,
 } from '../../functions/music-queue';
+import {
+  clearQueuedItems,
+  type MusicQueueDepthPrefs,
+  parseQueueDepthPrefs,
+  queueSummary,
+  returnToContextIndex,
+} from '../../functions/music-queue-depth';
 
 export function formatMusicDuration(ms: number | null | undefined): string {
   if (!ms) return '';

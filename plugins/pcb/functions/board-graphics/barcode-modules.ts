@@ -1,9 +1,3 @@
-import { code39Modules } from './code39-modules';
-import { ean13Modules } from './ean13-modules';
-
-/** Module matrix for a barcode; QR matrices are generated server-side. */
-export function barcodeModules(format: 'qr' | 'code39' | 'ean13', content: string): string[] {
-  if (format === 'code39') return code39Modules(content);
-  if (format === 'ean13') return ean13Modules(content);
-  return [];
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board-graphics/barcode-modules' in new code. */
+export * from '@dockflow/lib/pcb/board-graphics/barcode-modules';

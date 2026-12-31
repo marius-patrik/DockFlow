@@ -1,4 +1,4 @@
-import type { ToolCallStatus } from '@/components/hairline/tool-call';
+import type { ToolCallStatus } from '@dockflow/lib/components/hairline/tool-call';
 
 export function acpToolStatus(status: unknown): ToolCallStatus {
   switch (status) {

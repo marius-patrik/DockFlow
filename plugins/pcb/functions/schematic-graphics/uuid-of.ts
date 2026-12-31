@@ -1,6 +1,3 @@
-import { childList } from '../child-list';
-import { scalarAt } from '../scalar-at';
-import type { SList } from '../sexpr';
-
-export const uuidOf = (node: SList, fallback: string) =>
-  scalarAt(childList(node, 'uuid') ?? node, 1) ?? fallback;
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic-graphics/uuid-of' in new code. */
+export * from '@dockflow/lib/pcb/schematic-graphics/uuid-of';

@@ -1,9 +1,3 @@
-import type { Board } from './board-types';
-
-export function netIdFor(board: Board, name: string): number {
-  const existing = board.nets.find((net) => net.name === name);
-  if (existing) return existing.id;
-  const id = Math.max(0, ...board.nets.map((net) => net.id)) + 1;
-  board.nets.push({ id, name });
-  return id;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board/net-id-for' in new code. */
+export * from '@dockflow/lib/pcb/board/net-id-for';

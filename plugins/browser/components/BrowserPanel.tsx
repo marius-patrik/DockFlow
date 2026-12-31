@@ -5,6 +5,7 @@ import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-erro
 import { isUnauthorized, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Progress } from '@dockflow/lib/components/ui/progress';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { listActiveBindings, useKeybindingsVersion } from '@dockflow/lib/keybindings';
 import { useOmnibarContribution } from '@dockflow/lib/omnibar';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
@@ -25,7 +26,6 @@ import { resolveSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import {
   detectDockflowExtension,
   dispatchOpenPdf,

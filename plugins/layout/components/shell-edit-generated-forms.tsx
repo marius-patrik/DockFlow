@@ -7,8 +7,6 @@ import { useResolvedTheme } from '../../../packages/lib/src/shell-host/use-resol
  */
 
 import { RotateCcw } from '@dockflow/lib/components/AnimatedIcon';
-import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
-import { useMemo, useState } from 'react';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -20,22 +18,20 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
-import { Textarea } from '@/components/ui/textarea';
-import { filterSettingSections } from '@/lib/filter-setting-sections';
-import { generatedFieldControlKind } from '@/lib/generated-field-control-kind';
-import { groupThemeVariables } from '@/lib/group-theme-variables';
-import { isTabThemeVariable } from '@/lib/is-tab-theme-variable';
-import { parseThemeOverrides } from '@/lib/parse-theme-overrides';
-import type { SettingField } from '@/lib/settings';
-import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
-import { tabSettingFields } from '@/lib/tab-setting-fields';
-import type { ThemeVariable } from '@/lib/theme';
-import { THEME_VARIABLES } from '@/lib/theme-registry';
-import { themeValue } from '@/lib/theme-value';
-import { updateSettingsValues } from '@/lib/update-settings-values';
-import { useSetting } from '@/lib/use-setting';
+} from '@dockflow/lib/components/ui/select';
+import { Slider } from '@dockflow/lib/components/ui/slider';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import { filterSettingSections } from '@dockflow/lib/filter-setting-sections';
+import { generatedFieldControlKind } from '@dockflow/lib/generated-field-control-kind';
+import { groupThemeVariables } from '@dockflow/lib/group-theme-variables';
+import { isTabThemeVariable } from '@dockflow/lib/is-tab-theme-variable';
+import { type SettingField, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
+import { tabSettingFields } from '@dockflow/lib/tab-setting-fields';
+import { parseThemeOverrides, type ThemeVariable, themeValue } from '@dockflow/lib/theme';
+import { THEME_VARIABLES } from '@dockflow/lib/theme-registry';
+import { useMemo, useState } from 'react';
 
 /** One settings-schema field as a form control (all field types). */
 function settingFieldControl(

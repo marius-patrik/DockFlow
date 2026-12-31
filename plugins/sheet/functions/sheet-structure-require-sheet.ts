@@ -1,9 +1,3 @@
-import type { SheetWorkbook, SheetWorksheet } from './sheet-model';
-
-export function requireSheet(workbook: SheetWorkbook, sheetName: string): SheetWorksheet {
-  const sheet = Object.values(workbook.sheets).find(
-    (s) => s.name.toLowerCase() === sheetName.toLowerCase(),
-  );
-  if (!sheet) throw new Error(`Sheet not found: ${sheetName}`);
-  return sheet;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-structure-require-sheet' in new code. */
+export * from '@dockflow/lib/sheet/sheet-structure-require-sheet';

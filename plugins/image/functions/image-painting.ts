@@ -1,3 +1,3 @@
-/** Image slice 34 (§49): painting & brush verification engine. */
-export * from './image-painting/brush-maths';
-export * from './image-painting/catalogue';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/image/image-painting' in new code. */
+export * from '@dockflow/lib/image/image-painting';

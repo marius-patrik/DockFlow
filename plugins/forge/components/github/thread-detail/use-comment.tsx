@@ -1,7 +1,7 @@
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/components/ui/toast';
-import { useTRPC } from '@/lib/trpc';
 
 export function useComment() {
   const { t } = useTranslation();

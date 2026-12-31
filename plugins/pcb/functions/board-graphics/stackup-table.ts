@@ -1,13 +1,3 @@
-/** Stackup table rows from layer entries (name/material/thickness). */
-export function stackupTable(
-  entries: Array<{ name: string; material?: string | undefined; thicknessMm?: number | undefined }>,
-): string[][] {
-  return [
-    ['Layer', 'Material', 'Thickness (mm)'],
-    ...entries.map((entry) => [
-      entry.name,
-      entry.material ?? '',
-      entry.thicknessMm === undefined ? '' : entry.thicknessMm.toFixed(3),
-    ]),
-  ];
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board-graphics/stackup-table' in new code. */
+export * from '@dockflow/lib/pcb/board-graphics/stackup-table';

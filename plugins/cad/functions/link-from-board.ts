@@ -1,5 +1,5 @@
-import type { Board } from '@dockflow/plugin-pcb/functions/board';
-import { boardOutline, componentHeight } from '@dockflow/plugin-pcb/functions/view3d';
+import type { Board } from '@dockflow/lib/pcb/board';
+import { boardOutline, componentHeight } from '@dockflow/lib/pcb/view3d';
 import type { CadElectronicsComponent, CadElectronicsLink } from './cad-types';
 import { electronicsHash } from './electronics-hash';
 

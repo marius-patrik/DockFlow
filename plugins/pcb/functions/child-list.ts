@@ -1,6 +1,3 @@
-import { childLists } from './child-lists';
-import type { SList } from './sexpr';
-
-export function childList(node: SList, head: string): SList | undefined {
-  return childLists(node, head)[0];
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/child-list' in new code. */
+export * from '@dockflow/lib/pcb/child-list';

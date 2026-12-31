@@ -1,5 +1,3 @@
-import type { MusicQueueItem, MusicQueueOrigin } from './music-queue';
-
-export function queueItemOrigin(item: MusicQueueItem): MusicQueueOrigin {
-  return item.origin ?? 'context';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/queue-item-origin' in new code. */
+export * from '@dockflow/lib/queue-item-origin';

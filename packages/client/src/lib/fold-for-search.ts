@@ -1,3 +1,3 @@
-export function foldForSearch(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/fold-for-search' in new code. */
+export * from '@dockflow/lib/fold-for-search';

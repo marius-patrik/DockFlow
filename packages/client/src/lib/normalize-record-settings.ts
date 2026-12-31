@@ -1,14 +1,3 @@
-import {
-  type SlideRecordSettings,
-  slideRecordSettingsSchema,
-} from '@dockflow/plugin-slide/functions/slide-model';
-
-/** Record engine (slice 19, §9): narration, timings, ink, captions,
- * teleprompter, session state machine, video export plan. Pure. */
-
-export function normalizeRecordSettings(
-  raw: Partial<SlideRecordSettings> | undefined,
-): SlideRecordSettings {
-  const parsed = slideRecordSettingsSchema.safeParse(raw ?? {});
-  return parsed.success ? parsed.data : slideRecordSettingsSchema.parse({});
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/normalize-record-settings' in new code. */
+export * from '@dockflow/lib/normalize-record-settings';

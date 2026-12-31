@@ -4,14 +4,14 @@ import { getRemoteHost } from '../remote-host/get-remote-host';
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { fetchAllHostPages } from '@dockflow/lib/fetch-all-host-pages';
+import type { HostAuthMethod, HostInfo } from '@dockflow/lib/host-types';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { useTRPCClient } from '@dockflow/sdk/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
-import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
-import { useTRPCClient } from '@/lib/trpc';
 
 export function useRemotePanel() {
   const { t } = useTranslation();

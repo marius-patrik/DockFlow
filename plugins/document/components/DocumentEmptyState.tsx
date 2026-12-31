@@ -1,5 +1,6 @@
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
 
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import {
   FormErrorSummary,
   focusFormField,
@@ -23,7 +24,6 @@ import { FileTextIcon, FolderOpenIcon, LinkIcon, UploadIcon } from 'lucide-anima
 import { FilePlus2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import { DOCUMENT_EXTENSIONS, type DocumentSource, isDocumentPath } from '../functions/document';
 import {
   DOCUMENT_TEMPLATES,

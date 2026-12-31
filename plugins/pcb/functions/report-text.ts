@@ -1,13 +1,3 @@
-import type { ConversionReport } from './import-export';
-
-export function reportText(report: ConversionReport): string {
-  const section = (title: string, items: string[]) =>
-    items.length ? [`${title}:`, ...items.map((item) => `  - ${item}`)] : [`${title}: none`];
-  return [
-    `Conversion report (${report.format})`,
-    ...section('Mapped', report.mapped),
-    ...section('Approximated', report.approximated),
-    ...section('Dropped', report.dropped),
-    '',
-  ].join('\n');
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/report-text' in new code. */
+export * from '@dockflow/lib/pcb/report-text';

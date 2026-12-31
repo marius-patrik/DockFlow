@@ -1,10 +1,10 @@
+import { PanelError } from '@dockflow/lib/components/PanelStates';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
+import { formatAbsoluteDateTime } from '@dockflow/lib/date-time/format-absolute-date-time';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { PanelError } from '@/components/panel-error';
-import { Skeleton } from '@/components/ui/skeleton';
-import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
-import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from './github-error-toast';
 import { SettingsSection } from './settings-section';
 import { selectClassName } from './shared';

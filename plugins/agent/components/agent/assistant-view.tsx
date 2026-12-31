@@ -3,13 +3,6 @@ import { Clock, Sparkles } from '@dockflow/lib/components/AnimatedIcon';
 import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { toast } from '@dockflow/lib/components/ui/toast';
-import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
-import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
-import { removeOptimisticMessage } from '@dockflow/lib/perf/remove-optimistic-message';
-import { CircleAlert } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   Empty,
   EmptyContent,
@@ -17,8 +10,15 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from '@/components/ui/empty';
-import { uuidv7 } from '@/lib/uuidv7';
+} from '@dockflow/lib/components/ui/empty';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
+import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
+import { removeOptimisticMessage } from '@dockflow/lib/perf/remove-optimistic-message';
+import { uuidv7 } from '@dockflow/lib/uuidv7';
+import { CircleAlert } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { resolveAgentNotification } from '../../functions/agent-notifications/resolve-agent-notification';
 import { getAgentHost } from '../agent-host/get-agent-host';
 import { type Conversation, useConversationHistory } from './api';

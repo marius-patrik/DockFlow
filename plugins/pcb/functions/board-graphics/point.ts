@@ -1,7 +1,3 @@
-import type { Point } from './board-graphics-types';
-import { clamp } from './clamp';
-
-export const point = (value: unknown): Point =>
-  Array.isArray(value) && value.length >= 2
-    ? [clamp(Number(value[0]) || 0, -10000, 10000), clamp(Number(value[1]) || 0, -10000, 10000)]
-    : [0, 0];
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board-graphics/point' in new code. */
+export * from '@dockflow/lib/pcb/board-graphics/point';

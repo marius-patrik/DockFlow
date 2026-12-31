@@ -1,4 +1,3 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
@@ -6,14 +5,15 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { MUSIC_PERFORMANCE_BUDGETS } from '@dockflow/lib/music-performance';
+import { scanProgress } from '@dockflow/lib/music-performance-scan-progress';
+import { parseScanCheckpoint } from '@dockflow/lib/parse-scan-checkpoint';
 import { resolveProgress } from '@dockflow/lib/perf/resolve-progress';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Gauge, Search, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MUSIC_PERFORMANCE_BUDGETS } from '@/lib/music-performance';
-import { scanProgress } from '@/lib/music-performance-scan-progress';
-import { parseScanCheckpoint } from '@/lib/parse-scan-checkpoint';
+import { getMusicHost } from '../music-host/get-music-host';
 
 const CHECKPOINT_KEY = 'dockflow.music.scanCheckpoint';
 

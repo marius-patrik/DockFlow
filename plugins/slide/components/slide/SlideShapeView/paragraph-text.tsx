@@ -1,14 +1,14 @@
+import { autoFitScale } from '@dockflow/lib/auto-fit-scale';
+import { characterCss } from '@dockflow/lib/character-css';
+import { expandTabStops } from '@dockflow/lib/expand-tab-stops';
+import { highlightSegments } from '@dockflow/lib/highlight-segments';
+import { lineSpacingCss } from '@dockflow/lib/line-spacing-css';
+import { paragraphCss } from '@dockflow/lib/paragraph-css';
+import { paragraphLines } from '@dockflow/lib/paragraph-lines';
+import { textAlignCss } from '@dockflow/lib/text-align-css';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import type { CSSProperties } from 'react';
-import { autoFitScale } from '@/lib/auto-fit-scale';
-import { characterCss } from '@/lib/character-css';
-import { expandTabStops } from '@/lib/expand-tab-stops';
-import { highlightSegments } from '@/lib/highlight-segments';
-import { lineSpacingCss } from '@/lib/line-spacing-css';
-import { paragraphCss } from '@/lib/paragraph-css';
-import { paragraphLines } from '@/lib/paragraph-lines';
 import type { SlideShape } from '../../../functions/slide-model';
-import { textAlignCss } from '@/lib/text-align-css';
-import { withContentKeys } from '@/lib/with-content-keys';
 
 /** Paragraph-formatted text: per-line list markers/levels, spacing,
  * indents, tab stops (slice 7, §2.4). */

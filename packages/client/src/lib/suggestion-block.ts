@@ -1,4 +1,3 @@
-/** Markdown template inserted by the inline-comment composer. */
-export function suggestionBlock(text = ''): string {
-  return `\`\`\`suggestion\n${text}\n\`\`\``;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/suggestion-block' in new code. */
+export * from '@dockflow/lib/suggestion-block';

@@ -1,30 +1,21 @@
-import { fetchAllKeysetPages } from '../../../../packages/lib/src/fetch-all-keyset-pages';
-import { fireAndForget } from '../../../../packages/lib/src/caught-error/fire-and-forget';
-import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { toast } from '@dockflow/lib/components/ui/toast';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import type { MusicLibrarySection } from '../music/music-library-views';
-import type { MusicLibraryTrack } from '../music/music-library-views';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
+import { fireAndForget } from '../../../../packages/lib/src/caught-error/fire-and-forget';
+import { fetchAllKeysetPages } from '../../../../packages/lib/src/fetch-all-keyset-pages';
+import type { MusicLibrarySection, MusicLibraryTrack } from '../music/music-library-views';
 import { getMusicHost } from '../music-host/get-music-host';
 
 /** Music panel core state, queries and audio graph (split from ../MusicPanel.tsx). */
 
+import type { MusicFocusTarget, MusicPlaybackRequest } from '@dockflow/lib/music-shell';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { getSettingsValues } from '@dockflow/lib/settings';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  effectiveStreamQuality,
-  lyricsSourcePlan,
-  musicStreamUrl,
-  resolveMusicSettings,
-} from '../../functions/music-settings';
-import { parseLibraryRoots, scanDue } from '../../functions/music-settings-depth';
-import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
-import type { MusicStatsPeriod } from '../../functions/music-stats';
-import { getSettingsValues } from '@/lib/settings';
 import { fetchAllMusicPlaylistPages } from '../../functions/fetch-all-music-playlist-pages';
 import {
   type MusicAccessibilityPrefs,
@@ -41,6 +32,14 @@ import {
 } from '../../functions/music-playback';
 import { dspSpec, resolvePlaybackGain } from '../../functions/music-playback-engine';
 import { emptyQueue, type MusicQueueItem, type MusicQueueState } from '../../functions/music-queue';
+import {
+  effectiveStreamQuality,
+  lyricsSourcePlan,
+  musicStreamUrl,
+  resolveMusicSettings,
+} from '../../functions/music-settings';
+import { parseLibraryRoots, scanDue } from '../../functions/music-settings-depth';
+import type { MusicStatsPeriod } from '../../functions/music-stats';
 import type { Playable } from './shared';
 
 export function useMusicPanelCore() {

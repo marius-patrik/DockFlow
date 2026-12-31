@@ -1,4 +1,3 @@
-export const rotate = (x: number, y: number, angleDeg: number): [number, number] => {
-  const a = (angleDeg * Math.PI) / 180;
-  return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
-};
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/view3d/rotate' in new code. */
+export * from '@dockflow/lib/pcb/view3d/rotate';

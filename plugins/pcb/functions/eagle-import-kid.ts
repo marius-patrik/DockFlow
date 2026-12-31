@@ -1,4 +1,3 @@
-import type { XmlNode } from './eagle-import';
-
-export const kid = (node: XmlNode | undefined, tag: string): XmlNode | undefined =>
-  node?.children.find((child) => child.tag === tag);
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/eagle-import-kid' in new code. */
+export * from '@dockflow/lib/pcb/eagle-import-kid';

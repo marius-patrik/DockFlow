@@ -1,7 +1,7 @@
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { parseSavedSearches } from '@dockflow/lib/parse-saved-searches';
 import type { SavedGitHubSearch } from '../../../functions/github-search';
-import { parseSavedSearches } from '@/lib/parse-saved-searches';
 import { SAVED_SEARCHES_KEY } from './search-notifications-types';
 
 export function loadSavedSearches(): SavedGitHubSearch[] {

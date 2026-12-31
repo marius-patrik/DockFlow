@@ -1,19 +1,3 @@
-import type { BoardGraphic } from '../board';
-import { arcPoints } from './arc-points';
-import type { Point } from './board-graphics-types';
-import { graphicEndpoints } from './graphic-endpoints';
-
-export const graphicLength = (graphic: BoardGraphic): number => {
-  if (graphic.kind === 'circle')
-    return (
-      2 * Math.PI * Math.hypot(graphic.end[0] - graphic.start[0], graphic.end[1] - graphic.start[1])
-    );
-  const points = graphic.kind === 'arc' ? arcPoints(graphic, 64) : graphicEndpoints(graphic);
-  return points.reduce(
-    (sum, p, i) =>
-      i === 0
-        ? sum
-        : sum + Math.hypot(p[0] - (points[i - 1] as Point)[0], p[1] - (points[i - 1] as Point)[1]),
-    0,
-  );
-};
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board-graphics/graphic-length' in new code. */
+export * from '@dockflow/lib/pcb/board-graphics/graphic-length';

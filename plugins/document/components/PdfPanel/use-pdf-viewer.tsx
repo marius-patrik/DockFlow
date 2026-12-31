@@ -2,11 +2,14 @@ import { getDocumentHost } from '../document-host/get-document-host';
 /** Extracted from ../PdfPanel.tsx (ratchet split): PDF search, forms and toolbar actions hook (part 2). Behavior preserved verbatim. */
 
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@dockflow/lib/clipboard';
 import { isUnauthorized, PanelError, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useKeyCommand } from '@dockflow/lib/keybindings';
+import { registerPdfCommandHandler } from '@dockflow/lib/register-pdf-command-handler';
+import { runPdfCommand } from '@dockflow/lib/run-pdf-command';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
 import {
@@ -27,17 +30,14 @@ import {
 } from 'lucide-animated';
 import { Printer, ZoomIn, ZoomOut } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
-import type { PageSearchHighlight } from '../pdf/PdfPage';
-import { toolbarAnimatedIcon } from '../pdf/toolbar-animated-icon';
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import {
   OPEN_PDF_EVENT,
   PDF_HIGHLIGHT_COLORS,
   type PdfAnnotation,
   type PdfCommandAction,
 } from '../../functions/pdf';
-import { registerPdfCommandHandler } from '@/lib/register-pdf-command-handler';
-import { runPdfCommand } from '@/lib/run-pdf-command';
+import type { PageSearchHighlight } from '../pdf/PdfPage';
+import { toolbarAnimatedIcon } from '../pdf/toolbar-animated-icon';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
 
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {

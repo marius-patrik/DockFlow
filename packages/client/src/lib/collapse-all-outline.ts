@@ -1,6 +1,3 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { setViewSettings } from './set-view-settings';
-
-export function collapseAllOutline(deck: SlideDeck, collapse: boolean): SlideDeck {
-  return setViewSettings(deck, { outlineCollapsedLevels: collapse ? [0] : [] });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/collapse-all-outline' in new code. */
+export * from '@dockflow/lib/collapse-all-outline';

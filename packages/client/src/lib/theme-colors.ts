@@ -1,3 +1,3 @@
-/** Strangler shim: canonical implementation lives in @dockflow/plugin-slide
- * (plugin extraction). Import from '@dockflow/plugin-slide/functions/theme-colors' in new code. */
-export * from '@dockflow/plugin-slide/functions/theme-colors';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/theme-colors' in new code. */
+export * from '@dockflow/lib/theme-colors';

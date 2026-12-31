@@ -1,6 +1,6 @@
-import { evaluateSheetCells } from '@/lib/evaluate-sheet-cells';
+import { evaluateSheetCells } from '@dockflow/lib/evaluate-sheet-cells';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import type { SlideShape } from '../../../functions/slide-model';
-import { withContentKeys } from '@/lib/with-content-keys';
 
 export function TableView({ shape, accent }: { shape: SlideShape; accent: string }) {
   const table = shape.table;

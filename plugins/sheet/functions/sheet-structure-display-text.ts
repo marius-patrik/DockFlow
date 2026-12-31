@@ -1,6 +1,3 @@
-import type { SheetCell } from './sheet-model';
-
-export function displayText(cell: SheetCell | undefined): string {
-  if (!cell || cell.v === undefined || cell.v === null) return '';
-  return String(cell.v);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-structure-display-text' in new code. */
+export * from '@dockflow/lib/sheet/sheet-structure-display-text';

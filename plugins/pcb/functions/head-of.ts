@@ -1,9 +1,3 @@
-import { isList } from './is-list';
-import type { SExpr } from './sexpr';
-
-/** Head symbol of a list node, e.g. `symbol` for `(symbol ...)`. */
-export function headOf(node: SExpr | undefined): string | null {
-  if (!isList(node)) return null;
-  const head = node.items[0];
-  return head?.kind === 'atom' ? head.value : null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/head-of' in new code. */
+export * from '@dockflow/lib/pcb/head-of';

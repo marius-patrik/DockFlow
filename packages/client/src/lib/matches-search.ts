@@ -1,5 +1,3 @@
-export function matchesSearch(query: string, parts: (string | undefined)[]): boolean {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return true;
-  return parts.some((part) => part?.toLowerCase().includes(needle));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/matches-search' in new code. */
+export * from '@dockflow/lib/matches-search';

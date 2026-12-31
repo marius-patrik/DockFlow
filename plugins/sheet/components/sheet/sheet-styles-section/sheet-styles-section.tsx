@@ -1,12 +1,12 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { cellStyleCatalogue } from '@dockflow/lib/sheet-styles-cell-style-catalogue';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { SheetFormatPatch } from '../../../functions/sheet-format';
 import type { SheetWorkbook } from '../../../functions/sheet-model';
 import type { CellStyleEntry } from '../../../functions/sheet-styles';
-import { cellStyleCatalogue } from '@/lib/sheet-styles-cell-style-catalogue';
 import { MergeControls } from './merge-controls';
 import { NamedStyleGallery } from './named-style-gallery';
 import { btnCls, headCls, inputCls, type Props } from './part-01';

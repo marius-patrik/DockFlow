@@ -1,16 +1,3 @@
-import type { ThemeVariable } from '@/lib/theme';
-import { matchesSearch } from './matches-search';
-
-export function groupThemeVariables(
-  variables: ThemeVariable[],
-  query: string,
-): { group: string; variables: ThemeVariable[] }[] {
-  const groups = new Map<string, ThemeVariable[]>();
-  for (const variable of variables) {
-    if (!matchesSearch(query, [variable.label, variable.name, variable.group])) continue;
-    const list = groups.get(variable.group) ?? [];
-    list.push(variable);
-    groups.set(variable.group, list);
-  }
-  return [...groups.entries()].map(([group, vars]) => ({ group, variables: vars }));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/group-theme-variables' in new code. */
+export * from '@dockflow/lib/group-theme-variables';

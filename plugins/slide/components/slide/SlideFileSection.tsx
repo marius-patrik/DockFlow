@@ -1,12 +1,12 @@
-import { fetchAllKeysetItems } from '../../../../packages/client/src/lib/fetch-all-keyset-items';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { fetchAllKeysetItems } from '@dockflow/lib/fetch-all-keyset-items';
+import { inspectSlideDeck } from '@dockflow/lib/inspect-slide-deck';
+import { slideDeckInfo } from '@dockflow/lib/slide-deck-info';
+import { useTRPCClient } from '@dockflow/sdk/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { inspectSlideDeck } from '@/lib/inspect-slide-deck';
-import { slideDeckInfo } from '@/lib/slide-deck-info';
-import { useTRPCClient } from '@/lib/trpc';
 import type { SlideDeck } from '../../functions/slide-model';
 import { getSlideHost } from '../slide-host/get-slide-host';
 

@@ -1,7 +1,7 @@
+import type { SectionProperties } from '@dockflow/lib/document-types';
 import { normalizeColumns } from './normalize-columns';
 import { normalizeHeaderFooter } from './normalize-header-footer';
 import { normalizeLineNumbers } from './normalize-line-numbers';
-import type { SectionProperties } from '@/lib/document-types';
 import { PAPERS } from './sections';
 import { oneOf } from './sections-one-of';
 

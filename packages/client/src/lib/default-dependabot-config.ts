@@ -1,12 +1,3 @@
-/** Starter Dependabot config for one ecosystem. */
-export function defaultDependabotConfig(ecosystem = 'github-actions'): string {
-  return [
-    'version: 2',
-    'updates:',
-    `  - package-ecosystem: "${ecosystem}"`,
-    '    directory: "/"',
-    '    schedule:',
-    '      interval: "weekly"',
-    '',
-  ].join('\n');
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/default-dependabot-config' in new code. */
+export * from '@dockflow/lib/default-dependabot-config';

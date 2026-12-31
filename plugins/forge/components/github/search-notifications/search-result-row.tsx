@@ -1,9 +1,9 @@
+import { Avatar, AvatarFallback, AvatarImage } from '@dockflow/lib/components/ui/avatar';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
+import i18n from 'i18next';
 import { CircleDot, GitCommitHorizontal, GitPullRequest, MessagesSquare, Star } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import i18n from '@/i18n';
 import type { GitHubRoute } from '../../../functions/github-route';
-import { formatCount } from '@/lib/number-format/format-count';
 import { LabelChips } from '../label-chips';
 import { relativeTime } from '../relative-time';
 import type { SearchItem } from './search-notifications-types';

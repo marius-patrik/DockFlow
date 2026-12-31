@@ -1,4 +1,4 @@
-import type { SectionProperties, TiptapNode } from '@/lib/document-types';
+import type { SectionProperties, TiptapNode } from '@dockflow/lib/document-types';
 import { normalizeSectionProperties } from './normalize-section-properties';
 import { blocks } from './sections-blocks';
 import { breakPositions } from './sections-break-positions';

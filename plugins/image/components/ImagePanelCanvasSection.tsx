@@ -1,8 +1,8 @@
-import { ImagePanelNavigator } from '../../../packages/client/src/panels/ImagePanelNavigator';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { TeachEmptyState } from '@dockflow/lib/components/panel-states/TeachEmptyState';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { ImagePanelNavigator } from '@dockflow/lib/panels/ImagePanelNavigator';
 import { clampCanvasZoom } from '@dockflow/plugin-image/functions/image-canvas';
 import {
   imageCanvasCursor,

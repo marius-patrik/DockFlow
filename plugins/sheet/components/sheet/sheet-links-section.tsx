@@ -1,10 +1,10 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { listHyperlinks } from '@dockflow/lib/list-hyperlinks';
+import { searchSymbols } from '@dockflow/lib/search-symbols';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { listHyperlinks } from '@/lib/list-hyperlinks';
-import { searchSymbols } from '@/lib/search-symbols';
 import type { HyperlinkAction } from '../../functions/sheet-links';
 import type { SheetHyperlinkKind, SheetWorkbook } from '../../functions/sheet-model';
 

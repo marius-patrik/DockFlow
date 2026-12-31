@@ -1,25 +1,3 @@
-import type { DocumentStyle } from './document-styles';
-
-export function paragraphStyle(
-  id: string,
-  name: string,
-  partial: Partial<DocumentStyle> = {},
-): DocumentStyle {
-  return {
-    id,
-    name,
-    kind: 'paragraph',
-    basedOn: 'normal',
-    next: 'normal',
-    quickStyle: true,
-    recommended: true,
-    textAlign: null,
-    paragraph: {},
-    character: {},
-    shortcut: null,
-    hidden: false,
-    priority: 100,
-    custom: false,
-    ...partial,
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/styles/paragraph-style' in new code. */
+export * from '@dockflow/lib/document/styles/paragraph-style';

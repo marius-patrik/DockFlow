@@ -1,7 +1,3 @@
-import type { OfflineQuality } from '@dockflow/plugin-music/functions/music-offline';
-
-export function offlineStreamUrl(trackId: number, quality: OfflineQuality): string {
-  return quality === 'original'
-    ? `/api/music/stream/${trackId}`
-    : `/api/music/stream/${trackId}?quality=${quality}`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/offline-stream-url' in new code. */
+export * from '@dockflow/lib/offline-stream-url';

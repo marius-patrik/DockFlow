@@ -1,4 +1,3 @@
-/** Recently-used gallery presets, most recent first, capped. */
-export function pushRecentShape(recent: string[], preset: string, cap = 8): string[] {
-  return [preset, ...recent.filter((p) => p !== preset)].slice(0, cap);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/push-recent-shape' in new code. */
+export * from '@dockflow/lib/push-recent-shape';

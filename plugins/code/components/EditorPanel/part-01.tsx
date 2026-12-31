@@ -17,31 +17,31 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@dockflow/lib/editor-status';
+import { formatBlameDecoration } from '@dockflow/lib/git-blame/format-blame-decoration';
 import { fileSearchSuggestions, useOmnibarContribution } from '@dockflow/lib/omnibar';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
-import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
-import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
-import { findMatchRanges } from '@dockflow/plugin-explorer/functions/workspace-search/find-match-ranges';
-import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
 import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
-} from '@dockflow/plugin-preferences/functions/apply-file-save-options';
-import { associatedLanguage as associatedLanguageGlob } from '@dockflow/plugin-preferences/functions/associated-language';
+} from '@dockflow/lib/workbench-options/apply-file-save-options';
+import { associatedLanguage as associatedLanguageGlob } from '@dockflow/lib/workbench-options/associated-language';
 import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,
   legacyHotExitStorageKey,
   serializeHotExitDraft,
-} from '@dockflow/plugin-preferences/functions/hot-exit-draft';
+} from '@dockflow/lib/workbench-options/hot-exit-draft';
 import {
   associatedLanguage,
   parseFileAssociations as parseFileAssociationsText,
-} from '@dockflow/plugin-preferences/functions/match-file-associations';
-import { parseFileAssociations } from '@dockflow/plugin-preferences/functions/parse-file-associations';
-import { resolveFilesEncoding } from '@dockflow/plugin-preferences/functions/resolve-files-encoding';
+} from '@dockflow/lib/workbench-options/match-file-associations';
+import { parseFileAssociations } from '@dockflow/lib/workbench-options/parse-file-associations';
+import { resolveFilesEncoding } from '@dockflow/lib/workbench-options/resolve-files-encoding';
+import { findMatchRanges } from '@dockflow/lib/workspace-search/find-match-ranges';
+import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
+import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
 import Editor, { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';

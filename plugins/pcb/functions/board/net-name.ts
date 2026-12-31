@@ -1,4 +1,3 @@
-import type { Board } from './board-types';
-
-export const netName = (board: Board, id: number) =>
-  board.nets.find((net) => net.id === id)?.name ?? '';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board/net-name' in new code. */
+export * from '@dockflow/lib/pcb/board/net-name';

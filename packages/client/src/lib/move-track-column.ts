@@ -1,18 +1,3 @@
-import type {
-  MusicTrackColumn,
-  TrackColumn,
-} from '@dockflow/plugin-music/functions/music-settings-depth';
-
-export function moveTrackColumn(
-  columns: readonly TrackColumn[],
-  id: MusicTrackColumn,
-  delta: -1 | 1,
-): TrackColumn[] {
-  const out = columns.map((column) => ({ ...column }));
-  const index = out.findIndex((column) => column.id === id);
-  const target = index + delta;
-  if (index < 0 || target < 0 || target >= out.length) return out;
-  const [moved] = out.splice(index, 1);
-  out.splice(target, 0, moved!);
-  return out;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/move-track-column' in new code. */
+export * from '@dockflow/lib/move-track-column';

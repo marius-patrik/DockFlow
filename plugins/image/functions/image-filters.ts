@@ -1,3 +1,3 @@
-/** Image slice 38 (§53): filters verification engine. */
-export * from './image-filters/catalogue';
-export * from './image-filters/filter-maths';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/image/image-filters' in new code. */
+export * from '@dockflow/lib/image/image-filters';

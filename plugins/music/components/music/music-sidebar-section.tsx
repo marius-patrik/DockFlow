@@ -1,17 +1,17 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
+import { formatNowPlaying } from '@dockflow/lib/format-now-playing';
+import { getMusicNowPlaying } from '@dockflow/lib/get-music-now-playing';
+import { requestMusicPlayback } from '@dockflow/lib/request-music-playback';
+import { runMusicShellCommand } from '@dockflow/lib/run-music-shell-command';
+import { subscribeMusicNowPlaying } from '@dockflow/lib/subscribe-music-now-playing';
 import { useQuery } from '@tanstack/react-query';
 import { Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatNowPlaying } from '@/lib/format-now-playing';
-import { getMusicNowPlaying } from '@/lib/get-music-now-playing';
-import { requestMusicPlayback } from '@/lib/request-music-playback';
-import { runMusicShellCommand } from '@/lib/run-music-shell-command';
-import { subscribeMusicNowPlaying } from '@/lib/subscribe-music-now-playing';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Compact Music view for the sidebar lower section (slice 22): the

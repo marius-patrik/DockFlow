@@ -1,10 +1,3 @@
-import {
-  type GitDiffSelection,
-  pendingDiffHolder,
-} from '@dockflow/plugin-git/functions/git-diff-request';
-
-export function consumePendingGitDiff(): GitDiffSelection | null {
-  const selection = pendingDiffHolder.current;
-  pendingDiffHolder.current = null;
-  return selection;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/consume-pending-git-diff' in new code. */
+export * from '@dockflow/lib/consume-pending-git-diff';

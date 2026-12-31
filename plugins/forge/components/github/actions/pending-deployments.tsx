@@ -1,8 +1,8 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from '../github-error-toast';
 import { splitRepo } from '../split-repo';
 import { useInvalidateGitHub } from '../use-invalidate-git-hub';

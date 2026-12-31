@@ -1,13 +1,3 @@
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import type { SlideShape } from './slide-model';
-import type { GalleryShape, ShapeCategory } from './slide-shape-gallery-basic';
-
-export function g(
-  preset: string,
-  label: string,
-  category: ShapeCategory,
-  clip?: string,
-  kind: SlideShape['kind'] = 'rect',
-): GalleryShape {
-  return omitUndefined({ preset, label, category, kind, clip });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/slide/g' in new code. */
+export * from '@dockflow/lib/slide/g';

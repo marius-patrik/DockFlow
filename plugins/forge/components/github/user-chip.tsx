@@ -1,6 +1,6 @@
+import { Avatar, AvatarFallback, AvatarImage } from '@dockflow/lib/components/ui/avatar';
 import { cn } from 'cn';
 import { useTranslation } from 'react-i18next';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { GitHubUserRef } from './shared';
 
 export function UserChip({ user, className }: { user: GitHubUserRef | null; className?: string }) {

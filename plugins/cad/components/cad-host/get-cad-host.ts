@@ -1,7 +1,3 @@
-import { cadHostState } from './cad-host-state';
-import type { CadHost } from './cad-host-types';
-
-/** The registered cad host, or the signed-out/local-only defaults. */
-export function getCadHost(): CadHost {
-  return cadHostState.host;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/components/cad/cad-host/get-cad-host' in new code. */
+export * from '@dockflow/lib/components/cad/cad-host/get-cad-host';

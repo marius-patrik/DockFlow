@@ -1,3 +1,3 @@
-import { type SheetReviewSettings, sheetReviewSettingsSchema } from './workbook-schemas';
-
-export const defaultReviewSettings = (): SheetReviewSettings => sheetReviewSettingsSchema.parse({});
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-model/default-review-settings' in new code. */
+export * from '@dockflow/lib/sheet/sheet-model/default-review-settings';

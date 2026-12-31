@@ -1,8 +1,3 @@
-import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function ungroupShapes(shapes: SlideShape[], ids: string[]): SlideShape[] {
-  const groups = new Set(
-    shapes.filter((s) => ids.includes(s.id) && s.groupId).map((s) => s.groupId),
-  );
-  return shapes.map((s) => (groups.has(s.groupId) ? { ...s, groupId: '' } : s));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/ungroup-shapes' in new code. */
+export * from '@dockflow/lib/ungroup-shapes';

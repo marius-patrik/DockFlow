@@ -1,13 +1,3 @@
-import type { SList } from '../sexpr';
-import { num } from './num';
-
-export function colorHex(node: SList | undefined): string | undefined {
-  if (!node) return undefined;
-  const a = num(node, 4);
-  if (!a) return undefined;
-  const hex = (v: number) =>
-    Math.max(0, Math.min(255, Math.round(v)))
-      .toString(16)
-      .padStart(2, '0');
-  return `#${hex(num(node, 1))}${hex(num(node, 2))}${hex(num(node, 3))}`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic-graphics/color-hex' in new code. */
+export * from '@dockflow/lib/pcb/schematic-graphics/color-hex';

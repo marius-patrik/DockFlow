@@ -1,5 +1,3 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function removeCustomShow(deck: SlideDeck, name: string): SlideDeck {
-  return { ...deck, customShows: deck.customShows.filter((c) => c.name !== name) };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/remove-custom-show' in new code. */
+export * from '@dockflow/lib/remove-custom-show';

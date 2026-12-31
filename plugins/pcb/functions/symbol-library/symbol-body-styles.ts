@@ -1,8 +1,3 @@
-import type { SymbolDef } from './symbol-library-types';
-
-/** Body styles the definition actually draws (always includes 1). */
-export function symbolBodyStyles(def: SymbolDef): Array<1 | 2> {
-  const hasAlternate =
-    def.pins.some((pin) => pin.bodyStyle === 2) || def.graphics.some((g) => g.bodyStyle === 2);
-  return hasAlternate ? [1, 2] : [1];
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/symbol-library/symbol-body-styles' in new code. */
+export * from '@dockflow/lib/pcb/symbol-library/symbol-body-styles';

@@ -1,6 +1,3 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { withSheet } from './sheet-rule-edits-with-sheet';
-
-export function clearConditionalFormats(workbook: SheetWorkbook, sheetId: string): SheetWorkbook {
-  return withSheet(workbook, sheetId, { conditionalFormats: [] });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/clear-conditional-formats' in new code. */
+export * from '@dockflow/lib/clear-conditional-formats';

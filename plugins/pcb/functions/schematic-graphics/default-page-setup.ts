@@ -1,10 +1,3 @@
-import { PAPER_SIZES_MM, type PageSetup } from './schematic-graphics-types';
-
-export function defaultPageSetup(paper = 'A4'): PageSetup {
-  return {
-    paper: PAPER_SIZES_MM[paper] ? paper : 'A4',
-    portrait: false,
-    marginsMm: 10,
-    titleBlock: { title: '', date: '', revision: '', company: '', comments: [] },
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic-graphics/default-page-setup' in new code. */
+export * from '@dockflow/lib/pcb/schematic-graphics/default-page-setup';

@@ -1,3 +1,3 @@
-/** Strangler shim: canonical implementation lives in @dockflow/plugin-sheet
- * (plugin extraction). Import from '@dockflow/plugin-sheet/functions/sheet-styles-same-name' in new code. */
-export * from '@dockflow/plugin-sheet/functions/sheet-styles-same-name';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet-styles-same-name' in new code. */
+export * from '@dockflow/lib/sheet-styles-same-name';

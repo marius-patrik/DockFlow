@@ -5,9 +5,9 @@
  * path/file/url content and converts it into the initial mode.
  */
 
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { useEffect, useEffectEvent } from 'react';
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import {
   DEFAULT_DOCUMENT_PAGE_SETUP,
   type DocumentComment,

@@ -1,5 +1,4 @@
-import { computedThemeVar } from '@/lib/computed-theme-var';
-import { themeColorHex } from '@/lib/theme-color-hex';
+import { computedThemeVar, themeColorHex } from '@dockflow/lib/theme';
 import { loadMermaid } from './load-mermaid';
 
 /** Render Mermaid source to SVG with the active theme's CSS vars. */

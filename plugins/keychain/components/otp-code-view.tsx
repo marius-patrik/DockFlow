@@ -1,8 +1,8 @@
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
 import { cn } from 'cn';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
 import { formatOtpCode, otpCode, otpRemainingMs } from '../functions/keychain-otp';
 import type { OtpSecretConfig } from '../functions/keychain-types';
 import { CopyButton } from './copy-button';

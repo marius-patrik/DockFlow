@@ -1,13 +1,23 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import { clientSourceCapability } from '@dockflow/lib/client-source-capability';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
+import { isClientAudioPath } from '@dockflow/lib/is-client-audio-path';
+import {
+  LOCATION_KINDS,
+  type LocationKind,
+  RESIDENCY_FILTERS,
+  type ResidencyFilter,
+} from '@dockflow/lib/music-residency';
+import type { RecoveryAction, ResidencyDepthPrefs } from '@dockflow/lib/music-residency-depth';
+import { normalizeResidencyDepthPrefs } from '@dockflow/lib/normalize-residency-depth-prefs';
+import { recoveryActionsFor } from '@dockflow/lib/recovery-actions-for';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   FolderOpen,
@@ -22,17 +32,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { clientSourceCapability } from '@/lib/client-source-capability';
-import { isClientAudioPath } from '@/lib/is-client-audio-path';
-import {
-  LOCATION_KINDS,
-  type LocationKind,
-  RESIDENCY_FILTERS,
-  type ResidencyFilter,
-} from '@/lib/music-residency';
-import type { RecoveryAction, ResidencyDepthPrefs } from '@/lib/music-residency-depth';
-import { normalizeResidencyDepthPrefs } from '@/lib/normalize-residency-depth-prefs';
-import { recoveryActionsFor } from '@/lib/recovery-actions-for';
+import { getMusicHost } from '../music-host/get-music-host';
 
 const DEVICE_KEY = 'dockflow.music.deviceId';
 const PREFS_KEY = 'dockflow.music.residencyPrefs';

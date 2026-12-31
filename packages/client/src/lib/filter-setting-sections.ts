@@ -1,14 +1,3 @@
-import type { SettingSection } from '@/lib/settings';
-import { matchesSearch } from './matches-search';
-
-export function filterSettingSections(sections: SettingSection[], query: string): SettingSection[] {
-  if (!query.trim()) return sections;
-  return sections
-    .map((section) => ({
-      ...section,
-      fields: section.fields.filter((field) =>
-        matchesSearch(query, [field.label, field.key, field.description, section.title]),
-      ),
-    }))
-    .filter((section) => section.fields.length > 0);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/filter-setting-sections' in new code. */
+export * from '@dockflow/lib/filter-setting-sections';

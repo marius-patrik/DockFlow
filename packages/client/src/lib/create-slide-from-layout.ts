@@ -1,3 +1,3 @@
-/** Strangler shim: canonical implementation lives in @dockflow/plugin-slide
- * (plugin extraction). Import from '@dockflow/plugin-slide/functions/create-slide-from-layout' in new code. */
-export * from '@dockflow/plugin-slide/functions/create-slide-from-layout';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/create-slide-from-layout' in new code. */
+export * from '@dockflow/lib/create-slide-from-layout';

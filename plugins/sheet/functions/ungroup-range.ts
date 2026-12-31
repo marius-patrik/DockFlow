@@ -1,10 +1,3 @@
-import type { SheetWorkbook } from './sheet-model';
-import type { OutlineAxis } from './sheet-outline';
-import { shiftLevels } from './sheet-outline-shift-levels';
-
-export function ungroupRange(
-  workbook: SheetWorkbook,
-  options: { sheetName?: string | undefined; range: string; axis: OutlineAxis },
-) {
-  return shiftLevels(workbook, options, -1);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/ungroup-range' in new code. */
+export * from '@dockflow/lib/sheet/ungroup-range';

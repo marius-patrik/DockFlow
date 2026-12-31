@@ -1,9 +1,10 @@
-import { ignoreCaughtError } from '../../../../packages/lib/src/caught-error/ignore-caught-error';
-import { Button } from '@dockflow/lib/components/ui/button';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { getSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import {
   Disc3,
   Heart,
@@ -16,6 +17,18 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ignoreCaughtError } from '../../../../packages/lib/src/caught-error/ignore-caught-error';
+import {
+  bestTextOn,
+  isColourblindPalette,
+  paletteColourAt,
+  parseAccessibilityPrefs,
+  reducedMotionDecision,
+  scrimOpacityForContrast,
+} from '../../functions/music-accessibility';
+import { activeLyricIndex, parseSyncedLyrics } from '../../functions/music-library';
+import { seekBarModel } from '../../functions/music-playback-engine';
+import { resolveMusicSettings, visualizerModeForDefault } from '../../functions/music-settings';
 import {
   type ArtworkPalette,
   artworkPalette,
@@ -31,19 +44,6 @@ import {
   type VisualizerPrefs,
   withLyricsOffset,
 } from '../../functions/music-visualizer';
-import { getSettingsValues, useSetting } from '@/lib/settings';
-import { withContentKeys } from '@/lib/with-content-keys';
-import {
-  bestTextOn,
-  isColourblindPalette,
-  paletteColourAt,
-  parseAccessibilityPrefs,
-  reducedMotionDecision,
-  scrimOpacityForContrast,
-} from '../../functions/music-accessibility';
-import { activeLyricIndex, parseSyncedLyrics } from '../../functions/music-library';
-import { seekBarModel } from '../../functions/music-playback-engine';
-import { resolveMusicSettings, visualizerModeForDefault } from '../../functions/music-settings';
 
 export interface NowPlayingTrack {
   trackId?: number | null | undefined;

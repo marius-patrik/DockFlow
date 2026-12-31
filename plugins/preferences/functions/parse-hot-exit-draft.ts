@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { HOT_EXIT_MAX_AGE_MS, HOT_EXIT_MAX_BYTES } from './hot-exit-draft';
 
 export function parseHotExitDraft(raw: unknown, now: number = Date.now()): string | null {

@@ -14,6 +14,8 @@ import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { githubSessionsQueryPolicy } from '@dockflow/lib/github-sessions-query-policy';
+import { githubSessionsViewState } from '@dockflow/lib/github-sessions-view-state';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Heart, KeyRound, Mail, Plus, RefreshCw, ShieldBan, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -24,10 +26,7 @@ import {
   parseSshPublicKey,
   shortenKeyBlob,
 } from '../../functions/github-account';
-import type { GitHubAccountSection } from '../../functions/github-route';
-import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
-import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
-import type { GitHubRoute } from '../../functions/github-route';
+import type { GitHubAccountSection, GitHubRoute } from '../../functions/github-route';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
 import {

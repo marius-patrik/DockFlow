@@ -1,11 +1,3 @@
-import type { Slide, SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { applyLayoutToSlide } from './apply-layout-to-slide';
-
-/** Reset a slide to its layout defaults, preserving placeholder text. */
-export function resetSlideToLayout(
-  slide: Slide,
-  deck: Pick<SlideDeck, 'widthIn' | 'heightIn' | 'theme'>,
-): Slide {
-  const reset = applyLayoutToSlide(slide, slide.layout, deck);
-  return { ...reset, background: deck.theme.background };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/reset-slide-to-layout' in new code. */
+export * from '@dockflow/lib/reset-slide-to-layout';

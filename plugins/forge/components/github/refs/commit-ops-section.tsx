@@ -1,13 +1,13 @@
+import { cherryPickGuidance } from '@dockflow/lib/cherry-pick-guidance';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { revertGuidance } from '@dockflow/lib/revert-guidance';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { cherryPickGuidance } from '@/lib/cherry-pick-guidance';
 import type { CommitOpTarget } from '../../../functions/github-commit-ops';
 import type { GitHubRoute } from '../../../functions/github-route';
-import { revertGuidance } from '@/lib/revert-guidance';
-import { useTRPC } from '@/lib/trpc';
 import { selectClassName } from '../shared';
 import { splitRepo } from '../split-repo';
 import { requestFailed } from './request-failed';

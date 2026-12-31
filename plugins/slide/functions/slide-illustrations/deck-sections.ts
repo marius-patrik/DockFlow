@@ -1,5 +1,3 @@
-import type { SlideDeck } from '../slide-model';
-
-export function deckSections(deck: SlideDeck): string[] {
-  return [...new Set(deck.slides.map((s) => s.section).filter(Boolean))];
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/slide/slide-illustrations/deck-sections' in new code. */
+export * from '@dockflow/lib/slide/slide-illustrations/deck-sections';

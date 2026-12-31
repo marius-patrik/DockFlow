@@ -1,14 +1,3 @@
-/** Diacritics/punctuation-insensitive comparison form for matching. */
-export function normalizeForMatch(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/\((?:feat\.?|ft\.?|featuring|with)[^)]*\)/g, ' ')
-    .replace(/\[(?:explicit|clean|remaster(?:ed)?[^\]]*)\]/g, ' ')
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^the /, '');
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/normalize-for-match' in new code. */
+export * from '@dockflow/lib/normalize-for-match';

@@ -1,5 +1,3 @@
-/** Seek target in seconds, clamped to [0, duration] when duration is known. */
-export function seekTarget(currentSec: number, deltaSec: number, durationSec: number): number {
-  const target = Math.max(0, currentSec + deltaSec);
-  return Number.isFinite(durationSec) && durationSec > 0 ? Math.min(target, durationSec) : target;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/seek-target' in new code. */
+export * from '@dockflow/lib/seek-target';

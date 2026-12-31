@@ -1,3 +1,3 @@
-export function headingStyleId(level: number): string {
-  return `heading-${Math.min(9, Math.max(1, Math.round(level)))}`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/styles/heading-style-id' in new code. */
+export * from '@dockflow/lib/document/styles/heading-style-id';

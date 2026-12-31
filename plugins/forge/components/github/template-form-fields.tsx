@@ -1,6 +1,6 @@
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useTranslation } from 'react-i18next';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import type { GitHubTemplate, TemplateField } from '../../functions/github-thread-discovery';
 import { selectClassName } from './shared';
 

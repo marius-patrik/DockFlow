@@ -1,8 +1,3 @@
-import { imageHostState } from './image-host-state';
-import type { ImageHost } from './image-host-types';
-
-/** The registered image host, or the signed-out defaults. */
-/** The registered image host, or the signed-out/local-only defaults. */
-export function getImageHost(): ImageHost {
-  return imageHostState.host;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/components/image/image-host/get-image-host' in new code. */
+export * from '@dockflow/lib/components/image/image-host/get-image-host';

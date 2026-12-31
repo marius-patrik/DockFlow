@@ -1,6 +1,3 @@
-import { listeners } from './music-shell';
-
-export function subscribeMusicNowPlaying(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/subscribe-music-now-playing' in new code. */
+export * from '@dockflow/lib/subscribe-music-now-playing';

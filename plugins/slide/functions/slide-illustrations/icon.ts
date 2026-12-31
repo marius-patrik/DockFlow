@@ -1,9 +1,3 @@
-import type { IconCategory, SlideIcon } from './part-01';
-
-export const icon = (
-  id: string,
-  title: string,
-  category: IconCategory,
-  keywords: string,
-  path: string,
-): SlideIcon => ({ id, title, category, keywords, path });
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/slide/slide-illustrations/icon' in new code. */
+export * from '@dockflow/lib/slide/slide-illustrations/icon';

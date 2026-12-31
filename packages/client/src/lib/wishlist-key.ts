@@ -1,10 +1,3 @@
-import { foldCatalogueText } from './fold-catalogue-text';
-
-export function wishlistKey(entry: {
-  title: string;
-  artist: string;
-  isrc?: string | null;
-}): string {
-  if (entry.isrc?.trim()) return `isrc:${entry.isrc.trim().toUpperCase()}`;
-  return `${foldCatalogueText(entry.artist.split(/[,&]/)[0] ?? '')}|${foldCatalogueText(entry.title)}`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/wishlist-key' in new code. */
+export * from '@dockflow/lib/wishlist-key';

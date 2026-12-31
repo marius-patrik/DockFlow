@@ -1,7 +1,3 @@
-import type { MusicPaletteId } from './music-accessibility';
-
-export function isColourblindPalette(
-  palette: MusicPaletteId,
-): palette is Exclude<MusicPaletteId, 'artwork' | 'accent'> {
-  return palette === 'okabe-ito' || palette === 'tol-bright' || palette === 'monochrome';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/is-colourblind-palette' in new code. */
+export * from '@dockflow/lib/is-colourblind-palette';

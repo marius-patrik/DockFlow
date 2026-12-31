@@ -1,4 +1,4 @@
-import type { Ring } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+import type { Ring } from '@dockflow/lib/clipper-boolean';
 import type { Point } from './zones';
 
 export const ringArea = (ring: Ring) =>

@@ -1,5 +1,3 @@
-import { TRANSCODE_PROFILES, type TranscodeProfile } from './music-formats';
-
-export function transcodeProfile(id: string): TranscodeProfile | null {
-  return TRANSCODE_PROFILES.find((entry) => entry.id === id) ?? null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/music/transcode-profile' in new code. */
+export * from '@dockflow/lib/music/transcode-profile';

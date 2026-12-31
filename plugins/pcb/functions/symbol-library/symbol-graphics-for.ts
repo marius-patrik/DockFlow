@@ -1,8 +1,3 @@
-import type { SymbolDef, SymbolGraphic } from './symbol-library-types';
-
-/** Graphics of one placed unit/body style, same fallback as pins. */
-export function symbolGraphicsFor(def: SymbolDef, unit = 1, bodyStyle: 1 | 2 = 1): SymbolGraphic[] {
-  const inUnit = def.graphics.filter((graphic) => !graphic.unit || graphic.unit === unit);
-  const styled = inUnit.filter((graphic) => (graphic.bodyStyle ?? 1) === bodyStyle);
-  return styled.length > 0 ? styled : inUnit.filter((graphic) => (graphic.bodyStyle ?? 1) === 1);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/symbol-library/symbol-graphics-for' in new code. */
+export * from '@dockflow/lib/pcb/symbol-library/symbol-graphics-for';

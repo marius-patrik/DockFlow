@@ -1,12 +1,3 @@
-import type { SheetOutline } from './sheet-schemas';
-
-export const blankOutline = (): SheetOutline => ({
-  summaryBelow: true,
-  summaryRight: true,
-  showSymbols: true,
-  rowLevels: {},
-  columnLevels: {},
-  collapsedRows: [],
-  collapsedColumns: [],
-  rowBreaks: [],
-});
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-model/blank-outline' in new code. */
+export * from '@dockflow/lib/sheet/sheet-model/blank-outline';

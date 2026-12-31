@@ -3,7 +3,7 @@ import type {
   HeaderFooterVariant,
   PageNumberFormat,
   PageNumberSettings,
-} from '@/lib/document-types';
+} from '@dockflow/lib/document-types';
 import {
   ALIGNMENTS,
   DEFAULT_PAGE_NUMBER,

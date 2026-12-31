@@ -1,2 +1,3 @@
-export const str = (value: unknown, fallback: string, max = 200) =>
-  typeof value === 'string' && value.trim() ? value.slice(0, max) : fallback;
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/draw-str' in new code. */
+export * from '@dockflow/lib/document/draw-str';

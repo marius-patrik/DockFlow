@@ -1,5 +1,5 @@
-import { Tip } from '@/components/Tip';
-import { Badge } from '@/components/ui/badge';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Badge } from '@dockflow/lib/components/ui/badge';
 import type { SelectedDiff } from './part-01';
 
 /**

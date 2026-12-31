@@ -1,4 +1,4 @@
-import { CONTRACT_PAPER_CM } from '@/lib/document/layout';
+import { CONTRACT_PAPER_CM } from '@dockflow/lib/document/layout';
 import { normalizeColumns } from './normalize-columns';
 import { normalizeLineNumbers } from './normalize-line-numbers';
 import { DOCX_FORMAT, DOCX_TYPE, type DocumentSection, TWIPS_PER_CM } from './sections';

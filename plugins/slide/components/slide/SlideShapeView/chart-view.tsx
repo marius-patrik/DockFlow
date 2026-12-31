@@ -1,3 +1,4 @@
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import {
   histogramBins,
   quartiles,
@@ -5,7 +6,6 @@ import {
   waterfallSteps,
 } from '../../../functions/slide-illustrations';
 import type { SlideShape } from '../../../functions/slide-model';
-import { withContentKeys } from '@/lib/with-content-keys';
 
 export function ChartView({ shape }: { shape: SlideShape }) {
   const chart = shape.chart;

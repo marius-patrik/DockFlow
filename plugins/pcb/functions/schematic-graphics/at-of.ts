@@ -1,8 +1,3 @@
-import { childList } from '../child-list';
-import type { SList } from '../sexpr';
-import { num } from './num';
-
-export const atOf = (node: SList): [number, number, number] => {
-  const at = childList(node, 'at');
-  return [num(at, 1), num(at, 2), num(at, 3)];
-};
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic-graphics/at-of' in new code. */
+export * from '@dockflow/lib/pcb/schematic-graphics/at-of';

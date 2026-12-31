@@ -1,7 +1,7 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import { SMART_PLAYLIST_TEMPLATES } from '@dockflow/lib/music-smart-playlist';
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { SMART_PLAYLIST_TEMPLATES } from '@/lib/music-smart-playlist';
 
 export function MusicSmartPlaylistTemplates({
   onCreate,
