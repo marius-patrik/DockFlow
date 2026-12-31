@@ -25,19 +25,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { githubConnectStepId } from '../functions/github-connect-step-id';
 import { normalizeGithubHostname } from '../functions/github-enterprise';
-import { githubPatCreateUrl } from '../functions/github-pat/github-pat-create-url';
-import { normalizeGithubPat } from '../functions/github-pat/normalize-github-pat';
 import { getForgeHost } from './forge-host/get-forge-host';
 
 /**
  * Connect GitHub (server: packages/server/src/github-auth.ts) with
- * any supported option: the install's own OAuth app (public
- * client_id device flow over HTTPS, no secret), the GitHub CLI
- * device flow, or a personal access token. Device-code options
- * return a one-time code to enter at <host>/login/device; status
- * is polled while pending and the token never reaches the client.
- * When no OAuth app is configured on the host, the OAuth option
- * shows honest setup guidance instead of a dead button.
+ * the install's own OAuth app only (public client_id device flow
+ * over HTTPS, no secret). It returns a one-time code to enter at
+ * <host>/login/device; status is polled while pending and the
+ * token never reaches the client. When no OAuth app is configured
+ * on the host, the dialog shows honest setup guidance instead of
+ * a dead button. Connections stored by the removed gh CLI device
+ * flow / personal-access-token options keep their honest
+ * connected-state label and can still be disconnected.
  */
 /** True when the entered host is not the OAuth app's registered host. */
 function oauthHostMismatch(hostname: string, oauthHostname: string | null): boolean {
@@ -47,16 +46,6 @@ function oauthHostMismatch(hostname: string, oauthHostname: string | null): bool
   } catch (error) {
     ignoreCaughtError('parse github oauth host', error, 'an unparseable host counts as a mismatch');
     return true;
-  }
-}
-
-/** PAT creation link, or null while the entered host is unvalidatable. */
-function patCreateUrlOrNull(hostname: string): string | null {
-  try {
-    return githubPatCreateUrl(hostname.trim() || 'github.com');
-  } catch (error) {
-    ignoreCaughtError('build github pat url', error, 'no creation link for an invalid host');
-    return null;
   }
 }
 
@@ -75,9 +64,6 @@ export function GitHubConnectDialog({
   const [cancelled, setCancelled] = useState(false);
   const [hostname, setHostname] = useState('github.com');
   const [hostnameError, setHostnameError] = useState<string | null>(null);
-  const [method, setMethod] = useState<'device' | 'pat' | 'oauth'>('device');
-  const [pat, setPat] = useState('');
-  const [patError, setPatError] = useState<string | null>(null);
   const startedRef = useRef(false);
   const toastedLoginRef = useRef<string | null>(null);
 
@@ -98,33 +84,11 @@ export function GitHubConnectDialog({
     refetchInterval: (query) => (query.state.data?.state === 'pending' ? 2_500 : false),
   });
 
-  const start = useMutation(
-    trpc.githubAuth.start.mutationOptions({
-      onSuccess: (data) => {
-        queryClient.setQueryData(trpc.githubAuth.status.queryKey(), data);
-      },
-    }),
-  );
   const startOauth = useMutation(
     trpc.githubAuth.startOauth.mutationOptions({
       onSuccess: (data) => {
         queryClient.setQueryData(trpc.githubAuth.status.queryKey(), data);
       },
-    }),
-  );
-  const connectPat = useMutation(
-    trpc.githubAuth.connectPat.mutationOptions({
-      onSuccess: (data) => {
-        queryClient.setQueryData(trpc.githubAuth.status.queryKey(), data);
-        if (data.state === 'connected') {
-          setPat('');
-          setPatError(null);
-          invalidate();
-        } else {
-          setPatError(data.error);
-        }
-      },
-      onError: (error) => setPatError(error.message),
     }),
   );
   const cancel = useMutation(
@@ -163,14 +127,9 @@ export function GitHubConnectDialog({
     setCopied(false);
     setHostnameError(null);
     if (status.data?.hostname) setHostname(status.data.hostname);
-    // Start on an option this host actually offers: own OAuth app
-    // when configured, else the gh device flow, else a token.
-    if (status.data?.oauthConfigured) setMethod('oauth');
-    else if (status.data && !status.data.deviceFlowEnabled) setMethod('pat');
-    else setMethod('device');
   }, [open, status.isPending, status.data]);
 
-  const data = status.data ?? start.data;
+  const data = status.data ?? startOauth.data;
   const state = cancelled ? 'not-connected' : (data?.state ?? 'starting');
 
   const sawPendingRef = useRef(false);
@@ -191,7 +150,7 @@ export function GitHubConnectDialog({
 
   const handleOpenChange = (next: boolean) => {
     if (!next && state === 'pending') {
-      // Closing mid-flow abandons it; don't leave gh polling server-side.
+      // Closing mid-flow abandons it; don't leave it polling server-side.
       setCancelled(true);
       cancel.mutate();
     }
@@ -356,25 +315,15 @@ export function GitHubConnectDialog({
                 setHostname(next);
                 setHostnameError(null);
               }}
-              method={method}
-              onMethodChange={setMethod}
               oauthConfigured={data?.oauthConfigured ?? false}
               oauthEnabled={data?.oauthEnabled ?? true}
               oauthHostname={data?.oauthHostname ?? null}
-              pat={pat}
-              patError={patError}
-              onPatChange={(next) => {
-                setPat(next);
-                setPatError(null);
-              }}
             />
           </div>
         ) : (
           <div className="grid gap-3 py-2">
             <p className="text-sm text-muted-foreground">
-              {data && !data.ghAvailable && method === 'device'
-                ? t('repository.connectDialog.ghMissing')
-                : t('repository.connectDialog.notConnectedYet')}
+              {t('repository.connectDialog.notConnectedYet')}
             </p>
             <HostnameField
               hostname={hostname}
@@ -383,22 +332,13 @@ export function GitHubConnectDialog({
                 setHostname(next);
                 setHostnameError(null);
               }}
-              method={method}
-              onMethodChange={setMethod}
               oauthConfigured={data?.oauthConfigured ?? false}
               oauthEnabled={data?.oauthEnabled ?? true}
               oauthHostname={data?.oauthHostname ?? null}
-              pat={pat}
-              patError={patError}
-              onPatChange={(next) => {
-                setPat(next);
-                setPatError(null);
-              }}
             />
           </div>
         )}
 
-        {start.isError ? <p className="text-sm text-destructive">{start.error.message}</p> : null}
         {startOauth.isError ? (
           <p className="text-sm text-destructive">{startOauth.error.message}</p>
         ) : null}
@@ -430,12 +370,10 @@ export function GitHubConnectDialog({
               </Button>
               <Button
                 disabled={
-                  start.isPending ||
                   startOauth.isPending ||
-                  connectPat.isPending ||
-                  (method === 'oauth' &&
-                    (!(data?.oauthConfigured ?? false) ||
-                      oauthHostMismatch(hostname, data?.oauthHostname ?? null)))
+                  !(data?.oauthEnabled ?? true) ||
+                  !(data?.oauthConfigured ?? false) ||
+                  oauthHostMismatch(hostname, data?.oauthHostname ?? null)
                 }
                 onClick={() => {
                   let normalized: string;
@@ -452,36 +390,13 @@ export function GitHubConnectDialog({
                   }
                   setHostname(normalized);
                   setCancelled(false);
-                  if (method === 'pat') {
-                    try {
-                      normalizeGithubPat(pat);
-                    } catch (error) {
-                      setPatError(
-                        error instanceof Error
-                          ? error.message
-                          : t('repository.connectDialog.patInvalid'),
-                      );
-                      document.getElementById('github-pat')?.focus();
-                      return;
-                    }
-                    connectPat.mutate({ token: pat.trim(), hostname: normalized });
-                    return;
-                  }
-                  if (method === 'oauth') {
-                    startOauth.mutate({ hostname: normalized });
-                    return;
-                  }
-                  start.mutate({ hostname: normalized });
+                  startOauth.mutate({ hostname: normalized });
                 }}
               >
                 <RefreshCw className="size-4" />
-                {method === 'pat'
-                  ? t('repository.connectDialog.connectWithPat')
-                  : method === 'oauth'
-                    ? t('repository.connectDialog.connectWithOauth')
-                    : state === 'not-connected'
-                      ? t('repository.connectDialog.title')
-                      : t('repository.connectDialog.tryAgain')}
+                {state === 'not-connected'
+                  ? t('repository.connectDialog.connectWithOauth')
+                  : t('repository.connectDialog.tryAgain')}
               </Button>
             </>
           )}
@@ -500,29 +415,18 @@ function HostnameField({
   hostname,
   hostnameError,
   onHostnameChange,
-  method,
-  onMethodChange,
   oauthConfigured,
   oauthEnabled,
   oauthHostname,
-  pat,
-  patError,
-  onPatChange,
 }: {
   hostname: string;
   hostnameError: string | null;
   onHostnameChange: (hostname: string) => void;
-  method: 'device' | 'pat' | 'oauth';
-  onMethodChange: (method: 'device' | 'pat' | 'oauth') => void;
   oauthConfigured: boolean;
   oauthEnabled: boolean;
   oauthHostname: string | null;
-  pat: string;
-  patError: string | null;
-  onPatChange: (pat: string) => void;
 }) {
   const { t } = useTranslation();
-  const patCreateUrl = patCreateUrlOrNull(hostname);
   return (
     <div className="grid gap-1.5">
       <Label htmlFor="github-hostname">
@@ -552,110 +456,42 @@ function HostnameField({
           {hostnameError}
         </p>
       ) : null}
-      <fieldset className="grid gap-1.5">
-        <legend className="text-sm font-medium">{t('repository.connectDialog.method')}</legend>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant={method === 'oauth' ? 'default' : 'outline'}
-            aria-pressed={method === 'oauth'}
-            onClick={() => onMethodChange('oauth')}
-          >
-            {t('repository.connectDialog.methodOauth')}
-          </Button>
-          <Button
-            size="sm"
-            variant={method === 'device' ? 'default' : 'outline'}
-            aria-pressed={method === 'device'}
-            onClick={() => onMethodChange('device')}
-          >
-            {t('repository.connectDialog.methodDevice')}
-          </Button>
-          <Button
-            size="sm"
-            variant={method === 'pat' ? 'default' : 'outline'}
-            aria-pressed={method === 'pat'}
-            onClick={() => onMethodChange('pat')}
-          >
-            {t('repository.connectDialog.methodPat')}
-          </Button>
-        </div>
-      </fieldset>
-      {method === 'oauth' ? (
-        !oauthEnabled ? (
-          <div className="grid gap-1.5 rounded-md border bg-muted px-3 py-2">
-            <p className="text-sm font-medium">
-              {t('repository.connectDialog.oauthDisabledTitle')}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t('repository.connectDialog.oauthDisabled')}
-            </p>
-          </div>
-        ) : oauthConfigured ? (
+      {!oauthEnabled ? (
+        <div className="grid gap-1.5 rounded-md border bg-muted px-3 py-2">
+          <p className="text-sm font-medium">{t('repository.connectDialog.oauthDisabledTitle')}</p>
           <p className="text-xs text-muted-foreground">
-            {oauthHostname && oauthHostMismatch(hostname, oauthHostname)
-              ? t('repository.connectDialog.oauthHostMismatch', { oauthHostname })
-              : t('repository.connectDialog.oauthHint')}
+            {t('repository.connectDialog.oauthDisabled')}
           </p>
-        ) : (
-          <div className="grid gap-1.5 rounded-md border bg-muted px-3 py-2">
-            <p className="text-sm font-medium">
-              {t('repository.connectDialog.oauthNotConfiguredTitle')}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t('repository.connectDialog.oauthNotConfigured', {
-                hostname: hostname.trim() || 'github.com',
-              })}{' '}
-              <a
-                className="underline"
-                href={`https://${hostname.trim() || 'github.com'}/settings/applications/new`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t('repository.connectDialog.oauthRegisterApp')}
-              </a>
-            </p>
-            <code className="font-mono text-xs">
-              DOCKFLOW_GITHUB_OAUTH_CLIENT_ID=&lt;client ID&gt;
-            </code>
-          </div>
-        )
-      ) : null}
-      {method === 'pat' ? (
-        <div className="grid gap-1.5">
-          <Label htmlFor="github-pat">
-            {t('repository.connectDialog.patLabel')}
-            <span aria-hidden="true" className="text-destructive">
-              {' *'}
-            </span>
-          </Label>
-          <Input
-            id="github-pat"
-            type="password"
-            value={pat}
-            onChange={(event) => onPatChange(event.target.value)}
-            placeholder="github_pat_…"
-            autoComplete="off"
-            spellCheck={false}
-            aria-required="true"
-            aria-invalid={patError ? 'true' : undefined}
-            aria-describedby={patError ? 'github-pat-error' : 'github-pat-hint'}
-          />
-          <p id="github-pat-hint" className="text-xs text-muted-foreground">
-            {t('repository.connectDialog.patHint')}{' '}
-            {patCreateUrl ? (
-              <a className="underline" href={patCreateUrl} target="_blank" rel="noreferrer">
-                {t('repository.connectDialog.patCreate')}
-              </a>
-            ) : null}
-          </p>
-          {patError ? (
-            <p id="github-pat-error" role="alert" className="text-sm text-destructive">
-              {patError}
-            </p>
-          ) : null}
         </div>
-      ) : null}
+      ) : oauthConfigured ? (
+        <p className="text-xs text-muted-foreground">
+          {oauthHostname && oauthHostMismatch(hostname, oauthHostname)
+            ? t('repository.connectDialog.oauthHostMismatch', { oauthHostname })
+            : t('repository.connectDialog.oauthHint')}
+        </p>
+      ) : (
+        <div className="grid gap-1.5 rounded-md border bg-muted px-3 py-2">
+          <p className="text-sm font-medium">
+            {t('repository.connectDialog.oauthNotConfiguredTitle')}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {t('repository.connectDialog.oauthNotConfigured', {
+              hostname: hostname.trim() || 'github.com',
+            })}{' '}
+            <a
+              className="underline"
+              href={`https://${hostname.trim() || 'github.com'}/settings/applications/new`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('repository.connectDialog.oauthRegisterApp')}
+            </a>
+          </p>
+          <code className="font-mono text-xs">
+            DOCKFLOW_GITHUB_OAUTH_CLIENT_ID=&lt;client ID&gt;
+          </code>
+        </div>
+      )}
       <MultiStepSummary
         title={t('multiStepFlow.summaryTitle')}
         rows={[
@@ -665,12 +501,7 @@ function HostnameField({
           },
           {
             label: t('repository.connectDialog.summaryAuthorisation'),
-            value:
-              method === 'pat'
-                ? t('repository.connectDialog.methodPat')
-                : method === 'oauth'
-                  ? t('repository.connectDialog.methodOauth')
-                  : t('repository.connectDialog.summaryAuthorisationValue'),
+            value: t('repository.connectDialog.methodOauth'),
           },
           {
             label: t('repository.connectDialog.summaryToken'),
