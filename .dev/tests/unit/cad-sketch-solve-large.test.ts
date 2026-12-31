@@ -61,7 +61,7 @@ function smokeSketch(): { entities: CadSketchEntity[]; constraints: CadConstrain
 describe('cad sketch solve with panel-grown sketches', () => {
   test('spline/pattern/offset sketch solves with every entity preserved', () => {
     const { entities, constraints } = smokeSketch();
-    expect(entities.length).toBeGreaterThan(400);
+    expect(entities.length).toBe(776);
     const result = solveSketch(entities, constraints);
     expect(result.solved).toBe(true);
     expect(result.conflictingConstraintIds).toEqual([]);
@@ -69,7 +69,7 @@ describe('cad sketch solve with panel-grown sketches', () => {
     // Unconstrained copies pass through untouched; DOF covers them.
     expect(result.entities[100]).toEqual(entities[100] as CadSketchEntity);
     expect(result.unconstrainedEntities).toContain(100);
-    expect(result.dof).toBeGreaterThan(1000);
+    expect(result.dof).toBe(3192);
     expect(result.dimensionValues).toEqual([
       { id: 'c9', value: 50 },
       { id: 'c10', value: 30 },
