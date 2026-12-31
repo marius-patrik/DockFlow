@@ -364,11 +364,6 @@ export async function installUnhandledRejectionCapture(
   await page.addInitScript(UNHANDLED_REJECTION_INIT_SCRIPT);
 }
 
-/** Current accessibility tree of the page, flattened for the oracle/core. */
-export async function introspectA11yTree(page: ExplorerPage): Promise<FlatA11yNode[]> {
-  return flattenA11yTree(await page.accessibility.snapshot());
-}
-
 // ---------------------------------------------------------------------------
 // Sandbox snapshot / restore
 // ---------------------------------------------------------------------------
