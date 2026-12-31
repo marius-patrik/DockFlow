@@ -1476,7 +1476,9 @@ applyGreasePencilOperator(materialDoc, 'drawStroke', {
   brush: 'texture',
   positions: [
     [-1, 1.5, 0],
+    [-0.5, 1.5, 0],
     [0, 1.5, 0],
+    [0.5, 1.5, 0],
     [1, 1.5, 0],
   ],
   brushSettings: { stabilizer: 0, texture: { pattern: 'checker', scale: 2, strength: 1 } },
