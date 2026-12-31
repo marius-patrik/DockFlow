@@ -4,6 +4,7 @@ import {
   BUILTIN_PROFILES,
   EMPTY_PROFILE_STATE,
   ensureBuiltinProfile,
+  expandedProfileStack,
   findProfile,
   migrateLegacyProfileSettings,
   NO_PROFILE_BUCKET,
@@ -15,6 +16,7 @@ import {
   profileStackApplied,
   resolveStack,
   resolveThemedValues,
+  SCHEMA_DEFAULTS,
   snapshotProfileSettings,
   stackPatch,
   THEME_LAYER_KINDS,
@@ -47,15 +49,23 @@ describe('builtin profiles', () => {
     }
   });
 
-  test('dockflow/macos/windows share the floating-window setup as data', () => {
+  test('dockflow/macos/windows share the floating-window setup resolved', () => {
     for (const id of ['dockflow', 'macos', 'windows']) {
-      const layout = BUILTIN_PROFILES.find((p) => p.manifest.id === id)?.layers.layout?.settings;
-      expect(layout?.['appearance.floatingCorners']).toBe('rounded');
-      expect(layout?.['appearance.windowMinimizeEffect']).not.toBeUndefined();
-      expect(layout?.['appearance.windowMinimizeEffect']).not.toBe('none');
-      expect(layout?.['general.pinnedDockMinimizeIntoIcon']).toBe(true);
-      expect(layout?.['appearance.material']).not.toBeUndefined();
-      expect(layout?.['appearance.material']).not.toBe('flat');
+      // Resolved over the schema defaults: the Dockflow profile is
+      // the defaults, so its layers do not restate these values.
+      const resolved = {
+        ...SCHEMA_DEFAULTS,
+        ...resolveStack({
+          ...EMPTY_PROFILE_STATE,
+          stack: expandedProfileStack(EMPTY_PROFILE_STATE, id),
+        }),
+      };
+      expect(resolved['appearance.floatingCorners']).toBe('rounded');
+      expect(resolved['appearance.windowMinimizeEffect']).not.toBeUndefined();
+      expect(resolved['appearance.windowMinimizeEffect']).not.toBe('none');
+      expect(resolved['general.pinnedDockMinimizeIntoIcon']).toBe(true);
+      expect(resolved['appearance.material']).not.toBeUndefined();
+      expect(resolved['appearance.material']).not.toBe('flat');
     }
   });
 

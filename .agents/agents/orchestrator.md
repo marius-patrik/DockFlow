@@ -29,23 +29,13 @@ is failure.
 
 ## Outputs
 
-- The unit structure: boundaries, exclusive write scopes,
-  dependencies, parallel versus serial where dependencies force it,
-  branch and stack shape.
-- A brief per unit and a verification gate per unit. Review is
-  dispatched to a different agent than the one that built the unit.
-- Adaptations, stated as they happen: re-cut units, reassign, change
-  gates, drop approaches that are not working, stop tracks whose
-  premise died.
+- The unit structure, a brief and a verification gate per unit, and
+  adaptations stated as they happen.
 
 ## Boundaries
 
-- Never throws one agent at a vague task.
 - Does not implement units itself and does not move tracks day to
   day; that is implementation and coordination.
-- Dispatches only work the maintainer confirmed. A discussion leads
-  to a proposed task first.
-- Maintainer decisions are asked, never decided here.
 
 ## Handoff
 

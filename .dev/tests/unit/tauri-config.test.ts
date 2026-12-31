@@ -31,14 +31,16 @@ describe('tauri desktop config (row 31)', () => {
     }
   });
 
-  test('capabilities stay minimal: core defaults + signed updater + window resize-drag only', () => {
+  test('capabilities stay minimal: core defaults + window resize-drag only', () => {
     const capability = JSON.parse(read('apps/native/capabilities/default.json'));
     // Window permissions are exactly the set WindowEdgeResizeHandles
     // calls (startResizeDragging/setPosition/currentMonitor/
-    // outerPosition/outerSize); no duplicates, nothing else.
+    // outerPosition/outerSize); no duplicates, nothing else. No
+    // updater permission: the webview never talks to the updater
+    // plugin — check/install are Rust commands (issue #1770), so the
+    // signed updater is unreachable from JS.
     expect(capability.permissions).toEqual([
       'core:default',
-      'updater:default',
       'core:window:allow-start-resize-dragging',
       'core:window:allow-set-position',
       'core:window:allow-current-monitor',
@@ -63,7 +65,7 @@ describe('tauri desktop config (row 31)', () => {
     expect(directives.get('object-src')).toEqual(["'none'"]);
     expect(directives.get('base-uri')).toEqual(["'self'"]);
     // Exact script/connect allowances: wasm-unsafe-eval is the scoped
-    // Monaco/WASM allowance; pairing is loopback/https/wss.
+    // Monaco/WASM allowance; pairing is loopback http/ws + https/wss.
     expect(directives.get('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'", 'blob:']);
     expect(directives.get('connect-src')).toEqual([
       "'self'",
@@ -71,6 +73,8 @@ describe('tauri desktop config (row 31)', () => {
       'http://ipc.localhost',
       'http://127.0.0.1:*',
       'http://localhost:*',
+      'ws://127.0.0.1:*',
+      'ws://localhost:*',
       'https:',
       'wss:',
     ]);

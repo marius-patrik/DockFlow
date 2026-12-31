@@ -1,4 +1,5 @@
 mod integrated_server;
+mod native_update;
 mod ssh_runner;
 
 use std::sync::Mutex;
@@ -72,13 +73,16 @@ pub fn run() {
         .manage(ssh_runner::SshTunnels::default())
         .manage(integrated_server::IntegratedServer::default())
         .manage(PendingDeepLinks::default())
+        .manage(native_update::PendingNativeUpdate::default())
         .invoke_handler(tauri::generate_handler![
             ssh_runner::ssh_probe,
             ssh_runner::ssh_tunnel_start,
             ssh_runner::ssh_tunnel_stop,
             ssh_runner::ssh_sign_challenge,
             restart_app,
-            take_pending_deep_links
+            take_pending_deep_links,
+            native_update::check_native_update,
+            native_update::install_native_update
         ]);
     // Single instance first (desktop): a `dockflow://` open on
     // Windows/Linux launches a second process, and this routes it —
@@ -91,9 +95,12 @@ pub fn run() {
         }
     }));
     let builder = builder.plugin(tauri_plugin_deep_link::init());
-    // Signed auto-update (TODO 111): endpoint + pubkey live in
-    // tauri.conf.json `plugins.updater`; the frontend checks on
-    // launch and offers the install, signatures verify natively.
+    // Signed auto-update (TODO 111, issue #1770): pubkey + install
+    // mode live in tauri.conf.json `plugins.updater`; the endpoint is
+    // chosen per `update.channel` in native_update.rs (stable →
+    // `updater` manifest, insider → `updater-dev`), because the JS
+    // plugin API cannot set endpoints. The frontend checks on launch
+    // and offers the install; signatures verify natively.
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder

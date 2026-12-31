@@ -12,12 +12,16 @@ import path from 'node:path';
 const autoscaler = path.join(import.meta.dir, '../../ops/ci-autoscaler.py');
 
 function evaluate(expression: string): unknown {
+  return evaluateProgram(`print(json.dumps(${expression}))`);
+}
+
+function evaluateProgram(body: string): unknown {
   const program = [
     'import importlib.util, json',
     `spec = importlib.util.spec_from_file_location("autoscaler", ${JSON.stringify(autoscaler)})`,
     'mod = importlib.util.module_from_spec(spec)',
     'spec.loader.exec_module(mod)',
-    `print(json.dumps(${expression}))`,
+    body,
   ].join('\n');
   const proc = Bun.spawnSync(['python3', '-c', program]);
   expect(proc.exitCode).toBe(0);
@@ -98,5 +102,51 @@ describe('ci autoscaler dynamic capacity', () => {
     const proc = Bun.spawnSync(['python3', '-c', program]);
     expect(proc.exitCode).toBe(0);
     expect(JSON.parse(proc.stdout.toString())).toEqual([true, false]);
+  });
+
+  test('queued_jobs paginates runs and jobs exactly, dedupes transitioned runs', () => {
+    // 101 queued runs (past one page) + run 100 also reported
+    // in_progress (transitioned between queries); run 100 alone has
+    // 102 jobs (past one page), 101 of them queued dockflow-ci.
+    // The old per_page=10/100 first-page reads capped both counts.
+    const result = evaluateProgram(
+      [
+        'def fake_gh(path):',
+        '    if "runs?status=queued" in path:',
+        '        if path.endswith("&page=1"):',
+        '            return {"total_count": 101, "workflow_runs": [{"id": i} for i in range(100)]}',
+        '        return {"total_count": 101, "workflow_runs": [{"id": 100}]}',
+        '    if "runs?status=in_progress" in path:',
+        '        return {"total_count": 1, "workflow_runs": [{"id": 100}]}',
+        '    if "/runs/100/jobs" in path:',
+        '        if path.endswith("&page=1"):',
+        '            return {"total_count": 102, "jobs": [{"status": "queued", "labels": ["dockflow-ci"]}] * 100}',
+        '        return {"total_count": 102, "jobs": [{"status": "queued", "labels": ["dockflow-ci"]}, {"status": "queued", "labels": ["ubuntu-24.04"]}]}',
+        '    return {"total_count": 0, "jobs": []}',
+        'mod.gh = fake_gh',
+        'mod._mod.gh = fake_gh',
+        'print(json.dumps(mod.queued_jobs()))',
+      ].join('\n'),
+    );
+    expect(result).toBe(101);
+  });
+
+  test('queued_jobs is unknown (None), never partial, when a page fails', () => {
+    const result = evaluateProgram(
+      [
+        'def fake_gh(path):',
+        '    if "runs?status=" in path:',
+        '        if "status=queued" in path:',
+        '            return {"total_count": 1, "workflow_runs": [{"id": 7}]}',
+        '        return {"total_count": 0, "workflow_runs": []}',
+        '    if path.endswith("&page=1"):',
+        '        return {"total_count": 101, "jobs": [{"status": "queued", "labels": ["dockflow-ci"]}] * 100}',
+        '    return None',
+        'mod.gh = fake_gh',
+        'mod._mod.gh = fake_gh',
+        'print(json.dumps(mod.queued_jobs()))',
+      ].join('\n'),
+    );
+    expect(result).toBeNull();
   });
 });

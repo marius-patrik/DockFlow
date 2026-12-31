@@ -34,28 +34,14 @@ in verify's docs shard); do not hand-edit between the markers.
 
 ## Shared rules
 
-- A maintainer decision is a choice where different options lead to
-  materially different outcomes the maintainer would care about, and
-  the confirmed task does not already settle it. Ask the user for
-  every maintainer decision, elaborating the options in full detail,
-  explaining them clearly, and giving a recommendation. Everything
-  else is execution.
-- A discussion or observation is not a task. It leads to a proposed
-  task, dispatched only after the maintainer confirms it. Once a task
-  is assigned, its owner owns it end to end without prompting for
-  every step and reports back.
-- When the maintainer says something, the receiving agent first
-  states exactly how it interprets it, then acts.
-- GitHub issues are the work list. One issue is one task, holding the
-  full plan, acceptance and current progress; a PR binds its owning
-  issue.
-- One branch is one issue. Dependent work is a native PR stack,
-  base = parent branch, merged bottom-up.
-- A draft PR is in progress. A ready PR is ready for review.
-- Evidence, no false green: claims carry checkable proof, observed,
-  proposed and guessed stay separate, and what is not verified is
-  stated up front.
-- Keep the maintainer updated as work progresses, not only when it
-  is fully done.
-- Read and prepare freely; acting needs a go where the choice is a
-  maintainer decision. Secrets are never printed or committed.
+Canonical in the skills: [decision-asking](../skills/decision-asking.md),
+[interpretation](../skills/interpretation.md),
+[issue-planning](../skills/issue-planning.md),
+[branch-and-stack](../skills/branch-and-stack.md),
+[evidence](../skills/evidence.md) and
+[coordination](../skills/coordination.md) and
+[memory-hygiene](../skills/memory-hygiene.md). Judgement with no skill
+home stays here: an assigned task's owner owns it end to end without
+prompting for every step and reports back; read and prepare freely,
+acting needs a go where the choice is a maintainer decision; keep
+the maintainer updated as work progresses, not only when it is done.
