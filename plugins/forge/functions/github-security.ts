@@ -52,6 +52,8 @@ export interface BypassRequest {
   expiresAt: string | null;
   responses: Array<{ id: number; reviewer: string; status: string; createdAt: string | null }>;
 }
-export { defaultDependabotConfig } from '../../../packages/lib/src/github-security';
-export { validateDependabotConfig } from '../../../packages/lib/src/github-security';
-export { defaultSecurityPolicy } from '../../../packages/lib/src/github-security';
+export {
+  defaultDependabotConfig,
+  defaultSecurityPolicy,
+  validateDependabotConfig,
+} from '../../../packages/lib/src/github-security';

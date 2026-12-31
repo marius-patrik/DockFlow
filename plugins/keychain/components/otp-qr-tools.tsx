@@ -15,9 +15,7 @@ import { cn } from 'cn';
 import { Camera, QrCode } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatOtpCode } from '../functions/keychain-otp/format-otp-code';
-import { otpCode } from '../functions/keychain-otp/otp-code';
-import { otpRemainingMs } from '../functions/keychain-otp/otp-remaining-ms';
+
 import { CopyButton } from './fields';
 import { RefreshCw } from './icon';
 /**

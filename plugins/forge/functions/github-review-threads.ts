@@ -46,5 +46,7 @@ export const REVIEW_REACTION_EMOJI: Record<ReviewCommentReaction, string> = {
 export type ReviewReactionSummary = Partial<Record<ReviewCommentReaction, number>> & {
   total_count?: number;
 };
-export { isOwnReviewComment } from '../../../packages/lib/src/github-review-threads';
-export { suggestionBlock } from '../../../packages/lib/src/github-review-threads';
+export {
+  isOwnReviewComment,
+  suggestionBlock,
+} from '../../../packages/lib/src/github-review-threads';

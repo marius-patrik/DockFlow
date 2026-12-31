@@ -10,7 +10,6 @@ import {
   type DaxNode,
   type DaxResult,
   type DaxValue,
-  type DataModelCalculatedColumn,
 } from './sheet-data-model';
 import { calculatedColumnCycleLabels } from './validate-data-model';
 

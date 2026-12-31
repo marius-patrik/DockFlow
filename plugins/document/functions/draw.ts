@@ -120,10 +120,10 @@ export interface InkShapeResult {
   points: { x: number; y: number }[];
 }
 
-export { strokeBounds } from './stroke-bounds';
 export { addPen } from './add-pen';
 export { applyInkToShape } from './apply-ink-to-shape';
 export { defaultDocumentDrawing } from './default-document-drawing';
+export { drawingBoxStyle } from './drawing-box-style';
 export { drawingSvg } from './drawing-svg';
 export { eraseInk } from './erase-ink';
 export { formatInk } from './format-ink';
@@ -135,4 +135,4 @@ export { removePen } from './remove-pen';
 export { replayDurationMs } from './replay-duration-ms';
 export { replayStrokes } from './replay-strokes';
 export { snapToRuler } from './snap-to-ruler';
-export { drawingBoxStyle } from './drawing-box-style';
+export { strokeBounds } from './stroke-bounds';

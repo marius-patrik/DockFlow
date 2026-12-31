@@ -1,4 +1,3 @@
-import { getPreferencesHost } from './preferences-host/get-preferences-host';
 import {
   type SettingsNavGrouping,
   settingsIntentGroup,

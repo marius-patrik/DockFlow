@@ -1,4 +1,3 @@
-import { fetchAllKeysetItems } from '../../../../packages/client/src/lib/fetch-all-keyset-items';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { fetchAllKeysetItems } from '@dockflow/lib/fetch-all-keyset-items';
@@ -9,6 +8,7 @@ import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { getSlideHost } from '../slide-host/get-slide-host';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';

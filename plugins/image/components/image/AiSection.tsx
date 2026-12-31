@@ -1,5 +1,3 @@
-import type { ImageOutputs } from '../image-host/image-host-types';
-import { getImageHost } from '../image-host/get-image-host';
 import {
   FormErrorSummary,
   focusFormField,

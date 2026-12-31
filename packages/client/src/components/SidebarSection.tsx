@@ -1,4 +1,3 @@
-import { TestingView } from '@dockflow/plugin-code/components/vscode/TestingView';
 import { FileTree } from '@dockflow/plugin-explorer/components/FileTree';
 import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { SearchView } from '@dockflow/plugin-explorer/components/SearchView';

@@ -1,4 +1,3 @@
-import { getMusicHost } from './music-host/get-music-host';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { formatNowPlaying } from '@dockflow/lib/format-now-playing';

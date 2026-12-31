@@ -1,4 +1,3 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';

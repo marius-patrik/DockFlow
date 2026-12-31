@@ -480,5 +480,5 @@ export const IMAGE_DPI_TARGETS = [96, 150, 220, 330] as const;
 export const FILE_FORMATS_STATUS =
   'Formats registry + sniffing + compatibility checker live; conversion runs server-side (pandoc/Typst). Legacy .doc/.wpd/.wps, MHTML and XPS are documented gaps, never faked.';
 export { checkCompatibility } from './check-compatibility';
-export { scanDocumentFeatures } from './scan-document-features';
 export { formatById } from './format-by-id';
+export { scanDocumentFeatures } from './scan-document-features';

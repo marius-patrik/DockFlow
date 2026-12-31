@@ -45,8 +45,10 @@ export interface ViewedProgress {
   total: number;
   percent: number;
 }
-export { buildDiffTree } from '../../../packages/lib/src/github-diff';
-export { filterWhitespaceOnly } from '../../../packages/lib/src/github-diff';
-export { parsePatch } from '../../../packages/lib/src/github-diff';
-export { splitRows } from '../../../packages/lib/src/github-diff';
-export { viewedProgress } from '../../../packages/lib/src/github-diff';
+export {
+  buildDiffTree,
+  filterWhitespaceOnly,
+  parsePatch,
+  splitRows,
+  viewedProgress,
+} from '../../../packages/lib/src/github-diff';
