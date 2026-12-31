@@ -18,11 +18,10 @@ Environment=PUBLIC_URL=@DOCKFLOW_PUBLIC_URL@
 Environment=PANDOC_BIN=@PANDOC_BIN@
 Environment=TYPST_BIN=@TYPST_BIN@
 Environment=DOCKFLOW_NGSPICE=@DOCKFLOW_NGSPICE_BIN@
-Environment=GH_BIN=@GH_BIN@
 # Egress proxy: on hosts where direct outbound TLS fails (intercepted),
 # all outbound HTTP must go through a proxy. Interactive shells may get
 # HTTPS_PROXY from the runtime, but systemd services inherit nothing —
-# without these, gh device login, Octokit, browser-tab fetch and HIBP
+# without these, Octokit, browser-tab fetch and HIBP
 # fail. DOCKFLOW_EGRESS_PROXY= (empty) renders empty proxy vars for
 # hosts with direct outbound access.
 Environment=DOCKFLOW_EGRESS_PROXY=@DOCKFLOW_EGRESS_PROXY@

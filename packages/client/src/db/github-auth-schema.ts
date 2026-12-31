@@ -2,8 +2,8 @@ import { bigint, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 
 /**
- * GitHub connection (gh device flow, personal access token, or own
- * OAuth app — see packages/server/src/github-auth.ts), one per user.
+ * GitHub connection (OAuth only — see
+ * packages/server/src/github-auth.ts), one per user.
  *
  * This is independent of Better Auth's OAuth provider linking.
  * `tokenEncrypted` is the GitHub token encrypted with the same AES-256-GCM helper as saved database
@@ -25,8 +25,8 @@ export const githubConnections = pgTable('github_connections', {
   avatarUrl: text('avatar_url'),
   tokenEncrypted: text('token_encrypted').notNull(),
   scopes: text('scopes'),
-  /** How the token was obtained: device (gh flow) | pat | oauth. */
-  authMethod: text('auth_method').notNull().default('device'),
+  /** How the token was obtained: oauth (legacy rows may say device|pat). */
+  authMethod: text('auth_method').notNull().default('oauth'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

@@ -462,7 +462,7 @@ export default {
     connectDialog: {
       title: 'Pripojiť GitHub',
       description:
-        'Autorizujte Dockflow vlastnou OAuth aplikáciou tejto inštalácie, jednorazovým kódom zariadenia alebo osobným prístupovým tokenom. Token je na serveri uložený šifrovane.',
+        'Autorizujte Dockflow vlastnou OAuth aplikáciou tejto inštalácie. Token je na serveri uložený šifrovane.',
       disconnected: 'GitHub odpojený',
       disconnectFailed: 'GitHub sa nepodarilo odpojiť',
       connectedAs: 'GitHub pripojený ako @{{login}}',
@@ -477,15 +477,13 @@ export default {
       enterpriseHost: 'GitHub Enterprise ({{hostname}})',
       scopes: 'Rozsahy: {{scopes}}',
       disconnectNote:
-        'Odpojenie odstráni token z Dockflow aj z konfigurácie GitHub CLI na serveri. Ak ho chcete odvolať aj na GitHube, navštívte {{hostname}}/settings/applications.',
+        'Odpojenie odstráni token z Dockflow. Ak ho chcete odvolať aj na GitHube, navštívte {{hostname}}/settings/applications.',
       expired: 'Jednorazový kód vypršal. Začnite znova pre nový kód.',
       loginFailed: 'Prihlásenie ku GitHubu zlyhalo.',
       hostname: 'Názov hostiteľa',
       hostnamePlaceholder: 'github.com alebo github.example.com',
       hostnameHint: 'github.com, alebo názov hostiteľa vášho GitHub Enterprise Servera.',
-      ghMissing:
-        'GitHub CLI (gh) nie je na serveri k dispozícii. Nainštalujte ho alebo nastavte GH_BIN na jeho cestu a skúste to znova.',
-      notConnectedYet: 'Zatiaľ nepripojené. Vyberte hostiteľa a spôsob prihlásenia.',
+      notConnectedYet: 'Zatiaľ nepripojené. Vyberte hostiteľa.',
       cancel: 'Zrušiť',
       disconnect: 'Odpojiť účet',
       done: 'Hotovo',
@@ -497,30 +495,23 @@ export default {
       stepConnected: 'Pripojené',
       summaryHost: 'Hostiteľ',
       summaryAuthorisation: 'Autorizácia',
-      summaryAuthorisationValue: 'Jednorazový kód zariadenia',
       summaryToken: 'Token',
       summaryTokenValue: 'Uložený šifrovane na serveri',
-      method: 'Spôsob prihlásenia',
       methodDevice: 'Kód zariadenia',
       methodPat: 'Osobný prístupový token',
       methodOauth: 'OAuth aplikácia',
-      patLabel: 'Osobný prístupový token',
-      patHint: 'Uložený šifrovane na serveri, rovnako ako token z toku zariadenia.',
-      patCreate: 'Vytvoriť token s rozsahmi, ktoré Dockflow potrebuje',
-      patInvalid: 'Tento token nie je platný.',
-      connectWithPat: 'Pripojiť tokenom',
       connectWithOauth: 'Pripojiť OAuth aplikáciou',
       oauthHint:
         'Použije OAuth aplikáciu zaregistrovanú pre túto inštaláciu Dockflow (len verejné client ID, žiadny secret). Dostanete jednorazový kód na zadanie na GitHube.',
       oauthNotConfiguredTitle: 'OAuth aplikácia nie je na tejto inštalácii nastavená',
       oauthNotConfigured:
-        'Zaregistrujte OAuth aplikáciu na {{hostname}}, povoľte na nej tok zariadenia, nastavte jej verejné client ID v prostredí servera nižšie a reštartujte Dockflow. Žiadny client secret nie je potrebný. Dovtedy použite kód zariadenia alebo osobný prístupový token.',
+        'Zaregistrujte OAuth aplikáciu na {{hostname}}, povoľte na nej tok zariadenia, nastavte jej verejné client ID v prostredí servera nižšie a reštartujte Dockflow. Žiadny client secret nie je potrebný.',
       oauthRegisterApp: 'Zaregistrovať OAuth aplikáciu',
       oauthDisabledTitle: 'OAuth aplikácia je na tejto inštalácii vypnutá',
       oauthDisabled:
-        'Hostiteľ možnosť OAuth aplikácie vypol (DOCKFLOW_GITHUB_OAUTH=off). Použite namiesto nej kód zariadenia alebo osobný prístupový token.',
+        'Hostiteľ možnosť OAuth aplikácie vypol (DOCKFLOW_GITHUB_OAUTH=off), takže na tejto inštalácii nemožno GitHub pripojiť.',
       oauthHostMismatch:
-        'OAuth aplikácia tejto inštalácie je zaregistrovaná na {{oauthHostname}}; pripojte sa OAuth aplikáciou k tomuto hostiteľovi, alebo pre tento hostiteľ použite inú metódu.',
+        'OAuth aplikácia tejto inštalácie je zaregistrovaná na {{oauthHostname}}; pripojte sa namiesto toho k tomuto hostiteľovi.',
     },
     relations: {
       subIssueAdded: 'Podúloha pridaná',

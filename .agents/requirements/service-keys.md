@@ -74,14 +74,3 @@ Status: implemented. This file is the module contract code links to; parity stat
   deleted (Keychain save/remove delete it too, so a removed key cannot
   resurrect from plaintext). `keychain.serviceKeys.test` live-checks
   the saved key/account and reports status only.
-
-## GitHub PAT sign-in
-
-`githubAuth.connectPat` is the third GitHub sign-in option beside the
-gh device flow and the own-OAuth-app flow: the pasted token is
-validated for shape, confirmed against `GET /user` on the chosen host
-(github.com or GHES), and stored encrypted in `github_connections`
-with `auth_method = 'pat'` exactly like a device-flow token. The
-connect dialog offers device code or personal access token, links to
-the host's token-creation page with the scopes Dockflow uses, and
-shows inline validation. Disconnect is unchanged.

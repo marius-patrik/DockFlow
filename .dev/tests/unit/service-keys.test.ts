@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { githubPatCreateUrl } from '../../../packages/client/src/lib/github-pat/github-pat-create-url';
-import { normalizeGithubPat } from '../../../packages/client/src/lib/github-pat/normalize-github-pat';
 import { aiProviderConfigRecord } from '../../../packages/client/src/lib/service-keys/ai-provider-config-record';
 import { buildAudioscrobblerParams } from '../../../packages/client/src/lib/service-keys/build-audioscrobbler-params';
 import { buildListenBrainzPayload } from '../../../packages/client/src/lib/service-keys/build-listenbrainz-payload';
@@ -140,19 +139,7 @@ describe('AcoustID parsing', () => {
   });
 });
 
-describe('GitHub PAT shape', () => {
-  test('fine-grained, classic and legacy tokens normalise', () => {
-    const fineGrained = `github_pat_${'A1'.repeat(20)}`;
-    expect(normalizeGithubPat(`  ${fineGrained}  `)).toBe(fineGrained);
-    const classic = `ghp_${'B2'.repeat(18)}`;
-    expect(normalizeGithubPat(classic)).toBe(classic);
-    expect(normalizeGithubPat('a'.repeat(40))).toBe('a'.repeat(40));
-  });
-  test('junk raises a named error', () => {
-    expect(() => normalizeGithubPat('')).toThrow('Paste your personal access token');
-    expect(() => normalizeGithubPat('hello world this is not')).toThrow('no spaces');
-    expect(() => normalizeGithubPat('not-a-token-at-all')).toThrow('does not look like');
-  });
+describe('GitHub PAT create URL', () => {
   test('create URL targets the host with Dockflow scopes', () => {
     const url = githubPatCreateUrl('github.example.com');
     expect(url.startsWith('https://github.example.com/settings/tokens/new?')).toBe(true);

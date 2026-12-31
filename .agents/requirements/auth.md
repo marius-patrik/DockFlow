@@ -1,14 +1,15 @@
 ---
 title: Auth requirements
-status: implemented for email/password, TOTP, passkeys, and GitHub own OAuth app + device flow + PAT; Google/Apple deferred
-updated: 2026-12-29
+status: implemented for email/password, TOTP, passkeys, and GitHub OAuth only; Google/Apple deferred
+updated: 2026-12-31
 ---
 
 # Auth
 
 Status: implemented for email/password, two-factor, passkey sign-in,
-and all GitHub connection options — own OAuth app, `gh` device flow
-and personal access token (PRD §7). Google sign-in and Apple sign-in
+and GitHub connection via OAuth only (PRD §7). The `gh` CLI login and
+personal access token (PAT) login options are removed (Patrik,
+2026-12-31; issue #1839). Google sign-in and Apple sign-in
 are deferred direction, enabled by host configuration when they land.
 
 ## Purpose
@@ -35,33 +36,32 @@ authentication.
   deployment's trusted HTTPS origin or a localhost `PUBLIC_URL`, with
   explicit env validated fail-closed; the client shows passkey UI
   only on origins the ceremony accepts.
-- GitHub connection supports all options, all live: the OAuth app
-  (public client_id only, device flow over HTTPS, no client secret
-  anywhere), the `gh` CLI device flow (no OAuth app needed), and a
-  personal access token. The repo ships a default public client_id
+- GitHub connection is OAuth only: the OAuth app (public client_id
+  only, OAuth device flow over HTTPS, no client secret anywhere).
+  There is no `gh` CLI login and no personal access token (PAT)
+  login; a PAT is never accepted to connect an account. (The PAT
+  account-management web links in
+  [github.md](github.md) are a separate account surface, not a
+  login path.) The repo ships a default public client_id
   for the Dockflow OAuth app on github.com
-  (`packages/server/src/github-oauth/default-client-id.ts`), so the
-  OAuth option is configured out of the box, bound to github.com;
+  (`packages/server/src/github-oauth/default-client-id.ts`), so
+  OAuth is configured out of the box, bound to github.com;
   the connect dialog defaults to it and shows setup guidance when
   it is not configured. Host configuration:
   `DOCKFLOW_GITHUB_OAUTH_CLIENT_ID` overrides the default with the
   install's own OAuth app public client_id (unset falls back to
   `GITHUB_CLIENT_ID`, then the repo default),
-  `DOCKFLOW_GITHUB_OAUTH=off` disables the option (status reports
-  `oauthEnabled=false`, distinct from unconfigured),
+  `DOCKFLOW_GITHUB_OAUTH=off` disables GitHub connection (status
+  reports `oauthEnabled=false`, distinct from unconfigured),
   `DOCKFLOW_GITHUB_OAUTH_HOSTNAME` binds the app to its registered
   host (other hosts fail closed naming it; a GHES hostname with no
   env client_id is unconfigured, since the repo default only
-  authorises on github.com), and `DOCKFLOW_GITHUB_OAUTH_SCOPES`
-  replaces the requested scopes;
-  `DOCKFLOW_GITHUB_DEVICE_FLOW=off` disables the `gh` option (status
-  reports `deviceFlowEnabled=false`, start fails closed), `GH_BIN`
-  moves the binary, `GITHUB_DEVICE_SCOPES` replaces the extra scopes
-  requested, and `GITHUB_DEFAULT_HOSTNAME` sets the connect dialog's
-  starting host (GHES). Invalid values fail closed naming the
-  variable. Starting one option replaces a pending flow of another
-  option or host. The connected account drives the Repository
-  client and repo selector.
+  authorises on github.com), `DOCKFLOW_GITHUB_OAUTH_SCOPES`
+  replaces the requested scopes, and `GITHUB_DEFAULT_HOSTNAME`
+  sets the connect dialog's starting host (GHES). Invalid values
+  fail closed naming the variable. Starting a flow replaces a
+  pending flow for another host. The connected account drives the
+  Repository client and repo selector.
 - Google (Drive/Calendar/Gmail read scopes) and Apple providers are
   wired and enabled by host configuration; both stay deferred. Apple
   additionally requires a paid developer account and a verified HTTPS
@@ -79,10 +79,11 @@ authentication.
 Accounts, sessions, two-factor secrets, passkey credentials, and
 linked provider accounts live in Postgres through Better Auth tables;
 per-account application data keys off the account identity. GitHub
-tokens are AES-256-GCM encrypted at rest, with per-user `gh`
-configuration for the device-flow option and the obtaining method
-(`oauth`/`device`/`pat`) recorded per connection. On sign-in, the newer of the localStorage mirror and
-the Postgres copy wins for synced state.
+OAuth tokens are AES-256-GCM encrypted at rest, with the obtaining
+method (`oauth`) recorded per connection; no per-user `gh`
+configuration and no PAT is stored for login. On sign-in, the newer
+of the localStorage mirror and the Postgres copy wins for synced
+state.
 
 ## Configuration
 
@@ -102,6 +103,8 @@ point at their own agent.
   the owner grants it, and invites never grant owner.
 - Sign-in errors never reveal account existence; forms never silently
   disable submit for invalid input.
+- GitHub connection is OAuth only: no `gh` CLI login path and no PAT
+  login path may be offered or accepted.
 - An invite mechanism is under rethink and is not approved product
   direction; new access paths wait for that decision, with host login
   as the gate.
@@ -119,7 +122,7 @@ live verification is sign-in working on the desktop client.
 - Product: [PRD §2, §7](../PRD.md); rules: [AGENTS.md](../AGENTS.md);
   work list: GitHub issues
 - Decisions: [ADR-0004 Better Auth](../decisions/0004-better-auth.md),
-  [ADR-0018 GitHub device flow](../decisions/0018-github-gh-device-flow.md),
+  [ADR-0018 GitHub OAuth only](../decisions/0018-github-gh-device-flow.md),
   [ADR-0015 keychain crypto](../decisions/0015-keychain-client-crypto-virtual-authenticator.md)
 - Plans: [login-2fa](../requirements/login-2fa.md),
   [passkeys](passkeys.md),
