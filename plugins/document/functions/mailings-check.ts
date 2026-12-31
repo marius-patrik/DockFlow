@@ -6,8 +6,8 @@
  * template fields the data source does not have, blank values for
  * fields the template uses, and the recipient validation problems
  * from `validateRecipients`; excluded and SkipIf-skipped records are
- * counted, never flagged. Panel wiring remains separate checklist
- * work.
+ * counted, never flagged. The Mailings bar preview pane wires both
+ * into the panel.
  */
 import {
   normalizeRecipientTable,
