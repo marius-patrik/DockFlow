@@ -5,9 +5,8 @@
  * message plus concrete actions (retry / edit URL / credentials).
  */
 
-import { stripCredentials } from './video-session';
-
 export type AccessStatus = 'ready' | 'partial' | 'host' | 'status-only';
+
 export type AccessKind =
   'file' | 'network' | 'stream' | 'disc' | 'capture' | 'discovery' | 'archive';
 
@@ -205,59 +204,13 @@ export interface AccessClassification {
   reason: string;
 }
 
-const ARCHIVE_EXT = /\.(zip|rar|7z)$/i;
-const ISO_EXT = /\.(iso|img)$/i;
-const HLS_EXT = /\.m3u8(\?|$)/i;
-const DASH_EXT = /\.mpd(\?|$)/i;
+export const ARCHIVE_EXT = /\.(zip|rar|7z)$/i;
 
-export function classifyAccess(raw: string): AccessClassification {
-  const input = (raw ?? '').trim().slice(0, 4096);
-  if (!input) {
-    return {
-      module: null,
-      scheme: '',
-      displayUrl: '',
-      hasCredentials: false,
-      playable: false,
-      reason: 'Empty address.',
-    };
-  }
-  const schemeMatch =
-    /^([a-z][a-z0-9+.-]*):\/\//i.exec(input) ?? /^([a-z][a-z0-9+.-]*):/i.exec(input);
-  let scheme = schemeMatch ? (schemeMatch[1] ?? '').toLowerCase() : 'file';
-  if (scheme === 'http' || scheme === 'https') {
-    if (HLS_EXT.test(input)) scheme = 'hls';
-    else if (DASH_EXT.test(input)) scheme = 'dash';
-  }
-  if (scheme === 'file') {
-    if (ARCHIVE_EXT.test(input)) scheme = 'zip';
-    else if (ISO_EXT.test(input)) scheme = 'iso';
-  }
-  const found = ACCESS_MODULES.find((m) => m.schemes.includes(scheme)) ?? null;
-  // displayUrl is shown/logged: strip userinfo AND sensitive
-  // query/fragment parameters (signed URLs, tokens), not just userinfo.
-  const displayUrl = stripCredentials(input);
-  const hasCredentials = displayUrl !== input;
-  if (!found) {
-    return {
-      module: null,
-      scheme,
-      displayUrl,
-      hasCredentials,
-      playable: false,
-      reason: `No access module for “${scheme}”.`,
-    };
-  }
-  const playable = found.status === 'ready' || found.status === 'partial';
-  return {
-    module: found,
-    scheme,
-    displayUrl,
-    hasCredentials,
-    playable,
-    reason: playable ? found.note : `${found.label} is ${found.status}: ${found.note}`,
-  };
-}
+export const ISO_EXT = /\.(iso|img)$/i;
+
+export const HLS_EXT = /\.m3u8(\?|$)/i;
+
+export const DASH_EXT = /\.mpd(\?|$)/i;
 
 export type AccessAction = 'retry' | 'edit-url' | 'credentials' | 'open-host' | 'none';
 
@@ -267,91 +220,70 @@ export interface AccessError {
   actions: AccessAction[];
 }
 
-const ERROR_RULES: Array<{ test: RegExp; code: string; message: string; actions: AccessAction[] }> =
-  [
-    {
-      test: /401|403|unauthor|forbidden|auth/i,
-      code: 'auth',
-      message: 'The server refused access — credentials are missing or wrong.',
-      actions: ['credentials', 'edit-url'],
-    },
-    {
-      test: /404|not found|no such file/i,
-      code: 'not-found',
-      message: 'That address does not exist on the server.',
-      actions: ['edit-url'],
-    },
-    {
-      test: /timed? ?out|etimedout/i,
-      code: 'timeout',
-      message: 'The server took too long to answer.',
-      actions: ['retry', 'edit-url'],
-    },
-    {
-      test: /econnrefused|connection refused/i,
-      code: 'refused',
-      message: 'Connection refused — nothing is listening there.',
-      actions: ['retry', 'edit-url'],
-    },
-    {
-      test: /enotfound|dns|name resolution/i,
-      code: 'dns',
-      message: 'That host name could not be resolved.',
-      actions: ['edit-url', 'retry'],
-    },
-    {
-      test: /certificate|tls|ssl/i,
-      code: 'tls',
-      message: 'The TLS certificate could not be verified.',
-      actions: ['edit-url'],
-    },
-    {
-      test: /429|rate limit/i,
-      code: 'rate-limit',
-      message: 'The server is rate-limiting requests; wait and retry.',
-      actions: ['retry'],
-    },
-    {
-      test: /5\d\d|server error/i,
-      code: 'server',
-      message: 'The server reported an internal error.',
-      actions: ['retry', 'edit-url'],
-    },
-    {
-      test: /unsupported|no access module|protocol/i,
-      code: 'unsupported',
-      message: 'No access module handles this address.',
-      actions: ['edit-url', 'open-host'],
-    },
-    {
-      test: /permission|eacces/i,
-      code: 'permission',
-      message: 'Permission denied for that path.',
-      actions: ['open-host', 'edit-url'],
-    },
-  ];
-
-export function mapAccessError(raw: string): AccessError {
-  const text = (raw ?? '').slice(0, 2000);
-  const rule = ERROR_RULES.find((r) => r.test.test(text));
-  if (rule) return { code: rule.code, message: rule.message, actions: [...rule.actions] };
-  return {
-    code: 'unknown',
-    message: 'The stream could not be opened.',
+export const ERROR_RULES: Array<{
+  test: RegExp;
+  code: string;
+  message: string;
+  actions: AccessAction[];
+}> = [
+  {
+    test: /401|403|unauthor|forbidden|auth/i,
+    code: 'auth',
+    message: 'The server refused access — credentials are missing or wrong.',
+    actions: ['credentials', 'edit-url'],
+  },
+  {
+    test: /404|not found|no such file/i,
+    code: 'not-found',
+    message: 'That address does not exist on the server.',
+    actions: ['edit-url'],
+  },
+  {
+    test: /timed? ?out|etimedout/i,
+    code: 'timeout',
+    message: 'The server took too long to answer.',
     actions: ['retry', 'edit-url'],
-  };
-}
-
-export function searchAccessModules(query: string): AccessModule[] {
-  const q = (query ?? '').trim().toLowerCase();
-  if (!q) return ACCESS_MODULES;
-  return ACCESS_MODULES.filter((m) =>
-    `${m.id} ${m.label} ${m.kind} ${m.status} ${m.schemes.join(' ')}`.toLowerCase().includes(q),
-  );
-}
-
-export function accessSummary(): Record<AccessStatus, number> {
-  const counts: Record<AccessStatus, number> = { ready: 0, partial: 0, host: 0, 'status-only': 0 };
-  for (const m of ACCESS_MODULES) counts[m.status] += 1;
-  return counts;
-}
+  },
+  {
+    test: /econnrefused|connection refused/i,
+    code: 'refused',
+    message: 'Connection refused — nothing is listening there.',
+    actions: ['retry', 'edit-url'],
+  },
+  {
+    test: /enotfound|dns|name resolution/i,
+    code: 'dns',
+    message: 'That host name could not be resolved.',
+    actions: ['edit-url', 'retry'],
+  },
+  {
+    test: /certificate|tls|ssl/i,
+    code: 'tls',
+    message: 'The TLS certificate could not be verified.',
+    actions: ['edit-url'],
+  },
+  {
+    test: /429|rate limit/i,
+    code: 'rate-limit',
+    message: 'The server is rate-limiting requests; wait and retry.',
+    actions: ['retry'],
+  },
+  {
+    test: /5\d\d|server error/i,
+    code: 'server',
+    message: 'The server reported an internal error.',
+    actions: ['retry', 'edit-url'],
+  },
+  {
+    test: /unsupported|no access module|protocol/i,
+    code: 'unsupported',
+    message: 'No access module handles this address.',
+    actions: ['edit-url', 'open-host'],
+  },
+  {
+    test: /permission|eacces/i,
+    code: 'permission',
+    message: 'Permission denied for that path.',
+    actions: ['open-host', 'edit-url'],
+  },
+];

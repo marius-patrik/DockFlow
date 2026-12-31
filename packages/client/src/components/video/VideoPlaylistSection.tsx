@@ -15,31 +15,34 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { chapterIndexAt } from '@/lib/chapter-index-at';
+import { ctxAttrs } from '@/lib/ctx-attrs';
+import { filterPlaylistRows } from '@/lib/filter-playlist-rows';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { movePlaylistItem } from '@/lib/move-playlist-item';
 import { virtualWindow } from '@/lib/perf/virtual-window';
+import { playlistTotals } from '@/lib/playlist-totals';
 import { promptText } from '@/lib/prompt/prompt-text';
+import { sortPlaylistRows } from '@/lib/sort-playlist-rows';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useContextActions } from '@/lib/use-context-actions';
 import type { QueueItem } from '@/lib/video-open';
 import {
-  chapterIndexAt,
-  chapterStepTarget,
-  filterPlaylistRows,
-  movePlaylistItem,
   PLAYLIST_SORT_KEYS,
   type PlaylistRow,
   type PlaylistSortKey,
-  playlistTotals,
   type RepeatMode,
-  sortPlaylistRows,
 } from '@/lib/video-playlist';
+import { chapterStepTarget } from '@/lib/video-playlist-chapter-step-target';
+import { fetchAllKeysetPages } from '../../lib/fetch-all-keyset-pages';
 
 /** Video slice 13 (parity §11 + §14): playlist table (virtualised,
  * column sort, filter, drag-reorder, duplicates, dead-entry clean,

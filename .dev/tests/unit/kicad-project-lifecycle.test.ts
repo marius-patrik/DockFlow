@@ -1,28 +1,28 @@
 import { describe, expect, test } from 'bun:test';
+import { externalChangeState } from '@dockflow/plugin-pcb/functions/external-change-state';
+import { openModeFor } from '@dockflow/plugin-pcb/functions/open-mode-for';
+import { planSaveAll } from '@dockflow/plugin-pcb/functions/plan-save-all';
 import {
   autosaveDue,
   autosavePath,
   changeLogFromRuns,
   embeddedFiles,
-  externalChangeState,
   hashProjectText,
   lockPresence,
   makeSnapshot,
   mergePathVariables,
   normalizeAutosavePolicy,
-  openModeFor,
   planBackup,
   planLegacyMigration,
   planNewProject,
-  planSaveAll,
   planSaveAs,
   planSnapshotRestore,
   projectNotes,
-  recoveryOffers,
   revisionDiff,
   sanitizeProjectName,
   saveCopyPath,
-} from '../../../packages/client/src/lib/kicad/project-lifecycle';
+} from '@dockflow/plugin-pcb/functions/project-lifecycle';
+import { recoveryOffers } from '@dockflow/plugin-pcb/functions/recovery-offers';
 
 describe('new project wizard', () => {
   test('sanitises names and plans the file set', () => {

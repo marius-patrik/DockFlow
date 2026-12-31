@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+
 import {
   actionsRunIdFromDetailsUrl,
   codeownersPatternMatches,
@@ -9,7 +10,7 @@ import {
   parseCodeowners,
   reviewState,
   summariseAnnotations,
-} from '../../../packages/client/src/lib/github-pr-readiness';
+} from '../../../packages/lib/src/github-pr-readiness';
 
 describe('parseCodeowners', () => {
   test('drops comments and blanks, keeps users teams and emails', () => {

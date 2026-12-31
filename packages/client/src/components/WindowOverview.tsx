@@ -3,6 +3,7 @@ import { cn } from 'cn';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import {
   activatePanelById,
   applyLayoutPreset,
@@ -32,14 +33,11 @@ import {
   windowFocusMode,
   windowIndexAtPoint,
 } from '@/lib/layout';
-import { getSettingsValues } from '@/lib/settings';
-import { snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
+import { liveMinimap } from '@/lib/window-manager/live-minimap';
+import { snapRect } from '@/lib/window-manager/snap-rect';
+import { snapZoneAtPoint } from '@/lib/window-manager/snap-zone-at-point';
 import type { SnapZone, WindowRect } from '@/lib/window-manager/window-types';
-import {
-  liveMinimap,
-  type MinimapWindow,
-  workspaceMinimap,
-} from '@/lib/window-manager/workspace-minimap';
+import { type MinimapWindow, workspaceMinimap } from '@/lib/window-manager/workspace-minimap';
 
 /**
  * Drag previews: floating header to edge = snap; tiled header onto

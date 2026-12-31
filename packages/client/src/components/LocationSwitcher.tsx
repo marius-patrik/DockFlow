@@ -1,3 +1,5 @@
+import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,14 +19,14 @@ import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { fetchAllDiagramPages } from '@/lib/fetch-all-diagram-pages';
-import { FileTypeIcon } from '@/lib/file-icons';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { resolveLocationSwitcherIconPosition } from '@/lib/location-switcher-icon-position';
-import { formatCount } from '@/lib/number-format/format-count';
-import { setOmnibarPanelContext, setOmnibarWorkspaceContext, useOmnibarMode } from '@/lib/omnibar';
-import { useSetting } from '@/lib/settings';
+import { setOmnibarPanelContext } from '@/lib/set-omnibar-panel-context';
+import { setOmnibarWorkspaceContext } from '@/lib/set-omnibar-workspace-context';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useOmnibarMode } from '@/lib/use-omnibar-mode';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 interface LocalDiagram {
@@ -79,14 +81,11 @@ export function LocationSwitcher({ embedded = false }: { embedded?: boolean } = 
     ...trpc.files.search.queryOptions({ query: debounced }),
     enabled: open && Boolean(session) && debounced.length >= 2,
   });
+  // Keyset list (§22): walk every page, same query key.
   const serverDiagrams = useQuery({
     queryKey: trpc.diagrams.list.queryKey(),
-    // Page through every diagram (keyset cursor, database.md §22)
-    // so the switcher is never capped at the first page.
     queryFn: () =>
-      fetchAllDiagramPages((cursor) =>
-        client.diagrams.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
-      ),
+      fetchAllKeysetItems((cursor) => client.diagrams.list.query({ limit: 500, cursor })),
     enabled: open && Boolean(session),
   });
   const tables = useQuery({

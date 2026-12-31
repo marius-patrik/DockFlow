@@ -36,6 +36,21 @@ import { useSetting } from '@dockflow/lib/settings';
 import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 import { recordRecentEntity } from '@dockflow/lib/switcher/record-recent-entity';
 import { recordVersion } from '@dockflow/lib/version-history/version-history-store';
+import { blankDiagram } from '@dockflow/plugin-diagram/components/flow/blank-diagram';
+import { DiagramLoading } from '@dockflow/plugin-diagram/components/flow/DiagramLoading';
+import { DiagramCommentsDialog } from '@dockflow/plugin-diagram/components/flow/diagram-comments-dialog';
+import type { DiagramItem } from '@dockflow/plugin-diagram/components/flow/diagram-item';
+import { DiagramTemplateGallery } from '@dockflow/plugin-diagram/components/flow/diagram-template-gallery';
+import { isUntouchedBlank } from '@dockflow/plugin-diagram/components/flow/is-untouched-blank';
+import { isUntouchedSample } from '@dockflow/plugin-diagram/components/flow/is-untouched-sample';
+import { loadDiagramMode } from '@dockflow/plugin-diagram/components/flow/load-diagram-mode';
+import { loadLocalDiagrams } from '@dockflow/plugin-diagram/components/flow/load-local-diagrams';
+import { newDiagramKey } from '@dockflow/plugin-diagram/components/flow/new-diagram-key';
+import { renderDiagramSvg } from '@dockflow/plugin-diagram/components/flow/render-diagram-svg';
+import { saveLocalDiagrams } from '@dockflow/plugin-diagram/components/flow/save-local-diagrams';
+import { storeDiagramMode } from '@dockflow/plugin-diagram/components/flow/store-diagram-mode';
+import { useDiagramExport } from '@dockflow/plugin-diagram/components/flow/use-diagram-export';
+import { useFlowContributions } from '@dockflow/plugin-diagram/components/flow/use-flow-contributions';
 import {
   applyDiagramStylePreset,
   type DiagramComment,
@@ -57,25 +72,8 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getDiagramHost } from '../diagram-host/get-diagram-host';
-import { DiagramLoading } from '../flow/DiagramLoading';
-import { DiagramCommentsDialog } from '../flow/diagram-comments-dialog';
-import type { DiagramItem } from '../flow/diagram-item';
-import {
-  blankDiagram,
-  isUntouchedBlank,
-  isUntouchedSample,
-  loadLocalDiagrams,
-  newDiagramKey,
-  saveLocalDiagrams,
-} from '../flow/diagram-storage';
-import { DiagramTemplateGallery } from '../flow/diagram-template-gallery';
-import { loadDiagramMode } from '../flow/load-diagram-mode';
-import { renderDiagramSvg } from '../flow/render-diagram-svg';
-import { storeDiagramMode } from '../flow/store-diagram-mode';
-import { useDiagramExport } from '../flow/use-diagram-export';
-import { useFlowContributions } from '../flow/use-flow-contributions';
 
+import { getDiagramHost } from '../diagram-host/get-diagram-host';
 export function FlowPanel() {
   const { t } = useTranslation();
   const resolvedTheme = useResolvedTheme();
@@ -236,6 +234,8 @@ export function FlowPanel() {
     };
   }, [mode, VisualEditor]);
 
+  // Keyset list (§22): the import dedupe below needs every
+  // diagram, so walk all pages under the same query key.
   const serverList = useQuery({
     queryKey: diagramsApi.listQueryKey,
     queryFn: () => diagramsApi.list(),

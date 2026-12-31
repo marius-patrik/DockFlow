@@ -10,7 +10,7 @@
  * (--leading-*), size-(--icon-size…) / var(--shell-spacing) and
  * calc()s over them, Tailwind spacing scale values.
  *
- * Scope: packages/{client,lib}/src/**.{ts,tsx,css} minus vendored hairline/react-bits,
+ * Scope: packages/{client,lib}/src + plugins/**.{ts,tsx,css} minus vendored hairline/react-bits,
  * i18n copy, and the token-definition files. Comment lines exempt.
  * All styling comes from variables (Patrik 2026-12-31): colour and
  * font-family consumption literals are gated the same way; content
@@ -22,9 +22,9 @@ import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { toPosixPath } from './posix-path';
 
-const root = path.resolve(import.meta.dir, '../..');
+export const root = path.resolve(import.meta.dir, '../..');
 
-const EXCLUDED = [
+export const EXCLUDED = [
   'packages/client/src/components/hairline/',
   'packages/client/src/components/react-bits/',
   'packages/client/src/i18n/',
@@ -33,7 +33,7 @@ const EXCLUDED = [
   // these define variables, they do not consume styling.
   'packages/client/src/theme-defaults.generated.css',
   'packages/client/src/colour-vision.css',
-  'packages/client/src/lib/theme-var-usage-data.ts',
+  'packages/lib/src/theme-var-usage-data.ts',
 ];
 
 /** Vendored/i18n/token-definition files are out of scope on every
@@ -150,18 +150,23 @@ export function measureStylingRatchet(texts: Iterable<string>): Record<string, n
  * carry the user's own font/colour choices as data.
  */
 export const COLOR_FONT_ALLOWLIST: Record<string, string> = {
-  'packages/client/src/lib/cad/cam-post.ts': 'exported standalone HTML report template',
-  'packages/client/src/lib/document/character-format.ts': 'serialises user document font choice',
-  'packages/client/src/lib/kicad/manufacturing-outputs.ts': 'exported standalone BOM HTML template',
+  'plugins/cad/functions/cam-post.ts': 'exported standalone HTML report template',
+  'plugins/document/functions/character-format.ts': 'serialises user document font choice',
+  'plugins/pcb/functions/manufacturing-outputs.ts': 'exported standalone BOM HTML template',
   'packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet.ts':
     'printable standalone shortcut sheet template',
-  'packages/client/src/lib/video-subtitles/part-01.ts': 'serialises user subtitle style choices',
-  'packages/client/src/lib/vscode-format/ensure-icon-theme-fonts.ts':
+  'packages/client/src/lib/video-subtitles/subtitle-cue-css.ts':
+    'serialises user subtitle style choices',
+  'packages/lib/src/vscode-format/ensure-icon-theme-fonts.ts':
     '@font-face definitions for imported icon themes',
+  'plugins/cad/functions/cam-setup-sheet.ts': 'exported standalone HTML setup sheet template',
+  'plugins/pcb/functions/interactive-bom-html.ts': 'exported standalone BOM HTML template',
+  'plugins/document/functions/character-format-style.ts': 'serialises user document font choice',
+  'plugins/image/functions/image-detail/type-shapes.ts': 'serialises user type font choice',
 };
 
 export function measureRepo(): Record<string, number> {
-  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', { cwd: root })
+  const files = globSync('{packages/{client,lib}/src,plugins}/**/*.{ts,tsx,css}', { cwd: root })
     .map(toPosixPath)
     .filter((f) => !isStylingExcluded(f));
   const texts = new Map(files.map((f) => [f, readFileSync(path.join(root, f), 'utf8')]));

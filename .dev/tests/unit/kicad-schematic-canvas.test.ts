@@ -1,21 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import { normalizePcbPreferences } from '../../../packages/client/src/lib/kicad/customisation';
+import { normalizePcbPreferences } from '@dockflow/plugin-pcb/functions/customisation';
+import { gridSpacingInUnit } from '@dockflow/plugin-pcb/functions/grid-spacing-in-unit';
+import { gridStepMm } from '@dockflow/plugin-pcb/functions/grid-step-mm';
 import {
   coordinateReadout,
   cursorGeometry,
-  gridSpacingInUnit,
-  gridStepMm,
   panView,
   pinchView,
   rulerTicks,
   screenToSheet,
   sheetToScreen,
-  snapSheetPoint,
-  visibleGrid,
-  wheelView,
   zoomAtPoint,
   zoomPercent,
-} from '../../../packages/client/src/lib/kicad/schematic-canvas';
+} from '@dockflow/plugin-pcb/functions/schematic-canvas';
+import { snapSheetPoint } from '@dockflow/plugin-pcb/functions/snap-sheet-point';
+import { visibleGrid } from '@dockflow/plugin-pcb/functions/visible-grid';
+import { wheelView } from '@dockflow/plugin-pcb/functions/wheel-view';
 
 const view = { x: 40, y: 40, scale: 4 };
 const viewport = { width: 800, height: 600 };

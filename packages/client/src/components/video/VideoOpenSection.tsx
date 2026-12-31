@@ -17,15 +17,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { normalizeOpenWithOptions } from '@/lib/normalize-open-with-options';
+import { parseTimeSpec } from '@/lib/parse-time-spec';
+import { searchRecentMedia } from '@/lib/search-recent-media';
 import { useTRPC } from '@/lib/trpc';
-import {
-  normalizeOpenWithOptions,
-  type OpenWithOptions,
-  parseTimeSpec,
-  type QueueItem,
-  type RecentMedia,
-  searchRecentMedia,
-} from '@/lib/video-open';
+import type { OpenWithOptions, QueueItem, RecentMedia } from '@/lib/video-open';
 
 /** Video slice 8 (parity §1): open dialog (workspace folder browser,
  * multi-select, media/all-files filter), queue with next/previous +

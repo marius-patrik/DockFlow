@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { browserDownloads } from '@dockflow/client/db/browser-schema';
 import { TRPCError } from '@trpc/server';
-import { requireDb } from '../procedure';
+import { browserDownloads } from '../db/browser-schema';
+import { requireDb } from '../require-db';
 import { BROWSER_DOWNLOADS_DIR } from './downloads-dir';
 import { filenameFromUrl } from './filename-from-url';
 import { safeDownloadFilename } from './safe-download-filename';

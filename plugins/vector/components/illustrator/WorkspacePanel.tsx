@@ -7,70 +7,70 @@ import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@dockflow/lib/profile-sync/s
 import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  altTextAudit,
-  announce,
-  contrastPresets,
-  keyboardNavStops,
-} from '../../functions/illustrator/accessibility';
+import { altTextAudit } from '../../functions/illustrator/alt-text-audit';
+import { announce } from '../../functions/illustrator/announce';
+import { announcementText } from '../../functions/illustrator/announcement-text';
 import { applyIllustratorProfileLayers } from '../../functions/illustrator/apply-illustrator-profile-layers';
+import { collate } from '../../functions/illustrator/collate';
+import { contrastPresets } from '../../functions/illustrator/contrast-presets';
+import { controlPanelContents } from '../../functions/illustrator/control-panel-contents';
+import { deleteCustomWorkspace } from '../../functions/illustrator/delete-custom-workspace';
 import { exportIllustratorProfile } from '../../functions/illustrator/export-illustrator-profile';
-import {
-  collate,
-  formatMeasurement,
-  formatNumber,
-  hyphenate,
-  languageMetadata,
-  lookupTerm,
-  missingTranslations,
-  normalizeLocale,
-  parseMeasurement,
-  punctuationSpacing,
-  shortcutDisplay,
-  smartQuotes,
-  spellCheck,
-  TERM_CATALOGUE,
-  type VectorLocale,
-} from '../../functions/illustrator/i18n';
+import { exportPreferences } from '../../functions/illustrator/export-preferences';
+import { exportShortcutSet } from '../../functions/illustrator/export-shortcut-set';
+import { findShortcutConflicts } from '../../functions/illustrator/find-shortcut-conflicts';
+import { formatMeasurement } from '../../functions/illustrator/format-measurement';
+import { formatNumber } from '../../functions/illustrator/format-number';
+import { hyphenate } from '../../functions/illustrator/hyphenate';
+import { TERM_CATALOGUE, type VectorLocale } from '../../functions/illustrator/i18n';
 import { illustratorProfileLayerFromSettings } from '../../functions/illustrator/illustrator-profile-layer-from-settings';
+import { importPreferences } from '../../functions/illustrator/import-preferences';
+import { importShortcutSet } from '../../functions/illustrator/import-shortcut-set';
+import { keyboardNavStops } from '../../functions/illustrator/keyboard-nav-stops';
+import { languageMetadata } from '../../functions/illustrator/language-metadata';
+import { lookupTerm } from '../../functions/illustrator/lookup-term';
 import { mergeIllustratorProfileLayers } from '../../functions/illustrator/merge-illustrator-profile-layers';
+import { missingTranslations } from '../../functions/illustrator/missing-translations';
 import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
 import { moveIllustratorProfileLayer } from '../../functions/illustrator/move-illustrator-profile-layer';
+import { normalizeLocale } from '../../functions/illustrator/normalize-locale';
 import { parseIllustratorProfile } from '../../functions/illustrator/parse-illustrator-profile';
+import { parseMeasurement } from '../../functions/illustrator/parse-measurement';
+import { preferenceDiff } from '../../functions/illustrator/preference-diff';
 import {
-  exportPreferences,
-  importPreferences,
   PREFERENCE_CATALOGUE,
   type PreferenceField,
-  preferenceDiff,
-  resetPreferences,
-  searchPreferences,
   VECTOR_PREFERENCES_EVENT,
   VECTOR_WORKSPACE_STORAGE_KEY,
+  vectorHyphenation,
 } from '../../functions/illustrator/preferences';
+import { propertiesSectionsFor } from '../../functions/illustrator/properties-sections-for';
+import { punctuationSpacing } from '../../functions/illustrator/punctuation-spacing';
+import { rebindShortcut } from '../../functions/illustrator/rebind-shortcut';
+import { resetPreferences } from '../../functions/illustrator/reset-preferences';
+import { saveCustomWorkspace } from '../../functions/illustrator/save-custom-workspace';
+import { searchPreferences } from '../../functions/illustrator/search-preferences';
+import { shortcutDisplay } from '../../functions/illustrator/shortcut-display';
+import { smartQuotes } from '../../functions/illustrator/smart-quotes';
+import { spellCheck } from '../../functions/illustrator/spell-check';
 import {
-  announcementText,
-  controlPanelContents,
   DEFAULT_SHORTCUTS,
-  deleteCustomWorkspace,
-  exportShortcutSet,
-  findShortcutConflicts,
-  importShortcutSet,
-  propertiesSectionsFor,
-  rebindShortcut,
-  saveCustomWorkspace,
   type VectorPreferences,
   WORKSPACE_PRESETS,
   type WorkspacePreset,
 } from '../../functions/illustrator/workspace';
 import {
   defaultIllustratorWorkspaceSettings,
-  type IllustratorProfileLayer,
-  type IllustratorProfileLayerScope,
-  type IllustratorWorkspaceSettings,
   parseIllustratorWorkspaceSettings,
 } from '../../functions/illustrator/workspace-settings';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import type {
+  IllustratorProfileLayer,
+  IllustratorProfileLayerScope,
+  IllustratorWorkspaceSettings,
+} from '../../functions/illustrator/workspace-settings-types';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const STORAGE_KEY = VECTOR_WORKSPACE_STORAGE_KEY;
 
@@ -214,6 +214,15 @@ export function WorkspacePanel({
   };
 
   const prefs = state.preferences;
+  const hyphenationSample = vectorHyphenation(prefs, {
+    hyphenate: true,
+    language: docLocale,
+  });
+  const hyphenationLocale = (['en', 'cs', 'sk'] as const).includes(
+    hyphenationSample.language.slice(0, 2) as VectorLocale,
+  )
+    ? (hyphenationSample.language.slice(0, 2) as VectorLocale)
+    : docLocale;
   const setPref = (section: keyof VectorPreferences, key: string, value: unknown) =>
     setState((s) => ({
       ...s,
@@ -706,8 +715,10 @@ export function WorkspacePanel({
         </p>
         <p className="text-xs text-muted-foreground">
           Spell: {spellCheck(langText, docLocale).length} findings · Hyphenation:{' '}
-          {hyphenate('dokumentace', docLocale)} · Sorted:{' '}
-          {collate(['žlutá', 'červená', 'modrá'], docLocale).join(', ')}
+          {hyphenationSample.hyphenate
+            ? hyphenate('dokumentace', hyphenationLocale)
+            : 'dokumentace'}{' '}
+          · Sorted: {collate(['žlutá', 'červená', 'modrá'], docLocale).join(', ')}
         </p>
         <p className="text-xs text-muted-foreground">
           Shortcut Ctrl+Z shows as {shortcutDisplay('Ctrl+Z', docLocale)} · PDF/SVG lang{' '}

@@ -15,7 +15,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   chat. `.env` keeps server secrets only; a server-wide env key stays
   a fallback only where the service is a host-level lookup (AcoustID),
   never for an account credential such as OpenSubtitles.
-- Catalogue + validation: `packages/client/src/lib/service-keys/` — service ids, <!-- req:service-keys-0005 -->
+- Catalogue + validation: `packages/lib/src/service-keys/` — service ids, <!-- req:service-keys-0005 -->
   value normalisation (trimmed, no whitespace, bounded length), hint
   masking, AI provider presets and base-URL validation (https, or
   http on loopback for a local gateway).

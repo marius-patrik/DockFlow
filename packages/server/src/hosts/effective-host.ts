@@ -1,7 +1,7 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { readActiveRepoRecord } from '../active-repo';
+import { readActiveRepoRecord } from '../read-active-repo-record';
 import { activeHost } from './active-host';
-import { remoteRepoRel } from './remote-repos';
+import { remoteRepoRel } from './remote-repo-rel';
 
 /**
  * Selected host with its root re-rooted at the account's active repo on

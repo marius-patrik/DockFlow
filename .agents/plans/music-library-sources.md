@@ -7,7 +7,7 @@ per-root enable/disable in `music.libraryRoots` (slice 27),
 (slice 25), `music.importFromHost` recursive folder import,
 `music.uploadToLibrary` validated upload, Explorer send-to (slice 22).
 
-## Engine — `packages/client/src/lib/music-library-sources.ts` (pure)
+## Engine — `plugins/music/functions/music-library-sources.ts` (pure)
 
 - `LIBRARY_SOURCE_KINDS` + `librarySourceCatalogue()`: local folder,
   files/drag-drop, resumable upload, Subsonic/Navidrome, Jellyfin,

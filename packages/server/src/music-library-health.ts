@@ -1,27 +1,28 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
-import {
-  buildLibraryBackup,
-  classifyTrackHealth,
-  duplicateGroups,
-  type HealthTrack,
-  type LibraryBackup,
-  objectBasename,
-  parseLibraryBackup,
-  type RelinkCandidate,
-  relinkSuggestions,
-  restorePlan,
-  sourceUsage,
-  type TrackFileState,
+import { buildLibraryBackup } from '@dockflow/client/lib/build-library-backup';
+import { classifyTrackHealth } from '@dockflow/client/lib/classify-track-health';
+import { duplicateGroups } from '@dockflow/client/lib/duplicate-groups';
+import type {
+  HealthTrack,
+  LibraryBackup,
+  RelinkCandidate,
+  TrackFileState,
 } from '@dockflow/client/lib/music-library-health';
+import { objectBasename } from '@dockflow/client/lib/object-basename';
+import { parseLibraryBackup } from '@dockflow/client/lib/parse-library-backup';
+import { relinkSuggestions } from '@dockflow/client/lib/relink-suggestions';
+import { restorePlan } from '@dockflow/client/lib/restore-plan';
+import { sourceUsage } from '@dockflow/client/lib/source-usage';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { OBJECTS_DIR } from './music/music-store-constants';
 import { probeAudio } from './music/probe-audio';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music library health (slice 30, contract

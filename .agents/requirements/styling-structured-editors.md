@@ -12,7 +12,7 @@ toggle, so no value the CSS accepts becomes inexpressible
 and changing nothing writes nothing; structured edits serialise to the
 same CSS value shapes the registry defaults already use.
 
-### Classification (pure, `packages/client/src/lib/theme-var-editor/`) <!-- req:styling-structured-editors-0005 -->
+### Classification (pure, `plugins/appearance/functions/`) <!-- req:styling-structured-editors-0005 -->
 
 `classifyThemeVar(variable)` derives the editor kind from the <!-- req:styling-structured-editors-0006 -->
 registered type + name conventions only — general mechanism, no
@@ -47,7 +47,7 @@ for round-trip on every registry default of the relevant kinds.
 
 `.dev/scripts/theme-var-usage.ts` scans `packages/client/src/` (vendor dirs excluded) for <!-- req:styling-structured-editors-0017 -->
 `var(--name)` consumptions and writes the generated index
-`packages/client/src/lib/theme-var-usage-data.ts`: per variable, consumption counts by
+`packages/lib/src/theme-var-usage-data.ts`: per variable, consumption counts by
 area (top-level `packages/client/src/` segment or `packages/client/src/index.css`). A unit test
 re-scans and fails when the index is stale, so it stays current;
 regenerate with `bun .dev/scripts/theme-var-usage.ts`. The theme editor

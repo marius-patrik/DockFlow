@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { handshakeRemoteServer } from '../../../packages/client/src/lib/remote-servers/handshake-remote-server';
-import { normalizeRemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/normalize-remote-server-entry';
-import { parseHealthDatabase } from '../../../packages/client/src/lib/remote-servers/parse-health-database';
-import { probeRemoteServer } from '../../../packages/client/src/lib/remote-servers/probe-remote-server';
 import { resolveHealth } from '../../../packages/server/src/resolve-health';
+import { handshakeRemoteServer } from '../../../plugins/remote/functions/remote-servers/handshake-remote-server';
+import { normalizeRemoteServerEntry } from '../../../plugins/remote/functions/remote-servers/normalize-remote-server-entry';
+import { parseHealthDatabase } from '../../../plugins/remote/functions/remote-servers/parse-health-database';
+import { probeRemoteServer } from '../../../plugins/remote/functions/remote-servers/probe-remote-server';
 import { entryScriptUrls, isHealthyHealth, isParseableBundle } from '../../scripts/health-check';
 
 describe('resolveHealth (/api/health contract)', () => {

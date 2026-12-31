@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
 import { ownerRepoInput, pageInput } from './github-inputs';
-import { mapUser } from './github-mappers';
+import { mapUser } from './map-user';
 import { runGithub } from './run-github';
 
 export const githubActivityProcedures = {

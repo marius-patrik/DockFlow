@@ -17,7 +17,10 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../../functions/illustrator/model';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /** Brushes panel (parity §11). Actions call the same pure lib the
  * server router wraps as MCP tools. */

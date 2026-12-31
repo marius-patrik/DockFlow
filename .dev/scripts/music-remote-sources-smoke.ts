@@ -1,11 +1,9 @@
-import {
-  downloadEligibility,
-  parseArchiveItem,
-  parseArchiveSearch,
-  parseAudiusTracks,
-  REMOTE_SOURCES,
-  unifyRemoteResults,
-} from '../../packages/client/src/lib/music-remote-sources';
+import { downloadEligibility } from '../../packages/client/src/lib/download-eligibility';
+import { REMOTE_SOURCES } from '../../packages/client/src/lib/music-remote-sources';
+import { parseArchiveItem } from '../../packages/client/src/lib/parse-archive-item';
+import { parseArchiveSearch } from '../../packages/client/src/lib/parse-archive-search';
+import { parseAudiusTracks } from '../../packages/client/src/lib/parse-audius-tracks';
+import { unifyRemoteResults } from '../../packages/client/src/lib/unify-remote-results';
 import {
   musicRemoteSourceProcedures,
   remoteSourceStatus,

@@ -1,22 +1,23 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { pgTable, text } from 'drizzle-orm/pg-core';
-import { agentMessages } from '../../../packages/client/src/db/tables/agent-messages';
-import { diagrams } from '../../../packages/client/src/db/tables/diagrams';
-import { videoBookmarks } from '../../../packages/client/src/db/tables/video-bookmarks';
+import { getTableConfig, pgTable, text } from 'drizzle-orm/pg-core';
+import * as schema from '../../../packages/server/src/db/schema';
+import { agentMessages } from '../../../packages/server/src/db/tables/agent-messages';
+import { diagrams } from '../../../packages/server/src/db/tables/diagrams';
+import { videoBookmarks } from '../../../packages/server/src/db/tables/video-bookmarks';
 import {
   isUuidv7,
   uuidv7,
   uuidv7ExpandColumn,
   uuidv7PrimaryKey,
   uuidv7TimestampMs,
-} from '../../../packages/client/src/db/uuidv7';
+} from '../../../packages/server/src/db/uuidv7';
 import {
   UUIDV7_EXPAND_TABLES,
   uuidv7ExpandConvergenceStatements,
   uuidv7ExpandSql,
-} from '../../../packages/client/src/db/uuidv7-expand-sql';
+} from '../../../packages/server/src/db/uuidv7-expand-sql';
 import { auditDbSources, LEGACY_SERIAL_TABLES } from '../../scripts/db-audit';
 
 /**
@@ -219,7 +220,7 @@ export const members = pgTable(
   });
 
   test('real schema: 32/32 legacy serial PKs, zero errors', () => {
-    const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
+    const dir = path.resolve(import.meta.dir, '../../../packages/server/src/db');
     const sources = [
       ...readdirSync(dir)
         .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
@@ -434,20 +435,31 @@ describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
   });
 
   test('every legacy table schema carries the expand column + unique index', () => {
-    const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
-    const sources = [
-      ...readdirSync(dir)
-        .filter((f) => f.endsWith('-schema.ts'))
-        .map((file) => readFileSync(path.join(dir, file), 'utf8')),
-      ...readdirSync(path.join(dir, 'tables'))
-        .filter((f) => f.endsWith('.ts'))
-        .map((file) => readFileSync(path.join(dir, 'tables', file), 'utf8')),
-    ].join('\n');
+    // Parsed drizzle config for every exported table, by SQL name:
+    // the expand column is a real uuid column and its unique index
+    // covers exactly that column (not a spelling in source text).
+    const configs = new Map<string, ReturnType<typeof getTableConfig>>();
+    for (const value of Object.values(schema)) {
+      try {
+        const config = getTableConfig(value as never);
+        if (config?.name) configs.set(config.name, config);
+      } catch {
+        // Non-table exports (enums, relations, helpers) have no config.
+      }
+    }
+    expect([...configs.keys()].sort()).toEqual(
+      expect.arrayContaining(UUIDV7_EXPAND_TABLES.map(({ table }) => table)),
+    );
     for (const { table } of UUIDV7_EXPAND_TABLES) {
-      const block = sources.slice(sources.indexOf(`pgTable(\n  '${table}'`));
-      const tableBlock = block.slice(0, block.indexOf('\nexport const', 1));
-      expect(tableBlock, table).toContain('uuidId: uuidv7ExpandColumn()');
-      expect(tableBlock, table).toContain(`uniqueIndex('${table}_uuid_id_idx').on(table.uuidId)`);
+      const config = configs.get(table);
+      const uuidId = config?.columns.find((column) => column.name === 'uuid_id');
+      expect(uuidId?.columnType, table).toBe('PgUUID');
+      const index = config?.indexes.find((entry) => entry.config.name === `${table}_uuid_id_idx`);
+      expect(index?.config.unique, table).toBe(true);
+      expect(
+        index?.config.columns.map((column) => (column as { name: string }).name),
+        table,
+      ).toEqual(['uuid_id']);
     }
   });
 
@@ -460,7 +472,16 @@ describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
       'utf8',
     );
     const strip = (statements: string[]) =>
-      statements.map((statement) => statement.replace(/;$/, ''));
+      statements.map((statement) =>
+        statement
+          .replace(/;$/, '')
+          // Namespaces (migration 0064) widened the mint function's
+          // search_path; the historical migration carries the old pin.
+          .replace(
+            'SET search_path = app, auth, system, public, pg_temp',
+            'SET search_path = public, pg_temp',
+          ),
+      );
     // chat_messages contracted to its UUIDv7 PK (migration 0050), so
     // the live convergence covers the remaining 32 legacy tables;
     // every generated statement is one the expand migration ran.

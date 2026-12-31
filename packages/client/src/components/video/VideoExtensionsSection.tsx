@@ -1,26 +1,25 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Blocks, Play, Plus, Smartphone, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { activeExtensions } from '@/lib/active-extensions';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { normalizeExtensionState } from '@/lib/normalize-extension-state';
 import { useTRPC } from '@/lib/trpc';
-import {
-  activeExtensions,
-  type ExtensionState,
-  normalizeExtensionState,
-  type RemoteCommand,
-  validateExtensionManifest,
-} from '@/lib/video-extensions';
+import { validateExtensionManifest } from '@/lib/validate-extension-manifest';
+import type { ExtensionState, RemoteCommand } from '@/lib/video-extensions';
 
 /**
  * Video slice 21 (parity §25): declarative extension registry

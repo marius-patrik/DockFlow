@@ -1,22 +1,22 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { expandAppearance } from '../../functions/illustrator/evaluate';
-import {
-  flattenTransparency,
-  makeClippingMask,
-  makeOpacityMask,
-  releaseClippingMask,
-  releaseOpacityMask,
-  setOpacityMaskOptions,
-  setTransparency,
-} from '../../functions/illustrator/masks';
+import { flattenTransparency } from '../../functions/illustrator/flatten-transparency';
+import { makeClippingMask } from '../../functions/illustrator/make-clipping-mask';
+import { makeOpacityMask } from '../../functions/illustrator/make-opacity-mask';
 import {
   BLEND_MODES,
   type BlendMode,
   type VectorDocument,
   type VectorNode,
 } from '../../functions/illustrator/model';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { releaseClippingMask } from '../../functions/illustrator/release-clipping-mask';
+import { releaseOpacityMask } from '../../functions/illustrator/release-opacity-mask';
+import { setOpacityMaskOptions } from '../../functions/illustrator/set-opacity-mask-options';
+import { setTransparency } from '../../functions/illustrator/set-transparency';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /** Transparency panel (parity §16): opacity/blend, masks, grid. */
 export function TransparencyPanel({

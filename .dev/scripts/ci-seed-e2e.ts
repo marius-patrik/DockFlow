@@ -28,7 +28,7 @@ import { randomUUID } from 'node:crypto';
 import { hashPassword } from 'better-auth/crypto';
 import { Client } from 'pg';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
-import { parseSeedE2eArgs } from './serving-host';
+import { parseSeedE2eArgs } from './parse-seed-e2e-args';
 
 try {
   parseSeedE2eArgs(process.argv.slice(2), process.env);
@@ -58,7 +58,10 @@ if (!signUp.ok && signUp.status !== 422 && !signupClosed) {
   process.exit(1);
 }
 
-const client = new Client({ connectionString: process.env.DATABASE_URL });
+const client = new Client({
+  connectionString: process.env.DATABASE_URL,
+  options: '-c search_path=app,auth,system,public,pg_temp',
+});
 await client.connect();
 try {
   const hashed = await hashPassword(password);

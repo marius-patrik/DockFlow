@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  compareSortKeys,
-  sortDateValue,
-  sortIndices,
-  sortNumberValue,
-} from '../../../packages/client/src/lib/document/sort-paragraphs';
+import { compareSortKeys } from '@dockflow/plugin-document/functions/compare-sort-keys';
+import { sortDateValue } from '@dockflow/plugin-document/functions/sort-date-value';
+import { sortIndices } from '@dockflow/plugin-document/functions/sort-indices';
+import { sortNumberValue } from '@dockflow/plugin-document/functions/sort-number-value';
 
 describe('sort paragraphs', () => {
   test('text sort is numeric-aware and diacritics-insensitive', () => {

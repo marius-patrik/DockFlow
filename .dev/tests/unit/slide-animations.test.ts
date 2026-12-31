@@ -21,8 +21,8 @@ import {
   reorderAnimation,
   shapePlayback,
   validateTrigger,
-} from '../../../packages/client/src/lib/slide-animations';
-import { blankDeck, slideShapeSchema } from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-animations';
+import { blankDeck, slideShapeSchema } from '../../../plugins/slide/functions/slide-model';
 
 function shape(id: string, text = 'Hello brave world') {
   return slideShapeSchema.parse({ id, kind: 'text', x: 1, y: 1, w: 4, h: 1, text });

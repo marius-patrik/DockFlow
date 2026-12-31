@@ -1,11 +1,9 @@
-import {
-  accountMirrorKey,
-  currentAccountEpoch,
-  isCurrentAccount,
-  setCurrentAccount,
-} from '../../packages/client/src/lib/account-epoch';
-import type { VaultRecord } from '../../packages/client/src/lib/keychain-types';
-import { useVaultStore } from '../../packages/client/src/lib/keychain-vault';
+import type { VaultRecord } from '@dockflow/plugin-keychain/functions/keychain-types';
+import { useVaultStore } from '@dockflow/plugin-keychain/functions/keychain-vault';
+import { accountMirrorKey } from '../../packages/client/src/lib/account-mirror-key';
+import { currentAccountEpoch } from '../../packages/client/src/lib/current-account-epoch';
+import { isCurrentAccount } from '../../packages/client/src/lib/is-current-account';
+import { setCurrentAccount } from '../../packages/client/src/lib/set-current-account';
 import {
   defaultShellLayout,
   isShellElementVisible,

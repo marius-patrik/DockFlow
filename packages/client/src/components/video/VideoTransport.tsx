@@ -14,21 +14,22 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { chapterIndexAt } from '@/lib/chapter-index-at';
+import { chapterMarkers } from '@/lib/chapter-markers';
+import { formatPlaybackTime } from '@/lib/format-playback-time';
+import { timeDisplayLabel } from '@/lib/time-display-label';
 import {
   type AbLoop,
   type BufferedRange,
   type EndBehaviour,
-  formatPlaybackTime,
   type JumpConfig,
   RATE_PRESETS,
   SUBTITLE_FPS_PRESETS,
   type TimeDisplayMode,
-  timeDisplayLabel,
 } from '@/lib/video-playback';
-import { chapterIndexAt, chapterMarkers } from '@/lib/video-playlist';
 
 /**
  * Transport bar + playback/sync controls (VLC parity §5/§6 slice 9).

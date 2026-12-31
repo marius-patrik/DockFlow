@@ -3,27 +3,22 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@dockflow/lib/components/ui/radio-group';
-import { useState } from 'react';
-import {
-  type AlignBounds,
-  type AlignMode,
-  type AlignTarget,
-  alignObjects,
-  distributeObjects,
-  snapToPixelGrid,
-} from '../../functions/illustrator/align-system';
+import { useEffect, useState } from 'react';
+import { alignObjects } from '../../functions/illustrator/align-objects';
+import type { AlignBounds, AlignMode, AlignTarget } from '../../functions/illustrator/align-system';
+import { applyDialogTransform } from '../../functions/illustrator/apply-dialog-transform';
+import { applyTransformEach } from '../../functions/illustrator/apply-transform-each';
+import { distributeObjects } from '../../functions/illustrator/distribute-objects';
+import { loadVectorPreferences } from '../../functions/illustrator/load-vector-preferences';
 import type { VectorDocument } from '../../functions/illustrator/model';
-import {
-  applyDialogTransform,
-  applyTransformEach,
-  type DialogTransform,
-  parseUnitExpression,
-  type ReferencePoint,
-  transformEachPreview,
-  transformFillsOnly,
-} from '../../functions/illustrator/transform-system';
+import { parseUnitExpression } from '../../functions/illustrator/parse-unit-expression';
+import { VECTOR_PREFERENCES_EVENT } from '../../functions/illustrator/preferences';
+import { resolveVectorTransformDefaults } from '../../functions/illustrator/resolve-vector-transform-defaults';
+import { snapToPixelGrid } from '../../functions/illustrator/snap-to-pixel-grid';
+import { transformEachPreview } from '../../functions/illustrator/transform-each-preview';
+import { transformFillsOnly } from '../../functions/illustrator/transform-fills-only';
+import type { DialogTransform, ReferencePoint } from '../../functions/illustrator/transform-system';
 import { panelHeading } from './panel-controls';
-
 /** Transform dialogs section (parity §14): rotate/reflect/scale/shear/each. */
 export function TransformPanel(props: {
   doc: VectorDocument;
@@ -39,12 +34,31 @@ export function TransformPanel(props: {
   const [moveX, setMoveX] = useState('10mm');
   const [referencePoint, setReferencePoint] = useState<ReferencePoint>(4);
   const [copy, setCopy] = useState(false);
-  const [scaleStrokes, setScaleStrokes] = useState(false);
+  // General preferences seed the transform defaults (scale strokes,
+  // pattern tiles, preview bounds) and re-seed live on a preference edit.
+  const [scaleStrokes, setScaleStrokes] = useState(
+    () => resolveVectorTransformDefaults(loadVectorPreferences()).scaleStrokes,
+  );
+  const [transformPatternTiles, setTransformPatternTiles] = useState(
+    () => resolveVectorTransformDefaults(loadVectorPreferences()).transformPatternTiles,
+  );
   const [fillsOnly, setFillsOnly] = useState(false);
   const [random, setRandom] = useState(false);
   const [alignTarget, setAlignTarget] = useState<AlignTarget>('selection');
   const [keyNodeId, setKeyNodeId] = useState('');
-  const [alignBoundsMode, setAlignBoundsMode] = useState<AlignBounds>('geometric');
+  const [alignBoundsMode, setAlignBoundsMode] = useState<AlignBounds>(
+    () => resolveVectorTransformDefaults(loadVectorPreferences()).alignBounds,
+  );
+  useEffect(() => {
+    const reload = () => {
+      const defaults = resolveVectorTransformDefaults(loadVectorPreferences());
+      setScaleStrokes(defaults.scaleStrokes);
+      setTransformPatternTiles(defaults.transformPatternTiles);
+      setAlignBoundsMode(defaults.alignBounds);
+    };
+    window.addEventListener(VECTOR_PREFERENCES_EVENT, reload);
+    return () => window.removeEventListener(VECTOR_PREFERENCES_EVENT, reload);
+  }, []);
   const [pixelGrid, setPixelGrid] = useState(false);
   const [spacing, setSpacing] = useState('10');
   const disabled = selectedIds.length === 0;
@@ -87,6 +101,7 @@ export function TransformPanel(props: {
       referencePoint,
       copy,
       scaleStrokes,
+      transformFills: transformPatternTiles,
     });
     props.onDoc(result.document);
     props.onSelect(result.nodeIds);
@@ -140,6 +155,7 @@ export function TransformPanel(props: {
         <span className="text-muted-foreground">Reference point</span>
         <RadioGroup
           className="grid grid-cols-3 gap-0.5"
+          name="transform-reference-point"
           aria-label="Reference point"
           value={String(referencePoint)}
           onValueChange={(value) => setReferencePoint(Number(value) as ReferencePoint)}
@@ -178,6 +194,7 @@ export function TransformPanel(props: {
       </div>
       {check('Copy', copy, setCopy)}
       {check('Scale strokes & effects', scaleStrokes, setScaleStrokes)}
+      {check('Transform pattern tiles', transformPatternTiles, setTransformPatternTiles)}
       {check('Pattern/gradient only', fillsOnly, setFillsOnly)}
       <h3 className={panelHeading}>Align</h3>
       <label className="flex items-center justify-between gap-2 text-xs">

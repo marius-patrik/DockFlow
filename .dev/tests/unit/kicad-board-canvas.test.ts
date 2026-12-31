@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  boardToScreen,
-  cycleLayer,
   dragBoxMode,
   dragBoxRect,
   isClickTravel,
   MAX_SCALE,
   MIN_SCALE,
   normalizeLayerPair,
-  panBy,
-  screenToBoard,
   swapLayerPair,
-  zoomAtPoint,
-} from '../../../packages/client/src/lib/kicad/board-canvas';
+} from '@dockflow/plugin-pcb/functions/board-canvas';
+import { zoomAtPoint } from '@dockflow/plugin-pcb/functions/board-canvas-zoom-at-point';
+import { boardToScreen } from '@dockflow/plugin-pcb/functions/board-to-screen';
+import { cycleLayer } from '@dockflow/plugin-pcb/functions/cycle-layer';
+import { panBy } from '@dockflow/plugin-pcb/functions/pan-by';
+import { screenToBoard } from '@dockflow/plugin-pcb/functions/screen-to-board';
 
 const view = { x: 30, y: 40, scale: 6 };
 

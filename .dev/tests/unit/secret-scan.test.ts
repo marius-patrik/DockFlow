@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  credentialFilenameRule,
-  findingKey,
-  isPlaceholderValue,
-  scanText,
-  shannonEntropy,
-} from '../../scripts/secret-scan';
+import { credentialFilenameRule } from '../../scripts/credential-filename-rule';
+import { findingKey } from '../../scripts/finding-key';
+import { isPlaceholderValue } from '../../scripts/is-placeholder-value';
+import { scanText } from '../../scripts/scan-text';
+import { shannonEntropy } from '../../scripts/shannon-entropy';
 
 // Fake credentials are assembled at runtime so this file itself
 // passes the scanner it tests.

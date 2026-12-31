@@ -5,17 +5,21 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { SheetPageSetup, SheetPaperSize, SheetWorkbook } from '../../functions/sheet-model';
+import { pageSetupInfo } from '@dockflow/lib/page-setup-info';
+import { printTitlesRefs } from '@dockflow/lib/print-titles-refs';
+import type {
+  SheetPageSetup,
+  SheetPaperSize,
+  SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import {
   type MarginPreset,
   PAPER_SIZES,
   type PageSetupPatch,
-  pageSetupInfo,
-  printTitlesRefs,
   type SheetBackgroundPicture,
-} from '../../functions/sheet-page-setup';
+} from '@dockflow/plugin-sheet/functions/sheet-page-setup';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';

@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook } from '../../../plugins/sheet/functions/sheet-model';
-import {
-  checkAccessibility,
-  checkCompatibility,
-  inspectWorkbook,
-  removePersonalInfo,
-  validateCustomProperties,
-} from '../../../plugins/sheet/functions/sheet-workbook-file';
+import { blankWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { checkAccessibility } from '../../../packages/client/src/lib/check-accessibility';
+import { checkCompatibility } from '../../../packages/client/src/lib/check-compatibility';
+import { inspectWorkbook } from '../../../packages/client/src/lib/inspect-workbook';
+import { removePersonalInfo } from '../../../packages/client/src/lib/remove-personal-info';
+import { validateCustomProperties } from '../../../packages/client/src/lib/validate-custom-properties';
 
 function fixture() {
   const workbook = blankWorkbook('Budget');

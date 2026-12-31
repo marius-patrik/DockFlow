@@ -1,4 +1,5 @@
 import { registerShellHost } from '@dockflow/lib/shell-host/register-shell-host';
+import { isShellElementVisible } from '@/lib/shell-layout';
 import { activeFilePathFromPanelId, useAppStore } from './app-store';
 
 /**
@@ -20,6 +21,9 @@ registerShellHost({
   subscribeResolvedTheme: (listener) =>
     useAppStore.subscribe((state) => listener(state.resolvedTheme)),
   setOmnibarLocation: (location) => useAppStore.getState().setOmnibarLocation(location),
+  omnibarLocation: () => useAppStore.getState().omnibarLocation,
+  subscribeOmnibarLocation: (listener) =>
+    useAppStore.subscribe((state) => listener(state.omnibarLocation)),
   setTabDisplay: (display) => useAppStore.getState().setTabDisplay(display),
   setPinnedPanels: (ids) => useAppStore.getState().setPinnedPanels(ids),
   shellLayoutState: () => {
@@ -34,5 +38,16 @@ registerShellHost({
   subscribeSelectedShellInstance: (listener) =>
     useAppStore.subscribe((state) => listener(state.selectedShellInstance)),
   setShellEditMode: (edit) => useAppStore.getState().setShellEditMode(edit),
+  zenMode: () => useAppStore.getState().zenMode,
+  subscribeZenMode: (listener) => useAppStore.subscribe((state) => listener(state.zenMode)),
+  omnibarVisible: () => {
+    const state = useAppStore.getState();
+    return (
+      isShellElementVisible(state.shellLayout, 'omnibar') ||
+      state.omnibarLocation === 'floating' ||
+      state.omnibarLocation === 'activity-bar'
+    );
+  },
+  subscribeOmnibarVisible: (listener) => useAppStore.subscribe(() => listener()),
   openAuthDialog: () => useAppStore.getState().setAuthDialogOpen(true),
 });

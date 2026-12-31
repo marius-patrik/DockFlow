@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { CadConstraint, CadSketchEntity } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   autoDimension,
   constraintGlyphs,
@@ -9,8 +10,7 @@ import {
   measureDimensions,
   ordinateDimensions,
   toggleRadiusDiameter,
-} from '../../../packages/client/src/lib/cad/sketch-dimensions';
-import type { CadConstraint, CadSketchEntity } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/sketch-dimensions';
 
 const rect: CadSketchEntity[] = [
   { type: 'line', x1: 0, y1: 0, x2: 40, y2: 0 },

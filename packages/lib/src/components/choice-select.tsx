@@ -70,6 +70,9 @@ export interface ChoiceSelectProps {
   title?: string;
   className?: string;
   'aria-label'?: string;
+  'aria-invalid'?: React.AriaAttributes['aria-invalid'];
+  'aria-required'?: React.AriaAttributes['aria-required'];
+  'aria-describedby'?: string;
   children?: React.ReactNode;
 }
 
@@ -80,6 +83,8 @@ export function ChoiceSelect({
   onValuesChange,
   multiple,
   disabled,
+  required,
+  name,
   id,
   className,
   children,
@@ -100,6 +105,8 @@ export function ChoiceSelect({
       items={items}
       multiple={multiple}
       disabled={disabled}
+      required={required}
+      name={name}
       value={current}
       defaultValue={defaultValue === undefined ? undefined : encode(String(defaultValue))}
       onValueChange={(next: string | string[] | null) => {
@@ -112,6 +119,9 @@ export function ChoiceSelect({
         size="sm"
         className={className}
         aria-label={rest['aria-label']}
+        aria-invalid={rest['aria-invalid']}
+        aria-required={rest['aria-required']}
+        aria-describedby={rest['aria-describedby']}
         title={rest.title}
       >
         <SelectValue />

@@ -1,13 +1,13 @@
-# Nightly mutation testing (autonomy plan, ADR-0038 proposed).
+# Nightly mutation testing (autonomy plan, ADR-0038 accepted).
 #
-# Gated on package presence: while `@stryker-mutator/core` is absent
-# from package.json (dependency approval pending), the scheduled run
-# reports the honest not-installed state and claims no score; a
-# manual dispatch in that state fails closed (exit 2 from the
-# adapter), because dispatching is an explicit request to run it.
-# Once the dependency is approved and installed, the same workflow
-# runs Stryker against stryker.config.json and uploads the JSON
-# report. The score is reported, never gated (no thresholds).
+# `@stryker-mutator/core` is a root devDependency; the workflow runs
+# Stryker against stryker.config.json and uploads the JSON report.
+# The package-presence gate stays as a fail-closed guard: if the
+# dependency is ever removed, the scheduled run reports the honest
+# not-installed state and claims no score, and a manual dispatch in
+# that state fails closed (exit 2 from the adapter), because
+# dispatching is an explicit request to run it. The score is
+# reported, never gated (no thresholds).
 name: Mutation testing
 
 "on":
@@ -46,14 +46,14 @@ jobs:
           echo "installed=$installed" >> "$GITHUB_OUTPUT"
           echo "Stryker installed: $installed"
 
-      - name: Report not-installed state (approval pending)
+      - name: Report not-installed state
         if: steps.detect.outputs.installed != 'true'
         run: |
-          echo "::warning::Stryker not installed: @stryker-mutator/core dependency approval needed (ADR-0038). No mutation score is claimed."
+          echo "::warning::Stryker not installed: @stryker-mutator/core is missing from package.json (ADR-0038). No mutation score is claimed."
           {
             echo "## Mutation testing: not installed"
             echo ""
-            echo "\`@stryker-mutator/core\` is not in package.json; dependency approval is pending (ADR-0038)."
+            echo "\`@stryker-mutator/core\` is not in package.json (ADR-0038)."
             echo "Config is ready in \`stryker.config.json\`. No mutation score is claimed."
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then

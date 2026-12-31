@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import {
   COMMENT_MINIMIZE_CLASSIFIERS,
+  NOT_MINIMIZED,
+} from '@dockflow/plugin-forge/functions/github-comment-minimize';
+import { normalizeMinimizedReason } from '../../../packages/client/src/lib/normalize-minimized-reason';
+import {
   mapMinimizedState,
   minimizedReasonKey,
-  NOT_MINIMIZED,
-  normalizeMinimizedReason,
-} from '@/lib/github-comment-minimize';
+} from '../../../packages/lib/src/github-comment-minimize';
 
 describe('github comment minimize', () => {
   test('classifiers are GitHub ReportedContentClassifiers in menu order', () => {

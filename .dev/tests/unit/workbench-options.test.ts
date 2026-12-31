@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { parseYaml } from '@/lib/parse-yaml';
-import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import {
-  applyFileSaveOptions,
-  resolveFileSaveOptions,
-} from '@/lib/workbench-options/apply-file-save-options';
-import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
-import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
+import { formatWindowTitle } from '@dockflow/lib/workbench-options/format-window-title';
+import { resolveWorkbenchOptions } from '@dockflow/lib/workbench-options/resolve-workbench-options';
+import { applyFileSaveOptions } from '@dockflow/plugin-preferences/functions/apply-file-save-options';
+import { resolveFileSaveOptions } from '@dockflow/plugin-preferences/functions/resolve-file-save-options';
 import {
   resolveExplorerSortOrder,
   sortExplorerEntries,
-} from '@/lib/workbench-options/sort-explorer-entries';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
+} from '@dockflow/plugin-preferences/functions/sort-explorer-entries';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
+import { parseYaml } from '@/lib/parse-yaml';
+import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import schemaJsonYaml from '../../../settings.yaml';
 
 const schemaJson: any = parseYaml(schemaJsonYaml);

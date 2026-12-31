@@ -1,84 +1,68 @@
 import { describe, expect, test } from 'bun:test';
-import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
-import {
-  duplicateWorkspaceSlot,
-  floatingGridRects,
-  showDesktopPlan,
-  stickyPanelsToCarry,
-  toggleStickyPanel,
-} from '@/lib/window-manager/desktop-ops';
+import { adjacentDisplayZoneIndex } from '@/lib/window-manager/adjacent-display-zone-index';
+import { adjacentWorkspaceId } from '@/lib/window-manager/adjacent-workspace-id';
+import { applyStackingOp } from '@/lib/window-manager/apply-stacking-op';
+import { canDeleteWorkspace } from '@/lib/window-manager/can-delete-workspace';
+import { cascadeRects } from '@/lib/window-manager/cascade-rects';
+import { centreRect } from '@/lib/window-manager/centre-rect';
+import { clampAutoRaiseDelayMs } from '@/lib/window-manager/clamp-auto-raise-delay-ms';
+import { clampWindowRect } from '@/lib/window-manager/clamp-window-rect';
+import { computeTilingRects } from '@/lib/window-manager/compute-tiling-rects';
+import { cycleDisplayZoneLayout } from '@/lib/window-manager/cycle-display-zone-layout';
+import { cycleIndex } from '@/lib/window-manager/cycle-index';
+import { cycleWindowFocusMode } from '@/lib/window-manager/cycle-window-focus-mode';
+import { decideHoverFocus } from '@/lib/window-manager/decide-hover-focus';
+import { defaultWindowsMeta } from '@/lib/window-manager/default-windows-meta';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
-import {
-  adjacentDisplayZoneIndex,
-  cycleDisplayZoneLayout,
-  displayZoneIndexAtPoint,
-  displayZoneIndexForRect,
-  displayZoneRects,
-  isDisplayZoneLayoutId,
-  moveRectToDisplayZone,
-} from '@/lib/window-manager/display-zones';
-import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
-import {
-  clampAutoRaiseDelayMs,
-  cycleWindowFocusMode,
-  decideHoverFocus,
-  emptyFocusHistory,
-  isWindowFocusMode,
-  pruneFocusHistory,
-  recordFocus,
-  stepFocusHistory,
-} from '@/lib/window-manager/focus-policy';
-import {
-  MAX_LAYOUT_PRESETS,
-  nextPresetName,
-  parseLayoutPresets,
-  removeLayoutPreset,
-  renameLayoutPreset,
-  upsertLayoutPreset,
-} from '@/lib/window-manager/layout-presets';
-import {
-  parseScratchpad,
-  removeFromScratchpad,
-  scratchpadRect,
-  scratchpadTogglePlan,
-  sendToScratchpad,
-  setScratchpadShown,
-} from '@/lib/window-manager/scratchpad';
-import { clampWindowRect, snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
-import {
-  applyStackingOp,
-  normalizeStackingOrder,
-  parseStackingOrder,
-  STACKING_BASE_Z,
-  stackingPosition,
-  stackingZIndex,
-} from '@/lib/window-manager/stacking-order';
-import {
-  interpretWindowModeKey,
-  nextWindowModeState,
-  WINDOW_MODE_COARSE_STEP,
-  WINDOW_MODE_FINE_STEP,
-} from '@/lib/window-manager/window-mode';
-import {
-  matchWindowRule,
-  moveWindowRule,
-  normalizeWindowRule,
-  replaceWindowRule,
-  validateWindowRule,
-} from '@/lib/window-manager/window-rules';
-import {
-  defaultWindowsMeta,
-  nextWorkspace,
-  parseWindowsMeta,
-} from '@/lib/window-manager/workspace-model';
-import {
-  adjacentWorkspaceId,
-  canDeleteWorkspace,
-  isEmptyWorkspace,
-  moveWorkspaceSlot,
-  normalizeWorkspaceName,
-  renameWorkspaceSlot,
-} from '@/lib/window-manager/workspace-ops';
+import { displayZoneIndexAtPoint } from '@/lib/window-manager/display-zone-index-at-point';
+import { displayZoneIndexForRect } from '@/lib/window-manager/display-zone-index-for-rect';
+import { displayZoneRects } from '@/lib/window-manager/display-zone-rects';
+import { duplicateWorkspaceSlot } from '@/lib/window-manager/duplicate-workspace-slot';
+import { emptyFocusHistory } from '@/lib/window-manager/empty-focus-history';
+import { floatingGridRects } from '@/lib/window-manager/floating-grid-rects';
+import { interpretWindowModeKey } from '@/lib/window-manager/interpret-window-mode-key';
+import { isDisplayZoneLayoutId } from '@/lib/window-manager/is-display-zone-layout-id';
+import { isEmptyWorkspace } from '@/lib/window-manager/is-empty-workspace';
+import { isWindowFocusMode } from '@/lib/window-manager/is-window-focus-mode';
+import { MAX_LAYOUT_PRESETS } from '@/lib/window-manager/layout-presets';
+import { matchWindowRule } from '@/lib/window-manager/match-window-rule';
+import { moveRectToDisplayZone } from '@/lib/window-manager/move-rect-to-display-zone';
+import { moveWindowRule } from '@/lib/window-manager/move-window-rule';
+import { moveWorkspaceSlot } from '@/lib/window-manager/move-workspace-slot';
+import { nextPresetName } from '@/lib/window-manager/next-preset-name';
+import { nextWindowModeState } from '@/lib/window-manager/next-window-mode-state';
+import { nextWorkspace } from '@/lib/window-manager/next-workspace';
+import { normalizeStackingOrder } from '@/lib/window-manager/normalize-stacking-order';
+import { normalizeWindowRule } from '@/lib/window-manager/normalize-window-rule';
+import { normalizeWorkspaceName } from '@/lib/window-manager/normalize-workspace-name';
+import { parseLayoutPresets } from '@/lib/window-manager/parse-layout-presets';
+import { parseScratchpad } from '@/lib/window-manager/parse-scratchpad';
+import { parseStackingOrder } from '@/lib/window-manager/parse-stacking-order';
+import { parseWindowsMeta } from '@/lib/window-manager/parse-windows-meta';
+import { pruneFocusHistory } from '@/lib/window-manager/prune-focus-history';
+import { recordFocus } from '@/lib/window-manager/record-focus';
+import { removeFromScratchpad } from '@/lib/window-manager/remove-from-scratchpad';
+import { removeLayoutPreset } from '@/lib/window-manager/remove-layout-preset';
+import { renameLayoutPreset } from '@/lib/window-manager/rename-layout-preset';
+import { renameWorkspaceSlot } from '@/lib/window-manager/rename-workspace-slot';
+import { replaceWindowRule } from '@/lib/window-manager/replace-window-rule';
+import { scratchpadRect } from '@/lib/window-manager/scratchpad-rect';
+import { scratchpadTogglePlan } from '@/lib/window-manager/scratchpad-toggle-plan';
+import { sendToScratchpad } from '@/lib/window-manager/send-to-scratchpad';
+import { setScratchpadShown } from '@/lib/window-manager/set-scratchpad-shown';
+import { showDesktopPlan } from '@/lib/window-manager/show-desktop-plan';
+import { snapRect } from '@/lib/window-manager/snap-rect';
+import { snapZoneAtPoint } from '@/lib/window-manager/snap-zone-at-point';
+import { STACKING_BASE_Z } from '@/lib/window-manager/stacking-order';
+import { stackingPosition } from '@/lib/window-manager/stacking-position';
+import { stackingZIndex } from '@/lib/window-manager/stacking-z-index';
+import { stepFocusHistory } from '@/lib/window-manager/step-focus-history';
+import { stickyPanelsToCarry } from '@/lib/window-manager/sticky-panels-to-carry';
+import { tilingSplitTree } from '@/lib/window-manager/tiling-split-tree';
+import { toggleStickyPanel } from '@/lib/window-manager/toggle-sticky-panel';
+import { upsertLayoutPreset } from '@/lib/window-manager/upsert-layout-preset';
+import { validateWindowRule } from '@/lib/window-manager/validate-window-rule';
+import { WINDOW_MODE_COARSE_STEP, WINDOW_MODE_FINE_STEP } from '@/lib/window-manager/window-mode';
 
 const area = { x: 0, y: 0, width: 1000, height: 800 };
 
@@ -227,13 +211,13 @@ describe('workspace model', () => {
   });
 });
 
-import {
-  moveWindowRect,
-  resizeWindowRect,
-  windowIndexAtPoint,
-} from '@/lib/window-manager/resize-window-rect';
-import { parseWindowRules, upsertWindowRule } from '@/lib/window-manager/window-rules';
-import { liveMinimap, workspaceMinimap } from '@/lib/window-manager/workspace-minimap';
+import { liveMinimap } from '@/lib/window-manager/live-minimap';
+import { moveWindowRect } from '@/lib/window-manager/move-window-rect';
+import { parseWindowRules } from '@/lib/window-manager/parse-window-rules';
+import { resizeWindowRect } from '@/lib/window-manager/resize-window-rect';
+import { upsertWindowRule } from '@/lib/window-manager/upsert-window-rule';
+import { windowIndexAtPoint } from '@/lib/window-manager/window-index-at-point';
+import { workspaceMinimap } from '@/lib/window-manager/workspace-minimap';
 
 describe('window rules', () => {
   test('exact beats glob, longer literal beats shorter, ties keep order', () => {

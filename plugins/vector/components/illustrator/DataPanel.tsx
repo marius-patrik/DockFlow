@@ -3,29 +3,29 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
-import {
-  ACTION_OPS,
-  applyDataSet,
-  captureDataSet,
-  createGraph,
-  exportActionSet,
-  exportVariablesXml,
-  importActionSet,
-  importVariablesXml,
-  parseGraphData,
-  playAction,
-  regenerateGraph,
-  runScript,
-} from '../../functions/illustrator/automation';
+import { applyDataSet } from '../../functions/illustrator/apply-data-set';
+import { attachToPlane } from '../../functions/illustrator/attach-to-plane';
+import { ACTION_OPS } from '../../functions/illustrator/automation';
+import { captureDataSet } from '../../functions/illustrator/capture-data-set';
+import { createGraph } from '../../functions/illustrator/create-graph';
+import { effectivePpi } from '../../functions/illustrator/effective-ppi';
+import { exportActionSet } from '../../functions/illustrator/export-action-set';
+import { exportVariablesXml } from '../../functions/illustrator/export-variables-xml';
+import { formatVectorMeasurement } from '../../functions/illustrator/format-vector-measurement';
+import { importActionSet } from '../../functions/illustrator/import-action-set';
+import { importVariablesXml } from '../../functions/illustrator/import-variables-xml';
 import { newId, nodeBounds, normalizeDocument } from '../../functions/illustrator/model';
-import {
-  attachToPlane,
-  formatMeasure,
-  PERSPECTIVE_PRESETS,
-} from '../../functions/illustrator/perspective';
-import { effectivePpi, TRACE_PRESETS } from '../../functions/illustrator/trace';
+import { parseGraphData } from '../../functions/illustrator/parse-graph-data';
+import { PERSPECTIVE_PRESETS } from '../../functions/illustrator/perspective';
+import { playAction } from '../../functions/illustrator/play-action';
+import { regenerateGraph } from '../../functions/illustrator/regenerate-graph';
+import { runScript } from '../../functions/illustrator/run-script';
+import { TRACE_PRESETS } from '../../functions/illustrator/trace';
 import { type DataPanelProps, useDataPanel } from './data-panel-state';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
+import { useVectorPreferences } from './use-vector-preferences';
 
 /**
  * Trace & Data panel (slice 8, parity §15/§18–§20): placed images +
@@ -35,6 +35,7 @@ import { Num, panelHeading, panelSection, Sel } from './panel-controls';
  * locally for instant feedback where pixels are not needed.
  */
 export function DataPanel(props: DataPanelProps) {
+  const vectorPrefs = useVectorPreferences();
   const ctx = useDataPanel(props);
   const {
     doc,
@@ -294,15 +295,20 @@ export function DataPanel(props: DataPanelProps) {
         </Button>
         {measure && (
           <p className="text-xs text-muted-foreground">
-            Measure: {formatMeasure(measure.distance, 'mm', 1)} · angle{' '}
-            {measure.angleDeg.toFixed(1)}° · Δ {measure.dx.toFixed(0)}, {measure.dy.toFixed(0)} pt
+            Measure: {formatVectorMeasurement(vectorPrefs, measure.distance)} · angle{' '}
+            {measure.angleDeg.toFixed(1)}° · Δ {formatVectorMeasurement(vectorPrefs, measure.dx)},{' '}
+            {formatVectorMeasurement(vectorPrefs, measure.dy)}
           </p>
         )}
         {selected && (
           <p className="text-xs text-muted-foreground">
-            Info: {selected.name} · {nodeBounds(selected).width.toFixed(0)}×
-            {nodeBounds(selected).height.toFixed(0)} pt at {nodeBounds(selected).x.toFixed(0)},{' '}
-            {nodeBounds(selected).y.toFixed(0)}
+            Info: {selected.name} ·{' '}
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).width)}×
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).height)} at{' '}
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).x)},{' '}
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).y)}
+            {selected.kind === 'text' &&
+              ` · type ${formatVectorMeasurement(vectorPrefs, selected.fontSize, 'type')} (${formatVectorMeasurement(vectorPrefs, selected.fontSize, 'eastAsian')})`}
           </p>
         )}
         <div className="flex flex-wrap gap-1">
