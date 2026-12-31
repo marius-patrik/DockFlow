@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { instantiateFootprint } from '../../../packages/client/src/lib/kicad/board';
+import { instantiateFootprint } from '@dockflow/plugin-pcb/functions/board';
 import {
   applyPadArray,
   applyPadTable,
@@ -22,7 +22,7 @@ import {
   polarityMarker,
   searchFootprints,
   wizardFootprint,
-} from '../../../packages/client/src/lib/kicad/footprint-editor';
+} from '@dockflow/plugin-pcb/functions/footprint-editor';
 
 describe('kicad footprint editor', () => {
   test('wizards: chip, SOIC numbering, DIP pin-1 rect', () => {

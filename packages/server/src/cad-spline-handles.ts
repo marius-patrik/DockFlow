@@ -5,7 +5,7 @@ import {
   sampleSplineWithHandles,
   setSplineHandleMode,
   splineHandleGeometry,
-} from '@dockflow/client/lib/cad/spline-handles';
+} from '@dockflow/plugin-cad/functions/spline-handles';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

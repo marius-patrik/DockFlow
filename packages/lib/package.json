@@ -290,9 +290,21 @@
       "types": "./src/with-content-keys.ts",
       "default": "./src/with-content-keys.ts"
     },
+    "./editor-status": {
+      "types": "./src/editor-status.ts",
+      "default": "./src/editor-status.ts"
+    },
+    "./locale-text/*": {
+      "types": "./src/locale-text/*.ts",
+      "default": "./src/locale-text/*.ts"
+    },
     "./workbench-options/*": {
       "types": "./src/workbench-options/*.ts",
       "default": "./src/workbench-options/*.ts"
+    },
+    "./clipper-boolean": {
+      "types": "./src/clipper-boolean.ts",
+      "default": "./src/clipper-boolean.ts"
     },
     "./clipboard": {
       "types": "./src/clipboard.ts",
@@ -394,6 +406,174 @@
       "types": "./src/is-control-character.ts",
       "default": "./src/is-control-character.ts"
     },
+    "./close-socket-quietly": {
+      "types": "./src/close-socket-quietly.ts",
+      "default": "./src/close-socket-quietly.ts"
+    },
+    "./terminal-sessions/*": {
+      "types": "./src/terminal-sessions/*.ts",
+      "default": "./src/terminal-sessions/*.ts"
+    },
+    "./theme-var-usage-data": {
+      "types": "./src/theme-var-usage-data.ts",
+      "default": "./src/theme-var-usage-data.ts"
+    },
+    "./fold-catalogue-text": {
+      "types": "./src/fold-catalogue-text.ts",
+      "default": "./src/fold-catalogue-text.ts"
+    },
+    "./fold-diacritics": {
+      "types": "./src/fold-diacritics.ts",
+      "default": "./src/fold-diacritics.ts"
+    },
+    "./fold-library-text": {
+      "types": "./src/fold-library-text.ts",
+      "default": "./src/fold-library-text.ts"
+    },
+    "./git-blame/*": {
+      "types": "./src/git-blame/*.ts",
+      "default": "./src/git-blame/*.ts"
+    },
+    "./github-account": {
+      "types": "./src/github-account.ts",
+      "default": "./src/github-account.ts"
+    },
+    "./github-actions": {
+      "types": "./src/github-actions.ts",
+      "default": "./src/github-actions.ts"
+    },
+    "./github-code": {
+      "types": "./src/github-code.ts",
+      "default": "./src/github-code.ts"
+    },
+    "./github-codespaces-copilot": {
+      "types": "./src/github-codespaces-copilot.ts",
+      "default": "./src/github-codespaces-copilot.ts"
+    },
+    "./github-comment-minimize": {
+      "types": "./src/github-comment-minimize.ts",
+      "default": "./src/github-comment-minimize.ts"
+    },
+    "./github-commit-ops": {
+      "types": "./src/github-commit-ops.ts",
+      "default": "./src/github-commit-ops.ts"
+    },
+    "./github-dependabot-fix": {
+      "types": "./src/github-dependabot-fix.ts",
+      "default": "./src/github-dependabot-fix.ts"
+    },
+    "./github-diff": {
+      "types": "./src/github-diff.ts",
+      "default": "./src/github-diff.ts"
+    },
+    "./github-discovery": {
+      "types": "./src/github-discovery.ts",
+      "default": "./src/github-discovery.ts"
+    },
+    "./github-discussion": {
+      "types": "./src/github-discussion.ts",
+      "default": "./src/github-discussion.ts"
+    },
+    "./github-enterprise": {
+      "types": "./src/github-enterprise.ts",
+      "default": "./src/github-enterprise.ts"
+    },
+    "./github-gist-draft-errors": {
+      "types": "./src/github-gist-draft-errors.ts",
+      "default": "./src/github-gist-draft-errors.ts"
+    },
+    "./github-insights": {
+      "types": "./src/github-insights.ts",
+      "default": "./src/github-insights.ts"
+    },
+    "./github-issue-relations": {
+      "types": "./src/github-issue-relations.ts",
+      "default": "./src/github-issue-relations.ts"
+    },
+    "./github-org-settings": {
+      "types": "./src/github-org-settings.ts",
+      "default": "./src/github-org-settings.ts"
+    },
+    "./github-pat/*": {
+      "types": "./src/github-pat/*.ts",
+      "default": "./src/github-pat/*.ts"
+    },
+    "./github-pr-readiness": {
+      "types": "./src/github-pr-readiness.ts",
+      "default": "./src/github-pr-readiness.ts"
+    },
+    "./github-projects": {
+      "types": "./src/github-projects.ts",
+      "default": "./src/github-projects.ts"
+    },
+    "./github-remote": {
+      "types": "./src/github-remote.ts",
+      "default": "./src/github-remote.ts"
+    },
+    "./github-repo-home": {
+      "types": "./src/github-repo-home.ts",
+      "default": "./src/github-repo-home.ts"
+    },
+    "./github-review-threads": {
+      "types": "./src/github-review-threads.ts",
+      "default": "./src/github-review-threads.ts"
+    },
+    "./github-route": {
+      "types": "./src/github-route.ts",
+      "default": "./src/github-route.ts"
+    },
+    "./github-search": {
+      "types": "./src/github-search.ts",
+      "default": "./src/github-search.ts"
+    },
+    "./github-security": {
+      "types": "./src/github-security.ts",
+      "default": "./src/github-security.ts"
+    },
+    "./github-shell": {
+      "types": "./src/github-shell.ts",
+      "default": "./src/github-shell.ts"
+    },
+    "./github-thread-discovery": {
+      "types": "./src/github-thread-discovery.ts",
+      "default": "./src/github-thread-discovery.ts"
+    },
+    "./github-triage/*": {
+      "types": "./src/github-triage/*.ts",
+      "default": "./src/github-triage/*.ts"
+    },
+    "./github-wiki": {
+      "types": "./src/github-wiki.ts",
+      "default": "./src/github-wiki.ts"
+    },
+    "./github-workflow-inputs": {
+      "types": "./src/github-workflow-inputs.ts",
+      "default": "./src/github-workflow-inputs.ts"
+    },
+    "./resume-audio-context": {
+      "types": "./src/resume-audio-context.ts",
+      "default": "./src/resume-audio-context.ts"
+    },
+    "./service-keys/*": {
+      "types": "./src/service-keys/*.ts",
+      "default": "./src/service-keys/*.ts"
+    },
+    "./tailscale/*": {
+      "types": "./src/tailscale/*.ts",
+      "default": "./src/tailscale/*.ts"
+    },
+    "./tailscale-types": {
+      "types": "./src/tailscale-types.ts",
+      "default": "./src/tailscale-types.ts"
+    },
+    "./vscode-theme-include": {
+      "types": "./src/vscode-theme-include.ts",
+      "default": "./src/vscode-theme-include.ts"
+    },
+    "./workspace-search/*": {
+      "types": "./src/workspace-search/*.ts",
+      "default": "./src/workspace-search/*.ts"
+    },
     "./package.json": "./package.json",
     "./progress/*": {
       "types": "./src/progress/*.ts",
@@ -430,6 +610,1162 @@
     "./perf/*": {
       "types": "./src/perf/*.ts",
       "default": "./src/perf/*.ts"
+    },
+    "./app-search-input-visible": {
+      "types": "./src/app-search-input-visible.ts",
+      "default": "./src/app-search-input-visible.ts"
+    },
+    "./resolve-app-search-inputs": {
+      "types": "./src/resolve-app-search-inputs.ts",
+      "default": "./src/resolve-app-search-inputs.ts"
+    },
+    "./use-app-search-input": {
+      "types": "./src/use-app-search-input.ts",
+      "default": "./src/use-app-search-input.ts"
+    },
+    "./form-recovery/*": {
+      "types": "./src/form-recovery/*.ts",
+      "default": "./src/form-recovery/*.ts"
+    },
+    "./smart-defaults/*": {
+      "types": "./src/smart-defaults/*.ts",
+      "default": "./src/smart-defaults/*.ts"
+    },
+    "./scroll/*": {
+      "types": "./src/scroll/*.ts",
+      "default": "./src/scroll/*.ts"
+    },
+    "./context-bus-core": {
+      "types": "./src/context-bus-core.ts",
+      "default": "./src/context-bus-core.ts"
+    },
+    "./multi-step-flow/*": {
+      "types": "./src/multi-step-flow/*.ts",
+      "default": "./src/multi-step-flow/*.ts"
+    },
+    "./panel-ux/*": {
+      "types": "./src/panel-ux/*.ts",
+      "default": "./src/panel-ux/*.ts"
+    },
+    "./detect-shell-kind": {
+      "types": "./src/detect-shell-kind.ts",
+      "default": "./src/detect-shell-kind.ts"
+    },
+    "./paragraph-align-for-key-event": {
+      "types": "./src/paragraph-align-for-key-event.ts",
+      "default": "./src/paragraph-align-for-key-event.ts"
+    },
+    "./host-types": {
+      "types": "./src/host-types.ts",
+      "default": "./src/host-types.ts"
+    },
+    "./validate-host-draft": {
+      "types": "./src/validate-host-draft.ts",
+      "default": "./src/validate-host-draft.ts"
+    },
+    "./document-page-setup": {
+      "types": "./src/document-page-setup.ts",
+      "default": "./src/document-page-setup.ts"
+    },
+    "./dock-preview/*": {
+      "types": "./src/dock-preview/*.ts",
+      "default": "./src/dock-preview/*.ts"
+    },
+    "./editor-options/*": {
+      "types": "./src/editor-options/*.ts",
+      "default": "./src/editor-options/*.ts"
+    },
+    "./font-picker/*": {
+      "types": "./src/font-picker/*.ts",
+      "default": "./src/font-picker/*.ts"
+    },
+    "./help/*": {
+      "types": "./src/help/*.ts",
+      "default": "./src/help/*.ts"
+    },
+    "./keybinding-conflict/*": {
+      "types": "./src/keybinding-conflict/*.ts",
+      "default": "./src/keybinding-conflict/*.ts"
+    },
+    "./keybindings-json/*": {
+      "types": "./src/keybindings-json/*.ts",
+      "default": "./src/keybindings-json/*.ts"
+    },
+    "./plugins/*": {
+      "types": "./src/plugins/*.ts",
+      "default": "./src/plugins/*.ts"
+    },
+    "./settings/*": {
+      "types": "./src/settings/*.ts",
+      "default": "./src/settings/*.ts"
+    },
+    "./settings-search/*": {
+      "types": "./src/settings-search/*.ts",
+      "default": "./src/settings-search/*.ts"
+    },
+    "./sync-conflict/*": {
+      "types": "./src/sync-conflict/*.ts",
+      "default": "./src/sync-conflict/*.ts"
+    },
+    "./undo/*": {
+      "types": "./src/undo/*.ts",
+      "default": "./src/undo/*.ts"
+    },
+    "./window-manager/*": {
+      "types": "./src/window-manager/*.ts",
+      "default": "./src/window-manager/*.ts"
+    },
+    "./pinned-placement": {
+      "types": "./src/pinned-placement.ts",
+      "default": "./src/pinned-placement.ts"
+    },
+    "./settings-intent-group": {
+      "types": "./src/settings-intent-group.ts",
+      "default": "./src/settings-intent-group.ts"
+    },
+    "./settings-save-queue": {
+      "types": "./src/settings-save-queue.ts",
+      "default": "./src/settings-save-queue.ts"
+    },
+    "./settings-surface": {
+      "types": "./src/settings-surface.ts",
+      "default": "./src/settings-surface.ts"
+    },
+    "./settings-validation": {
+      "types": "./src/settings-validation.ts",
+      "default": "./src/settings-validation.ts"
+    },
+    "./use-mobile": {
+      "types": "./src/use-mobile.ts",
+      "default": "./src/use-mobile.ts"
+    },
+    "./sanitize-svg": {
+      "types": "./src/sanitize-svg.ts",
+      "default": "./src/sanitize-svg.ts"
+    },
+    "./icon-theme": {
+      "types": "./src/icon-theme.ts",
+      "default": "./src/icon-theme.ts"
+    },
+    "./is-binary-file-name": {
+      "types": "./src/is-binary-file-name.ts",
+      "default": "./src/is-binary-file-name.ts"
+    },
+    "./icon-pack/*": {
+      "types": "./src/icon-pack/*.ts",
+      "default": "./src/icon-pack/*.ts"
+    },
+    "./vscode-format/*": {
+      "types": "./src/vscode-format/*.ts",
+      "default": "./src/vscode-format/*.ts"
+    },
+    "./send-key/*": {
+      "types": "./src/send-key/*.ts",
+      "default": "./src/send-key/*.ts"
+    },
+    "./active-cue-index": {
+      "types": "./src/active-cue-index.ts",
+      "default": "./src/active-cue-index.ts"
+    },
+    "./adaptive-profile": {
+      "types": "./src/adaptive-profile.ts",
+      "default": "./src/adaptive-profile.ts"
+    },
+    "./add-conditional-format": {
+      "types": "./src/add-conditional-format.ts",
+      "default": "./src/add-conditional-format.ts"
+    },
+    "./add-data-validation": {
+      "types": "./src/add-data-validation.ts",
+      "default": "./src/add-data-validation.ts"
+    },
+    "./add-library-root": {
+      "types": "./src/add-library-root.ts",
+      "default": "./src/add-library-root.ts"
+    },
+    "./add-to-wishlist": {
+      "types": "./src/add-to-wishlist.ts",
+      "default": "./src/add-to-wishlist.ts"
+    },
+    "./align-lyrics-translation": {
+      "types": "./src/align-lyrics-translation.ts",
+      "default": "./src/align-lyrics-translation.ts"
+    },
+    "./apply-theme-tint": {
+      "types": "./src/apply-theme-tint.ts",
+      "default": "./src/apply-theme-tint.ts"
+    },
+    "./artwork-palette": {
+      "types": "./src/artwork-palette.ts",
+      "default": "./src/artwork-palette.ts"
+    },
+    "./auth-client": {
+      "types": "./src/auth-client.ts",
+      "default": "./src/auth-client.ts"
+    },
+    "./auto-download-plan": {
+      "types": "./src/auto-download-plan.ts",
+      "default": "./src/auto-download-plan.ts"
+    },
+    "./auto-fit-scale": {
+      "types": "./src/auto-fit-scale.ts",
+      "default": "./src/auto-fit-scale.ts"
+    },
+    "./autoplay-plan": {
+      "types": "./src/autoplay-plan.ts",
+      "default": "./src/autoplay-plan.ts"
+    },
+    "./base64-byte-length": {
+      "types": "./src/base64-byte-length.ts",
+      "default": "./src/base64-byte-length.ts"
+    },
+    "./base64-to-bytes": {
+      "types": "./src/base64-to-bytes.ts",
+      "default": "./src/base64-to-bytes.ts"
+    },
+    "./bass-energy": {
+      "types": "./src/bass-energy.ts",
+      "default": "./src/bass-energy.ts"
+    },
+    "./beat-pulse": {
+      "types": "./src/beat-pulse.ts",
+      "default": "./src/beat-pulse.ts"
+    },
+    "./board": {
+      "types": "./src/board/board-types.ts",
+      "default": "./src/board/board-types.ts"
+    },
+    "./build-context-queue": {
+      "types": "./src/build-context-queue.ts",
+      "default": "./src/build-context-queue.ts"
+    },
+    "./build-monaco-theme": {
+      "types": "./src/build-monaco-theme.ts",
+      "default": "./src/build-monaco-theme.ts"
+    },
+    "./build-monaco-token-rules": {
+      "types": "./src/build-monaco-token-rules.ts",
+      "default": "./src/build-monaco-token-rules.ts"
+    },
+    "./build-monaco-widget-colors": {
+      "types": "./src/build-monaco-widget-colors.ts",
+      "default": "./src/build-monaco-widget-colors.ts"
+    },
+    "./bytes-to-base64": {
+      "types": "./src/bytes-to-base64.ts",
+      "default": "./src/bytes-to-base64.ts"
+    },
+    "./capture-context": {
+      "types": "./src/capture-context.ts",
+      "default": "./src/capture-context.ts"
+    },
+    "./character-css": {
+      "types": "./src/character-css.ts",
+      "default": "./src/character-css.ts"
+    },
+    "./clamp-eq-gains": {
+      "types": "./src/clamp-eq-gains.ts",
+      "default": "./src/clamp-eq-gains.ts"
+    },
+    "./classify-ingest-files": {
+      "types": "./src/classify-ingest-files.ts",
+      "default": "./src/classify-ingest-files.ts"
+    },
+    "./clear-conditional-formats": {
+      "types": "./src/clear-conditional-formats.ts",
+      "default": "./src/clear-conditional-formats.ts"
+    },
+    "./clear-queued-items": {
+      "types": "./src/clear-queued-items.ts",
+      "default": "./src/clear-queued-items.ts"
+    },
+    "./client-source-capability": {
+      "types": "./src/client-source-capability.ts",
+      "default": "./src/client-source-capability.ts"
+    },
+    "./clipboard-preview": {
+      "types": "./src/clipboard-preview.ts",
+      "default": "./src/clipboard-preview.ts"
+    },
+    "./collection-ref": {
+      "types": "./src/collection-ref.ts",
+      "default": "./src/collection-ref.ts"
+    },
+    "./column-from-input": {
+      "types": "./src/column-from-input.ts",
+      "default": "./src/column-from-input.ts"
+    },
+    "./connection-allows-download": {
+      "types": "./src/connection-allows-download.ts",
+      "default": "./src/connection-allows-download.ts"
+    },
+    "./consume-pending-reveal": {
+      "types": "./src/consume-pending-reveal.ts",
+      "default": "./src/consume-pending-reveal.ts"
+    },
+    "./context-bus": {
+      "types": "./src/context-bus.ts",
+      "default": "./src/context-bus.ts"
+    },
+    "./create-custom-list": {
+      "types": "./src/create-custom-list.ts",
+      "default": "./src/create-custom-list.ts"
+    },
+    "./create-names-from-top-row": {
+      "types": "./src/create-names-from-top-row.ts",
+      "default": "./src/create-names-from-top-row.ts"
+    },
+    "./crossfade-in-factor": {
+      "types": "./src/crossfade-in-factor.ts",
+      "default": "./src/crossfade-in-factor.ts"
+    },
+    "./crossfade-out-factor": {
+      "types": "./src/crossfade-out-factor.ts",
+      "default": "./src/crossfade-out-factor.ts"
+    },
+    "./dedupe-queue": {
+      "types": "./src/dedupe-queue.ts",
+      "default": "./src/dedupe-queue.ts"
+    },
+    "./default-device-name": {
+      "types": "./src/default-device-name.ts",
+      "default": "./src/default-device-name.ts"
+    },
+    "./delete-custom-eq-preset": {
+      "types": "./src/delete-custom-eq-preset.ts",
+      "default": "./src/delete-custom-eq-preset.ts"
+    },
+    "./delete-custom-list": {
+      "types": "./src/delete-custom-list.ts",
+      "default": "./src/delete-custom-list.ts"
+    },
+    "./detect-device-kind": {
+      "types": "./src/detect-device-kind.ts",
+      "default": "./src/detect-device-kind.ts"
+    },
+    "./document": {
+      "types": "./src/document.ts",
+      "default": "./src/document.ts"
+    },
+    "./effective-stream-quality": {
+      "types": "./src/effective-stream-quality.ts",
+      "default": "./src/effective-stream-quality.ts"
+    },
+    "./episode-queue-plan": {
+      "types": "./src/episode-queue-plan.ts",
+      "default": "./src/episode-queue-plan.ts"
+    },
+    "./episode-resume-sec": {
+      "types": "./src/episode-resume-sec.ts",
+      "default": "./src/episode-resume-sec.ts"
+    },
+    "./eq-preset-name": {
+      "types": "./src/eq-preset-name.ts",
+      "default": "./src/eq-preset-name.ts"
+    },
+    "./estimate-text-height-in": {
+      "types": "./src/estimate-text-height-in.ts",
+      "default": "./src/estimate-text-height-in.ts"
+    },
+    "./evaluate-sheet-cells": {
+      "types": "./src/evaluate-sheet-cells.ts",
+      "default": "./src/evaluate-sheet-cells.ts"
+    },
+    "./expand-tab-stops": {
+      "types": "./src/expand-tab-stops.ts",
+      "default": "./src/expand-tab-stops.ts"
+    },
+    "./explicit-badge": {
+      "types": "./src/explicit-badge.ts",
+      "default": "./src/explicit-badge.ts"
+    },
+    "./export-idf": {
+      "types": "./src/export-idf.ts",
+      "default": "./src/export-idf.ts"
+    },
+    "./export-step": {
+      "types": "./src/export-step.ts",
+      "default": "./src/export-step.ts"
+    },
+    "./fetch-all-host-pages": {
+      "types": "./src/fetch-all-host-pages.ts",
+      "default": "./src/fetch-all-host-pages.ts"
+    },
+    "./fetch-all-keyset-items": {
+      "types": "./src/fetch-all-keyset-items.ts",
+      "default": "./src/fetch-all-keyset-items.ts"
+    },
+    "./filter-explicit": {
+      "types": "./src/filter-explicit.ts",
+      "default": "./src/filter-explicit.ts"
+    },
+    "./filter-playlist-tracks": {
+      "types": "./src/filter-playlist-tracks.ts",
+      "default": "./src/filter-playlist-tracks.ts"
+    },
+    "./fold-enrichment-text": {
+      "types": "./src/fold-enrichment-text.ts",
+      "default": "./src/fold-enrichment-text.ts"
+    },
+    "./format-a1-range": {
+      "types": "./src/format-a1-range.ts",
+      "default": "./src/format-a1-range.ts"
+    },
+    "./format-export-duration": {
+      "types": "./src/format-export-duration.ts",
+      "default": "./src/format-export-duration.ts"
+    },
+    "./format-list-number": {
+      "types": "./src/format-list-number.ts",
+      "default": "./src/format-list-number.ts"
+    },
+    "./format-now-playing": {
+      "types": "./src/format-now-playing.ts",
+      "default": "./src/format-now-playing.ts"
+    },
+    "./format-offline-bytes": {
+      "types": "./src/format-offline-bytes.ts",
+      "default": "./src/format-offline-bytes.ts"
+    },
+    "./frame-levels": {
+      "types": "./src/frame-levels.ts",
+      "default": "./src/frame-levels.ts"
+    },
+    "./highlight-color-css": {
+      "types": "./src/highlight-color-css.ts",
+      "default": "./src/highlight-color-css.ts"
+    },
+    "./highlight-segments": {
+      "types": "./src/highlight-segments.ts",
+      "default": "./src/highlight-segments.ts"
+    },
+    "./insert-queued-items": {
+      "types": "./src/insert-queued-items.ts",
+      "default": "./src/insert-queued-items.ts"
+    },
+    "./is-client-audio-path": {
+      "types": "./src/is-client-audio-path.ts",
+      "default": "./src/is-client-audio-path.ts"
+    },
+    "./is-colourblind-palette": {
+      "types": "./src/is-colourblind-palette.ts",
+      "default": "./src/is-colourblind-palette.ts"
+    },
+    "./is-metered-connection": {
+      "types": "./src/is-metered-connection.ts",
+      "default": "./src/is-metered-connection.ts"
+    },
+    "./is-offline-quality": {
+      "types": "./src/is-offline-quality.ts",
+      "default": "./src/is-offline-quality.ts"
+    },
+    "./is-sensitive-context-item": {
+      "types": "./src/is-sensitive-context-item.ts",
+      "default": "./src/is-sensitive-context-item.ts"
+    },
+    "./is-share-token": {
+      "types": "./src/is-share-token.ts",
+      "default": "./src/is-share-token.ts"
+    },
+    "./is-wireless-output": {
+      "types": "./src/is-wireless-output.ts",
+      "default": "./src/is-wireless-output.ts"
+    },
+    "./karaoke-progress": {
+      "types": "./src/karaoke-progress.ts",
+      "default": "./src/karaoke-progress.ts"
+    },
+    "./line-level": {
+      "types": "./src/line-level.ts",
+      "default": "./src/line-level.ts"
+    },
+    "./line-spacing-css": {
+      "types": "./src/line-spacing-css.ts",
+      "default": "./src/line-spacing-css.ts"
+    },
+    "./list-custom-lists": {
+      "types": "./src/list-custom-lists.ts",
+      "default": "./src/list-custom-lists.ts"
+    },
+    "./list-hyperlinks": {
+      "types": "./src/list-hyperlinks.ts",
+      "default": "./src/list-hyperlinks.ts"
+    },
+    "./load-annotation-mirror": {
+      "types": "./src/load-annotation-mirror.ts",
+      "default": "./src/load-annotation-mirror.ts"
+    },
+    "./load-outline": {
+      "types": "./src/load-outline.ts",
+      "default": "./src/load-outline.ts"
+    },
+    "./lyrics-availability": {
+      "types": "./src/lyrics-availability.ts",
+      "default": "./src/lyrics-availability.ts"
+    },
+    "./lyrics-offset-key": {
+      "types": "./src/lyrics-offset-key.ts",
+      "default": "./src/lyrics-offset-key.ts"
+    },
+    "./lyrics-script": {
+      "types": "./src/lyrics-script.ts",
+      "default": "./src/lyrics-script.ts"
+    },
+    "./lyrics-source-plan": {
+      "types": "./src/lyrics-source-plan.ts",
+      "default": "./src/lyrics-source-plan.ts"
+    },
+    "./monaco-theme-palette": {
+      "types": "./src/monaco-theme-palette.ts",
+      "default": "./src/monaco-theme-palette.ts"
+    },
+    "./monaco": {
+      "types": "./src/monaco.ts",
+      "default": "./src/monaco.ts"
+    },
+    "./move-queue-item": {
+      "types": "./src/move-queue-item.ts",
+      "default": "./src/move-queue-item.ts"
+    },
+    "./move-track-column": {
+      "types": "./src/move-track-column.ts",
+      "default": "./src/move-track-column.ts"
+    },
+    "./music-accessibility": {
+      "types": "./src/music-accessibility.ts",
+      "default": "./src/music-accessibility.ts"
+    },
+    "./music-catalogue-depth-as-array": {
+      "types": "./src/music-catalogue-depth-as-array.ts",
+      "default": "./src/music-catalogue-depth-as-array.ts"
+    },
+    "./music-catalogue-depth-as-number": {
+      "types": "./src/music-catalogue-depth-as-number.ts",
+      "default": "./src/music-catalogue-depth-as-number.ts"
+    },
+    "./music-catalogue-depth-as-record": {
+      "types": "./src/music-catalogue-depth-as-record.ts",
+      "default": "./src/music-catalogue-depth-as-record.ts"
+    },
+    "./music-catalogue-depth-as-string": {
+      "types": "./src/music-catalogue-depth-as-string.ts",
+      "default": "./src/music-catalogue-depth-as-string.ts"
+    },
+    "./music-catalogue-depth": {
+      "types": "./src/music-catalogue-depth.ts",
+      "default": "./src/music-catalogue-depth.ts"
+    },
+    "./music-devices": {
+      "types": "./src/music-devices.ts",
+      "default": "./src/music-devices.ts"
+    },
+    "./music-enrichment": {
+      "types": "./src/music-enrichment.ts",
+      "default": "./src/music-enrichment.ts"
+    },
+    "./music-formats": {
+      "types": "./src/music-formats.ts",
+      "default": "./src/music-formats.ts"
+    },
+    "./music-library-sources": {
+      "types": "./src/music-library-sources.ts",
+      "default": "./src/music-library-sources.ts"
+    },
+    "./music-library": {
+      "types": "./src/music-library.ts",
+      "default": "./src/music-library.ts"
+    },
+    "./music-lyrics-depth-format-stamp": {
+      "types": "./src/music-lyrics-depth-format-stamp.ts",
+      "default": "./src/music-lyrics-depth-format-stamp.ts"
+    },
+    "./music-lyrics-depth-parse-words": {
+      "types": "./src/music-lyrics-depth-parse-words.ts",
+      "default": "./src/music-lyrics-depth-parse-words.ts"
+    },
+    "./music-lyrics-depth-stamp-ms": {
+      "types": "./src/music-lyrics-depth-stamp-ms.ts",
+      "default": "./src/music-lyrics-depth-stamp-ms.ts"
+    },
+    "./music-lyrics-depth": {
+      "types": "./src/music-lyrics-depth.ts",
+      "default": "./src/music-lyrics-depth.ts"
+    },
+    "./music-metadata": {
+      "types": "./src/music-metadata.ts",
+      "default": "./src/music-metadata.ts"
+    },
+    "./music-offline": {
+      "types": "./src/music-offline.ts",
+      "default": "./src/music-offline.ts"
+    },
+    "./music-performance": {
+      "types": "./src/music-performance.ts",
+      "default": "./src/music-performance.ts"
+    },
+    "./music-playback": {
+      "types": "./src/music-playback.ts",
+      "default": "./src/music-playback.ts"
+    },
+    "./music-playlist-tools": {
+      "types": "./src/music-playlist-tools.ts",
+      "default": "./src/music-playlist-tools.ts"
+    },
+    "./music-podcast-depth-finite-number": {
+      "types": "./src/music-podcast-depth-finite-number.ts",
+      "default": "./src/music-podcast-depth-finite-number.ts"
+    },
+    "./music-podcast-depth-is-record": {
+      "types": "./src/music-podcast-depth-is-record.ts",
+      "default": "./src/music-podcast-depth-is-record.ts"
+    },
+    "./music-podcast-depth-parse-timestamp": {
+      "types": "./src/music-podcast-depth-parse-timestamp.ts",
+      "default": "./src/music-podcast-depth-parse-timestamp.ts"
+    },
+    "./music-podcast-depth": {
+      "types": "./src/music-podcast-depth.ts",
+      "default": "./src/music-podcast-depth.ts"
+    },
+    "./music-queue-depth": {
+      "types": "./src/music-queue-depth.ts",
+      "default": "./src/music-queue-depth.ts"
+    },
+    "./music-queue-next-queue-index": {
+      "types": "./src/music-queue-next-queue-index.ts",
+      "default": "./src/music-queue-next-queue-index.ts"
+    },
+    "./music-queue": {
+      "types": "./src/music-queue.ts",
+      "default": "./src/music-queue.ts"
+    },
+    "./music-residency-depth": {
+      "types": "./src/music-residency-depth.ts",
+      "default": "./src/music-residency-depth.ts"
+    },
+    "./music-residency": {
+      "types": "./src/music-residency.ts",
+      "default": "./src/music-residency.ts"
+    },
+    "./music-settings-depth-safe-parse": {
+      "types": "./src/music-settings-depth-safe-parse.ts",
+      "default": "./src/music-settings-depth-safe-parse.ts"
+    },
+    "./music-settings-depth": {
+      "types": "./src/music-settings-depth.ts",
+      "default": "./src/music-settings-depth.ts"
+    },
+    "./music-settings-safe-parse": {
+      "types": "./src/music-settings-safe-parse.ts",
+      "default": "./src/music-settings-safe-parse.ts"
+    },
+    "./music-settings": {
+      "types": "./src/music-settings.ts",
+      "default": "./src/music-settings.ts"
+    },
+    "./music-shell": {
+      "types": "./src/music-shell.ts",
+      "default": "./src/music-shell.ts"
+    },
+    "./music-visualizer": {
+      "types": "./src/music-visualizer.ts",
+      "default": "./src/music-visualizer.ts"
+    },
+    "./next-repeat-mode": {
+      "types": "./src/next-repeat-mode.ts",
+      "default": "./src/next-repeat-mode.ts"
+    },
+    "./normalise-sections": {
+      "types": "./src/normalise-sections.ts",
+      "default": "./src/normalise-sections.ts"
+    },
+    "./normalize-cached-downloads": {
+      "types": "./src/normalize-cached-downloads.ts",
+      "default": "./src/normalize-cached-downloads.ts"
+    },
+    "./normalize-for-match": {
+      "types": "./src/normalize-for-match.ts",
+      "default": "./src/normalize-for-match.ts"
+    },
+    "./normalize-residency-depth-prefs": {
+      "types": "./src/normalize-residency-depth-prefs.ts",
+      "default": "./src/normalize-residency-depth-prefs.ts"
+    },
+    "./normalize-theme-hex": {
+      "types": "./src/normalize-theme-hex.ts",
+      "default": "./src/normalize-theme-hex.ts"
+    },
+    "./offline-stream-url": {
+      "types": "./src/offline-stream-url.ts",
+      "default": "./src/offline-stream-url.ts"
+    },
+    "./order-home-sections": {
+      "types": "./src/order-home-sections.ts",
+      "default": "./src/order-home-sections.ts"
+    },
+    "./outline-groups": {
+      "types": "./src/outline-groups.ts",
+      "default": "./src/outline-groups.ts"
+    },
+    "./outline-info": {
+      "types": "./src/outline-info.ts",
+      "default": "./src/outline-info.ts"
+    },
+    "./outline": {
+      "types": "./src/outline.ts",
+      "default": "./src/outline.ts"
+    },
+    "./page-setup-info": {
+      "types": "./src/page-setup-info.ts",
+      "default": "./src/page-setup-info.ts"
+    },
+    "./page-size": {
+      "types": "./src/page-size.ts",
+      "default": "./src/page-size.ts"
+    },
+    "./paragraph-css": {
+      "types": "./src/paragraph-css.ts",
+      "default": "./src/paragraph-css.ts"
+    },
+    "./paragraph-lines": {
+      "types": "./src/paragraph-lines.ts",
+      "default": "./src/paragraph-lines.ts"
+    },
+    "./parse-a1-range": {
+      "types": "./src/parse-a1-range.ts",
+      "default": "./src/parse-a1-range.ts"
+    },
+    "./parse-accessibility-prefs": {
+      "types": "./src/parse-accessibility-prefs.ts",
+      "default": "./src/parse-accessibility-prefs.ts"
+    },
+    "./parse-custom-eq-presets": {
+      "types": "./src/parse-custom-eq-presets.ts",
+      "default": "./src/parse-custom-eq-presets.ts"
+    },
+    "./parse-custom-list-entries": {
+      "types": "./src/parse-custom-list-entries.ts",
+      "default": "./src/parse-custom-list-entries.ts"
+    },
+    "./parse-enhanced-lyrics": {
+      "types": "./src/parse-enhanced-lyrics.ts",
+      "default": "./src/parse-enhanced-lyrics.ts"
+    },
+    "./parse-followed-artists": {
+      "types": "./src/parse-followed-artists.ts",
+      "default": "./src/parse-followed-artists.ts"
+    },
+    "./parse-library-roots": {
+      "types": "./src/parse-library-roots.ts",
+      "default": "./src/parse-library-roots.ts"
+    },
+    "./parse-lyrics-offsets": {
+      "types": "./src/parse-lyrics-offsets.ts",
+      "default": "./src/parse-lyrics-offsets.ts"
+    },
+    "./parse-podcast-chapters": {
+      "types": "./src/parse-podcast-chapters.ts",
+      "default": "./src/parse-podcast-chapters.ts"
+    },
+    "./parse-queue-depth-prefs": {
+      "types": "./src/parse-queue-depth-prefs.ts",
+      "default": "./src/parse-queue-depth-prefs.ts"
+    },
+    "./parse-scan-checkpoint": {
+      "types": "./src/parse-scan-checkpoint.ts",
+      "default": "./src/parse-scan-checkpoint.ts"
+    },
+    "./parse-share-link": {
+      "types": "./src/parse-share-link.ts",
+      "default": "./src/parse-share-link.ts"
+    },
+    "./parse-timestamp": {
+      "types": "./src/parse-timestamp.ts",
+      "default": "./src/parse-timestamp.ts"
+    },
+    "./parse-track-columns": {
+      "types": "./src/parse-track-columns.ts",
+      "default": "./src/parse-track-columns.ts"
+    },
+    "./parse-transcript": {
+      "types": "./src/parse-transcript.ts",
+      "default": "./src/parse-transcript.ts"
+    },
+    "./parse-visualizer-prefs": {
+      "types": "./src/parse-visualizer-prefs.ts",
+      "default": "./src/parse-visualizer-prefs.ts"
+    },
+    "./parse-voice-command": {
+      "types": "./src/parse-voice-command.ts",
+      "default": "./src/parse-voice-command.ts"
+    },
+    "./parse-wishlist": {
+      "types": "./src/parse-wishlist.ts",
+      "default": "./src/parse-wishlist.ts"
+    },
+    "./pdf-engine": {
+      "types": "./src/pdf-engine.ts",
+      "default": "./src/pdf-engine.ts"
+    },
+    "./pdf": {
+      "types": "./src/pdf.ts",
+      "default": "./src/pdf.ts"
+    },
+    "./pick-auto-tag-candidate": {
+      "types": "./src/pick-auto-tag-candidate.ts",
+      "default": "./src/pick-auto-tag-candidate.ts"
+    },
+    "./plan-chunked-upload": {
+      "types": "./src/plan-chunked-upload.ts",
+      "default": "./src/plan-chunked-upload.ts"
+    },
+    "./plan-eviction": {
+      "types": "./src/plan-eviction.ts",
+      "default": "./src/plan-eviction.ts"
+    },
+    "./plan-lyrics-save": {
+      "types": "./src/plan-lyrics-save.ts",
+      "default": "./src/plan-lyrics-save.ts"
+    },
+    "./print-titles-refs": {
+      "types": "./src/print-titles-refs.ts",
+      "default": "./src/print-titles-refs.ts"
+    },
+    "./queue-duration-ms": {
+      "types": "./src/queue-duration-ms.ts",
+      "default": "./src/queue-duration-ms.ts"
+    },
+    "./queue-item-origin": {
+      "types": "./src/queue-item-origin.ts",
+      "default": "./src/queue-item-origin.ts"
+    },
+    "./queue-summary": {
+      "types": "./src/queue-summary.ts",
+      "default": "./src/queue-summary.ts"
+    },
+    "./recovery-actions-for": {
+      "types": "./src/recovery-actions-for.ts",
+      "default": "./src/recovery-actions-for.ts"
+    },
+    "./reduced-motion-decision": {
+      "types": "./src/reduced-motion-decision.ts",
+      "default": "./src/reduced-motion-decision.ts"
+    },
+    "./remove-conditional-format": {
+      "types": "./src/remove-conditional-format.ts",
+      "default": "./src/remove-conditional-format.ts"
+    },
+    "./remove-data-validation": {
+      "types": "./src/remove-data-validation.ts",
+      "default": "./src/remove-data-validation.ts"
+    },
+    "./remove-defined-name": {
+      "types": "./src/remove-defined-name.ts",
+      "default": "./src/remove-defined-name.ts"
+    },
+    "./remove-library-root": {
+      "types": "./src/remove-library-root.ts",
+      "default": "./src/remove-library-root.ts"
+    },
+    "./remove-queue-item": {
+      "types": "./src/remove-queue-item.ts",
+      "default": "./src/remove-queue-item.ts"
+    },
+    "./request-line-reveal": {
+      "types": "./src/request-line-reveal.ts",
+      "default": "./src/request-line-reveal.ts"
+    },
+    "./resolve-theme-color": {
+      "types": "./src/resolve-theme-color.ts",
+      "default": "./src/resolve-theme-color.ts"
+    },
+    "./retention-plan": {
+      "types": "./src/retention-plan.ts",
+      "default": "./src/retention-plan.ts"
+    },
+    "./return-to-context-index": {
+      "types": "./src/return-to-context-index.ts",
+      "default": "./src/return-to-context-index.ts"
+    },
+    "./romanise-lyrics": {
+      "types": "./src/romanise-lyrics.ts",
+      "default": "./src/romanise-lyrics.ts"
+    },
+    "./rotate-rect": {
+      "types": "./src/rotate-rect.ts",
+      "default": "./src/rotate-rect.ts"
+    },
+    "./save-annotation-mirror": {
+      "types": "./src/save-annotation-mirror.ts",
+      "default": "./src/save-annotation-mirror.ts"
+    },
+    "./save-custom-eq-preset": {
+      "types": "./src/save-custom-eq-preset.ts",
+      "default": "./src/save-custom-eq-preset.ts"
+    },
+    "./scan-due": {
+      "types": "./src/scan-due.ts",
+      "default": "./src/scan-due.ts"
+    },
+    "./search-symbols": {
+      "types": "./src/search-symbols.ts",
+      "default": "./src/search-symbols.ts"
+    },
+    "./select-all-shape-ids": {
+      "types": "./src/select-all-shape-ids.ts",
+      "default": "./src/select-all-shape-ids.ts"
+    },
+    "./select-object-ids": {
+      "types": "./src/select-object-ids.ts",
+      "default": "./src/select-object-ids.ts"
+    },
+    "./send-items-to-composer": {
+      "types": "./src/send-items-to-composer.ts",
+      "default": "./src/send-items-to-composer.ts"
+    },
+    "./serialize-clipboard-payload": {
+      "types": "./src/serialize-clipboard-payload.ts",
+      "default": "./src/serialize-clipboard-payload.ts"
+    },
+    "./serialize-lyrics-lrc": {
+      "types": "./src/serialize-lyrics-lrc.ts",
+      "default": "./src/serialize-lyrics-lrc.ts"
+    },
+    "./share-lyric-snippet": {
+      "types": "./src/share-lyric-snippet.ts",
+      "default": "./src/share-lyric-snippet.ts"
+    },
+    "./sheet-a1-range": {
+      "types": "./src/sheet-a1-range.ts",
+      "default": "./src/sheet-a1-range.ts"
+    },
+    "./sheet-format": {
+      "types": "./src/sheet-format.ts",
+      "default": "./src/sheet-format.ts"
+    },
+    "./sheet-links-defined-name-of": {
+      "types": "./src/sheet-links-defined-name-of.ts",
+      "default": "./src/sheet-links-defined-name-of.ts"
+    },
+    "./sheet-links-infer-kind": {
+      "types": "./src/sheet-links-infer-kind.ts",
+      "default": "./src/sheet-links-infer-kind.ts"
+    },
+    "./sheet-links-normalize-target": {
+      "types": "./src/sheet-links-normalize-target.ts",
+      "default": "./src/sheet-links-normalize-target.ts"
+    },
+    "./sheet-links-parse-place": {
+      "types": "./src/sheet-links-parse-place.ts",
+      "default": "./src/sheet-links-parse-place.ts"
+    },
+    "./sheet-links-pick-sheet": {
+      "types": "./src/sheet-links-pick-sheet.ts",
+      "default": "./src/sheet-links-pick-sheet.ts"
+    },
+    "./sheet-links-quote-sheet-name": {
+      "types": "./src/sheet-links-quote-sheet-name.ts",
+      "default": "./src/sheet-links-quote-sheet-name.ts"
+    },
+    "./sheet-links": {
+      "types": "./src/sheet-links.ts",
+      "default": "./src/sheet-links.ts"
+    },
+    "./sheet-model": {
+      "types": "./src/sheet-model.ts",
+      "default": "./src/sheet-model.ts"
+    },
+    "./sheet-outline-clone": {
+      "types": "./src/sheet-outline-clone.ts",
+      "default": "./src/sheet-outline-clone.ts"
+    },
+    "./sheet-outline-level-at": {
+      "types": "./src/sheet-outline-level-at.ts",
+      "default": "./src/sheet-outline-level-at.ts"
+    },
+    "./sheet-outline-levels-of": {
+      "types": "./src/sheet-outline-levels-of.ts",
+      "default": "./src/sheet-outline-levels-of.ts"
+    },
+    "./sheet-outline-pick-sheet": {
+      "types": "./src/sheet-outline-pick-sheet.ts",
+      "default": "./src/sheet-outline-pick-sheet.ts"
+    },
+    "./sheet-outline": {
+      "types": "./src/sheet-outline.ts",
+      "default": "./src/sheet-outline.ts"
+    },
+    "./sheet-page-setup-pick-sheet": {
+      "types": "./src/sheet-page-setup-pick-sheet.ts",
+      "default": "./src/sheet-page-setup-pick-sheet.ts"
+    },
+    "./sheet-page-setup": {
+      "types": "./src/sheet-page-setup.ts",
+      "default": "./src/sheet-page-setup.ts"
+    },
+    "./sheet-rule-edits-with-sheet": {
+      "types": "./src/sheet-rule-edits-with-sheet.ts",
+      "default": "./src/sheet-rule-edits-with-sheet.ts"
+    },
+    "./sheet-rule-edits": {
+      "types": "./src/sheet-rule-edits.ts",
+      "default": "./src/sheet-rule-edits.ts"
+    },
+    "./sheet-sort-filter-clone": {
+      "types": "./src/sheet-sort-filter-clone.ts",
+      "default": "./src/sheet-sort-filter-clone.ts"
+    },
+    "./sheet-sort-filter": {
+      "types": "./src/sheet-sort-filter.ts",
+      "default": "./src/sheet-sort-filter.ts"
+    },
+    "./sheet-styles": {
+      "types": "./src/sheet-styles.ts",
+      "default": "./src/sheet-styles.ts"
+    },
+    "./sheet-symbols": {
+      "types": "./src/sheet-symbols.ts",
+      "default": "./src/sheet-symbols.ts"
+    },
+    "./sheet-themes": {
+      "types": "./src/sheet-themes.ts",
+      "default": "./src/sheet-themes.ts"
+    },
+    "./shuffle-queue": {
+      "types": "./src/shuffle-queue.ts",
+      "default": "./src/shuffle-queue.ts"
+    },
+    "./sidecar-lyrics-name": {
+      "types": "./src/sidecar-lyrics-name.ts",
+      "default": "./src/sidecar-lyrics-name.ts"
+    },
+    "./slide-clipboard": {
+      "types": "./src/slide-clipboard.ts",
+      "default": "./src/slide-clipboard.ts"
+    },
+    "./slide-editing": {
+      "types": "./src/slide-editing.ts",
+      "default": "./src/slide-editing.ts"
+    },
+    "./slide-file": {
+      "types": "./src/slide-file.ts",
+      "default": "./src/slide-file.ts"
+    },
+    "./slide-font": {
+      "types": "./src/slide-font.ts",
+      "default": "./src/slide-font.ts"
+    },
+    "./slide-model": {
+      "types": "./src/slide-model.ts",
+      "default": "./src/slide-model.ts"
+    },
+    "./slide-operations": {
+      "types": "./src/slide-operations.ts",
+      "default": "./src/slide-operations.ts"
+    },
+    "./slide-paragraph": {
+      "types": "./src/slide-paragraph.ts",
+      "default": "./src/slide-paragraph.ts"
+    },
+    "./spectrum-bars": {
+      "types": "./src/spectrum-bars.ts",
+      "default": "./src/spectrum-bars.ts"
+    },
+    "./speech-playback-plan": {
+      "types": "./src/speech-playback-plan.ts",
+      "default": "./src/speech-playback-plan.ts"
+    },
+    "./substitute-font": {
+      "types": "./src/substitute-font.ts",
+      "default": "./src/substitute-font.ts"
+    },
+    "./summarise-workflow-yaml": {
+      "types": "./src/summarise-workflow-yaml.ts",
+      "default": "./src/summarise-workflow-yaml.ts"
+    },
+    "./summarize-cached-downloads": {
+      "types": "./src/summarize-cached-downloads.ts",
+      "default": "./src/summarize-cached-downloads.ts"
+    },
+    "./text-align-css": {
+      "types": "./src/text-align-css.ts",
+      "default": "./src/text-align-css.ts"
+    },
+    "./theme-color-steps": {
+      "types": "./src/theme-color-steps.ts",
+      "default": "./src/theme-color-steps.ts"
+    },
+    "./theme-info": {
+      "types": "./src/theme-info.ts",
+      "default": "./src/theme-info.ts"
+    },
+    "./to-alpha": {
+      "types": "./src/to-alpha.ts",
+      "default": "./src/to-alpha.ts"
+    },
+    "./to-roman": {
+      "types": "./src/to-roman.ts",
+      "default": "./src/to-roman.ts"
+    },
+    "./toggle-followed-artist": {
+      "types": "./src/toggle-followed-artist.ts",
+      "default": "./src/toggle-followed-artist.ts"
+    },
+    "./toggle-library-root": {
+      "types": "./src/toggle-library-root.ts",
+      "default": "./src/toggle-library-root.ts"
+    },
+    "./toggle-section": {
+      "types": "./src/toggle-section.ts",
+      "default": "./src/toggle-section.ts"
+    },
+    "./toggle-track-column": {
+      "types": "./src/toggle-track-column.ts",
+      "default": "./src/toggle-track-column.ts"
+    },
+    "./track-column-line": {
+      "types": "./src/track-column-line.ts",
+      "default": "./src/track-column-line.ts"
+    },
+    "./transcode-profile": {
+      "types": "./src/transcode-profile.ts",
+      "default": "./src/transcode-profile.ts"
+    },
+    "./trpc": {
+      "types": "./src/trpc.ts",
+      "default": "./src/trpc.ts"
+    },
+    "./upsert-defined-name": {
+      "types": "./src/upsert-defined-name.ts",
+      "default": "./src/upsert-defined-name.ts"
+    },
+    "./uuidv7": {
+      "types": "./src/uuidv7.ts",
+      "default": "./src/uuidv7.ts"
+    },
+    "./validate-library-root-path": {
+      "types": "./src/validate-library-root-path.ts",
+      "default": "./src/validate-library-root-path.ts"
+    },
+    "./validate-workflow-yaml": {
+      "types": "./src/validate-workflow-yaml.ts",
+      "default": "./src/validate-workflow-yaml.ts"
+    },
+    "./video-audio": {
+      "types": "./src/video-audio.ts",
+      "default": "./src/video-audio.ts"
+    },
+    "./view3d": {
+      "types": "./src/view3d.ts",
+      "default": "./src/view3d.ts"
+    },
+    "./wishlist-key": {
+      "types": "./src/wishlist-key.ts",
+      "default": "./src/wishlist-key.ts"
+    },
+    "./with-lyrics-offset": {
+      "types": "./src/with-lyrics-offset.ts",
+      "default": "./src/with-lyrics-offset.ts"
     }
   },
   "files": [
@@ -440,18 +1776,28 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@better-auth/passkey": "1.7.32",
+    "@monaco-editor/react": "^4.7.0",
     "@standard-schema/spec": "1.1.0",
+    "@trpc/server": "^11.37.2",
+    "@trpc/tanstack-react-query": "^11.37.2",
+    "better-auth": "^1.7.32",
     "class-variance-authority": "^0.7.1",
+    "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "cordis": "4.0.0-rc.16",
     "i18next": "^27.2.17",
     "lucide-animated": "^1.0.5",
     "lucide-react": "^1.96.0",
+    "monaco-editor": "^0.58.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-colorful": "^5.9.0",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.5",
     "react-resizable-panels": "^4.28.1",
-    "yaml": "2.9.1"
+    "yaml": "2.9.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
   }
 }

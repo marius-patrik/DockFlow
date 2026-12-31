@@ -11,11 +11,8 @@ import {
   resolveNoteStyles,
   styleNoteEntries,
   toOoxmlNoteStyleDefs,
-} from '../../../packages/client/src/lib/document/note-styles';
-import {
-  collectNotes,
-  DEFAULT_NOTE_OPTIONS,
-} from '../../../packages/client/src/lib/document/references';
+} from '@dockflow/plugin-document/functions/note-styles';
+import { collectNotes, DEFAULT_NOTE_OPTIONS } from '@dockflow/plugin-document/functions/references';
 
 describe('document note styles', () => {
   test('defaults are Word defaults: 10pt text, superscript reference inheriting size', () => {

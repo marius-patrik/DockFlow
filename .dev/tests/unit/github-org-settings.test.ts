@@ -4,13 +4,13 @@ import {
   isValidActionsName,
   normaliseOrgActionsPermissions,
   normaliseSecretVisibility,
-  ORG_PRIVILEGE_FIELDS,
   parseActionPatterns,
   readOrgPrivileges,
   sanitiseOrgPrivilegePatch,
   summariseAuditEntry,
   summariseSamlState,
-} from '../../../packages/client/src/lib/github-org-settings';
+} from '../../../packages/lib/src/github-org-settings';
+import { ORG_PRIVILEGE_FIELDS } from '../../../plugins/forge/functions/github-org-settings';
 
 describe('org privileges', () => {
   test('catalogue keys are unique', () => {

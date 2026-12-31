@@ -74,31 +74,31 @@ const AUDIT_OUTBOX_EXPR = `${SYSTEM_EXPR} or (${memberExpr('')})`;
 // a member/self principal already admitted there matches here, and
 // the system path short-circuits before it is consulted.
 const DELIVERIES_EXPR =
-  `${SYSTEM_EXPR} or exists (select 1 from public.outbox_events e ` +
+  `${SYSTEM_EXPR} or exists (select 1 from system.outbox_events e ` +
   `where e.id = outbox_deliveries.event_id and (${memberExpr('e.')}))`;
 
 export const AUDIT_OUTBOX_RLS_SQL = `
 do $$
 begin
-  if exists (select from pg_tables where schemaname = 'public' and tablename = 'audit_events') then
-    execute 'alter table public.audit_events enable row level security';
-    execute 'drop policy if exists audit_events_member_or_system_all on public.audit_events';
+  if exists (select from pg_tables where schemaname = 'system' and tablename = 'audit_events') then
+    execute 'alter table system.audit_events enable row level security';
+    execute 'drop policy if exists audit_events_member_or_system_all on system.audit_events';
     execute format(
-      'create policy audit_events_member_or_system_all on public.audit_events as permissive for all to public using (%s) with check (%s)',
+      'create policy audit_events_member_or_system_all on system.audit_events as permissive for all to public using (%s) with check (%s)',
       $expr$${AUDIT_OUTBOX_EXPR}$expr$, $expr$${AUDIT_OUTBOX_EXPR}$expr$);
   end if;
-  if exists (select from pg_tables where schemaname = 'public' and tablename = 'outbox_events') then
-    execute 'alter table public.outbox_events enable row level security';
-    execute 'drop policy if exists outbox_events_member_or_system_all on public.outbox_events';
+  if exists (select from pg_tables where schemaname = 'system' and tablename = 'outbox_events') then
+    execute 'alter table system.outbox_events enable row level security';
+    execute 'drop policy if exists outbox_events_member_or_system_all on system.outbox_events';
     execute format(
-      'create policy outbox_events_member_or_system_all on public.outbox_events as permissive for all to public using (%s) with check (%s)',
+      'create policy outbox_events_member_or_system_all on system.outbox_events as permissive for all to public using (%s) with check (%s)',
       $expr$${AUDIT_OUTBOX_EXPR}$expr$, $expr$${AUDIT_OUTBOX_EXPR}$expr$);
   end if;
-  if exists (select from pg_tables where schemaname = 'public' and tablename = 'outbox_deliveries') then
-    execute 'alter table public.outbox_deliveries enable row level security';
-    execute 'drop policy if exists outbox_deliveries_member_or_system_all on public.outbox_deliveries';
+  if exists (select from pg_tables where schemaname = 'system' and tablename = 'outbox_deliveries') then
+    execute 'alter table system.outbox_deliveries enable row level security';
+    execute 'drop policy if exists outbox_deliveries_member_or_system_all on system.outbox_deliveries';
     execute format(
-      'create policy outbox_deliveries_member_or_system_all on public.outbox_deliveries as permissive for all to public using (%s) with check (%s)',
+      'create policy outbox_deliveries_member_or_system_all on system.outbox_deliveries as permissive for all to public using (%s) with check (%s)',
       $expr$${DELIVERIES_EXPR}$expr$, $expr$${DELIVERIES_EXPR}$expr$);
   end if;
 end $$;

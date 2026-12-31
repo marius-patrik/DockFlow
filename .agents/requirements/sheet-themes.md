@@ -39,7 +39,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract <!-- req:sheet-themes-0010 -->
 
-Model (`packages/client/src/lib/sheet-model.ts`), workbook-level, defaulted so old <!-- req:sheet-themes-0011 -->
+Model (`plugins/sheet/functions/sheet-model.ts`), workbook-level, defaulted so old <!-- req:sheet-themes-0011 -->
 saves stay valid:
 
 <!-- req:sheet-themes-0012 -->
@@ -56,7 +56,7 @@ workbook.theme: SheetTheme        // default Office
 workbook.customThemes: SheetTheme[] // saved customs, max 64
 ```
 
-Engine (`packages/client/src/lib/sheet-themes.ts`, pure over SheetWorkbook): <!-- req:sheet-themes-0013 -->
+Engine (`plugins/sheet/functions/sheet-themes.ts`, pure over SheetWorkbook): <!-- req:sheet-themes-0013 -->
 `THEME_GALLERY`, `themeInfo`, `applyTheme(workbook, {themeId |
 theme})`, `setThemeColors`, `setThemeFonts`, `setThemeEffects`
 (each returns `{workbook, recoloured}` counts), `saveCustomTheme`,
@@ -66,7 +66,7 @@ Colour remap: build old→new map from slot colours and their
 tint steps (-0.8..0.8 Excel steps); exact hex match
 (case-insensitive, `#rgb`/`#rrggbb`/`#aarrggbb` normalised).
 
-Theme XML (`packages/client/src/lib/sheet-theme-xml.ts`, pure string build/parse — <!-- req:sheet-themes-0014 -->
+Theme XML (`plugins/sheet/functions/sheet-theme-xml.ts`, pure string build/parse — <!-- req:sheet-themes-0014 -->
 shared by xlsx and .thmx, no server imports): `themeToXml(theme)`
 (ECMA `a:theme` with clrScheme/fontScheme/fmtScheme; dk1/lt1 as
 sysClr windowText/window when pure black/white like Excel, srgbClr

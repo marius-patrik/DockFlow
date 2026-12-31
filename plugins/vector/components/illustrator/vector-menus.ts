@@ -1,24 +1,22 @@
 import type { ToolbarAction } from '@dockflow/lib/toolbar';
+import { addAnchorPoints } from '../../functions/illustrator/add-anchor-points';
+import { alignNodes } from '../../functions/illustrator/align-nodes';
+import { averageAnchors } from '../../functions/illustrator/average-anchors';
+import { cleanUpNodes } from '../../functions/illustrator/clean-up-nodes';
+import { distributeNodes } from '../../functions/illustrator/distribute-nodes';
+import { joinNodes } from '../../functions/illustrator/join-nodes';
+import { makeCompoundPath } from '../../functions/illustrator/make-compound-path';
 import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
-import {
-  addAnchorPoints,
-  alignNodes,
-  averageAnchors,
-  cleanUpNodes,
-  distributeNodes,
-  joinNodes,
-  type Matrix,
-  makeCompoundPath,
-  reflectMatrix,
-  releaseCompoundPath,
-  reverseSubpaths,
-  rotateMatrix,
-  scaleMatrix,
-  selectionCentre,
-  shearMatrix,
-  simplifySubpaths,
-  transformEach,
-} from '../../functions/illustrator/path-ops';
+import type { Matrix } from '../../functions/illustrator/path-ops';
+import { reflectMatrix } from '../../functions/illustrator/reflect-matrix';
+import { releaseCompoundPath } from '../../functions/illustrator/release-compound-path';
+import { reverseSubpaths } from '../../functions/illustrator/reverse-subpaths';
+import { rotateMatrix } from '../../functions/illustrator/rotate-matrix';
+import { scaleMatrix } from '../../functions/illustrator/scale-matrix';
+import { selectionCentre } from '../../functions/illustrator/selection-centre';
+import { shearMatrix } from '../../functions/illustrator/shear-matrix';
+import { simplifySubpaths } from '../../functions/illustrator/simplify-subpaths';
+import { transformEach } from '../../functions/illustrator/transform-each';
 import type { PathfinderOp } from './use-vector-ops';
 
 export interface VectorMenuContext {

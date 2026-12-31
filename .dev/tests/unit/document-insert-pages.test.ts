@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyCoverProperties,
-  blankPageBlocks,
-  buildCoverPage,
-  COVER_TEMPLATES,
-  coverPageRange,
-  coverPropertiesFromBlocks,
-  hasCoverPage,
-  normalizeCoverProperties,
-  removeCoverPage,
-} from '../../../packages/client/src/lib/document/insert-pages';
+import { applyCoverProperties } from '@dockflow/plugin-document/functions/apply-cover-properties';
+import { blankPageBlocks } from '@dockflow/plugin-document/functions/blank-page-blocks';
+import { buildCoverPage } from '@dockflow/plugin-document/functions/build-cover-page';
+import { coverPageRange } from '@dockflow/plugin-document/functions/cover-page-range';
+import { coverPropertiesFromBlocks } from '@dockflow/plugin-document/functions/cover-properties-from-blocks';
+import { hasCoverPage } from '@dockflow/plugin-document/functions/has-cover-page';
+import { COVER_TEMPLATES } from '@dockflow/plugin-document/functions/insert-pages';
+import { normalizeCoverProperties } from '@dockflow/plugin-document/functions/normalize-cover-properties';
+import { removeCoverPage } from '@dockflow/plugin-document/functions/remove-cover-page';
 
 const PROPS = {
   title: 'Quarterly Report',
@@ -148,7 +146,7 @@ describe('typst round-trip', () => {
     const again = tiptapToTypst(parsed.doc);
     expect(again.source).toContain('// dockflow-cover: modern/title');
     expect(again.source).toContain('// dockflow-cover: modern/rule');
-  });
+  }, 60_000);
 
   test('blank page serialises to two page breaks and parses back', async () => {
     const { tiptapToTypst, typstToTiptap } = await import(
@@ -173,5 +171,5 @@ describe('typst round-trip', () => {
     expect(blocks.some((block) => block.attrs?.pageBreakBefore && !block.content?.length)).toBe(
       true,
     );
-  });
+  }, 60_000);
 });

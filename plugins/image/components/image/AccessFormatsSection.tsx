@@ -2,8 +2,11 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import {
@@ -220,18 +223,16 @@ export function AccessFormatsSection({
                 </Button>
               ))}
               <label className={rowCls}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={p.highContrast}
-                  onChange={(e) => patchPrefs({ highContrast: e.target.checked })}
+                  onCheckedChange={(e) => patchPrefs({ highContrast: e })}
                 />
                 High contrast
               </label>
               <label className={rowCls}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={p.rtlMirroring}
-                  onChange={(e) => patchPrefs({ rtlMirroring: e.target.checked })}
+                  onCheckedChange={(e) => patchPrefs({ rtlMirroring: e })}
                 />
                 RTL mirroring
               </label>
@@ -267,40 +268,40 @@ export function AccessFormatsSection({
             </div>
             <div className={rowCls}>
               <span className={labelCls}>Cursor</span>
-              <select
+              <ChoiceSelect
                 className={inputCls}
                 value={p.cursorSize}
                 aria-label="Cursor size"
-                onChange={(e) => patchPrefs({ cursorSize: e.target.value })}
+                onValueChange={(e) => patchPrefs({ cursorSize: e })}
               >
                 <option value="normal">Normal</option>
                 <option value="large">Large</option>
                 <option value="extra-large">Extra large</option>
-              </select>
+              </ChoiceSelect>
               <span className={labelCls}>Reduced motion</span>
-              <select
+              <ChoiceSelect
                 className={inputCls}
                 value={p.reducedMotion}
                 aria-label="Reduced motion"
-                onChange={(e) => patchPrefs({ reducedMotion: e.target.value })}
+                onValueChange={(e) => patchPrefs({ reducedMotion: e })}
               >
                 <option value="system">System</option>
                 <option value="on">On</option>
                 <option value="off">Off</option>
-              </select>
+              </ChoiceSelect>
               <span className={labelCls}>Colour-blind proof</span>
-              <select
+              <ChoiceSelect
                 className={inputCls}
                 value={p.colourBlindProof}
                 aria-label="Colour-blind proof"
-                onChange={(e) => patchPrefs({ colourBlindProof: e.target.value })}
+                onValueChange={(e) => patchPrefs({ colourBlindProof: e })}
               >
                 {['none', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'].map((v) => (
                   <option key={v} value={v}>
                     {v}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </div>
             <div className={rowCls}>
               {(
@@ -312,11 +313,7 @@ export function AccessFormatsSection({
                 ] as const
               ).map(([key, label]) => (
                 <label key={key} className={rowCls}>
-                  <input
-                    type="checkbox"
-                    checked={p[key]}
-                    onChange={(e) => patchPrefs({ [key]: e.target.checked })}
-                  />
+                  <Checkbox checked={p[key]} onCheckedChange={(e) => patchPrefs({ [key]: e })} />
                   {label}
                 </label>
               ))}
@@ -326,7 +323,7 @@ export function AccessFormatsSection({
 
         <div className="text-xs opacity-80">{description.data?.description}</div>
         <div className={rowCls}>
-          <input
+          <Input
             className={inputCls}
             value={docAlt}
             placeholder="Document alt text"
@@ -340,7 +337,7 @@ export function AccessFormatsSection({
           >
             Save document alt
           </Button>
-          <input
+          <Input
             className={inputCls}
             value={layerAlt}
             placeholder="Active layer alt text"
@@ -395,12 +392,12 @@ export function AccessFormatsSection({
 
         <div className={rowCls}>
           <span className={labelCls}>Export</span>
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={exportFormat}
             aria-label="Export format"
-            onChange={(e) => {
-              const next = e.target.value as typeof exportFormat;
+            onValueChange={(e) => {
+              const next = e as typeof exportFormat;
               setExportFormat(next);
               if (next === 'sgi') setLegacyBitDepth((doc.bitDepth ?? 8) >= 16 ? 16 : 8);
               if (next === 'cineon' || next === 'dpx') setLegacyBitDepth(10);
@@ -412,35 +409,31 @@ export function AccessFormatsSection({
                 {f.toUpperCase()}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           {exportFormat === 'exr' && (
             <>
-              <select
+              <ChoiceSelect
                 className={inputCls}
                 value={exrPixelType}
                 aria-label="EXR channel depth"
-                onChange={(e) => setExrPixelType(e.target.value as typeof exrPixelType)}
+                onValueChange={(e) => setExrPixelType(e as typeof exrPixelType)}
               >
                 <option value="half">Half (16-bit)</option>
                 <option value="float">Float (32-bit)</option>
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 className={inputCls}
                 value={exrCompression}
                 aria-label="EXR compression"
-                onChange={(e) => setExrCompression(e.target.value as typeof exrCompression)}
+                onValueChange={(e) => setExrCompression(e as typeof exrCompression)}
               >
                 <option value="none">No compression</option>
                 <option value="rle">RLE</option>
                 <option value="zips">ZIP (1 line)</option>
                 <option value="zip">ZIP (16 lines)</option>
-              </select>
+              </ChoiceSelect>
               <label className={rowCls}>
-                <input
-                  type="checkbox"
-                  checked={exrAlpha}
-                  onChange={(e) => setExrAlpha(e.target.checked)}
-                />
+                <Checkbox checked={exrAlpha} onCheckedChange={(e) => setExrAlpha(e)} />
                 Alpha channel
               </label>
             </>
@@ -448,12 +441,12 @@ export function AccessFormatsSection({
           {LEGACY_FORMATS.includes(exportFormat) && (
             <>
               {(exportFormat === 'cineon' || exportFormat === 'dpx' || exportFormat === 'sgi') && (
-                <select
+                <ChoiceSelect
                   className={inputCls}
                   value={legacyBitDepth}
                   aria-label="Legacy format bit depth"
-                  onChange={(e) => {
-                    const bits = Number(e.target.value) as typeof legacyBitDepth;
+                  onValueChange={(e) => {
+                    const bits = Number(e) as typeof legacyBitDepth;
                     setLegacyBitDepth(bits);
                     if (bits === 32 && dpxTransfer === 'density') setDpxTransfer('linear');
                   }}
@@ -468,46 +461,41 @@ export function AccessFormatsSection({
                       {bits}-bit
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               )}
               {exportFormat === 'cineon' && (
-                <select
+                <ChoiceSelect
                   className={inputCls}
                   value={cineonMode}
                   aria-label="Cineon channel form"
-                  onChange={(e) => setCineonMode(e.target.value as typeof cineonMode)}
+                  onValueChange={(e) => setCineonMode(e as typeof cineonMode)}
                 >
                   <option value="density">Printing density</option>
                   <option value="rec709">Rec.709 RGB(A)</option>
-                </select>
+                </ChoiceSelect>
               )}
               {exportFormat === 'dpx' && (
-                <select
+                <ChoiceSelect
                   className={inputCls}
                   value={dpxTransfer}
                   aria-label="DPX transfer"
-                  onChange={(e) => setDpxTransfer(e.target.value as typeof dpxTransfer)}
+                  onValueChange={(e) => setDpxTransfer(e as typeof dpxTransfer)}
                 >
                   <option value="density">Printing density</option>
                   <option value="srgb">sRGB</option>
                   <option value="bt709">BT.709</option>
                   <option value="linear">Linear</option>
-                </select>
+                </ChoiceSelect>
               )}
               <label className={rowCls}>
-                <input
-                  type="checkbox"
-                  checked={legacyAlpha}
-                  onChange={(e) => setLegacyAlpha(e.target.checked)}
-                />
+                <Checkbox checked={legacyAlpha} onCheckedChange={(e) => setLegacyAlpha(e)} />
                 Alpha channel
               </label>
               {(exportFormat === 'pcx' || exportFormat === 'sgi' || exportFormat === 'iff') && (
                 <label className={rowCls}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={legacyCompression}
-                    onChange={(e) => setLegacyCompression(e.target.checked)}
+                    onCheckedChange={(e) => setLegacyCompression(e)}
                   />
                   Compression
                 </label>
@@ -516,34 +504,34 @@ export function AccessFormatsSection({
           )}
           {exportFormat === 'jp2' && (
             <>
-              <select
+              <ChoiceSelect
                 className={inputCls}
                 value={legacyBitDepth}
                 aria-label="JPEG 2000 bit depth"
-                onChange={(e) => setLegacyBitDepth(Number(e.target.value) as typeof legacyBitDepth)}
+                onValueChange={(e) => setLegacyBitDepth(Number(e) as typeof legacyBitDepth)}
               >
                 {[8, 16].map((bits) => (
                   <option key={bits} value={bits}>
                     {bits}-bit
                   </option>
                 ))}
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 className={inputCls}
                 value={jp2Container}
                 aria-label="JPEG 2000 container"
-                onChange={(e) => setJp2Container(e.target.value as typeof jp2Container)}
+                onValueChange={(e) => setJp2Container(e as typeof jp2Container)}
               >
                 <option value="jp2">JP2 container</option>
                 <option value="jpx">JPX container</option>
                 <option value="j2k">J2K codestream</option>
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 className={inputCls}
                 value={jp2ColourSpace}
                 aria-label="JPEG 2000 colour space"
-                onChange={(e) => {
-                  const next = e.target.value as typeof jp2ColourSpace;
+                onValueChange={(e) => {
+                  const next = e as typeof jp2ColourSpace;
                   setJp2ColourSpace(next);
                   if (next !== 'srgb' && next !== 'sycc' && next !== 'cmyk')
                     setJp2EmbedProfile(true);
@@ -557,13 +545,12 @@ export function AccessFormatsSection({
                 <option value="display-p3">Display P3 (ICC)</option>
                 <option value="sycc">sYCC</option>
                 <option value="cmyk">CMYK</option>
-              </select>
+              </ChoiceSelect>
               {jp2ColourSpace !== 'sycc' && jp2ColourSpace !== 'cmyk' && (
                 <label className={rowCls}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={jp2EmbedProfile}
-                    onChange={(e) => setJp2EmbedProfile(e.target.checked)}
+                    onCheckedChange={(e) => setJp2EmbedProfile(e)}
                   />
                   Embed ICC profile
                 </label>
@@ -582,63 +569,43 @@ export function AccessFormatsSection({
                 </span>
               )}
               <label className={rowCls}>
-                <input
-                  type="checkbox"
-                  checked={legacyAlpha}
-                  onChange={(e) => setLegacyAlpha(e.target.checked)}
-                />
+                <Checkbox checked={legacyAlpha} onCheckedChange={(e) => setLegacyAlpha(e)} />
                 Alpha channel
               </label>
               <label className={rowCls}>
-                <input
-                  type="checkbox"
-                  checked={jp2Lossless}
-                  onChange={(e) => setJp2Lossless(e.target.checked)}
-                />
+                <Checkbox checked={jp2Lossless} onCheckedChange={(e) => setJp2Lossless(e)} />
                 Lossless
               </label>
               {!jp2Lossless && (
-                <select
+                <ChoiceSelect
                   className={inputCls}
                   value={jp2Ratio}
                   aria-label="JPEG 2000 compression ratio"
-                  onChange={(e) => setJp2Ratio(Number(e.target.value))}
+                  onValueChange={(e) => setJp2Ratio(Number(e))}
                 >
                   {[2, 5, 10, 20, 50, 100].map((ratio) => (
                     <option key={ratio} value={ratio}>
                       {ratio}:1
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               )}
             </>
           )}
           {exportFormat === 'hdr' && (
             <label className={rowCls}>
-              <input
-                type="checkbox"
-                checked={hdrRle}
-                onChange={(e) => setHdrRle(e.target.checked)}
-              />
+              <Checkbox checked={hdrRle} onCheckedChange={(e) => setHdrRle(e)} />
               RLE scanlines
             </label>
           )}
           {exportFormat === 'jxl' && (
             <>
               <label className={rowCls}>
-                <input
-                  type="checkbox"
-                  checked={jxlLossless}
-                  onChange={(e) => setJxlLossless(e.target.checked)}
-                />
+                <Checkbox checked={jxlLossless} onCheckedChange={(e) => setJxlLossless(e)} />
                 Lossless
               </label>
               <label className={rowCls}>
-                <input
-                  type="checkbox"
-                  checked={jxlAlpha}
-                  onChange={(e) => setJxlAlpha(e.target.checked)}
-                />
+                <Checkbox checked={jxlAlpha} onCheckedChange={(e) => setJxlAlpha(e)} />
                 Alpha
               </label>
             </>
@@ -646,26 +613,22 @@ export function AccessFormatsSection({
           {ICC_FORMATS.includes(exportFormat) && (
             <>
               <label className={rowCls}>
-                <input
-                  type="checkbox"
-                  checked={iccEmbed}
-                  onChange={(e) => setIccEmbed(e.target.checked)}
-                />
+                <Checkbox checked={iccEmbed} onCheckedChange={(e) => setIccEmbed(e)} />
                 Embed ICC profile
               </label>
               {iccEmbed && (
-                <select
+                <ChoiceSelect
                   className={inputCls}
                   value={iccSpace}
                   aria-label="ICC export colour space"
-                  onChange={(e) => setIccSpace(e.target.value as typeof iccSpace)}
+                  onValueChange={(e) => setIccSpace(e as typeof iccSpace)}
                 >
                   <option value="document">Document space</option>
                   <option value="srgb">sRGB</option>
                   <option value="adobe-rgb">Adobe RGB (1998)</option>
                   <option value="prophoto">ProPhoto RGB</option>
                   <option value="display-p3">Display P3</option>
-                </select>
+                </ChoiceSelect>
               )}
             </>
           )}
@@ -850,11 +813,7 @@ export function AccessFormatsSection({
               </Button>
             ))}
             <label className={rowCls}>
-              <input
-                type="checkbox"
-                checked={rememberProfile}
-                onChange={(e) => setRememberProfile(e.target.checked)}
-              />
+              <Checkbox checked={rememberProfile} onCheckedChange={(e) => setRememberProfile(e)} />
               Remember for this profile
             </label>
             <Button size="sm" variant="outline" onClick={() => setPendingImport(null)}>
@@ -898,18 +857,18 @@ export function AccessFormatsSection({
             </Button>
           ))}
           <span className={labelCls}>LUT</span>
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={lutGrade}
             aria-label="LUT grade"
-            onChange={(e) => setLutGrade(e.target.value as typeof lutGrade)}
+            onValueChange={(e) => setLutGrade(e as typeof lutGrade)}
           >
             {(['identity', 'warm', 'cool', 'mono', 'contrast'] as const).map((g) => (
               <option key={g} value={g}>
                 {g}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"
@@ -939,7 +898,7 @@ export function AccessFormatsSection({
           <summary className="cursor-pointer text-xs">
             Format catalogue ({catalogue.data?.formats.length ?? 0})
           </summary>
-          <input
+          <Input
             className={inputCls}
             value={formatFilter}
             placeholder="Filter formats"

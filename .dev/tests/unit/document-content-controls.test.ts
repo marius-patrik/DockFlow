@@ -1,39 +1,37 @@
 import { describe, expect, test } from 'bun:test';
+import { addRepeatingItem } from '@dockflow/plugin-document/functions/add-repeating-item';
+import { applyGroupLocks } from '@dockflow/plugin-document/functions/apply-group-locks';
+import { applyXmlMapping } from '@dockflow/plugin-document/functions/apply-xml-mapping';
+import { canEditContentControl } from '@dockflow/plugin-document/functions/can-edit-content-control';
+import { canEditLegacyFormField } from '@dockflow/plugin-document/functions/can-edit-legacy-form-field';
+import { collectContentControls } from '@dockflow/plugin-document/functions/collect-content-controls';
+import { collectXmlMappings } from '@dockflow/plugin-document/functions/collect-xml-mappings';
+import { contentControlDisplayText } from '@dockflow/plugin-document/functions/content-control-display-text';
+import { contentControlTypst } from '@dockflow/plugin-document/functions/content-control-typst';
+import {
+  CONTENT_CONTROL_CATALOGUE,
+  CONTENT_CONTROL_KINDS,
+} from '@dockflow/plugin-document/functions/content-controls';
+import { createContentControl } from '@dockflow/plugin-document/functions/create-content-control';
+import { isLegacyFormField } from '@dockflow/plugin-document/functions/is-legacy-form-field';
+import { normalizeContentControl } from '@dockflow/plugin-document/functions/normalize-content-control';
+import { normalizeProtect } from '@dockflow/plugin-document/functions/normalize-protect';
+import { normalizeXmlMappingPath } from '@dockflow/plugin-document/functions/normalize-xml-mapping-path';
+import { parseContentControlTypstMarker } from '@dockflow/plugin-document/functions/parse-content-control-typst-marker';
+import { protectionViolation } from '@dockflow/plugin-document/functions/protection-violation';
+import { removeRepeatingItem } from '@dockflow/plugin-document/functions/remove-repeating-item';
+import { resolveXmlMappings } from '@dockflow/plugin-document/functions/resolve-xml-mappings';
+import type { ProtectMode } from '@dockflow/plugin-document/functions/review';
+import { setRepeatingItem } from '@dockflow/plugin-document/functions/set-repeating-item';
+import { validateContentControl } from '@dockflow/plugin-document/functions/validate-content-control';
 import { getSchema } from '@tiptap/core';
 import { EditorState } from '@tiptap/pm/state';
 import { StarterKit } from '@tiptap/starter-kit';
+import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 import {
   ContentControlNode,
   contentControlProtectionPlugin,
-} from '../../../packages/client/src/components/document/content-control-extension';
-import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
-import {
-  addRepeatingItem,
-  applyGroupLocks,
-  applyXmlMapping,
-  CONTENT_CONTROL_CATALOGUE,
-  CONTENT_CONTROL_KINDS,
-  canEditContentControl,
-  canEditLegacyFormField,
-  collectContentControls,
-  collectXmlMappings,
-  contentControlDisplayText,
-  contentControlTypst,
-  createContentControl,
-  isLegacyFormField,
-  normalizeContentControl,
-  normalizeXmlMappingPath,
-  parseContentControlTypstMarker,
-  protectionViolation,
-  removeRepeatingItem,
-  resolveXmlMappings,
-  setRepeatingItem,
-  validateContentControl,
-} from '../../../packages/client/src/lib/document/content-controls';
-import {
-  normalizeProtect,
-  type ProtectMode,
-} from '../../../packages/client/src/lib/document/review';
+} from '../../../plugins/document/components/document/content-control-extension';
 
 const protect = (mode: ProtectMode) => normalizeProtect({ mode });
 const docWith = (...controls: unknown[]) => ({

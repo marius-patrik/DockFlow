@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  effectiveVolume,
-  liveDvr,
-  nearestBookmark,
-  nextQueueItem,
-  normalizeOsdStyle,
-  osdMessage,
-  rendererStatus,
-  seekStrategy,
-  shuffleOrder,
-  stopPlan,
-  timelineBookmarks,
-  timeshiftPlan,
-} from '../../../packages/client/src/lib/video-playback-depth';
+import { effectiveVolume } from '../../../packages/client/src/lib/effective-volume';
+import { liveDvr } from '../../../packages/client/src/lib/live-dvr';
+import { nearestBookmark } from '../../../packages/client/src/lib/nearest-bookmark';
+import { nextQueueItem } from '../../../packages/client/src/lib/next-queue-item';
+import { normalizeOsdStyle } from '../../../packages/client/src/lib/normalize-osd-style';
+import { osdMessage } from '../../../packages/client/src/lib/osd-message';
+import { rendererStatus } from '../../../packages/client/src/lib/renderer-status';
+import { seekStrategy } from '../../../packages/client/src/lib/seek-strategy';
+import { shuffleOrder } from '../../../packages/client/src/lib/shuffle-order';
+import { stopPlan } from '../../../packages/client/src/lib/stop-plan';
+import { timelineBookmarks } from '../../../packages/client/src/lib/timeline-bookmarks';
+import { timeshiftPlan } from '../../../packages/client/src/lib/timeshift-plan';
 
 describe('video playback depth (slice 36, §5/§6)', () => {
   test('stop keeps or clears position per setting', () => {

@@ -4,11 +4,11 @@ import {
   normalizeBrushAssets,
   removeBrushAsset,
   upsertBrushAsset,
-} from '@dockflow/client/lib/blender/brush-assets';
-import { meshStatistics } from '@dockflow/client/lib/blender/mesh-operators';
-import { paintStatistics } from '@dockflow/client/lib/blender/paint';
-import { primitiveMesh } from '@dockflow/client/lib/blender/primitive-mesh';
-import type { BlenderMesh, BlenderObject } from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/brush-assets';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
+import { paintStatistics } from '@dockflow/plugin-3d/functions/paint';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
+import type { BlenderMesh, BlenderObject } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -22,7 +22,7 @@ import {
   type SculptMaskOperator,
   sculptStatistics,
   voxelRemesh,
-} from '@dockflow/client/lib/blender/sculpt';
+} from '@dockflow/plugin-3d/functions/sculpt';
 import {
   applySculptHide,
   applySculptMaskBy,
@@ -30,13 +30,13 @@ import {
   type SculptHideOperator,
   type SculptMaskByOperator,
   type SculptTrimMode,
-} from '@dockflow/client/lib/blender/sculpt-advanced';
+} from '@dockflow/plugin-3d/functions/sculpt-advanced';
 import {
   applySculptMultiresOperator,
   multiresStatistics,
   type SculptMultiresOperator,
-} from '@dockflow/client/lib/blender/sculpt-multires';
-import { uvStatistics } from '@dockflow/client/lib/blender/uv-unwrap';
+} from '@dockflow/plugin-3d/functions/sculpt-multires';
+import { uvStatistics } from '@dockflow/plugin-3d/functions/uv-unwrap';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { paintBrushInput } from './blender-paint-input';

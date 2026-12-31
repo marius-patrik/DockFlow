@@ -7,10 +7,8 @@ import {
   parsePluginScopeState,
   resolvePluginLoadOrder,
 } from '@dockflow/lib/plugin';
-import {
-  availablePluginIds,
-  registerPluginAvailability,
-} from '../../../packages/server/src/plugin-availability';
+import { availablePluginIds } from '../../../packages/server/src/available-plugin-ids';
+import { registerPluginAvailability } from '../../../packages/server/src/register-plugin-availability';
 
 // Plugin enable scope and load order (Cordis D3, issue #570): the
 // folder dictates availability, install state is the default, the

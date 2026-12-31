@@ -1,27 +1,31 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
-import {
-  ACTION_OPS,
-  applyDataSet,
-  captureDataSet,
-  createGraph,
-  exportActionSet,
-  exportVariablesXml,
-  importActionSet,
-  importVariablesXml,
-  parseGraphData,
-  playAction,
-  regenerateGraph,
-  runScript,
-} from '../../functions/illustrator/automation';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import { applyDataSet } from '../../functions/illustrator/apply-data-set';
+import { attachToPlane } from '../../functions/illustrator/attach-to-plane';
+import { ACTION_OPS } from '../../functions/illustrator/automation';
+import { captureDataSet } from '../../functions/illustrator/capture-data-set';
+import { createGraph } from '../../functions/illustrator/create-graph';
+import { effectivePpi } from '../../functions/illustrator/effective-ppi';
+import { exportActionSet } from '../../functions/illustrator/export-action-set';
+import { exportVariablesXml } from '../../functions/illustrator/export-variables-xml';
+import { formatVectorMeasurement } from '../../functions/illustrator/format-vector-measurement';
+import { importActionSet } from '../../functions/illustrator/import-action-set';
+import { importVariablesXml } from '../../functions/illustrator/import-variables-xml';
 import { newId, nodeBounds, normalizeDocument } from '../../functions/illustrator/model';
-import {
-  attachToPlane,
-  formatMeasure,
-  PERSPECTIVE_PRESETS,
-} from '../../functions/illustrator/perspective';
-import { effectivePpi, TRACE_PRESETS } from '../../functions/illustrator/trace';
+import { parseGraphData } from '../../functions/illustrator/parse-graph-data';
+import { PERSPECTIVE_PRESETS } from '../../functions/illustrator/perspective';
+import { playAction } from '../../functions/illustrator/play-action';
+import { regenerateGraph } from '../../functions/illustrator/regenerate-graph';
+import { runScript } from '../../functions/illustrator/run-script';
+import { TRACE_PRESETS } from '../../functions/illustrator/trace';
 import { type DataPanelProps, useDataPanel } from './data-panel-state';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
+import { useVectorPreferences } from './use-vector-preferences';
 
 /**
  * Trace & Data panel (slice 8, parity §15/§18–§20): placed images +
@@ -31,6 +35,7 @@ import { Num, panelHeading, panelSection, Sel } from './panel-controls';
  * locally for instant feedback where pixels are not needed.
  */
 export function DataPanel(props: DataPanelProps) {
+  const vectorPrefs = useVectorPreferences();
   const ctx = useDataPanel(props);
   const {
     doc,
@@ -199,11 +204,7 @@ export function DataPanel(props: DataPanelProps) {
           onCommit={setPreview}
         />
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
-            checked={ignoreWhite}
-            onChange={(e) => setIgnoreWhite(e.target.checked)}
-          />
+          <Checkbox checked={ignoreWhite} onCheckedChange={(e) => setIgnoreWhite(e)} />
           Ignore white
         </label>
         <div className="flex gap-1">
@@ -219,11 +220,10 @@ export function DataPanel(props: DataPanelProps) {
       <section className={panelSection}>
         <h3 className={panelHeading}>Perspective & measure</h3>
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={doc.perspective.visible}
-            onChange={(e) =>
-              onDoc({ ...doc, perspective: { ...doc.perspective, visible: e.target.checked } })
+            onCheckedChange={(e) =>
+              onDoc({ ...doc, perspective: { ...doc.perspective, visible: e } })
             }
           />
           Show perspective grid (Shift+P)
@@ -295,15 +295,20 @@ export function DataPanel(props: DataPanelProps) {
         </Button>
         {measure && (
           <p className="text-xs text-muted-foreground">
-            Measure: {formatMeasure(measure.distance, 'mm', 1)} · angle{' '}
-            {measure.angleDeg.toFixed(1)}° · Δ {measure.dx.toFixed(0)}, {measure.dy.toFixed(0)} pt
+            Measure: {formatVectorMeasurement(vectorPrefs, measure.distance)} · angle{' '}
+            {measure.angleDeg.toFixed(1)}° · Δ {formatVectorMeasurement(vectorPrefs, measure.dx)},{' '}
+            {formatVectorMeasurement(vectorPrefs, measure.dy)}
           </p>
         )}
         {selected && (
           <p className="text-xs text-muted-foreground">
-            Info: {selected.name} · {nodeBounds(selected).width.toFixed(0)}×
-            {nodeBounds(selected).height.toFixed(0)} pt at {nodeBounds(selected).x.toFixed(0)},{' '}
-            {nodeBounds(selected).y.toFixed(0)}
+            Info: {selected.name} ·{' '}
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).width)}×
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).height)} at{' '}
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).x)},{' '}
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).y)}
+            {selected.kind === 'text' &&
+              ` · type ${formatVectorMeasurement(vectorPrefs, selected.fontSize, 'type')} (${formatVectorMeasurement(vectorPrefs, selected.fontSize, 'eastAsian')})`}
           </p>
         )}
         <div className="flex flex-wrap gap-1">
@@ -325,11 +330,10 @@ export function DataPanel(props: DataPanelProps) {
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={doc.viewPrefs[key]}
-                onChange={(e) =>
-                  onDoc({ ...doc, viewPrefs: { ...doc.viewPrefs, [key]: e.target.checked } })
+                onCheckedChange={(e) =>
+                  onDoc({ ...doc, viewPrefs: { ...doc.viewPrefs, [key]: e } })
                 }
               />
               {label}
@@ -341,15 +345,15 @@ export function DataPanel(props: DataPanelProps) {
       <section className={panelSection}>
         <h3 className={panelHeading}>Variables & data sets</h3>
         <div className="flex gap-1">
-          <input
+          <Input
             value={varName}
             onChange={(e) => setVarName(e.target.value)}
             className="min-w-0 flex-1 rounded border bg-transparent px-1 py-0.5 text-xs"
             aria-label="Variable name"
           />
-          <select
+          <ChoiceSelect
             value={varKind}
-            onChange={(e) => setVarKind(e.target.value as typeof varKind)}
+            onValueChange={(e) => setVarKind(e as typeof varKind)}
             className="rounded border bg-transparent px-1 py-0.5 text-xs"
             aria-label="Variable kind"
           >
@@ -357,7 +361,7 @@ export function DataPanel(props: DataPanelProps) {
             <option value="visibility">Visibility</option>
             <option value="linked-file">Linked file</option>
             <option value="graph-data">Graph data</option>
-          </select>
+          </ChoiceSelect>
         </div>
         <Button
           size="sm"
@@ -488,7 +492,7 @@ export function DataPanel(props: DataPanelProps) {
           ]}
           onCommit={setGraphType}
         />
-        <textarea
+        <Textarea
           value={graphText}
           onChange={(e) => setGraphText(e.target.value)}
           rows={5}
@@ -556,7 +560,7 @@ export function DataPanel(props: DataPanelProps) {
       <section className={panelSection}>
         <h3 className={panelHeading}>Actions</h3>
         <div className="flex gap-1">
-          <input
+          <Input
             value={actionName}
             onChange={(e) => setActionName(e.target.value)}
             className="min-w-0 flex-1 rounded border bg-transparent px-1 py-0.5 text-xs"
@@ -678,7 +682,7 @@ export function DataPanel(props: DataPanelProps) {
 
       <section className={panelSection}>
         <h3 className={panelHeading}>Script</h3>
-        <textarea
+        <Textarea
           value={script}
           onChange={(e) => setScript(e.target.value)}
           rows={6}

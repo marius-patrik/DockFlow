@@ -1,0 +1,3 @@
+/** Strangler shim: canonical implementation lives in @dockflow/lib/fetch-all-keyset-items.
+ * Import from '@dockflow/lib/fetch-all-keyset-items' in new code. */
+export * from '@dockflow/lib/fetch-all-keyset-items';

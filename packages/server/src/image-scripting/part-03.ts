@@ -11,8 +11,7 @@ import {
   SCRIPT_API_VERSION,
 } from '@dockflow/plugin-image/functions/image-scripting';
 import type { ImageDocument } from '../image-core';
-import type { ScriptApiProbeResult } from './part-02';
-import { fixtureDocument, runImageScript, runPlugin } from './part-02';
+import { fixtureDocument, runImageScript, runPlugin, type ScriptApiProbeResult } from './part-02';
 
 export const PROBES: {
   id: string;

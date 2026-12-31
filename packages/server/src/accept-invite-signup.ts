@@ -1,14 +1,11 @@
-import {
-  workspaceInvites,
-  workspaceMembers,
-  workspaces,
-} from '@dockflow/client/db/workspace-schema';
 import { and, eq, gt, isNull } from 'drizzle-orm';
-import { writeAuditAndOutbox } from './audit-outbox';
-import { consumeInviteSignupGrant, restoreInviteSignupGrant } from './invite-signup-grant';
-import type { requireDb } from './procedure';
-import { workspaceInviteRejection } from './workspace-invites';
+import { consumeInviteSignupGrant } from './consume-invite-signup-grant';
+import { workspaceInvites, workspaceMembers, workspaces } from './db/workspace-schema';
+import type { requireDb } from './require-db';
+import { restoreInviteSignupGrant } from './restore-invite-signup-grant';
+import { workspaceInviteRejection } from './workspace-invite-rejection';
 import { setRlsInviteTokenHash, setRlsUserId } from './workspace-rls';
+import { writeAuditAndOutbox } from './write-audit-and-outbox';
 
 /**
  * Accept a claimed invite for a just-created account (PLAN row 92),

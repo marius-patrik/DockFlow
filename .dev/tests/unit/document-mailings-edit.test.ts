@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { parseRecipientText, runMerge } from '../../../packages/client/src/lib/document/mailings';
 import {
   editRecipients,
   matchesEditFilter,
   sortRecipientsBy,
-} from '../../../packages/client/src/lib/document/mailings-edit';
+} from '@dockflow/plugin-document/functions/mailings-edit';
+import { parseRecipientText, runMerge } from '../../../packages/client/src/lib/document/mailings';
 
 const table = parseRecipientText(
   [

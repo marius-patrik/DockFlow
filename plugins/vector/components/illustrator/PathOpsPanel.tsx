@@ -2,7 +2,12 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useEffect, useMemo, useState } from 'react';
+
+import { defaultPathfinderOptions } from '../../functions/illustrator/default-pathfinder-options';
+import { defaultSimplifyOptions } from '../../functions/illustrator/default-simplify-options';
+import { defaultSplitGridOptions } from '../../functions/illustrator/default-split-grid-options';
 import {
   type CompoundShapeOp,
   nodeSubpaths,
@@ -10,19 +15,18 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../../functions/illustrator/model';
-import {
-  defaultPathfinderOptions,
-  defaultSimplifyOptions,
-  defaultSplitGridOptions,
-  normalizePathfinderOptions,
-  type PathfinderOptions,
-  pathDirection,
-  type SimplifyOptions,
-  type SplitGridOptions,
-  simplifyWithOptions,
+import { normalizePathfinderOptions } from '../../functions/illustrator/normalize-pathfinder-options';
+import { pathDirection } from '../../functions/illustrator/path-direction';
+import type {
+  PathfinderOptions,
+  SimplifyOptions,
+  SplitGridOptions,
 } from '../../functions/illustrator/path-operations';
+import { simplifyWithOptions } from '../../functions/illustrator/simplify-with-options';
 import { getVectorHost } from '../vector-host/get-vector-host';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 import type { PathfinderOp } from './use-vector-ops';
 
 const btn = 'rounded border px-1.5 py-1 text-xs hover:bg-accent disabled:opacity-50';
@@ -149,7 +153,7 @@ export function PathOpsPanel({
   const check = (label: string, value: boolean, onChange: (v: boolean) => void) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(e) => onChange(e)} />
     </label>
   );
 

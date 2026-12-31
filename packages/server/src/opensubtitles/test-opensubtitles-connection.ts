@@ -1,7 +1,8 @@
 import type { ProviderCredentials } from '@dockflow/client/lib/video-subtitles';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { fetchUpstream, type UpstreamFetchResult } from '../fetch-upstream';
-import { type OpenSubtitlesFetch, openSubtitlesRequest } from './provider-request';
+import { openSubtitlesRequest } from './open-subtitles-request';
+import type { OpenSubtitlesFetch } from './provider-request';
 
 export interface OpenSubtitlesTestResult {
   ok: boolean;

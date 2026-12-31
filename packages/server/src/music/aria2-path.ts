@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { resolveTool } from '../tool-path';
+import { resolveTool } from '../resolve-tool';
 
 /**
  * aria2c resolution for magnet acquisition: explicit ARIA2_BIN, then

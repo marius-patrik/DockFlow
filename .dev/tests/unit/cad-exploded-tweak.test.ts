@@ -3,7 +3,7 @@ import {
   constrainExplodedDelta,
   explodedTweakCatalogue,
   resolveExplodedTweaks,
-} from '../../../packages/client/src/lib/cad/exploded-tweak';
+} from '@dockflow/plugin-cad/functions/exploded-tweak';
 
 const components = [
   { id: 'base', centre: [0, 0, 0] as [number, number, number], grounded: true },

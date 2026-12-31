@@ -12,8 +12,8 @@ import {
   parseIndexFieldInstruction,
   parseIndexOptions,
   sortIndexEntries,
-} from '../../../packages/client/src/lib/document/index-options';
-import type { IndexEntry } from '../../../packages/client/src/lib/document/references';
+} from '@dockflow/plugin-document/functions/index-options';
+import type { IndexEntry } from '@dockflow/plugin-document/functions/references';
 
 const entry = (main: string, subs: string[] = [], crossReference = ''): IndexEntry => ({
   main,
