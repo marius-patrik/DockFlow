@@ -1,12 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { classifySmokeControl } from '../../scripts/classify-smoke-control';
 import { dedupeBlockers } from '../../scripts/dedupe-blockers';
+import { isSmokeBlockerConsole } from '../../scripts/is-smoke-blocker-console';
 import { isSmokeBlockerError } from '../../scripts/is-smoke-blocker-error';
 import { isSmokeBlockerRequestFailure } from '../../scripts/is-smoke-blocker-request-failure';
 import { isSmokeBlockerResponse } from '../../scripts/is-smoke-blocker-response';
+import { isTrpcUrl } from '../../scripts/is-trpc-url';
 import { orderSmokeControls } from '../../scripts/order-smoke-controls';
 import { smokeControlKey } from '../../scripts/smoke-control-key';
+import { SMOKE_REJECTION_INIT_SCRIPT } from '../../scripts/smoke-rejection-init-script';
 import { smokeVerdict } from '../../scripts/smoke-verdict';
+import { trpcErrorFromPayload } from '../../scripts/trpc-error-from-payload';
 
 describe('client smoke safe-click classification', () => {
   test('labelled view controls are clicked', () => {
@@ -211,6 +215,44 @@ describe('client smoke blocker classification', () => {
     const blocker = { where: 'panel:Music', kind: 'console' as const, detail: 'boom' };
     expect(smokeVerdict({ ...base, blockers: [blocker, blocker] }).ok).toBe(false);
     expect(dedupeBlockers([blocker, blocker])).toHaveLength(1);
+  });
+});
+
+describe('no-client-errors gate classification (planted errors)', () => {
+  test('planted console error and app warning block, third-party warning does not', () => {
+    expect(isSmokeBlockerConsole('error', 'planted boom')).toBe(true);
+    expect(isSmokeBlockerConsole('warning', 'planted app warning: layout conflict')).toBe(true);
+    expect(isSmokeBlockerConsole('warning', 'Download the React DevTools extension')).toBe(false);
+    expect(isSmokeBlockerConsole('log', 'planted info')).toBe(false);
+  });
+
+  test('cross-origin API failures block, cross-origin non-API does not', () => {
+    const origin = 'http://127.0.0.1:5173';
+    expect(isSmokeBlockerResponse('https://api.example.com/api/trpc/git.status', 400, origin)).toBe(
+      true,
+    );
+    expect(isSmokeBlockerResponse('https://fonts.example.com/font.woff2', 500, origin)).toBe(false);
+    expect(
+      isSmokeBlockerRequestFailure('https://api.example.com/trpc/x', 'ERR_FAILED', origin),
+    ).toBe(true);
+  });
+
+  test('planted tRPC error payloads on HTTP 200 are detected', () => {
+    expect(trpcErrorFromPayload('{"error":{"message":"planted","code":-32000}}')).toContain(
+      'planted',
+    );
+    expect(
+      trpcErrorFromPayload('[{"result":{"data":{}}},{"error":{"message":"batch planted"}}]'),
+    ).toContain('batch planted');
+    expect(trpcErrorFromPayload('{"result":{"data":{"ok":true}}}')).toBeNull();
+    expect(trpcErrorFromPayload('not json')).toBeNull();
+    expect(isTrpcUrl('http://127.0.0.1:5173/api/trpc/layouts.save')).toBe(true);
+    expect(isTrpcUrl('http://127.0.0.1:5173/api/health')).toBe(false);
+  });
+
+  test('rejection capture init script installs an unhandledrejection listener', () => {
+    expect(SMOKE_REJECTION_INIT_SCRIPT).toContain('unhandledrejection');
+    expect(SMOKE_REJECTION_INIT_SCRIPT).toContain('__dockflowSmokeRejections');
   });
 });
 

@@ -17,9 +17,13 @@ import { firstSuccessVerdict } from '../../packages/client/src/lib/measurement/f
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { defaultLayoutVerdict } from './e2e-default-layout';
 import { E2E_PANELS, type PanelRenderFacts, panelRenderVerdict } from './e2e-panels';
+import { isSmokeBlockerConsole } from './is-smoke-blocker-console';
+import { isTrpcUrl } from './is-trpc-url';
 import { pwtestDir } from './pwtest-dir';
 import { resolveChromeBin } from './resolve-chrome-bin';
 import { seedCoachMarksSeen } from './seed-coach-marks-seen';
+import { SMOKE_REJECTION_INIT_SCRIPT } from './smoke-rejection-init-script';
+import { trpcErrorFromPayload } from './trpc-error-from-payload';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const pwtest = pwtestDir();
@@ -56,6 +60,7 @@ try {
   // keeps it for tour work).
   if (process.env.DOCKFLOW_KEEP_TOUR !== '1') await seedCoachMarksSeen(page);
   page.setDefaultTimeout(60_000);
+  await page.addInitScript(SMOKE_REJECTION_INIT_SCRIPT);
   const domClick = (locator: ReturnType<typeof page.locator>) =>
     locator.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
   const bodyText = () => page.evaluate(() => document.body?.textContent ?? '').catch(() => '');
@@ -72,7 +77,7 @@ try {
   page.on('pageerror', (error: Error) => pageErrors.push(String(error).slice(0, 200)));
   const consoleErrors: string[] = [];
   page.on('console', (message: { type: () => string; text: () => string }) => {
-    if (message.type() !== 'error') return;
+    if (!isSmokeBlockerConsole(message.type(), message.text())) return;
     // The sign-in probe against a not-yet-created test account logs a
     // browser-level 401 resource error; that is the expected auth
     // answer the flow then handles by creating the account, not an
@@ -98,7 +103,17 @@ try {
     }) => {
       if (response.url().includes('/api/auth/'))
         authResponses.push(`${response.status()} ${response.url().split('/api/auth/')[1]}`);
-      if (response.status() < 400) return;
+      if (response.status() < 400) {
+        if (isTrpcUrl(response.url()))
+          void response
+            .text()
+            .then((body) => {
+              const error = trpcErrorFromPayload(body);
+              if (error) badResponses.push(`tRPC error payload ${response.url()} — ${error}`);
+            })
+            .catch(() => undefined);
+        return;
+      }
       // The sign-in probe against a not-yet-created test account gets
       // the expected 401 the flow then handles by creating the
       // account (same exclusion as the console handler above).
@@ -769,6 +784,13 @@ try {
     check('sheet close/reopen console clean', newErrors.length === 0, newErrors[0] ?? '');
   }
 
+  const rejections = await page
+    .evaluate(() => {
+      const w = window as unknown as { __dockflowSmokeRejections?: string[] };
+      return w.__dockflowSmokeRejections ?? [];
+    })
+    .catch(() => [] as string[]);
+  check('no unhandled rejections during flow', rejections.length === 0, rejections[0] ?? '');
   check('no page errors during flow', pageErrors.length === 0, pageErrors[0] ?? '');
   check(
     'no console errors during flow',
