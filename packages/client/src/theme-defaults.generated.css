@@ -600,6 +600,10 @@
   --tab-group-header-foreground: var(--tab-foreground);
   --tab-group-header-border: var(--tab-border);
   --tab-group-header-border-width: 0px;
+  --tab-close-size: calc(0.875rem + 2 * var(--density-tab-close-pad));
+  --tab-close-radius: var(--radius-full);
+  --tab-close-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
+  --tab-close-pressed-background: color-mix(in oklch, var(--highlight-color) 24%, transparent);
   --tab-preview-font-style: italic;
   --tab-preview-font-weight: inherit;
   --tab-preview-foreground: inherit;

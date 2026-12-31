@@ -261,6 +261,30 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 7,
     },
   ],
+  '--tab-close-hover-background': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--tab-close-pressed-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--tab-close-radius': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--tab-close-size': [
+    {
+      area: 'index.css',
+      count: 4,
+    },
+  ],
   '--tab-dirty-indicator': [
     {
       area: 'index.css',
@@ -462,30 +486,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--testing-icon-skipped': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--testing-icon-unset': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--testing-run-action': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--text-blockquote-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--text-blockquote-border': [
     {
       area: 'index.css',
       count: 1,
