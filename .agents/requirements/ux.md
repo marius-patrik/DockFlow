@@ -529,7 +529,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   the panel behind it, `packages/client/src/ux-foundations.css`. Overlay where
   appropriate: the shared ScrollArea floats its thumb + edge fades
   over content; native containers reserve the stable gutter so
-  content never shifts. Specimen
+  content never shifts. The shared ScrollArea derives size/thumb/radius from `--scrollbar-width`/`--scrollbar-thumb*`/`--scrollbar-thumb-radius`; ScrollArea/Tabs/Select wrappers carry `min-w-0`/`min-h-0`, TabsList scrolls triggers at label width, Select value/item text truncates (gate `.dev/tests/unit/wrapper-constraint-contract.test.ts`, #1867). Specimen
   `~/workspace/screenshots/todo-final-a/specimen.png`.)
 - [x] **P1** Dividers/borders: one hairline system; elevation/shadow scale <!-- req:ux-0079 -->
   for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:

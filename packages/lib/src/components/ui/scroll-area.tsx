@@ -4,7 +4,13 @@ import * as React from 'react';
 import { resolveScrollShadow, type ScrollShadow } from '../../scroll/resolve-scroll-shadow';
 
 /**
- * Shared scroll container. Edge shadows indicate more content
+ * Shared scroll container (#1867): the root carries the shrink
+ * contract (`min-w-0`/`min-h-0`) so it can shrink as a flex/grid
+ * child instead of forcing its min-content on neighbours, and the
+ * scrollbar is the one canonical scrollbar system — sized and
+ * coloured by the same `--scrollbar-*` tokens as native overflow
+ * containers (scrollbars.css / index.css), never a second
+ * hardcoded geometry. Edge shadows indicate more content
  * beyond the edge (UX checklist §6, TODO row 41): each fade shows
  * exactly while content lies past that edge, measured on scroll,
  * mount and viewport/content resize.
@@ -33,14 +39,14 @@ function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
-      className={cn('relative', className)}
+      className={cn('relative min-w-0 min-h-0', className)}
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
         ref={viewportRef}
         data-slot="scroll-area-viewport"
         onScroll={measure}
-        className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 focus-visible:outline-(length:--ring-width)"
+        className="size-full min-w-0 min-h-0 rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 focus-visible:outline-(length:--ring-width)"
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
@@ -74,14 +80,14 @@ function ScrollBar({
       data-orientation={orientation}
       orientation={orientation}
       className={cn(
-        'flex touch-none p-px transition-colors select-none data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-s data-vertical:border-s-transparent',
+        'flex touch-none transition-colors select-none data-horizontal:h-(--scrollbar-width) data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-(--scrollbar-width) data-vertical:border-s data-vertical:border-s-transparent',
         className,
       )}
       {...props}
     >
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-border"
+        className="relative flex-1 rounded-(--scrollbar-thumb-radius) bg-(--scrollbar-thumb) hover:bg-(--scrollbar-thumb-hover) active:bg-(--scrollbar-thumb-active)"
       />
     </ScrollAreaPrimitive.Scrollbar>
   );
