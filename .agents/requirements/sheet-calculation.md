@@ -50,7 +50,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract
 
-Model (`packages/client/src/lib/sheet-model.ts`), defaulted so old saves stay valid:
+Model (`plugins/sheet/functions/sheet-model.ts`), defaulted so old saves stay valid:
 
 ```ts
 workbook.calculation: {

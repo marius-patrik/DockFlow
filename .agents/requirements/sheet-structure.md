@@ -7,7 +7,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract
 
-Pure engine `packages/client/src/lib/sheet-structure.ts` over `SheetWorkbook`
+Pure engine `plugins/sheet/functions/sheet-structure.ts` over `SheetWorkbook`
 (server-side processing rule: procedures run it; the panel renders
 controls and applies the returned workbook). No new dependencies, no
 profile special cases.

@@ -49,7 +49,7 @@ Symbols:
 
 ## Contract
 
-Model (`packages/client/src/lib/sheet-model.ts`): each worksheet gains
+Model (`plugins/sheet/functions/sheet-model.ts`): each worksheet gains
 `hyperlinks` (defaulted, old saves valid); the workbook gains
 `recentSymbols` (defaulted).
 
@@ -66,13 +66,13 @@ interface SheetHyperlink {
 }
 ```
 
-Pure engine `packages/client/src/lib/sheet-links.ts` over `SheetWorkbook`
+Pure engine `plugins/sheet/functions/sheet-links.ts` over `SheetWorkbook`
 (server-side processing rule), procedures in
 `packages/server/src/sheet-links-procedures.ts` spread into the sheet router
 (auto-project as MCP tools), sidebar section
-`packages/client/src/components/sheet/sheet-links-section.tsx`, EN/CS/SK keys under
+`plugins/sheet/components/sheet/sheet-links-section.tsx`, EN/CS/SK keys under
 `sheet.links.*`. Symbol catalogue + insert logic in
-`packages/client/src/lib/sheet-symbols.ts`.
+`plugins/sheet/functions/sheet-symbols.ts`.
 
 ```ts
 listHyperlinks(workbook, { sheetName? }): { links: ListedHyperlink[] }
