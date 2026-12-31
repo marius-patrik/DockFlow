@@ -319,7 +319,9 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
               onPip={() =>
                 fireAndForget(
                   'request picture-in-picture',
-                  videoRef.current?.requestPictureInPicture(),
+                  videoRef.current && videoRef.current.readyState >= 1
+                    ? videoRef.current.requestPictureInPicture()
+                    : undefined,
                 )
               }
             />
