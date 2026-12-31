@@ -76,12 +76,20 @@ runs:
 
     # `shell: bash` on Windows resolves to the WSL stub (no distro
     # on the self-hosted runner) and fails; PowerShell runs bun fine.
-    # Full frozen install including postinstall scripts on every
-    # runner; no shard gets a reduced environment.
     - name: Install dependencies
-      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows'
+      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows' && runner.environment == 'github-hosted'
       shell: bash
       run: bun install --frozen-lockfile
+
+    # Genuine runner limitation, verified 2026-12-31: Linux
+    # self-hosted runners sit behind an egress proxy that breaks
+    # postinstall downloads (dugite), so scripts are skipped there
+    # and shards use system tools. Bun itself is still set up
+    # unconditionally above; only postinstall scripts differ.
+    - name: Install dependencies (Linux self-hosted)
+      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows' && runner.environment != 'github-hosted'
+      shell: bash
+      run: bun install --frozen-lockfile --ignore-scripts
 
     - name: Install dependencies (Windows)
       if: steps.node-modules.outputs.cache-hit != 'true' && runner.os == 'Windows'
