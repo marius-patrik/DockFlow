@@ -21,7 +21,7 @@ Env: DOCKFLOW_AUTOSCALER_CAPACITY (override the derived capacity;
 the headroom gate still applies), DOCKFLOW_RUNNER_TEMPLATE (dir
 with runner binaries), DOCKFLOW_AUTOSCALER_HOST (name prefix),
 GH_TOKEN or gh CLI auth."""
-import json, os, pathlib, shutil, signal, socket, stat, subprocess, sys, time, uuid
+import json, os, pathlib, shutil, signal, socket, stat, subprocess, sys, threading, time, uuid
 
 _cfg = {}
 try:
@@ -42,6 +42,8 @@ WINDOWS = os.name == "nt"
 os.environ.setdefault("RUNNER_ALLOW_RUNASROOT", "1")
 children = {}  # name -> (proc, spawned_at, dir)
 pending_deletes = set()  # instance dirs whose delete has not succeeded yet
+_deleting = set()  # dirs with a delete thread already running
+_delete_lock = threading.Lock()
 
 
 def instances_dir():
@@ -83,14 +85,31 @@ def delete_instance(dest, attempts=5, delay=1.0):
 
 
 def queue_delete(dest):
-    """Delete now; if it does not go, keep it pending and retry
-    every poll until it does. The record is never dropped early."""
-    if delete_instance(dest):
-        pending_deletes.discard(dest)
-        print(f"deleted instance dir {dest}", flush=True)
-    else:
+    """Delete in a background thread; if it does not go, keep it
+    pending and retry every poll until it does. The record is
+    never dropped early. Threaded because deleting a job's
+    node_modules takes minutes under load and must not block the
+    poll loop from reaping/spawning (observed 2026-12-31)."""
+    with _delete_lock:
+        if dest in _deleting:
+            return
+        _deleting.add(dest)
         pending_deletes.add(dest)
-        print(f"instance dir pending delete (will retry): {dest}", flush=True)
+
+    def run():
+        try:
+            if delete_instance(dest):
+                with _delete_lock:
+                    pending_deletes.discard(dest)
+                print(f"deleted instance dir {dest}", flush=True)
+            else:
+                print(f"instance dir pending delete (will retry): {dest}",
+                      flush=True)
+        finally:
+            with _delete_lock:
+                _deleting.discard(dest)
+
+    threading.Thread(target=run, daemon=True).start()
 
 
 def retry_pending_deletes():
@@ -363,7 +382,6 @@ def main():
                                 CAPACITY, avail_gb, load1, CPU_COUNT)
             print(f"queued={q} running={running}/{CAPACITY} avail_gb={avail_gb} "
                   f"load1={load1} spawn={want}", flush=True)
-            import threading
             ts=[threading.Thread(target=spawn) for _ in range(want)]
             [t.start() for t in ts]; [t.join() for t in ts]
         except Exception as e:
