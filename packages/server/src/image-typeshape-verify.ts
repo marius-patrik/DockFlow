@@ -2,7 +2,7 @@
  * Image slice 33 (§48): server type & shape engine — live document
  * type/shape/frame report, shape+warp preview, deterministic
  * verification probes per catalogue case.
- * Pure rules live in packages/client/src/lib/image-typeshape.ts.
+ * Pure rules live in plugins/image/functions/image-typeshape.ts.
  */
 import {
   applyCapsMode,

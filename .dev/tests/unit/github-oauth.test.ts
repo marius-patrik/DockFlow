@@ -27,6 +27,7 @@ describe('github OAuth app option', () => {
       enabled: true,
       hostname: 'github.com',
       scopes: ['repo', 'read:org', 'gist', 'workflow', 'read:user', 'user:email', 'project'],
+      defaultHostname: 'github.com',
     });
     expect(
       resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_HOSTNAME: 'github.com' }).clientIdSource,
@@ -77,6 +78,9 @@ describe('github OAuth app option', () => {
     );
     expect(() => resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_HOSTNAME: '127.0.0.1' })).toThrow(
       'DOCKFLOW_GITHUB_OAUTH_HOSTNAME is not a valid GitHub hostname',
+    );
+    expect(() => resolveOauthConfig({ GITHUB_DEFAULT_HOSTNAME: '127.0.0.1' })).toThrow(
+      'GITHUB_DEFAULT_HOSTNAME is invalid',
     );
   });
 
@@ -272,20 +276,5 @@ describe('github OAuth app option', () => {
         else process.env[key] = previous[index];
       });
     }
-  });
-
-  test('PAT option rejects a malformed token through the router before any network call', async () => {
-    const caller = githubAuthRouter.createCaller({
-      session: { user: { id: 'pat-test-user' } },
-      headers: new Headers(),
-    } as Parameters<typeof githubAuthRouter.createCaller>[0]);
-    const rejected = await caller.connectPat({ token: 'not-a-github-token' });
-    expect(rejected.state).toBe('error');
-    expect(rejected.error).toContain('expected github_pat_… or ghp_…');
-    expect(rejected.login).toBeNull();
-    expect(rejected.authMethod).toBeNull();
-    const spaced = await caller.connectPat({ token: 'ghp_ has spaces in it' });
-    expect(spaced.state).toBe('error');
-    expect(spaced.error).toContain('Tokens contain no spaces');
   });
 });

@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, type FootprintInstance } from '../../../packages/client/src/lib/kicad/board';
-import { boxMesh, meshBounds } from '../../../packages/client/src/lib/kicad/model-mesh';
-import {
-  exportStepMeshes,
-  parseStepModel,
-} from '../../../packages/client/src/lib/kicad/step-model';
+import { emptyBoard, type FootprintInstance } from '@dockflow/plugin-pcb/functions/board';
+import { exportStepMeshes } from '@dockflow/plugin-pcb/functions/export-step-meshes';
+import { boxMesh, meshBounds } from '@dockflow/plugin-pcb/functions/model-mesh';
+import { parseStepModel } from '@dockflow/plugin-pcb/functions/parse-step-model';
 import {
   buildBoardScene,
   crossProbeTarget,
   exportBoardStep,
   exportVrml,
   normalizePresentation,
-} from '../../../packages/client/src/lib/kicad/view3d';
-import { parseVrmlModel } from '../../../packages/client/src/lib/kicad/vrml-model';
+} from '@dockflow/plugin-pcb/functions/view3d';
+import { parseVrmlModel } from '@dockflow/plugin-pcb/functions/vrml-model';
 
 const fp = (reference: string, x: number, y: number, layer = 'F.Cu'): FootprintInstance => ({
   uuid: `u-${reference}`,

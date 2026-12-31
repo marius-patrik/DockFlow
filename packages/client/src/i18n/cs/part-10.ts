@@ -460,7 +460,7 @@ export default {
     connectDialog: {
       title: 'Připojit GitHub',
       description:
-        'Autorizujte Dockflow vlastní OAuth aplikací této instalace, jednorázovým kódem zařízení nebo osobním přístupovým tokenem. Token je na serveru uložen šifrovaně.',
+        'Autorizujte Dockflow vlastní OAuth aplikací této instalace. Token je na serveru uložen šifrovaně.',
       disconnected: 'GitHub odpojen',
       disconnectFailed: 'GitHub se nepodařilo odpojit',
       connectedAs: 'GitHub připojen jako @{{login}}',
@@ -475,15 +475,13 @@ export default {
       enterpriseHost: 'GitHub Enterprise ({{hostname}})',
       scopes: 'Rozsahy: {{scopes}}',
       disconnectNote:
-        'Odpojení odstraní token z Dockflow i z konfigurace GitHub CLI na serveru. Chcete-li ho odvolat i na GitHubu, navštivte {{hostname}}/settings/applications.',
+        'Odpojení odstraní token z Dockflow. Chcete-li ho odvolat i na GitHubu, navštivte {{hostname}}/settings/applications.',
       expired: 'Jednorázový kód vypršel. Začněte znovu pro nový kód.',
       loginFailed: 'Přihlášení ke GitHubu selhalo.',
       hostname: 'Název hostitele',
       hostnamePlaceholder: 'github.com nebo github.example.com',
       hostnameHint: 'github.com, nebo název hostitele vašeho GitHub Enterprise Serveru.',
-      ghMissing:
-        'GitHub CLI (gh) není na serveru k dispozici. Nainstalujte ho nebo nastavte GH_BIN na jeho cestu a zkuste to znovu.',
-      notConnectedYet: 'Zatím nepřipojeno. Vyberte hostitele a způsob přihlášení.',
+      notConnectedYet: 'Zatím nepřipojeno. Vyberte hostitele.',
       cancel: 'Zrušit',
       disconnect: 'Odpojit účet',
       done: 'Hotovo',
@@ -495,30 +493,23 @@ export default {
       stepConnected: 'Připojeno',
       summaryHost: 'Hostitel',
       summaryAuthorisation: 'Autorizace',
-      summaryAuthorisationValue: 'Jednorázový kód zařízení',
       summaryToken: 'Token',
       summaryTokenValue: 'Uložen šifrovaně na serveru',
-      method: 'Způsob přihlášení',
       methodDevice: 'Kód zařízení',
       methodPat: 'Osobní přístupový token',
       methodOauth: 'OAuth aplikace',
-      patLabel: 'Osobní přístupový token',
-      patHint: 'Uložen šifrovaně na serveru, stejně jako token z toku zařízení.',
-      patCreate: 'Vytvořit token s rozsahy, které Dockflow potřebuje',
-      patInvalid: 'Tento token není platný.',
-      connectWithPat: 'Připojit tokenem',
       connectWithOauth: 'Připojit OAuth aplikací',
       oauthHint:
         'Použije OAuth aplikaci zaregistrovanou pro tuto instalaci Dockflow (jen veřejné client ID, žádný secret). Dostanete jednorázový kód k zadání na GitHubu.',
       oauthNotConfiguredTitle: 'OAuth aplikace není na této instalaci nastavená',
       oauthNotConfigured:
-        'Zaregistrujte OAuth aplikaci na {{hostname}}, povolte na ní tok zařízení, nastavte její veřejné client ID v prostředí serveru níže a restartujte Dockflow. Žádný client secret není potřeba. Do té doby použijte kód zařízení nebo osobní přístupový token.',
+        'Zaregistrujte OAuth aplikaci na {{hostname}}, povolte na ní tok zařízení, nastavte její veřejné client ID v prostředí serveru níže a restartujte Dockflow. Žádný client secret není potřeba.',
       oauthRegisterApp: 'Zaregistrovat OAuth aplikaci',
       oauthDisabledTitle: 'OAuth aplikace je na této instalaci vypnutá',
       oauthDisabled:
-        'Hostitel možnost OAuth aplikace vypnul (DOCKFLOW_GITHUB_OAUTH=off). Použijte místo ní kód zařízení nebo osobní přístupový token.',
+        'Hostitel možnost OAuth aplikace vypnul (DOCKFLOW_GITHUB_OAUTH=off), takže na této instalaci nelze GitHub připojit.',
       oauthHostMismatch:
-        'OAuth aplikace této instalace je zaregistrovaná na {{oauthHostname}}; připojte se OAuth aplikací k tomuto hostiteli, nebo pro tento hostitel použijte jinou metodu.',
+        'OAuth aplikace této instalace je zaregistrovaná na {{oauthHostname}}; připojte se místo toho k tomuto hostiteli.',
     },
     relations: {
       subIssueAdded: 'Podúkol přidán',

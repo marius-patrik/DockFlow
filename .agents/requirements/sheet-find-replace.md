@@ -29,7 +29,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract <!-- req:sheet-find-replace-0008 -->
 
-Pure engine `packages/client/src/lib/sheet-find-replace.ts` over `SheetWorkbook` <!-- req:sheet-find-replace-0009 -->
+Pure engine `plugins/sheet/functions/sheet-find-replace.ts` over `SheetWorkbook` <!-- req:sheet-find-replace-0009 -->
 (server-side processing rule: procedures run it; the panel only renders
 results and applies the returned workbook):
 

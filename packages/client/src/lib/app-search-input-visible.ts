@@ -1,7 +1,4 @@
-import type { AppSearchInputsMode } from '@/lib/resolve-app-search-inputs';
-
-export function appSearchInputVisible(mode: AppSearchInputsMode, omnibarVisible: boolean): boolean {
-  if (mode === 'always') return true;
-  if (mode === 'never') return false;
-  return !omnibarVisible;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (code/Problems tranche closure). Import from
+ * '@dockflow/lib/app-search-input-visible' in new code. */
+export * from '@dockflow/lib/app-search-input-visible';

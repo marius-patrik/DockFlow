@@ -9,6 +9,18 @@
  */
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
+import { buildMusicDataExport } from '@dockflow/client/lib/build-music-data-export';
+import { validateMusicUpload } from '@dockflow/client/lib/validate-music-upload';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  MUSIC_UPLOAD_FORMATS,
+  MUSIC_UPLOAD_MAX_BYTES,
+  REMOTE_SOURCE_LICENCES,
+  type TokenBucket,
+} from '@dockflow/plugin-music/functions/music-privacy';
+import { TRPCError } from '@trpc/server';
+import { eq, inArray, ne } from 'drizzle-orm';
+import { z } from 'zod';
 import {
   musicAcquisitions,
   musicBlocks,
@@ -26,108 +38,17 @@ import {
   musicSocialProfiles,
   musicStations,
   musicTracks,
-} from '@dockflow/client/db/schema';
-import {
-  buildMusicDataExport,
-  MUSIC_RATE_LIMITS,
-  MUSIC_UPLOAD_FORMATS,
-  MUSIC_UPLOAD_MAX_BYTES,
-  REMOTE_SOURCE_LICENCES,
-  TokenBucket,
-  validateMusicUpload,
-} from '@dockflow/client/lib/music-privacy';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { TRPCError } from '@trpc/server';
-import { eq, inArray, ne } from 'drizzle-orm';
-import { z } from 'zod';
-import { fetchUpstream } from './fetch-upstream';
+} from './db/schema';
 import { OBJECTS_DIR } from './music/music-store-constants';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicRateLimitState } from './music-rate-limit-state';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
-/* ---- remote-source rate limiting + caching (shared) ---- */
+export const buckets = new Map<string, TokenBucket>();
 
-const buckets = new Map<string, TokenBucket>();
-const responseCache = new Map<string, { at: number; ttlMs: number; value: unknown }>();
-const RESPONSE_CACHE_MAX = 256;
+export const responseCache = new Map<string, { at: number; ttlMs: number; value: unknown }>();
 
-function bucketFor(provider: string): TokenBucket {
-  let bucket = buckets.get(provider);
-  if (!bucket) {
-    bucket = new TokenBucket(
-      MUSIC_RATE_LIMITS[provider] ?? { perMinute: 60, burst: 10, cacheTtlMs: 300_000 },
-      Date.now(),
-    );
-    buckets.set(provider, bucket);
-  }
-  return bucket;
-}
-
-export function musicRateLimitState(): {
-  provider: string;
-  perMinute: number;
-  burst: number;
-  tokens: number;
-  blockedForMs: number;
-}[] {
-  const now = Date.now();
-  return Object.entries(MUSIC_RATE_LIMITS)
-    .filter(([provider]) => provider !== 'default')
-    .map(([provider, budget]) => ({
-      provider,
-      perMinute: budget.perMinute,
-      burst: budget.burst,
-      ...bucketFor(provider).state(now),
-    }));
-}
-
-/**
- * Rate-limited, TTL-cached JSON fetch for remote music sources.
- * Exhausted budget or a provider 429 (Retry-After honoured) serves
- * the cached copy when present, otherwise null — never a retry storm.
- */
-export async function musicRemoteFetchJson<T>(
-  provider: string,
-  url: string,
-  extraHeaders: [string, string][] = [],
-): Promise<T | null> {
-  const budget = MUSIC_RATE_LIMITS[provider] ?? { perMinute: 60, burst: 10, cacheTtlMs: 300_000 };
-  const cacheKey = `${provider}:${url}`;
-  const cached = responseCache.get(cacheKey);
-  if (cached && Date.now() - cached.at < cached.ttlMs) return cached.value as T;
-  const bucket = bucketFor(provider);
-  if (bucket.tryConsume(Date.now()) > 0) {
-    return cached ? (cached.value as T) : null;
-  }
-  try {
-    const result = await fetchUpstream(url, {
-      headers: [
-        ['accept', 'application/json'],
-        ['user-agent', 'Dockflow/0.1 (music catalogue)'],
-        ...extraHeaders,
-      ],
-      maxBytes: 4 * 1024 * 1024,
-      timeoutMs: 15_000,
-    });
-    if (result.status === 429) {
-      const retryAfter = result.headers.find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
-      const seconds = Number(retryAfter);
-      bucket.backOff(Date.now(), Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 60_000);
-      return cached ? (cached.value as T) : null;
-    }
-    if (result.status < 200 || result.status >= 300) return null;
-    const value = JSON.parse(Buffer.from(result.body).toString('utf8')) as T;
-    if (responseCache.size >= RESPONSE_CACHE_MAX) {
-      const oldest = responseCache.keys().next().value;
-      if (oldest) responseCache.delete(oldest);
-    }
-    responseCache.set(cacheKey, { at: Date.now(), ttlMs: budget.cacheTtlMs, value });
-    return value;
-  } catch {
-    return cached ? (cached.value as T) : null;
-  }
-}
-
-/* ---- procedures ---- */
+export const RESPONSE_CACHE_MAX = 256;
 
 export const musicPrivacyProcedures = {
   privacyCatalogue: protectedProcedure.query(async ({ ctx }) => {

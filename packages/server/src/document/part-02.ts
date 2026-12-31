@@ -11,7 +11,6 @@ import {
   normalizeChart,
   parseChartDataText,
 } from '@dockflow/client/lib/document/chart';
-import { chartSvg } from '@dockflow/client/lib/document/chart-svg';
 import {
   applyXmlMapping,
   canEditContentControl,
@@ -22,27 +21,10 @@ import {
   validateContentControl,
 } from '@dockflow/client/lib/document/content-controls';
 import {
-  FOOTER_GALLERY,
-  HEADER_GALLERY,
-  headerFooterTypst,
-  normalizeHeaderFooter,
-  PAGE_NUMBER_GALLERY,
-  resolveHeaderFooter,
-} from '@dockflow/client/lib/document/header-footer';
-import {
   buildCoverPage,
   COVER_TEMPLATES,
   normalizeCoverProperties,
 } from '@dockflow/client/lib/document/insert-pages';
-import {
-  buildEmptyTable,
-  buildQuickTable,
-  buildTableBlock,
-  normalizeInsertTableSpec,
-  QUICK_TABLES,
-  tableBlockToText,
-  textToTableRows,
-} from '@dockflow/client/lib/document/insert-tables';
 import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
@@ -66,29 +48,10 @@ import {
   WORDART_TRANSFORMS,
 } from '@dockflow/client/lib/document/insert-text';
 import {
-  CROSS_REFERENCE_MODES,
-  crossReferenceDisplay,
-  HYPERLINK_KINDS,
-  normalizeHyperlink,
-  sortBookmarks,
-  suggestBookmarkName,
-  validateBookmarkName,
-} from '@dockflow/client/lib/document/links';
-import {
   normalizePictureFormat,
   PICTURE_FORMATS,
 } from '@dockflow/client/lib/document/picture-format';
-import { collectAllCrossReferenceTargets } from '@dockflow/client/lib/document/references';
 import { normalizeProtect } from '@dockflow/client/lib/document/review';
-import {
-  ICON_CATALOGUE,
-  normalizeDocumentShape,
-  SHAPE_CATALOGUE,
-  SHAPE_CATEGORIES,
-  SHAPE_STYLES,
-  searchIcons,
-  shapeSvg,
-} from '@dockflow/client/lib/document/shapes';
 import {
   normalizeSmartArt,
   SMARTART_CATEGORIES,
@@ -110,8 +73,46 @@ import {
   SYMBOL_FONTS,
   SYMBOL_SUBSETS,
   searchEmoji,
-  searchSymbols,
 } from '@dockflow/client/lib/document/symbols';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { chartSvg } from '@dockflow/plugin-document/functions/chart-svg';
+import {
+  FOOTER_GALLERY,
+  HEADER_GALLERY,
+  headerFooterTypst,
+  normalizeHeaderFooter,
+  PAGE_NUMBER_GALLERY,
+  resolveHeaderFooter,
+} from '@dockflow/plugin-document/functions/header-footer';
+import {
+  buildEmptyTable,
+  buildQuickTable,
+  buildTableBlock,
+  normalizeInsertTableSpec,
+  QUICK_TABLES,
+  tableBlockToText,
+  textToTableRows,
+} from '@dockflow/plugin-document/functions/insert-tables';
+import {
+  CROSS_REFERENCE_MODES,
+  crossReferenceDisplay,
+  HYPERLINK_KINDS,
+  normalizeHyperlink,
+  sortBookmarks,
+  suggestBookmarkName,
+  validateBookmarkName,
+} from '@dockflow/plugin-document/functions/links';
+import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/normalize-document-shape';
+import { collectAllCrossReferenceTargets } from '@dockflow/plugin-document/functions/references';
+import { shapeSvg } from '@dockflow/plugin-document/functions/shape-svg';
+import {
+  ICON_CATALOGUE,
+  SHAPE_CATALOGUE,
+  SHAPE_CATEGORIES,
+  SHAPE_STYLES,
+  searchIcons,
+} from '@dockflow/plugin-document/functions/shapes';
+import { searchSymbols } from '@dockflow/plugin-document/functions/symbols/search-symbols';
 import {
   autoFitColumnWidths,
   deleteCells,
@@ -130,14 +131,14 @@ import {
   splitCell,
   splitTableAtRow,
   TABLE_STYLES,
-} from '@dockflow/client/lib/document/tables';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-document/functions/tables';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { preparePicture } from '../document-picture';
 import { hostProcedure, protectedProcedure, t } from '../procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 
 export const documentProceduresPart02 = {
   /** Content controls (.agents/requirements/document-content-controls.md); pure. */

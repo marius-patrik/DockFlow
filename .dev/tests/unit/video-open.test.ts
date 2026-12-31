@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addRecentMedia,
-  classifyPastedSource,
-  classifySourceHealth,
-  enqueueItems,
-  isVideoFileName,
-  nextQueueIndex,
-  normalizeOpenWithOptions,
-  parsePlaylistText,
-  parseTimeSpec,
-  previousQueueIndex,
-  searchRecentMedia,
-} from '../../../packages/client/src/lib/video-open';
+import { addRecentMedia } from '../../../packages/client/src/lib/add-recent-media';
+import { classifyPastedSource } from '../../../packages/client/src/lib/classify-pasted-source';
+import { classifySourceHealth } from '../../../packages/client/src/lib/classify-source-health';
+import { enqueueItems } from '../../../packages/client/src/lib/enqueue-items';
+import { isVideoFileName } from '../../../packages/client/src/lib/is-video-file-name';
+import { nextQueueIndex } from '../../../packages/client/src/lib/next-queue-index';
+import { normalizeOpenWithOptions } from '../../../packages/client/src/lib/normalize-open-with-options';
+import { parsePlaylistText } from '../../../packages/client/src/lib/parse-playlist-text';
+import { parseTimeSpec } from '../../../packages/client/src/lib/parse-time-spec';
+import { previousQueueIndex } from '../../../packages/client/src/lib/previous-queue-index';
+import { searchRecentMedia } from '../../../packages/client/src/lib/search-recent-media';
 
 describe('video open helpers', () => {
   test('classifies pasted sources incl. magnet status', () => {

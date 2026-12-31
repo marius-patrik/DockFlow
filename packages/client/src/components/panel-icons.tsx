@@ -1,3 +1,4 @@
+import { ImagePanelIcon } from '@dockflow/plugin-image/components/ImagePanelIcon';
 import { cn } from 'cn';
 import {
   Box,
@@ -24,16 +25,16 @@ import {
   Workflow,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { type IconProps, lazyAnimatedIcon } from '@/components/AnimatedIcon';
+import type { IconProps } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
-import { ImagePanelIcon } from '@/components/ImagePanelIcon';
 import { siGithub } from '@/lib/brand-icons';
 import { codiconName } from '@/lib/icon-pack/codicon-name';
 import { loadCodiconsCss } from '@/lib/icon-pack/load-codicons-css';
-import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
 import type { PanelId } from '@/lib/layout';
 import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';
+import { iconSizeTokenClass } from '../lib/icon-size-token-class';
+import { lazyAnimatedIcon } from './lazy-animated-icon';
 
 /**
  * Panel icons honour the icon theme (ui-icons.json layer): pack
@@ -43,7 +44,8 @@ import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';
  *
  * This registry is also the canonical home of the general repository
  * glyph: `folder-git` (lucide FolderGit2). The repository panel
- * default, the sidebar Repository view and RepoIcon all point here,
+ * default and the sidebar Repository view point here (RepoIcon
+ * renders the same glyph across the plugin boundary),
  * so pack/mapping/colour/`--icon-size` adjustability governs them
  * uniformly. The `github` brand glyph stays registered for
  * specifically-GitHub surfaces (GitHub rows, accounts, connect) and

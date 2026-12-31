@@ -1,9 +1,10 @@
+import { applyHtmlDirection } from '@dockflow/lib/layout-direction/apply-html-direction';
+import { registerShellHost } from '@dockflow/lib/shell-host/register-shell-host';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { packResourceBundle } from '@/lib/language-pack/format-pack-message';
-import { loadLanguagePacks } from '@/lib/language-pack/language-pack-registry';
-import { applyHtmlDirection } from '@/lib/layout-direction/apply-html-direction';
+import { loadLanguagePacks } from '@/lib/language-pack/load-language-packs';
+import { packResourceBundle } from '@/lib/language-pack/pack-resource-bundle';
 import { createLocaleBundleLoader } from './locale-bundle-loader';
 import { createMissingKeyReloader } from './missing-key-reloader';
 
@@ -117,3 +118,11 @@ syncHtmlLang(i18n.language);
 i18n.on('languageChanged', syncHtmlLang);
 
 export default i18n;
+
+// Lib/plugin surfaces read language/translate through the shell host,
+// never by importing the client i18n instance (import-boundaries gate).
+registerShellHost({
+  language: () => i18n.language,
+  ensureLanguage,
+  translate: (key) => i18n.t(key),
+});

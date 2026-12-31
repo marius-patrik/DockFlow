@@ -1,29 +1,40 @@
-/** Every registered panel id, in palette/sidebar order. */
-export const PANEL_IDS = [
-  'files',
-  'git',
-  'github',
-  'flow',
-  'data',
-  'agent',
-  'browser',
-  'keychain',
-  'document',
-  'image',
-  'slide',
-  'sheet',
-  'illustrator',
-  'terminal',
-  'problems',
-  'remote',
-  'blender',
-  'kicad',
-  'cad',
-  'music',
-  'video',
-  'settings',
-  'layout',
-  'appearance',
+/**
+ * The canonical panel catalogue (#1730): every registered panel, in
+ * palette/sidebar order, with its English title. Everything that
+ * enumerates panels derives from this one definition — PANEL_IDS,
+ * the MCP panel catalogue, the `general.startPanel` select options,
+ * discovery surfaces — never a hand-maintained parallel list. The
+ * client registry adds loaders and i18n title keys per id; titles
+ * here are the English fallback those keys resolve to.
+ */
+export const PANEL_CATALOGUE = [
+  { id: 'files', title: 'Explorer' },
+  { id: 'git', title: 'Source Control' },
+  { id: 'github', title: 'Repository' },
+  { id: 'flow', title: 'Diagram' },
+  { id: 'data', title: 'Database' },
+  { id: 'agent', title: 'Agent' },
+  { id: 'browser', title: 'Browser' },
+  { id: 'keychain', title: 'Keychain' },
+  { id: 'document', title: 'Document' },
+  { id: 'image', title: 'Image' },
+  { id: 'slide', title: 'Slide' },
+  { id: 'sheet', title: 'Sheet' },
+  { id: 'illustrator', title: 'Vector' },
+  { id: 'terminal', title: 'Terminal' },
+  { id: 'problems', title: 'Problems' },
+  { id: 'remote', title: 'Remote' },
+  { id: 'blender', title: '3D Model' },
+  { id: 'kicad', title: 'PCB' },
+  { id: 'cad', title: 'CAD' },
+  { id: 'music', title: 'Music' },
+  { id: 'video', title: 'Video' },
+  { id: 'settings', title: 'Preferences' },
+  { id: 'layout', title: 'Layout' },
+  { id: 'appearance', title: 'Appearance' },
 ] as const;
 
-export type PanelId = (typeof PANEL_IDS)[number];
+/** Every registered panel id, in palette/sidebar order. */
+export const PANEL_IDS = PANEL_CATALOGUE.map((panel) => panel.id);
+
+export type PanelId = (typeof PANEL_CATALOGUE)[number]['id'];

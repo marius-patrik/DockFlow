@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   detectFormat,
   formatByExtension,
@@ -32,7 +32,6 @@ import type {
   ImageSelection,
 } from './part-01';
 import { blankPng, newId } from './part-01';
-import type { Raw } from './part-02';
 import {
   adjustmentSpatialRadius,
   applyAdjustmentPixel,
@@ -41,6 +40,7 @@ import {
   blurredSilhouette,
   clamp255,
   compositeOver,
+  type Raw,
   rawPng,
 } from './part-02';
 import { addLayerMask } from './part-04';

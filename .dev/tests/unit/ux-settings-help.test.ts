@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveSettingsNavGrouping } from '../../../packages/client/src/lib/settings-intent-group';
-import { settingsNavItems } from '../../../packages/client/src/panels/SettingsPanel/settings-nav-items';
+import { resolveSettingsNavGrouping } from '../../../packages/lib/src/settings-intent-group';
+import { settingsNavItems } from '../../../plugins/preferences/components/settings-nav-items';
 
 function navLabels(grouping: 'intent' | 'flat' | 'alphabetical') {
   return settingsNavItems({

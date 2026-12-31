@@ -6,7 +6,7 @@ import {
   PANEL_ICON_NAMES,
   PANEL_ICONS,
 } from '../../../packages/client/src/components/panel-icons';
-import { RepoIcon } from '../../../packages/client/src/components/RepoIcon';
+import { RepoIcon } from '../../../plugins/forge/components/RepoIcon';
 import { codiconName } from '../../../packages/client/src/lib/icon-pack/codicon-name';
 import { PANEL_IDS } from '../../../packages/lib/src/panel-ids';
 
@@ -38,7 +38,7 @@ describe('panel icons', () => {
     expect(codiconName('github')).toBe('github');
   });
 
-  test('RepoIcon derives from the registry and sizes from the icon tokens', () => {
+  test('RepoIcon renders the same repository glyph sized from the icon tokens', () => {
     const html = renderToString(createElement(RepoIcon));
     expect(html).toContain('<svg');
     expect(html).toContain('size-(--icon-size)');

@@ -1,10 +1,15 @@
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { resolveProgress } from '@dockflow/lib/perf/resolve-progress';
 import { nodeBounds, type VectorDocument } from '../../functions/illustrator/model';
+import { downloadBase64 } from './download-base64';
 import { ExportPanelSections } from './export-panel-sections';
-import { downloadBase64, type ExportPanelProps, useExportPanel } from './export-panel-state';
-import { panelHeading, panelSection, Sel } from './panel-controls';
+import type { ExportPanelProps } from './export-panel-state';
+import { panelHeading, panelSection } from './panel-controls';
+import { Sel } from './panel-controls-sel';
+import { useExportPanel } from './use-export-panel';
 
 /**
  * Export sidebar (slice 9, parity §22/§24): Export for Screens, Asset
@@ -70,7 +75,7 @@ export function ExportPanel(props: ExportPanelProps) {
         />
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Naming template</span>
-          <input
+          <Input
             className="w-32 rounded border bg-transparent px-1 py-0.5"
             value={template}
             onChange={(e) => setTemplate(e.target.value)}
@@ -191,14 +196,13 @@ export function ExportPanel(props: ExportPanelProps) {
                     </span>
                     <span className="flex gap-2">
                       <label className="flex items-center gap-1">
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={showBatchFile}
-                          onChange={(e) => {
-                            setShowBatchFile(e.target.checked);
+                          onCheckedChange={(e) => {
+                            setShowBatchFile(e);
                             writeScopedMirror(
                               'dockflow:illustrator:batch-show-file',
-                              e.target.checked ? '1' : '0',
+                              e ? '1' : '0',
                             );
                           }}
                         />
@@ -343,7 +347,7 @@ export function ExportPanel(props: ExportPanelProps) {
           ) => (
             <label className="flex items-center justify-between gap-2 text-xs">
               <span className="text-muted-foreground">{label}</span>
-              <input
+              <Input
                 type={type}
                 className="w-36 rounded border bg-transparent px-1 py-0.5"
                 defaultValue={value}
@@ -457,7 +461,10 @@ export function ExportPanel(props: ExportPanelProps) {
                 });
                 const annotations = 'annotations' in result ? (result.annotations ?? []) : [];
                 setReport(
-                  annotations.map((a) => `${a.source} ${a.name} → ${a.url} [${a.rect.join(', ')}]`),
+                  annotations.map(
+                    (a: { source: string; name: string; url: string; rect: number[] }) =>
+                      `${a.source} ${a.name} → ${a.url} [${a.rect.join(', ')}]`,
+                  ),
                 );
                 onStatus(`${annotations.length} PDF link annotation(s)`);
               })
@@ -476,7 +483,7 @@ export function ExportPanel(props: ExportPanelProps) {
                 });
                 setReport(
                   ('table' in result ? (result.table ?? []) : []).map(
-                    (e) => `${e.colour} count ${e.count}`,
+                    (e: { colour: string; count: number }) => `${e.colour} count ${e.count}`,
                   ),
                 );
               })

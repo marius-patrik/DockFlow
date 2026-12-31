@@ -1,7 +1,9 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PanelError, PanelLoading } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
+import { PanelLoading } from '@/components/panel-loading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -16,9 +18,8 @@ import { dataJobActions } from '@/lib/async-data-jobs/data-job-actions';
 import { queuedJobNotice } from '@/lib/async-data-jobs/queued-job-notice';
 import { resolveDataJobMode } from '@/lib/async-data-jobs/resolve-data-job-mode';
 import { signOut } from '@/lib/auth-client';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { useSetting } from '../lib/use-setting';
 
 /**
  * Preferences → Account: erase this account (database.md §2). The

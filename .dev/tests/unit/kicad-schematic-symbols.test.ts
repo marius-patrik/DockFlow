@@ -1,4 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { annotateSchematic } from '@dockflow/plugin-pcb/functions/annotate-schematic';
+import { changeSymbol } from '@dockflow/plugin-pcb/functions/change-symbol';
+import { pinTable } from '@dockflow/plugin-pcb/functions/pin-table';
+import { runErcFull } from '@dockflow/plugin-pcb/functions/run-erc-full';
 import {
   compileNets,
   emptySchematic,
@@ -6,18 +10,12 @@ import {
   placedPins,
   runErc,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
-import {
-  annotateSchematic,
-  runErcFull,
-} from '../../../packages/client/src/lib/kicad/schematic-checks';
+} from '@dockflow/plugin-pcb/functions/schematic';
 import {
   applySymbolProperties,
-  changeSymbol,
   chooserEntries,
   displayReference,
   normalizeSymbolChooserState,
-  pinTable,
   placeSymbolUnit,
   recordRecentSymbol,
   remainingUnits,
@@ -28,7 +26,7 @@ import {
   toggleFavouriteSymbol,
   unitSuffix,
   updateSymbolsFromLibrary,
-} from '../../../packages/client/src/lib/kicad/schematic-symbols';
+} from '@dockflow/plugin-pcb/functions/schematic-symbols';
 import {
   BUILTIN_SYMBOLS,
   parseSymbolDef,
@@ -36,7 +34,7 @@ import {
   symbolDefToSexpr,
   symbolPinsFor,
   symbolUnitCount,
-} from '../../../packages/client/src/lib/kicad/symbol-library';
+} from '@dockflow/plugin-pcb/functions/symbol-library';
 
 const def = (libId: string) => {
   const found = BUILTIN_SYMBOLS.find((symbol) => symbol.libId === libId);

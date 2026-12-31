@@ -21,7 +21,7 @@ import {
   THEME_MANAGED_KEYS,
   userOverrides,
   vscodeThemeProfile,
-} from '../../../packages/client/src/lib/theme-stack';
+} from '../../../packages/lib/src/theme-stack';
 
 beforeAll(async () => {
   await Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id)));

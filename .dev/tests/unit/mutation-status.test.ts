@@ -1,21 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  MUTATION_REQUIRED_PACKAGES,
-  MUTATION_TEST_FILES,
-  mutationConfig,
-  mutationDependencyDeclared,
-  mutationTestingStatus,
-} from '../../scripts/mutation-status';
+import { mutationConfig } from '../../scripts/mutation-config';
+import { mutationDependencyDeclared } from '../../scripts/mutation-dependency-declared';
+import { MUTATION_REQUIRED_PACKAGES, MUTATION_TEST_FILES } from '../../scripts/mutation-status';
+import { mutationTestingStatus } from '../../scripts/mutation-testing-status';
 
 const root = new URL('../../../', import.meta.url);
 
-describe('mutation testing adapter (PLAN row 17)', () => {
+describe('mutation testing adapter (ADR-0038)', () => {
   test('absent dependency reports the exact approval ask, no fake score', () => {
     const status = mutationTestingStatus({ devDependencies: {} });
     expect(status.installed).toBe(false);
     expect(status.requiredPackages).toEqual(['@stryker-mutator/core']);
-    expect(status.detail).toContain('dependency approval needed');
+    expect(status.detail).toContain('@stryker-mutator/core is missing');
     expect(status.detail).toContain('no mutation score is claimed');
+  });
+
+  test('root package.json carries the approved Stryker dependency', async () => {
+    const packageJson = await Bun.file(new URL('package.json', root)).json();
+    expect(packageJson.devDependencies?.['@stryker-mutator/core']).toBeDefined();
+    expect(mutationTestingStatus(packageJson).installed).toBe(true);
   });
 
   test('installed dependency reports ready to run', () => {
@@ -46,15 +49,17 @@ describe('mutation testing adapter (PLAN row 17)', () => {
   });
 
   test('every mutate pattern resolves to real files in the tree', async () => {
-    for (const pattern of mutationConfig().mutate) {
-      const matches = await Array.fromAsync(new Bun.Glob(pattern).scan({ cwd: root.pathname }));
+    for (const pattern of mutationConfig().mutate!) {
+      const matches = await Array.fromAsync(
+        new Bun.Glob(pattern as string).scan({ cwd: root.pathname }),
+      );
       expect(matches.length).toBeGreaterThan(0);
     }
   });
 
   test('test command runs exactly the scoped test files, all present', async () => {
-    expect(mutationConfig().commandRunner.command).toBe(
-      `bun test ${MUTATION_TEST_FILES.join(' ')}`,
+    expect(mutationConfig().commandRunner!.command).toBe(
+      `bun test --bail=1 ${MUTATION_TEST_FILES.join(' ')}`,
     );
     for (const file of MUTATION_TEST_FILES) {
       expect(await Bun.file(new URL(file, root)).exists()).toBe(true);
@@ -115,8 +120,8 @@ describe('mutation testing adapter (PLAN row 17)', () => {
     // them (primitives directly, solveSketch directly and via the
     // server planegcs wrapper). Dropping it would leave every CAD
     // mutant surviving untested while the score still reports.
-    expect(mutationConfig().mutate).toContain('packages/client/src/lib/cad/solve-sketch.ts');
-    expect(mutationConfig().mutate).toContain('packages/client/src/lib/cad/planegcs-primitives.ts');
+    expect(mutationConfig().mutate).toContain('plugins/cad/functions/solve-sketch.ts');
+    expect(mutationConfig().mutate).toContain('plugins/cad/functions/planegcs-primitives.ts');
     expect(MUTATION_TEST_FILES).toContain('./.dev/tests/unit/planegcs-primitives.test.ts');
     const cadImports = (
       await Bun.file(new URL('.dev/tests/unit/planegcs-primitives.test.ts', root)).text()
@@ -124,10 +129,10 @@ describe('mutation testing adapter (PLAN row 17)', () => {
       .split('\n')
       .filter((line) => line.startsWith('import '));
     expect(cadImports).toContain(
-      "import { planegcsPrimitives } from '../../../packages/client/src/lib/cad/planegcs-primitives';",
+      "import { planegcsPrimitives } from '@dockflow/plugin-cad/functions/planegcs-primitives';",
     );
     expect(cadImports).toContain(
-      "import { measureDimension, solveSketch } from '../../../packages/client/src/lib/cad/solve-sketch';",
+      "import { measureDimension, solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';",
     );
   });
 });

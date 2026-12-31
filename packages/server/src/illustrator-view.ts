@@ -1,31 +1,27 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import {
-  resolveContextMenu,
-  validateContextMenuConfig,
-} from '@dockflow/plugin-vector/functions/illustrator/context-menu';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { alignNodeToPixelGrid } from '@dockflow/plugin-vector/functions/illustrator/align-node-to-pixel-grid';
+import { applyPerspectivePreset } from '@dockflow/plugin-vector/functions/illustrator/apply-perspective-preset';
+import { definePerspectiveGrid } from '@dockflow/plugin-vector/functions/illustrator/define-perspective-grid';
+import { deletePerspectivePreset } from '@dockflow/plugin-vector/functions/illustrator/delete-perspective-preset';
+import { gridLines } from '@dockflow/plugin-vector/functions/illustrator/grid-lines';
+import { guidesFromSelection } from '@dockflow/plugin-vector/functions/illustrator/guides-from-selection';
+import { infoReadout } from '@dockflow/plugin-vector/functions/illustrator/info-readout';
 import {
   normalizeDocument,
   type VectorDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  alignNodeToPixelGrid,
-  applyPerspectivePreset,
-  definePerspectiveGrid,
-  deletePerspectivePreset,
-  gridLines,
-  guidesFromSelection,
-  infoReadout,
-  moveInPlane,
-  movePerspectiveHandle,
-  previewStatus,
-  releaseGuides,
-  rulerOrigin,
-  rulerTicks,
-  savePerspectivePreset,
-  VIEW_CATALOGUE,
-} from '@dockflow/plugin-vector/functions/illustrator/view-system';
+import { moveInPlane } from '@dockflow/plugin-vector/functions/illustrator/move-in-plane';
+import { movePerspectiveHandle } from '@dockflow/plugin-vector/functions/illustrator/move-perspective-handle';
+import { previewStatus } from '@dockflow/plugin-vector/functions/illustrator/preview-status';
+import { releaseGuides } from '@dockflow/plugin-vector/functions/illustrator/release-guides';
+import { resolveContextMenu } from '@dockflow/plugin-vector/functions/illustrator/resolve-context-menu';
+import { rulerOrigin } from '@dockflow/plugin-vector/functions/illustrator/ruler-origin';
+import { rulerTicks } from '@dockflow/plugin-vector/functions/illustrator/ruler-ticks';
+import { savePerspectivePreset } from '@dockflow/plugin-vector/functions/illustrator/save-perspective-preset';
+import { validateContextMenuConfig } from '@dockflow/plugin-vector/functions/illustrator/validate-context-menu-config';
+import { VIEW_CATALOGUE } from '@dockflow/plugin-vector/functions/illustrator/view-system';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-28 procedures (parity §18 View), auto-MCP. */

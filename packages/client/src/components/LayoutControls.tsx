@@ -25,13 +25,14 @@ import {
 } from '@/components/ui/sidebar';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
 import { toggleSecondaryPanel, toggleSecondarySidebar } from '@/lib/layout';
-import { normalizePinnedPlacement } from '@/lib/pinned-placement';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { normalizePinnedPlacement } from '@/lib/normalize-pinned-placement';
 import {
   isShellRegionHidden,
   type ShellRegionId,
   withShellRegionVisible,
 } from '@/lib/shell-layout';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 /**

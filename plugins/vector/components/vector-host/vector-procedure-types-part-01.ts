@@ -112,6 +112,7 @@ export interface VectorProcedureTypesPart01 {
         | undefined;
       markOffset?: number | undefined;
       preserveEditing?: boolean | undefined;
+      blackExport?: 'accurate' | 'rich' | undefined;
     };
     output: {
       filename: string;

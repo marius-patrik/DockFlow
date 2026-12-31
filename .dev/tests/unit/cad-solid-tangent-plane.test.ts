@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveSketchFrame } from '../../../packages/client/src/lib/cad/sketch-planes';
+import { resolveSketchFrame } from '@dockflow/plugin-cad/functions/sketch-planes';
 import {
   resolveTangentPlane,
   solidTangentPlaneCatalogue,
   tangentPlaneFeature,
   tangentPlaneFromPrimitive,
   type Vec3,
-} from '../../../packages/client/src/lib/cad/solid-tangent-plane';
+} from '@dockflow/plugin-cad/functions/solid-tangent-plane';
 
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: Vec3, b: Vec3): Vec3 => [

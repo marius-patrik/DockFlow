@@ -1,3 +1,11 @@
+import { FileTree } from '@dockflow/plugin-explorer/components/FileTree';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
+import { SearchView } from '@dockflow/plugin-explorer/components/SearchView';
+import type { GitHubTab } from '@dockflow/plugin-forge/components/GitHubBrowser';
+import {
+  type GitDiffSelection,
+  requestGitDiff,
+} from '@dockflow/plugin-git/functions/git-diff-request';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Music2 } from 'lucide-react';
@@ -25,11 +33,8 @@ import {
   Search,
   X,
 } from '@/components/AnimatedIcon';
-import { FileTree } from '@/components/FileTree';
-import type { GitHubTab } from '@/components/GitHubBrowser';
 import { PanelError } from '@/components/PanelStates';
 import { PANEL_ICONS } from '@/components/panel-icons';
-import { SearchView } from '@/components/SearchView';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -50,14 +55,12 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { TestingView } from '@/components/vscode/TestingView';
+import '@/store/register-code-host';
+import { requestLineReveal, scanSymbols } from '@dockflow/plugin-code/functions/outline';
 import { useSession } from '@/lib/auth-client';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { FileTypeIcon } from '@/lib/file-icons';
-import { type GitDiffSelection, requestGitDiff } from '@/lib/git-diff-request';
 import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
-import { requestLineReveal, scanSymbols } from '@/lib/outline';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { moveSidebarSection } from '@/lib/sidebar-section-state/move-sidebar-section';
 import { orderSidebarSections } from '@/lib/sidebar-section-state/order-sidebar-sections';
@@ -68,18 +71,30 @@ import {
 } from '@/lib/sidebar-section-state/update-sidebar-section-state';
 import { useTRPC } from '@/lib/trpc';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
+import '@/store/register-explorer-host';
 
 // Non-default sidebar views lazy-load on first selection (perf budget:
 // GitHubBrowser pulls the whole Repository component tree).
 const GitHubBrowser = lazy(() =>
-  import('@/components/GitHubBrowser').then((m) => ({ default: m.GitHubBrowser })),
+  import('@/store/register-forge-host')
+    .then(() => import('@dockflow/plugin-forge/components/GitHubBrowser'))
+    .then((m) => ({ default: m.GitHubBrowser })),
 );
 const SourceControl = lazy(() =>
-  import('@/components/SourceControl').then((m) => ({ default: m.SourceControl })),
+  import('@/store/register-git-host')
+    .then(() => import('@dockflow/plugin-git/components/SourceControl'))
+    .then((m) => ({ default: m.SourceControl })),
 );
 const MusicSidebarSection = lazy(() =>
-  import('@/components/music/music-sidebar-section').then((m) => ({
-    default: m.MusicSidebarSection,
+  import('@/store/register-music-host')
+    .then(() => import('@dockflow/plugin-music/components/music/music-sidebar-section'))
+    .then((m) => ({
+      default: m.MusicSidebarSection,
+    })),
+);
+const TestingView = lazy(() =>
+  import('@dockflow/plugin-code/components/vscode/TestingView').then((m) => ({
+    default: m.TestingView,
   })),
 );
 
@@ -392,7 +407,9 @@ export function SidebarSection() {
         ) : view === 'outline' ? (
           <OutlineView />
         ) : view === 'testing' ? (
-          <TestingView />
+          <Suspense fallback={<Skeleton className="m-2 h-24" />}>
+            <TestingView />
+          </Suspense>
         ) : view === 'music' ? (
           <Suspense fallback={<Skeleton className="m-2 h-24" />}>
             <MusicSidebarSection />

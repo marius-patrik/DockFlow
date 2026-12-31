@@ -14,11 +14,66 @@ import { spawnSync } from 'node:child_process';
 import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { blankDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { syncCadProject } from '@dockflow/server/cad-project-metadata';
+import {
+  ensureConversationParticipant,
+  listConversationParticipants,
+} from '@dockflow/server/conversation-participants';
+import { pdfAnnotations } from '@dockflow/server/db/pdf-schema';
+import { assignNodeTag } from '@dockflow/server/node-comments-tags';
+import { revokeShareLink } from '@dockflow/server/node-sharing';
+import { syncDocumentSubtype, syncSheetSubtype } from '@dockflow/server/node-subtypes';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { Client } from 'pg';
 import sharp from 'sharp';
-import { user } from '../../packages/client/src/db/auth-schema';
-import { getDb } from '../../packages/client/src/db/index';
+import { agentRouter } from '../../packages/server/src/agent';
+import { allocateAgentSeq } from '../../packages/server/src/agent/allocate-agent-seq';
+import { ensureAgentSeq } from '../../packages/server/src/agent/ensure-agent-seq';
+import { appendDocUpdate } from '../../packages/server/src/append-doc-update';
+import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
+import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
+import { backfillNodes } from '../../packages/server/src/backfill-nodes';
+import { blenderRouter } from '../../packages/server/src/blender';
+import { blobStorageKey } from '../../packages/server/src/blob-storage-key';
+import { type BlobStore, LocalBlobStore } from '../../packages/server/src/blob-store';
+import { listBrowserBookmarks } from '../../packages/server/src/browser/list-browser-bookmarks';
+import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
+import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
+import { cadRouter } from '../../packages/server/src/cad';
+import { compactDocNode } from '../../packages/server/src/compact-doc-node';
+import { completeMultipartBlobUpload } from '../../packages/server/src/complete-multipart-blob-upload';
+import {
+  advanceParticipantReadCursor,
+  setParticipantMuted,
+} from '../../packages/server/src/conversation-participants';
+import { databaseRouter } from '../../packages/server/src/database';
+import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
+import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
+import { user } from '../../packages/server/src/db/auth-schema';
+import {
+  browserBookmarks,
+  browserDownloads,
+  browserHistory,
+} from '../../packages/server/src/db/browser-schema';
+import { getDb } from '../../packages/server/src/db/index';
+import {
+  keychainItems,
+  keychainShares,
+  keychainVaults,
+} from '../../packages/server/src/db/keychain-schema';
+import {
+  nodeComments,
+  nodeTags,
+  tags,
+} from '../../packages/server/src/db/node-comments-tags-schema';
+import {
+  documents,
+  sheetCells,
+  sheets,
+  sheetTabs,
+} from '../../packages/server/src/db/node-subtypes-schema';
+import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import {
   agentMessages,
   auditEvents,
@@ -49,42 +104,27 @@ import {
   userSettings,
   workspaceMembers,
   workspaces,
-} from '../../packages/client/src/db/schema';
-import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
-import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
-import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
-import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
-import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
-import {
-  type BlobStore,
-  blobStorageKey,
-  LocalBlobStore,
-  sha256Hex,
-} from '../../packages/server/src/blob-store';
-import {
-  completeMultipartBlobUpload,
-  initiateMultipartBlobUpload,
-  runBlobGc,
-  uploadBlob,
-} from '../../packages/server/src/blob-upload';
-import {
-  advanceParticipantReadCursor,
-  ensureConversationParticipant,
-  listConversationParticipants,
-  setParticipantMuted,
-} from '../../packages/server/src/conversation-participants';
-import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
-import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
-import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
+} from '../../packages/server/src/db/schema';
+import { SETTINGS_LAYOUTS_TRANSFORM_SQL } from '../../packages/server/src/db/settings-layouts-rows-sql';
 import { stagedBulkInsert } from '../../packages/server/src/db/staged-bulk-insert';
-import { appendDocUpdate } from '../../packages/server/src/doc-log';
-import {
-  compactDocNode,
-  docSnapshotStatus,
-  loadDocSnapshotTail,
-  resolveDocSnapshotPolicy,
-} from '../../packages/server/src/doc-snapshot';
-import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
+import { blenderScenes } from '../../packages/server/src/db/tables/blender-scenes';
+import { cadDesigns } from '../../packages/server/src/db/tables/cad-designs';
+import { cadProjects } from '../../packages/server/src/db/tables/cad-projects';
+import { dbConnections } from '../../packages/server/src/db/tables/db-connections';
+import { gitRefs } from '../../packages/server/src/db/tables/git-refs';
+import { gitRepos } from '../../packages/server/src/db/tables/git-repos';
+import { illustratorDocuments } from '../../packages/server/src/db/tables/illustrator-documents';
+import { presentations } from '../../packages/server/src/db/tables/presentations';
+import { videoBookmarks } from '../../packages/server/src/db/tables/video-bookmarks';
+import { workspaceSettings } from '../../packages/server/src/db/tables/workspace-settings';
+import { diagramsRouter } from '../../packages/server/src/diagrams';
+import { docSnapshotStatus } from '../../packages/server/src/doc-snapshot-status';
+import { documentRouter } from '../../packages/server/src/document';
+import { ensureUserWorkspace } from '../../packages/server/src/ensure-user-workspace';
+import { fileNodeId } from '../../packages/server/src/file-node-id';
+import { syncGitRepoMirror } from '../../packages/server/src/git-repo-mirror';
+import { illustratorRouter } from '../../packages/server/src/illustrator';
+import { initiateMultipartBlobUpload } from '../../packages/server/src/initiate-multipart-blob-upload';
 import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
 import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
 import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';
@@ -97,7 +137,34 @@ import { enqueueWorkspaceErasure } from '../../packages/server/src/jobs/enqueue-
 import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-workspace-export';
 import { failJob } from '../../packages/server/src/jobs/fail-job';
 import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
+import { keychainRouter } from '../../packages/server/src/keychain';
+import { legacyNodeId } from '../../packages/server/src/legacy-node-id';
+import { listClipboardItems } from '../../packages/server/src/list-clipboard-items';
+import { listNodeAncestors } from '../../packages/server/src/list-node-ancestors';
+import { listNodeSubtree } from '../../packages/server/src/list-node-subtree';
+import { listOutboxAfter } from '../../packages/server/src/list-outbox-after';
+import { loadDocSnapshotTail } from '../../packages/server/src/load-doc-snapshot-tail';
+import { moveNode } from '../../packages/server/src/move-node';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
+import {
+  requireNodeCapability,
+  resolveNodeCapability,
+} from '../../packages/server/src/node-access';
+import {
+  accessibleNode,
+  addNodeComment,
+  createNodeComment,
+  deleteNodeComment,
+  deleteTag,
+  editNodeComment,
+  ensureTag,
+  listNodeComments,
+  listNodeTags,
+  listWorkspaceTags,
+  setNodeCommentResolved,
+  tagNode,
+  untagNode,
+} from '../../packages/server/src/node-comments-tags';
 import {
   createShareLink,
   effectiveNodeShareRole,
@@ -105,24 +172,34 @@ import {
   hashShareToken,
   resolveShareLink,
   revokeNodeShare,
-  revokeShareLink,
 } from '../../packages/server/src/node-sharing';
-import { restoreNode } from '../../packages/server/src/node-trash';
-import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
-import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
-import { syncNodeIdentity } from '../../packages/server/src/nodes-writer';
-import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
+import { syncNodeIdentity, trashNodeIdentity } from '../../packages/server/src/nodes-writer';
+import { pdfRouter } from '../../packages/server/src/pdf';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
+import { presentationsRouter } from '../../packages/server/src/presentations';
+import { profilesRouter } from '../../packages/server/src/profiles';
+import { replaceSearchChunks } from '../../packages/server/src/replace-search-chunks';
+import { resolveDocSnapshotPolicy } from '../../packages/server/src/resolve-doc-snapshot-policy';
+import { restoreNode } from '../../packages/server/src/restore-node';
+import { runBlobGc } from '../../packages/server/src/run-blob-gc';
 import {
-  replaceSearchChunks,
   SEARCH_EMBEDDING_DIMENSIONS,
   searchProjection,
 } from '../../packages/server/src/search-projection';
-import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
+import { readUserSettings } from '../../packages/server/src/settings-rows/read-user-settings';
+import { readWorkspaceSettings } from '../../packages/server/src/settings-rows/read-workspace-settings';
+import { writeUserSettings } from '../../packages/server/src/settings-rows/write-user-settings';
+import { writeWorkspaceSettings } from '../../packages/server/src/settings-rows/write-workspace-settings';
+import { sha256Hex } from '../../packages/server/src/sha256-hex';
+import { sheetRouter } from '../../packages/server/src/sheet';
+import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/sweep-expired-idempotency-keys';
+import { uploadBlob } from '../../packages/server/src/upload-blob';
 import { listNodeVersions } from '../../packages/server/src/version-history/list-node-versions';
 import { pruneNodeVersions } from '../../packages/server/src/version-history/prune-node-versions';
 import { restoreDocVersion } from '../../packages/server/src/version-history/restore-doc-version';
 import { restoreFileVersion } from '../../packages/server/src/version-history/restore-file-version';
+import { videoRouter } from '../../packages/server/src/video';
+import { writeAuditAndOutbox } from '../../packages/server/src/write-audit-and-outbox';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -795,19 +872,20 @@ try {
     .returning();
   const [playlist] = await db
     .insert(musicPlaylists)
-    .values({ userId, name: 'Probe playlist', trackIds: [track!.id, track!.id] })
+    .values({ userId, name: 'Probe playlist', trackIds: [track?.id, track?.id] })
     .returning();
-  const synced = await syncMusicPlaylistItems(db as never, playlist!.id, playlist!.trackIds);
+  if (!track || !playlist) throw new Error('playlist probe seed failed');
+  const synced = await syncMusicPlaylistItems(db as never, playlist.id, playlist.trackIds);
   const memberRows = await db
     .select()
     .from(musicPlaylistItems)
-    .where(eq(musicPlaylistItems.playlistId, playlist!.id));
+    .where(eq(musicPlaylistItems.playlistId, playlist.id));
   check(
-    'playlist membership promotes to one deduped join row at position 0',
+    'playlist membership promotes to one deduped join row with an order key',
     synced === 1 &&
       memberRows.length === 1 &&
-      memberRows[0]?.trackId === track!.id &&
-      memberRows[0]?.position === 0,
+      memberRows[0]?.trackId === track?.id &&
+      memberRows[0]?.orderKey === 'i',
     `${synced}/${memberRows.length}`,
   );
   const arrayContained = await db
@@ -816,31 +894,29 @@ try {
     .where(
       and(
         eq(musicPlaylists.userId, userId),
-        sql`${musicPlaylists.trackIds} @> ${JSON.stringify([track!.id])}::jsonb`,
+        sql`${musicPlaylists.trackIds} @> ${JSON.stringify([track?.id])}::jsonb`,
       ),
     );
   check(
     'jsonb array containment (@>) finds the playlist by member id',
-    arrayContained.length === 1 && arrayContained[0]?.id === playlist!.id,
+    arrayContained.length === 1 && arrayContained[0]?.id === playlist?.id,
     `${arrayContained.length}`,
   );
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `untitled:${suffix}`,
+    nodeId: legacyNodeId(userId, 'document', doc.id),
     title: 'Probe doc',
     body: `searchable plaintext ${suffix}`,
   });
   const hits = await searchProjection(db as never, userId, suffix);
   check(
     'search projection finds promoted document plaintext',
-    hits.length === 1 && hits[0]?.entityType === 'document',
+    hits.length === 1 && hits[0]?.kind === 'document',
     `${hits.length}`,
   );
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `untitled:${suffix}`,
+    nodeId: legacyNodeId(userId, 'document', doc.id),
     title: '',
     body: '',
   });
@@ -850,10 +926,10 @@ try {
   const probeEmbedding = Array.from({ length: SEARCH_EMBEDDING_DIMENSIONS }, (_, i) =>
     i === 3 ? 1 : 0,
   );
+  const semanticNodeId = legacyNodeId(userId, 'document', doc.id);
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `semantic:${suffix}`,
+    nodeId: semanticNodeId,
     title: 'Unrelated heading',
     body: 'words that share nothing with the probe',
     embeddings: [probeEmbedding],
@@ -863,7 +939,7 @@ try {
     queryEmbedding: probeEmbedding,
     embeddingModel: 'db-wiring-probe',
   });
-  const semanticHit = hybridHits.find((hit) => hit.entityId === `semantic:${suffix}`);
+  const semanticHit = hybridHits.find((hit) => hit.nodeId === semanticNodeId);
   check(
     'hybrid RRF search fuses a semantic-only hit with cosine score',
     semanticHit !== undefined &&
@@ -875,8 +951,8 @@ try {
   let dimensionRefused = false;
   try {
     await db.execute(
-      sql`insert into search_chunks (user_id, entity_type, entity_id, chunk_index, title, body, embedding, embedding_model)
-          values (${userId}, 'document', ${`bad-dim:${suffix}`}, 0, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
+      sql`insert into system.search_chunks (user_id, node_id, chunk_index, title, body, embedding, embedding_model)
+          values (${userId}, ${semanticNodeId}, 99, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
     );
   } catch {
     dimensionRefused = true;
@@ -884,8 +960,7 @@ try {
   check('embedding dimension CHECK refuses a short vector', dimensionRefused);
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `semantic:${suffix}`,
+    nodeId: semanticNodeId,
     title: '',
     body: '',
   });
@@ -976,80 +1051,151 @@ try {
   }
   check('fresh and omitted write bases are accepted', freshAccepted);
 
-  // --- Record version (§10): settings/layouts version counter -------
-  // Insert starts at 1, each save increments atomically, a stale
-  // baseVersion gates the upsert itself (setWhere) so the newer row
-  // survives, and the positive CHECK refuses version 0.
-  const [settingsV1] = await db
-    .insert(userSettings)
-    .values({ userId, data: { 'smoke.version': 1 } })
-    .returning({ version: userSettings.version });
-  const [layoutV1] = await db
-    .insert(layouts)
-    .values({ userId, workspaceId: workspace.id, data: { smoke: 1 } })
-    .returning({ version: layouts.version });
-  check(
-    'settings/layouts rows start at version 1',
-    settingsV1?.version === 1 && layoutV1?.version === 1,
-    `settings=${settingsV1?.version} layouts=${layoutV1?.version}`,
+  // --- Settings/layouts named rows (§1, migration 0068) -------------
+  // Per-key settings: a whole-object save diffs to per-key rows,
+  // unchanged keys keep their version, the sentinel aggregate moves
+  // once per effective save, a stale baseVersion conflicts, and an
+  // identical re-save writes nothing. Workspace defaults resolve
+  // under own keys. Named layouts: several rows per account, name
+  // unique case-insensitively, version 0 refused by CHECK.
+  const settingsV1 = await writeUserSettings(db as never, userId, {
+    'smoke.version': 1,
+    'smoke.keep': 'a',
+  });
+  const settingsV2 = await writeUserSettings(
+    db as never,
+    userId,
+    { 'smoke.version': 2, 'smoke.keep': 'a' },
+    { baseVersion: settingsV1.version },
   );
-  const [settingsV2] = await db
-    .insert(userSettings)
-    .values({ userId, data: { 'smoke.version': 2 } })
-    .onConflictDoUpdate({
-      target: userSettings.userId,
-      set: { data: { 'smoke.version': 2 }, version: sql`${userSettings.version} + 1` },
-      setWhere: eq(userSettings.version, 1),
-    })
-    .returning({ version: userSettings.version });
-  const staleSave = await db
-    .insert(userSettings)
-    .values({ userId, data: { 'smoke.version': 99 } })
-    .onConflictDoUpdate({
-      target: userSettings.userId,
-      set: { data: { 'smoke.version': 99 }, version: sql`${userSettings.version} + 1` },
-      setWhere: eq(userSettings.version, 1),
-    })
-    .returning({ version: userSettings.version });
-  const [settingsAfterStale] = await db
-    .select({ data: userSettings.data, version: userSettings.version })
+  const keyRows = await db
+    .select({ key: userSettings.key, version: userSettings.version })
     .from(userSettings)
     .where(eq(userSettings.userId, userId));
-  let versionConflictCode = '';
+  const keepRow = keyRows.find((row) => row.key === 'smoke.keep');
+  const changedRow = keyRows.find((row) => row.key === 'smoke.version');
+  let staleSettingsCode = '';
   try {
-    assertRecordVersionCurrent(1, settingsAfterStale?.version);
+    await writeUserSettings(db as never, userId, { 'smoke.version': 99 }, { baseVersion: 1 });
   } catch (error) {
-    versionConflictCode = (error as { code?: string }).code ?? '';
+    staleSettingsCode = (error as { code?: string }).code ?? '';
   }
+  const settingsIdempotent = await writeUserSettings(db as never, userId, {
+    'smoke.version': 2,
+    'smoke.keep': 'a',
+  });
+  const assembled = await readUserSettings(db as never, userId);
   check(
-    'save increments version; stale baseVersion upsert writes nothing and conflicts',
-    settingsV2?.version === 2 &&
-      staleSave.length === 0 &&
-      settingsAfterStale?.version === 2 &&
-      (settingsAfterStale.data as Record<string, unknown>)['smoke.version'] === 2 &&
-      versionConflictCode === 'CONFLICT',
-    `v2=${settingsV2?.version} staleRows=${staleSave.length} current=${settingsAfterStale?.version} code=${versionConflictCode}`,
+    'per-key settings diff: changed key bumps, unchanged keeps version, stale base conflicts',
+    settingsV1.version === 1 &&
+      settingsV2.version === 2 &&
+      changedRow?.version === 2 &&
+      keepRow?.version === 1 &&
+      staleSettingsCode === 'CONFLICT' &&
+      settingsIdempotent.version === 2 &&
+      assembled?.data['smoke.version'] === 2,
+    `v1=${settingsV1.version} v2=${settingsV2.version} changed=${changedRow?.version} keep=${keepRow?.version} stale=${staleSettingsCode}`,
   );
-  const [layoutV2] = await db
+  const workspaceDefaults = await writeWorkspaceSettings(db as never, workspace.id, userId, {
+    'smoke.keep': 'workspace',
+    'smoke.only': true,
+  });
+  const readDefaults = await readWorkspaceSettings(db as never, workspace.id);
+  check(
+    'workspace_settings defaults store per-key rows for the workspace',
+    workspaceDefaults.version === 1 && readDefaults?.data['smoke.only'] === true,
+    `version=${workspaceDefaults.version}`,
+  );
+  await db.delete(workspaceSettings).where(eq(workspaceSettings.workspaceId, workspace.id));
+
+  const [layoutV1] = await db
     .insert(layouts)
-    .values({ userId, workspaceId: workspace.id, data: { smoke: 2 } })
-    .onConflictDoUpdate({
-      target: layouts.userId,
-      set: { data: { smoke: 2 }, version: sql`${layouts.version} + 1` },
-      setWhere: eq(layouts.version, 1),
-    })
+    .values({ userId, workspaceId: workspace.id, name: 'Default', state: { smoke: 1 } })
+    .returning({ id: layouts.id, version: layouts.version });
+  const [namedLayout] = await db
+    .insert(layouts)
+    .values({ userId, workspaceId: workspace.id, name: 'Focus', state: { smoke: 'focus' } })
+    .returning({ id: layouts.id });
+  let duplicateNameRefused = false;
+  try {
+    await db
+      .insert(layouts)
+      .values({ userId, workspaceId: workspace.id, name: 'focus', state: { smoke: 3 } });
+  } catch {
+    duplicateNameRefused = true;
+  }
+  const [layoutV2] = await db
+    .update(layouts)
+    .set({ state: { smoke: 2 }, version: sql`${layouts.version} + 1` })
+    .where(eq(layouts.id, layoutV1?.id ?? ''))
     .returning({ version: layouts.version });
   let zeroVersionRefused = false;
   try {
-    await db.update(layouts).set({ version: 0 }).where(eq(layouts.userId, userId));
+    await db
+      .update(layouts)
+      .set({ version: 0 })
+      .where(eq(layouts.id, layoutV1?.id ?? ''));
   } catch {
     zeroVersionRefused = true;
   }
   check(
-    'layout save increments version and version 0 is refused by CHECK',
-    layoutV2?.version === 2 && zeroVersionRefused,
-    `layoutV2=${layoutV2?.version} zeroRefused=${zeroVersionRefused}`,
+    'named layouts: Default + Focus coexist, duplicate name and version 0 refused',
+    layoutV1?.version === 1 &&
+      Boolean(namedLayout?.id) &&
+      duplicateNameRefused &&
+      layoutV2?.version === 2 &&
+      zeroVersionRefused,
+    `v1=${layoutV1?.version} v2=${layoutV2?.version} dup=${duplicateNameRefused} zero=${zeroVersionRefused}`,
   );
+
+  // Transform proof: old blob shape in a scratch schema explodes to
+  // per-key rows (sentinel carries the blob version) and the layout
+  // blob becomes the Default named row with a UUIDv7 id.
+  const scratch = `settings_rows_${suffix.replaceAll('-', '_')}`;
+  const transformClient = new Client({ connectionString: process.env.DATABASE_URL });
+  await transformClient.connect();
+  try {
+    await transformClient.query(`create schema "${scratch}"`);
+    await transformClient.query(
+      `create table "${scratch}".user_settings (user_id text primary key references auth."user"(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now())`,
+    );
+    await transformClient.query(
+      `create table "${scratch}".layouts (user_id text primary key references auth."user"(id) on delete cascade, workspace_id uuid not null references app.workspaces(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now(), constraint layouts_data_size_cap check (pg_column_size(data) <= 4194304))`,
+    );
+    await transformClient.query(
+      `insert into "${scratch}".user_settings (user_id, data, version) values ($1, '{"general.language":"cs","smoke.n":3}', 5)`,
+      [userId],
+    );
+    await transformClient.query(
+      `insert into "${scratch}".layouts (user_id, workspace_id, data, version) values ($1, $2, '{"dock":true}', 4)`,
+      [userId, workspace.id],
+    );
+    await transformClient.query(`set search_path to "${scratch}", public`);
+    await transformClient.query(
+      SETTINGS_LAYOUTS_TRANSFORM_SQL.replaceAll('--> statement-breakpoint', ''),
+    );
+    const exploded = await transformClient.query(
+      `select key, value, version from "${scratch}".user_settings order by key`,
+    );
+    const named = await transformClient.query(
+      `select name, state, version, id::text as id from "${scratch}".layouts`,
+    );
+    const sentinel = exploded.rows.find(
+      (row: { key: string }) => row.key === '__dockflow.settingsVersion',
+    );
+    check(
+      '0057 transform explodes settings blob and names the Default layout',
+      exploded.rows.length === 3 &&
+        sentinel?.version === 5 &&
+        named.rows[0]?.name === 'Default' &&
+        named.rows[0]?.version === 4 &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-7/.test(named.rows[0]?.id ?? ''),
+      `rows=${exploded.rows.length} sentinel=${sentinel?.version} layout=${named.rows[0]?.name}/${named.rows[0]?.version}`,
+    );
+  } finally {
+    await transformClient.query(`drop schema if exists "${scratch}" cascade`).catch(() => {});
+    await transformClient.end();
+  }
 
   // --- Folder tree (database.md §1): recursive CTE + cycle guard -----
   const treeRootId = crypto.randomUUID();
@@ -1232,10 +1378,9 @@ try {
   );
 
   // --- Search projection shape (database.md §1/§23): node FK, trgm --
-  // search_chunks carries a real node_id FK (cascade on purge), the
-  // pg_trgm title index and the generated weighted tsvector; the
-  // entity_type/entity_id columns remain the projection key until
-  // every entity is node-backed.
+  // search_chunks carries node_id NOT NULL FK (cascade on purge,
+  // row 13: no polymorphic entity key), the pg_trgm title index
+  // and the generated weighted tsvector.
   const [searchNode] = await db
     .insert(nodes)
     .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'Searchable' })
@@ -1246,8 +1391,6 @@ try {
       userId,
       workspaceId: workspace.id,
       nodeId: searchNode.id,
-      entityType: 'document',
-      entityId: searchNode.id,
       chunkIndex: 0,
       title: 'quixotic title',
       body: 'plain body words',
@@ -1255,23 +1398,22 @@ try {
     {
       userId,
       workspaceId: workspace.id,
-      entityType: 'document',
-      entityId: `body-${suffix}`,
+      nodeId: legacyNodeId(userId, 'document', doc.id),
       chunkIndex: 0,
       title: 'plain heading',
       body: 'quixotic body words',
     },
   ]);
-  const ranked = await db.execute<{ entity_id: string; rank: number }>(sql`
-    select entity_id, ts_rank(search_vector, plainto_tsquery('simple', 'quixotic')) as rank
+  const ranked = await db.execute<{ node_id: string; rank: number }>(sql`
+    select node_id, ts_rank(search_vector, plainto_tsquery('simple', 'quixotic')) as rank
       from search_chunks
      where user_id = ${userId}
        and search_vector @@ plainto_tsquery('simple', 'quixotic')
      order by rank desc`);
   check(
     'search weighted tsvector ranks title (A) above body (B)',
-    ranked.rows.length === 2 && ranked.rows[0]?.entity_id === searchNode.id,
-    ranked.rows.map((row) => `${row.entity_id}:${row.rank}`).join(','),
+    ranked.rows.length === 2 && ranked.rows[0]?.node_id === searchNode.id,
+    ranked.rows.map((row) => `${row.node_id}:${row.rank}`).join(','),
   );
   const trgm = await db.execute<{ indexname: string }>(sql`
     select indexname from pg_indexes
@@ -1282,8 +1424,6 @@ try {
       userId,
       workspaceId: workspace.id,
       nodeId: '01900000-0000-7000-8000-000000000000',
-      entityType: 'document',
-      entityId: `ghost-${suffix}`,
       chunkIndex: 0,
       title: 'ghost',
       body: 'ghost body',
@@ -1318,8 +1458,6 @@ try {
     userId,
     workspaceId: workspace.id,
     nodeId: trashNode.id,
-    entityType: 'document',
-    entityId: trashNode.id,
     chunkIndex: 0,
     title: 'trashme chunk',
     body: 'trashme body',
@@ -1501,9 +1639,9 @@ try {
            1000 + g, 'user', '[{"type":"text","text":"plan"}]'::jsonb
       from generate_series(1, 2000) g`);
   await db.execute(sql`
-    insert into search_chunks (user_id, workspace_id, entity_type, entity_id, chunk_index, title, body)
+    insert into search_chunks (user_id, workspace_id, node_id, chunk_index, title, body)
     select case when g <= 5 then ${userId} else ${decoyPrefix} || (1 + g % 40) end,
-           ${workspace.id}::uuid, 'document', ${suffix} || '-chunk-' || g, 0,
+           ${workspace.id}::uuid, md5(${suffix} || '-node-' || g)::uuid, 0,
            'plan chunk ' || g,
            case when g <= 5 then 'planprobe rare term' else 'ordinary filler words' end
       from generate_series(1, 30000) g`);
@@ -1559,7 +1697,7 @@ try {
   await explainIndexed(
     'ranked search plan is an index scan, no seq scan on search_chunks',
     'search_chunks',
-    sql`select entity_id,
+    sql`select node_id,
                ts_rank(search_vector, websearch_to_tsquery('simple', 'planprobe')) as rank
           from search_chunks
          where user_id = ${userId}
@@ -1603,7 +1741,10 @@ try {
          where user_id = ${userId} and deleted_at is null
          order by updated_at desc, id desc limit 50`,
   );
-  await db.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`set local statement_timeout = 0`);
+    await tx.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
+  });
 
   // --- Index audit (§6): redundant/unused/extension verdicts -------
   // Scratch table with a prefix-redundant index, a cold index and a
@@ -2502,7 +2643,7 @@ try {
     tokenHash,
     prefix: 'dfmcp_smoke',
     scopes: ['read'],
-    workspaceId: boundWorkspace!.id,
+    workspaceId: boundWorkspace?.id,
     workspaceRole: 'owner',
   });
   const tokenRefusals: Array<[string, () => Promise<unknown>]> = [
@@ -2549,7 +2690,7 @@ try {
           name: 'pair',
           tokenHash: sha256Hex(new TextEncoder().encode(`pair-${suffix}`)),
           prefix: 'dfmcp_pair',
-          workspaceId: boundWorkspace!.id,
+          workspaceId: boundWorkspace?.id,
         }),
     ],
   ];
@@ -2744,13 +2885,234 @@ try {
   const revokedLink = await resolveShareLink(db, token);
   check('revoked share link resolves to nothing', revokedLink === null);
   const policyRows = await db.execute<{ count: number }>(
-    sql`select count(*)::int as count from pg_policies where schemaname = 'public'
+    sql`select count(*)::int as count from pg_policies where schemaname in ('app','auth','system')
       and tablename in ('conversation_participants', 'node_shares', 'share_links')`,
   );
   check(
     'participants/sharing RLS policies installed (7)',
     policyRows.rows[0]?.count === 7,
     `${policyRows.rows[0]?.count} policies`,
+  );
+  // --- Node subtypes + polymorphic removal (rows 12-13, migration 0057) --
+  const [subtypeDoc] = await db
+    .insert(documentStates)
+    .values({
+      userId,
+      workspaceId: workspace.id,
+      fileKey: `untitled:subtype-${suffix}`,
+      title: 'Subtype doc',
+      mode: 'markdown',
+      sourceText: 'alpha beta gamma',
+      settings: {
+        comments: [
+          {
+            id: 'c1',
+            quote: 'alpha',
+            text: 'first comment',
+            author: 'Smoke',
+            createdAt: new Date().toISOString(),
+            resolved: false,
+          },
+        ],
+      },
+    })
+    .returning();
+  if (!subtypeDoc) throw new Error('subtype doc seed failed');
+  const subtypeDocNodeId = await db.transaction(async (tx) => {
+    const nodeId = await syncNodeIdentity(tx as never, {
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      sourceId: subtypeDoc.id,
+      name: 'Subtype doc',
+    });
+    await tx.update(documentStates).set({ nodeId }).where(eq(documentStates.id, subtypeDoc.id));
+    await syncDocumentSubtype(tx, {
+      nodeId,
+      workspaceId: workspace.id,
+      documentStateId: subtypeDoc.id,
+      mode: 'markdown',
+      content: null,
+      sourceText: 'alpha beta gamma',
+      comments: [
+        {
+          id: 'c1',
+          quote: 'alpha',
+          text: 'first comment',
+          author: 'Smoke',
+          createdAt: new Date().toISOString(),
+          resolved: false,
+        },
+      ],
+      authorId: userId,
+    });
+    return nodeId;
+  });
+  const [documentSubtype] = await db
+    .select()
+    .from(documents)
+    .where(eq(documents.nodeId, subtypeDocNodeId));
+  check(
+    'documents subtype projects plaintext + word count keyed by node_id',
+    documentSubtype?.plaintext === 'alpha beta gamma' && documentSubtype?.wordCount === 3,
+    `${documentSubtype?.wordCount}`,
+  );
+  const projectedComments = await listNodeComments(db, subtypeDocNodeId);
+  check(
+    'document comments reconcile into node_comments FK to nodes.id',
+    projectedComments.length === 1 && projectedComments[0]?.source === 'document',
+    `${projectedComments.length}`,
+  );
+  const subtypeWorkbook = {
+    id: `wb-${suffix}`,
+    name: 'Subtype sheet',
+    sheetOrder: ['tab-1'],
+    sheets: {
+      'tab-1': {
+        id: 'tab-1',
+        name: 'Data',
+        rowCount: 100,
+        columnCount: 5,
+        cellData: {
+          '0': { '0': { v: 'label' }, '1': { v: 42 }, '2': { f: '=B1*2', v: 84 } },
+        },
+      },
+    },
+  };
+  const [subtypeSheet] = await db
+    .insert(sheetWorkbooks)
+    .values({ userId, workspaceId: workspace.id, name: 'Subtype sheet', workbook: subtypeWorkbook })
+    .returning();
+  if (!subtypeSheet) throw new Error('subtype sheet seed failed');
+  const subtypeSheetNodeId = await db.transaction(async (tx) => {
+    const nodeId = await syncNodeIdentity(tx as never, {
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'sheet',
+      sourceId: subtypeSheet.id,
+      name: 'Subtype sheet',
+    });
+    await tx.update(sheetWorkbooks).set({ nodeId }).where(eq(sheetWorkbooks.id, subtypeSheet.id));
+    await syncSheetSubtype(tx, {
+      nodeId,
+      workspaceId: workspace.id,
+      sheetWorkbookId: subtypeSheet.id,
+      workbook: subtypeWorkbook,
+    });
+    return nodeId;
+  });
+  const [sheetSubtype] = await db
+    .select()
+    .from(sheets)
+    .where(eq(sheets.nodeId, subtypeSheetNodeId));
+  const subtypeTabs = await db
+    .select()
+    .from(sheetTabs)
+    .where(eq(sheetTabs.sheetNodeId, subtypeSheetNodeId));
+  const subtypeCells = await db
+    .select()
+    .from(sheetCells)
+    .where(eq(sheetCells.sheetNodeId, subtypeSheetNodeId));
+  check(
+    'sheets subtype projects tabs + sparse typed cells',
+    sheetSubtype?.tabCount === 1 &&
+      sheetSubtype?.cellCount === 3 &&
+      subtypeTabs.length === 1 &&
+      subtypeCells.find((cell) => cell.colKey === 1)?.valueNumber === 42 &&
+      subtypeCells.find((cell) => cell.colKey === 2)?.input === '=B1*2',
+    `${sheetSubtype?.tabCount}/${sheetSubtype?.cellCount}`,
+  );
+  const ownerAccess = await accessibleNode(db, { userId, nodeId: subtypeDocNodeId });
+  const foreignAccess = await accessibleNode(db, { userId: otherId, nodeId: subtypeDocNodeId });
+  check(
+    'one permission check: owner resolves, foreign user does not',
+    ownerAccess?.role === 'owner' && foreignAccess === null,
+  );
+  if (!ownerAccess) throw new Error('owner access seed failed');
+  await addNodeComment(db, {
+    node: ownerAccess,
+    authorId: userId,
+    authorName: 'Smoke',
+    body: 'direct node comment',
+  });
+  const tagOne = await assignNodeTag(db, { node: ownerAccess, name: `SmokeTag-${suffix}` });
+  const tagTwo = await assignNodeTag(db, { node: ownerAccess, name: `smoketag-${suffix}` });
+  const assignedTags = await listNodeTags(db, subtypeDocNodeId);
+  check(
+    'node tags assign case-insensitively once per workspace',
+    tagOne.id === tagTwo.id && assignedTags.length === 1,
+    `${assignedTags.length}`,
+  );
+  const pdfNodeId = fileNodeId(userId, 'pdf', `path:smoke-${suffix}.pdf`);
+  await db.insert(nodes).values({
+    id: pdfNodeId,
+    ownerId: userId,
+    workspaceId: workspace.id,
+    kind: 'pdf',
+    name: `smoke-${suffix}.pdf`,
+  });
+  const [annotation] = await db
+    .insert(pdfAnnotations)
+    .values({
+      userId,
+      workspaceId: workspace.id,
+      nodeId: pdfNodeId,
+      fileKey: `path:smoke-${suffix}.pdf`,
+      page: 1,
+      type: 'note',
+      rects: [{ x: 0, y: 0, w: 0, h: 0 }],
+      text: 'anchored',
+    })
+    .returning();
+  check('pdf annotations FK to the pdf node', annotation?.nodeId === pdfNodeId);
+  await refused('pdf annotation with unknown node_id is refused by the FK', () =>
+    db.insert(pdfAnnotations).values({
+      userId,
+      workspaceId: workspace.id,
+      nodeId: '01900000-0000-7000-8000-000000000000',
+      fileKey: `path:ghost-${suffix}.pdf`,
+      page: 1,
+      type: 'note',
+      rects: [{ x: 0, y: 0, w: 0, h: 0 }],
+    }),
+  );
+  const subtypePolicyRows = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from pg_policies where schemaname = 'app'
+      and tablename in ('documents', 'sheets', 'sheet_tabs', 'sheet_cells',
+        'node_comments', 'tags', 'node_tags', 'pdf_annotations')`,
+  );
+  check(
+    'subtype/satellite RLS policies installed (13)',
+    subtypePolicyRows.rows[0]?.count === 13,
+    `${subtypePolicyRows.rows[0]?.count} policies`,
+  );
+  const entityColumns = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from information_schema.columns
+      where table_name = 'search_chunks' and column_name in ('entity_type', 'entity_id')`,
+  );
+  check('search_chunks polymorphic columns are gone', entityColumns.rows[0]?.count === 0);
+  await db.delete(nodes).where(eq(nodes.id, subtypeSheetNodeId));
+  const cascadedTabs = await db
+    .select({ id: sheetTabs.id })
+    .from(sheetTabs)
+    .where(eq(sheetTabs.sheetNodeId, subtypeSheetNodeId));
+  const cascadedTags = await db
+    .select({ tagId: nodeTags.tagId })
+    .from(nodeTags)
+    .where(eq(nodeTags.nodeId, subtypeDocNodeId));
+  check(
+    'purging a sheet node cascades subtype tabs; doc tags stay until doc purge',
+    cascadedTabs.length === 0 && cascadedTags.length === 1,
+  );
+  const remainingComments = await db
+    .select({ id: nodeComments.id })
+    .from(nodeComments)
+    .where(eq(nodeComments.nodeId, subtypeDocNodeId));
+  const remainingTags = await db.select({ id: tags.id }).from(tags).where(eq(tags.id, tagOne.id));
+  check(
+    'node comments and tags persist on the live doc node',
+    remainingComments.length === 2 && remainingTags.length === 1,
+    `${remainingComments.length}`,
   );
   // --- CRDT compaction + version history (§22/§10) against live PG --
   const vhNodeId = crypto.randomUUID();
@@ -3007,7 +3369,342 @@ try {
       ),
   );
 
+  // --- CAD/git metadata + files FKs (database.md §1, rows 17/19) ----
+  const [cadRow] = await db
+    .insert(cadDesigns)
+    .values({
+      userId,
+      workspaceId: workspace.id,
+      name: `Meta-${suffix}`,
+      document: {
+        version: 1,
+        units: 'mm',
+        features: [{}, {}],
+        bbox: { min: [0, 0, 0], max: [10, 5, 2] },
+        documentMeta: { project: 'Smoke', folder: 'Parts', settings: { displayUnit: 'cm' } },
+      },
+    })
+    .returning();
+  if (!cadRow) throw new Error('cad design seed failed');
+  await syncNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'cad',
+    sourceId: cadRow.id,
+    name: cadRow.name,
+    workspaceId: workspace.id,
+  });
+  const cadNodeId = await syncCadProject(db, {
+    ownerId: userId,
+    cadDesignId: cadRow.id,
+    document: cadRow.document,
+  });
+  const [cadProject] = await db.select().from(cadProjects).where(eq(cadProjects.nodeId, cadNodeId));
+  check(
+    'cad_projects extracts units/project/bbox on save (row 17)',
+    cadProject?.units === 'cm' &&
+      cadProject.project === 'Smoke' &&
+      cadProject.featureCount === 2 &&
+      cadProject.bboxMaxX === 10,
+    `${cadProject?.units}/${cadProject?.project}/${cadProject?.featureCount}`,
+  );
+  const mirrorOid = 'a'.repeat(40);
+  await syncGitRepoMirror(db, {
+    ownerId: userId,
+    repos: [
+      {
+        repoId: `local:smoke-${suffix}`,
+        label: `smoke-${suffix}`,
+        storagePath: `/tmp/smoke-${suffix}`,
+        githubFullName: null,
+        defaultBranch: 'dev',
+        headOid: mirrorOid,
+        refs: [{ name: 'refs/heads/dev', oid: mirrorOid, kind: 'branch' }],
+      },
+    ],
+  });
+  const [mirrored] = await db
+    .select()
+    .from(gitRepos)
+    .where(eq(gitRepos.repoId, `local:smoke-${suffix}`));
+  const mirroredRefs = mirrored
+    ? await db.select().from(gitRefs).where(eq(gitRefs.repoNodeId, mirrored.nodeId))
+    : [];
+  check(
+    'git_repos/git_refs mirror the repo scan (row 17)',
+    mirrored?.headOid === mirrorOid &&
+      mirroredRefs.length === 1 &&
+      mirroredRefs[0]?.name === 'refs/heads/dev',
+    `${mirrored?.repoId} refs=${mirroredRefs.length}`,
+  );
+  await syncGitRepoMirror(db, { ownerId: userId, repos: [] });
+  const pruned = await db
+    .select()
+    .from(gitRepos)
+    .where(eq(gitRepos.repoId, `local:smoke-${suffix}`));
+  check('git mirror prunes repos the scan no longer sees', pruned.length === 0);
+  let fileFkRefused = false;
+  try {
+    await db.insert(fileVersions).values({
+      nodeId: crypto.randomUUID(),
+      workspaceId: workspace.id,
+      versionNo: 1,
+      blobSha: 'f'.repeat(64),
+      createdBy: userId,
+    });
+  } catch {
+    fileFkRefused = true;
+  }
+  check('file_versions refuses a version for a missing node (row 19)', fileFkRefused);
+  const metadataPolicies = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from pg_policies where schemaname = 'app'
+      and tablename in ('cad_projects', 'git_repos', 'git_refs')`,
+  );
+  check(
+    'cad/git metadata RLS policies installed (3)',
+    metadataPolicies.rows[0]?.count === 3,
+    `${metadataPolicies.rows[0]?.count} policies`,
+  );
+  // --- Node comments + tags (database.md §1, migration 0067) -------
+  // The single permission check: owner resolves owner, a commenter
+  // share on the folder resolves commenter on the child (inherited),
+  // and a stranger resolves nothing.
+  const ownerCapability = await resolveNodeCapability(db, {
+    nodeId: shareChild.id,
+    userId,
+  });
+  const strangerCapability = await resolveNodeCapability(db, {
+    nodeId: shareChild.id,
+    userId: `stranger-${suffix}`,
+  });
+  const commentGrant = await grantNodeShare(db, {
+    nodeId: shareFolder.id,
+    workspaceId: workspace.id,
+    subjectUserId: otherId,
+    role: 'commenter',
+    grantedBy: userId,
+  });
+  const commenterCapability = await requireNodeCapability(db, {
+    nodeId: shareChild.id,
+    userId: otherId,
+    action: 'comment',
+  });
+  const commenterTagAttempt = await requireNodeCapability(db, {
+    nodeId: shareChild.id,
+    userId: otherId,
+    action: 'tag',
+  });
+  check(
+    'single permission check: owner/commenter-share/stranger resolve exactly',
+    ownerCapability?.capability === 'owner' &&
+      commenterCapability?.capability === 'commenter' &&
+      commenterTagAttempt === null &&
+      strangerCapability?.capability === null,
+    `${ownerCapability?.capability}/${commenterCapability?.capability}/${strangerCapability?.capability}`,
+  );
+  const rootComment = await createNodeComment(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    authorId: otherId,
+    body: '  First thread  ',
+  });
+  const replyComment = await createNodeComment(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    authorId: userId,
+    body: 'Reply',
+    parentCommentId: rootComment.id,
+  });
+  await refused('reply parented on another node is refused', () =>
+    createNodeComment(db, {
+      nodeId: shareFolder.id,
+      workspaceId: workspace.id,
+      authorId: userId,
+      body: 'cross-node reply',
+      parentCommentId: rootComment.id,
+    }),
+  );
+  const edited = await editNodeComment(db, {
+    commentId: rootComment.id,
+    nodeId: shareChild.id,
+    authorId: otherId,
+    body: 'First thread (edited)',
+  });
+  const foreignEdit = await editNodeComment(db, {
+    commentId: rootComment.id,
+    nodeId: shareChild.id,
+    authorId: userId,
+    body: 'hijack',
+  });
+  const resolvedComment = await setNodeCommentResolved(db, {
+    commentId: rootComment.id,
+    nodeId: shareChild.id,
+    userId,
+    resolved: true,
+  });
+  const thread = await listNodeComments(db, shareChild.id);
+  check(
+    'comments thread, edit author-only, resolve, and list in order',
+    rootComment.body === 'First thread' &&
+      replyComment.parentCommentId === rootComment.id &&
+      edited?.body === 'First thread (edited)' &&
+      foreignEdit === null &&
+      resolvedComment?.resolvedAt !== null &&
+      resolvedComment?.resolvedBy === userId &&
+      thread.length === 2 &&
+      thread[0]?.id === rootComment.id,
+    `${thread.length} comments`,
+  );
+  await refused('empty comment body is refused by CHECK', () =>
+    db.insert(nodeComments).values({
+      nodeId: shareChild.id,
+      workspaceId: workspace.id,
+      authorId: userId,
+      body: '   ',
+    }),
+  );
+  const deletedReply = await deleteNodeComment(db, {
+    commentId: replyComment.id,
+    nodeId: shareChild.id,
+    userId: otherId,
+    moderate: false,
+  });
+  const moderatedReply = await deleteNodeComment(db, {
+    commentId: replyComment.id,
+    nodeId: shareChild.id,
+    userId,
+    moderate: true,
+  });
+  const threadAfterDelete = await listNodeComments(db, shareChild.id);
+  check(
+    'comment soft-delete is author-or-moderator and leaves the thread',
+    deletedReply === false && moderatedReply === true && threadAfterDelete.length === 1,
+  );
+  const urgentTag = await ensureTag(db, {
+    workspaceId: workspace.id,
+    name: '  URGENT ',
+    color: '#FF0000',
+    createdBy: userId,
+  });
+  const urgentAgain = await ensureTag(db, {
+    workspaceId: workspace.id,
+    name: 'urgent',
+    createdBy: userId,
+  });
+  await tagNode(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    tagId: urgentTag.id,
+    addedBy: userId,
+  });
+  const foreignTag = await ensureTag(db, {
+    workspaceId: otherWorkspace.id,
+    name: 'foreign',
+    createdBy: otherId,
+  });
+  await refused('tag from another workspace applies to nothing', () =>
+    tagNode(db, {
+      nodeId: shareChild.id,
+      workspaceId: workspace.id,
+      tagId: foreignTag.id,
+      addedBy: userId,
+    }),
+  );
+  const nodeTagRows = await listNodeTags(db, shareChild.id);
+  const workspaceTagRows = await listWorkspaceTags(db, workspace.id);
+  check(
+    'tags canonicalise, ensure converges, node join is idempotent',
+    urgentTag.name === 'urgent' &&
+      urgentTag.color === '#ff0000' &&
+      urgentAgain.id === urgentTag.id &&
+      nodeTagRows.length === 1 &&
+      nodeTagRows[0]?.name === 'urgent' &&
+      workspaceTagRows.find((row) => row.id === urgentTag.id)?.nodeCount === 1,
+    `${nodeTagRows.length} node tags`,
+  );
+  await refused('non-canonical tag name is refused by CHECK', () =>
+    db.insert(tags).values({ workspaceId: workspace.id, name: 'Shouty', createdBy: userId }),
+  );
+  const untagged = await untagNode(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    tagId: urgentTag.id,
+  });
+  await tagNode(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    tagId: urgentTag.id,
+    addedBy: userId,
+  });
+  const tagDeleted = await deleteTag(db, { tagId: urgentTag.id, workspaceId: workspace.id });
+  const tagsAfterDelete = await listNodeTags(db, shareChild.id);
+  const recreatedTag = await ensureTag(db, {
+    workspaceId: workspace.id,
+    name: 'urgent',
+    createdBy: userId,
+  });
+  check(
+    'untag, tag soft-delete frees the name for a fresh definition',
+    untagged === true &&
+      tagDeleted === true &&
+      tagsAfterDelete.length === 0 &&
+      recreatedTag.id !== urgentTag.id,
+  );
+  if (commentGrant) {
+    await revokeNodeShare(db, { shareId: commentGrant.id, workspaceId: workspace.id });
+  }
+  const afterCommentRevoke = await resolveNodeCapability(db, {
+    nodeId: shareChild.id,
+    userId: otherId,
+  });
+  check(
+    'revoked commenter share resolves to no capability at once',
+    afterCommentRevoke?.capability === null,
+  );
+  const commentTagPolicies = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from pg_policies where schemaname = 'app'
+      and tablename in ('node_comments', 'tags', 'node_tags')`,
+  );
+  check(
+    'node comments/tags RLS policies installed (8)',
+    commentTagPolicies.rows[0]?.count === 8,
+    `${commentTagPolicies.rows[0]?.count} policies`,
+  );
+  // Node purge cascades comments and tag joins with the identity row.
+  const [cascadeNode] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: `Cascade ${suffix}`,
+    })
+    .returning();
+  if (!cascadeNode) throw new Error('cascade node seed failed');
+  await createNodeComment(db, {
+    nodeId: cascadeNode.id,
+    workspaceId: workspace.id,
+    authorId: userId,
+    body: 'cascade me',
+  });
+  await tagNode(db, {
+    nodeId: cascadeNode.id,
+    workspaceId: workspace.id,
+    tagId: recreatedTag.id,
+    addedBy: userId,
+  });
+  await db.delete(nodes).where(eq(nodes.id, cascadeNode.id));
+  const cascadeComments = await db
+    .select()
+    .from(nodeComments)
+    .where(eq(nodeComments.nodeId, cascadeNode.id));
+  const cascadeJoins = await db.select().from(nodeTags).where(eq(nodeTags.nodeId, cascadeNode.id));
+  check(
+    'deleting a node cascades its comments and tag joins',
+    cascadeComments.length === 0 && cascadeJoins.length === 0,
+  );
+
   // --- Observability snapshot (database.md §21) against live PG -----
+  await db.execute(sql`create extension if not exists pg_stat_statements`).catch(() => undefined);
   const snapshot = await collectDbObservability({
     query: async (text) => {
       const result = await db.execute(sql.raw(text));
@@ -3044,6 +3741,1037 @@ try {
       : snapshot.alerts.includes('pg_stat_statements not enabled (shared_preload_libraries)'),
     preload.rows[0]?.setting,
   );
+  // --- Browser keyset pagination (database.md §22) -------------------
+  // history (last_visited_at, id), downloads (created_at, id) and
+  // bookmarks (sort_order asc, id desc), limit+1 probe: walking
+  // pages covers every row once in
+  // stable order (equal timestamps tie-break on id), an exact
+  // page-size result and a cursor at the end both close with a
+  // null nextCursor, and another user's rows never leak in.
+  const keysetBase = Date.parse('2026-12-30T00:00:00Z');
+  const historySeed = [0, 1, 2, 2, 3, 4, 4].map((hours, i) => ({
+    userId,
+    url: `https://keyset-${suffix}.invalid/${i}`,
+    title: `keyset ${i}`,
+    lastVisitedAt: new Date(keysetBase + hours * 3_600_000),
+  }));
+  const seededHistory = await db.insert(browserHistory).values(historySeed).returning();
+  await db.insert(browserHistory).values({
+    userId: otherId,
+    url: `https://keyset-other-${suffix}.invalid/`,
+    title: 'other',
+    lastVisitedAt: new Date(keysetBase + 9 * 3_600_000),
+  });
+  const expectedHistory = [...seededHistory]
+    .sort((a, b) => b.lastVisitedAt.getTime() - a.lastVisitedAt.getTime() || b.id - a.id)
+    .map((row) => row.id);
+  const walkedHistory: number[] = [];
+  let historyCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await listBrowserHistory(db, userId, { cursor: historyCursor, limit: 3 });
+    walkedHistory.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    historyCursor = page.nextCursor;
+  }
+  check(
+    'browser history keyset walk: every row once, stable (last_visited_at,id) order',
+    JSON.stringify(walkedHistory) === JSON.stringify(expectedHistory),
+    walkedHistory.join(','),
+  );
+  const exactHistory = await listBrowserHistory(db, userId, { limit: seededHistory.length });
+  check(
+    'browser history exact page size closes with null nextCursor',
+    exactHistory.items.length === seededHistory.length && exactHistory.nextCursor === null,
+  );
+  const searchedHistory = await listBrowserHistory(db, userId, {
+    query: 'keyset 3',
+    limit: 3,
+  });
+  check(
+    'browser history search narrows before paging',
+    searchedHistory.items.length === 1 && searchedHistory.nextCursor === null,
+  );
+  const seededDownloads = await db
+    .insert(browserDownloads)
+    .values(
+      [0, 1, 1, 2].map((hours, i) => ({
+        userId,
+        url: `https://keyset-${suffix}.invalid/file-${i}`,
+        filename: `file-${i}.bin`,
+        path: `downloads/keyset-${suffix}-${i}.bin`,
+        status: 'complete',
+        createdAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  const expectedDownloads = [...seededDownloads]
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id)
+    .map((row) => row.id);
+  const firstDownloads = await listBrowserDownloads(db, userId, { limit: 3 });
+  const secondDownloads = await listBrowserDownloads(db, userId, {
+    cursor: firstDownloads.nextCursor ?? undefined,
+    limit: 3,
+  });
+  check(
+    'browser downloads keyset pages: no overlap, no gap',
+    JSON.stringify([
+      ...firstDownloads.items.map((row) => row.id),
+      ...secondDownloads.items.map((row) => row.id),
+    ]) === JSON.stringify(expectedDownloads) && secondDownloads.nextCursor === null,
+  );
+  const emptyDownloads = await listBrowserDownloads(db, otherId, { limit: 3 });
+  check(
+    'browser downloads empty list returns empty items + null nextCursor',
+    emptyDownloads.items.length === 0 && emptyDownloads.nextCursor === null,
+  );
+  // Bookmarks page on (sort_order asc, id desc): equal sort_order
+  // values (default 0 included) tie-break on id desc, walking
+  // covers every row once, exact page size and another user's
+  // empty list both close with a null nextCursor.
+  const seededBookmarks = await db
+    .insert(browserBookmarks)
+    .values(
+      [0, 0, -1, 2, 0, 2, -1].map((sortOrder, i) => ({
+        userId,
+        url: `https://keyset-${suffix}.invalid/bookmark-${i}`,
+        title: `keyset bookmark ${i}`,
+        sortOrder,
+      })),
+    )
+    .returning();
+  await db.insert(browserBookmarks).values({
+    userId: otherId,
+    url: `https://keyset-other-${suffix}.invalid/bookmark`,
+    title: 'other',
+    sortOrder: -5,
+  });
+  const expectedBookmarks = [...seededBookmarks]
+    .sort((a, b) => a.sortOrder - b.sortOrder || b.id - a.id)
+    .map((row) => row.id);
+  const walkedBookmarks: number[] = [];
+  let bookmarkCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await listBrowserBookmarks(db, userId, { cursor: bookmarkCursor, limit: 3 });
+    walkedBookmarks.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    bookmarkCursor = page.nextCursor;
+  }
+  check(
+    'browser bookmarks keyset walk: every row once, stable (sort_order,id) order',
+    JSON.stringify(walkedBookmarks) === JSON.stringify(expectedBookmarks),
+    walkedBookmarks.join(','),
+  );
+  const exactBookmarks = await listBrowserBookmarks(db, userId, { limit: seededBookmarks.length });
+  check(
+    'browser bookmarks exact page size closes with null nextCursor',
+    exactBookmarks.items.length === seededBookmarks.length && exactBookmarks.nextCursor === null,
+  );
+  let malformedBookmarkCursor = '';
+  try {
+    await listBrowserBookmarks(db, userId, { cursor: 'not-a-cursor', limit: 3 });
+  } catch (error) {
+    malformedBookmarkCursor = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'browser bookmarks malformed cursor fails closed',
+    malformedBookmarkCursor === 'Invalid pagination cursor',
+    malformedBookmarkCursor,
+  );
+  // Clipboard page on (pinned, updated_at, id) desc: pinned rows
+  // first even when older, equal updated_at tie-breaks on id,
+  // the byte bound cuts a page before the row limit and the
+  // cursor resumes at the cut row.
+  const clipSeed: [boolean, number][] = [
+    [true, 8],
+    [true, 1],
+    [true, 1],
+    [false, 9],
+    [false, 6],
+    [false, 6],
+    [false, 5],
+  ];
+  const seededClips = await db
+    .insert(clipboardItems)
+    .values(
+      clipSeed.map(([pinned, hours], i) => ({
+        userId,
+        kind: 'text',
+        text: `keyset clip ${i} ${'x'.repeat(20)}`,
+        preview: `keyset clip ${i}`,
+        pinned,
+        hash: `keyset-clip-${suffix}-${i}`,
+        createdAt: new Date(keysetBase + hours * 3_600_000),
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await db.insert(clipboardItems).values({
+    userId: otherId,
+    kind: 'text',
+    text: 'other clip',
+    preview: 'other clip',
+    pinned: true,
+    hash: `keyset-clip-other-${suffix}`,
+    updatedAt: new Date(keysetBase + 10 * 3_600_000),
+  });
+  const expectedClips = [...seededClips]
+    .sort(
+      (a, b) =>
+        Number(b.pinned) - Number(a.pinned) ||
+        b.updatedAt.getTime() - a.updatedAt.getTime() ||
+        b.id - a.id,
+    )
+    .map((row) => row.id);
+  const walkedClips: number[] = [];
+  let clipCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await listClipboardItems(db, userId, { cursor: clipCursor, limit: 2 });
+    walkedClips.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    clipCursor = page.nextCursor;
+  }
+  check(
+    'clipboard keyset walk: every row once, pinned-first (pinned,updated_at,id) order',
+    JSON.stringify(walkedClips) === JSON.stringify(expectedClips),
+    walkedClips.join(','),
+  );
+  const exactClips = await listClipboardItems(db, userId, { limit: seededClips.length });
+  check(
+    'clipboard exact page size closes with null nextCursor',
+    exactClips.items.length === seededClips.length && exactClips.nextCursor === null,
+  );
+  // ~34-byte texts, 70-byte cap: two rows per page despite limit 500.
+  const byteWalked: number[] = [];
+  let byteCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await listClipboardItems(db, userId, {
+      cursor: byteCursor,
+      limit: 500,
+      maxBytes: 70,
+    });
+    byteWalked.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    byteCursor = page.nextCursor;
+  }
+  check(
+    'clipboard byte bound cuts pages and cursor resumes at the cut row',
+    JSON.stringify(byteWalked) === JSON.stringify(expectedClips),
+    byteWalked.join(','),
+  );
+  const searchedClips = await listClipboardItems(db, userId, { query: 'keyset clip 4' });
+  check(
+    'clipboard search narrows before paging',
+    searchedClips.items.length === 1 && searchedClips.nextCursor === null,
+  );
+  let malformedClipCursor = '';
+  try {
+    await listClipboardItems(db, userId, { cursor: 'not-a-cursor', limit: 2 });
+  } catch (error) {
+    malformedClipCursor = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'clipboard malformed cursor fails closed',
+    malformedClipCursor === 'Invalid pagination cursor',
+    malformedClipCursor,
+  );
+  const creatorId = `dbwiring-creator-${suffix}`;
+  // Creator lists (§22): (updated_at, id) desc keyset with
+  // trashed identity rows anti-joined in SQL before paging.
+  // The SQL identity twin must equal the JS derivation.
+  const twinRows = await db.execute(
+    sql`select dockflow_legacy_node_id(${creatorId}, 'diagram', 42) as id`,
+  );
+  check(
+    'dockflow_legacy_node_id matches legacyNodeId',
+    (twinRows.rows[0] as { id: string }).id === legacyNodeId(creatorId, 'diagram', 42),
+  );
+  await db.insert(user).values({
+    id: creatorId,
+    name: 'DB Creator',
+    email: `${creatorId}@test.invalid`,
+    emailVerified: true,
+  });
+  const creatorCtx = {
+    session: { user: { id: creatorId, email: 'creator@example.com' } },
+    headers: new Headers(),
+  } as never;
+  const walkCreator = async (
+    list: (input: {
+      cursor?: string | undefined;
+      limit: number;
+    }) => Promise<{ items: { id?: number; fileKey?: string }[]; nextCursor: string | null }>,
+  ) => {
+    const seen: (number | string)[] = [];
+    let cursor: string | undefined;
+    for (let guard = 0; guard < 10; guard += 1) {
+      const page = await list({ cursor, limit: 2 });
+      seen.push(...page.items.map((item) => item.id ?? item.fileKey ?? 0));
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    return seen;
+  };
+  // Diagrams: equal updated_at pair, one trashed mid-order,
+  // one other-owner row newest of all.
+  const diagramSeed = [9, 6, 6, 6, 5, 1];
+  const seededDiagrams = await db
+    .insert(diagrams)
+    .values(
+      diagramSeed.map((hours, i) => ({
+        userId: creatorId,
+        name: `keyset diagram ${i}`,
+        code: 'graph TD',
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await db.insert(diagrams).values({
+    userId: otherId,
+    name: 'other diagram',
+    code: 'graph TD',
+    updatedAt: new Date(keysetBase + 10 * 3_600_000),
+  });
+  await trashNodeIdentity(db, {
+    ownerId: creatorId,
+    kind: 'diagram',
+    sourceId: seededDiagrams[2]!.id,
+    name: seededDiagrams[2]!.name,
+  });
+  const expectedDiagrams = seededDiagrams
+    .filter((row) => row.id !== seededDiagrams[2]!.id)
+    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || b.id - a.id)
+    .map((row) => row.id);
+  const walkedDiagrams = await walkCreator((input) =>
+    diagramsRouter.createCaller(creatorCtx).list(input),
+  );
+  check(
+    'creator diagrams walk: trashed excluded in SQL, every live row once',
+    JSON.stringify(walkedDiagrams) === JSON.stringify(expectedDiagrams),
+    walkedDiagrams.join(','),
+  );
+  const exactDiagrams = await diagramsRouter
+    .createCaller(creatorCtx)
+    .list({ limit: expectedDiagrams.length });
+  check(
+    'creator diagrams exact page size closes with null nextCursor',
+    exactDiagrams.items.length === expectedDiagrams.length && exactDiagrams.nextCursor === null,
+  );
+  let malformedCreatorCursor = '';
+  try {
+    await diagramsRouter.createCaller(creatorCtx).list({ cursor: 'not-a-cursor', limit: 2 });
+  } catch (error) {
+    malformedCreatorCursor = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'creator malformed cursor fails closed',
+    malformedCreatorCursor.includes('Invalid pagination cursor'),
+    malformedCreatorCursor,
+  );
+  // Slide: pinned deck older than every unpinned deck still
+  // leads; the walk crosses the pinned transition once.
+  const slideSeed: [boolean, number][] = [
+    [true, 1],
+    [false, 9],
+    [false, 6],
+    [false, 6],
+  ];
+  const seededSlides = await db
+    .insert(presentations)
+    .values(
+      slideSeed.map(([pinned, hours], i) => ({
+        userId: creatorId,
+        name: `keyset deck ${i}`,
+        deck: { ...blankDeck(), pinned },
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  const expectedSlides = [...seededSlides]
+    .sort(
+      (a, b) =>
+        Number((b.deck as { pinned: boolean }).pinned) -
+          Number((a.deck as { pinned: boolean }).pinned) ||
+        b.updatedAt.getTime() - a.updatedAt.getTime() ||
+        b.id - a.id,
+    )
+    .map((row) => row.id);
+  const walkedSlides = await walkCreator((input) =>
+    presentationsRouter.createCaller(creatorCtx).list(input),
+  );
+  check(
+    'creator slide walk: pinned-first across pages',
+    JSON.stringify(walkedSlides) === JSON.stringify(expectedSlides),
+    walkedSlides.join(','),
+  );
+  // CAD: recovery/version/collab hidden rows, meta-trashed
+  // and node-trashed designs all excluded before paging.
+  const cadSeed: [string, number, string | undefined][] = [
+    ['keyset cad a', 9, undefined],
+    ['__recovery__:1', 8, undefined],
+    ['keyset cad b', 6, undefined],
+    ['__version__:1:2', 6, undefined],
+    ['keyset cad trashed meta', 6, '2026-12-30T00:00:00.000Z'],
+    ['__collab__:1', 5, undefined],
+    ['keyset cad c', 1, undefined],
+  ];
+  const seededCad = await db
+    .insert(cadDesigns)
+    .values(
+      cadSeed.map(([name, hours, trashedAt]) => ({
+        userId: creatorId,
+        name,
+        document: {
+          version: 1,
+          units: 'mm',
+          features: [],
+          ...(trashedAt ? { documentMeta: { trashedAt } } : {}),
+        },
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await trashNodeIdentity(db, {
+    ownerId: creatorId,
+    kind: 'cad',
+    sourceId: seededCad[6]!.id,
+    name: seededCad[6]!.name,
+  });
+  const walkedCad = await walkCreator((input) => cadRouter.createCaller(creatorCtx).list(input));
+  check(
+    'creator cad walk: hidden, meta-trashed and node-trashed excluded in SQL',
+    JSON.stringify(walkedCad) === JSON.stringify([seededCad[0]!.id, seededCad[2]!.id]),
+    walkedCad.join(','),
+  );
+  // Document: default page stays 100, walk covers the rest.
+  const seededDocs = await db
+    .insert(documentStates)
+    .values(
+      [9, 6, 6, 1].map((hours, i) => ({
+        userId: creatorId,
+        fileKey: `untitled:keyset-${suffix}-${i}`,
+        title: `keyset doc ${i}`,
+        mode: 'wysiwyg',
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await trashNodeIdentity(db, {
+    ownerId: creatorId,
+    kind: 'document',
+    sourceId: seededDocs[1]!.id,
+    name: seededDocs[1]!.title,
+  });
+  const walkedDocs = await walkCreator((input) =>
+    documentRouter.createCaller(creatorCtx).state.list(input),
+  );
+  check(
+    'creator document walk: trashed excluded, fileKeys in order',
+    JSON.stringify(walkedDocs) ===
+      JSON.stringify([seededDocs[0]!.fileKey, seededDocs[2]!.fileKey, seededDocs[3]!.fileKey]),
+    walkedDocs.join(','),
+  );
+  // Sheet/illustrator/blender share the helper; one live
+  // walk each proves the family wiring and kind anti-join.
+  const seededSheets = await db
+    .insert(sheetWorkbooks)
+    .values(
+      [9, 6, 1].map((hours, i) => ({
+        userId: creatorId,
+        name: `keyset sheet ${i}`,
+        workbook: {},
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await trashNodeIdentity(db, {
+    ownerId: creatorId,
+    kind: 'sheet',
+    sourceId: seededSheets[0]!.id,
+    name: seededSheets[0]!.name,
+  });
+  const walkedSheets = await walkCreator((input) =>
+    sheetRouter.createCaller(creatorCtx).list(input),
+  );
+  check(
+    'creator sheet walk: trashed newest excluded, page stays full',
+    JSON.stringify(walkedSheets) === JSON.stringify([seededSheets[1]!.id, seededSheets[2]!.id]),
+    walkedSheets.join(','),
+  );
+  const seededVectors = await db
+    .insert(illustratorDocuments)
+    .values(
+      [9, 6, 1].map((hours, i) => ({
+        userId: creatorId,
+        name: `keyset vector ${i}`,
+        document: {},
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await trashNodeIdentity(db, {
+    ownerId: creatorId,
+    kind: 'vector',
+    sourceId: seededVectors[1]!.id,
+    name: seededVectors[1]!.name,
+  });
+  const walkedVectors = await walkCreator((input) =>
+    illustratorRouter.createCaller(creatorCtx).list(input),
+  );
+  check(
+    'creator illustrator walk: trashed excluded in SQL',
+    JSON.stringify(walkedVectors) === JSON.stringify([seededVectors[0]!.id, seededVectors[2]!.id]),
+    walkedVectors.join(','),
+  );
+  const seededScenes = await db
+    .insert(blenderScenes)
+    .values(
+      [9, 6, 1].map((hours, i) => ({
+        userId: creatorId,
+        name: `keyset scene ${i}`,
+        document: { objects: [] },
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await trashNodeIdentity(db, {
+    ownerId: creatorId,
+    kind: 'blender',
+    sourceId: seededScenes[2]!.id,
+    name: seededScenes[2]!.name,
+  });
+  const walkedScenes = await walkCreator((input) =>
+    blenderRouter.createCaller(creatorCtx).list(input),
+  );
+  check(
+    'creator blender walk: trashed excluded in SQL',
+    JSON.stringify(walkedScenes) === JSON.stringify([seededScenes[0]!.id, seededScenes[1]!.id]),
+    walkedScenes.join(','),
+  );
+  // Profiles + database connections (§22): name-ordered keysets.
+  // Connections page (name, id) asc — equal names tie-break on
+  // id, the other account's row never enters a page.
+  const seededConnections = await db
+    .insert(dbConnections)
+    .values(
+      ['beta', 'alpha', 'alpha', 'gamma', 'alpha'].map((name) => ({
+        userId: creatorId,
+        name,
+        engine: 'postgres',
+      })),
+    )
+    .returning();
+  await db.insert(dbConnections).values({ userId: otherId, name: 'alpha', engine: 'postgres' });
+  const expectedConnections = [...seededConnections]
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id - b.id))
+    .map((row) => row.id);
+  const walkedConnections: number[] = [];
+  let connectionCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await databaseRouter
+      .createCaller(creatorCtx)
+      .connections.list({ cursor: connectionCursor, limit: 2 });
+    walkedConnections.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    connectionCursor = page.nextCursor;
+  }
+  check(
+    'db connections keyset walk: every row once, (name,id) asc, owner-scoped',
+    JSON.stringify(walkedConnections) === JSON.stringify(expectedConnections),
+    walkedConnections.join(','),
+  );
+  const exactConnections = await databaseRouter
+    .createCaller(creatorCtx)
+    .connections.list({ limit: seededConnections.length });
+  check(
+    'db connections exact page size closes with null nextCursor',
+    exactConnections.items.length === seededConnections.length &&
+      exactConnections.nextCursor === null,
+  );
+  let malformedConnectionCursor = '';
+  try {
+    await databaseRouter.createCaller(creatorCtx).connections.list({ cursor: 'not-a-cursor' });
+  } catch (error) {
+    malformedConnectionCursor = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'db connections malformed cursor fails closed',
+    malformedConnectionCursor === 'Invalid pagination cursor',
+    malformedConnectionCursor,
+  );
+  // Profiles page in folder-name order; a hand-dropped invalid
+  // folder between valid ones is excluded before paging.
+  const profileIds = ['delta', 'alpha', 'charlie', 'bravo', 'echo'];
+  await profilesRouter.createCaller(creatorCtx).sync({
+    profiles: profileIds.map((id) => ({
+      manifest: { id, label: id, stack: [] },
+      layers: {
+        layout: {},
+        color: {},
+        'ui-icons': {},
+        'file-icons': {},
+        'context-menu': {},
+        keybindings: {},
+        video: {},
+      },
+    })),
+  });
+  const profileBase = path.join(process.cwd(), '.data', 'user-profiles', creatorId);
+  await mkdir(path.join(profileBase, 'bravo-invalid'), { recursive: true });
+  const walkedProfiles: string[] = [];
+  let profileCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await profilesRouter
+      .createCaller(creatorCtx)
+      .list({ cursor: profileCursor, limit: 2 });
+    walkedProfiles.push(...page.items.map((item) => (item.manifest as { id: string }).id));
+    if (!page.nextCursor) break;
+    profileCursor = page.nextCursor;
+  }
+  check(
+    'profiles keyset walk: every profile once, folder-name order, invalid excluded',
+    JSON.stringify(walkedProfiles) ===
+      JSON.stringify(['alpha', 'bravo', 'charlie', 'delta', 'echo']),
+    walkedProfiles.join(','),
+  );
+  const exactProfiles = await profilesRouter
+    .createCaller(creatorCtx)
+    .list({ limit: profileIds.length });
+  check(
+    'profiles exact page size closes with null nextCursor',
+    exactProfiles.items.length === profileIds.length && exactProfiles.nextCursor === null,
+  );
+  let malformedProfileCursor = '';
+  try {
+    await profilesRouter.createCaller(creatorCtx).list({ cursor: 'not-a-cursor' });
+  } catch (error) {
+    malformedProfileCursor = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'profiles malformed cursor fails closed',
+    malformedProfileCursor === 'Invalid pagination cursor',
+    malformedProfileCursor,
+  );
+  await rm(profileBase, { recursive: true, force: true });
+  // Keychain items/shares + pdf annotations (§22): title,
+  // (created_at, id) desc and (page, created_at, id) keysets.
+  // Equal titles/timestamps tie-break on id; the other
+  // account's rows and other-file annotations never enter a
+  // page; share rows keep their redaction (no token hash, no
+  // ciphertext).
+  const vaultId = crypto.randomUUID();
+  await db.insert(keychainVaults).values({
+    id: vaultId,
+    userId: creatorId,
+    kdfSalt: 'c2FsdA==',
+    kdfParams: { algorithm: 'argon2id', t: 3, m: 65536, p: 1, dkLen: 32, version: 1 },
+    wrappedKey: 'd3JhcA==',
+    recoverySalt: 'cmVj',
+    recoveryWrappedKey: 'cmVjd3JhcA==',
+  });
+  const itemIds = Array.from({ length: 6 }, () => crypto.randomUUID());
+  const itemTitles = ['beta', 'alpha', 'alpha', 'gamma', 'alpha'];
+  await db.insert(keychainItems).values(
+    itemTitles.map((title, index) => ({
+      id: itemIds[index]!,
+      vaultId,
+      userId: creatorId,
+      type: 'login',
+      title,
+      encryptedPayload: 'AAAA',
+      ...(index === 2 ? { trashedAt: new Date() } : {}),
+    })),
+  );
+  const otherVaultId = crypto.randomUUID();
+  await db.insert(keychainVaults).values({
+    id: otherVaultId,
+    userId: otherId,
+    kdfSalt: 'c2FsdA==',
+    kdfParams: { algorithm: 'argon2id', t: 3, m: 65536, p: 1, dkLen: 32, version: 1 },
+    wrappedKey: 'd3JhcA==',
+    recoverySalt: 'cmVj',
+    recoveryWrappedKey: 'cmVjd3JhcA==',
+  });
+  await db.insert(keychainItems).values({
+    id: itemIds[5]!,
+    vaultId: otherVaultId,
+    userId: otherId,
+    type: 'login',
+    title: 'alpha',
+    encryptedPayload: 'AAAA',
+  });
+  const expectedItems = itemTitles
+    .map((title, index) => ({ title, id: itemIds[index]! }))
+    .sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : a.id < b.id ? -1 : 1))
+    .map((row) => row.id);
+  const walkedItems: string[] = [];
+  let itemCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await keychainRouter
+      .createCaller(creatorCtx)
+      .items.list({ cursor: itemCursor, limit: 2 });
+    walkedItems.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    itemCursor = page.nextCursor;
+  }
+  check(
+    'keychain items keyset walk: every row once, (title,id) asc, owner-scoped, trash listed',
+    JSON.stringify(walkedItems) === JSON.stringify(expectedItems),
+    walkedItems.join(','),
+  );
+  const exactItems = await keychainRouter
+    .createCaller(creatorCtx)
+    .items.list({ limit: itemTitles.length });
+  check(
+    'keychain items exact page size closes with null nextCursor',
+    exactItems.items.length === itemTitles.length && exactItems.nextCursor === null,
+  );
+  const shareIds = Array.from({ length: 4 }, () => crypto.randomUUID());
+  const shareTimes = [
+    '2026-12-30T10:00:00Z',
+    '2026-12-30T12:00:00Z',
+    '2026-12-30T12:00:00Z',
+    '2026-12-30T09:00:00Z',
+  ];
+  await db.insert(keychainShares).values(
+    shareTimes.map((createdAt, index) => ({
+      id: shareIds[index]!,
+      userId: creatorId,
+      itemId: index === 2 ? itemIds[0]! : itemIds[1]!,
+      tokenHash: `smoke-${suffix}-${index}`,
+      title: 'alpha',
+      type: 'login',
+      encryptedPayload: 'AAAA',
+      expiresAt: new Date('2027-01-30T00:00:00Z'),
+      createdAt: new Date(createdAt),
+    })),
+  );
+  const expectedShares = shareTimes
+    .map((createdAt, index) => ({ createdAt, id: shareIds[index]! }))
+    .sort((a, b) =>
+      a.createdAt > b.createdAt ? -1 : a.createdAt < b.createdAt ? 1 : a.id < b.id ? 1 : -1,
+    )
+    .map((row) => row.id);
+  const walkedShares: string[] = [];
+  let shareCursor: string | undefined;
+  let shareKeys: string[] = [];
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await keychainRouter
+      .createCaller(creatorCtx)
+      .shares.list({ cursor: shareCursor, limit: 2 });
+    walkedShares.push(...page.items.map((row) => row.id));
+    if (page.items[0]) shareKeys = Object.keys(page.items[0]).sort();
+    if (!page.nextCursor) break;
+    shareCursor = page.nextCursor;
+  }
+  check(
+    'keychain shares keyset walk: every row once, (created_at,id) desc, owner-scoped',
+    JSON.stringify(walkedShares) === JSON.stringify(expectedShares),
+    walkedShares.join(','),
+  );
+  check(
+    'keychain shares list shape keeps redaction',
+    JSON.stringify(shareKeys) ===
+      JSON.stringify(
+        [
+          'createdAt',
+          'expiresAt',
+          'id',
+          'itemId',
+          'maxViews',
+          'revokedAt',
+          'status',
+          'title',
+          'type',
+          'viewCount',
+        ].sort(),
+      ),
+    shareKeys.join(','),
+  );
+  const sharesForItem = await keychainRouter
+    .createCaller(creatorCtx)
+    .shares.list({ itemId: itemIds[1]!, limit: 2 });
+  check(
+    'keychain shares item filter applies before paging',
+    sharesForItem.items.length === 2 && sharesForItem.nextCursor !== null,
+  );
+  const [annotationNode] = await db
+    .insert(nodes)
+    .values({
+      ownerId: creatorId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: 'smoke.pdf',
+    })
+    .returning({ id: nodes.id });
+  const [otherPdfNode] = await db
+    .insert(nodes)
+    .values({ ownerId: creatorId, workspaceId: workspace.id, kind: 'document', name: 'other.pdf' })
+    .returning({ id: nodes.id });
+  const [otherUserPdfNode] = await db
+    .insert(nodes)
+    .values({ ownerId: otherId, workspaceId: workspace.id, kind: 'document', name: 'smoke.pdf' })
+    .returning({ id: nodes.id });
+  if (!annotationNode || !otherPdfNode || !otherUserPdfNode)
+    throw new Error('annotation node seed failed');
+  const annotationRows = await db
+    .insert(pdfAnnotations)
+    .values([
+      {
+        userId: creatorId,
+        workspaceId: workspace.id,
+        nodeId: annotationNode.id,
+        fileKey: 'smoke.pdf',
+        page: 2,
+        type: 'note',
+        rects: [],
+        createdAt: new Date('2026-12-30T10:00:00Z'),
+      },
+      {
+        userId: creatorId,
+        workspaceId: workspace.id,
+        nodeId: annotationNode.id,
+        fileKey: 'smoke.pdf',
+        page: 1,
+        type: 'note',
+        rects: [],
+        createdAt: new Date('2026-12-30T11:00:00Z'),
+      },
+      {
+        userId: creatorId,
+        workspaceId: workspace.id,
+        nodeId: annotationNode.id,
+        fileKey: 'smoke.pdf',
+        page: 1,
+        type: 'highlight',
+        rects: [],
+        createdAt: new Date('2026-12-30T11:00:00Z'),
+      },
+      {
+        userId: creatorId,
+        workspaceId: workspace.id,
+        nodeId: annotationNode.id,
+        fileKey: 'smoke.pdf',
+        page: 1,
+        type: 'note',
+        rects: [],
+        createdAt: new Date('2026-12-30T09:00:00Z'),
+      },
+      {
+        userId: creatorId,
+        workspaceId: workspace.id,
+        nodeId: otherPdfNode.id,
+        fileKey: 'other.pdf',
+        page: 1,
+        type: 'note',
+        rects: [],
+        createdAt: new Date('2026-12-30T08:00:00Z'),
+      },
+      {
+        userId: otherId,
+        workspaceId: workspace.id,
+        nodeId: otherUserPdfNode.id,
+        fileKey: 'smoke.pdf',
+        page: 1,
+        type: 'note',
+        rects: [],
+        createdAt: new Date('2026-12-30T07:00:00Z'),
+      },
+    ])
+    .returning();
+  const expectedAnnotations = annotationRows
+    .slice(0, 4)
+    .sort((a, b) => a.page - b.page || a.createdAt.getTime() - b.createdAt.getTime() || a.id - b.id)
+    .map((row) => row.id);
+  const walkedAnnotations: number[] = [];
+  let annotationCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await pdfRouter
+      .createCaller(creatorCtx)
+      .annotations.list({ fileKey: 'smoke.pdf', cursor: annotationCursor, limit: 2 });
+    walkedAnnotations.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    annotationCursor = page.nextCursor;
+  }
+  check(
+    'pdf annotations keyset walk: every row once, (page,created_at,id) asc, owner+file scoped',
+    JSON.stringify(walkedAnnotations) === JSON.stringify(expectedAnnotations),
+    walkedAnnotations.join(','),
+  );
+  const exactAnnotations = await pdfRouter
+    .createCaller(creatorCtx)
+    .annotations.list({ fileKey: 'smoke.pdf', limit: 4 });
+  check(
+    'pdf annotations exact page size closes with null nextCursor',
+    exactAnnotations.items.length === 4 && exactAnnotations.nextCursor === null,
+  );
+  for (const [label, run] of [
+    [
+      'keychain items',
+      () => keychainRouter.createCaller(creatorCtx).items.list({ cursor: 'not-a-cursor' }),
+    ],
+    [
+      'keychain shares',
+      () => keychainRouter.createCaller(creatorCtx).shares.list({ cursor: 'not-a-cursor' }),
+    ],
+    [
+      'pdf annotations',
+      () =>
+        pdfRouter
+          .createCaller(creatorCtx)
+          .annotations.list({ fileKey: 'smoke.pdf', cursor: 'not-a-cursor' }),
+    ],
+  ] as const) {
+    let malformed = '';
+    try {
+      await run();
+    } catch (error) {
+      malformed = error instanceof Error ? error.message : String(error);
+    }
+    check(
+      `${label} malformed cursor fails closed`,
+      malformed === 'Invalid pagination cursor',
+      malformed,
+    );
+  }
+  // Video bookmarks + conversations trash (§22):
+  // (position_sec, id) asc and (deleted_at, id) desc
+  // keysets. Equal positions/deletion times tie-break on
+  // id; the other account's rows, another file's bookmark
+  // and a live conversation never enter a page; the trash
+  // retention purge still removes the expired row first.
+  const videoBookmarkRows = await db
+    .insert(videoBookmarks)
+    .values([
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 60, name: 'mid' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-a' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-b' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 90, name: 'late' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-c' },
+      { userId: otherId, path: 'smoke.mkv', positionSec: 30, name: 'other' },
+      { userId: creatorId, path: 'other.mkv', positionSec: 10, name: 'other-file' },
+    ])
+    .returning();
+  const expectedVideoBookmarks = videoBookmarkRows
+    .slice(0, 5)
+    .sort((a, b) => a.positionSec - b.positionSec || a.id - b.id)
+    .map((row) => row.id);
+  const walkedVideoBookmarks: number[] = [];
+  let videoBookmarkCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await videoRouter
+      .createCaller(creatorCtx)
+      .bookmarks({ path: 'smoke.mkv', cursor: videoBookmarkCursor, limit: 2 });
+    walkedVideoBookmarks.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    videoBookmarkCursor = page.nextCursor;
+  }
+  check(
+    'video bookmarks keyset walk: every row once, (position_sec,id) asc, owner+file scoped',
+    JSON.stringify(walkedVideoBookmarks) === JSON.stringify(expectedVideoBookmarks),
+    walkedVideoBookmarks.join(','),
+  );
+  const exactVideoBookmarks = await videoRouter
+    .createCaller(creatorCtx)
+    .bookmarks({ path: 'smoke.mkv', limit: 5 });
+  check(
+    'video bookmarks exact page size closes with null nextCursor',
+    exactVideoBookmarks.items.length === 5 && exactVideoBookmarks.nextCursor === null,
+  );
+  const hour = 60 * 60 * 1000;
+  const trashRows = await db
+    .insert(conversations)
+    .values([
+      {
+        userId: creatorId,
+        title: 'trash-2h',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - 2 * hour),
+      },
+      {
+        userId: creatorId,
+        title: 'trash-1h-a',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - hour),
+      },
+      {
+        userId: creatorId,
+        title: 'trash-1h-b',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - hour),
+      },
+      {
+        userId: creatorId,
+        title: 'trash-4h',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - 4 * hour),
+      },
+      {
+        userId: creatorId,
+        title: 'trash-expired',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - 40 * 24 * hour),
+      },
+      { userId: otherId, title: 'trash-other', kind: 'chat', deletedAt: new Date() },
+      { userId: creatorId, title: 'live', kind: 'chat' },
+    ])
+    .returning();
+  // The two 1h rows may land a millisecond apart; expected
+  // order is the (deleted_at, id) desc sort of the seeded
+  // in-retention rows either way.
+  const expectedTrash = trashRows
+    .slice(0, 4)
+    .sort((a, b) => (b.deletedAt?.getTime() ?? 0) - (a.deletedAt?.getTime() ?? 0) || b.id - a.id)
+    .map((row) => row.id);
+  const walkedTrash: number[] = [];
+  let trashCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await agentRouter
+      .createCaller(creatorCtx)
+      .conversations.trash({ cursor: trashCursor, limit: 2 });
+    walkedTrash.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    trashCursor = page.nextCursor;
+  }
+  check(
+    'conversations trash keyset walk: every row once, (deleted_at,id) desc, owner+trashed scoped',
+    JSON.stringify(walkedTrash) === JSON.stringify(expectedTrash),
+    walkedTrash.join(','),
+  );
+  const expiredLeft = await db
+    .select()
+    .from(conversations)
+    .where(eq(conversations.id, trashRows[4]?.id ?? -1));
+  check('conversations trash retention purge removed the expired row', expiredLeft.length === 0);
+  const exactTrash = await agentRouter.createCaller(creatorCtx).conversations.trash({ limit: 4 });
+  check(
+    'conversations trash exact page size closes with null nextCursor',
+    exactTrash.items.length === 4 && exactTrash.nextCursor === null,
+  );
+  for (const [label, run] of [
+    [
+      'video bookmarks',
+      () =>
+        videoRouter
+          .createCaller(creatorCtx)
+          .bookmarks({ path: 'smoke.mkv', cursor: 'not-a-cursor' }),
+    ],
+    [
+      'conversations trash',
+      () => agentRouter.createCaller(creatorCtx).conversations.trash({ cursor: 'not-a-cursor' }),
+    ],
+  ] as const) {
+    let malformed = '';
+    try {
+      await run();
+    } catch (error) {
+      malformed = error instanceof Error ? error.message : String(error);
+    }
+    check(
+      `${label} malformed cursor fails closed`,
+      malformed === 'Invalid pagination cursor',
+      malformed,
+    );
+  }
 } finally {
   await db
     .delete(idempotencyKeys)

@@ -1,16 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  appendNotification,
-  markAllNotificationsRead,
-  type NotificationRecord,
-  unreadNotificationCount,
-} from '../../../packages/client/src/lib/notifications';
-import {
-  isStatusItemVisible,
-  parseHiddenStatusItems,
-  toggleHiddenStatusItem,
-  visibleStatusItems,
-} from '../../../packages/client/src/lib/status-items';
+import { appendNotification } from '../../../packages/client/src/lib/append-notification';
+import { isStatusItemVisible } from '../../../packages/client/src/lib/is-status-item-visible';
+import { markAllNotificationsRead } from '../../../packages/client/src/lib/mark-all-notifications-read';
+import type { NotificationRecord } from '../../../packages/client/src/lib/notifications';
+import { parseHiddenStatusItems } from '../../../packages/client/src/lib/parse-hidden-status-items';
+import { toggleHiddenStatusItem } from '../../../packages/client/src/lib/toggle-hidden-status-item';
+import { unreadNotificationCount } from '../../../packages/client/src/lib/unread-notification-count';
+import { visibleStatusItems } from '../../../packages/client/src/lib/visible-status-items';
 
 describe('status item visibility', () => {
   test('parse keeps unique bounded string ids, junk reads empty', () => {

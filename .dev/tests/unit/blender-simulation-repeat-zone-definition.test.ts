@@ -8,8 +8,8 @@ import {
   runPlannedSimulationZone,
   simulationDeltaTimeSeconds,
   type ZoneNodeDefinition,
-} from '../../../packages/client/src/lib/blender/simulation-repeat-zone-definition';
-import { bakedFrame } from '../../../packages/client/src/lib/blender/simulation-repeat-zones';
+} from '@dockflow/plugin-3d/functions/simulation-repeat-zone-definition';
+import { bakedFrame } from '@dockflow/plugin-3d/functions/simulation-repeat-zones';
 
 const simInput: ZoneNodeDefinition = {
   nodeId: 'sim-in',

@@ -21,7 +21,7 @@ procedure auto-MCP under `cad.history.*`.
 - `CadComponentInstance.configurationId?: string` — variant chosen <!-- req:cad-history-depth-0009 -->
   when a configured instance was inserted.
 
-## Engine `packages/client/src/lib/cad/history-depth.ts` (pure) <!-- req:cad-history-depth-0010 -->
+## Engine `plugins/cad/functions/history-depth.ts` (pure) <!-- req:cad-history-depth-0010 -->
 
 - `featureDependencies(design)` — feature id → referenced feature <!-- req:cad-history-depth-0011 -->
   ids, found by scanning stored inputs (sketch/plane/section/host

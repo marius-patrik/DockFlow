@@ -1,20 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  alignRects,
-  applyPositionPreset,
-  arrangeCssStyle,
-  arrangeTypst,
-  collectDocumentObjects,
-  defaultObjectArrange,
-  distributeRects,
-  flipArrange,
-  groupObjects,
-  isDefaultArrange,
-  moveZOrder,
-  normalizeObjectArrange,
-  resolveArrangeSize,
-  rotateArrange,
-} from '../../../packages/client/src/lib/document/arrange';
+import { alignRects } from '@dockflow/plugin-document/functions/align-rects';
+import { applyPositionPreset } from '@dockflow/plugin-document/functions/apply-position-preset';
+import { arrangeCssStyle } from '@dockflow/plugin-document/functions/arrange-css-style';
+import { arrangeTypst } from '@dockflow/plugin-document/functions/arrange-typst';
+import { collectDocumentObjects } from '@dockflow/plugin-document/functions/collect-document-objects';
+import { defaultObjectArrange } from '@dockflow/plugin-document/functions/default-object-arrange';
+import { distributeRects } from '@dockflow/plugin-document/functions/distribute-rects';
+import { flipArrange } from '@dockflow/plugin-document/functions/flip-arrange';
+import { groupObjects } from '@dockflow/plugin-document/functions/group-objects';
+import { isDefaultArrange } from '@dockflow/plugin-document/functions/is-default-arrange';
+import { moveZOrder } from '@dockflow/plugin-document/functions/move-z-order';
+import { normalizeObjectArrange } from '@dockflow/plugin-document/functions/normalize-object-arrange';
+import { resolveArrangeSize } from '@dockflow/plugin-document/functions/resolve-arrange-size';
+import { rotateArrange } from '@dockflow/plugin-document/functions/rotate-arrange';
 import { blockToTypst } from '../../../packages/server/src/tiptap-typst/block-to-typst';
 import { parseTypstDocument } from '../../../packages/server/src/tiptap-typst/parse-typst-document';
 
