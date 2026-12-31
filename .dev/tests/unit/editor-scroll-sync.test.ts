@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createEditorScrollSync } from '../../../packages/client/src/lib/editor-scroll-sync/create-editor-scroll-sync';
+import { createEditorScrollSync } from '@dockflow/plugin-code/functions/editor-scroll-sync/create-editor-scroll-sync';
 
 describe('createEditorScrollSync', () => {
   test('scrolling one split editor aligns the others showing the same file', () => {

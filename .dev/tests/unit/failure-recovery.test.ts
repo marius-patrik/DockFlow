@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  backoffSeconds,
-  classifyRecovery,
-  decideRecovery,
-  validateDeadLetter,
-} from '../../scripts/failure-recovery';
+import { backoffSeconds } from '../../scripts/backoff-seconds';
+import { classifyRecovery } from '../../scripts/classify-recovery';
+import { decideRecovery } from '../../scripts/decide-recovery';
+import { validateDeadLetter } from '../../scripts/validate-dead-letter';
 
 describe('failure recovery', () => {
   test('transient retries with capped exponential backoff', () => {

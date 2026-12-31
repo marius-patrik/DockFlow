@@ -46,7 +46,7 @@ Zone text carries field tokens, resolved at render/export time: <!-- req:documen
 `{time}`. "Current position" page-number insert writes the `{page}`
 token into the zone being edited (Word's field at the cursor).
 
-## Engine — `packages/client/src/lib/document/header-footer.ts` (pure) <!-- req:document-header-footer-0008 -->
+## Engine — `plugins/document/functions/header-footer.ts` (pure) <!-- req:document-header-footer-0008 -->
 
 - `normalizeHeaderFooter(value, legacy?)` — junk repair: unknown <!-- req:document-header-footer-0009 -->
   enums fall back, zone text capped, `startAt` clamped 1–9999 or null.

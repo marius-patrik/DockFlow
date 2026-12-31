@@ -33,17 +33,16 @@
  * tip was held or landing failed.
  */
 import { existsSync } from 'node:fs';
-import { freezeAllowsBranch, loadClientFreeze } from './client-freeze';
-import {
-  acquireIntegrationLock,
-  batchPreflightGate,
-  deleteRemoteBranchIfUnchanged,
-  git,
-  landBranches,
-  landingRemote,
-  landingRoot,
-  prLandingRefusal,
-} from './landing-merge';
+import { acquireIntegrationLock } from './acquire-integration-lock';
+import { batchPreflightGate } from './batch-preflight-gate';
+import { deleteRemoteBranchIfUnchanged } from './delete-remote-branch-if-unchanged';
+import { freezeAllowsBranch } from './freeze-allows-branch';
+import { git } from './git';
+import { landBranches } from './land-branches';
+import { landingRemote } from './landing-remote';
+import { landingRoot } from './landing-root';
+import { loadClientFreeze } from './load-client-freeze';
+import { prLandingRefusal } from './pr-landing-refusal';
 
 const root = landingRoot();
 const remote = landingRemote();

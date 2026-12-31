@@ -17,13 +17,18 @@ import {
   RotateCcw,
   X,
 } from '@dockflow/lib/components/AnimatedIcon';
+import { AllSettingsForm } from '@dockflow/lib/components/all-settings-form';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import {
   GeometryProbeOverlay,
   type GeometryProbeReading,
 } from '@dockflow/lib/components/GeometryProbeOverlay';
+import { GeneratedSettingField } from '@dockflow/lib/components/generated-setting-field';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { TabBarInspector } from '@dockflow/lib/components/tab-bar-inspector';
+import { ThemeVariablesForm } from '@dockflow/lib/components/theme-variables-form';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import {
@@ -43,7 +48,8 @@ import {
   SHELL_STYLE_DESCRIPTORS,
   TAB_BAR_SELECTION_ID,
 } from '@dockflow/lib/layout-edit-forms';
-import { type SettingField, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import type { SettingField } from '@dockflow/lib/settings';
+import { updateSettingsValues, useSetting } from '@dockflow/lib/settings';
 import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
 import { setSelectedShellInstance } from '@dockflow/lib/shell-host/set-selected-shell-instance';
 import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
@@ -66,15 +72,9 @@ import {
   updateShellInstance,
 } from '@dockflow/lib/shell-layout-actions';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { DeclarativeLayoutEditor } from '@dockflow/plugin-layout/components/declarative-layout/DeclarativeLayoutEditor';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { DeclarativeLayoutEditor } from './declarative-layout/DeclarativeLayoutEditor';
-import {
-  AllSettingsForm,
-  GeneratedSettingField,
-  TabBarInspector,
-  ThemeVariablesForm,
-} from './shell-edit-generated-forms';
 
 function PaletteItem({ elementId }: { elementId: string }) {
   const def = SHELL_ELEMENT_MAP.get(elementId);
@@ -354,13 +354,10 @@ function Inspector() {
           if (descriptor.kind === 'boolean') {
             return (
               <label key={descriptor.key} className="flex items-center gap-2 text-xs">
-                <input
-                  type="checkbox"
+                <Checkbox
                   className="size-4 accent-primary"
                   checked={Boolean(raw)}
-                  onChange={(event) =>
-                    patchStyle({ [descriptor.key]: event.target.checked || undefined })
-                  }
+                  onCheckedChange={(event) => patchStyle({ [descriptor.key]: event || undefined })}
                 />
                 {descriptor.label}
               </label>
@@ -508,11 +505,10 @@ function RegionList() {
               </span>
             ) : null}
             <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              <input
-                type="checkbox"
+              <Checkbox
                 className="size-3.5 accent-primary"
                 checked={!hidden.includes(id)}
-                onChange={(event) => toggle(id, event.target.checked)}
+                onCheckedChange={(event) => toggle(id, event)}
                 aria-label={`Show ${label}`}
               />
               Show
@@ -569,12 +565,11 @@ function GeometryProbeSection() {
   return (
     <div className="grid gap-1.5 border-t border-border pt-2">
       <label className="flex items-center gap-2 text-xs font-medium">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={enabled}
-          onChange={(event) => {
-            setEnabled(event.target.checked);
-            if (!event.target.checked) setReading(null);
+          onCheckedChange={(event) => {
+            setEnabled(event);
+            if (!event) setReading(null);
           }}
         />
         Geometry probe

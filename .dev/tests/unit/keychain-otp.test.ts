@@ -10,7 +10,7 @@ import {
   parseOtpAuthUri,
   parseOtpInput,
   verifyOtpCode,
-} from '../../../packages/client/src/lib/keychain-otp';
+} from '@dockflow/plugin-keychain/functions/keychain-otp';
 
 const SECRET = 'JBSWY3DPEHPK3PXP';
 

@@ -1,35 +1,34 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mapNetworkError } from '@dockflow/client/lib/video-network';
-import {
-  analyzeCadence,
-  avSyncCorrection,
-  classifyPageUrl,
-  DEFAULT_CACHE,
-  DEFAULT_RECONNECT,
-  deinterlaceDecision,
-  formatDigestAuthorization,
-  frameDropPolicy,
-  frameFilterChain,
-  normalizeAdvancedOpen,
-  normalizeCacheSettings,
-  normalizeReconnectPolicy,
-  parseDidlLite,
-  parseDigestChallenge,
-  parseSapAnnouncement,
-  parseUpnpDeviceDescription,
-  reconnectPlan,
-  refreshMatch,
-  selectQualityVariant,
-  timestampRecoveryArgs,
-} from '@dockflow/client/lib/video-streaming';
+import { analyzeCadence } from '@dockflow/client/lib/analyze-cadence';
+import { avSyncCorrection } from '@dockflow/client/lib/av-sync-correction';
+import { classifyPageUrl } from '@dockflow/client/lib/classify-page-url';
+import { deinterlaceDecision } from '@dockflow/client/lib/deinterlace-decision';
+import { formatDigestAuthorization } from '@dockflow/client/lib/format-digest-authorization';
+import { frameDropPolicy } from '@dockflow/client/lib/frame-drop-policy';
+import { frameFilterChain } from '@dockflow/client/lib/frame-filter-chain';
+import { mapNetworkError } from '@dockflow/client/lib/map-network-error';
+import { normalizeAdvancedOpen } from '@dockflow/client/lib/normalize-advanced-open';
+import { normalizeCacheSettings } from '@dockflow/client/lib/normalize-cache-settings';
+import { normalizeReconnectPolicy } from '@dockflow/client/lib/normalize-reconnect-policy';
+import { parseDidlLite } from '@dockflow/client/lib/parse-didl-lite';
+import { parseDigestChallenge } from '@dockflow/client/lib/parse-digest-challenge';
+import { parseSapAnnouncement } from '@dockflow/client/lib/parse-sap-announcement';
+import { parseUpnpDeviceDescription } from '@dockflow/client/lib/parse-upnp-device-description';
+import { reconnectPlan } from '@dockflow/client/lib/reconnect-plan';
+import { refreshMatch } from '@dockflow/client/lib/refresh-match';
+import { selectQualityVariant } from '@dockflow/client/lib/select-quality-variant';
+import { timestampRecoveryArgs } from '@dockflow/client/lib/timestamp-recovery-args';
+import { DEFAULT_CACHE, DEFAULT_RECONNECT } from '@dockflow/client/lib/video-streaming';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { assertStreamUrlAllowed } from './assert-stream-url-allowed';
+import { fetchGuardedText } from './fetch-guarded-text';
 import { fetchUpstream } from './fetch-upstream';
 import { hostProcedure, protectedProcedure } from './procedure';
-import { resolveTool } from './tool-path';
-import { assertStreamUrlAllowed, fetchGuardedText, sanitizeHeaders } from './video-network';
-import { resolveWorkspacePath } from './workspace-path';
+import { resolveTool } from './resolve-tool';
+import { resolveWorkspacePath } from './resolve-workspace-path';
+import { sanitizeHeaders } from './sanitize-headers';
 
 /**
  * Video slice 15 (parity §15 remainder + §16): manual quality

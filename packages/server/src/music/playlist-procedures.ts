@@ -1,20 +1,20 @@
-import { musicPlaylistItems, musicPlaylists } from '@dockflow/client/db/schema';
+import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
 import {
-  normalizePlaylistDetails,
-  recordPlaylistChange,
-} from '@dockflow/client/lib/music-playlist-depth';
-import {
-  evaluateSmartPlaylist,
   SMART_PLAYLIST_TEMPLATES,
   type SmartPlaylistRules,
 } from '@dockflow/client/lib/music-smart-playlist';
+import { normalizePlaylistDetails } from '@dockflow/client/lib/normalize-playlist-details';
+import { recordPlaylistChange } from '@dockflow/client/lib/record-playlist-change';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, gt, inArray, or } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylistItems, musicPlaylists } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { emitMusicAutomationEvent } from '../music-automation';
 import { musicPlaylistsKeysetPage } from '../music-playlists-keyset-page';
-import { protectedProcedure, requireDb } from '../procedure';
+import { planPlaylistMove } from '../playlist-order/plan-playlist-move';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { enrichedLibraryTracks } from './enriched-library-tracks';
 import { ownedTrackIds } from './owned-track-ids';
 import { resolvedPlaylistTrackIds } from './resolved-playlist-track-ids';
@@ -305,6 +305,73 @@ export const musicPlaylistProcedures = {
       });
       return row;
     }),
+  /**
+   * Move one track within a manual playlist (database.md §1
+   * fractional order keys): only the moved join row gets a new
+   * midpoint `order_key`; siblings keep theirs. The JSONB
+   * `track_ids` read cache refreshes from the new order in the
+   * same write. `beforeTrackId: null` moves to the end.
+   */
+  movePlaylistTrack: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int(),
+        trackId: z.number().int().positive(),
+        beforeTrackId: z.number().int().positive().nullable(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [playlist] = await db
+        .select()
+        .from(musicPlaylists)
+        .where(
+          and(
+            eq(musicPlaylists.id, input.id),
+            eq(musicPlaylists.userId, ctx.session.user.id),
+            eq(musicPlaylists.kind, 'manual'),
+          ),
+        )
+        .limit(1);
+      if (!playlist) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      await syncMusicPlaylistItems(db as never, playlist.id, playlist.trackIds);
+      const items = await db
+        .select({ id: musicPlaylistItems.trackId, orderKey: musicPlaylistItems.orderKey })
+        .from(musicPlaylistItems)
+        .where(eq(musicPlaylistItems.playlistId, playlist.id))
+        .orderBy(asc(musicPlaylistItems.orderKey));
+      let plan: ReturnType<typeof planPlaylistMove>;
+      try {
+        plan = planPlaylistMove(items, input.trackId, input.beforeTrackId);
+      } catch {
+        // Neighbours exhausted: rebalance to spread keys, then retry once.
+        await syncMusicPlaylistItems(db as never, playlist.id, playlist.trackIds);
+        const rebalanced = await db
+          .select({ id: musicPlaylistItems.trackId, orderKey: musicPlaylistItems.orderKey })
+          .from(musicPlaylistItems)
+          .where(eq(musicPlaylistItems.playlistId, playlist.id))
+          .orderBy(asc(musicPlaylistItems.orderKey));
+        plan = planPlaylistMove(rebalanced, input.trackId, input.beforeTrackId);
+      }
+      if (!plan) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Track is not movable there' });
+      }
+      await db
+        .update(musicPlaylistItems)
+        .set({ orderKey: plan.orderKey })
+        .where(
+          and(
+            eq(musicPlaylistItems.playlistId, playlist.id),
+            eq(musicPlaylistItems.trackId, input.trackId),
+          ),
+        );
+      const [row] = await db
+        .update(musicPlaylists)
+        .set({ trackIds: plan.orderedIds, updatedAt: new Date() })
+        .where(eq(musicPlaylists.id, playlist.id))
+        .returning();
+      return row;
+    }),
   addToPlaylist: protectedProcedure
     .input(z.object({ id: z.number().int(), trackIds: z.array(z.number().int()).min(1).max(500) }))
     .mutation(async ({ ctx, input }) => {
@@ -374,7 +441,7 @@ export const musicPlaylistProcedures = {
               manual.map((row) => row.id),
             ),
           )
-          .orderBy(asc(musicPlaylistItems.position));
+          .orderBy(asc(musicPlaylistItems.orderKey));
         const projected = new Map<number, number[]>();
         for (const item of items) {
           const list = projected.get(item.playlistId) ?? [];
@@ -394,7 +461,11 @@ export const musicPlaylistProcedures = {
       const containing = await db
         .select({
           playlistId: musicPlaylistItems.playlistId,
-          position: musicPlaylistItems.position,
+          // Rank derived from the fractional key: count of earlier
+          // siblings, so the API position survives key-only moves.
+          position: sql<number>`(select count(*)::int from ${musicPlaylistItems} earlier
+            where earlier.playlist_id = ${musicPlaylistItems.playlistId}
+              and earlier.order_key < ${musicPlaylistItems.orderKey})`,
         })
         .from(musicPlaylistItems)
         .where(eq(musicPlaylistItems.trackId, input.trackId));

@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import type { requireDb } from '../procedure';
+import type { requireDb } from '../require-db';
 import { findOwnVault } from './find-own-vault';
 
 export async function requireOwnVault(db: ReturnType<typeof requireDb>, userId: string) {

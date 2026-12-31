@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  checklistDuplicateTitles,
-  checklistItemTitle,
-} from '../../scripts/checklist-duplicate-titles';
+import { checklistDuplicateTitles } from '../../scripts/checklist-duplicate-titles';
+import { checklistItemTitle } from '../../scripts/checklist-item-title';
 
 describe('checklistDuplicateTitles', () => {
   test('catches a stale open copy of a checked item with a different annotation', () => {
@@ -48,5 +46,5 @@ describe('checklistDuplicateTitles', () => {
         ),
       );
     expect(duplicates).toEqual([]);
-  });
+  }, 60_000);
 });

@@ -31,6 +31,9 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { diagramCursorColor } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor-color';
+import { diagramCursorInitials } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor-initials';
+import { pruneDiagramCursors } from '@dockflow/plugin-diagram/functions/diagram-cursors/prune-diagram-cursors';
 import { buildDockflowLink } from '../../packages/client/src/lib/deep-links/build-dockflow-link';
 import { buildHttpsDockflowLink } from '../../packages/client/src/lib/deep-links/build-https-dockflow-link';
 import { classifyDeepLink } from '../../packages/client/src/lib/deep-links/classify-deep-link';
@@ -45,15 +48,10 @@ import {
 import {
   DIAGRAM_CURSOR_CHANNEL,
   type DiagramCursor,
-  diagramCursorColor,
-  diagramCursorInitials,
 } from '../../plugins/diagram/functions/diagram-cursors/diagram-cursor';
 import { leaveDiagramCursorMessage } from '../../plugins/diagram/functions/diagram-cursors/leave-diagram-cursor-message';
 import { parseDiagramCursorMessage } from '../../plugins/diagram/functions/diagram-cursors/parse-diagram-cursor-message';
-import {
-  pruneDiagramCursors,
-  upsertDiagramCursor,
-} from '../../plugins/diagram/functions/diagram-cursors/upsert-diagram-cursor';
+import { upsertDiagramCursor } from '../../plugins/diagram/functions/diagram-cursors/upsert-diagram-cursor';
 
 export interface HarnessCheck {
   name: string;

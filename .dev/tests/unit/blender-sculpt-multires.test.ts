@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
-import type { BlenderMesh, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
+import { applySculptMultiresOperator } from '@dockflow/plugin-3d/functions/apply-sculpt-multires-operator';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-statistics';
+import { multiresOf } from '@dockflow/plugin-3d/functions/multires-of';
+import { multiresStatistics } from '@dockflow/plugin-3d/functions/multires-statistics';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
+import type { BlenderMesh, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   applySculptMaskOperator,
   applySculptStroke,
   defaultSculptBrush,
-} from '../../../packages/client/src/lib/blender/sculpt';
-import {
-  applySculptMultiresOperator,
-  multiresOf,
-  multiresStatistics,
-  subdivideLevel,
-} from '../../../packages/client/src/lib/blender/sculpt-multires';
+} from '@dockflow/plugin-3d/functions/sculpt';
+import { subdivideLevel } from '@dockflow/plugin-3d/functions/subdivide-level';
 
 const topY = (mesh: BlenderMesh) => Math.max(...mesh.vertices.map((v) => v[1]));
 

@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  type BranchInfo,
-  classifyBranches,
-  syncExclusions,
-} from '../../scripts/branch-hygiene-classify';
+import type { BranchInfo } from '../../scripts/branch-hygiene-classify';
+import { classifyBranches } from '../../scripts/classify-branches';
+import { syncExclusions } from '../../scripts/sync-exclusions';
 
 const now = 1_000_000;
 const branch = (partial: Partial<BranchInfo> & { name: string }): BranchInfo => ({
@@ -123,9 +121,9 @@ describe('branch-hygiene classify', () => {
 
 describe('branch-hygiene prevention', () => {
   test('admission parallel: pile never blocks, load/CI cap, refill immediate', async () => {
-    const { admissionDecision, refillDecision, staleTips } = await import(
-      '../../scripts/branch-hygiene-classify'
-    );
+    const { admissionDecision } = await import('../../scripts/admission-decision');
+    const { refillDecision } = await import('../../scripts/refill-decision');
+    const { staleTips } = await import('../../scripts/stale-tips');
     const base = {
       slug: 'new-slice',
       loadOk: true,

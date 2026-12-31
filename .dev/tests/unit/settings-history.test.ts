@@ -1,5 +1,15 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
+import { setCurrentAccount as setLibCurrentAccount } from '@dockflow/lib/account-epoch';
+import { setCurrentAccount as setClientCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
+
+// Two account-identity copies exist (client + @dockflow/lib); the
+// settings-history store reads the lib copy, so sign-in stamps
+// both, exactly as the app shell does (account-scoped-mirror).
+function setCurrentAccount(userId: string | null): void {
+  setClientCurrentAccount(userId);
+  setLibCurrentAccount(userId);
+}
+
 import { extractProfileBase } from '../../../packages/client/src/lib/settings-history/extract-profile-base';
 import { parseSettingsHistory } from '../../../packages/client/src/lib/settings-history/parse-settings-history';
 import { recordSettingsChanges } from '../../../packages/client/src/lib/settings-history/record-settings-changes';
@@ -7,7 +17,7 @@ import { resolveWinningLayer } from '../../../packages/client/src/lib/settings-h
 import {
   loadSettingsHistory,
   recordSettingsHistory,
-} from '../../../packages/client/src/lib/settings-history/settings-history-store';
+} from '../../../packages/lib/src/settings-history/settings-history-store';
 
 describe('settings history', () => {
   const store = new Map<string, string>();

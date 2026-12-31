@@ -8,10 +8,10 @@ updated: 2026-12-30
 # Image <!-- req:image-0002 -->
 
 Status: partial (PRD §5.14). The Photoshop-parity raster editor is <!-- req:image-0003 -->
-live through slice 24 of its plan; the checklist in
-[requirements/photoshop.md](photoshop.md) holds 746 open compound
-boxes (2 exposure/HDR boxes verified 2026-12-30, PLAN 27) that flip
-only as every clause verifies, so slice
+live; checklist annotations in [photoshop.md](photoshop.md) record
+slices through 38, beyond the master plan's slice-24 status.
+Counted boxes at the last contract extraction:
+compound boxes that flip only as every clause verifies, so slice
 landing and box counts stay distinct. Open gaps include third-party
 CMYK/gray/LUT profile conversion (authored profiles convert; unknown
 profiles refuse by name), HEIC/PSB/EPS export depth and HEIC/JXL gain-map
@@ -281,9 +281,10 @@ only when every clause verifies (ADR-0022).
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:image-0029 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [photoshop-editor](../plans/photoshop-editor.md) <!-- req:image-0030 -->
-  (master plan + contract),
-  [image-detail-verification](../plans/image-detail-verification.md),
-  [image-filter-verification](../plans/image-filter-verification.md),
-  [image-raw-verification](../plans/image-raw-verification.md)
+- Plan: [photoshop-editor](../plans/photoshop-editor.md) (future <!-- req:image-0032 -->
+  remainder and sequencing; the implemented contract is in
+  [photoshop.md](photoshop.md))
+- Module requirements: [image-detail-verification](image-detail-verification.md), <!-- req:image-0030 -->
+  [image-filter-verification](image-filter-verification.md),
+  [image-raw-verification](image-raw-verification.md)
 - Sibling contracts: [shell.md](shell.md), [illustrator.md](illustrator.md) <!-- req:image-0031 -->

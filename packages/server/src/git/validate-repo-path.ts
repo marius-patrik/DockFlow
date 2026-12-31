@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { isEnvFile, isInternalWorkspacePath } from '../workspace-path';
+import { isEnvFile } from '../is-env-file';
+import { isInternalWorkspacePath } from '../is-internal-workspace-path';
 import { workspaceRoot } from './workspace-root';
 
 export function validateRepoPath(input: string, root: string = workspaceRoot): string {

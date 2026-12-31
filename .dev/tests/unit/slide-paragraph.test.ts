@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { makeSlideShape } from '../../../packages/client/src/lib/slide-model';
+import { makeSlideShape } from '../../../plugins/slide/functions/slide-model';
 import {
   autoFitHeightIn,
   autoFitScale,
@@ -17,7 +17,7 @@ import {
   toAlpha,
   toggleListType,
   toRoman,
-} from '../../../packages/client/src/lib/slide-paragraph';
+} from '../../../plugins/slide/functions/slide-paragraph';
 
 const shape = (partial: Parameters<typeof makeSlideShape>[0]) =>
   makeSlideShape({ kind: 'text', w: 6, h: 2, ...partial });

@@ -1,35 +1,36 @@
 /** Part 2 of 3 — split from ../AppearancePanel.tsx; entry re-exports all parts. */
 
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useState } from 'react';
-import {
-  addAppearanceItem,
-  basicAppearance,
-  clearAppearance,
-  updateAppearanceItem,
-} from '../../../functions/illustrator/appearance';
-import {
-  type AppearanceTargetKind,
-  allGraphicStyles,
-  appearanceRows,
-  appearanceTarget,
-  breakGraphicStyleLink,
-  duplicateAppearanceRow,
-  moveAppearanceRow,
-  removeAppearanceRow,
-  reorderAppearanceRow,
-  setAppearanceTarget,
-  setDefaultAppearance,
-} from '../../../functions/illustrator/appearance-stack';
+
+import { addAppearanceItem } from '../../../functions/illustrator/add-appearance-item';
+import { allGraphicStyles } from '../../../functions/illustrator/all-graphic-styles';
+import { appearanceRows } from '../../../functions/illustrator/appearance-rows';
+import type { AppearanceTargetKind } from '../../../functions/illustrator/appearance-stack';
+import { appearanceTarget } from '../../../functions/illustrator/appearance-target';
+import { basicAppearance } from '../../../functions/illustrator/basic-appearance';
+import { breakGraphicStyleLink } from '../../../functions/illustrator/break-graphic-style-link';
+import { clearAppearance } from '../../../functions/illustrator/clear-appearance';
+import { duplicateAppearanceRow } from '../../../functions/illustrator/duplicate-appearance-row';
 import type {
   Appearance,
   BlendMode,
   VectorDocument,
   VectorNode,
 } from '../../../functions/illustrator/model';
-import { BLEND_MODES, PaintEditor, PaintPreview, StrokeEditor } from './part-01';
+import { moveAppearanceRow } from '../../../functions/illustrator/move-appearance-row';
+import { removeAppearanceRow } from '../../../functions/illustrator/remove-appearance-row';
+import { reorderAppearanceRow } from '../../../functions/illustrator/reorder-appearance-row';
+import { setAppearanceTarget } from '../../../functions/illustrator/set-appearance-target';
+import { setDefaultAppearance } from '../../../functions/illustrator/set-default-appearance';
+import { updateAppearanceItem } from '../../../functions/illustrator/update-appearance-item';
+import { PaintEditor } from './paint-editor';
+import { PaintPreview } from './paint-preview';
+import { BLEND_MODES } from './part-01';
+import { StrokeEditor } from './stroke-editor';
 
 export function AppearanceStack({
   doc,
@@ -400,14 +401,14 @@ export function AppearanceStack({
                       />
                       {Math.round(item.opacity * 100)}%
                     </label>
-                    <select
+                    <ChoiceSelect
                       className="h-7 rounded border bg-background px-1 text-xs capitalize"
                       aria-label="Blend mode"
                       value={item.blendMode}
-                      onChange={(event) =>
+                      onValueChange={(event) =>
                         apply(
                           updateAppearanceItem(appearance, item.id, {
-                            blendMode: event.target.value as BlendMode,
+                            blendMode: event as BlendMode,
                           }),
                         )
                       }
@@ -417,7 +418,7 @@ export function AppearanceStack({
                           {mode}
                         </option>
                       ))}
-                    </select>
+                    </ChoiceSelect>
                   </div>
                   {item.kind === 'stroke' && (
                     <StrokeEditor

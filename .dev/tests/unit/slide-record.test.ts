@@ -1,24 +1,22 @@
 import { describe, expect, test } from 'bun:test';
+import { addRecordStroke } from '../../../packages/client/src/lib/add-record-stroke';
+import { captionsFromTranscript } from '../../../packages/client/src/lib/captions-from-transcript';
+import { captionsToWebVtt } from '../../../packages/client/src/lib/captions-to-web-vtt';
+import { clearNarration } from '../../../packages/client/src/lib/clear-narration';
+import { clearRecordTiming } from '../../../packages/client/src/lib/clear-record-timing';
+import { editCaption } from '../../../packages/client/src/lib/edit-caption';
+import { exportVideoPlan } from '../../../packages/client/src/lib/export-video-plan';
+import { recordCatalogue } from '../../../packages/client/src/lib/record-catalogue';
+import { recordSessionStep } from '../../../packages/client/src/lib/record-session-step';
+import { recordSummary } from '../../../packages/client/src/lib/record-summary';
+import { setCaptions } from '../../../packages/client/src/lib/set-captions';
+import { setNarration } from '../../../packages/client/src/lib/set-narration';
+import { teleprompterLines } from '../../../packages/client/src/lib/teleprompter-lines';
 import {
   blankDeck,
   blankSlide,
   slideDeckSchema,
-} from '../../../packages/client/src/lib/slide-model';
-import {
-  addRecordStroke,
-  captionsFromTranscript,
-  captionsToWebVtt,
-  clearNarration,
-  clearRecordTiming,
-  editCaption,
-  exportVideoPlan,
-  recordCatalogue,
-  recordSessionStep,
-  recordSummary,
-  setCaptions,
-  setNarration,
-  teleprompterLines,
-} from '../../../packages/client/src/lib/slide-record';
+} from '../../../plugins/slide/functions/slide-model';
 
 function deck2() {
   const deck = blankDeck();

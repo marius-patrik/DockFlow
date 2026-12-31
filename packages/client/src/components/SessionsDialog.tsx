@@ -11,8 +11,8 @@ import {
 import { toast } from '@/components/ui/toast';
 import { listSessions, revokeSession, useSession } from '@/lib/auth-client';
 import { describeSessionDevice } from '@/lib/auth-form/describe-session-device';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { orderSessions } from '@/lib/session/order-sessions';
 
 interface SessionRow {

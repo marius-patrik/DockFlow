@@ -7,17 +7,19 @@ import {
   paintStatistics,
   samplePaint,
   type VertexGroupOperator,
-} from '@dockflow/client/lib/blender/paint';
-import type { SculptDab } from '@dockflow/client/lib/blender/sculpt';
+} from '@dockflow/plugin-3d/functions/paint';
+import type { SculptDab } from '@dockflow/plugin-3d/functions/sculpt';
 import { z } from 'zod';
 import {
   paintBrushInput,
   paintOperatorInput,
   vertexGroupOperatorInput,
 } from './blender-paint-input';
-import { loadObject } from './blender-scene-store';
-import { editableMesh, mutateMesh, objectRef } from './blender-sculpt';
+import { objectRef } from './blender-sculpt';
 import { sculptDabInput } from './blender-sculpt-input';
+import { editableMesh } from './editable-mesh';
+import { loadObject } from './load-object';
+import { mutateMesh } from './mutate-mesh';
 import { protectedProcedure } from './procedure';
 
 /** Paint procedures (slice 17), spread into the blender router so

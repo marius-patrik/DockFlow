@@ -1,3 +1,4 @@
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { cn } from 'cn';
 
 export function NodeLabel({
@@ -23,7 +24,7 @@ export function NodeLabel({
 }) {
   if (editing) {
     return (
-      <textarea
+      <Textarea
         ref={(element) => {
           if (element && document.activeElement !== element) element.focus();
         }}

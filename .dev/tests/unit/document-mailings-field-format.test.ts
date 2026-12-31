@@ -8,7 +8,7 @@ import {
   parseMergeFieldInstruction,
   parseMergeNumber,
   renderFormattedMergeFields,
-} from '../../../packages/client/src/lib/document/mailings-field-format';
+} from '@dockflow/plugin-document/functions/mailings-field-format';
 
 describe('document mailings field format switches', () => {
   test('parses instructions: quoted field, switches, MERGEFIELD prefix, junk named', () => {

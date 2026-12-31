@@ -59,7 +59,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract <!-- req:sheet-page-setup-0017 -->
 
-Model (`packages/client/src/lib/sheet-model.ts`): each worksheet gains `pageSetup` <!-- req:sheet-page-setup-0018 -->
+Model (`plugins/sheet/functions/sheet-model.ts`): each worksheet gains `pageSetup` <!-- req:sheet-page-setup-0018 -->
 (defaulted via `blankPageSetup()`, old saves valid).
 
 <!-- req:sheet-page-setup-0019 -->
@@ -91,11 +91,11 @@ interface SheetPageSetup {
 }
 ```
 
-Pure engine `packages/client/src/lib/sheet-page-setup.ts` over `SheetWorkbook` <!-- req:sheet-page-setup-0020 -->
+Pure engine `plugins/sheet/functions/sheet-page-setup.ts` over `SheetWorkbook` <!-- req:sheet-page-setup-0020 -->
 (server-side processing rule), procedures in
 `packages/server/src/sheet-page-setup-procedures.ts` spread into the sheet
 router (auto-project as MCP tools), sidebar section
-`packages/client/src/components/sheet/sheet-page-setup-section.tsx`, EN/CS/SK keys
+`plugins/sheet/components/sheet/sheet-page-setup-section.tsx`, EN/CS/SK keys
 under `sheet.pageSetup.*`. The panel preserves `pageSetup` per sheet
 across Univer snapshots like tables/outline/hyperlinks.
 

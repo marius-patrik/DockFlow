@@ -2,13 +2,11 @@
  * Music residency smoke (slice 34): locations model, resolver,
  * manifest diff, usage and procedure presence. Pure — no DB/network.
  */
-import {
-  diffClientManifest,
-  locationsForTrack,
-  normalizeManifest,
-  residencyUsage,
-  resolvePlaybackLocation,
-} from '../../packages/client/src/lib/music-residency';
+import { diffClientManifest } from '../../packages/client/src/lib/diff-client-manifest';
+import { locationsForTrack } from '../../packages/client/src/lib/locations-for-track';
+import { normalizeManifest } from '../../packages/client/src/lib/normalize-manifest';
+import { residencyUsage } from '../../packages/client/src/lib/residency-usage';
+import { resolvePlaybackLocation } from '../../packages/client/src/lib/resolve-playback-location';
 import { musicResidencyProcedures } from '../../packages/server/src/music-residency';
 
 let failures = 0;

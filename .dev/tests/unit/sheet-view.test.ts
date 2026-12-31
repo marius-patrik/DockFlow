@@ -1,27 +1,25 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addCustomView,
-  applySheetView,
-  arrangeWindows,
-  createSheetView,
-  exitSheetView,
-  exportWorkspace,
-  freezePanes,
-  importWorkspace,
-  newWindow,
-  pageBreakPreview,
-  parseViewRange,
-  renameSheetView,
-  selectionSummary,
-  setSideBySide,
-  setViewMode,
-  setViewToggles,
-  setZoom,
-  showCustomView,
-  splitWindow,
-  zoomToSelection,
-} from '../../../packages/server/src/sheet-view';
-import { blankWorkbook } from '../../../plugins/sheet/functions/sheet-model';
+import { blankWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { addCustomView } from '../../../packages/server/src/add-custom-view';
+import { applySheetView } from '../../../packages/server/src/apply-sheet-view';
+import { arrangeWindows } from '../../../packages/server/src/arrange-windows';
+import { createSheetView } from '../../../packages/server/src/create-sheet-view';
+import { exitSheetView } from '../../../packages/server/src/exit-sheet-view';
+import { exportWorkspace } from '../../../packages/server/src/export-workspace';
+import { freezePanes } from '../../../packages/server/src/freeze-panes';
+import { importWorkspace } from '../../../packages/server/src/import-workspace';
+import { newWindow } from '../../../packages/server/src/new-window';
+import { pageBreakPreview } from '../../../packages/server/src/page-break-preview';
+import { parseViewRange } from '../../../packages/server/src/parse-view-range';
+import { renameSheetView } from '../../../packages/server/src/rename-sheet-view';
+import { selectionSummary } from '../../../packages/server/src/selection-summary';
+import { setSideBySide } from '../../../packages/server/src/set-side-by-side';
+import { setViewMode } from '../../../packages/server/src/set-view-mode';
+import { setViewToggles } from '../../../packages/server/src/set-view-toggles';
+import { setZoom } from '../../../packages/server/src/set-zoom';
+import { showCustomView } from '../../../packages/server/src/show-custom-view';
+import { splitWindow } from '../../../packages/server/src/split-window';
+import { zoomToSelection } from '../../../packages/server/src/zoom-to-selection';
 
 describe('sheet view (slice 23)', () => {
   test('zoom clamps and zoom-to-selection fits the range', () => {

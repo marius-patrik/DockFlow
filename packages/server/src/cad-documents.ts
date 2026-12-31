@@ -1,5 +1,5 @@
-import { cadDesigns } from '@dockflow/client/db/schema';
-import { isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
+import type { CadDesign, CadDocumentMeta } from '@dockflow/plugin-cad/functions/cad-types';
+import { isCadCollabRowName } from '@dockflow/plugin-cad/functions/collaboration';
 import {
   CAD_RECOVERY_PREFIX,
   CAD_TEMPLATES,
@@ -12,22 +12,20 @@ import {
   normalizeCadDocumentMeta,
   searchCadLibrary,
   validateCustomProperties,
-} from '@dockflow/client/lib/cad/documents';
-import { CAD_VERSION_PREFIX, isCadVersionRowName } from '@dockflow/client/lib/cad/versioning';
-import type { CadDesign, CadDocumentMeta } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/documents';
+import { CAD_VERSION_PREFIX, isCadVersionRowName } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput, documentMetaInput } from './cad-input';
+import { syncCadProject } from './cad-project-metadata';
+import { creatorListWhere } from './creator-list-where';
+import { cadDesigns } from './db/schema';
+import { legacyNodeId } from './legacy-node-id';
 import { restoreNode } from './node-trash';
-import { legacyNodeId } from './nodes-backfill';
-import {
-  removeNodeIdentity,
-  syncNodeIdentity,
-  trashedNodeSourceIds,
-  trashNodeIdentity,
-} from './nodes-writer';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { removeNodeIdentity, syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Documents & projects procedures (Fusion parity §1): templates,
@@ -65,12 +63,23 @@ function toEntry(row: Row): CadLibraryEntry {
   };
 }
 
-async function ownedRows(userId: string): Promise<Row[]> {
+async function ownedRows(userId: string, excludeNodeTrashed = false): Promise<Row[]> {
   const db = requireDb();
   const rows = await db
     .select()
     .from(cadDesigns)
-    .where(eq(cadDesigns.userId, userId))
+    .where(
+      excludeNodeTrashed
+        ? creatorListWhere({
+            userId: cadDesigns.userId,
+            updatedAt: cadDesigns.updatedAt,
+            id: cadDesigns.id,
+            ownerId: userId,
+            kind: 'cad',
+            cursor: null,
+          })
+        : eq(cadDesigns.userId, userId),
+    )
     .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id));
   return rows.filter(
     (row) => !isRecoveryRow(row) && !isCadVersionRowName(row.name) && !isCadCollabRowName(row.name),
@@ -136,17 +145,23 @@ export const cadDocumentsRouter = t.router({
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name: input.name, document: design })
         .returning();
+      if (!row) throw new Error('row write returned no row');
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'cad',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row.id,
+        name: row.name,
+      });
+      await syncCadProject(db, {
+        ownerId: ctx.session.user.id,
+        cadDesignId: row.id,
+        document: row.document,
       });
       return {
-        id: row!.id,
-        name: row!.name,
+        id: row.id,
+        name: row.name,
         document: design,
-        updatedAt: row!.updatedAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
       };
     }),
 
@@ -163,17 +178,13 @@ export const cadDocumentsRouter = t.router({
       }),
     )
     .query(async ({ ctx, input }) => {
-      const rows = await ownedRows(ctx.session.user.id);
-      // Node-trashed designs (kind-panel delete) leave the library
-      // unless the caller asked for the trash view.
-      const nodeTrashed = input.includeTrashed
-        ? new Set<number>()
-        : await trashedNodeSourceIds(requireDb(), {
-            ownerId: ctx.session.user.id,
-            kind: 'cad',
-            sourceIds: rows.map((row) => row.id),
-          });
-      const entries = rows.filter((row) => !nodeTrashed.has(row.id)).map(toEntry);
+      // Node-trashed designs (kind-panel delete) leave the
+      // library in SQL (§22 anti-join) unless the caller
+      // asked for the trash view. The library aggregates
+      // (recent/projects/trash count) over the whole set, so
+      // it keeps its shape rather than paging.
+      const rows = await ownedRows(ctx.session.user.id, !input.includeTrashed);
+      const entries = rows.map(toEntry);
       return {
         designs: searchCadLibrary(entries, input),
         recent: cadRecentDesigns(entries),
@@ -214,7 +225,7 @@ export const cadDocumentsRouter = t.router({
       if (errors.length > 0) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
-          message: `Custom property "${errors[0]!.name}" ${errors[0]!.error}`,
+          message: `Custom property "${errors[0]?.name}" ${errors[0]?.error}`,
         });
       }
       const updated = await writeMeta(row, meta);
@@ -323,10 +334,10 @@ export const cadDocumentsRouter = t.router({
         })
         .returning();
       return {
-        id: copy!.id,
-        name: copy!.name,
+        id: copy?.id,
+        name: copy?.name,
         document: design,
-        updatedAt: copy!.updatedAt.toISOString(),
+        updatedAt: copy?.updatedAt.toISOString(),
       };
     }),
 
@@ -375,7 +386,7 @@ export const cadDocumentsRouter = t.router({
           .insert(cadDesigns)
           .values({ userId: ctx.session.user.id, name: 'Untitled design', document: design })
           .returning();
-        return { affected: 1, createdDesignId: row!.id };
+        return { affected: 1, createdDesignId: row?.id };
       }
       if (rows.length === 0) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Project not found' });
@@ -474,13 +485,13 @@ export const cadDocumentsRouter = t.router({
           .set({ document: input.document, updatedAt: new Date() })
           .where(eq(cadDesigns.id, existing.id))
           .returning();
-        return { savedAt: updated!.updatedAt.toISOString() };
+        return { savedAt: updated?.updatedAt.toISOString() };
       }
       const [row] = await db
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name, document: input.document })
         .returning();
-      return { savedAt: row!.updatedAt.toISOString() };
+      return { savedAt: row?.updatedAt.toISOString() };
     }),
 
   recoveryStatus: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
@@ -527,10 +538,10 @@ export const cadDocumentsRouter = t.router({
       .returning();
     await db.delete(cadDesigns).where(eq(cadDesigns.id, snapshot.id));
     return {
-      id: updated!.id,
-      name: updated!.name,
-      document: updated!.document as CadDesign,
-      updatedAt: updated!.updatedAt.toISOString(),
+      id: updated?.id,
+      name: updated?.name,
+      document: updated?.document as CadDesign,
+      updatedAt: updated?.updatedAt.toISOString(),
     };
   }),
 

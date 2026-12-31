@@ -1,23 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  emptyPlaylistDetails,
-  enhanceSuggestions,
-  expandAddSelection,
-  movePositions,
-  normalizeFolderPath,
-  normalizePlaylistDetails,
-  playlistAccess,
-  playlistFolderTree,
-  playlistPage,
-  playlistRadioQueue,
-  recordPlaylistChange,
-  removePositions,
-  sortPlaylistsForSidebar,
-  sortWithUndo,
-  trashState,
-  versionDiff,
-} from '../../../packages/client/src/lib/music-playlist-depth';
-import type { ExportableTrack } from '../../../packages/client/src/lib/music-playlist-tools';
+import type { ExportableTrack } from '@dockflow/plugin-music/functions/music-playlist-tools';
+import { enhanceSuggestions } from '../../../packages/client/src/lib/enhance-suggestions';
+import { expandAddSelection } from '../../../packages/client/src/lib/expand-add-selection';
+import { movePositions } from '../../../packages/client/src/lib/move-positions';
+import { emptyPlaylistDetails } from '../../../packages/client/src/lib/music-playlist-depth';
+import { normalizeFolderPath } from '../../../packages/client/src/lib/normalize-folder-path';
+import { normalizePlaylistDetails } from '../../../packages/client/src/lib/normalize-playlist-details';
+import { playlistAccess } from '../../../packages/client/src/lib/playlist-access';
+import { playlistFolderTree } from '../../../packages/client/src/lib/playlist-folder-tree';
+import { playlistPage } from '../../../packages/client/src/lib/playlist-page';
+import { playlistRadioQueue } from '../../../packages/client/src/lib/playlist-radio-queue';
+import { recordPlaylistChange } from '../../../packages/client/src/lib/record-playlist-change';
+import { removePositions } from '../../../packages/client/src/lib/remove-positions';
+import { sortPlaylistsForSidebar } from '../../../packages/client/src/lib/sort-playlists-for-sidebar';
+import { sortWithUndo } from '../../../packages/client/src/lib/sort-with-undo';
+import { trashState } from '../../../packages/client/src/lib/trash-state';
+import { versionDiff } from '../../../packages/client/src/lib/version-diff';
 
 let nextId = 1;
 function track(patch: Partial<ExportableTrack & { favourite?: boolean }>) {

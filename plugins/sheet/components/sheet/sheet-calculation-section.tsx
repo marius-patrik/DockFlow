@@ -1,10 +1,12 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import type { SheetCalculation, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SheetCalculation, SheetWorkbook } from '../../functions/sheet-model';
 
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
 const btnCls =
@@ -81,7 +83,7 @@ export function SheetCalculationSection(props: Props) {
   const check = (label: string, value: boolean, onChange: (v: boolean) => void) => (
     <label className={rowCls}>
       <span>{label}</span>
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(e) => onChange(e)} />
     </label>
   );
 
@@ -90,17 +92,17 @@ export function SheetCalculationSection(props: Props) {
       <p className={headCls}>{t('sheet.calculation.title')}</p>
       <label className={rowCls}>
         <span>{t('sheet.calculation.options')}</span>
-        <select
+        <ChoiceSelect
           className="rounded-md border bg-transparent px-1 py-1 text-xs"
           value={current?.mode ?? 'auto'}
-          onChange={(e) => patch({ mode: e.target.value as SheetCalculation['mode'] })}
+          onValueChange={(e) => patch({ mode: e as SheetCalculation['mode'] })}
         >
           <option value="auto">{t('sheet.calculation.auto')}</option>
           <option value="autoExceptDataTables">
             {t('sheet.calculation.autoExceptDataTables')}
           </option>
           <option value="manual">{t('sheet.calculation.manual')}</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="flex flex-wrap gap-1 px-1">
         {(['workbook', 'sheet', 'full'] as const).map((scope) => (
@@ -170,17 +172,17 @@ export function SheetCalculationSection(props: Props) {
         check(t('sheet.calculation.date1904'), current.date1904, (v) => patch({ date1904: v }))}
       <label className={rowCls}>
         <span>{t('sheet.calculation.externalLinkUpdate')}</span>
-        <select
+        <ChoiceSelect
           className="rounded-md border bg-transparent px-1 py-1 text-xs"
           value={current?.externalLinkUpdate ?? 'auto'}
-          onChange={(e) =>
-            patch({ externalLinkUpdate: e.target.value as SheetCalculation['externalLinkUpdate'] })
+          onValueChange={(e) =>
+            patch({ externalLinkUpdate: e as SheetCalculation['externalLinkUpdate'] })
           }
         >
           <option value="auto">{t('sheet.calculation.externalAuto')}</option>
           <option value="manual">{t('sheet.calculation.externalManual')}</option>
           <option value="never">{t('sheet.calculation.externalNever')}</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {status && (
         <p className="px-1 text-xs">

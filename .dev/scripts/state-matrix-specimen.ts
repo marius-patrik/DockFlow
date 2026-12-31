@@ -20,7 +20,8 @@ import {
   panelStateMatrix,
   STATE_MATRIX_KINDS,
 } from '../../packages/client/src/lib/panel-states/panel-state-matrix';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 
 const PANEL_LABELS: Record<string, string> = {
   files: 'Explorer',

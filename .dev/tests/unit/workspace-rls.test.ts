@@ -4,7 +4,7 @@ import {
   workspaceInvites,
   workspaceMembers,
   workspaces,
-} from '../../../packages/client/src/db/workspace-schema';
+} from '../../../packages/server/src/db/workspace-schema';
 import {
   setRlsContext,
   setRlsSystemActor,

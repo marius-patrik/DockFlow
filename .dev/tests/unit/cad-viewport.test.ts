@@ -1,29 +1,27 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyClickSelection,
-  applyNamedViewOp,
-  applySelectionSetOp,
-  applyVisibilityOp,
-  boxSelect,
-  cycleColour,
-  cycleHit,
-  defaultCadViewport,
-  filterTreeNames,
-  fitPose,
-  focalToFov,
-  gridSpacingForDistance,
-  inspectMesh,
-  interferenceVolume,
-  lookAtPose,
-  measureAngle,
-  measureDistance,
-  meshBounds,
-  minDistanceBetween,
-  normalizeCadViewport,
-  sectionAnalysis,
-  standardViewPose,
-  viewCubePose,
-} from '../../../packages/client/src/lib/cad/viewport';
+import { applyClickSelection } from '@dockflow/plugin-cad/functions/apply-click-selection';
+import { applyNamedViewOp } from '@dockflow/plugin-cad/functions/apply-named-view-op';
+import { applySelectionSetOp } from '@dockflow/plugin-cad/functions/apply-selection-set-op';
+import { applyVisibilityOp } from '@dockflow/plugin-cad/functions/apply-visibility-op';
+import { boxSelect } from '@dockflow/plugin-cad/functions/box-select';
+import { cycleColour } from '@dockflow/plugin-cad/functions/cycle-colour';
+import { cycleHit } from '@dockflow/plugin-cad/functions/cycle-hit';
+import { defaultCadViewport } from '@dockflow/plugin-cad/functions/default-cad-viewport';
+import { filterTreeNames } from '@dockflow/plugin-cad/functions/filter-tree-names';
+import { fitPose } from '@dockflow/plugin-cad/functions/fit-pose';
+import { focalToFov } from '@dockflow/plugin-cad/functions/focal-to-fov';
+import { gridSpacingForDistance } from '@dockflow/plugin-cad/functions/grid-spacing-for-distance';
+import { inspectMesh } from '@dockflow/plugin-cad/functions/inspect-mesh';
+import { interferenceVolume } from '@dockflow/plugin-cad/functions/interference-volume';
+import { lookAtPose } from '@dockflow/plugin-cad/functions/look-at-pose';
+import { measureAngle } from '@dockflow/plugin-cad/functions/measure-angle';
+import { measureDistance } from '@dockflow/plugin-cad/functions/measure-distance';
+import { meshBounds } from '@dockflow/plugin-cad/functions/mesh-bounds';
+import { minDistanceBetween } from '@dockflow/plugin-cad/functions/min-distance-between';
+import { normalizeCadViewport } from '@dockflow/plugin-cad/functions/normalize-cad-viewport';
+import { sectionAnalysis } from '@dockflow/plugin-cad/functions/section-analysis';
+import { standardViewPose } from '@dockflow/plugin-cad/functions/standard-view-pose';
+import { viewCubePose } from '@dockflow/plugin-cad/functions/view-cube-pose';
 
 // Unit cube mesh (0..10 mm), outward winding.
 const CUBE_POSITIONS = [
