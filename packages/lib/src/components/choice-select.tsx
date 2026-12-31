@@ -39,7 +39,7 @@ function collectOptions(children: React.ReactNode, group?: string): ChoiceOption
       value?: string | number;
       label?: string;
       disabled?: boolean | undefined;
-      children?: React.ReactNode;
+      children?: React.ReactNode | undefined;
     };
     if (child.type === 'optgroup') {
       out.push(...collectOptions(props.children, props.label));
@@ -58,22 +58,22 @@ function collectOptions(children: React.ReactNode, group?: string): ChoiceOption
 }
 
 export interface ChoiceSelectProps {
-  value?: string | number | readonly string[];
-  defaultValue?: string | number;
-  onValueChange?: (value: string) => void;
-  onValuesChange?: (values: string[]) => void;
-  multiple?: boolean;
+  value?: string | number | readonly string[] | undefined;
+  defaultValue?: string | number | undefined;
+  onValueChange?: (value: string) => void | undefined;
+  onValuesChange?: (values: string[]) => void | undefined;
+  multiple?: boolean | undefined;
   disabled?: boolean | undefined;
-  required?: boolean;
-  id?: string;
-  name?: string;
-  title?: string;
-  className?: string;
-  'aria-label'?: string;
-  'aria-invalid'?: React.AriaAttributes['aria-invalid'];
-  'aria-required'?: React.AriaAttributes['aria-required'];
-  'aria-describedby'?: string;
-  children?: React.ReactNode;
+  required?: boolean | undefined;
+  id?: string | undefined;
+  name?: string | undefined;
+  title?: string | undefined;
+  className?: string | undefined;
+  'aria-label'?: string | undefined;
+  'aria-invalid'?: React.AriaAttributes['aria-invalid'] | undefined;
+  'aria-required'?: React.AriaAttributes['aria-required'] | undefined;
+  'aria-describedby'?: string | undefined;
+  children?: React.ReactNode | undefined;
 }
 
 export function ChoiceSelect({

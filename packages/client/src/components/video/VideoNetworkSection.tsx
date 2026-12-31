@@ -248,7 +248,11 @@ export function VideoNetworkSection({
                 ))}
               </ChoiceSelect>
               {quality?.chosen ? (
-                <Button size="sm" variant="outline" onClick={() => onPlayUrl(quality.chosen.uri)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onPlayUrl(quality.chosen?.uri ?? '')}
+                >
                   Play capped
                 </Button>
               ) : null}
