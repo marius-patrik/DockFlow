@@ -3,6 +3,12 @@ import type { WhatsNewEntry } from '../whats-new';
 
 export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
+    date: '2026-12-31',
+    title:
+      'Git blame editor decoration now annotates every line of a commit, hides while the file has unsaved changes, and refreshes after saving',
+    surface: 'Editor / Source Control',
+  },
+  {
     date: '2026-12-30',
     title:
       'Plugins view in Preferences: install defaults and per-account enable/disable and load order, diagnostics, and remembered choices for absent plugin folders',
