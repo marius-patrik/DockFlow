@@ -72,14 +72,15 @@ export function logExcerpt(log: string, maxLines = 40): string {
   const picked = new Set<number>();
   let hits = 0;
   for (let i = 0; i < lines.length && hits < 12; i++) {
-    if (ERROR_LINE.test(lines[i]) && !/^\s*$/.test(lines[i])) {
+    const line = lines[i] ?? '';
+    if (ERROR_LINE.test(line) && !/^\s*$/.test(line)) {
       hits++;
       for (let j = Math.max(0, i - 2); j <= Math.min(lines.length - 1, i + 4); j++) picked.add(j);
     }
   }
   const chosen =
     picked.size > 0
-      ? [...picked].sort((a, b) => a - b).map((i) => lines[i])
+      ? [...picked].sort((a, b) => a - b).flatMap((i) => lines[i] ?? [])
       : lines.slice(-maxLines);
   const bounded = chosen.slice(0, maxLines).map((line) => line.slice(0, 300));
   return bounded.join('\n').trim();
@@ -92,7 +93,7 @@ const FILE_PATH =
 export function rootFiles(log: string, max = 12): string[] {
   const counts = new Map<string, number>();
   for (const match of log.matchAll(FILE_PATH)) {
-    const path = match[1].replace(/^\.\//, '');
+    const path = (match[1] ?? '').replace(/^\.\//, '');
     if (path.includes('node_modules/')) continue;
     counts.set(path, (counts.get(path) ?? 0) + 1);
   }
@@ -112,7 +113,7 @@ export function failingTests(log: string, max = 20): string[] {
       line.match(/^✗\s+(.+)$/) ??
       line.match(/^FAIL\s+(.+)$/) ??
       line.match(/^not ok\s+\d+\s+-?\s*(.+)$/);
-    if (match) names.add(match[1].slice(0, 200));
+    if (match?.[1]) names.add(match[1].slice(0, 200));
     if (names.size >= max) break;
   }
   return [...names];
