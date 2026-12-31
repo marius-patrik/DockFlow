@@ -668,6 +668,8 @@ try {
         { id: panel.id, probe: panel.probe },
       )
       .catch(() => null)) as PanelRenderFacts | null;
+    if (facts && !panelRenderVerdict(facts))
+      console.log(`FAIL diagnostic ${panel.title} facts=${JSON.stringify(facts)}`);
     return facts !== null && panelRenderVerdict(facts);
   };
   for (const panel of E2E_PANELS) {

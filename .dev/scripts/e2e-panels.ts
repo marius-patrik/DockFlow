@@ -28,7 +28,7 @@ export const E2E_PANELS: E2ePanel[] = [
   { id: 'sheet', title: 'Sheet', probe: 'Sheet' },
   { id: 'illustrator', title: 'Vector', probe: 'Vector' },
   { id: 'terminal', title: 'Terminal', probe: 'Terminal' },
-  { id: 'problems', title: 'Problems', probe: 'Problems' },
+  { id: 'problems', title: 'Problems', probe: 'problems' },
   { id: 'remote', title: 'Remote', probe: 'Remote' },
   { id: 'blender', title: '3D', probe: '3D' },
   { id: 'kicad', title: 'PCB', probe: 'PCB' },
