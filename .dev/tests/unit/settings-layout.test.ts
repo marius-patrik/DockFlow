@@ -28,6 +28,9 @@ describe('preferences layout', () => {
         ],
       }),
     );
+    // Column width is the adjustable --settings-nav-width theme token,
+    // not a hardcoded oversized width class.
+    expect(html).toContain('w-(--settings-nav-width)');
     expect(html).toContain('flex-col items-stretch justify-start');
     expect(html).toContain('overflow-y-auto');
     expect(html).toContain('w-full items-center justify-start');

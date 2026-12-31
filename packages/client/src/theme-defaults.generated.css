@@ -895,6 +895,7 @@
   --menu-shortcut-gap: 1rem;
   --menu-border-color: color-mix(in oklch, var(--foreground) 10%, transparent);
   --account-menu-width: 15rem;
+  --settings-nav-width: 10rem;
   --kbd-font-size: var(--text-caption);
   --kbd-font-weight: 500;
   /* Typography */
