@@ -82,18 +82,148 @@ server-safe); all slice fields are additive/optional so old designs
 parse unchanged, and bounded zod in `packages/server/src/cad-input.ts`
 validates the document at the boundary.
 
+### Types (contract sketch, `packages/client/src/lib/cad-types.ts`, import-free, server-safe)
+
+The original contract sketch, retained as the document-shape record;
+the disposition column states how each clause stands against the
+implemented types (`cad-types.ts` re-exporting `cad-types/part-*.ts`
+plus the drawing/electronics/render/viewport/customisation type
+modules). A clause marked open is a requirement not yet implemented
+as sketched; superseded names what replaced it.
+
+```ts
+type CadDesign = {
+  id: string; name: string; units: UnitSystem; standard: 'iso' | 'asme';
+  orientation: 'y-up' | 'z-up';
+  parameters: Parameter[];            // user parameters (§9 parity)
+  configurations: Configuration[];    // variant table
+  root: ComponentDef;                 // component tree
+  materials: MaterialAssignment[]; appearances: AppearanceAssignment[];
+  studies: SimStudy[]; setups: CamSetup[]; drawings: DrawingRef[];
+  storyboards: Storyboard[]; version: number; // schema version
+};
+
+type ComponentDef = {
+  id: string; name: string;
+  origin: Transform;
+  timeline: Feature[];                // this component's history
+  children: ComponentInstance[];      // nested components
+  joints: Joint[];
+  sheetMetalRuleId?: string;
+};
+
+type Feature = {
+  id: string; kind: FeatureKind;      // 'sketch' | 'extrude' | 'revolve' |
+                                      // 'sweep' | 'loft' | 'fillet' | ...
+  name: string; suppressed: boolean;
+  inputs: Record<string, FeatureInput>; // dims (expressions), refs, options
+  dependsOn: string[];                // feature ids (derived, cached)
+};
+
+type FeatureInput =
+  | { type: 'expression'; expr: string }        // "wall * 2 + 5mm"
+  | { type: 'reference'; ref: EntityRef }       // face/edge/body/sketch
+  | { type: 'value'; value: unknown };          // enums, booleans, points
+
+type EntityRef = {
+  featureId: string;
+  entity: 'face' | 'edge' | 'vertex' | 'body' | 'profile' | 'plane';
+  topoName: string;                   // stable topological name, see below
+};
+```
+
+Clause disposition:
+
+- `CadDesign.id`/`name` — superseded in shape: identity and name are
+  the `cad_designs` row (`id`, `name`, owner, workspace); the document
+  JSON itself carries no id/name pair.
+- `units` — settled narrower: the document is millimetres only
+  (`units: 'mm'`); display units are a document setting
+  (`CadDocumentSettings.displayUnit`: mm/cm/m/in/ft, fractional
+  inches, precision), and parameter values carry their own unit and
+  convert to mm.
+- `standard: 'iso' | 'asme'` and `orientation: 'y-up' | 'z-up'` —
+  implemented as document settings (`CadDocumentMeta.settings`), not
+  top-level design fields; drawings additionally carry their own
+  sheet standard.
+- `parameters`, `configurations` — implemented as optional
+  `parameters` / `configurations` (+ `activeConfigurationId`) on the
+  design, additive so old designs parse unchanged.
+- `root: ComponentDef` — superseded: there is no root component
+  object. The design holds a flat root `features` timeline plus
+  optional `componentDefinitions`, `components` (instances),
+  `bodies`, `rigidGroups`, `joints`, `motionLinks`, and
+  `activeComponentId` (absent/`'root'` = root; new features land in
+  the active component's timeline).
+- `materials` / `appearances` — implemented as assignment fields,
+  not assignment arrays: `customMaterials` / `customAppearances`
+  (library copies edited in place), `bodyMaterialId`,
+  `componentMaterialIds`, `bodyAppearanceId`, per-face
+  `faceAppearanceIds`, `appearanceFollowsMaterial`, plus `decals`
+  and `canvases`.
+- `studies` / `setups` / `drawings` / `storyboards` — implemented
+  as optional `simulationStudies`, `generativeStudies`, `camSetups`
+  (+ `camTools`, `camOperationTemplates`), `drawings`,
+  `storyboards`, and `renderScenes` / `renderGallery`, all persisted
+  with the design document.
+- `version` (schema version) — implemented as the literal
+  `version: 1` on the document plus the row-level schema-version
+  column/check on `cad_designs`; version snapshots are hidden
+  `cad_designs` rows carrying `versionInfo` (branch, author, source,
+  content hash), with branch/reference-pin state in `versioning`.
+- `ComponentDef` (`origin`, per-component `timeline`, `children`,
+  `joints`, `sheetMetalRuleId`) — superseded in shape by
+  `CadComponentDefinition` + `CadComponentInstance` + design-level
+  `joints`; sheet-metal rules are a design-level `sheetMetalRule`
+  plus the rule library, not a per-component rule id. External and
+  derived definitions resolve from saved designs at recompute, with
+  reference pins in `versioning.referencePins`.
+- `Feature` (generic `inputs: Record<string, FeatureInput>`, cached
+  `dependsOn`) — superseded: `CadFeature` is a discriminated union
+  (`CadSketchFeature | CadSolidFeature`) whose per-kind fields are
+  individually typed (dimensions as expression-capable fields,
+  references as typed selector/id fields, options as enums/booleans/
+  points); there is no generic `FeatureInput` record and no cached
+  `dependsOn` on the feature — dependencies are derived on demand
+  by `featureDependencies` (below).
+- `EntityRef` / `topoName` — open (see Topological naming): no
+  `EntityRef` type or topo-name field exists in the implemented
+  types; references today are feature/plane/section/host ids plus
+  face/edge selectors, with dangling references listed and re-picked
+  through lost-reference repair
+  ([`cad-history-depth.md`](cad-history-depth.md)).
+
 - **Expressions everywhere a number appears.** Dimensions, feature inputs,
   joint limits, pattern counts reference user/model parameters by name;
   unit-aware evaluation server-side; circular references rejected with the
   cycle named.
-- **Topological naming**: references to faces/edges must survive
-  upstream edits. Unresolvable references put the feature into a
+- **Topological naming** is the known hard problem of parametric CAD:
+  references to faces/edges must survive upstream edits. Contract:
+  every kernel result face/edge carries a persistent name derived
+  from its generating feature + generation rule (e.g.
+  `extrude7:side:profileEdge3`, `fillet2:blend:edgeA-edgeB`).
+  References store the topo name; recompute resolves names against
+  the new result; unresolvable references put the feature into a
   named error state with a re-pick UI (parity §9,
-  [`cad-history-depth.md`](cad-history-depth.md) lost-reference repair).
+  [`cad-history-depth.md`](cad-history-depth.md) lost-reference
+  repair). Name-generation rules are per-feature-kind and covered by
+  the feature-matrix harness, which asserts topo-name stability
+  across upstream edits (reference survival rate). Disposition:
+  open — the naming rule, the examples, and the per-kind harness
+  coverage are the requirement; the implemented reference layer is
+  feature/plane/section/host ids + selectors with lost-reference
+  listing/re-pick, and face/edge topo names are not yet generated
+  or stored.
 - **Dependency graph**: derived from references + parameter usage +
-  component structure (`featureDependencies`). Recompute walks from
-  the earliest dirty feature; parameter edits dirty only features
-  whose expressions reach that parameter.
+  component structure (`featureDependencies`). Recompute is a
+  topological walk from the earliest dirty feature; clean prefix
+  results come from cache. Parameter edits dirty only features
+  whose expressions reach that parameter. Disposition: the derived
+  graph is implemented (`featureDependencies` in
+  `packages/client/src/lib/cad/history-depth.ts`, projected as a
+  server procedure); clean-prefix result caching is open — no
+  per-feature result cache exists yet, recompute replays the
+  timeline (see Recompute pipeline).
 - **Timeline marker**: features after the marker are excluded from
   recompute (rolled-back state); editing an early feature recomputes the
   suffix. Suppression is a per-feature flag honoured by recompute,
@@ -109,26 +239,61 @@ validates the document at the boundary.
   component recompute, before tessellation assembly. External components
   reference another design + pinned version; update = re-pin + recompute.
 - **Persistence**: Postgres `cad_designs` (document JSON, bounded-JSON zod
-  validation), versions, libraries (materials/tools/rules per account), job
-  records for sim/CAM/render/generative.
+  validation), `cad_versions` (snapshot per save), `cad_libraries`
+  (materials/tools/rules per account), job tables for
+  sim/CAM/render/generative. Geometry caches (B-rep blobs,
+  tessellation) in server file storage keyed by feature-result
+  hash — content-addressed, so unchanged features never recompute
+  or re-tessellate. Disposition: superseded in shape — the only CAD
+  table is `cad_designs`; version snapshots and recovery snapshots
+  are hidden `cad_designs` rows, libraries and custom
+  materials/tools/rules persist inside the design document (with
+  account libraries resolved from the built-in catalogues + custom
+  copies), and sim/CAM/render/generative job state attaches to the
+  design version it ran against rather than separate job tables.
+  Geometry is derived by the kernel on recompute and never stored,
+  so there is no B-rep/tessellation cache today; if one is added it
+  must be content-addressed by feature-result hash as sketched, and
+  clean-prefix caching (above) is the open requirement that would
+  introduce it.
 
 ### Recompute pipeline (server)
 
 1. Validate document + expressions; build dependency graph.
-2. Walk features in timeline order; each feature executes against the
-   kernel (B-rep op) or solver (sketch) and yields B-rep result,
-   mass properties, diagnostics (ok / warning / error). A pre-feature
-   shape snapshot is kept per feature id (untrim restore).
-3. Tessellate bodies at viewport quality; per-body properties
-   (volume/area/centroid/inertia/bbox) ride the result.
-4. Stream results to the client; the client reconciles optimistic echo.
+2. Walk dirty features in topological (timeline) order; each feature
+   executes against the kernel (B-rep op) or solver (sketch) and
+   yields B-rep result, topo-name map, mass properties, diagnostics
+   (ok / warning / error). A pre-feature shape snapshot is kept per
+   feature id (untrim restore).
+3. Tessellate changed bodies at viewport quality; diff against the
+   client's known mesh hashes, so unchanged bodies send nothing.
+   Per-body properties (volume/area/centroid/inertia/bbox) ride the
+   result.
+4. Stream results in order: feature states first (timeline
+   colours), then mesh diffs, then mass properties. The client
+   reconciles optimistic echo.
+5. Cache every feature result by hash(inputs + upstream hashes).
 
-Failure semantics: a failing feature keeps the previous body visible
-with an error state and names the cause (reference lost, boolean
-failure, solver conflict). The document always saves; errors are
-states, not data loss. The kernel result is authoritative: the
-viewport shows the recomputed body, and a failed feature reports its
-diagnostic instead of silently keeping stale geometry.
+Failure semantics: a failing feature stops its downstream branch,
+keeps last-good geometry visible with an error badge, and names the
+cause (reference lost, boolean failure, solver conflict). The
+document always saves; errors are states, not data loss. The kernel
+result is authoritative: the viewport shows the recomputed body, and
+a failed feature reports its diagnostic instead of silently keeping
+stale geometry.
+
+Disposition: steps 1–2 and the failure semantics are implemented as
+stated (a failing feature records an error state and keeps the
+previous body), except the topo-name map in the feature output,
+which is open with topological naming above. Step 3's
+changed-bodies-only tessellation diffed against client mesh hashes,
+step 4's stream order, and step 5's per-feature result caching by
+hash(inputs + upstream hashes) are open requirements: today
+recompute returns the full result (bodies, tessellation, mass
+properties, feature states) in one response, with no mesh-hash diff
+protocol and no result cache. The mesh-diff protocol is also the
+transport the viewport tiers below consume, so the three clauses
+land together.
 
 ## Sketch solver
 
@@ -144,13 +309,28 @@ diagnostic instead of silently keeping stale geometry.
 - Drag protocol: client echoes the dragged entity locally at frame rate and
   streams pointer positions (throttled, latest-wins); server solves and
   returns solved entity positions; client reconciles. Under-constrained
-  drags move the least-constrained DOF.
+  drags move the least-constrained DOF: the solver minimises
+  displacement from the drag-start pose subject to constraints +
+  cursor target, so dragging stays continuous and predictable.
 - Diagnostics are first-class outputs: DOF count, redundant set,
-  conflicting set, fully-constrained flag. Sketch solving precedes
-  solid recompute; conflicts surface as diagnostics, never as silent
-  constraint drops.
-- Profiles (closed regions, islands) derived server-side after each solve;
-  projected geometry enters the sketch as reference entities.
+  conflicting set, fully-constrained flag — computed from Jacobian
+  rank (rank gives DOF; row dependence gives the redundant set;
+  nullspace parameters give the unconstrained entities). Sketch
+  solving precedes solid recompute; conflicts surface as
+  diagnostics, never as silent constraint drops.
+- Profiles (closed regions, islands) derived server-side after each
+  solve; profile identity is stable across small edits (region
+  signature from bounding entity ids) so extrude references survive
+  sketch tweaks.
+- Projected geometry enters the sketch as reference entities bound
+  to topo names; recompute re-projects before solving, so a
+  projection follows its source face/edge across upstream edits.
+  Disposition: open in topo-name form — projected/reference
+  geometry exists as reference entities, but binding them to topo
+  names and re-projecting before solving lands with topological
+  naming above; until then a projection whose source reference is
+  lost surfaces through lost-reference repair like any other
+  dangling reference.
 
 ## B-rep kernel strategy
 
@@ -159,11 +339,26 @@ diagnostic instead of silently keeping stale geometry.
   tessellation, mass properties. Feature implementations are thin,
   uniform wrappers: inputs → kernel op → named result.
 - The kernel is server-side OpenCascade (OCCT) in a Python worker
-  (`packages/server/src/cad/kernel.py`, ADR-0029): separate process,
-  crash-isolated, memory/time capped per job. A kernel crash fails one
-  recompute with a named error; the API process and document stay intact.
+  pool (`packages/server/src/cad/kernel.py`, ADR-0029): separate
+  processes, crash-isolated, memory/time capped per job. A kernel
+  crash fails one recompute with a named error; the API process and
+  document stay intact. Disposition: the pool contract is
+  implemented as one warm worker today (`cad-kernel.ts`: JSON-lines
+  protocol, per-request timeout, response size cap, crash fails the
+  pending recompute only); widening to multiple workers is a
+  capacity change under the same contract, not a new decision.
+- Caps before buffering: the caps-before-buffering rule applies to
+  import files and job outputs — declared/actual sizes are checked
+  before bodies are buffered, kernel responses are size-capped
+  before parsing, and an over-cap import or job output is refused
+  with a named error rather than truncated.
 - Determinism: same document + same kernel version ⇒ identical mass
-  properties.
+  properties; the kernel version is recorded per design version so
+  upgrades are auditable and re-verifiable against the fixture
+  corpus. Disposition: determinism is the standing requirement;
+  recording the kernel version on each design-version snapshot is
+  open — snapshot metadata today records branch/author/source/
+  content hash, not the kernel version that recomputed it.
 - Precision contract: modelling tolerance stated per operation; STEP
   round-trip tolerance asserted by harness (parity §20).
 
@@ -184,9 +379,229 @@ diagnostic instead of silently keeping stale geometry.
 
 - **Viewport**: three.js in the CAD chunk; shaded + edges, picking,
   section planes, sketch overlay ([`cad-viewport.md`](cad-viewport.md)).
-- **Jobs**: simulation, generative, CAM generation, render, batch export
-  run as server jobs with progress/cancel; results attach to the design
-  version they ran against.
+- **Viewport client tiers**: (1) full WebGL viewport — shaded +
+  edges, picking, section planes, sketch overlay; (2) reduced tier
+  for weak GPUs — lower tessellation LOD, no shadows/AO, same
+  picking contract; (3) static tier — server-rendered images +
+  browser tree for view-only share links. Tier selection is
+  automatic with a manual override setting; all tiers consume the
+  same mesh-diff protocol. Disposition: tier 1 is implemented;
+  tiers 2–3, automatic selection with manual override, and the
+  shared mesh-diff protocol are open (the protocol clause is the
+  recompute step 3–4 requirement above). A reduced/static tier must
+  not fork the picking or selection contract.
+- **Tessellation pipeline**: the server tessellates per body with
+  deflection tolerance tied to zoom/LOD tier; meshes carry per-face
+  ids so picking maps pixels → face/edge topo names; edge polylines
+  ship alongside triangles; updates are hash-diffed per body
+  (unchanged bodies send nothing). Large assemblies stream
+  component-by-component, visible-first. Disposition: per-body
+  tessellation with edges and picking against mesh ids is
+  implemented; zoom/LOD-tied deflection tolerance, per-face ids
+  resolving to topo names (open with topological naming), hash-
+  diffed updates, and visible-first component streaming are open.
+- **Jobs**: simulation, generative, CAM generation, render, batch
+  export run as server jobs with progress/cancel over websocket;
+  results attach to the design version they ran against.
+  Disposition: job registries with progress/cancel and
+  version-attached results are implemented per surface (generative,
+  CAM, render queues); carrying job progress over the websocket
+  channel uniformly, rather than per-surface polling/procedure
+  calls, is open.
+- **Render row disposition**: the split table's render row originally
+  read "path-traced jobs"; it is superseded by the implemented
+  deterministic server rasterizer (see decision 9). Path tracing
+  (Cycles headless or client preview) is not adopted; re-adopting it
+  is a new dependency decision, not a silent upgrade.
+
+## Dependency decisions 4–10 — disposition
+
+Decisions 1–3 are settled and recorded where they apply above:
+1. B-rep kernel = server-native OpenCascade (OCCT) Python worker,
+ADR-0029 (OpenCascade WASM and commercial kernels not adopted;
+commercial revisit under Hard limits). 2. Viewport = three.js
+(Babylon.js and custom WebGL/WebGPU not adopted). 3. Sketch solver =
+planegcs WASM with whole-solve fallback to the custom
+Levenberg-Marquardt solver (SolveSpace's GPL-3.0 solver not adopted).
+Decisions 4–10 below keep their original option sets,
+recommendations, and licence notes, each with its disposition:
+settled (chosen option named), superseded (by what was built
+instead), or open (still a maintainer decision). Nothing marked
+open is installed or chosen; adopting it follows the repo rule —
+propose with trade-offs, maintainer picks, an ADR records it.
+
+### 4. STEP / IGES / SAT exchange — settled (A) for STEP/IGES; SAT open
+
+- **A. Via OCCT** (recommended, follows kernel choice 1):
+  AP203/214/242 STEP, IGES, SAT read/write in-kernel, assembly
+  structure + colours + names. Trade-offs: AP242 semantic PMI
+  coverage is partial; fidelity asserted per-fixture rather than
+  assumed.
+- **B. Dedicated translators** (commercial): deeper PMI/native-format
+  reach. Trade-offs: cost/licence; only if customer-file fidelity
+  demands.
+- Disposition: A is settled and implemented for STEP
+  (AP203/AP214/AP242 via OCCT XCAF: solids, assembly structure,
+  instance names, per-body colours) and IGES (OCCT reader/writer,
+  surfaces/solids), fixture-asserted per
+  [`cad-import.md`](cad-import.md) / [`cad-export.md`](cad-export.md);
+  AP242 semantic PMI remains partial and is asserted per fixture,
+  not assumed. The SAT leg of A is not realised: OCCT has no ACIS
+  kernel, so SAT/ACIS (and Parasolid) are status-only formats
+  refused plainly with STEP as the supported route. Adopting B for
+  SAT/Parasolid/native-format reach, or a licensed ACIS/Parasolid
+  kernel, remains an open maintainer decision.
+
+### 5. Constraint/assembly solve (joints, motion) — settled (A)
+
+- **A. Custom joint solver** (recommended): joints are a small,
+  closed constraint vocabulary (parity §8); Newton solve over
+  component transforms with limits/rest positions; contact sets as
+  penalty constraints during drag. Trade-offs: over-constrained
+  diagnostics are ours to build; motion-study dynamics stay
+  kinematic (Fusion parity is kinematic-first too).
+- **B. General physics engine** (Rapier/Bullet): contacts/dynamics
+  free. Trade-offs: assembly positioning needs exact constraint
+  satisfaction, physics engines give approximate resting states —
+  wrong tool for joint definition, useful later for drop-test
+  simulation.
+- Disposition: A is settled and implemented
+  (`packages/client/src/lib/cad/assembly.ts` + contact sets: full
+  joint set with limits/rest/drive, motion-link ratio coupling,
+  over-constraint diagnostics, interference/clearance from the OCCT
+  compound). No physics engine is adopted for joint definition;
+  B remains available later for drop-test/explicit dynamics under
+  decision 6, as a new dependency decision.
+
+### 6. Simulation FEA: CalculiX server vs alternatives — superseded; revisit open
+
+- **A. CalculiX** (recommended): open-source FEA (static, modal,
+  thermal, buckling, nonlinear contact/plasticity), runs as server
+  job, input deck generated from study setup, results parsed to
+  contour fields. Trade-offs: GPL-2.0 (separate process, file-based
+  interface — clean boundary), meshing pipeline still needed (see
+  7), fatigue/shape-opt are layers we build on top.
+- **B. Code_Aster**: broader physics. Trade-offs: heavier install,
+  French-origin docs/toolchain, steeper integration.
+- **C. Custom FEA**: full control. Trade-offs: years to parity-grade
+  element/contact robustness; only the shape-optimisation layer is
+  sensibly custom (SIMP over CalculiX solves).
+- Disposition: superseded by C in a bounded form — neither CalculiX
+  nor Code_Aster is adopted. The implemented solver is a custom
+  structured voxel hex-8 FEA over the recomputed mesh
+  (`packages/client/src/lib/cad/simulation.ts`: static,
+  nonlinear-secant, modal, thermal steady/transient, thermal-stress,
+  buckling, fatigue, shape-optimisation studies, penalty contacts,
+  connectors, mesh convergence, analytic cantilever/thermal/modal
+  verification). The GPL-2.0 process-boundary note for A is retained
+  because adopting CalculiX remains the open revisit path if
+  fixture fidelity (element/contact robustness beyond the voxel
+  model) demands it; that adoption is a maintainer dependency
+  decision with the meshing decision (7) attached.
+
+### 7. Meshing (simulation + CAM stock) — superseded for current surfaces; volumetric meshing open
+
+- **A. Gmsh** (recommended): tetrahedral/hex meshing, size fields,
+  server binary. Trade-offs: GPL-2.0 separate-process boundary like
+  CalculiX.
+- **B. Netgen**: strong tet meshing. Trade-offs: LGPL, smaller
+  community.
+- **C. OCCT tessellation only**: enough for viewport/CAM
+  visualisation; volumetric FEA mesh still needs A or B.
+- Disposition: superseded for the implemented surfaces — neither
+  Gmsh nor Netgen is adopted. Simulation meshes are the structured
+  voxel grid of decision 6 (divisions along the longest bbox axis,
+  mesh-quality/convergence reporting), and viewport/CAM surfaces use
+  OCCT tessellation (option C) plus heightmap stock simulation.
+  Body-conforming tetrahedral/hex meshing with size fields remains
+  open and is decided together with any CalculiX adoption (6A);
+  the GPL-2.0 (Gmsh) vs LGPL (Netgen) licence trade-off above is
+  the record for that decision.
+
+### 8. CAM toolpaths — settled (A); commercial revisit open
+
+- **A. Custom toolpath engine over OCCT geometry** (recommended
+  path): 2D operations first (contour/pocket/drill from profiles —
+  tractable), 3D finishing from tessellation + offset surfaces
+  incrementally. Trade-offs: 3D adaptive clearing and 5-axis are
+  the deepest algorithms in this plan; sequencing puts them late.
+- **B. OpenCAMLib**: drop-cutter 3D finishing operations.
+  Trade-offs: AGPL licence review, narrow operation set, still
+  needs 2D/drilling/turning/post layers around it.
+- **C. Commercial CAM kernel**: full operation set. Trade-offs:
+  cost, licence, integration weight; revisit at CAM slice if A
+  stalls.
+- Disposition: A is settled and implemented beyond the 2D-first
+  staging (`packages/client/src/lib/cad/cam.ts`,
+  `cam-surface.ts`, `cam-turning.ts`, `cam-additive.ts`: 2D milling
+  and drilling, trochoidal adaptive clearing, 3D finishing
+  strategies, 3+2 indexed and simultaneous multi-axis contour,
+  turning, additive/cutting/inspection, heightmap stock-removal
+  simulation with gouge checks). OpenCAMLib is not adopted (the
+  AGPL review was never needed); C remains the open revisit if the
+  custom engine stalls on a parity operation, decided with fixture
+  evidence like the kernel revisit under Hard limits.
+
+### 9. T-spline / form sculpting, generative design, render — form settled custom; generative settled on the voxel stack; render superseded
+
+- Form: custom T-spline implementation (subdivision surface with
+  T-junctions, creases, symmetry) converting to OCCT B-rep on
+  finish — no maintained open-source T-spline library matches
+  Fusion semantics; this is a deliberate custom build, sequenced
+  after surface modelling.
+- Generative: topology optimisation (SIMP) over the FEA stack
+  (6A+7A), manufacturing constraints as filters/projections;
+  outcome smoothing to B-rep via marching-cubes + surface fit.
+  Custom build on chosen FEA.
+- Render: **A. Blender Cycles headless** on server (recommended):
+  production path tracing, scene exported from design +
+  appearances. Trade-offs: heavyweight install, export fidelity for
+  materials. **B. three.js path-tracing preview** client-side for
+  interactive tier. Trade-offs: client GPU dependence; complements
+  A as preview only.
+- Disposition, form: settled custom and implemented
+  (`packages/client/src/lib/cad/form.ts`; honest remainders —
+  true T-junction refinement, exact B-rep→form conversion,
+  defect-free star/T-junctions — are tracked as remainder work, see
+  [`cad-form.md`](cad-form.md)).
+- Disposition, generative: settled custom, with the premise
+  superseded — SIMP runs over the implemented voxel FEA stack of
+  decision 6, not over CalculiX+Gmsh (6A+7A), because those were
+  not adopted. Manufacturing constraints are filters (additive
+  overhang, milling tool access/min radius, casting/die draw);
+  outcome-to-design lands as grouped run-length box features, which
+  supersedes the marching-cubes + surface-fit smoothing sketched
+  above until a surface-fit outcome is separately required.
+- Disposition, render: superseded — neither Cycles headless (A)
+  nor a three.js path-tracing preview (B) is adopted. The
+  implemented renderer is a deterministic server rasterizer
+  (physical appearances, procedural/custom-image environments,
+  ground shadow catcher, planar reflections, depth of field,
+  supersampling; batch queue with progress/cancel, turntable and
+  storyboard publish). True HDRI image-based lighting remains
+  depth; adopting path tracing (A or B) is an open maintainer
+  dependency decision, with the heavyweight-install and
+  client-GPU trade-offs above as its record.
+
+### 10. Drawings projection — superseded for now (B implemented); exact-curve HLR open
+
+- **A. OCCT HLR** (hidden-line removal) server-side (recommended,
+  follows kernel): projected edges with visibility classes →
+  drawing views, DXF/DWG/PDF output. Trade-offs: HLR performance on
+  large assemblies needs caching per view; dimension association is
+  our layer on top.
+- **B. Custom projection from tessellation**: fast, approximate
+  silhouettes. Trade-offs: drawing-grade exact curves (circles
+  stay circles) need A.
+- Disposition: B is what was built — drawings project server-side
+  from the recompute mesh (`packages/client/src/lib/cad/drawings.ts`:
+  feature/silhouette/tangent edges, midpoint-occlusion hidden
+  lines, shaded faces; dimension association, GD&T, BOM/tables are
+  our layer, as A also assumed). A remains the open upgrade path
+  for exact-curve OCCT HLR (circles staying circles), recorded in
+  [`fusion360.md`](fusion360.md) §14; adopting it needs the per-view
+  caching its trade-off names. DWG binary writing is likewise
+  remaining depth; layered DXF/SVG/vector PDF are implemented.
 
 ## File formats and fidelity
 
@@ -213,7 +628,9 @@ or rebuilt here.
   analytic fixtures) fails the run.
 - **Sketch-solver harness**: constraint sets with known solutions;
   DOF/redundant/conflict classification asserted, drag paths replayed.
-- **Feature-matrix harness**: each feature kind on canonical inputs.
+- **Feature-matrix harness**: each feature kind on canonical inputs,
+  including topo-name stability across upstream edits (reference
+  survival rate asserted) once topo names land.
 - **Round-trip harness**: STEP/DXF/STL export → import → geometry
   comparison; native save → load → identical recompute hashes.
 - **Simulation harness**: cantilever beam + plate-with-hole vs analytic
@@ -236,7 +653,17 @@ or rebuilt here.
   capacity, jobs are cancellable and resumable, results attach to
   design versions.
 - **CAM post processors**: posts are per-controller code generators;
-  each post verifies against fixture G-code before its box flips.
+  Dockflow ships a post library for common controllers (parity §13)
+  with a post-customisation surface, and each post verifies against
+  fixture G-code before its box flips. Machine-specific posts beyond
+  the library are authored against that surface. Disposition: the
+  library is implemented (Fanuc/Haas/Mazak/GRBL/Marlin posts with
+  canned cycles where supported, rotary/lathe/probe output, program
+  number/comments/tool-change/coolant options); the
+  post-customisation surface — a supported way to author or adjust a
+  machine-specific post without forking the generator — is open,
+  and machine-specific posts beyond the library are authored against
+  it once it exists, each still fixture-G-code-verified.
 - **Native CAD formats** (SolidWorks/Inventor/CATIA/NX/Creo): geometry
   arrives via STEP/Parasolid/SAT interchange at fixture-asserted fidelity;
   feature history rebuilds in the timeline from base features.
@@ -245,4 +672,10 @@ or rebuilt here.
   3D PCB fit, keep-outs, cooling — with two-way sync (parity §16).
 - **Kernel robustness ceiling**: fillet/boolean edge cases follow the
   chosen kernel's capability; failures surface as named feature errors
-  with last-good geometry preserved.
+  with last-good geometry preserved, and fixture failures drive the
+  commercial-kernel revisit decision with evidence. That revisit
+  (decision 1 option C: Parasolid / ACIS / C3D, and decision 4
+  option B translators) is an open maintainer decision triggered by
+  named fixture failures, not by anecdote; until it is taken, the
+  supported path is the named-error/last-good-geometry behaviour
+  above.
