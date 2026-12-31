@@ -116,9 +116,16 @@ describe('explorer frontier accounting', () => {
       expect(certificate.visitedHashes).toHaveLength(3);
       expect(certificate.digest).toMatch(/^[0-9a-f]{16}$/);
     }
-    // Acceptance is frontier-empty, never a percentage.
-    expect(JSON.stringify(certificate)).not.toContain('%');
-    expect(JSON.stringify(certificate).toLowerCase()).not.toContain('percent');
+    // Acceptance is frontier-empty, never a percentage: the certificate
+    // carries exactly these fields and no coverage/percentage field.
+    expect(Object.keys(certificate).sort()).toEqual([
+      'digest',
+      'kind',
+      'strategy',
+      'transitionCount',
+      'visitedCount',
+      'visitedHashes',
+    ]);
   });
 
   test('bfs and dfs visit the same slice; provider order changes nothing', () => {
@@ -146,7 +153,14 @@ describe('explorer frontier accounting', () => {
       const dialogEntry = certificate.remainder.find((entry) => entry.state.dialogStack.length > 0);
       expect(dialogEntry?.state.dialogStack).toEqual(['settings']);
       expect(dialogEntry?.hash).toBe(hashState(dialogEntry?.state as AbstractState));
-      expect(JSON.stringify(certificate)).not.toContain('%');
+      expect(Object.keys(certificate).sort()).toEqual([
+        'digest',
+        'kind',
+        'remainder',
+        'strategy',
+        'transitionCount',
+        'visitedCount',
+      ]);
     }
   });
 
