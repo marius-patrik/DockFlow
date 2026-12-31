@@ -27,12 +27,13 @@ import { pathToFileURL } from 'node:url';
 import { pwtestDir, resolveChromeBin } from '../scripts/chrome-bin';
 import { E2E_EMAIL, E2E_PASSWORD } from '../scripts/e2e-account';
 import { E2E_PANELS } from '../scripts/e2e-panels';
+import { parseAriaSnapshot } from './aria-snapshot';
 import { exploreLiveCell, type LivePageDriver } from './live';
 import { evaluateOracle } from './oracle';
 import {
   attachOracleCapture,
   FrontierQueue,
-  introspectA11yTree,
+  flattenA11yTree,
   type SandboxSnapshotter,
   type ShardCell,
 } from './runner';
@@ -160,9 +161,17 @@ async function runCell(cell: ShardCell): Promise<void> {
       }
       await page.waitForTimeout(1_500);
     },
-    a11yTree: () => introspectA11yTree(page),
+    async a11yTree() {
+      // Scope derivation to the panel subtree when present: shell
+      // actions are a separate cell, not this cell's frontier.
+      const scoped = page.locator(`[data-panel-id="${cell.panel}"]`).first();
+      const target = (await scoped.count().catch(() => 0)) > 0 ? scoped : page.locator('body');
+      return flattenA11yTree(parseAriaSnapshot(await target.ariaSnapshot()));
+    },
     async perform(action) {
-      const locator = page
+      const scoped = page.locator(`[data-panel-id="${cell.panel}"]`).first();
+      const root = (await scoped.count().catch(() => 0)) > 0 ? scoped : page;
+      const locator = root
         .getByRole(action.role, { name: action.name || undefined })
         .nth(action.nth);
       if (action.kind === 'click')
@@ -181,9 +190,7 @@ async function runCell(cell: ShardCell): Promise<void> {
           const active = document.activeElement as HTMLElement | null;
           const focus =
             active && active !== document.body
-              ? (active.getAttribute('aria-label') ??
-                active.textContent?.trim().slice(0, 60) ??
-                active.tagName)
+              ? (active.getAttribute('role') ?? active.tagName.toLowerCase())
               : null;
           return { dialogs, focus };
         })

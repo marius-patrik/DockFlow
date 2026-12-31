@@ -160,3 +160,30 @@ describe('server sandbox', () => {
     expect(await sandbox.verify(handle)).toBe(false);
   });
 });
+
+describe('aria snapshot parser', () => {
+  test('parses roles, names, attrs, nesting; fails closed on garbage', async () => {
+    const { parseAriaSnapshot } = await import('../../explorer/aria-snapshot');
+    const tree = parseAriaSnapshot(
+      [
+        '- generic:',
+        '  - button "Open"',
+        '  - button "Close" [disabled]',
+        '  - checkbox "Done" [checked]',
+        '  - textbox "Search"',
+        '  - text: hello',
+      ].join('\n'),
+    );
+    expect(tree?.children?.map((node) => `${node.role}:${node.name ?? ''}`)).toEqual([
+      'button:Open',
+      'button:Close',
+      'checkbox:Done',
+      'textbox:Search',
+      'text:hello',
+    ]);
+    expect(tree?.children?.[1]?.disabled).toBe(true);
+    expect(tree?.children?.[2]?.checked).toBe(true);
+    expect(() => parseAriaSnapshot('not yaml at all')).toThrow(/unparseable/);
+    expect(parseAriaSnapshot('')).toBeNull();
+  });
+});
