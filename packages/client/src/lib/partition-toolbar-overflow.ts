@@ -1,3 +1,5 @@
+import { toolbarRowTotalPx } from './toolbar-row-total-px';
+
 /**
  * Global-toolbar overflow partition (UX §20 Shell): when the measured
  * buttons do not all fit, the highest-priority actions stay visible
@@ -15,10 +17,7 @@ export function partitionToolbarOverflow<T extends { priority?: number | undefin
   gapPx: number,
   overflowButtonPx: number,
 ): { visible: T[]; overflow: T[] } {
-  const total =
-    reservedPx +
-    widths.reduce((sum, width) => sum + width, 0) +
-    gapPx * Math.max(0, actions.length - 1);
+  const total = toolbarRowTotalPx(actions.length, widths, reservedPx, gapPx);
   if (widths.length !== actions.length || total <= availablePx) {
     return { visible: [...actions], overflow: [] };
   }
