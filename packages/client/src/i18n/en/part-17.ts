@@ -457,6 +457,8 @@ export default {
     allTabs: 'All tabs',
     searchTabs: 'Search tabs…',
     noTabsMatch: 'No tabs match',
+    searchPanels: 'Search panels…',
+    noPanelsMatch: 'No panels match',
     githubOffline: 'You appear to be offline. GitHub data may be stale; reconnect and refresh.',
     githubRateLimited: 'GitHub rate limit reached. Data may be incomplete until the limit resets.',
     githubRateLimitedUntil:

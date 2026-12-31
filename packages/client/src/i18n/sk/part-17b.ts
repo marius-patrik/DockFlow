@@ -197,6 +197,8 @@ export default {
     allTabs: 'Všetky karty',
     searchTabs: 'Hľadať karty…',
     noTabsMatch: 'Žiadna karta nezodpovedá',
+    searchPanels: 'Hľadať panely…',
+    noPanelsMatch: 'Žiadny panel nezodpovedá',
     githubOffline:
       'Zdá sa, že ste offline. Dáta z GitHubu môžu byť zastarané; pripojte sa a obnovte.',
     githubRateLimited:
