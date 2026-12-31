@@ -1,8 +1,4 @@
-import {
-  SHELL_REGIONS,
-  type ShellLayoutConfig,
-  type ShellRegionId,
-} from './shell-element-catalogue';
+import { resolveShellBars, type ShellLayoutConfig } from './shell-element-catalogue';
 import { withShellRegionVisible } from './with-shell-region-visible';
 
 /** Apply explicit visibility choices; regions without a boolean choice
@@ -10,10 +6,10 @@ import { withShellRegionVisible } from './with-shell-region-visible';
  * that predate the keys keep working). */
 export function withShellRegionVisibility(
   config: ShellLayoutConfig,
-  visibility: Partial<Record<ShellRegionId, boolean>>,
+  visibility: Partial<Record<string, boolean>>,
 ): ShellLayoutConfig {
   let next = config;
-  for (const { id } of SHELL_REGIONS) {
+  for (const { id } of resolveShellBars(config)) {
     const visible = visibility[id];
     if (typeof visible === 'boolean') next = withShellRegionVisible(next, id, visible);
   }

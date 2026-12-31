@@ -1,7 +1,9 @@
 import { isRecord } from './is-record';
 import {
+  isElementAllowedInBar,
   SHELL_ELEMENT_MAP,
   type ShellElementDef,
+  type ShellBarInstance,
   type ShellElementInstance,
   type ShellRegionId,
 } from './shell-element-catalogue';
@@ -20,11 +22,14 @@ export function parseInstance(
   raw: unknown,
   region: ShellRegionId,
   index: number,
+  bar?: ShellBarInstance,
 ): ShellElementInstance | null {
   if (!isRecord(raw)) return null;
   const elementId = typeof raw.elementId === 'string' ? raw.elementId : '';
   const def = SHELL_ELEMENT_MAP.get(elementId);
-  if (!def?.allowedRegions.includes(region)) return null;
+  if (!def) return null;
+  if (bar ? !isElementAllowedInBar(elementId, bar) : !def.allowedRegions.includes(region))
+    return null;
   // Missing ids derive deterministically (element + region + position):
   // parseShellLayout runs on every settings write and ids are React keys.
   const instanceId =

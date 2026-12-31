@@ -24,7 +24,7 @@ export function withShellElementLocation(
   if (region === null) {
     return existing ? removeShellInstance(config, existing.instanceId) : config;
   }
-  if (existing && config.regions[region].some((entry) => entry.elementId === elementId)) {
+  if (existing && (config.regions[region] ?? []).some((entry) => entry.elementId === elementId)) {
     return withShellRegionVisible(config, region, true);
   }
   const without = existing ? removeShellInstance(config, existing.instanceId) : config;
@@ -32,7 +32,7 @@ export function withShellElementLocation(
     existing ?? createShellInstance(elementId, region, { instanceId: `${elementId}@${region}` });
   const moved: ShellLayoutConfig = {
     ...without,
-    regions: { ...without.regions, [region]: [...without.regions[region], instance] },
+    regions: { ...without.regions, [region]: [...(without.regions[region] ?? []), instance] },
   };
   return withShellRegionVisible(moved, region, true);
 }

@@ -1,6 +1,6 @@
 import { omitUndefined } from '../omit-undefined';
 import type { ShellLayoutConfig, ShellRegionId } from '../shell-layout';
-import { isShellRegionHidden, SHELL_REGIONS } from '../shell-layout';
+import { isShellRegionHidden, resolveShellBars } from '../shell-layout';
 import { shellRegionNode } from './layout-document-from-shell-layout';
 import type { JsonValue, LayoutDocument, LayoutNode, LayoutSplitNode } from './types';
 
@@ -74,9 +74,30 @@ export function wholeShellLayoutDocument(
   const regionVisible = (region: ShellRegionId) =>
     !isShellRegionHidden(config, region) &&
     (region !== 'sidebar' || seeds.sidebarVisible !== false);
-  const detached: LayoutNode[] = SHELL_REGIONS.filter(({ id }) => !regionVisible(id)).map(
-    ({ id }) => shellRegionNode(config, id),
-  );
+  const bars = resolveShellBars(config);
+  const barItems = (id: string) => (config.regions[id] ?? []).length;
+  const detached: LayoutNode[] = bars
+    .filter(({ id }) => !regionVisible(id))
+    .map(({ id }) => shellRegionNode(config, id));
+  // Generic bar instances (#1897): top/bottom bars stack in order;
+  // empty non-title bars render nothing. Side bars (activity bar,
+  // user left/right bars) become panes around the centre below.
+  const topBars = bars
+    .filter(
+      (bar) =>
+        bar.placement === 'top' &&
+        regionVisible(bar.id) &&
+        (bar.id === 'titlebar' || barItems(bar.id) > 0),
+    )
+    .sort((a, b) => a.order - b.order);
+  const bottomBars = bars
+    .filter(
+      (bar) =>
+        bar.placement === 'bottom' &&
+        regionVisible(bar.id) &&
+        (bar.id === 'statusbar' || barItems(bar.id) > 0),
+    )
+    .sort((a, b) => a.order - b.order);
 
   // Window area, split with the secondary panel area on its edge.
   const windowArea: LayoutNode = omitUndefined({
@@ -103,18 +124,11 @@ export function wholeShellLayoutDocument(
   // Inset bars live in the centre column beside the sidebar; full-width
   // bars span the whole shell (added outside the main split below).
   const centreColumn: LayoutNode[] = [];
-  if (regionVisible('titlebar') && seeds.titlebarPlacement !== 'full')
-    centreColumn.push(shellRegionNode(config, 'titlebar'));
-  // Generic toolbar bar (#1897): second top bar below the titlebar.
-  if (
-    regionVisible('toolbar') &&
-    config.regions.toolbar.length > 0 &&
-    seeds.titlebarPlacement !== 'full'
-  )
-    centreColumn.push(shellRegionNode(config, 'toolbar'));
+  if (seeds.titlebarPlacement !== 'full')
+    for (const bar of topBars) centreColumn.push(shellRegionNode(config, bar.id));
   centreColumn.push(center);
-  if (regionVisible('statusbar') && seeds.statusbarPlacement !== 'full')
-    centreColumn.push(shellRegionNode(config, 'statusbar'));
+  if (seeds.statusbarPlacement !== 'full')
+    for (const bar of bottomBars) centreColumn.push(shellRegionNode(config, bar.id));
   const centre: LayoutNode =
     centreColumn.length === 1
       ? (centreColumn[0] ?? center)
@@ -139,6 +153,26 @@ export function wholeShellLayoutDocument(
       collapsible: true,
     };
     (seeds.secondarySidebarSide === 'right' ? rightPanes : leftPanes).push(pane);
+  }
+  for (const bar of bars
+    .filter(
+      (entry) =>
+        entry.id !== 'sidebar' &&
+        (entry.placement === 'left' || entry.placement === 'right' || entry.placement === 'side') &&
+        regionVisible(entry.id) &&
+        barItems(entry.id) > 0,
+    )
+    .sort((a, b) => a.order - b.order)) {
+    const side =
+      bar.placement === 'left' || bar.placement === 'right'
+        ? bar.placement
+        : seeds.activityBarSide === 'right'
+          ? 'right'
+          : 'left';
+    (side === 'left' ? leftPanes : rightPanes).push({
+      node: shellRegionNode(config, bar.id),
+      collapsible: true,
+    });
   }
   // Pinned apps: sidebar placement is already an element in the sidebar
   // region; activity-bar placements become their own pane/row, the
@@ -183,14 +217,8 @@ export function wholeShellLayoutDocument(
           id: 'main-split',
           panes: [...leftPanes, { node: centre }, ...rightPanes],
         };
-  if (regionVisible('titlebar') && seeds.titlebarPlacement === 'full')
-    shellColumn.push(shellRegionNode(config, 'titlebar'));
-  if (
-    regionVisible('toolbar') &&
-    config.regions.toolbar.length > 0 &&
-    seeds.titlebarPlacement === 'full'
-  )
-    shellColumn.push(shellRegionNode(config, 'toolbar'));
+  if (seeds.titlebarPlacement === 'full')
+    for (const bar of topBars) shellColumn.push(shellRegionNode(config, bar.id));
   if (pinned === 'activity-bar-top')
     shellColumn.push({
       element: 'pinned-list',
@@ -204,8 +232,8 @@ export function wholeShellLayoutDocument(
       id: 'activity-bar',
       props: { placement: pinned },
     });
-  if (regionVisible('statusbar') && seeds.statusbarPlacement === 'full')
-    shellColumn.push(shellRegionNode(config, 'statusbar'));
+  if (seeds.statusbarPlacement === 'full')
+    for (const bar of bottomBars) shellColumn.push(shellRegionNode(config, bar.id));
 
   const seedSettings: Record<string, JsonValue> = {};
   const seedValues: Record<string, unknown> = {

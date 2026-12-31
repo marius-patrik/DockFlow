@@ -30,7 +30,13 @@ describe('window title element (STYLING-ENGINE §L)', () => {
 
   test('registered as a general shell element owning window.title', () => {
     const def = SHELL_ELEMENT_MAP.get('window-title');
-    expect(def?.allowedRegions).toEqual(['titlebar', 'statusbar', 'sidebar']);
+    expect(def?.allowedRegions).toEqual([
+      'titlebar',
+      'toolbar',
+      'statusbar',
+      'sidebar',
+      'activitybar',
+    ]);
     expect(def?.settingsKeys).toEqual(['window.title']);
     expect(def?.defaultFlexGrow).toBe(1);
     expect(read('packages/client/src/components/shell-elements.tsx')).toContain(
