@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
@@ -103,32 +105,27 @@ export function VideoPrivacySection() {
         <ShieldCheck className="size-4" /> {t('video.privacy.title')}
       </div>
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={networkFetch === true}
-          onChange={(event) =>
-            updateSettingsValues({ 'video.networkMetadataFetch': event.target.checked })
-          }
+          onCheckedChange={(event) => updateSettingsValues({ 'video.networkMetadataFetch': event })}
         />
         {t('video.privacy.networkFetch')}
       </label>
       <p className="text-xs text-muted-foreground">{t('video.privacy.networkFetchHint')}</p>
       <label className="flex items-center justify-between gap-2 text-xs">
         {t('video.privacy.ratingCap')}
-        <select
+        <ChoiceSelect
           aria-label={t('video.privacy.ratingCap')}
           className="h-7 rounded-md border bg-background px-1 text-xs"
           value={ratingCap ?? 'off'}
-          onChange={(event) =>
-            updateSettingsValues({ 'video.parentalRatingCap': event.target.value })
-          }
+          onValueChange={(event) => updateSettingsValues({ 'video.parentalRatingCap': event })}
         >
           <option value="off">Off</option>
           <option value="g">G</option>
           <option value="pg">PG</option>
           <option value="pg13">PG-13</option>
           <option value="r">R</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <p className="text-xs text-muted-foreground">
         {pinStatus.data?.pinSet ? t('video.privacy.pinIsSet') : t('video.privacy.pinNotSet')}

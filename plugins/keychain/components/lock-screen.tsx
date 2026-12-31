@@ -1,5 +1,6 @@
 import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import { HonestProgress } from '@dockflow/lib/components/ui/progress';
@@ -62,11 +63,7 @@ export function LockScreen({
             {recoveryKeyToSave}
           </p>
           <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={savedChecked}
-              onChange={(event) => setSavedChecked(event.target.checked)}
-            />
+            <Checkbox checked={savedChecked} onCheckedChange={(event) => setSavedChecked(event)} />
             {t('keychain.recovery.savedConfirm', {
               defaultValue: 'I saved my recovery key somewhere safe',
             })}

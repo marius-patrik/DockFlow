@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { KICAD_ZONE_REFILL_POLICY_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
@@ -89,18 +91,18 @@ export function ZonesSection({
   ) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
-      <select
+      <ChoiceSelect
         aria-label={label}
         className="h-7 rounded-md border bg-transparent px-1 text-xs"
         value={value}
-        onChange={(event) => set(event.target.value)}
+        onValueChange={(event) => set(event)}
       >
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
             {optionLabel}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
@@ -121,12 +123,7 @@ export function ZonesSection({
   const toggle = (label: string, value: boolean, set: (value: boolean) => void) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
-      <input
-        aria-label={label}
-        type="checkbox"
-        checked={value}
-        onChange={(event) => set(event.target.checked)}
-      />
+      <Checkbox aria-label={label} checked={value} onCheckedChange={(event) => set(event)} />
     </label>
   );
 
@@ -229,12 +226,11 @@ export function ZonesSection({
             <span className="w-full">Layers</span>
             {copper.map((layer) => (
               <label key={layer} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   aria-label={`Zone on ${layer}`}
                   checked={zoneLayers(zone).includes(layer)}
-                  onChange={(event) => {
-                    const layers = event.target.checked
+                  onCheckedChange={(event) => {
+                    const layers = event
                       ? [...zoneLayers(zone), layer]
                       : zoneLayers(zone).filter((candidate) => candidate !== layer);
                     const firstLayer = layers[0];

@@ -5,6 +5,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { AppSearchInput } from '@dockflow/lib/components/AppSearchInput';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { toast } from '@dockflow/lib/components/ui/toast';
@@ -454,26 +455,23 @@ export function SearchView() {
               className="h-7 text-xs"
             />
             <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={useIgnoreFiles}
-                onChange={(event) => setUseIgnoreFiles(event.target.checked)}
+                onCheckedChange={(event) => setUseIgnoreFiles(event)}
               />
               {t('searchView.useIgnore', { defaultValue: 'Use .gitignore / exclude settings' })}
             </label>
             <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={openEditorsOnly}
-                onChange={(event) => setOpenEditorsOnly(event.target.checked)}
+                onCheckedChange={(event) => setOpenEditorsOnly(event)}
               />
               {t('searchOpenEditorsOnly', { defaultValue: 'Search in open editors only' })}
             </label>
             <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={followSymlinks}
-                onChange={(event) => setFollowSymlinks(event.target.checked)}
+                onCheckedChange={(event) => setFollowSymlinks(event)}
               />
               {t('searchView.followSymlinks', { defaultValue: 'Follow symlinks' })}
             </label>

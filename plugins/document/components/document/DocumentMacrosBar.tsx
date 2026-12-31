@@ -1,7 +1,10 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
@@ -245,10 +248,10 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
           placeholder={t('document.macrosName', 'Macro name')}
           className="h-7 w-36 text-xs"
         />
-        <select
+        <ChoiceSelect
           aria-label={t('document.macrosStore', 'Store in')}
           value={store}
-          onChange={(event) => setStore(event.target.value as MacroStore)}
+          onValueChange={(event) => setStore(event as MacroStore)}
           className="h-7 rounded border border-border bg-transparent text-xs"
         >
           <option value="document">{t('document.macrosStoreDocument', 'This document')}</option>
@@ -256,7 +259,7 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
           <option value="global">
             {t('document.macrosStoreGlobal', 'All documents (global)')}
           </option>
-        </select>
+        </ChoiceSelect>
         <Input
           value={description}
           onChange={(event) => setDescription(event.target.value)}
@@ -320,12 +323,9 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
               </Button>
             )}
             <label className="flex items-center gap-1 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={recorder.relativeReferences}
-                onChange={(event) =>
-                  setRecorder(setRelativeReferences(recorder, event.target.checked))
-                }
+                onCheckedChange={(event) => setRecorder(setRelativeReferences(recorder, event))}
               />
               {t('document.macrosRelative', 'Relative references')}
             </label>
@@ -338,12 +338,10 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
             {t('document.macrosRecord', 'Record macro')}
           </Button>
         )}
-        <select
+        <ChoiceSelect
           aria-label={t('document.macrosSecurity', 'Macro security')}
           value={trust.level}
-          onChange={(event) =>
-            saveTrust({ ...trust, level: event.target.value as MacroSecurityLevel })
-          }
+          onValueChange={(event) => saveTrust({ ...trust, level: event as MacroSecurityLevel })}
           className="h-7 rounded border border-border bg-transparent text-xs"
         >
           {MACRO_SECURITY_LEVELS.map((level) => (
@@ -351,7 +349,7 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
               {level.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>
           <HoverAnimatedIcon icon={XIcon} />
         </Button>
@@ -417,15 +415,15 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
                       >
                         {t('document.macrosEdit', 'Edit')}
                       </Button>
-                      <select
+                      <ChoiceSelect
                         aria-label={t('document.macrosOrganizer', 'Organizer: copy/move to')}
                         defaultValue=""
-                        onChange={(event) => {
-                          const value = event.target.value as MacroStore | '';
+                        onValueChange={(event) => {
+                          const value = event as MacroStore | '';
                           if (value) {
                             saveLibrary(organizerTransfer(library, macro.name, value, false));
                           }
-                          event.target.value = '';
+                          event = '';
                         }}
                         className="h-7 rounded border border-border bg-transparent text-xs"
                       >
@@ -441,7 +439,7 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
                         <option value="global">
                           {t('document.macrosStoreGlobal', 'All documents (global)')}
                         </option>
-                      </select>
+                      </ChoiceSelect>
                       <Button
                         type="button"
                         variant="ghost"
@@ -453,7 +451,7 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
                     </div>
                     {editing === macro.name ? (
                       <div className="mt-1 flex flex-col gap-1">
-                        <textarea
+                        <Textarea
                           aria-label={t('a11y.macroSteps')}
                           value={editSteps}
                           onChange={(event) => setEditSteps(event.target.value)}

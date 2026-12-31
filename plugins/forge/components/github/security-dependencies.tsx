@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -473,31 +474,29 @@ export function CodeqlSection({ fullName }: { fullName: string }) {
             <div className="flex flex-wrap items-center gap-3">
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
                 {t('repository.security.querySuite')}
-                <select
+                <ChoiceSelect
                   aria-label={t('repository.security.querySuite')}
                   className={selectClassName}
                   value={querySuite}
-                  onChange={(event) => setQuerySuite(event.target.value as 'default' | 'extended')}
+                  onValueChange={(event) => setQuerySuite(event as 'default' | 'extended')}
                 >
                   <option value="default">{t('repository.security.querySuiteDefault')}</option>
                   <option value="extended">{t('repository.security.querySuiteExtended')}</option>
-                </select>
+                </ChoiceSelect>
               </label>
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
                 {t('repository.security.threatModel')}
-                <select
+                <ChoiceSelect
                   aria-label={t('repository.security.threatModel')}
                   className={selectClassName}
                   value={threatModel}
-                  onChange={(event) =>
-                    setThreatModel(event.target.value as 'remote' | 'remote_and_local')
-                  }
+                  onValueChange={(event) => setThreatModel(event as 'remote' | 'remote_and_local')}
                 >
                   <option value="remote">{t('repository.security.threatRemote')}</option>
                   <option value="remote_and_local">
                     {t('repository.security.threatRemoteLocal')}
                   </option>
-                </select>
+                </ChoiceSelect>
               </label>
               <Button
                 size="sm"

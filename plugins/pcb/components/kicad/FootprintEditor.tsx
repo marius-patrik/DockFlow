@@ -1,6 +1,8 @@
 import { PanelSidebar } from '@dockflow/lib/components/PanelSidebar';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useEffect, useMemo, useState } from 'react';
 import { KICAD_FOOTPRINT_GRID_STROKE_WIDTH_MM } from '../../functions/canvas-stroke-widths';
 import {
@@ -417,10 +419,9 @@ export function FootprintEditor({
                   ] as const
                 ).map(([key, label]) => (
                   <label key={key} className="flex items-center gap-1">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={selected[key]}
-                      onChange={(e) => patch({ [key]: e.target.checked })}
+                      onCheckedChange={(e) => patch({ [key]: e })}
                     />
                     {label}
                   </label>
@@ -498,7 +499,7 @@ export function FootprintEditor({
               <label className="text-xs font-semibold" htmlFor="kicad-pad-table">
                 Pad table (TSV: number, type, shape, x, y, angle, width, height, drill, layers)
               </label>
-              <textarea
+              <Textarea
                 id="kicad-pad-table"
                 className="min-h-40 rounded-md border bg-background p-2 font-mono text-xs"
                 value={padText ?? padTableTsv(selected)}

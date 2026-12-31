@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -57,7 +58,7 @@ export function EdgeStatesSection({ doc, onDone }: { doc: Doc; onDone: () => voi
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search edge cases"
             className={inputCls}
             placeholder="Search edge cases…"

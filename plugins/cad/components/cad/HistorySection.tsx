@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Download, Plus, Star, Trash2, Upload } from 'lucide-react';
 import type { CadDesign, CadParameterUnit } from '../../functions/cad-types';
@@ -116,10 +118,9 @@ export function HistorySection({
           {t('cadHistoryDepth.title')}
         </div>
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={design.historyCapture !== false}
-            onChange={(e) => run(() => setHistoryCapture(design, e.target.checked).document)}
+            onCheckedChange={(e) => run(() => setHistoryCapture(design, e).document)}
           />
           {t('cadHistoryDepth.capture')}
         </label>
@@ -133,11 +134,11 @@ export function HistorySection({
             {t('cadHistoryDepth.convert')}
           </Button>
         )}
-        <select
+        <ChoiceSelect
           aria-label={t('cadHistoryDepth.component')}
           className="h-7 w-full rounded-md border border-border bg-background px-1 text-xs"
           value={componentId}
-          onChange={(e) => setComponentId(e.target.value)}
+          onValueChange={(e) => setComponentId(e)}
         >
           <option value="">{t('cadHistoryDepth.root')}</option>
           {(design.components ?? []).map((c) => (
@@ -145,7 +146,7 @@ export function HistorySection({
               {c.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <div className="text-xs text-muted-foreground">{t('cadHistoryDepth.timeline')}</div>
         <ul className="space-y-1">
           {timelineEntries(design, componentId || undefined).map((entry) => (
@@ -259,17 +260,13 @@ export function HistorySection({
                 <span className="min-w-0 flex-1 truncate">
                   {entry.featureName}.{entry.field} → {entry.missingId}
                 </span>
-                <select
+                <ChoiceSelect
                   aria-label={`${t('cadHistoryDepth.repick')} ${entry.featureName} ${entry.field}`}
                   className="h-6 rounded-md border border-border bg-background px-1 text-xs"
                   defaultValue=""
-                  onChange={(e) =>
-                    e.target.value &&
-                    run(
-                      () =>
-                        repairReference(design, entry.featureId, entry.field, e.target.value)
-                          .document,
-                    )
+                  onValueChange={(e) =>
+                    e &&
+                    run(() => repairReference(design, entry.featureId, entry.field, e).document)
                   }
                 >
                   <option value="">{t('cadHistoryDepth.repick')}</option>
@@ -278,7 +275,7 @@ export function HistorySection({
                       {f.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </div>
             ))}
           </div>
@@ -432,21 +429,21 @@ export function HistorySection({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <select
+          <ChoiceSelect
             aria-label="Sort parameters"
             className="h-6 rounded-md border border-border bg-background px-1 text-xs"
             value={sortBy}
-            onChange={(event) => setSortBy(event.target.value as typeof sortBy)}
+            onValueChange={(event) => setSortBy(event as typeof sortBy)}
           >
             <option value="name">Name</option>
             <option value="value">Value</option>
             <option value="unit">Unit</option>
-          </select>
-          <select
+          </ChoiceSelect>
+          <ChoiceSelect
             aria-label={t('cadHistoryDepth.parameterComponent')}
             className="h-6 rounded-md border border-border bg-background px-1 text-xs"
             value={parameterComponent}
-            onChange={(e) => setParameterComponent(e.target.value)}
+            onValueChange={(e) => setParameterComponent(e)}
           >
             <option value="">{t('cadHistoryDepth.allComponents')}</option>
             {(design.components ?? []).map((c) => (
@@ -454,7 +451,7 @@ export function HistorySection({
                 {c.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </div>
         <ul className="space-y-1">
           {sortParameters(
@@ -506,18 +503,18 @@ export function HistorySection({
                       );
                     }}
                   />
-                  <select
+                  <ChoiceSelect
                     aria-label={`Parameter ${parameter.name} unit`}
                     className="h-6 rounded-md border border-border bg-background px-1 text-xs"
                     value={parameter.unit ?? 'mm'}
-                    onChange={(event) => patch({ unit: event.target.value as CadParameterUnit })}
+                    onValueChange={(event) => patch({ unit: event as CadParameterUnit })}
                   >
                     {UNITS.map((unit) => (
                       <option key={unit} value={unit}>
                         {unit}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                   <Button
                     size="sm"
                     variant="ghost"

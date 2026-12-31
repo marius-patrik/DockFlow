@@ -1,4 +1,5 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -6,6 +7,7 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
@@ -122,12 +124,12 @@ export function BoardAppearanceSection({
     <div className="mt-2 flex flex-col gap-1">
       <p className="text-xs font-medium text-muted-foreground">Layers & appearance</p>
       <div className="flex flex-wrap items-center gap-1">
-        <select
+        <ChoiceSelect
           aria-label="Board colour theme"
           className={selectClass}
           value={appearance.themeId}
-          onChange={(event) => {
-            const theme = BOARD_THEMES.find((entry) => entry.id === event.target.value);
+          onValueChange={(event) => {
+            const theme = BOARD_THEMES.find((entry) => entry.id === event);
             if (theme) onSetup(applyBoardTheme(setup, theme));
           }}
         >
@@ -137,12 +139,11 @@ export function BoardAppearanceSection({
             </option>
           ))}
           {appearance.themeId === 'custom' && <option value="custom">Custom</option>}
-        </select>
+        </ChoiceSelect>
         <label className="flex items-center gap-1 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={appearance.highContrast}
-            onChange={(event) => patchAppearance({ highContrast: event.target.checked })}
+            onCheckedChange={(event) => patchAppearance({ highContrast: event })}
           />
           High contrast
         </label>
@@ -238,16 +239,16 @@ export function BoardAppearanceSection({
               {setup.userLayerNames[layer.name] || layer.name}
             </span>
             {isCopper ? (
-              <select
+              <ChoiceSelect
                 aria-label={`${layer.name} type`}
                 className={selectClass}
                 value={setup.layerTypes[layer.name] ?? 'signal'}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   onSetup({
                     ...setup,
                     layerTypes: {
                       ...setup.layerTypes,
-                      [layer.name]: event.target.value as CopperLayerType,
+                      [layer.name]: event as CopperLayerType,
                     },
                   })
                 }
@@ -257,16 +258,15 @@ export function BoardAppearanceSection({
                     {type}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             ) : (
               <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={!setup.disabledTechnicalLayers.includes(layer.name)}
-                  onChange={(event) =>
+                  onCheckedChange={(event) =>
                     onSetup({
                       ...setup,
-                      disabledTechnicalLayers: event.target.checked
+                      disabledTechnicalLayers: event
                         ? setup.disabledTechnicalLayers.filter((name) => name !== layer.name)
                         : [...setup.disabledTechnicalLayers, layer.name],
                     })
@@ -334,10 +334,9 @@ export function BoardAppearanceSection({
       {TECHNICAL_LAYERS.filter((name) => setup.disabledTechnicalLayers.includes(name)).map(
         (name) => (
           <label key={name} className="flex items-center gap-1 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={false}
-              onChange={() =>
+              onCheckedChange={() =>
                 onSetup({
                   ...setup,
                   disabledTechnicalLayers: setup.disabledTechnicalLayers.filter(
@@ -435,11 +434,11 @@ export function BoardAppearanceSection({
         ).map(([label, key, options]) => (
           <label key={key} className="flex items-center gap-1 text-xs">
             {label}
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={setup.stackup[key]}
-              onChange={(event) =>
-                onSetup({ ...setup, stackup: { ...setup.stackup, [key]: event.target.value } })
+              onValueChange={(event) =>
+                onSetup({ ...setup, stackup: { ...setup.stackup, [key]: event } })
               }
             >
               {options.map((option) => (
@@ -447,7 +446,7 @@ export function BoardAppearanceSection({
                   {option}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
         ))}
       </div>
@@ -480,12 +479,12 @@ export function BoardAppearanceSection({
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <select
+        <ChoiceSelect
           aria-label="Grid preset"
           className={selectClass}
           value={grid.presetId}
-          onChange={(event) => {
-            const preset = GRID_PRESETS.find((entry) => entry.id === event.target.value);
+          onValueChange={(event) => {
+            const preset = GRID_PRESETS.find((entry) => entry.id === event);
             if (preset)
               onSetup({
                 ...setup,
@@ -499,16 +498,15 @@ export function BoardAppearanceSection({
             </option>
           ))}
           {grid.presetId === 'custom' && <option value="custom">Custom</option>}
-        </select>
+        </ChoiceSelect>
         {(['pads', 'trackEnds', 'graphics', 'origin'] as const).map((key) => (
           <label key={key} className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={grid.magnetic[key]}
-              onChange={(event) =>
+              onCheckedChange={(event) =>
                 onSetup({
                   ...setup,
-                  grid: { ...grid, magnetic: { ...grid.magnetic, [key]: event.target.checked } },
+                  grid: { ...grid, magnetic: { ...grid.magnetic, [key]: event } },
                 })
               }
             />

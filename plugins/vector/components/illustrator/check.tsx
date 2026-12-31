@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 export function Check({
   label,
   value,
@@ -9,7 +10,7 @@ export function Check({
 }) {
   return (
     <label className="flex items-center gap-(--inspector-row-gap) text-(length:--inspector-label-font-size)">
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(e) => onChange(e)} />
       {label}
     </label>
   );

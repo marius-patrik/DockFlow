@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Settings2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -40,28 +42,27 @@ function PreferenceEditor({
 }) {
   if (definition.type === 'boolean') {
     return (
-      <input
-        type="checkbox"
+      <Checkbox
         aria-label={definition.label}
         checked={value === true}
-        onChange={(event) => onChange(event.target.checked)}
+        onCheckedChange={(event) => onChange(event)}
       />
     );
   }
   if (definition.type === 'select') {
     return (
-      <select
+      <ChoiceSelect
         aria-label={definition.label}
         className="h-7 max-w-36 rounded-md border bg-background px-1 text-xs"
         value={String(value)}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {definition.options?.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     );
   }
   if (definition.type === 'number') {

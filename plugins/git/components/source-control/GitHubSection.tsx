@@ -1,4 +1,5 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -7,6 +8,7 @@ import {
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -426,14 +428,14 @@ function CreatePullRequestDialog({
           <FormErrorSummary errors={formErrors} />
           <div className="flex items-center gap-2 text-xs">
             <Label htmlFor="pr-base">Base</Label>
-            <select
+            <ChoiceSelect
               id="pr-base"
               aria-label="Base branch"
               aria-invalid={errorFor('pr-base') ? true : undefined}
               aria-describedby={errorFor('pr-base') ? 'pr-base-error' : undefined}
               className="h-7 rounded-md border border-border bg-background px-1.5"
               value={base}
-              onChange={(event) => setBase(event.target.value)}
+              onValueChange={(event) => setBase(event)}
             >
               {[
                 defaultBranch,
@@ -443,21 +445,13 @@ function CreatePullRequestDialog({
                   {name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <label className="flex items-center gap-1 text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={draft}
-                onChange={(event) => setDraft(event.target.checked)}
-              />
+              <Checkbox checked={draft} onCheckedChange={(event) => setDraft(event)} />
               Draft
             </label>
             <label className="flex items-center gap-1 text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={pushFirst}
-                onChange={(event) => setPushFirst(event.target.checked)}
-              />
+              <Checkbox checked={pushFirst} onCheckedChange={(event) => setPushFirst(event)} />
               {t('contextBus.pushFirst', { defaultValue: 'Push branch first' })}
             </label>
           </div>

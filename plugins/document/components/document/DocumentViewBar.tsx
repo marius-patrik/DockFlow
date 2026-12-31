@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -146,7 +148,7 @@ export function DocumentViewBar({
 
   const toggle = (label: string, value: boolean, onChange: (v: boolean) => void) => (
     <label className="flex items-center gap-1 text-xs">
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(e) => onChange(e)} />
       {label}
     </label>
   );
@@ -237,15 +239,15 @@ export function DocumentViewBar({
         )}
         <span className="flex items-center gap-1 text-xs">
           {t('document.viewReadColumns', 'Read columns')}
-          <select
+          <ChoiceSelect
             aria-label={t('document.viewReadColumns')}
             value={settings.readColumns}
             className="h-6 rounded border border-border bg-transparent text-xs"
-            onChange={(e) => set({ readColumns: Number(e.target.value) === 1 ? 1 : 2 })}
+            onValueChange={(e) => set({ readColumns: Number(e) === 1 ? 1 : 2 })}
           >
             <option value={1}>1</option>
             <option value={2}>2</option>
-          </select>
+          </ChoiceSelect>
         </span>
         <span className="flex items-center gap-1 text-xs">
           {t('document.viewTextSize', 'Text size %')}
@@ -302,13 +304,13 @@ export function DocumentViewBar({
 
       {settings.mode === 'immersive' ? (
         <div className="flex flex-wrap items-center gap-3">
-          <select
+          <ChoiceSelect
             aria-label={t('document.immersiveColumn', 'Column width')}
             value={settings.immersive.columnWidth}
             className="h-6 rounded border border-border bg-transparent text-xs"
-            onChange={(e) =>
+            onValueChange={(e) =>
               setImmersive({
-                columnWidth: e.target.value as ViewSettings['immersive']['columnWidth'],
+                columnWidth: e as ViewSettings['immersive']['columnWidth'],
               })
             }
           >
@@ -317,14 +319,14 @@ export function DocumentViewBar({
                 {t(`document.immersiveWidth.${v}`, v)}
               </option>
             ))}
-          </select>
-          <select
+          </ChoiceSelect>
+          <ChoiceSelect
             aria-label={t('document.immersiveColour', 'Page colour')}
             value={settings.immersive.pageColour}
             className="h-6 rounded border border-border bg-transparent text-xs"
-            onChange={(e) =>
+            onValueChange={(e) =>
               setImmersive({
-                pageColour: e.target.value as ViewSettings['immersive']['pageColour'],
+                pageColour: e as ViewSettings['immersive']['pageColour'],
               })
             }
           >
@@ -333,12 +335,12 @@ export function DocumentViewBar({
                 {t(`document.immersiveColourOption.${v}`, v)}
               </option>
             ))}
-          </select>
-          <select
+          </ChoiceSelect>
+          <ChoiceSelect
             aria-label={t('document.immersiveLineFocus', 'Line focus')}
             value={settings.immersive.lineFocus}
             className="h-6 rounded border border-border bg-transparent text-xs"
-            onChange={(e) => setImmersive({ lineFocus: Number(e.target.value) as 0 | 1 | 3 | 5 })}
+            onValueChange={(e) => setImmersive({ lineFocus: Number(e) as 0 | 1 | 3 | 5 })}
           >
             {[0, 1, 3, 5].map((v) => (
               <option key={v} value={v}>
@@ -347,14 +349,14 @@ export function DocumentViewBar({
                   : `${v} ${t('document.lines', 'lines')}`}
               </option>
             ))}
-          </select>
-          <select
+          </ChoiceSelect>
+          <ChoiceSelect
             aria-label={t('document.immersiveSpacing', 'Text spacing')}
             value={settings.immersive.textSpacing}
             className="h-6 rounded border border-border bg-transparent text-xs"
-            onChange={(e) =>
+            onValueChange={(e) =>
               setImmersive({
-                textSpacing: e.target.value as ViewSettings['immersive']['textSpacing'],
+                textSpacing: e as ViewSettings['immersive']['textSpacing'],
               })
             }
           >
@@ -363,7 +365,7 @@ export function DocumentViewBar({
                 {t(`document.immersiveSpacingOption.${v}`, v)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           {toggle(
             t('document.immersiveSyllables', 'Syllables'),
             settings.immersive.syllables,
@@ -536,18 +538,18 @@ export function DocumentViewBar({
         )}
         <span className="flex items-center gap-1 text-xs">
           {t('document.browseObject', 'Browse')}
-          <select
+          <ChoiceSelect
             aria-label={t('document.browseObject')}
             value={settings.browseKind}
             className="h-6 rounded border border-border bg-transparent text-xs"
-            onChange={(e) => set({ browseKind: e.target.value as ViewSettings['browseKind'] })}
+            onValueChange={(e) => set({ browseKind: e as ViewSettings['browseKind'] })}
           >
             {BROWSE_KINDS.map((kind) => (
               <option key={kind} value={kind}>
                 {t(`document.browseKind.${kind}`, kind)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </span>
         <Button size="sm" variant="ghost" className="h-6 px-1.5 text-xs" onClick={() => browse(-1)}>
           {t('document.browsePrevious', 'Previous')}

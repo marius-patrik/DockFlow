@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { WIDTH_PROFILES } from '../../../functions/illustrator/brushes';
 import type { AppearanceItem, VectorDocument } from '../../../functions/illustrator/model';
@@ -28,38 +29,38 @@ export function StrokeEditor({
           step={0.5}
           onChange={(weight) => patch({ weight })}
         />
-        <select
+        <ChoiceSelect
           className={selectClass}
           aria-label="Stroke align"
           value={style.align}
-          onChange={(event) => patch({ align: event.target.value as typeof style.align })}
+          onValueChange={(event) => patch({ align: event as typeof style.align })}
         >
           <option value="center">Align centre</option>
           <option value="inside">Align inside</option>
           <option value="outside">Align outside</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <ChoiceSelect
           className={selectClass}
           aria-label="Line cap"
           value={style.cap}
-          onChange={(event) => patch({ cap: event.target.value as typeof style.cap })}
+          onValueChange={(event) => patch({ cap: event as typeof style.cap })}
         >
           <option value="butt">Butt cap</option>
           <option value="round">Round cap</option>
           <option value="projecting">Projecting cap</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={selectClass}
           aria-label="Line join"
           value={style.join}
-          onChange={(event) => patch({ join: event.target.value as typeof style.join })}
+          onValueChange={(event) => patch({ join: event as typeof style.join })}
         >
           <option value="miter">Miter join</option>
           <option value="round">Round join</option>
           <option value="bevel">Bevel join</option>
-        </select>
+        </ChoiceSelect>
         <NumberField
           label="Miter"
           value={style.miterLimit}
@@ -96,29 +97,29 @@ export function StrokeEditor({
           value={style.dashOffset}
           onChange={(dashOffset) => patch({ dashOffset })}
         />
-        <select
+        <ChoiceSelect
           className={selectClass}
           aria-label="Dash alignment"
           value={style.dashAlign ?? 'none'}
-          onChange={(event) => patch({ dashAlign: event.target.value as 'none' | 'corners' })}
+          onValueChange={(event) => patch({ dashAlign: event as 'none' | 'corners' })}
         >
           <option value="none">Preserve exact dash lengths</option>
           <option value="corners">Align dashes to corners and ends</option>
-        </select>
+        </ChoiceSelect>
         {(['arrowStart', 'arrowEnd'] as const).map((key) => (
-          <select
+          <ChoiceSelect
             key={key}
             className={selectClass}
             aria-label={key === 'arrowStart' ? 'Start arrowhead' : 'End arrowhead'}
             value={style[key]}
-            onChange={(event) => patch({ [key]: event.target.value as typeof style.arrowStart })}
+            onValueChange={(event) => patch({ [key]: event as typeof style.arrowStart })}
           >
             <option value="none">{key === 'arrowStart' ? 'Start: none' : 'End: none'}</option>
             <option value="triangle">Triangle</option>
             <option value="circle">Circle</option>
             <option value="diamond">Diamond</option>
             <option value="bar">Bar</option>
-          </select>
+          </ChoiceSelect>
         ))}
         <NumberField
           label="Arrow scale"
@@ -130,12 +131,12 @@ export function StrokeEditor({
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <ChoiceSelect
           className={selectClass}
           aria-label="Width profile"
           value={style.widthProfile ?? ''}
-          onChange={(event) => {
-            const name = event.target.value;
+          onValueChange={(event) => {
+            const name = event;
             const profile =
               WIDTH_PROFILES.find((entry) => entry.name === name) ??
               doc.widthProfiles.find((entry) => entry.name === name);
@@ -154,12 +155,12 @@ export function StrokeEditor({
               {name}
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={selectClass}
           aria-label="Brush"
           value={item.brushId ?? ''}
-          onChange={(event) => onChange({ ...item, brushId: event.target.value || undefined })}
+          onValueChange={(event) => onChange({ ...item, brushId: event || undefined })}
         >
           <option value="">No brush</option>
           {doc.brushes.map((brush) => (
@@ -167,7 +168,7 @@ export function StrokeEditor({
               {brush.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
     </div>
   );

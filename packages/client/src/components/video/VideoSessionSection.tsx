@@ -1,4 +1,6 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { History } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -72,15 +74,15 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
       <p className="text-xs text-muted-foreground">{t('video.session.intro')}</p>
       <label className="flex items-center justify-between gap-2 text-sm">
         {t('video.session.focusPolicy')}
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={prefs.focusPolicy}
-          onChange={(e) => update({ focusPolicy: e.target.value as AudioFocusPolicy })}
+          onValueChange={(e) => update({ focusPolicy: e as AudioFocusPolicy })}
         >
           <option value="pause-others">{t('video.session.pauseOthers')}</option>
           <option value="duck-others">{t('video.session.duckOthers')}</option>
           <option value="allow-all">{t('video.session.allowAll')}</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <label
         htmlFor={`${fieldId}-duck-level`}
@@ -100,15 +102,15 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
       </label>
       <label className="flex items-center justify-between gap-2 text-sm">
         {t('video.session.sleepTimer')}
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={prefs.sleepMode}
-          onChange={(e) => update({ sleepMode: e.target.value as SleepMode })}
+          onValueChange={(e) => update({ sleepMode: e as SleepMode })}
         >
           <option value="minutes">{t('video.session.sleepMinutes')}</option>
           <option value="end-of-item">{t('video.session.sleepEndItem')}</option>
           <option value="end-of-chapter">{t('video.session.sleepEndChapter')}</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {prefs.sleepMode === 'minutes' ? (
         <label
@@ -170,7 +172,7 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
           {t('video.session.import')}
         </Button>
       </div>
-      <textarea
+      <Textarea
         className="min-h-20 rounded-md border bg-background p-2 text-xs"
         value={stateJson}
         onChange={(e) => setStateJson(e.target.value)}

@@ -32,8 +32,10 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
 - Settings schema is `settings.yaml` only (`settings.json` is a stale <!-- req:gotchas-0007 -->
   duplicate; keys defined only there are dead — the form never shows
   them and `mergeWithDefaults` drops stored values). Every yaml key
-  needs a live consumer; `settings-defaults.ts` is generated from the
-  yaml and asserted equal by test. Location settings
+  needs a live consumer; `settings-defaults.generated.ts` is derived
+  from the yaml by `.dev/scripts/generate-settings-defaults.ts`
+  (`bun run settings:defaults`; client build/dev regenerate it, the
+  root test script and verify check it is fresh). Location settings
   (omnibar/settings/language/secondary toggles) move their element in
   a customised shell layout on change (`withShellElementLocation`);
   `general.tilingLayout` re-tiles on edit and commands write it back.

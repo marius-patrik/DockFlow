@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
 import { KICAD_SIMULATION_SETUPS_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
@@ -385,17 +387,17 @@ export function SimulationPanel({
       <div className="flex w-72 shrink-0 flex-col gap-2">
         <label className="flex flex-col gap-1">
           Analysis
-          <select
+          <ChoiceSelect
             className="rounded border bg-background p-1"
             value={kind}
-            onChange={(event) => setKind(event.target.value as AnalysisKind)}
+            onValueChange={(event) => setKind(event as AnalysisKind)}
           >
             {['op', 'dc', 'ac', 'tran', 'noise', 'tf', 'pz', 'disto'].map((entry) => (
               <option key={entry} value={entry}>
                 {entry.toUpperCase()}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <div className="grid grid-cols-2 gap-1">
           <div className="flex flex-col gap-1">
@@ -433,19 +435,19 @@ export function SimulationPanel({
         </div>
         <label className="flex flex-col gap-1">
           ngspice options preset
-          <select
+          <ChoiceSelect
             className="rounded border bg-background p-1"
             value={preset}
-            onChange={(event) => setPreset(event.target.value as OptionsPreset)}
+            onValueChange={(event) => setPreset(event as OptionsPreset)}
           >
             {['default', 'convergence', 'accurate', 'fast'].map((entry) => (
               <option key={entry}>{entry}</option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex flex-col gap-1">
           Custom command / directives
-          <textarea
+          <Textarea
             className="min-h-16 rounded border bg-background p-1 font-mono text-xs"
             placeholder={'.ic v(OUT)=0\n.temp 85'}
             aria-label="Custom simulation commands"
@@ -514,11 +516,11 @@ export function SimulationPanel({
         </div>
         <div>
           <p className="font-medium">Model editor</p>
-          <select
+          <ChoiceSelect
             aria-label="Model editor"
             className="w-full rounded border bg-background p-1"
             value={selectedRef}
-            onChange={(event) => setSelectedRef(event.target.value)}
+            onValueChange={(event) => setSelectedRef(event)}
           >
             <option value="">Select component…</option>
             {components.map((symbol) => (
@@ -526,20 +528,20 @@ export function SimulationPanel({
                 {symbol.reference} ({symbol.libId})
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           {selectedRef && (
             <div className="mt-1 flex flex-col gap-1">
-              <select
+              <ChoiceSelect
                 aria-label="Model"
                 className="rounded border bg-background p-1"
                 value={models[selectedRef]?.modelName ?? ''}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   setModels((current) => ({
                     ...current,
                     [selectedRef]: {
                       ...current[selectedRef],
                       reference: selectedRef,
-                      modelName: event.target.value || undefined,
+                      modelName: event || undefined,
                     },
                   }))
                 }
@@ -550,7 +552,7 @@ export function SimulationPanel({
                     {model.name} — {model.description}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               <Input
                 placeholder="Parameters (e.g. AREA=2)"
                 value={models[selectedRef]?.params ?? ''}
@@ -579,7 +581,7 @@ export function SimulationPanel({
                   }))
                 }
               />
-              <textarea
+              <Textarea
                 className="min-h-20 rounded border bg-background p-1 font-mono text-xs"
                 placeholder={'.model MYD D(IS=1e-14)\n.subckt … .ends'}
                 aria-label="Device models"

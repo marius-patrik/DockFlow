@@ -1,9 +1,12 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -146,7 +149,7 @@ export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void
                 Custom workspace name
                 <RequiredMark />
               </span>
-              <input
+              <Input
                 id="image-workspace-custom-name"
                 className={inputCls}
                 placeholder="Custom workspace name"
@@ -197,10 +200,9 @@ export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={data.state[key]}
-                  onChange={(e) => setFlags.mutate({ [key]: e.target.checked })}
+                  onCheckedChange={(e) => setFlags.mutate({ [key]: e })}
                 />
                 {label}
               </label>
@@ -215,11 +217,12 @@ export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void
           <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
             {data.panels.map((p) => (
               <label key={p.id} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   disabled={data.state.locked}
                   checked={active.panels.includes(p.id)}
-                  onChange={() => togglePanel.mutate({ workspaceId: active.id, panelId: p.id })}
+                  onCheckedChange={() =>
+                    togglePanel.mutate({ workspaceId: active.id, panelId: p.id })
+                  }
                 />
                 {p.label}
               </label>
@@ -232,18 +235,18 @@ export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void
             Preferences ({data.preferenceDiffs.length} changed from defaults)
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            <select
+            <ChoiceSelect
               aria-label="Preference category"
               className={inputCls}
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onValueChange={(e) => setCategory(e)}
             >
               {categories.map((c) => (
                 <option key={c} value={c}>
                   {humanise(c)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button size="sm" variant="outline" onClick={() => resetPrefs.mutate({ category })}>
               Reset category
             </Button>
@@ -258,17 +261,13 @@ export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void
             {Object.entries(prefs[category] ?? {}).map(([key, value]) =>
               typeof value === 'boolean' ? (
                 <label key={key} className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    checked={value}
-                    onChange={(e) => setPref(key, e.target.checked)}
-                  />
+                  <Checkbox checked={value} onCheckedChange={(e) => setPref(key, e)} />
                   {humanise(key)}
                 </label>
               ) : (
                 <label key={key} className="flex items-center justify-between gap-1">
                   <span>{humanise(key)}</span>
-                  <input
+                  <Input
                     className={`${inputCls} w-24`}
                     type={typeof value === 'number' ? 'number' : 'text'}
                     defaultValue={value}

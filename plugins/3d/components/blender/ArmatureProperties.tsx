@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useId, useMemo, useState } from 'react';
@@ -87,10 +88,10 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
       </div>
       {armature && bone && (
         <>
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={armature.id}
-            onChange={(event) => setArmatureId(event.target.value)}
+            onValueChange={(event) => setArmatureId(event)}
             aria-label="Armature"
           >
             {armatures.map((entry) => (
@@ -98,14 +99,14 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
                 {entry.name} ({entry.bones.length} bones)
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <div className="grid grid-cols-3 gap-1">
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={armature.displayType}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 op('updateArmature', {
-                  armature: { displayType: event.target.value as typeof armature.displayType },
+                  armature: { displayType: event as typeof armature.displayType },
                 })
               }
               aria-label="Armature display"
@@ -115,7 +116,7 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
                   {display}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               variant={armature.posePosition === 'rest' ? 'default' : 'outline'}
@@ -318,12 +319,10 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
           </div>
           <p className="text-xs text-muted-foreground">Bone constraints</p>
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={constraintType}
-              onChange={(event) =>
-                setConstraintType(event.target.value as BlenderBoneConstraintType)
-              }
+              onValueChange={(event) => setConstraintType(event as BlenderBoneConstraintType)}
               aria-label="Bone constraint type"
             >
               {BONE_CONSTRAINT_TYPES.map((type) => (
@@ -331,7 +330,7 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
                   {type}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               variant="outline"
@@ -359,10 +358,10 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
             Skinning{selected ? ` — ${selected.name}` : ''}
           </p>
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={skinMode}
-              onChange={(event) => setSkinMode(event.target.value as BlenderSkinMode)}
+              onValueChange={(event) => setSkinMode(event as BlenderSkinMode)}
               aria-label="Skin mode"
             >
               {SKIN_MODES.map((mode) => (
@@ -370,7 +369,7 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
                   {mode} weights
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               variant="outline"

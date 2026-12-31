@@ -7,9 +7,10 @@
  *
  * Needs a matched PostgreSQL toolchain (initdb, pg_ctl, pg_dump,
  * pg_restore) on PATH or in $DOCKFLOW_PG_BIN_DIR — the same requirement
- * as production backup/restore (.dev/ops/backup.md). Deliberately not a
- * `*-smoke.ts`: verify's smoke glob runs everywhere, and hosts without
- * client tools must fail this drill loudly, not skip it silently.
+ * as production backup/restore (.dev/ops/backup.md). Registered as
+ * the manual lane in .dev/scripts/smoke-registry.ts: no automated
+ * runner invokes it, and hosts without client tools must fail this
+ * drill loudly when an operator runs it, not skip it silently.
  *
  * Steps: init temp cluster -> seed source db (FK, jsonb, bytea,
  * timestamptz, sequence) -> backup via backup-core -> refusal cases

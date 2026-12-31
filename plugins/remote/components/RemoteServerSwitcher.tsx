@@ -2,6 +2,7 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
@@ -442,10 +443,10 @@ function ManageRemoteServers({
   const select = (key: 'authMethod' | 'transport', label: string, options: [string, string][]) => (
     <label htmlFor={`remote-server-${key}`} className="grid gap-1 text-xs">
       <span>{label}</span>
-      <select
+      <ChoiceSelect
         id={`remote-server-${key}`}
         value={form[key]}
-        onChange={set(key)}
+        onValueChange={(event) => set(key)({ target: { value: event } })}
         className="h-8 rounded-md border bg-transparent px-2"
       >
         {options.map(([value, text]) => (
@@ -453,7 +454,7 @@ function ManageRemoteServers({
             {text}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 

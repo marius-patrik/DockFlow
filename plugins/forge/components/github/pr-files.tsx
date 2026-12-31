@@ -1,5 +1,6 @@
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { buildDiffTree } from '@dockflow/plugin-forge/functions/build-diff-tree';
 import { filterWhitespaceOnly } from '@dockflow/plugin-forge/functions/filter-whitespace-only';
@@ -271,10 +272,9 @@ export function PrFiles({
           ))}
         </span>
         <label className="inline-flex items-center gap-1.5">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={ignoreWhitespace}
-            onChange={(event) => setIgnoreWhitespace(event.target.checked)}
+            onCheckedChange={(event) => setIgnoreWhitespace(event)}
           />
           {t('repository.prFiles.ignoreWhitespace')}
         </label>
@@ -299,7 +299,7 @@ export function PrFiles({
       <div className="grid min-w-0 gap-2 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <nav
           aria-label={t('repository.prFiles.changedFiles')}
-          className="max-h-[32rem] overflow-auto rounded-md border border-border p-1"
+          className="max-h-128 overflow-auto rounded-md border border-border p-1"
         >
           {tree.map((node) => (
             <TreeNode
@@ -367,19 +367,18 @@ export function PrFiles({
                       <span className="text-destructive">−{file.deletions}</span>
                     </span>
                     <label className="inline-flex items-center gap-1">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={isViewed}
                         disabled={setViewed.isPending}
                         aria-label={t('repository.prFiles.markViewed', { filename: file.filename })}
-                        onChange={(event) => toggleViewed(file, event.target.checked)}
+                        onCheckedChange={(event) => toggleViewed(file, event)}
                       />
                       {t('repository.prFiles.viewed')}
                     </label>
                   </span>
                 </div>
                 {isCollapsed ? null : file.patch ? (
-                  <div className="max-h-[36rem] overflow-auto py-1">
+                  <div className="max-h-144 overflow-auto py-1">
                     {hunks.map((hunk) =>
                       mode === 'split' ? (
                         <SplitHunk

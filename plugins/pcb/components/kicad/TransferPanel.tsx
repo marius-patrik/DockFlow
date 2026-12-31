@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation } from '@tanstack/react-query';
@@ -186,16 +187,16 @@ export function TransferPanel({
           </p>
           <label className="text-xs text-muted-foreground">
             Netlist format
-            <select
+            <ChoiceSelect
               className="mt-1 w-full rounded-md border bg-background px-2 py-1 text-sm"
               value={netlistFormat}
-              onChange={(event) => setNetlistFormat(event.target.value as typeof netlistFormat)}
+              onValueChange={(event) => setNetlistFormat(event as typeof netlistFormat)}
             >
               <option value="kicad">KiCad</option>
               <option value="cadstar">Cadstar</option>
               <option value="orcadpcb2">OrCAD PCB II</option>
               <option value="pads">PADS</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="text-xs text-muted-foreground">
             DXF target layer

@@ -1,6 +1,8 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useState } from 'react';
 import {
@@ -162,24 +164,23 @@ export function SwatchesPanel({
               <ColourReadout color={swatch.color} />
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={swatch.global}
-                    onChange={(event) => patch({ global: event.target.checked })}
+                    onCheckedChange={(event) => patch({ global: event })}
                   />
                   Global
                 </label>
-                <select
+                <ChoiceSelect
                   className="h-7 rounded border bg-background px-1 text-xs"
                   aria-label="Swatch kind"
                   value={swatch.kind}
-                  onChange={(event) => patch({ kind: event.target.value as Swatch['kind'] })}
+                  onValueChange={(event) => patch({ kind: event as Swatch['kind'] })}
                 >
                   <option value="process">Process</option>
                   <option value="spot">Spot</option>
                   <option value="gradient">Gradient</option>
                   <option value="pattern">Pattern</option>
-                </select>
+                </ChoiceSelect>
                 <Input
                   value={swatch.group ?? ''}
                   placeholder="Group"

@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useId } from 'react';
 import type { BlenderObject, BlenderText } from '../../functions/scene-types';
 import { NumberField } from './NumberField';
@@ -45,18 +47,18 @@ function SelectField<T extends string>(props: {
   return (
     <label htmlFor={id} className="block text-xs text-muted-foreground">
       {props.label}
-      <select
+      <ChoiceSelect
         id={id}
         className="h-8 w-full rounded-md border bg-transparent px-1 text-xs text-foreground"
         value={props.value}
-        onChange={(e) => props.onChange(e.target.value as T)}
+        onValueChange={(e) => props.onChange(e as T)}
       >
         {props.options.map(([value, label]) => (
           <option key={value} value={value}>
             {label}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 }
@@ -78,7 +80,7 @@ export function TextProperties({
       </p>
       <label htmlFor={bodyId} className="block text-xs text-muted-foreground">
         Body
-        <textarea
+        <Textarea
           id={bodyId}
           className="min-h-16 w-full rounded-md border bg-transparent p-1 text-xs text-foreground"
           value={text.body}

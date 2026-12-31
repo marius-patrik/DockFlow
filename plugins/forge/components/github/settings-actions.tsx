@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -90,21 +91,21 @@ function ActionsPermissions({ fullName }: { fullName: string }) {
       {data.enabled ? (
         <label className="flex items-center justify-between gap-3 text-sm">
           {t('repository.settingsPage.allowedActions')}
-          <select
+          <ChoiceSelect
             className={selectClassName}
             value={data.allowedActions ?? 'all'}
-            onChange={(event) =>
+            onValueChange={(event) =>
               setPermissions.mutate({
                 ...base,
                 enabled: true,
-                allowedActions: event.target.value as 'all' | 'local_only' | 'selected',
+                allowedActions: event as 'all' | 'local_only' | 'selected',
               })
             }
           >
             <option value="all">{t('repository.settingsPage.allowedAll')}</option>
             <option value="local_only">{t('repository.settingsPage.allowedLocalOnly')}</option>
             <option value="selected">{t('repository.settingsPage.allowedSelected')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
       ) : null}
       <ToggleRow
@@ -118,20 +119,20 @@ function ActionsPermissions({ fullName }: { fullName: string }) {
       />
       <label className="flex items-center justify-between gap-3 text-sm">
         {t('repository.settingsPage.workflowToken')}
-        <select
+        <ChoiceSelect
           className={selectClassName}
           value={data.defaultWorkflowPermissions}
-          onChange={(event) =>
+          onValueChange={(event) =>
             setWorkflow.mutate({
               ...base,
-              defaultWorkflowPermissions: event.target.value as 'read' | 'write',
+              defaultWorkflowPermissions: event as 'read' | 'write',
               canApprovePullRequestReviews: data.canApprovePullRequestReviews,
             })
           }
         >
           <option value="read">{t('repository.settingsPage.tokenRead')}</option>
           <option value="write">{t('repository.settingsPage.tokenWrite')}</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <ToggleRow
         label={t('repository.settingsPage.canApprove')}
@@ -638,16 +639,16 @@ function Environments({ fullName }: { fullName: string }) {
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
           {t('repository.settingsPage.branchPolicy')}
-          <select
+          <ChoiceSelect
             aria-label={t('repository.settingsPage.branchPolicy')}
             className={selectClassName}
             value={branchPolicy}
-            onChange={(event) => setBranchPolicy(event.target.value as typeof branchPolicy)}
+            onValueChange={(event) => setBranchPolicy(event as typeof branchPolicy)}
           >
             <option value="none">{t('repository.settingsPage.policyAllBranches')}</option>
             <option value="protected">{t('repository.settingsPage.policyProtectedOnly')}</option>
             <option value="custom">{t('repository.settingsPage.policyCustom')}</option>
-          </select>
+          </ChoiceSelect>
         </div>
         <Button size="sm" disabled={upsert.isPending} onClick={submitEnvironment}>
           <Plus className="size-4" /> {t('repository.settingsPage.saveEnvironment')}

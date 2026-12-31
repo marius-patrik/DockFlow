@@ -1,6 +1,7 @@
 /** Part 2 of 2 — split from ../orgs.tsx; entry re-exports all parts. */
 
 import { MapPin } from '@dockflow/lib/components/AnimatedIcon';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Avatar, AvatarFallback, AvatarImage } from '@dockflow/lib/components/ui/avatar';
 import { Badge } from '@dockflow/lib/components/ui/badge';
@@ -222,16 +223,16 @@ export function OrgDetail({
                   className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-sm"
                 >
                   <UserChip user={member} />
-                  <select
+                  <ChoiceSelect
                     aria-label={t('repository.orgsPage.roleOf', { login: member.login })}
                     className={cn(selectClassName, 'ms-auto')}
                     value={member.role === 'admin' || member.role === 'member' ? member.role : ''}
                     disabled={memberRole.isPending}
-                    onChange={(event) =>
+                    onValueChange={(event) =>
                       memberRole.mutate({
                         org,
                         username: member.login,
-                        role: event.target.value as 'admin' | 'member',
+                        role: event as 'admin' | 'member',
                       })
                     }
                   >
@@ -240,7 +241,7 @@ export function OrgDetail({
                     </option>
                     <option value="member">{t('repository.orgsPage.roleMember')}</option>
                     <option value="admin">{t('repository.orgsPage.roleAdmin')}</option>
-                  </select>
+                  </ChoiceSelect>
                   <Button
                     size="sm"
                     variant="ghost"

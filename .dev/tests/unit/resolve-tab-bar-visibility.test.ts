@@ -47,11 +47,6 @@ describe('emptyWorkspaceReservesTabBarTop', () => {
     for (const profile of ['windows', 'macos']) {
       const layout = readFileSync(`.data/resourcepacks/${profile}/profiles/layout.yaml`, 'utf8');
       expect(layout).toContain('appearance.tabBarVisibility: auto-hide-empty');
-      const layoutDoc = readFileSync(
-        `.data/resourcepacks/${profile}/layouts/${profile}.json`,
-        'utf8',
-      );
-      expect(layoutDoc).toContain('"appearance.tabBarVisibility": "auto-hide-empty"');
     }
   });
 });

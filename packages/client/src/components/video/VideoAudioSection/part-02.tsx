@@ -1,5 +1,6 @@
 /** Part 2 of 3 — split from ../VideoAudioSection.tsx; entry re-exports all parts. */
 
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation } from '@tanstack/react-query';
 import { AudioLines, Volume2 } from 'lucide-react';
 import { type RefObject, useCallback, useEffect, useState } from 'react';
@@ -152,12 +153,12 @@ export function VideoAudioSection({
 
       <label className={labelClass}>
         <span className="w-24 shrink-0">Output device</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={clientPrefs.outputDeviceId}
           aria-label="Audio output device"
           disabled={!sinkSupported}
-          onChange={(event) => void applyDevice(event.target.value)}
+          onValueChange={(event) => void applyDevice(event)}
         >
           <option value="">System default</option>
           {devices.map((device) => (
@@ -165,7 +166,7 @@ export function VideoAudioSection({
               {device.label || `Output ${device.deviceId.slice(0, 8)}`}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button size="sm" variant="outline" onClick={() => void refreshDevices()}>
           Refresh
         </Button>
@@ -185,15 +186,15 @@ export function VideoAudioSection({
         />
         <label className={labelClass}>
           <span>Save for</span>
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={scope}
             aria-label="Audio settings scope"
-            onChange={(event) => onScope(event.target.value as AudioScope)}
+            onValueChange={(event) => onScope(event as AudioScope)}
           >
             <option value="global">All files</option>
             <option value="per-file">This file</option>
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
 
@@ -205,18 +206,18 @@ export function VideoAudioSection({
       {state.normalizeEnabled ? (
         <label className={labelClass}>
           <span className="w-24 shrink-0">Target</span>
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={state.normalizeTargetLufs}
             aria-label="Normalisation target"
-            onChange={(event) => set({ normalizeTargetLufs: Number(event.target.value) })}
+            onValueChange={(event) => set({ normalizeTargetLufs: Number(event) })}
           >
             {NORMALIZE_TARGETS.map((target) => (
               <option key={target.id} value={target.lufs}>
                 {target.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       ) : null}
 
@@ -229,20 +230,18 @@ export function VideoAudioSection({
         <>
           <label className={labelClass}>
             <span className="w-24 shrink-0">EQ preset</span>
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={state.eqPreset}
               aria-label="EQ preset"
-              onChange={(event) =>
-                set({ eqPreset: event.target.value as AudioEffectsState['eqPreset'] })
-              }
+              onValueChange={(event) => set({ eqPreset: event as AudioEffectsState['eqPreset'] })}
             >
               {EQ_PRESET_NAMES.map((preset) => (
                 <option key={preset} value={preset}>
                   {preset}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           {EQ_BAND_FREQUENCIES.map((frequency, index) => (
             <Slider
@@ -281,13 +280,13 @@ export function VideoAudioSection({
         <>
           <label className={labelClass}>
             <span className="w-24 shrink-0">Preset</span>
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={state.compressorPreset}
               aria-label="Compressor preset"
-              onChange={(event) =>
+              onValueChange={(event) =>
                 set({
-                  compressorPreset: event.target.value as AudioEffectsState['compressorPreset'],
+                  compressorPreset: event as AudioEffectsState['compressorPreset'],
                 })
               }
             >
@@ -296,7 +295,7 @@ export function VideoAudioSection({
                   {preset}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <Slider
             label="Threshold"
@@ -356,13 +355,11 @@ export function VideoAudioSection({
 
       <label className={labelClass}>
         <span className="w-24 shrink-0">Spatial</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={state.spatialMode}
           aria-label="Spatial mode"
-          onChange={(event) =>
-            set({ spatialMode: event.target.value as AudioEffectsState['spatialMode'] })
-          }
+          onValueChange={(event) => set({ spatialMode: event as AudioEffectsState['spatialMode'] })}
         >
           {SPATIAL_MODES.map((mode) => (
             <option key={mode} value={mode}>
@@ -379,7 +376,7 @@ export function VideoAudioSection({
                         : 'Binaural virtualisation'}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       {state.spatialMode === 'widen' ? (
         <Slider
@@ -394,12 +391,12 @@ export function VideoAudioSection({
       {state.spatialMode === 'crossfeed' ? (
         <label className={labelClass}>
           <span className="w-24 shrink-0">Crossfeed</span>
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={state.crossfeedProfile}
             aria-label="Crossfeed profile"
-            onChange={(event) =>
-              set({ crossfeedProfile: event.target.value as AudioEffectsState['crossfeedProfile'] })
+            onValueChange={(event) =>
+              set({ crossfeedProfile: event as AudioEffectsState['crossfeedProfile'] })
             }
           >
             {CROSSFEED_PROFILES.map((profile) => (
@@ -407,7 +404,7 @@ export function VideoAudioSection({
                 {profile}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       ) : null}
 
@@ -443,12 +440,12 @@ export function VideoAudioSection({
 
       <label className={labelClass}>
         <span className="w-24 shrink-0">ReplayGain</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={state.replayGainMode}
           aria-label="ReplayGain mode"
-          onChange={(event) =>
-            set({ replayGainMode: event.target.value as AudioEffectsState['replayGainMode'] })
+          onValueChange={(event) =>
+            set({ replayGainMode: event as AudioEffectsState['replayGainMode'] })
           }
         >
           {REPLAYGAIN_MODES.map((mode) => (
@@ -456,7 +453,7 @@ export function VideoAudioSection({
               {mode}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       {state.replayGainMode !== 'off' ? (
         <Toggle
@@ -497,27 +494,27 @@ export function VideoAudioSection({
       <div className="flex gap-1">
         <label className={labelClass}>
           <span>Resample</span>
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={state.resampleRate}
             aria-label="Resample rate"
-            onChange={(event) => set({ resampleRate: Number(event.target.value) })}
+            onValueChange={(event) => set({ resampleRate: Number(event) })}
           >
             {RESAMPLE_RATES.map((rate) => (
               <option key={rate} value={rate}>
                 {rate === 0 ? 'Source rate' : `${rate / 1000} kHz`}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className={labelClass}>
           <span>Quality</span>
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={state.resampleQuality}
             aria-label="Resample quality"
-            onChange={(event) =>
-              set({ resampleQuality: event.target.value as AudioEffectsState['resampleQuality'] })
+            onValueChange={(event) =>
+              set({ resampleQuality: event as AudioEffectsState['resampleQuality'] })
             }
           >
             {RESAMPLE_QUALITIES.map((quality) => (
@@ -525,7 +522,7 @@ export function VideoAudioSection({
                 {quality}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
 
@@ -635,14 +632,14 @@ export function VideoAudioSection({
 
       <label className={labelClass}>
         <span className="w-24 shrink-0">Visualisation</span>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={clientPrefs.visualisation}
           aria-label="Audio visualisation"
-          onChange={(event) =>
+          onValueChange={(event) =>
             onClientPrefs({
               ...clientPrefs,
-              visualisation: event.target.value as VisualisationMode,
+              visualisation: event as VisualisationMode,
             })
           }
         >
@@ -651,7 +648,7 @@ export function VideoAudioSection({
               {mode === 'vu' ? 'VU meters' : mode === 'cover' ? 'Cover art card' : mode}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       {clientPrefs.visualisation !== 'off' &&
       clientPrefs.visualisation !== 'cover' &&

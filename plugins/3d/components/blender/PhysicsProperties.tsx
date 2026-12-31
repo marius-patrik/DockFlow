@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useId, useMemo, useState } from 'react';
@@ -139,13 +140,13 @@ export function PhysicsProperties({ document, selected, onOperator }: Props) {
           <div className="grid grid-cols-3 gap-1">
             <label className="block text-xs text-muted-foreground">
               Shape
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={body.shape}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   onOperator('updateBody', {
                     objectId: selected.id,
-                    body: { shape: event.target.value as typeof body.shape },
+                    body: { shape: event as typeof body.shape },
                   })
                 }
               >
@@ -154,7 +155,7 @@ export function PhysicsProperties({ document, selected, onOperator }: Props) {
                     {shape}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <NumberField
               label="Mass"
@@ -241,18 +242,18 @@ export function PhysicsProperties({ document, selected, onOperator }: Props) {
             </div>
           ))}
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={fieldType}
               aria-label="Force field type"
-              onChange={(event) => setFieldType(event.target.value as BlenderForceFieldType)}
+              onValueChange={(event) => setFieldType(event as BlenderForceFieldType)}
             >
               {FORCE_FIELD_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {type}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               onClick={() => onOperator('addField', { objectId: selected.id, fieldType })}
@@ -280,25 +281,23 @@ export function PhysicsProperties({ document, selected, onOperator }: Props) {
             </div>
           ))}
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={constraintType}
               aria-label="Constraint type"
-              onChange={(event) =>
-                setConstraintType(event.target.value as BlenderRigidConstraintType)
-              }
+              onValueChange={(event) => setConstraintType(event as BlenderRigidConstraintType)}
             >
               {RIGID_CONSTRAINT_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {type}
                 </option>
               ))}
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               className={selectClass}
               value={constraintTarget}
               aria-label="Constraint target"
-              onChange={(event) => setConstraintTarget(event.target.value)}
+              onValueChange={(event) => setConstraintTarget(event)}
             >
               <option value="">target…</option>
               {others.map((object) => (
@@ -306,7 +305,7 @@ export function PhysicsProperties({ document, selected, onOperator }: Props) {
                   {object.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               disabled={!constraintTarget}

@@ -1,4 +1,5 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -6,6 +7,7 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { OptionalNumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
@@ -338,16 +340,16 @@ export function DocumentStylesPane({
         </div>
       </div>
 
-      <select
+      <ChoiceSelect
         className={selectClass}
         value={styleFilter}
         aria-label={t('document.styleFilter', 'Show styles')}
-        onChange={(event) => setStyleFilter(event.target.value as 'recommended' | 'all' | 'in-use')}
+        onValueChange={(event) => setStyleFilter(event as 'recommended' | 'all' | 'in-use')}
       >
         <option value="recommended">{t('document.stylesRecommended', 'Recommended')}</option>
         <option value="all">{t('document.stylesAll', 'All styles')}</option>
         <option value="in-use">{t('document.stylesInUse', 'In use')}</option>
-      </select>
+      </ChoiceSelect>
 
       <div className="grid gap-0.5">
         {visible.map((style) => {
@@ -430,15 +432,15 @@ export function DocumentStylesPane({
           </p>
         ) : null}
         <div className="flex gap-1">
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={newKind}
             aria-label={t('document.styleKind', 'Style type')}
-            onChange={(event) => setNewKind(event.target.value as DocumentStyleKind)}
+            onValueChange={(event) => setNewKind(event as DocumentStyleKind)}
           >
             <option value="paragraph">{t('document.paragraphStyle', 'Paragraph')}</option>
             <option value="character">{t('document.characterStyle', 'Character')}</option>
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             className="h-7 shrink-0 text-xs"
@@ -495,11 +497,11 @@ export function DocumentStylesPane({
           <div className="grid grid-cols-2 gap-1.5">
             <div className="grid gap-1">
               <Label className={labelClass}>{t('document.styleBasedOn', 'Based on')}</Label>
-              <select
+              <ChoiceSelect
                 aria-label={t('document.styleBasedOn')}
                 className={selectClass}
                 value={editing.basedOn ?? ''}
-                onChange={(event) => patch(editing, { basedOn: event.target.value || null })}
+                onValueChange={(event) => patch(editing, { basedOn: event || null })}
               >
                 <option value="">{t('document.none', 'None')}</option>
                 {catalogue
@@ -509,18 +511,18 @@ export function DocumentStylesPane({
                       {style.name}
                     </option>
                   ))}
-              </select>
+              </ChoiceSelect>
             </div>
             {editing.kind === 'paragraph' ? (
               <div className="grid gap-1">
                 <Label className={labelClass}>
                   {t('document.styleNext', 'Style for following paragraph')}
                 </Label>
-                <select
+                <ChoiceSelect
                   aria-label={t('document.styleNext')}
                   className={selectClass}
                   value={editing.next ?? 'normal'}
-                  onChange={(event) => patch(editing, { next: event.target.value })}
+                  onValueChange={(event) => patch(editing, { next: event })}
                 >
                   {catalogue
                     .filter((style) => style.kind === 'paragraph')
@@ -529,7 +531,7 @@ export function DocumentStylesPane({
                         {style.name}
                       </option>
                     ))}
-                </select>
+                </ChoiceSelect>
               </div>
             ) : null}
             <div className="grid gap-1">
@@ -572,13 +574,13 @@ export function DocumentStylesPane({
               <>
                 <div className="grid gap-1">
                   <Label className={labelClass}>{t('document.alignment', 'Alignment')}</Label>
-                  <select
+                  <ChoiceSelect
                     aria-label={t('document.alignment')}
                     className={selectClass}
                     value={editing.textAlign ?? ''}
-                    onChange={(event) =>
+                    onValueChange={(event) =>
                       patch(editing, {
-                        textAlign: (event.target.value || null) as DocumentStyle['textAlign'],
+                        textAlign: (event || null) as DocumentStyle['textAlign'],
                       })
                     }
                   >
@@ -587,7 +589,7 @@ export function DocumentStylesPane({
                     <option value="center">{t('document.alignCenter', 'Center')}</option>
                     <option value="right">{t('document.alignRight', 'Right')}</option>
                     <option value="justify">{t('document.alignJustify', 'Justify')}</option>
-                  </select>
+                  </ChoiceSelect>
                 </div>
                 <div className="grid gap-1">
                   <Label className={labelClass} htmlFor="document-style-space-after">
@@ -623,12 +625,11 @@ export function DocumentStylesPane({
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={editing.character[key] === true}
-                  onChange={(event) =>
+                  onCheckedChange={(event) =>
                     patch(editing, {
-                      character: { ...editing.character, [key]: event.target.checked },
+                      character: { ...editing.character, [key]: event },
                     })
                   }
                 />
@@ -645,10 +646,9 @@ export function DocumentStylesPane({
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={editing[key] === true}
-                  onChange={(event) => patch(editing, { [key]: event.target.checked })}
+                  onCheckedChange={(event) => patch(editing, { [key]: event })}
                 />
                 {label}
               </label>

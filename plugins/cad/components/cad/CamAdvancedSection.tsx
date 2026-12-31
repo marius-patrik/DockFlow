@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation } from '@tanstack/react-query';
@@ -109,30 +110,30 @@ export function CamAdvancedSection({
       <div className="grid grid-cols-2 gap-1">
         <label className="block text-xs text-muted-foreground">
           Additive machine
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={machineId}
-            onChange={(event) => setMachineId(event.target.value)}
+            onValueChange={(event) => setMachineId(event)}
           >
             {ADDITIVE_MACHINES.map((machine) => (
               <option key={machine.id} value={machine.id}>
                 {machine.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="block text-xs text-muted-foreground">
           Shape
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={shapeKind}
-            onChange={(event) => setShapeKind(event.target.value as typeof shapeKind)}
+            onValueChange={(event) => setShapeKind(event as typeof shapeKind)}
           >
             <option value="box">Box</option>
             <option value="cylinder">Cylinder</option>
             <option value="sphere">Sphere</option>
             <option value="heightfield">Heightfield dome</option>
-          </select>
+          </ChoiceSelect>
         </label>
         {numberField('Size (mm)', sizeMm, setSizeMm)}
         {numberField('Layer height (mm)', layerHeight, setLayerHeight)}
@@ -200,17 +201,17 @@ export function CamAdvancedSection({
       <div className="grid grid-cols-2 gap-1">
         <label className="block text-xs text-muted-foreground">
           Cutting process
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={process}
-            onChange={(event) => setProcess(event.target.value as CuttingProcess)}
+            onValueChange={(event) => setProcess(event as CuttingProcess)}
           >
             {(Object.keys(CUTTING_PROCESSES) as CuttingProcess[]).map((entry) => (
               <option key={entry} value={entry}>
                 {CUTTING_PROCESSES[entry].name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         {numberField('Thickness (mm)', thickness, setThickness)}
         {numberField('Profile width (mm)', profileWidth, setProfileWidth)}

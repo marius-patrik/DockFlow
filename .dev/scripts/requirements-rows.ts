@@ -125,6 +125,11 @@ const CARRIER_LINE_RE = /^<!-- req:([a-z0-9-]+) -->$/;
 const LIST_ITEM_RE = /^([ \t]*)([-*+]|\d+[.)])[ \t]+(.*)$/;
 const HEADING_RE = /^(#{1,6})[ \t]+(.*)$/;
 const RULE_RE = /^[ \t]*(-{3,}|\*{3,}|_{3,})[ \t]*$/;
+/** Derived doc-index block (generate-doc-indexes.ts owns it): its rows
+ * are a projection of the directory, not requirements, so they carry
+ * no req ids and are not enumerated here. */
+const GENERATED_INDEX_START = '<!-- generated-index:start -->';
+const GENERATED_INDEX_END = '<!-- generated-index:end -->';
 
 function isBlank(line: string): boolean {
   return line.trim() === '';
@@ -149,7 +154,8 @@ function startsBlock(line: string): boolean {
     line.startsWith('```') ||
     line.startsWith('>') ||
     line.trimStart().startsWith('|') ||
-    CARRIER_LINE_RE.test(line.trim())
+    CARRIER_LINE_RE.test(line.trim()) ||
+    line.trim() === GENERATED_INDEX_START
   );
 }
 
@@ -208,6 +214,18 @@ export function parseRequirementsFile(file: string, source: string): ParsedRequi
       continue;
     }
     const lineNo = i + 1;
+
+    if (line.trim() === GENERATED_INDEX_START) {
+      let end = i + 1;
+      while (end < lines.length && (lines[end] ?? '').trim() !== GENERATED_INDEX_END) end += 1;
+      if (end >= lines.length) {
+        diag(lineNo, 'unclosed-generated-index', 'generated-index block has no closing marker');
+        end = lines.length - 1;
+      }
+      classifiedLines += lines.slice(i, end + 1).filter((l) => !isBlank(l)).length;
+      i = end + 1;
+      continue;
+    }
 
     const carrier = CARRIER_LINE_RE.exec(line.trim());
     if (carrier) {

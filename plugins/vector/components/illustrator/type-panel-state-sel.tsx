@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 export function Sel({
   label,
   value,
@@ -12,17 +13,17 @@ export function Sel({
   return (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <select
+      <ChoiceSelect
         value={value}
         className="max-w-36 rounded border bg-transparent px-1 py-0.5"
-        onChange={(e) => onChange(e.target.value)}
+        onValueChange={(e) => onChange(e)}
       >
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 }

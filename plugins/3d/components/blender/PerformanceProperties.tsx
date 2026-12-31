@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { HonestProgress } from '@dockflow/lib/components/ui/progress';
@@ -136,44 +137,44 @@ export function PerformanceProperties({ document, onOperator }: Props) {
         )}
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={state.streaming.compression}
           aria-label={t('blenderPerformance.compression')}
-          onChange={(event) => set('streaming.compression', event.target.value)}
+          onValueChange={(event) => set('streaming.compression', event)}
         >
           <option value="none">{t('blenderPerformance.compressionNone')}</option>
           <option value="gzip">gzip</option>
           <option value="brotli">brotli</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={selectClass}
           value={state.renderer.path}
           aria-label={t('blenderPerformance.renderer')}
-          onChange={(event) => set('renderer.path', event.target.value)}
+          onValueChange={(event) => set('renderer.path', event)}
         >
           <option value="auto">{t('blenderPerformance.rendererAuto')}</option>
           <option value="webgpu">WebGPU</option>
           <option value="webgl2">WebGL2</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={selectClass}
           value={state.textureCache.eviction}
           aria-label={t('blenderPerformance.eviction')}
-          onChange={(event) => set('textureCache.eviction', event.target.value)}
+          onValueChange={(event) => set('textureCache.eviction', event)}
         >
           <option value="lru">LRU</option>
           <option value="lfu">LFU</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={selectClass}
           value={state.collaboration.conflictStrategy}
           aria-label={t('blenderPerformance.conflictStrategy')}
-          onChange={(event) => set('collaboration.conflictStrategy', event.target.value)}
+          onValueChange={(event) => set('collaboration.conflictStrategy', event)}
         >
           <option value="lastWriter">{t('blenderPerformance.lastWriter')}</option>
           <option value="actorTiebreak">{t('blenderPerformance.actorTiebreak')}</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <p className="text-xs text-muted-foreground">
         {t('blenderPerformance.streaming')}: {(readout.streaming.compressedBytes / 1024).toFixed(1)}{' '}
@@ -186,16 +187,16 @@ export function PerformanceProperties({ document, onOperator }: Props) {
       </p>
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-1">
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={jobKind}
             aria-label={t('blenderPerformance.jobKind')}
-            onChange={(event) => setJobKind(event.target.value)}
+            onValueChange={(event) => setJobKind(event)}
           >
             <option value="simulation">{t('blenderPerformance.jobSimulation')}</option>
             <option value="render">{t('blenderPerformance.jobRender')}</option>
             <option value="bake">{t('blenderPerformance.jobBake')}</option>
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"

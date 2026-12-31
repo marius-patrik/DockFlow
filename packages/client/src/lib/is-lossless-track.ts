@@ -1,5 +1,6 @@
-import { type BrowsingTrack, LOSSLESS_FORMATS } from './music-browsing-depth';
+import { isLosslessFormat } from '@dockflow/lib/music-formats';
+import type { BrowsingTrack } from './music-browsing-depth';
 
 export function isLosslessTrack(track: BrowsingTrack): boolean {
-  return LOSSLESS_FORMATS.has((track.format ?? '').toLowerCase().replace(/^\./, ''));
+  return isLosslessFormat(track.format);
 }

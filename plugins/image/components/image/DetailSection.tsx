@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -57,7 +59,7 @@ export function DetailSection({ doc }: { doc: Doc }) {
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search detail checks"
             className={inputCls}
             placeholder="Search detail checks…"
@@ -193,18 +195,18 @@ export function DetailSection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label>
             Proof preset{' '}
-            <select
+            <ChoiceSelect
               aria-label="Proof preset"
               className={inputCls}
               value={preset}
-              onChange={(e) => setPreset(e.target.value as ProofPreset)}
+              onValueChange={(e) => setPreset(e as ProofPreset)}
             >
               {(catalogue.data?.proofPresets ?? []).map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.label}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <Button
             size="sm"

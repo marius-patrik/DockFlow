@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { cn } from 'cn';
 import { Accessibility, Ban, CircleCheck, CircleX, EyeOff, TriangleAlert } from 'lucide-react';
@@ -87,10 +89,9 @@ export function AccessibilitySection({
 
   const toggleRow = (label: string, checked: boolean, onToggle: (value: boolean) => void) => (
     <label className="flex items-center gap-2 text-xs" style={{ minHeight: targetPx }}>
-      <input
-        type="checkbox"
+      <Checkbox
         checked={checked}
-        onChange={(event) => onToggle(event.target.checked)}
+        onCheckedChange={(event) => onToggle(event)}
         className="focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
       />
       <span>{label}</span>
@@ -116,12 +117,12 @@ export function AccessibilitySection({
 
       <label className="block text-caption text-muted-foreground">
         {t('cadA11y.colourMap')}
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={prefs.colourMap}
-          onChange={(event) =>
+          onValueChange={(event) =>
             updatePrefs({
-              colourMap: event.target.value as CadAccessibilityState['prefs']['colourMap'],
+              colourMap: event as CadAccessibilityState['prefs']['colourMap'],
             })
           }
         >
@@ -130,7 +131,7 @@ export function AccessibilitySection({
               {map.label[locale]}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <fieldset aria-label={t('cadA11y.legend')}>
         <div className="flex overflow-hidden rounded" aria-hidden="true">
@@ -151,17 +152,17 @@ export function AccessibilitySection({
 
       <label className="block text-caption text-muted-foreground">
         {t('cadA11y.motion')}
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={prefs.motion}
-          onChange={(event) =>
-            updatePrefs({ motion: event.target.value as CadAccessibilityState['prefs']['motion'] })
+          onValueChange={(event) =>
+            updatePrefs({ motion: event as CadAccessibilityState['prefs']['motion'] })
           }
         >
           <option value="system">{t('cadA11y.motionSystem')}</option>
           <option value="reduced">{t('cadA11y.motionReduced')}</option>
           <option value="full">{t('cadA11y.motionFull')}</option>
-        </select>
+        </ChoiceSelect>
       </label>
 
       <label className="block text-caption text-muted-foreground">

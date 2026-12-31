@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Trash2 } from 'lucide-react';
 import type {
   BlenderConstraint,
@@ -91,12 +93,11 @@ function ModifierParams(props: {
         <div className="flex gap-2 text-xs">
           {(['X', 'Y', 'Z'] as const).map((axis, i) => (
             <label key={axis} className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={m.axes[i]}
-                onChange={(e) => {
+                onCheckedChange={(e) => {
                   const axes = [...m.axes] as [boolean, boolean, boolean];
-                  axes[i] = e.target.checked;
+                  axes[i] = e;
                   set({ axes });
                 }}
               />
@@ -116,16 +117,14 @@ function ModifierParams(props: {
           />
           <label className="block text-xs text-muted-foreground">
             Type
-            <select
+            <ChoiceSelect
               className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
               value={m.subdivisionType}
-              onChange={(e) =>
-                set({ subdivisionType: e.target.value as 'catmullClark' | 'simple' })
-              }
+              onValueChange={(e) => set({ subdivisionType: e as 'catmullClark' | 'simple' })}
             >
               <option value="catmullClark">Catmull-Clark</option>
               <option value="simple">Simple</option>
-            </select>
+            </ChoiceSelect>
           </label>
         </div>
       );
@@ -151,17 +150,17 @@ function ModifierParams(props: {
         <div className="grid grid-cols-2 gap-1">
           <label className="block text-xs text-muted-foreground">
             Mode
-            <select
+            <ChoiceSelect
               className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
               value={m.mode}
-              onChange={(e) => set({ mode: e.target.value as typeof m.mode })}
+              onValueChange={(e) => set({ mode: e as typeof m.mode })}
             >
               {(['twist', 'bend', 'taper', 'stretch'] as const).map((mode) => (
                 <option key={mode} value={mode}>
                   {mode}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <NumberField label="Angle (rad)" value={m.angle} onChange={(v) => set({ angle: v })} />
           <NumberField label="Factor" value={m.factor} onChange={(v) => set({ factor: v })} />
@@ -189,10 +188,10 @@ function ModifierParams(props: {
         <div className="grid grid-cols-2 gap-1">
           <label className="block text-xs text-muted-foreground">
             Lattice object
-            <select
+            <ChoiceSelect
               className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
               value={m.latticeId ?? ''}
-              onChange={(e) => set({ latticeId: e.target.value || null })}
+              onValueChange={(e) => set({ latticeId: e || null })}
             >
               <option value="">None</option>
               {props.objects
@@ -202,7 +201,7 @@ function ModifierParams(props: {
                     {candidate.name}
                   </option>
                 ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <NumberField
             label="Strength"
@@ -218,10 +217,10 @@ function ModifierParams(props: {
         <div className="space-y-1">
           <label className="block text-xs text-muted-foreground">
             Node group
-            <select
+            <ChoiceSelect
               className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
               value={m.groupId ?? ''}
-              onChange={(e) => set({ groupId: e.target.value || null })}
+              onValueChange={(e) => set({ groupId: e || null })}
             >
               <option value="">None (create in Geometry Nodes section)</option>
               {(props.geometryNodeGroups ?? []).map((g) => (
@@ -229,7 +228,7 @@ function ModifierParams(props: {
                   {g.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           {(group?.interface.inputs ?? [])
             .filter((socket) => socket.type !== 'geometry')
@@ -244,12 +243,9 @@ function ModifierParams(props: {
                 />
               ) : typeof value === 'boolean' ? (
                 <label key={socket.name} className="flex items-center gap-2 text-xs">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={value}
-                    onChange={(e) =>
-                      set({ inputs: { ...m.inputs, [socket.name]: e.target.checked } })
-                    }
+                    onCheckedChange={(e) => set({ inputs: { ...m.inputs, [socket.name]: e } })}
                   />
                   {socket.name}
                 </label>
@@ -272,12 +268,12 @@ export function ModifierConstraintStack(props: Props) {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium text-muted-foreground">Modifiers</p>
-          <select
+          <ChoiceSelect
             aria-label="Add modifier"
             className="h-7 rounded-md border border-input bg-background px-1 text-xs"
             value=""
-            onChange={(e) => {
-              if (e.target.value) props.onAddModifier(e.target.value as BlenderModifier['type']);
+            onValueChange={(e) => {
+              if (e) props.onAddModifier(e as BlenderModifier['type']);
             }}
           >
             <option value="">+ Add</option>
@@ -286,7 +282,7 @@ export function ModifierConstraintStack(props: Props) {
                 {type}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </div>
         {(object.modifiers ?? []).map((modifier) => (
           <div key={modifier.id} className="space-y-1 rounded-md border border-border p-2">
@@ -364,12 +360,12 @@ export function ModifierConstraintStack(props: Props) {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium text-muted-foreground">Constraints</p>
-          <select
+          <ChoiceSelect
             aria-label="Add constraint"
             className="h-7 rounded-md border border-input bg-background px-1 text-xs"
             value=""
-            onChange={(e) => {
-              if (e.target.value) props.onAddConstraint(e.target.value as BlenderConstraintType);
+            onValueChange={(e) => {
+              if (e) props.onAddConstraint(e as BlenderConstraintType);
             }}
           >
             <option value="">+ Add</option>
@@ -378,18 +374,15 @@ export function ModifierConstraintStack(props: Props) {
                 {type}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </div>
         {(object.constraints ?? []).map((constraint) => (
           <div key={constraint.id} className="space-y-1 rounded-md border border-border p-2">
             <div className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 aria-label="Enabled"
                 checked={constraint.enabled}
-                onChange={(e) =>
-                  props.onUpdateConstraint({ ...constraint, enabled: e.target.checked })
-                }
+                onCheckedChange={(e) => props.onUpdateConstraint({ ...constraint, enabled: e })}
               />
               <span className="min-w-0 flex-1 truncate text-sm">{constraint.name}</span>
               <Button
@@ -420,11 +413,11 @@ export function ModifierConstraintStack(props: Props) {
             {!constraint.type.startsWith('limit') && (
               <label className="block text-xs text-muted-foreground">
                 Target
-                <select
+                <ChoiceSelect
                   className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
                   value={constraint.targetId ?? ''}
-                  onChange={(e) =>
-                    props.onUpdateConstraint({ ...constraint, targetId: e.target.value || null })
+                  onValueChange={(e) =>
+                    props.onUpdateConstraint({ ...constraint, targetId: e || null })
                   }
                 >
                   <option value="">None</option>
@@ -435,7 +428,7 @@ export function ModifierConstraintStack(props: Props) {
                         {o.name}
                       </option>
                     ))}
-                </select>
+                </ChoiceSelect>
               </label>
             )}
             <NumberField
