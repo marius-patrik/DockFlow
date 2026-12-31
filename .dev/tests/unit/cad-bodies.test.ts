@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateAssembly } from '../../../packages/client/src/lib/cad/assembly';
+import { evaluateAssembly } from '@dockflow/plugin-cad/functions/assembly';
 import {
   activateComponent,
   addBody,
@@ -18,9 +18,9 @@ import {
   setComponentOrigin,
   stampNewFeatures,
   validateBodies,
-} from '../../../packages/client/src/lib/cad/bodies';
-import { timelineEntries } from '../../../packages/client/src/lib/cad/history-depth';
-import type { CadDesign, CadKernelBody } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/bodies';
+import type { CadDesign, CadKernelBody } from '@dockflow/plugin-cad/functions/cad-types';
+import { timelineEntries } from '@dockflow/plugin-cad/functions/history-depth';
 
 const box = (id: string, x: number) => ({
   id,

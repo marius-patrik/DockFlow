@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { databaseConnectionState } from '../../../packages/client/src/lib/panel-ux/database-connection-state';
+import { databaseConnectionState } from '@dockflow/lib/panel-ux/database-connection-state';
 
 describe('databaseConnectionState', () => {
   test('pending load is connecting, SSL visible before tables land', () => {

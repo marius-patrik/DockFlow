@@ -27,6 +27,11 @@
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { claimConflict } from './claim-conflict';
+import { wipDecision } from './efficiency-wip-decision';
+import { median } from './median';
+import { parseTodo } from './parse-todo';
+import { selectBatch } from './select-batch';
 
 export interface PlanRow {
   number: number;
@@ -55,100 +60,6 @@ export interface Claim {
   checkpointAt: string;
 }
 
-const BLOCKED =
-  /\b(blocked|maintainer|human run|host action|live auth|approval needed|dependency approval|not provisioned|enrol|verify .*desktop|signing)\b/i;
-
-export function parseTodo(plan: string): PlanRow[] {
-  const todo = plan.split(/^## TODO$/m)[1]?.split(/^## BACKLOG$/m)[0] ?? '';
-  const rows: PlanRow[] = [];
-  for (const line of todo.split('\n')) {
-    const cells = line.split('|').map((c) => c.trim());
-    if (cells.length < 7) continue;
-    const match = cells[1]?.match(/^(\d+)\.\s+(.+)$/);
-    if (!match) continue;
-    rows.push({
-      number: Number(match[1]),
-      name: match[2] ?? '',
-      priority: cells[2] ?? '',
-      active: cells[3] === 'yes',
-      branch: cells[4] ?? '—',
-      files: cells[5] ?? '',
-      status: cells[6] ?? '',
-    });
-  }
-  return rows;
-}
-
-export function domainOf(row: PlanRow): string {
-  const text = row.name.toLowerCase();
-  if (/plugin|cordis|\.data/.test(text)) return 'plugins';
-  if (/database|db |db:|migration|workspace_id|rls|outbox|idempotency|uuid/.test(text))
-    return 'database';
-  if (/settings|preferences|appearance|highlight|localstorage/.test(text)) return 'settings';
-  if (/landing|dispatch|smoke|gate|source-snippet|catalogue|plans|audit gates/.test(text))
-    return 'tooling';
-  if (/layout|tab|explorer|search|panel|profile/.test(text)) return 'shell';
-  if (/image|vector|diagram|video|music|colour|dwg|hdr/.test(text)) return 'media';
-  if (/github|oauth|ssh|invite|passkey|remote|deep link/.test(text)) return 'identity';
-  if (/package|strangler|core|version/.test(text)) return 'packages';
-  return 'app';
-}
-
-function openBoxes(row: PlanRow): number {
-  const match = row.status.match(/(\d+) open boxes/);
-  return match ? Number(match[1]) : 1;
-}
-
-/**
- * Frozen closable batch: priority first, near-complete before broad
- * checklist rows, blocked/human/host rows excluded, then greedy
- * collision partition so one owner holds a domain where possible
- * and both sides stay balanced.
- */
-export function selectBatch(rows: PlanRow[], size = 16): BatchItem[] {
-  const rank = (p: string) => ({ P0: 0, P1: 1, P2: 2, P3: 3 })[p] ?? 4;
-  const candidates = rows
-    .filter((row) => !BLOCKED.test(`${row.name} ${row.status}`))
-    .sort(
-      (a, b) =>
-        rank(a.priority) - rank(b.priority) ||
-        openBoxes(a) - openBoxes(b) ||
-        Number(b.active) - Number(a.active) ||
-        a.number - b.number,
-    )
-    .slice(0, size);
-  const counts = { percy: 0, annie: 0 };
-  const domainOwner = new Map<string, 'percy' | 'annie'>();
-  return candidates.map((row) => {
-    const domain = domainOf(row);
-    let owner = domainOwner.get(domain);
-    if (!owner || Math.abs(counts.percy - counts.annie) >= 2) {
-      owner = counts.percy <= counts.annie ? 'percy' : 'annie';
-      if (!domainOwner.has(domain)) domainOwner.set(domain, owner);
-    }
-    counts[owner]++;
-    return {
-      ...row,
-      domain,
-      owner,
-      closable: openBoxes(row) <= 3,
-      reason: row.active ? 'active branch, finish and land' : 'unclaimed closable unit',
-    };
-  });
-}
-
-export function claimConflict(
-  claims: Claim[],
-  next: Pick<Claim, 'branch' | 'domain' | 'files'>,
-): Claim | undefined {
-  const files = new Set(next.files);
-  return claims.find(
-    (claim) =>
-      claim.branch !== next.branch &&
-      (claim.domain === next.domain || claim.files.some((file) => files.has(file))),
-  );
-}
-
 export interface EfficiencyMetrics {
   hours: number;
   todoNow: number;
@@ -165,40 +76,6 @@ export interface EfficiencyMetrics {
   ci: string;
   wipLimit: number;
   wipReason: string;
-}
-
-export function wipDecision(input: { firstPassRate: number | null; held: number }): {
-  limit: number;
-  reason: string;
-} {
-  if (input.firstPassRate !== null && input.firstPassRate >= 0.9 && input.held <= 2)
-    return { limit: 16, reason: 'first-pass >=90% and held <=2: full 8+8' };
-  if (input.held > 6 || (input.firstPassRate !== null && input.firstPassRate < 0.6))
-    return { limit: 6, reason: 'rework is the bottleneck: cut WIP until held drains' };
-  return { limit: 10, reason: 'landing quality recovering: capped WIP' };
-}
-
-export function median(values: number[]): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2
-    ? (sorted[mid] ?? null)
-    : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
-}
-
-/** First meaningful error line; warn noise never buries the cause. */
-export function firstError(output: string): string {
-  const lines = output
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .filter((line) => !/^(warn|warning|info|note)\b/i.test(line));
-  return (
-    lines.find((line) => /\b(error|fail|failed|conflict|✖|×)\b/i.test(line)) ??
-    lines[0] ??
-    'unknown failure'
-  ).slice(0, 500);
 }
 
 // ---------- CLI IO ----------

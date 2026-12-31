@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { sessionForPath } from '../host';
+import { sessionForPath } from '../session-for-path';
 import { checkedPath } from './checked-path';
 import type { positionInput } from './router-inputs';
 

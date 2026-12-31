@@ -4,7 +4,8 @@
  * Run: bun run .dev/scripts/monaco-theme-smoke.ts
  */
 import { readFileSync } from 'node:fs';
-import { buildMonacoTheme } from '../../packages/client/src/lib/build-monaco-theme';
+import { buildMonacoTheme } from '@dockflow/plugin-code/functions/build-monaco-theme';
+import type * as monaco from 'monaco-editor';
 import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
 import { THEME_VARIABLES } from '../../packages/lib/src/theme-registry';
 
@@ -69,13 +70,13 @@ check(
 check('scrollbar slider themed', Boolean(dark.colors['scrollbarSlider.background']));
 check('minimap themed', dark.colors['minimap.background'] === dark.colors['editor.background']);
 check('bracket guides themed', Boolean(dark.colors['editorBracketPairGuide.activeBackground1']));
-const keyword = dark.rules.find((rule) => rule.token === 'keyword');
+const keyword = dark.rules.find((rule: monaco.editor.ITokenThemeRule) => rule.token === 'keyword');
 check(
   'keyword syntax from terminal palette',
   keyword?.foreground === 'bc3fbc',
   keyword?.foreground,
 );
-const comment = dark.rules.find((rule) => rule.token === 'comment');
+const comment = dark.rules.find((rule: monaco.editor.ITokenThemeRule) => rule.token === 'comment');
 check('comment italic muted', comment?.fontStyle === 'italic');
 
 // Claude light profile vars change the derived theme wholesale.
@@ -98,7 +99,8 @@ check('profile selection applied', claude.colors['editor.selectionBackground'] =
 check('profile widget applied', claude.colors['editorHoverWidget.background'] === '#ffffff');
 check(
   'profile keyword applied',
-  claude.rules.find((rule) => rule.token === 'keyword')?.foreground === 'c15f3c',
+  claude.rules.find((rule: monaco.editor.ITokenThemeRule) => rule.token === 'keyword')
+    ?.foreground === 'c15f3c',
 );
 
 // Every built-in profile (except Dockflow, which derives) pins editor vars.

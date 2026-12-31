@@ -57,7 +57,7 @@ full behaviour from the host daemon.
 
 ## Contract
 
-Shared types `packages/client/src/lib/tailscale-types.ts`: `TailscaleStatus`
+Shared types `plugins/remote/functions/tailscale-types.ts`: `TailscaleStatus`
 (availability, mode `managed|system|none`, backend state, self node,
 peers, tailnet, MagicDNS suffix, serve/funnel state, share URL, key
 expiry, exit node, DNS), `TailscalePeer`.

@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { alignedDashPattern } from '@dockflow/plugin-vector/functions/illustrator/aligned-dash-pattern';
+import { arrowheadPolygon } from '@dockflow/plugin-vector/functions/illustrator/arrowhead-polygon';
+import { cornerIndices } from '@dockflow/plugin-vector/functions/illustrator/corner-indices';
+import { dashRuns } from '@dockflow/plugin-vector/functions/illustrator/dash-runs';
 import type { StrokeStyle, Subpath } from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  alignedDashPattern,
-  arrowheadPolygon,
-  cornerIndices,
-  dashRuns,
-  outlineStrokeFull,
-  polylineLength,
-  strokePreviewBounds,
-} from '@dockflow/plugin-vector/functions/illustrator/stroke-system';
+import { outlineStrokeFull } from '@dockflow/plugin-vector/functions/illustrator/outline-stroke-full';
+import { polylineLength } from '@dockflow/plugin-vector/functions/illustrator/polyline-length';
+import { strokePreviewBounds } from '@dockflow/plugin-vector/functions/illustrator/stroke-preview-bounds';
 
 const style = (patch: Partial<StrokeStyle> = {}): StrokeStyle => ({
   weight: 4,

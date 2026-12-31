@@ -10,16 +10,14 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Kbd } from '@/components/ui/kbd';
-import {
-  bindingFor,
-  formatBinding,
-  isOverridden,
-  listCommands,
-  useKeybindingsVersion,
-} from '@/lib/keybindings';
+import { bindingFor } from '@/lib/binding-for';
+import { formatBinding } from '@/lib/format-binding';
+import { isOverridden } from '@/lib/is-overridden';
+import { listCommands } from '@/lib/list-commands';
 import { layoutKeyLabel } from '@/lib/locale-text/layout-key-label';
 import { buildPrintableShortcutSheet } from '@/lib/shortcut-sheet/build-printable-shortcut-sheet';
 import { groupShortcuts } from '@/lib/shortcut-sheet/group-shortcuts';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
 
 /**
  * Keyboard-shortcut cheat sheet (UX phase 3, §8/§16): generated from

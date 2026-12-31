@@ -1,6 +1,6 @@
 import { Columns2, PictureInPicture2, Rows2 } from 'lucide-react';
 import { Maximize2, X } from '@/components/AnimatedIcon';
-import { bindingLabel } from '@/lib/keybindings';
+import { bindingLabel } from '@/lib/binding-label';
 import {
   clearWindowRule,
   closePanelById,

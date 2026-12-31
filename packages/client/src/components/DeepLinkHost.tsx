@@ -1,3 +1,5 @@
+import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
+import { getActiveRemoteServer } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
@@ -10,9 +12,8 @@ import { parseDockflowLink } from '@/lib/deep-links/parse-dockflow-link';
 import { enqueuePendingDeepLink, takePendingDeepLinks } from '@/lib/deep-links/pending-deep-links';
 import { registerWebProtocolHandler } from '@/lib/deep-links/register-web-protocol-handler';
 import { resolveDeepLinkConfirmation } from '@/lib/deep-links/resolve-deep-link-confirmation';
-import { detectShellKind } from '@/lib/detect-shell-kind';
 import { runCommandById } from '@/lib/keybindings';
-import { openPanel } from '@/lib/layout';
+import { openPanel, PANEL_IDS } from '@/lib/layout';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { useSetting } from '@/lib/settings';
@@ -61,7 +62,10 @@ export function DeepLinkHost() {
     } = stateRef.current;
     let link: ReturnType<typeof parseDockflowLink>;
     try {
-      link = parseDockflowLink(raw);
+      // Current host: the active server when one is selected, else
+      // the serving origin. HTTPS links naming any other host and
+      // scheme links carrying a host refuse in the parser.
+      link = parseDockflowLink(raw, getActiveRemoteServer()?.origin ?? window.location.origin);
     } catch (error) {
       toast.error(
         translate('deepLink.refused', {
@@ -104,7 +108,12 @@ export function DeepLinkHost() {
     }
     try {
       await executeDeepLink(link.path, link.input, {
-        openPanel: (panelId) => openPanel(panelId as never),
+        openPanel: (panelId) => {
+          if (!(PANEL_IDS as readonly string[]).includes(panelId)) {
+            throw new Error(`Unknown panel "${panelId}"`);
+          }
+          openPanel(panelId as never);
+        },
         requestSettingsTab,
         requestSettingsField,
         runCommand: runCommandById,

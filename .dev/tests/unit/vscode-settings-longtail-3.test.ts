@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
-import { parseBlamePorcelain } from '@/lib/git-blame/parse-blame-porcelain';
-import { parseYaml } from '@/lib/parse-yaml';
-import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
+import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
+import { parseBlamePorcelain } from '@dockflow/plugin-git/functions/git-blame/parse-blame-porcelain';
 import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,
   serializeHotExitDraft,
-} from '@/lib/workbench-options/hot-exit-draft';
-import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
-import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
+} from '@dockflow/plugin-preferences/functions/hot-exit-draft';
+import { resolveFilesEncoding } from '@dockflow/plugin-preferences/functions/resolve-files-encoding';
+import { watchBroadcastMatters } from '@dockflow/plugin-preferences/functions/watcher-exclude';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
+import { parseYaml } from '@/lib/parse-yaml';
+import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import schemaJsonYaml from '../../../settings.yaml';
 
 interface SettingsSchemaDoc {

@@ -1,24 +1,9 @@
-import type * as cellStyles from '../../functions/sheet-cell-styles';
-import type * as charts from '../../functions/sheet-charts';
-import type * as clipboard from '../../functions/sheet-clipboard';
-import type * as findReplace from '../../functions/sheet-find-replace';
-import type * as format from '../../functions/sheet-format';
-import type * as links from '../../functions/sheet-links';
 import type {
   SheetCalculation,
   SheetScenario,
   SheetViewMode,
   SheetWorkbook,
 } from '../../functions/sheet-model';
-import type * as outline from '../../functions/sheet-outline';
-import type * as pageSetup from '../../functions/sheet-page-setup';
-import type * as sortFilter from '../../functions/sheet-sort-filter';
-import type * as structure from '../../functions/sheet-structure';
-import type * as styles from '../../functions/sheet-styles';
-import type * as symbols from '../../functions/sheet-symbols';
-import type * as tables from '../../functions/sheet-tables';
-import type * as themes from '../../functions/sheet-themes';
-import type * as workbookFile from '../../functions/sheet-workbook-file';
 
 /** Signed-in user the Sheet panel gate needs. */
 export interface SheetSession {
@@ -154,10 +139,14 @@ export interface SheetApi {
   listQueryKey: readonly unknown[];
   /** React Query key for the template catalogue. */
   templatesQueryKey: readonly unknown[];
-  accessibility: (input: {
-    workbook: SheetWorkbook;
-  }) => Promise<{ findings: ReturnType<typeof workbookFile.checkAccessibility> }>;
-  addChartSeries: SheetWorkbookProcedure<typeof charts.addChartSeries>;
+  accessibility: (input: { workbook: SheetWorkbook }) => Promise<{
+    findings: ReturnType<
+      typeof import('@dockflow/plugin-sheet/functions/check-accessibility').checkAccessibility
+    >;
+  }>;
+  addChartSeries: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-charts/add-chart-series').addChartSeries
+  >;
   addComment: (input: {
     workbook: SheetWorkbook;
     sheetId: string;
@@ -185,20 +174,38 @@ export interface SheetApi {
     sheetName?: string | undefined;
     ref: string;
   }) => Promise<{ workbook: SheetWorkbook; watches: SheetAuditRow[] }>;
-  applyCellStyle: SheetWorkbookProcedure<typeof styles.applyCellStyle>;
-  applyFilter: SheetWorkbookProcedure<typeof sortFilter.applyFilter>;
-  applyMarginPreset: SheetWorkbookProcedure<typeof pageSetup.applyMarginPreset>;
+  applyCellStyle: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/sheet-styles-apply-cell-style').applyCellStyle
+  >;
+  applyFilter: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/apply-filter').applyFilter
+  >;
+  applyMarginPreset: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/apply-margin-preset').applyMarginPreset
+  >;
   applySheetView: (input: { workbook: SheetWorkbook; id: string }) => Promise<unknown>;
-  applySubtotals: SheetWorkbookProcedure<typeof outline.applySubtotals>;
-  applyTableStyle: SheetWorkbookProcedure<typeof styles.applyTableStyle>;
-  applyTheme: SheetWorkbookProcedure<typeof themes.applyTheme>;
+  applySubtotals: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/apply-subtotals').applySubtotals
+  >;
+  applyTableStyle: SheetWorkbookProcedure<
+    typeof import('../../functions/apply-table-style').applyTableStyle
+  >;
+  applyTheme: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/apply-theme').applyTheme
+  >;
   arrangeWindows: (input: {
     workbook: SheetWorkbook;
     layout: 'tiled' | 'horizontal' | 'vertical' | 'cascade';
   }) => Promise<unknown>;
-  autoFilter: SheetWorkbookProcedure<typeof sortFilter.setAutoFilter>;
-  autoOutline: SheetWorkbookProcedure<typeof outline.autoOutline>;
-  autoSum: SheetWorkbookProcedure<typeof clipboard.autoSum>;
+  autoFilter: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-auto-filter').setAutoFilter
+  >;
+  autoOutline: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/auto-outline').autoOutline
+  >;
+  autoSum: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/auto-sum').autoSum
+  >;
   calculate: (input: {
     workbook: SheetWorkbook;
   }) => Promise<{ computed: SheetComputedCell[]; workbook: SheetWorkbook }>;
@@ -215,21 +222,39 @@ export interface SheetApi {
   calculationStatus: (input: { workbook: SheetWorkbook }) => Promise<SheetCalculationStatus>;
   cellStyleCatalogue: (
     input: { workbook?: SheetWorkbook | undefined } | undefined,
-  ) => Promise<ReturnType<typeof cellStyles.cellStyleCatalogue>>;
-  cellStyleFromSelection: SheetWorkbookProcedure<typeof cellStyles.cellStyleFromSelection>;
-  chartData: SheetWorkbookProcedure<typeof charts.chartData>;
-  clearFilter: SheetWorkbookProcedure<typeof sortFilter.clearFilter>;
-  clearOutline: SheetWorkbookProcedure<typeof outline.clearOutline>;
-  clearRange: SheetWorkbookProcedure<typeof structure.clearRange>;
-  columnWidth: SheetWorkbookProcedure<typeof structure.setColumnWidth>;
+  ) => Promise<
+    ReturnType<
+      typeof import('@dockflow/plugin-sheet/functions/sheet-cell-styles-cell-style-catalogue').cellStyleCatalogue
+    >
+  >;
+  cellStyleFromSelection: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/cell-style-from-selection').cellStyleFromSelection
+  >;
+  chartData: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-charts/chart-data').chartData
+  >;
+  clearFilter: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/clear-filter').clearFilter
+  >;
+  clearOutline: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/clear-outline').clearOutline
+  >;
+  clearRange: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/clear-range').clearRange
+  >;
+  columnWidth: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-column-width').setColumnWidth
+  >;
   commentNavigation: (input: {
     workbook: SheetWorkbook;
     currentId?: string | undefined;
     direction: 'previous' | 'next';
   }) => Promise<unknown>;
-  compatibility: (input: {
-    workbook: SheetWorkbook;
-  }) => Promise<{ findings: ReturnType<typeof workbookFile.checkCompatibility> }>;
+  compatibility: (input: { workbook: SheetWorkbook }) => Promise<{
+    findings: ReturnType<
+      typeof import('@dockflow/plugin-sheet/functions/check-compatibility').checkCompatibility
+    >;
+  }>;
   consolidate: (input: {
     workbook: SheetWorkbook;
     function: 'sum' | 'average' | 'count' | 'max' | 'min' | 'product' | 'stdDev' | 'var';
@@ -243,16 +268,28 @@ export interface SheetApi {
     workbook: SheetWorkbook;
     id?: string | undefined;
   }) => Promise<unknown>;
-  convertTableToRange: SheetWorkbookProcedure<typeof tables.convertTableToRange>;
-  copy: SheetWorkbookProcedure<typeof clipboard.copyCells>;
-  copyPageSetup: SheetWorkbookProcedure<typeof pageSetup.copyPageSetup>;
-  setBackgroundPicture: SheetWorkbookProcedure<typeof pageSetup.setBackgroundPicture>;
-  copySheet: SheetWorkbookProcedure<typeof structure.copySheet>;
+  convertTableToRange: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-tables/convert-table-to-range').convertTableToRange
+  >;
+  copy: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/copy-cells').copyCells
+  >;
+  copyPageSetup: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/copy-page-setup').copyPageSetup
+  >;
+  setBackgroundPicture: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-background-picture').setBackgroundPicture
+  >;
+  copySheet: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/copy-sheet').copySheet
+  >;
   create: (input: {
     name: string;
     workbook?: SheetWorkbook | undefined;
   }) => Promise<SheetWorkbookRow>;
-  createChart: SheetWorkbookProcedure<typeof charts.createChart>;
+  createChart: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-charts/create-chart').createChart
+  >;
   createForecastSheet: SheetWorkbookProcedure<
     (
       workbook: SheetWorkbook,
@@ -270,8 +307,10 @@ export interface SheetApi {
     temporary?: boolean | undefined;
     createdBy?: string | undefined;
   }) => Promise<unknown>;
-  createTable: SheetWorkbookProcedure<typeof tables.createTable>;
-  cut: SheetWorkbookProcedure<typeof clipboard.cutCells>;
+  createTable: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-tables/create-table').createTable
+  >;
+  cut: SheetWorkbookProcedure<typeof import('@dockflow/plugin-sheet/functions/cut-cells').cutCells>;
   dataTable: (input: {
     workbook: SheetWorkbook;
     resultCell: string;
@@ -282,27 +321,49 @@ export interface SheetApi {
     columnValues?: number[] | undefined;
   }) => Promise<{ workbook: SheetWorkbook; cells: number }>;
   delete: (input: { id: number }) => Promise<{ ok: boolean; trashed: boolean }>;
-  deleteCellStyle: SheetWorkbookProcedure<typeof styles.deleteCellStyle>;
-  deleteCells: SheetWorkbookProcedure<typeof structure.deleteCells>;
-  deleteChart: SheetWorkbookProcedure<typeof charts.deleteChart>;
-  deleteColumns: SheetWorkbookProcedure<typeof structure.deleteColumns>;
+  deleteCellStyle: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/sheet-styles-delete-cell-style').deleteCellStyle
+  >;
+  deleteCells: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/delete-cells').deleteCells
+  >;
+  deleteChart: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-charts/delete-chart').deleteChart
+  >;
+  deleteColumns: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/delete-columns').deleteColumns
+  >;
   deleteComment: (input: { workbook: SheetWorkbook; id: string }) => Promise<unknown>;
-  deleteCustomTheme: SheetWorkbookProcedure<typeof themes.deleteCustomTheme>;
+  deleteCustomTheme: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/delete-custom-theme').deleteCustomTheme
+  >;
   deleteCustomView: (input: { workbook: SheetWorkbook; id: string }) => Promise<unknown>;
-  deleteNamedCellStyle: SheetWorkbookProcedure<typeof cellStyles.deleteCellStyle>;
+  deleteNamedCellStyle: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/sheet-cell-styles-delete-cell-style').deleteCellStyle
+  >;
   deleteNote: (input: { workbook: SheetWorkbook; id: string }) => Promise<unknown>;
-  deleteRows: SheetWorkbookProcedure<typeof structure.deleteRows>;
+  deleteRows: SheetWorkbookProcedure<typeof import('../../functions/delete-rows').deleteRows>;
   deleteScenario: (input: {
     workbook: SheetWorkbook;
     id: string;
   }) => Promise<{ workbook: SheetWorkbook }>;
-  deleteSheet: SheetWorkbookProcedure<typeof structure.deleteSheet>;
+  deleteSheet: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/delete-sheet').deleteSheet
+  >;
   deleteSheetView: (input: { workbook: SheetWorkbook; id: string }) => Promise<unknown>;
-  deleteTableStyle: SheetWorkbookProcedure<typeof styles.deleteTableStyle>;
-  detectHyperlinks: SheetWorkbookProcedure<typeof links.detectHyperlinks>;
+  deleteTableStyle: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/delete-table-style').deleteTableStyle
+  >;
+  detectHyperlinks: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/detect-hyperlinks').detectHyperlinks
+  >;
   duplicate: (input: { id: number; name?: string | undefined }) => Promise<SheetWorkbookRow>;
-  duplicateCellStyle: SheetWorkbookProcedure<typeof styles.duplicateCellStyle>;
-  duplicateNamedCellStyle: SheetWorkbookProcedure<typeof cellStyles.duplicateCellStyle>;
+  duplicateCellStyle: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/sheet-styles-duplicate-cell-style').duplicateCellStyle
+  >;
+  duplicateNamedCellStyle: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/sheet-cell-styles-duplicate-cell-style').duplicateCellStyle
+  >;
   editNote: (input: {
     workbook: SheetWorkbook;
     id: string;
@@ -341,10 +402,16 @@ export interface SheetApi {
     id?: number | undefined;
     workbook?: SheetWorkbook | undefined;
   }) => Promise<{ name: string; dataBase64: string; bytes: number }>;
-  fill: SheetWorkbookProcedure<typeof clipboard.fillRange>;
+  fill: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/fill-range').fillRange
+  >;
   find: SheetWorkbookProcedure<
-    typeof findReplace.findInWorkbook,
-    { hits: ReturnType<typeof findReplace.findInWorkbook> }
+    typeof import('@dockflow/plugin-sheet/functions/find-in-workbook').findInWorkbook,
+    {
+      hits: ReturnType<
+        typeof import('@dockflow/plugin-sheet/functions/find-in-workbook').findInWorkbook
+      >;
+    }
   >;
   flashFill: (input: {
     examples: { source: string; filled: string }[];
@@ -353,7 +420,9 @@ export interface SheetApi {
   forecastPreview: SheetWorkbookProcedure<
     (workbook: SheetWorkbook, input: SheetForecastInput) => SheetForecastPreview
   >;
-  format: SheetWorkbookProcedure<typeof format.applyCellFormat>;
+  format: SheetWorkbookProcedure<
+    typeof import('../../functions/apply-cell-format').applyCellFormat
+  >;
   freezePanes: (input: {
     workbook: SheetWorkbook;
     sheetId?: string | undefined;
@@ -361,18 +430,21 @@ export interface SheetApi {
     ref?: string | undefined;
   }) => Promise<unknown>;
   get: (input: { id: number }) => Promise<SheetWorkbookRow>;
-  goTo: (input: {
-    workbook: SheetWorkbook;
-    target: string;
-  }) => Promise<{ target: ReturnType<typeof findReplace.resolveGoTo> }>;
-  goToSpecial: SheetWorkbookProcedure<typeof findReplace.goToSpecial>;
+  goTo: (input: { workbook: SheetWorkbook; target: string }) => Promise<{
+    target: ReturnType<typeof import('@dockflow/plugin-sheet/functions/resolve-go-to').resolveGoTo>;
+  }>;
+  goToSpecial: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/go-to-special').goToSpecial
+  >;
   goalSeek: (input: {
     workbook: SheetWorkbook;
     setCell: string;
     toValue: number;
     byChangingCell: string;
   }) => Promise<{ workbook: SheetWorkbook; found: boolean; changingValue: number }>;
-  groupRange: SheetWorkbookProcedure<typeof outline.groupRange>;
+  groupRange: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/group-range').groupRange
+  >;
   importDelimited: (input: {
     name: string;
     text: string;
@@ -388,74 +460,127 @@ export interface SheetApi {
     dataBase64: string;
     save?: boolean | undefined;
   }) => Promise<SheetImportedWorkbook>;
-  insertCells: SheetWorkbookProcedure<typeof structure.insertCells>;
-  insertColumns: SheetWorkbookProcedure<typeof structure.insertColumns>;
-  insertRows: SheetWorkbookProcedure<typeof structure.insertRows>;
-  insertSheet: SheetWorkbookProcedure<typeof structure.insertSheet>;
-  insertSymbol: SheetWorkbookProcedure<typeof symbols.insertSymbol>;
-  inspect: (input: {
-    workbook: SheetWorkbook;
-  }) => Promise<{ findings: ReturnType<typeof workbookFile.inspectWorkbook> }>;
+  insertCells: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/insert-cells').insertCells
+  >;
+  insertColumns: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/insert-columns').insertColumns
+  >;
+  insertRows: SheetWorkbookProcedure<typeof import('../../functions/insert-rows').insertRows>;
+  insertSheet: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/insert-sheet').insertSheet
+  >;
+  insertSymbol: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/insert-symbol').insertSymbol
+  >;
+  inspect: (input: { workbook: SheetWorkbook }) => Promise<{
+    findings: ReturnType<
+      typeof import('@dockflow/plugin-sheet/functions/inspect-workbook').inspectWorkbook
+    >;
+  }>;
   keepSheetView: (input: { workbook: SheetWorkbook; id: string }) => Promise<unknown>;
   list: () => Promise<SheetWorkbookSummary[]>;
-  mergeCellStyles: SheetWorkbookProcedure<typeof styles.mergeCellStyles>;
-  mergeCells: SheetWorkbookProcedure<typeof format.mergeCells>;
+  mergeCellStyles: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/sheet-styles-merge-cell-styles').mergeCellStyles
+  >;
+  mergeCells: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/merge-cells').mergeCells
+  >;
   mergeNamedCellStyles: (input: {
     workbook: SheetWorkbook;
     source: SheetWorkbook;
     onConflict?: 'skip' | 'overwrite' | 'rename' | undefined;
-  }) => Promise<ReturnType<typeof cellStyles.mergeCellStyles>>;
-  moveSheet: SheetWorkbookProcedure<typeof structure.moveSheet>;
+  }) => Promise<
+    ReturnType<
+      typeof import('@dockflow/plugin-sheet/functions/sheet-cell-styles-merge-cell-styles').mergeCellStyles
+    >
+  >;
+  moveSheet: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/move-sheet').moveSheet
+  >;
   navigationPane: (input: { workbook: SheetWorkbook }) => Promise<unknown>;
   newWindow: (input: { workbook: SheetWorkbook; sheetId?: string | undefined }) => Promise<unknown>;
-  numberFormatPreview: (input: {
-    value: number | string;
-    pattern: string;
-  }) => Promise<{ preview: ReturnType<typeof format.previewNumberFormat> }>;
+  numberFormatPreview: (input: { value: number | string; pattern: string }) => Promise<{
+    preview: ReturnType<
+      typeof import('@dockflow/plugin-sheet/functions/preview-number-format').previewNumberFormat
+    >;
+  }>;
   pageBreakPreview: (input: {
     workbook: SheetWorkbook;
     sheetId?: string | undefined;
   }) => Promise<unknown>;
-  paste: SheetWorkbookProcedure<typeof clipboard.pasteCells>;
-  recommendedCharts: SheetWorkbookProcedure<typeof charts.recommendedCharts>;
-  removeChartSeries: SheetWorkbookProcedure<typeof charts.removeChartSeries>;
-  removeDuplicates: SheetWorkbookProcedure<typeof sortFilter.removeDuplicates>;
-  removeHyperlinks: SheetWorkbookProcedure<typeof links.removeHyperlinks>;
-  removePersonalInfo: (input: {
-    workbook: SheetWorkbook;
-  }) => Promise<{ workbook: ReturnType<typeof workbookFile.removePersonalInfo> }>;
+  paste: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/paste-cells').pasteCells
+  >;
+  recommendedCharts: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-charts/recommended-charts').recommendedCharts
+  >;
+  removeChartSeries: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-charts/remove-chart-series').removeChartSeries
+  >;
+  removeDuplicates: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/remove-duplicates').removeDuplicates
+  >;
+  removeHyperlinks: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/remove-hyperlinks').removeHyperlinks
+  >;
+  removePersonalInfo: (input: { workbook: SheetWorkbook }) => Promise<{
+    workbook: ReturnType<
+      typeof import('@dockflow/plugin-sheet/functions/remove-personal-info').removePersonalInfo
+    >;
+  }>;
   removeSplit: (input: {
     workbook: SheetWorkbook;
     sheetId?: string | undefined;
   }) => Promise<unknown>;
-  removeSubtotals: SheetWorkbookProcedure<typeof outline.removeSubtotals>;
-  removeTableDuplicates: SheetWorkbookProcedure<typeof tables.removeTableDuplicates>;
+  removeSubtotals: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/remove-subtotals').removeSubtotals
+  >;
+  removeTableDuplicates: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-tables/remove-table-duplicates').removeTableDuplicates
+  >;
   removeWatch: (input: {
     workbook: SheetWorkbook;
     sheetName?: string | undefined;
     ref: string;
   }) => Promise<{ workbook: SheetWorkbook; watches: SheetAuditRow[] }>;
-  renameSheet: SheetWorkbookProcedure<typeof structure.renameSheet>;
-  renameTable: SheetWorkbookProcedure<typeof tables.renameTable>;
-  replace: SheetWorkbookProcedure<typeof findReplace.replaceInWorkbook>;
+  renameSheet: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/rename-sheet').renameSheet
+  >;
+  renameTable: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-tables/rename-table').renameTable
+  >;
+  replace: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/replace-in-workbook').replaceInWorkbook
+  >;
   replyComment: (input: {
     workbook: SheetWorkbook;
     id: string;
     author: string;
     text: string;
   }) => Promise<unknown>;
-  resetPageBreaks: SheetWorkbookProcedure<typeof pageSetup.resetPageBreaks>;
+  resetPageBreaks: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/reset-page-breaks').resetPageBreaks
+  >;
   resetWindowPosition: (input: { workbook: SheetWorkbook }) => Promise<unknown>;
-  resizeTable: SheetWorkbookProcedure<typeof tables.resizeTable>;
-  resolveHyperlink: SheetWorkbookProcedure<typeof links.resolveHyperlink>;
+  resizeTable: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-tables/resize-table').resizeTable
+  >;
+  resolveHyperlink: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/resolve-hyperlink').resolveHyperlink
+  >;
   reviewAccessibility: (input: { workbook: SheetWorkbook }) => Promise<unknown>;
-  rowHeight: SheetWorkbookProcedure<typeof structure.setRowHeight>;
+  rowHeight: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-row-height').setRowHeight
+  >;
   saveAs: (input: {
     id?: number | undefined;
     workbook?: SheetWorkbook | undefined;
     name: string;
   }) => Promise<SheetWorkbookRow>;
-  saveCustomTheme: SheetWorkbookProcedure<typeof themes.saveCustomTheme>;
+  saveCustomTheme: SheetWorkbookProcedure<
+    typeof import('@dockflow/lib/save-custom-theme').saveCustomTheme
+  >;
   scenarioSummary: (input: {
     workbook: SheetWorkbook;
     resultCells: string[];
@@ -465,8 +590,12 @@ export interface SheetApi {
     sheetId?: string | undefined;
     selection: string;
   }) => Promise<unknown>;
-  series: SheetWorkbookProcedure<typeof clipboard.seriesFill>;
-  setCalculatedColumn: SheetWorkbookProcedure<typeof tables.setCalculatedColumn>;
+  series: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/series-fill').seriesFill
+  >;
+  setCalculatedColumn: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-tables/set-calculated-column').setCalculatedColumn
+  >;
   setCalculationSettings: (input: {
     workbook: SheetWorkbook;
     patch: Partial<SheetCalculation>;
@@ -477,15 +606,33 @@ export interface SheetApi {
     resolved: boolean;
   }) => Promise<unknown>;
   setFinal: (input: { id: number; final: boolean }) => Promise<SheetWorkbookRow>;
-  setGroupCollapsed: SheetWorkbookProcedure<typeof outline.setGroupCollapsed>;
-  setHeaderFooter: SheetWorkbookProcedure<typeof pageSetup.setHeaderFooter>;
-  setHidden: SheetWorkbookProcedure<typeof structure.setHidden>;
-  setHyperlink: SheetWorkbookProcedure<typeof links.setHyperlink>;
-  setOutlineSettings: SheetWorkbookProcedure<typeof outline.setOutlineSettings>;
-  setPageBreak: SheetWorkbookProcedure<typeof pageSetup.setPageBreak>;
-  setPageSetup: SheetWorkbookProcedure<typeof pageSetup.setPageSetup>;
-  setPrintArea: SheetWorkbookProcedure<typeof pageSetup.setPrintArea>;
-  setPrintTitles: SheetWorkbookProcedure<typeof pageSetup.setPrintTitles>;
+  setGroupCollapsed: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-group-collapsed').setGroupCollapsed
+  >;
+  setHeaderFooter: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-header-footer').setHeaderFooter
+  >;
+  setHidden: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-hidden').setHidden
+  >;
+  setHyperlink: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-hyperlink').setHyperlink
+  >;
+  setOutlineSettings: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-outline-settings').setOutlineSettings
+  >;
+  setPageBreak: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-page-break').setPageBreak
+  >;
+  setPageSetup: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-page-setup').setPageSetup
+  >;
+  setPrintArea: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-print-area').setPrintArea
+  >;
+  setPrintTitles: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-print-titles').setPrintTitles
+  >;
   setReviewSettings: (input: {
     workbook: SheetWorkbook;
     showComments?: boolean | undefined;
@@ -502,11 +649,21 @@ export interface SheetApi {
     enabled: boolean;
     synchronousScrolling?: boolean | undefined;
   }) => Promise<unknown>;
-  setTableOptions: SheetWorkbookProcedure<typeof tables.setTableOptions>;
-  setTableTotal: SheetWorkbookProcedure<typeof tables.setTableTotal>;
-  setThemeColors: SheetWorkbookProcedure<typeof themes.setThemeColors>;
-  setThemeEffects: SheetWorkbookProcedure<typeof themes.setThemeEffects>;
-  setThemeFonts: SheetWorkbookProcedure<typeof themes.setThemeFonts>;
+  setTableOptions: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-tables/set-table-options').setTableOptions
+  >;
+  setTableTotal: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-tables/set-table-total').setTableTotal
+  >;
+  setThemeColors: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-theme-colors').setThemeColors
+  >;
+  setThemeEffects: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-theme-effects').setThemeEffects
+  >;
+  setThemeFonts: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-theme-fonts').setThemeFonts
+  >;
   setViewMode: (input: {
     workbook: SheetWorkbook;
     mode: SheetViewMode;
@@ -535,24 +692,36 @@ export interface SheetApi {
     sheetId?: string | undefined;
     zoom: number;
   }) => Promise<unknown>;
-  sheetHidden: SheetWorkbookProcedure<typeof structure.setSheetHidden>;
-  sheetTabColor: SheetWorkbookProcedure<typeof structure.setSheetTabColor>;
+  sheetHidden: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-sheet-hidden').setSheetHidden
+  >;
+  sheetTabColor: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/set-sheet-tab-color').setSheetTabColor
+  >;
   showCustomView: (input: { workbook: SheetWorkbook; id: string }) => Promise<unknown>;
-  showOutlineLevel: SheetWorkbookProcedure<typeof outline.showOutlineLevel>;
+  showOutlineLevel: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/show-outline-level').showOutlineLevel
+  >;
   showScenario: (input: {
     workbook: SheetWorkbook;
     id: string;
   }) => Promise<{ workbook: SheetWorkbook }>;
-  sort: SheetWorkbookProcedure<typeof sortFilter.sortRange>;
+  sort: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/sort-range').sortRange
+  >;
   splitWindow: (input: {
     workbook: SheetWorkbook;
     sheetId?: string | undefined;
     ref: string;
   }) => Promise<unknown>;
-  switchChartRowColumn: SheetWorkbookProcedure<typeof charts.switchChartRowColumn>;
+  switchChartRowColumn: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-charts/switch-chart-row-column').switchChartRowColumn
+  >;
   switchWindow: (input: { workbook: SheetWorkbook; id: string }) => Promise<unknown>;
   templates: () => Promise<SheetTemplateSummary[]>;
-  textToColumns: SheetWorkbookProcedure<typeof sortFilter.textToColumns>;
+  textToColumns: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/text-to-columns').textToColumns
+  >;
   traceDependents: (input: {
     workbook: SheetWorkbook;
     sheetName?: string | undefined;
@@ -565,22 +734,34 @@ export interface SheetApi {
     ref: string;
     levels?: number | undefined;
   }) => Promise<{ precedents: SheetAuditRow[] }>;
-  ungroupRange: SheetWorkbookProcedure<typeof outline.ungroupRange>;
-  unmergeCells: SheetWorkbookProcedure<typeof format.unmergeCells>;
+  ungroupRange: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/ungroup-range').ungroupRange
+  >;
+  unmergeCells: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/unmerge-cells').unmergeCells
+  >;
   update: (input: {
     id: number;
     name?: string | undefined;
     workbook?: SheetWorkbook | undefined;
     baseUpdatedAt?: string | undefined;
   }) => Promise<SheetWorkbookRow>;
-  updateChart: SheetWorkbookProcedure<typeof charts.updateChart>;
-  upsertCellStyle: SheetWorkbookProcedure<typeof styles.upsertCellStyle>;
-  upsertNamedCellStyle: SheetWorkbookProcedure<typeof cellStyles.upsertCellStyle>;
+  updateChart: SheetWorkbookProcedure<
+    typeof import('../../functions/sheet-charts/update-chart').updateChart
+  >;
+  upsertCellStyle: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/sheet-styles-upsert-cell-style').upsertCellStyle
+  >;
+  upsertNamedCellStyle: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/sheet-cell-styles-upsert-cell-style').upsertCellStyle
+  >;
   upsertScenario: (input: {
     workbook: SheetWorkbook;
     scenario: SheetScenario;
   }) => Promise<{ workbook: SheetWorkbook }>;
-  upsertTableStyle: SheetWorkbookProcedure<typeof styles.upsertTableStyle>;
+  upsertTableStyle: SheetWorkbookProcedure<
+    typeof import('@dockflow/plugin-sheet/functions/upsert-table-style').upsertTableStyle
+  >;
   workbookStatistics: (input: { workbook: SheetWorkbook }) => Promise<unknown>;
   zoomToSelection: (input: {
     workbook: SheetWorkbook;

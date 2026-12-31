@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  convertEol,
-  convertIndentation,
-  detectEol,
   EDITOR_LANGUAGES,
-  formatCursor,
-  indentationLabel,
   languageDisplayName,
-  nextTabSize,
   parseLanguageOverrides,
   resolveEditorLanguage,
-} from '../../../packages/client/src/lib/editor-status';
+} from '@dockflow/lib/editor-status';
+import { convertEol } from '../../../packages/client/src/lib/convert-eol';
+import { convertIndentation } from '../../../packages/client/src/lib/convert-indentation';
+import { detectEol } from '../../../packages/client/src/lib/detect-eol';
+import { formatCursor } from '../../../packages/client/src/lib/format-cursor';
+import { indentationLabel } from '../../../packages/client/src/lib/indentation-label';
+import { nextTabSize } from '../../../packages/client/src/lib/next-tab-size';
 
 describe('editor status helpers', () => {
   test('cursor readout with and without selection', () => {

@@ -1,4 +1,3 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell extraction enabling layout plugin move). Import from
- * '@dockflow/lib/geometry-probe/probe-status' in new code. */
-export * from '@dockflow/lib/geometry-probe/probe-status';
+/** Half a pixel: snapped geometry lands on integers, so this is slack for
+ *  device-pixel rounding only, never for a real 1px disagreement. */
+export const TOLERANCE = 0.5;

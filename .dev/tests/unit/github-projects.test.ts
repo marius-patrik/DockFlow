@@ -3,13 +3,12 @@ import {
   boardGroupField,
   filterProjectItems,
   groupItemsBySingleSelect,
-  type ProjectField,
-  type ProjectItem,
   parseSingleSelectOptions,
   projectProgress,
   roadmapBuckets,
   roadmapField,
-} from '../../../packages/client/src/lib/github-projects';
+} from '../../../packages/lib/src/github-projects';
+import type { ProjectField, ProjectItem } from '../../../plugins/forge/functions/github-projects';
 
 const status: ProjectField = {
   id: 'F1',

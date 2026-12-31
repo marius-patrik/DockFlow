@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import { applySuggestionToContent } from '../../../packages/client/src/lib/apply-suggestion-to-content';
+import { isCopilotReviewer } from '../../../packages/client/src/lib/is-copilot-reviewer';
+import { suggestionBlock } from '../../../packages/client/src/lib/suggestion-block';
 import {
-  applySuggestionToContent,
   fetchReviewThreadState,
-  isCopilotReviewer,
   isOwnReviewComment,
   normalizeReviewCommentReactions,
   parseSuggestion,
   reviewThreadStateByCommentId,
-  suggestionBlock,
-} from '../../../packages/client/src/lib/github-review-threads';
+} from '../../../packages/lib/src/github-review-threads';
 
 describe('parseSuggestion', () => {
   test('extracts the first suggestion block', () => {

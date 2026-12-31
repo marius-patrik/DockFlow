@@ -1,4 +1,4 @@
-import { waveformPeaks } from '@dockflow/client/lib/music-visualizer';
+import { waveformPeaks } from '@dockflow/client/lib/waveform-peaks';
 import type { DerivativeProducer } from './media-derivative-handler';
 import { runFfmpegPipe } from './run-ffmpeg-pipe';
 

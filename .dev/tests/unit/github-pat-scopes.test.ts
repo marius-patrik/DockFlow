@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { assessGithubPatScopes } from '../../../packages/client/src/lib/github-pat/assess-github-pat-scopes';
-import { DOCKFLOW_PAT_SCOPES } from '../../../packages/client/src/lib/github-pat/dockflow-pat-scopes';
-import { githubPatCreateUrl } from '../../../packages/client/src/lib/github-pat/github-pat-create-url';
+import { assessGithubPatScopes } from '../../../packages/lib/src/github-pat/assess-github-pat-scopes';
+import { DOCKFLOW_PAT_SCOPES } from '../../../packages/lib/src/github-pat/dockflow-pat-scopes';
+import { githubPatCreateUrl } from '../../../packages/lib/src/github-pat/github-pat-create-url';
 
 const CLASSIC = `ghp_${'A'.repeat(36)}`;
 const FINE_GRAINED = `github_pat_${'B'.repeat(40)}`;

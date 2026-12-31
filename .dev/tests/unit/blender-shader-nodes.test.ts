@@ -1,18 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultMaterial } from '../../../packages/client/src/lib/blender/materials';
-import {
-  evaluateShaderTree,
-  shaderPreviewSvg,
-} from '../../../packages/client/src/lib/blender/shader-evaluate';
-import {
-  applyShaderNodeOperator,
-  createShaderNode,
-  defaultShaderTree,
-  normalizeShaderTree,
-  SHADER_NODE_CATALOGUE,
-  searchShaderNodes,
-  validateShaderLink,
-} from '../../../packages/client/src/lib/blender/shader-nodes';
+import { applyShaderNodeOperator } from '@dockflow/plugin-3d/functions/apply-shader-node-operator';
+import { createShaderNode } from '@dockflow/plugin-3d/functions/create-shader-node';
+import { defaultMaterial } from '@dockflow/plugin-3d/functions/default-material';
+import { defaultShaderTree } from '@dockflow/plugin-3d/functions/default-shader-tree';
+import { evaluateShaderTree } from '@dockflow/plugin-3d/functions/evaluate-shader-tree';
+import { normalizeShaderTree } from '@dockflow/plugin-3d/functions/normalize-shader-tree';
+import { searchShaderNodes } from '@dockflow/plugin-3d/functions/search-shader-nodes';
+import { SHADER_NODE_CATALOGUE } from '@dockflow/plugin-3d/functions/shader-nodes';
+import { shaderPreviewSvg } from '@dockflow/plugin-3d/functions/shader-preview-svg';
+import { validateShaderLink } from '@dockflow/plugin-3d/functions/validate-shader-link';
 
 function materialWithTree() {
   const material = defaultMaterial('m', 'M');

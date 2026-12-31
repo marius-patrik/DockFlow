@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { workspaceInvites } from '../../../packages/client/src/db/workspace-schema';
+import { canInviteAtRole } from '../../../packages/server/src/can-invite-at-role';
+import { workspaceInvites } from '../../../packages/server/src/db/workspace-schema';
+import { generateWorkspaceInviteToken } from '../../../packages/server/src/generate-workspace-invite-token';
+import { hashWorkspaceInviteToken } from '../../../packages/server/src/hash-workspace-invite-token';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
-import {
-  canInviteAtRole,
-  generateWorkspaceInviteToken,
-  hashWorkspaceInviteToken,
-  validateWorkspaceInviteInput,
-  workspaceInviteRejection,
-} from '../../../packages/server/src/workspace-invites';
+import { validateWorkspaceInviteInput } from '../../../packages/server/src/validate-workspace-invite-input';
+import { workspaceInviteRejection } from '../../../packages/server/src/workspace-invite-rejection';
 
 /** TODO row 102: workspace invites — single-use, hashed, role-safe. */
 describe('workspace invite schema', () => {

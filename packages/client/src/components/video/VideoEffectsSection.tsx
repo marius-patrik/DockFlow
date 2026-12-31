@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -5,19 +6,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { chainAdd } from '@/lib/chain-add';
+import { chainCost } from '@/lib/chain-cost';
+import { chainMove } from '@/lib/chain-move';
+import { chainRemove } from '@/lib/chain-remove';
+import { chainToggleBypass } from '@/lib/chain-toggle-bypass';
+import { liveAdjustmentCssFilter } from '@/lib/live-adjustment-css-filter';
+import { normaliseChain } from '@/lib/normalise-chain';
+import { parseChainPreset } from '@/lib/parse-chain-preset';
+import { searchVideoEffects } from '@/lib/search-video-effects';
+import { serialiseChainPreset } from '@/lib/serialise-chain-preset';
+import { splitPreviewPlan } from '@/lib/split-preview-plan';
 import {
-  chainAdd,
-  chainCost,
-  chainMove,
-  chainRemove,
-  chainToggleBypass,
-  liveAdjustmentCssFilter,
-  normaliseChain,
-  parseChainPreset,
-  searchVideoEffects,
-  serialiseChainPreset,
-  splitPreviewPlan,
   VIDEO_CHAIN_PRESETS,
   type VideoChainEntry,
   type VideoChainPreset,

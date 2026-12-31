@@ -37,7 +37,7 @@ dockable workspace as every other app, starting in the active repo.
 
 - The WebSocket endpoint is session-gated like every surface (PRD §7); <!-- req:terminal-0011 -->
   resize, input, and output frames are the wire contract between
-  `packages/client/src/panels/TerminalPanel.tsx` and the server PTY in
+  `plugins/terminal/components/TerminalPanel.tsx` and the server PTY in
   `packages/server/src/index.ts` (shell and cwd resolution in
   `packages/server/src/resolve-terminal-shell.ts` and
   `packages/server/src/resolve-terminal-cwd.ts`, profile argv and environment

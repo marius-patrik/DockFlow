@@ -15,7 +15,7 @@ import {
   plotGerbers,
   positionFile,
   preflight,
-} from '@dockflow/client/lib/kicad/manufacturing';
+} from '@dockflow/plugin-pcb/functions/manufacturing';
 import {
   assemblyDrawing,
   BUILTIN_JOBS,
@@ -28,7 +28,7 @@ import {
   plotLayer,
   runOutputJob,
   variantBundle,
-} from '@dockflow/client/lib/kicad/manufacturing-outputs';
+} from '@dockflow/plugin-pcb/functions/manufacturing-outputs';
 import JSZip from 'jszip';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';

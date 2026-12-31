@@ -1,18 +1,21 @@
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { changeCase } from '../../functions/illustrator/change-case';
+import { defaultHyphenationOptions } from '../../functions/illustrator/default-hyphenation-options';
+import { defaultJustificationOptions } from '../../functions/illustrator/default-justification-options';
+import { defaultKeepOptions } from '../../functions/illustrator/default-keep-options';
+import { defaultTypeAreaOptions } from '../../functions/illustrator/default-type-area-options';
+import { fitHeadlineSize } from '../../functions/illustrator/fit-headline-size';
 import { nodeSubpaths, type ParagraphAttrs } from '../../functions/illustrator/model';
-import { changeCase, smartPunctuation } from '../../functions/illustrator/text';
-import {
-  defaultHyphenationOptions,
-  defaultJustificationOptions,
-  defaultKeepOptions,
-  defaultTypeAreaOptions,
-  fitHeadlineSize,
-  setTouchTypeChar,
-  spellcheck,
-  threadPorts,
-} from '../../functions/illustrator/type-system';
-import { Check, Num, Section, Sel, type TypePanelReadyCtx } from './type-panel-state';
+import { setTouchTypeChar } from '../../functions/illustrator/set-touch-type-char';
+import { smartPunctuation } from '../../functions/illustrator/smart-punctuation';
+import { spellcheck } from '../../functions/illustrator/spellcheck';
+import { threadPorts } from '../../functions/illustrator/thread-ports';
+import { Check } from './check';
+import { Section } from './section';
+import type { TypePanelReadyCtx } from './type-panel-state';
+import { Num } from './type-panel-state-num';
+import { Sel } from './type-panel-state-sel';
 
 /** Text, type area, composer, story, spellcheck and glyphs sections.
  * Split from TypePanel.tsx (ratchet god-file split). */

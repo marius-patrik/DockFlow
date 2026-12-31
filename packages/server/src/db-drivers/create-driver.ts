@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import mysql from 'mysql2/promise';
 import { Pool } from 'pg';
 import { badRequest } from './bad-request';

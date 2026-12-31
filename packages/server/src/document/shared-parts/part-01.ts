@@ -1,46 +1,46 @@
 /** Part 1 of 2 — split from ../shared.ts; entry re-exports all parts. */
 import path from 'node:path';
-import type { documentStates } from '@dockflow/client/db/document-schema';
-import { BORDER_ART } from '@dockflow/client/lib/document/design';
-import { applyStyleSet } from '@dockflow/client/lib/document/style-sets/apply-style-set';
-import { BUILTIN_STYLE_SETS } from '@dockflow/client/lib/document/style-sets/builtin-style-sets';
-import { clearDirectFormatting } from '@dockflow/client/lib/document/style-sets/clear-direct-formatting';
-import { clearStyleKeepingDirect } from '@dockflow/client/lib/document/style-sets/clear-style-keeping-direct';
-import { nextStyleId } from '@dockflow/client/lib/document/style-sets/next-style-id';
-import { normalizeStyleSets } from '@dockflow/client/lib/document/style-sets/normalize-style-sets';
-import { parseStylesXml } from '@dockflow/client/lib/document/style-sets/parse-styles-xml';
-import { resetToStyleSet } from '@dockflow/client/lib/document/style-sets/reset-to-style-set';
-import { resolveWithDirect } from '@dockflow/client/lib/document/style-sets/resolve-with-direct';
-import { saveAsStyleSet } from '@dockflow/client/lib/document/style-sets/save-as-style-set';
-import type { DocumentStyleSet } from '@dockflow/client/lib/document/style-sets/style-set-types';
-import { stylesXml } from '@dockflow/client/lib/document/style-sets/styles-xml';
-import { visibleStyles } from '@dockflow/client/lib/document/style-sets/visible-styles';
-import { withStyleSeparator } from '@dockflow/client/lib/document/style-sets/with-style-separator';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '@dockflow/lib/document-types';
+import { BORDER_ART } from '@dockflow/plugin-document/functions/design';
+import { applyStyleSet } from '@dockflow/plugin-document/functions/style-sets/apply-style-set';
+import { BUILTIN_STYLE_SETS } from '@dockflow/plugin-document/functions/style-sets/builtin-style-sets';
+import { clearDirectFormatting } from '@dockflow/plugin-document/functions/style-sets/clear-direct-formatting';
+import { clearStyleKeepingDirect } from '@dockflow/plugin-document/functions/style-sets/clear-style-keeping-direct';
+import { nextStyleId } from '@dockflow/plugin-document/functions/style-sets/next-style-id';
+import { normalizeStyleSets } from '@dockflow/plugin-document/functions/style-sets/normalize-style-sets';
+import { parseStylesXml } from '@dockflow/plugin-document/functions/style-sets/parse-styles-xml';
+import { resetToStyleSet } from '@dockflow/plugin-document/functions/style-sets/reset-to-style-set';
+import { resolveWithDirect } from '@dockflow/plugin-document/functions/style-sets/resolve-with-direct';
+import { saveAsStyleSet } from '@dockflow/plugin-document/functions/style-sets/save-as-style-set';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import { stylesXml } from '@dockflow/plugin-document/functions/style-sets/styles-xml';
+import { visibleStyles } from '@dockflow/plugin-document/functions/style-sets/visible-styles';
+import { withStyleSeparator } from '@dockflow/plugin-document/functions/style-sets/with-style-separator';
 import {
   DOCUMENT_STYLES,
   normalizeCustomStyles,
   styleCatalogue,
-} from '@dockflow/client/lib/document/styles';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '@dockflow/lib/document-types';
+} from '@dockflow/plugin-document/functions/styles';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonValueInput, jsonValueWithinBytes } from '../../bounded-json';
+import { jsonValueInput } from '../../bounded-json';
+import type { documentStates } from '../../db/document-schema';
 import { readValidatedPayload } from '../../db/read-validated-payload';
 import { DocumentToolError } from '../../document-tools';
-import {
-  fillPdfForm,
-  listPdfFormFields,
-  mergePdfs,
-  pdfPageCount,
-  redactCover,
-  redactRasterized,
-  reorderPdfPages,
-  rotatePdfPage,
-  splitPdf,
-} from '../../pdf-operations';
-import { extractedTextToTiptap, extractPdfText } from '../../pdf-text-extraction';
+import { extractPdfText } from '../../extract-pdf-text';
+import { extractedTextToTiptap } from '../../extracted-text-to-tiptap';
+import { fillPdfForm } from '../../fill-pdf-form';
+import { jsonValueWithinBytes } from '../../json-value-within-bytes';
+import { listPdfFormFields } from '../../list-pdf-form-fields';
+import { mergePdfs } from '../../merge-pdfs';
+import { pdfPageCount } from '../../pdf-page-count';
 import { protectedProcedure, t } from '../../procedure';
+import { redactCover } from '../../redact-cover';
+import { redactRasterized } from '../../redact-rasterized';
+import { reorderPdfPages } from '../../reorder-pdf-pages';
+import { rotatePdfPage } from '../../rotate-pdf-page';
+import { splitPdf } from '../../split-pdf';
 import { tiptapToTypst, typstToTiptap, withTypstPreamble } from '../../tiptap-typst';
 
 export const MAX_FILE_BYTES = 64 * 1024 * 1024;

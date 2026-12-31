@@ -1,5 +1,6 @@
+import { labelDiff } from '@dockflow/client/lib/label-diff';
+import { DISCUSSION_REACTIONS } from '@dockflow/plugin-forge/functions/github-discussion';
 import { z } from 'zod';
-import { DISCUSSION_REACTIONS, labelDiff } from '@/lib/github-discussion';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
