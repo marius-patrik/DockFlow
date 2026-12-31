@@ -13,6 +13,7 @@ import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { isBinaryFileName } from '@dockflow/lib/is-binary-file-name';
+import { hideDiffOriginalScrollbar } from '@dockflow/lib/scroll/hide-diff-original-scrollbar';
 import { useSetting } from '@dockflow/lib/settings';
 import { getGitHost } from '../git-host/get-git-host';
 import { HunkReview } from '../source-control/HunkReview';
@@ -254,6 +255,7 @@ export function DiffView({
       language={languageFor(selected.path)}
       theme={monacoTheme}
       options={monacoOptions}
+      onMount={hideDiffOriginalScrollbar}
     />
   );
 }

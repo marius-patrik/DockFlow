@@ -173,6 +173,34 @@ svg.lucide.size-4,
   height: var(--icon-size-lg);
 }
 
+/* One radius system: --radius (Shape, theme editor) is the single
+   canonical corner radius; the --radius-* scale and every surface
+   token derive from it by default (theme registry part-05). Tailwind's
+   bare `rounded` utility is a fixed 0.25rem that ignores the scale,
+   so it is rebound here to the small step — the same bucketing
+   mechanism as the icon sizes above. Explicit steps (rounded-md,
+   rounded-(--input-radius), rounded-none/full) are untouched: the
+   guard excludes any element that also carries a stepped class. */
+.rounded:not([class*="rounded-"]) {
+  border-radius: var(--radius-sm);
+}
+.rounded-t:not([class*="rounded-t-"]) {
+  border-top-left-radius: var(--radius-sm);
+  border-top-right-radius: var(--radius-sm);
+}
+.rounded-b:not([class*="rounded-b-"]) {
+  border-bottom-left-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+}
+.rounded-s:not([class*="rounded-s-"]) {
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+}
+.rounded-e:not([class*="rounded-e-"]) {
+  border-start-end-radius: var(--radius-sm);
+  border-end-end-radius: var(--radius-sm);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -220,11 +248,14 @@ svg.lucide.size-4,
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
+  --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
   --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
+  --radius-4xl: var(--radius-4xl);
   --radius-full: var(--radius-full);
   @keyframes ui-col-in {
     from {
@@ -1870,16 +1901,16 @@ html[data-touch-mode="on"] {
 [data-collapsible="icon"] [data-shell-element="account-menu"] [data-slot="avatar"] {
   width: max(1rem, calc(var(--rail-button-size) - 2 * var(--shell-spacing)));
   height: max(1rem, calc(var(--rail-button-size) - 2 * var(--shell-spacing)));
-  border-radius: 999px;
+  border-radius: var(--radius-full);
 }
 /* Activity-bar account avatar stays circular (stock); the bar
    placement follows --account-bar-avatar-radius. */
 [data-account-variant="activity"] [data-slot="avatar"],
 [data-account-variant="activity"] [data-slot="avatar-fallback"] {
-  border-radius: 999px;
+  border-radius: var(--radius-full);
 }
 [data-collapsible="icon"] [data-shell-element="account-menu"] [data-slot="avatar-fallback"] {
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   font-size: var(--account-avatar-fallback-font-size);
 }
 /* Badges (git count / open dot) have no room in the rail; the tooltip
@@ -4960,7 +4991,7 @@ mark {
   background: var(--search-match-background);
   color: var(--search-match-foreground, inherit);
   outline: var(--border-width) solid var(--search-match-border, transparent);
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
 }
 
 /* Current-line git blame annotation (git.blame.editorDecoration.enabled). */
@@ -4972,7 +5003,7 @@ mark {
 .monaco-editor .dockflow-search-match {
   background: var(--search-match-background);
   outline: 1px solid var(--search-match-border);
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
 }
 html .monaco-editor .find-widget {
   border-radius: 0 0 var(--radius) var(--radius);

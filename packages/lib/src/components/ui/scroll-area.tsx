@@ -13,7 +13,10 @@ import { resolveScrollShadow, type ScrollShadow } from '../../scroll/resolve-scr
  * hardcoded geometry. Edge shadows indicate more content
  * beyond the edge (UX checklist §6, TODO row 41): each fade shows
  * exactly while content lies past that edge, measured on scroll,
- * mount and viewport/content resize.
+ * mount and viewport/content resize. The custom thumb is the one
+ * scrollbar (Base UI hides the native one on the viewport) and it
+ * carries the same adjustable --scrollbar-* tokens as native
+ * overflow and Monaco, so every surface scrolls with one style.
  */
 function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.Props) {
   const viewportRef = React.useRef<HTMLDivElement | null>(null);
@@ -80,14 +83,14 @@ function ScrollBar({
       data-orientation={orientation}
       orientation={orientation}
       className={cn(
-        'flex touch-none transition-colors select-none data-horizontal:h-(--scrollbar-width) data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-(--scrollbar-width) data-vertical:border-s data-vertical:border-s-transparent',
+        'flex touch-none bg-(--scrollbar-track) transition-colors select-none data-horizontal:h-(--scrollbar-width) data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-(--scrollbar-width) data-vertical:border-s data-vertical:border-s-transparent',
         className,
       )}
       {...props}
     >
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-(--scrollbar-thumb-radius) bg-(--scrollbar-thumb) hover:bg-(--scrollbar-thumb-hover) active:bg-(--scrollbar-thumb-active)"
+        className="relative flex-1 rounded-(--scrollbar-thumb-radius) bg-(--scrollbar-thumb) transition-colors hover:bg-(--scrollbar-thumb-hover) active:bg-(--scrollbar-thumb-active)"
       />
     </ScrollAreaPrimitive.Scrollbar>
   );

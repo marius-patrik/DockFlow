@@ -45,6 +45,9 @@ skill; this role owns doing it.
   make counts look better.
 - No per-branch rebase-and-CI rounds, no waiting for a round:
   finished work lands as it comes, through the book.
+- No native PR stacks: any ready PR stacked on another branch or
+  based off `dev` is collapsed into the book by this role, and
+  its contained PRs are closed and branches deleted.
 
 ## Handoff
 

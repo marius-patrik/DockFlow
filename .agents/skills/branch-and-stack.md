@@ -9,10 +9,10 @@ self-maintaining: true
 - One branch is one issue. The branch carries that issue's work and
   nothing else, in atomic commits: each commit is one coherent
   change that builds and can be reviewed on its own.
-- Dependent work is a native PR stack: each PR's base is its parent
-  branch, not `dev`, so every diff shows only its own issue. Merge
-  bottom-up; when a root merges, its children retarget and the next
-  layer becomes the root.
+- No native PR stacks. Dependent unfinished work is a draft branch
+  off its parent branch; ready work collapses into the book merge
+  (see [book-merge](book-merge.md)), never a stack of ready PRs
+  landing bottom-up.
 - A draft PR is in progress. A ready PR is ready for review. Mark a
   PR ready when the work is finished and proven, not when merging is
   wanted; merging is a maintainer decision.
