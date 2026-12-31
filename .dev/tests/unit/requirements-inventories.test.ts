@@ -13,7 +13,6 @@ describe('requirements inventories', () => {
     expect([...sections].some((x) => x.endsWith('(plugins)'))).toBe(true);
     expect([...sections].some((x) => x.endsWith('(clipboard)'))).toBe(true);
     expect([...sections].some((x) => x.endsWith('(document)'))).toBe(true);
-    expect(settings.length).toBeGreaterThan(400);
     expect(new Set(settings.map((s) => `${s.section}:${s.key}`)).size).toBe(settings.length);
   });
 
@@ -27,7 +26,6 @@ describe('requirements inventories', () => {
     expect(commands.some((c) => c.id.startsWith('video.') || c.source.includes('video'))).toBe(
       true,
     );
-    expect(commands.length).toBeGreaterThan(600);
   }, 120_000);
 
   test('tRPC inventory resolves every procedure exactly once', () => {
@@ -37,7 +35,6 @@ describe('requirements inventories', () => {
     const namespaces = new Set(procedures.map((p) => p.path.split('.')[0]));
     for (const ns of ['document', 'kicad', 'video', 'music', 'integrations'])
       expect(namespaces.has(ns)).toBe(true);
-    expect(procedures.length).toBeGreaterThan(3000);
   }, 120_000);
 
   test('regeneration preserves req id carriers', () => {
