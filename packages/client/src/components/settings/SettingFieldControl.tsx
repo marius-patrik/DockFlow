@@ -86,13 +86,13 @@ export const SettingFieldControl = memo(function SettingFieldControl({
         highlighted && 'bg-accent/40 ring-2 ring-ring/70',
       )}
     >
-      {/* min-w-0 on the label column: FieldContent is flex-1 without
-          it, so its min-content (long label/description) forced the
-          row wider than the column and pushed the switch past the
-          right padding. The raw key is not rendered under the
-          description; it lives in the label tooltip (and the JSON
-          view), while search still matches on it. */}
-      <FieldContent className="min-w-0">
+      {/* The label column shrinks via FieldContent's own min-w-0
+          contract (#1867), so a long label/description can never
+          push the switch past the right padding. The raw key is
+          not rendered under the description; it lives in the label
+          tooltip (and the JSON view), while search still matches
+          on it. */}
+      <FieldContent>
         <div className="flex items-center gap-1.5">
           <Tip content={<span className="font-mono text-caption">{field.key}</span>}>
             <FieldLabel id={labelId} htmlFor={grouped ? undefined : id}>
