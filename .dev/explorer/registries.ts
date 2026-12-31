@@ -28,22 +28,22 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { CAD_COMMANDS } from '../../packages/client/src/lib/cad/customisation';
+import { CAD_COMMANDS } from '../../plugins/cad/functions/customisation';
 import { DEBUG_COMMANDS } from '../../packages/client/src/lib/debug-commands';
-import { DOCUMENT_EXTENSIONS as CLIENT_DOCUMENT_EXTENSIONS } from '../../packages/client/src/lib/document';
+import { DOCUMENT_EXTENSIONS as CLIENT_DOCUMENT_EXTENSIONS } from '../../packages/lib/src/document';
 import {
   DEFAULT_QUICK_ACCESS_COMMANDS,
   QUICK_ACCESS_COMMANDS,
-} from '../../packages/client/src/lib/document/quick-access-toolbar';
-import { MATH_COMMANDS } from '../../packages/client/src/lib/document/symbols/part-02';
-import { EDITOR_ACTION_COMMANDS } from '../../packages/client/src/lib/editor-actions';
-import { WIKI_EXTENSIONS } from '../../packages/client/src/lib/github-wiki';
-import { PCB_COMMANDS } from '../../packages/client/src/lib/kicad/customisation/part-02';
-import { CLI_COMMANDS } from '../../packages/client/src/lib/kicad/scripting';
-import { ARTWORK_EXTENSIONS } from '../../packages/client/src/lib/music-metadata-depth/artwork-candidate-names';
+} from '../../plugins/document/functions/quick-access-toolbar';
+import { MATH_COMMANDS } from '../../plugins/document/functions/symbols/part-02';
+import { EDITOR_ACTION_COMMANDS } from '../../plugins/code/functions/editor-actions';
+import { WIKI_EXTENSIONS } from '../../plugins/forge/functions/github-wiki';
+import { PCB_COMMANDS } from '../../plugins/pcb/functions/customisation/part-02';
+import { CLI_COMMANDS } from '../../plugins/pcb/functions/scripting';
+import { ARTWORK_EXTENSIONS } from '../../plugins/music/functions/music-metadata-depth/artwork-candidate-names';
 import { CLIENT_AUDIO_EXTENSIONS } from '../../packages/client/src/lib/music-residency-depth';
 import { MUSIC_AUDIO_EXTENSIONS, MUSIC_COMMANDS } from '../../packages/client/src/lib/music-shell';
-import { TAG_WRITEBACK_EXTENSIONS } from '../../packages/client/src/lib/music-tag-writeback';
+import { TAG_WRITEBACK_EXTENSIONS } from '../../plugins/music/functions/music-tag-writeback';
 import { REMOTE_COMMANDS as VIDEO_AND_MORE_REMOTE_COMMANDS } from '../../packages/client/src/lib/video-and-more';
 import { REMOTE_COMMANDS as VIDEO_EXTENSIONS_REMOTE_COMMANDS } from '../../packages/client/src/lib/video-extensions';
 import { VIDEO_EXTENSIONS } from '../../packages/client/src/lib/video-library';
@@ -155,7 +155,7 @@ export interface KnownCommandExport {
 export const KNOWN_COMMAND_EXPORTS: readonly KnownCommandExport[] = [
   {
     exportName: 'CAD_COMMANDS',
-    source: 'packages/client/src/lib/cad/customisation.ts',
+    source: 'plugins/cad/functions/customisation.ts',
     enumerated: true,
   },
   {
@@ -165,34 +165,34 @@ export const KNOWN_COMMAND_EXPORTS: readonly KnownCommandExport[] = [
   },
   {
     exportName: 'QUICK_ACCESS_COMMANDS',
-    source: 'packages/client/src/lib/document/quick-access-toolbar.ts',
+    source: 'plugins/document/functions/quick-access-toolbar.ts',
     enumerated: true,
   },
   {
     exportName: 'DEFAULT_QUICK_ACCESS_COMMANDS',
-    source: 'packages/client/src/lib/document/quick-access-toolbar.ts',
+    source: 'plugins/document/functions/quick-access-toolbar.ts',
     enumerated: true,
     note: 'subset of QUICK_ACCESS_COMMANDS; ids duplicate by design',
   },
   {
     exportName: 'MATH_COMMANDS',
-    source: 'packages/client/src/lib/document/symbols/part-02.ts',
+    source: 'plugins/document/functions/symbols/part-02.ts',
     enumerated: true,
     note: 'record keyed by command name, not an array',
   },
   {
     exportName: 'EDITOR_ACTION_COMMANDS',
-    source: 'packages/client/src/lib/editor-actions.ts',
+    source: 'plugins/code/functions/editor-actions.ts',
     enumerated: true,
   },
   {
     exportName: 'PCB_COMMANDS',
-    source: 'packages/client/src/lib/kicad/customisation/part-02.ts',
+    source: 'plugins/pcb/functions/customisation/part-02.ts',
     enumerated: true,
   },
   {
     exportName: 'CLI_COMMANDS',
-    source: 'packages/client/src/lib/kicad/scripting.ts',
+    source: 'plugins/pcb/functions/scripting.ts',
     enumerated: true,
     note: 'id is the CLI path (e.g. "pcb export gerbers"), not a dotted command id',
   },
@@ -220,9 +220,9 @@ export const KNOWN_COMMAND_EXPORTS: readonly KnownCommandExport[] = [
   },
   {
     exportName: 'PCB_COMMANDS',
-    source: 'packages/client/src/lib/kicad/customisation.ts',
+    source: 'plugins/pcb/functions/customisation.ts',
     enumerated: false,
-    note: 're-export barrel; enumerated at kicad/customisation/part-02.ts',
+    note: 're-export barrel; enumerated at pcb/functions/customisation/part-02.ts',
   },
   {
     exportName: 'KEYBOARD_COMMANDS',
@@ -263,7 +263,7 @@ function commandEntries(
 export function enumerateCommandEntries(): UnifiedRegistryEntry[] {
   return [
     ...commandEntries(
-      'packages/client/src/lib/cad/customisation.ts#CAD_COMMANDS',
+      'plugins/cad/functions/customisation.ts#CAD_COMMANDS',
       CAD_COMMANDS.map((c) => c.id),
     ),
     ...commandEntries(
@@ -272,27 +272,27 @@ export function enumerateCommandEntries(): UnifiedRegistryEntry[] {
       new Map(DEBUG_COMMANDS.map((c) => [c.id, c.when])),
     ),
     ...commandEntries(
-      'packages/client/src/lib/document/quick-access-toolbar.ts#QUICK_ACCESS_COMMANDS',
+      'plugins/document/functions/quick-access-toolbar.ts#QUICK_ACCESS_COMMANDS',
       QUICK_ACCESS_COMMANDS.map((c) => c.id),
     ),
     ...commandEntries(
-      'packages/client/src/lib/document/quick-access-toolbar.ts#DEFAULT_QUICK_ACCESS_COMMANDS',
+      'plugins/document/functions/quick-access-toolbar.ts#DEFAULT_QUICK_ACCESS_COMMANDS',
       DEFAULT_QUICK_ACCESS_COMMANDS,
     ),
     ...commandEntries(
-      'packages/client/src/lib/document/symbols/part-02.ts#MATH_COMMANDS',
+      'plugins/document/functions/symbols/part-02.ts#MATH_COMMANDS',
       Object.keys(MATH_COMMANDS),
     ),
     ...commandEntries(
-      'packages/client/src/lib/editor-actions.ts#EDITOR_ACTION_COMMANDS',
+      'plugins/code/functions/editor-actions.ts#EDITOR_ACTION_COMMANDS',
       EDITOR_ACTION_COMMANDS.map(([id]) => id),
     ),
     ...commandEntries(
-      'packages/client/src/lib/kicad/customisation/part-02.ts#PCB_COMMANDS',
+      'plugins/pcb/functions/customisation/part-02.ts#PCB_COMMANDS',
       PCB_COMMANDS.map((c) => c.id),
     ),
     ...commandEntries(
-      'packages/client/src/lib/kicad/scripting.ts#CLI_COMMANDS',
+      'plugins/pcb/functions/scripting.ts#CLI_COMMANDS',
       CLI_COMMANDS.map((c) => c.path),
     ),
     ...commandEntries(
@@ -334,7 +334,7 @@ export interface KnownExtensionExport {
 export const KNOWN_EXTENSION_EXPORTS: readonly KnownExtensionExport[] = [
   {
     exportName: 'DOCUMENT_EXTENSIONS',
-    source: 'packages/client/src/lib/document.ts',
+    source: 'packages/lib/src/document.ts',
     enumerated: true,
     domain: 'document',
   },
@@ -353,13 +353,13 @@ export const KNOWN_EXTENSION_EXPORTS: readonly KnownExtensionExport[] = [
   },
   {
     exportName: 'WIKI_EXTENSIONS',
-    source: 'packages/client/src/lib/github-wiki.ts',
+    source: 'plugins/forge/functions/github-wiki.ts',
     enumerated: true,
     domain: 'wiki',
   },
   {
     exportName: 'ARTWORK_EXTENSIONS',
-    source: 'packages/client/src/lib/music-metadata-depth/artwork-candidate-names.ts',
+    source: 'plugins/music/functions/music-metadata-depth/artwork-candidate-names.ts',
     enumerated: true,
     domain: 'artwork',
   },
@@ -377,7 +377,7 @@ export const KNOWN_EXTENSION_EXPORTS: readonly KnownExtensionExport[] = [
   },
   {
     exportName: 'TAG_WRITEBACK_EXTENSIONS',
-    source: 'packages/client/src/lib/music-tag-writeback.ts',
+    source: 'plugins/music/functions/music-tag-writeback.ts',
     enumerated: true,
     domain: 'audio',
   },
@@ -459,7 +459,7 @@ interface ExtensionSet {
 function extensionSets(): ExtensionSet[] {
   return [
     {
-      source: 'packages/client/src/lib/document.ts#DOCUMENT_EXTENSIONS',
+      source: 'packages/lib/src/document.ts#DOCUMENT_EXTENSIONS',
       domain: 'document',
       raw: CLIENT_DOCUMENT_EXTENSIONS,
     },
@@ -474,13 +474,13 @@ function extensionSets(): ExtensionSet[] {
       raw: [...BINARY_EXTENSIONS],
     },
     {
-      source: 'packages/client/src/lib/github-wiki.ts#WIKI_EXTENSIONS',
+      source: 'plugins/forge/functions/github-wiki.ts#WIKI_EXTENSIONS',
       domain: 'wiki',
       raw: WIKI_EXTENSIONS,
     },
     {
       source:
-        'packages/client/src/lib/music-metadata-depth/artwork-candidate-names.ts#ARTWORK_EXTENSIONS',
+        'plugins/music/functions/music-metadata-depth/artwork-candidate-names.ts#ARTWORK_EXTENSIONS',
       domain: 'artwork',
       raw: ARTWORK_EXTENSIONS,
     },
@@ -495,7 +495,7 @@ function extensionSets(): ExtensionSet[] {
       raw: MUSIC_AUDIO_EXTENSIONS,
     },
     {
-      source: 'packages/client/src/lib/music-tag-writeback.ts#TAG_WRITEBACK_EXTENSIONS',
+      source: 'plugins/music/functions/music-tag-writeback.ts#TAG_WRITEBACK_EXTENSIONS',
       domain: 'audio',
       raw: TAG_WRITEBACK_EXTENSIONS,
     },
