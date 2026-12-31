@@ -16,17 +16,24 @@ import {
   SIDECAR_PACKAGES,
 } from '../../scripts/package-server';
 import { parseReleaseTag } from '../../scripts/parse-release-tag';
+import {
+  expectedReleaseAssets,
+  githubMatrix,
+  RELEASE_ASSET_MATRIX,
+  releaseAssetProblems,
+} from '../../scripts/release-asset-matrix';
 import { releaseVersionFromCommitCount } from '../../scripts/release-version-from-commit-count';
 
 describe('release version = commit count', () => {
   test('tag and bundle forms, monotonic, never resets', () => {
-    // One scheme: semver parts sum to the commit count, base carries
-    // the chosen major/minor (0.1.x here), tag names the count.
-    expect(releaseVersionFromCommitCount(2348, '0.1.0')).toEqual({
-      commitCount: 2348,
-      version: '0.1.2347',
-      tag: 'v2348',
+    // Canonical 0.1.<build> everywhere (#1900): tag, title, assets,
+    // installer, manifests and in-client display are one string.
+    expect(releaseVersionFromCommitCount(7915, '0.1.6241')).toEqual({
+      commitCount: 7915,
+      version: '0.1.7915',
+      tag: 'v0.1.7915',
     });
+    expect(releaseVersionFromCommitCount(7915, '0.1.6241', 'dev').tag).toBe('v0.1.7915-dev');
     expect(releaseVersionFromCommitCount(10000, '0.1.0').commitCount).toBeGreaterThan(9999);
   });
 
@@ -36,33 +43,81 @@ describe('release version = commit count', () => {
     expect(() => releaseVersionFromCommitCount(65537, '0.1.0')).toThrow();
   });
 
-  test('parses only v<count> tags', () => {
-    expect(parseReleaseTag('v2348')).toBe(2348);
-    expect(parseReleaseTag('v0.1.0')).toBeNull();
+  test('parses only canonical v0.1.<build> tags; bare build is a defect', () => {
+    expect(parseReleaseTag('v0.1.7915')).toBe(7915);
+    expect(parseReleaseTag('v0.1.7915-dev')).toBe(7915);
+    expect(parseReleaseTag('v7915')).toBeNull();
+    expect(parseReleaseTag('v7915-dev')).toBeNull();
     expect(parseReleaseTag('release-1')).toBeNull();
+  });
+
+  test('asset matrix: three classes, mobile brainless, gate catches planted mismatch', () => {
+    const classes = new Set(RELEASE_ASSET_MATRIX.map((row) => row.class));
+    expect([...classes].sort()).toEqual(['brainless', 'headless', 'integrated']);
+    const labels = RELEASE_ASSET_MATRIX.map((row) => `${row.class}:${row.label}`);
+    expect(labels).toContain('brainless:ios-arm64');
+    expect(labels).toContain('brainless:android-arm64');
+    expect(labels).not.toContain('integrated:ios-arm64');
+    expect(labels).not.toContain('headless:android-arm64');
+    // Pairing contract per class.
+    for (const row of RELEASE_ASSET_MATRIX) {
+      expect(row.pairing).toBe(
+        row.class === 'headless'
+          ? 'exposes'
+          : row.class === 'integrated'
+            ? 'local-automatic'
+            : 'remote-configurable',
+      );
+    }
+    const complete = expectedReleaseAssets('0.1.7915', 'dev');
+    expect(complete).toContain('dockflow-headless-v0.1.7915-dev-linux-x64.tar.gz');
+    expect(complete).toContain('dockflow-integrated-v0.1.7915-dev-windows-x64-setup.exe');
+    expect(complete).toContain('dockflow-brainless-v0.1.7915-dev-ios-arm64-simulator.app.tar.gz');
+    expect(complete).toContain('dockflow-brainless-v0.1.7915-dev-android-arm64.apk');
+    expect(releaseAssetProblems(complete, '0.1.7915', 'dev')).toEqual([]);
+    // Planted mismatches fail: bare build, legacy class, missing row.
+    const planted = complete.map((name) =>
+      name.replace(
+        'dockflow-headless-v0.1.7915-dev-linux-x64.tar.gz',
+        'dockflow-server-v7915-dev-linux-x64.tar.gz',
+      ),
+    );
+    const problems = releaseAssetProblems(planted, '0.1.7915', 'dev');
+    expect(problems.join('\n')).toContain(
+      'missing asset dockflow-headless-v0.1.7915-dev-linux-x64.tar.gz',
+    );
+    expect(problems.join('\n')).toContain('bare-build version');
+    expect(problems.join('\n')).toContain('legacy asset name');
+    // Workflow matrices derive from the same definition.
+    expect(githubMatrix('mobile').include).toHaveLength(3);
+    expect(githubMatrix('headless').include).toHaveLength(6);
+    expect(githubMatrix('desktop').include).toHaveLength(12);
   });
 });
 
 describe('release checksums and notes', () => {
   test('checksum line format verifies with sha256sum -c', () => {
-    expect(formatChecksumLine('abc123', 'dockflow-server-v1-linux-x64.tar.gz')).toBe(
-      'abc123  dockflow-server-v1-linux-x64.tar.gz',
+    expect(formatChecksumLine('abc123', 'dockflow-headless-v0.1.1-linux-x64.tar.gz')).toBe(
+      'abc123  dockflow-headless-v0.1.1-linux-x64.tar.gz',
     );
   });
 
   test('notes carry changes, assets, run/install, signing honesty', () => {
     const notes = buildReleaseNotes({
-      tag: 'v2348',
-      previousTag: 'v2300',
+      tag: 'v0.1.7915',
+      previousTag: 'v0.1.7900',
       subjects: ['Add thing', 'Fix other'],
       assets: [
-        { name: 'dockflow-server-v2348-linux-x64.tar.gz', bytes: 123_000_000 },
+        { name: 'dockflow-headless-v0.1.7915-linux-x64.tar.gz', bytes: 123_000_000 },
         { name: 'SHA256SUMS', bytes: 200 },
       ],
     });
-    expect(notes).toContain('Changes since v2300');
+    expect(notes).toContain('Changes since v0.1.7900');
     expect(notes).toContain('- Add thing');
-    expect(notes).toContain('dockflow-server-v2348-linux-x64.tar.gz');
+    expect(notes).toContain('dockflow-headless-v0.1.7915-linux-x64.tar.gz');
+    expect(notes).toContain('dockflow-integrated-*');
+    expect(notes).toContain('dockflow-brainless-*');
+    expect(notes).not.toContain('does not yet pair');
     expect(notes).toContain('unsigned');
     expect(notes).toContain('sha256sum -c SHA256SUMS');
   });
@@ -106,7 +161,7 @@ describe('server sidecars', () => {
 
 describe('client asset names', () => {
   test('maps every Tauri bundle kind, skips the rest', () => {
-    const prefix = 'dockflow-client-v2348-windows-x64';
+    const prefix = 'dockflow-brainless-v0.1.7915-windows-x64';
     expect(clientAssetName('Dockflow_0.0.2348_x64-setup.exe', prefix)).toBe(`${prefix}-setup.exe`);
     expect(clientAssetName('Dockflow_0.0.2348_x64_en-US.msi', prefix)).toBe(`${prefix}.msi`);
     expect(clientAssetName('Dockflow.app.tar.gz', prefix)).toBe(`${prefix}.app.tar.gz`);
@@ -153,7 +208,6 @@ describe('server archive completeness (fail-closed)', () => {
   test('manifest carries licence, settings schema, resourcepacks and migrator inputs', () => {
     const destinations = ARCHIVE_FILES.map(([, to]) => to);
     expect(destinations).toEqual([
-      'dist',
       'LICENSE',
       'settings.yaml',
       '.env.example',

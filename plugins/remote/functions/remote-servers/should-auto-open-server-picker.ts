@@ -1,3 +1,4 @@
+import { INTEGRATED_ORIGIN } from '@dockflow/lib/remote-servers/integrated-origin';
 import type { RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
 import { currentOriginServer } from './current-origin-server';
 import { activeRemoteServer } from './remote-server-registry-ops';
@@ -14,6 +15,8 @@ export function shouldAutoOpenServerPicker(
   registry: RemoteServerRegistry,
   origin: string | null,
 ): boolean {
+  // Integrated builds pair with their bundled local server automatically.
+  if (INTEGRATED_ORIGIN) return false;
   if (activeRemoteServer(registry)) return false;
   if (currentOriginServer(registry, origin)) return false;
   return true;

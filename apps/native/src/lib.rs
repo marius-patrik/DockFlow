@@ -1,3 +1,4 @@
+mod integrated_server;
 mod ssh_runner;
 
 use std::sync::Mutex;
@@ -69,6 +70,7 @@ fn restart_app(app: tauri::AppHandle) {
 pub fn run() {
     let builder = tauri::Builder::default()
         .manage(ssh_runner::SshTunnels::default())
+        .manage(integrated_server::IntegratedServer::default())
         .manage(PendingDeepLinks::default())
         .invoke_handler(tauri::generate_handler![
             ssh_runner::ssh_probe,
@@ -95,6 +97,9 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .setup(|app| {
+            // Integrated build: spawn the bundled server (brainless
+            // builds have no server-bundle resource and skip this).
+            integrated_server::spawn_if_bundled(app.handle());
             // Cold start: the link that launched the app.
             if let Ok(Some(urls)) = app.deep_link().get_current() {
                 queue_deep_links(app.handle(), urls);

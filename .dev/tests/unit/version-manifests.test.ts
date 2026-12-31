@@ -117,10 +117,10 @@ describe('one version scheme across every manifest', () => {
   });
 
   test('release version is the same scheme and updater-ordered', () => {
-    expect(releaseVersionFromCommitCount(6347, '3.6340.0')).toEqual({
-      commitCount: 6347,
-      version: '3.6340.4',
-      tag: 'v6347',
+    expect(releaseVersionFromCommitCount(7915, '0.1.6241')).toEqual({
+      commitCount: 7915,
+      version: '0.1.7915',
+      tag: 'v0.1.7915',
     });
     // Successive commits, then minor and major increments, each
     // outrank the previous under semver comparison — and every one
