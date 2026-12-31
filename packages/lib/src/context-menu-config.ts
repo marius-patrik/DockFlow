@@ -1,4 +1,22 @@
+import {
+  CONTEXT_MENU_GROUP_ORDER,
+  CONTEXT_MENU_SECTIONS,
+  EXPLORER_CONTEXT_ACTIONS,
+  EXPLORER_CONTEXT_MENU_SECTIONS,
+} from './context-menu-registry';
 import type { ToolbarAction } from './toolbar';
+
+export {
+  CONTEXT_MENU_CONTEXT_SECTIONS,
+  CONTEXT_MENU_GROUP_ORDER,
+  CONTEXT_MENU_SECTIONS,
+  type ContextMenuSectionId,
+  contextMenuSectionsForContext,
+  EXPLORER_CONTEXT_ACTIONS,
+  EXPLORER_CONTEXT_MENU_SECTIONS,
+  type ExplorerContextActionDefault,
+  explorerActionGroup,
+} from './context-menu-registry';
 
 /**
  * Context-menu customization layer.
@@ -67,25 +85,6 @@ export interface ContextMenuTargetConfig {
   rootSections?: string[] | undefined;
 }
 
-/** Named menu sections GlobalContextMenu assembles, in canonical order. */
-export const CONTEXT_MENU_SECTIONS = [
-  'edit-layout',
-  'target',
-  'send-to',
-  'provider-extras',
-  'primary',
-  'clipboard',
-  'find-in-files',
-  'shell-element',
-  'target-groups',
-  'contributions',
-  'panel',
-  'window',
-  'layout',
-  'view',
-  'app',
-] as const;
-
 export interface ContextMenuConfig {
   version: 1;
   targets: Record<string, ContextMenuTargetConfig>;
@@ -132,13 +131,32 @@ export const CONTEXT_MENU_SCOPES: { id: string; label: string }[] = [
   { id: 'app', label: 'App submenu' },
 ];
 
+export interface ContextMenuCatalogEntry {
+  id: string;
+  label: string;
+  /** Default submenu group from the registry (`primary` = top-level). */
+  group?: string | undefined;
+}
+
+/** Explorer catalogue for one target type, derived from the registry. */
+function explorerCatalog(scope: 'file' | 'folder'): ContextMenuCatalogEntry[] {
+  return EXPLORER_CONTEXT_ACTIONS.filter((action) => action.targets.includes(scope)).map(
+    (action) => ({ id: action.id, label: action.label, group: action.group }),
+  );
+}
+
 /**
  * Known built-in action ids per scope, so the settings editor can list
- * actions even when the owning panel is not mounted. Hook-provided ids
- * not listed here still appear in the editor once referenced in config,
- * and customization applies to them by id regardless.
+ * actions even when the owning panel is not mounted. File/folder
+ * entries derive from the canonical registry
+ * (context-menu-registry.ts), including each action's default group.
+ * Hook-provided ids not listed here still appear in the editor once
+ * referenced in config, and customization applies to them by id
+ * regardless.
  */
-export const CONTEXT_MENU_CATALOG: Record<string, { id: string; label: string }[]> = {
+export const CONTEXT_MENU_CATALOG: Record<string, ContextMenuCatalogEntry[]> = {
+  file: explorerCatalog('file'),
+  folder: explorerCatalog('folder'),
   clipboard: [
     { id: 'clipboard.cut', label: 'Cut' },
     { id: 'clipboard.copy', label: 'Copy' },
@@ -208,6 +226,37 @@ export const CONTEXT_MENU_CATALOG: Record<string, { id: string; label: string }[
     { id: 'app.edit-shell-layout', label: 'Edit shell layout (chrome)' },
   ],
 };
+
+/**
+ * The Dockflow profile's context-menu defaults, derived from the
+ * canonical registry: Explorer file/folder menus keep the registry
+ * action order + default groups and only the Explorer sections — the
+ * shell Window/Layout/View/App submenus are not appended. Shipped as
+ * `.data/resourcepacks/dockflow/profiles/context-menu.yaml`
+ * (sync-tested against this derivation); the user's
+ * `general.contextMenu` layer merges over it, so every action stays
+ * hideable/renameable/reorderable/regroupable and every hidden
+ * section re-showable.
+ */
+export function dockflowContextMenuDefaults(): ContextMenuConfig {
+  const explorerTarget = (scope: 'file' | 'folder'): ContextMenuTargetConfig => {
+    const actions = EXPLORER_CONTEXT_ACTIONS.filter((action) => action.targets.includes(scope));
+    return {
+      order: actions.map((action) => action.id),
+      groups: Object.fromEntries(actions.map((action) => [action.id, action.group])),
+      groupOrder: [...CONTEXT_MENU_GROUP_ORDER],
+      sections: [...EXPLORER_CONTEXT_MENU_SECTIONS],
+      hiddenSections: CONTEXT_MENU_SECTIONS.filter(
+        (section) => !EXPLORER_CONTEXT_MENU_SECTIONS.includes(section),
+      ),
+    };
+  };
+  return {
+    version: 1,
+    targets: { file: explorerTarget('file'), folder: explorerTarget('folder') },
+    customActions: [],
+  };
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

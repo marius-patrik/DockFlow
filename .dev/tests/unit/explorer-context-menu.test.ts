@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { customizeContextActions, parseContextMenuConfig } from '@/lib/context-menu-config';
+import {
+  customizeContextActions,
+  explorerActionGroup,
+  parseContextMenuConfig,
+} from '@/lib/context-menu-config';
 import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
-import { explorerActionGroup } from '@/lib/file-tree/explorer-action-group';
 import { groupContextActions, type ToolbarAction } from '@/lib/toolbar';
 
 /** The Explorer file menu's action ids, in registration order. */
@@ -38,9 +41,9 @@ describe('explorer context menu consolidation', () => {
     ]);
     expect(grouped.groups.map((group) => [group.name, group.items.map((item) => item.id)])).toEqual(
       [
-        ['Music', ['file.open-in-music', 'file.add-to-music-library']],
         ['New', ['file.new-file', 'file.new-folder']],
         ['Organize', ['file.favourite', 'file.tags']],
+        ['Music', ['file.open-in-music', 'file.add-to-music-library']],
       ],
     );
     // Grouping, not removal: every action is still reachable.

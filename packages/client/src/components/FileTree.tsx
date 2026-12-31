@@ -38,10 +38,10 @@ import {
   writeClipboardText,
 } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { explorerActionGroup } from '@/lib/context-menu-config';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { canDropFileEntry } from '@/lib/file-tree/can-drop-file-entry';
-import { explorerActionGroup } from '@/lib/file-tree/explorer-action-group';
 import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
 import { parseFileFavourites } from '@/lib/file-tree/parse-file-favourites';
 import { parseFileTags } from '@/lib/file-tree/parse-file-tags';

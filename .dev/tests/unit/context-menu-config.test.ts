@@ -5,8 +5,12 @@ import {
   CONTEXT_MENU_SECTIONS,
   contextGroupLabel,
   contextGroupOrder,
+  contextMenuSectionsForContext,
   customizeContextActions,
+  dockflowContextMenuDefaults,
   EMPTY_CONTEXT_MENU_CONFIG,
+  EXPLORER_CONTEXT_ACTIONS,
+  EXPLORER_CONTEXT_MENU_SECTIONS,
   fillContextTemplate,
   mergeContextMenuConfigs,
   parseContextMenuConfig,
@@ -153,6 +157,75 @@ describe('context menu catalog', () => {
     expect(tabIds).toContain('tab.copy-path');
     expect(tabIds).toContain('tab.copy-relative-path');
     expect(tabIds).toContain('tab.reveal-in-explorer');
+  });
+
+  test('file/folder catalogues derive from the registry with default groups', () => {
+    for (const scope of ['file', 'folder'] as const) {
+      const expected = EXPLORER_CONTEXT_ACTIONS.filter((action) =>
+        action.targets.includes(scope),
+      ).map((action) => ({ id: action.id, label: action.label, group: action.group }));
+      expect(CONTEXT_MENU_CATALOG[scope]).toEqual(expected);
+    }
+    // Secondary actions carry their default submenu group.
+    expect(
+      (CONTEXT_MENU_CATALOG.file ?? []).find((entry) => entry.id === 'file.new-file')?.group,
+    ).toBe('New');
+  });
+});
+
+describe('canonical registry derivation', () => {
+  test('per-context sections come from the registry, generic is the fallback', () => {
+    expect(contextMenuSectionsForContext('input')).toContain('clipboard');
+    expect(contextMenuSectionsForContext('no-such-context')).toEqual(
+      contextMenuSectionsForContext('generic'),
+    );
+    for (const sections of [
+      contextMenuSectionsForContext('editor'),
+      contextMenuSectionsForContext('tab'),
+      contextMenuSectionsForContext('chrome'),
+    ]) {
+      for (const section of sections) expect(CONTEXT_MENU_SECTIONS).toContain(section);
+    }
+  });
+
+  test('dockflow profile yaml is exactly the registry derivation', () => {
+    const raw = parseYaml<{ settings: Record<string, unknown> }>(
+      readFileSync('.data/resourcepacks/dockflow/profiles/context-menu.yaml', 'utf8'),
+    );
+    expect(parseContextMenuConfig(raw.settings['general.contextMenu'])).toEqual(
+      dockflowContextMenuDefaults(),
+    );
+  });
+
+  test('explorer menus keep only explorer sections; user config re-shows shell sections', () => {
+    const defaults = dockflowContextMenuDefaults();
+    for (const scope of ['file', 'folder']) {
+      const resolved = resolveContextMenuSections(
+        scope,
+        defaults,
+        contextMenuSectionsForContext('generic'),
+      );
+      expect(resolved.map((section) => section.id)).toEqual([...EXPLORER_CONTEXT_MENU_SECTIONS]);
+      expect(resolved.find((section) => section.id === 'clipboard')?.root).toBe(true);
+    }
+    const user = parseContextMenuConfig({
+      targets: { file: { hiddenSections: [], groups: { 'file.new-file': 'primary' } } },
+    });
+    const merged = mergeContextMenuConfigs(defaults, user);
+    const ids = resolveContextMenuSections(
+      'file',
+      merged,
+      contextMenuSectionsForContext('generic'),
+    ).map((section) => section.id);
+    expect(ids).toContain('window');
+    expect(ids).toContain('app');
+    // Regrouping back to primary still works over the profile defaults.
+    const customized = customizeContextActions(
+      [{ id: 'file.new-file', label: 'New file', group: 'New' }],
+      'file',
+      merged,
+    );
+    expect(customized[0]?.group).toBe('primary');
   });
 });
 

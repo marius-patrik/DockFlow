@@ -51,6 +51,7 @@ import { hasContextProducer, sendTargetToComposer } from '@/lib/context-bus';
 import {
   contextGroupLabel,
   contextGroupOrder,
+  contextMenuSectionsForContext,
   customizeContextActions,
   parseContextMenuConfig,
   resolveContextMenuSections,
@@ -533,77 +534,11 @@ export function GlobalContextMenu({
     }
   };
 
-  const canonicalSections: Record<string, string[]> = {
-    input: ['target', 'send-to', 'provider-extras', 'clipboard', 'shell-element', 'target-groups'],
-    editor: [
-      'target',
-      'send-to',
-      'provider-extras',
-      'clipboard',
-      'primary',
-      'find-in-files',
-      'target-groups',
-      'contributions',
-      'panel',
-      'window',
-      'layout',
-      'view',
-      'app',
-    ],
-    tab: [
-      'target',
-      'send-to',
-      'provider-extras',
-      'primary',
-      'clipboard',
-      'shell-element',
-      'target-groups',
-      'contributions',
-      'panel',
-      'window',
-      'layout',
-      'view',
-      'app',
-    ],
-    generic: [
-      'edit-layout',
-      'target',
-      'send-to',
-      'provider-extras',
-      'primary',
-      'clipboard',
-      'shell-element',
-      'target-groups',
-      'contributions',
-      'panel',
-      'window',
-      'layout',
-      'view',
-      'app',
-    ],
-    chrome: [
-      'edit-layout',
-      'target',
-      'send-to',
-      'provider-extras',
-      'primary',
-      'clipboard',
-      'shell-element',
-      'target-groups',
-      'contributions',
-      'panel',
-      'window',
-      'layout',
-      'view',
-      'app',
-    ],
-  };
-
   const renderedSections = menu
     ? resolveContextMenuSections(
         targetScope,
         menuConfig,
-        canonicalSections[menu.context] ?? canonicalSections.generic ?? [],
+        contextMenuSectionsForContext(menu.context),
       )
         .map((section) => ({ id: section.id, node: sectionNode(section.id, section.root) }))
         .filter((section) => section.node !== null)
