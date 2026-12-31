@@ -54,6 +54,11 @@ type Env = Record<string, string | undefined>;
 export const DEFAULT_SERVER_PORT = 3001;
 export const DEV_CLIENT_PORT = 5173;
 const DEV_CLIENT_ORIGIN = `http://127.0.0.1:${DEV_CLIENT_PORT}`;
+// Exact native-shell origins (Tauri serves the bundle from
+// tauri.localhost on Windows; https variant on other webviews).
+// Without these the paired native client is refused credentialed
+// mutations/WebSockets by the CORS/CSRF gate.
+const NATIVE_SHELL_ORIGINS = ['http://tauri.localhost', 'https://tauri.localhost'];
 const PLACEHOLDER_SECRETS = new Set(['replace-with-a-long-random-secret', 'secret', 'changeme']);
 
 function firstSet(env: Env, names: string[]): string | undefined {
@@ -209,6 +214,7 @@ export function resolveServerConfig(env: Env): ServerConfig {
       publicUrl,
       `http://127.0.0.1:${port}`,
       `http://localhost:${port}`,
+      ...NATIVE_SHELL_ORIGINS,
       ...(production ? [] : [DEV_CLIENT_ORIGIN, `http://localhost:${DEV_CLIENT_PORT}`]),
       ...extraOrigins,
     ]),
