@@ -3,17 +3,15 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  chapterHotkeys,
-  chapterNavigation,
-  editionCatalogue,
-  formatChapterTime,
-  normalizeChapters,
-  removeSkipMarker,
-  type SkipMarker,
-  sceneIndex,
-  upsertSkipMarker,
-} from '@/lib/video-chapters';
+import { chapterHotkeys } from '@/lib/chapter-hotkeys';
+import { chapterNavigation } from '@/lib/chapter-navigation';
+import { editionCatalogue } from '@/lib/edition-catalogue';
+import { formatChapterTime } from '@/lib/format-chapter-time';
+import { normalizeChapters } from '@/lib/normalize-chapters';
+import { removeSkipMarker } from '@/lib/remove-skip-marker';
+import { sceneIndex } from '@/lib/scene-index';
+import { upsertSkipMarker } from '@/lib/upsert-skip-marker';
+import type { SkipMarker } from '@/lib/video-chapters';
 
 const SAMPLE_DURATION = 2700;
 const SAMPLE_CHAPTERS = [

@@ -17,7 +17,7 @@ import {
   readingOrder,
   structureTree,
   validateCaptions,
-} from '../../../packages/client/src/lib/document/accessibility';
+} from '@dockflow/plugin-document/functions/accessibility';
 
 const text = (value: string, marks?: unknown[]) => ({
   type: 'text',

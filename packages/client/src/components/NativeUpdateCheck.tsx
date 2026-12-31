@@ -1,24 +1,24 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { resolveUpdateChannel } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
+import { captureMigrationSnapshot } from '@dockflow/plugin-remote/functions/native-update/capture-migration-snapshot';
+import { checkNativeUpdate } from '@dockflow/plugin-remote/functions/native-update/check-native-update';
+import { clearUpdateRollback } from '@dockflow/plugin-remote/functions/native-update/clear-update-rollback';
+import { formatNativeUpdateNotes } from '@dockflow/plugin-remote/functions/native-update/format-native-update-notes';
+import { installSeed } from '@dockflow/plugin-remote/functions/native-update/install-seed';
+import { markRollbackOffered } from '@dockflow/plugin-remote/functions/native-update/mark-rollback-offered';
+import { parseRolloutDirectives } from '@dockflow/plugin-remote/functions/native-update/parse-rollout-directives';
+import { readUpdateRollback } from '@dockflow/plugin-remote/functions/native-update/read-update-rollback';
+import { recordUpdateRollback } from '@dockflow/plugin-remote/functions/native-update/record-update-rollback';
+import { restoreMigrationSnapshot } from '@dockflow/plugin-remote/functions/native-update/restore-migration-snapshot';
+import { rollbackOffer } from '@dockflow/plugin-remote/functions/native-update/rollback-offer';
+import { rolloutVerdict } from '@dockflow/plugin-remote/functions/native-update/rollout-verdict';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { APP_VERSION } from '@/lib/help/app-version';
-import { captureMigrationSnapshot } from '@/lib/native-update/capture-migration-snapshot';
-import { checkNativeUpdate } from '@/lib/native-update/check-native-update';
-import { clearUpdateRollback } from '@/lib/native-update/clear-update-rollback';
-import { formatNativeUpdateNotes } from '@/lib/native-update/format-native-update-notes';
-import { installSeed } from '@/lib/native-update/install-seed';
-import { markRollbackOffered } from '@/lib/native-update/mark-rollback-offered';
-import { parseRolloutDirectives } from '@/lib/native-update/parse-rollout-directives';
-import { readUpdateRollback } from '@/lib/native-update/read-update-rollback';
-import { recordUpdateRollback } from '@/lib/native-update/record-update-rollback';
-import { restoreMigrationSnapshot } from '@/lib/native-update/restore-migration-snapshot';
-import { rollbackOffer } from '@/lib/native-update/rollback-offer';
-import { rolloutVerdict } from '@/lib/native-update/rollout-verdict';
-import { useSetting } from '@/lib/settings';
-import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
 
+import { APP_VERSION } from '@/lib/help/app-version';
+import { useSetting } from '@/lib/settings';
 /**
  * Signed auto-update offer (TODO 111): native shell checks the
  * updater manifest once per launch; an available update is a toast

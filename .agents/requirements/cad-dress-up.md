@@ -4,10 +4,10 @@ Status: implemented. This file is the module contract code links to; <!-- req:ca
 parity state and open clauses live in the owning requirements
 checklist [`fusion360.md`](fusion360.md) §4. No new dependencies;
 the OCCT kernel (`packages/server/src/cad/kernel.py`) stays the geometry authority and
-`packages/client/src/lib/cad/dress-up.ts` is the pure catalogue/resolution engine
+`plugins/cad/functions/dress-up.ts` is the pure catalogue/resolution engine
 shared by panel, server procedures (auto-MCP) and tests.
 
-## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid) <!-- req:cad-dress-up-0003 -->
+## Model (`plugins/cad/functions/cad-types.ts`, all optional — old saves valid) <!-- req:cad-dress-up-0003 -->
 
 `CadFilletFeature` gains: <!-- req:cad-dress-up-0004 -->
 
@@ -40,7 +40,7 @@ shared by panel, server procedures (auto-MCP) and tests.
   `d2 = d·tan(angle)` by the engine; `flip` swaps the two distances.
 - `tangentChain`: as fillet. <!-- req:cad-dress-up-0016 -->
 
-## Engine (`packages/client/src/lib/cad/dress-up.ts`) <!-- req:cad-dress-up-0017 -->
+## Engine (`plugins/cad/functions/dress-up.ts`) <!-- req:cad-dress-up-0017 -->
 
 - `dressUpCatalogue()`: fillet/chamfer modes, edge selectors, face <!-- req:cad-dress-up-0018 -->
   sets, continuity options as data for panel/MCP.

@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
   branchNameForCommitOp,
-  type CommitOpTarget,
   cherryPickGuidance,
   commitOpConflictMessage,
   commitOpPullBody,
@@ -11,7 +10,8 @@ import {
   parseConflictedFiles,
   revertGuidance,
   slugifySubject,
-} from '../../../packages/client/src/lib/github-commit-ops';
+} from '../../../packages/lib/src/github-commit-ops';
+import type { CommitOpTarget } from '../../../plugins/forge/functions/github-commit-ops';
 
 const target: CommitOpTarget = {
   owner: 'example-org',

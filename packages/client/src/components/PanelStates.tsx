@@ -1,41 +1,68 @@
-import type { ReactNode } from 'react';
-import { EmptyState } from '@/components/hairline/empty-state';
-import { Kbd } from '@/components/ui/kbd';
-import { type EmptyStateKind, emptyStateScene } from '@/lib/panel-states/empty-state-scene';
-
-/** Strangler shim: the shared panel states live in @dockflow/lib
- * (document pdf tranche closure). PanelEmpty stays here while its
- * Hairline scene illustration is client vendor code. Import from
- * '@dockflow/lib/components/PanelStates' in new code. */
-export * from '@dockflow/lib/components/PanelStates';
+import { CircleAlert } from 'lucide-react';
+import { Component, type ReactNode } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import i18n from '@/i18n';
+import { ErrorDetails } from './PanelStates-error-details';
 
 /**
- * Shared empty state: the scene illustration draws in the theme's own
- * colours (UX §14), so every profile gets art in its visual language
- * from one consistent stroke/colour system. Pick the scene by why the
- * panel is empty: inbox nothing yet, search no results, done all
- * complete, offline can't connect, chart no data.
+ * One panel crashing must not take the whole app down. `compact` is for
+ * shell chrome (dock/activity bar): a small retry affordance instead of
+ * the full panel alert, so a crashed dock cannot blow up shell layout.
  */
-export function PanelEmpty({
-  kind,
-  title,
-  description,
-  shortcutHint,
-  children,
-}: {
-  kind?: EmptyStateKind;
-  title: string;
-  description?: string | undefined;
-  /** Keyboard shortcut that performs the primary action, e.g. "⌘N". */
-  shortcutHint?: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div data-panel-state className="flex h-full items-center justify-center overflow-auto">
-      <EmptyState scene={emptyStateScene(kind)} title={title} description={description}>
-        {children}
-        {shortcutHint ? <Kbd>{shortcutHint}</Kbd> : null}
-      </EmptyState>
-    </div>
-  );
+export class PanelErrorBoundary extends Component<
+  { children?: ReactNode; label?: string | undefined; compact?: boolean | undefined },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error('Panel crashed', error);
+  }
+
+  render() {
+    if (this.state.error) {
+      const title = i18n.t('panelState.crashedTitle', {
+        label: this.props.label ?? 'Panel',
+        defaultValue: '{{label}} crashed',
+      });
+      if (this.props.compact) {
+        return (
+          <div data-panel-state className="flex shrink-0 items-center gap-2 p-1">
+            <span className="text-sm">{title}</span>
+            <Button size="sm" variant="outline" onClick={() => this.setState({ error: null })}>
+              {i18n.t('panelState.retryPanel', { defaultValue: 'Retry panel' })}
+            </Button>
+          </div>
+        );
+      }
+      return (
+        <div data-panel-state className="flex h-full flex-col items-start gap-3 p-4">
+          <Alert variant="destructive">
+            <CircleAlert />
+            <AlertTitle>{title}</AlertTitle>
+            <AlertDescription>
+              {i18n.t('panelState.crashedBody', {
+                defaultValue:
+                  'The rest of Dockflow is unaffected. Retry this panel, or copy the report.',
+              })}
+            </AlertDescription>
+            <ErrorDetails title={title} message={this.state.error.message} />
+          </Alert>
+          <Button size="sm" variant="outline" onClick={() => this.setState({ error: null })}>
+            {i18n.t('panelState.retryPanel', { defaultValue: 'Retry panel' })}
+          </Button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
+export { PanelEmpty } from './panel-empty';
+export { PanelError } from './panel-error';
+export { PanelLoading } from './panel-loading';
+export { SignInRequired } from './sign-in-required';

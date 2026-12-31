@@ -1,23 +1,21 @@
+import { clearRange } from '@dockflow/client/lib/clear-range';
+import { copySheet } from '@dockflow/client/lib/copy-sheet';
+import { deleteCells } from '@dockflow/client/lib/delete-cells';
+import { deleteColumns } from '@dockflow/client/lib/delete-columns';
+import { deleteRows } from '@dockflow/client/lib/delete-rows';
+import { deleteSheet } from '@dockflow/client/lib/delete-sheet';
+import { insertCells } from '@dockflow/client/lib/insert-cells';
+import { insertColumns } from '@dockflow/client/lib/insert-columns';
+import { insertRows } from '@dockflow/client/lib/insert-rows';
+import { insertSheet } from '@dockflow/client/lib/insert-sheet';
+import { moveSheet } from '@dockflow/client/lib/move-sheet';
+import { renameSheet } from '@dockflow/client/lib/rename-sheet';
+import { setColumnWidth } from '@dockflow/client/lib/set-column-width';
+import { setHidden } from '@dockflow/client/lib/set-hidden';
+import { setRowHeight } from '@dockflow/client/lib/set-row-height';
+import { setSheetHidden } from '@dockflow/client/lib/set-sheet-hidden';
+import { setSheetTabColor } from '@dockflow/client/lib/set-sheet-tab-color';
 import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
-import {
-  clearRange,
-  copySheet,
-  deleteCells,
-  deleteColumns,
-  deleteRows,
-  deleteSheet,
-  insertCells,
-  insertColumns,
-  insertRows,
-  insertSheet,
-  moveSheet,
-  renameSheet,
-  setColumnWidth,
-  setHidden,
-  setRowHeight,
-  setSheetHidden,
-  setSheetTabColor,
-} from '@dockflow/plugin-sheet/functions/sheet-structure';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

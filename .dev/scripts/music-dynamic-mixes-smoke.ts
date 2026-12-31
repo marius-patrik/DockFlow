@@ -3,12 +3,11 @@
  * from a synthetic library + history, determinism, procedure
  * presence. Pure — no DB.
  */
-import {
-  dynamicMixCatalogue,
-  generateDynamicMix,
-  generateDynamicMixes,
-  type MixTrackLike,
-} from '../../packages/client/src/lib/music-dynamic-mixes';
+
+import type { MixTrackLike } from '@dockflow/plugin-music/functions/music-dynamic-mixes';
+import { dynamicMixCatalogue } from '../../packages/client/src/lib/dynamic-mix-catalogue';
+import { generateDynamicMix } from '../../packages/client/src/lib/generate-dynamic-mix';
+import { generateDynamicMixes } from '../../packages/client/src/lib/generate-dynamic-mixes';
 import { musicDynamicMixProcedures } from '../../packages/server/src/music-dynamic-mixes';
 
 let failures = 0;

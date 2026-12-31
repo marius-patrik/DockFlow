@@ -1,22 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { annotateProject } from '@dockflow/plugin-pcb/functions/annotate-project';
+import { excludeMarker } from '@dockflow/plugin-pcb/functions/exclude-marker';
+import { normalizeErcSettings } from '@dockflow/plugin-pcb/functions/normalize-erc-settings';
+import { pinConflictMatrix } from '@dockflow/plugin-pcb/functions/pin-conflict-matrix';
+import { removeExclusion } from '@dockflow/plugin-pcb/functions/remove-exclusion';
 import {
   emptySchematic,
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
-import {
-  annotateProject,
-  excludeMarker,
-  normalizeErcSettings,
-  pinConflictMatrix,
-  removeExclusion,
-  runErcProject,
-  setPinConflict,
-  setReference,
-  setRuleSeverity,
-} from '../../../packages/client/src/lib/kicad/schematic-annotation-erc';
-import { addSheet } from '../../../packages/client/src/lib/kicad/schematic-hierarchy';
+} from '@dockflow/plugin-pcb/functions/schematic';
+import { runErcProject } from '@dockflow/plugin-pcb/functions/schematic-annotation-erc';
+import { addSheet } from '@dockflow/plugin-pcb/functions/schematic-hierarchy';
+import { setPinConflict } from '@dockflow/plugin-pcb/functions/set-pin-conflict';
+import { setReference } from '@dockflow/plugin-pcb/functions/set-reference';
+import { setRuleSeverity } from '@dockflow/plugin-pcb/functions/set-rule-severity';
 
 function resistor(uuid: string, reference: string, x = 50.8, y = 50.8) {
   return {

@@ -1,28 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  emptyBoard,
-  parseBoard,
-  serializeBoard,
-} from '../../../packages/client/src/lib/kicad/board';
+import { emptyBoard, parseBoard, serializeBoard } from '@dockflow/plugin-pcb/functions/board';
+import { normalizeRecentProjects } from '@dockflow/plugin-pcb/functions/normalize-recent-projects';
 import {
   applyTitleBlockToBoard,
   applyTitleBlockToSchematic,
-  normalizeRecentProjects,
   projectHomeSummary,
   projectTreeGroups,
-  recentProjectSummary,
   scanUserTemplates,
-  searchRecentProjects,
   templateGallery,
   templatePreview,
   titleBlockDiff,
-} from '../../../packages/client/src/lib/kicad/project-home';
-import { saveAsTemplate } from '../../../packages/client/src/lib/kicad/project-templates';
+} from '@dockflow/plugin-pcb/functions/project-home';
+import { saveAsTemplate } from '@dockflow/plugin-pcb/functions/project-templates';
+import { recentProjectSummary } from '@dockflow/plugin-pcb/functions/recent-project-summary';
 import {
   emptySchematic,
   parseSchematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/schematic';
+import { searchRecentProjects } from '@dockflow/plugin-pcb/functions/search-recent-projects';
 
 describe('kicad project home (slice 41)', () => {
   test('recent: junk-tolerant, dedupe, pinned first, missing recomputed', () => {

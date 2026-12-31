@@ -1,25 +1,25 @@
 import { randomUUID } from 'node:crypto';
-import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
-import { oauthClients, oauthGrants } from '@dockflow/client/db/oauth-grant-schema';
-import { workspaceMembers, workspaces } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { writeAuditAndOutbox } from '../audit-outbox';
+import { mcpTokens } from '../db/mcp-token-schema';
+import { oauthClients, oauthGrants } from '../db/oauth-grant-schema';
+import { workspaceMembers, workspaces } from '../db/workspace-schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { encodeKeysetCursor } from '../encode-keyset-cursor';
 import { revokeGrant } from '../oauth/handle-oauth-request';
-import { protectedProcedure, requireDb, t } from '../procedure';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { setRlsUserId } from '../workspace-rls';
+import { writeAuditAndOutbox } from '../write-audit-and-outbox';
+import { ackUiCommand } from './ack-ui-command';
+import { createMcpTokenSecret } from './create-mcp-token-secret';
+import { hashMcpToken } from './hash-mcp-token';
+import { mcpBearerConfigured } from './mcp-bearer-configured';
+import { mcpTokenPrefix } from './mcp-token-prefix';
 import { DEFAULT_MCP_TOKEN_SCOPES, normalizeMcpTokenScopes } from './normalize-mcp-token-scopes';
-import { mcpBearerConfigured } from './owner-session';
-import {
-  createMcpTokenSecret,
-  hashMcpToken,
-  mcpTokenPrefix,
-  validateMcpTokenName,
-} from './token-secret';
-import { ackUiCommand, pendingUiCommands } from './ui-command-queue';
+import { pendingUiCommands } from './pending-ui-commands';
+import { validateMcpTokenName } from './validate-mcp-token-name';
 
 /**
  * tRPC plumbing for the MCP feature: the client polls queued UI

@@ -13,7 +13,7 @@ import {
   removePageNumbers,
   resolveHeaderFooter,
   withHeaderFooter,
-} from '@/lib/document/header-footer';
+} from '@dockflow/plugin-document/functions/header-footer';
 import { DEFAULT_PAGE_SETUP } from '@/lib/document-types';
 
 const escapeTypstText = (text: string) => text.replace(/([#[\]*_])/g, '\\$1');

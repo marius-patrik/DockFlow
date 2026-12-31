@@ -1,13 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  detectHyperlinks,
-  listHyperlinks,
-  removeHyperlinks,
-  resolveHyperlink,
-  setHyperlink,
-} from '../../../plugins/sheet/functions/sheet-links';
-import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
-import { insertSymbol, searchSymbols } from '../../../plugins/sheet/functions/sheet-symbols';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { detectHyperlinks } from '../../../packages/client/src/lib/detect-hyperlinks';
+import { insertSymbol } from '../../../packages/client/src/lib/insert-symbol';
+import { listHyperlinks } from '../../../packages/client/src/lib/list-hyperlinks';
+import { removeHyperlinks } from '../../../packages/client/src/lib/remove-hyperlinks';
+import { resolveHyperlink } from '../../../packages/client/src/lib/resolve-hyperlink';
+import { searchSymbols } from '../../../packages/client/src/lib/search-symbols';
+import { setHyperlink } from '../../../packages/client/src/lib/set-hyperlink';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Links');

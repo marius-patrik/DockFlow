@@ -1,17 +1,18 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useId } from 'react';
+
+import { builtinPatternLibraries } from '../../functions/illustrator/builtin-pattern-libraries';
 import type {
   PatternMotif,
   PatternPaint,
   PatternTileType,
 } from '../../functions/illustrator/model';
-import {
-  builtinPatternLibraries,
-  PATTERN_TILE_TYPES,
-  transformPatternOnly,
-} from '../../functions/illustrator/patterns';
+import { PATTERN_TILE_TYPES } from '../../functions/illustrator/patterns';
+import { transformPatternOnly } from '../../functions/illustrator/transform-pattern-only';
 
 function NumberField({
   label,
@@ -58,32 +59,30 @@ export function PatternEditor({
     onChange({ ...paint, editing: { ...editing, ...patch } });
   return (
     <div className="space-y-2">
-      <select
+      <ChoiceSelect
         className={selectClass}
         aria-label="Pattern motif"
         value={paint.motif}
-        onChange={(event) => onChange({ ...paint, motif: event.target.value as PatternMotif })}
+        onValueChange={(event) => onChange({ ...paint, motif: event as PatternMotif })}
       >
         {(['stripes', 'dots', 'checker', 'crosshatch', 'grid'] as PatternMotif[]).map((motif) => (
           <option key={motif} value={motif}>
             {motif}
           </option>
         ))}
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         className={selectClass}
         aria-label="Pattern tile type"
         value={paint.tileType ?? 'grid'}
-        onChange={(event) =>
-          onChange({ ...paint, tileType: event.target.value as PatternTileType })
-        }
+        onValueChange={(event) => onChange({ ...paint, tileType: event as PatternTileType })}
       >
         {PATTERN_TILE_TYPES.map((tileType) => (
           <option key={tileType} value={tileType}>
             {tileType.replace('-', ' ')}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <ColorPicker
         value={paint.foreground}
         label="Pattern foreground"
@@ -132,28 +131,25 @@ export function PatternEditor({
         />
       </div>
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={paint.overlapFront !== false}
-          onChange={(e) => onChange({ ...paint, overlapFront: e.target.checked })}
+          onCheckedChange={(e) => onChange({ ...paint, overlapFront: e })}
         />
         Overlap: front copies on top
       </label>
       <fieldset className="space-y-1 rounded border p-2">
         <legend className="px-1 text-caption text-muted-foreground">Pattern editing mode</legend>
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={editing.dimCopies}
-            onChange={(e) => patchEditing({ dimCopies: e.target.checked })}
+            onCheckedChange={(e) => patchEditing({ dimCopies: e })}
           />{' '}
           Dim copies
         </label>
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={editing.showTileEdge}
-            onChange={(e) => patchEditing({ showTileEdge: e.target.checked })}
+            onCheckedChange={(e) => patchEditing({ showTileEdge: e })}
           />{' '}
           Show tile edge
         </label>
@@ -203,12 +199,12 @@ export function PatternEditor({
           Scale tile +25%
         </Button>
       </div>
-      <select
+      <ChoiceSelect
         className={selectClass}
         aria-label="Pattern library preset"
         value=""
-        onChange={(event) => {
-          const [lib, name] = event.target.value.split('::');
+        onValueChange={(event) => {
+          const [lib, name] = event.split('::');
           const found = builtinPatternLibraries()
             .find((l) => l.name === lib)
             ?.patterns.find((p) => p.name === name);
@@ -225,7 +221,7 @@ export function PatternEditor({
             ))}
           </optgroup>
         ))}
-      </select>
+      </ChoiceSelect>
       {paint.artwork?.length ? (
         <p className="text-caption text-muted-foreground">
           Artwork pattern: {paint.artwork.length} tile object(s)

@@ -1,19 +1,18 @@
-import { agentMessages } from '@dockflow/client/db/schema';
 import { isUuidv7 } from '@dockflow/client/lib/is-uuidv7';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { advanceParticipantReadCursor } from '../conversation-participants';
-import { protectedProcedure, requireDb, t } from '../procedure';
+import { agentMessages } from '../db/schema';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { partsInput, roleInput } from './agent-inputs';
-import {
-  agentPage,
-  allocateAgentSeq,
-  allocateAgentSeqs,
-  clampReadSeq,
-  ensureAgentSeq,
-  hasLegacySeq,
-} from './agent-seq';
+import { agentPage } from './agent-page';
+import { allocateAgentSeq } from './allocate-agent-seq';
+import { allocateAgentSeqs } from './allocate-agent-seqs';
+import { clampReadSeq } from './clamp-read-seq';
+import { ensureAgentSeq } from './ensure-agent-seq';
+import { hasLegacySeq } from './has-legacy-seq';
 import { ownedConversation } from './owned-conversation';
 import { touchConversation } from './touch-conversation';
 

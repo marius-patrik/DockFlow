@@ -1,16 +1,14 @@
+import { applyTableStyle } from '@dockflow/client/lib/apply-table-style';
+import { deleteTableStyle } from '@dockflow/client/lib/delete-table-style';
+import { applyCellStyle } from '@dockflow/client/lib/sheet-styles-apply-cell-style';
+import { cellStyleCatalogue } from '@dockflow/client/lib/sheet-styles-cell-style-catalogue';
+import { deleteCellStyle } from '@dockflow/client/lib/sheet-styles-delete-cell-style';
+import { duplicateCellStyle } from '@dockflow/client/lib/sheet-styles-duplicate-cell-style';
+import { mergeCellStyles } from '@dockflow/client/lib/sheet-styles-merge-cell-styles';
+import { upsertCellStyle } from '@dockflow/client/lib/sheet-styles-upsert-cell-style';
+import { tableStyleCatalogue } from '@dockflow/client/lib/table-style-catalogue';
+import { upsertTableStyle } from '@dockflow/client/lib/upsert-table-style';
 import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
-import {
-  applyCellStyle,
-  applyTableStyle,
-  cellStyleCatalogue,
-  deleteCellStyle,
-  deleteTableStyle,
-  duplicateCellStyle,
-  mergeCellStyles,
-  tableStyleCatalogue,
-  upsertCellStyle,
-  upsertTableStyle,
-} from '@dockflow/plugin-sheet/functions/sheet-styles';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 import { sheetFormatPatchSchema } from './sheet-format-procedures';

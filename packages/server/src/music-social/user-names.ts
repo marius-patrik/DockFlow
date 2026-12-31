@@ -1,5 +1,5 @@
-import { user } from '@dockflow/client/db/auth-schema';
 import { inArray } from 'drizzle-orm';
+import { user } from '../db/auth-schema';
 import type { Db } from './social-types';
 
 export async function userNames(db: Db, ids: string[]): Promise<Map<string, string>> {

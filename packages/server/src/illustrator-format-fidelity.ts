@@ -1,18 +1,18 @@
+import { auditSvg } from '@dockflow/plugin-vector/functions/illustrator/audit-svg';
+import { bestClipboardFormat } from '@dockflow/plugin-vector/functions/illustrator/best-clipboard-format';
+import { canonicalSerialize } from '@dockflow/plugin-vector/functions/illustrator/canonical-serialize';
+import { contentHash } from '@dockflow/plugin-vector/functions/illustrator/content-hash';
+import { detectFormat } from '@dockflow/plugin-vector/functions/illustrator/detect-format';
+import { formatEntry } from '@dockflow/plugin-vector/functions/illustrator/format-entry';
 import {
-  auditSvg,
-  bestClipboardFormat,
   CLIPBOARD_FORMATS,
-  canonicalSerialize,
-  contentHash,
-  detectFormat,
   FORMAT_FIDELITY_CATALOGUE,
   FORMAT_MATRIX,
-  formatEntry,
-  legacyStatus,
-  placedFileMatrix,
-  roundTripDiff,
-  summariseImportReport,
 } from '@dockflow/plugin-vector/functions/illustrator/format-fidelity';
+import { legacyStatus } from '@dockflow/plugin-vector/functions/illustrator/legacy-status';
+import { placedFileMatrix } from '@dockflow/plugin-vector/functions/illustrator/placed-file-matrix';
+import { roundTripDiff } from '@dockflow/plugin-vector/functions/illustrator/round-trip-diff';
+import { summariseImportReport } from '@dockflow/plugin-vector/functions/illustrator/summarise-import-report';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

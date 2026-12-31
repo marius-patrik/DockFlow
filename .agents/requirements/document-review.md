@@ -22,7 +22,7 @@ No new dependencies; no profile special cases. <!-- req:document-review-0003 -->
   Ctrl+Shift+E track changes, Shift+F7 thesaurus) with word count,
   thesaurus, comments, tracking/reviewing pane, compare, protect and
   proofing-dictionary sections. EN/CS/SK.
-- Formatting restrictions engine `packages/client/src/lib/document/formatting-restrictions.ts`: <!-- req:document-review-0008 -->
+- Formatting restrictions engine `plugins/document/functions/formatting-restrictions.ts`: <!-- req:document-review-0008 -->
   allowed-style presets/verdicts, theme and Quick Style Set switch
   blocks, AutoFormat override, named validation and an enforcement
   plan naming in-use styles to strip; writes through to protect

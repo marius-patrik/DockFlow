@@ -1,6 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { getStoredGitHubConnection } from '../github-auth';
-import { providerAccessToken } from '../procedure';
+import { providerAccessToken } from '../provider-access-token';
 
 export async function resolveWikiToken(
   headers: Headers,

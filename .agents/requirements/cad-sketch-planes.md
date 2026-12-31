@@ -12,7 +12,7 @@ the active sketch. Tangent/smooth/curvature constraints, relax-mode
 dragging, dimension depth and 3D sketch mode stay open for the
 solver follow-up.
 
-## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid) <!-- req:cad-sketch-planes-0005 -->
+## Model (`plugins/cad/functions/cad-types.ts`, all optional — old saves valid) <!-- req:cad-sketch-planes-0005 -->
 
 - `CadSketchFeature.plane` widens `'XY'` → `'XY' | 'XZ' | 'YZ'` <!-- req:cad-sketch-planes-0006 -->
   (origin-plane host). `planeId` (construction plane) still wins
@@ -49,7 +49,7 @@ solver follow-up.
   (`point` / `line` / `polyline` with 3D points) kept with the
   sketch for projection.
 
-## Engine (`packages/client/src/lib/cad/sketch-planes.ts`, pure) <!-- req:cad-sketch-planes-0014 -->
+## Engine (`plugins/cad/functions/sketch-planes.ts`, pure) <!-- req:cad-sketch-planes-0014 -->
 
 - `resolveSketchFrame(sketch, constructionFrames?)` → origin, <!-- req:cad-sketch-planes-0015 -->
   xAxis, yAxis, normal for every host + orientation; junk-tolerant

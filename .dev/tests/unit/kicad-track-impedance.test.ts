@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { STACKUP_PRESETS } from '../../../packages/client/src/lib/kicad/board-setup';
-import {
-  trackImpedanceReadout,
-  trackSegmentsImpedanceReadout,
-} from '../../../packages/client/src/lib/kicad/track-impedance';
+import { STACKUP_PRESETS } from '@dockflow/plugin-pcb/functions/board-setup';
+import { trackImpedanceReadout } from '@dockflow/plugin-pcb/functions/track-impedance-readout';
+import { trackSegmentsImpedanceReadout } from '@dockflow/plugin-pcb/functions/track-segments-impedance-readout';
 
 const preset = (id: string) => {
   const found = STACKUP_PRESETS.find((entry) => entry.id === id);

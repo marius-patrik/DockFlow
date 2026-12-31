@@ -1,37 +1,41 @@
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { sshHosts } from '@dockflow/client/db/schema';
-import { isTailscaleVersionOutput } from '@dockflow/client/lib/tailscale/is-tailscale-version-output';
-import { keyExpiryState } from '@dockflow/client/lib/tailscale/key-expiry-state';
-import { parseBugReport } from '@dockflow/client/lib/tailscale/parse-bug-report';
-import { parseCidrRouteList } from '@dockflow/client/lib/tailscale/parse-cidr-route-list';
-import { parseDnsStatus } from '@dockflow/client/lib/tailscale/parse-dns-status';
-import { parseNetcheck } from '@dockflow/client/lib/tailscale/parse-netcheck';
-import { parseServeStatus } from '@dockflow/client/lib/tailscale/parse-serve-status';
-import { parseTaildropWaiting } from '@dockflow/client/lib/tailscale/parse-taildrop-waiting';
-import { parseTailscaleAccounts } from '@dockflow/client/lib/tailscale/parse-tailscale-accounts';
-import { parseTailscaleLockStatus } from '@dockflow/client/lib/tailscale/parse-tailscale-lock-status';
-import { parseTailscaleStatus } from '@dockflow/client/lib/tailscale/parse-tailscale-status';
-import { parseTailscaleUpdateCheck } from '@dockflow/client/lib/tailscale/parse-update-check';
-import { parseWhois } from '@dockflow/client/lib/tailscale/parse-whois';
-import { resolveTailscaleUpdateAction } from '@dockflow/client/lib/tailscale/resolve-update-action';
-import { tailscaleShareUrl } from '@dockflow/client/lib/tailscale/tailscale-share-url';
-import { EMPTY_TAILSCALE_STATUS, type TailscaleStatus } from '@dockflow/client/lib/tailscale-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { isTailscaleVersionOutput } from '@dockflow/plugin-remote/functions/tailscale/is-tailscale-version-output';
+import { keyExpiryState } from '@dockflow/plugin-remote/functions/tailscale/key-expiry-state';
+import { parseBugReport } from '@dockflow/plugin-remote/functions/tailscale/parse-bug-report';
+import { parseCidrRouteList } from '@dockflow/plugin-remote/functions/tailscale/parse-cidr-route-list';
+import { parseDnsStatus } from '@dockflow/plugin-remote/functions/tailscale/parse-dns-status';
+import { parseNetcheck } from '@dockflow/plugin-remote/functions/tailscale/parse-netcheck';
+import { parseServeStatus } from '@dockflow/plugin-remote/functions/tailscale/parse-serve-status';
+import { parseTaildropWaiting } from '@dockflow/plugin-remote/functions/tailscale/parse-taildrop-waiting';
+import { parseTailscaleAccounts } from '@dockflow/plugin-remote/functions/tailscale/parse-tailscale-accounts';
+import { parseTailscaleLockStatus } from '@dockflow/plugin-remote/functions/tailscale/parse-tailscale-lock-status';
+import { parseTailscaleStatus } from '@dockflow/plugin-remote/functions/tailscale/parse-tailscale-status';
+import { parseTailscaleUpdateCheck } from '@dockflow/plugin-remote/functions/tailscale/parse-update-check';
+import { parseWhois } from '@dockflow/plugin-remote/functions/tailscale/parse-whois';
+import { resolveTailscaleUpdateAction } from '@dockflow/plugin-remote/functions/tailscale/resolve-update-action';
+import { tailscaleShareUrl } from '@dockflow/plugin-remote/functions/tailscale/tailscale-share-url';
+import {
+  EMPTY_TAILSCALE_STATUS,
+  type TailscaleStatus,
+} from '@dockflow/plugin-remote/functions/tailscale-types';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { sshHosts } from './db/schema';
 import { decryptPassword } from './db-drivers/decrypt-password';
 import { encryptPassword } from './db-drivers/encrypt-password';
-import { hostProcedure, requireDb, t } from './procedure';
+import { hostProcedure, t } from './procedure';
+import { requireDb } from './require-db';
+import { DEV_CLIENT_PORT, resolveServeTargetPort } from './resolve-server-config';
+import { daemonInfo } from './tailscale/daemon-info';
+import { findTailscaleBinary } from './tailscale/find-tailscale-binary';
 import { installManagedTailscale } from './tailscale/install';
-import { findTailscaleBinary, tailscaleUserDir } from './tailscale/paths';
-import {
-  daemonInfo,
-  runTailscaleCli,
-  startTailscaleLogin,
-  stopManagedTailscaleDaemons,
-} from './tailscale/run-cli';
+import { runTailscaleCli } from './tailscale/run-tailscale-cli';
+import { startTailscaleLogin } from './tailscale/start-tailscale-login';
+import { stopManagedTailscaleDaemons } from './tailscale/stop-managed-tailscale-daemons';
+import { tailscaleUserDir } from './tailscale/tailscale-user-dir';
 
 /**
  * Remote: managed Tailscale client + peer→SSH-host bridge
@@ -70,7 +74,8 @@ async function writeConfig(userId: string, config: RemoteConfig): Promise<void> 
 
 function serveTarget(port?: number): string {
   return (
-    process.env.DOCKFLOW_SERVE_TARGET ?? `http://127.0.0.1:${port ?? process.env.PORT ?? 5173}`
+    process.env.DOCKFLOW_SERVE_TARGET ??
+    `http://127.0.0.1:${resolveServeTargetPort(process.env, port)}`
   );
 }
 
@@ -394,7 +399,7 @@ export const remoteRouter = t.router({
             '--bg',
             `--https=${input.httpsPort}`,
             `--set-path=${input.path}`,
-            `http://127.0.0.1:${input.targetPort ?? 5173}`,
+            `http://127.0.0.1:${input.targetPort ?? DEV_CLIENT_PORT}`,
           ]
         : ['serve', `--https=${input.httpsPort}`, `--set-path=${input.path}`, 'off'];
       const result = await runTailscaleCli(userId, args);

@@ -28,48 +28,10 @@
  */
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { versionForCommitCount } from '../../packages/client/src/lib/help/version-for-commit-count';
-import { stampVersionManifests } from './version-manifests';
-
-export interface ReleaseVersion {
-  commitCount: number;
-  /** Semver whose parts sum to `commitCount` (e.g. `0.1.2347`). */
-  version: string;
-  /** Tag/human version `v<count>`. */
-  tag: string;
-}
-
-export function releaseVersionFromCommitCount(
-  commitCount: number,
-  baseVersion: string,
-  channel: 'stable' | 'dev' = 'stable',
-): ReleaseVersion {
-  if (!Number.isInteger(commitCount) || commitCount <= 0) {
-    throw new Error(`commit count must be a positive integer, got ${commitCount}`);
-  }
-  const version = versionForCommitCount(baseVersion, commitCount);
-  // Windows MSI caps the third version field at 65535; patch is the
-  // remainder, so it is the field that grows with the commit count.
-  const patch = Number(version.split('.')[2]);
-  if (patch > 65535) {
-    throw new Error(
-      `version ${version} patch exceeds the MSI version field cap (65535); ` +
-        'increment major/minor so the remainder drops',
-    );
-  }
-  return {
-    commitCount,
-    version,
-    tag: channel === 'dev' ? `v${commitCount}-dev` : `v${commitCount}`,
-  };
-}
-
-export function parseReleaseTag(tag: string): number | null {
-  const match = /^v([0-9]+)(?:-dev)?$/.exec(tag.trim());
-  return match ? Number(match[1]) : null;
-}
-
-const root = path.resolve(import.meta.dir, '../..');
+import { readCommitCount } from '../../packages/server/src/read-commit-count';
+import { parseReleaseTag } from './parse-release-tag';
+import { releaseVersionFromCommitCount } from './release-version-from-commit-count';
+import { stampVersionManifests } from './stamp-version-manifests';
 
 function git(args: string[]): string {
   const proc = Bun.spawnSync(['git', ...args], { cwd: root });
@@ -79,17 +41,30 @@ function git(args: string[]): string {
   return proc.stdout.toString().trim();
 }
 
+export interface ReleaseVersion {
+  commitCount: number;
+  /** Semver whose parts sum to `commitCount` (e.g. `0.1.2347`). */
+  version: string;
+  /** Tag/human version `v<count>`. */
+  tag: string;
+}
+
+const root = path.resolve(import.meta.dir, '../..');
+
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const baseVersion = (
     JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as { version: string }
   ).version;
   const channel = args.includes('--dev') ? 'dev' : 'stable';
-  const release = releaseVersionFromCommitCount(
-    Number(git(['rev-list', '--count', 'HEAD'])),
-    baseVersion,
-    channel,
-  );
+  // The shared count derivation, strict: a release refuses when the
+  // checkout count is unreadable, and DOCKFLOW_COMMIT_COUNT never
+  // overrides it — the tag must name this checkout's real count.
+  const commitCount = readCommitCount(root);
+  if (commitCount === null) {
+    throw new Error(`git rev-list --count HEAD failed in ${root}; a release needs the real count`);
+  }
+  const release = releaseVersionFromCommitCount(commitCount, baseVersion, channel);
   const sha = git(['rev-parse', 'HEAD']);
 
   const checkTagAt = args.indexOf('--check-tag');

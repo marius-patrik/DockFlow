@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { gitErrorGuidance } from '../../../packages/client/src/lib/git/git-error-guidance';
+import { gitErrorGuidance } from '../../../plugins/git/functions/git/git-error-guidance';
 
 describe('gitErrorGuidance', () => {
   test('conflict guidance names resolve-stage-commit', () => {

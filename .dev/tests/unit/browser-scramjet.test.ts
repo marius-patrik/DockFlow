@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { browserFrameName } from '../../../packages/client/src/lib/browser-engine/browser-frame-name';
+import { browserFrameName } from '@dockflow/plugin-browser/functions/browser-engine/browser-frame-name';
 import { ASSET_FILES } from '../../../packages/server/src/browser/browser-assets';
 import { fetchErrorStatus } from '../../../packages/server/src/browser/fetch-error-status';
 import { frameFetchResult } from '../../../packages/server/src/browser/frame-fetch-result';
 import { handleBrowserRequest } from '../../../packages/server/src/browser/handle-browser-request';
 import { upstreamFetch } from '../../../packages/server/src/browser/upstream-fetch';
 import { PayloadTooLargeError } from '../../../packages/server/src/read-body-with-cap';
+
 import rsbuildConfig from '../../../rsbuild.config';
 import { tsStructure } from '../../scripts/ts-structure';
 
@@ -26,7 +27,7 @@ describe('scramjet frame wiring', () => {
   });
 
   test('panel iframe is named', () => {
-    const frame = structure('packages/client/src/components/browser/BrowserFrameContent.tsx');
+    const frame = structure('plugins/browser/components/browser/BrowserFrameContent.tsx');
     const iframes = frame.jsxUsages.filter((usage) => usage.startsWith('iframe '));
     expect(iframes).toHaveLength(1);
     expect(iframes[0]).toContain('name={browserFrameName(tabId)}');

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {
-  exportMusicHistory,
-  filterMusicHistory,
-  type MusicHistoryEntryLike,
-  type MusicStatsTrackLike,
-  musicListeningStats,
-} from '../../packages/client/src/lib/music-stats';
+import type {
+  MusicHistoryEntryLike,
+  MusicStatsTrackLike,
+} from '@dockflow/plugin-music/functions/music-stats';
+import { exportMusicHistory } from '../../packages/client/src/lib/export-music-history';
+import { filterMusicHistory } from '../../packages/client/src/lib/filter-music-history';
+import { musicListeningStats } from '../../packages/client/src/lib/music-listening-stats';
 
 const now = new Date('2026-12-27T20:00:00').getTime();
 const at = (daysAgo: number, hour: number) => {
