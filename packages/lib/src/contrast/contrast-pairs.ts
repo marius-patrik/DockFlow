@@ -9,7 +9,8 @@
  * icons (`symbol-icon-*`, `*-icon-foreground`) and overview-ruler marks
  * (`*-overview-*-foreground`) — 3:1 (1.4.11); decorative vars that carry
  * no information of their own (window-control glyphs on their disc,
- * `*-separator-foreground` divider lines) are exempt, as 1.4.3/1.4.11
+ * `*-separator-foreground` divider lines, `*-ruler-foreground` editor
+ * column-ruler guide lines) are exempt, as 1.4.3/1.4.11
  * exempt incidental/decorative presentation. The same declaration
  * drives the theme-editor warnings and the verify audit
  * (`.dev/scripts/contrast-audit.ts`), so the two never disagree.
@@ -21,15 +22,25 @@ export interface ContrastPair {
   threshold: number;
 }
 
+/** Decorative foregrounds exempt from contrast pairs: window-control
+ * glyphs sit on a coloured disc (the close-hover pair already covers
+ * that surface); a separator foreground is a divider line and a ruler
+ * foreground is an editor column guide — the adjacent text carries
+ * the information. */
+function isDecorativeForeground(foreground: string): boolean {
+  return (
+    foreground.includes('-glyph-') ||
+    foreground.endsWith('-separator-foreground') ||
+    foreground.endsWith('-ruler-foreground')
+  );
+}
+
 export function contrastPairs(varNames: Iterable<string>): ContrastPair[] {
   const names = new Set(varNames);
   const pairs: ContrastPair[] = [];
   for (const foreground of names) {
     if (foreground !== '--foreground' && !foreground.endsWith('-foreground')) continue;
-    // Window-control glyphs sit on a coloured disc; the close-hover pair
-    // already covers that surface. A separator foreground is a divider
-    // line: decorative, the adjacent text carries the information.
-    if (foreground.includes('-glyph-') || foreground.endsWith('-separator-foreground')) continue;
+    if (isDecorativeForeground(foreground)) continue;
     const base =
       foreground === '--foreground' ? '--background' : foreground.slice(0, -'-foreground'.length);
     const background =
