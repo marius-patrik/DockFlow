@@ -8,9 +8,20 @@ const shell = parseCss(readFileSync('packages/client/src/index.css', 'utf8'));
 
 describe('field focus ring (UX §8, TODO row 42)', () => {
   test('fields get the shell ring; ring-utility fields keep theirs', () => {
+    // The ring is a box-shadow from the shared tokens (issue #1868): a
+    // shadow follows the control's border radius in every engine,
+    // where the old outline painted square corners around rounded
+    // fields. Outline is retired so no square paint survives.
     const ringRules = sheet.rules.filter(
-      (rule) => rule.declarations.outline === 'var(--ring-width) solid var(--ring)',
+      (rule) =>
+        rule.declarations['box-shadow'] ===
+        '0 0 0 var(--ring-width) color-mix(in oklab, var(--ring) 50%, transparent)',
     );
+    expect(ringRules.length).toBe(3);
+    for (const rule of ringRules) {
+      expect(rule.declarations.outline).toBe('none');
+      expect(rule.declarations['border-color']).toBe('var(--ring)');
+    }
     const covered = ringRules.map((rule) => rule.selector).join(' ');
     for (const field of [
       'input:not([type="hidden"])',
@@ -48,5 +59,17 @@ describe('field focus ring (UX §8, TODO row 42)', () => {
         ':is(button, a, summary, [role="button"], [role="tab"], [tabindex]):focus-visible',
       ),
     ).toBe(true);
+  });
+
+  test('search-icon inset utilities win over density input padding', () => {
+    // AppSearchInput insets its icon with ps-7 (logical); the unlayered
+    // density padding rule in index.css must carry the logical
+    // exception, not only the physical pl-7 spelling (issue #1868).
+    expect(shell.declarationWhere('[class~="ps-7"]', 'padding-inline-start')).toBe(
+      'calc(var(--spacing) * 7)',
+    );
+    expect(shell.declarationWhere('[class~="pe-20"]', 'padding-inline-end')).toBe(
+      'calc(var(--spacing) * 20)',
+    );
   });
 });
