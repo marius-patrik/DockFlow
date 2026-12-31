@@ -323,8 +323,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      matrix:
-        ${{ fromJSON(needs.version.outputs.mobile-matrix) }}
+      matrix: ${{ fromJSON(needs.version.outputs.mobile-matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -384,7 +383,6 @@ jobs:
           name: dockflow-brainless-${{ matrix.label }}
           path: release-assets/*
           if-no-files-found: error
-
 
   release:
     name: Publish release
