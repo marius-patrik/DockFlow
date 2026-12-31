@@ -18,7 +18,8 @@
       "template": "C:\\actions-runner-dockflow",
       "reserveFor": "Patrik app/server + user session on desktop",
       "reserveCpu": 2,
-      "reserveRamGb": 4
+      "reserveRamGb": 4,
+      "measuredRunnerRamGbSeed": 0.5
     },
     "macos-mac": {
       "pollSeconds": 15,
@@ -42,6 +43,7 @@
     "measuredRunnerRam": "Runtime-measured max RSS of a busy runner process tree on that host, persisted beside autoscaler; no estimated per-runner budget. Before first measurement at most one probe runner spawns above reserve, then scale uses measured value.",
     "loadGate": "No spawn while load1 exceeds logical cpu count: reserved agents/app already saturate whole CPU.",
     "priority": "Runners spawn below-normal priority (Windows BELOW_NORMAL, Unix nice 10) so reserved agents/app preempt CI; CI uses remaining whole CPU.",
-    "reasoning": "Patrik 2026-12-31: reserve space for agents; app is not on VM. VM reserve is for agents (measured hatch+git+gh ~3.2GiB RSS, load1 ~49/4cpu, avail ~1.9GiB: CI spawns none, agents responsive first). Desktop reserve is for Patrik app/server+user (WebView2+bun+Chrome several GiB; runner trees measured ~0.24GiB each over 11 runners, not estimated 2GiB). Capacity = queued jobs bounded by cpu-reserveCpu-running, avail RAM above reserveRam at measured runner RAM, load gate. No fixed cap; remaining whole CPU is CI's."
+    "reasoning": "Patrik 2026-12-31: reserve space for agents; app is not on VM. VM reserve is for agents (measured hatch+git+gh ~3.2GiB RSS, load1 ~49/4cpu, avail ~1.9GiB: CI spawns none, agents responsive first). Desktop reserve is for Patrik app/server+user (WebView2+bun+Chrome several GiB; runner trees measured ~0.24GiB each over 11 runners, not estimated 2GiB). Capacity = queued jobs bounded by cpu-reserveCpu-running, avail RAM above reserveRam at measured runner RAM, load gate. No fixed cap; remaining whole CPU is CI's. Desktop per-runner tree measured 60s/10 runners max 64-1407MB mean-of-maxes ~461MB seed 0.5GiB, runtime mean-of-peaks overrides; 2 runners/remaining cpu.",
+    "runnersPerRemainingCpu": 2
   }
 }

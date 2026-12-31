@@ -238,7 +238,7 @@ def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
                  measured_ram_gb=None, reserve_cpu=None, reserve_ram_gb=None):
     """Runners to spawn this poll (pure; unit-tested).
 
-    Reserve agents/app first: CI slots = cpu - reserve_cpu.
+    Reserve agents/app first: CI slots = 2*(cpu - reserve_cpu), IO-bound oversubscription.
     No spawn while load1 > cpu (reserved work already saturates
     whole CPU; VM measured load1 ~49/4cpu agents, avail 1.9GiB).
     RAM above reserve at measured runner-tree RSS; unmeasured
@@ -252,7 +252,7 @@ def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
         return 0
     rc = RESERVE_CPU if reserve_cpu is None else reserve_cpu
     rr = RESERVE_RAM_GB if reserve_ram_gb is None else reserve_ram_gb
-    slots = min(want, cpu_count - rc - running)
+    slots = min(want, 2 * (cpu_count - rc) - running)  # 2 runners/remaining cpu: IO-bound jobs left desktop CPU 29-74% at 10 runners (measured)
     if slots <= 0:
         return 0
     if avail_gb is not None:
@@ -294,6 +294,7 @@ def measure_runner_ram():
     half idle. Returns current measured value or None."""
     global MEASURED_RAM_GB
     roots = [proc.pid for proc, _b, _d in children.values() if proc.poll() is None]
+    peaks = getattr(measure_runner_ram, "_peaks", {})
     if roots:
         table = _process_table()
         kids = {}
@@ -304,10 +305,15 @@ def measure_runner_ram():
                 pid = stack.pop()
                 if pid in seen or pid not in table: continue
                 seen.add(pid); total += table[pid][1]; stack += kids.get(pid, [])
-            if total > 0 and (MEASURED_RAM_GB is None or total > MEASURED_RAM_GB):
-                MEASURED_RAM_GB = total
-                try: _STATE.write_text(json.dumps({"gb": total}))
-                except Exception: pass
+            if total > 0:
+                peaks[root] = max(peaks.get(root, 0), total)
+    measure_runner_ram._peaks = peaks
+    if peaks:
+        # Mean of per-tree peaks: desktop measured mean ~0.46GiB,
+        # single build outlier 1.4GiB would idle the machine.
+        MEASURED_RAM_GB = sum(peaks.values()) / len(peaks)
+        try: _STATE.write_text(json.dumps({"gb": MEASURED_RAM_GB}))
+        except Exception: pass
     return MEASURED_RAM_GB
 
 
