@@ -31,7 +31,7 @@ check('seek clamps to duration', seekTarget(55, 10, 60) === 60);
 check('seek clamps to zero', seekTarget(5, -30, 60) === 0);
 check('seek unknown duration', seekTarget(5, 30, Number.NaN) === 35);
 
-let loop = advanceAbLoop({ aSec: null, bSec: null, repeatsLeft: null }, 10);
+let loop = advanceAbLoop({ aSec: null, bSec: null }, 10);
 check('ab sets A', loop.aSec === 10 && loop.bSec === null);
 loop = advanceAbLoop(loop, 20);
 check('ab sets B', loop.aSec === 10 && loop.bSec === 20);
@@ -41,7 +41,7 @@ loop = advanceAbLoop(loop, 30);
 check('ab clears', loop.aSec === null && loop.bSec === null);
 check(
   'ab B before A restarts',
-  advanceAbLoop({ aSec: 20, bSec: null, repeatsLeft: null }, 10).aSec === 10,
+  advanceAbLoop({ aSec: 20, bSec: null }, 10).aSec === 10,
 );
 
 const timer = sleepTimerFromMinutes(15, 1_000);
