@@ -45,7 +45,7 @@ describe('activity-bar omnibar stacking', () => {
     const usages = tsStructure(bar).jsxUsages;
     const start = usages.findIndex((usage) => usage.includes('activitybar-start-button'));
     const omni = usages.findIndex(
-      (usage, index) => index > start && usage === 'ActivityBarOmnibar',
+      (usage, index) => index > start && usage.startsWith('ActivityBarOmnibar'),
     );
     expect(start).toBeGreaterThanOrEqual(0);
     expect(omni).toBeGreaterThan(start);

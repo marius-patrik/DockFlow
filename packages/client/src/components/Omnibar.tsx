@@ -89,7 +89,16 @@ function SuggestionIcon({ icon }: { icon: OmnibarSuggestion['icon'] }) {
   return <Icon className="size-3.5 shrink-0 text-muted-foreground" />;
 }
 
-function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
+function OmnibarBar({
+  variant,
+  controlSize,
+}: {
+  variant: OmnibarVariant;
+  /** Activity-bar control size shared with the apps button (one
+   *  definition in the pinned-apps surface); the search field takes
+   *  exactly this height so apps/search are symmetrical. */
+  controlSize?: string | undefined;
+}) {
   const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
   const chromePlan = useChromePlan();
   // Usable minimum per breakpoint (UX §11): the theme var wins when a
@@ -324,7 +333,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       'h-[var(--chrome-element-height)] w-[var(--omnibar-width-header)] min-w-[var(--omnibar-min-width)] max-w-[var(--omnibar-max-width)] grow shrink basis-auto',
     variant === 'statusbar' &&
       'h-[var(--chrome-element-height)] w-[var(--omnibar-width-statusbar)] min-w-[var(--omnibar-min-width)] max-w-[var(--omnibar-max-width)] grow shrink basis-auto',
-    variant === 'activity-bar' && 'h-[var(--chrome-element-height)] w-full',
+    variant === 'activity-bar' && 'w-full',
     variant === 'floating' &&
       'h-[calc(var(--chrome-element-height)+2*var(--shell-spacing))] min-w-0 flex-1 border-0 bg-transparent px-[var(--shell-spacing)] focus-within:ring-0',
     multiline && 'h-auto items-end py-[calc(var(--shell-spacing)-1px)]',
@@ -338,7 +347,17 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   if (mode === 'global' || !contribution) {
     const canReturn = Boolean(active);
     return (
-      <div className={barClass} style={{ minWidth: omnibarMinWidth }} data-omnibar-bar={variant}>
+      <div
+        className={barClass}
+        style={{
+          minWidth: omnibarMinWidth,
+          height:
+            variant === 'activity-bar'
+              ? (controlSize ?? 'var(--chrome-element-height)')
+              : undefined,
+        }}
+        data-omnibar-bar={variant}
+      >
         {locationSegment}
         <Search className="size-3.5 shrink-0 text-muted-foreground" />
         <Button
@@ -413,7 +432,11 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   return (
     <div
       className={cn(barClass, showDropdown && 'z-50')}
-      style={{ minWidth: omnibarMinWidth }}
+      style={{
+        minWidth: omnibarMinWidth,
+        height:
+          variant === 'activity-bar' ? (controlSize ?? 'var(--chrome-element-height)') : undefined,
+      }}
       data-omnibar-bar={variant}
     >
       {locationSegment}
@@ -555,7 +578,13 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   );
 }
 
-function ActivityBarOmnibarField({ inSidebar = false }: { inSidebar?: boolean }) {
+function ActivityBarOmnibarField({
+  inSidebar = false,
+  controlSize,
+}: {
+  inSidebar?: boolean;
+  controlSize?: string | undefined;
+}) {
   const { t } = useTranslation();
   const binding = usePaletteBinding();
   const { state } = useSidebar();
@@ -579,7 +608,7 @@ function ActivityBarOmnibarField({ inSidebar = false }: { inSidebar?: boolean })
       </SidebarMenu>
     );
   }
-  return <OmnibarBar variant="activity-bar" />;
+  return <OmnibarBar variant="activity-bar" controlSize={controlSize} />;
 }
 
 /**
@@ -592,10 +621,16 @@ function ActivityBarOmnibarField({ inSidebar = false }: { inSidebar?: boolean })
 export function ActivityBarOmnibar({
   orientation = 'horizontal',
   inSidebar = false,
+  controlSize,
+  iconSize,
 }: {
   orientation?: 'horizontal' | 'vertical';
   /** Pinned surface is the sidebar list: field spans its width. */
   inSidebar?: boolean;
+  /** The bar's one control size (same value the apps/pinned buttons
+   *  use, compact included) so search and apps are symmetrical. */
+  controlSize?: string | undefined;
+  iconSize?: number | undefined;
 }) {
   const { t } = useTranslation();
   const binding = usePaletteBinding();
@@ -615,18 +650,18 @@ export function ActivityBarOmnibar({
           onClick={openGlobalPalette}
           className="flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
           style={{
-            width: 'var(--activitybar-button-size)',
-            height: 'var(--activitybar-button-size)',
+            width: controlSize ?? 'var(--activitybar-button-size)',
+            height: controlSize ?? 'var(--activitybar-button-size)',
           }}
         >
-          <Search className="size-5" animateOnHover />
+          <Search size={iconSize ?? 20} animateOnHover />
         </Button>
       </Tip>
     );
   }
   return (
     <div className={inSidebar ? 'w-full min-w-0' : 'w-56 min-w-0 shrink'}>
-      <ActivityBarOmnibarField inSidebar={inSidebar} />
+      <ActivityBarOmnibarField inSidebar={inSidebar} controlSize={controlSize} />
     </div>
   );
 }
