@@ -1,31 +1,6 @@
 kind: layout
 label: Dockflow layout
 settings:
-  appearance.sidebarPosition: right
-  appearance.sidebarCollapsed: false
-  appearance.sidebarCollapseMode: hidden
-  general.locationSwitcherIconPosition: left
-  appearance.density: comfortable
-  appearance.tabStyle: pill
-  appearance.highlightStyle: fill
-  appearance.tabDisplay: icon-text
-  appearance.fontSize: 14
-  appearance.sidebarWidth: 256
-  appearance.titlebarPlacement: inset
-  appearance.titlebarVisible: true
-  appearance.statusbarVisible: true
-  appearance.sidebarVisible: true
-  appearance.statusbarPlacement: inset
-  appearance.mainCorners: rounded
-  appearance.floatingCorners: rounded
-  general.omnibarLocation: header
-  general.omnibarLocationSelector: true
-  general.appSearchInputs: auto
-  general.panelToolbar: auto
-  general.pinnedPlacement: sidebar
-  appearance.windowMinimizeEffect: scale
-  general.pinnedDockMinimizeIntoIcon: true
-  appearance.material: liquid-glass
   general.shellLayout:
     version: 9
     regions:
