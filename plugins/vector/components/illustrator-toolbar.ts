@@ -12,6 +12,7 @@ import {
 import { buildVectorMenuItems } from './illustrator/vector-menus';
 import type { useIllustratorFileOps } from './illustrator-file-ops';
 import { TOOLS } from './illustrator-state';
+import { TOOL_ICONS } from './illustrator-tool-icons';
 
 /** Toolbar/menu contributions registration.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour
@@ -199,6 +200,7 @@ export function useIllustratorToolbar(prev: ReturnType<typeof useIllustratorFile
     actions: TOOLS.map((t) => ({
       id: `illustrator.tool-${t.id}`,
       label: t.label,
+      icon: TOOL_ICONS[t.id],
       shortcut: t.shortcut,
       checked: tool === t.id,
       onSelect: () => setTool(t.id),
