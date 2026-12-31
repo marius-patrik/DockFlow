@@ -5,7 +5,7 @@ import {
   matchProblemOutput,
   type ProblemMatcherIssue,
   resolveProblemMatchers,
-} from '../../../packages/client/src/lib/tasks/problem-matcher';
+} from '../../../plugins/code/functions/tasks/problem-matcher';
 
 describe('task problem matchers (VS Code §21)', () => {
   test('built-ins are listed and resolve without issues', () => {

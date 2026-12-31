@@ -1,5 +1,6 @@
-import type { Slide, SlideTransition } from '@dockflow/client/lib/slide-model';
-import { blankTransition, normalizeTransition } from '@dockflow/client/lib/slide-transitions';
+import { blankTransition } from '@dockflow/client/lib/blank-transition';
+import { normalizeTransition } from '@dockflow/client/lib/normalize-transition';
+import type { Slide, SlideTransition } from '@dockflow/plugin-slide/functions/slide-model';
 import { xmlAttr } from './xml-attr';
 
 const ELEMENT_KIND: Record<string, SlideTransition['kind']> = {

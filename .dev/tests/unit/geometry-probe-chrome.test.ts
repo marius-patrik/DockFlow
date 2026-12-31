@@ -27,8 +27,8 @@ describe('geometry probe measures the padding-owning chrome wrapper', () => {
   test('overlay and headless probe prefer the chrome wrapper', () => {
     const offenders: string[] = [];
     for (const file of [
-      'packages/lib/src/components/GeometryProbeOverlay.tsx',
-      '.dev/scripts/geometry-probe-headless.ts',
+      'packages/client/src/components/GeometryProbeOverlay.tsx',
+      '.dev/scripts/geometry-probe-headless-collect-input-in-page.ts',
     ]) {
       if (!read(file).includes('data-shell-region-chrome=')) offenders.push(file);
     }

@@ -1,18 +1,14 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
-import {
-  cloneAppearance,
-  paintBaseColor,
-  proxyPaint,
-  setProxyPaint,
-} from '../functions/illustrator/appearance';
-import { defaultBlend, makeBlend } from '../functions/illustrator/containers';
-import {
-  boundingBoxHit,
-  directHitTest,
-  selectionBoundsOf,
-  toggleAnchorRefs,
-} from '../functions/illustrator/direct-selection';
+import { applyEffectToSelection } from '../functions/illustrator/apply-effect-to-selection';
+import { applySymbolismTool } from '../functions/illustrator/apply-symbolism-tool';
+import { boundingBoxHit } from '../functions/illustrator/bounding-box-hit';
+import { cloneAppearance } from '../functions/illustrator/clone-appearance';
+import { copyNodes } from '../functions/illustrator/copy-nodes';
+import { createGradientMesh } from '../functions/illustrator/create-gradient-mesh';
+import { defaultBlend } from '../functions/illustrator/default-blend';
+import { defaultGradientPaint } from '../functions/illustrator/default-gradient-paint';
+import { directHitTest } from '../functions/illustrator/direct-hit-test';
 import {
   addAnchorAtPoint,
   convertAnchorAtPoint,
@@ -21,35 +17,32 @@ import {
   findOpenEndpoint,
   nearestAnchor,
 } from '../functions/illustrator/drawing';
-import {
-  type FreeTransformHandle,
-  freeTransformHandles,
-} from '../functions/illustrator/drawing-finish';
+import type { FreeTransformHandle } from '../functions/illustrator/drawing-finish';
+import { duplicateArtboard } from '../functions/illustrator/duplicate-artboard';
 import { defaultEffect } from '../functions/illustrator/effect-catalog';
-import { applyEffectToSelection } from '../functions/illustrator/effects';
-import {
-  createGradientMesh,
-  defaultGradientPaint,
-  meshPointOp,
-  setGradientOnNode,
-} from '../functions/illustrator/gradients';
+import { freeTransformHandles } from '../functions/illustrator/free-transform-handles';
+import { groupSelectionAscend } from '../functions/illustrator/group-selection-ascend';
+import { hitShapeWidget } from '../functions/illustrator/hit-shape-widget';
+import { magicWand } from '../functions/illustrator/magic-wand';
+import { makeBlend } from '../functions/illustrator/make-blend';
+import { meshPointOp } from '../functions/illustrator/mesh-point-op';
 import {
   nodeBounds,
   nodeSubpaths,
   solidPaint,
   type VectorDocument,
 } from '../functions/illustrator/model';
-import { scissorsCut } from '../functions/illustrator/path-ops';
-import {
-  copyNodes,
-  flattenNodes,
-  groupSelectionAscend,
-  magicWand,
-  pasteClipboard,
-} from '../functions/illustrator/selection';
-import { hitShapeWidget, type ShapeWidget } from '../functions/illustrator/shape-widgets';
-import { duplicateArtboard } from '../functions/illustrator/structure';
-import { applySymbolismTool } from '../functions/illustrator/symbols';
+import { paintBaseColor } from '../functions/illustrator/paint-base-color';
+import { pasteClipboard } from '../functions/illustrator/paste-clipboard';
+import { proxyPaint } from '../functions/illustrator/proxy-paint';
+import { resolveVectorCornerRadius } from '../functions/illustrator/resolve-vector-corner-radius';
+import { scissorsCut } from '../functions/illustrator/scissors-cut';
+import { selectionBoundsOf } from '../functions/illustrator/selection-bounds-of';
+import { flattenNodes } from '../functions/illustrator/selection-flatten-nodes';
+import { setGradientOnNode } from '../functions/illustrator/set-gradient-on-node';
+import { setProxyPaint } from '../functions/illustrator/set-proxy-paint';
+import type { ShapeWidget } from '../functions/illustrator/shape-widgets';
+import { toggleAnchorRefs } from '../functions/illustrator/toggle-anchor-refs';
 import type { useIllustratorFinish } from './illustrator-finish';
 import { hitNode } from './illustrator-state';
 
@@ -100,6 +93,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
     editGroup,
     addText,
     addTextOnPath,
+    vectorPrefs,
   } = prev;
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
@@ -706,7 +700,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
         shapeSpec: {
           kind: ToolKind[tool] ?? 'rectangle',
           sides: tool === 'star' ? 5 : 6,
-          cornerRadius: 16,
+          cornerRadius: resolveVectorCornerRadius(vectorPrefs),
         },
         lastPoint: point,
       };

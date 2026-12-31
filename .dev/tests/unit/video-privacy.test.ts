@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  metadataFetchAllowed,
-  normaliseRating,
-  ratingLocked,
-  redactStreamUrl,
-  redactText,
-  streamUrlHasCredentials,
-  VIDEO_PRIVACY_CATALOGUE,
-} from '../../../packages/client/src/lib/video-privacy';
+import { metadataFetchAllowed } from '../../../packages/client/src/lib/metadata-fetch-allowed';
+import { normaliseRating } from '../../../packages/client/src/lib/normalise-rating';
+import { ratingLocked } from '../../../packages/client/src/lib/rating-locked';
+import { redactStreamUrl } from '../../../packages/client/src/lib/redact-stream-url';
+import { redactText } from '../../../packages/client/src/lib/redact-text';
+import { streamUrlHasCredentials } from '../../../packages/client/src/lib/stream-url-has-credentials';
+import { VIDEO_PRIVACY_CATALOGUE } from '../../../packages/client/src/lib/video-privacy';
 
 describe('video privacy (§28)', () => {
   test('redacts userinfo password, keeps user/host/path', () => {
@@ -88,7 +86,9 @@ describe('video privacy (§28)', () => {
 
 describe('video privacy redaction hardening (row 94)', () => {
   test('signed-URL and hyphenated keys are sensitive, lookalikes are not', async () => {
-    const { isSensitiveQueryKey } = await import('../../../packages/client/src/lib/video-privacy');
+    const { isSensitiveQueryKey } = await import(
+      '../../../packages/client/src/lib/is-sensitive-query-key'
+    );
     for (const key of [
       'X-Amz-Signature',
       'X-Amz-Credential',

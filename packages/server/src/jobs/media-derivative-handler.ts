@@ -1,8 +1,8 @@
-import { blobs, mediaDerivatives } from '@dockflow/client/db/blob-schema';
-import { nodes } from '@dockflow/client/db/nodes-schema';
-import { workspaces } from '@dockflow/client/db/workspace-schema';
 import { and, eq } from 'drizzle-orm';
-import { isSha256 } from '../blob-store';
+import { blobs, mediaDerivatives } from '../db/blob-schema';
+import { nodes } from '../db/nodes-schema';
+import { workspaces } from '../db/workspace-schema';
+import { isSha256 } from '../is-sha256';
 import { jobPayloadOptionalInt, jobPayloadString, jobPayloadUuid } from './job-payload';
 import { JOB_KINDS, type JobHandler } from './job-types';
 

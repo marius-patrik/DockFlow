@@ -1,7 +1,7 @@
-import { blobs } from '@dockflow/client/db/schema';
 import { sql } from 'drizzle-orm';
 import type { BlobStore } from './blob-store';
-import type { requireDb } from './procedure';
+import { blobs } from './db/schema';
+import type { requireDb } from './require-db';
 
 /**
  * Store clipboard image bytes in the content-addressed blob store

@@ -7,5 +7,5 @@ import type { RouterOutputs } from './trpc';
  */
 
 export type BrowserHistoryEntry = RouterOutputs['browser']['history']['list']['items'][number];
-export type BrowserBookmark = RouterOutputs['browser']['bookmarks']['list'][number];
+export type BrowserBookmark = RouterOutputs['browser']['bookmarks']['list']['items'][number];
 export type BrowserDownload = RouterOutputs['browser']['downloads']['list']['items'][number];

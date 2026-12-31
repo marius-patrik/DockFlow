@@ -1,4 +1,7 @@
 /** Part 2 of 2 — split from ../VideoConvertSection.tsx; entry re-exports all parts. */
+
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Circle, Download, History, Radio, RefreshCw, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -17,15 +20,16 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { buildBackgroundTaskToast } from '@/lib/background-notifications/build-background-task-toast';
 import { resolveBackgroundTaskNotifications } from '@/lib/background-notifications/resolve-background-task-notifications';
-import { openPanel } from '@/lib/layout/panels';
-import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { openPanel } from '@/lib/layout/open-panel';
+import { backgroundNotificationSettings } from '@/lib/notification-preferences/background-notification-settings';
 import { useTRPC } from '@/lib/trpc';
+import { validateCustomProfile } from '@/lib/validate-custom-profile';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
-import { LOGO_POSITIONS, type LogoPosition, validateCustomProfile } from '@/lib/video-recording';
+import { LOGO_POSITIONS, type LogoPosition } from '@/lib/video-recording';
 import { useAppStore } from '@/store/app-store';
 import { VideoWatchSection } from '../VideoWatchSection';
 import { AUDIO_CODECS, CONTAINERS, VIDEO_CODECS } from './part-01';
@@ -288,10 +292,10 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
       </h3>
       <label className="flex flex-col gap-1 text-xs">
         Profile
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={profileId}
-          onChange={(event) => setProfileId(event.target.value)}
+          onValueChange={(event) => setProfileId(event)}
           aria-label="Convert profile"
         >
           {(profiles.data ?? []).map((profile) => (
@@ -299,7 +303,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
               {profile.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="flex gap-2">
         <Input
@@ -459,27 +463,15 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
       </div>
       <div className="flex flex-wrap items-center gap-3 text-xs">
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={alsoRecord}
-            onChange={(e) => setAlsoRecord(e.target.checked)}
-          />
+          <Checkbox checked={alsoRecord} onCheckedChange={(e) => setAlsoRecord(e)} />
           Also record
         </label>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={duplicatePush}
-            onChange={(e) => setDuplicatePush(e.target.checked)}
-          />
+          <Checkbox checked={duplicatePush} onCheckedChange={(e) => setDuplicatePush(e)} />
           Duplicate to push URL
         </label>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={sapAnnounce}
-            onChange={(e) => setSapAnnounce(e.target.checked)}
-          />
+          <Checkbox checked={sapAnnounce} onCheckedChange={(e) => setSapAnnounce(e)} />
           SAP announce (multicast)
         </label>
         <Input
@@ -560,22 +552,18 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
           </DialogHeader>
           <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto text-xs">
             <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={useCustom}
-                onChange={(e) => setUseCustom(e.target.checked)}
-              />
+              <Checkbox checked={useCustom} onCheckedChange={(e) => setUseCustom(e)} />
               Custom profile
             </label>
             {useCustom ? (
               <div className="grid grid-cols-2 gap-2">
                 <label className="flex flex-col gap-1">
                   Container
-                  <select
+                  <ChoiceSelect
                     className={selectClass}
                     value={custom.container}
-                    onChange={(e) =>
-                      setCustom({ ...custom, container: e.target.value as typeof custom.container })
+                    onValueChange={(e) =>
+                      setCustom({ ...custom, container: e as typeof custom.container })
                     }
                     aria-label="Custom container"
                   >
@@ -584,17 +572,17 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                         {c}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                 </label>
                 <label className="flex flex-col gap-1">
                   Video codec
-                  <select
+                  <ChoiceSelect
                     className={selectClass}
                     value={custom.videoCodec ?? ''}
-                    onChange={(e) =>
+                    onValueChange={(e) =>
                       setCustom({
                         ...custom,
-                        videoCodec: (e.target.value || null) as typeof custom.videoCodec,
+                        videoCodec: (e || null) as typeof custom.videoCodec,
                       })
                     }
                     aria-label="Custom video codec"
@@ -605,17 +593,17 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                         {c}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                 </label>
                 <label className="flex flex-col gap-1">
                   Audio codec
-                  <select
+                  <ChoiceSelect
                     className={selectClass}
                     value={custom.audioCodec ?? ''}
-                    onChange={(e) =>
+                    onValueChange={(e) =>
                       setCustom({
                         ...custom,
-                        audioCodec: (e.target.value || null) as typeof custom.audioCodec,
+                        audioCodec: (e || null) as typeof custom.audioCodec,
                       })
                     }
                     aria-label="Custom audio codec"
@@ -626,7 +614,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                         {c}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                 </label>
                 <div className="flex flex-col gap-1">
                   CRF
@@ -682,10 +670,9 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                   />
                 </div>
                 <label className="flex items-center gap-2 pt-5">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={custom.faststart}
-                    onChange={(e) => setCustom({ ...custom, faststart: e.target.checked })}
+                    onCheckedChange={(e) => setCustom({ ...custom, faststart: e })}
                   />
                   Faststart
                 </label>
@@ -734,10 +721,10 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
               </div>
               <label className="flex flex-col gap-1">
                 Position
-                <select
+                <ChoiceSelect
                   className={selectClass}
                   value={logoPosition}
-                  onChange={(e) => setLogoPosition(e.target.value as LogoPosition)}
+                  onValueChange={(e) => setLogoPosition(e as LogoPosition)}
                   aria-label="Logo position"
                 >
                   {LOGO_POSITIONS.map((p) => (
@@ -745,7 +732,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                       {p}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -774,17 +761,17 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
               <legend className="col-span-2 font-medium">Advanced encoding</legend>
               <label className="flex flex-col gap-1">
                 Rate control
-                <select
+                <ChoiceSelect
                   className={selectClass}
                   value={advanced.rateControl}
-                  onChange={(e) => setAdvanced({ ...advanced, rateControl: e.target.value })}
+                  onValueChange={(e) => setAdvanced({ ...advanced, rateControl: e })}
                   aria-label="Rate control"
                 >
                   <option value="">profile default</option>
                   <option value="crf">CRF quality</option>
                   <option value="abr">ABR bitrate</option>
                   <option value="cbr">CBR constant</option>
-                </select>
+                </ChoiceSelect>
               </label>
               {(
                 [
@@ -807,10 +794,9 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                 </div>
               ))}
               <label className="flex items-center gap-2 pt-5">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={advanced.fragmentedMp4}
-                  onChange={(e) => setAdvanced({ ...advanced, fragmentedMp4: e.target.checked })}
+                  onCheckedChange={(e) => setAdvanced({ ...advanced, fragmentedMp4: e })}
                 />
                 Fragmented MP4
               </label>

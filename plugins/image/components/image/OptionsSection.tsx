@@ -1,7 +1,10 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
 import type {
@@ -103,10 +106,10 @@ export function OptionsSection({ doc }: { doc: Doc }) {
       <div className="mt-1 flex flex-col gap-2">
         <div className={rowCls}>
           <span className={labelCls}>Tool</span>
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={tool}
-            onChange={(e) => setTool(e.target.value)}
+            onValueChange={(e) => setTool(e)}
             aria-label="Tool"
           >
             {(catalogue.data?.tools ?? []).map((d) => (
@@ -114,7 +117,7 @@ export function OptionsSection({ doc }: { doc: Doc }) {
                 {d.group} · {d.tool}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button size="sm" variant="outline" onClick={() => reset.mutate({ tool })}>
             Reset tool
           </Button>
@@ -128,26 +131,25 @@ export function OptionsSection({ doc }: { doc: Doc }) {
             <div key={field.key} className={rowCls}>
               <span className={`${labelCls} w-40`}>{field.label}</span>
               {field.kind === 'toggle' && (
-                <input
+                <Checkbox
                   aria-label={field.label}
-                  type="checkbox"
                   checked={values[field.key] === true}
-                  onChange={(e) => setValue(field, e.target.checked)}
+                  onCheckedChange={(e) => setValue(field, e)}
                 />
               )}
               {field.kind === 'select' && (
-                <select
+                <ChoiceSelect
                   aria-label={field.label}
                   className={inputCls}
                   value={String(values[field.key] ?? field.default)}
-                  onChange={(e) => setValue(field, e.target.value)}
+                  onValueChange={(e) => setValue(field, e)}
                 >
                   {(field.options ?? []).map((o) => (
                     <option key={o} value={o}>
                       {o}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               )}
               {field.kind === 'number' && (
                 <>
@@ -165,7 +167,7 @@ export function OptionsSection({ doc }: { doc: Doc }) {
                 </>
               )}
               {field.kind === 'text' && (
-                <input
+                <Input
                   aria-label={field.label}
                   className={inputCls}
                   value={String(values[field.key] ?? field.default)}
@@ -198,7 +200,7 @@ export function OptionsSection({ doc }: { doc: Doc }) {
             Dialogs &amp; workspaces ({dialogs.data?.available ?? 0}/{dialogs.data?.total ?? 0}{' '}
             available)
           </span>
-          <input
+          <Input
             className={inputCls}
             placeholder="Search dialogs…"
             value={dialogQuery}
@@ -219,10 +221,10 @@ export function OptionsSection({ doc }: { doc: Doc }) {
         </div>
         <div className={rowCls}>
           <span className={labelCls}>Preset Manager</span>
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={presetType}
-            onChange={(e) => setPresetType(e.target.value as typeof presetType)}
+            onValueChange={(e) => setPresetType(e as typeof presetType)}
             aria-label="Preset type"
           >
             {(presets.data?.types ?? []).map((t) => (
@@ -230,8 +232,8 @@ export function OptionsSection({ doc }: { doc: Doc }) {
                 {t} ({presets.data?.library[t as keyof typeof presets.data.library]?.length ?? 0})
               </option>
             ))}
-          </select>
-          <input
+          </ChoiceSelect>
+          <Input
             className={inputCls}
             placeholder="Preset name"
             value={presetName}

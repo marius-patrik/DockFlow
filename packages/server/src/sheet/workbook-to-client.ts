@@ -1,6 +1,6 @@
-import type { sheetWorkbooks } from '@dockflow/client/db/schema';
 import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { readValidatedPayload } from '../db/read-validated-payload';
+import type { sheetWorkbooks } from '../db/schema';
 
 export function workbookToClient(row: typeof sheetWorkbooks.$inferSelect) {
   return {

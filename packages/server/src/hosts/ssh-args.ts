@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { ensureUserSshDirSync, resolveIdentityFile, validateSshConfigText } from './user-ssh-dir';
+import { ensureUserSshDirSync } from './ensure-user-ssh-dir-sync';
+import { resolveIdentityFile } from './resolve-identity-file';
+import { validateSshConfigText } from './validate-ssh-config-text';
 
 /**
  * OpenSSH argv for a host, under the owning account's SSH identity
@@ -91,9 +93,4 @@ export function sshArgs(host: HostInfo, extra: string[] = []): string[] {
   }
   args.push(username ? `${username}@${hostname}` : hostname);
   return args;
-}
-
-/** Single-quote a value for a remote POSIX shell command template. */
-export function shellQuote(value: string): string {
-  return `'${value.replaceAll("'", `'\\''`)}'`;
 }

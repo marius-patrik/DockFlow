@@ -4,12 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  accessSummary,
-  classifyAccess,
-  mapAccessError,
-  searchAccessModules,
-} from '@/lib/video-access';
+import { accessSummary } from '@/lib/access-summary';
+import { classifyAccess } from '@/lib/classify-access';
+import { mapAccessError } from '@/lib/map-access-error';
+import { searchAccessModules } from '@/lib/search-access-modules';
 
 /**
  * Video slice 33 sidebar section (parity §36): every access module

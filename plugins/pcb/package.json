@@ -1,0 +1,152 @@
+{
+  "name": "@dockflow/plugin-pcb",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "default": "./components/*.tsx",
+      "types": "./components/*.tsx"
+    },
+    "./components/client-entry": {
+      "types": "./components/client-entry.ts",
+      "default": "./components/client-entry.ts"
+    },
+    "./components/kicad/*": {
+      "default": "./components/kicad/*.tsx",
+      "types": "./components/kicad/*.tsx"
+    },
+    "./components/kicad/SchematicSymbolsSection/*": {
+      "default": "./components/kicad/SchematicSymbolsSection/*.tsx",
+      "types": "./components/kicad/SchematicSymbolsSection/*.tsx"
+    },
+    "./components/kicad/schematic-clipboard-store": {
+      "types": "./components/kicad/schematic-clipboard-store.ts",
+      "default": "./components/kicad/schematic-clipboard-store.ts"
+    },
+    "./components/kicad/use-board-editor-canvas": {
+      "types": "./components/kicad/use-board-editor-canvas.ts",
+      "default": "./components/kicad/use-board-editor-canvas.ts"
+    },
+    "./components/kicad/use-board-editor-commands": {
+      "types": "./components/kicad/use-board-editor-commands.ts",
+      "default": "./components/kicad/use-board-editor-commands.ts"
+    },
+    "./components/kicad/use-board-editor-state": {
+      "types": "./components/kicad/use-board-editor-state.ts",
+      "default": "./components/kicad/use-board-editor-state.ts"
+    },
+    "./components/pcb-host/*": {
+      "default": "./components/pcb-host/*.ts",
+      "types": "./components/pcb-host/*.ts"
+    },
+    "./components/pcb-host/get-pcb-host": {
+      "types": "./components/pcb-host/get-pcb-host.ts",
+      "default": "./components/pcb-host/get-pcb-host.ts"
+    },
+    "./components/pcb-host/pcb-host-state": {
+      "types": "./components/pcb-host/pcb-host-state.ts",
+      "default": "./components/pcb-host/pcb-host-state.ts"
+    },
+    "./components/pcb-host/pcb-host-types": {
+      "types": "./components/pcb-host/pcb-host-types.ts",
+      "default": "./components/pcb-host/pcb-host-types.ts"
+    },
+    "./components/pcb-host/register-pcb-host": {
+      "types": "./components/pcb-host/register-pcb-host.ts",
+      "default": "./components/pcb-host/register-pcb-host.ts"
+    },
+    "./components/use-kicad-panel-commands": {
+      "types": "./components/use-kicad-panel-commands.ts",
+      "default": "./components/use-kicad-panel-commands.ts"
+    },
+    "./components/use-kicad-panel-state": {
+      "types": "./components/use-kicad-panel-state.ts",
+      "default": "./components/use-kicad-panel-state.ts"
+    },
+    "./components/use-kicad-schematic-canvas": {
+      "types": "./components/use-kicad-schematic-canvas.ts",
+      "default": "./components/use-kicad-schematic-canvas.ts"
+    },
+    "./functions/*": {
+      "default": "./functions/*.ts",
+      "types": "./functions/*.ts"
+    },
+    "./functions/board-graphics/*": {
+      "default": "./functions/board-graphics/*.ts",
+      "types": "./functions/board-graphics/*.ts"
+    },
+    "./functions/board/*": {
+      "default": "./functions/board/*.ts",
+      "types": "./functions/board/*.ts"
+    },
+    "./functions/custom-rules/*": {
+      "default": "./functions/custom-rules/*.ts",
+      "types": "./functions/custom-rules/*.ts"
+    },
+    "./functions/customisation/*": {
+      "default": "./functions/customisation/*.ts",
+      "types": "./functions/customisation/*.ts"
+    },
+    "./functions/footprint-editor/*": {
+      "default": "./functions/footprint-editor/*.ts",
+      "types": "./functions/footprint-editor/*.ts"
+    },
+    "./functions/routing/*": {
+      "default": "./functions/routing/*.ts",
+      "types": "./functions/routing/*.ts"
+    },
+    "./functions/schematic-editor/*": {
+      "default": "./functions/schematic-editor/*.ts",
+      "types": "./functions/schematic-editor/*.ts"
+    },
+    "./functions/schematic-graphics/*": {
+      "default": "./functions/schematic-graphics/*.ts",
+      "types": "./functions/schematic-graphics/*.ts"
+    },
+    "./functions/schematic-hierarchy/*": {
+      "default": "./functions/schematic-hierarchy/*.ts",
+      "types": "./functions/schematic-hierarchy/*.ts"
+    },
+    "./functions/schematic/*": {
+      "default": "./functions/schematic/*.ts",
+      "types": "./functions/schematic/*.ts"
+    },
+    "./functions/spice/*": {
+      "default": "./functions/spice/*.ts",
+      "types": "./functions/spice/*.ts"
+    },
+    "./functions/symbol-editor/*": {
+      "default": "./functions/symbol-editor/*.ts",
+      "types": "./functions/symbol-editor/*.ts"
+    },
+    "./functions/symbol-library/*": {
+      "default": "./functions/symbol-library/*.ts",
+      "types": "./functions/symbol-library/*.ts"
+    },
+    "./functions/view3d/*": {
+      "default": "./functions/view3d/*.ts",
+      "types": "./functions/view3d/*.ts"
+    },
+    "./manifest.json": "./manifest.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "functions",
+    "manifest.json"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
+  }
+}

@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { blankDeck } from '../../../packages/client/src/lib/slide-model';
+import { applyTransition } from '../../../packages/client/src/lib/apply-transition';
+import { applyTransitionToSection } from '../../../packages/client/src/lib/apply-transition-to-section';
+import { blankTransition } from '../../../packages/client/src/lib/blank-transition';
+import { paintTransition } from '../../../packages/client/src/lib/paint-transition';
+import { removeTransition } from '../../../packages/client/src/lib/remove-transition';
 import {
-  applyTransition,
-  applyTransitionToSection,
-  blankTransition,
   morphPairing,
   normalizeTransition,
-  paintTransition,
-  removeTransition,
-  transitionPlan,
-  transitionSummary,
-  transitionsCatalogue,
 } from '../../../packages/client/src/lib/slide-transitions';
+import { transitionPlan } from '../../../packages/client/src/lib/transition-plan';
+import { transitionSummary } from '../../../packages/client/src/lib/transition-summary';
+import { transitionsCatalogue } from '../../../packages/client/src/lib/transitions-catalogue';
+import { blankDeck } from '../../../plugins/slide/functions/slide-model';
 
 describe('slide transitions', () => {
   test('catalogue covers subtle + exciting PowerPoint kinds', () => {

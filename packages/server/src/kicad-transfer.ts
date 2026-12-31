@@ -17,7 +17,7 @@ import {
   importPadsBoard,
   parseNetlist,
   reportText,
-} from '@dockflow/client/lib/kicad/import-export';
+} from '@dockflow/plugin-pcb/functions/import-export';
 import {
   exportBoardDxf,
   exportBoardSvg,
@@ -28,7 +28,7 @@ import {
   importIdf,
   importImageGraphic,
   importStepOutline,
-} from '@dockflow/client/lib/kicad/interchange';
+} from '@dockflow/plugin-pcb/functions/interchange';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { schematicInput, toSchematic } from './kicad-schematic-input';

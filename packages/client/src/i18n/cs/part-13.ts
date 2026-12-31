@@ -435,6 +435,7 @@ export default {
     newTab: 'Nová karta',
     noBookmarks: 'Zatím žádné záložky — uložte stránku do záložek a objeví se zde.',
     noDownloads: 'Zatím žádné stahování — stažené soubory se objeví zde.',
+    loadMore: 'Načíst další',
     noHistory: 'Zatím žádná historie — navštívené stránky se objeví zde.',
     privateDescription:
       'Stránky v soukromé kartě používají oddělené cookies a neukládají se do historie ani obnovení relace.',

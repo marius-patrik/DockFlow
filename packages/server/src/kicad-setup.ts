@@ -5,6 +5,7 @@
  * MCP tools so agents configure boards exactly like the panel.
  */
 
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   addStackupCopperLayer,
   applyBoardTheme,
@@ -25,8 +26,8 @@ import {
   saveLayerPreset,
   themeColours,
   updateStackupEntry,
-} from '@dockflow/client/lib/kicad/board-appearance';
-import { drcReport, runDrcFull } from '@dockflow/client/lib/kicad/board-drc';
+} from '@dockflow/plugin-pcb/functions/board-appearance';
+import { drcReport, runDrcFull } from '@dockflow/plugin-pcb/functions/board-drc';
 import {
   applyStackupPreset,
   type BoardDesignSetup,
@@ -46,7 +47,7 @@ import {
   stackupThicknessMm,
   TECHNICAL_LAYERS,
   validateBoardDesignSetup,
-} from '@dockflow/client/lib/kicad/board-setup';
+} from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   boardRuleItems,
   CONDITION_FUNCTIONS,
@@ -58,7 +59,7 @@ import {
   parseCustomRules,
   resolveCustomConstraints,
   serializeCustomRules,
-} from '@dockflow/client/lib/kicad/custom-rules';
+} from '@dockflow/plugin-pcb/functions/custom-rules';
 import {
   defaultDesignRuleSettings,
   designRuleSettingsReport,
@@ -71,8 +72,7 @@ import {
   resolveViaProtection,
   VIA_PROTECTION_FIELDS,
   validateDesignRuleSettings,
-} from '@dockflow/client/lib/kicad/design-rule-settings';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-pcb/functions/design-rule-settings';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';

@@ -1,5 +1,7 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { SHEET_CHART_LINE_STROKE_WIDTH } from '@dockflow/lib/svg-preview-stroke-widths';
 import { BarChart3, PieChart, Trash2 } from 'lucide-react';
@@ -556,7 +558,7 @@ export function SheetChartsSection(props: Props) {
         <BarChart3 className={iconCls} aria-hidden />
         {t('sheet.charts.title')}
       </p>
-      <input
+      <Input
         className={inputCls}
         value={range}
         onChange={(e) => setRange(e.target.value)}
@@ -564,10 +566,10 @@ export function SheetChartsSection(props: Props) {
         placeholder={t('sheet.charts.range')}
       />
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={type}
-          onChange={(e) => setType(e.target.value as SheetChartType)}
+          onValueChange={(e) => setType(e as SheetChartType)}
           aria-label={t('sheet.charts.type')}
         >
           {CHART_TYPES.map((entry) => (
@@ -575,12 +577,12 @@ export function SheetChartsSection(props: Props) {
               {t(`sheet.charts.types.${entry}`)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         {toggle(t('sheet.charts.seriesInRows'), seriesIn === 'rows', () =>
           setSeriesIn((v) => (v === 'rows' ? 'columns' : 'rows')),
         )}
       </div>
-      <input
+      <Input
         className={inputCls}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
@@ -641,10 +643,10 @@ export function SheetChartsSection(props: Props) {
       ) : null}
       {chart && chartObject ? (
         <>
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={chart.id}
-            onChange={(e) => setSelected(e.target.value)}
+            onValueChange={(e) => setSelected(e)}
             aria-label={t('sheet.charts.select')}
           >
             {charts.map((entry) => (
@@ -653,12 +655,12 @@ export function SheetChartsSection(props: Props) {
                 {entry.dataRange ? `!${entry.dataRange}` : ''}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           {preview ? <ChartPreview data={preview} /> : null}
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={chartObject.type}
-            onChange={(e) => patch({ type: e.target.value as SheetChartType })}
+            onValueChange={(e) => patch({ type: e as SheetChartType })}
             aria-label={t('sheet.charts.type')}
           >
             {CHART_TYPES.map((entry) => (
@@ -666,7 +668,7 @@ export function SheetChartsSection(props: Props) {
                 {t(`sheet.charts.types.${entry}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <div className="flex flex-wrap gap-1.5">
             {(['none', 'right', 'bottom', 'top', 'left'] as const).map((position) =>
               toggle(t(`sheet.charts.legend.${position}`), chartObject.legend === position, () =>
@@ -773,7 +775,7 @@ export function SheetChartsSection(props: Props) {
             </Button>
           </div>
           <div className="flex gap-1.5">
-            <input
+            <Input
               className={inputCls}
               value={seriesRef}
               onChange={(e) => setSeriesRef(e.target.value)}

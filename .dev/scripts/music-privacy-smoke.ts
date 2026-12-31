@@ -5,14 +5,11 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import {
-  buildMusicDataExport,
-  explicitLabel,
-  REMOTE_SOURCE_LICENCES,
-  TokenBucket,
-  validateClientRelPath,
-  validateMusicUpload,
-} from '../../packages/client/src/lib/music-privacy';
+import { buildMusicDataExport } from '../../packages/client/src/lib/build-music-data-export';
+import { explicitLabel } from '../../packages/client/src/lib/explicit-label';
+import { REMOTE_SOURCE_LICENCES, TokenBucket } from '../../packages/client/src/lib/music-privacy';
+import { validateClientRelPath } from '../../packages/client/src/lib/validate-client-rel-path';
+import { validateMusicUpload } from '../../packages/client/src/lib/validate-music-upload';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -74,10 +71,9 @@ const library = await readFile(
 );
 check('upload gate wired', library.includes('validateMusicUpload'));
 check('client path guard wired', library.includes('validateClientRelPath'));
-const catalogue = await readFile(
-  join(process.cwd(), 'packages/server/src/music-catalogue.ts'),
-  'utf8',
-);
+const catalogue =
+  (await readFile(join(process.cwd(), 'packages/server/src/music-catalogue.ts'), 'utf8')) +
+  (await readFile(join(process.cwd(), 'packages/server/src/music-catalogue-depth.ts'), 'utf8'));
 check('catalogue rate-limited', catalogue.includes('musicRemoteFetchJson'));
 check('catalogue explicitness wired', catalogue.includes('trackExplicitness'));
 

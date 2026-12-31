@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { editorBreadcrumbSegments } from '../../../packages/client/src/lib/editor-breadcrumb-segments';
+import { editorBreadcrumbSegments } from '../../../plugins/code/functions/editor-breadcrumb-segments';
 
 describe('editorBreadcrumbSegments', () => {
   test('each segment carries the path Explorer reveals for it', () => {

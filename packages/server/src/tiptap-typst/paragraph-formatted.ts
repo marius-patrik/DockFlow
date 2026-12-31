@@ -1,11 +1,9 @@
-import {
-  borderSides,
-  INDENT_STEP_CM,
-  normalizeParagraphFormat,
-  tabStopsToMarker,
-  typstLeading,
-} from '@dockflow/client/lib/document/paragraph-format';
 import type { TiptapNode } from '@dockflow/lib/document-types';
+import { borderSides } from '@dockflow/plugin-document/functions/border-sides';
+import { normalizeParagraphFormat } from '@dockflow/plugin-document/functions/normalize-paragraph-format';
+import { INDENT_STEP_CM } from '@dockflow/plugin-document/functions/paragraph-format';
+import { tabStopsToMarker } from '@dockflow/plugin-document/functions/tab-stops-to-marker';
+import { typstLeading } from '@dockflow/plugin-document/functions/typst-leading';
 import { aligned } from './aligned';
 
 /** Wrap a block body in its paragraph format (line spacing, space

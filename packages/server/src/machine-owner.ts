@@ -1,7 +1,7 @@
-import { user } from '@dockflow/client/db/auth-schema';
-import { getDb } from '@dockflow/client/db/index';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { asc } from 'drizzle-orm';
+import { user } from './db/auth-schema';
+import { getDb } from './db/index';
 
 /**
  * Machine owner rule, shared by the Assistant bridge, host-access

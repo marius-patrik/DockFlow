@@ -1,4 +1,10 @@
-import { RequiredMark } from '@/components/FormErrorSummary';
+import { RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
+import { COLUMN_TYPES } from '@dockflow/plugin-database/functions/column-types';
+import type {
+  ColumnType,
+  Engine,
+  NewColumn,
+} from '@dockflow/plugin-database/functions/database-types';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,8 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { COLUMN_TYPES } from './column-types';
-import type { ColumnType, Engine, NewColumn } from './database-types';
 
 export function ColumnFields({
   engine,

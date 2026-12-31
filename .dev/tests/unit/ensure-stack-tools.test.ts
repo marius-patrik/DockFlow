@@ -153,7 +153,6 @@ function makeSandbox(): Sandbox {
     DOCKFLOW_PITR_DIR: path.join(dir, 'pitr'),
     DOCKFLOW_BUN_BIN: path.join(bin, 'gh'),
     DOCKFLOW_PYTHON_BIN: path.join(bin, 'python3-stub'),
-    GH_BIN: path.join(bin, 'gh'),
   };
   return {
     dir,

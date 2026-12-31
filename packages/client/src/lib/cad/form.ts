@@ -22,13 +22,13 @@ export {
   formCatalogue,
   formNetFromRect,
   formPrimitiveNet,
-} from './form/part-01';
+} from '@dockflow/plugin-cad/functions/form/part-01';
 
 export {
   analyzeForm,
   applyFormOperations,
   normalizeFormBody,
-} from './form/part-02';
+} from '@dockflow/plugin-cad/functions/form/part-02';
 
 export {
   bridgeForm,
@@ -47,11 +47,11 @@ export {
   setFormCrease,
   thickenForm,
   weldFormVertices,
-} from './form/part-03';
+} from '@dockflow/plugin-cad/functions/form/part-03';
 export {
   formBrowser,
   interpolateForm,
   resolveForm,
   subdivideForm,
   validateForm,
-} from './form/part-04';
+} from '@dockflow/plugin-cad/functions/form/part-04';

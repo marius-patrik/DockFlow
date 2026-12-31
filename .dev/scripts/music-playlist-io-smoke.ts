@@ -6,19 +6,16 @@
  * round-trips, merge/dedupe/sort/filter/stats, and MCP projection of
  * the playlist-io procedures.
  */
-import {
-  matchPlaylistEntries,
-  parsePlaylistFile,
-} from '../../packages/client/src/lib/music-playlist-io';
-import {
-  dedupeTrackIds,
-  exportPlaylistPls,
-  exportPlaylistXspf,
-  filterPlaylistTracks,
-  mergeTrackIds,
-  playlistStats,
-  sortPlaylistTracks,
-} from '../../packages/client/src/lib/music-playlist-tools';
+
+import { dedupeTrackIds } from '../../packages/client/src/lib/dedupe-track-ids';
+import { exportPlaylistPls } from '../../packages/client/src/lib/export-playlist-pls';
+import { exportPlaylistXspf } from '../../packages/client/src/lib/export-playlist-xspf';
+import { filterPlaylistTracks } from '../../packages/client/src/lib/filter-playlist-tracks';
+import { matchPlaylistEntries } from '../../packages/client/src/lib/match-playlist-entries';
+import { mergeTrackIds } from '../../packages/client/src/lib/merge-track-ids';
+import { parsePlaylistFile } from '../../packages/client/src/lib/parse-playlist-file';
+import { playlistStats } from '../../packages/client/src/lib/playlist-stats';
+import { sortPlaylistTracks } from '../../packages/client/src/lib/sort-playlist-tracks';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

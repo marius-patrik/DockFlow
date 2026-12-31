@@ -1,23 +1,24 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/appearance';
-import { hexToCmyk } from '@dockflow/plugin-vector/functions/illustrator/colour';
-import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate/evaluate-document';
+import { flattenerDecision } from '@dockflow/plugin-vector/functions/illustrator/flattener-decision';
 import {
   nodeSubpaths,
   normalizeDocument,
-  type VectorDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
+import type { VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model/model-entities';
+import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
+import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/paint-base-color';
 import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';
 import {
   buildXmp,
   type defaultPrintSettings,
   planPrintPages,
-  printerMarks,
 } from '@dockflow/plugin-vector/functions/illustrator/prepress';
+import { printerMarks } from '@dockflow/plugin-vector/functions/illustrator/prepress/printer-marks';
 import {
-  flattenerDecision,
-  normalizePrintSettings,
-} from '@dockflow/plugin-vector/functions/illustrator/print-system';
+  cmykForVectorExport,
+  type VectorBlackExport,
+} from '@dockflow/plugin-vector/functions/illustrator/resolve-vector-black-export';
 import {
   appendBezierCurve,
   closePath,
@@ -48,9 +49,10 @@ import {
   setStrokingRgbColor,
 } from 'pdf-lib';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from '../bounded-json';
-
+import { jsonObjectWithinBytes } from '../json-object-within-bytes';
+import { rgb01 } from './rgb01';
 export const documentInput = jsonObjectWithinBytes(4 * 1024 * 1024);
+
 export const marksInput = z
   .object({
     trim: z.boolean().default(true),
@@ -69,14 +71,8 @@ export const PDF_PRESETS = [
   'pdfx-3',
   'pdfx-4',
 ] as const;
-export type PdfPreset = (typeof PDF_PRESETS)[number];
 
-export function rgb01(color: string): [number, number, number] {
-  const match = color.match(/^#([0-9a-f]{6})$/i);
-  if (!match) return [0, 0, 0];
-  const value = Number.parseInt(match[1] ?? '', 16);
-  return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
-}
+export type PdfPreset = (typeof PDF_PRESETS)[number];
 
 export const BLEND_PDF: Record<string, string> = {
   multiply: 'Multiply',
@@ -101,7 +97,7 @@ export const BLEND_PDF: Record<string, string> = {
  * CMYK for press/PDF/X presets, overprint + transparency ExtGStates,
  * XMP metadata and a PDF/X output intent. Print output uses this same
  * renderer, so print and PDF export match by construction (§21). */
-export async function renderPdf(
+async function _renderPdf(
   doc: VectorDocument,
   options: {
     preset?: PdfPreset | undefined;
@@ -111,6 +107,8 @@ export async function renderPdf(
     markOffset?: number | undefined;
     printSettings?: ReturnType<typeof defaultPrintSettings> | undefined;
     embedPrivateData?: boolean | undefined;
+    /** Appearance of Black export preference; stock accurate. */
+    blackExport?: VectorBlackExport | undefined;
   } = {},
 ): Promise<{ bytes: Uint8Array; pages: number; notes: string[] }> {
   const preset = options.preset ?? 'illustrator-default';
@@ -130,6 +128,8 @@ export async function renderPdf(
   if (printSettings?.overprintBlack && printSettings.overprint !== 'discard')
     notes.push('Overprint black: black fills/strokes/text carry the overprint state');
   if (printSettings?.convertSpotToProcess) notes.push('Spot colours converted to process CMYK');
+  if (options.blackExport === 'rich' && useCmyk)
+    notes.push('Appearance of Black: pure black exported as rich black 60/40/40/100');
   if (printSettings?.emulsion === 'down')
     notes.push('Emulsion down: separations plates mirrored (report in print summary)');
   if (printSettings?.polarity === 'negative')
@@ -212,7 +212,10 @@ export async function renderPdf(
         const fill = node.appearance.items.find((i) => i.kind === 'fill' && i.visible);
         const color = fill ? paintBaseColor(fill.paint, doc.swatches) : null;
         const [r, g, b] = rgb01(color ?? '#000000');
-        const cmykValue = hexToCmyk(color ?? '#000000');
+        const cmykValue = cmykForVectorExport(
+          color ?? '#000000',
+          options.blackExport ?? 'accurate',
+        );
         const textOverprint = overprintFor(color ?? '#000000', fill?.overprint);
         if (textOverprint) applyState(node.appearance.opacity, undefined, true);
         page.drawText(node.text, {
@@ -239,8 +242,8 @@ export async function renderPdf(
           overprintFor(color, item.overprint),
         );
         const [r, g, b] = rgb01(color);
-        const cmykValue = hexToCmyk(color);
-        const operators = [];
+        const cmykValue = cmykForVectorExport(color, options.blackExport ?? 'accurate');
+        const operators: PDFOperator[] = [];
         if (item.kind === 'fill') {
           operators.push(
             useCmyk
@@ -408,7 +411,7 @@ export async function renderPdf(
 }
 
 /** Extract the Dockflow private editing document from an .ai/PDF, if any. */
-export async function extractPrivateData(pdf: PDFDocument): Promise<VectorDocument | null> {
+async function _extractPrivateData(pdf: PDFDocument): Promise<VectorDocument | null> {
   for (const [, object] of pdf.context.enumerateIndirectObjects()) {
     if (!(object instanceof PDFRawStream)) continue;
     const subtype = object.dict.get(PDFName.of('Subtype'))?.toString() ?? '';

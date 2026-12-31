@@ -1,9 +1,12 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { cn } from 'cn';
-import { allArtboardsBounds, zoomToFit } from '../functions/illustrator/artboard-view';
+import { useEffect, useRef, useState } from 'react';
+import { activeArtboard } from '../functions/illustrator/active-artboard';
+import { allArtboardsBounds } from '../functions/illustrator/all-artboards-bounds';
 import { normalizeDocument, solidPaint, type VectorDocument } from '../functions/illustrator/model';
-import { zoomToSelection } from '../functions/illustrator/selection-transform';
-import { activeArtboard } from '../functions/illustrator/structure';
+import { resolveVectorPanelCollapse } from '../functions/illustrator/resolve-vector-panel-collapse';
+import { zoomToFit } from '../functions/illustrator/zoom-to-fit';
+import { zoomToSelection } from '../functions/illustrator/zoom-to-selection';
 import { AppearanceStack, GraphicStylesPanel, SwatchesPanel } from './illustrator/AppearancePanel';
 import { BrushesPanel } from './illustrator/BrushesPanel';
 import { ColourPanel } from './illustrator/ColourPanel';
@@ -12,9 +15,9 @@ import { DrawingPanel } from './illustrator/DrawingPanel';
 import { EffectsPanel } from './illustrator/EffectsPanel';
 import { ExportPanel } from './illustrator/ExportPanel';
 import { FilePanel } from './illustrator/FilePanel';
-import { PaintPanel } from './illustrator/PaintPanel';
 import { PathOpsPanel } from './illustrator/PathOpsPanel';
 import { PrepressPanel } from './illustrator/PrepressPanel';
+import { PaintPanel } from './illustrator/paint-panel';
 import { SelectionPanel } from './illustrator/SelectionPanel';
 import { ShapesPanel } from './illustrator/ShapesPanel';
 import { StructurePanel } from './illustrator/StructurePanel';
@@ -24,7 +27,6 @@ import { TypePanel } from './illustrator/TypePanel';
 import { ViewPanel } from './illustrator/ViewPanel';
 import { WorkspacePanel } from './illustrator/WorkspacePanel';
 import type { IllustratorCtx } from './illustrator-toolbar';
-
 /** Right sidebar: tab strip, active panel and status footer.
  * Split from IllustratorPanel.tsx (ratchet god-file split). */
 export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
@@ -99,10 +101,34 @@ export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
     applyText,
     saveWith,
     openDocument,
+    vectorPrefs,
   } = ctx;
+  // User Interface preference: auto-collapse icon panels. Off (stock)
+  // the sidebar is always open; on, clicking the active tab or away
+  // from the sidebar collapses it to the tab strip.
+  const [collapsed, setCollapsed] = useState(false);
+  const autoCollapse = vectorPrefs.userInterface.autoCollapsePanels === true;
+  const panelCollapsed = autoCollapse && collapsed;
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!autoCollapse || panelCollapsed) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (sidebarRef.current?.contains(event.target as Node)) return;
+      setCollapsed(
+        resolveVectorPanelCollapse(
+          vectorPrefs,
+          { activeTab: sidebarTab, collapsed: panelCollapsed },
+          { type: 'click-away' },
+        ).collapsed,
+      );
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => window.removeEventListener('pointerdown', onPointerDown);
+  }, [autoCollapse, panelCollapsed, sidebarTab, vectorPrefs]);
   return (
     <div
-      className={`flex w-72 shrink-0 flex-col border-s ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
+      ref={sidebarRef}
+      className={`flex ${panelCollapsed ? 'w-24' : 'w-72'} shrink-0 flex-col border-s ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
     >
       <div className="flex flex-wrap border-b">
         {(
@@ -142,19 +168,28 @@ export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
               key={id}
               type="button"
               aria-pressed={sidebarTab === id}
+              aria-expanded={sidebarTab === id && !panelCollapsed}
               className={cn(
                 'min-w-0 flex-auto px-2 py-1.5 text-caption font-medium whitespace-nowrap',
                 sidebarTab === id
                   ? 'bg-(--highlight-fill) text-(--highlight-foreground)'
                   : 'text-muted-foreground',
               )}
-              onClick={() => setSidebarTab(id)}
+              onClick={() => {
+                const next = resolveVectorPanelCollapse(
+                  vectorPrefs,
+                  { activeTab: sidebarTab, collapsed: panelCollapsed },
+                  { type: 'tab-click', tab: id },
+                );
+                setSidebarTab(next.activeTab);
+                setCollapsed(next.collapsed);
+              }}
             >
               <span className="max-w-full truncate">{label}</span>
             </Button>
           ))}
       </div>
-      {sidebarTab !== 'layers' ? (
+      {panelCollapsed ? null : sidebarTab !== 'layers' ? (
         <div className="min-h-0 flex-1 overflow-auto">
           {sidebarTab === 'file' && (
             <FilePanel
@@ -477,12 +512,14 @@ export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
           />
         </div>
       )}
-      <div className="min-w-0 border-t p-2 text-xs break-words text-muted-foreground">
-        {selected ? `${selected.name} · ${selected.kind}` : 'Nothing selected'} · {backend}
-        {sessionFlags.dirty ? ' • unsaved' : ''}
-        {sessionFlags.readOnly ? ' • read-only' : ''}
-        {status && <div>{status}</div>}
-      </div>
+      {!panelCollapsed && (
+        <div className="min-w-0 border-t p-2 text-xs break-words text-muted-foreground">
+          {selected ? `${selected.name} · ${selected.kind}` : 'Nothing selected'} · {backend}
+          {sessionFlags.dirty ? ' • unsaved' : ''}
+          {sessionFlags.readOnly ? ' • read-only' : ''}
+          {status && <div>{status}</div>}
+        </div>
+      )}
     </div>
   );
 }

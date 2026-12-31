@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { abstractNumXml } from '@dockflow/plugin-document/functions/abstract-num-xml';
+import { applyNumberingValue } from '@dockflow/plugin-document/functions/apply-numbering-value';
+import { levelMarker } from '@dockflow/plugin-document/functions/level-marker';
 import {
-  abstractNumXml,
-  applyNumberingValue,
   BUILTIN_LIST_STYLES,
-  levelMarker,
   MULTILEVEL_GALLERY,
-  normalizeMultilevel,
   numberDocumentBlocks,
-  outlineNumber,
-  parseAbstractNumXml,
-  promoteDemote,
-  removeListStyle,
-  upsertListStyle,
-} from '../../../packages/client/src/lib/document/lists';
+} from '@dockflow/plugin-document/functions/lists';
+import { normalizeMultilevel } from '@dockflow/plugin-document/functions/normalize-multilevel';
+import { outlineNumber } from '@dockflow/plugin-document/functions/outline-number';
+import { parseAbstractNumXml } from '@dockflow/plugin-document/functions/parse-abstract-num-xml';
+import { promoteDemote } from '@dockflow/plugin-document/functions/promote-demote';
+import { removeListStyle } from '@dockflow/plugin-document/functions/remove-list-style';
+import { upsertListStyle } from '@dockflow/plugin-document/functions/upsert-list-style';
 
 describe('document lists §15', () => {
   test('gallery 9 levels, legal zero-padded marker', () => {

@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyMeshOperator,
-  meshStatistics,
-} from '../../../packages/client/src/lib/blender/mesh-operators';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import { applyMeshOperator } from '@dockflow/plugin-3d/functions/apply-mesh-operator';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-statistics';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 
 const cube = primitiveMesh('cube');
 

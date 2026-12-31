@@ -2,7 +2,7 @@
  * Slice 19 server side: verification matrices (§34) — runs the real
  * engine (blend/composite, adjustments, export encoders, workspace
  * persistence, tile/mip geometry) against the independent references
- * in `packages/client/src/lib/image-verification.ts` and reports per-case evidence.
+ * in `plugins/image/functions/image-verification.ts` and reports per-case evidence.
  * Honest status where a clause has no engine yet (Blend If, knockout,
  * HEIC/JXL/EXR/HDR/PSB/EPS export, ICC embedding).
  */

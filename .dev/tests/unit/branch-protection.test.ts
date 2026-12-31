@@ -1,10 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  BRANCH_POLICIES,
-  missingChecks,
-  policyDrift,
-  REQUIRED_CHECKS,
-} from '../../scripts/branch-protection';
+import { BRANCH_POLICIES, REQUIRED_CHECKS } from '../../scripts/branch-protection';
+import { missingChecks } from '../../scripts/missing-checks';
+import { policyDrift } from '../../scripts/policy-drift';
 
 const clean = {
   enforce_admins: { enabled: true },

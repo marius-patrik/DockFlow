@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import { parsePatch } from '../../../packages/client/src/lib/parse-patch';
+import { splitRows } from '../../../packages/client/src/lib/split-rows';
 import {
   buildDiffTree,
   filterWhitespaceOnly,
   isCopilotLogin,
   isWhitespaceOnlyChange,
   normaliseViewedState,
-  parsePatch,
-  splitRows,
   viewedProgress,
-} from '../../../packages/client/src/lib/github-diff';
+} from '../../../packages/lib/src/github-diff';
 
 const PATCH = [
   '@@ -1,4 +1,4 @@ function demo()',

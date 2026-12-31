@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { parseTodoRows, planCapacity, slugify } from '../../scripts/capacity-watchdog';
+import { parseTodoRows } from '../../scripts/capacity-watchdog-parse-todo-rows';
+import { planCapacity } from '../../scripts/plan-capacity';
+import { slugify } from '../../scripts/slugify';
 
 const md = [
   '| Item | Priority | Active | Branch | Files | Status/counts |',

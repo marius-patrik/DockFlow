@@ -2,14 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  checkTool,
-  installTool,
-  PROVISION_TOOLS,
-  selectTools,
-  sha256Hex,
-  sourceBuildCompiler,
-} from '../../scripts/provision-tools';
+import { checkTool } from '../../scripts/check-tool';
+import { installTool } from '../../scripts/install-tool';
+import { PROVISION_TOOLS } from '../../scripts/provision-tools';
+import { selectTools } from '../../scripts/select-tools';
+import { sha256Hex } from '../../scripts/sha256-hex';
+import { sourceBuildCompiler } from '../../scripts/source-build-compiler';
 
 describe('provision-tools manifest', () => {
   test('covers the four decoder tools with managed dirs the server resolves', () => {

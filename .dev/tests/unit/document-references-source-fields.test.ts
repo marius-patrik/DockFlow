@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { SOURCE_TYPES } from '../../../packages/client/src/lib/document/references';
+import { SOURCE_TYPES } from '@dockflow/plugin-document/functions/references';
 import {
   buildSourceRecord,
   isValidIsbn,
@@ -9,7 +9,7 @@ import {
   sourceCompleteness,
   sourceFieldsFor,
   validateSource,
-} from '../../../packages/client/src/lib/document/references-source-fields';
+} from '@dockflow/plugin-document/functions/references-source-fields';
 
 describe('document references source field sets (§7 add new source)', () => {
   test('every source type has a field set with unique keys and required title/year', () => {

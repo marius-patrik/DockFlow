@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { buildBundle, formatBundle, parseNumstat } from '../../scripts/evidence-bundle';
+import { buildBundle } from '../../scripts/build-bundle';
+import { parseNumstat } from '../../scripts/evidence-bundle-parse-numstat';
+import { formatBundle } from '../../scripts/format-bundle';
 
 describe('parseNumstat', () => {
   test('parses counts, binary and renames', () => {
