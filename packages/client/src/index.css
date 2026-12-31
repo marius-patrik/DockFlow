@@ -1985,6 +1985,58 @@ html[data-touch-mode="on"] {
   border-radius: var(--palette-radius) !important;
   box-shadow: var(--palette-shadow);
 }
+/* Command palette placement (general.commandPalettePlacement):
+   top-center is the stock omnibar anchor (CommandDialog classes);
+   corner/bottom placements are profile data (Windows: bottom-left,
+   Start-search style). Insets derive from --shell-spacing so the
+   palette tracks shell geometry in every profile. */
+html[data-command-palette-placement="center"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: 50%;
+  translate: -50% -50%;
+}
+html[data-command-palette-placement="top-left"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]),
+html[data-command-palette-placement="top-right"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]),
+html[data-command-palette-placement="bottom-left"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]),
+html[data-command-palette-placement="bottom-right"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]),
+html[data-command-palette-placement="bottom-center"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  translate: none;
+}
+html[data-command-palette-placement="top-left"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: var(--shell-spacing);
+  left: var(--shell-spacing);
+}
+html[data-command-palette-placement="top-right"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: var(--shell-spacing);
+  right: var(--shell-spacing);
+  left: auto;
+}
+html[data-command-palette-placement="bottom-left"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: auto;
+  bottom: var(--shell-spacing);
+  left: var(--shell-spacing);
+}
+html[data-command-palette-placement="bottom-right"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: auto;
+  right: var(--shell-spacing);
+  bottom: var(--shell-spacing);
+  left: auto;
+}
+html[data-command-palette-placement="bottom-center"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: auto;
+  bottom: var(--shell-spacing);
+  translate: -50% 0;
+}
 [data-slot="command"] {
   border-radius: var(--palette-radius) !important;
 }

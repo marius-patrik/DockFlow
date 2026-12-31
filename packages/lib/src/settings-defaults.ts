@@ -170,6 +170,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.omnibarBackdropBlur': 12,
   'general.omnibarBackdropColor': '#000000',
   'general.omnibarBackdropOpacity': 45,
+  'general.commandPalettePlacement': 'top-center',
   'appearance.uiIconPack': 'animated',
   'appearance.fileIconPack': 'brand',
   'appearance.uiIconColorMode': 'inherit',
