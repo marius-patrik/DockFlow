@@ -27,6 +27,17 @@ describe('seedCurrentOriginServer', () => {
     expect(seedCurrentOriginServer(empty, null)).toEqual(empty);
   });
 
+  test('native shell seeds local server active, never tauri.localhost', () => {
+    const seeded = seedCurrentOriginServer(empty, 'http://tauri.localhost');
+    expect(seeded.activeServerId).toBe('local-server');
+    expect(seeded.servers[0]).toMatchObject({
+      name: 'Local server',
+      origin: 'http://127.0.0.1:3001',
+      transport: 'direct',
+    });
+    expect(shouldAutoOpenServerPicker(seeded, 'http://tauri.localhost')).toBe(false);
+  });
+
   test('never seeds over an existing registry', () => {
     const existing = seedCurrentOriginServer(empty, 'https://a.example');
     expect(seedCurrentOriginServer(existing, 'https://b.example')).toBe(existing);
@@ -39,6 +50,7 @@ describe('seedCurrentOriginServer', () => {
       setItem: (k: string, v: string) => void store.set(k, v),
     };
     expect(loadRemoteServerRegistry(storage, 'https://host.example').servers).toHaveLength(1);
+    expect(store.get(REMOTE_SERVER_REGISTRY_KEY)).toContain('host.example');
     store.set(REMOTE_SERVER_REGISTRY_KEY, JSON.stringify(empty));
     expect(loadRemoteServerRegistry(storage, 'https://host.example')).toEqual(empty);
   });

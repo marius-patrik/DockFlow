@@ -16,6 +16,7 @@ describe('resolveServerConfig', () => {
     expect(config.publicUrl).toBe('http://127.0.0.1:5173');
     expect(config.trustedOrigins).toContain('http://127.0.0.1:5173');
     expect(config.trustedOrigins).toContain('http://127.0.0.1:3001');
+    expect(config.trustedOrigins).toContain('http://tauri.localhost');
     expect(config.signupMode).toBe('bootstrap');
     expect(config.authSecret).toBeUndefined();
   });
@@ -36,6 +37,8 @@ describe('resolveServerConfig', () => {
       'https://dock.example.ts.net:8443',
       'http://127.0.0.1:8080',
       'http://localhost:8080',
+      'http://tauri.localhost',
+      'https://tauri.localhost',
       'https://other.example',
     ]);
   });
