@@ -2888,21 +2888,22 @@ html[data-tab-style="molded"] .dv-tabs-container .dv-tab:not(:first-child)::befo
   width: var(--tab-separator-width);
   background-color: var(--tab-separator-color);
 }
-/* Close-button visibility (appearance.tabCloseVisibility): the 12px
-   slot always stays, so tab geometry/spacing never shifts; dirty
-   dot behaviour is unchanged, focus always reveals the button. */
-html[data-tab-close="hover"] .dv-tab button:not([data-dirty-close]) {
+/* Close-button visibility (appearance.tabCloseVisibility): the
+   --tab-close-size slot always stays, so tab geometry/spacing never
+   shifts; dirty dot behaviour is unchanged, focus always reveals
+   the button. */
+html[data-tab-close="hover"] .dv-tab button[data-tab-close-button]:not([data-dirty-close]) {
   opacity: 0;
 }
-html[data-tab-close="hover"] .dv-tab:hover button,
-html[data-tab-close="hover"] .dv-tab:focus-within button {
+html[data-tab-close="hover"] .dv-tab:hover button[data-tab-close-button],
+html[data-tab-close="hover"] .dv-tab:focus-within button[data-tab-close-button] {
   opacity: 0.65;
 }
-html[data-tab-close="hover"] .dv-tab button:hover,
-html[data-tab-close="hover"] .dv-tab button:focus-visible {
+html[data-tab-close="hover"] .dv-tab button[data-tab-close-button]:hover,
+html[data-tab-close="hover"] .dv-tab button[data-tab-close-button]:focus-visible {
   opacity: 1;
 }
-html[data-tab-close="never"] .dv-tab button {
+html[data-tab-close="never"] .dv-tab button[data-tab-close-button] {
   display: none;
 }
 html[data-tab-close="never"] .dv-tab:hover [data-dirty-dot] {
@@ -2938,50 +2939,79 @@ html[data-tab-close="never"] .dv-tab:hover [data-dirty-dot] {
   outline-offset: -2px;
   border-radius: inherit;
 }
-/* Close button: fixed 12px circle in every style/density/state (the
-   slot in DockviewTab is size-3), exactly the 12px glyph, so the
-   uniform --tab-spacing gaps measure to the glyph edge itself (a
-   16px slot centred the glyph 2px inside, making text→close and
-   close→edge 2px wider than edge→icon and icon→text). Hover disc
-   from currentColor so it reads on pill, filled and molded alike.
-   Dirty tabs swap the button for a dot in the SAME 12px slot. That
-   swap must live here, not in Tailwind classes: this unlayered
+/* Close button: a --tab-close-size square (glyph + density pad) with
+   --tab-close-radius, transparent at rest in every style/density/
+   state; the highlight disc paints only for a reason — :hover,
+   :focus-visible (with the ring), or :active. The slot in
+   DockviewTab reads the same size token, so the uniform
+   --tab-spacing gaps measure to the button edge and the box never
+   overflows into them.
+   The [data-tab-close-button] scope is load-bearing: the previous
+   `.dv-tab button` (0,1,1) lost to the generic button rules —
+   `[data-slot="button"][class~="size-6"]` density sizing and
+   `[data-slot="button"]:not([data-shape="pill"])` --button-radius,
+   both (0,2,0) — plus the --min-target-size floor, so the intended
+   12px circle rendered as an oversized rounded rectangle. Worse,
+   that rule's `border-style: var(--border-style)` also beat the old
+   rule's `border: none` shorthand style, leaving its medium width
+   and currentColor: a permanent 3px rectangular ring at rest —
+   highlighted for no reason. DockviewTab now
+   also passes size="none" shape="pill" so those rules never claim
+   it, and this selector (0,2,1) owns the geometry outright,
+   including min-width/min-height against the target floor (a tab
+   close glyph is a micro control; its size is the token, adjustable
+   in the theme editor, like the rail/sash floor exemptions).
+   Dirty tabs swap the button for a dot in the SAME slot. That swap
+   must live here, not in Tailwind classes: this unlayered
    `display: flex` beats layered utilities, so the old
    `hidden group-hover/tab:block` on the button never hid it — dirty
    tabs rendered dot AND close button (one gap wider than clean tabs)
    and then shrank on hover when the dot's layered `hidden` did apply.
    data-dirty-close / data-dirty-dot keep the slot width constant. */
-.dv-tab button {
+.dv-tab button[data-tab-close-button] {
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 0.75rem;
-  height: 0.75rem;
+  width: var(--tab-close-size);
+  height: var(--tab-close-size);
+  min-width: var(--tab-close-size);
+  min-height: var(--tab-close-size);
   margin: 0;
   padding: 0;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--tab-close-radius);
   background: transparent;
+  box-shadow: none;
   flex-shrink: 0;
   color: inherit;
   opacity: 0.65;
 }
-.dv-tab button[data-dirty-close] {
+.dv-tab button[data-tab-close-button][data-dirty-close] {
   display: none;
 }
-.dv-tab:hover button[data-dirty-close] {
+.dv-tab:hover button[data-tab-close-button][data-dirty-close] {
   display: flex;
 }
 .dv-tab:hover [data-dirty-dot] {
   display: none;
 }
-.dv-tab button:hover {
+.dv-tab button[data-tab-close-button]:hover {
   opacity: 1;
-  background-color: color-mix(in oklch, currentColor 14%, transparent);
+  background-color: var(--tab-close-hover-background);
+}
+.dv-tab button[data-tab-close-button]:focus-visible {
+  opacity: 1;
+  background-color: var(--tab-close-hover-background);
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.dv-tab button[data-tab-close-button]:active {
+  opacity: 1;
+  background-color: var(--tab-close-pressed-background);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
-.dv-tab button svg {
+.dv-tab button[data-tab-close-button] svg {
   width: var(--icon-size-sm);
   height: var(--icon-size-sm);
 }
@@ -2990,7 +3020,7 @@ html[data-tab-close="never"] .dv-tab:hover [data-dirty-dot] {
 .dv-tab-ghost-drag::after {
   border-radius: inherit;
 }
-/* Dirty dot (DockviewTab: [data-dirty-dot] span). Same 12px slot as
+/* Dirty dot (DockviewTab: [data-dirty-dot] span). Same --tab-close-size slot as
    the close button it swaps with on hover, dot centred in it,
    coloured from the theme var. */
 .dv-tab [class~="bg-foreground/70"] {

@@ -654,6 +654,41 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--tab-border)',
   ),
   length('Tabs', 'tab-group-header-border-width', 'Group header border width', '0px', 0, 4, 1),
+  // Tab close button: one square token sizes both the button and its
+  // slot in DockviewTab, so the glyph pad (--density-tab-close-pad,
+  // per density) is inside the box and the uniform --tab-spacing gaps
+  // measure to the button edge. 0.875rem is the stock small glyph
+  // (--icon-size-sm at the default icon size); the pad absorbs icon
+  // token changes, as on every fixed-size icon button. Radius
+  // defaults to a disc; hover is the standard 10% highlight mix and
+  // pressed (the :active state, not a selected surface) a stronger
+  // mix — both paint only for that reason (index.css
+  // [data-tab-close-button]); at rest the button is transparent.
+  length(
+    'Tabs',
+    'tab-close-size',
+    'Tab close button size',
+    'calc(0.875rem + 2 * var(--density-tab-close-pad))',
+    0.75,
+    2,
+    0.0625,
+    'rem',
+  ),
+  length('Tabs', 'tab-close-radius', 'Tab close button radius', 'var(--radius-full)', 0, 999, 1),
+  color(
+    'Tabs',
+    'tab-close-hover-background',
+    'Tab close hover background',
+    'color-mix(in oklch, var(--highlight-color) 10%, transparent)',
+    'color-mix(in oklch, var(--highlight-color) 10%, transparent)',
+  ),
+  color(
+    'Tabs',
+    'tab-close-pressed-background',
+    'Tab close pressed background',
+    'color-mix(in oklch, var(--highlight-color) 24%, transparent)',
+    'color-mix(in oklch, var(--highlight-color) 24%, transparent)',
+  ),
   // Preview (ephemeral) tab label: stock italic, inherited weight and
   // colour, full opacity — set font-style normal to remove the slant.
   {

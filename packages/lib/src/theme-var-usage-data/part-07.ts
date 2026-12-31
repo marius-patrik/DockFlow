@@ -210,7 +210,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
     {
       area: 'index.css',
-      count: 6,
+      count: 7,
     },
     {
       area: 'document',

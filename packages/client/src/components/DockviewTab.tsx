@@ -176,9 +176,11 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
             <Lock className="size-3" />
           </span>
         ) : null}
-        {/* 12px slot = close glyph size, so text→close and close→edge
-            measure the same --tab-spacing as edge→icon / icon→text. */}
-        <span className="relative flex size-3 shrink-0 items-center justify-center">
+        {/* Slot = --tab-close-size, the same token that sizes the close
+            button (index.css [data-tab-close-button]), so text→close and
+            close→edge measure the same --tab-spacing as edge→icon /
+            icon→text and the button never overflows its slot. */}
+        <span className="relative flex size-(--tab-close-size) shrink-0 items-center justify-center">
           {pinned && !dirty ? (
             <Pin className="size-3" aria-label={t('panelUx.pinnedTab')} />
           ) : dirty ? (
@@ -192,8 +194,15 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           {pinned && !dirty ? null : (
             <Button
               variant="ghost"
-              size="icon-xs"
+              /* size="none" + shape="pill": the generic density size rule
+                 ([data-slot="button"][class~="size-6"]) and button-radius
+                 rule otherwise outrank the tab close rule and paint an
+                 oversized rounded rectangle. Geometry and state paint
+                 come from --tab-close-* tokens in index.css. */
+              size="none"
+              shape="pill"
               type="button"
+              data-tab-close-button
               aria-label={t('panelUx.closeTab', { label })}
               /* Dirty swap is CSS-driven (index.css [data-dirty-close]):
                unlayered .dv-tab button display beats Tailwind's
