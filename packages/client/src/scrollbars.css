@@ -34,6 +34,44 @@ html,
 }
 
 /*
+ * Terminal (xterm) takes the same canonical scrollbar as every other
+ * scroll surface. xterm.css hardcodes .xterm-viewport background #000
+ * with overflow-y: scroll and no DockFlow override existed, so the
+ * terminal track painted over black (a visible strip against
+ * --terminal-background, glaring in light profiles where it is white)
+ * instead of the shared tokens. All values derive from the adjustable
+ * --scrollbar-* variables; the viewport background is the terminal
+ * background variable, so track/thumb/hover/active/radius/width stay
+ * identical to Explorer/Settings/editor scrollbars in every profile.
+ * This file loads after index.css; xterm.css is imported by the panel
+ * chunk, so specificity (.xterm .xterm-viewport) also beats xterm's
+ * own rule regardless of chunk order.
+ */
+.xterm .xterm-viewport {
+  background-color: var(--terminal-background);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+.xterm .xterm-viewport::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+  height: var(--scrollbar-width);
+}
+.xterm .xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--scrollbar-thumb-radius);
+}
+.xterm .xterm-viewport::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+.xterm .xterm-viewport::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
+}
+.xterm .xterm-viewport::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+/*
  * Scroll shadows (UX checklist §6): the shared ScrollArea renders a
  * fade at each edge exactly while more content lies beyond it
  * (resolve-scroll-shadow). Size and tint are theme tokens in the

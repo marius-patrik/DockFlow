@@ -35,6 +35,33 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
     );
   });
 
+  test('terminal viewport takes the canonical scrollbar tokens', () => {
+    expect(sheet.declaration('.xterm .xterm-viewport', 'background-color')).toBe(
+      'var(--terminal-background)',
+    );
+    expect(sheet.declaration('.xterm .xterm-viewport', 'scrollbar-color')).toBe(
+      'var(--scrollbar-thumb) var(--scrollbar-track)',
+    );
+    expect(sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar', 'width')).toBe(
+      'var(--scrollbar-width)',
+    );
+    expect(sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar-thumb', 'background')).toBe(
+      'var(--scrollbar-thumb)',
+    );
+    expect(
+      sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar-thumb', 'border-radius'),
+    ).toBe('var(--scrollbar-thumb-radius)');
+    expect(
+      sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar-thumb:hover', 'background'),
+    ).toBe('var(--scrollbar-thumb-hover)');
+    expect(
+      sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar-thumb:active', 'background'),
+    ).toBe('var(--scrollbar-thumb-active)');
+    expect(sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar-track', 'background')).toBe(
+      'var(--scrollbar-track)',
+    );
+  });
+
   test('native overflow containers carry scroll-timeline edge shadows', () => {
     expect(sheet.contexts.has('@supports (animation-timeline: scroll())')).toBe(true);
     expect(sheet.values('animation-timeline').sort()).toEqual(['scroll(self x)', 'scroll(self y)']);
