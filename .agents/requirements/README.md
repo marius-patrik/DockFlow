@@ -67,6 +67,7 @@ duplicate or malformed id, an unclassified line, or a stale index.
 ## Dynamic tabs and systems <!-- req:readme-0032 -->
 
 - [Code editor and search tabs](editor.md) <!-- req:readme-0033 -->
+- [Language servers (LSP)](lsp.md) <!-- req:readme-0066 -->
 - [Shell](shell.md) <!-- req:readme-0034 -->
 - [Settings and theme](settings-theme.md) <!-- req:readme-0035 -->
 - [Authentication](auth.md) <!-- req:readme-0036 -->
@@ -105,7 +106,7 @@ complete index of record. Do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
-189 documents, generated from this directory.
+190 documents, generated from this directory.
 
 ### agent (1)
 
@@ -308,6 +309,10 @@ complete index of record. Do not hand-edit between the markers.
 ### login (1)
 
 - [login-2fa.md](login-2fa.md) — Login flow polish + two-factor authentication <!-- req:login-2fa-0001 -->
+
+### lsp (1)
+
+- [lsp.md](lsp.md) — LSP requirements — status: implemented (slices 0-5), remainder excluded for step 3
 
 ### motion (1)
 
