@@ -283,105 +283,138 @@ export function WysiwygEditorPage({
           ) : null}
         </div>
       </div>
-      <div className="flex h-7 shrink-0 flex-wrap items-center gap-3 border-t border-border bg-(--shell-background) px-2 text-caption text-muted-foreground">
-        {VIEW_MODES.map((mode) => (
+      {/* Status bar: one token-height row, never wraps. The item strip
+          scrolls horizontally inside min-w-0 (items nowrap/shrink-0, so
+          nothing truncates mid-label or paints a second row over the
+          shell status bar and its search/Ctrl+K below); the zoom group
+          is pinned outside the strip and always fully visible. Height,
+          gap, padding and type come from the same --statusbar-* tokens
+          as the shell bar (AppFooter), items are exactly
+          --statusbar-element-height tall. */}
+      <div
+        data-document-statusbar
+        className="flex h-(--statusbar-height-px) shrink-0 items-center gap-(--statusbar-item-gap) border-t border-(--statusbar-border) bg-(--statusbar-background) px-(--shell-spacing) text-(length:--statusbar-font-size,0.75rem) text-(--statusbar-foreground)"
+      >
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-(--statusbar-item-gap) overflow-x-auto overflow-y-hidden [mask-image:linear-gradient(to_right,black_calc(100%-var(--label-fade-width)),transparent)]">
+          {VIEW_MODES.map((mode) => (
+            <Button
+              variant="ghost"
+              size="none"
+              key={mode}
+              type="button"
+              aria-pressed={viewSettings.mode === mode}
+              className={`h-(--statusbar-element-height) shrink-0 rounded-(--statusbar-item-radius) px-(--statusbar-item-padding-x) whitespace-nowrap capitalize ${
+                viewSettings.mode === mode ? 'font-semibold text-foreground' : ''
+              }`}
+              onClick={() => setViewSettings((v) => ({ ...v, mode }))}
+            >
+              {t(`document.viewMode.${mode}`, mode)}
+            </Button>
+          ))}
+          {viewSettings.statusItems.includes('page') ? (
+            <span className="shrink-0 px-(--statusbar-item-padding-x) whitespace-nowrap text-muted-foreground">
+              {t('document.viewPage', 'Page')} {viewStatus.page} / {viewStatus.pages}
+            </span>
+          ) : null}
+          {viewSettings.statusItems.includes('words') ? (
+            <Button
+              variant="ghost"
+              size="none"
+              type="button"
+              className="h-(--statusbar-element-height) shrink-0 rounded-(--statusbar-item-radius) px-(--statusbar-item-padding-x) whitespace-nowrap"
+              onClick={() => setReviewTab('word-count')}
+            >
+              {viewStatus.words} {t('document.words', 'words')}
+            </Button>
+          ) : null}
+          {viewSettings.statusItems.includes('proofing') ? (
+            <Button
+              variant="ghost"
+              size="none"
+              type="button"
+              className="h-(--statusbar-element-height) shrink-0 rounded-(--statusbar-item-radius) px-(--statusbar-item-padding-x) whitespace-nowrap"
+              onClick={() => setEditorPaneOpen(true)}
+            >
+              {t('document.proofing', 'Proofing')}: {viewStatus.proofingIssues}
+            </Button>
+          ) : null}
           <Button
-            variant="plain"
+            variant="ghost"
             size="none"
-            key={mode}
             type="button"
-            className={
-              viewSettings.mode === mode ? 'font-semibold text-foreground capitalize' : 'capitalize'
-            }
-            onClick={() => setViewSettings((v) => ({ ...v, mode }))}
+            className="h-(--statusbar-element-height) shrink-0 rounded-(--statusbar-item-radius) px-(--statusbar-item-padding-x) whitespace-nowrap"
+            onClick={() => setAccessibilityOpen((open) => !open)}
           >
-            {t(`document.viewMode.${mode}`, mode)}
+            {t('document.a11yTitle', 'Accessibility')}
           </Button>
-        ))}
-        {viewSettings.statusItems.includes('page') ? (
-          <span>
-            {t('document.viewPage', 'Page')} {viewStatus.page} / {viewStatus.pages}
-          </span>
-        ) : null}
-        {viewSettings.statusItems.includes('words') ? (
           <Button
             variant="ghost"
-            size="default"
+            size="none"
             type="button"
-            onClick={() => setReviewTab('word-count')}
+            className="h-(--statusbar-element-height) shrink-0 rounded-(--statusbar-item-radius) px-(--statusbar-item-padding-x) whitespace-nowrap"
+            onClick={() => setPrintOpen((open) => !open)}
           >
-            {viewStatus.words} {t('document.words', 'words')}
+            {t('document.printTitle', 'Print')}
           </Button>
-        ) : null}
-        {viewSettings.statusItems.includes('proofing') ? (
+          {viewSettings.statusItems.includes('language') ? (
+            <span className="shrink-0 px-(--statusbar-item-padding-x) whitespace-nowrap text-muted-foreground">
+              {viewStatus.language}
+            </span>
+          ) : null}
+          {viewSettings.statusItems.includes('track-changes') ? (
+            <span className="shrink-0 px-(--statusbar-item-padding-x) whitespace-nowrap text-muted-foreground">
+              {t('document.trackChanges', 'Track changes')}:{' '}
+              {viewStatus.trackChanges ? t('document.on', 'on') : t('document.off', 'off')}
+            </span>
+          ) : null}
+          {viewSettings.statusItems.includes('section') ? (
+            <span className="shrink-0 px-(--statusbar-item-padding-x) whitespace-nowrap text-muted-foreground">
+              {t('document.section', 'Section')} {viewStatus.section}
+            </span>
+          ) : null}
+          {viewSettings.statusItems.includes('line-column') ? (
+            <span className="shrink-0 px-(--statusbar-item-padding-x) whitespace-nowrap text-muted-foreground">
+              {t('document.line', 'Line')} {viewStatus.line}, {t('document.column', 'Column')}{' '}
+              {viewStatus.column}
+            </span>
+          ) : null}
+          {viewSettings.statusItems.includes('locks') ? (
+            <span className="shrink-0 px-(--statusbar-item-padding-x) whitespace-nowrap text-muted-foreground">
+              Caps {viewStatus.capsLock ? 'on' : 'off'} · Num {viewStatus.numLock ? 'on' : 'off'}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-(--statusbar-item-gap)">
           <Button
             variant="ghost"
-            size="default"
+            size="none"
             type="button"
-            onClick={() => setEditorPaneOpen(true)}
+            aria-label={t('document.zoomOut', 'Zoom out')}
+            className="h-(--statusbar-element-height) shrink-0 rounded-(--statusbar-item-radius) px-(--statusbar-item-padding-x) whitespace-nowrap"
+            onClick={() => setZoom((v) => clampZoom(v - 10))}
           >
-            {t('document.proofing', 'Proofing')}: {viewStatus.proofingIssues}
+            −
           </Button>
-        ) : null}
-        <Button
-          variant="ghost"
-          size="default"
-          type="button"
-          onClick={() => setAccessibilityOpen((open) => !open)}
-        >
-          {t('document.a11yTitle', 'Accessibility')}
-        </Button>
-        <Button
-          variant="ghost"
-          size="default"
-          type="button"
-          onClick={() => setPrintOpen((open) => !open)}
-        >
-          {t('document.printTitle', 'Print')}
-        </Button>
-        {viewSettings.statusItems.includes('language') ? <span>{viewStatus.language}</span> : null}
-        {viewSettings.statusItems.includes('track-changes') ? (
-          <span>
-            {t('document.trackChanges', 'Track changes')}:{' '}
-            {viewStatus.trackChanges ? t('document.on', 'on') : t('document.off', 'off')}
-          </span>
-        ) : null}
-        {viewSettings.statusItems.includes('section') ? (
-          <span>
-            {t('document.section', 'Section')} {viewStatus.section}
-          </span>
-        ) : null}
-        {viewSettings.statusItems.includes('line-column') ? (
-          <span>
-            {t('document.line', 'Line')} {viewStatus.line}, {t('document.column', 'Column')}{' '}
-            {viewStatus.column}
-          </span>
-        ) : null}
-        {viewSettings.statusItems.includes('locks') ? (
-          <span>
-            Caps {viewStatus.capsLock ? 'on' : 'off'} · Num {viewStatus.numLock ? 'on' : 'off'}
-          </span>
-        ) : null}
-        <span className="flex-1" />
-        <Button
-          variant="ghost"
-          size="default"
-          type="button"
-          onClick={() => setZoom((v) => clampZoom(v - 10))}
-        >
-          −
-        </Button>
-        <Button variant="ghost" size="default" type="button" onClick={() => setToolBar('zoom')}>
-          {zoom}%
-        </Button>
-        <Button
-          variant="ghost"
-          size="default"
-          type="button"
-          onClick={() => setZoom((v) => clampZoom(v + 10))}
-        >
-          +
-        </Button>
+          <Button
+            variant="ghost"
+            size="none"
+            type="button"
+            className="h-(--statusbar-element-height) shrink-0 rounded-(--statusbar-item-radius) px-(--statusbar-item-padding-x) whitespace-nowrap"
+            onClick={() => setToolBar('zoom')}
+          >
+            {zoom}%
+          </Button>
+          <Button
+            variant="ghost"
+            size="none"
+            type="button"
+            aria-label={t('document.zoomIn', 'Zoom in')}
+            className="h-(--statusbar-element-height) shrink-0 rounded-(--statusbar-item-radius) px-(--statusbar-item-padding-x) whitespace-nowrap"
+            onClick={() => setZoom((v) => clampZoom(v + 10))}
+          >
+            +
+          </Button>
+        </div>
       </div>
     </>
   );
