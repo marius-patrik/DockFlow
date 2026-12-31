@@ -1471,6 +1471,46 @@ check(
   'grease pencil SVG export',
   (applyGreasePencilOperator(materialDoc, 'exportSvg', { frame: 1 }).svg ?? '').includes('<path'),
 );
+applyGreasePencilOperator(materialDoc, 'drawStroke', {
+  frame: 1,
+  brush: 'texture',
+  positions: [
+    [-1, 1.5, 0],
+    [0, 1.5, 0],
+    [1, 1.5, 0],
+  ],
+  brushSettings: { stabilizer: 0, texture: { pattern: 'checker', scale: 2, strength: 1 } },
+});
+check(
+  'grease pencil texture brush evaluates with texture applied',
+  evaluateGreasePencil(materialDoc, 1).layers.some((layer) =>
+    layer.strokes.some(
+      (stroke) =>
+        stroke.texture?.pattern === 'checker' &&
+        Math.max(...stroke.points.map((entry) => entry.opacity)) >
+          Math.min(...stroke.points.map((entry) => entry.opacity)),
+    ),
+  ),
+);
+const fillDoc = defaultSceneDocument();
+applyGreasePencilOperator(fillDoc, 'addObject', { preset: 'blank' });
+applyGreasePencilOperator(fillDoc, 'drawStroke', {
+  frame: 1,
+  brush: 'pen',
+  brushSettings: { stabilizer: 0, radius: 0.05 },
+  positions: [
+    [-1, -1, 0],
+    [1, -1, 0],
+    [1, 1, 0],
+    [-1, 1, 0],
+    [-1, -1, 0],
+  ],
+});
+check(
+  'grease pencil raster fill fills enclosed region',
+  (applyGreasePencilOperator(fillDoc, 'fillRegion', { frame: 1, position: [0, 0, 0] }).fill?.area ??
+    0) > 3,
+);
 
 applyRenderOperator(materialDoc, 'updateSettings', {
   settings: { engine: 'cycles', output: { width: 640, height: 360, frameEnd: 3 } },
