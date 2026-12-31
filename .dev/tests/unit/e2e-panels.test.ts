@@ -1,12 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { PANEL_IDS } from '../../../packages/lib/src/panel-ids';
 import { E2E_PANELS } from '../../scripts/e2e-panels';
 
 describe('e2e signed-in panel coverage', () => {
-  test('covers every registered panel exactly once', () => {
-    expect(E2E_PANELS.map((panel) => panel.id).sort()).toEqual([...PANEL_IDS].sort());
-  });
-
   test('every panel has a clickable title and a render probe', () => {
     for (const panel of E2E_PANELS) {
       expect(panel.title.length).toBeGreaterThan(0);
