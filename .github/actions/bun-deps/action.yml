@@ -34,7 +34,17 @@ runs:
       with:
         bun-version: ${{ inputs.bun-version }}
 
+    # Composite run steps require an explicit shell; the shell
+    # differs by OS (bash on Windows resolves to the WSL stub on
+    # the self-hosted runner), the verification does not.
     - name: Verify Bun
+      if: runner.os != 'Windows'
+      shell: bash
+      run: bun --version
+
+    - name: Verify Bun (Windows)
+      if: runner.os == 'Windows'
+      shell: powershell
       run: bun --version
 
     - name: Restore node_modules cache
