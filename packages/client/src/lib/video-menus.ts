@@ -1,8 +1,9 @@
 /**
  * Video slice 30 (parity §33): VLC menu tree as data.
- * Every item names its sidebar section, omnibar/hotkey command id
- * (rebindable where a hotkey exists) and MCP procedure where one
- * exists — one catalogue projected to menu, omnibar and MCP.
+ * Every item names its sidebar section, command id (registered by
+ * the Video panel: palette + omnibar + rebindable keybinding, #1819)
+ * and MCP procedure where one exists — one catalogue projected to
+ * menu, omnibar and MCP.
  * Requirements evaluate against live pipeline state; a disabled
  * item always carries a plain reason.
  */
@@ -215,6 +216,40 @@ export const VIDEO_MENU_ITEMS: VideoMenuItem[] = [
     'video.performanceStatus',
   ),
 ];
+
+/** Window event a menu command dispatches to reveal its sidebar
+ * section (detail: { section }). The sidebar unhides a docked-off
+ * section, scrolls it into view and focuses it. */
+export const VIDEO_MENU_REVEAL_EVENT = 'dockflow:video-reveal-section';
+
+/** Menu commands that run a playback/display dispatcher action
+ * directly instead of revealing their section. Every other menu
+ * command reveals the section that owns its controls; the seven
+ * commands that already exist as hotkeys (playPause, fullscreen,
+ * goToTime, abLoop, mute, volumeUp, snapshot) keep that registration
+ * and are not re-registered. */
+export const VIDEO_MENU_COMMAND_ACTIONS: Record<string, string> = {
+  'video.record': 'record-toggle',
+  'video.audioTrack': 'audio-cycle',
+  'video.subtitleTrack': 'subtitle-cycle',
+  'video.zoom': 'zoom-cycle',
+  'video.aspect': 'aspect-cycle',
+  'video.crop': 'crop-cycle',
+  'video.deinterlace': 'deinterlace-cycle',
+};
+
+export type VideoMenuCommandPlan =
+  { kind: 'action'; action: string } | { kind: 'reveal'; section: string } | { kind: 'close' };
+
+/** What running a menu item's command does (#1819: every menu item is
+ * a real command, never a dead row). */
+export function videoMenuCommandPlan(menuItem: VideoMenuItem): VideoMenuCommandPlan {
+  if (menuItem.commandId === 'video.quit') return { kind: 'close' };
+  const action = VIDEO_MENU_COMMAND_ACTIONS[menuItem.commandId];
+  if (action) return { kind: 'action', action };
+  return { kind: 'reveal', section: menuItem.section };
+}
+
 export const REASON: Record<MenuRequirement, string> = {
   media: 'Open media first',
   playing: 'Start playback first',

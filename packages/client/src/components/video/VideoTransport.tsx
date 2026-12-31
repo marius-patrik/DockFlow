@@ -145,7 +145,7 @@ export function VideoTransport(props: VideoTransportProps) {
   const percent = (sec: number) => (duration ? `${(sec / duration) * 100}%` : '0%');
 
   return (
-    <div className="bg-background px-3 py-2">
+    <div className="bg-background px-3 py-2" data-video-section="transport" tabIndex={-1}>
       <div className="flex items-center gap-1">
         <Button
           size="icon"
