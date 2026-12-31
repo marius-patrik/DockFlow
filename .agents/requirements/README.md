@@ -139,7 +139,7 @@ complete index of record. Do not hand-edit between the markers.
 
 ### appearance (1)
 
-- [appearance.md](appearance.md) — Appearance — panel requirements <!-- req:appearance-0001 -->
+- [appearance.md](appearance.md) — Appearance — Settings app view requirements <!-- req:appearance-0001 -->
 
 ### architecture (1)
 
@@ -342,7 +342,7 @@ complete index of record. Do not hand-edit between the markers.
 ### layout (2)
 
 - [layout-edit-everything.md](layout-edit-everything.md) — Layout edit mode: everything editable <!-- req:layout-edit-everything-0001 -->
-- [layout.md](layout.md) — Layout editor — panel requirements <!-- req:layout-0001 -->
+- [layout.md](layout.md) — Layout editor — Settings app view requirements <!-- req:layout-0001 -->
 
 ### live (1)
 

@@ -493,14 +493,16 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
     const openSurface = async (surface: ScreenshotSurface): Promise<boolean> => {
       if (!surface.label) return true;
       for (const name of [surface.label, ...surface.aliases]) {
-        // Never a same-named Settings nav section button: the one
-        // Settings app's nav carries Terminal/Browser/Agent/...
+        // Never a same-named button inside an open panel: the one
+        // Settings app's nav carries Terminal/Browser/Database/...
         // sections, which switch the form instead of opening a panel.
+        // The panel's own button lives in the shell chrome, outside
+        // every panel host.
         const clicked = await page
           .evaluate((panelName: string) => {
             const candidates = [...document.querySelectorAll<HTMLButtonElement>('button')].filter(
               (element) =>
-                !element.closest('nav[aria-label="Settings sections"]') &&
+                !element.closest('[data-panel-id]') &&
                 (element.getAttribute('aria-label') === panelName ||
                   element.textContent?.trim().replace(/\s+/g, ' ') === panelName),
             );

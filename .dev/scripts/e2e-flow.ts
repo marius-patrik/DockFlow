@@ -340,15 +340,16 @@ try {
     // lazy panel chunks; the handler exercised is the same.
     let opened = false;
     for (let attempt = 0; attempt < 4 && !opened; attempt++) {
-      // Click the panel's own button, never a same-named Settings nav
-      // section: the one Settings app's nav carries Terminal/Browser/
-      // Agent/... sections, and clicking one switches the form section
-      // instead of opening that panel.
+      // Click the panel's own button, never a same-named button inside
+      // an open panel: the one Settings app's nav carries Terminal/
+      // Browser/Database/... sections, and clicking one switches the
+      // form section instead of opening that panel. The panel's own
+      // button lives in the shell chrome, outside every panel host.
       const clickedPanelButton = await page
         .evaluate((panelName: string) => {
           const candidates = [...document.querySelectorAll<HTMLButtonElement>('button')].filter(
             (element) =>
-              !element.closest('nav[aria-label="Settings sections"]') &&
+              !element.closest('[data-panel-id]') &&
               (element.getAttribute('aria-label') === panelName ||
                 element.textContent?.trim().replace(/\s+/g, ' ') === panelName),
           );
