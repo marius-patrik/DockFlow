@@ -2,9 +2,10 @@
 
 ## Implemented requirements <!-- req:music-0002 -->
 
-Status: partial (PRD §5.19). Panel id `music`, component <!-- req:music-0003 -->
-`packages/client/src/panels/MusicPanel.tsx`. Parity 364/492 in
-[`music.md`](music.md); full MIDI
+Status: partial (PRD §5.19). Panel id `music`, component <!-- req:music-0564 -->
+`packages/client/src/panels/MusicPanel.tsx`. Parity 362/488 in
+[`music.md`](music.md) (measured by
+`bun .dev/scripts/parity-count.ts`); full MIDI
 parity is later direction. Parity work is deferred behind the
 client-working freeze.
 
@@ -90,12 +91,31 @@ discovery and listening history, for anyone.
 
 - PRD §5.19: [`../../PRD.md`](../PRD.md) <!-- req:music-0032 -->
 - Requirements: [`music.md`](music.md) <!-- req:music-0033 -->
-- Plan: [`../plans/music-app.md`](../plans/music-app.md) <!-- req:music-0034 -->
-  (slice plans alongside it: `music-playback-engine.md`,
-  `music-residency.md`, `music-acquisition.md`,
-  `music-catalogue-depth.md`, `music-library-health.md`,
-  `music-privacy.md`, `music-settings-depth.md` and the other
-  `music-*.md` plans)
+- Module contracts: [music-app](music-app.md) (umbrella), <!-- req:music-0565 -->
+  [music-accessibility](music-accessibility.md),
+  [music-acquisition](music-acquisition.md),
+  [music-browsing-depth](music-browsing-depth.md),
+  [music-catalogue-depth](music-catalogue-depth.md),
+  [music-dynamic-mixes](music-dynamic-mixes.md),
+  [music-formats](music-formats.md),
+  [music-library-health](music-library-health.md),
+  [music-library-sources](music-library-sources.md),
+  [music-lyrics-depth](music-lyrics-depth.md),
+  [music-mcp-automation](music-mcp-automation.md),
+  [music-metadata-depth](music-metadata-depth.md),
+  [music-performance](music-performance.md),
+  [music-playback-engine](music-playback-engine.md),
+  [music-playlist-depth](music-playlist-depth.md),
+  [music-podcast-depth](music-podcast-depth.md),
+  [music-privacy](music-privacy.md),
+  [music-remote-sources](music-remote-sources.md),
+  [music-residency](music-residency.md),
+  [music-residency-depth](music-residency-depth.md),
+  [music-settings-depth](music-settings-depth.md)
+- Future remainder: GitHub issue #288 and its child issues (the <!-- req:music-0566 -->
+  live remainder by concern); exact contract is
+  [music-app.md](music-app.md) plus the `music-*.md` module
+  contracts above
 - Decisions: [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md), <!-- req:music-0035 -->
   [`../decisions/0015-keychain-client-crypto-virtual-authenticator.md`](../decisions/0015-keychain-client-crypto-virtual-authenticator.md),
   [`../decisions/0028-entire-app-api-as-mcp.md`](../decisions/0028-entire-app-api-as-mcp.md)

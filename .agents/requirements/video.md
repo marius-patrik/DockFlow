@@ -77,10 +77,15 @@ probing and transcoding on the server.
 
 - PRD §5.20: [`../../PRD.md`](../PRD.md) <!-- req:video-0030 -->
 - Requirements: [`video.md`](video.md) <!-- req:video-0031 -->
-- Plan: [`../plans/video-player.md`](../plans/video-player.md) <!-- req:video-0032 -->
-  (slice plans alongside it: `video-cast-dlna.md`,
-  `video-disc-navigation.md`, `video-extensions-control.md`,
-  `video-sout-watch.md`)
+- Module contracts: [video-player](video-player.md) (umbrella), <!-- req:video-0557 -->
+  [video-cast-dlna](video-cast-dlna.md),
+  [video-disc-navigation](video-disc-navigation.md),
+  [video-extensions-control](video-extensions-control.md),
+  [video-sout-watch](video-sout-watch.md)
+- Future remainder: GitHub issue #289 and its child issues (the <!-- req:video-0558 -->
+  live remainder by concern); exact contract is
+  [video-player.md](video-player.md) plus the module contracts
+  above
 - Decisions: [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md), <!-- req:video-0033 -->
   [`../decisions/0017-server-processing-client-frontend.md`](../decisions/0017-server-processing-client-frontend.md),
   [`../decisions/0028-entire-app-api-as-mcp.md`](../decisions/0028-entire-app-api-as-mcp.md)
@@ -89,7 +94,7 @@ probing and transcoding on the server.
 
 > **Status (2026-12-29): parity deferred.** Freeze until the TODO issues are zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. GitHub issues are canonical for sequencing. A box flips only when implemented + verified. <!-- req:video-0035 -->
 
-> **Parity = every box below checked + verified.** Not "plays an mp4": <!-- req:video-0036 -->
+> **Parity = every box below checked + verified.** Not "plays an mp4": <!-- req:video-0559 -->
 > each item is implemented, exercised end-to-end in the live client, and
 > verified against VLC behaviour (including stream/format round-trip
 > where the item touches media files).
@@ -103,7 +108,8 @@ probing and transcoding on the server.
 > that lands + verifies the item, and note the verification method/date
 > if it is not obvious (e.g. `— verified 2026-12-27 vs fixture mkv`).
 >
-> Plan + contract: `.agents/plans/video-player.md`. Items naming VLC
+> Contract: [video-player.md](video-player.md); future remainder
+> in GitHub issue #289 and its children. Items naming VLC
 > services/protocols are parity targets served by Dockflow equivalents
 > (server ffmpeg pipeline), verified by behaviour, not by VLC branding.
 > "And more" items (§32) are Dockflow extensions beyond VLC.
@@ -115,11 +121,11 @@ probing and transcoding on the server.
   thumbnail/storyboard extraction, loudness analysis, recording and
   stream-out run on the server (ffmpeg/ffprobe). The client renders the
   delivered stream in a `<video>`/MSE surface and captures input.
-- **Server owns the media session**: source resolution, direct-play vs <!-- req:video-0039 -->
+- **Server owns the media session**: source resolution, direct-play vs <!-- req:video-0560 -->
   remux vs transcode decision, rendition ladder, subtitle/audio track
   selection state of record, watch position, and every operation in this
   list execute server-side (ADR-0017; tiers in
-  `.agents/plans/video-player.md`).
+  [video-player.md](video-player.md)).
 - **Client capability probe is data, not processing**: the client reports <!-- req:video-0040 -->
   `canPlayType`/`MediaSource.isTypeSupported`/display HDR facts; the
   server picks the pipeline from them.
