@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
@@ -175,18 +176,18 @@ export function GraphicsSection({
   ) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
-      <select
+      <ChoiceSelect
         aria-label={label}
         className="h-7 rounded-md border bg-transparent px-1 text-xs"
         value={value}
-        onChange={(event) => set(event.target.value)}
+        onValueChange={(event) => set(event)}
       >
         {options.map((option) => (
           <option key={option} value={option}>
             {option}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 

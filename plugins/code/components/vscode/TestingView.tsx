@@ -9,9 +9,11 @@ import {
   RefreshCw,
   X,
 } from '@dockflow/lib/components/AnimatedIcon';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
@@ -321,10 +323,10 @@ export function TestingView() {
         <div className="flex shrink-0 flex-col gap-1.5 px-2 pb-2 text-xs">
           <label htmlFor="testing-runner" className="flex items-center justify-between gap-2">
             {t('testingView.runner')}
-            <select
+            <ChoiceSelect
               id="testing-runner"
               value={prefs.runner}
-              onChange={(event) => updatePrefs({ runner: event.target.value as TestRunner })}
+              onValueChange={(event) => updatePrefs({ runner: event as TestRunner })}
               className="rounded border border-border bg-background px-1 py-0.5"
             >
               {RUNNERS.map((runner) => (
@@ -332,7 +334,7 @@ export function TestingView() {
                   {runner}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label htmlFor="testing-extra-args" className="flex items-center justify-between gap-2">
             {t('testingView.extraArgs')}
@@ -359,17 +361,15 @@ export function TestingView() {
           </div>
           <label htmlFor="testing-sort" className="flex items-center justify-between gap-2">
             {t('testingView.sortBy')}
-            <select
+            <ChoiceSelect
               id="testing-sort"
               value={prefs.sortBy}
-              onChange={(event) =>
-                updatePrefs({ sortBy: event.target.value as TestingPrefs['sortBy'] })
-              }
+              onValueChange={(event) => updatePrefs({ sortBy: event as TestingPrefs['sortBy'] })}
               className="rounded border border-border bg-background px-1 py-0.5"
             >
               <option value="path">{t('testingView.sortPath')}</option>
               <option value="status">{t('testingView.sortStatus')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center justify-between gap-2">
             {t('testingView.indentPx')}
@@ -387,29 +387,26 @@ export function TestingView() {
           </div>
           <label htmlFor="testing-durations" className="flex items-center justify-between gap-2">
             {t('testingView.showDurations')}
-            <input
-              type="checkbox"
+            <Checkbox
               id="testing-durations"
               checked={prefs.showDurations}
-              onChange={(event) => updatePrefs({ showDurations: event.target.checked })}
+              onCheckedChange={(event) => updatePrefs({ showDurations: event })}
             />
           </label>
           <label htmlFor="testing-inline" className="flex items-center justify-between gap-2">
             {t('testingView.showInlineResults')}
-            <input
-              type="checkbox"
+            <Checkbox
               id="testing-inline"
               checked={prefs.showInlineResults}
-              onChange={(event) => updatePrefs({ showInlineResults: event.target.checked })}
+              onCheckedChange={(event) => updatePrefs({ showInlineResults: event })}
             />
           </label>
           <label htmlFor="testing-output" className="flex items-center justify-between gap-2">
             {t('testingView.showOutputPanel')}
-            <input
-              type="checkbox"
+            <Checkbox
               id="testing-output"
               checked={prefs.showOutputPanel}
-              onChange={(event) => updatePrefs({ showOutputPanel: event.target.checked })}
+              onCheckedChange={(event) => updatePrefs({ showOutputPanel: event })}
             />
           </label>
         </div>

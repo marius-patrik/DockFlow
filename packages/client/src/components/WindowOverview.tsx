@@ -1,3 +1,4 @@
+import { Input } from '@dockflow/lib/components/ui/input';
 import { cn } from 'cn';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -564,7 +565,7 @@ export function WindowOverview() {
                   }
                 }}
               >
-                <input
+                <Input
                   ref={(element) => element?.focus()}
                   aria-label={t('windowManager.layoutPresetName', {
                     defaultValue: 'Layout preset name',
@@ -594,7 +595,7 @@ export function WindowOverview() {
                   if (renameWorkspace(renamingId, renameDraft)) setRenamingId(null);
                 }}
               >
-                <input
+                <Input
                   ref={(element) => element?.focus()}
                   aria-label={t('windowManager.renameWorkspaceLabel', {
                     defaultValue: 'Workspace name',

@@ -1,5 +1,7 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -213,28 +215,28 @@ export function MusicRadioView({
       >
         <p className="mb-2 text-sm font-medium">{t('music.radioDirectory')}</p>
         <div className="flex flex-wrap gap-2">
-          <input
+          <Input
             value={filters.name}
             onChange={(event) => setFilters({ ...filters, name: event.target.value })}
             placeholder={t('music.radioName')}
             aria-label={t('music.radioName')}
             className={inputClass}
           />
-          <input
+          <Input
             value={filters.country}
             onChange={(event) => setFilters({ ...filters, country: event.target.value })}
             placeholder={t('music.radioCountry')}
             aria-label={t('music.radioCountry')}
             className={inputClass}
           />
-          <input
+          <Input
             value={filters.tag}
             onChange={(event) => setFilters({ ...filters, tag: event.target.value })}
             placeholder={t('music.radioGenre')}
             aria-label={t('music.radioGenre')}
             className={inputClass}
           />
-          <input
+          <Input
             value={filters.language}
             onChange={(event) => setFilters({ ...filters, language: event.target.value })}
             placeholder={t('music.radioLanguage')}
@@ -304,7 +306,7 @@ export function MusicRadioView({
       >
         <p className="mb-2 text-sm font-medium">{t('music.radioCustom')}</p>
         <div className="flex flex-wrap gap-2">
-          <input
+          <Input
             value={custom.name}
             onChange={(event) => setCustom({ ...custom, name: event.target.value })}
             placeholder={t('music.radioName')}
@@ -312,7 +314,7 @@ export function MusicRadioView({
             className={inputClass}
             required
           />
-          <input
+          <Input
             value={custom.streamUrl}
             onChange={(event) => setCustom({ ...custom, streamUrl: event.target.value })}
             placeholder={t('music.radioStreamUrl')}
@@ -365,22 +367,22 @@ function SeededRadio({
     >
       <p className="mb-2 text-sm font-medium">{t('music.radioSeeded')}</p>
       <div className="flex flex-wrap gap-2">
-        <select
+        <ChoiceSelect
           aria-label={t('a11y.seedKind')}
           value={kind}
-          onChange={(e) => setKind(e.target.value as typeof kind)}
+          onValueChange={(e) => setKind(e as typeof kind)}
           className={inputClass}
         >
           <option value="song">{t('music.radioSeedSong')}</option>
           <option value="artist">{t('music.radioSeedArtist')}</option>
           <option value="genre">{t('music.radioSeedGenre')}</option>
           <option value="mood">{t('music.radioSeedMood')}</option>
-        </select>
+        </ChoiceSelect>
         {kind === 'mood' ? (
-          <select
+          <ChoiceSelect
             aria-label={t('a11y.seed')}
             value={seed}
-            onChange={(e) => setSeed(e.target.value)}
+            onValueChange={(e) => setSeed(e)}
             className={inputClass}
           >
             {['focus', 'chill', 'workout', 'party', 'sleep', 'drive'].map((m) => (
@@ -388,9 +390,9 @@ function SeededRadio({
                 {m}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         ) : (
-          <input
+          <Input
             value={seed}
             onChange={(e) => setSeed(e.target.value)}
             placeholder={t('music.radioSeed')}

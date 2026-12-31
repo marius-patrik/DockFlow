@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useTranslation } from 'react-i18next';
 import type { PcbPreferences } from '../../functions/customisation';
 import {
@@ -42,12 +44,7 @@ export function SchematicCanvasSection({
   const toggle = (label: string, value: boolean, apply: (next: boolean) => void) => (
     <label className={rowClass}>
       <span>{label}</span>
-      <input
-        type="checkbox"
-        checked={value}
-        onChange={(event) => apply(event.target.checked)}
-        className="h-4 w-4"
-      />
+      <Checkbox checked={value} onCheckedChange={(event) => apply(event)} className="h-4 w-4" />
     </label>
   );
 
@@ -56,34 +53,32 @@ export function SchematicCanvasSection({
       <h3 className="text-xs font-medium">{t('pcbCanvas.title')}</h3>
       <label className={rowClass}>
         <span>{t('pcbCanvas.gridStyle')}</span>
-        <select
+        <ChoiceSelect
           aria-label={t('pcbCanvas.gridStyle')}
           className={selectClass}
           value={preferences.gridStyle}
-          onChange={(event) =>
-            patch({ gridStyle: event.target.value as PcbPreferences['gridStyle'] })
-          }
+          onValueChange={(event) => patch({ gridStyle: event as PcbPreferences['gridStyle'] })}
         >
           <option value="dots">{t('pcbCanvas.dots')}</option>
           <option value="lines">{t('pcbCanvas.lines')}</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {toggle(t('pcbCanvas.showGrid'), preferences.showGrid, (v) => patch({ showGrid: v }))}
       {toggle(t('pcbCanvas.showRulers'), preferences.showRulers, (v) => patch({ showRulers: v }))}
       {toggle(t('pcbCanvas.snap'), preferences.snapToGrid, (v) => patch({ snapToGrid: v }))}
       <label className={rowClass}>
         <span>{t('pcbPrefs.cursor')}</span>
-        <select
+        <ChoiceSelect
           aria-label={t('pcbPrefs.cursor')}
           className={selectClass}
           value={preferences.cursor}
-          onChange={(event) => patch({ cursor: event.target.value as PcbPreferences['cursor'] })}
+          onValueChange={(event) => patch({ cursor: event as PcbPreferences['cursor'] })}
         >
           <option value="crosshair">{t('pcbCanvas.cursorSmall')}</option>
           <option value="full-crosshair">{t('pcbCanvas.cursorFull')}</option>
           <option value="dot">{t('pcbCanvas.cursorDot')}</option>
           <option value="arrow">{t('pcbCanvas.cursorArrow')}</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="flex gap-1">
         <Button size="sm" variant="outline" className="h-7 flex-1 text-xs" onClick={onSetOrigin}>

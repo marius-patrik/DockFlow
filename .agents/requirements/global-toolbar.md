@@ -27,7 +27,7 @@ at the right edge of the status bar, so panel toolbars are its norm.
   default layout hides the titlebar region (elements stay placed;
   unhiding restores menubar + global toolbar) unless a location
   setting seeds an element into the header.
-- Every built-in profile layout (`.data/resourcepacks/*/layouts/*.json`) places it in <!-- req:global-toolbar-0014 -->
+- Every built-in profile layout (`.data/resourcepacks/*/profiles/layout.yaml`) places it in <!-- req:global-toolbar-0014 -->
   the titlebar.
 - Saved layouts migrate once: shell-layout config version 2 → 3 appends <!-- req:global-toolbar-0015 -->
   `toolbar-actions` to the titlebar when it is placed nowhere; removing

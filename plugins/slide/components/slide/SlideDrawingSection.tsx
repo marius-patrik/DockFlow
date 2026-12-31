@@ -2,7 +2,10 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { alignShapes } from '@dockflow/plugin-slide/functions/align-shapes';
 import { distributeShapes } from '@dockflow/plugin-slide/functions/distribute-shapes';
 import { galleryShape } from '@dockflow/plugin-slide/functions/gallery-shape';
@@ -53,7 +56,7 @@ function Check({
 }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={checked} onCheckedChange={(e) => onChange(e)} />
       {label}
     </label>
   );
@@ -138,7 +141,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
   return (
     <section className="flex flex-col gap-2 border-t pt-3">
       <h3 className="font-medium">{t('slide.drawing', { defaultValue: 'Drawing' })}</h3>
-      <input
+      <Input
         className={inputClass}
         placeholder={t('slide.searchShapes', { defaultValue: 'Search shapes…' })}
         value={query}
@@ -249,17 +252,17 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
 
           <h4 className="mt-1 font-medium">Shape Fill</h4>
           <Field label="Fill type">
-            <select
+            <ChoiceSelect
               className={inputClass}
               value={selected.fillType}
-              onChange={(e) => shape({ fillType: e.target.value as SlideShape['fillType'] })}
+              onValueChange={(e) => shape({ fillType: e as SlideShape['fillType'] })}
             >
               <option value="solid">Solid fill</option>
               <option value="gradient">Gradient fill</option>
               <option value="picture">Picture fill</option>
               <option value="texture">Texture fill</option>
               <option value="none">No fill</option>
-            </select>
+            </ChoiceSelect>
           </Field>
           {(selected.fillType === 'solid' || selected.fillType === 'texture') && (
             <>
@@ -349,17 +352,17 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
           )}
           {selected.fillType === 'texture' && (
             <Field label="Texture">
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={selected.texture}
-                onChange={(e) => shape({ texture: e.target.value as SlideShape['texture'] })}
+                onValueChange={(e) => shape({ texture: e as SlideShape['texture'] })}
               >
                 {['dots', 'diagonal', 'grid', 'cross', 'waves'].map((texture) => (
                   <option key={texture} value={texture}>
                     {texture}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </Field>
           )}
 
@@ -395,10 +398,10 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Dashes">
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={selected.dash}
-                onChange={(e) => shape({ dash: e.target.value as SlideShape['dash'] })}
+                onValueChange={(e) => shape({ dash: e as SlideShape['dash'] })}
               >
                 <option value="solid">Solid</option>
                 <option value="dash">Dash</option>
@@ -406,66 +409,66 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                 <option value="dashDot">Dash-dot</option>
                 <option value="longDash">Long dash</option>
                 <option value="roundDot">Round dot</option>
-              </select>
+              </ChoiceSelect>
             </Field>
             <Field label="Cap">
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={selected.lineCap}
-                onChange={(e) => shape({ lineCap: e.target.value as SlideShape['lineCap'] })}
+                onValueChange={(e) => shape({ lineCap: e as SlideShape['lineCap'] })}
               >
                 <option value="flat">Flat</option>
                 <option value="round">Round</option>
                 <option value="square">Square</option>
-              </select>
+              </ChoiceSelect>
             </Field>
             <Field label="Join">
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={selected.lineJoin}
-                onChange={(e) => shape({ lineJoin: e.target.value as SlideShape['lineJoin'] })}
+                onValueChange={(e) => shape({ lineJoin: e as SlideShape['lineJoin'] })}
               >
                 <option value="miter">Miter</option>
                 <option value="round">Round</option>
                 <option value="bevel">Bevel</option>
-              </select>
+              </ChoiceSelect>
             </Field>
             <Field label="Arrow start">
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={selected.arrowStart}
-                onChange={(e) => shape({ arrowStart: e.target.value as SlideShape['arrowStart'] })}
+                onValueChange={(e) => shape({ arrowStart: e as SlideShape['arrowStart'] })}
               >
                 {['none', 'arrow', 'stealth', 'diamond', 'oval', 'triangle'].map((a) => (
                   <option key={a} value={a}>
                     {a}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </Field>
             <Field label="Arrow end">
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={selected.arrowEnd}
-                onChange={(e) => shape({ arrowEnd: e.target.value as SlideShape['arrowEnd'] })}
+                onValueChange={(e) => shape({ arrowEnd: e as SlideShape['arrowEnd'] })}
               >
                 {['none', 'arrow', 'stealth', 'diamond', 'oval', 'triangle'].map((a) => (
                   <option key={a} value={a}>
                     {a}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </Field>
           </div>
 
           <h4 className="mt-1 font-medium">Shape Effects</h4>
           <Field label="Preset">
-            <select
+            <ChoiceSelect
               className={inputClass}
               value={selected.effectPreset}
-              onChange={(e) => {
-                const preset = EFFECT_PRESETS.find((p) => p.id === e.target.value);
-                shape({ effectPreset: e.target.value, ...(preset?.patch ?? {}) });
+              onValueChange={(e) => {
+                const preset = EFFECT_PRESETS.find((p) => p.id === e);
+                shape({ effectPreset: e, ...(preset?.patch ?? {}) });
               }}
             >
               {EFFECT_PRESETS.map((preset) => (
@@ -473,7 +476,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                   {preset.label}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </Field>
           <div className="flex flex-wrap gap-x-3 gap-y-1">
             <Check
@@ -550,14 +553,14 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
             ))}
           </div>
           <Field label="Align relative to">
-            <select
+            <ChoiceSelect
               className={inputClass}
               value={alignTo}
-              onChange={(e) => setAlignTo(e.target.value as 'slide' | 'selection')}
+              onValueChange={(e) => setAlignTo(e as 'slide' | 'selection')}
             >
               <option value="selection">Selection</option>
               <option value="slide">Slide</option>
-            </select>
+            </ChoiceSelect>
           </Field>
           <div className="grid grid-cols-3 gap-1">
             {(
@@ -694,14 +697,11 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
         <ul className="flex flex-col gap-1">
           {selectionPaneRows(slide.shapes).map((row) => (
             <li key={row.id} className="flex items-center gap-1 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 aria-label={`Select ${row.name}`}
                 checked={ids.includes(row.id)}
-                onChange={(e) =>
-                  props.onSelectShapes(
-                    e.target.checked ? [...ids, row.id] : ids.filter((id) => id !== row.id),
-                  )
+                onCheckedChange={(e) =>
+                  props.onSelectShapes(e ? [...ids, row.id] : ids.filter((id) => id !== row.id))
                 }
               />
               <Button

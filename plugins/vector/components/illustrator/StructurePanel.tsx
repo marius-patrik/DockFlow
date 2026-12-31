@@ -1,4 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
 import { useState } from 'react';
 import { activeArtboard } from '../../functions/illustrator/active-artboard';
@@ -82,18 +85,18 @@ export function StructurePanel({
       <section className={panelSection} aria-label="Artboards">
         <h3 className={panelHeading}>Artboards ({doc.artboards.length})</h3>
         <div className="flex items-center gap-1">
-          <select
+          <ChoiceSelect
             aria-label="Artboard preset"
             className="min-w-0 flex-1 rounded border bg-transparent px-1 py-0.5 text-xs"
             value={preset}
-            onChange={(e) => setPreset(e.target.value)}
+            onValueChange={(e) => setPreset(e)}
           >
             {presets.map((p) => (
               <option key={p.name} value={p.name}>
                 {p.name} · {p.width}×{p.height}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             className={small}
@@ -163,7 +166,7 @@ export function StructurePanel({
         </div>
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Name</span>
-          <input
+          <Input
             className="w-36 rounded border bg-transparent px-1 py-0.5"
             defaultValue={board.name}
             key={board.id + board.name}
@@ -253,11 +256,7 @@ export function StructurePanel({
         <Num label="Rearrange columns" value={columns} onCommit={setColumns} />
         <Num label="Spacing" value={spacing} onCommit={setSpacing} />
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
-            checked={moveArtwork}
-            onChange={(e) => setMoveArtwork(e.target.checked)}
-          />
+          <Checkbox checked={moveArtwork} onCheckedChange={(e) => setMoveArtwork(e)} />
           Move artwork with artboards
         </label>
         <div className="flex flex-wrap gap-1">
@@ -339,7 +338,7 @@ export function StructurePanel({
 
       <section className={panelSection} aria-label="Layers">
         <h3 className={panelHeading}>Layers</h3>
-        <input
+        <Input
           aria-label="Search layers"
           placeholder="Search layers…"
           className="w-full rounded border bg-transparent px-2 py-1 text-xs"
@@ -412,7 +411,7 @@ export function StructurePanel({
         </div>
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Layer name</span>
-          <input
+          <Input
             className="w-36 rounded border bg-transparent px-1 py-0.5"
             defaultValue={activeLayer.name}
             key={activeLayer.id + activeLayer.name}
@@ -569,10 +568,9 @@ export function StructurePanel({
           </Button>
         </div>
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={doc.pasteRemembersLayers}
-            onChange={(e) => onDoc({ ...doc, pasteRemembersLayers: e.target.checked })}
+            onCheckedChange={(e) => onDoc({ ...doc, pasteRemembersLayers: e })}
           />
           Paste remembers layers
         </label>

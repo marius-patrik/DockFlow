@@ -18,6 +18,8 @@ export interface AudioFormat {
   codecs: string[];
   lossless: boolean;
   route: PlaybackRoute;
+  /** Server remux can stream-copy tags into this container. */
+  tagWriteback: boolean;
   note: string;
 }
 
@@ -30,16 +32,18 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['mp3'],
     lossless: false,
     route: 'native',
+    tagWriteback: true,
     note: 'Browser-native.',
   },
   {
     id: 'aac',
     label: 'AAC / M4A',
-    extensions: ['m4a', 'aac', 'mp4'],
+    extensions: ['m4a', 'aac', 'mp4', 'm4b'],
     mime: 'audio/mp4',
     codecs: ['aac'],
     lossless: false,
     route: 'native',
+    tagWriteback: true,
     note: 'Browser-native.',
   },
   {
@@ -50,6 +54,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['alac'],
     lossless: true,
     route: 'transcode',
+    tagWriteback: false,
     note: 'Server transcode outside Safari.',
   },
   {
@@ -60,6 +65,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['flac'],
     lossless: true,
     route: 'native',
+    tagWriteback: true,
     note: 'Browser-native incl. 24-bit/192 kHz.',
   },
   {
@@ -70,6 +76,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['pcm_s16le', 'pcm_s24le', 'pcm_s32le', 'pcm_f32le', 'pcm_u8'],
     lossless: true,
     route: 'native',
+    tagWriteback: true,
     note: 'Browser-native PCM.',
   },
   {
@@ -80,6 +87,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['pcm_s16be', 'pcm_s24be', 'pcm_s32be'],
     lossless: true,
     route: 'transcode',
+    tagWriteback: true,
     note: 'Server transcode outside Safari.',
   },
   {
@@ -90,6 +98,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['vorbis'],
     lossless: false,
     route: 'native',
+    tagWriteback: true,
     note: 'Browser-native outside Safari.',
   },
   {
@@ -100,6 +109,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['opus'],
     lossless: false,
     route: 'native',
+    tagWriteback: true,
     note: 'Browser-native outside Safari.',
   },
   {
@@ -110,6 +120,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['opus', 'vorbis'],
     lossless: false,
     route: 'native',
+    tagWriteback: true,
     note: 'Browser-native outside Safari.',
   },
   {
@@ -120,6 +131,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['wmav1', 'wmav2', 'wmapro', 'wmalossless'],
     lossless: false,
     route: 'transcode',
+    tagWriteback: true,
     note: 'Server transcode via ffmpeg.',
   },
   {
@@ -130,6 +142,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['ape'],
     lossless: true,
     route: 'transcode',
+    tagWriteback: true,
     note: 'Server transcode via ffmpeg.',
   },
   {
@@ -140,6 +153,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['mpc7', 'mpc8'],
     lossless: false,
     route: 'transcode',
+    tagWriteback: true,
     note: 'Server transcode via ffmpeg.',
   },
   {
@@ -150,6 +164,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['wavpack'],
     lossless: true,
     route: 'transcode',
+    tagWriteback: true,
     note: 'Server transcode via ffmpeg.',
   },
   {
@@ -160,6 +175,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['tak'],
     lossless: true,
     route: 'status',
+    tagWriteback: false,
     note: 'Decode depends on the ffmpeg build; stated, never faked.',
   },
   {
@@ -170,6 +186,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['tta'],
     lossless: true,
     route: 'transcode',
+    tagWriteback: true,
     note: 'Server transcode via ffmpeg.',
   },
   {
@@ -180,6 +197,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['dsd_lsbf', 'dsd_msbf', 'dsd_lsbf_planar', 'dsd_msbf_planar'],
     lossless: true,
     route: 'transcode',
+    tagWriteback: true,
     note: 'Server transcode to PCM via ffmpeg.',
   },
   {
@@ -190,6 +208,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['midi'],
     lossless: false,
     route: 'render',
+    tagWriteback: false,
     note: 'Needs a server synth (dependency decision).',
   },
   {
@@ -200,7 +219,30 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     codecs: ['mod', 'xm', 'it', 's3m'],
     lossless: false,
     route: 'render',
+    tagWriteback: false,
     note: 'Needs a server module renderer (dependency decision).',
+  },
+  {
+    id: 'shorten',
+    label: 'Shorten',
+    extensions: ['shn'],
+    mime: 'audio/x-shorten',
+    codecs: ['shorten'],
+    lossless: true,
+    route: 'transcode',
+    tagWriteback: false,
+    note: 'Server transcode via ffmpeg.',
+  },
+  {
+    id: 'matroska',
+    label: 'Matroska audio',
+    extensions: ['mka'],
+    mime: 'audio/x-matroska',
+    codecs: [],
+    lossless: false,
+    route: 'transcode',
+    tagWriteback: true,
+    note: 'Container; codec decided by probe, server transcode.',
   },
   {
     id: 'cue',
@@ -208,19 +250,84 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     extensions: ['cue'],
     mime: 'text/plain',
     codecs: [],
-    lossless: true,
+    lossless: false,
     route: 'status',
+    tagWriteback: false,
     note: 'Virtual tracks parsed; import wiring is the follow-up.',
   },
 ];
 
-export const byId = new Map(AUDIO_FORMATS.map((format) => [format.id, format]));
+/**
+ * Derived projections (#1730): every audio extension list in the
+ * codebase derives from the catalogue above — scan/ingest, client
+ * residency, tag write-back, acquisition/archive link filters and
+ * lossless checks were nine hand lists that had diverged (missing
+ * tak/shn/mka/wave, 'alac' listed as an extension, lossless sets
+ * disagreeing on tta/dsd/tak).
+ */
 
-/** Advertised audio file extensions, derived from the catalogue
- * (#1818) — never hand-maintained in parallel. */
-export const AUDIO_FILE_EXTENSIONS: readonly string[] = [
-  ...new Set(AUDIO_FORMATS.flatMap((format) => format.extensions)),
+/** Extensions that are video containers or non-audio sidecars even
+ *  though a catalogue format can live in them: classified by the
+ *  video/playlist paths, never ingested as audio tracks. */
+const NON_AUDIO_EXTENSIONS = new Set(['mp4', 'asf', 'cue']);
+const NON_TRACK_FORMATS = new Set(['cue', 'midi', 'tracker']);
+
+function derivedExtensions(include: (format: AudioFormat) => boolean): string[] {
+  return [
+    ...new Set(
+      AUDIO_FORMATS.filter(include).flatMap((format) =>
+        format.extensions.filter((ext) => !NON_AUDIO_EXTENSIONS.has(ext)),
+      ),
+    ),
+  ];
+}
+
+/** Every file extension ingested/scanned as an audio track. */
+export const AUDIO_FILE_EXTENSIONS: readonly string[] = derivedExtensions(
+  (format) => !NON_TRACK_FORMATS.has(format.id),
+);
+
+/** Extensions the server remux can stream-copy tags into (mp4 is a
+ *  tag container here even though it is never ingested as audio). */
+export const TAG_WRITEBACK_EXTENSIONS: readonly string[] = [
+  ...new Set(
+    AUDIO_FORMATS.filter((format) => format.tagWriteback).flatMap((format) =>
+      format.extensions.filter((ext) => ext !== 'asf'),
+    ),
+  ),
 ];
+
+/** Extensions playable without server transcode (route 'native'). */
+export const NATIVE_AUDIO_EXTENSIONS: readonly string[] = derivedExtensions(
+  (format) => format.route === 'native',
+);
+
+function extensionPattern(extensions: readonly string[]): RegExp {
+  const escaped = extensions.map((ext) => ext.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(`\\.(${escaped.join('|')})(\\?|#|$)`, 'i');
+}
+
+/** Direct-link audio filter for acquisition classification. */
+export const AUDIO_FILE_PATTERN: RegExp = extensionPattern(AUDIO_FILE_EXTENSIONS);
+
+/** Archive-item playable-file filter (browser-native formats). */
+export const NATIVE_AUDIO_PATTERN: RegExp = extensionPattern(NATIVE_AUDIO_EXTENSIONS);
+
+/**
+ * Lossless check for a stored format string (catalogue id, file
+ * extension or ffprobe codec, dot/case tolerant). One definition:
+ * the catalogue's lossless flag.
+ */
+export function isLosslessFormat(format: string | null | undefined): boolean {
+  const key = (format ?? '').trim().toLowerCase().replace(/^\./, '');
+  if (!key) return false;
+  const hit = AUDIO_FORMATS.find(
+    (entry) => entry.id === key || entry.extensions.includes(key) || entry.codecs.includes(key),
+  );
+  return hit?.lossless ?? false;
+}
+
+export const byId = new Map(AUDIO_FORMATS.map((format) => [format.id, format]));
 
 /** Resolve a stored track to a catalogue entry. ffprobe codec wins
  *  (it disambiguates ALAC vs AAC in .m4a), then file extension,

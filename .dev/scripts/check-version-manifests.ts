@@ -1,7 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { manifestVersions } from './manifest-versions';
-import type { VersionManifestCheck } from './version-manifests';
+import {
+  lockCountProblem,
+  lockWorkspaceVersions,
+  type VersionManifestCheck,
+  workspaceManifestPaths,
+} from './version-manifests';
 
 /**
  * The version gate: every manifest carries the SAME version, and that
@@ -38,24 +43,14 @@ export function checkVersionManifests(root: string): VersionManifestCheck {
   }
   const lockFile = path.join(root, 'bun.lock');
   if (existsSync(lockFile)) {
-    const lock = readFileSync(lockFile, 'utf8');
-    const lockVersions = [
-      ...lock.matchAll(
-        /"packages\/[^"]+": \{\s*\n\s*"name": "[^"]+",\s*\n\s*"version": "([^"]*)"/g,
-      ),
-    ].map((entry) => entry[1] as string);
-    const workspaceManifests = Object.keys(versions).filter((manifest) =>
-      /^packages\/[^/]+\/package\.json$/.test(manifest),
-    );
+    const lockVersions = lockWorkspaceVersions(readFileSync(lockFile, 'utf8'));
+    const workspaceManifests = workspaceManifestPaths(Object.keys(versions));
     if (lockVersions.length !== workspaceManifests.length) {
-      problems.push(
-        `bun.lock records ${lockVersions.length} workspace versions for ` +
-          `${workspaceManifests.length} packages/* manifests`,
-      );
+      problems.push(lockCountProblem(lockVersions.length, workspaceManifests.length));
     }
-    for (const lockVersion of lockVersions) {
-      if (lockVersion !== rootVersion) {
-        problems.push(`bun.lock workspace version ${lockVersion} != ${rootVersion}`);
+    for (const { workspace, version } of lockVersions) {
+      if (version !== rootVersion) {
+        problems.push(`bun.lock workspace ${workspace} version ${version} != ${rootVersion}`);
       }
     }
   }

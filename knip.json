@@ -19,6 +19,14 @@
       "entry": ["src/index.tsx", "src/panels/*.tsx"],
       "project": ["src/**/*.{ts,tsx}"]
     },
+    "packages/core": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
+    "packages/framework": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
     "packages/lib": {
       "entry": [
         "src/accessibility/*.ts",
@@ -68,8 +76,6 @@
         "src/optical-icon-stroke.ts",
         "src/os-notifications/*.ts",
         "src/palette/*.ts",
-        "src/file-types.ts",
-        "src/illustrator-open-request.ts",
         "src/panel-ids.ts",
         "src/parse-yaml.ts",
         "src/plugin/index.ts",
@@ -149,13 +155,17 @@
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
-    "plugins/diagram": {
-      "entry": ["components/FlowPanel.tsx", "functions/diagram-model.ts"],
-      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    "packages/sdk": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/server": {
       "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],
       "project": ["src/**/*.{ts,tsx}"]
+    },
+    "plugins/diagram": {
+      "entry": ["components/FlowPanel.tsx", "functions/diagram-model.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/layout": {
       "entry": ["components/LayoutEditorPanel.tsx"],
@@ -176,6 +186,14 @@
         "components/sheet/sheet-file-section.tsx",
         "functions/sheet-model.ts"
       ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/image": {
+      "entry": ["components/ImagePanel.tsx", "components/ImagePanelIcon.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/vector": {
+      "entry": ["components/IllustratorPanel.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/code": {
@@ -209,10 +227,6 @@
       ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
-    "plugins/vector": {
-      "entry": ["components/IllustratorPanel.tsx", "functions/*.ts"],
-      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
-    },
     "plugins/pcb": {
       "entry": ["components/KicadPanel.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
@@ -232,10 +246,6 @@
     },
     "plugins/preferences": {
       "entry": ["components/SettingsPanel.tsx", "components/SettingsButton.tsx", "functions/*.ts"],
-      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
-    },
-    "plugins/image": {
-      "entry": ["components/ImagePanel.tsx", "components/ImagePanelIcon.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/cad": {
@@ -284,6 +294,15 @@
     "plugins/database": {
       "entry": ["functions/**/*.ts"],
       "project": ["functions/**/*.ts"]
+    },
+    "plugins/music": {
+      "entry": [
+        "components/MusicPanel.tsx",
+        "components/MusicStatusElement.tsx",
+        "components/client-entry.ts",
+        "functions/**/*.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

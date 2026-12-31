@@ -1,6 +1,7 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { parseFollowedArtists } from '@dockflow/lib/parse-followed-artists';
 import { toggleFollowedArtist } from '@dockflow/lib/toggle-followed-artist';
 import type { FollowedArtist } from '@dockflow/plugin-music/functions/music-enrichment';
@@ -89,7 +90,7 @@ export function MusicEnrichmentView({
       >
         <label className="flex min-w-56 flex-1 items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
           <Search className="size-4 text-muted-foreground" />
-          <input
+          <Input
             value={artistInput}
             onChange={(event) => setArtistInput(event.target.value)}
             placeholder={t('music.enrichArtistPlaceholder')}

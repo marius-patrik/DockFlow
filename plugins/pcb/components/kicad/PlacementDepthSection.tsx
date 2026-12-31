@@ -4,6 +4,7 @@ import {
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
@@ -164,12 +165,11 @@ export function PlacementDepthSection({
   ) =>
     primary ? (
       <label key={key} className="flex items-center gap-1 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={Boolean(primary[key])}
           disabled={primary.locked}
-          onChange={(event) =>
-            run(() => setFootprintProperties(board, primary.uuid, { [key]: event.target.checked }))
+          onCheckedChange={(event) =>
+            run(() => setFootprintProperties(board, primary.uuid, { [key]: event }))
           }
         />
         {label}
@@ -402,11 +402,7 @@ export function PlacementDepthSection({
           {t('kicadPlacement.unlockItems')}
         </Button>
         <label className="flex items-center gap-1 text-xs">
-          <input
-            type="checkbox"
-            checked={showHalos}
-            onChange={(event) => onShowHalos(event.target.checked)}
-          />
+          <Checkbox checked={showHalos} onCheckedChange={(event) => onShowHalos(event)} />
           {t('kicadPlacement.courtyardHalos', {
             overlaps: halos.courtyardOverlaps.length + halos.haloOverlaps.length,
           })}

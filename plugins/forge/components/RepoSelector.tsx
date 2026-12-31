@@ -285,7 +285,7 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
               value={query}
               onValueChange={setQuery}
             />
-            <CommandList className="max-h-[28rem]">
+            <CommandList className="max-h-112">
               <CommandEmpty>
                 {signedIn ? 'No repositories found.' : 'Sign in to select a repository.'}
               </CommandEmpty>

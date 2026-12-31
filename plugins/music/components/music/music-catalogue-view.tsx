@@ -3,6 +3,7 @@ import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mir
 import { addToWishlist } from '@dockflow/lib/add-to-wishlist';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { parseWishlist } from '@dockflow/lib/parse-wishlist';
 import type { WishlistEntry } from '@dockflow/plugin-music/functions/music-catalogue-depth';
 import { useQuery } from '@tanstack/react-query';
@@ -96,7 +97,7 @@ export function MusicCatalogueView() {
           setArtistQuery(artistInput.trim());
         }}
       >
-        <input
+        <Input
           value={artistInput}
           onChange={(event) => setArtistInput(event.target.value)}
           placeholder={t('music.catalogueArtistPlaceholder')}

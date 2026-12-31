@@ -1,7 +1,9 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { downloadBoardFiles } from '../../functions/download-board-files';
@@ -106,14 +108,14 @@ export function DesignBlocksSection(props: Props) {
   return (
     <section className="flex flex-col gap-1 border-t pt-2 text-xs">
       <h3 className="font-medium">{t('kicadDesignBlocks.title')}</h3>
-      <input
+      <Input
         className={inputClass}
         value={name}
         onChange={(event) => setName(event.target.value)}
         placeholder={t('kicadDesignBlocks.namePlaceholder')}
         aria-label={t('kicadDesignBlocks.namePlaceholder')}
       />
-      <input
+      <Input
         className={inputClass}
         value={description}
         onChange={(event) => setDescription(event.target.value)}
@@ -121,22 +123,22 @@ export function DesignBlocksSection(props: Props) {
         aria-label={t('kicadDesignBlocks.descriptionPlaceholder')}
       />
       <div className="flex gap-1">
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={scope}
-          onChange={(event) => setScope(event.target.value as DesignBlockScope)}
+          onValueChange={(event) => setScope(event as DesignBlockScope)}
           aria-label={t('kicadDesignBlocks.scope')}
         >
           <option value="project">{t('kicadDesignBlocks.scopeProject')}</option>
           <option value="account">{t('kicadDesignBlocks.scopeAccount')}</option>
-        </select>
+        </ChoiceSelect>
         <Button size="sm" onClick={save}>
           {props.selectionIds.length > 0
             ? t('kicadDesignBlocks.saveSelection', { count: props.selectionIds.length })
             : t('kicadDesignBlocks.saveSheet')}
         </Button>
       </div>
-      <input
+      <Input
         className={inputClass}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
@@ -184,7 +186,7 @@ export function DesignBlocksSection(props: Props) {
                 <span className="w-24 shrink-0 truncate">
                   {reference} {field}
                 </span>
-                <input
+                <Input
                   className={inputClass}
                   value={overrides[`${reference}:${field}`] ?? ''}
                   onChange={(event) =>

@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -139,24 +140,24 @@ export function TeamDialog({
           <span className="flex flex-wrap items-center gap-2 text-xs">
             <label className="flex items-center gap-1.5 text-muted-foreground">
               {t('repository.orgsPage.privacy')}
-              <select
+              <ChoiceSelect
                 aria-label={t('repository.orgsPage.teamPrivacy')}
                 className={selectClassName}
                 value={privacy}
-                onChange={(event) => setPrivacy(event.target.value as TeamPrivacy)}
+                onValueChange={(event) => setPrivacy(event as TeamPrivacy)}
               >
                 <option value="closed">{t('repository.orgsPage.privacyClosed')}</option>
                 <option value="secret">{t('repository.orgsPage.privacySecret')}</option>
-              </select>
+              </ChoiceSelect>
             </label>
             {!team && teams.length ? (
               <label className="flex items-center gap-1.5 text-muted-foreground">
                 {t('repository.orgsPage.parent')}
-                <select
+                <ChoiceSelect
                   aria-label={t('repository.orgsPage.parentTeam')}
                   className={selectClassName}
                   value={parentTeamId}
-                  onChange={(event) => setParentTeamId(event.target.value)}
+                  onValueChange={(event) => setParentTeamId(event)}
                 >
                   <option value="">{t('repository.orgsPage.parentNone')}</option>
                   {teams.map((parent) => (
@@ -164,7 +165,7 @@ export function TeamDialog({
                       {parent.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
             ) : null}
           </span>

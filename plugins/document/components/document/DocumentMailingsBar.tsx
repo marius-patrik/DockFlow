@@ -1,7 +1,11 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { MultiStepProgress } from '@dockflow/lib/components/MultiStepProgress';
 import { MultiStepSummary } from '@dockflow/lib/components/MultiStepSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@dockflow/lib/components/ui/radio-group';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { addAddressField } from '@dockflow/plugin-document/functions/add-address-field';
 import { addAddressRecord } from '@dockflow/plugin-document/functions/add-address-record';
 import {
@@ -128,18 +132,18 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
     <div className="flex shrink-0 flex-col gap-2 border-b border-border bg-(--shell-background) px-2 py-2 text-xs">
       <div className="flex flex-wrap items-center gap-2">
         <strong>{t('document.mailings', 'Mailings')}</strong>
-        <select
+        <ChoiceSelect
           aria-label={t('document.mailKind', 'Merge type')}
           className={SELECT_CLASS}
           value={kind}
-          onChange={(e) => setKind(e.target.value as MergeKind)}
+          onValueChange={(e) => setKind(e as MergeKind)}
         >
           {MERGE_KINDS.map((k) => (
             <option key={k} value={k}>
               {k}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         {WIZARD_STEPS.map((s, i) => (
           <Button
             key={s}
@@ -189,9 +193,11 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex flex-col gap-1">
           <span>{t('document.mailSelectRecipients', 'Select recipients')}</span>
-          <div
+          <RadioGroup
             className="flex flex-wrap gap-2"
-            role="radiogroup"
+            name="document-mail-source"
+            value={sourceKind}
+            onValueChange={(value) => setSourceKind(value as RecipientSourceKind)}
             aria-label={t('document.mailSelectRecipients', 'Select recipients')}
           >
             {(
@@ -201,17 +207,16 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
                 ['contacts', t('document.mailSourceContacts', 'Choose from contacts')],
               ] as [RecipientSourceKind, string][]
             ).map(([value, label]) => (
-              <label key={value} className="flex items-center gap-1">
-                <input
-                  type="radio"
-                  name="document-mail-source"
-                  checked={sourceKind === value}
-                  onChange={() => setSourceKind(value)}
-                />
+              <label
+                key={value}
+                htmlFor={`document-mail-source-${value}`}
+                className="flex items-center gap-1"
+              >
+                <RadioGroupItem id={`document-mail-source-${value}`} value={value} />
                 {label}
               </label>
             ))}
-          </div>
+          </RadioGroup>
           {sourceKind === 'new-list' ? (
             <Button
               size="sm"
@@ -246,7 +251,7 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
               />
               <label className="flex flex-col gap-1">
                 {t('document.mailRecipients', 'Recipients (CSV/TSV)')}
-                <textarea
+                <Textarea
                   className="h-20 w-72 rounded-md border border-border bg-background p-1"
                   value={csv}
                   onChange={(e) => setCsv(e.target.value)}
@@ -268,7 +273,7 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             <>
               <label className="flex flex-col gap-1">
                 {t('document.mailContactsJson', 'Contacts (JSON list)')}
-                <textarea
+                <Textarea
                   className="h-20 w-72 rounded-md border border-border bg-background p-1"
                   value={contactsJson}
                   onChange={(e) => setContactsJson(e.target.value)}
@@ -399,14 +404,13 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
           </span>
           {recipientRows.map(({ record: r, index: i, key }) => (
             <label key={key} className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={table.included[i] ?? true}
-                onChange={(e) =>
+                onCheckedChange={(e) =>
                   setTable(
                     normalizeRecipientTable({
                       ...table,
-                      included: table.included.map((v, j) => (j === i ? e.target.checked : v)),
+                      included: table.included.map((v, j) => (j === i ? e : v)),
                     }),
                   )
                 }
@@ -435,11 +439,7 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
               {t('document.mailGreeting', 'Greeting line')}
             </Button>
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={highlight}
-                onChange={(e) => setHighlight(e.target.checked)}
-              />
+              <Checkbox checked={highlight} onCheckedChange={(e) => setHighlight(e)} />
               {t('document.mailHighlight', 'Highlight fields')}
             </label>
           </div>
@@ -503,18 +503,18 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             />
           </label>
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               aria-label={t('document.mailEnvelope', 'Envelope')}
               className={SELECT_CLASS}
               value={envelopeId}
-              onChange={(e) => setEnvelopeId(e.target.value)}
+              onValueChange={(e) => setEnvelopeId(e)}
             >
               {ENVELOPES.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.label} {e.widthMm}×{e.heightMm}mm
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               variant="outline"
@@ -526,18 +526,18 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             </Button>
           </div>
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               aria-label={t('document.mailLabels', 'Labels')}
               className={SELECT_CLASS}
               value={labelId}
-              onChange={(e) => setLabelId(e.target.value)}
+              onValueChange={(e) => setLabelId(e)}
             >
               {LABELS.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.vendor} {l.product}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button size="sm" variant="outline" onClick={insertLabels}>
               {t('document.mailInsertLabels', 'Insert labels')}
             </Button>

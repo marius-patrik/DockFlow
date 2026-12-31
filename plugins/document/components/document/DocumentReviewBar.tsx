@@ -1,6 +1,8 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import type { Editor } from '@tiptap/react';
@@ -115,11 +117,7 @@ export function DocumentReviewBar({
           </Button>
         ))}
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={tracking}
-            onChange={(e) => toggleTracking(e.target.checked)}
-          />
+          <Checkbox checked={tracking} onCheckedChange={(e) => toggleTracking(e)} />
           {t('document.reviewTrackChanges', 'Track changes')}
         </label>
         <Input
@@ -158,11 +156,7 @@ export function DocumentReviewBar({
             {t('document.reviewSentences', 'Sentences')}: {stats.sentences}
           </span>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
-              checked={includeFootnotes}
-              onChange={(e) => setIncludeFootnotes(e.target.checked)}
-            />
+            <Checkbox checked={includeFootnotes} onCheckedChange={(e) => setIncludeFootnotes(e)} />
             {t('document.reviewIncludeFootnotes', 'Include footnotes/endnotes')}
           </label>
         </div>
@@ -217,12 +211,12 @@ export function DocumentReviewBar({
             >
               {t('document.reviewRecheck', 'Recheck')}
             </Button>
-            <select
+            <ChoiceSelect
               value={session.selectionLanguage}
               aria-label={t('document.reviewLanguage', 'Proofing language')}
               className="h-7 rounded border border-border bg-transparent px-1"
-              onChange={(e) =>
-                saveSession({ ...session, selectionLanguage: e.target.value as ProofingLanguage })
+              onValueChange={(e) =>
+                saveSession({ ...session, selectionLanguage: e as ProofingLanguage })
               }
             >
               <option value="und">
@@ -233,7 +227,7 @@ export function DocumentReviewBar({
                   {lang}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             {(
               [
                 ['checkAsYouType', 'Check as you type'],
@@ -246,10 +240,9 @@ export function DocumentReviewBar({
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={session[key]}
-                  onChange={(e) => saveSession({ ...session, [key]: e.target.checked })}
+                  onCheckedChange={(e) => saveSession({ ...session, [key]: e })}
                 />
                 {label}
               </label>
@@ -505,11 +498,9 @@ export function DocumentReviewBar({
       {tab === 'tracking' ? (
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <ChoiceSelect
               value={filter.mode}
-              onChange={(e) =>
-                setFilter({ ...filter, mode: e.target.value as MarkupFilter['mode'] })
-              }
+              onValueChange={(e) => setFilter({ ...filter, mode: e as MarkupFilter['mode'] })}
               aria-label={t('document.reviewMarkupMode', 'Markup display')}
               className="h-7 rounded border border-border bg-transparent px-1"
             >
@@ -518,20 +509,18 @@ export function DocumentReviewBar({
                   {t(`document.reviewMarkup.${mode}`, mode)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={filter.showComments}
-                onChange={(e) => setFilter({ ...filter, showComments: e.target.checked })}
+                onCheckedChange={(e) => setFilter({ ...filter, showComments: e })}
               />
               {t('document.reviewComments', 'Comments')}
             </label>
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={filter.showFormatting}
-                onChange={(e) => setFilter({ ...filter, showFormatting: e.target.checked })}
+                onCheckedChange={(e) => setFilter({ ...filter, showFormatting: e })}
               />
               {t('document.reviewFormatting', 'Formatting')}
             </label>
@@ -563,11 +552,10 @@ export function DocumentReviewBar({
               {t('document.reviewNextChange', 'Next change')}
             </Button>
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={display.balloons}
-                onChange={(e) => {
-                  const next = { ...display, balloons: e.target.checked };
+                onCheckedChange={(e) => {
+                  const next = { ...display, balloons: e };
                   setDisplay(next);
                   writeScopedMirror('dockflow-document-track-display', JSON.stringify(next));
                 }}
@@ -677,11 +665,9 @@ export function DocumentReviewBar({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span>{t('document.reviewProtect', 'Restrict editing')}</span>
-            <select
+            <ChoiceSelect
               value={protect.mode}
-              onChange={(e) =>
-                saveProtect({ ...protect, mode: e.target.value as ProtectSettings['mode'] })
-              }
+              onValueChange={(e) => saveProtect({ ...protect, mode: e as ProtectSettings['mode'] })}
               aria-label={t('document.reviewProtect', 'Restrict editing')}
               className="h-7 rounded border border-border bg-transparent px-1"
             >
@@ -690,7 +676,7 @@ export function DocumentReviewBar({
                   {t(`document.reviewProtectMode.${mode}`, mode)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Input
               value={protectPassword}
               type="password"

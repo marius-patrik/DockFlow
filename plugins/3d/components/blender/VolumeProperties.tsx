@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { useState } from 'react';
@@ -72,16 +73,16 @@ export function VolumeProperties({
       <div className="grid grid-cols-2 gap-1">
         <label className="block text-xs text-muted-foreground">
           Display
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={volume.display}
-            onChange={(e) => set({ display: e.target.value as VolumeDisplay })}
+            onValueChange={(e) => set({ display: e as VolumeDisplay })}
           >
             <option value="mesh">Mesh</option>
             <option value="wire">Wireframe</option>
             <option value="bounds">Bounds</option>
             <option value="slice">Slice</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <NumberField
           label="Threshold"
@@ -107,15 +108,15 @@ export function VolumeProperties({
           <div className="grid grid-cols-2 gap-1">
             <label className="block text-xs text-muted-foreground">
               Slice axis
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={volume.sliceAxis}
-                onChange={(e) => set({ sliceAxis: Number(e.target.value) as 0 | 1 | 2 })}
+                onValueChange={(e) => set({ sliceAxis: Number(e) as 0 | 1 | 2 })}
               >
                 <option value={0}>X</option>
                 <option value={1}>Y</option>
                 <option value={2}>Z</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <NumberField
               label="Slice position"
@@ -144,17 +145,17 @@ export function VolumeProperties({
       )}
       <label className="block text-xs text-muted-foreground">
         Grid
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={gridName}
-          onChange={(e) => setGridName(e.target.value)}
+          onValueChange={(e) => setGridName(e)}
         >
           {volume.grids.map((grid) => (
             <option key={grid.name} value={grid.name}>
               {grid.name} ({grid.type})
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <p className="text-xs text-muted-foreground">
         {statistics.grids

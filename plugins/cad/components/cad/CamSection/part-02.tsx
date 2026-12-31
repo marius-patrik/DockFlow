@@ -1,5 +1,6 @@
 /** Part 2 of 2 — split from ../CamSection.tsx; entry re-exports all parts. */
 
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
@@ -166,10 +167,10 @@ export function CamSection({
       </div>
       {setup && (
         <>
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={setup.id}
-            onChange={(event) => setSelectedId(event.target.value)}
+            onValueChange={(event) => setSelectedId(event)}
             aria-label="CAM setup"
           >
             {setups.map((entry) => (
@@ -177,19 +178,19 @@ export function CamSection({
                 {entry.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <div className="grid grid-cols-2 gap-1">
             <label className="block text-xs text-muted-foreground">
               Stock
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={setup.stock.kind}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   update({
                     ...setup,
                     stock: {
                       ...setup.stock,
-                      kind: event.target.value as CadCamSetup['stock']['kind'],
+                      kind: event as CadCamSetup['stock']['kind'],
                     },
                   })
                 }
@@ -197,35 +198,35 @@ export function CamSection({
                 <option value="from-body">From body + offsets</option>
                 <option value="box">Box</option>
                 <option value="cylinder">Cylinder</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="block text-xs text-muted-foreground">
               Machine
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={setup.machineId}
-                onChange={(event) => update({ ...setup, machineId: event.target.value })}
+                onValueChange={(event) => update({ ...setup, machineId: event })}
               >
                 {CAM_MACHINES.map((machine) => (
                   <option key={machine.id} value={machine.id}>
                     {machine.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="block text-xs text-muted-foreground">
               Material
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={setup.materialId}
-                onChange={(event) => update({ ...setup, materialId: event.target.value })}
+                onValueChange={(event) => update({ ...setup, materialId: event })}
               >
                 {PHYSICAL_MATERIAL_LIBRARY.map((material) => (
                   <option key={material.id} value={material.id}>
                     {material.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="block text-xs text-muted-foreground" htmlFor="cam-fixture">
               Fixture
@@ -262,17 +263,15 @@ export function CamSection({
             )}
             <label className="block text-xs text-muted-foreground">
               WCS axes
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={setup.wcs.axes}
-                onChange={(event) =>
-                  update({ ...setup, wcs: { ...setup.wcs, axes: event.target.value } })
-                }
+                onValueChange={(event) => update({ ...setup, wcs: { ...setup.wcs, axes: event } })}
               >
                 <option value="xyz">XYZ (Z up)</option>
                 <option value="xzy">XZY (Y up)</option>
                 <option value="yxz">YXZ</option>
-              </select>
+              </ChoiceSelect>
             </label>
           </div>
 
@@ -328,17 +327,17 @@ export function CamSection({
                 <div className="grid grid-cols-2 gap-1">
                   <label className="block text-xs text-muted-foreground">
                     Tool
-                    <select
+                    <ChoiceSelect
                       className={selectClass}
                       value={op.toolId}
-                      onChange={(event) => updateOp({ ...op, toolId: event.target.value })}
+                      onValueChange={(event) => updateOp({ ...op, toolId: event })}
                     >
                       {tools.map((tool) => (
                         <option key={tool.id} value={tool.id}>
                           T{tool.toolNumber} {tool.name}
                         </option>
                       ))}
-                    </select>
+                    </ChoiceSelect>
                   </label>
                   {numberField('Depth (mm)', op.depthMm, (v) => updateOp({ ...op, depthMm: v }))}
                   {numberField('Stepdown (mm)', op.stepdownMm ?? 2.5, (v) =>
@@ -350,17 +349,15 @@ export function CamSection({
                   {op.surface && (
                     <label className="block text-xs text-muted-foreground">
                       Surface
-                      <select
+                      <ChoiceSelect
                         className={selectClass}
                         value={op.surface.kind}
-                        onChange={(event) =>
+                        onValueChange={(event) =>
                           updateOp({
                             ...op,
                             surface: {
                               ...op.surface,
-                              kind: event.target.value as NonNullable<
-                                CadCamOperation['surface']
-                              >['kind'],
+                              kind: event as NonNullable<CadCamOperation['surface']>['kind'],
                             },
                           })
                         }
@@ -370,7 +367,7 @@ export function CamSection({
                             {entry}
                           </option>
                         ))}
-                      </select>
+                      </ChoiceSelect>
                     </label>
                   )}
                   {op.surface &&
@@ -420,32 +417,32 @@ export function CamSection({
                   {op.kind === 'probe' && (
                     <label className="block text-xs text-muted-foreground">
                       Probe cycle
-                      <select
+                      <ChoiceSelect
                         className={selectClass}
                         value={op.probeKind ?? 'surface'}
-                        onChange={(event) =>
+                        onValueChange={(event) =>
                           updateOp({
                             ...op,
-                            probeKind: event.target.value as CadCamOperation['probeKind'],
+                            probeKind: event as CadCamOperation['probeKind'],
                           })
                         }
                       >
                         <option value="surface">Surface</option>
                         <option value="edge">Edge</option>
                         <option value="bore">Bore centre</option>
-                      </select>
+                      </ChoiceSelect>
                     </label>
                   )}
                 </div>
                 {(design.camOperationTemplates ?? []).filter((t) => t.kind === op.kind).length >
                   0 && (
-                  <select
+                  <ChoiceSelect
                     className={selectClass}
                     value=""
                     aria-label="Apply template"
-                    onChange={(event) => {
+                    onValueChange={(event) => {
                       const template = (design.camOperationTemplates ?? []).find(
-                        (t) => t.id === event.target.value,
+                        (t) => t.id === event,
                       );
                       if (template) updateOp(applyCamTemplate(op, template));
                     }}
@@ -458,16 +455,16 @@ export function CamSection({
                           {t.name}
                         </option>
                       ))}
-                  </select>
+                  </ChoiceSelect>
                 )}
               </div>
             ))}
           </div>
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={newOpKind}
-              onChange={(event) => setNewOpKind(event.target.value as CadCamOperationKind)}
+              onValueChange={(event) => setNewOpKind(event as CadCamOperationKind)}
               aria-label="Operation type"
             >
               {OP_KINDS.map((entry) => (
@@ -475,7 +472,7 @@ export function CamSection({
                   {entry.label}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               variant="outline"
@@ -532,10 +529,10 @@ export function CamSection({
             >
               Simulate
             </Button>
-            <select
+            <ChoiceSelect
               className="h-7 rounded-md border border-border bg-background px-1 text-xs"
               value={postId}
-              onChange={(event) => setPostId(event.target.value as CadCamPostId)}
+              onValueChange={(event) => setPostId(event as CadCamPostId)}
               aria-label="Post processor"
             >
               {POSTS.map((post) => (
@@ -543,7 +540,7 @@ export function CamSection({
                   {post}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               variant="outline"

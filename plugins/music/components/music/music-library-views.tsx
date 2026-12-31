@@ -1,4 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { ctxAttrs } from '@dockflow/lib/ctx-attrs';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@dockflow/lib/date-time/format-absolute-date-time';
@@ -196,11 +199,10 @@ function TrackRows({
               }
               className={`flex items-center gap-3 rounded-md px-2 hover:bg-muted ${density === 'compact' ? 'h-(--row-music-compact-height) py-1' : 'h-(--row-music-height) py-1.5'}`}
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 aria-label={t('music.selectTrack')}
                 checked={selected.has(track.id)}
-                onChange={() =>
+                onCheckedChange={() =>
                   setSelected((current) => {
                     const next = new Set(current);
                     if (next.has(track.id)) next.delete(track.id);
@@ -345,16 +347,16 @@ export function MusicLibraryView(props: Props) {
     <section className="mb-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <p className="text-sm font-medium">{t(`music.${props.section}`)}</p>
-        <input
+        <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('music.searchLibrary')}
           aria-label={t('music.searchLibrary')}
           className="min-w-40 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
         />
-        <select
+        <ChoiceSelect
           value={sort}
-          onChange={(event) => setSort(event.target.value as LibrarySort)}
+          onValueChange={(event) => setSort(event as LibrarySort)}
           aria-label={t('music.sort')}
           className="rounded-md border bg-background px-2 py-1.5 text-sm"
         >
@@ -374,7 +376,7 @@ export function MusicLibraryView(props: Props) {
               {t(`music.sort_${value}`)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
 
       {(props.section === 'songs' || props.section === 'favourites') && (

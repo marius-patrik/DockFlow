@@ -2,6 +2,7 @@ import '@univerjs/preset-sheets-core/lib/index.css';
 import { PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { SheetCalculationSection } from '@dockflow/plugin-sheet/components/sheet/sheet-calculation-section';
 import { SheetChartsSection } from '@dockflow/plugin-sheet/components/sheet/sheet-charts-section';
@@ -123,7 +124,7 @@ export function SheetPanel() {
   return (
     <div className="flex h-full min-h-0">
       <aside className="flex w-52 shrink-0 flex-col gap-1 overflow-y-auto border-e p-2">
-        <input
+        <Input
           aria-label="Workbook name"
           className="rounded-md border bg-transparent px-2 py-1 text-sm"
           value={name}

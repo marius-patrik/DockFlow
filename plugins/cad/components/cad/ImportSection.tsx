@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Import } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -148,23 +150,23 @@ export function ImportSection({
       <div className="mt-2 grid grid-cols-2 gap-1.5">
         <label className="text-xs text-muted-foreground">
           {t('cadImport.target')}
-          <select
+          <ChoiceSelect
             className="mt-0.5 w-full rounded-md border bg-background px-1.5 py-1 text-xs text-foreground"
             value={target}
-            onChange={(event) => setTarget(event.target.value as ImportTarget)}
+            onValueChange={(event) => setTarget(event as ImportTarget)}
           >
             <option value="base-feature">{t('cadImport.targets.baseFeature')}</option>
             <option value="new-body">{t('cadImport.targets.newBody')}</option>
             <option value="new-component">{t('cadImport.targets.newComponent')}</option>
             <option value="new-design">{t('cadImport.targets.newDesign')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs text-muted-foreground">
           {t('cadImport.unit')}
-          <select
+          <ChoiceSelect
             className="mt-0.5 w-full rounded-md border bg-background px-1.5 py-1 text-xs text-foreground"
             value={unit}
-            onChange={(event) => setUnit(event.target.value as typeof unit)}
+            onValueChange={(event) => setUnit(event as typeof unit)}
           >
             <option value="auto">{t('cadImport.units.auto')}</option>
             <option value="mm">mm</option>
@@ -172,11 +174,11 @@ export function ImportSection({
             <option value="m">m</option>
             <option value="in">in</option>
             <option value="ft">ft</option>
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       <label className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <input type="checkbox" checked={heal} onChange={(event) => setHeal(event.target.checked)} />
+        <Checkbox checked={heal} onCheckedChange={(event) => setHeal(event)} />
         {t('cadImport.heal')}
       </label>
       {report && (
@@ -229,11 +231,11 @@ export function ImportSection({
         {t('cadImport.insertComponent')}
       </div>
       <div className="mt-1 flex items-center gap-1.5">
-        <select
+        <ChoiceSelect
           aria-label={t('cadImport.insertComponent')}
           className="min-w-0 flex-1 rounded-md border bg-background px-1.5 py-1 text-xs"
           value={componentDesignId ?? ''}
-          onChange={(event) => setComponentDesignId(Number(event.target.value) || null)}
+          onValueChange={(event) => setComponentDesignId(Number(event) || null)}
         >
           <option value="">{t('cadImport.chooseDesign')}</option>
           {savedDesigns
@@ -243,7 +245,7 @@ export function ImportSection({
                 {entry.name}
               </option>
             ))}
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="outline"
@@ -267,30 +269,30 @@ export function ImportSection({
         {t('cadImport.standardPart')}
       </div>
       <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto_auto] items-end gap-1.5">
-        <select
+        <ChoiceSelect
           aria-label={t('cadImport.standardPart')}
           className="min-w-0 rounded-md border bg-background px-1.5 py-1 text-xs"
           value={partId}
-          onChange={(event) => setPartId(event.target.value)}
+          onValueChange={(event) => setPartId(event)}
         >
           {parts.map((part) => (
             <option key={part.id} value={part.id}>
               {part.label} ({part.standard})
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label={t('cadImport.size')}
           className="rounded-md border bg-background px-1.5 py-1 text-xs"
           value={partSize}
-          onChange={(event) => setPartSize(event.target.value)}
+          onValueChange={(event) => setPartSize(event)}
         >
           {(selectedPart?.sizes ?? []).map((size) => (
             <option key={size} value={size}>
               {size}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <div className="text-xs text-muted-foreground">
           {t('cadImport.length')}
           <NumericInput

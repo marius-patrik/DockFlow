@@ -1,19 +1,3 @@
-import { aliases, commands, keybindingsState } from './keybindings';
-import { resolveCommandId } from './resolve-command-id';
-
-/**
- * Effective when-clause for a command/alias id: the settings record
- * wins (empty string clears), then the alias's own default, then the
- * canonical command's registered default.
- */
-export function whenClauseFor(commandId: string): string {
-  if (commandId in keybindingsState.whenClauseOverrides)
-    return keybindingsState.whenClauseOverrides[commandId] ?? '';
-  const alias = aliases.get(commandId);
-  if (alias?.whenClause) return alias.whenClause;
-  const canonical = resolveCommandId(commandId);
-  if (canonical !== commandId && canonical in keybindingsState.whenClauseOverrides) {
-    return keybindingsState.whenClauseOverrides[canonical] ?? '';
-  }
-  return commands.get(canonical)?.whenClause ?? '';
-}
+/** Strangler shim: the single canonical keybinding registry lives in
+ * @dockflow/lib/keybindings (#1730). Import from there in new code. */
+export { whenClauseFor } from '@dockflow/lib/keybindings';

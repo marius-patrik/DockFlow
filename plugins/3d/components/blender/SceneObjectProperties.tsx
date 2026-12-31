@@ -1,4 +1,6 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -31,17 +33,17 @@ function SelectField<T extends string>(props: {
   return (
     <label className="block text-xs text-muted-foreground">
       {props.label}
-      <select
+      <ChoiceSelect
         className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
         value={props.value}
-        onChange={(e) => props.onChange(e.target.value as T)}
+        onValueChange={(e) => props.onChange(e as T)}
       >
         {props.options.map(([value, label]) => (
           <option key={value} value={value}>
             {label}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 }
@@ -53,11 +55,7 @@ function CheckField(props: {
 }) {
   return (
     <label className="flex items-center gap-2 text-xs text-muted-foreground">
-      <input
-        type="checkbox"
-        checked={props.checked}
-        onChange={(e) => props.onChange(e.target.checked)}
-      />
+      <Checkbox checked={props.checked} onCheckedChange={(e) => props.onChange(e)} />
       {props.label}
     </label>
   );

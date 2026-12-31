@@ -1,5 +1,6 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Schematic } from '../../functions/schematic';
@@ -79,14 +80,14 @@ export function SchematicDirectivesSection(props: Props) {
             </p>
           ))}
           <div className="flex gap-1">
-            <input
+            <Input
               className={inputClass}
               value={pinA}
               onChange={(event) => setPinA(event.target.value)}
               placeholder={t('kicadDirectives.pinA')}
               aria-label={t('kicadDirectives.pinA')}
             />
-            <input
+            <Input
               className={inputClass}
               value={pinB}
               onChange={(event) => setPinB(event.target.value)}
@@ -134,7 +135,7 @@ export function SchematicDirectivesSection(props: Props) {
 
       <label className="flex flex-col gap-0.5">
         {t('kicadDirectives.netClass')}
-        <input
+        <Input
           className={inputClass}
           value={netClass}
           onChange={(event) => setNetClass(event.target.value)}

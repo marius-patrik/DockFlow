@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -148,20 +149,18 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
         {!policy ? (
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             {t('repository.security.location')}
-            <select
+            <ChoiceSelect
               aria-label={t('repository.security.policyLocation')}
               className={selectClassName}
               value={path}
-              onChange={(event) =>
-                setPath(event.target.value as (typeof SECURITY_POLICY_PATHS)[number])
-              }
+              onValueChange={(event) => setPath(event as (typeof SECURITY_POLICY_PATHS)[number])}
             >
               {SECURITY_POLICY_PATHS.map((candidate) => (
                 <option key={candidate} value={candidate}>
                   {candidate}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
         ) : null}
         {editing || !policy ? (

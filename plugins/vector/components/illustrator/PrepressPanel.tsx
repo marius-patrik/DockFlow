@@ -2,6 +2,8 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { deletePrintPreset } from '../../functions/illustrator/delete-print-preset';
@@ -208,7 +210,7 @@ export function PrepressPanel({
       />
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Title</span>
-        <input
+        <Input
           className="w-36 rounded border bg-transparent px-1 py-0.5"
           defaultValue={doc.metadata.title}
           key={doc.metadata.title}
@@ -217,7 +219,7 @@ export function PrepressPanel({
       </label>
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Author</span>
-        <input
+        <Input
           className="w-36 rounded border bg-transparent px-1 py-0.5"
           defaultValue={doc.metadata.author}
           key={doc.metadata.author}
@@ -232,14 +234,11 @@ export function PrepressPanel({
       <p className={panelHeading}>Separations preview</p>
       {sep.plates.map((plate) => (
         <label key={plate.name} className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={!hiddenPlates.includes(plate.name)}
-            onChange={(e) =>
+            onCheckedChange={(e) =>
               setHiddenPlates((hidden) =>
-                e.target.checked
-                  ? hidden.filter((name) => name !== plate.name)
-                  : [...hidden, plate.name],
+                e ? hidden.filter((name) => name !== plate.name) : [...hidden, plate.name],
               )
             }
           />
@@ -297,7 +296,7 @@ export function PrepressPanel({
       />
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Artboard range</span>
-        <input
+        <Input
           className="w-24 rounded border bg-transparent px-1 py-0.5 text-end"
           defaultValue={print.range}
           onBlur={(e) => setPrint({ ...print, range: e.target.value })}
@@ -511,10 +510,9 @@ export function PrepressPanel({
         ] as const
       ).map(([key, label]) => (
         <label key={key} className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={print[key]}
-            onChange={(e) => setPrint({ ...print, [key]: e.target.checked })}
+            onCheckedChange={(e) => setPrint({ ...print, [key]: e })}
           />
           {label}
         </label>
@@ -528,12 +526,9 @@ export function PrepressPanel({
         ] as const
       ).map(([key, label]) => (
         <label key={key} className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={print.marks[key]}
-            onChange={(e) =>
-              setPrint({ ...print, marks: { ...print.marks, [key]: e.target.checked } })
-            }
+            onCheckedChange={(e) => setPrint({ ...print, marks: { ...print.marks, [key]: e } })}
           />
           {label}
         </label>
@@ -580,7 +575,7 @@ export function PrepressPanel({
       <p className={panelHeading}>{t('vectorPrint.presets')}</p>
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Preset name</span>
-        <input
+        <Input
           className="w-36 rounded border bg-transparent px-1 py-0.5"
           value={presetName}
           onChange={(e) => setPresetName(e.target.value)}
@@ -684,13 +679,12 @@ export function PrepressPanel({
           </p>
           {attributes.items.map((item) => (
             <label key={item.id} className="flex items-center gap-2 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={item.overprint}
-                onChange={(e) =>
+                onCheckedChange={(e) =>
                   onDoc(
                     setAttributes(doc, attributes.nodeId, {
-                      overprint: e.target.checked,
+                      overprint: e,
                       overprintItemId: item.id,
                     }),
                   )
@@ -700,28 +694,24 @@ export function PrepressPanel({
             </label>
           ))}
           <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={attributes.knockout}
-              onChange={(e) =>
-                onDoc(setAttributes(doc, attributes.nodeId, { knockout: e.target.checked }))
-              }
+              onCheckedChange={(e) => onDoc(setAttributes(doc, attributes.nodeId, { knockout: e }))}
             />
             Knockout shape
           </label>
           <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={attributes.knockoutGroup}
-              onChange={(e) =>
-                onDoc(setAttributes(doc, attributes.nodeId, { knockoutGroup: e.target.checked }))
+              onCheckedChange={(e) =>
+                onDoc(setAttributes(doc, attributes.nodeId, { knockoutGroup: e }))
               }
             />
             Knockout group
           </label>
           <label className="flex items-center justify-between gap-2 text-xs">
             <span className="text-muted-foreground">URL</span>
-            <input
+            <Input
               className="w-36 rounded border bg-transparent px-1 py-0.5"
               defaultValue={attributes.hyperlink}
               key={attributes.hyperlink}

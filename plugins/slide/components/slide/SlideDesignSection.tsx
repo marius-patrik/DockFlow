@@ -1,7 +1,10 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { applyBackgroundFill } from '@dockflow/plugin-slide/functions/apply-background-fill';
 import { applyColorVariant } from '@dockflow/plugin-slide/functions/apply-color-variant';
 import { applyDesignIdea } from '@dockflow/plugin-slide/functions/apply-design-idea';
@@ -111,17 +114,17 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
   return (
     <section className="flex flex-col gap-2 border-t pt-3">
       <h3 className="font-medium">{t('slide.design', { defaultValue: 'Design' })}</h3>
-      <select
+      <ChoiceSelect
         className={inputClass}
         value={scope}
         aria-label={t('slide.designScope', { defaultValue: 'Apply theme to' })}
-        onChange={(e) => setScope(e.target.value as 'all' | 'selected')}
+        onValueChange={(e) => setScope(e as 'all' | 'selected')}
       >
         <option value="all">{t('slide.designAllSlides', { defaultValue: 'All slides' })}</option>
         <option value="selected">
           {t('slide.designSelectedSlide', { defaultValue: 'Selected slide' })}
         </option>
-      </select>
+      </ChoiceSelect>
       <div className="grid grid-cols-3 gap-1">
         {[...DESIGN_THEMES, ...deck.customThemes].map((theme) => (
           <Tip key={theme.name} content={theme.name}>
@@ -179,7 +182,7 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
         onChange={(e) => void browseTheme(e.target.files?.[0])}
       />
       <div className="flex gap-1">
-        <input
+        <Input
           className={inputClass}
           placeholder={t('slide.designCustomThemeName', { defaultValue: 'Custom theme name' })}
           aria-label={t('slide.designCustomThemeName', { defaultValue: 'Custom theme name' })}
@@ -201,15 +204,13 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
       <h4 className="mt-1 text-xs font-medium text-muted-foreground">
         {t('slide.designVariants', { defaultValue: 'Variants' })}
       </h4>
-      <select
+      <ChoiceSelect
         className={inputClass}
         aria-label={t('slide.designColorVariant', { defaultValue: 'Colour variant' })}
         defaultValue=""
-        onChange={(e) =>
-          e.target.value &&
-          props.onReplaceDeck(
-            applyThemeScope(deck, applyColorVariant(deck.theme, e.target.value), scopeIds),
-          )
+        onValueChange={(e) =>
+          e &&
+          props.onReplaceDeck(applyThemeScope(deck, applyColorVariant(deck.theme, e), scopeIds))
         }
       >
         <option value="">
@@ -220,16 +221,13 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
             {v.label}
           </option>
         ))}
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         className={inputClass}
         aria-label={t('slide.designFontVariant', { defaultValue: 'Font variant' })}
         defaultValue=""
-        onChange={(e) =>
-          e.target.value &&
-          props.onReplaceDeck(
-            applyThemeScope(deck, applyFontVariant(deck.theme, e.target.value), scopeIds),
-          )
+        onValueChange={(e) =>
+          e && props.onReplaceDeck(applyThemeScope(deck, applyFontVariant(deck.theme, e), scopeIds))
         }
       >
         <option value="">{t('slide.designFontVariant', { defaultValue: 'Font variant' })}</option>
@@ -238,15 +236,15 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
             {v.label} ({v.script})
           </option>
         ))}
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         className={inputClass}
         aria-label={t('slide.designEffectVariant', { defaultValue: 'Effect variant' })}
         value={deck.theme.effects}
-        onChange={(e) =>
+        onValueChange={(e) =>
           props.onReplaceDeck({
             ...deck,
-            theme: applyEffectVariant(deck.theme, e.target.value),
+            theme: applyEffectVariant(deck.theme, e),
           })
         }
       >
@@ -255,16 +253,16 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
             {v.label} — {v.detail}
           </option>
         ))}
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         className={inputClass}
         aria-label={t('slide.designBackgroundStyle', { defaultValue: 'Background style' })}
         defaultValue=""
-        onChange={(e) =>
-          e.target.value &&
+        onValueChange={(e) =>
+          e &&
           props.onReplaceDeck({
-            ...applyBackgroundFill(deck, backgroundStyleFill(deck.theme, e.target.value), scopeIds),
-            theme: { ...deck.theme, backgroundStyle: e.target.value },
+            ...applyBackgroundFill(deck, backgroundStyleFill(deck.theme, e), scopeIds),
+            theme: { ...deck.theme, backgroundStyle: e },
           })
         }
       >
@@ -276,7 +274,7 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
             {v.label}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
 
       <h4 className="mt-1 text-xs font-medium text-muted-foreground">
         {t('slide.designCustomiseColors', { defaultValue: 'Customise theme colours' })}
@@ -299,7 +297,7 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
         ))}
       </div>
       <div className="grid grid-cols-2 gap-1">
-        <input
+        <Input
           className={inputClass}
           aria-label={t('slide.designHeadingFont', { defaultValue: 'Heading font' })}
           value={deck.theme.headingFont}
@@ -309,7 +307,7 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
             )
           }
         />
-        <input
+        <Input
           className={inputClass}
           aria-label={t('slide.designBodyFont', { defaultValue: 'Body font' })}
           value={deck.theme.bodyFont}
@@ -324,24 +322,22 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
       <h4 className="mt-1 text-xs font-medium text-muted-foreground">
         {t('slide.designSlideSize', { defaultValue: 'Slide size' })}
       </h4>
-      <select
+      <ChoiceSelect
         className={inputClass}
         aria-label={t('slide.designResizeMode', { defaultValue: 'On resize' })}
         value={resizeMode}
-        onChange={(e) => setResizeMode(e.target.value as ResizeMode)}
+        onValueChange={(e) => setResizeMode(e as ResizeMode)}
       >
         <option value="maximize">{t('slide.designMaximize', { defaultValue: 'Maximize' })}</option>
         <option value="fit">{t('slide.designFit', { defaultValue: 'Ensure fit' })}</option>
         <option value="none">{t('slide.designNoScale', { defaultValue: 'Do not scale' })}</option>
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         className={inputClass}
         aria-label={t('slide.designSlideSize', { defaultValue: 'Slide size' })}
         value={`${deck.widthIn}x${deck.heightIn}`}
-        onChange={(e) => {
-          const preset = SLIDE_SIZE_PRESETS.find(
-            (s) => `${s.widthIn}x${s.heightIn}` === e.target.value,
-          );
+        onValueChange={(e) => {
+          const preset = SLIDE_SIZE_PRESETS.find((s) => `${s.widthIn}x${s.heightIn}` === e);
           if (preset)
             props.onReplaceDeck(resizeDeck(deck, preset.widthIn, preset.heightIn, resizeMode));
         }}
@@ -358,7 +354,7 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
             {deck.widthIn}×{deck.heightIn} in
           </option>
         )}
-      </select>
+      </ChoiceSelect>
       <div className="flex items-center gap-1">
         <NumericInput
           className={inputClass}
@@ -411,18 +407,18 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
         role="img"
         aria-label={t('slide.designBackgroundPreview', { defaultValue: 'Background preview' })}
       />
-      <select
+      <ChoiceSelect
         className={inputClass}
         aria-label={t('slide.designFillKind', { defaultValue: 'Fill' })}
         value={fill.kind}
-        onChange={(e) => setFill({ kind: e.target.value as SlideBackgroundFill['kind'] })}
+        onValueChange={(e) => setFill({ kind: e as SlideBackgroundFill['kind'] })}
       >
         {(['solid', 'gradient', 'picture', 'texture', 'pattern'] as const).map((kind) => (
           <option key={kind} value={kind}>
             {kind}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <ColorPicker value={fill.color} onChange={(c) => setFill({ color: c })} />
       <label className="flex items-center gap-2 text-xs">
         {t('slide.designTransparency', { defaultValue: 'Transparency' })}
@@ -462,17 +458,17 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
               }
             />
           </div>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={fill.gradientType}
             aria-label={t('slide.designGradientType', { defaultValue: 'Gradient type' })}
-            onChange={(e) =>
-              setFill({ gradientType: e.target.value as SlideBackgroundFill['gradientType'] })
+            onValueChange={(e) =>
+              setFill({ gradientType: e as SlideBackgroundFill['gradientType'] })
             }
           >
             <option value="linear">linear</option>
             <option value="radial">radial</option>
-          </select>
+          </ChoiceSelect>
           <label className="flex items-center gap-2 text-xs">
             {t('slide.designGradientAngle', { defaultValue: 'Angle' })}
             <input
@@ -509,20 +505,14 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
             }}
           />
           <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={fill.tile}
-              onChange={(e) => setFill({ tile: e.target.checked })}
-            />
+            <Checkbox checked={fill.tile} onCheckedChange={(e) => setFill({ tile: e })} />
             {t('slide.designTilePicture', { defaultValue: 'Tile picture' })}
           </label>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={fill.alignment}
             aria-label={t('slide.designAlignment', { defaultValue: 'Alignment' })}
-            onChange={(e) =>
-              setFill({ alignment: e.target.value as SlideBackgroundFill['alignment'] })
-            }
+            onValueChange={(e) => setFill({ alignment: e as SlideBackgroundFill['alignment'] })}
           >
             {[
               'top-left',
@@ -539,37 +529,37 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
                 {a}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </>
       )}
       {fill.kind === 'texture' && (
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={fill.texture}
           aria-label={t('slide.designTexture', { defaultValue: 'Texture' })}
-          onChange={(e) => setFill({ texture: e.target.value })}
+          onValueChange={(e) => setFill({ texture: e })}
         >
           {BACKGROUND_TEXTURES.map((texture) => (
             <option key={texture} value={texture}>
               {texture}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       )}
       {fill.kind === 'pattern' && (
         <>
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={fill.pattern}
             aria-label={t('slide.designPattern', { defaultValue: 'Pattern' })}
-            onChange={(e) => setFill({ pattern: e.target.value })}
+            onValueChange={(e) => setFill({ pattern: e })}
           >
             {BACKGROUND_PATTERNS.map((pattern) => (
               <option key={pattern} value={pattern}>
                 {pattern}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <div className="grid grid-cols-2 gap-1">
             <ColorPicker
               value={fill.patternForeground}
@@ -624,21 +614,18 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
         </Button>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={slide.hideBackgroundGraphics}
-          onChange={(e) => props.onSlide({ hideBackgroundGraphics: e.target.checked })}
+          onCheckedChange={(e) => props.onSlide({ hideBackgroundGraphics: e })}
         />
         {t('slide.designHideBackgroundGraphics', { defaultValue: 'Hide background graphics' })}
       </label>
       {props.selected && (
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={props.selected.backgroundGraphic}
-            onChange={(e) =>
-              props.selected &&
-              props.onShape(props.selected.id, { backgroundGraphic: e.target.checked })
+            onCheckedChange={(e) =>
+              props.selected && props.onShape(props.selected.id, { backgroundGraphic: e })
             }
           />
           {t('slide.designIsBackgroundGraphic', {

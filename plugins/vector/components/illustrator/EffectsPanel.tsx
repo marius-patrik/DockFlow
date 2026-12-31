@@ -1,4 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useState } from 'react';
 
 import { applyEffectToSelection } from '../../functions/illustrator/apply-effect-to-selection';
@@ -301,17 +304,16 @@ export function EffectsPanel({
               {(BOOL_FIELDS[effect.kind] ?? []).map(([key, label]) => (
                 <label key={key} className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">{label}</span>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={Boolean((effect as Record<string, unknown>)[key])}
-                    onChange={(event) => patchEffect(effect, { [key]: event.target.checked })}
+                    onCheckedChange={(event) => patchEffect(effect, { [key]: event })}
                   />
                 </label>
               ))}
               {'color' in effect && (
                 <label className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-muted-foreground">Colour</span>
-                  <input
+                  <Input
                     className="w-20 rounded border bg-transparent px-1 py-0.5 text-end"
                     defaultValue={effect.color}
                     key={effect.color}
@@ -336,7 +338,7 @@ export function EffectsPanel({
               {effect.kind === 'svg-filter' && (
                 <label className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-muted-foreground">Filter</span>
-                  <input
+                  <Input
                     className="w-32 rounded border bg-transparent px-1 py-0.5 text-end"
                     defaultValue={effect.name}
                     key={effect.name}
@@ -358,11 +360,11 @@ export function EffectsPanel({
             </div>
           ))}
           <div className="flex items-center gap-2">
-            <select
+            <ChoiceSelect
               aria-label="Effect to add"
               className="min-w-0 flex-1 rounded border bg-transparent px-1 py-1 text-xs"
               value={addKind}
-              onChange={(event) => setAddKind(event.target.value as LiveEffectKind)}
+              onValueChange={(event) => setAddKind(event as LiveEffectKind)}
             >
               {EFFECT_CATALOG.map((group) => (
                 <optgroup key={group.group} label={group.group}>
@@ -373,7 +375,7 @@ export function EffectsPanel({
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               variant="plain"
               size="none"

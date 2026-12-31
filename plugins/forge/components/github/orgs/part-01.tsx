@@ -1,5 +1,6 @@
 /** Part 1 of 2 — split from ../orgs.tsx; entry re-exports all parts. */
 
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -258,24 +259,24 @@ export function TeamDialog({
           <span className="flex flex-wrap items-center gap-2 text-xs">
             <label className="flex items-center gap-1.5 text-muted-foreground">
               {t('repository.orgsPage.privacy')}
-              <select
+              <ChoiceSelect
                 aria-label={t('repository.orgsPage.teamPrivacy')}
                 className={selectClassName}
                 value={privacy}
-                onChange={(event) => setPrivacy(event.target.value as TeamPrivacy)}
+                onValueChange={(event) => setPrivacy(event as TeamPrivacy)}
               >
                 <option value="closed">{t('repository.orgsPage.privacyClosed')}</option>
                 <option value="secret">{t('repository.orgsPage.privacySecret')}</option>
-              </select>
+              </ChoiceSelect>
             </label>
             {!team && teams.length ? (
               <label className="flex items-center gap-1.5 text-muted-foreground">
                 {t('repository.orgsPage.parent')}
-                <select
+                <ChoiceSelect
                   aria-label={t('repository.orgsPage.parentTeam')}
                   className={selectClassName}
                   value={parentTeamId}
-                  onChange={(event) => setParentTeamId(event.target.value)}
+                  onValueChange={(event) => setParentTeamId(event)}
                 >
                   <option value="">{t('repository.orgsPage.parentNone')}</option>
                   {teams.map((parent) => (
@@ -283,7 +284,7 @@ export function TeamDialog({
                       {parent.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
             ) : null}
           </span>
@@ -421,17 +422,17 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
           members.data.items.map((member) => (
             <span key={member.login} className="flex min-w-0 items-center gap-2 text-sm">
               <UserChip user={member} />
-              <select
+              <ChoiceSelect
                 aria-label={t('repository.orgsPage.roleOf', { login: member.login })}
                 className={cn(selectClassName, 'ms-auto')}
                 value={member.role === 'maintainer' || member.role === 'member' ? member.role : ''}
                 disabled={addMember.isPending}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   addMember.mutate({
                     org,
                     teamSlug: team.slug,
                     username: member.login,
-                    role: event.target.value as 'member' | 'maintainer',
+                    role: event as 'member' | 'maintainer',
                   })
                 }
               >
@@ -440,7 +441,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                 </option>
                 <option value="member">{t('repository.orgsPage.roleMember')}</option>
                 <option value="maintainer">{t('repository.orgsPage.roleMaintainer')}</option>
-              </select>
+              </ChoiceSelect>
               <Button
                 size="sm"
                 variant="ghost"
@@ -484,15 +485,15 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
               </span>
             ) : null}
           </span>
-          <select
+          <ChoiceSelect
             aria-label={t('repository.orgsPage.newMemberRole')}
             className={selectClassName}
             value={newMemberRole}
-            onChange={(event) => setNewMemberRole(event.target.value as typeof newMemberRole)}
+            onValueChange={(event) => setNewMemberRole(event as typeof newMemberRole)}
           >
             <option value="member">{t('repository.orgsPage.roleMember')}</option>
             <option value="maintainer">{t('repository.orgsPage.roleMaintainer')}</option>
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"
@@ -526,18 +527,18 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                     <Lock className="size-3" /> {t('repository.orgsPage.privateBadge')}
                   </Badge>
                 ) : null}
-                <select
+                <ChoiceSelect
                   aria-label={t('repository.orgsPage.permissionFor', { name: repo.fullName })}
                   className={cn(selectClassName, 'ms-auto')}
                   value={permissionLabel(repo.permissions)}
                   disabled={setRepo.isPending}
-                  onChange={(event) =>
+                  onValueChange={(event) =>
                     setRepo.mutate({
                       org,
                       teamSlug: team.slug,
                       owner: parts.owner,
                       repo: parts.repo,
-                      permission: event.target.value as RepoPermission,
+                      permission: event as RepoPermission,
                     })
                   }
                 >
@@ -548,7 +549,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                       )}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
                 <Button
                   size="sm"
                   variant="ghost"
@@ -577,11 +578,11 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
             aria-label={t('repository.orgsPage.repoToAdd')}
             className="h-7 w-52 text-xs"
           />
-          <select
+          <ChoiceSelect
             aria-label={t('repository.orgsPage.newRepoPermission')}
             className={selectClassName}
             value={newRepoPermission}
-            onChange={(event) => setNewRepoPermission(event.target.value as RepoPermission)}
+            onValueChange={(event) => setNewRepoPermission(event as RepoPermission)}
           >
             {REPO_PERMISSIONS.map((permission) => (
               <option key={permission} value={permission}>
@@ -590,7 +591,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                 )}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"

@@ -1,8 +1,11 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -427,28 +430,27 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
             ))}
           </div>
           <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={selected.imageGrayscale}
-              onChange={(e) => props.onShape(selected.id, { imageGrayscale: e.target.checked })}
+              onCheckedChange={(e) => props.onShape(selected.id, { imageGrayscale: e })}
             />
             Black &amp; white
           </label>
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Frame shape</span>
-            <select
+            <ChoiceSelect
               className={inputClass}
               value={selected.frameShape}
-              onChange={(e) =>
+              onValueChange={(e) =>
                 props.onShape(selected.id, {
-                  frameShape: e.target.value as SlideShape['frameShape'],
+                  frameShape: e as SlideShape['frameShape'],
                 })
               }
             >
               <option value="rect">Rectangle</option>
               <option value="rounded">Rounded</option>
               <option value="oval">Oval</option>
-            </select>
+            </ChoiceSelect>
           </label>
         </>
       )}
@@ -457,25 +459,25 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         {t('slide.stockImages', { defaultValue: 'Stock images' })}
       </h4>
       <div className="flex gap-1">
-        <input
+        <Input
           className={inputClass}
           placeholder={t('slide.searchStock', { defaultValue: 'Search stock…' })}
           aria-label={t('slide.searchStock', { defaultValue: 'Search stock…' })}
           value={stockQuery}
           onChange={(e) => setStockQuery(e.target.value)}
         />
-        <select
+        <ChoiceSelect
           aria-label={t('a11y.stockCategory')}
           className={inputClass}
           value={stockCategory}
-          onChange={(e) => setStockCategory(e.target.value)}
+          onValueChange={(e) => setStockCategory(e)}
         >
           {STOCK_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {c}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="grid grid-cols-3 gap-1">
         {stock.map((img) => (
@@ -504,7 +506,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         {t('slide.onlinePictures', { defaultValue: 'Online pictures' })}
       </h4>
       <div className="flex gap-1">
-        <input
+        <Input
           className={inputClass}
           placeholder="Creative Commons search…"
           aria-label="Creative Commons search"
@@ -625,7 +627,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
             {albumImages.map((image, i) => (
               <div key={image.id} className="flex items-center gap-1">
                 <img src={image.dataUrl} alt="" className="h-8 w-10 rounded border object-cover" />
-                <input
+                <Input
                   aria-label="Image caption"
                   className={inputClass}
                   value={image.caption}
@@ -689,32 +691,28 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <ChoiceSelect
               aria-label="Images per slide"
               className={inputClass}
               value={albumPerSlide}
-              onChange={(e) => setAlbumPerSlide(Number(e.target.value) as 1 | 2 | 4)}
+              onValueChange={(e) => setAlbumPerSlide(Number(e) as 1 | 2 | 4)}
             >
               <option value={1}>1 per slide</option>
               <option value={2}>2 per slide</option>
               <option value={4}>4 per slide</option>
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label="Album frame"
               className={inputClass}
               value={albumFrame}
-              onChange={(e) => setAlbumFrame(e.target.value as typeof albumFrame)}
+              onValueChange={(e) => setAlbumFrame(e as typeof albumFrame)}
             >
               <option value="rect">Rectangle frame</option>
               <option value="rounded">Rounded frame</option>
               <option value="oval">Oval frame</option>
-            </select>
+            </ChoiceSelect>
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={albumCaptions}
-                onChange={(e) => setAlbumCaptions(e.target.checked)}
-              />
+              <Checkbox checked={albumCaptions} onCheckedChange={(e) => setAlbumCaptions(e)} />
               Captions
             </label>
           </div>
@@ -747,10 +745,9 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
             />
           </label>
           <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              onChange={(e) =>
-                setAlbumImages((all) => all.map((img) => ({ ...img, grayscale: e.target.checked })))
+            <Checkbox
+              onCheckedChange={(e) =>
+                setAlbumImages((all) => all.map((img) => ({ ...img, grayscale: e })))
               }
             />
             All black &amp; white

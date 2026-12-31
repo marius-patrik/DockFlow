@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput, OptionalNumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { HonestProgress } from '@dockflow/lib/components/ui/progress';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Play, Plus, Square, Trash2 } from 'lucide-react';
@@ -141,11 +143,11 @@ export function GenerativeSection({
   ) => (
     <label className="block text-xs text-muted-foreground">
       {label}
-      <select
+      <ChoiceSelect
         className={selectClass}
         value={`${value.axis ?? 0}-${value.side ?? 'min'}`}
-        onChange={(event) => {
-          const [axis, side] = event.target.value.split('-');
+        onValueChange={(event) => {
+          const [axis, side] = event.split('-');
           onPick(Number(axis), side as 'min' | 'max');
         }}
       >
@@ -154,7 +156,7 @@ export function GenerativeSection({
             {face.label}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
@@ -222,10 +224,10 @@ export function GenerativeSection({
       </div>
       {studies.length > 0 && (
         <div className="flex gap-1">
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={study?.id ?? ''}
-            onChange={(event) => setSelectedId(event.target.value)}
+            onValueChange={(event) => setSelectedId(event)}
             aria-label="Generative study"
           >
             {studies.map((entry) => (
@@ -233,7 +235,7 @@ export function GenerativeSection({
                 {entry.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           {study && (
             <Button
               size="sm"
@@ -255,19 +257,19 @@ export function GenerativeSection({
         <>
           <label className="block text-xs text-muted-foreground">
             Objective
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={study.objective}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 update({
                   ...study,
-                  objective: event.target.value as CadGenerativeStudy['objective'],
+                  objective: event as CadGenerativeStudy['objective'],
                 })
               }
             >
               <option value="minimise-mass">Minimise mass</option>
               <option value="maximise-stiffness">Maximise stiffness</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="grid grid-cols-2 gap-1">
             <div className="block text-xs text-muted-foreground">
@@ -376,10 +378,9 @@ export function GenerativeSection({
             <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1">
               {GENERATIVE_METHODS.map((method) => (
                 <label key={method} className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={study.manufacturing.some((entry) => entry.method === method)}
-                    onChange={(event) => toggleMethod(method, event.target.checked)}
+                    onCheckedChange={(event) => toggleMethod(method, event)}
                   />
                   {method}
                 </label>
@@ -398,10 +399,9 @@ export function GenerativeSection({
                 return (
                   <div key={materialId} className="flex items-center gap-1">
                     <label className="flex flex-1 items-center gap-1">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={Boolean(candidate)}
-                        onChange={(event) => toggleMaterial(materialId, event.target.checked)}
+                        onCheckedChange={(event) => toggleMaterial(materialId, event)}
                       />
                       {material.name}
                     </label>
@@ -457,10 +457,10 @@ export function GenerativeSection({
           {outcomes.length > 0 && (
             <>
               <div className="grid grid-cols-3 gap-1">
-                <select
+                <ChoiceSelect
                   className={selectClass}
                   value={methodFilter}
-                  onChange={(event) => setMethodFilter(event.target.value)}
+                  onValueChange={(event) => setMethodFilter(event)}
                   aria-label="Filter by method"
                 >
                   <option value="all">All methods</option>
@@ -469,11 +469,11 @@ export function GenerativeSection({
                       {method}
                     </option>
                   ))}
-                </select>
-                <select
+                </ChoiceSelect>
+                <ChoiceSelect
                   className={selectClass}
                   value={materialFilter}
-                  onChange={(event) => setMaterialFilter(event.target.value)}
+                  onValueChange={(event) => setMaterialFilter(event)}
                   aria-label="Filter by material"
                 >
                   <option value="all">All materials</option>
@@ -482,7 +482,7 @@ export function GenerativeSection({
                       {materialId}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
                 <OptionalNumericInput
                   id="cad-generative-max-mass"
                   min={0}

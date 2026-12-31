@@ -8,6 +8,7 @@ import { ensureBridgeDirs } from './ensure-bridge-dirs';
 import { isAssistantOwner } from './is-assistant-owner';
 import { pollAssistantMessage } from './poll-assistant-message';
 import { protectedProcedure, t } from './procedure';
+import { resolveServerPort } from './resolve-server-config';
 export interface BridgeUser {
   id: string;
   email: string;
@@ -42,7 +43,7 @@ async function sendAssistantMessage(
     // Dockflow directly with the bearer token from Dockflow's .env
     // (DOCKFLOW_MCP_TOKEN); the token itself never enters the payload.
     mcp: {
-      url: `http://127.0.0.1:${Number(process.env.API_PORT ?? 3001)}/api/mcp`,
+      url: `http://127.0.0.1:${resolveServerPort(process.env)}/api/mcp`,
       auth: 'Bearer DOCKFLOW_MCP_TOKEN',
       bearerConfigured: Boolean(process.env.DOCKFLOW_MCP_TOKEN),
     },

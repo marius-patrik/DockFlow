@@ -1,4 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@dockflow/lib/components/ui/radio-group';
 import { useEffect, useState } from 'react';
 import { alignObjects } from '../../functions/illustrator/align-objects';
 import type { AlignBounds, AlignMode, AlignTarget } from '../../functions/illustrator/align-system';
@@ -117,7 +121,7 @@ export function TransformPanel(props: {
   const field = (label: string, value: string, set: (v: string) => void) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <input
+      <Input
         aria-label={label}
         className="h-7 w-24 rounded border bg-transparent px-1 text-end"
         value={value}
@@ -139,7 +143,7 @@ export function TransformPanel(props: {
   );
   const check = (label: string, value: boolean, set: (v: boolean) => void) => (
     <label className="flex items-center gap-1 text-xs">
-      <input type="checkbox" checked={value} onChange={(e) => set(e.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(e) => set(e)} />
       {label}
     </label>
   );
@@ -149,19 +153,22 @@ export function TransformPanel(props: {
       <h3 className={panelHeading}>Transform</h3>
       <div className="flex items-center justify-between text-xs">
         <span className="text-muted-foreground">Reference point</span>
-        <fieldset className="grid grid-cols-3 gap-0.5" aria-label="Reference point">
+        <RadioGroup
+          className="grid grid-cols-3 gap-0.5"
+          name="transform-reference-point"
+          aria-label="Reference point"
+          value={String(referencePoint)}
+          onValueChange={(value) => setReferencePoint(Number(value) as ReferencePoint)}
+        >
           {([0, 1, 2, 3, 4, 5, 6, 7, 8] as ReferencePoint[]).map((point) => (
-            <input
+            <RadioGroupItem
               key={point}
-              type="radio"
-              name="transform-reference-point"
+              value={String(point)}
               aria-label={`Reference point ${point + 1}`}
               className="h-3 w-3"
-              checked={referencePoint === point}
-              onChange={() => setReferencePoint(point)}
             />
           ))}
-        </fieldset>
+        </RadioGroup>
       </div>
       {field('Angle (deg or expr)', angle, setAngle)}
       {field('Scale X %', scaleX, setScaleX)}
@@ -192,46 +199,46 @@ export function TransformPanel(props: {
       <h3 className={panelHeading}>Align</h3>
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Align to</span>
-        <select
+        <ChoiceSelect
           aria-label="Align to"
           className="h-7 rounded border bg-transparent px-1"
           value={alignTarget}
-          onChange={(e) => setAlignTarget(e.target.value as AlignTarget)}
+          onValueChange={(e) => setAlignTarget(e as AlignTarget)}
         >
           <option value="selection">Selection</option>
           <option value="key-object">Key object</option>
           <option value="artboard">Artboard</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {alignTarget === 'key-object' && (
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Key object</span>
-          <select
+          <ChoiceSelect
             aria-label="Key object"
             className="h-7 max-w-32 rounded border bg-transparent px-1"
             value={keyNodeId || selectedIds[0] || ''}
-            onChange={(e) => setKeyNodeId(e.target.value)}
+            onValueChange={(e) => setKeyNodeId(e)}
           >
             {selectedIds.map((id) => (
               <option key={id} value={id}>
                 {doc.nodes.find((n) => n.id === id)?.name ?? id}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       )}
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Bounds</span>
-        <select
+        <ChoiceSelect
           aria-label="Align bounds"
           className="h-7 rounded border bg-transparent px-1"
           value={alignBoundsMode}
-          onChange={(e) => setAlignBoundsMode(e.target.value as AlignBounds)}
+          onValueChange={(e) => setAlignBoundsMode(e as AlignBounds)}
         >
           <option value="geometric">Geometric</option>
           <option value="preview">Preview (stroke)</option>
           <option value="glyph">Glyph bounds</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {check('Align to pixel grid', pixelGrid, setPixelGrid)}
       <div className="flex flex-wrap gap-1">

@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
@@ -148,52 +150,48 @@ export function ExportSection({
       <div className="grid grid-cols-2 gap-1.5">
         <label className="text-xs text-muted-foreground">
           {t('cadExport.format')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={format}
-            onChange={(event) => setFormat(event.target.value as typeof format)}
+            onValueChange={(event) => setFormat(event as typeof format)}
           >
             {MODEL_FORMATS.map((id) => (
               <option key={id} value={id}>
                 {catalogue.data?.formats.find((entry) => entry.id === id)?.label ?? id}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs text-muted-foreground">
           {t('cadExport.unit')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={unit}
-            onChange={(event) => setUnit(event.target.value as typeof unit)}
+            onValueChange={(event) => setUnit(event as typeof unit)}
           >
             <option value="mm">mm</option>
             <option value="cm">cm</option>
             <option value="m">m</option>
             <option value="in">in</option>
-          </select>
+          </ChoiceSelect>
         </label>
         {format === 'step' && (
           <label className="text-xs text-muted-foreground">
             {t('cadExport.stepSchema')}
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={stepSchema}
-              onChange={(event) => setStepSchema(event.target.value as typeof stepSchema)}
+              onValueChange={(event) => setStepSchema(event as typeof stepSchema)}
             >
               <option value="AP203">AP203</option>
               <option value="AP214">AP214</option>
               <option value="AP242">AP242</option>
-            </select>
+            </ChoiceSelect>
           </label>
         )}
         {format === 'stl' && (
           <label className="flex items-end gap-1.5 pb-1 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={stlBinary}
-              onChange={(event) => setStlBinary(event.target.checked)}
-            />
+            <Checkbox checked={stlBinary} onCheckedChange={(event) => setStlBinary(event)} />
             {t('cadExport.stlBinary')}
           </label>
         )}
@@ -252,13 +250,12 @@ export function ExportSection({
             {selectable.map((entry) => (
               <li key={entry.id}>
                 <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={!deselected.has(entry.id)}
-                    onChange={(event) => {
+                    onCheckedChange={(event) => {
                       setDeselected((previous) => {
                         const next = new Set(previous);
-                        if (event.target.checked) next.delete(entry.id);
+                        if (event) next.delete(entry.id);
                         else next.add(entry.id);
                         return next;
                       });
