@@ -306,6 +306,7 @@
     }
   },
   "ignoreDependencies": [
+    "@stryker-mutator/core",
     "tailwindcss",
     "@tailwindcss/postcss",
     "postcss",
