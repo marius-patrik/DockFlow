@@ -832,7 +832,8 @@ check(
     ([lib, auth, server, ui, schema]) =>
       lib!.includes('normalizeGithubHostname') &&
       lib!.includes('/api/v3') &&
-      auth!.includes("'--hostname'") &&
+      auth!.includes('startOauth') &&
+      auth!.includes('defaultHostname') &&
       auth!.includes('getStoredGitHubConnection') &&
       server!.includes('githubApiBaseUrl(hostname)') &&
       ui!.includes('repository.connectDialog.hostnameHint') &&
