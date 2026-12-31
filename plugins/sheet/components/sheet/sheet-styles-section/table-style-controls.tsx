@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import {
   BUILTIN_TABLE_STYLES,
   type TableStyleOptions,
@@ -42,10 +44,10 @@ export function TableStyleControls({
   return (
     <>
       <p className={headCls}>{t('sheet.styles.tableTitle')}</p>
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={tableStyleId}
-        onChange={(e) => setTableStyleId(e.target.value)}
+        onValueChange={(e) => setTableStyleId(e)}
         aria-label={t('sheet.styles.tableStyle')}
       >
         {(['light', 'medium', 'dark'] as const).map((kind) => (
@@ -66,7 +68,7 @@ export function TableStyleControls({
             ))}
           </optgroup>
         ) : null}
-      </select>
+      </ChoiceSelect>
       <div className="flex flex-wrap gap-1.5">
         {optionToggles.map(({ key, label }) => (
           <Button
@@ -92,7 +94,7 @@ export function TableStyleControls({
       >
         {t('sheet.styles.formatAsTable')}
       </Button>
-      <input
+      <Input
         className={inputCls}
         value={customName}
         onChange={(e) => setCustomName(e.target.value)}
@@ -100,14 +102,14 @@ export function TableStyleControls({
         placeholder={t('sheet.styles.customTableName')}
       />
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={headerFill}
           onChange={(e) => setHeaderFill(e.target.value)}
           aria-label={t('sheet.styles.headerFill')}
           placeholder={t('sheet.styles.headerFill')}
         />
-        <input
+        <Input
           className={inputCls}
           value={bandFill}
           onChange={(e) => setBandFill(e.target.value)}

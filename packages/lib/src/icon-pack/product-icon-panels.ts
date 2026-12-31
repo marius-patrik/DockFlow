@@ -4,7 +4,12 @@
  * actually carries; every other imported icon remains available as
  * `custom:<id>` for manual mapping. No profile branches anywhere.
  */
-export const PRODUCT_ICON_PANELS: Record<string, string> = {
+import type { PanelId } from '../panel-ids';
+
+// Values are PanelIds by type (#1730): 'diagram'/'repository' title
+// strings previously slipped in and mapped icons to panels that do
+// not exist.
+export const PRODUCT_ICON_PANELS: Record<string, PanelId> = {
   files: 'files',
   'source-control': 'git',
   'git-branch': 'git',
@@ -23,7 +28,7 @@ export const PRODUCT_ICON_PANELS: Record<string, string> = {
   'file-pdf': 'document',
   'file-code': 'document',
   notebook: 'document',
-  graph: 'diagram',
+  graph: 'flow',
   'symbol-color': 'image',
   paintcan: 'image',
   music: 'music',
@@ -33,7 +38,7 @@ export const PRODUCT_ICON_PANELS: Record<string, string> = {
   calendar: 'data',
   search: 'files',
   account: 'settings',
-  'remote-explorer': 'repository',
-  repo: 'repository',
-  github: 'repository',
+  'remote-explorer': 'github',
+  repo: 'github',
+  github: 'github',
 };

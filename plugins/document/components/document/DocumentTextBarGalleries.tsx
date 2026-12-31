@@ -1,7 +1,9 @@
 /** Extracted from DocumentTextBar (ratchet split); behaviour unchanged. */
 
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import type { Editor } from '@tiptap/react';
 import {
   applyTextBoxGallery,
@@ -176,7 +178,7 @@ export function DocumentTextBarGalleries({
           </div>
           {object?.kind === 'textbox' ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <textarea
+              <Textarea
                 aria-label={t('document.textBoxText', 'Text box text')}
                 className="h-14 w-56 rounded-md border border-border bg-transparent px-2 py-1 text-xs"
                 value={object.text}
@@ -345,11 +347,11 @@ export function DocumentTextBarGalleries({
                 className="flex items-center gap-1 text-xs text-muted-foreground"
               >
                 {t('document.linkTextBox', 'Link to')}
-                <select
+                <ChoiceSelect
                   id="document-text-link-target"
                   className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
                   value={linkTarget}
-                  onChange={(event) => setLinkTarget(event.target.value)}
+                  onValueChange={(event) => setLinkTarget(event)}
                 >
                   <option value="">{t('document.textSelectBox', 'Select box')}</option>
                   {located
@@ -359,7 +361,7 @@ export function DocumentTextBarGalleries({
                         {entry.object.text.slice(0, 24) || entry.object.id}
                       </option>
                     ))}
-                </select>
+                </ChoiceSelect>
               </label>
               <Button
                 size="sm"
@@ -453,13 +455,11 @@ export function DocumentTextBarGalleries({
               className="flex items-center gap-1 text-xs text-muted-foreground"
             >
               {t('document.buildingBlockCategory', 'Category')}
-              <select
+              <ChoiceSelect
                 id="document-block-category"
                 className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
                 value={blockCategory}
-                onChange={(event) =>
-                  setBlockCategory(event.target.value as BuildingBlockCategory | 'all')
-                }
+                onValueChange={(event) => setBlockCategory(event as BuildingBlockCategory | 'all')}
               >
                 <option value="all">{t('document.allCategories', 'All')}</option>
                 {BUILDING_BLOCK_CATEGORIES.map((category) => (
@@ -467,7 +467,7 @@ export function DocumentTextBarGalleries({
                     {t(`document.textOption.${category}`, category)}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <Input
               aria-label={t('document.quickPartName', 'Quick Part name')}
@@ -552,7 +552,7 @@ export function DocumentTextBarGalleries({
                 value={editingBlock.name}
                 onChange={(event) => setEditingBlock({ ...editingBlock, name: event.target.value })}
               />
-              <textarea
+              <Textarea
                 aria-label={t('document.buildingBlockContent', 'Building block content')}
                 className="h-14 w-64 rounded-md border border-border bg-transparent px-2 py-1 text-xs"
                 value={editingBlock.content}

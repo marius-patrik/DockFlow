@@ -1,4 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -77,7 +81,7 @@ export function ScriptingProperties({ document, onOperator }: Props) {
       </div>
       <label className="block text-xs text-muted-foreground">
         {active?.name ?? ''} · {lineCount} {t('blenderScripting.lines')}
-        <textarea
+        <Textarea
           className="mt-1 h-40 w-full rounded-md border border-input bg-background p-2 font-mono text-xs"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -135,10 +139,10 @@ export function ScriptingProperties({ document, onOperator }: Props) {
         </Button>
       </div>
       <div className="grid grid-cols-3 gap-1">
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={template}
-          onChange={(event) => setTemplate(event.target.value)}
+          onValueChange={(event) => setTemplate(event)}
           aria-label={t('blenderScripting.template')}
         >
           {SCRIPTING_CATALOGUE.templates.map((kind) => (
@@ -146,7 +150,7 @@ export function ScriptingProperties({ document, onOperator }: Props) {
               {kind}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="outline"
@@ -160,14 +164,14 @@ export function ScriptingProperties({ document, onOperator }: Props) {
         </span>
       </div>
       <div className="grid grid-cols-3 gap-1">
-        <input
+        <Input
           className={inputClass}
           value={find}
           onChange={(event) => setFind(event.target.value)}
           placeholder={t('blenderScripting.find')}
           aria-label={t('blenderScripting.find')}
         />
-        <input
+        <Input
           className={inputClass}
           value={replace}
           onChange={(event) => setReplace(event.target.value)}
@@ -187,7 +191,7 @@ export function ScriptingProperties({ document, onOperator }: Props) {
       <label className="block text-xs text-muted-foreground">
         {t('blenderScripting.console')}
         <span className="mt-1 flex gap-1">
-          <input
+          <Input
             className={inputClass}
             value={consoleLine}
             onChange={(event) => setConsoleLine(event.target.value)}
@@ -224,7 +228,7 @@ export function ScriptingProperties({ document, onOperator }: Props) {
           </p>
         ))}
       </div>
-      <input
+      <Input
         className={inputClass}
         value={addonQuery}
         onChange={(event) => setAddonQuery(event.target.value)}
@@ -234,10 +238,9 @@ export function ScriptingProperties({ document, onOperator }: Props) {
       <div className="space-y-1">
         {addons.map((addon) => (
           <label key={addon.id} className="flex items-center gap-2 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={addon.enabled}
-              onChange={() => onOperator({ operator: 'toggleAddon', addonId: addon.id })}
+              onCheckedChange={() => onOperator({ operator: 'toggleAddon', addonId: addon.id })}
             />
             <span className="min-w-0 truncate">
               {addon.name} {addon.version} · {addon.category}
@@ -245,7 +248,7 @@ export function ScriptingProperties({ document, onOperator }: Props) {
           </label>
         ))}
       </div>
-      <input
+      <Input
         className={inputClass}
         value={apiQuery}
         onChange={(event) => setApiQuery(event.target.value)}

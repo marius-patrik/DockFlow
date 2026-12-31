@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clapperboard, Download, Info, LayoutGrid, List, RefreshCw, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -185,11 +186,11 @@ export function VideoMetadataSection({
         </Button>
       </div>
       <div className="flex flex-wrap gap-1">
-        <select
+        <ChoiceSelect
           aria-label="Genre filter"
           className="bg-transparent text-xs"
           value={genre}
-          onChange={(e) => setGenre(e.target.value)}
+          onValueChange={(e) => setGenre(e)}
         >
           <option value="">Any genre</option>
           {(facets?.genres ?? []).map((g) => (
@@ -197,34 +198,34 @@ export function VideoMetadataSection({
               {g}
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label="Watched filter"
           className="bg-transparent text-xs"
           value={watched}
-          onChange={(e) => setWatched(e.target.value as typeof watched)}
+          onValueChange={(e) => setWatched(e as typeof watched)}
         >
           <option value="all">Watched: all</option>
           <option value="watched">Watched</option>
           <option value="unwatched">Unwatched</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label="Resolution filter"
           className="bg-transparent text-xs"
           value={resolution}
-          onChange={(e) => setResolution(e.target.value as typeof resolution)}
+          onValueChange={(e) => setResolution(e as typeof resolution)}
         >
           <option value="all">Any resolution</option>
           <option value="sd">SD</option>
           <option value="hd">HD</option>
           <option value="full-hd">Full HD</option>
           <option value="uhd">UHD</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label="Sort library"
           className="bg-transparent text-xs"
           value={sort}
-          onChange={(e) => setSort(e.target.value as typeof sort)}
+          onValueChange={(e) => setSort(e as typeof sort)}
         >
           <option value="title">Title</option>
           <option value="year">Year</option>
@@ -232,7 +233,7 @@ export function VideoMetadataSection({
           <option value="duration">Duration</option>
           <option value="size">Size</option>
           <option value="recent">Recently played</option>
-        </select>
+        </ChoiceSelect>
       </div>
       {grid ? (
         <div className="grid grid-cols-3 gap-1">

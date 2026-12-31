@@ -1,6 +1,7 @@
 import { base64ToBytes } from '@dockflow/lib/base64-to-bytes';
 import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -9,6 +10,7 @@ import {
 import { PanelSidebar } from '@dockflow/lib/components/PanelSidebar';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import { toast } from '@dockflow/lib/components/ui/toast';
@@ -505,27 +507,26 @@ export function PdfTools({
               </Tip>
               {field.type === 'checkbox' ? (
                 <label className="flex items-center gap-2 text-xs">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={values[field.name] === 'true'}
                     disabled={field.readOnly}
-                    onChange={(event) =>
+                    onCheckedChange={(event) =>
                       setValues((current) => ({
                         ...current,
-                        [field.name]: event.target.checked ? 'true' : 'false',
+                        [field.name]: event ? 'true' : 'false',
                       }))
                     }
                   />
                   {t('document.checked', 'Checked')}
                 </label>
               ) : field.options ? (
-                <select
+                <ChoiceSelect
                   aria-label={field.name}
                   className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
                   value={values[field.name] ?? ''}
                   disabled={field.readOnly}
-                  onChange={(event) =>
-                    setValues((current) => ({ ...current, [field.name]: event.target.value }))
+                  onValueChange={(event) =>
+                    setValues((current) => ({ ...current, [field.name]: event }))
                   }
                 >
                   <option value="" />
@@ -534,7 +535,7 @@ export function PdfTools({
                       {option}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               ) : (
                 <Input
                   aria-label={field.name}

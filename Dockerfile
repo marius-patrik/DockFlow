@@ -61,7 +61,10 @@ RUN set -eu; \
 WORKDIR /srv/dockflow/app
 
 # Workspace manifests first so dependency install caches across
-# source-only changes.
+# source-only changes. The manifest COPY lines below are generated
+# from the root package.json workspaces by
+# .dev/scripts/workspace-registry.ts (`bun run workspaces:generate`);
+# do not hand-edit them.
 COPY package.json bun.lock bunfig.toml ./
 COPY packages/client/package.json packages/client/package.json
 COPY packages/core/package.json packages/core/package.json

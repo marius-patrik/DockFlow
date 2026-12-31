@@ -1,6 +1,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { versionManifests } from './version-manifests';
+import {
+  LOCK_WORKSPACE_VERSION,
+  lockCountProblem,
+  lockWorkspaceVersions,
+  versionManifests,
+  workspaceManifestPaths,
+} from './version-manifests';
 import { versionPattern } from './version-manifests-version-pattern';
 
 /**
@@ -26,13 +32,19 @@ export function stampVersionManifests(root: string, version: string): string[] {
   let lockNext: string | null = null;
   if (existsSync(lockFile)) {
     const lock = readFileSync(lockFile, 'utf8');
-    lockNext = lock.replace(
-      /("packages\/[^"]+": \{\s*\n\s*"name": "[^"]+",\s*\n\s*"version": ")[^"]*(")/g,
-      `$1${version}$2`,
-    );
-    if (lockNext === lock && !lock.includes(`"version": "${version}"`)) {
-      throw new Error('no workspace version entries found in bun.lock');
+    // Refuse before writing anything when bun.lock and the discovered
+    // workspace manifests disagree in count (a workspace added or
+    // removed without `bun install`): stamping only the entries the
+    // lock happens to record would leave the rest silently unstamped.
+    const lockVersions = lockWorkspaceVersions(lock);
+    const workspaceManifests = workspaceManifestPaths(planned.map(({ manifest }) => manifest.path));
+    if (lockVersions.length !== workspaceManifests.length) {
+      throw new Error(
+        `${lockCountProblem(lockVersions.length, workspaceManifests.length)}; ` +
+          'run bun install so bun.lock records every workspace, then stamp again',
+      );
     }
+    lockNext = lock.replace(LOCK_WORKSPACE_VERSION, `"$1": $2${version}$4`);
   }
   for (const { file, next } of planned) writeFileSync(file, next);
   if (lockNext !== null) writeFileSync(lockFile, lockNext);

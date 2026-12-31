@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Captions, Download, KeyRound, Search, Wand2 } from 'lucide-react';
 import { useState } from 'react';
@@ -409,9 +411,9 @@ export function VideoSubtitlesSection({
             </span>
           ) : null}
         </label>
-        <select
+        <ChoiceSelect
           value={charset}
-          onChange={(event) => setCharset(event.target.value)}
+          onValueChange={(event) => setCharset(event)}
           aria-label="Subtitle charset"
           className="rounded-md border bg-background px-1 text-xs"
         >
@@ -421,7 +423,7 @@ export function VideoSubtitlesSection({
               {name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="outline"
@@ -572,7 +574,7 @@ export function VideoSubtitlesSection({
                   aria-label="Cue end seconds"
                 />
               </div>
-              <textarea
+              <Textarea
                 value={cue.text}
                 onChange={(e) => setCues(editCue(cues, selectedCue, { text: e.target.value }))}
                 aria-label="Cue text"

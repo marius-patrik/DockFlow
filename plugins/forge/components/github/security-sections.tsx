@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -217,20 +218,18 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
         {!policy ? (
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             {t('repository.security.location')}
-            <select
+            <ChoiceSelect
               aria-label={t('repository.security.policyLocation')}
               className={selectClassName}
               value={path}
-              onChange={(event) =>
-                setPath(event.target.value as (typeof SECURITY_POLICY_PATHS)[number])
-              }
+              onValueChange={(event) => setPath(event as (typeof SECURITY_POLICY_PATHS)[number])}
             >
               {SECURITY_POLICY_PATHS.map((candidate) => (
                 <option key={candidate} value={candidate}>
                   {candidate}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
         ) : null}
         {editing || !policy ? (
@@ -680,20 +679,18 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
           rows={5}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <ChoiceSelect
             aria-label={t('repository.security.severity')}
             className={selectClassName}
             value={form.severity}
-            onChange={(event) =>
-              setForm({ ...form, severity: event.target.value as typeof form.severity })
-            }
+            onValueChange={(event) => setForm({ ...form, severity: event as typeof form.severity })}
           >
             {['critical', 'high', 'medium', 'low'].map((severity) => (
               <option key={severity} value={severity}>
                 {securitySeverityLabel(t, severity)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Input
             aria-label={t('repository.security.cweIds')}
             placeholder={t('repository.security.cwePlaceholder')}
@@ -703,12 +700,12 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <ChoiceSelect
             aria-label={t('repository.security.packageEcosystem')}
             className={selectClassName}
             value={form.ecosystem}
-            onChange={(event) =>
-              setForm({ ...form, ecosystem: event.target.value as typeof form.ecosystem })
+            onValueChange={(event) =>
+              setForm({ ...form, ecosystem: event as typeof form.ecosystem })
             }
           >
             {ECOSYSTEMS.map((ecosystem) => (
@@ -716,7 +713,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                 {ecosystem}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Input
             aria-label={t('repository.security.affectedPackage')}
             placeholder={t('repository.security.affectedPackagePlaceholder')}

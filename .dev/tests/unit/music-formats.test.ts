@@ -1,8 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  AUDIO_FILE_EXTENSIONS,
+  AUDIO_FILE_PATTERN,
+  AUDIO_FORMATS,
+  isLosslessFormat,
+  NATIVE_AUDIO_PATTERN,
+  TAG_WRITEBACK_EXTENSIONS,
+  TRANSCODE_PROFILES,
+} from '@dockflow/lib/music-formats';
 import { adaptiveProfile } from '../../../packages/client/src/lib/adaptive-profile';
 import { channelLayout } from '../../../packages/client/src/lib/channel-layout';
 import { classifyAudioFormat } from '../../../packages/client/src/lib/classify-audio-format';
-import { AUDIO_FORMATS, TRANSCODE_PROFILES } from '../../../packages/client/src/lib/music-formats';
 import { parseCueSheet } from '../../../packages/client/src/lib/music-formats-parse-cue-sheet';
 import { normaliseChapters } from '../../../packages/client/src/lib/normalise-chapters';
 import { qualityBadge } from '../../../packages/client/src/lib/quality-badge';
@@ -139,5 +147,63 @@ describe('cue sheets, chapters, channels', () => {
     expect(channelLayout(6)).toEqual({ label: '5.1', downmixToStereo: true });
     expect(channelLayout(8).label).toBe('7.1');
     expect(channelLayout(null).downmixToStereo).toBe(false);
+  });
+});
+
+describe('derived audio projections (#1730)', () => {
+  test('extension lists derive from the catalogue, drift corrected', () => {
+    // Previously missing from scan/ingest lists:
+    for (const ext of ['tak', 'shn', 'mka', 'wave', 'm4b', 'mpc', 'tta', 'dsf']) {
+      expect(AUDIO_FILE_EXTENSIONS).toContain(ext);
+    }
+    // Exact derived set: video containers / sidecars / render-only
+    // formats (mp4, asf, cue, mid, mod) never ingest.
+    expect([...AUDIO_FILE_EXTENSIONS].sort()).toEqual(
+      [
+        'aac',
+        'aif',
+        'aiff',
+        'ape',
+        'dff',
+        'dsf',
+        'flac',
+        'm4a',
+        'm4b',
+        'mka',
+        'mp+',
+        'mp3',
+        'mpc',
+        'mpp',
+        'oga',
+        'ogg',
+        'opus',
+        'shn',
+        'tak',
+        'tta',
+        'wav',
+        'wave',
+        'webm',
+        'wma',
+        'wv',
+      ].sort(),
+    );
+    // Tag write-back is the catalogue tagWriteback projection:
+    expect(TAG_WRITEBACK_EXTENSIONS).toContain('mp4');
+    expect(TAG_WRITEBACK_EXTENSIONS).toContain('mka');
+    expect(TAG_WRITEBACK_EXTENSIONS.filter((ext) => ext === 'tak' || ext === 'shn')).toEqual([]);
+  });
+
+  test('patterns and lossless check share the catalogue definition', () => {
+    expect(AUDIO_FILE_PATTERN.test('https://x.test/song.TAK?dl=1')).toBe(true);
+    expect(AUDIO_FILE_PATTERN.test('https://x.test/movie.mp4')).toBe(false);
+    expect(NATIVE_AUDIO_PATTERN.test('album/song.webm')).toBe(true);
+    expect(NATIVE_AUDIO_PATTERN.test('album/song.wma')).toBe(false);
+    // Lossless sets previously disagreed on tta/dsd/tak/shn:
+    for (const format of ['flac', 'ALAC', '.wv', 'tta', 'dsd', 'dsf', 'tak', 'shn', 'aif']) {
+      expect(isLosslessFormat(format)).toBe(true);
+    }
+    for (const format of ['mp3', 'opus', 'cue', 'nonsense', '', null, undefined]) {
+      expect(isLosslessFormat(format)).toBe(false);
+    }
   });
 });

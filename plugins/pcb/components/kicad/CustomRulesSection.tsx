@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -5,6 +6,7 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
@@ -127,36 +129,36 @@ export function CustomRulesSection({
   ) => (
     <div className="flex items-center gap-1">
       <span className="w-4 text-xs font-medium">{label}</span>
-      <select
+      <ChoiceSelect
         aria-label={t('kicadRules.itemType')}
         className="h-7 rounded-md border bg-transparent px-1 text-xs"
         value={type}
-        onChange={(event) => setType(event.target.value as RuleItemType)}
+        onValueChange={(event) => setType(event as RuleItemType)}
       >
         {TYPES.map((entry) => (
           <option key={entry} value={entry}>
             {entry}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <Input
         className="h-7"
         placeholder={t('kicadRules.net')}
         value={net}
         onChange={(event) => setNet(event.target.value)}
       />
-      <select
+      <ChoiceSelect
         aria-label={t('kicadRules.netClass')}
         className="h-7 rounded-md border bg-transparent px-1 text-xs"
         value={netClass}
-        onChange={(event) => setNetClass(event.target.value)}
+        onValueChange={(event) => setNetClass(event)}
       >
         {setup.netClasses.map((entry) => (
           <option key={entry.name} value={entry.name}>
             {entry.name}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </div>
   );
 
@@ -169,7 +171,7 @@ export function CustomRulesSection({
       <div className="mt-1">
         <FormErrorSummary errors={exportErrors} />
       </div>
-      <textarea
+      <Textarea
         id="kicad-custom-rules"
         aria-required
         aria-invalid={exportError ? true : undefined}

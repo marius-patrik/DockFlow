@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { isWirelessOutput } from '@dockflow/lib/is-wireless-output';
 import type { MusicDeviceKind } from '@dockflow/plugin-music/functions/music-devices';
@@ -151,7 +152,7 @@ export function MusicDevicesView(props: {
       <div className="flex flex-wrap items-end gap-2 rounded-md border p-3">
         <label className="flex flex-col gap-1 text-sm">
           {t('music.devicesThisDevice')}
-          <input
+          <Input
             value={nameDraft}
             onChange={(event) => setNameDraft(event.target.value)}
             className="rounded-md border bg-background px-2 py-1.5 text-sm"

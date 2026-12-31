@@ -1,8 +1,11 @@
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { addLibraryRoot } from '@dockflow/lib/add-library-root';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { deleteCustomEqPreset } from '@dockflow/lib/delete-custom-eq-preset';
 import { moveTrackColumn } from '@dockflow/lib/move-track-column';
@@ -110,9 +113,9 @@ export function MusicSettingsView({
   const qualitySelect = (label: string, key: string, value: string) => (
     <label className="flex items-center justify-between gap-3 text-sm">
       <span>{label}</span>
-      <select
+      <ChoiceSelect
         value={value}
-        onChange={(e) => patch({ [key]: e.target.value })}
+        onValueChange={(e) => patch({ [key]: e })}
         className="rounded-md border bg-background px-2 py-1.5"
       >
         {OFFLINE_QUALITIES.map((q) => (
@@ -120,14 +123,14 @@ export function MusicSettingsView({
             {t(`music.quality_${q}`)}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
   const toggle = (label: string, key: string, value: boolean) => (
     <label className="flex items-center justify-between gap-3 text-sm">
       <span>{label}</span>
-      <input type="checkbox" checked={value} onChange={(e) => patch({ [key]: e.target.checked })} />
+      <Checkbox checked={value} onCheckedChange={(e) => patch({ [key]: e })} />
     </label>
   );
 
@@ -298,39 +301,39 @@ export function MusicSettingsView({
         )}
         <label className="flex items-center justify-between gap-3 text-sm">
           <span>{t('music.settingsDensity')}</span>
-          <select
+          <ChoiceSelect
             value={settings.density}
-            onChange={(e) => patch({ 'music.density': e.target.value })}
+            onValueChange={(e) => patch({ 'music.density': e })}
             className="rounded-md border bg-background px-2 py-1.5"
           >
             <option value="comfortable">{t('music.settingsComfortable')}</option>
             <option value="compact">{t('music.settingsCompact')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex items-center justify-between gap-3 text-sm">
           <span>{t('music.settingsArtworkSize')}</span>
-          <select
+          <ChoiceSelect
             value={settings.artworkSize}
-            onChange={(e) => patch({ 'music.artworkSize': e.target.value })}
+            onValueChange={(e) => patch({ 'music.artworkSize': e })}
             className="rounded-md border bg-background px-2 py-1.5"
           >
             <option value="small">{t('music.settingsSmall')}</option>
             <option value="medium">{t('music.settingsMedium')}</option>
             <option value="large">{t('music.settingsLarge')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex items-center justify-between gap-3 text-sm">
           <span>{t('music.settingsVisualizer')}</span>
-          <select
+          <ChoiceSelect
             value={settings.visualizerDefault}
-            onChange={(e) => patch({ 'music.visualizerDefault': e.target.value })}
+            onValueChange={(e) => patch({ 'music.visualizerDefault': e })}
             className="rounded-md border bg-background px-2 py-1.5"
           >
             <option value="off">{t('music.settingsOff')}</option>
             <option value="bars">Bars</option>
             <option value="wave">Wave</option>
             <option value="circles">Circles</option>
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
 
@@ -358,11 +361,10 @@ export function MusicSettingsView({
         <p className="text-sm text-muted-foreground">{t('music.settingsLibraryRootsHint')}</p>
         {roots.map((root) => (
           <div key={root.path} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+            <Checkbox
               aria-label={t('music.settingsEnabled')}
               checked={root.enabled}
-              onChange={() =>
+              onCheckedChange={() =>
                 patch({ 'music.libraryRoots': JSON.stringify(toggleLibraryRoot(roots, root.path)) })
               }
             />
@@ -412,7 +414,7 @@ export function MusicSettingsView({
             if (added) void checkRoot(added.path);
           }}
         >
-          <input
+          <Input
             value={rootPath}
             onChange={(e) => setRootPath(e.target.value)}
             placeholder={t('music.settingsRootPath')}
@@ -528,7 +530,7 @@ export function MusicSettingsView({
             setPresetName('');
           }}
         >
-          <input
+          <Input
             value={presetName}
             onChange={(e) => setPresetName(e.target.value)}
             placeholder={t('music.settingsPresetName')}

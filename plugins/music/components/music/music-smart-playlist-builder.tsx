@@ -1,9 +1,11 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import {
   SMART_FIELDS,
@@ -72,7 +74,7 @@ export function MusicSmartPlaylistBuilder({
             {t('music.newPlaylist')}
             <RequiredMark />
           </label>
-          <input
+          <Input
             id="music-smart-playlist-name"
             value={name}
             aria-required
@@ -88,24 +90,24 @@ export function MusicSmartPlaylistBuilder({
             </p>
           ) : null}
         </div>
-        <select
+        <ChoiceSelect
           aria-label={t('a11y.matchRules')}
           value={match}
-          onChange={(event) => setMatch(event.target.value as 'all' | 'any')}
+          onValueChange={(event) => setMatch(event as 'all' | 'any')}
           className="rounded-md border bg-background px-2 py-1.5 text-sm"
         >
           <option value="all">{t('music.smartMatchAll')}</option>
           <option value="any">{t('music.smartMatchAny')}</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="flex flex-col gap-2">
         {rules.map((rule, index) => (
           <div key={ruleIds[index]} className="flex flex-wrap items-center gap-2">
-            <select
+            <ChoiceSelect
               aria-label={t('a11y.ruleField')}
               value={rule.field}
-              onChange={(event) => {
-                const field = event.target.value as SmartField;
+              onValueChange={(event) => {
+                const field = event as SmartField;
                 patchRule(index, {
                   field,
                   operator: TEXT_FIELDS.has(field)
@@ -125,13 +127,11 @@ export function MusicSmartPlaylistBuilder({
                   {field}
                 </option>
               ))}
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label={t('a11y.ruleField')}
               value={rule.operator}
-              onChange={(event) =>
-                patchRule(index, { operator: event.target.value as SmartOperator })
-              }
+              onValueChange={(event) => patchRule(index, { operator: event as SmartOperator })}
               className="rounded-md border bg-background px-2 py-1.5 text-sm"
             >
               {SMART_OPERATORS.map((operator) => (
@@ -139,19 +139,19 @@ export function MusicSmartPlaylistBuilder({
                   {operator}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             {BOOL_FIELDS.has(rule.field) ? (
-              <select
+              <ChoiceSelect
                 aria-label={t('a11y.ruleField')}
                 value={String(rule.value)}
-                onChange={(event) => patchRule(index, { value: event.target.value === 'true' })}
+                onValueChange={(event) => patchRule(index, { value: event === 'true' })}
                 className="rounded-md border bg-background px-2 py-1.5 text-sm"
               >
                 <option value="true">true</option>
                 <option value="false">false</option>
-              </select>
+              </ChoiceSelect>
             ) : (
-              <input
+              <Input
                 aria-label={t('a11y.ruleField')}
                 value={String(rule.value)}
                 inputMode={TEXT_FIELDS.has(rule.field) ? 'text' : 'numeric'}
@@ -196,24 +196,24 @@ export function MusicSmartPlaylistBuilder({
         </Button>
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           {t('music.smartLimit')}
-          <input
+          <Input
             value={limit}
             inputMode="numeric"
             onChange={(event) => setLimit(event.target.value)}
             className="w-16 rounded-md border bg-background px-2 py-1 text-sm"
           />
         </label>
-        <select
+        <ChoiceSelect
           aria-label={t('a11y.playlist')}
           value={limitBy}
-          onChange={(event) => setLimitBy(event.target.value as SmartPlaylistRules['limitBy'])}
+          onValueChange={(event) => setLimitBy(event as SmartPlaylistRules['limitBy'])}
           className="rounded-md border bg-background px-2 py-1.5 text-sm"
         >
           <option value="mostRecent">mostRecent</option>
           <option value="leastRecent">leastRecent</option>
           <option value="mostPlayed">mostPlayed</option>
           <option value="random">random</option>
-        </select>
+        </ChoiceSelect>
         <Button
           variant="plain"
           size="none"

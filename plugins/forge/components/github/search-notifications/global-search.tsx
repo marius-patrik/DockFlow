@@ -4,7 +4,7 @@ import { GitCommitHorizontal, GitPullRequest } from '@dockflow/lib/components/An
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -279,12 +279,12 @@ export function GlobalSearch({
             )}
             onChange={(value) => runSearch(draft, value)}
           />
-          <select
+          <ChoiceSelect
             aria-label={t('repository.globalSearch.sortAria')}
             className={selectClassName}
             value={sort}
-            onChange={(event) => {
-              setSort(event.target.value as SearchSort);
+            onValueChange={(event) => {
+              setSort(event as SearchSort);
               setPage(1);
             }}
           >
@@ -294,7 +294,7 @@ export function GlobalSearch({
             <option value="stars">{t('repository.globalSearch.sortStars')}</option>
             <option value="forks">{t('repository.globalSearch.sortForks')}</option>
             <option value="comments">{t('repository.globalSearch.sortComments')}</option>
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="ghost"

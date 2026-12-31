@@ -1,6 +1,8 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
@@ -167,18 +169,18 @@ export function DocumentsSection({
         {t('cadDocs.template')}
       </label>
       <div className="mb-2 flex gap-1">
-        <select
+        <ChoiceSelect
           id="cad-doc-template"
           className="min-w-0 flex-1 rounded-md border bg-transparent px-1 py-1 text-xs"
           value={templateId}
-          onChange={(event) => setTemplateId(event.target.value)}
+          onValueChange={(event) => setTemplateId(event)}
         >
           {CAD_TEMPLATES.map((template) => (
             <option key={template.id} value={template.id}>
               {template.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           type="button"
           size="sm"
@@ -393,15 +395,15 @@ export function DocumentsSection({
         <div className="flex gap-1">
           <div className="min-w-0 flex-1">
             {t('cadDocs.displayUnit')}
-            <select
+            <ChoiceSelect
               aria-label={t('cadDocs.displayUnit')}
               className="w-full rounded-md border bg-transparent px-1 py-1"
               value={meta.settings.displayUnit}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 patchMeta({
                   settings: {
                     ...meta.settings,
-                    displayUnit: event.target.value as CadDocumentMeta['settings']['displayUnit'],
+                    displayUnit: event as CadDocumentMeta['settings']['displayUnit'],
                   },
                 })
               }
@@ -411,60 +413,58 @@ export function DocumentsSection({
                   {unit}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </div>
           <div className="min-w-0 flex-1">
             {t('cadDocs.orientation')}
-            <select
+            <ChoiceSelect
               aria-label={t('cadDocs.orientation')}
               className="w-full rounded-md border bg-transparent px-1 py-1"
               value={meta.settings.orientation}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 patchMeta({
                   settings: {
                     ...meta.settings,
-                    orientation: event.target.value as 'z-up' | 'y-up',
+                    orientation: event as 'z-up' | 'y-up',
                   },
                 })
               }
             >
               <option value="z-up">Z-up</option>
               <option value="y-up">Y-up</option>
-            </select>
+            </ChoiceSelect>
           </div>
           <div className="min-w-0 flex-1">
             {t('cadDocs.standard')}
-            <select
+            <ChoiceSelect
               aria-label={t('cadDocs.standard')}
               className="w-full rounded-md border bg-transparent px-1 py-1"
               value={meta.settings.standard}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 patchMeta({
-                  settings: { ...meta.settings, standard: event.target.value as 'iso' | 'asme' },
+                  settings: { ...meta.settings, standard: event as 'iso' | 'asme' },
                 })
               }
             >
               <option value="iso">ISO</option>
               <option value="asme">ASME</option>
-            </select>
+            </ChoiceSelect>
           </div>
         </div>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={meta.settings.fractionalInches}
-            onChange={(event) =>
-              patchMeta({ settings: { ...meta.settings, fractionalInches: event.target.checked } })
+            onCheckedChange={(event) =>
+              patchMeta({ settings: { ...meta.settings, fractionalInches: event } })
             }
           />
           {t('cadDocs.fractional')}
         </label>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={meta.autosave.enabled}
-            onChange={(event) =>
-              patchMeta({ autosave: { ...meta.autosave, enabled: event.target.checked } })
+            onCheckedChange={(event) =>
+              patchMeta({ autosave: { ...meta.autosave, enabled: event } })
             }
           />
           {t('cadDocs.autosave')}
@@ -500,16 +500,14 @@ export function DocumentsSection({
                 })
               }
             />
-            <select
+            <ChoiceSelect
               aria-label="kind"
               className="rounded-md border bg-transparent px-1 py-1"
               value={property.kind}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 patchMeta({
                   customProperties: meta.customProperties.map((entry, i) =>
-                    i === index
-                      ? { ...entry, kind: event.target.value as typeof entry.kind }
-                      : entry,
+                    i === index ? { ...entry, kind: event as typeof entry.kind } : entry,
                   ),
                 })
               }
@@ -519,7 +517,7 @@ export function DocumentsSection({
                   {kind}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Input
               aria-label="value"
               className="h-7 min-w-0 flex-1 text-xs"

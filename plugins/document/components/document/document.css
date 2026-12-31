@@ -20,6 +20,7 @@
   --doc-cc-tab-font-size: 0.72em;
   --doc-drop-cap-line-height: 0.82;
   --doc-read-view-line-height: 1.8;
+  --doc-math-font: "STIX Two Math", "Cambria Math", Georgia, serif;
 }
 
 .dockflow-doc-page {
@@ -96,7 +97,7 @@
   font-style: italic;
 }
 .dockflow-doc-editor .tiptap code {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: var(--doc-code-font-size);
   background: var(--muted);
   border-radius: 4px;
@@ -163,7 +164,11 @@
 .dockflow-doc-editor .tiptap mark {
   /* Default when no colour attr; multicolour highlights carry an
      inline background-color from the extension, which wins. */
-  background: rgb(250 204 21 / 0.45);
+  background: color-mix(
+    in srgb,
+    var(--chat-find-match-highlight-background, var(--accent)) 45%,
+    transparent
+  );
   color: inherit;
   border-radius: 2px;
   padding: 0 0.1em;
@@ -190,7 +195,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: rgb(96 165 250 / 0.25);
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
   pointer-events: none;
 }
 .dockflow-doc-editor .tiptap .column-resize-handle {
@@ -330,7 +335,7 @@
 /* Equations (Insert > Symbols): inline atom with Unicode preview;
    display equations centre on their own line, Word-style. */
 .dockflow-doc-editor .tiptap .dockflow-equation {
-  font-family: "STIX Two Math", "Cambria Math", Georgia, serif;
+  font-family: var(--doc-math-font, var(--font-serif));
   font-style: italic;
   padding: 0 0.15em;
   border-radius: 2px;
@@ -360,7 +365,7 @@
   outline-offset: 1px;
 }
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: var(--doc-field-code-font-size);
 }
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field::before {
@@ -568,11 +573,11 @@
 
 /* Accessibility (§17): high contrast + visible focus indicators */
 .dockflow-doc-a11y-contrast .tiptap {
-  background: #000;
-  color: #fff;
+  background: var(--background);
+  color: var(--foreground);
 }
 .dockflow-doc-a11y-contrast .tiptap a {
-  color: #ffff00;
+  color: var(--chat-find-match-highlight-background, var(--accent));
   text-decoration: underline;
 }
 .dockflow-doc-a11y-contrast .tiptap :focus-visible,

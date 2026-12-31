@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BlenderSceneDocument } from '../../functions/scene-types';
@@ -116,16 +118,16 @@ export function WorkspacesProperties({
       <div className="space-y-1">
         {workspace.areas.map((area) => (
           <div key={area.id} className="flex flex-wrap items-center gap-1">
-            <select
+            <ChoiceSelect
               className="h-8 rounded-md border border-input bg-background px-1 text-xs"
               value={area.type}
               aria-label={t('blenderWorkspaces.editorType')}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 onOperator({
                   operator: 'setAreaType',
                   workspaceId: workspace.id,
                   areaId: area.id,
-                  editorType: event.target.value,
+                  editorType: event,
                 })
               }
             >
@@ -134,7 +136,7 @@ export function WorkspacesProperties({
                   {WORKSPACES_CATALOGUE.editorLabels[type]}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <span className="text-xs text-muted-foreground">
               {Math.round(area.width * 100)}×{Math.round(area.height * 100)}%
             </span>
@@ -242,12 +244,10 @@ export function WorkspacesProperties({
         </label>
         <label className="text-xs text-muted-foreground">
           {t('blenderWorkspaces.theme')}
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={state.theme.name}
-            onChange={(event) =>
-              onOperator({ operator: 'applyThemePreset', name: event.target.value })
-            }
+            onValueChange={(event) => onOperator({ operator: 'applyThemePreset', name: event })}
           >
             {WORKSPACES_CATALOGUE.themePresets.map((preset) => (
               <option key={preset} value={preset}>
@@ -255,21 +255,17 @@ export function WorkspacesProperties({
               </option>
             ))}
             {state.theme.name === 'custom' && <option value="custom">custom</option>}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs text-muted-foreground">
           {t('blenderWorkspaces.pieMenu')}
-          <select
-            className={inputClass}
-            value={pie}
-            onChange={(event) => setPie(event.target.value)}
-          >
+          <ChoiceSelect className={inputClass} value={pie} onValueChange={(event) => setPie(event)}>
             {WORKSPACES_CATALOGUE.pieMenus.map((id) => (
               <option key={id} value={id}>
                 {PIE_MENUS[id]?.label} ({PIE_MENUS[id]?.shortcut})
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       <div className="flex flex-wrap gap-1">
@@ -342,7 +338,7 @@ export function WorkspacesProperties({
       </div>
       <label className="block text-xs text-muted-foreground">
         {t('blenderWorkspaces.search')}
-        <input
+        <Input
           className={inputClass}
           value={query}
           placeholder={t('blenderWorkspaces.searchPlaceholder')}

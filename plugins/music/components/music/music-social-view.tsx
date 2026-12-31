@@ -1,5 +1,8 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { parseShareLink } from '@dockflow/lib/parse-share-link';
@@ -290,15 +293,14 @@ export function MusicSocialView() {
           ] as const
         ).map(([key, label]) => (
           <label key={key} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={privacy[key]}
-              onChange={(event) => setPrivacy({ ...privacy, [key]: event.target.checked })}
+              onCheckedChange={(event) => setPrivacy({ ...privacy, [key]: event })}
             />
             {t(label)}
           </label>
         ))}
-        <input
+        <Input
           value={privacy.bio}
           maxLength={280}
           placeholder={t('music.socialBio')}
@@ -320,21 +322,21 @@ export function MusicSocialView() {
       <section className="flex flex-col gap-2">
         <h3 className="text-sm font-medium">{t('music.socialCreateShare')}</h3>
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <ChoiceSelect
             aria-label={t('a11y.shareKind')}
             value={kind}
-            onChange={(event) => setKind(event.target.value as ShareKind)}
+            onValueChange={(event) => setKind(event as ShareKind)}
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
           >
             <option value="track">{t('music.socialKindTrack')}</option>
             <option value="album">{t('music.socialKindAlbum')}</option>
             <option value="playlist">{t('music.socialKindPlaylist')}</option>
-          </select>
+          </ChoiceSelect>
           {kind === 'track' && (
-            <select
+            <ChoiceSelect
               aria-label={t('a11y.shareTrack')}
               value={trackId}
-              onChange={(event) => setTrackId(Number(event.target.value))}
+              onValueChange={(event) => setTrackId(Number(event))}
               className="min-w-56 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
             >
               <option value={0}>—</option>
@@ -343,13 +345,13 @@ export function MusicSocialView() {
                   {track.artist} — {track.title}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           )}
           {kind === 'album' && (
-            <select
+            <ChoiceSelect
               aria-label={t('a11y.shareTrack')}
               value={albumKey}
-              onChange={(event) => setAlbumKey(event.target.value)}
+              onValueChange={(event) => setAlbumKey(event)}
               className="min-w-56 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
             >
               <option value="">—</option>
@@ -361,13 +363,13 @@ export function MusicSocialView() {
                   {entry.artist} — {entry.album}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           )}
           {kind === 'playlist' && (
-            <select
+            <ChoiceSelect
               aria-label={t('a11y.playlist')}
               value={playlistId}
-              onChange={(event) => setPlaylistId(Number(event.target.value))}
+              onValueChange={(event) => setPlaylistId(Number(event))}
               className="min-w-56 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
             >
               <option value={0}>—</option>
@@ -376,27 +378,27 @@ export function MusicSocialView() {
                   {playlist.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <input
+          <Input
             value={startAt}
             placeholder={t('music.socialStartAt')}
             aria-label={t('music.socialStartAt')}
             onChange={(event) => setStartAt(event.target.value)}
             className="w-36 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <select
+          <ChoiceSelect
             aria-label={t('a11y.visibility')}
             value={visibility}
-            onChange={(event) => setVisibility(event.target.value as ShareVisibility)}
+            onValueChange={(event) => setVisibility(event as ShareVisibility)}
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
           >
             <option value="link">{t('music.socialVisibilityLink')}</option>
             <option value="public">{t('music.socialVisibilityPublic')}</option>
-          </select>
-          <input
+          </ChoiceSelect>
+          <Input
             value={expiryDays}
             inputMode="numeric"
             placeholder={t('music.socialExpiry')}
@@ -481,7 +483,7 @@ export function MusicSocialView() {
             if (parsed) setOpenToken(parsed.token);
           }}
         >
-          <input
+          <Input
             value={openInput}
             placeholder={t('music.socialOpenPlaceholder')}
             aria-label={t('music.socialOpenPlaceholder')}
@@ -592,7 +594,7 @@ export function MusicSocialView() {
                 }
               }}
             >
-              <input
+              <Input
                 value={comment}
                 maxLength={500}
                 placeholder={t('music.socialCommentPlaceholder')}

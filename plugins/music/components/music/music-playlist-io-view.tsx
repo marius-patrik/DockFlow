@@ -1,10 +1,14 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { fetchAllMusicPlaylistPages } from '@dockflow/plugin-music/functions/fetch-all-music-playlist-pages';
@@ -227,7 +231,7 @@ export function MusicPlaylistIoView() {
             {t('music.playlistContent')}
             <RequiredMark />
           </span>
-          <textarea
+          <Textarea
             id="music-playlist-content"
             aria-required
             aria-invalid={importErrors.length ? true : undefined}
@@ -249,14 +253,14 @@ export function MusicPlaylistIoView() {
         </label>
         <FormErrorSummary errors={importErrors} />
         <div className="flex flex-wrap gap-2">
-          <input
+          <Input
             value={importName}
             onChange={(event) => setImportName(event.target.value)}
             placeholder={t('music.playlistImportName')}
             aria-label={t('music.playlistImportName')}
             className={inputClass}
           />
-          <input
+          <Input
             value={basePath}
             onChange={(event) => setBasePath(event.target.value)}
             placeholder={t('music.playlistBasePath')}
@@ -264,10 +268,9 @@ export function MusicPlaylistIoView() {
             className={inputClass}
           />
           <label className="flex items-center gap-1.5 text-sm">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={skipDuplicates}
-              onChange={(event) => setSkipDuplicates(event.target.checked)}
+              onCheckedChange={(event) => setSkipDuplicates(event)}
             />
             {t('music.playlistSkipDuplicates')}
           </label>
@@ -336,10 +339,10 @@ export function MusicPlaylistIoView() {
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <select
+              <ChoiceSelect
                 aria-label={t('a11y.playlist')}
                 value={selectedId ?? ''}
-                onChange={(event) => setPlaylistId(Number(event.target.value))}
+                onValueChange={(event) => setPlaylistId(Number(event))}
                 className={inputClass}
               >
                 {allPlaylists.map((playlist) => (
@@ -348,11 +351,11 @@ export function MusicPlaylistIoView() {
                     {playlist.kind === 'smart' ? ` (${t('music.smartPlaylist')})` : ''}
                   </option>
                 ))}
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 aria-label={t('a11y.exportFormat')}
                 value={exportFormat}
-                onChange={(event) => setExportFormat(event.target.value as typeof exportFormat)}
+                onValueChange={(event) => setExportFormat(event as typeof exportFormat)}
                 className={inputClass}
               >
                 {(['xspf', 'm3u8', 'pls', 'csv', 'json'] as const).map((format) => (
@@ -360,7 +363,7 @@ export function MusicPlaylistIoView() {
                     {format.toUpperCase()}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               <Button
                 variant="outline"
                 size="sm"
@@ -427,10 +430,10 @@ export function MusicPlaylistIoView() {
               >
                 {t('music.playlistDedupe')}
               </Button>
-              <select
+              <ChoiceSelect
                 aria-label={t('a11y.sortBy')}
                 value={sortField}
-                onChange={(event) => setSortField(event.target.value as PlaylistSortField)}
+                onValueChange={(event) => setSortField(event as PlaylistSortField)}
                 className={inputClass}
               >
                 {PLAYLIST_SORT_FIELDS.map((field) => (
@@ -438,16 +441,16 @@ export function MusicPlaylistIoView() {
                     {t(`music.playlistSort_${field}`)}
                   </option>
                 ))}
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 aria-label={t('a11y.sortBy')}
                 value={sortDirection}
-                onChange={(event) => setSortDirection(event.target.value as 'asc' | 'desc')}
+                onValueChange={(event) => setSortDirection(event as 'asc' | 'desc')}
                 className={inputClass}
               >
                 <option value="asc">{t('music.playlistSortAsc')}</option>
                 <option value="desc">{t('music.playlistSortDesc')}</option>
-              </select>
+              </ChoiceSelect>
               <Button
                 variant="outline"
                 size="sm"
@@ -485,14 +488,11 @@ export function MusicPlaylistIoView() {
         <div id="music-playlist-merge-pick" tabIndex={-1} className="flex flex-col gap-1">
           {allPlaylists.map((playlist) => (
             <label key={playlist.id} className="flex items-center gap-1.5 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={mergeIds.includes(playlist.id)}
-                onChange={(event) =>
+                onCheckedChange={(event) =>
                   setMergeIds((current) =>
-                    event.target.checked
-                      ? [...current, playlist.id]
-                      : current.filter((id) => id !== playlist.id),
+                    event ? [...current, playlist.id] : current.filter((id) => id !== playlist.id),
                   )
                 }
               />
@@ -507,7 +507,7 @@ export function MusicPlaylistIoView() {
               {t('music.playlistMergeName')}
               <RequiredMark />
             </span>
-            <input
+            <Input
               id="music-playlist-merge-name"
               aria-required
               aria-invalid={

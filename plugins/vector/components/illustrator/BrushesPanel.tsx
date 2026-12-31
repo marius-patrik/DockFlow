@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useState } from 'react';
 import {
@@ -107,18 +109,18 @@ export function BrushesPanel({
   return (
     <div className={panelSection}>
       <div className="flex gap-1">
-        <input
+        <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search brushes"
           aria-label="Search brushes"
           className="min-w-0 flex-1 rounded border bg-transparent px-2 py-1 text-xs"
         />
-        <select
+        <ChoiceSelect
           value={library}
           aria-label="Brush library"
           className="rounded border bg-transparent px-1 text-xs"
-          onChange={(e) => setLibrary(e.target.value)}
+          onValueChange={(e) => setLibrary(e)}
         >
           <option value="all">All libraries</option>
           {libraries.map((name) => (
@@ -126,7 +128,7 @@ export function BrushesPanel({
               {name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="ghost"

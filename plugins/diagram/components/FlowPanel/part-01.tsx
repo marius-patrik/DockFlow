@@ -23,6 +23,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@dockflow/lib/components/ui/resizable';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { VersionHistoryDialog } from '@dockflow/lib/components/version-history-dialog';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
@@ -784,7 +785,7 @@ export function FlowPanel() {
                   ) : (
                     // Instantly editable while Monaco loads on idle (see above);
                     // same value/onChange, so the swap is seamless.
-                    <textarea
+                    <Textarea
                       aria-label="Diagram code"
                       className="h-full w-full resize-none bg-transparent p-3 font-mono text-sm leading-row outline-none"
                       value={code}

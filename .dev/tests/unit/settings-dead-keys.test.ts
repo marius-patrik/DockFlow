@@ -59,6 +59,10 @@ describe('findConsumedKeys', () => {
         file: 'packages/lib/src/settings-defaults.ts',
         content: "'video.osdPosition': 'bottom',",
       },
+      {
+        file: 'packages/lib/src/settings-defaults.generated.ts',
+        content: "'video.osdPosition': 'bottom',",
+      },
       { file: 'packages/lib/src/settings-schema.ts', content: "'video.osdPosition'" },
       { file: 'packages/client/src/i18n/cs.ts', content: "'video.osdPosition': 'Pozice'," },
       {

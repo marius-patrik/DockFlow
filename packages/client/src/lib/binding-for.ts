@@ -1,17 +1,3 @@
-import {
-  getBindingOverrides as getLibBindingOverrides,
-  bindingFor as libBindingFor,
-} from '@dockflow/lib/keybindings';
-import { aliases, commands, keybindingsState } from './keybindings';
-
-export function bindingFor(commandId: string): string {
-  return (
-    keybindingsState.overrides[commandId] ??
-    // Override written through the lib settings copy (#1819).
-    getLibBindingOverrides()[commandId] ??
-    commands.get(commandId)?.defaultBinding ??
-    aliases.get(commandId)?.defaultBinding ??
-    // Lib-registered command (omnibar mod+l) default.
-    libBindingFor(commandId)
-  );
-}
+/** Strangler shim: the single canonical keybinding registry lives in
+ * @dockflow/lib/keybindings (#1730). Import from there in new code. */
+export { bindingFor } from '@dockflow/lib/keybindings';

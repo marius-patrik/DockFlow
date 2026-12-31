@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
@@ -31,18 +32,18 @@ export function ColourGuide({
     <div className="space-y-1 border-t pt-2">
       <div className="flex items-center gap-2">
         <p className="text-xs font-medium">Colour Guide</p>
-        <select
+        <ChoiceSelect
           className="h-7 rounded border bg-background px-1 text-xs capitalize"
           aria-label="Harmony rule"
           value={rule}
-          onChange={(event) => setRule(event.target.value as HarmonyRule)}
+          onValueChange={(event) => setRule(event as HarmonyRule)}
         >
           {HARMONY_RULES.map((r) => (
             <option key={r} value={r}>
               {r}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="flex gap-1">
         {colors.map((color) => (

@@ -1,5 +1,7 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { listHyperlinks } from '@dockflow/lib/list-hyperlinks';
 import { searchSymbols } from '@dockflow/lib/search-symbols';
@@ -101,17 +103,17 @@ export function SheetLinksSection(props: Props) {
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.links.title')}</p>
-      <input
+      <Input
         className={inputCls}
         value={range}
         onChange={(e) => setRange(e.target.value)}
         aria-label={t('sheet.links.range')}
         placeholder={t('sheet.links.range')}
       />
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={kind}
-        onChange={(e) => setKind(e.target.value as SheetHyperlinkKind)}
+        onValueChange={(e) => setKind(e as SheetHyperlinkKind)}
         aria-label={t('sheet.links.kind')}
       >
         {KINDS.map((value) => (
@@ -119,22 +121,22 @@ export function SheetLinksSection(props: Props) {
             {t(`sheet.links.kind_${value}`)}
           </option>
         ))}
-      </select>
-      <input
+      </ChoiceSelect>
+      <Input
         className={inputCls}
         value={target}
         onChange={(e) => setTarget(e.target.value)}
         aria-label={t('sheet.links.target')}
         placeholder={t('sheet.links.target')}
       />
-      <input
+      <Input
         className={inputCls}
         value={display}
         onChange={(e) => setDisplay(e.target.value)}
         aria-label={t('sheet.links.display')}
         placeholder={t('sheet.links.display')}
       />
-      <input
+      <Input
         className={inputCls}
         value={tooltip}
         onChange={(e) => setTooltip(e.target.value)}
@@ -142,7 +144,7 @@ export function SheetLinksSection(props: Props) {
         placeholder={t('sheet.links.tooltip')}
       />
       {kind === 'email' ? (
-        <input
+        <Input
           className={inputCls}
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
@@ -234,7 +236,7 @@ export function SheetLinksSection(props: Props) {
         ))
       )}
       <p className={headCls}>{t('sheet.links.symbols')}</p>
-      <input
+      <Input
         className={inputCls}
         value={symbolQuery}
         onChange={(e) => setSymbolQuery(e.target.value)}

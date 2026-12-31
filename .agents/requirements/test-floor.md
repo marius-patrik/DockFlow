@@ -9,12 +9,15 @@ Status: implemented. This file is the module contract code links to; parity stat
    context-menu config, colour parsing, shell-spacing CSS tokens,
    diagram Mermaid parse/generate, keychain crypto. Fast (<5 s), always
    run in `bun run verify` (including `--quick`).
-2. **Smoke tests** (`.dev/scripts/*-smoke.ts`): subsystem round-trips that may <!-- req:test-floor-0005 -->
-   touch the filesystem/binaries (pandoc, typst, zip). A full local
-   verify runs every `.dev/scripts/*-smoke.ts` it finds on the host;
-   in CI the identical glob (minus `client-smoke`, headless shard)
-   runs exactly once inside the app image (`smoke-container` job),
-   required by the `Verify` aggregator.
+2. **Smoke tests** (membership derived by <!-- req:test-floor-0005 -->
+   `.dev/scripts/smoke-registry.ts`): subsystem round-trips that may
+   touch the filesystem/binaries (pandoc, typst, zip). Every
+   `.dev/scripts/*-smoke.ts` file joins the suite automatically;
+   per-smoke lane/needs/timeout overrides live only in the registry
+   (`client-smoke` headless, `backup-drill` manual). A full local
+   verify runs the smoke lane on the host; in CI the same derived
+   lane runs exactly once inside the app image (`smoke-container`
+   job), required by the `Verify` aggregator.
 3. **Headless flow tests** (`.dev/scripts/e2e-flow.ts`, `bun run test:e2e`): <!-- req:test-floor-0006 -->
    real browser (playwright-core + chrome-headless-shell from
    `~/workspace/tools/pwtest`, no repo dependency) against the dev

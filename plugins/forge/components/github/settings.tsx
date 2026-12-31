@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { FormErrorSummary, focusFormField } from '@dockflow/lib/components/FormErrorSummary';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
@@ -328,15 +329,15 @@ function AccessSettings({ fullName }: { fullName: string }) {
               {invitation.expired ? ` · ${t('repository.settingsPage.expired')}` : ''}
             </span>
           </span>
-          <select
+          <ChoiceSelect
             className={selectClassName}
             value={invitation.permission}
             aria-label={t('repository.settingsPage.invitationPermission')}
-            onChange={(event) =>
+            onValueChange={(event) =>
               updateInvitation.mutate({
                 ...base,
                 invitationId: invitation.id,
-                permission: event.target.value as (typeof PERMISSIONS)[number],
+                permission: event as (typeof PERMISSIONS)[number],
               })
             }
           >
@@ -345,7 +346,7 @@ function AccessSettings({ fullName }: { fullName: string }) {
                 {permissionLabel(t, option)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="icon"
             variant="ghost"
@@ -375,18 +376,18 @@ function AccessSettings({ fullName }: { fullName: string }) {
           error={errors[0]?.message ?? ''}
           className="h-7 w-48"
         />
-        <select
+        <ChoiceSelect
           className={selectClassName}
           value={permission}
           aria-label={t('repository.settingsPage.permission')}
-          onChange={(event) => setPermission(event.target.value as typeof permission)}
+          onValueChange={(event) => setPermission(event as typeof permission)}
         >
           {PERMISSIONS.map((option) => (
             <option key={option} value={option}>
               {permissionLabel(t, option)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button size="sm" disabled={add.isPending} onClick={submit}>
           <Plus className="size-4" /> {t('repository.settingsPage.addCollaborator')}
         </Button>
@@ -491,22 +492,22 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
                 ? t('repository.settingsPage.targetTag')
                 : ruleset.target}
           </Badge>
-          <select
+          <ChoiceSelect
             className={selectClassName}
             value={ruleset.enforcement}
             aria-label={t('repository.settingsPage.enforcementAria', { name: ruleset.name })}
-            onChange={(event) =>
+            onValueChange={(event) =>
               setEnforcement.mutate({
                 ...base,
                 rulesetId: ruleset.id,
-                enforcement: event.target.value as 'disabled' | 'active' | 'evaluate',
+                enforcement: event as 'disabled' | 'active' | 'evaluate',
               })
             }
           >
             <option value="active">{t('repository.settingsPage.enforcementActive')}</option>
             <option value="evaluate">{t('repository.settingsPage.enforcementEvaluate')}</option>
             <option value="disabled">{t('repository.settingsPage.enforcementDisabled')}</option>
-          </select>
+          </ChoiceSelect>
           <Button
             size="icon"
             variant="ghost"

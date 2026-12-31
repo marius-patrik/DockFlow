@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useState } from 'react';
 
@@ -70,7 +71,7 @@ export function SymbolsPanel({
   return (
     <div className={panelSection}>
       <div className="flex gap-1">
-        <input
+        <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search symbols"

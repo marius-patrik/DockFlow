@@ -1,5 +1,6 @@
 import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -7,6 +8,7 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -253,12 +255,12 @@ export function DocumentWorkspaceDialogs({
           <div className="grid gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="document-paper-size">{t('document.paper', 'Paper size')}</Label>
-              <select
+              <ChoiceSelect
                 id="document-paper-size"
                 className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
                 value={pageSetup.paper}
-                onChange={(event) =>
-                  applyPageSetup({ ...pageSetup, paper: event.target.value as PaperSizeId })
+                onValueChange={(event) =>
+                  applyPageSetup({ ...pageSetup, paper: event as PaperSizeId })
                 }
               >
                 {(Object.keys(PAPER_SIZES) as PaperSizeId[]).map((paper) => (
@@ -267,18 +269,18 @@ export function DocumentWorkspaceDialogs({
                     {PAPER_SIZES[paper].heightCm} cm)
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="document-margin-preset">
                 {t('document.marginPreset', 'Margins preset')}
               </Label>
-              <select
+              <ChoiceSelect
                 id="document-margin-preset"
                 className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
                 value={marginPresetFor(pageSetup)}
-                onChange={(event) => {
-                  const preset = event.target.value as MarginPresetId | 'custom';
+                onValueChange={(event) => {
+                  const preset = event as MarginPresetId | 'custom';
                   if (preset !== 'custom') {
                     applyPageSetup(applyMarginPreset(pageSetup, preset));
                   }
@@ -290,7 +292,7 @@ export function DocumentWorkspaceDialogs({
                   </option>
                 ))}
                 <option value="custom">{t('document.marginPreset.custom', 'Custom')}</option>
-              </select>
+              </ChoiceSelect>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {(
@@ -334,13 +336,10 @@ export function DocumentWorkspaceDialogs({
               ))}
             </div>
             <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={pageSetup.mirroredMargins ?? false}
-                onChange={(event) =>
-                  applyPageSetup(
-                    withPageMargins(pageSetup, pageMargins(pageSetup), event.target.checked),
-                  )
+                onCheckedChange={(event) =>
+                  applyPageSetup(withPageMargins(pageSetup, pageMargins(pageSetup), event))
                 }
               />
               {t('document.mirroredMargins', 'Mirrored margins (inside / outside)')}

@@ -11,6 +11,7 @@ import { RotateCcw } from '@dockflow/lib/components/AnimatedIcon';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import {
@@ -47,11 +48,10 @@ function settingFieldControl(
   const kind = generatedFieldControlKind(field);
   if (kind === 'boolean') {
     control = (
-      <input
-        type="checkbox"
+      <Checkbox
         className="size-4 accent-primary"
         checked={Boolean(value ?? field.default)}
-        onChange={(event) => set(event.target.checked)}
+        onCheckedChange={(event) => set(event)}
         aria-label={field.label}
       />
     );

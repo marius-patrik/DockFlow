@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -304,37 +306,26 @@ export function SchematicEditSection(props: Props) {
             <div key={row.key} className="flex items-center gap-2">
               <span className="w-28 shrink-0 text-muted-foreground">{row.label}</span>
               {row.kind === 'boolean' ? (
-                <input
-                  type="checkbox"
+                <Checkbox
                   aria-label={row.label}
                   checked={row.value === 'true'}
                   disabled={!row.editable}
-                  onChange={(event) => {
+                  onCheckedChange={(event) => {
                     if (!primaryId) return;
-                    const result = applyInspectorEdit(
-                      schematic,
-                      primaryId,
-                      row.key,
-                      String(event.target.checked),
-                    );
+                    const result = applyInspectorEdit(schematic, primaryId, row.key, String(event));
                     setMessage(result.message);
                     if (result.applied) props.onCommit(`Edit ${row.label}`, result.schematic);
                   }}
                 />
               ) : row.kind === 'select' ? (
-                <select
+                <ChoiceSelect
                   aria-label={row.label}
                   className="h-7 min-w-0 flex-1 rounded-md border bg-background px-1"
                   value={row.value}
                   disabled={!row.editable}
-                  onChange={(event) => {
+                  onValueChange={(event) => {
                     if (!primaryId) return;
-                    const result = applyInspectorEdit(
-                      schematic,
-                      primaryId,
-                      row.key,
-                      event.target.value,
-                    );
+                    const result = applyInspectorEdit(schematic, primaryId, row.key, event);
                     setMessage(result.message);
                     if (result.applied) props.onCommit(`Edit ${row.label}`, result.schematic);
                   }}
@@ -344,7 +335,7 @@ export function SchematicEditSection(props: Props) {
                       {option}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               ) : (
                 <Input
                   key={`${row.key}-${row.value}`}

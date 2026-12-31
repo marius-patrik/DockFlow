@@ -2,6 +2,7 @@ import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-m
 import { PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { alignShapeToSlide } from '@dockflow/plugin-slide/functions/align-shape-to-slide';
@@ -678,7 +679,7 @@ export function SlidePanel() {
                 Fit
               </Button>
             </div>
-            <textarea
+            <Textarea
               className="min-h-16 w-full rounded-md border bg-background p-2 text-sm"
               placeholder="Speaker notes"
               aria-label="Speaker notes"

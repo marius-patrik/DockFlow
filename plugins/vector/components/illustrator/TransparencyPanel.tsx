@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { expandAppearance } from '../../functions/illustrator/evaluate';
 import { flattenTransparency } from '../../functions/illustrator/flatten-transparency';
 import { makeClippingMask } from '../../functions/illustrator/make-clipping-mask';
@@ -71,10 +72,9 @@ export function TransparencyPanel({
           ).map(([key, label]) => (
             <label key={key} className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">{label}</span>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={selected.appearance[key] ?? false}
-                onChange={(e) => onDoc(setTransparency(doc, ids, { [key]: e.target.checked }))}
+                onCheckedChange={(e) => onDoc(setTransparency(doc, ids, { [key]: e }))}
               />
             </label>
           ))}
@@ -162,11 +162,10 @@ export function TransparencyPanel({
             ).map(([key, label]) => (
               <label key={key} className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">{label}</span>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={maskGroup.opacityMask?.[key] ?? false}
-                  onChange={(e) =>
-                    onDoc(setOpacityMaskOptions(doc, maskGroup.id, { [key]: e.target.checked }))
+                  onCheckedChange={(e) =>
+                    onDoc(setOpacityMaskOptions(doc, maskGroup.id, { [key]: e }))
                   }
                 />
               </label>
@@ -178,13 +177,12 @@ export function TransparencyPanel({
         <p className={panelHeading}>Transparency grid</p>
         <label className="flex items-center justify-between text-xs">
           <span className="text-muted-foreground">Show grid</span>
-          <input
-            type="checkbox"
+          <Checkbox
             checked={doc.transparencyGrid.show}
-            onChange={(e) =>
+            onCheckedChange={(e) =>
               onDoc({
                 ...doc,
-                transparencyGrid: { ...doc.transparencyGrid, show: e.target.checked },
+                transparencyGrid: { ...doc.transparencyGrid, show: e },
               })
             }
           />

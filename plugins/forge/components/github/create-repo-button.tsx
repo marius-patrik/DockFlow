@@ -5,6 +5,7 @@ import {
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -148,19 +149,11 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
               />
             </div>
             <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={isPrivate}
-                onChange={(event) => setIsPrivate(event.target.checked)}
-              />
+              <Checkbox checked={isPrivate} onCheckedChange={(event) => setIsPrivate(event)} />
               {t('repository.socialPage.privateRepository')}
             </label>
             <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={autoInit}
-                onChange={(event) => setAutoInit(event.target.checked)}
-              />
+              <Checkbox checked={autoInit} onCheckedChange={(event) => setAutoInit(event)} />
               {t('repository.socialPage.initReadme')}
             </label>
           </div>

@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -430,17 +431,17 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
           <span className="flex flex-wrap items-center gap-2 text-xs">
             <span className="text-muted-foreground">{t('repository.relations.type')}</span>
             {data.issueType ? <Badge variant="outline">{data.issueType.name}</Badge> : null}
-            <select
+            <ChoiceSelect
               aria-label={t('repository.relations.type')}
               className={selectClassName}
               value={data.issueType?.id ?? ''}
               disabled={setIssueType.isPending}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 setIssueType.mutate({
                   owner,
                   repo,
                   number,
-                  issueTypeId: event.target.value || null,
+                  issueTypeId: event || null,
                 })
               }
             >
@@ -450,7 +451,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
                   {type.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </span>
         ) : null}
       </div>
@@ -557,11 +558,11 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
           </span>
         </div>
         <span className="flex flex-wrap items-center gap-2">
-          <select
+          <ChoiceSelect
             aria-label={t('repository.relations.transferIssue')}
             className={selectClassName}
             value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
+            onValueChange={(event) => setCategoryId(event)}
           >
             <option value="">{t('repository.relations.discussionCategory')}</option>
             {categories.map((category) => (
@@ -569,7 +570,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
                 {category.emoji} {category.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"

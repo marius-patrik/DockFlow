@@ -1,6 +1,9 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -305,10 +308,10 @@ export function DocumentBackstageBar({
         <span className="text-xs font-medium">{t('document.backstage', 'File')}</span>
         <label className="flex items-center gap-1 text-xs">
           {t('document.backstageOpenMode', 'Open mode')}
-          <select
+          <ChoiceSelect
             aria-label={t('document.backstageOpenMode', 'Open mode')}
             value={mode}
-            onChange={(event) => setMode(event.target.value as OpenMode)}
+            onValueChange={(event) => setMode(event as OpenMode)}
             className={inputClass}
           >
             {OPEN_MODES.map((item) => (
@@ -316,14 +319,14 @@ export function DocumentBackstageBar({
                 {t(`document.backstageMode.${item}`, item)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex items-center gap-1 text-xs">
           {t('document.backstageEncoding', 'Encoding')}
-          <select
+          <ChoiceSelect
             aria-label={t('document.backstageEncoding', 'Encoding')}
             value={encoding}
-            onChange={(event) => setEncoding(normalizeTextEncoding(event.target.value))}
+            onValueChange={(event) => setEncoding(normalizeTextEncoding(event))}
             className={inputClass}
           >
             {TEXT_ENCODINGS.map((item) => (
@@ -331,7 +334,7 @@ export function DocumentBackstageBar({
                 {item}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <Button
           variant="outline"
@@ -407,7 +410,7 @@ export function DocumentBackstageBar({
             {t(`document.backstageLink.${cmd.id}`, cmd.label)}
           </Button>
         ))}
-        <input
+        <Input
           aria-label={t('document.backstageTellMe', 'Tell me what you want to do')}
           placeholder={t('document.backstageTellMe', 'Tell me what you want to do')}
           value={tellMeQuery}
@@ -558,17 +561,17 @@ export function DocumentBackstageBar({
             {t('document.backstageTemplates', 'Templates')}
           </span>
           <span className="flex gap-1">
-            <input
+            <Input
               aria-label={t('document.backstageTemplateSearch', 'Search templates')}
               placeholder={t('document.backstageTemplateSearch', 'Search templates')}
               value={templateQuery}
               onChange={(event) => setTemplateQuery(event.target.value)}
               className={inputClass}
             />
-            <select
+            <ChoiceSelect
               aria-label={t('document.backstageTemplateCategory', 'Category')}
               value={templateCategory}
-              onChange={(event) => setTemplateCategory(event.target.value)}
+              onValueChange={(event) => setTemplateCategory(event)}
               className={inputClass}
             >
               <option value="">{t('document.backstageAllCategories', 'All categories')}</option>
@@ -577,12 +580,12 @@ export function DocumentBackstageBar({
                   {category}
                 </option>
               ))}
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label={t('document.backstagePreview', 'Preview')}
               value={previewSize}
-              onChange={(event) => {
-                const next = normalizeTemplatePreviewSize(event.target.value);
+              onValueChange={(event) => {
+                const next = normalizeTemplatePreviewSize(event);
                 setPreviewSize(next);
                 saveJson(KEYS.previewSize, next);
               }}
@@ -593,7 +596,7 @@ export function DocumentBackstageBar({
                   {size[0]?.toUpperCase()}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               variant="outline"
               size="sm"
@@ -667,7 +670,7 @@ export function DocumentBackstageBar({
           {PROPERTY_FIELDS.map((field) => (
             <label key={field} className="flex items-center gap-1 text-xs">
               <span className="w-20">{t(`document.backstageProp.${field}`, field)}</span>
-              <input
+              <Input
                 aria-label={t(`document.backstageProp.${field}`, field)}
                 value={properties[field]}
                 onChange={(event) => {
@@ -687,18 +690,18 @@ export function DocumentBackstageBar({
             {t('document.backstageParagraphs', 'paragraphs')}
           </span>
           <span className="flex flex-wrap gap-1">
-            <input
+            <Input
               aria-label={t('document.backstageCustomName', 'Custom property name')}
               placeholder={t('document.backstageCustomName', 'Custom property name')}
               value={customDraft.name}
               onChange={(event) => setCustomDraft({ ...customDraft, name: event.target.value })}
               className={inputClass}
             />
-            <select
+            <ChoiceSelect
               aria-label={t('document.backstageCustomType', 'Type')}
               value={customDraft.type}
-              onChange={(event) =>
-                setCustomDraft({ ...customDraft, type: event.target.value as CustomPropertyType })
+              onValueChange={(event) =>
+                setCustomDraft({ ...customDraft, type: event as CustomPropertyType })
               }
               className={inputClass}
             >
@@ -707,8 +710,8 @@ export function DocumentBackstageBar({
                   {t(`document.backstageCustomTypeValue.${item}`, item)}
                 </option>
               ))}
-            </select>
-            <input
+            </ChoiceSelect>
+            <Input
               aria-label={t('document.backstageCustomValue', 'Value')}
               placeholder={t('document.backstageCustomValue', 'Value')}
               value={customDraft.value}
@@ -789,13 +792,13 @@ export function DocumentBackstageBar({
             {t('document.backstagePdf', 'Export to PDF')}
           </span>
           <span className="flex flex-wrap items-center gap-1 text-xs">
-            <select
+            <ChoiceSelect
               aria-label={t('document.backstagePdfRange', 'Range')}
               value={pdfOptions.range}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 setPdfOptions({
                   ...pdfOptions,
-                  range: event.target.value as PdfExportOptions['range'],
+                  range: event as PdfExportOptions['range'],
                 })
               }
               className={inputClass}
@@ -807,9 +810,9 @@ export function DocumentBackstageBar({
                   </option>
                 ),
               )}
-            </select>
+            </ChoiceSelect>
             {pdfOptions.range === 'pages' ? (
-              <input
+              <Input
                 aria-label={t('document.backstagePdfPages', 'Pages (e.g. 1-3, 5)')}
                 placeholder={t('document.backstagePdfPages', 'Pages (e.g. 1-3, 5)')}
                 value={pdfOptions.pages}
@@ -819,12 +822,9 @@ export function DocumentBackstageBar({
             ) : null}
             {(['markup', 'bookmarks', 'tagged'] as const).map((key) => (
               <label key={key} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={pdfOptions[key]}
-                  onChange={(event) =>
-                    setPdfOptions({ ...pdfOptions, [key]: event.target.checked })
-                  }
+                  onCheckedChange={(event) => setPdfOptions({ ...pdfOptions, [key]: event })}
                 />
                 {t(`document.backstagePdfOption.${key}`, key)}
               </label>

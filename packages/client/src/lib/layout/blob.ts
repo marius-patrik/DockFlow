@@ -4,9 +4,7 @@
 
 import {
   DOCUMENT_APP_MODE_KEY,
-  DOCUMENT_FILE_COMPONENT,
   documentPathFromPanelId,
-  LEGACY_PDF_FILE_COMPONENT,
 } from '@dockflow/plugin-document/functions/document';
 import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
@@ -14,16 +12,13 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import {
-  BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
-  EDITOR_FILE_COMPONENT,
   PANEL_IDS,
   type PanelId,
   SEARCH_EDITOR_PREFIX,
-  TERMINAL_SESSION_COMPONENT,
   TERMINAL_SESSION_PREFIX,
 } from '@/lib/layout/panel-ids';
-import { panelTitle, pathFromPanelId } from '@/lib/layout/panel-registry';
+import { DOCKVIEW_COMPONENT_NAMES, panelTitle, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
 import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot';
 import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';
@@ -53,15 +48,10 @@ export function isValidBlob(value: unknown): value is LayoutBlob {
   return blob.version === 1 && Boolean(blob.layout) && typeof blob.layout === 'object';
 }
 
-export const KNOWN_COMPONENTS = new Set<string>([
-  ...PANEL_IDS,
-  EDITOR_FILE_COMPONENT,
-  BROWSER_PAGE_COMPONENT,
-  DOCUMENT_FILE_COMPONENT,
-  LEGACY_PDF_FILE_COMPONENT,
-  TERMINAL_SESSION_COMPONENT,
-  'pdf',
-]);
+// Derived from the one component-name definition (#1730): the hand
+// list here had drifted and pruned search-editor/editor panels out
+// of saved layouts.
+export const KNOWN_COMPONENTS = new Set<string>(DOCKVIEW_COMPONENT_NAMES);
 
 export type SerializedNode = {
   type?: string | undefined;
@@ -428,7 +418,10 @@ export function initLayout(event: DockviewReadyEvent) {
   // unless a start panel is explicitly set in settings).
   if (dockApi.panels.length === 0) {
     const startPanel = loadLocalSettings().values['general.startPanel'];
-    if (startPanel === 'editor') {
+    if (startPanel === 'chat') {
+      // Legacy Chat start panel: renamed to Agent.
+      openPanel('agent');
+    } else if (startPanel === 'editor') {
       // Legacy Code start panel: Document app in code mode.
       try {
         writeScopedMirror(DOCUMENT_APP_MODE_KEY, 'code');

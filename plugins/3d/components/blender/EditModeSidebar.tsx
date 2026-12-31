@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import type { MeshOperator, MeshStatistics } from '../../functions/mesh-operators';
 import type { EditSelection, EditSelectMode } from './BlenderViewport';
 
@@ -187,19 +189,14 @@ export function EditModeSidebar(props: EditModeSidebarProps) {
       </label>
       <div className="flex gap-3 text-xs text-muted-foreground">
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={loopEven}
-            onChange={(event) => setLoopEven(event.target.checked)}
-          />
+          <Checkbox checked={loopEven} onCheckedChange={(event) => setLoopEven(event)} />
           Even loop
         </label>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={loopFlipped}
             disabled={!loopEven}
-            onChange={(event) => setLoopFlipped(event.target.checked)}
+            onCheckedChange={(event) => setLoopFlipped(event)}
           />
           Flipped
         </label>
@@ -227,16 +224,16 @@ export function EditModeSidebar(props: EditModeSidebarProps) {
       </label>
       <label className="block text-xs text-muted-foreground" htmlFor="bisect-clear">
         Bisect clears
-        <select
+        <ChoiceSelect
           id="bisect-clear"
           className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-xs"
           value={bisectClear}
-          onChange={(event) => setBisectClear(event.target.value as 'none' | 'inner' | 'outer')}
+          onValueChange={(event) => setBisectClear(event as 'none' | 'inner' | 'outer')}
         >
           <option value="none">Nothing (cut only)</option>
           <option value="inner">Inner (negative side)</option>
           <option value="outer">Outer (positive side)</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="grid grid-cols-3 gap-1">
         {(['X', 'Y', 'Z'] as const).map((axis, axisIndex) => (
@@ -278,36 +275,32 @@ export function EditModeSidebar(props: EditModeSidebarProps) {
             <p className="text-xs text-muted-foreground">{knife.measure}</p>
             <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
               <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={knife.cutThrough}
-                  onChange={(event) => knife.setCutThrough(event.target.checked)}
+                  onCheckedChange={(event) => knife.setCutThrough(event)}
                 />
                 Cut through
               </label>
               <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={knife.angleSnap}
-                  onChange={(event) => knife.setAngleSnap(event.target.checked)}
+                  onCheckedChange={(event) => knife.setAngleSnap(event)}
                 />
                 Angle constrain 15°
               </label>
             </div>
             <label className="block text-xs text-muted-foreground" htmlFor="knife-snap">
               Snap points
-              <select
+              <ChoiceSelect
                 id="knife-snap"
                 className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-xs"
                 value={knife.snap}
-                onChange={(event) =>
-                  knife.setSnap(event.target.value as 'none' | 'vertex' | 'midpoint')
-                }
+                onValueChange={(event) => knife.setSnap(event as 'none' | 'vertex' | 'midpoint')}
               >
                 <option value="none">No snap</option>
                 <option value="midpoint">Edge midpoints</option>
                 <option value="vertex">Vertices</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <div className="grid grid-cols-4 gap-1">
               {([null, 0, 1, 2] as const).map((axis) => (

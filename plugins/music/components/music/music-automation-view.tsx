@@ -1,5 +1,7 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bot, Pause, Play, SkipForward, Sparkles, Trash2, Webhook } from 'lucide-react';
@@ -127,7 +129,7 @@ export function MusicAutomationView() {
             }
           }}
         >
-          <input
+          <Input
             value={request}
             onChange={(event) => setRequest(event.target.value)}
             placeholder={t('music.automationSmartPlaceholder')}
@@ -202,14 +204,14 @@ export function MusicAutomationView() {
             );
           }}
         >
-          <input
+          <Input
             value={hookName}
             onChange={(event) => setHookName(event.target.value)}
             placeholder={t('music.automationHookName')}
             aria-label={t('music.automationHookName')}
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <input
+          <Input
             value={hookUrl}
             onChange={(event) => setHookUrl(event.target.value)}
             placeholder="https://…"
@@ -228,12 +230,11 @@ export function MusicAutomationView() {
         <div className="mt-2 flex flex-wrap gap-2">
           {MUSIC_AUTOMATION_EVENTS.map((eventType) => (
             <label key={eventType} className="flex items-center gap-1 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={hookEvents.includes(eventType)}
-                onChange={(event) =>
+                onCheckedChange={(event) =>
                   setHookEvents((currentEvents) =>
-                    event.target.checked
+                    event
                       ? [...currentEvents, eventType]
                       : currentEvents.filter((entry) => entry !== eventType),
                   )

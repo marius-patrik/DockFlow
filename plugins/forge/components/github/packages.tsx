@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -112,20 +113,20 @@ export function PackagesTab({ fullName }: { fullName: string }) {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
-        <select
+        <ChoiceSelect
           aria-label={t('repository.packages.scope')}
           className={selectClassName}
           value={repositoryOnly ? 'repo' : 'owner'}
-          onChange={(event) => setRepositoryOnly(event.target.value === 'repo')}
+          onValueChange={(event) => setRepositoryOnly(event === 'repo')}
         >
           <option value="repo">{t('repository.packages.thisRepository')}</option>
           <option value="owner">{t('repository.packages.allOwnerPackages', { owner })}</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label={t('repository.packages.type')}
           className={selectClassName}
           value={packageType}
-          onChange={(event) => setPackageType(event.target.value as '' | GitHubPackageType)}
+          onValueChange={(event) => setPackageType(event as '' | GitHubPackageType)}
         >
           <option value="">{t('repository.packages.allTypes')}</option>
           {PACKAGE_TYPES.map((type) => (
@@ -133,7 +134,7 @@ export function PackagesTab({ fullName }: { fullName: string }) {
               {type}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -208,19 +209,17 @@ export function PackagesTab({ fullName }: { fullName: string }) {
                   {isSelected && selected ? (
                     <div className="grid gap-2 border-t border-border px-3 py-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <select
+                        <ChoiceSelect
                           aria-label={t('repository.packages.versionState')}
                           className={selectClassName}
                           value={versionState}
-                          onChange={(event) =>
-                            setVersionState(event.target.value as 'active' | 'deleted')
-                          }
+                          onValueChange={(event) => setVersionState(event as 'active' | 'deleted')}
                         >
                           <option value="active">{t('repository.packages.activeVersions')}</option>
                           <option value="deleted">
                             {t('repository.packages.deletedVersions')}
                           </option>
-                        </select>
+                        </ChoiceSelect>
                         {versionState === 'deleted' ? (
                           <Button
                             size="sm"
