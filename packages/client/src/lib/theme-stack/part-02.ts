@@ -37,6 +37,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.tabPlusAlignment',
   'appearance.sidebarVisible',
   'appearance.titlebarVisible',
+  'appearance.toolbarVisible',
   'appearance.titlebarPlacement',
   'appearance.statusbarVisible',
   'appearance.statusbarPlacement',

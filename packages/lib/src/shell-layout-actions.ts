@@ -7,8 +7,10 @@ import { getShellHost } from './shell-host/get-shell-host';
 import {
   createShellInstance,
   findShellInstance,
+  isElementAllowedInBar,
   isShellElementPlaced,
   removeShellInstance,
+  resolveShellBars,
   SHELL_ELEMENT_MAP,
   type ShellElementInstance,
   type ShellRegionId,
@@ -20,7 +22,7 @@ export function updateShellInstance(instanceId: string, patch: Partial<ShellElem
   const found = findShellInstance(config, instanceId);
   if (!found) return;
   const regions = { ...config.regions };
-  regions[found.region] = regions[found.region].map((entry) =>
+  regions[found.region] = (regions[found.region] ?? []).map((entry) =>
     entry.instanceId === instanceId ? { ...entry, ...patch } : entry,
   );
   applyShellLayout({ ...config, regions });
@@ -37,13 +39,14 @@ export function removeShellElementInstance(instanceId: string) {
 
 export function addShellElement(elementId: string, region: ShellRegionId, index?: number) {
   const def = SHELL_ELEMENT_MAP.get(elementId);
-  if (!def?.allowedRegions.includes(region)) return;
   const config = getShellHost().shellLayoutState()?.config;
-  if (!config) return;
+  if (!config || !def) return;
+  const bar = resolveShellBars(config).find((entry) => entry.id === region);
+  if (!bar || !isElementAllowedInBar(elementId, bar)) return;
   if (!def.multi && isShellElementPlaced(config, elementId)) return;
   const instance = createShellInstance(elementId, region);
   const regions = { ...config.regions };
-  const list = [...regions[region]];
+  const list = [...(regions[region] ?? [])];
   list.splice(index ?? list.length, 0, instance);
   regions[region] = list;
   applyShellLayout({ ...config, regions });

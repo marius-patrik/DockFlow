@@ -17,7 +17,7 @@ import type {
 } from '../geometry-probe/probe-types';
 import { resolveTokenPx } from '../geometry-probe/resolve-token-px';
 import { formatProbeValue } from '../geometry-probe/summarise-measurements';
-import { SHELL_ELEMENT_MAP, SHELL_REGIONS } from '../shell-layout';
+import { SHELL_ELEMENT_MAP } from '../shell-layout';
 
 const STATUS_COLOUR: Record<ProbeStatus, string> = {
   pass: 'var(--success)',
@@ -40,11 +40,14 @@ function collectProbeInput(dockOffset: number): ProbeInput {
   const mainGap = token('--main-gap', spacing);
   const minTargetSize = token('--min-target-size', 24);
   const regions: ProbeRegion[] = [];
-  for (const def of SHELL_REGIONS) {
-    const container = document.querySelector(
-      `[data-shell-region="${def.id}"]:not([data-shell-element])`,
-    );
-    if (!container) continue;
+  // Every rendered bar instance (builtin, activity, user-added).
+  const containers = document.querySelectorAll('[data-shell-region-container]');
+  for (const container of containers) {
+    const def = {
+      id: container.getAttribute('data-shell-region-container') ?? '',
+      label: container.getAttribute('aria-label')?.replace(/ region$/, '') ?? '',
+    };
+    if (!def.id) continue;
     const elements = [
       ...document.querySelectorAll(`[data-shell-element][data-shell-region="${def.id}"]`),
     ].map((el) => {
@@ -58,7 +61,7 @@ function collectProbeInput(dockOffset: number): ProbeInput {
     regions.push({
       id: def.id,
       label: def.label,
-      axis: def.id === 'sidebar' ? 'y' : 'x',
+      axis: container.classList.contains('flex-col') ? 'y' : 'x',
       // Region padding lives on the chrome wrapper (header/footer/
       // sidebar column), not the inner region container; measuring the
       // container reports every inset as 0.

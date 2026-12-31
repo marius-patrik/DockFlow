@@ -1,15 +1,21 @@
 import type { ShellLayoutConfig, ShellRegionId } from '../shell-layout';
-import { isShellRegionHidden, SHELL_REGIONS } from '../shell-layout';
+import {
+  isShellRegionHidden,
+  resolveShellBars,
+  SHELL_REGIONS,
+  shellBarOrientation,
+} from '../shell-layout';
 import type { JsonValue, LayoutContainerNode, LayoutDocument, LayoutNode } from './types';
 
 export function shellRegionNode(
   config: ShellLayoutConfig,
   region: ShellRegionId,
 ): LayoutContainerNode {
+  const bar = resolveShellBars(config).find((entry) => entry.id === region);
   return {
-    container: region === 'sidebar' ? 'column' : 'row',
+    container: bar && shellBarOrientation(bar.placement) === 'vertical' ? 'column' : 'row',
     id: region,
-    children: config.regions[region].map((instance) => ({
+    children: (config.regions[region] ?? []).map((instance) => ({
       element: instance.elementId,
       id: instance.instanceId,
       size: {
@@ -23,7 +29,7 @@ export function shellRegionNode(
           ) as Record<string, JsonValue>)
         : undefined,
       style: instance.style,
-      extra: instance.align ? { align: instance.align } : undefined,
+      extra: { ...(instance.align ? { align: instance.align } : {}), region },
     })),
   };
 }

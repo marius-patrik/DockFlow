@@ -19,18 +19,31 @@ export { isShellRegionHidden } from './shell-layout/is-shell-region-hidden';
 export { parseShellLayout } from './shell-layout/parse-shell-layout';
 export { removeShellInstance } from './shell-layout/remove-shell-instance';
 export type {
+  BuiltinShellRegionId,
   ShellBarDef,
+  ShellBarInstance,
+  ShellBarPlacement,
   ShellElementInstance,
   ShellElementStyle,
   ShellLayoutConfig,
   ShellRegionId,
 } from './shell-layout/shell-element-catalogue';
 export {
+  addShellBar,
+  defaultShellBars,
+  isBuiltinShellBar,
+  isElementAllowedInBar,
+  parseShellBars,
+  removeShellBar,
+  resolveShellBars,
   SHELL_BARS,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
   SHELL_REGION_VISIBILITY_KEYS,
   SHELL_REGIONS,
+  shellBarOrientation,
+  shellBarsAt,
+  withShellBarPlacement,
 } from './shell-layout/shell-element-catalogue';
 export { shellRegionForLocation } from './shell-layout/shell-region-for-location';
 export { withShellElementLocation } from './shell-layout/with-shell-element-location';

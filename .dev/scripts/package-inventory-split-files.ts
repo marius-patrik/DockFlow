@@ -58,6 +58,7 @@ export const SPLIT_FILE_TARGETS: Record<string, readonly string[]> = {
     'components/shell-language-menu.tsx',
     'components/shell-layout-provider.tsx',
     'components/shell-omnibar.tsx',
+    'components/shell-bar.tsx',
     'components/shell-region.tsx',
     'components/sign-in-required.tsx',
     'components/signed-out-language-menu.tsx',

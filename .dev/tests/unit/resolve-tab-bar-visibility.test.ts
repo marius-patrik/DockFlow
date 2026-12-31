@@ -9,22 +9,22 @@ describe('resolveTabBarVisibility', () => {
     expect(resolveTabBarVisibility('auto-hide-empty')).toBe('auto-hide-empty');
   });
 
-  test('always and junk resolve to always', () => {
+  test('always passes through; junk resolves to the canonical default', () => {
     expect(resolveTabBarVisibility('always')).toBe('always');
-    expect(resolveTabBarVisibility(undefined)).toBe('always');
-    expect(resolveTabBarVisibility('hidden')).toBe('always');
-    expect(resolveTabBarVisibility(42)).toBe('always');
+    expect(resolveTabBarVisibility(undefined)).toBe('auto-hide-empty');
+    expect(resolveTabBarVisibility('hidden')).toBe('auto-hide-empty');
+    expect(resolveTabBarVisibility(42)).toBe('auto-hide-empty');
   });
 });
 
 describe('emptyWorkspaceReservesTabBarTop', () => {
-  test('stock always/top reserves the header height', () => {
+  test('always/top reserves the header height; stock default reserves nothing', () => {
     expect(
       emptyWorkspaceReservesTabBarTop({ tabBarVisibility: 'always', tabBarPosition: 'top' }),
     ).toBe(true);
     expect(
       emptyWorkspaceReservesTabBarTop({ tabBarVisibility: undefined, tabBarPosition: undefined }),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   test('auto-hide-empty reserves nothing (no phantom header gap)', () => {
@@ -44,8 +44,8 @@ describe('emptyWorkspaceReservesTabBarTop', () => {
     }
   });
 
-  test('Windows and macOS profile data hide the empty main tab bar', () => {
-    for (const profile of ['windows', 'macos']) {
+  test('Dockflow, Windows and macOS profile data hide the empty main tab bar', () => {
+    for (const profile of ['dockflow', 'windows', 'macos']) {
       const layout = parseYaml<{ settings: Record<string, unknown> }>(
         readFileSync(`.data/resourcepacks/${profile}/profiles/layout.yaml`, 'utf8'),
       );

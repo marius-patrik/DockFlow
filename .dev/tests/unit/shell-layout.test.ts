@@ -81,10 +81,17 @@ describe('customize layout', () => {
 
   test('global toolbar lives in the second bar below the titlebar', () => {
     const config = defaultShellLayout();
-    const ids = config.regions.titlebar.map((instance) => instance.elementId);
+    const ids = (config.regions.titlebar ?? []).map((instance) => instance.elementId);
     expect(ids.indexOf('separator')).toBeLessThan(ids.indexOf('omnibar'));
-    expect(ids).not.toContain('toolbar-actions');
-    expect(config.regions.toolbar.map((instance) => instance.elementId)).toEqual([
+    expect(ids).toEqual([
+      'menubar',
+      'repo-selector',
+      'separator',
+      'omnibar',
+      'app-version',
+      'layout-controls',
+    ]);
+    expect((config.regions.toolbar ?? []).map((instance) => instance.elementId)).toEqual([
       'toolbar-actions',
     ]);
   });
@@ -98,7 +105,7 @@ describe('customize layout', () => {
       regions: { titlebar: [], statusbar: [], sidebar: [] },
     };
     const parsed = parseShellLayout(v7);
-    expect(parsed?.version).toBe(10);
+    expect(parsed?.version).toBe(11);
     expect(parsed && findShellElementInstance(parsed, 'layout-controls')).not.toBeNull();
     // A v9 layout without it (user removed it) stays without it.
     const removed = parseShellLayout({ ...v7, version: 9 });

@@ -29,7 +29,28 @@ settings:
   general.pinnedDockMinimizeIntoIcon: true
   appearance.material: liquid-glass
   general.shellLayout:
-    version: 10
+    version: 11
+    bars:
+      - id: titlebar
+        label: Titlebar
+        placement: top
+        order: 0
+      - id: toolbar
+        label: Toolbar bar
+        placement: top
+        order: 1
+      - id: statusbar
+        label: Status bar
+        placement: bottom
+        order: 0
+      - id: sidebar
+        label: Sidebar
+        placement: side
+        order: 0
+      - id: activitybar
+        label: Activity bar
+        placement: side
+        order: 1
     regions:
       titlebar:
         - instanceId: menubar@titlebar
@@ -137,6 +158,7 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
+      activitybar: []
 root:
   container: stack
   id: root

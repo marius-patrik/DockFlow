@@ -66,7 +66,6 @@ import {
   defaultShellLayout,
   parseShellLayout,
   SHELL_REGION_VISIBILITY_KEYS,
-  SHELL_REGIONS,
   type ShellRegionId,
   withShellRegionVisibility,
 } from '@/lib/shell-layout';
@@ -726,8 +725,8 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // win over the stored layout's hiddenRegions; absent keys keep the
   // layout's own state, so older stored layouts are untouched.
   const regionVisibility: Partial<Record<ShellRegionId, boolean>> = {};
-  for (const { id } of SHELL_REGIONS) {
-    const choice = values[SHELL_REGION_VISIBILITY_KEYS[id]];
+  for (const [id, key] of Object.entries(SHELL_REGION_VISIBILITY_KEYS)) {
+    const choice = values[key];
     if (typeof choice === 'boolean') regionVisibility[id] = choice;
   }
   const shellLayout = parseShellLayout(settingsState.currentValues['general.shellLayout']);

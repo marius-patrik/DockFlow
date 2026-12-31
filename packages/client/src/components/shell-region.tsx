@@ -13,22 +13,27 @@ import { useSidebar } from '@/components/ui/sidebar';
 import { isStatusItemVisible } from '@/lib/is-status-item-visible';
 import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
 import {
+  resolveShellBars,
   SHELL_ELEMENT_MAP,
-  SHELL_REGIONS,
   type ShellElementInstance,
   type ShellRegionId,
+  shellBarOrientation,
 } from '@/lib/shell-layout';
 import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 import { COLLAPSED_VISIBLE, REGION_PREFIX } from './ShellLayout';
 import { instanceStyle } from './ShellLayout-instance-style';
 
+const EMPTY_INSTANCES: never[] = [];
+
 function SortableElement({
   instance,
   region,
+  vertical,
 }: {
   instance: ShellElementInstance;
   region: ShellRegionId;
+  vertical: boolean;
 }) {
   const editMode = useAppStore((state) => state.shellEditMode);
   const hiddenStatusItems = parseHiddenStatusItems(
@@ -67,7 +72,7 @@ function SortableElement({
       data-shell-region={region}
       data-highlight-active={(editMode && selected) || undefined}
       className={`relative flex min-w-0 ${
-        region === 'sidebar' ? 'w-full flex-col' : 'shrink-0 items-center overflow-visible'
+        vertical ? 'w-full flex-col' : 'shrink-0 items-center overflow-visible'
       } ${instance.elementId === 'file-tree' ? 'min-h-0' : ''} ${
         editMode
           ? `cursor-grab rounded-md outline-1 outline-dashed outline-offset-1 active:cursor-grabbing ${
@@ -133,8 +138,8 @@ function SortableElement({
           Children keep their natural size unless they opt into
           w-full/flex-1 themselves. */}
       <div
-        className={`flex min-w-0 ${region === 'sidebar' ? 'flex-1' : 'flex-[1_1_auto]'} ${
-          region === 'sidebar'
+        className={`flex min-w-0 ${vertical ? 'flex-1' : 'flex-[1_1_auto]'} ${
+          vertical
             ? // Collapsed rail: centre fixed-width children (the 24/28/32px
               // sidebar toggle) in the 32px column instead of left-aligning
               // them; w-full children (pinned/account/omnibar menus) are
@@ -164,14 +169,17 @@ export function ShellRegion({
   className?: string;
   onClick?: (event: React.MouseEvent) => void;
 }) {
-  const instances = useAppStore((state) => state.shellLayout.regions[region]);
+  const instances = useAppStore((state) => state.shellLayout.regions[region] ?? EMPTY_INSTANCES);
+  const shellLayout = useAppStore((state) => state.shellLayout);
+  const bar = resolveShellBars(shellLayout).find((entry) => entry.id === region);
+  const vertical = bar ? shellBarOrientation(bar.placement) === 'vertical' : region === 'sidebar';
   const editMode = useAppStore((state) => state.shellEditMode);
   const { setNodeRef, isOver } = useDroppable({
     id: `${REGION_PREFIX}${region}`,
     data: { region },
     disabled: !editMode,
   });
-  const label = SHELL_REGIONS.find((entry) => entry.id === region)?.label;
+  const label = bar?.label;
 
   return (
     // Labelled region landmark. The optional click handler (expand the
@@ -197,7 +205,7 @@ export function ShellRegion({
           : undefined
       }
       className={`relative flex min-w-0 outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 ${
-        region === 'sidebar' ? 'min-h-0 flex-1 flex-col gap-1' : 'items-center'
+        vertical ? 'min-h-0 flex-1 flex-col gap-1' : 'items-center'
       } ${editMode && isOver ? 'bg-primary/5' : ''} ${className}`}
     >
       {editMode && isOver ? (
@@ -215,12 +223,15 @@ export function ShellRegion({
       ) : null}
       <SortableContext
         items={instances.map((instance) => instance.instanceId)}
-        strategy={
-          region === 'sidebar' ? verticalListSortingStrategy : horizontalListSortingStrategy
-        }
+        strategy={vertical ? verticalListSortingStrategy : horizontalListSortingStrategy}
       >
         {instances.map((instance) => (
-          <SortableElement key={instance.instanceId} instance={instance} region={region} />
+          <SortableElement
+            key={instance.instanceId}
+            instance={instance}
+            region={region}
+            vertical={vertical}
+          />
         ))}
       </SortableContext>
       {editMode && instances.length === 0 ? (

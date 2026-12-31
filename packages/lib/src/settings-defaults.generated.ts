@@ -216,7 +216,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'appearance.iconSize': 16,
   'appearance.iconStrokeWidth': 2,
   'appearance.tabBarPosition': 'top',
-  'appearance.tabBarVisibility': 'always',
+  'appearance.tabBarVisibility': 'auto-hide-empty',
   'workbench.preferredDarkColorTheme': '',
   'workbench.preferredLightColorTheme': '',
   'editor.tabSize': 2,

@@ -26,6 +26,7 @@ import { PromptDialogHost } from '@/components/PromptDialogHost';
 import { SecondaryEmptyHints } from '@/components/SecondaryEmptyHints';
 import { SessionExpiryWarning } from '@/components/SessionExpiryWarning';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
+import { PlacementShellBars } from '@/components/shell-bar';
 import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { TitleBar } from '@/components/TitleBar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
@@ -773,7 +774,9 @@ function DockflowShell() {
                   if (!Renderer) return null;
                   return (
                     <Renderer
-                      region="titlebar"
+                      region={
+                        typeof node.extra?.region === 'string' ? node.extra.region : 'titlebar'
+                      }
                       instance={{
                         instanceId: node.id ?? node.element,
                         elementId: node.element,
@@ -800,6 +803,15 @@ function DockflowShell() {
               <div
                 className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
               >
+                {/* Activity bar + user side bars (#1897): absolute sides,
+                    so the row-reverse sidebar position swaps which end
+                    of the row each side renders at. */}
+                {chromeHidden ? null : (
+                  <PlacementShellBars
+                    placement={sidebarPosition === 'right' ? 'right' : 'left'}
+                    exclude={['sidebar']}
+                  />
+                )}
                 {chromeHidden ? null : sidebarSurface}
                 <SidebarInset className="min-h-0 min-w-0">
                   {!titlebarFull && !chromeHidden ? titlebarSurface : null}
@@ -813,6 +825,12 @@ function DockflowShell() {
                   {mainSurface}
                   {!statusbarFull && !chromeHidden ? statusbarSurface : null}
                 </SidebarInset>
+                {chromeHidden ? null : (
+                  <PlacementShellBars
+                    placement={sidebarPosition === 'right' ? 'left' : 'right'}
+                    exclude={['sidebar']}
+                  />
+                )}
               </div>
               {/* Floating dock overlays; bottom activity bar takes flow
                 space between the shell row and the status bar. */}
