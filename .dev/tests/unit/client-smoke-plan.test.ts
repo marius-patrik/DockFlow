@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  classifySmokeControl,
-  dedupeBlockers,
-  isSmokeBlockerConsole,
-  isSmokeBlockerError,
-  isSmokeBlockerRequestFailure,
-  isSmokeBlockerResponse,
-  isTrpcUrl,
-  orderSmokeControls,
-  SMOKE_REJECTION_INIT_SCRIPT,
-  smokeControlKey,
-  smokeVerdict,
-  trpcErrorFromPayload,
-} from '../../scripts/client-smoke-plan';
+import { classifySmokeControl } from '../../scripts/classify-smoke-control';
+import { dedupeBlockers } from '../../scripts/dedupe-blockers';
+import { isSmokeBlockerConsole } from '../../scripts/is-smoke-blocker-console';
+import { isSmokeBlockerError } from '../../scripts/is-smoke-blocker-error';
+import { isSmokeBlockerRequestFailure } from '../../scripts/is-smoke-blocker-request-failure';
+import { isSmokeBlockerResponse } from '../../scripts/is-smoke-blocker-response';
+import { isTrpcUrl } from '../../scripts/is-trpc-url';
+import { orderSmokeControls } from '../../scripts/order-smoke-controls';
+import { smokeControlKey } from '../../scripts/smoke-control-key';
+import { SMOKE_REJECTION_INIT_SCRIPT } from '../../scripts/smoke-rejection-init-script';
+import { smokeVerdict } from '../../scripts/smoke-verdict';
+import { trpcErrorFromPayload } from '../../scripts/trpc-error-from-payload';
 
 describe('client smoke safe-click classification', () => {
   test('labelled view controls are clicked', () => {

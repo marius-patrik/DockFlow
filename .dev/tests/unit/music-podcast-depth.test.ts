@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  audiobookPlan,
-  autoDownloadPlan,
-  chapterAt,
-  episodeQueuePlan,
-  parsePodcastChapters,
-  parseTranscript,
-  type RetentionEpisode,
-  retentionPlan,
-  searchTranscript,
-  speechPlaybackPlan,
-} from '../../../packages/client/src/lib/music-podcast-depth';
+import { audiobookPlan } from '../../../packages/client/src/lib/audiobook-plan';
+import { autoDownloadPlan } from '../../../packages/client/src/lib/auto-download-plan';
+import { chapterAt } from '../../../packages/client/src/lib/chapter-at';
+import { episodeQueuePlan } from '../../../packages/client/src/lib/episode-queue-plan';
+import type { RetentionEpisode } from '../../../packages/client/src/lib/music-podcast-depth';
+import { searchTranscript } from '../../../packages/client/src/lib/music-podcast-depth-search-transcript';
+import { parsePodcastChapters } from '../../../packages/client/src/lib/parse-podcast-chapters';
+import { parseTranscript } from '../../../packages/client/src/lib/parse-transcript';
+import { retentionPlan } from '../../../packages/client/src/lib/retention-plan';
+import { speechPlaybackPlan } from '../../../packages/client/src/lib/speech-playback-plan';
 
 const ep = (over: Partial<RetentionEpisode>): RetentionEpisode => ({
   id: '1',

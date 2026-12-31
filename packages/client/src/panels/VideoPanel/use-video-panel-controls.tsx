@@ -1,5 +1,6 @@
 /** Video panel snapshot, display/audio and control actions (split from ../VideoPanel.tsx). */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useCallback, useEffect } from 'react';
 import { toast } from '@/components/ui/toast';
 import { buildVideoToolbarContributions } from '@/components/video/build-video-toolbar-contributions';
@@ -9,25 +10,22 @@ import type {
 } from '@/components/video/VideoSnapshotSection';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
+import { cycleAbLoop } from '@/lib/cycle-ab-loop';
+import { describeSnapshot } from '@/lib/describe-snapshot';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { openPanel } from '@/lib/layout';
-import { getSettingsValues } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { type AudioClientPrefs, type AudioEffectsState, storeAudioPrefs } from '@/lib/video-audio';
-import {
-  type DeinterlaceMode,
-  type DisplayState,
-  type EffectsState,
-  storeDisplayPrefs,
-} from '@/lib/video-display';
+import { storeAudioPrefs } from '@/lib/store-audio-prefs';
+import { storeDisplayPrefs } from '@/lib/store-display-prefs';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+import type { AudioClientPrefs, AudioEffectsState } from '@/lib/video-audio';
+import type { DeinterlaceMode, DisplayState, EffectsState } from '@/lib/video-display';
 import type { RemoteCommand } from '@/lib/video-extensions';
-import { cycleAbLoop } from '@/lib/video-playback';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
-import { describeSnapshot, type FrameExtractionMode } from '@/lib/video-snapshot';
+import type { FrameExtractionMode } from '@/lib/video-snapshot';
 import {
   type SubtitlePreferences,
   type SubtitleStyle,

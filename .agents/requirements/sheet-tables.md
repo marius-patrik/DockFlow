@@ -52,7 +52,7 @@ keybinding (sidebar + MCP procedures are the entry points).
 
 ## Contract <!-- req:sheet-tables-0013 -->
 
-Model (`packages/client/src/lib/sheet-model.ts`): each worksheet gains <!-- req:sheet-tables-0014 -->
+Model (`plugins/sheet/functions/sheet-model.ts`): each worksheet gains <!-- req:sheet-tables-0014 -->
 `tables: SheetTable[]` (default `[]`, old saves stay valid):
 
 <!-- req:sheet-tables-0015 -->
@@ -70,11 +70,11 @@ interface SheetTable {
 }
 ```
 
-Pure engine `packages/client/src/lib/sheet-tables.ts` over `SheetWorkbook` <!-- req:sheet-tables-0016 -->
+Pure engine `plugins/sheet/functions/sheet-tables.ts` over `SheetWorkbook` <!-- req:sheet-tables-0016 -->
 (server-side processing rule), procedures in
 `packages/server/src/sheet-tables-procedures.ts` spread into the sheet router
 (auto-project as MCP tools), sidebar section
-`packages/client/src/components/sheet/sheet-tables-section.tsx`, EN/CS/SK keys under
+`plugins/sheet/components/sheet/sheet-tables-section.tsx`, EN/CS/SK keys under
 `sheet.tables.*`.
 
 <!-- req:sheet-tables-0017 -->

@@ -2,22 +2,22 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '@/lib/parse-yaml';
+import { decodePng } from '../../scripts/decode-png';
+import { diffImage } from '../../scripts/diff-image';
+import { diffPng } from '../../scripts/diff-png';
+import { dominantColourRatio } from '../../scripts/dominant-colour-ratio';
+import { encodePng } from '../../scripts/encode-png';
+import { profileSeedSettings } from '../../scripts/profile-seed-settings';
+import { switchTourSeedSettings } from '../../scripts/switch-tour-seed-settings';
+import { switchTourSteps } from '../../scripts/switch-tour-steps';
+import { switchTourVerdict } from '../../scripts/switch-tour-verdict';
 import {
-  decodePng,
-  diffImage,
-  diffPng,
-  dominantColourRatio,
-  encodePng,
   type PngImage,
-  profileSeedSettings,
-  switchTourSeedSettings,
-  switchTourSteps,
-  switchTourVerdict,
   VISUAL_LAYER_KINDS,
   VISUAL_PROFILE_IDS,
   VISUAL_SURFACES,
-  visualReport,
 } from '../../scripts/visual-regression';
+import { visualReport } from '../../scripts/visual-report';
 
 function image(width: number, height: number, fill: [number, number, number, number]): PngImage {
   const data = new Uint8Array(width * height * 4);

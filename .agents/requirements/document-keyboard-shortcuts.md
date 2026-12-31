@@ -6,7 +6,7 @@ parity state and open clauses live in [document.md](document.md)
 
 Form follows function. <!-- req:document-keyboard-shortcuts-0003 -->
 
-## Engine (`packages/client/src/lib/document/keyboard-shortcuts.ts`, pure, server-usable) <!-- req:document-keyboard-shortcuts-0004 -->
+## Engine (`plugins/document/functions/keyboard-shortcuts.ts`, pure, server-usable) <!-- req:document-keyboard-shortcuts-0004 -->
 
 - `DOCUMENT_SHORTCUTS`: catalogue of every Word §19 binding — id, <!-- req:document-keyboard-shortcuts-0005 -->
   category, label, Windows binding (`Ctrl+…`), command id. One entry
@@ -68,7 +68,7 @@ normalization/mac mapping, event binding, assign/remove/reset,
 conflicts, print listing, keytips. Scoped biome + unit run; full
 Verify after landing drain per the maintainer.
 # Document keyboard shortcuts (Word parity §19) — contract <!-- req:document-keyboard-shortcuts-0019 -->
-Canonical catalogue: `packages/client/src/lib/document/keyboard-shortcuts.ts` — every §19 <!-- req:document-keyboard-shortcuts-0020 -->
+Canonical catalogue: `plugins/document/functions/keyboard-shortcuts.ts` — every §19 <!-- req:document-keyboard-shortcuts-0020 -->
 command as data `{id, category, binding, labels{en,cs,sk}, native}`.
 Ids are `document.<slug>`; bindings use the shell registry format
 (`mod+shift+w`, `f12`, `alt+f4`) where `mod` is Ctrl on Windows/Linux

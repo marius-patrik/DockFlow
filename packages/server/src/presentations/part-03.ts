@@ -1,6 +1,71 @@
 /** presentations router procedures, part 3 of 4 — merged by ../presentations.ts. */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { addGuide } from '@dockflow/client/lib/add-guide';
+import { addRecordStroke } from '@dockflow/client/lib/add-record-stroke';
+import { addSection } from '@dockflow/client/lib/add-section';
+import { applyBackgroundFill } from '@dockflow/client/lib/apply-background-fill';
+import { applyColorVariant } from '@dockflow/client/lib/apply-color-variant';
+import { applyDesignIdea } from '@dockflow/client/lib/apply-design-idea';
+import { applyThemeScope } from '@dockflow/client/lib/apply-theme-scope';
+import { applyTransition } from '@dockflow/client/lib/apply-transition';
+import { applyTransitionToAll } from '@dockflow/client/lib/apply-transition-to-all';
+import { applyTransitionToSection } from '@dockflow/client/lib/apply-transition-to-section';
+import { backgroundStyleFill } from '@dockflow/client/lib/background-style-fill';
+import { captionsFromTranscript } from '@dockflow/client/lib/captions-from-transcript';
+import { clearNarration } from '@dockflow/client/lib/clear-narration';
+import { clearRecordInk } from '@dockflow/client/lib/clear-record-ink';
+import { clearRecordTiming } from '@dockflow/client/lib/clear-record-timing';
+import { clearTimings } from '@dockflow/client/lib/clear-timings';
+import { copyCustomShow } from '@dockflow/client/lib/copy-custom-show';
+import { createCustomShow } from '@dockflow/client/lib/create-custom-show';
+import { deleteGuide } from '@dockflow/client/lib/delete-guide';
+import { designCatalogue } from '@dockflow/client/lib/design-catalogue';
+import { designIdeas } from '@dockflow/client/lib/design-ideas';
+import { editCaption } from '@dockflow/client/lib/edit-caption';
+import { editCustomShow } from '@dockflow/client/lib/edit-custom-show';
+import { exportVideoPlan } from '@dockflow/client/lib/export-video-plan';
+import { morphPairing } from '@dockflow/client/lib/morph-pairing';
+import { moveGuide } from '@dockflow/client/lib/move-guide';
+import { moveSection } from '@dockflow/client/lib/move-section';
+import { moveSlide } from '@dockflow/client/lib/move-slide';
+import { normalizeRecordSettings } from '@dockflow/client/lib/normalize-record-settings';
+import { normalizeShowSettings } from '@dockflow/client/lib/normalize-show-settings';
+import { normalizeTransition } from '@dockflow/client/lib/normalize-transition';
+import { outlineDemote } from '@dockflow/client/lib/outline-demote';
+import { outlineLines } from '@dockflow/client/lib/outline-lines';
+import { outlinePromote } from '@dockflow/client/lib/outline-promote';
+import { paintTransition } from '@dockflow/client/lib/paint-transition';
+import { parseThemeXml } from '@dockflow/client/lib/parse-theme-xml';
+import { presenterModel } from '@dockflow/client/lib/presenter-model';
+import { recolourGuide } from '@dockflow/client/lib/recolour-guide';
+import { recordCatalogue } from '@dockflow/client/lib/record-catalogue';
+import { recordSummary } from '@dockflow/client/lib/record-summary';
+import { rehearseKeep } from '@dockflow/client/lib/rehearse-keep';
+import { removeCustomShow } from '@dockflow/client/lib/remove-custom-show';
+import { removeSection } from '@dockflow/client/lib/remove-section';
+import { removeTransition } from '@dockflow/client/lib/remove-transition';
+import { renameSection } from '@dockflow/client/lib/rename-section';
+import { resetSlideBackground } from '@dockflow/client/lib/reset-slide-background';
+import { resizeDeck } from '@dockflow/client/lib/resize-deck';
+import { sectionList } from '@dockflow/client/lib/section-list';
+import { setCaptions } from '@dockflow/client/lib/set-captions';
+import { setNarration } from '@dockflow/client/lib/set-narration';
+import { setSectionCollapsed } from '@dockflow/client/lib/set-section-collapsed';
+import { setShapeGrayscale } from '@dockflow/client/lib/set-shape-grayscale';
+import { showCatalogue } from '@dockflow/client/lib/show-catalogue';
+import { showSequence } from '@dockflow/client/lib/show-sequence';
+import { showSummary } from '@dockflow/client/lib/show-summary';
+import { saveCustomTheme } from '@dockflow/client/lib/slide-design-save-custom-theme';
+import { themeToXml } from '@dockflow/client/lib/slide-design-theme-to-xml';
+import { sorterCells } from '@dockflow/client/lib/sorter-cells';
+import { statusBarModel } from '@dockflow/client/lib/status-bar-model';
+import { transitionPlan } from '@dockflow/client/lib/transition-plan';
+import { transitionSummary } from '@dockflow/client/lib/transition-summary';
+import { transitionsCatalogue } from '@dockflow/client/lib/transitions-catalogue';
+import { viewSummary } from '@dockflow/client/lib/view-summary';
+import { zoomLinks } from '@dockflow/client/lib/zoom-links';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { normalizeViewSettings } from '@dockflow/plugin-slide/functions/normalize-view-settings';
 import {
   addAnimation,
   animationPane,
@@ -15,23 +80,9 @@ import {
   removeAnimation,
   reorderAnimation,
   shapePlayback,
-} from '@dockflow/client/lib/slide-animations';
-import {
-  applyBackgroundFill,
-  applyColorVariant,
-  applyDesignIdea,
-  applyThemeScope,
-  backgroundStyleFill,
-  DESIGN_THEMES,
-  designCatalogue,
-  designIdeas,
-  parseThemeXml,
-  resetSlideBackground,
-  resizeDeck,
-  saveCustomTheme,
-  themeToXml,
-} from '@dockflow/client/lib/slide-design';
-import { masterCatalogue } from '@dockflow/client/lib/slide-masters';
+} from '@dockflow/plugin-slide/functions/slide-animations';
+import { DESIGN_THEMES } from '@dockflow/plugin-slide/functions/slide-design';
+import { masterCatalogue } from '@dockflow/plugin-slide/functions/slide-masters';
 import {
   breakMediaLink,
   captionAt,
@@ -40,7 +91,7 @@ import {
   parseWebVtt,
   playbackPlan,
   svgToShapes,
-} from '@dockflow/client/lib/slide-media';
+} from '@dockflow/plugin-slide/functions/slide-media';
 import {
   slideAnimationEntrySchema,
   slideBackgroundFillSchema,
@@ -54,21 +105,7 @@ import {
   slideThemeSchema,
   slideTransitionSchema,
   slideViewSettingsSchema,
-} from '@dockflow/client/lib/slide-model';
-import {
-  addRecordStroke,
-  captionsFromTranscript,
-  clearNarration,
-  clearRecordInk,
-  clearRecordTiming,
-  editCaption,
-  exportVideoPlan,
-  normalizeRecordSettings,
-  recordCatalogue,
-  recordSummary,
-  setCaptions,
-  setNarration,
-} from '@dockflow/client/lib/slide-record';
+} from '@dockflow/plugin-slide/functions/slide-model';
 import {
   accessibilityCheck,
   addAutoCorrect,
@@ -96,56 +133,9 @@ import {
   thesaurusLookup,
   translateDeck,
   translateText,
-} from '@dockflow/client/lib/slide-review';
-import {
-  clearTimings,
-  copyCustomShow,
-  createCustomShow,
-  editCustomShow,
-  normalizeShowSettings,
-  presenterModel,
-  rehearseKeep,
-  removeCustomShow,
-  showCatalogue,
-  showSequence,
-  showSummary,
-} from '@dockflow/client/lib/slide-show';
-import {
-  applyTransition,
-  applyTransitionToAll,
-  applyTransitionToSection,
-  morphPairing,
-  normalizeTransition,
-  paintTransition,
-  removeTransition,
-  transitionPlan,
-  transitionSummary,
-  transitionsCatalogue,
-} from '@dockflow/client/lib/slide-transitions';
-import {
-  addGuide,
-  addSection,
-  deleteGuide,
-  GRAYSCALE_SETTINGS,
-  moveGuide,
-  moveSection,
-  moveSlide,
-  normalizeViewSettings,
-  outlineDemote,
-  outlineLines,
-  outlinePromote,
-  recolourGuide,
-  removeSection,
-  renameSection,
-  sectionList,
-  setSectionCollapsed,
-  setShapeGrayscale,
-  sorterCells,
-  statusBarModel,
-  viewCatalogue,
-  viewSummary,
-  zoomLinks,
-} from '@dockflow/client/lib/slide-view';
+} from '@dockflow/plugin-slide/functions/slide-review';
+import { GRAYSCALE_SETTINGS } from '@dockflow/plugin-slide/functions/slide-view';
+import { viewCatalogue } from '@dockflow/plugin-slide/functions/view-catalogue';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';

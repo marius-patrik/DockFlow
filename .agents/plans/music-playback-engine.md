@@ -3,7 +3,7 @@
 Contract for executing the Playback engine parity section beyond the
 slice-4 controls. No new dependencies: WebAudio (BiquadFilter,
 StereoPanner, DynamicsCompressor, Gain) is the DSP platform; pure
-decision logic lives in `packages/client/src/lib/music-playback-engine.ts` so panel,
+decision logic lives in `plugins/music/functions/music-playback-engine.ts` so panel,
 server procedures (auto-MCP) and tests share one implementation.
 
 ## Scope

@@ -21,7 +21,8 @@ import net from 'node:net';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Client } from 'pg';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -315,7 +316,10 @@ try {
     // Better Auth user deletion is not enabled on this server, so the
     // throwaway account is removed straight from the database it was
     // created in (passkey/session/account rows cascade from user).
-    const cleanup = new Client(process.env.DATABASE_URL);
+    const cleanup = new Client({
+      connectionString: process.env.DATABASE_URL,
+      options: '-c search_path=app,auth,system,public,pg_temp',
+    });
     try {
       await cleanup.connect();
       const deleted = await cleanup.query('DELETE FROM "user" WHERE email = $1', [email]);

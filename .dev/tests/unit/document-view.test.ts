@@ -1,21 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  adjacentBrowseTarget,
-  browseTargets,
-  immersiveTransform,
-  navigationSearch,
-  normalizeViewSettings,
-  outlineEntries,
-  outlineLevelAfter,
-  outlineMoveTarget,
-  pageEstimates,
-  partOfSpeech,
-  rulerTicks,
-  statusStats,
-  syllableSplit,
-  visibleOutline,
-  zoomFitPercent,
-} from '../../../packages/client/src/lib/document/view';
+import { adjacentBrowseTarget } from '@dockflow/plugin-document/functions/adjacent-browse-target';
+import { browseTargets } from '@dockflow/plugin-document/functions/browse-targets';
+import { immersiveTransform } from '@dockflow/plugin-document/functions/immersive-transform';
+import { navigationSearch } from '@dockflow/plugin-document/functions/navigation-search';
+import { normalizeViewSettings } from '@dockflow/plugin-document/functions/normalize-view-settings';
+import { outlineEntries } from '@dockflow/plugin-document/functions/outline-entries';
+import { outlineLevelAfter } from '@dockflow/plugin-document/functions/outline-level-after';
+import { outlineMoveTarget } from '@dockflow/plugin-document/functions/outline-move-target';
+import { pageEstimates } from '@dockflow/plugin-document/functions/page-estimates';
+import { partOfSpeech } from '@dockflow/plugin-document/functions/part-of-speech';
+import { rulerTicks } from '@dockflow/plugin-document/functions/ruler-ticks';
+import { statusStats } from '@dockflow/plugin-document/functions/status-stats';
+import { syllableSplit } from '@dockflow/plugin-document/functions/syllable-split';
+import { visibleOutline } from '@dockflow/plugin-document/functions/visible-outline';
+import { zoomFitPercent } from '@dockflow/plugin-document/functions/zoom-fit-percent';
 
 const doc = {
   type: 'doc',

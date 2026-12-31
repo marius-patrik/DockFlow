@@ -4,11 +4,9 @@ import {
   type ProviderSubtitleResult,
   rankProviderResults,
 } from '@dockflow/client/lib/video-subtitles';
-import {
-  type OpenSubtitlesFetch,
-  openSubtitlesJson,
-  openSubtitlesRequest,
-} from './provider-request';
+import { openSubtitlesJson } from './open-subtitles-json';
+import { openSubtitlesRequest } from './open-subtitles-request';
+import type { OpenSubtitlesFetch } from './provider-request';
 
 export interface OpenSubtitlesSearchInput {
   query: string;

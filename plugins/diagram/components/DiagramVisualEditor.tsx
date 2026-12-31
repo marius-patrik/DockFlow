@@ -1,6 +1,19 @@
 import '@xyflow/react/dist/style.css';
 import { X } from '@dockflow/lib/components/AnimatedIcon';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { absolutePosition } from '@dockflow/plugin-diagram/components/diagram/absolute-position';
+import { DiagramCursorLayer } from '@dockflow/plugin-diagram/components/diagram/DiagramCursorLayer';
+import { DiagramEdgeView } from '@dockflow/plugin-diagram/components/diagram/DiagramEdgeView';
+import { DiagramNodeView } from '@dockflow/plugin-diagram/components/diagram/DiagramNodeView';
+import { Palette } from '@dockflow/plugin-diagram/components/diagram/diagram-palette';
+import {
+  type DEdge,
+  type DNode,
+  EditorContext,
+} from '@dockflow/plugin-diagram/components/diagram/diagram-types';
+import { DIAGRAM_VISUAL_CSS } from '@dockflow/plugin-diagram/components/diagram/diagram-visual-css';
+import { Inspector } from '@dockflow/plugin-diagram/components/diagram/Inspector';
+import { marker } from '@dockflow/plugin-diagram/components/diagram/marker';
 import {
   Background,
   BackgroundVariant,
@@ -15,15 +28,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { DiagramVisualEditorProps } from './DiagramVisualEditor/use-diagram-visual-editor';
 import { useDiagramVisualEditor } from './DiagramVisualEditor/use-diagram-visual-editor';
-import { absolutePosition } from './diagram/absolute-position';
-import { DiagramCursorLayer } from './diagram/DiagramCursorLayer';
-import { DiagramEdgeView } from './diagram/DiagramEdgeView';
-import { DiagramNodeView } from './diagram/DiagramNodeView';
-import { type DEdge, type DNode, EditorContext } from './diagram/diagram-types';
-import { DIAGRAM_VISUAL_CSS } from './diagram/diagram-visual-css';
-import { Inspector } from './diagram/Inspector';
-import { marker } from './diagram/marker';
-import { Palette } from './diagram/Palette';
 
 export type { DiagramVisualEditorProps } from './DiagramVisualEditor/use-diagram-visual-editor';
 

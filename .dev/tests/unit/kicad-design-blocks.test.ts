@@ -3,7 +3,7 @@ import {
   emptySchematic,
   placedPins,
   type Schematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/schematic';
 import {
   alignSchematicToGrid,
   cleanupSchematic,
@@ -15,7 +15,7 @@ import {
   searchDesignBlocks,
   serializeDesignBlockLibrary,
   upsertDesignBlock,
-} from '../../../packages/client/src/lib/kicad/schematic-design-blocks';
+} from '@dockflow/plugin-pcb/functions/schematic-design-blocks';
 
 function fixture(): Schematic {
   const schematic = emptySchematic();

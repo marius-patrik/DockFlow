@@ -1,6 +1,6 @@
-import { musicTracks } from '@dockflow/client/db/schema';
 import { and, eq, inArray } from 'drizzle-orm';
-import { requireDb } from '../procedure';
+import { musicTracks } from '../db/schema';
+import { requireDb } from '../require-db';
 
 /** Keep only ids the account owns, preserving order and duplicates. */
 export async function ownedTrackIds(userId: string, ids: number[]): Promise<number[]> {

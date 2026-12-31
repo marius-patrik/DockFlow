@@ -31,7 +31,7 @@ profile special cases.
 
 ## Engine / server / panel <!-- req:cad-viewport-interaction-0013 -->
 
-Engine `packages/client/src/lib/cad/viewport-interaction.ts` (pure, server-side processing <!-- req:cad-viewport-interaction-0014 -->
+Engine `plugins/cad/functions/viewport-interaction.ts` (pure, server-side processing <!-- req:cad-viewport-interaction-0014 -->
 per architecture rule), procedures on `cad.viewport.*` (auto-MCP:
 `closeDesign`, `explode`/`explodeTweak`/`explodeTweakCatalogue`,
 `lassoPaint`, `hover`, `inspectSurface`, `browserTree`/`browserOp`,

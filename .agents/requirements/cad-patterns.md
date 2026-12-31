@@ -4,12 +4,12 @@ Status: implemented. This file is the module contract code links to; <!-- req:ca
 parity state and open clauses live in the owning requirements
 checklist [`fusion360.md`](fusion360.md) §4 ("Patterns and mirror").
 No new dependencies; the OCCT kernel (`packages/server/src/cad/kernel.py`) stays the geometry
-authority and `packages/client/src/lib/cad/patterns.ts` is the pure catalogue /
+authority and  is the pure catalogue /
 instance-resolution engine shared by panel, server procedures
 (auto-MCP) and tests. Circular pattern + instance suppression are
 the base this depth completes.
 
-## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid) <!-- req:cad-patterns-0003 -->
+## Model (`plugins/cad/functions/cad-types.ts`, all optional — old saves valid) <!-- req:cad-patterns-0003 -->
 
 `CadMirrorFeature` gains: <!-- req:cad-patterns-0004 -->
 
@@ -44,7 +44,7 @@ the base this depth completes.
   pattern) compose through the timeline; the engine's
   `composeInstances` multiplies instance transforms for readouts.
 
-## Engine (`packages/client/src/lib/cad/patterns.ts`) <!-- req:cad-patterns-0015 -->
+## Engine () <!-- req:cad-patterns-0015 -->
 
 - `patternCatalogue()`: pattern types, spacing types, orientations, <!-- req:cad-patterns-0016 -->
   target/compute types, mirror faces as data for panel/MCP.

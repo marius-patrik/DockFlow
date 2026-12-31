@@ -7,7 +7,7 @@ import {
   githubSessionsUrl,
   isEnterpriseHostname,
   normalizeGithubHostname,
-} from '../../../packages/client/src/lib/github-enterprise';
+} from '../../../packages/lib/src/github-enterprise';
 
 /**
  * PLAN row 58 (sessions handoff chain): a GHES hostname pasted in

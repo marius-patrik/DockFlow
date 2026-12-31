@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { type Context, t } from '../procedure';
 import { classifyTool } from './classify-tool';
+import { enqueueUiCommand } from './enqueue-ui-command';
+import { listUiCommands } from './list-ui-commands';
 import { PANEL_CATALOGUE } from './panel-catalogue';
 import type { McpToolDefinition } from './types';
-import { enqueueUiCommand, listUiCommands } from './ui-command-queue';
 
 /**
  * Project the whole tRPC app router into MCP tools by introspection

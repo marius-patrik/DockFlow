@@ -21,25 +21,23 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
-import {
-  classifySmokeControl,
-  dedupeBlockers,
-  isSmokeBlockerConsole,
-  isSmokeBlockerError,
-  isSmokeBlockerRequestFailure,
-  isSmokeBlockerResponse,
-  isTrpcUrl,
-  orderSmokeControls,
-  SMOKE_REJECTION_INIT_SCRIPT,
-  type SmokeBlocker,
-  type SmokeReport,
-  smokeControlKey,
-  smokeVerdict,
-  trpcErrorFromPayload,
-} from './client-smoke-plan';
+import { classifySmokeControl } from './classify-smoke-control';
+import type { SmokeBlocker, SmokeReport } from './client-smoke-plan';
+import { dedupeBlockers } from './dedupe-blockers';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { E2E_PANELS } from './e2e-panels';
+import { isSmokeBlockerConsole } from './is-smoke-blocker-console';
+import { isSmokeBlockerError } from './is-smoke-blocker-error';
+import { isSmokeBlockerRequestFailure } from './is-smoke-blocker-request-failure';
+import { isSmokeBlockerResponse } from './is-smoke-blocker-response';
+import { isTrpcUrl } from './is-trpc-url';
+import { orderSmokeControls } from './order-smoke-controls';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
+import { smokeControlKey } from './smoke-control-key';
+import { SMOKE_REJECTION_INIT_SCRIPT } from './smoke-rejection-init-script';
+import { smokeVerdict } from './smoke-verdict';
+import { trpcErrorFromPayload } from './trpc-error-from-payload';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const origin = new URL(url).origin;

@@ -87,6 +87,404 @@ output types projected from the router) and i18n translate reach
 the panel through a vector-host registry the client registers
 before the panel loads, and the server illustrator procedures
 import the plugin functions. Issue #319.
+procedures import the plugin functions; code tranche (2026-12-30)
+moved the Problems panel (the smallest remaining panel, folded
+into `code` per the inventory) into `plugins/code`
+(`@dockflow/plugin-code`) importing `@dockflow/lib/...` directly,
+with its shell closure (AppSearchInput, the app-search-input
+visibility hook + resolvers) moved into `packages/lib` behind
+shims and the shell host gaining omnibar-location members;
+session, the server `lsp.diagnostics` API and editor navigation
+reach the panel through a typed code-host registry the client
+registers before the panel loads, and the severity/text filtering
+is a pure plugin function; code editor-chrome tranche (2026-12-30)
+moved the editor breadcrumbs + external-change banner and the
+breadcrumb-segment function into `plugins/code`, with Explorer
+reveal and the shell-owned file/folder icons reaching the
+breadcrumbs through the same code-host registry (registered before
+the editor file panel loads too); terminal tranche (2026-12-30)
+moved the Terminal panel + command-blocks/history drawers and
+the terminal functions (blocks/history/profiles/scrollback/
+tab-title/bell/find/link/screen-reader) into `plugins/terminal`
+(`@dockflow/plugin-terminal`) importing `@dockflow/lib/...`
+directly, with the shell closure (terminal session-id contract,
+close-socket-quietly) moved into `packages/lib` outright;
+session, imperative translation, background-task notification,
+browser-tab opening and new-session tabs reach the panel through
+a typed terminal-host registry the client registers before the
+panel loads, and resolved theme/active panel come from the lib
+shell host; appearance tranche (2026-12-30) moved the Appearance
+panel, theme editor + structured var editor and the theme-var
+functions (classify/parse/serialize/history) into
+`plugins/appearance` (`@dockflow/plugin-appearance`) importing
+`@dockflow/lib/...` directly, with the shell closure (contrast
+check/fix/pairs/resolve, normalize-search-text, the generated
+theme-var usage index, ui switch/separator) moved into
+`packages/lib` outright; the shell-owned settings surface reaches
+the panel through a typed appearance-host registry the client
+registers before the panel loads, and the resolved theme comes
+from the lib shell host; git tranche (2026-12-30) moved the Source Control
+panel, unified SourceControl surface, GitHub section, hunk review
+and the git functions (rebase todo, conflict classification,
+commit-graph lanes, error guidance, stash parsing, commit-message
+validation, blame, optimistic staging, diff request, autofetch
+period) into `plugins/git` (`@dockflow/plugin-git`) importing
+`@dockflow/lib/...` directly, with the shell closure (scroll area
++ scroll shadow, form recovery, confirm dialog state, milestone
+celebration/success toast, branch-name smart defaults, context-bus
+core contract) moved into `packages/lib` outright; session, the
+typed git/integrations/files/context tRPC API (queryOptions/
+mutationOptions, router shapes asserted at registration),
+navigation, context bus, Monaco theme/options, forge remote
+parsing and the shell-owned empty-state/inline-AI/file-icon
+components reach the panel through a typed git-host registry the
+client registers before the panel loads; forge tranche
+(2026-12-30) moved the Repository panel, GitHub browser/connect
+dialog, repo selector/icon, the github component tree and the
+github functions (route/shell/remote/search/security/triage/pat
+plus the panel-ux github helpers and connect step id) into
+`plugins/forge` (`@dockflow/plugin-forge`) importing
+`@dockflow/lib/...` directly, with the shell closure (multi-step
+progress/summary + flow helpers, relative time, panel-state
+badges, ui avatar/command/input-group/tabs, date-time file-size/
+relative, number-format count, panel-ux triage/filter helpers,
+prompt queue, file-name smart default) moved into `packages/lib`
+behind shims; session, the typed integrations/githubAuth/repos
+tRPC API (330 procedures, queryOptions/mutationOptions/pathFilter,
+every router shape asserted at registration), navigation, context
+bus, Monaco theme/options/clipboard, the active-repo store slice
+and the shell-owned empty-state/Markdown/brand-icon components
+reach the panel through a typed forge-host registry the client
+registers before the panel, sidebar, connect dialog or repo
+selector loads, and the server github procedures import the plugin
+functions. Issue #319.
+functions; vector tranches (2026-12-30) moved the illustrator
+functions (lib/illustrator, 81 files) and then the Illustrator
+panel + components (54 files) into `plugins/vector`
+(`@dockflow/plugin-vector`) importing `@dockflow/lib/...`
+directly (shell components ColorPicker/NumericInput/Tip/
+FormErrorSummary/ui, account-mirror, confirm, prompt, toolbar),
+with remove-scoped-mirror + perf/resolve-progress moved into
+`packages/lib` behind shims; session, the typed illustrator
+tRPC API (list/fonts/glyphs queries, create/update mutations,
+59 imperative engine mutations by router name, shapes asserted
+at registration) and shell translation reach the panel through
+a typed vector-host registry the client registers before the
+panel loads. Client vector inventory 54 → 0. Pcb functions tranche
+(2026-12-30) moved lib/kicad (96 files) into `plugins/pcb`
+(`@dockflow/plugin-pcb`) importing `@dockflow/lib/...` directly,
+and client/server import the rest.
+Client pcb inventory 147 → 51. Pcb panel tranche (2026-12-30)
+moved the PCB panel + components (components/kicad 44 files, the
+six Kicad panel files) and lib/kicad/zones into `plugins/pcb`
+importing `@dockflow/lib/...` directly (shell components
+ColorPicker/NumericInput/Tip/FormErrorSummary/PanelSidebar/
+PanelSkeleton/ui, account-mirror, context-target, form-errors,
+keybindings, omnibar, toolbar), with PanelSkeleton +
+format-percent-points moved into `packages/lib` and the shared
+Clipper2 boolean contract (Ring/ClipperLike/boolRings/pathfinder)
+moved from plugin-vector into `packages/lib`
+(`@dockflow/lib/clipper-boolean`, vector/server/test consumers
+rewritten) so zones imports lib and plugin→plugin edges stay
+zero; session, the typed kicad tRPC API (38 mutations, 3 queries,
+2 imperative view3d queries by router name, names asserted at
+registration), browser-tab opening and the shell-owned empty
+state reach the panel through a typed pcb-host registry the
+client registers before the panel loads, and the active panel
+comes from the lib shell host. Client pcb inventory 51 → 0.
+Keychain functions tranche
+(2026-12-30) moved lib/keychain* + lib/service-keys (123 files)
+into `plugins/keychain` (`@dockflow/plugin-keychain`) importing
+`@dockflow/lib/...` directly, and server imports the
+service-keys/sharing functions. Client keychain inventory
+148 → 25. Keychain panel tranche (2026-12-30) moved the Keychain
+panel + components (components/keychain 22 files, KeychainPanel +
+service-keys section + panel hook) into `plugins/keychain`
+importing `@dockflow/lib/...` directly (shell components
+AppSearchInput/Tip/FormErrorSummary/NumericInput/PanelStates/ui,
+account-mirror, clipboard, confirm, context-target, keybindings,
+omnibar, settings, toolbar), with ui alert-dialog/dropdown-menu/
+progress, the progress resolvers and panel-ux countdown-seconds
+moved into `packages/lib` behind shims and vault-password-change
+validation into the plugin functions; session, the typed
+serviceKeys tRPC API (list query, 5 mutations, pathFilter), the
+imperative vault/items/hibp/shares client (17 procedures by router
+name, names asserted at registration) and the Browser-panel bridge
++ frame registry reach the panel through a typed keychain-host
+registry the client registers before the panel, bridge host or
+share-redeem host loads, and the active panel comes from the lib
+shell host. Client keychain inventory 25 → 0. 3d functions tranche (2026-12-30) moved lib/blender
+(111 files) into `plugins/3d` (`@dockflow/plugin-3d`) importing
+`@dockflow/lib/...` directly; blender components + Blender panels
+stay in client importing the plugin functions, and server imports
+the scene functions. Client 3d inventory 156 → 45. Preferences
+functions tranche (2026-12-30) moved lib/workbench-options
+(24 files) into `plugins/preferences`
+(`@dockflow/plugin-preferences`) importing `@dockflow/lib/...`
+directly; the seven workbench-options shims are deleted with
+consumers on the `@dockflow/lib/workbench-options/...` originals,
+editor-status + locale-text/compare-locale-text moved into
+`packages/lib` as shared. Client
+preferences inventory 53 → 22. Preferences panel tranche
+(2026-12-30) moved the SettingsPanel + panel hook/nav/lazy editors
+and the 18 settings components (incl. LanguageServersSettings and
+the shell SettingsButton) into `plugins/preferences`
+(`@dockflow/plugin-preferences`) importing `@dockflow/lib/...`
+directly, with the shell closure (ui field/sheet/sidebar,
+DatePicker + date-time grid helpers, use-mobile, dock-preview,
+editor-options preview, font-picker, help app-version,
+keybinding-conflict, keybindings-json, palette settings requests,
+pinned-placement, plugins rows/order, settings-history view model,
+settings-intent-group, settings-save-queue, settings-search,
+settings-surface, settings-validation, setting context actions,
+sync-conflict settings save, undo target/shortcut, window-rules/
+types, dangerous-setting change, is-css-color) moved into
+`packages/lib` behind shims; session, the typed
+settings/admin/plugins/wallpaper/lsp tRPC API (12 procedures,
+queryOptions/mutationOptions/queryKey, names asserted at
+registration) plus the imperative settings.get client, the shell
+store slices (pinned/active panel, shell layout), panel
+opening/titles/icons, the window-rules store and the lazily loaded
+shell/appearance editors (theme, profile stack, context menu, host
+access, account erasure, workspace invites, remote servers, Monaco
+JSON values) reach the panel through a typed preferences-host
+registry the client registers before the panel, appearance surface
+or settings button loads, and shell edit mode/auth dialog come
+from the lib shell host. Client preferences inventory 22 → 0. 3d panel tranche
+(2026-12-30) moved the BlenderPanel + object/scene properties +
+panel types + toolbar hook and components/blender (40 files) into
+`plugins/3d` (`@dockflow/plugin-3d`) importing `@dockflow/lib/...`
+directly (shell ColorPicker/FormErrorSummary/NumericInput/
+PanelSidebar/PanelStates/ui button/input/progress, account-mirror,
+caught-error, account-locale, form-errors, theme, toolbar and
+content-keys already live in `packages/lib`); session and the typed
+blender tRPC API (88 procedures: 4 queries, 84 mutations, names
+asserted at registration) reach the panel through a typed 3d-host
+registry the client registers before the panel loads. Client 3d
+inventory 45 → 0. Document functions tranche
+(2026-12-30) moved lib/document (89 files) + document-outline +
+markdown/split-markdown-blocks +
+document-collaboration-client/connect-document-collaboration
+(92 files) into `plugins/document` functions importing
+`@dockflow/lib/...` directly; detect-shell-kind and the
+document page-setup block (PaperSizeId/PAPER_SIZES/PageMargins/
+MarginPresetId/MARGIN_PRESETS/DocumentPageSetup/
+DEFAULT_DOCUMENT_PAGE_SETUP/pageMargins/withPageMargins/
+applyMarginPreset/marginPresetFor/wirePageSetup) moved into
+`packages/lib` as shared, with `lib/document` re-exporting the
+page-setup block; server imports the document functions. Client
+document inventory 181 → 89. Document components/panel tranche
+(2026-12-30) moved components/document (77), the Document panels
+(10), lib/document (handoff + command dispatch, now
+functions/document) and lib/document-mirror into
+`plugins/document` importing `@dockflow/lib/...` directly
+(shell ColorPicker/DatePicker/FormErrorSummary/MultiStep*/
+NumericInput/PanelSidebar/PanelStates/version-history-dialog/ui
+primitives, account-mirror, caught-error, confirm, date-time,
+form-errors, keybindings, omnibar, save-queue, settings,
+toolbar, version-history and content-keys already live in
+`packages/lib`); session, the typed imperative document tRPC API
+(16 procedures) plus the existing PDF API (14 procedures, 30
+counted, names asserted at registration), active panel, Monaco
+surface and the code-mode editor loader reach the panel through
+the typed document-host registry the client registers before the
+panel loads (loaders and prefetch). Client document inventory
+89 → 0. Image functions tranche
+(2026-12-30) moved the lib/image-* functions (97 files, incl.
+HDR/ICC colour code, move-only) into `plugins/image`
+(`@dockflow/plugin-image`) importing `@dockflow/lib/...`
+directly (omit-undefined already lives in `packages/lib`);
+image components (36), ImagePanelIcon and the Image panels (6)
+stay in client importing the plugin functions, and server
+imports the image functions. Client image inventory 140 → 43.
+Image components/panel tranche (2026-12-30) moved the Image
+panel + sections (components/image 36, ImagePanelIcon, the six
+Image panel files) into `plugins/image` importing
+`@dockflow/lib/...` directly (shell ColorPicker/NumericInput/
+Tip/FormErrorSummary/PanelStates/AnimatedIcon/ui button+progress,
+account-mirror, caught-error, account-locale, form-errors,
+toolbar, content-keys and icon-size-token already live in
+`packages/lib`), with TeachEmptyState + build-empty-state-model
+moved into `packages/lib` behind shims; session, the typed image
+tRPC API (127 queries, 190 mutations, queryOptions/
+mutationOptions/queryKey) and the imperative image client
+(7 queries, 324 counted, names asserted at registration) reach
+the panel through a typed image-host registry the client
+registers before the panel loads (loader and prefetch).
+Client image inventory 43 → 0.
+Cad functions tranche (2026-12-30) moved lib/cad + cad-types
+(82 files) into `plugins/cad` (`@dockflow/plugin-cad`) importing
+`@dockflow/lib/...` directly (caught-error, form-errors,
+omit-undefined already live in `packages/lib`); cad components
+(36), the Cad panels (5) and lib/cad accessibility + electronics
+stay in client importing the plugin functions — accessibility
+reuses the music-accessibility helpers and electronics imports
+plugin-pcb board/interchange/view3d, so both move with the
+components/panel tranche behind the typed cad host (pcb board
+functions injected, never a plugin→plugin edge), and server
+imports the cad functions. Client cad inventory 125 → 43.
+Cad components/panel tranche (2026-12-30) moved the CAD panel +
+sections (components/cad 36, the five Cad panel files) and
+lib/cad accessibility + electronics into `plugins/cad` importing
+`@dockflow/lib/...` directly (shell ColorPicker/NumericInput/
+FormErrorSummary/PanelSidebar/PanelStates/ui button+input+
+progress, account-mirror, caught-error, account-locale,
+form-errors, keybindings, omit-undefined, toolbar and
+content-keys already live in `packages/lib`), with
+ConflictChooser + resolve-conflict-choice moved into
+`packages/lib` behind shims; session, the typed cad tRPC API
+(20 queries, 92 mutations, queryOptions/mutationOptions/
+queryKey, names asserted at registration) and the injected
+plugin-pcb board functions + music-accessibility helpers reach
+the panel and the functions engine through a typed cad-host
+registry the client registers before the panel loads (loader
+and prefetch) and the server cad router registers for the
+helpers. Client cad inventory 43 → 0.
+Browser functions tranche (2026-12-30) moved the lib/browser-*
+cluster (66 files) into `plugins/browser`
+(`@dockflow/plugin-browser`) importing `@dockflow/lib/...`
+directly (account-mirror, caught-error and switcher
+record-recent-entity already live in `packages/lib`); browser
+components (18), BrowserPanel and lib/browser-client (tRPC
+router-derived entry types) stay in client importing the plugin
+functions, and server imports the browser blocklist. The
+Scramjet assets stay at `packages/client/assets/scramjet`,
+served from `/scramjet/sw.js` unchanged. Client browser
+inventory 86 → 20.
+Browser components/panel tranche (2026-12-30) moved the browser
+components (18) and BrowserPanel into `plugins/browser` importing
+`@dockflow/lib/...` directly (shell AnimatedIcon/PanelSidebar/
+PanelStates/Tip, ui alert-dialog/button/dialog/input/progress/
+skeleton/switch/toast, account-mirror, caught-error, clipboard,
+keybindings, omnibar, prompt, remote-server endpoint, settings,
+toolbar and zoom-steps already live in `packages/lib`), with the
+microcopy personality-day/personality-line-key helpers moved into
+`packages/lib` behind shims; session, the typed imperative browser
+tRPC client (4 queries, 11 mutations, names asserted at
+registration), the layout openers, the app-store selected-file
+setter and plugin-document's isDocumentPath (injected, never a
+plugin→plugin edge) reach the panel through a typed browser-host
+registry the client registers before the panel loads (loader and
+prefetch), and the router-derived entry types now live in the
+browser host types. The Scramjet assets stay at
+`packages/client/assets/scramjet`, served from `/scramjet/sw.js`
+unchanged. Client browser inventory 20 → 0.
+Slide functions tranche (2026-12-30) moved the lib/slide-*
+cluster (36 files) into `plugins/slide`
+(`@dockflow/plugin-slide`) importing `@dockflow/lib/...`
+directly (caught-error and omit-undefined already live in
+`packages/lib`); slide components (30) and the SlidePanel
+files (3) stay in client importing the plugin functions, and
+server imports the slide functions. Client slide inventory
+69 → 33.
+Slide components/panel tranche (2026-12-30) moved the slide
+components (30) and the SlidePanel files (3) into `plugins/slide`
+importing `@dockflow/lib/...` directly (shell AnimatedIcon/
+ColorPicker/FormErrorSummary/NumericInput/PanelSidebar/PanelStates/
+Tip, ui button/input/toast, account-mirror, caught-error, confirm,
+date-time account locale, form errors, omnibar, omit-undefined,
+toolbar, toolbar focus and with-content-keys already live in
+`packages/lib`), with the paragraph-align-for-key-event helper
+moved into `packages/lib` behind a shim; session and the typed
+presentations tRPC surface (3 queries, 11 mutations,
+queryOptions/mutationOptions/queryKey, names asserted at
+registration) reach the panel through a typed slide-host registry
+the client registers before the panel loads (loader and prefetch).
+Client slide inventory 33 → 0.
+Remote functions tranche (2026-12-30) moved the
+lib/native-update, lib/remote-servers and lib/tailscale
+clusters plus lib/tailscale-types (54 files) into
+`plugins/remote` (`@dockflow/plugin-remote`) importing
+`@dockflow/lib/...` directly (caught-error, help
+commit-count, omit-undefined and the shell-closure
+remote-server active-endpoint/types/endpoints already live
+in `packages/lib`; their client shims are deleted and
+consumers import lib directly); remote components (4) and
+the RemotePanel files (3) stay in client importing the
+plugin functions, and server imports the tailscale
+functions. Client remote inventory 64 → 7.
+Remote components/panel tranche (2026-12-30) moved the remote
+components (4: HostAccessAdmin, HostSwitcher,
+RemoteServerSwitcher, SshIdentitySettings) and the RemotePanel
+files (3) into `plugins/remote` importing `@dockflow/lib/...`
+directly (shell FormErrorSummary/NumericInput/PanelStates/Tip, ui
+button/dialog/dropdown-menu/input/select/switch/textarea/toast,
+account-mirror, caught-error, confirm, form errors, settings,
+shell-layout and toolbar already live in `packages/lib`), with
+host-types and validate-host-draft moved into `packages/lib`
+behind shims; session, the typed admin/hosts/remote tRPC surface
+(7 queries, 35 mutations, queryOptions/mutationOptions/queryKey/
+pathFilter, names asserted at registration), the layout opener,
+the app-store shell placement and auth-dialog setter, and
+plugin-keychain's useVaultStore (injected, never a plugin→plugin
+edge) reach the surfaces through a typed remote-host registry the
+client registers before they load (panel loader and prefetch,
+shell-element/account-menu surfaces, App and preferences
+loaders). Live Tailscale auth remains a human action; per-user
+SSH identity is preserved server-side. Client remote inventory
+7 → 0.
+Explorer functions tranche (2026-12-30) moved the
+lib/file-tree and lib/workspace-search clusters (28 files)
+into `plugins/explorer` (`@dockflow/plugin-explorer`)
+importing `@dockflow/lib/...` directly (caught-error and
+is-control-character already live in `packages/lib`);
+explorer components (8), the FileExplorerPanel and
+SearchEditorPanel files and lib/file-icons stay in client
+importing the plugin functions, and server imports the
+workspace-search functions. Client explorer inventory
+40 → 12.
+Explorer components/panel tranche (2026-12-30) moved the
+FileExplorerPanel and SearchEditorPanel files, the explorer
+components (FileTree cluster, SearchView, WorkspaceSearch,
+NodeTrashDialog) and lib/file-icons (12 files) into
+`plugins/explorer` importing `@dockflow/lib/...` directly,
+with the shell closure (ChunkedRows, CustomSvgIcon,
+ui/collapsible, sanitize-svg, icon-theme, icon-pack subset,
+vscode-format icon-theme subset, perf intent-prefetch/render
+chunk, panel-states batch, is-binary-file-name, color
+mix-colors) moved into `packages/lib` outright; session, the
+typed files/git/music/nodes tRPC surface, layout openers,
+editor line-reveal, music-shell playback, the app-store
+slice, plugin-preferences' explorer helpers and
+plugin-forge's monacoLanguageForPath reach the surfaces
+through a typed explorer-host registry the client registers
+before they load (panel loaders and prefetch, sidebar shell
+surface). Client explorer inventory 12 → 0: explorer is
+fully extracted. Agent functions tranche (2026-12-30) moved the
+lib/agent-attachments, lib/agent-drafts and
+lib/agent-notifications clusters (9 files) into `plugins/agent`
+(`@dockflow/plugin-agent`) importing `@dockflow/lib/...`
+directly (account-epoch and caught-error already live in
+`packages/lib`); agent components (17), McpUiCommandHost and
+the AgentPanel file stay in client importing the plugin
+functions, and the shell background-notifications resolver
+imports the agent notification rule. Client agent inventory
+28 → 19.
+Agent components/panel tranche (2026-12-30) moved the
+AgentPanel file, McpUiCommandHost and the agent components
+(19 files) into `plugins/agent` importing `@dockflow/lib/...`
+directly, with the shell closure (panel-ux agent subset,
+perf remove-optimistic-message, send-key) moved into
+`packages/lib` outright; session, the typed
+agent/acp/assistant/context/files/chat/mcp tRPC surfaces,
+context bus + capture, layout openers, the app-store slice,
+i18n, undo toast, Hairline vendor components and
+plugin-document's splitMarkdownBlocks reach the surfaces
+through a typed agent-host registry the client registers
+before they load (panel loaders and prefetch, App MCP host
+loader, forge host glue for the shared Markdown renderer).
+Client agent inventory 19 → 0: agent is fully extracted.
+Issue #319.
+Database functions tranche (2026-12-30) moved the database
+functions (lib/database plus the pure component .ts files:
+types, column types, draft/format/parse value, mutation
+toast, connection/create-table draft validation) into
+`plugins/database` (`@dockflow/plugin-database`) importing
+`@dockflow/lib/...` directly (form-errors, toast already
+live in `packages/lib`); the database components, the
+use-invalidate-db hook and the DatabasePanel file stay in
+client importing the plugin functions. Client database
+inventory 27 → 16.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

@@ -1,25 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  locationsForTrack,
-  resolvePlaybackLocation,
-  withClientStateRef,
-} from '../../../packages/client/src/lib/music-residency';
-import {
-  clientSourceCapability,
-  clientStorageEstimate,
-  copyMovePlan,
-  deleteCopyPlan,
-  deviceRegistryFromTracks,
-  isClientAudioPath,
-  normalizeDeviceSources,
-  normalizeResidencyDepthPrefs,
-  parseClientTrackName,
-  planClientManifestSync,
-  recoveryActionsFor,
-  resolveServerQuotaBytes,
-  serverQuotaPlan,
-  sourceAdapterPlan,
-} from '../../../packages/client/src/lib/music-residency-depth';
+import { clientSourceCapability } from '../../../packages/client/src/lib/client-source-capability';
+import { clientStorageEstimate } from '../../../packages/client/src/lib/client-storage-estimate';
+import { copyMovePlan } from '../../../packages/client/src/lib/copy-move-plan';
+import { deleteCopyPlan } from '../../../packages/client/src/lib/delete-copy-plan';
+import { deviceRegistryFromTracks } from '../../../packages/client/src/lib/device-registry-from-tracks';
+import { isClientAudioPath } from '../../../packages/client/src/lib/is-client-audio-path';
+import { locationsForTrack } from '../../../packages/client/src/lib/locations-for-track';
+import { normalizeDeviceSources } from '../../../packages/client/src/lib/normalize-device-sources';
+import { normalizeResidencyDepthPrefs } from '../../../packages/client/src/lib/normalize-residency-depth-prefs';
+import { parseClientTrackName } from '../../../packages/client/src/lib/parse-client-track-name';
+import { planClientManifestSync } from '../../../packages/client/src/lib/plan-client-manifest-sync';
+import { recoveryActionsFor } from '../../../packages/client/src/lib/recovery-actions-for';
+import { resolvePlaybackLocation } from '../../../packages/client/src/lib/resolve-playback-location';
+import { resolveServerQuotaBytes } from '../../../packages/client/src/lib/resolve-server-quota-bytes';
+import { serverQuotaPlan } from '../../../packages/client/src/lib/server-quota-plan';
+import { sourceAdapterPlan } from '../../../packages/client/src/lib/source-adapter-plan';
+import { withClientStateRef } from '../../../packages/client/src/lib/with-client-state-ref';
 
 describe('client source capability', () => {
   test('file system access with indexeddb persists and rescans', () => {

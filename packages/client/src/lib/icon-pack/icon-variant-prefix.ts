@@ -1,6 +1,3 @@
-import type { IconThemeVariant } from './resolve-icon-theme-variant';
-
-/** Mapping-key prefix for a variant (`highcontrast:`, never camelCase). */
-export function iconVariantPrefix(variant: IconThemeVariant | undefined): string {
-  return variant ? `${variant.toLowerCase()}:` : '';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/icon-pack/icon-variant-prefix.
+ * Import from '@dockflow/lib/icon-pack/icon-variant-prefix' in new code. */
+export * from '@dockflow/lib/icon-pack/icon-variant-prefix';

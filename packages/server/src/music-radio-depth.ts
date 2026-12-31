@@ -1,14 +1,15 @@
-import { musicTracks } from '@dockflow/client/db/schema';
+import { buildRadioQueue } from '@dockflow/client/lib/build-radio-queue';
+import { matchNowPlayingArtwork } from '@dockflow/client/lib/match-now-playing-artwork';
+import { planStreamRecording } from '@dockflow/client/lib/plan-stream-recording';
 import {
-  buildRadioQueue,
-  matchNowPlayingArtwork,
-  planStreamRecording,
   RADIO_MOODS,
   type RadioCandidate,
-} from '@dockflow/client/lib/music-radio-depth';
+} from '@dockflow/plugin-music/functions/music-radio-depth';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicTracks } from './db/schema';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /** Music slice 42: seeded radio + ICY artwork + recording plan (auto-MCP). */
 async function candidates(userId: string): Promise<RadioCandidate[]> {

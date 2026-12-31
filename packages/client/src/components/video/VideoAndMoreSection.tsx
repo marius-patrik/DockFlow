@@ -1,15 +1,16 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { LayoutGrid } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
-import {
-  evaluateProfileDefaults,
-  hdrAnalysis,
-  multiViewLayout,
-  phoneRemotePairing,
-  theatrePlan,
-} from '@/lib/video-and-more';
+import { evaluateProfileDefaults } from '@/lib/evaluate-profile-defaults';
+import { hdrAnalysis } from '@/lib/hdr-analysis';
+import { multiViewLayout } from '@/lib/multi-view-layout';
+import { phoneRemotePairing } from '@/lib/phone-remote-pairing';
+import { theatrePlan } from '@/lib/theatre-plan';
 
 /**
  * Video slice 35 sidebar section (parity §32): multi-view grid plan,
@@ -53,7 +54,7 @@ export function VideoAndMoreSection({ queueLength }: { queueLength: number }) {
       <p className="text-xs text-muted-foreground">{t('video.more.intro')}</p>
       <label className="flex flex-col gap-1 text-sm">
         {t('video.more.multiView')}
-        <textarea
+        <Textarea
           className="min-h-16 rounded-md border bg-background px-2 py-1 text-sm"
           value={sources}
           onChange={(e) => setSources(e.target.value)}
@@ -89,21 +90,21 @@ export function VideoAndMoreSection({ queueLength }: { queueLength: number }) {
       </p>
       <label className="flex items-center justify-between gap-2 text-sm">
         {t('video.more.kidsProfile')}
-        <input type="checkbox" checked={kids} onChange={(e) => setKids(e.target.checked)} />
+        <Checkbox checked={kids} onCheckedChange={(e) => setKids(e)} />
       </label>
       <label className="flex items-center justify-between gap-2 text-sm">
         {t('video.more.rating')}
-        <select
+        <ChoiceSelect
           className="h-8 rounded-md border bg-background px-2 text-sm"
           value={rating}
-          onChange={(e) => setRating(e.target.value)}
+          onValueChange={(e) => setRating(e)}
         >
           {['G', 'PG', 'PG-13', 'R', 'NC-17'].map((r) => (
             <option key={r} value={r}>
               {r}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <p className="text-xs text-muted-foreground">
         {profile.allowed ? t('video.more.allowed') : profile.refusals.join('; ')}

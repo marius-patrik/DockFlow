@@ -14,18 +14,18 @@
  */
 
 /** Split into declaration parts under ./customisation/ so no single file is a god-file. */
-export { PCB_EDITORS } from './customisation/part-01';
+export { PCB_EDITORS } from '@dockflow/plugin-pcb/functions/customisation/part-01';
 
 export {
   PCB_COMMANDS,
   validateBinding,
-} from './customisation/part-02';
+} from '@dockflow/plugin-pcb/functions/customisation/part-02';
 export type {
   CursorStyle,
   MeasurementUnit,
   PcbPreferences,
   WheelAction,
-} from './customisation/part-03';
+} from '@dockflow/plugin-pcb/functions/customisation/part-03';
 export {
   assignLayerColours,
   COLOURBLIND_PALETTE,
@@ -40,8 +40,8 @@ export {
   snapValue,
   themeById,
   themeContrastReport,
-} from './customisation/part-03';
-export type { PlaceableItem } from './customisation/part-04';
+} from '@dockflow/plugin-pcb/functions/customisation/part-03';
+export type { PlaceableItem } from '@dockflow/plugin-pcb/functions/customisation/part-04';
 export {
   contextCommandIdsFor,
   cycleSelection,
@@ -59,4 +59,4 @@ export {
   searchPcbHelp,
   searchPcbOmnibar,
   selectionAnnouncement,
-} from './customisation/part-04';
+} from '@dockflow/plugin-pcb/functions/customisation/part-04';

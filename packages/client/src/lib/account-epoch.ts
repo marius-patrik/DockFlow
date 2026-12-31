@@ -1,4 +1,5 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell extraction enabling diagram components move). Import from
- * '@dockflow/lib/account-epoch' in new code. */
-export * from '@dockflow/lib/account-epoch';
+/** Mutable account identity shared by the split account-epoch units. */
+export const accountEpochState: { accountId: string | null; epoch: number } = {
+  accountId: null,
+  epoch: 0,
+};
