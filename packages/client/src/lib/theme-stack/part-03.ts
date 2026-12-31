@@ -12,7 +12,7 @@ import {
   resolveVscodeThemeInclude,
   vscodeThemeIncludeTargets,
 } from '@dockflow/lib/vscode-theme-include';
-import { dockflowContextMenuDefaults, EMPTY_CONTEXT_MENU_CONFIG } from '@/lib/context-menu-config';
+import { dockflowContextMenuDefaults } from '@/lib/context-menu-config';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { parseYaml } from '../parse-yaml';
 import { stringifyYaml } from '../stringify-yaml';

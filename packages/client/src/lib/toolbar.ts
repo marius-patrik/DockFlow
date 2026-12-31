@@ -1,5 +1,5 @@
-import type { ComponentType } from 'react';
 import { CONTEXT_MENU_GROUP_ORDER } from '@dockflow/lib/context-menu-registry';
+import type { ComponentType } from 'react';
 
 export type ToolbarIcon = ComponentType<{ className?: string }>;
 
