@@ -11,11 +11,11 @@
   ],
   "totals": {
     "files": 202,
-    "rows": 15355,
+    "rows": 15357,
     "byKind": {
       "frontmatter": 18,
       "heading": 1848,
-      "checkbox": 9399,
+      "checkbox": 9401,
       "bullet": 2948,
       "numbered": 70,
       "prose": 954,
@@ -25,12 +25,12 @@
       "rule": 6
     },
     "checkbox": {
-      "done": 5057,
+      "done": 5059,
       "open": 4342,
-      "total": 9399
+      "total": 9401
     },
-    "filesWithCheckboxes": 32,
-    "filesWithoutCheckboxes": 170
+    "filesWithCheckboxes": 34,
+    "filesWithoutCheckboxes": 168
   },
   "files": [
     {
@@ -1657,7 +1657,8 @@
         ["cad-dress-up-0029", "heading", "none", 72, "cad-dress-up-0023", 2],
         ["cad-dress-up-0030", "bullet", "none", 74, "cad-dress-up-0029", null],
         ["cad-dress-up-0031", "heading", "none", 80, "cad-dress-up-0029", 2],
-        ["cad-dress-up-0032", "prose", "none", 82, "cad-dress-up-0031", null]
+        ["cad-dress-up-0032", "prose", "none", 82, "cad-dress-up-0031", null],
+        ["cad-dress-up-0033", "checkbox", "done", 87, "cad-dress-up-0031", null]
       ]
     },
     {
@@ -1772,7 +1773,8 @@
         ["cad-hole-thread-0020", "heading", "none", 63, "cad-hole-thread-0017", 2],
         ["cad-hole-thread-0021", "bullet", "none", 65, "cad-hole-thread-0020", null],
         ["cad-hole-thread-0022", "heading", "none", 70, "cad-hole-thread-0020", 2],
-        ["cad-hole-thread-0023", "prose", "none", 72, "cad-hole-thread-0022", null]
+        ["cad-hole-thread-0023", "prose", "none", 72, "cad-hole-thread-0022", null],
+        ["cad-hole-thread-0024", "checkbox", "done", 77, "cad-hole-thread-0022", null]
       ]
     },
     {

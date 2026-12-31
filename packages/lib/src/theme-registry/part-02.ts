@@ -30,6 +30,21 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   ),
   length('Shell', 'sidebar-header-height', 'Sidebar title height', '24px', 18, 56, 1),
   length('Shell', 'sidebar-header-font-size', 'Sidebar title font size', '12px', 9, 18, 1),
+  // Inspector/form sections (CAD Solid, vector panel, settings):
+  // section/row spacing and label size are theme variables, not
+  // per-section literals, so profiles restyle every inspector alike.
+  length('Shell', 'inspector-section-gap', 'Inspector section gap', '0.5rem', 0, 2, 0.125, 'rem'),
+  length('Shell', 'inspector-row-gap', 'Inspector row gap', '0.5rem', 0, 2, 0.125, 'rem'),
+  length(
+    'Shell',
+    'inspector-label-font-size',
+    'Inspector label font size',
+    '0.75rem',
+    0.5,
+    1.5,
+    0.0625,
+    'rem',
+  ),
   // Region geometry (§B/§M): min/max/default sizes are theme vars so a
   // profile pins e.g. VS Code's 300px sidebar bounds as data; layout.ts
   // and ui/sidebar read them via computedThemeVar + parseThemeVarNumber.
