@@ -24,15 +24,15 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { CAD_COMMANDS } from '../../plugins/cad/functions/customisation';
 import { DEBUG_COMMANDS } from '../../packages/client/src/lib/debug-commands';
-import { DOCUMENT_SHORTCUTS } from '../../plugins/document/functions/keyboard-shortcut-catalogue';
-import { EDITOR_ACTION_COMMANDS } from '../../plugins/code/functions/editor-actions';
 import { PCB_COMMANDS } from '../../packages/client/src/lib/kicad/customisation';
 import { MUSIC_COMMANDS } from '../../packages/client/src/lib/music-shell';
 import { VIDEO_HOTKEYS } from '../../packages/client/src/lib/video-hotkeys';
 import { VIDEO_MENU_ITEMS } from '../../packages/client/src/lib/video-menus';
+import { CAD_COMMANDS } from '../../plugins/cad/functions/customisation';
+import { EDITOR_ACTION_COMMANDS } from '../../plugins/code/functions/editor-actions';
 import { VSCODE_COMMAND_ALIASES } from '../../plugins/code/functions/vscode-command-aliases';
+import { DOCUMENT_SHORTCUTS } from '../../plugins/document/functions/keyboard-shortcut-catalogue';
 
 const root = path.resolve(import.meta.dir, '../..');
 
