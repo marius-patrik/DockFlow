@@ -86,10 +86,10 @@ describe('geometry assertions per profile', () => {
     expect(result.problems.length).toBeGreaterThan(0);
   });
 
-  test('a rail-only profile (no shell regions) fails shell-spacing coverage', () => {
-    // Rail pitch alone never proves the shell junctions sit on the
-    // spacing token: the headless gate asserts shell spacing, so a
-    // profile whose regions went uncollected fails, not passes.
+  test('a chrome-hidden profile (no shell regions) passes on main-inset + rail coverage', () => {
+    // Windows hides titlebar/statusbar/sidebar by design: no junction
+    // exists to measure, so main-inset and rail pitch carry coverage.
+    // Regions present but unmeasured still fails (below).
     const input = profileInput();
     input.regions = [];
     input.pinned = {
@@ -100,9 +100,8 @@ describe('geometry assertions per profile', () => {
     };
     input.dockOffset = undefined;
     const result = evaluateProfileGeometry('windows', input);
-    expect(result.ok).toBe(false);
-    expect(result.problems.join(' ')).toContain('no shell regions');
-    expect(result.problems.join(' ')).toContain('shell junction');
+    expect(result.ok).toBe(true);
+    expect(result.problems).toEqual([]);
   });
 
   test('a missing main card or unobserved spacing token fails coverage', () => {

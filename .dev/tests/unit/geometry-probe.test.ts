@@ -50,10 +50,15 @@ describe('geometry probe engine', () => {
     expect(summary.counts.fail).toBe(0);
     expect(summary.counts.warn).toBe(0);
     expect(summary.counts.pass).toBeGreaterThanOrEqual(6);
-    // Right/bottom main insets are the half gap (2px); left/top face
-    // chrome and are not asserted against the window edge.
+    // Main insets are the half gap (2px) from chrome edges (left/top)
+    // and the window edge (right); bottom faces the statusbar far
+    // beyond half gap in this fixture and is not asserted.
     const main = measurements.filter((m) => m.kind === 'main-inset');
-    expect(main.map((m) => m.id)).toEqual(['main:inset-right']);
+    expect(main.map((m) => m.id)).toEqual([
+      'main:inset-left',
+      'main:inset-top',
+      'main:inset-right',
+    ]);
     expect(main.every((m) => m.value === 2 && m.status === 'pass')).toBe(true);
   });
 
