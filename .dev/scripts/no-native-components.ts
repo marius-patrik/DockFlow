@@ -411,7 +411,7 @@ function inputType(
   literals: Map<number, Literal>,
   headerStart: number,
   headerEnd: number,
-): { type: string | null; spreadAfterType: boolean; dynamicText?: string } {
+): { type: string | null; spreadAfterType: boolean; dynamicText?: string | undefined } {
   let depth = 0;
   let type: string | null = null;
   let typeAt = -1;
