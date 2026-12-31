@@ -14,6 +14,8 @@
  * resolution. This file is the one canonical definition; consumers
  * derive from it instead of hand-maintaining parallel lists.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+
 const TERMINAL_ENV_ALLOWLIST = [
   'PATH',
   'HOME',
@@ -152,7 +154,12 @@ function readWindowsRegistryPath(source: Record<string, string | undefined>): st
       return parseRegQueryPath(new TextDecoder().decode(result.stdout));
     });
     return mergeWindowsRegistryPath(values[0], values[1], source);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read Windows registry PATH for terminal env',
+      error,
+      'reg.exe unavailable or failing keeps the process PATH, as documented above',
+    );
     return undefined;
   }
 }

@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { imageChecker } from '../functions/image-workspace';
 import type { ImageOutputs } from './image-host/image-host-types';
 
@@ -103,11 +104,14 @@ async function deviceFor(state: RendererState): Promise<GPUDevice> {
       device.addEventListener('uncapturederror', (event) => {
         state.lastError = (event as GPUUncapturedErrorEvent).error.message;
       });
-      void device.lost.then(() => {
-        // Drop every cached object minted from the lost device so the
-        // next render rebuilds instead of submitting to a dead device.
-        if (state.device === device) resetDevice(state);
-      });
+      fireAndForget(
+        'watch WebGPU device loss',
+        device.lost.then(() => {
+          // Drop every cached object minted from the lost device so the
+          // next render rebuilds instead of submitting to a dead device.
+          if (state.device === device) resetDevice(state);
+        }),
+      );
       return device;
     })();
     // A failed request must not poison the canvas for its whole life.

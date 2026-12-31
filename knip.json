@@ -160,7 +160,12 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/server": {
-      "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],
+      "entry": [
+        "src/index.ts",
+        "src/acp/mock-agent.ts",
+        "src/db/migrate.ts",
+        "src/integrated-launcher.ts"
+      ],
       "project": ["src/**/*.{ts,tsx}"]
     },
     "plugins/diagram": {

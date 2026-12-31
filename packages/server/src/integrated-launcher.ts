@@ -84,7 +84,15 @@ async function shutdown(code: number): Promise<void> {
   if (stopping) return;
   stopping = true;
   server.kill('SIGTERM');
-  await pg.stop().catch(() => undefined);
+  try {
+    await pg.stop();
+  } catch (error) {
+    // Shutdown proceeds either way, but a Postgres that failed to stop
+    // can hold the data dir/port against the next launch — surface it
+    // in the launcher log instead of swallowing it. (No lib import:
+    // this file ships raw beside server.js, outside the bundle.)
+    console.error('integrated: stopping embedded Postgres failed', error);
+  }
   process.exit(code);
 }
 process.on('SIGINT', () => void shutdown(0));

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 import { resolveRemoteServerEndpoints } from '@dockflow/lib/remote-servers/resolve-remote-server-endpoints';
 
@@ -76,7 +77,14 @@ async function postJson(
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
-  const parsed: unknown = await response.json().catch(() => null);
+  const parsed: unknown = await response.json().catch((error: unknown) => {
+    ignoreCaughtError(
+      'parse remote-login response body',
+      error,
+      'responses are parsed junk-tolerantly; a non-JSON body reads as empty and the HTTP status drives the error',
+    );
+    return null;
+  });
   return { ok: response.ok, status: response.status, body: record(parsed) };
 }
 

@@ -3,6 +3,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import { lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { createRateLimiter } from './create-rate-limiter';
 
 /**
@@ -267,7 +269,12 @@ export function createSystemUserResolver(
   readPasswd: () => Promise<string | null> = async () => {
     try {
       return await readFile('/etc/passwd', 'utf8');
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read /etc/passwd for remote login',
+        error,
+        'no readable /etc/passwd (e.g. Windows/macOS) resolves nobody and verify fails closed',
+      );
       return null;
     }
   },
@@ -277,7 +284,14 @@ export function createSystemUserResolver(
     const getent = (await firstExisting(['/usr/bin/getent', '/bin/getent'])) ?? 'getent';
     const result = await runCommand([getent, 'passwd', username], {
       timeoutMs: COMMAND_TIMEOUT_MS,
-    }).catch(() => null);
+    }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'run getent for remote login',
+        error,
+        'getent missing or failing falls through to the /etc/passwd lookup below',
+      );
+      return null;
+    });
     if (result && result.exitCode === 0) {
       for (const line of result.stdout.split('\n')) {
         const user = parsePasswdEntry(line, username);
@@ -321,7 +335,12 @@ export async function readAuthorizedKeysFile(user: SystemUser): Promise<string |
       if (stat.uid !== user.uid && stat.uid !== 0) return null;
     }
     return await readFile(file, 'utf8');
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read authorized_keys for remote login',
+      error,
+      'missing or unreadable authorized_keys trusts no keys and verify fails closed',
+    );
     return null;
   }
 }
@@ -471,14 +490,28 @@ export function createRemoteLoginService(deps: RemoteLoginDeps): RemoteLoginServ
       });
       if (sha256Hex(challenge) !== entry.payloadHash) fail('verify-unavailable');
 
-      const user = await resolveSystemUser(entry.username).catch(() => null);
+      const user = await resolveSystemUser(entry.username).catch((error: unknown) => {
+        ignoreCaughtError(
+          'resolve system user for remote login verify',
+          error,
+          'a resolver failure fails closed as unknown-user, which the audit log records',
+        );
+        return null;
+      });
       if (!user || user.username !== entry.username) fail('unknown-user');
       // Mirror sshd account validity: a nologin/false shell account is
       // not a login account, whatever keys it carries.
       const shellBase = user.shell ? path.basename(user.shell) : '';
       if (shellBase === 'nologin' || shellBase === 'false') fail('unknown-user');
 
-      const authorizedKeys = await readAuthorizedKeys(user).catch(() => null);
+      const authorizedKeys = await readAuthorizedKeys(user).catch((error: unknown) => {
+        ignoreCaughtError(
+          'read authorized keys for remote login verify',
+          error,
+          'a key-read failure fails closed as no-authorized-keys, which the audit log records',
+        );
+        return null;
+      });
       if (!authorizedKeys) fail('no-authorized-keys');
       const allowedSigners = authorizedKeysToAllowedSigners(authorizedKeys, entry.username);
       if (!allowedSigners) fail('no-authorized-keys');
@@ -514,14 +547,28 @@ export function createRemoteLoginService(deps: RemoteLoginDeps): RemoteLoginServ
             signaturePath,
           ],
           { stdin: challenge, timeoutMs: COMMAND_TIMEOUT_MS },
-        ).catch(() => null);
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'run ssh-keygen verify for remote login',
+            error,
+            'a spawn failure fails closed as verify-unavailable, which the audit log records',
+          );
+          return null;
+        });
         if (!result || result.exitCode === null) fail('verify-unavailable');
         if (result.exitCode !== 0) fail('bad-signature');
       } catch (error) {
         if (error instanceof RemoteLoginError) throw error;
         fail('verify-unavailable');
       } finally {
-        if (dir) await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+        if (dir) {
+          await rm(dir, { recursive: true, force: true }).catch((error: unknown) => {
+            // Best-effort cleanup must not mask the verify outcome,
+            // but a temp dir left behind on every login is a defect
+            // worth seeing (it holds only public keys + a signature).
+            reportCaughtError('remove remote-login verify temp dir', error);
+          });
+        }
       }
 
       audit('verify-ok', entry.username);
@@ -547,14 +594,24 @@ async function parseStrictBody(
   let text: string;
   try {
     text = await request.text();
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read remote-login request body',
+      error,
+      'an unreadable body from an unauthenticated client is a generic refusal, not a defect',
+    );
     return null;
   }
   if (text.length === 0 || text.length > MAX_BODY_BYTES) return null;
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse remote-login request body',
+      error,
+      'non-JSON input from an unauthenticated client is a generic refusal, not a defect',
+    );
     return null;
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
