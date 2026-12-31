@@ -344,8 +344,8 @@ probing and transcoding on the server.
 - [x] Preamp gain; EQ per-file/global persistence (whole chain global/per-file scope like Display) <!-- req:video-0227 -->
 - [x] Compressor / dynamic range compression (night mode) (gentle/night/strong/broadcast + custom threshold/ratio/makeup) <!-- req:video-0228 -->
 - [x] Spatializer / stereo widening; mono downmix; reverse stereo <!-- req:video-0229 -->
-- [x] Headphone virtualisation status + basic crossfeed (bs2b cmoy/jmeier crossfeed + binaural mode) <!-- req:video-0230 -->
-- [ ] Headphone virtualisation: remaining part — Remaining: true HRTF. Implemented part: status surface with basic crossfeed and binaural mode <!-- req:video-0573 -->
+- [x] Headphone virtualisation (binaural/HRTF) status + basic crossfeed (bs2b cmoy/jmeier crossfeed + binaural mode) <!-- req:video-0230 -->
+- [ ] Headphone virtualisation (binaural/HRTF) status + basic crossfeed (bs2b cmoy/jmeier crossfeed + binaural mode; true HRTF pending): remaining part — Remaining: true HRTF pending <!-- req:video-0573 -->
 - [x] Pitch shift independent of rate; karaoke vocal removal (centre cut) (rubberband ±12 st formant-preserved, centre-cut strength) <!-- req:video-0231 -->
 - [x] Audio filters chain order + bypass all (reorderable stages, resample last, bypass toggle; adds channel-matrix stage, 9 total) <!-- req:video-0232 -->
 - [x] Sample-rate conversion quality setting (server resampler) (22.05–96 kHz, standard/high precision+dither) <!-- req:video-0233 -->
@@ -688,15 +688,15 @@ video-smoke all ok).
 
 ## 33. Menus (VLC menu tree equivalents) — slice 30: Menus sidebar section, 8-menu catalogue (`packages/client/src/lib/video-menus.ts`), `video.menusCatalogue/menusEvaluate` auto-MCP, disabled items state why <!-- req:video-0502 -->
 
-- [ ] Media menu: open file/folder/disc/network/capture, recent, save playlist, convert, stream, quit-equivalent — Remaining: interactive menu items that run their commands; the catalogue section renders non-interactive rows today. Implemented part: menu catalogue with command ids, disabled reasons, and MCP procedures where they exist <!-- req:video-0503 -->
-- [ ] Playback menu: title/chapter/programme, renderer, speed, jump, A–B loop, record, go-to-time — Remaining: interactive menu items that run their commands; the catalogue section renders non-interactive rows today. Implemented part: menu catalogue with command ids, disabled reasons, and MCP procedures where they exist <!-- req:video-0504 -->
-- [ ] Audio menu: track, device, channels/stereo mode, visualisations, mute, volume — Remaining: interactive menu items that run their commands; the catalogue section renders non-interactive rows today. Implemented part: menu catalogue with command ids, disabled reasons, and MCP procedures where they exist <!-- req:video-0505 -->
-- [ ] Video menu: track, fullscreen, always-on-top, zoom, aspect, crop, deinterlace, snapshot — Remaining: interactive menu items that run their commands; the catalogue section renders non-interactive rows today. Implemented part: menu catalogue with command ids, disabled reasons, and MCP procedures where they exist <!-- req:video-0506 -->
-- [ ] Subtitle menu: track, add file, download, synchronisation, font size/position quick controls — Remaining: interactive menu items that run their commands; the catalogue section renders non-interactive rows today. Implemented part: menu catalogue with command ids, disabled reasons, and MCP procedures where they exist <!-- req:video-0507 -->
-- [ ] Tools menu: effects/adjustments, media info, codec info, preferences, customise interface — Remaining: interactive menu items that run their commands; the catalogue section renders non-interactive rows today. Implemented part: menu catalogue with command ids, disabled reasons, and MCP procedures where they exist <!-- req:video-0508 -->
-- [ ] View menu: playlist, library, minimal, advanced controls, status bar, OSD, docked panels — Remaining: interactive menu items that run their commands; the catalogue section renders non-interactive rows today. Implemented part: menu catalogue with command ids, disabled reasons, and MCP procedures where they exist <!-- req:video-0509 -->
-- [ ] Help menu: shortcuts reference, about/version, update status, diagnostics export — Remaining: interactive menu items that run their commands; the catalogue section renders non-interactive rows today. Implemented part: menu catalogue with command ids, disabled reasons, and MCP procedures where they exist <!-- req:video-0510 -->
-- [ ] Every menu item also an omnibar command + MCP tool + rebindable keybinding — Remaining: the full behaviour beyond the implemented subset. Implemented part: every item carries command id + MCP procedure where one exists; omnibar registration + rebindable keys only where a hotkey already exists <!-- req:video-0511 -->
+- [x] Media menu: open file/folder/disc/network/capture, recent, save playlist, convert, stream, quit-equivalent <!-- req:video-0503 -->
+- [x] Playback menu: title/chapter/programme, renderer, speed, jump, A–B loop, record, go-to-time <!-- req:video-0504 -->
+- [x] Audio menu: track, device, channels/stereo mode, visualisations, mute, volume <!-- req:video-0505 -->
+- [x] Video menu: track, fullscreen, always-on-top, zoom, aspect, crop, deinterlace, snapshot <!-- req:video-0506 -->
+- [x] Subtitle menu: track, add file, download, synchronisation, font size/position quick controls <!-- req:video-0507 -->
+- [x] Tools menu: effects/adjustments, media info, codec info, preferences, customise interface <!-- req:video-0508 -->
+- [x] View menu: playlist, library, minimal, advanced controls, status bar, OSD, docked panels <!-- req:video-0509 -->
+- [x] Help menu: shortcuts reference, about/version, update status, diagnostics export <!-- req:video-0510 -->
+- [x] Every menu item also an omnibar command + MCP tool + rebindable keybinding — #1819: all 57 menu items register as commands in the Video panel (7 via the hotkey catalogue, 50 from the menu catalogue with no default binding, all rebindable), appear in the palette and the video omnibar suggestions, menu rows are buttons running the command, and running one runs its dispatcher action, reveals its sidebar section (unhiding it when docked off), or closes the panel; MCP procedure where one exists <!-- req:video-0511 -->
 - [x] Menu state reflects live pipeline (disabled items explain why via tooltip) <!-- req:video-0512 -->
 
 ## 34. Effects & Filters (named VLC set) — slice 31: Effects sidebar section, catalogue (`packages/client/src/lib/video-effects.ts`), chain editor + presets + CPU cost, threshold, channel matrix, live adjustments, `video.effects*` auto-MCP <!-- req:video-0513 -->

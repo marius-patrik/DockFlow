@@ -130,3 +130,52 @@ to the total) in every status report.
   [vscode.md](vscode.md)
 - Sibling contracts: [shell.md](shell.md), <!-- req:quality-ci-0027 -->
   [native-updates.md](native-updates.md)
+
+## Plan-converted requirements (2026-12-30) <!-- req:quality-ci-0028 -->
+
+Converted from `.agents/plans/ci-up-to-date-branches.md` <!-- req:quality-ci-0029 -->
+(implemented; issues #334, #352 closed) and the process contract in
+[autonomy.md](autonomy.md). Landing rules above; below is the
+up-to-date-branch contract residue. Note the current landing model:
+`dev` is direct-push integration and `main` is promotion-only, so
+strict up-to-date + required checks bind `main`; the workflows below
+serve PRs targeting `dev`/`main`.
+
+- [x] Contract: PRs to `dev`/`main` merge only when the head contains <!-- req:quality-ci-0030 -->
+  the current tip of the base and every required check succeeded.
+  No skipped required checks: every non-draft PR runs full CI.
+- [x] Branch protection on `main`: PR required, Verify + <!-- req:quality-ci-0031 -->
+  Typecheck/Lint/Format/Dead code + Up-to-date required, strict
+  up-to-date, no direct push. Repo settings `allow_update_branch:
+  true` (Update branch button) and `allow_auto_merge: true`.
+- [x] Workflow `Up to date` (`.github/workflows/up-to-date.yml`, PRs <!-- req:quality-ci-0032 -->
+  only, seconds): compare API ancestor check; failure message names
+  the fix (Update branch button / auto-rebase sweep).
+- [x] Easy updating (`.github/workflows/update-branches.yml`): on <!-- req:quality-ci-0033 -->
+  push to `dev`/`main`, every open non-draft same-repo PR targeting
+  that base whose head is behind is rebased onto the base tip by
+  `github-actions[bot]` (`.dev/scripts/update-pr-branches.ts`,
+  conflict-free only, pushed `--force-with-lease` guarded by the
+  listed head SHA — never a merge commit). Biome formatting of the
+  files the PR changes is bot-committed in the same push
+  (`style: biome format (bot)`); up-to-date PRs still get the
+  formatting pass. Opt out per PR with the `no-auto-update` label;
+  drafts are skipped. Conflicts abort clean, get the `needs-rebase`
+  label + one comment, and the label clears on the next successful
+  rebase.
+- [x] Manual dispatch takes a base (`dev`/`main`/`all`) or a single <!-- req:quality-ci-0034 -->
+  PR number. Sweeps never cancel mid-run; GitHub keeps only the
+  newest pending sweep per base and it fetches the base tip per PR,
+  so it rebases onto the newest tip.
+- [x] Promotion PR (`dev` to `main`) is never auto-updated by merging <!-- req:quality-ci-0035 -->
+  `main` into `dev` directly (dev is PR-only for that direction):
+  the workflow skips head=`dev` and the back-merge goes through its
+  own PR (`main` to `dev`).
+- Costs/caveats: every `dev`/`main` push rebases all behind open PR <!-- req:quality-ci-0036 -->
+  heads targeting that base; bot pushes use `GITHUB_TOKEN`, which
+  does not retrigger workflows, so the sweep costs one workflow run
+  per base push; drafts and `no-auto-update` are the per-PR
+  opt-outs; there is no issue_comment trigger (it fired a skipped
+  run on every comment); stacked PRs whose base is another PR head
+  are not targeted (only `dev`/`main` bases), and the lease guard
+  refuses to overwrite a head that moved since listing.

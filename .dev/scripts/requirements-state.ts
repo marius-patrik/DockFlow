@@ -66,6 +66,7 @@ function stripNounUses(text: string): string {
       '',
     )
     .replace(/\bstatus='pending'/gi, '')
+    .replace(/\b(PENDING|ACTIVE)\b/g, '')
     .replace(/\boldest-pending\b/gi, '')
     .replace(/\bpending (review|invitations?|accounts?)\b/gi, '')
     .replace(/\btime remaining\b/gi, '')

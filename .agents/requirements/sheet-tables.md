@@ -52,7 +52,7 @@ keybinding (sidebar + MCP procedures are the entry points).
 
 ## Contract <!-- req:sheet-tables-0013 -->
 
-Model (): each worksheet gains <!-- req:sheet-tables-0014 -->
+Model (`plugins/sheet/functions/sheet-model.ts`): each worksheet gains <!-- req:sheet-tables-0014 -->
 `tables: SheetTable[]` (default `[]`, old saves stay valid):
 
 <!-- req:sheet-tables-0015 -->

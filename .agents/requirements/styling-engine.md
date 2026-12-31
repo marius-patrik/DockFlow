@@ -419,16 +419,20 @@ parameter values. Every row must be a Dockflow parameter:
 
 - [x] UI icon packs (animated/static), file icon packs <!-- req:styling-engine-0129 -->
 - [x] Per-panel + per-file icon mappings, custom SVG icons <!-- req:styling-engine-0130 -->
-- [x] Icon size + stroke width settings; colour mode + tint; `--icon-size` (+xs/sm/lg/xl steps) drives every lucide/animated icon at its size-* ratio, `appearance.iconSize` feeds it <!-- req:styling-engine-0131 -->
+- [x] Icon size + stroke width settings; colour mode + tint; exactly <!-- req:styling-engine-0131 -->
+  three icon-size tokens (`--icon-size-sm` / `--icon-size` /
+  `--icon-size-lg`, contract in appearance.md) drive every
+  lucide/animated icon, `appearance.iconSize` feeds the base token
 - [x] Animate-icons toggle, reduced-motion respect <!-- req:styling-engine-0132 -->
-- [x] Activity/dock icon size vars <!-- req:styling-engine-0133 -->
+- [x] Activity/dock icons resolve through the three shared <!-- req:styling-engine-0133 -->
+  icon-size tokens (no surface-specific icon-size vars)
 - [x] Icon pack format documented + importable (native <!-- req:styling-engine-0134 -->
   `dockflow-icon-pack` v1 JSON with inline SVGs + panel/file/folder
   mappings, export round-trips; VS Code file icon themes (Seti shape:
   extensions/names/folder names/generic) and product icon themes
   (Codicons shape: panel aliases as data) import with their SVG files
   selected alongside, font-glyph definitions reported skipped;
-  `packages/client/src/lib/icon-pack/`, contract `.agents/plans/styling-icon-pack.md`,
+  `packages/client/src/lib/icon-pack/`, contract below,
   Settings → Profiles → Icons import/export)
 - [x] Icon container shape var (squircle/circle/square, macOS <!-- req:styling-engine-0135 -->
   app-icon mask) for dock buttons
@@ -943,3 +947,215 @@ running-indicator + settings-button toggles, `--dock-*` material
 vars registered in the theme editor, right-click Dock submenu,
 macOS profile pinning dock behaviour + material as data. Remaining
 dock items are the unchecked §N/§H/§F boxes above.
+
+## Implemented contracts — exact detail <!-- req:styling-engine-0333 -->
+
+The checklist above carries parity state; this section is the exact <!-- req:styling-engine-0334 -->
+contract detail behind §F (icon packs), §W (layer diff, inheritance,
+keybindings layer) and §X (theme-file import). The three icon-size
+tokens are owned by [appearance.md](appearance.md). Status:
+implemented in code at the paths named.
+
+### Icon pack format and import (§F) <!-- req:styling-engine-0335 -->
+
+Icon customisation is settings data, theme-managed per profile: <!-- req:styling-engine-0336 -->
+`appearance.customIcons` (`[{id, name, svg}]`, sanitised on parse),
+`appearance.panelIconMappings` (panel id → icon name /
+`brand:<slug>` / `custom:<id>`, optional `{icon, color}`) and
+`appearance.fileIconMappings` (extension or filename → same value
+shapes; `folder` / `folder-open` keys style every folder,
+`folder:<name>` / `folder-open:<name>` one folder name).
+
+Native pack format, version 1 — one JSON file, self-contained (SVGs <!-- req:styling-engine-0337 -->
+inline):
+
+<!-- req:styling-engine-0338 -->
+
+```json
+{
+  "format": "dockflow-icon-pack",
+  "version": 1,
+  "label": "My pack",
+  "icons": [{ "id": "rust-file", "name": "Rust file", "svg": "<svg …>" }],
+  "panelMappings": { "files": "custom:rust-file" },
+  "fileMappings": {
+    "rs": "custom:rust-file",
+    "cargo.toml": { "icon": "custom:rust-file", "color": "#dea584" },
+    "folder": "custom:folder",
+    "folder-open": "custom:folder-open",
+    "folder:src": "custom:folder-src",
+    "folder-open:src": "custom:folder-src-open"
+  }
+}
+```
+
+- `icons[].id` is slugified (`[a-z0-9-]`) and de-duplicated; every SVG <!-- req:styling-engine-0339 -->
+  is sanitised with the existing `sanitizeSvg` and must contain
+  `<svg`. Mapping values accept the existing shapes (string or
+  `{icon, color}`); keys are lower-cased.
+- Import merges into the current profile's settings: imported icons <!-- req:styling-engine-0340 -->
+  replace same-id custom icons, imported mappings replace same-key
+  mappings, everything else is untouched. Export writes the current
+  custom icons + both mapping tables as a pack, so export → import
+  round-trips. Import applies through `updateSettingsValues`
+  (per-profile, persisted local + Postgres).
+- VS Code file icon theme (Seti shape): `iconDefinitions` <!-- req:styling-engine-0341 -->
+  (`{id: {iconPath}}`), `fileExtensions`, `fileNames`, `folderNames`,
+  `folderNamesExpanded`, `file`, `folder`, `folderExpanded`,
+  `rootFolder`, `rootFolderExpanded`; `light` / `highContrast`
+  variants are ignored (one mapping table; the base table wins).
+  `iconPath` resolves against the selected files by relative path,
+  then basename. Extensions map to extension keys, names to filename
+  keys, folder names to `folder:<name>` keys,
+  `file`/`folder`/`folderExpanded` to the generic keys. `languageIds`
+  has no Dockflow key space and is reported as skipped.
+- VS Code product icon theme (Codicons shape): `iconDefinitions` <!-- req:styling-engine-0342 -->
+  whose ids are product-icon ids. Definitions with an `iconPath`
+  resolve as above; definitions with only a `fontCharacter` need the
+  theme's font file, which Dockflow does not embed, so they are
+  reported as skipped with the reason. Imported product icons whose
+  id names a known surface (data table: `files` → files panel,
+  `source-control` → git, `extensions` → flow, `debug-alt` → editor,
+  `terminal` → terminal, `comment-discussion` → chat, `globe` →
+  browser, `database` → data, `key` → keychain,
+  `settings-gear`/`gear` → settings, …) also set that panel mapping;
+  every imported icon stays available as `custom:<id>` for manual
+  mapping.
+- Definitions whose SVG file was not selected are skipped and counted <!-- req:styling-engine-0343 -->
+  in the import report; the toast states imported icons, mappings and
+  skips plainly. The importer is selected together with the SVG files
+  it references (multi-file picker; a lone JSON whose definitions
+  carry inline paths still imports what it can).
+- Pure engine `packages/client/src/lib/icon-pack/` (one function per <!-- req:styling-engine-0344 -->
+  file, no DOM): `parse-icon-pack.ts` (detect + parse native pack or
+  VS Code theme from `{fileName, text}` inputs into `{label, source,
+  icons, panelMappings, fileMappings, skipped[]}`),
+  `merge-icon-pack.ts` (replace-by-id/key, junk-tolerant),
+  `build-icon-pack.ts` (current settings → native pack document),
+  `product-icon-panels.ts` (product-id → panel-id data table).
+- Folder resolution order (`FolderTypeIcon` with optional `name`, <!-- req:styling-engine-0345 -->
+  `FileTree` passes the folder name): `folder-open:<name>` →
+  `folder:<name>` (when open) → `folder-open` → `folder`.
+- UI: Settings → Profiles → Icons, **Import icon pack** (multi-file: <!-- req:styling-engine-0346 -->
+  `.json` + `.svg`) and **Export icon pack** (downloads the native
+  JSON), beside Upload SVG icon; the section copy documents the three
+  accepted inputs. Profile folders ship `ui-icons.json` /
+  `file-icons.json` layers setting the same keys.
+
+### Layer diff and profile export completeness (§W) <!-- req:styling-engine-0347 -->
+
+- Settings → Profiles "What it changes": the target is the active <!-- req:styling-engine-0348 -->
+  stack (default) or any one profile (its manifest layers in stack
+  order). The view lists every setting whose resolved value differs
+  from the schema/extra defaults — key, default → value, and the
+  layer that last set it — with a text filter. Layers that also set
+  the key earlier in the stack are named, so overrides inside the
+  stack are visible, not just the net result. A target that changes
+  nothing says so.
+- Merged keys diff per subkey, matching how resolution merges them: <!-- req:styling-engine-0349 -->
+  `appearance.themeVars` per mode per variable,
+  `appearance.panelIconMappings` / `appearance.fileIconMappings` per
+  target, `general.contextMenu` per target plus its custom actions,
+  `keybindings.overrides` per command. Every other key diffs as a
+  whole value. A key a later layer returns to the default drops out
+  of the net diff.
+- Pure logic `packages/client/src/lib/profile-diff/build-profile-diff.ts` <!-- req:styling-engine-0350 -->
+  (layers in stack order with profile id/kind/label/settings, plus
+  the defaults record in; sorted diff entries out; no profile identity
+  consulted) and `format-diff-value.ts` (strings bare, everything else
+  compact JSON, absent as `—`). Defaults come from theme-stack's
+  schema defaults overlaid with its non-schema extra defaults.
+- Profile export is the folder shape (`profileFolderFiles` → <!-- req:styling-engine-0351 -->
+  `profileFromFiles`). A unit test round-trips a profile carrying dock
+  and rail settings (`general.pinnedDock*`, `general.activityBar*`,
+  `general.pinnedPlacement`) plus theme vars, and asserts every
+  dock/rail key is theme-managed, so a future dock setting cannot
+  silently fall out of profiles.
+
+### Profile inheritance and per-profile keybindings layer (§W) <!-- req:styling-engine-0352 -->
+
+- `profile.json` manifest carries optional `extends: "<profileId>"`. <!-- req:styling-engine-0353 -->
+  `profileChain(state, id)` resolves root-first (the parent's chain,
+  then the profile), cycle-safe (visited set), missing parent stops
+  the chain, depth capped at 8; a profile extending itself resolves
+  to itself alone.
+- `expandedProfileStack(state, id)` is the activation stack: every <!-- req:styling-engine-0354 -->
+  chain profile's manifest layers in order, root first, so the child
+  overrides the parent per key exactly like stack order. A layer ref
+  is included when its document is present, or when the profile is a
+  lazy built-in whose documents have not loaded yet
+  (`ensureStackProfiles` loads by stack profile id and re-resolves).
+  `profileActivationPatch` activates the expanded stack; callers that
+  pre-load built-ins load the whole chain first.
+- The stack editor shows `extends <label>` on the profile card and an <!-- req:styling-engine-0355 -->
+  Extends picker for user profiles (none + every profile except
+  itself and its descendants, so the UI cannot create a cycle;
+  imported cycles still resolve safely). Changing the parent of the
+  active profile re-applies the expanded stack as a stack edit within
+  its bucket. "Modified" detection and the layer-diff view use the
+  expanded stack, so inherited layers are visible and attributed to
+  their own profile. Export/import round-trips `extends` (manifest
+  JSON) and the server folder mirror accepts it (zod, same id shape).
+- Keybindings layer kind `keybindings` (`keybindings.json` in the <!-- req:styling-engine-0356 -->
+  folder), joining layout/color/ui-icons/file-icons/context-menu
+  everywhere the kind list drives behaviour: stack editor add-layer
+  row, folder import/export, server mirror, save-current-as-profile.
+  The layer document sets one key, `keybindings.overrides`
+  (`{commandId: binding}`, `''` = unbound), which is theme-managed:
+  layers may set it, resolution merges it per command (later layer
+  wins per command, like icon mappings), and the user layer diffs per
+  command against the stack base — a rebind survives stack edits
+  without pinning the profile's other bindings, and deleting a
+  profile-bound command from the live record diffs as an explicit
+  unbind.
+- Parsing sanitises the layer value (string bindings only, bounded <!-- req:styling-engine-0357 -->
+  count/length), so an imported profile cannot smuggle arbitrary
+  settings through the kind (the managed-key filter also applies).
+  Keybindings editor reset against a profile base: resetting a
+  command the stack binds pins its default binding (diff wins over
+  the layer); resetting everything pins defaults for every stack-bound
+  command; commands the stack does not bind reset by deletion.
+  Save-current-as-profile captures the live keybinding overrides into
+  the new profile's keybindings layer.
+- Verification: `.dev/tests/unit/profile-inheritance.test.ts` (chain <!-- req:styling-engine-0358 -->
+  order, cycle/missing/depth guards, activation stack parent-first
+  with child winning per key, keybindings merge per command, user
+  diff rebind + deletion-as-unbind, parse sanitisation, folder
+  export/import round-trip with `extends` + `keybindings.json`, diff
+  flattening).
+
+### Theme-file import (§X) <!-- req:styling-engine-0359 -->
+
+Every import lands as an ordinary user profile with one `color` layer <!-- req:styling-engine-0360 -->
+— no profile special cases, fully editable afterwards in
+Settings → Theme, exportable as a profile zip. VS Code colour-theme
+JSON imports as a colour-only profile (`vscodeThemeProfile` in
+`packages/client/src/lib/theme-stack.ts`).
+
+- Windows `.theme` (INI): `[Theme] DisplayName`, <!-- req:styling-engine-0361 -->
+  `[Control Panel\Colors]` classic colour names (`Window`,
+  `WindowText`, `Hilight`, `HilightText`, `ActiveTitle`, `TitleText`,
+  `Menu`, `MenuText`, `ButtonFace`, `ButtonText`, `GrayText`,
+  `Background`, `Scrollbar`, `InactiveTitle`, …) as `R G B` triples,
+  and `[VisualStyles] ColorizationColor` (`0xAARRGGBB`) as the accent.
+  Dark/light is derived from the `Window` luminance.
+- Windows Terminal colour scheme (JSON object with `name`, <!-- req:styling-engine-0362 -->
+  `background`, `foreground`, `cursorColor`, `selectionBackground`
+  and the 16 ANSI colours `black`…`brightWhite`): maps onto terminal
+  vars plus background/foreground/ring.
+- iTerm2 `.itermcolors` (macOS, XML plist): `Ansi 0 Color` … <!-- req:styling-engine-0363 -->
+  `Ansi 15 Color`, `Background Color`, `Foreground Color`,
+  `Cursor Color`, `Selection Color`, `Selected Text Color`,
+  `Link Color`, each a dict of `Red/Green/Blue/Alpha Component`
+  reals. Same mapping as Windows Terminal.
+- Parsers are pure, junk-tolerant, one function per file in <!-- req:styling-engine-0364 -->
+  `packages/client/src/lib/theme-import/`; unrecognised or colourless
+  input returns `null` and the existing "No profile found" toast
+  explains. Only registered theme vars are emitted; values are
+  `#rrggbb` (`#rrggbbaa` when alpha < 1).
+- `profileFromFiles` tries, in order: profile folder, VS Code theme, <!-- req:styling-engine-0365 -->
+  Zed theme family (JSON), Windows Terminal scheme (JSON), Windows
+  `.theme`, iTerm2 plist — by content, not filename, so
+  zip/folder/single-file all work. Settings → Profiles import button
+  accepts `.theme` and `.itermcolors` beside `.zip`/`.json` and names
+  all four formats.

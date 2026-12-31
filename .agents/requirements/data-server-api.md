@@ -118,3 +118,62 @@ flows. Health is `GET /api/health` locally and on the serving host.
 - Requirements: [database.md](database.md) <!-- req:data-server-api-0030 -->
 - Sibling contracts: [auth.md](auth.md), [security.md](security.md), <!-- req:data-server-api-0031 -->
   [shell.md](shell.md)
+
+## Plan-converted requirements (2026-12-30) <!-- req:data-server-api-0032 -->
+
+Converted from `.agents/plans/data-folder.md` (implemented) and the <!-- req:data-server-api-0033 -->
+MCP projection residue of `.agents/plans/mcp-app-api.md` (full
+contract in [agent.md](agent.md)).
+
+### `.data/` folder and resource packs <!-- req:data-server-api-0034 -->
+
+Decision: a `.data` folder holds resource packs — subfolders <!-- req:data-server-api-0035 -->
+languages/layouts/profiles/icons (file + ui)/themes, files named per
+pack, multiple options each.
+
+- [x] `.data/resourcepacks/<pack>/` — one built-in resource pack per <!-- req:data-server-api-0036 -->
+  profile (dockflow, vscode, claude, chatgpt, macos, windows,
+  windows-xp, zed), tracked in git:
+  - `languages/` — the pack's translations (translations belong in <!-- req:data-server-api-0037 -->
+    resource packs; empty today, `.gitkeep`; EN/CS/SK stay in
+    `packages/client/src/i18n/` until the language-pack migration in
+    [i18n-help.md](i18n-help.md) moves them here).
+  - `layouts/<pack>.json` — layout layer (`kind:'layout'`). <!-- req:data-server-api-0038 -->
+  - `profiles/<pack>.json` — profile manifest <!-- req:data-server-api-0039 -->
+    `{id,label,description,stack}`; context-menu, keybindings and
+    video layers beside it as `profiles/<pack>-context-menu.json`,
+    `profiles/<pack>-keybindings.json`, `profiles/<pack>-video.json`.
+    The YAML profile layers (`profiles/profile.yaml`, `layout.yaml`,
+    `color.yaml`, `context-menu.yaml`, `keybindings.yaml`,
+    `file-icons.yaml`, `ui-icons.yaml`, `video.yaml`) ship beside
+    them per [yaml.md](yaml.md).
+  - `icons/file/<pack>.json` — file-icon layer (`kind:'file-icons'`). <!-- req:data-server-api-0040 -->
+  - `icons/ui/<pack>.json` — UI-icon layer (`kind:'ui-icons'`). <!-- req:data-server-api-0041 -->
+  - `themes/<pack>.json` — colour layer (`kind:'color'`). <!-- req:data-server-api-0042 -->
+  - Files are named per pack. `<pack>.json` is the default option in <!-- req:data-server-api-0043 -->
+    each subfolder; a pack ships further options as
+    `<pack>-<option>.json` beside it (multiple options each), wired
+    in `packages/client/src/lib/theme-stack.ts` when a surface offers
+    the choice.
+- [x] `.data/user-profiles/<userId>/<id>/` — server mirror of an <!-- req:data-server-api-0044 -->
+  account's user profiles (`packages/server/src/profiles.ts`),
+  gitignored runtime data, kept apart from the shipped packs so a
+  user id can never collide with or overwrite a built-in pack; the
+  settings record (Postgres, per account) stays the sync source of
+  truth.
+- [x] Layer kinds, manifest shape, resolution order, lazy loading of <!-- req:data-server-api-0045 -->
+  non-default packs and settings semantics are unchanged by the
+  on-disk layout; every code, script, test and current-doc reference
+  points at the current paths; historical changelog entries keep the
+  path that was true then.
+- [ ] One canonical on-disk form per layer: the per-kind JSON layer <!-- req:data-server-api-0046 -->
+  files and the YAML profile layers currently coexist in each pack
+  (code check 2026-12-30); which form survives, and whether packs
+  move to root `resourcepacks/` packages
+  ([multipackage.md](multipackage.md)), is the open remainder —
+  recorded, not decided here. Owner: multipackage programme #319
+  (pack move #1066; assigned 2026-12-31).
+- `.data/plugins/` holds runtime drop-in plugins <!-- req:data-server-api-0047 -->
+  ([cordis.md](cordis.md)); `.data/plugin-runtime/<id>/` holds their
+  per-fingerprint import snapshots. Durable plugin data lives
+  outside the plugin folder.

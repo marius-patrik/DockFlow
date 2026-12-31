@@ -965,6 +965,7 @@ Namespaces: `acp`, `admin`, `agent`, `assistant`, `authProviders`, `backup`, `bl
 | `illustrator.importFile` | mutation |
 | `illustrator.importShortcuts` | mutation |
 | `illustrator.importSvg` | mutation |
+| `illustrator.importWorkspaceFile` | mutation |
 | `illustrator.isolateLayer` | mutation |
 | `illustrator.joinTool` | mutation |
 | `illustrator.knifeTool` | mutation |

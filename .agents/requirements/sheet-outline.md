@@ -40,7 +40,7 @@ filtered rows in calc (separate Sort & Filter box).
 
 ## Contract <!-- req:sheet-outline-0012 -->
 
-Model (): each worksheet gains `outline` <!-- req:sheet-outline-0013 -->
+Model (`plugins/sheet/functions/sheet-model.ts`): each worksheet gains `outline` <!-- req:sheet-outline-0013 -->
 (defaulted, old saves valid):
 
 <!-- req:sheet-outline-0014 -->
@@ -58,7 +58,7 @@ interface SheetOutline {
 }
 ```
 
-Pure engine  over `SheetWorkbook` <!-- req:sheet-outline-0015 -->
+Pure engine `plugins/sheet/functions/sheet-outline.ts` over `SheetWorkbook` <!-- req:sheet-outline-0015 -->
 (server-side processing rule), procedures in
 `packages/server/src/sheet-outline-procedures.ts` spread into the sheet
 router (auto-project as MCP tools), sidebar section
