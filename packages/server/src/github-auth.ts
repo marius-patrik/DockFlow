@@ -406,7 +406,12 @@ async function currentStatus(userId: string): Promise<GithubAuthStatus> {
           hostname,
           row.updatedAt,
         );
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'current status stored token validity in github auth',
+          error,
+          'an undecryptable stored token cannot authenticate; status reports expired so the user reconnects',
+        );
         valid = false;
       }
       if (!valid) {
