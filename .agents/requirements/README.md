@@ -102,7 +102,10 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Parity status inventories](parity-status.md) <!-- req:readme-0054 -->
 - [Native commands inventory](commands-inventory.md) <!-- req:readme-0066 -->
 - [Settings inventory](settings-inventory.md) <!-- req:readme-0067 -->
-- [tRPC inventory](trpc-inventory.md) <!-- req:readme-0068 -->
+- [tRPC inventory](trpc-inventory.md) <!-- req:readme-0069 -->
+- [Live work](live-work.md) <!-- req:readme-0070 -->
+- [Plans to requirements coverage](plans-coverage.md) <!-- req:readme-0071 -->
+- [Document contract](document-contract.md) <!-- req:readme-0068 -->
 - [Architecture](architecture.md) <!-- req:readme-0055 -->
 - [Gotchas](gotchas.md) <!-- req:readme-0056 -->
 - [Code quality](code-quality.md) <!-- req:readme-0057 -->
