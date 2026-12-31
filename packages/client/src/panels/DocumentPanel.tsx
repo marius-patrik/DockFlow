@@ -44,7 +44,6 @@ import { useOmnibarContribution } from '@/lib/omnibar';
 import {
   DOCUMENT_APP_MODE_KEY,
   type DocumentAppMode,
-  resolveDocumentAppMode,
 } from '@/lib/resolve-document-app-mode';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import { useSetting } from '@/lib/settings';
