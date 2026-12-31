@@ -1,15 +1,15 @@
 ---
 title: Auth requirements
-status: implemented for email/password, TOTP, passkeys, and GitHub own OAuth app + device flow + PAT; Google/Apple deferred
-updated: 2026-12-29
+status: implemented for email/password, TOTP, passkeys, and GitHub OAuth only; Google/Apple deferred
+updated: 2026-12-31
 # req:auth-0001
 ---
 
 # Auth <!-- req:auth-0002 -->
 
 Status: implemented for email/password, two-factor, passkey sign-in, <!-- req:auth-0003 -->
-and all GitHub connection options — own OAuth app, `gh` device flow
-and personal access token (PRD §7). Google sign-in and Apple sign-in
+and GitHub connection via OAuth only (PRD §7; `gh` CLI and PAT
+login removed, Patrik 2026-12-31, issue #1839). Google sign-in and Apple sign-in
 are deferred direction, enabled by host configuration when they land.
 
 ## Purpose <!-- req:auth-0004 -->
@@ -36,10 +36,9 @@ authentication.
   deployment's trusted HTTPS origin or a localhost `PUBLIC_URL`, with
   explicit env validated fail-closed; the client shows passkey UI
   only on origins the ceremony accepts.
-- GitHub connection supports all options, all live: the OAuth app <!-- req:auth-0011 -->
-  (public client_id only, device flow over HTTPS, no client secret
-  anywhere), the `gh` CLI device flow (no OAuth app needed), and a
-  personal access token. The repo ships a default public client_id
+- GitHub connection is OAuth only: the OAuth app <!-- req:auth-0011 -->
+  (public client_id only, OAuth device flow over HTTPS, no client
+  secret anywhere). No `gh` CLI login, no PAT login. The repo ships a default public client_id
   for the Dockflow OAuth app on github.com
   (`packages/server/src/github-oauth/default-client-id.ts`), so the
   OAuth option is configured out of the box, bound to github.com;
@@ -48,20 +47,16 @@ authentication.
   `DOCKFLOW_GITHUB_OAUTH_CLIENT_ID` overrides the default with the
   install's own OAuth app public client_id (unset falls back to
   `GITHUB_CLIENT_ID`, then the repo default),
-  `DOCKFLOW_GITHUB_OAUTH=off` disables the option (status reports
+  `DOCKFLOW_GITHUB_OAUTH=off` disables GitHub connection (status reports
   `oauthEnabled=false`, distinct from unconfigured),
   `DOCKFLOW_GITHUB_OAUTH_HOSTNAME` binds the app to its registered
   host (other hosts fail closed naming it; a GHES hostname with no
   env client_id is unconfigured, since the repo default only
-  authorises on github.com), and `DOCKFLOW_GITHUB_OAUTH_SCOPES`
-  replaces the requested scopes;
-  `DOCKFLOW_GITHUB_DEVICE_FLOW=off` disables the `gh` option (status
-  reports `deviceFlowEnabled=false`, start fails closed), `GH_BIN`
-  moves the binary, `GITHUB_DEVICE_SCOPES` replaces the extra scopes
-  requested, and `GITHUB_DEFAULT_HOSTNAME` sets the connect dialog's
-  starting host (GHES). Invalid values fail closed naming the
-  variable. Starting one option replaces a pending flow of another
-  option or host. The connected account drives the Repository
+  authorises on github.com), `DOCKFLOW_GITHUB_OAUTH_SCOPES`
+  replaces the requested scopes, and `GITHUB_DEFAULT_HOSTNAME`
+  sets the connect dialog's starting host (GHES). Invalid values
+  fail closed naming the variable. Starting a flow replaces a
+  pending flow for another host. The connected account drives the Repository
   client and repo selector.
 - Google (Drive/Calendar/Gmail read scopes) and Apple providers are <!-- req:auth-0012 -->
   wired and enabled by host configuration; both stay deferred. Apple
@@ -80,9 +75,8 @@ authentication.
 Accounts, sessions, two-factor secrets, passkey credentials, and <!-- req:auth-0015 -->
 linked provider accounts live in Postgres through Better Auth tables;
 per-account application data keys off the account identity. GitHub
-tokens are AES-256-GCM encrypted at rest, with per-user `gh`
-configuration for the device-flow option and the obtaining method
-(`oauth`/`device`/`pat`) recorded per connection. On sign-in, the newer of the localStorage mirror and
+OAuth tokens are AES-256-GCM encrypted at rest, obtaining method
+`oauth` recorded per connection (legacy rows may say device/pat). On sign-in, the newer of the localStorage mirror and
 the Postgres copy wins for synced state.
 
 ## Configuration <!-- req:auth-0016 -->
@@ -120,7 +114,7 @@ live verification is sign-in working on the desktop client.
 - Product: [PRD §2, §7](../PRD.md); rules: [AGENTS.md](../AGENTS.md); <!-- req:auth-0026 -->
   work list: GitHub issues
 - Decisions: [ADR-0004 Better Auth](../decisions/0004-better-auth.md), <!-- req:auth-0027 -->
-  [ADR-0018 GitHub device flow](../decisions/0018-github-gh-device-flow.md),
+  [ADR-0018 GitHub OAuth only](../decisions/0018-github-gh-device-flow.md),
   [ADR-0015 keychain crypto](../decisions/0015-keychain-client-crypto-virtual-authenticator.md)
 - Plans: [login-2fa](../requirements/login-2fa.md), <!-- req:auth-0028 -->
   [passkeys](passkeys.md),
