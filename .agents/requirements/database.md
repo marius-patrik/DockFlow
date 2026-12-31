@@ -41,11 +41,11 @@ Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (measured 2026-12-30): 152 checked / 39 open / 191 total.** <!-- req:database-0006 -->
+**Counts (measured 2026-12-30): 162 checked / 42 open / 204 total.** <!-- req:database-0006 -->
 Per section (checked/open): §1 19/15 · §2 5/5 · §3 9/0 · §4 5/0 ·
 §5 9/2 · §6 5/3 · §7 3/0 · §8 7/0 · §9 10/0 · §10 6/0 · §11 6/0 ·
 §12 3/2 · §13 6/0 · §14 10/0 · §15 6/2 · §16 5/0 · §17 4/0 · §18 6/0 ·
-§19 2/2 · §20 7/0 · §21 5/0 · §22 10/0 · §23 4/8. The checked core is
+§19 2/2 · §20 7/0 · §21 5/0 · §22 10/0 · §23 4/8 · §24 10/3. The checked core is
 the single-user foundation plus the wired multi-user layer (workspaces,
 nodes, blobs + quota + GC, audit/outbox/jobs/idempotency, search
 projection, DB tests against real Postgres); the open mass is the
@@ -77,15 +77,15 @@ multipart upload.
 - [ ] No polymorphic `(entity_type, entity_id)` references anywhere — still open on three named sites (re-audit 2026-12-29): file identity is stringly-typed `file_key` in `document_states`/`pdf_annotations`; `search_chunks` gained a real `node_id` FK + pg_trgm title index (migration `0025_search_projection_trgm`, live-verified 2026-12-30: unknown-node refusal, purge cascade, weighted ranking) but `entity_type` + `entity_id` text remains its projection key until every entity is node-backed; `music_reports` now has a `num_nonnulls(share_id, comment_id) >= 1` CHECK — share with optional narrowing comment is the intended shape, not an exactly-one target, so that site is closed by the check and the box now rests on `file_key` + `search_chunks` <!-- req:database-0014 -->
 - [ ] Comments/shares/versions/tags/search all FK to `nodes.id` (one permission check, real integrity) — Remaining: `file_versions.node_id` not yet an FK; entity key remains; `node_id` FKs on comments/tags, dropping the search entity key, plus the single permission check reading them all. Implemented part: shares landed 2026-12-30 (`node_shares`/`share_links` FK `nodes.id` CASCADE, migration `0052`, effective-role resolver inherits down the subtree); versions partially there (`doc_versions`/`doc_updates` FK `nodes.id` CASCADE); search FK landed , comments/tags have no node FK <!-- req:database-0015 -->
 - [x] Folder tree: adjacency list `parent_id` self-FK + recursive CTE, cycle guard (`CYCLE` clause + app check) — landed 2026-12-29: `packages/server/src/nodes-tree.ts` (`listNodeSubtree`/`listNodeAncestors` recursive CTEs with the PostgreSQL `CYCLE` clause, owner-scoped; `moveNode` locks both rows in id order in one transaction and refuses self/descendant reparenting via the ancestor walk, foreign/trashed parents read as not-found); verified against real PostgreSQL (embedded cluster: subtree depths, ancestor walk, cycle + foreign refusals, leaf-to-root move with version bump, stored-cycle walk terminates) and encoded as checks in `.dev/scripts/db-wiring-smoke.ts` + unit tests `.dev/tests/unit/nodes-tree.test.ts` <!-- req:database-0016 -->
-- [ ] Folder tree: adjacency list `parent_id` self-FK + recursive CTE, cycle guard (`CYCLE` clause + app check): remaining part — Remaining: folder UI and node registration remain under the `nodes` identity box above <!-- req:database-0223 -->
+- [ ] Folder tree: adjacency list `parent_id` self-FK + recursive CTE, cycle guard (`CYCLE` clause + app check): remaining part — Remaining: folder UI and node registration remain under the `nodes` identity box above <!-- req:database-0238 -->
 - [x] Unique sibling names via partial unique index on live rows — landed 2026-12-30 (migration `0051_nodes-live-sibling-unique`): `nodes_live_parent_lower_name_idx` is now a partial UNIQUE index on `(owner_id, coalesce(parent_id, nil-uuid), lower(name)) WHERE deleted_at IS NULL` (coalesced parent so root siblings collide instead of reading distinct), existing live duplicates deduped in-migration to the first free `name (n)` suffix (oldest row keeps the name, trashed rows untouched; shared SQL `packages/server/src/db/node-sibling-dedupe-sql.ts` also runs before `db:push`); every live-node writer allocates inside it under a per-owner advisory lock (`packages/server/src/node-sibling-name.ts`: writer sync in its current parent scope, backfill, blob upload; move/restore refuse with a named `name-conflict`), so duplicate source names suffix the node row instead of erroring; verified against real PostgreSQL (embedded cluster, `db-wiring-smoke.ts`: duplicate live root name refused 23505, trashed twin storable, restore/move name-conflicts, sync allocation `X`/`X (2)` stable on re-sync) + unit gate `.dev/tests/unit/node-sibling-name.test.ts` <!-- req:database-0017 -->
-- [ ] Unique sibling names via partial unique index on live rows: remaining part — Remaining: re-keying the index on `workspace_id` rides the §2 tenant-uniques flip <!-- req:database-0224 -->
+- [ ] Unique sibling names via partial unique index on live rows: remaining part — Remaining: re-keying the index on `workspace_id` rides the §2 tenant-uniques flip <!-- req:database-0239 -->
 - [x] `ltree`/closure table decision recorded (only if subtree reads measure hot); nested sets excluded — decision recorded 2026-12-29: adjacency list + recursive CTE is the tree model; no `ltree`, no closure table until a measured hot subtree read (named query + timing) justifies one, and nested sets are excluded outright (write amplification on every move); revisit only with that measurement attached <!-- req:database-0018 -->
 - [x] `snake_case` columns, `_id` FKs, `_at` timestamps, `is_/has_` booleans (`host_access`, `favourite` are the exceptions to rename or bless) <!-- req:database-0019 -->
 - [x] Plural table names everywhere — exception recorded 2026-12-29 instead of renaming: Better Auth owns `user`/`session`/`account`/`verification`/`two_factor`/`passkey` (upstream names, renaming fights the library), and `user_active_host` + `plugin_scope_state` are one-row-per-owner state tables kept singular by name; every other app table is plural and new tables are plural — a singular new table name is a review defect against this box, not a new exception <!-- req:database-0020 -->
 - [x] `text` over `varchar(n)` everywhere; no float money (no money columns yet — integer minor units / `numeric` when they land) <!-- req:database-0021 -->
-- [x] App tables are one file per table in the flat `packages/client/src/db/tables/` folder, with domain schemas beside the `schema.ts` barrel and no per-domain schema folders — app tables one-per-file under `packages/client/src/db/tables/`, domain schemas beside the `schema.ts` barrel (`workspace-`/`nodes-`/`audit-`/`blob-`/`search-`/`document-schema.ts` …), because the file-per-table split already gives each domain a findable home and domain folders would churn every import for no ownership or privilege boundary (namespaces are the boundary box below); revisit only if `db/` stops being navigable, with that measurement attached <!-- req:database-0022 -->
-- [x] Explicit query-builder joins are the house style; Drizzle `relations()` is auth-only (`auth-schema.ts` user/session/account/passkey) — measured on dev: zero relational-query (`db.query.*`) call sites, server reads join explicitly where they need joined rows, so relations for every domain would be dead declarations the dead-code gate rightly flags; a domain that adopts relational queries declares its relations next to its tables in that same change <!-- req:database-0023 -->
+- [x] One schema folder per domain — decision recorded 2026-12-29: the flat layout is the settled shape instead of `db/schema/{identity,workspace,nodes,docs,chat,media,git,system}.ts` folders — app tables one-per-file under `packages/client/src/db/tables/`, domain schemas beside the `schema.ts` barrel (`workspace-`/`nodes-`/`audit-`/`blob-`/`search-`/`document-schema.ts` …), because the file-per-table split already gives each domain a findable home and domain folders would churn every import for no ownership or privilege boundary (namespaces are the boundary box below); revisit only if `db/` stops being navigable, with that measurement attached <!-- req:database-0022 -->
+- [x] Drizzle relations declared next to tables for all domains — decision recorded 2026-12-29: explicit query-builder joins are the house style and `relations()` stays auth-only (`auth-schema.ts` user/session/account/passkey) — measured on dev: zero relational-query (`db.query.*`) call sites, server reads join explicitly where they need joined rows, so relations for every domain would be dead declarations the dead-code gate rightly flags; a domain that adopts relational queries declares its relations next to its tables in that same change <!-- req:database-0023 -->
 - [ ] Postgres namespaces (`app`, maybe `auth`/`system`) for privilege boundaries; everything is in `public` today — Remaining: the `app`/`auth`/`system` split itself, which is a migration + search-path change to schedule with the RLS host flip, not a rename to do casually. Implemented part: one namespace has landed for a privilege boundary (`dockflow_private` holds the SECURITY DEFINER RLS helpers, deliberately outside `public`); all app/auth/system tables are still `public` <!-- req:database-0024 -->
 - [x] Every FK indexed — `.dev/scripts/db-audit.ts` gate fails any FK column with no index starting with it (48 tables, 0 errors, 2026-12-28) <!-- req:database-0025 -->
 - [ ] Documents domain: `documents` subtype with plaintext projection + word count columns — not yet: `document_states` is keyed by (`user_id`, `file_key`) with `content` JSONB + `source_text`, no node FK, no word-count/plaintext projection columns; remains: `documents` subtype on `nodes.id` with the projection maintained on save <!-- req:database-0026 -->
@@ -138,7 +138,7 @@ multipart upload.
 - [x] Rebuildable projections (search chunks, plaintext, sheet cells, unread counts, `last_message_at`) with a documented rebuild path (`.agents/plans/database-design.md` projection rebuild paths, per-workspace rebuild, 2026-12-29) <!-- req:database-0067 -->
 - [x] CRDT choice recorded (Yjs default for Bun/TS) + presence kept ephemeral, never in the op log (database-design.md collaboration: Yjs snapshot + update log, presence on its own throttled channel, 2026-12-29) <!-- req:database-0068 -->
 - [x] Chat messages append-only in practice (insert-only rows) <!-- req:database-0069 -->
-- [ ] Chat messages append-only in practice: remaining part — Remaining: edit/delete semantics not yet modelled — see §23 <!-- req:database-0225 -->
+- [ ] Chat messages append-only in practice: remaining part — Remaining: edit/delete semantics not yet modelled — see §23 <!-- req:database-0240 -->
 
 ## 5. Migrations (Drizzle) <!-- req:database-0070 -->
 
@@ -187,9 +187,9 @@ multipart upload.
 - [x] Object storage (S3/R2/MinIO) with private bucket + short-lived presigned URLs; browsers transfer directly — `packages/server/src/s3-blob-store.ts` (2026-12-30): SigV4 with node:crypto, no SDK dependency; `S3BlobStore` implements the full `BlobStore` interface (put/putFile/get/head/delete, digest re-verified on read, dedupe) against a private bucket, `resolveBlobStore` selects it from `DOCKFLOW_S3_*` env (endpoint/bucket/region/keys/session token/key prefix/path-style/presign expiry, partial config refuses naming the missing vars) and every blob call site resolves through it, local filesystem staying the unconfigured default; `presignGet` mints short-lived query-signed GET URLs (default 900 s, clamped 60..604800) used by workspace export past its caps (§2); verified 2026-12-30 in `db-s3-blob-store.test.ts` (config resolution, fake-bucket round-trip, independent SigV4 recomputation, real-HTTP presigned fetch against a signature-verifying server, tampered URL refused) — a live cloud bucket is operator configuration, not code <!-- req:database-0105 -->
 - [x] Content-addressed `blobs(sha256 PK, size, content_type, storage_key, created_at)` with dedup — `blob-schema.ts` exactly that shape (sha hex + non-negative CHECKs, unique storage key); upload dedups bytes + catalogue row on conflict, live-verified 2026-12-30 in `db-wiring-smoke.ts` (re-upload dedup, digest-verified round-trip, GC orphan/reference split) <!-- req:database-0106 -->
 - [x] `file_versions(node_id, version_no, blob_sha, created_by)` + `UNIQUE(node_id, version_no)` — landed with workspace_id + blob FK RESTRICT + append-only trigger; version allocation serializes per node, live-verified 2026-12-30 in `db-wiring-smoke.ts` (v1→v2 same node, versions survive GC) <!-- req:database-0107 -->
-- [ ] `file_versions(node_id, version_no, blob_sha, created_by)` + `UNIQUE(node_id, version_no)`: remaining part — Remaining: node/workspace FKs remain the §2 composite-FK flip <!-- req:database-0226 -->
+- [ ] `file_versions(node_id, version_no, blob_sha, created_by)` + `UNIQUE(node_id, version_no)`: remaining part — Remaining: node/workspace FKs remain the §2 composite-FK flip <!-- req:database-0241 -->
 - [x] Upload flow: presigned multipart → server verifies hash/size → version row + outbox event (scan/thumbnail/transcode/waveform/index) — landed 2026-12-30: `blobs.multipartInitiate` runs membership/node/quota gates then mints short-lived presigned part URLs (8 MiB parts, env-tunable cap `DOCKFLOW_BLOB_MULTIPART_MAX_BYTES`, existing object dedupes with no transfer), browser PUTs parts direct to bucket, `blobs.multipartComplete` re-runs gates, requires contiguous parts, completes, then verifies size + streaming SHA-256 server-side (mismatch deletes the poisoned object) before the shared commit writes catalogue + `file_versions` + derivative jobs (thumbnail/waveform/proxy/HLS) + audit/outbox `blob.uploaded` in one transaction; unit tests `db-s3-blob-store.test.ts` (SigV4 multipart wire) + `db-wiring-smoke.ts` live initiate/complete/outbox/dedupe <!-- req:database-0108 -->
-- [ ] Upload flow: presigned multipart → server verifies hash/size → version row + outbox event (scan/thumbnail/transcode/waveform/index): remaining part — Remaining: the outbox consumer indexes the file for search, capped base64 upload remains the local-store path <!-- req:database-0227 -->
+- [ ] Upload flow: presigned multipart → server verifies hash/size → version row + outbox event (scan/thumbnail/transcode/waveform/index): remaining part — Remaining: the outbox consumer indexes the file for search, capped base64 upload remains the local-store path <!-- req:database-0242 -->
 - [x] Orphan-blob GC job with grace period; lifecycle rules for trash expiry + incomplete multipart aborts — GC landed (`runBlobGc`: zero derived references across file/doc versions, derivatives incl. HLS segment manifest, registered music/video, clipboard images; 7-day grace, per-sha advisory lock re-check, bounded, hourly db-maintenance; live-verified 2026-12-30), trash expiry landed (30-day retention purge in db-maintenance, §11), and incomplete-multipart abort landed 2026-12-30 (`sweepStaleMultipartUploads` in the hourly maintenance tick lists bucket multipart uploads and aborts sha-keyed uploads older than `DOCKFLOW_MULTIPART_ABORT_DAYS` (default 7), foreign keys/unknown initiation left alone; `blobs.multipartAbort` for explicit aborts; unit-tested list/sweep) <!-- req:database-0109 -->
 - [x] Per-workspace storage quota (`storage_bytes`, logical size per version, reconciled by job) — `workspaces.storage_bytes` bigint ≥ 0; upload quota (`DOCKFLOW_WORKSPACE_QUOTA_BYTES`) charges the full logical sum (file versions + media derivatives + doc versions, fixed 2026-12-30 from file-versions-only); db-maintenance reconciles the counter every tick (`reconcile-workspace-storage.ts`, drifted rows only); live-verified 2026-12-30 in `db-wiring-smoke.ts` (drift corrected to logical sum, quota refuses on derivative/doc bytes) <!-- req:database-0110 -->
 - [x] Derivatives as blobs via `media_derivatives(asset, kind, blob_sha, recipe_version)` with idempotent jobs keyed `(source_sha, kind, recipe_version)` — landed 2026-12-30: `media.derivative` jobs deduped by `(node, kind, recipe_version)` (the `media_derivatives` unique) with `source_sha` in payload/metadata, producer registry image-thumbnail 512px WebP, audio-waveform, video-proxy fragmented MP4 and HLS VOD playlist + MPEG-TS segment blobs (`metadata.segments` manifest is the segment GC/export/quota reference; handler catalogues segment blobs in the derivative transaction), upload completion enqueues derivatives (video queues proxy + HLS), erased workspace/purged node no-op, unregistered producer dead-letters; live-PG smoke + unit tests `db-jobs.test.ts` (HLS playlist/segments produced from a generated fixture) <!-- req:database-0111 -->
@@ -210,7 +210,7 @@ multipart upload.
 - [x] Soft delete applied selectively, not universally (keychain `trashed_at`; playlist trash in `details.deletedAt`; sessions/tokens/jobs hard-deleted) <!-- req:database-0122 -->
 - [x] `nodes.deleted_at` trash/restore UX across all file-like kinds — server transitions + `nodes` tRPC router (`trashList`/`trash`/`restore`/`purge`/`purgeAll`, owner-scoped, MCP-projected) and the shared Trash dialog (Files panel toolbar/View menu, every registered kind listed with restore/delete-forever/empty, EN/CS/SK) landed 2026-12-29; every kind panel's delete now trashes the node identity and keeps its source row (document/diagram/slide/sheet/vector/cad/blender, slide clear-recents included; CAD trash/restore moves the node with its kind-local stamp), kind lists subtract trashed identities, sync never clears a trash stamp, and purge hard-deletes the source row behind the identity (deterministic `legacyNodeId` match, CAD recovery/version rows included) so the backfill cannot resurrect it; gate `db-soft-delete-realtime.test.ts` + `nodes-writer.test.ts` <!-- req:database-0123 -->
 - [x] Partial unique indexes for live-only uniqueness + `ON CONFLICT` predicates repeated at call sites — live sibling names landed 2026-12-30 with migration `0051` (§1 box above: coalesced-parent partial unique, dedupe/rename in-migration, allocator at every writer; the sibling index is not an `ON CONFLICT` target because writers allocate under the per-owner lock, and the partial uniques that are conflict targets repeat their predicate — `plugin-scope.ts` `targetWhere`) <!-- req:database-0124 -->
-- [ ] Partial unique indexes for live-only uniqueness + `ON CONFLICT` predicates repeated at call sites: remaining part — Remaining: the workspace-scoped re-key of the sibling index rides the §2 tenant-uniques flip <!-- req:database-0228 -->
+- [ ] Partial unique indexes for live-only uniqueness + `ON CONFLICT` predicates repeated at call sites: remaining part — Remaining: the workspace-scoped re-key of the sibling index rides the §2 tenant-uniques flip <!-- req:database-0243 -->
 - [x] Partial indexes `WHERE deleted_at IS NULL` on hot queries; `live_nodes` view with `security_invoker=true` if adopted — live folder/name partial indexes (`nodes_live_parent_updated_idx`, `nodes_live_parent_lower_name_idx`) plus trashed-side partials (`nodes_trashed_owner_deleted_idx` for the bin listing, `nodes_trash_purge_idx` for the retention scan) in `nodes-schema.ts`, 2026-12-29; `live_nodes` view decided against (recorded in the schema): live queries keep the explicit `deleted_at is null` predicate so owner/workspace scoping stays visible at every call site <!-- req:database-0125 -->
 - [x] Restore-conflict UX (name reused while trashed surfaces a real error) — server refuses restore with a named `name-conflict` result (`node-trash.ts`) and the Trash dialog surfaces it as a readable error naming the reused name, keeping the row trashed (EN/CS/SK), 2026-12-29 <!-- req:database-0126 -->
 - [x] Retention purge job (e.g. 30 days: cascade children, blob refcount GC, search chunks, doc updates) — bounded purge in the db-maintenance tick (30-day default, `DOCKFLOW_NODE_TRASH_RETENTION_DAYS`, oldest-first batch) with the full cascade in one transaction (`purgeNodeIds`: subtree expansion, then `search_chunks`/`file_versions`/`media_derivatives`/`doc_versions`/`doc_updates` keyed by node id under the `app.append_only_purge` GUC, then the identity rows; blob refcount drops to zero and the maintenance blob GC — which now counts `doc_versions` as a referencing table — collects the bytes after its grace period), gate `db-soft-delete-realtime.test.ts`, 2026-12-29 <!-- req:database-0127 -->
@@ -274,14 +274,14 @@ multipart upload.
 ## 18. Backup / DR <!-- req:database-0172 -->
 
 - [x] RPO/RTO/retention promise written (WAL archive interval, PITR window, monthly fulls, off-site immutable copy, encryption) — rendered from live configuration by `bun .dev/scripts/pitr.ts policy` (`.dev/scripts/recovery-core.ts`: RPO = `archive_timeout`, PITR window = retention, monthly fulls, RTO target, drill cadence; unconfigured off-site/encryption render as named gaps, zero archive timeout refuses); gate `.dev/tests/unit/db-backup-recovery.test.ts` <!-- req:database-0173 -->
-- [ ] RPO/RTO/retention promise written (WAL archive interval, PITR window, monthly fulls, off-site immutable copy, encryption): remaining part — Remaining: host remainder, exactly: choose the off-site immutable destination + encryption on the serving host and set `DOCKFLOW_PITR_OFFSITE_DIR`/`DOCKFLOW_PITR_ENCRYPTION` <!-- req:database-0229 -->
+- [ ] RPO/RTO/retention promise written (WAL archive interval, PITR window, monthly fulls, off-site immutable copy, encryption): remaining part — Remaining: host remainder, exactly: choose the off-site immutable destination + encryption on the serving host and set `DOCKFLOW_PITR_OFFSITE_DIR`/`DOCKFLOW_PITR_ENCRYPTION` <!-- req:database-0244 -->
 - [x] Physical base backups + continuous WAL archiving = PITR (pgBackRest/WAL-G/Barman or managed PITR + independent copy); `pg_dump` only for logical/per-tenant export — `.dev/scripts/pitr-core.ts` (`pg_basebackup` + `archive_command` refusing overwrite, daily `dockflow-pitr.timer`, restore to time/LSN/name, retention prune keeping newest base) <!-- req:database-0174 -->
-- [ ] Physical base backups + continuous WAL archiving = PITR (pgBackRest/WAL-G/Barman or managed PITR + independent copy); `pg_dump` only for logical/per-tenant export: remaining part — Remaining: host remainder, exactly: apply `pitr.ts config` to the serving host's PostgreSQL and restart it so archiving is live there <!-- req:database-0230 -->
+- [ ] Physical base backups + continuous WAL archiving = PITR (pgBackRest/WAL-G/Barman or managed PITR + independent copy); `pg_dump` only for logical/per-tenant export: remaining part — Remaining: host remainder, exactly: apply `pitr.ts config` to the serving host's PostgreSQL and restart it so archiving is live there <!-- req:database-0245 -->
 - [x] Archive monitoring (`pg_stat_archiver` failures alert; unmonitored `archive_command` failure is silent data loss) — `db.observability` collects `failed_count`/`archived_count`/last-success age and `evaluateDbAlerts` alerts on failures and on last success over an hour old; `evaluateArchiveHealth` in `.dev/scripts/recovery-core.ts` alerts at twice the RPO; gate `db-backup-recovery.test.ts` <!-- req:database-0175 -->
 - [x] Scheduled restore drills to an isolated host + acceptance queries; last successful restore date recorded — monthly `dockflow-restore-drill.timer` (`.dev/ops/backup/`, rendered/enabled by ensure-stack, enable failure fails setup) runs logical + PITR drills on throwaway isolated clusters, both record `DOCKFLOW_RESTORE_DRILL_STATUS`, `pitr.ts drill-status` exits 1 when missing/failed/stale past cadence, `RESTORE_ACCEPTANCE_QUERIES` are the read-only cutover checks <!-- req:database-0176 -->
-- [ ] Scheduled restore drills to an isolated host + acceptance queries; last successful restore date recorded: remaining part — Remaining: host remainder, exactly: first scheduled drill run on the serving host records the first date <!-- req:database-0231 -->
+- [ ] Scheduled restore drills to an isolated host + acceptance queries; last successful restore date recorded: remaining part — Remaining: host remainder, exactly: first scheduled drill run on the serving host records the first date <!-- req:database-0246 -->
 - [x] Object storage versioning/lifecycle/cross-region replication; DB and blob store recoverable to a consistent-enough point (grace periods, never hard-delete blobs quickly) — `packages/server/src/blob-recovery.ts` renders versioning-enabled, lifecycle (noncurrent expiry never shorter than the 7d GC grace, refused) and replication (delete markers never replicate) bucket config, and `reconcileBlobRecovery` separates referenced-but-missing (broken) from orphan-within-grace (keep) and orphan-past-grace (GC); gate `db-backup-recovery.test.ts` <!-- req:database-0177 -->
-- [ ] Object storage versioning/lifecycle/cross-region replication; DB and blob store recoverable to a consistent-enough point (grace periods, never hard-delete blobs quickly): remaining part — Remaining: host remainder, exactly: apply the rendered config to the real bucket + replica destination <!-- req:database-0232 -->
+- [ ] Object storage versioning/lifecycle/cross-region replication; DB and blob store recoverable to a consistent-enough point (grace periods, never hard-delete blobs quickly): remaining part — Remaining: host remainder, exactly: apply the rendered config to the real bucket + replica destination <!-- req:database-0247 -->
 - [x] Per-workspace export/erasure tested like restores (§2) — workspace export/erasure registry + erasure planning gates in `.dev/tests/unit/db-multitenancy.test.ts` (owner + shared + exact-slug guard, audit survives erasure, neighbours never erased) <!-- req:database-0178 -->
 
 ## 19. Scaling <!-- req:database-0179 -->
@@ -308,7 +308,7 @@ multipart upload.
 - [x] `log_min_duration_statement` + sampled `auto_explain` for slow-query plans; slow log free of secrets/PII — server-level `log_min_duration_statement` + sampled `auto_explain` (`sample_rate=0.1`, `log_parameter_max_length=0`, analyze/timing/buffers off) ship in the same shared flag set on both routes above, threshold following `DATABASE_SLOW_QUERY_LOG_MS` (default 1000ms, -1 disables) which app sessions also set; verified 2026-12-30 on the preloaded cluster (`log_min_duration_statement=1s`, `auto_explain.sample_rate=0.1` read back from `pg_settings`) <!-- req:database-0195 -->
 - [x] Metrics/alerts: connections vs max, pool waiters, long transactions, lock waits, dead tuples/autovacuum lag, index usage/bloat, replication lag, WAL archive failures, outbox oldest-pending age, job queue depth/age, storage growth per workspace, cache hit ratio (`db.observability` + `evaluateDbAlerts` cover connections/pool/long-tx/locks/dead tuples/outbox age/buffer + settings-cache hit ratio + replication lag, WAL archive failures, unused indexes/bytes, database size/workspace count; per-workspace storage landed 2026-12-29 (`workspaceStorage` top-10 + total logical bytes/versions in `db.observability`, `workspaces.storage_bytes` reconciled by backfill and incremented by doc-version writes); autovacuum lag landed 2026-12-30 (`autovacuumLaggingTables`/`autovacuumOldestSeconds` from `pg_stat_user_tables` + alert, live-verified in `db-wiring-smoke.ts`); index bloat estimation landed 2026-12-30 (`bloatedIndexes`/`indexBloatBytes`: btree size vs pages its tuples + average key widths need, >50% and ≥1MB alerts as REINDEX candidates; proven on real PostgreSQL against a deliberately bloated index, 27MB estimated); job queue depth/age landed 2026-12-30 with the `jobs` table (`jobsPending`/`jobsRunning`/`jobsDeadLettered`/`jobsOldestDueSeconds` in `db.observability` + stale-due/dead-letter alerts, live-verified in `db-wiring-smoke.ts`) <!-- req:database-0196 -->
 - [x] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs — app/read/listener/direct/migrator connections set `application_name` (`dockflow-app`/`dockflow-read`/`dockflow-listener`/per-purpose/`dockflow-migrator`), panel name landed 2026-12-29 (`dockflow-panel` on raw panel SQL, reset on pool return); audit and outbox rows carry `request_id` when writers pass it, MCP write audit/outbox rows always carry it; response-header echo landed 2026-12-30 (`withRequestIdHeader` on tRPC incl. idempotency batch refusal, MCP incl. 401, and `/api/agent` incl. 401, gate `.dev/tests/unit/request-id.test.ts`); background/startup log lines carry no request because none exists <!-- req:database-0197 -->
-- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs: remaining part — Remaining: `resolveRequestId` (`packages/server/src/request-id.ts`) keeps a plain-token caller `x-request-id` and mints otherwise (log-injection-safe), the id rides the tRPC/MCP/agent procedure context and names the request-scoped log lines <!-- req:database-0233 -->
+- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs: remaining part — Remaining: `resolveRequestId` (`packages/server/src/request-id.ts`) keeps a plain-token caller `x-request-id` and mints otherwise (log-injection-safe), the id rides the tRPC/MCP/agent procedure context and names the request-scoped log lines <!-- req:database-0248 -->
 
 ## 22. Realtime collaboration & MCP/API <!-- req:database-0198 -->
 
@@ -346,3 +346,160 @@ multipart upload.
 - [ ] Search: `search_chunks` with GIN + HNSW (§8) — Remaining: dropping the `entity_type`/`entity_id` projection key once every entity is node-backed. Implemented part: `search_chunks` landed with generated weighted `tsvector` + GIN, `(workspace_id, user_id)` index, `node_id` FK (cascade), pg_trgm title GIN (migration `0025`) and fixed-dimension embedding + HNSW-where-pgvector + RRF hybrid fusion (migration `0054`, §8, live-verified 2026-12-30 <!-- req:database-0220 -->
 - [x] System: `audit_events`, `outbox_events` (partial undelivered index), `jobs` (partial pending index, dedupe key), `idempotency_keys` — all landed: audit/outbox bigint identity + partial undelivered/claim indexes (§10), `jobs` migration `0034` (partial claim index + active dedupe unique), `idempotency_keys` workspace-scoped migration `0035`; live-verified 2026-12-30 in `db-wiring-smoke.ts` + `idempotency-api-smoke.ts` <!-- req:database-0221 -->
 - [ ] All tenant tables carry `workspace_id` + RLS policy; all instants `timestamptz`; editable rows carry `version` — Remaining: literal NOT NULL flip, tenant RLS policies, auth `timestamptz`, version columns. Implemented part: re-audit: `workspace_id` expand + stamp trigger + validated NOT-NULL CHECKs landed (PLAN row 21), RLS FORCE only on workspace tables (§15), Better Auth timestamps still zone-less, `version` only on nodes/doc rows <!-- req:database-0222 -->
+
+## 24. Plan-converted contract residue (2026-12-30) <!-- req:database-0223 -->
+
+Converted from `.agents/plans/database-contracts.md`, <!-- req:database-0224 -->
+`.agents/plans/database-design.md`, `.agents/plans/oauth-grants.md`
+and `.agents/plans/uuidv7-serial-migration.md`, non-overlap only:
+the two database plans overlap heavily (both claim governing-contract
+status; workspace tenancy, nodes, RLS, JSONB, migrations, outbox,
+search, blobs, collaboration and scaling are stated in both and are
+already covered by §1-§23 above, so they are not restated here).
+Which of the two plan texts survives as the governing contract, and
+whether issue #1570 ("rebuild database clean, no legacy support")
+supersedes parts of both plus the UUIDv7 contract phase, is an open
+maintainer decision recorded for step 3 — no decision is invented
+here. Boxes below are only the contract clauses §1-§23 do not
+already state.
+
+- [x] Outbox topic registry (versioned payloads, `v` field): <!-- req:database-0225 -->
+  `node.created/updated/moved/trashed/restored/purged`,
+  `node.version.created`, `share.granted/revoked`,
+  `workspace.member.changed`, `settings.changed`, `layout.changed`,
+  `blob.uploaded`, `media.derivative.ready`, `search.reindex`
+  (internal), `chat.message.created`, `doc.updated` (coarse; CRDT
+  ops flow on their own channel). New topics register in the same
+  change that emits them.
+- [x] JSONB payload registry: every evolving payload names its <!-- req:database-0226 -->
+  owner panel/app contract and versioning (layouts `v` inside;
+  settings schema version; document Tiptap JSON + page
+  setup/comments; sheet workbook snapshot; slide deck model; vector
+  scene model; 3D scene document; CAD feature program with geometry
+  derived, never stored; diagram Mermaid source stays text; chat
+  message AI SDK parts; music extension columns with
+  normalize-on-read repair; video tags/rules; browser session tabs
+  with private tabs excluded by construction; keychain metadata
+  jsonb only, ciphertext columns stay text). Playlist
+  `track_ids`/`item_ids` jsonb arrays are the transitional shape and
+  become ordered join tables with fractional-index order keys.
+- [x] Payload schema-version read contract <!-- req:database-0227 -->
+  (`packages/client/src/db/schema-version.ts`:
+  `CURRENT_PAYLOAD_SCHEMA_VERSION`, `readVersionedObjectPayload`
+  step migrators): old versions migrate on read and the migrated
+  form is what the next save persists; newer-build payloads are
+  refused on read and on overwrite; writers stamp the current
+  version explicitly. Wired for `user_settings`/`layouts` reads,
+  saves and backup restore.
+- [ ] Human chat as a separate domain from AI `conversations`: <!-- req:database-0228 -->
+  `chat_conversations(id, workspace_id, kind direct|group, title,
+  last_seq, last_message_at)`, `chat_participants(conversation_id,
+  user_id, role, last_read_seq, muted_at)`,
+  `chat_messages(id uuid, conversation_id, seq, sender_id,
+  client_id, body, reply_to_id, edited_at, deleted_at,
+  UNIQUE(conversation_id, seq), UNIQUE(sender_id, client_id))`,
+  index `(conversation_id, seq DESC)`; `seq` assigned from the
+  conversation counter inside the insert transaction; read state is
+  the participant cursor, not per-message receipts; history pages by
+  keyset cursor, never OFFSET; attachments are blobs + node
+  references. (Decision D3 proposed separate tables; §23 chat box
+  tracks the current-shape remainder.) Owner: #1021 under DB
+  programme #224 (assigned 2026-12-31).
+- [x] Search language and extractors: FTS config `'simple'` by <!-- req:database-0229 -->
+  default (filenames, code, mixed EN/CS/SK; stemming is wrong for
+  identifiers), per-workspace language config is a later setting;
+  extractors per node kind (document plaintext, sheet cell text,
+  slide text, diagram code, media title/artist/album, CAD/PCB/3D
+  names + metadata, extractable file text) registered beside the
+  node-kind registry; a kind without an extractor is still findable
+  by name via the trigram arm; chunk rebuild is one job
+  (`search.reindex` per node / per workspace) exercised in CI.
+- [x] Blob registration and quota rule: existing music/video bytes <!-- req:database-0230 -->
+  register by hardlink into the content-addressed store from
+  maintenance before GC (migration `0017_blobs_register_media` adds
+  nullable `blob_sha` FKs; GC counts music/video references; the
+  music import writer catalogues bytes at import; `location`/`path`
+  stay the read paths until the contract step);
+  `workspaces.storage_bytes` charges logical size per file version
+  (dedup savings are the platform's), maintained in the upload
+  transaction and reconciled by a nightly job; refcount is derived
+  from references, never a maintained counter; GC deletes
+  zero-reference blobs after a 7-day grace, advisory-locked against
+  concurrent uploads. S3 implementation landed 2026-12-30
+  (`packages/server/src/s3-blob-store.ts`, SigV4 via node:crypto,
+  env-selected by `resolveBlobStore`, partial config refuses,
+  presigned GET for export transfer past caps, private bucket).
+- [x] RLS membership helper and invite claim: membership inside <!-- req:database-0231 -->
+  policies is answered by the SECURITY DEFINER helper
+  `dockflow_private.has_workspace_role`
+  (`packages/server/src/db/rls-helpers.ts`, migration
+  `0009_workspace_rls_helpers`) because a policy subquery on
+  `workspace_members` recurses infinitely; invite acceptance exposes
+  exactly the presented token hash via the `app.invite_token_hash`
+  GUC; ownership transfer runs under the
+  `workspaces_owner_transfer` policy.
+- [x] Node writer switch-over: document/sheet/slide/diagram/vector/ <!-- req:database-0232 -->
+  CAD/3D create, save and delete procedures maintain their `nodes`
+  row in the same request (`packages/server/src/nodes-writer.ts`,
+  deterministic `legacyNodeId` identity, upsert bumps `version`,
+  delete removes the row); the maintenance backfill
+  (`nodes-backfill.ts`) reconciles rows from imports, restores and
+  recovery/version rows. Host filesystem paths stay a separate
+  surface; a host file becomes a node when imported/shared/indexed.
+- [ ] Per-workspace export and erasure as tested jobs: export = <!-- req:database-0233 -->
+  rows + blob manifest + search chunks for one `workspace_id`;
+  erasure = hard delete across search chunks, rows, then blobs via
+  refcount GC, in that order; soft delete is never erasure.
+  (`host_access` stays a user property orthogonal to workspace
+  role: workspace editor never implies host access, host access
+  never implies workspace membership.) Owner: #1023 under DB
+  programme #224 (assigned 2026-12-31), reconciling this box
+  against the checked §2 export/erasure evidence above.
+- [x] OAuth grants for MCP/API (full contract in <!-- req:database-0234 -->
+  [auth.md](auth.md)): Dockflow is an OAuth 2.1 authorization server
+  on the Better Auth session, no new dependency; tables
+  `oauth_clients`, `oauth_grants`, `oauth_authorization_codes`,
+  `oauth_refresh_tokens`, `mcp_tokens.oauth_grant_id`; migrations
+  `0053_oauth_grants` + `0054_oauth_refresh_workspace`; grants
+  snapshot `workspace_role` at creation and refresh refuses when
+  the live role drops below the snapshot.
+- [x] UUIDv7 expand complete for all 33 legacy serial tables: <!-- req:database-0235 -->
+  `uuidv7ExpandSql(table)` generates nullable `uuid_id`, backfill
+  with UUIDv7 timestamped from `created_at` (`music_history`:
+  `played_at`), unique index; idempotent; serial `id` stays PK;
+  schema carries `uuidv7ExpandColumn()` for app-side dual-write;
+  migrations `0014`/`0022`/`0023` expanded three tables and
+  `0047_serial_pk_uuidv7_expand` the remaining 30, re-running the
+  idempotent backfill over all 33; `UUIDV7_EXPAND_TABLES` is pinned
+  equal to the db-audit ratchet by
+  `.dev/tests/unit/db-uuidv7.test.ts`. New tables use
+  `uuidv7PrimaryKey()`; the db-audit allowlist only shrinks.
+- [x] UUIDv7 dual-write guarantee: all 33 tables carry the <!-- req:database-0236 -->
+  `dockflow_private.mint_uuid_id()` BEFORE INSERT trigger (and
+  `db:push` post-push convergence via
+  `uuidv7ExpandConvergenceSql()`): a writer leaving `uuid_id` null
+  gets a UUIDv7 minted at insert; an explicit `uuid_id` is
+  preserved; no writer can produce a fresh null.
+- [ ] UUIDv7 contract phase per table, only after host zero-null <!-- req:database-0237 -->
+  verification (`SELECT count(*) FROM <table> WHERE uuid_id IS
+  NULL` = 0 for all 33 on the serving host): `uuid_id` NOT NULL,
+  inbound FK columns repoint (children gain uuid FK columns first
+  where they only carry the integer FK), PK swap, serial column +
+  sequence drop, API id types flip number to string, table removed
+  from the legacy serial allowlist in the same change. Contract
+  never rides an expand migration and does not land before the host
+  dual-write verification. Order: leaf tables first (blender_scenes,
+  browser_bookmarks, browser_downloads, browser_history,
+  cad_designs, chat_messages, clipboard_items, db_connections,
+  diagrams, document_states, illustrator_documents,
+  music_acquisitions, music_blocks, music_follows, music_history,
+  music_podcast_bookmarks, music_reports, music_share_likes,
+  music_stations, pdf_annotations, presentations, sheet_workbooks,
+  video_bookmarks), then parents after their children's FK columns
+  have uuid counterparts (conversations, music_playlists +
+  music_tracks, music_podcasts, music_podcast_episodes,
+  music_shares, music_share_comments, ssh_hosts, video_playlists +
+  video_library_items). One contract has landed
+  (`0050_chat_sender_uuidv7_contract`); the rest is the remainder
+  (issue #305 programme, constituents #1075, #1077-#1082 cover
+  expand groups; contract phase has no per-table issues yet).

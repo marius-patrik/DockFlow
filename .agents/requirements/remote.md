@@ -115,3 +115,189 @@ gates unit tests, format, and UI screenshots. Live login against a real tailnet 
   [host-access](../plans/host-access.md),
   [update-and-version-switching](../plans/update-and-version-switching.md)
 - Sibling contracts: [shell.md](shell.md), [terminal.md](terminal.md) <!-- req:remote-0025 -->
+
+## Plan-converted requirements (2026-12-30) <!-- req:remote-0026 -->
+
+Converted from `.agents/plans/remote-tailscale.md` (slices 1-6), <!-- req:remote-0027 -->
+`.agents/plans/ssh-hosts.md` (slice 4),
+`.agents/plans/remote-host-shell.md` and
+`.agents/plans/remote-server-login.md`. Tailscale behaviour above
+already covers slices 1-6; below is the contract residue. Where
+ssh-hosts and anyone-ssh-and-invites conflict (server-account
+`~/.ssh`, identity files as server paths, config import reading a
+server file, ProxyCommand inheritance), [anyone.md](anyone.md) wins:
+SSH identity belongs to the account.
+
+### SSH hosts <!-- req:remote-0028 -->
+
+- [x] SSH-first: every host-bound feature (Explorer, Source <!-- req:remote-0029 -->
+  Control, Terminal, repos, Database, Document, Music, Video, ACP,
+  search, watch) runs against the selected host. The machine
+  Dockflow's server runs on is the built-in Local host and the
+  default. Switching host is one select in the shell (`host-switcher`
+  element, status bar by default, movable/hidable like every shell
+  element); panels follow the selection with no per-panel host UI.
+  Switching invalidates host-bound queries client-side.
+- [x] Transport is system OpenSSH (`ssh`/`sftp`) driven by the <!-- req:remote-0030 -->
+  server, no new dependency: `BatchMode=yes` (never hang on a
+  prompt), `ConnectTimeout`, argv arrays only (no shell string
+  interpolation of user input; remote commands are fixed templates
+  with single-quoted, escaped path arguments). Per-account identity
+  per [anyone.md](anyone.md).
+- [x] Data model (Postgres, per account): `ssh_hosts` (id, user_id, <!-- req:remote-0031 -->
+  name, hostname, username, port, identity_file, proxy_jump,
+  default_path, ssh_alias, source manual|ssh-config, timestamps; no
+  passwords/passphrases stored), `user_active_host` (user_id PK,
+  host_id nullable, null = Local); internal tables hidden from the
+  Database panel guard. Shared type `HostInfo` in
+  `packages/client/src/lib/host-types.ts`.
+- [x] `hosts.*` (host-access gated, auto-projected to MCP): `list` <!-- req:remote-0032 -->
+  (Local first + activeId), `create`, `update`, `delete`,
+  `importSshConfig` (account's own config text), `test` (BatchMode
+  connect, uname/hostname/latency or error), `setActive`, `active`,
+  `exec` (capped output, timeout), `listDir`/`readFile`/`writeFile`
+  (base64, capped), `forwardStart`/`forwardStop`/`forwardList`
+  (`ssh -N -L`, registry in server memory, binds 127.0.0.1 only).
+  Server transport `packages/server/src/hosts/` one-function-per-file.
+- [x] Routing: terminal WS runs `ssh -tt <target>` (cd <!-- req:remote-0033 -->
+  default_path) on a remote active host; host-bound routers resolve
+  `activeHost(userId)` and execute through `run-on-host`, Local keeps
+  in-process fast paths. Files/git: remote root = host `defaultPath`
+  or login home, paths root-relative, `.env*` and internal dirs
+  refused, final symlinks refused on read/write, POSIX remotes.
+  Repos: workspace folders under the host root + clones under
+  `<root>/.dockflow/repos` with the remote's own git credentials (no
+  token leaves this server); active repo is per account per host.
+  Watch: 3s polling snapshot diff over ssh, same change shape as the
+  local watcher. ACP: agent binary spawns on the selected host,
+  session cwd = resolved remote root, fs/terminal route remotely
+  with the same guards, provider keys stay in the remote login
+  environment. Database: loopback Postgres/MySQL is the selected
+  host's database through a reused `ssh -N -L` forward bound to
+  127.0.0.1, driver cache keyed per host+forward; non-loopback
+  connects directly; SQLite materialises to a local snapshot cache
+  keyed by size+mtime, writes land in the snapshot. Document:
+  binary bytes stream over ssh under the remote root. Music:
+  `music.importFromHost` into the content-addressed store. Video:
+  probe/open materialise once into `data/video-cache/remote` keyed
+  by host+path+size+mtime. Binary transport is
+  `packages/server/src/hosts/remote-source.ts`; DB forwarding is
+  `packages/server/src/hosts/db-forward.ts`.
+- [x] Host-access gate on every procedure including list (hostnames <!-- req:remote-0034 -->
+  are infrastructure data). Remote paths are data, quoted; `.env`
+  read refusal applies on remote reads too.
+
+### Host-shell auth methods <!-- req:remote-0035 -->
+
+- [x] Any SSH server, many per account, no hardcoded host. Auth per <!-- req:remote-0036 -->
+  host: `agent` (system ssh-agent/config), `identity-file`,
+  `keychain-key` (SSH private key + optional passphrase from a
+  Keychain `key` item), `keychain-password` (system-login password
+  from a Keychain `login` item). The host row stores only
+  `auth_method` + `credential_item_id` (keychain item id, metadata),
+  never a secret. The client unlocks the vault and sends the secret
+  once per connect to `hosts.setCredential`; the server keeps it in
+  memory only (15 min TTL, per user+host), materialises a 0600 temp
+  key / SSH_ASKPASS helper per spawn and deletes it after. Terminal
+  WS accepts `hostId` so each host gets its own shell without
+  switching the active host.
+
+### Remote server login (client logs in to any server) <!-- req:remote-0037 -->
+
+A remote server is a whole Dockflow environment, distinct from an SSH <!-- req:remote-0038 -->
+host a server can reach. The client owns the registry
+(`packages/client/src/lib/remote-servers/`).
+
+- [x] Registry model: `RemoteServerEntry { id, name, origin, <!-- req:remote-0039 -->
+  authMethod, transport, ssh, color, icon }`;
+  `authMethod: 'ssh-key' | 'system-login'`;
+  `transport: 'direct' | 'ssh-forward' | 'tailscale'`. The registry
+  starts empty; no server is built in, default, or hardcoded; a
+  current deployment may be offered once as a removable prefilled
+  entry, never as code. Origins carry no credentials; non-http(s)
+  origins are refused. SSH targets refuse shell metacharacters and
+  leading-dash values. No password/passphrase is stored anywhere;
+  keys live in the OS keychain / SSH agent. Presentation (name,
+  color, icon, order, visibility, default, test-before-switch) is
+  adjustable through the normal customisation/settings system.
+- [x] Endpoint plumbing: auth client (fetch-time origin rewrite), <!-- req:remote-0040 -->
+  tRPC link, watch/LSP/terminal WebSockets, ACP SSE, chat transport
+  and every relative `/api/*` call derive from the active entry
+  (`active-endpoint.ts`); a switch bumps the endpoint epoch, runs
+  teardown (LSP sockets close, session refetches), remounts the
+  provider tree with a fresh query cache, and namespaces
+  mirrors/caches `serverId:userId` (same-origin keeps legacy keys);
+  `handshakeRemoteServer` probes `/api/health` credential-free before
+  a switch, version optional until the server reports one.
+- [x] SSH bootstrap runner: the Tauri shell spawns system OpenSSH <!-- req:remote-0041 -->
+  (`apps/native/src/ssh_runner.rs`: `ssh_probe`, `ssh_tunnel_start`,
+  `ssh_tunnel_stop`; argv re-validated natively, `-o` allowlist,
+  stdin closed, no password/passphrase ever accepted). Client wiring
+  (`connect-remote-server.ts` + `ssh-login/ssh-runner.ts`): probe
+  `id -un` proves the system login, TOFU trust persists per server
+  (fingerprint only; a changed key is a hard mismatch until
+  forgotten out of band / server removed), the one accept-new retry
+  runs only after that decision, then the `ssh -N -L` tunnel starts
+  on a per-server derived local port so a switch proves the new
+  server before the old tunnel is retired; a failed candidate tunnel
+  is torn down and the old server stays live. Disconnect stops the
+  tunnel. `needs-auth` shows its dialog at shell level with sign-in
+  against that origin + recheck; the host-key prompt dialog is
+  mounted there too. Web client: direct/tailscale origins only, no
+  runner, honest `ssh-bootstrap-unavailable`; it never pretends to
+  SSH from the browser.
+- [x] Server config by env only <!-- req:remote-0042 -->
+  (`packages/server/src/resolve-server-config.ts`, resolved once at
+  startup, invalid/unsafe values fail fast): `HOST`/`PORT` bind
+  (default loopback `127.0.0.1:3001`; legacy `API_HOST`/`API_PORT`
+  honoured); `PUBLIC_URL` is the client-facing origin (legacy
+  `BETTER_AUTH_URL`), Better Auth `baseURL` and `trustedOrigins`
+  derive from it plus loopback and `TRUSTED_ORIGINS` extras;
+  `BETTER_AUTH_SECRET` required (32+ random chars) in production or
+  on a non-loopback bind, placeholders refuse startup; sign-up is
+  `DOCKFLOW_SIGNUP=bootstrap` by default (first account only,
+  optionally `DOCKFLOW_OWNER_EMAIL`), `closed` refuses all, `open`
+  is legacy, enforced in the Better Auth user-create hook; a built
+  client (`CLIENT_DIST`, default `dist`) is served same-origin with
+  SPA fallback and `/api/*` never falls through to static files;
+  `setup.status` returns only the account item to signed-out
+  callers.
+- [ ] Switcher UI completion: selection at startup and in the shell <!-- req:remote-0043 -->
+  (ordinary shell element), add/edit/delete/test/import from
+  `~/.ssh/config`, EN/CS/SK, empty-registry first-run state that
+  asks for a server instead of assuming one; server-relative URLs
+  inside tRPC payloads (e.g. artwork) and M3U export paths deriving
+  from the active entry.
+- [ ] Identity mapping: a verified system login (SSH proof or PAM) <!-- req:remote-0044 -->
+  maps to the account + host access on that server; client-asserted
+  usernames are never trusted; revocation and audit included. Until
+  then sign-in is that server's own account login.
+- [ ] System-login password prompts (OpenSSH/OS-owned only; the <!-- req:remote-0045 -->
+  runner's closed stdin means key/agent auth is the working path),
+  and live two-server proof: Tauri build/run on a desktop, two
+  reachable Dockflow servers with SSH-key access, verified in the
+  live client against two distinct servers, not headless checks
+  alone.
+- [ ] Host edit hardening: reject leading-dash / whitespace / <!-- req:remote-0046 -->
+  control characters in hostname, username, alias and proxyJump in
+  `validate-host-draft`, server zod and `ssh-args`, with regression
+  tests; full host edit UI (identity/proxyJump) shared by
+  HostSwitcher and RemotePanel. (Anyone SSH validation covers part
+  of this; the shared edit UI is the remainder.)
+
+### Tailscale residue <!-- req:remote-0047 -->
+
+- [x] Engine choice: managed `tailscaled` + `tailscale` CLI <!-- req:remote-0048 -->
+  (official static binaries from `pkgs.tailscale.com/stable/`,
+  downloaded into `data/tailscale/bin/` on explicit user action;
+  `DOCKFLOW_TAILSCALE_BIN` override, then managed, then PATH), one
+  userspace-networking daemon per account (`--tun=userspace-networking`,
+  own state dir and LocalAPI socket under `data/tailscale/<userId>/`,
+  no root, no TUN, no system service). All control goes through the
+  CLI against that socket. Go `tsnet` sidecar, system-only, and JS
+  FFI over `libtailscale` are rejected alternatives; the tRPC
+  contract is transport-agnostic.
+- [ ] Live login/serve verification on a real tailnet (#212): <!-- req:remote-0049 -->
+  connect this Dockflow, open it from another Tailscale device at
+  the MagicDNS HTTPS URL, serve/funnel behaviour as stated in the
+  panel.

@@ -5,11 +5,16 @@
 ## Sheet <!-- req:sheet-0003 -->
 
 Status: partial (PRD §5.12). The Univer grid with a server formula <!-- req:sheet-0004 -->
-engine is live; Excel parity stands at 240/865 in
-[requirements/sheet.md](sheet.md) and resumes after
-the freeze (PRD §10). Open gaps include viewport-windowed sync with
-WebSocket computed diffs, pivot tables, print/PDF depth, and the
-remaining checklist clauses.
+engine is live; counted boxes at the last contract extraction:
+233 checked / 621 open in the checklist below, which is the
+parity record, and parity work resumes after the freeze
+(PRD §10). Checklist annotations record slices through 23,
+beyond the master plan's slice-15 status. The exact architecture,
+calculation and xlsx contract from the master plan is in the
+Contract section below, merged with the module contracts that
+carry the per-module detail; future remainder, open decisions
+and honest partials are not in this header and live in the open
+checklist boxes.
 
 ### Purpose <!-- req:sheet-0005 -->
 
@@ -37,7 +42,7 @@ exports.
 
 ### API, data and persistence <!-- req:sheet-0011 -->
 
-- Model `packages/client/src/lib/sheet-model.ts`: the Univer snapshot subset Dockflow <!-- req:sheet-0012 -->
+- Model `plugins/sheet/functions/sheet-model.ts`: the Univer snapshot subset Dockflow <!-- req:sheet-0012 -->
   persists (sheets, cellData with value/formula/style, merges,
   row/column dimensions, freeze panes), zod-validated at every
   boundary.
@@ -80,15 +85,81 @@ xlsx round-trip; `bun run verify` gates unit tests, format, and UI
 screenshots. Parity boxes flip only on end-to-end verification
 (ADR-0022).
 
+### Contract — architecture, calculation and xlsx <!-- req:sheet-0959 -->
+
+- Client: Univer (`@univerjs/presets` + <!-- req:sheet-0960 -->
+  `@univerjs/preset-sheets-core`, maintainer-approved stack)
+  renders the grid in the `sheet` panel; tools register through
+  the global toolbar, omnibar, context menus and keybindings,
+  with a workbook list sidebar and a localStorage mirror. EN/CS/SK
+  throughout.
+- Server: all processing. Formula calculation <!-- req:sheet-0961 -->
+  (`packages/server/src/sheet-calc.ts` plus the function-library
+  modules), `.xlsx` parsing/export via ExcelJS
+  (`packages/server/src/sheet-xlsx.ts`), persistence in Postgres
+  `sheet_workbooks` (per account, jsonb snapshot). The model is
+  `plugins/sheet/functions/sheet-model.ts`, the Univer snapshot
+  subset Dockflow persists (sheets, cellData with
+  value/formula/style, merges, row/column dimensions, freeze
+  panes), zod-validated at every boundary.
+- API: `sheet.*` tRPC (list/get/create/update/delete, calculate, <!-- req:sheet-0962 -->
+  `evaluateRules`, importXlsx/exportXlsx, host-gated
+  openFile/saveFile for workspace `.xlsx`, and the per-module
+  catalogue/operation procedures). Every procedure is an MCP tool
+  automatically (`dockflow_sheet_*`, ADR-0028), session-gated and
+  scoped to the owning account; workspace file open/save is
+  host-access gated and passes the workspace-path guard.
+- Calculation is server-authoritative: arithmetic, comparison, <!-- req:sheet-0963 -->
+  concatenation and percent operators; cell and range refs
+  including cross-sheet; dependency recursion with cycle
+  detection; core plus criteria/lookup/text/date/statistical
+  functions (SUMIF/S, COUNTIF/S, AVERAGEIF/S, MAXIFS/MINIFS,
+  SUMPRODUCT, VLOOKUP/HLOOKUP/XLOOKUP, INDEX/MATCH/XMATCH, CHOOSE,
+  IFS/SWITCH/IFNA/XOR, TEXTJOIN, LEFT/RIGHT/MID/FIND/SEARCH/
+  SUBSTITUTE/REPLACE/REPT/EXACT/PROPER/VALUE, DATE/TIME/
+  YEAR..SECOND/WEEKDAY/EDATE/EOMONTH/DAYS, MEDIAN/MODE/LARGE/
+  SMALL/STDEV/VAR, ROUNDUP/DOWN/TRUNC/SIGN/EXP/LN/LOG/trig, IS*)
+  and the extended library in
+  [sheet-functions.md](sheet-functions.md), with Excel error codes
+  per cell. Defined names (workbook/sheet-scoped) resolve in calc
+  and xlsx; conditional formatting and data validation evaluate
+  server-side through `sheet.evaluateRules`. Export writes
+  server-computed cached results alongside formulas, so the UI,
+  agents and exports agree. Formula evaluation is bounded and
+  cycle-safe; invalid input yields Excel error codes in cells,
+  never a crashed workbook.
+- xlsx round-trip covers values (number/string/boolean/date), <!-- req:sheet-0964 -->
+  formulas with cached results, merges, column widths, row
+  heights, hidden rows/columns/sheets, freeze panes and basic
+  font/fill/alignment/number-format styles; CSV/TSV, templates,
+  duplicate and statistics ride the same server pipeline. The
+  module contracts (`sheet-*.md` in this directory, indexed in
+  [README.md](README.md)) carry the exact per-module detail:
+  calculation, functions, workbook file, cell styles, charts,
+  tables, sort/filter, structure, view, what-if, audit and the
+  rest.
+- Workbook-level configuration (defined names, rules, styles, <!-- req:sheet-0965 -->
+  themes, page setup, view state) lives in the workbook model and
+  round-trips through xlsx where the format carries it; panel
+  behaviour follows the shell settings, theme registry and
+  profile layers. There is no dedicated `sheet` namespace in
+  `settings.yaml`.
+- Verification: `.dev/scripts/sheet-smoke.ts` exercises <!-- req:sheet-0966 -->
+  calculation, rules evaluation and xlsx round-trip; unit tests
+  cover the pure engines. A parity box flips only in the change
+  that lands and verifies it, with the verification named inline
+  (ADR-0022).
+
 ### Links <!-- req:sheet-0023 -->
 
 - Product: [PRD §5.12](../PRD.md); requirements: <!-- req:sheet-0024 -->
-  [requirements/sheet.md](sheet.md)
+  [sheet.md](sheet.md)
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:sheet-0025 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [sheet-app](../plans/sheet-app.md) (master plan + <!-- req:sheet-0026 -->
-  contract)
+- Plan: [sheet-app](../plans/sheet-app.md) (future remainder and <!-- req:sheet-0026 -->
+  sequencing; the implemented contract is the Contract section
+  above plus the module contracts)
 - Module requirements: the `sheet-*.md` contracts in this <!-- req:sheet-0027 -->
   directory (calculation, functions, workbook file, cell styles,
   charts, tables, sort/filter, structure, view, what-if, audit,
@@ -556,7 +627,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [ ] Information: CELL, INFO, ISBLANK, ISERR, ISERROR, ISEVEN, ISODD, ISFORMULA, ISLOGICAL, ISNA, ISNONTEXT, ISNUMBER, ISREF, ISTEXT, TYPE, ERROR.TYPE, NA, SHEET, SHEETS <!-- req:sheet-0419 -->
 - [ ] Database: DAVERAGE, DCOUNT, DCOUNTA, DGET, DMAX, DMIN, DPRODUCT, DSTDEV, DSTDEVP, DSUM, DVAR, DVARP <!-- req:sheet-0420 -->
 - [ ] Web: ENCODEURL, FILTERXML, WEBSERVICE <!-- req:sheet-0421 -->
-- [ ] Cube: CUBEKPIMEMBER, CUBEMEMBER, CUBEMEMBERPROPERTY, CUBERANKEDMEMBER, CUBESET, CUBESETCOUNT, CUBEVALUE — Remaining: external OLAP/MDX execution remains. Implemented part: implemented subset: `parseCubeCall` in `packages/client/src/lib/sheet-data-model.ts` on branch `agent/annie-even-82-86` (connection/member/caption split, argument-count and unknown-function refusal, unit-tested); execution against the data model landed 2026-12-30 (`evaluateCubeCall` in `packages/client/src/lib/sheet-cube.ts`: all seven functions, member/set resolution, CUBEVALUE filter context, CUBESET sort orders incl. by-measure, named refusals; KPI goal/status/trend refuse — no KPI model <!-- req:sheet-0422 -->
+- [ ] Cube: CUBEKPIMEMBER, CUBEMEMBER, CUBEMEMBERPROPERTY, CUBERANKEDMEMBER, CUBESET, CUBESETCOUNT, CUBEVALUE — Remaining: external OLAP/MDX execution remains. Implemented part: implemented subset: `parseCubeCall` in `plugins/sheet/functions/sheet-data-model.ts` on branch `agent/annie-even-82-86` (connection/member/caption split, argument-count and unknown-function refusal, unit-tested); execution against the data model landed 2026-12-30 (`evaluateCubeCall` in `plugins/sheet/functions/sheet-cube.ts`: all seven functions, member/set resolution, CUBEVALUE filter context, CUBESET sort orders incl. by-measure, named refusals; KPI goal/status/trend refuse — no KPI model <!-- req:sheet-0422 -->
 - [ ] Compatibility functions retained (BETADIST, BINOMDIST, CHIDIST, CONFIDENCE, COVAR, CRITBINOM, EXPONDIST, FDIST, FTEST, GAMMADIST, GAMMAINV, HYPGEOMDIST, LOGINV, LOGNORMDIST, MODE, NEGBINOMDIST, NORMDIST, NORMSDIST, NORMINV, NORMSINV, PERCENTILE, PERCENTRANK, POISSON, QUARTILE, RANK, STDEV, STDEVP, TDIST, TINV, TTEST, VAR, VARP, WEIBULL, ZTEST, CHISQDIST etc.) <!-- req:sheet-0423 -->
 - [ ] Array constants in formulas ({1,2;3,4}), implicit intersection @ operator <!-- req:sheet-0424 -->
 - [ ] Spill range reference operator (#), spill errors <!-- req:sheet-0425 -->
@@ -724,12 +795,12 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [x] What-If: Goal Seek (set cell, to value, by changing cell) (slice 20: sheet.goalSeek secant solver, found/not-found reported honestly, dependents recalculated) <!-- req:sheet-0570 -->
 - [x] What-If: Data Table (row/column input cells, one/two variable) (slice 20: sheet.dataTable one-var row/column + two-var grid, Excel layout with =TABLE formulas) <!-- req:sheet-0571 -->
 - [x] Forecast Sheet (see Forecast) (slice 21) <!-- req:sheet-0572 -->
-- [ ] Relationships (data model table relationships manage dialog) — Remaining: manage dialog remains. Implemented part: implemented subset: data-model engine `packages/client/src/lib/sheet-data-model.ts` (many-to-one relationships, active/inactive, cross-filter direction, one active relationship per pair, active-cycle refusal, directed filter-propagation paths, unit-tested <!-- req:sheet-0573 -->
-- [ ] Manage Data Model (Power Pivot window: diagram view, data view, measures, KPIs, hierarchies, perspectives, calculated columns, DAX formula bar) — Remaining: Power Pivot window remains. Implemented part: implemented subset: model + validation engine `packages/client/src/lib/sheet-data-model.ts` (defensive normalise, named validation errors, unit-tested <!-- req:sheet-0574 -->
-- [ ] DAX measure creation/editing, check formula — Remaining: editing UI remains. Implemented part: implemented subset: measure model with DAX reference-integrity check in `packages/client/src/lib/sheet-data-model.ts` (unknown table/column, empty/unbalanced expression, name collisions, unit-tested); DAX evaluation (`evaluateDax`: aggregations, DIVIDE/IF, CALCULATE + ALL, measure refs, filter propagation, named refusals) on branch `agent/annie-even-82-86`, unit-tested <!-- req:sheet-0575 -->
-- [ ] Calculated columns in data model — Remaining: aggregations/CALCULATE/measure refs in a calculated column refuse by name), editing UI remains. Implemented part: implemented subset: calculated-column model with the same DAX reference check in `packages/client/src/lib/sheet-data-model.ts`, unit-tested; materialisation landed 2026-12-30 (`materializeCalculatedColumns`: row-context DAX with RELATED, dependency order, cycle refusal, measures/filters read calculated columns <!-- req:sheet-0576 -->
-- [ ] Manage measures dialog — Remaining: dialog remains. Implemented part: implemented subset: measures registry model in `packages/client/src/lib/sheet-data-model.ts`, unit-tested <!-- req:sheet-0577 -->
-- [ ] CUBE functions against data model/OLAP (see Formulas) — Remaining: execution against the data model landed 2026-12-30 (`evaluateCubeCall` in `packages/client/src/lib/sheet-cube.ts`, unit-tested), external OLAP/MDX remains. Implemented part: call parsing landed (`parseCubeCall` <!-- req:sheet-0578 -->
+- [ ] Relationships (data model table relationships manage dialog) — Remaining: manage dialog remains. Implemented part: implemented subset: data-model engine `plugins/sheet/functions/sheet-data-model.ts` (many-to-one relationships, active/inactive, cross-filter direction, one active relationship per pair, active-cycle refusal, directed filter-propagation paths, unit-tested <!-- req:sheet-0573 -->
+- [ ] Manage Data Model (Power Pivot window: diagram view, data view, measures, KPIs, hierarchies, perspectives, calculated columns, DAX formula bar) — Remaining: Power Pivot window remains. Implemented part: implemented subset: model + validation engine `plugins/sheet/functions/sheet-data-model.ts` (defensive normalise, named validation errors, unit-tested <!-- req:sheet-0574 -->
+- [ ] DAX measure creation/editing, check formula — Remaining: editing UI remains. Implemented part: implemented subset: measure model with DAX reference-integrity check in `plugins/sheet/functions/sheet-data-model.ts` (unknown table/column, empty/unbalanced expression, name collisions, unit-tested); DAX evaluation (`evaluateDax`: aggregations, DIVIDE/IF, CALCULATE + ALL, measure refs, filter propagation, named refusals) on branch `agent/annie-even-82-86`, unit-tested <!-- req:sheet-0575 -->
+- [ ] Calculated columns in data model — Remaining: aggregations/CALCULATE/measure refs in a calculated column refuse by name), editing UI remains. Implemented part: implemented subset: calculated-column model with the same DAX reference check in `plugins/sheet/functions/sheet-data-model.ts`, unit-tested; materialisation landed 2026-12-30 (`materializeCalculatedColumns`: row-context DAX with RELATED, dependency order, cycle refusal, measures/filters read calculated columns <!-- req:sheet-0576 -->
+- [ ] Manage measures dialog — Remaining: dialog remains. Implemented part: implemented subset: measures registry model in `plugins/sheet/functions/sheet-data-model.ts`, unit-tested <!-- req:sheet-0577 -->
+- [ ] CUBE functions against data model/OLAP (see Formulas) — Remaining: execution against the data model landed 2026-12-30 (`evaluateCubeCall` in `plugins/sheet/functions/sheet-cube.ts`, unit-tested), external OLAP/MDX remains. Implemented part: call parsing landed (`parseCubeCall` <!-- req:sheet-0578 -->
 
 ### Forecast <!-- req:sheet-0579 -->
 

@@ -68,6 +68,8 @@
         "src/optical-icon-stroke.ts",
         "src/os-notifications/*.ts",
         "src/palette/*.ts",
+        "src/file-types.ts",
+        "src/illustrator-open-request.ts",
         "src/panel-ids.ts",
         "src/parse-yaml.ts",
         "src/plugin/index.ts",

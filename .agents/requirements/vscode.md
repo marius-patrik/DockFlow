@@ -10,7 +10,7 @@
 > Reference set: activity bar left / top-horizontal / hidden,
 > command centre title bar, Explorer + Browser tab).
 >
-> Contract: `.agents/plans/vscode-profile.md`. Flip boxes in the same
+> Contract: §31.1 below. Flip boxes in the same
 > change that lands + verifies the item, with verification method/date.
 > Partial existing Dockflow capability is noted, never pre-checked:
 > a box flips only on exact-match verification in the VS Code profile.
@@ -156,7 +156,7 @@
 - [ ] Editor groups: split right/down/left/up (Ctrl+\), drag tab to split/move between groups, group focus navigation <!-- req:vscode-0122 -->
 - [x] Group layout presets (2 columns, 3 columns, grid 2x2, etc.) via View > Editor Layout — 2026-12-27 general: 8 presets (single, two/three columns, two/three rows, grid 2x2, two rows right, two columns bottom) as slot data in `packages/client/src/lib/editor-group-layout.ts`, applied to main-grid groups by `applyEditorGroupLayout` (panels redistributed in tab order, edge/floating untouched), `view.editor-layout-*` commands (palette + rebindable); pure distribution unit-tested <!-- req:vscode-0123 -->
 - [x] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed — close/others/right/pin/split/reopen-closed landed 2026-12-27; close-saved (`tab.close-saved`, spares dirty/pinned/non-editor, closed editors join reopen stack), copy path + copy relative path (editor tabs; client paths are workspace-relative, same stored path as Explorer `file.copy-path`, no faked absolute), reveal in Explorer (`tab.reveal-in-explorer`, one-shot expand/scroll even with `explorer.autoReveal` off) landed 2026-12-28 as general customisation (context-menu catalog entries, no profile branches), unit-tested (`savedClosableTabIds`, catalog, menu gating) <!-- req:vscode-0124 -->
-- [ ] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed: remaining part — Remaining: live/headless client check still pending <!-- req:vscode-1062 -->
+- [ ] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed: remaining part — Remaining: live/headless client check still pending <!-- req:vscode-1157 -->
 - [x] Recently closed editors reopen (Ctrl+Shift+T) — 2026-12-27 general: explicit editor closes (tab X, Close, Close others/right, mod+w) push onto a persisted recently-closed stack (cap 20, preview auto-close excluded); `window.reopen-closed` (mod+shift+t, rebindable) + tab context-menu entry reopen the newest not-already-open path as a permanent tab; pure `packages/client/src/lib/pinned-tabs.ts` unit-tested <!-- req:vscode-0125 -->
 - [x] Working files MRU quick open (Ctrl+Tab switcher with preview) — 2026-12-27 general: `window.next-editor`/`window.previous-editor` (mod+tab / mod+shift+tab, rebindable) open an MRU switcher over open panels (activation order mirrored in store `panelMru`, pure `packages/client/src/lib/mru-tabs.ts` unit-tested); hold modifier + tap Tab or arrows to cycle, release/Enter/click activates, Esc cancels; rows show title, path, dirty dot <!-- req:vscode-0126 -->
 - [ ] Tab bar actions right: split editor, more actions (ellipsis), layout controls <!-- req:vscode-0127 -->
@@ -236,7 +236,7 @@
 ## 13. Testing <!-- req:vscode-0188 -->
 
 - [x] Testing view: test explorer tree, run/debug/profile per node, continuous run toggle — 2026-12-28 next18: discovery via files.search + `packages/client/src/lib/vscode-testing.ts`, sidebar Testing view, run/debug/profile sent to integrated terminal, continuous re-run on dirty test file (debounced, adjustable runner/args/sort/indent); results read in terminal, no invented statuses; result-ingestion engine `packages/client/src/lib/test-results.ts` (bun/vitest/jest/node-TAP output parse, apply-to-tree with ambiguous/unmatched named and unapplied, summary+exit-code reconciliation, run compare/merge-flaky/rerun-failed, unit-tested) <!-- req:vscode-0189 -->
-- [ ] Testing view: test explorer tree, run/debug/profile per node, continuous run toggle: remaining part — Remaining: wiring parsed results into the view remains <!-- req:vscode-1063 -->
+- [ ] Testing view: test explorer tree, run/debug/profile per node, continuous run toggle: remaining part — Remaining: wiring parsed results into the view remains <!-- req:vscode-1158 -->
 - [ ] Test gutter icons (run/debug), inline results, test output panel <!-- req:vscode-0190 -->
 - [ ] Test coverage: gutter decorations, coverage in explorer, summary — Remaining: running with coverage and rendering remain. Implemented part: implemented subset: coverage engine `packages/client/src/lib/test-coverage.ts` (LCOV parse with named issues, multi-run merge, covered/uncovered/partial gutter decorations, uncovered ranges + navigation, file/directory rollups, explorer badge, threshold verdict, unit-tested <!-- req:vscode-0191 -->
 - [ ] Test message diffs for assertion failures — Remaining: Testing view diff-editor wiring remains. Implemented part: implemented subset: engine `packages/client/src/lib/test-assertion-diff.ts` (expected/actual line diff with LCS + hunks + inline word segments + unified render, named validation, assertion-message parsing for Jest/Vitest/JUnit/chai formats with null on unrecognised, unit-tested <!-- req:vscode-0192 -->
@@ -494,7 +494,7 @@
 - [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested <!-- req:vscode-0414 -->
 - [x] Setting `explorer.fileNesting.enabled` — 2026-12-27 slice 9 long tail 2 as general `explorer.fileNesting.enabled` (theme-managed, VS Code profile ships true); Explorer parent file rows with collapsible nested children, auto-reveal expands <!-- req:vscode-0415 -->
 - [x] Setting `explorer.fileNesting.patterns` — 2026-12-27 slice 9 long tail 2 as general `explorer.fileNesting.patterns` semicolon-separated parent = child globs with ${capture} (theme-managed, VS Code default table); nesting chains a.ts > a.js > a.js.map, pure engine unit-tested <!-- req:vscode-0416 -->
-- [x] Setting `files.watcherExclude` — 2026-12-27 settings batch 4 (.agents/plans/vscode-settings-batch4.md): comma-glob text setting (theme-managed; VS Code profile ships VS Code's default list); live-watch client drops matching change paths before invalidating Explorer/Source Control <!-- req:vscode-0417 -->
+- [x] Setting `files.watcherExclude` — 2026-12-27 settings batch 4 (§31.5/§31.10): comma-glob text setting (theme-managed; VS Code profile ships VS Code's default list); live-watch client drops matching change paths before invalidating Explorer/Source Control <!-- req:vscode-0417 -->
 - [x] Setting `explorer.sortOrder` — 2026-12-27 slice 9 as general `explorer.sortOrder` default/filesFirst/type/modified/foldersNestsFiles (theme-managed); Explorer sorts client-side, numeric name order <!-- req:vscode-0418 -->
 - [x] Setting `explorer.autoReveal` — 2026-12-27 slice 9 as general `explorer.autoReveal` (theme-managed); Explorer expands ancestors and scrolls to the active file <!-- req:vscode-0419 -->
 - [x] Setting `explorer.decorations.colors` — 2026-12-27 slice 9 as general `explorer.decorationsColors` (theme-managed); Explorer names coloured by git status <!-- req:vscode-0420 -->
@@ -525,7 +525,7 @@
 - [x] Setting `git.openRepositoryInParentFolders` (never/always/prompt, stock never; no parent-folder repo discovery surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted) <!-- req:vscode-0445 -->
 - [x] Setting `debug.toolBarLocation` (floating/docked/commandCenter/hidden, stock floating; no debug session surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted) <!-- req:vscode-0446 -->
 - [x] Setting `debug.openDebug` (never/openOnDebugBreak/openOnFirstSessionStart/openOnSessionStart, stock openOnDebugBreak; no debug session surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted) <!-- req:vscode-0447 -->
-- [x] Setting `git.openRepositoryInParentFolders` — next21 settings batch 5 (.agents/plans/vscode-settings-batch5.md) <!-- req:vscode-0448 -->
+- [x] Setting `git.openRepositoryInParentFolders` — next21 settings batch 5 (§31.10) <!-- req:vscode-0448 -->
 - [x] Setting `debug.toolBarLocation` — next21 settings batch 5 <!-- req:vscode-0449 -->
 - [x] Setting `debug.openDebug` — next21 settings batch 5 <!-- req:vscode-0450 -->
 - [x] Setting `extensions.autoUpdate` — 2026-12-27 settings batch 4: true/false/onlyEnabledExtensions (theme-managed; VS Code profile ships true), resolved + published as `data-extensions-auto-update`; no extension host yet, so nothing updates from it <!-- req:vscode-0451 -->
@@ -555,7 +555,7 @@
 
 ## 29. Theme colour keys (each resolved from color layer, exact Dark Modern hex) <!-- req:vscode-0475 -->
 
-2026-12-27 batch (.agents/plans/vscode-color-keys.md): 107 keys mapped in <!-- req:vscode-0476 -->
+2026-12-27 batch (§31.2): 107 keys mapped in <!-- req:vscode-0476 -->
 `packages/client/src/lib/vscode-color-map.ts`; 73 flipped below where the profile sets
 the exact Dark Modern hex. Mapped-but-shared-var keys (list selection/
 focus/highlight, input background/placeholder, button hover, scrollbar
@@ -928,7 +928,7 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.view.search` <!-- req:vscode-0830 -->
 - [x] Command `workbench.view.scm` <!-- req:vscode-0831 -->
 - [ ] Command `workbench.view.debug` — Remaining: palette/keymap registration and adapter dispatch remain. Implemented part: implemented subset: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested <!-- req:vscode-0832 -->
-- [x] Command `workbench.view.extensions` — 2026-12-28 commands batch 4 (.agents/plans/vscode-commands-batch4.md): Settings → Language servers (install/manage language tooling, Dockflow's extension surface); no VS Code extension host <!-- req:vscode-0833 -->
+- [x] Command `workbench.view.extensions` — 2026-12-28 commands batch 4 (§31.3): Settings → Language servers (install/manage language tooling, Dockflow's extension surface); no VS Code extension host <!-- req:vscode-0833 -->
 - [x] Command `workbench.action.files.newUntitledFile` (opens the Document panel untitled buffer via `panel.open.document`) <!-- req:vscode-0834 -->
 - [x] Command `workbench.action.files.openFile` <!-- req:vscode-0835 -->
 - [x] Command `workbench.action.files.openFolder` — 2026-12-28 commands batch 4: opens Explorer + the workspace/repo picker (workspace folders, clones, GitHub repos); switching sets the active workspace context <!-- req:vscode-0836 -->
@@ -1179,3 +1179,743 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `editor.action.gotoLine` — next39 <!-- req:vscode-1060 -->
 - [x] Command `editor.action.quickOutline` — next39 <!-- req:vscode-1061 -->
 
+
+## 31. Converted plan contracts (exact semantics) <!-- req:vscode-1062 -->
+
+Step 2 of the plans conversion (2026-12-30, base `origin/dev` <!-- req:vscode-1063 -->
+`e27992a78`): the exact, deduplicated requirements from the 17
+`.agents/plans/vscode-*.md` plans live in this section; the LSP plan
+lives in [`lsp.md`](lsp.md). The plan files themselves are unchanged
+by this step; deleting them and owning the future remainder in
+issues is step 3. Status words below are checked against code at
+that base, not live-verified in the client: **implemented** means
+the named code/consumer exists, **gates-nothing** means the resolved
+value is published but no surface consumes it yet (a checked §28 box
+for such a key is not a finished feature), and **excluded** means
+future remainder listed in §31.11 for step 3, not a current
+requirement. The parity freeze in the header and the checkbox state
+in §1–§30 are unchanged by this section, which carries no boxes.
+Batch completion does not close the broad sections: the checklist
+total at this base is 763 checked / 265 open, and at this base
+§28 is 143 checked / 0 open (including 3 duplicate rows, so 140
+unique keys), §29 is 341/0, §30 is 236 checked / 7 open (the debug
+commands), while §15 Settings is 0/14, §16 Keybindings 3/14 (the 14
+include near-identical repeated "Default keymap exactly VS Code"
+rows), §17 Themes & icons 1/8, §20 Terminal 0/7 and §26 Exact-match
+visual test 0/9.
+
+<!-- req:vscode-1064 -->
+
+| Source plan | Class | Converted to |
+| --- | --- | --- |
+| `vscode-profile.md` | governing contract, live residual | §31.1, residual §31.11 |
+| `vscode-color-keys.md` | implemented | §31.2 |
+| `vscode-commands-batch3.md`, `vscode-commands-batch4.md` | implemented | §31.3 |
+| `vscode-keybindings-json.md`, `vscode-when-clauses.md` | implemented | §31.4 |
+| `vscode-settings-batch2.md`, `vscode-panel-preferred-themes.md`, `vscode-settings-batch4.md`, `vscode-settings-batch5.md` | implemented, gates-nothing parts named | §31.5, §31.10 |
+| `vscode-terminal-profiles.md` | implemented | §31.6 |
+| `vscode-workbench-behaviour.md`, `vscode-workbench-chrome.md`, `vscode-workbench-chrome-2.md` | implemented | §31.7 |
+| `vscode-format-extended.md`, `vscode-theme-format.md` | live; built cores implemented | §31.8, remainder §31.11 |
+| `vscode-settings-batch3.md` | superseded, not a current requirement | §31.9 |
+
+### 31.1 VS Code profile contract <!-- req:vscode-1065 -->
+
+Governing contract for the whole checklist (formerly <!-- req:vscode-1066 -->
+`.agents/plans/vscode-profile.md`):
+
+- **Hard rule: everything through customisation.** No profile <!-- req:vscode-1067 -->
+  special-case components, no `if (profile === 'vscode')` branches,
+  no VS-Code-only chrome code. Every visual/behavioural difference
+  is profile layer data (layout / colour / ui-icons / file-icons /
+  context-menu) over the same components every profile uses. If
+  exact match needs something the customisation system cannot
+  express, the deliverable is a new general customisation capability
+  available to all profiles, documented same-change. Verification
+  includes a grep gate: no profile-id conditionals in shell
+  component/panel code.
+- Dimensions are settings values, never profile-gated constants: <!-- req:vscode-1068 -->
+  48px activity bar, 35px tab bar, 22px status bar, 22px tree rows,
+  13px workbench font in the VS Code profile layer. Colours are
+  colour-layer values over the shared theme variables (§29 keys map
+  onto Dockflow variables, adding a general variable where one is
+  missing). Codicon-style chrome icons and Seti file icons are icon
+  packs in the ui-icons / file-icons layers, selectable by any
+  profile. Activity bar position (left/right/top-horizontal/bottom/
+  hidden), command-centre title bar, menu bar contents, status bar
+  item set and order, and panel position/alignment are general shell
+  settings / shell-layout arrangements.
+- Profile layer contents (target): layout (sidebar left 300px, <!-- req:vscode-1069 -->
+  activity bar pinned left with variants as settings, flat square
+  tabs, straight corners, no main inset/gap, VS Code metrics,
+  menubar + command centre in title bar, VS Code status bar element
+  set/order, secondary panel bottom, secondary sidebar right, editor
+  defaults 14px/minimap/breadcrumbs/sticky scroll); colour (Dark
+  Modern exact hex for every §29 key, Monaco token colours matching
+  Dark Modern); ui-icons (Codicon mapping for every chrome slot);
+  file-icons (Seti mapping incl. folder/root variants);
+  context-menu (VS Code contents/order for explorer, tabs, editor,
+  SCM, activity bar, status bar, panel tabs, title bar).
+- General capabilities this profile may require, each a setting for <!-- req:vscode-1070 -->
+  all profiles with Settings UI: (1) pinned placement top/bottom/
+  hidden; (2) shell metrics settings or a density preset resolving
+  to exactly VS Code metrics; (3) main inset/gap = 0 with flush
+  borders and no double spacing at junctions; (4) command centre
+  shell element; (5) menu bar contents as data incl.
+  compact/hidden/toggle; (6) status bar item set/order/visibility
+  per profile; (7) view container drag between sidebar/panel/
+  secondary sidebar and section reorder; (8) colour-key registry
+  coverage for every §29 key; (9) icon pack format for Codicon/Seti
+  glyphs with per-slot mapping, size, colour inheritance;
+  (10) Customize Layout menu writing the same settings the profile
+  sets.
+- Behaviour parity: commands keep VS Code ids/titles/categories/ <!-- req:vscode-1071 -->
+  keybindings (§30, §16) through the existing registries as data;
+  editor behaviour is Monaco configured by settings (§5);
+  explorer/search/SCM/debug/extensions/settings surfaces are
+  Dockflow panels themed and placed by the profile, and a missing
+  surface is built as a general panel first, then themed.
+- **Exact-match test** (acceptance, comparative): fixture workspace <!-- req:vscode-1072 -->
+  (small TS repo, dirty file, git changes, problems) at 1600×1000,
+  Dark Modern, default layout, reference screenshots from real
+  VS Code; geometry assertions (activity bar 48px, sidebar 300px,
+  tab bar 35px, status bar 22px, tree rows 22px, title/panel header
+  heights, icon sizes 24px activity / 16px chrome, zero gap at every
+  junction); colour sampling equal to Dark Modern hex at 0 delta;
+  typography (workbench 13px system stack, sidebar title 11px
+  uppercase, editor 14px mono, status bar 12px); screenshot diff
+  triaged into profile-data fix / missing general capability /
+  missing panel feature, never profile special case; variants
+  (activity bar left/right/top/bottom/hidden, panel bottom/right,
+  sidebar right, zen, Light Modern); interaction spot checks
+  (Ctrl+P, Ctrl+Shift+P, Ctrl+B, Ctrl+J, Ctrl+`, tab drag split,
+  sidebar resize, activity toggle, context menus, Customize
+  Layout); no-special-case gate plus profile export/import,
+  switch away/back, and user tweaks surviving. A §1–§30 box flips
+  only when its item passes the relevant part in the live client,
+  with method/date noted.
+- Status against code: slices 1/2/4/5/6/7/8 and much of 9 are <!-- req:vscode-1073 -->
+  recorded done in the source plan (metrics/zero-gap, Dark/Light
+  Modern colour layers, activity-bar variants, command centre,
+  Customize Layout, status bar item set, Explorer sections,
+  preview/pinned tabs, settings/keybindings/commands data, Search
+  view); that record is plan/requirements evidence, not a live
+  exact-match pass. Theme data rule: Dark/Light Modern values are
+  transcribed data; no VS Code code or branding assets ship.
+  Remaining slices and dependency picks are excluded in §31.11.
+
+### 31.2 Colour keys <!-- req:vscode-1074 -->
+
+Implemented (formerly `vscode-color-keys.md`, plus later colour <!-- req:vscode-1075 -->
+batches 6–11 closing the keys that batch left open; §29 is 341/0):
+
+- Every §29 colour key Dockflow's theme system can express resolves <!-- req:vscode-1076 -->
+  through the general colour layer: `VSCODE_COLOR_MAP` in
+  `packages/lib/src/vscode-color-map.ts` (re-exported from
+  `packages/client/src/lib/vscode-color-map.ts`) maps VS Code colour
+  key → Dockflow theme var, the VS Code profile sets the exact Dark
+  Modern hex on the mapped var, and importing a VS Code theme JSON
+  maps the key onto the same var. No profile branches.
+- A §29 box flips only when both hold: the key is in <!-- req:vscode-1077 -->
+  `VSCODE_COLOR_MAP` and the VS Code profile colour layer sets the
+  mapped var, verified by unit test reading the real profile file;
+  every mapped var is a known theme var and junk values are ignored.
+- Groups covered include activity bar/badge, side bar and section <!-- req:vscode-1078 -->
+  headers, editor core, tabs and editor-group header, panel, status
+  bar, title bar, lists, inputs, buttons, badges, scrollbar slider,
+  terminal incl. ANSI, diff editor, menus, notifications, quick
+  input, breadcrumbs, editor widgets, focus/selection/text-link/
+  error/description foregrounds, git decorations, and the batch-5/6
+  additions (status-bar state backgrounds, debug toolbar, testing
+  icons, chart line, high-contrast `contrastBorder`, which is
+  null/transparent in normal themes; `chart.line`/`charts.lines`
+  share `--chart-line`). Exact key→var pairs live in the map file,
+  which is the canonical list; this section does not duplicate it.
+
+### 31.3 Commands <!-- req:vscode-1079 -->
+
+Implemented (formerly `vscode-commands-batch3.md` and <!-- req:vscode-1080 -->
+`vscode-commands-batch4.md`). Governing rule for §30: only commands
+with a real Dockflow handler, or one general mechanism away, enter
+the catalogue under their VS Code id; commands with no handler stay
+out and are never faked. The seven debug commands
+(`workbench.view.debug`, `workbench.action.debug.*`) are exactly
+§30's 7 open boxes; they belong to the debug surface (§12), and a
+debug-commands engine exists in code while palette/keymap
+registration and adapter dispatch remain open there.
+
+General mechanisms (usable by every profile): <!-- req:vscode-1081 -->
+
+- Panel activation history (`packages/client/src/lib/panel-history.ts`): <!-- req:vscode-1082 -->
+  capped back/forward stack of activated panel ids; the shell records
+  every `activePanelId` change, navigating moves the cursor without
+  recording, a fresh activation truncates the forward stack.
+- Editor actions `editor.action.gotoLine` and <!-- req:vscode-1083 -->
+  `editor.action.quickOutline` are real Monaco actions; VS Code
+  workbench ids alias onto them. Search replace reveal: canonical
+  `search.show-replace` shows the Search view and fires
+  `dockflow:search-replace` so the view opens and focuses its replace
+  row; `search.show` is the find twin.
+- Layout commands: `view.focus-first-group` activates the first <!-- req:vscode-1084 -->
+  non-edge group's active panel;
+  `view.move-panel-to-secondary-sidebar` moves the active panel into
+  the secondary sidebar (plain panel ids only; file/browser/document
+  tabs stay put).
+- `terminal.new` opens the terminal panel in the editor area (one <!-- req:vscode-1085 -->
+  terminal panel, annotated), `window.new`/`window.close` open/close
+  a browser window on the app, `git.branch-command`/
+  `git.checkout-command` delegate to Source Control toolbar actions,
+  and Open Recent aliases onto the palette's frecency ordering.
+- Palette open-with-query <!-- req:vscode-1086 -->
+  (`packages/client/src/lib/palette/palette-open-request.ts`): any
+  command opens the palette prefilled (sessionStorage park + window
+  event); the palette consumes the query instead of clearing input.
+  Dynamic palette commands
+  (`packages/client/src/lib/palette/replace-dynamic-commands.ts`): a
+  named runtime group replaces its previous registration wholesale;
+  entries are ordinary registry commands (palette-visible,
+  rebindable, aliasable).
+- Workspace tasks (`packages/client/src/lib/tasks/parse-workspace-tasks.ts`): <!-- req:vscode-1087 -->
+  pure parser over `package.json` scripts (`bun run <script>`) and
+  `.vscode/tasks.json` (`label` + `command` + `args`, shell-quoted);
+  junk/missing files yield no tasks, never throw. User snippets
+  (`packages/client/src/lib/snippets/parse-code-snippets.ts`):
+  VS Code-format `.vscode/dockflow.code-snippets`, parsed purely
+  (name/prefix/body/description/scope), offered as Monaco snippet
+  completions scope-filtered by language. Workspace symbols
+  (`packages/client/src/lib/symbols/parse-workspace-symbol-results.ts`):
+  definition lines from server ripgrep search parsed into
+  name/kind/path/line entries.
+- Canonical commands: `file.open-folder` (Explorer + repo selector <!-- req:vscode-1088 -->
+  picker; switching sets the active workspace context),
+  `general.extensions` (Settings → Language servers; no VS Code
+  extension host is claimed), `general.sync-configure` (Settings
+  account sync state), `general.check-for-updates` (honours
+  `update.channel`: `none` reports updates off, otherwise reports
+  running version/channel from the server; no self-updater faked),
+  `editor.configure-snippets` (opens/creates the snippets file with
+  a template), `tasks.run` (registers `Run Task: <label>` dynamic
+  commands running in the terminal, palette prefilled `Run Task`;
+  no tasks → toast, palette stays closed), `editor.show-all-symbols`
+  (registers `Symbol: <name>` dynamic commands opening file + line,
+  palette prefilled `Symbol:`; no hits → toast).
+- Aliases: batch 3 added 15 (gotoLine, gotoSymbol, findInFiles, <!-- req:vscode-1089 -->
+  replaceInFiles, terminal.new, createTerminalEditor,
+  focusFirstEditorGroup, navigateBack, navigateForward, openRecent,
+  newWindow, closeWindow, movePanelToSecondarySideBar, git.branch,
+  git.checkout); batch 4 added 7 (`workbench.view.extensions`,
+  `workbench.action.files.openFolder`,
+  `workbench.action.tasks.runTask`,
+  `workbench.action.configureSnippets`,
+  `workbench.action.sync.configure`,
+  `workbench.action.checkForUpdates`,
+  `workbench.action.showAllSymbols`). VS Code profile keymap data:
+  mod+g, mod+shift+o, mod+shift+h, mod+shift+`, mod+1,
+  ctrl+- / ctrl+shift+- , mod+r, mod+shift+n, mod+shift+x,
+  mod+k mod+o, mod+shift+b (VS Code's build-task binding; runTask
+  itself is unbound in VS Code, annotated), mod+t; snippets/sync/
+  updates stay unbound as in VS Code.
+
+### 31.4 Keybindings and when clauses <!-- req:vscode-1090 -->
+
+Implemented (formerly `vscode-keybindings-json.md` and <!-- req:vscode-1091 -->
+`vscode-when-clauses.md`; §16 editor, keybindings.json and chord/
+when-clause boxes are checked, default-keymap exactness stays open):
+
+- `keybindings.json` document: JSONC array (comments and trailing <!-- req:vscode-1092 -->
+  commas accepted) of `{key, command, when?, args?}` entries, the
+  general format for every profile/user keymap.
+  `packages/client/src/lib/keybindings-json/` owns
+  `keybindingsJsonSchema` (JSON Schema draft 2020-12, shown/copyable
+  for external tooling), `parseKeybindingsJson(text, known)` (JSONC
+  parse + validation; per-entry errors as `[index].field: message`;
+  warnings for unknown command — kept, applies if the command
+  registers later — ignored `args`, and duplicate command entries
+  where last wins), `applyKeybindingsEntries(entries, base)` (folds
+  in order over the profile-stack base into the user-layer
+  `keybindings.overrides` + `keybindings.whenClauses` records;
+  applying replaces the user layer, stack bindings not mentioned
+  stay), and `serializeKeybindingsJson(...)` (one entry per
+  override, removal form for unbinding a bound default/stack
+  binding, effective `when` included; export → parse → apply
+  round-trips).
+- Key normalisation both ways: `+`-joined modifiers <!-- req:vscode-1093 -->
+  (`ctrl`/`cmd`/`meta`/`win` → platform `mod`, `alt`/`option`,
+  `shift`) plus one key; chords are space-joined strokes; names
+  normalise VS Code → Dockflow (`esc`→`escape`, `up`→`arrowup`,
+  `oem_2`→`/`) and back on export (`mod` exports as `cmd` on macOS,
+  `ctrl` elsewhere). A leading `-` on `command` is the removal form:
+  it unbinds that command when the key matches its effective/default
+  binding. `when` is validated with the when-clause parser;
+  malformed clauses are errors. Current `args` semantics: Dockflow
+  commands take no arguments, so an entry carrying `args` applies
+  without them and reports a warning, never silently; first-class
+  `args` is excluded future work (§31.11).
+- Editor UI: Settings → Keybindings JSON view toggle, monospace <!-- req:vscode-1094 -->
+  editor seeded with the exported user layer, live validation
+  (errors block Apply, warnings listed), Format, Apply (replaces
+  user layer through the same settings records: localStorage +
+  Postgres + per-profile snapshots), Download `keybindings.json`,
+  Import from file, Copy JSON Schema; the list editor stays default.
+- When-clause language (`packages/client/src/lib/keybinding-when/`): <!-- req:vscode-1095 -->
+  bare key, `!` negation, `&&`/`||`/parentheses (`&&` binds
+  tighter), `==`/`!=` against single-quoted strings, numbers,
+  `true`/`false`, `=~` regex with optional flags, and
+  `'value' in contextKey` membership over an array-valued key.
+  Unknown keys are undefined (falsy); a malformed expression never
+  throws at keydown, evaluates false, and the editor surfaces the
+  parse error; empty/absent clause is always true.
+- Context keys: module registry (`setContextKey`, `getContextKeys`) <!-- req:vscode-1096 -->
+  any surface can publish into; the shell publishes on every keydown
+  `sideBarVisible`, `panelVisible`, `auxiliaryBarVisible`,
+  `statusBarVisible`, `titleBarVisible`, `zenMode`, `activePanelId`,
+  `openPanelIds`, `editorTextFocus`, `inputFocus`, `terminalFocus`.
+- Persistence: `keybindings.whenClauses` is a <!-- req:vscode-1097 -->
+  `{commandId: whenExpression}` theme-managed record like
+  `keybindings.overrides` (profile layer ships it, layers merge per
+  command, user layer diffs per command with empty string clearing a
+  stack clause, snapshots/buckets/save-as-profile/profile-diff carry
+  it). A command may declare a default `whenClause` at registration;
+  the settings record overrides it per command (empty clears). The
+  function gate `KeyCommand.when` keeps working alongside; both must
+  pass.
+- Behaviour: a binding whose clause is false never consumes the key; <!-- req:vscode-1098 -->
+  the next command on the same key whose clause passes runs; chord
+  prefixes respect clauses the same way. Conflict detection: two
+  commands sharing a binding conflict only when their clauses can
+  both be true (identical, or either unconditional); provably
+  disjoint clauses (negation, or `key == 'a'` vs `key == 'b'`) do
+  not; the editor duplicate warning uses the same rule. Editor rows
+  show the editable when-clause with live validation, a
+  copy-command-id button, and search filters by command id / label /
+  category / binding / when-clause text.
+
+### 31.5 Settings keys exact semantics <!-- req:vscode-1099 -->
+
+Implemented unless marked gates-nothing in §31.10 (formerly settings <!-- req:vscode-1100 -->
+batches 2/4/5 and panel-preferred-themes). Common contract: general
+settings usable by every profile, schema in `settings.yaml`,
+defaults in `packages/lib/src/settings-defaults.ts`, theme-managed
+workspace keys listed in `WORKSPACE_SETTING_KEYS` (preferred-theme
+keys excepted below), the VS Code profile ships VS Code's defaults
+as layout-layer data, junk values resolve to the stock default and
+never throw, and settings persist localStorage + Postgres per
+account/profile. Canonical key names below are the names in code at
+this base; retired Dockflow names are read aliases only
+(`packages/lib/src/setting-key-aliases.ts`: an explicit current value
+wins, the alias is dropped so storage self-heals).
+
+- `files.associations` (text, stock `''`): editor language <!-- req:vscode-1101 -->
+  resolution is per-file picker override
+  (`editor.languageOverrides`) > `files.associations` >
+  server-detected language. Survivor semantics from code: **both**
+  text syntaxes are accepted and concatenated, comma
+  `pattern=language` pairs first
+  (`parse-file-associations.ts`, cap 64, language lowercased and
+  shape-checked) then semicolon `pattern: language` entries or a
+  verbatim JSON object string (`match-file-associations.ts`, cap
+  128, pattern ≤256 chars, language must be a known
+  `EDITOR_LANGUAGES` id); each parser drops the other's entries and
+  junk (non-string, empty segments, missing separator, empty glob
+  or language) without throwing. Glob: `*` within a segment, `**`
+  across segments, `?` one non-separator character; a pattern
+  without `/` matches the file name at any depth, a pattern with
+  `/` matches the full path with an implied leading `**/` unless it
+  starts with `/` or `**/`; later entries win.
+- `files.encoding` (select, stock/VS Code `utf8`): default text <!-- req:vscode-1102 -->
+  encoding for opened files, one of the status-bar picker ids;
+  `utf8` keeps server detection (BOM sniffing, UTF-8 fallback), any
+  other value decodes opened files with that encoding unless the
+  picker reopens explicitly; save encoding follows the decoded
+  encoding; junk resolves to `utf8` (`resolveFilesEncoding`).
+- `window.titleBarStyle` (`custom`/`native`, stock/VS Code <!-- req:vscode-1103 -->
+  `custom`): `native` hides Dockflow titlebar chrome (web shell:
+  simply removes the custom bar; Tauri: native frame), composing
+  with `window.customTitleBarVisibility` and hidden regions (any
+  hiding wins); shell-layout edit mode always shows the bar; junk
+  resolves to `custom`.
+- `workbench.editor.showTabs` (`multiple`/`single`/`none`, stock <!-- req:vscode-1104 -->
+  `multiple`; retired alias `workbench.editorShowTabs`): stamped as
+  `data-show-tabs` on `<html>`; `single` shows only each group's
+  active tab (pinned tabs stay visible), `none` hides tab bars
+  entirely while groups keep their content and switching back
+  restores them; junk resolves to `multiple`.
+- `git.autofetch` (boolean, stock `false`, VS Code profile `true`) <!-- req:vscode-1105 -->
+  and `git.autofetchPeriod` (seconds, stock/VS Code `180`, clamped
+  30–3600, junk → 180): while Source Control is mounted, a silent
+  `git.fetch` runs per period when on, invalidating git queries
+  without toasts; errors stay silent; manual fetch keeps its toast.
+- `workbench.panel.alignment` (`justify`/`center`/`left`/`right`, <!-- req:vscode-1106 -->
+  stock `justify`; retired alias `workbench.panelAlignment`):
+  survivor semantics are the panel-preferred-themes contract —
+  theme-managed; while the secondary panel sits at bottom or top,
+  `center`/`left`/`right` inset it to 75% width aligned accordingly
+  and `justify` is full-width stock geometry; left/right panel
+  positions keep their sash width. Mechanism:
+  `html[data-panel-alignment]` plus the panel edge group tagged
+  `data-dockflow-edge-area="panel"`, so only the panel group insets,
+  never the sidebar; junk resolves to `justify`
+  (`resolvePanelAlignment`).
+- `workbench.preferredDarkColorTheme` / <!-- req:vscode-1107 -->
+  `workbench.preferredLightColorTheme` (text, stock `''`):
+  survivor semantics are profile-id activation — each names a
+  profile id (built-in or user; empty keeps the active profile,
+  unknown ids ignored) activated when auto-detect colour scheme
+  resolves dark/light, through the same `profileActivationPatch`
+  path as the profile picker (lazy built-in chain pre-loaded,
+  per-profile buckets captured/restored), guarded against re-entry
+  and firing only on a real mismatch; turning auto-detect off stops
+  switching immediately. The keys and auto-detect live outside every
+  profile settings bucket (`PROFILE_META_KEYS`, preserved across
+  profile switches by `stackPatch`) and are not theme-managed: a
+  profile layer cannot set them; they are account preferences.
+  Junk/empty/same-id values resolve to no switch
+  (`preferredProfileForScheme`).
+- `files.watcherExclude` (comma-separated globs, stock `''`, VS Code <!-- req:vscode-1108 -->
+  profile ships `**/.git/objects/**,**/.git/subtree-cache/**,**/node_modules/*/**`):
+  the live-watch client drops change paths matching the globs (same
+  glob engine as `files.exclude`) and invalidates Explorer/Source
+  Control only when at least one reported path survives; frames
+  without a path list still invalidate; stock empty is prior
+  behaviour (the server watcher already skips `node_modules`/`.git`
+  globally).
+- `workbench.welcomePage.walkthroughs.openOnInstall` (boolean, <!-- req:vscode-1109 -->
+  stock/VS Code `true`; retired alias
+  `workbench.walkthroughsOpenOnInstall`): first-run empty-workspace
+  welcome shows the onboarding profile picker + setup checklist only
+  while on; off leaves plain welcome actions + watermark; returning
+  users (launchpad) are unaffected.
+- `terminal.integrated.tabs.enabled` (boolean, stock/VS Code <!-- req:vscode-1110 -->
+  `true`): `false` stamps `data-terminal-tabs="off"` and hides the
+  Terminal panel's tab in tab strips; the panel stays openable via
+  palette/pinned rail.
+- `files.hotExit` (`off`/`onExit`/`onExitAndWindowClose`, stock/VS <!-- req:vscode-1111 -->
+  Code `onExit`): dirty editor drafts persist per path (1 MB cap)
+  and restore on reopen/reload, cleared on save; with `off`,
+  closing/reloading with dirty editors triggers the browser
+  leave-confirmation (`beforeunload`); `onExit`/
+  `onExitAndWindowClose` never prompt. Junk resolves to `onExit`.
+- Batch 4/5 resolved-value keys (`telemetry.telemetryLevel`, <!-- req:vscode-1112 -->
+  `update.channel`, `extensions.autoUpdate`,
+  `extensions.ignoreRecommendations`,
+  `git.openRepositoryInParentFolders`, `debug.toolBarLocation`,
+  `debug.openDebug`, `security.workspace.trust.enabled`,
+  `remote.autoForwardPorts`, `inlineAgent.enabled`,
+  `files.simpleDialog.enable`): exact values, defaults and
+  gates-nothing status are in §31.10; they are not repeated here.
+
+### 31.6 Terminal profiles and shell integration <!-- req:vscode-1113 -->
+
+Implemented (formerly `vscode-terminal-profiles.md`; broad §20 <!-- req:vscode-1114 -->
+Terminal remains 0/7 — per-OS profile catalogue, command
+decorations/navigation and tasks/problem matchers are not closed by
+this batch). Keys are general, theme-managed, stock defaults
+reproduce prior behaviour:
+
+- `terminal.profiles` (text, stock `''`; VS Code <!-- req:vscode-1115 -->
+  `terminal.integrated.profiles.linux`): semicolon-separated
+  `name=path [args...]` entries; args split on whitespace with
+  single/double quotes grouping one arg; junk entries (no `=`,
+  empty name/path, duplicate name — first wins) are dropped, never
+  thrown; caps 32 profiles, 16 args, 256 chars per arg. The panel
+  menu gains one "New terminal: <name>" item per profile plus
+  "New terminal: Default"; no profiles → menu unchanged.
+- `terminal.defaultProfile` (text, stock `''`): resolution <!-- req:vscode-1116 -->
+  precedence for a new local terminal is explicit panel-menu pick >
+  `terminal.defaultProfile` when it names a defined profile >
+  `terminal.shell` > server default shell; an unknown default name
+  falls through silently. Profiles apply to local terminals; an
+  SSH-selected host keeps its remote login shell.
+- Server contract: the terminal WebSocket `args` param is a JSON <!-- req:vscode-1117 -->
+  array validated server-side (≤16 strings, ≤256 chars each, no
+  NUL; invalid → no args); spawn is argv-only
+  (`[shell, ...args, '-i']`), the shell path keeps the
+  `/bin|/usr/bin` allowlist, and the PTY env stays the allowlist.
+- `terminal.shellIntegration` (boolean, stock `false`, VS Code <!-- req:vscode-1118 -->
+  profile `true`): local shells get prompt hooks emitting OSC 633
+  (`D;<exit>`, `A`, `P;Cwd=<cwd>`) — bash via generated `--init-file`
+  sourcing `~/.bashrc` first, zsh via generated `ZDOTDIR` whose
+  `.zshrc` sources the user's, fish via `--init-command`; generated
+  files live in a per-session temp dir removed on socket close;
+  other shells get `DOCKFLOW_SHELL_INTEGRATION=1` env only; SSH
+  sessions are not injected but client parsing still applies. The
+  client registers xterm OSC 633/7 handlers; the pure state machine
+  (`shell-integration-state.ts`) folds events into
+  `{cwd, lastExitCode, promptSeen}` ignoring the first `D` before
+  any prompt, with `P;Cwd=` and OSC 7 (`file://host/path`,
+  percent-decoded) setting cwd; the panel shows a cwd + last-exit
+  chip while integration is on and cwd is known. Toggling the
+  setting or changing the resolved profile reconnects the session.
+
+### 31.7 Workbench chrome and behaviour settings <!-- req:vscode-1119 -->
+
+Implemented (formerly `vscode-workbench-chrome.md`, <!-- req:vscode-1120 -->
+`vscode-workbench-chrome-2.md`, `vscode-workbench-behaviour.md`).
+Common contract as §31.5: general theme-managed settings, stock
+default = prior Dockflow behaviour unless noted, pure resolvers in
+`packages/client/src/lib/workbench-options/`, junk/missing resolves
+to stock, shell-layout `settingsKeys` declare the keys so
+Configure… edits them inline. Menubar contents-as-data is separate
+residual work (§31.11), not the visibility setting below.
+
+- `window.menuBarVisibility` (stock `classic`): governs the placed <!-- req:vscode-1121 -->
+  `menubar` element wherever it lives; removing the element or
+  hiding its region wins. `hidden` renders nothing outside
+  shell-layout edit mode (edit mode shows the classic row);
+  `toggle` starts hidden and Alt (keydown, no repeat, no other
+  modifier chord consumed) flips it; `compact` collapses the menus
+  into one hamburger whose submenus carry the same items.
+- `window.commandCenter` (boolean, stock `true`) and <!-- req:vscode-1122 -->
+  `appearance.statusbarVisible` (boolean, stock `true`; retired
+  alias `workbench.statusBarVisible`): master switches over the
+  placed command-centre element / status bar region, ANDed with
+  hidden-region and placement data; edit mode still shows the
+  status bar.
+- `workbench.treeExpandMode` (stock `singleClick`): in <!-- req:vscode-1123 -->
+  `doubleClick`, a folder row click only focuses, double click
+  toggles, and the twistie toggles on single click; auto-reveal
+  expansion is unaffected.
+- `workbench.listHorizontalScrolling` (boolean, stock `false`): <!-- req:vscode-1124 -->
+  Explorer viewport gains horizontal overflow and rows size to
+  content untruncated; off keeps truncating rows exactly.
+- `explorer.incrementalNaming` (stock `smart`, VS Code profile <!-- req:vscode-1125 -->
+  `simple`): create-dialog prefill only — `smart` sibling/active-file
+  inference, `simple` uniquified `untitled`/`new-folder` with no
+  extension inference, `disabled` empty; a late sibling fetch never
+  replaces user typing.
+- `window.titleBarStyle` and `workbench.editor.showTabs`: §31.5 <!-- req:vscode-1126 -->
+  (duplicate contracts, same semantics).
+- `workbench.editor.editorActionsLocation` <!-- req:vscode-1127 -->
+  (`default`/`titleBar`/`hidden`, stock `default`; retired alias
+  `workbench.editorActionsLocation`): survivor semantics are the
+  chrome-2 contract — `default` is stock (global toolbar plus
+  per-panel fallback per `general.panelToolbar`); `titleBar`
+  suppresses the per-panel fallback even when the global toolbar is
+  not visible or panelToolbar is `always`; `hidden` additionally
+  suppresses the global toolbar action row. In code the global
+  toolbar reads the key and CSS hides group right-actions for both
+  `titleBar` and `hidden`. Menus are not editor actions; palette and
+  context menus still reach every command.
+- Product icon theme: the chrome-2 key `workbench.productIconTheme` <!-- req:vscode-1128 -->
+  (`default`/`animated`/`static` overriding
+  `appearance.uiIconPack`) is **retired in code**: a stored
+  `animated`/`static`/`codicons` value migrates into
+  `appearance.uiIconPack` and the legacy key is deleted
+  (`migrate-setting-keys.ts`). The current requirement is
+  `appearance.uiIconPack` as the product (UI) icon pack, separate
+  from `appearance.fileIconPack`; the §28 productIconTheme box is
+  historical. Product-icon document format is §31.8.
+- `workbench.welcomePage.walkthroughs.openOnInstall`: §31.5 <!-- req:vscode-1129 -->
+  (duplicate contract; batch-4 key name is canonical).
+- `workbench.activityBarCompact` (boolean, stock `false`): vertical <!-- req:vscode-1130 -->
+  and horizontal activity bars multiply resolved width/button/icon
+  sizes by 0.75 at the surface (VS Code 48/48/24 → 36/36/18),
+  composing with `--activitybar-*` vars; labels, badges, drag
+  reorder and context actions unchanged.
+- `workbench.listKeyboardNavigation` (stock `highlight`, VS Code's <!-- req:vscode-1131 -->
+  default, new for every profile): Explorer type-ahead, printable
+  keys with no modifier outside inputs accumulate a buffer resetting
+  after 800 ms; `simple` focuses the first visible row whose name
+  starts with the buffer (diacritics-folded, case-insensitive),
+  `highlight` also stamps `data-keyboard-nav-match` until reset,
+  `filter` writes the buffer into Explorer search (comfortable
+  density; compact density falls back to highlight); Escape clears.
+- `workbench.secondarySideBarDefaultVisibility` (stock `hidden`): a <!-- req:vscode-1132 -->
+  default, not a lock — restored layout wins on load; changing the
+  setting afterwards shows/hides the secondary sidebar through the
+  edge-area toggle, respecting `general.secondarySidebarEnabled`.
+- `workbench.viewAlwaysShowHeaderActions` (boolean, stock `false`): <!-- req:vscode-1133 -->
+  hover-revealed view action clusters stay visible (opacity only;
+  focus visibility unchanged).
+- `chat.commandCenterEnabled` (boolean, stock `true`): the chat <!-- req:vscode-1134 -->
+  sparkle beside the command centre renders only when on, ANDed
+  with `window.commandCenter` and element placement.
+- `window.customTitleBarVisibility` (stock `auto`): `never` hides <!-- req:vscode-1135 -->
+  the title bar, `windowed` hides it while fullscreen, ANDed with
+  hidden regions and zen mode; shell-layout edit mode always shows
+  it; fullscreen tracked from `document.fullscreenElement` +
+  `fullscreenchange`.
+
+### 31.8 Document formats built cores <!-- req:vscode-1136 -->
+
+Live programmes (formerly `vscode-format-extended.md`, approved <!-- req:vscode-1137 -->
+2026-12-28, and its companion `vscode-theme-format.md`); where they
+overlap, format-extended is the authority. Only the built cores
+below are current requirements; the canonical-document migration
+and every open decision are excluded in §31.11. The direction these
+cores serve: a VS Code document plus a namespaced `dockflow`
+extension object, lossless by the five-part definition — unknown
+keys preserved verbatim and re-exported, import → export and
+export → import deep-equal modulo key order/whitespace (property
+tests over fixtures), JSONC comments/trailing commas parse, assets
+travel at the same relative paths with missing assets reported
+exactly while definitions are kept, and export keeps Dockflow-only
+data in `dockflow` while deriving the best VS Code-native subset
+with a report naming what VS Code will ignore.
+
+- File icon themes (built): `parse-vscode-icon-theme.ts` imports <!-- req:vscode-1138 -->
+  every table (`iconDefinitions`, `file`, `folder`,
+  `folderExpanded`, `rootFolder`, `rootFolderExpanded`, `fileNames`
+  incl. parent-path prefixed, `fileExtensions`, `languageIds`,
+  `folderNames`, `folderNamesExpanded`, `rootFolderNames`,
+  `rootFolderNamesExpanded`, `light`, `highContrast`,
+  `hidesExplorerArrows`, `fonts`) into mappings, keeps the document
+  verbatim per account (`appearance.vscodeIconThemeDocuments`), and
+  reports missing assets and preserved parts;
+  `serialize-vscode-file-icon-theme.ts` exports the VS Code document
+  plus `icons/*.svg` assets as a zip bundle with Dockflow-only
+  mappings in `dockflow`, round-trip tested (unit + seeded
+  property). Resolution follows VS Code order — `fileNames` →
+  longest `fileExtensions` match → `languageIds` → `file`; folders
+  `folderNamesExpanded`/`folderNames` → `folderExpanded`/`folder`;
+  root variants at workspace root; `light`/`highContrast` override
+  per key by active theme type with fallthrough to base. Font
+  glyphs render via `@font-face` (`fontCharacter`/`fontColor`/
+  `fontSize` honoured) and `hidesExplorerArrows` hides the tree
+  chevron keeping the indent spacer. Selection pointer:
+  `workbench.iconTheme`.
+- Product icon themes (built): import/export on the same document <!-- req:vscode-1139 -->
+  core — panel mappings ride in `dockflow.panelMappings`, preserved
+  font-glyph definitions and `fonts` re-export verbatim so Codicons
+  stay valid in VS Code, SVG definitions travel inline for lossless
+  Dockflow re-import, glyph themes render via `@font-face`, and
+  export generates WOFF from SVG definitions with no dependency
+  (`svg-glyph-contours.ts` + `build-woff-font.ts`, deterministic PUA
+  codepoints from U+E000; paths/shapes/transforms and
+  stroke-to-outline convert, and an SVG a single-colour glyph cannot
+  express — gradient, text, `<use>`, dash, clip — keeps its
+  `iconPath` definition and is named in export warnings). Icon ids
+  are VS Code product icon ids; unknown imported ids are preserved.
+- Settings import/export (built): `parse-vscode-settings.ts` maps <!-- req:vscode-1140 -->
+  known keys, imports `dockflow.*` back to Dockflow keys, and keeps
+  unknown/extension/language/theme-pointer keys verbatim in
+  `preserved` (persisted per account);
+  `serialize-vscode-settings.ts` exports every present key under its
+  VS Code name via the shared `vscode-settings-key-map.ts` table
+  (Dockflow-only under `dockflow.*`) plus preserved keys verbatim;
+  import → export and export → import round-trip losslessly (unit +
+  seeded property tests); the launchpad import card carries both
+  directions.
+- Colour themes (partly built, projection complete): §29 <!-- req:vscode-1141 -->
+  `colors` → `--var` projection is complete (341/0, §31.2), so the
+  theme-format plan's "36 keys mapped" starting point is stale.
+  Current import maps `colors` through `VSCODE_COLOR_MAP`; keys with
+  no Dockflow surface, `tokenColors`/`semanticTokenColors` as a
+  canonical document, lossless unknown-key round-trip, include
+  chains, `.vsix` import/export and built-in profile migration to
+  theme documents are excluded remainder (§31.11), as are the
+  format decisions. `.code-profile` reader/writer code exists
+  (`packages/client/src/lib/code-profile/`); its full contract
+  (built-in migration, packaging, extension list handling) is
+  likewise remainder, not stated here as done.
+
+### 31.9 Superseded and duplicate contracts <!-- req:vscode-1142 -->
+
+`vscode-settings-batch3.md` is **superseded and is not a current <!-- req:vscode-1143 -->
+requirement**. Its six keys survive only under the contracts named
+here; do not reintroduce batch-3 semantics from that file:
+
+<!-- req:vscode-1144 -->
+
+| Key | Superseded batch-3 semantics | Survivor semantics (current) |
+| --- | --- | --- |
+| `workbench.panel.alignment` | tab-strip alignment inside the bottom panel edge group | §31.5: bottom/top panel insets to 75% (`center`/`left`/`right`), `justify` full width |
+| `workbench.preferredDark/LightColorTheme` | theme-name → mode inference publishing `data-preferred-color-theme`; empty/junk fell back to Default Dark/Light Modern names | §31.5: profile-id activation under auto-detect, account-level meta keys, empty = keep active profile |
+| `workbench.editor.editorActionsLocation` | `hidden`/`titleBar` both hide group right-actions | §31.7 chrome-2: `titleBar` suppresses per-panel fallback, `hidden` also suppresses global toolbar actions |
+| `terminal.integrated.tabs.enabled`, `files.hotExit` | batch-3 behaviour text | §31.5 semantics as credited to long-tail work (tab hide; draft persist/restore + `off` prompt) |
+
+Code discrepancy recorded honestly: at this base `index.css` still <!-- req:vscode-1145 -->
+also aligns edge-group tab strips from `data-panel-alignment`, and
+`packages/lib/src/settings.ts` still resolves system theme mode
+through the batch-3 name inference
+(`resolvePreferredThemeName`/`preferredThemeMode`, publishing
+`data-preferred-color-theme`) alongside App-level profile-id
+activation. Those remnants are code state to reconcile in step 3,
+not requirements; the survivor column governs.
+
+Other duplicates, deduplicated above: `window.titleBarStyle` and <!-- req:vscode-1146 -->
+`workbench.editor.showTabs` (batch 2 vs chrome-2, same semantics;
+canonical VS Code key names, §31.5); walkthroughs (batch 4 vs
+chrome-2; batch-4 key canonical, §31.5); `files.associations`
+(comma vs semicolon/JSON syntax; both accepted, §31.5);
+keybindings `args` (ignored-with-warning now, first-class later,
+§31.4/§31.11); `workbench.productIconTheme` (chrome-2 key retired
+into `appearance.uiIconPack`, §31.7); §28 duplicate rows for
+`git.openRepositoryInParentFolders`, `debug.toolBarLocation`,
+`debug.openDebug` (one requirement each, §31.10; the duplicate
+checklist rows are untouched by this step).
+
+### 31.10 Gates-nothing settings <!-- req:vscode-1147 -->
+
+These keys are present, functional in Settings UI + JSON, persisted <!-- req:vscode-1148 -->
+per account/profile, and publish their resolved value as an
+`html[data-*]` contract (`packages/lib/src/settings.ts`); junk
+resolves to the stock default. **A checked §28 box here means the
+resolved-value contract exists, not that the named surface works.**
+Each future consumer is excluded remainder (§31.11) unless a
+consumer is named below.
+
+<!-- req:vscode-1149 -->
+
+| Key | Values / stock default | Published | Consumer status |
+| --- | --- | --- | --- |
+| `telemetry.telemetryLevel` | `off`/`error`/`crash`/`all`, stock `off`, VS Code profile `all` | `data-telemetry-level`, `telemetryAllows(level, kind)` predicate (`off` sends nothing, `error`/`crash` only their kind, `all` everything) | gates nothing: Dockflow sends no telemetry at any level |
+| `update.channel` | `none`/`stable`/`insider`, stock/VS Code `stable` | `data-update-channel` | partly consumed since batch 4: check-for-updates command and native update check read it (`none` off, `insider` opt-in only); no web self-updater |
+| `extensions.autoUpdate` | `true`/`false`/`onlyEnabledExtensions`, stock/VS Code `true` | `data-extensions-auto-update` | consumed by the extension-updates engine; no VS Code extension host is claimed |
+| `extensions.ignoreRecommendations` | boolean, stock/VS Code `false` | `data-extensions-ignore-recommendations` | consumed by extension recommendation resolution (suppressed list); no recommendations UI surface claimed |
+| `git.openRepositoryInParentFolders` | `never`/`always`/`prompt`, stock `never` | `data-open-repository-in-parent-folders` | gates nothing: no parent-folder repo discovery surface |
+| `debug.toolBarLocation` | `floating`/`docked`/`commandCenter`/`hidden`, stock `floating` | `data-debug-tool-bar-location` | gates nothing: no debug session surface (debug settings engine reads it; §12/§30 debug tail open) |
+| `debug.openDebug` | `never`/`openOnDebugBreak`/`openOnFirstSessionStart`/`openOnSessionStart`, stock `openOnDebugBreak` | `data-debug-open-debug` | gates nothing: same debug surface |
+| `security.workspace.trust.enabled` | boolean, stock `true` | `data-workspace-trust-enabled` | gates nothing: no trust prompt |
+| `remote.autoForwardPorts` | boolean, stock `true` | `data-auto-forward-ports` | gates nothing: no port forwarding |
+| `inlineAgent.enabled` (batch-5 name `inlineChat.enabled`, read alias) | boolean, stock `true` | `data-inline-agent-enabled` | gates nothing: no inline chat/agent surface |
+| `files.simpleDialog.enable` | boolean, stock `false` | `data-simple-dialog-enable` | gates nothing: no simple file dialog |
+
+### 31.11 Excluded future remainder for step 3 <!-- req:vscode-1150 -->
+
+Not current requirements; step 3 owns these in issues (existing <!-- req:vscode-1151 -->
+issue state from the step-1 inventory: theme format has a proper
+issue, format-extended and profile have stubs, LSP had none — issue
+edits are outside this step). The parity freeze gates all of it.
+
+- Profile: slice 3 Codicon/Seti dependency pick (official <!-- req:vscode-1152 -->
+  `@vscode/codicons` font vs hand-drawn SVG; `seti-ui` data/font vs
+  extracted mappings) and icon slot audit; slice 10 debug, testing,
+  extensions, profiles/sync, chat surfaces as general panels; slice
+  11 Light Modern + high-contrast + variant screenshot suite in
+  verify; menubar-as-data; extension status items; drag
+  reorder/group labels; outline follow-cursor/sort; local-history
+  timeline; live/headless check for the 2026-12-28 tab-menu work;
+  exact-match test execution (§31.1) and §26 boxes.
+- Format-extended: mapping UI editing the file-icon document <!-- req:vscode-1153 -->
+  directly; keybindings document migration (array form canonical,
+  first-class `args`, overrides migration); `.code-profile`
+  import/export contract completion and built-in profile migration
+  from 7-layer folders; extension-layout packaging / `.vsix`;
+  migration steps 4–7 (settings scopes incl. workspace
+  `.vscode/settings.json` and folder/language scopes, JSONC CST
+  editing preserving comments/formatting, generated JSON Schema for
+  `dockflow.*`, unknown-key Settings UI, storage migration, legacy
+  cleanup); decisions D1 (namespace), D3 (extensions in profiles),
+  D4 (settings keys canonical vs mapping layer), D5 (JSONC parser),
+  D6 (workspace settings auto-apply). D2 is decided and built
+  (§31.8).
+- Theme format: canonical colour-theme document (`colors` + <!-- req:vscode-1154 -->
+  `tokenColors`/`semanticTokenColors` authoritative, `--vars` as
+  projection), lossless unknown-key round-trip, full projection
+  fallback derivation, Monaco token/semantic wiring, built-in/user
+  theme migration with golden projection test, import
+  file/drop/paste/URL/`.vsix` with include chains, export JSON/
+  `.vsix`, theme editor on the document model, ADR superseding the
+  colour-layer part of ADR-0024; decisions D1–D7 (scope, light/dark
+  pairing, extension shape, export stripping, layer naming,
+  marketplace import, canonical direction). Note the D-numbering
+  collides with format-extended D1–D6; settle jointly, with
+  format-extended winning overlaps.
+- Gates-nothing consumers (§31.10): telemetry sender, debug <!-- req:vscode-1155 -->
+  session surface (also §30's 7 debug commands), trust prompt,
+  port forwarding, inline chat/agent, simple file dialog,
+  parent-folder repo discovery, recommendations UI, web
+  self-updater.
+- Reconciliation: batch-3 code remnants (§31.9), §28 duplicate rows <!-- req:vscode-1156 -->
+  and §16 repeated keymap rows, stale counts/figures in programme
+  issues (e.g. theme-format "36 keys mapped").

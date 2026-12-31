@@ -5,11 +5,16 @@
 ## Slide <!-- req:slide-0003 -->
 
 Status: partial (PRD §5.13). The canvas presentation editor is live; <!-- req:slide-0004 -->
-PowerPoint parity stands at 267/596 in
-[requirements/slide.md](slide.md) and resumes after
-the freeze (PRD §10). Open gaps include handwriting recognition for
-ink-to-text/math (awaiting an OCR dependency decision) and the
-remaining checklist clauses.
+counted boxes at the last contract extraction: 268 checked / 328
+open in the checklist below, which is the parity record, and
+parity work resumes after the freeze (PRD §10). Checklist
+annotations record slices through 22, beyond the master plan's
+slice scopes. The exact contract extracted from the master plan
+and the Record/Review slice plans, merged and deduplicated with
+status checked against code, is in the Contract sections below
+and the module contracts linked there; future remainder, open
+decisions and honest partials are not in this header and live in
+the open checklist boxes.
 
 ### Purpose <!-- req:slide-0005 -->
 
@@ -82,18 +87,140 @@ round-trips (notes, hyperlink, chart, table, transition, animation,
 ink); `bun run verify` gates unit tests, format, and UI screenshots.
 Parity boxes flip only on end-to-end verification (ADR-0022).
 
+### Contract — deck model <!-- req:slide-0684 -->
+
+- Deck model `plugins/slide/functions/slide-model.ts`, shared <!-- req:slide-0685 -->
+  client/server and zod-validated: `SlideDeck` (title, width/height
+  in inches, theme, footer text, show slide number/footer/date,
+  document properties, final flag, slides, and the defaulted
+  settings objects the slices added — show, record and review
+  settings among them), `Slide` (id, background, notes, layout,
+  hidden, transition, shapes, recording), `SlideShape` (id, kind,
+  geometry in inches, rotation, flip, name, role, text and format
+  fields, hyperlink, alt text, locked, hidden, animation, and
+  table/chart/image/ink payloads). Shape kinds are text, rect,
+  ellipse, line, image, triangle, diamond, arrow, star, table,
+  chart and ink. Coordinates are inches, origin top-left — the
+  PPTX unit. Every field added after slice 1 carries a zod
+  default/prefault, so decks saved by older builds parse unchanged.
+- Layouts, themes and sizes live in <!-- req:slide-0686 -->
+  `plugins/slide/functions/slide-layouts.ts`: 8 layouts (title,
+  title-content, two-content, section, title-only, blank,
+  comparison, picture-caption), 6 built-in themes and 6 slide-size
+  presets. `createSlideFromLayout` themes and scales placeholders;
+  `applyLayoutToSlide` carries title/body text into new
+  placeholders and keeps free shapes; `applyThemeToDeck` restyles
+  backgrounds, placeholders and section bands deck-wide. Pure deck
+  operations (duplicate, arrange, align, find/replace, table/chart
+  factories, visible-slide list) live in
+  `plugins/slide/functions/slide-operations.ts`.
+- Ink shapes (kind `ink`) carry points in inches with <!-- req:slide-0687 -->
+  pressure/tilt/time, tool (pen/highlighter/pencil), width, colour,
+  opacity and dash; the pure engine
+  `plugins/slide/functions/slide-ink.ts` does RDP simplify, bounds,
+  hit-test, stroke/point erase with splitting, lasso select,
+  move/resize, Ink to Shape recognition (line/rect/ellipse/
+  triangle), convert to freeform shape, replay timeline, pen
+  presets and ruler angle snap. Ink round-trips through PPTX as
+  custGeom freeform.
+- Record (§9) and Review (§10) are module contracts: <!-- req:slide-0688 -->
+  [slide-record.md](slide-record.md) and
+  [slide-review.md](slide-review.md). Transitions (§6) and Slide
+  Show (§8) are [slide-transitions.md](slide-transitions.md) and
+  [slide-show.md](slide-show.md).
+
+### Contract — server, client and persistence <!-- req:slide-0689 -->
+
+- Server `presentations.*` tRPC (`packages/server/src/presentations.ts` <!-- req:slide-0690 -->
+  plus its part modules), therefore MCP tools
+  `dockflow_presentations_*` automatically: list/get/create/
+  update/delete, duplicate, templates and create-from-template,
+  statistics, recent presentations with pinning, rename, Save a
+  Copy / Save As (.pptx or server-rendered PDF, one page per
+  visible slide), mark as final, Document Inspector report, and
+  the per-area catalogue/operation procedures (show, record,
+  review among them). Every procedure requires a session and is
+  scoped to the owning account.
+- `exportPptx` uses PptxGenJS plus transition, animation, hidden <!-- req:slide-0691 -->
+  and alt-text XML injection (`packages/server/src/slide-pptx.ts`)
+  and returns base64; document properties round-trip through PPTX
+  core properties. `importPptx` parses PresentationML with JSZip:
+  slides in presentation order, shapes with geometry, fill, line,
+  font, underline, strike, hyperlink and alt text, pictures,
+  tables, charts, speaker notes, hidden slides, transitions and
+  entrance animations. PPTX round-trip preserves the modelled
+  subset; unmodelled PresentationML stays out rather than being
+  faked.
+- Decks persist in Postgres `presentations` (per account, deck <!-- req:slide-0692 -->
+  JSON, optimistic concurrency via `baseUpdatedAt`, so a stale save
+  never overwrites a newer deck silently) with a localStorage
+  mirror. A deck marked final rejects content updates server-side
+  except unmarking, and the panel shows a read-only banner.
+  AutoRecover snapshots the deck to localStorage every 30s while
+  dirty and offers recovery on open when the snapshot is newer
+  than the saved row (pure decision logic in
+  `plugins/slide/functions/slide-file.ts`).
+- Client `plugins/slide/components/SlidePanel.tsx` (panel id <!-- req:slide-0693 -->
+  `slide`, orchestration only) with split sections in
+  `plugins/slide/components/slide/` (canvas including Draw
+  Table overlay, thumbnail, shape view for every kind, inspector
+  hosting the File/Insert/Font/Paragraph/Drawing/Editing/Record/
+  Review sections, clipboard pane, banners, and the contributions,
+  keybindings and clipboard hooks): slide-list sidebar with drag
+  reorder, transition star and hidden dimming; canvas editor with
+  drag move, corner resize, double-click text edit, zoom, gridlines
+  and snap; slide sorter; inspector for layout, background,
+  transition, theme, size, footer/date/number, shape format,
+  arrange/align, animation, table/chart data and find & replace;
+  tools via global toolbar, focused-target actions, omnibar,
+  context menus and rebindable keybindings (Cmd+S/M/D/Z/Y,
+  Cmd+B/I/U, arrows nudge, Delete, F5/Shift+F5 present); EN/CS/SK
+  throughout. Present mode skips hidden slides, plays per-slide
+  transitions and click-stepped entrance animations, auto-advances
+  on timings, and supports black/white screen and
+  Home/End/PageUp/PageDown navigation; the full show contract is
+  [slide-show.md](slide-show.md).
+- Import, export and PDF rendering run on the server (ADR-0017); <!-- req:slide-0694 -->
+  the client edits the validated deck model and sends whole-deck
+  saves with optimistic concurrency. There is no dedicated `slide`
+  namespace in `settings.yaml`; deck-level configuration (theme,
+  layout set, slide size, footer/date/slide-number, properties)
+  lives in the deck model and panel behaviour follows the shell
+  settings, theme registry and profile layers.
+
+### Contract — settled dependency decisions <!-- req:slide-0695 -->
+
+The maintainer chose a custom Slide editor with PptxGenJS export <!-- req:slide-0696 -->
+and a custom PresentationML parser import (2026-12-27); both are
+in code (`pptxgenjs` dependency, `packages/server/src/slide-pptx.ts`)
+and are not open decisions. PDF export renders server-side with
+pdf-lib. No other dependency decision is recorded in the plan.
+
+### Contract — verification <!-- req:slide-0697 -->
+
+- `.dev/scripts/slide-smoke.ts` verifies deck operations and PPTX <!-- req:slide-0698 -->
+  round-trips (notes, hyperlink, chart, table, transition,
+  animation, ink, properties, final flag, inspector, templates,
+  statistics); unit tests under `.dev/tests/unit/slide-*.test.ts`
+  cover the pure engines (model, ink, file, show, transitions,
+  record, review). Older decks parsing unchanged is smoke-tested.
+- A parity box flips only in the change that lands and verifies <!-- req:slide-0699 -->
+  it, with the verification named inline (ADR-0022).
+
 ### Links <!-- req:slide-0023 -->
 
 - Product: [PRD §5.13](../PRD.md); requirements: <!-- req:slide-0024 -->
-  [requirements/slide.md](slide.md)
+  [slide.md](slide.md)
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:slide-0025 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [slide-app](../plans/slide-app.md) (master plan + <!-- req:slide-0026 -->
-  contract), [slide-show](../requirements/slide-show.md),
-  [slide-transitions](../requirements/slide-transitions.md),
-  [slide-review](../plans/slide-review.md),
-  [slide-record](../plans/slide-record.md)
+- Plan: [slide-app](../plans/slide-app.md) (future remainder and <!-- req:slide-0700 -->
+  sequencing; the implemented contract is the Contract sections
+  above)
+- Module contracts: [slide-show.md](slide-show.md), <!-- req:slide-0026 -->
+  [slide-transitions.md](slide-transitions.md),
+  [slide-review.md](slide-review.md),
+  [slide-record.md](slide-record.md)
 - Sibling contracts: [shell.md](shell.md), [sheet.md](sheet.md), <!-- req:slide-0027 -->
   [document.md](document.md)
 
@@ -491,7 +618,7 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 - [x] Teleprompter view for notes while recording (slice 19) <!-- req:slide-0349 -->
 - [x] Pause/resume/stop recording; slide advance while recording (slice 19) <!-- req:slide-0350 -->
 - [x] Export recording to video (quality 1080p/720p/480p, use recorded timings/narrations, seconds per slide) (slice 19) <!-- req:slide-0351 -->
-- [ ] Export to MP4 / WMV; export progress + cancel (slice 19: partial — MP4/WebM by browser codec, WMV recorded in plan only, see .agents/plans/slide-record.md) <!-- req:slide-0352 -->
+- [ ] Export to MP4 / WMV; export progress + cancel (slice 19: partial — MP4/WebM by browser codec, WMV recorded in plan only, see .agents/requirements/slide-record.md) <!-- req:slide-0352 -->
 - [ ] Screenshot / screen recording entry (see §3.1, §3.6) (slice 19: partial — screen recording entry built, screenshot stays §3) <!-- req:slide-0353 -->
 - [x] Audio recording insert (see §3.6) (slice 19) <!-- req:slide-0354 -->
 - [x] Cameo recording: record with camera overlay into video export (slice 19) <!-- req:slide-0355 -->
@@ -501,7 +628,7 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 
 ## 10. Review <!-- req:slide-0359 -->
 
-- [ ] Spelling check (F7): dialog, ignore once/all, add to dictionary, change/change all, AutoCorrect entry (slice 20: partial — built-in dictionary + suggestions, ignore/add/change/AutoCorrect built, see .agents/plans/slide-review.md) <!-- req:slide-0360 -->
+- [ ] Spelling check (F7): dialog, ignore once/all, add to dictionary, change/change all, AutoCorrect entry (slice 20: partial — built-in dictionary + suggestions, ignore/add/change/AutoCorrect built, see .agents/requirements/slide-review.md) <!-- req:slide-0360 -->
 - [ ] Thesaurus (Shift+F7): synonyms, antonyms, look up, insert (slice 20: partial — built-in thesaurus, insert/replace built) <!-- req:slide-0361 -->
 - [x] Word count / slide count statistics (words, characters, paragraphs, slides, notes) (slice 20) <!-- req:slide-0362 -->
 - [x] Accessibility checker pane: errors/warnings/tips, fix suggestions, keep checker running (slice 20) <!-- req:slide-0363 -->
@@ -572,7 +699,7 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 ## 12. Slide Layouts, Masters & Themes <!-- req:slide-0418 -->
 
 - [x] Slide Master view: master slide + layout thumbnails, edit master placeholders (slice 22, slide-masters unit + smoke) <!-- req:slide-0419 -->
-- [ ] Slide Master view: master slide + layout thumbnails, edit master placeholders: remaining part — Remaining: inspector surface, shell master canvas pending <!-- req:slide-0684 -->
+- [ ] Slide Master view: master slide + layout thumbnails, edit master placeholders: remaining part — Remaining: inspector surface, shell master canvas pending <!-- req:slide-0701 -->
 - [x] Insert Slide Master, insert Layout, duplicate layout, delete master/layout, rename master/layout (slice 22) <!-- req:slide-0420 -->
 - [x] Master placeholders: title, body (levels 1–9), date, footer, slide number; insert placeholder types (content, text, picture, chart, table, SmartArt, media, online image) (slice 22: 13 placeholder types, body level styles 1–9) <!-- req:slide-0421 -->
 - [x] Layout placeholders: insert/remove/reposition, placeholder prompt text editing (slice 22) <!-- req:slide-0422 -->
@@ -740,10 +867,10 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 - [ ] Print layout: full-page slides <!-- req:slide-0567 -->
 - [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order — Remaining: rendering and preview remain. Implemented part: implemented subset: handout layout engine in `plugins/slide/functions/slide-print.ts` (grids 1/2/3/4/6/9, note lines on 3, horizontal/vertical fill, collated/uncollated copy order, unit-tested <!-- req:slide-0568 -->
 - [ ] Print notes pages, outline view printing <!-- req:slide-0569 -->
-- [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups — Remaining: high-quality/comments rendering remain. Implemented part: implemented subset: frame + scale-to-fit placement engine in `packages/client/src/lib/slide-print.ts` (`fitSlideToPage`: centred in printable area, aspect-preserving, overflow named, frame rect hugs placed slide, unit-tested <!-- req:slide-0570 -->
+- [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups — Remaining: high-quality/comments rendering remain. Implemented part: implemented subset: frame + scale-to-fit placement engine in `plugins/slide/functions/slide-print.ts` (`fitSlideToPage`: centred in printable area, aspect-preserving, overflow named, frame rect hugs placed slide, unit-tested <!-- req:slide-0570 -->
 - [ ] Colour / grayscale / pure black-and-white printing <!-- req:slide-0571 -->
 - [ ] Header/footer on handouts/notes (date, page number, header, footer) <!-- req:slide-0572 -->
-- [ ] Page setup: paper size, orientation, margins for handouts/notes — Remaining: handout/notes surfaces consuming it remain. Implemented part: implemented subset: page-setup engine in `packages/client/src/lib/slide-print.ts` (`printPageSetup`: letter/legal/tabloid/A3/A4/A5, portrait/landscape, margins with named errors, printable area, unit-tested <!-- req:slide-0573 -->
+- [ ] Page setup: paper size, orientation, margins for handouts/notes — Remaining: handout/notes surfaces consuming it remain. Implemented part: implemented subset: page-setup engine in `plugins/slide/functions/slide-print.ts` (`printPageSetup`: letter/legal/tabloid/A3/A4/A5, portrait/landscape, margins with named errors, printable area, unit-tested <!-- req:slide-0573 -->
 - [ ] Handout Master / Notes Master affect print layout (see §12) <!-- req:slide-0574 -->
 - [ ] Print preview with page navigation, zoom <!-- req:slide-0575 -->
 - [ ] Export handouts to Word (notes next to / below slides, blank lines, outline only, paste vs link) <!-- req:slide-0576 -->

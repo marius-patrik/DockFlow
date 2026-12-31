@@ -9,6 +9,7 @@ import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { useEffect, useEffectEvent } from 'react';
 import {
+  BINARY_DOCUMENT_EXTENSIONS,
   DEFAULT_DOCUMENT_PAGE_SETUP,
   type DocumentComment,
   type DocumentMode,
@@ -190,7 +191,7 @@ export function useDocumentLoading({
             dataBase64 = result.dataBase64;
           } else if (source.kind === 'file') {
             const bytes = new Uint8Array(source.data);
-            if (ext === 'docx' || ext === 'odt') dataBase64 = bytesToBase64(bytes);
+            if (BINARY_DOCUMENT_EXTENSIONS.includes(ext)) dataBase64 = bytesToBase64(bytes);
             else text = new TextDecoder().decode(bytes);
           } else if (source.kind === 'url') {
             const response = await fetch(source.url);
@@ -201,7 +202,7 @@ export function useDocumentLoading({
           const format = pandocFormatForExtension(ext);
           const initialMode =
             defaultModeSetting === 'wysiwyg' && ext !== 'pdf' ? 'wysiwyg' : modeForPath(title);
-          if (ext === 'docx' || ext === 'odt' || ext === 'html' || ext === 'htm') {
+          if (BINARY_DOCUMENT_EXTENSIONS.includes(ext) || ext === 'html' || ext === 'htm') {
             const result = await pandoc(
               format ?? 'html',
               'html',
