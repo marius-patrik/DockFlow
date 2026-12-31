@@ -57,9 +57,11 @@ installed separately.
 - Windows: run the NSIS \`.exe\` (or install the \`.msi\`).
 - Linux: install the \`.deb\`/\`.rpm\`, or run the \`.AppImage\`.
 
-The desktop client does not yet pair with a server (its API base is
-not configurable yet) — use the server archive's web client for a
-working end-to-end install.
+On first run the desktop client asks which server to pair with:
+choose the local server (\`http://127.0.0.1:3001\` by default) or add
+a remote server by its origin, then sign in on that server. The
+choice is saved on the client and reconnected on later launches;
+switch or add servers any time from the server switcher.
 
 ## Verify downloads
 

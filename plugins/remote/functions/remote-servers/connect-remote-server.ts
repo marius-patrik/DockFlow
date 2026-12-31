@@ -5,6 +5,7 @@ import {
   getActiveRemoteServer,
   setActiveRemoteServer,
 } from '@dockflow/lib/remote-servers/active-endpoint';
+import { isNativeClientOrigin } from '@dockflow/lib/remote-servers/native-client-origin';
 import type {
   RemoteServerEntry,
   RemoteServerRegistry,
@@ -417,6 +418,14 @@ export async function connectRemoteServer(
 ): Promise<RemoteSessionState> {
   const myAttempt = ++attempt;
   const stale = () => myAttempt !== attempt;
+  if (isNativeClientOrigin(entry.origin)) {
+    return failure(
+      entry,
+      'not-dockflow',
+      'The native client origin is not a Dockflow server; add a server by its own origin',
+      false,
+    );
+  }
   pendingHostKey = null;
   setState({ status: 'connecting', serverId: entry.id, name: entry.name });
 
@@ -579,6 +588,9 @@ export async function restorePersistedRemoteServer(
   restoreAttempted = true;
   const entry = activeRemoteServer(registry);
   if (!entry || getActiveRemoteServer()?.id === entry.id) return state;
+  // A persisted native asset origin is not a server (poisoned
+  // registry); never connect to it — the picker offers a real one.
+  if (isNativeClientOrigin(entry.origin)) return state;
   // The seeded current-origin entry IS this deployment: same-origin
   // session handling already covers it. Connecting to it as a remote
   // server would park a needs-auth dialog over the normal sign-in.

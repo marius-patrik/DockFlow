@@ -27,6 +27,17 @@ describe('seedCurrentOriginServer', () => {
     expect(seedCurrentOriginServer(empty, null)).toEqual(empty);
   });
 
+  test('native Tauri asset origins are never seeded as a server', () => {
+    for (const origin of [
+      'http://tauri.localhost',
+      'https://tauri.localhost',
+      'tauri://localhost',
+    ]) {
+      expect(seedCurrentOriginServer(empty, origin)).toEqual(empty);
+      expect(loadRemoteServerRegistry(null, origin)).toEqual(empty);
+    }
+  });
+
   test('never seeds over an existing registry', () => {
     const existing = seedCurrentOriginServer(empty, 'https://a.example');
     expect(seedCurrentOriginServer(existing, 'https://b.example')).toBe(existing);
@@ -61,6 +72,39 @@ describe('startup picker auto-open', () => {
     const selected = { ...seeded, activeServerId: 'current-origin' };
     expect(shouldAutoOpenServerPicker(selected, 'https://host.example')).toBe(false);
     expect(shouldAutoOpenServerPicker(selected, 'https://other.example')).toBe(false);
+  });
+
+  test('native first run always auto-opens, even with a poisoned tauri entry', () => {
+    const poisoned = {
+      servers: [
+        {
+          id: 'current-origin',
+          name: 'tauri.localhost',
+          origin: 'http://tauri.localhost',
+          authMethod: 'system-login' as const,
+          transport: 'direct' as const,
+          ssh: null,
+          color: null,
+          icon: null,
+        },
+      ],
+      activeServerId: null,
+    };
+    for (const origin of [
+      'http://tauri.localhost',
+      'https://tauri.localhost',
+      'tauri://localhost',
+    ]) {
+      expect(shouldAutoOpenServerPicker(empty, origin)).toBe(true);
+      expect(shouldAutoOpenServerPicker(poisoned, origin)).toBe(true);
+      expect(currentOriginServer(poisoned, origin)).toBeNull();
+    }
+    // A persisted real server selected on native does not auto-open.
+    const paired = {
+      servers: [{ ...poisoned.servers[0], id: 'local', origin: 'http://127.0.0.1:3001' }],
+      activeServerId: 'local',
+    };
+    expect(shouldAutoOpenServerPicker(paired, 'http://tauri.localhost')).toBe(false);
   });
 
   test('saved servers with none selected and no current origin still auto-open', () => {

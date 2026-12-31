@@ -17,6 +17,8 @@
  * localhost RP ID WebAuthn allows for development.
  */
 
+import { isNativeClientOrigin } from '@dockflow/lib/remote-servers/native-client-origin';
+
 export interface PasskeyConfig {
   rpId: string;
   origins: string[];
@@ -80,6 +82,10 @@ function explicitConfig(env: Env): PasskeyConfig | undefined {
 function derivedConfig(publicUrl: string, trustedOrigins: string[]): PasskeyConfig | undefined {
   const httpsByHost = new Map<string, string[]>();
   for (const origin of trustedOrigins) {
+    // Native client origins are trusted for CORS/auth, never a
+    // WebAuthn RP: https://tauri.localhost must not become the
+    // derived passkey host.
+    if (isNativeClientOrigin(origin)) continue;
     const url = new URL(origin);
     if (url.protocol !== 'https:') continue;
     httpsByHost.set(url.hostname, [...(httpsByHost.get(url.hostname) ?? []), url.origin]);
@@ -97,6 +103,7 @@ function derivedConfig(publicUrl: string, trustedOrigins: string[]): PasskeyConf
   const publicOrigin = new URL(publicUrl);
   if (publicOrigin.protocol === 'http:' && isLocalhost(publicOrigin.hostname)) {
     const origins = trustedOrigins.filter((origin) => {
+      if (isNativeClientOrigin(origin)) return false;
       const url = new URL(origin);
       return url.protocol === 'http:' && isLocalhost(url.hostname);
     });

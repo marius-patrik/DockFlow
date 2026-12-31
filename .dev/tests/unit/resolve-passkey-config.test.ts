@@ -59,6 +59,28 @@ describe('resolvePasskeyConfig', () => {
     });
   });
 
+  test('native client origins never become the derived RP ID', () => {
+    const native = ['http://tauri.localhost', 'https://tauri.localhost', 'tauri://localhost'];
+    expect(
+      resolvePasskeyConfig(
+        {},
+        {
+          publicUrl: 'http://127.0.0.1:3001',
+          trustedOrigins: ['http://127.0.0.1:3001', ...native],
+        },
+      ),
+    ).toBeUndefined();
+    expect(
+      resolvePasskeyConfig(
+        {},
+        {
+          publicUrl: 'http://localhost:5173',
+          trustedOrigins: ['http://localhost:5173', ...native],
+        },
+      )?.origins,
+    ).toEqual(['http://localhost:5173']);
+  });
+
   test('plain loopback-IP deployment stays off', () => {
     expect(
       resolvePasskeyConfig(

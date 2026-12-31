@@ -23,6 +23,11 @@ import {
 } from '@dockflow/lib/components/ui/dropdown-menu';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
+import {
+  DEFAULT_LOCAL_SERVER_ORIGIN,
+  isNativeClientOrigin,
+} from '@dockflow/lib/remote-servers/native-client-origin';
 import type {
   RemoteServerEntry,
   RemoteServerRegistry,
@@ -265,8 +270,12 @@ export function RemoteServerSettings() {
 
 /**
  * Startup selection: first run (empty registry) or servers saved but
- * none selected. Dismissing continues on the current origin without
- * inventing a registry entry; the shell switcher stays available.
+ * none selected. On the web, dismissing continues on the current
+ * origin without inventing a registry entry; the shell switcher
+ * stays available. In the native shell there is no serving origin
+ * to continue on — dismissing would strand the client on the asset
+ * protocol (black screen) — so the picker stays until a server is
+ * paired, offering the integrated local server first.
  */
 export function RemoteServerStartupGate() {
   const { t } = useTranslation();
@@ -287,11 +296,10 @@ export function RemoteServerStartupGate() {
   useEffect(() => {
     fireAndForget('restore persisted remote server', restorePersistedRemoteServer());
   }, []);
-  const needsSelection = shouldAutoOpenServerPicker(
-    registry,
-    typeof location === 'undefined' ? null : location.origin,
-  );
-  if (dismissed || !needsSelection) return null;
+  const currentOrigin = typeof location === 'undefined' ? null : location.origin;
+  const native = detectShellKind() === 'native' || isNativeClientOrigin(currentOrigin);
+  const needsSelection = shouldAutoOpenServerPicker(registry, currentOrigin);
+  if (!needsSelection || (dismissed && !native)) return null;
 
   const dismiss = () => {
     setDismissed(true);
@@ -304,15 +312,34 @@ export function RemoteServerStartupGate() {
   const choose = async (entry: RemoteServerEntry) => {
     await chooseEntry(entry);
   };
+  const chooseLocalServer = async () => {
+    const candidate: RemoteServerEntry = {
+      id: crypto.randomUUID(),
+      name: t('remoteServers.localServerName'),
+      origin: DEFAULT_LOCAL_SERVER_ORIGIN,
+      authMethod: 'system-login',
+      transport: 'direct',
+      ssh: null,
+      color: null,
+      icon: null,
+    };
+    const next = upsertRemoteServer(registry, candidate);
+    const saved = next.servers.find((server) => server.id === candidate.id);
+    if (!saved) return;
+    commit(next);
+    await chooseEntry(saved);
+  };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && dismiss()}>
+    <Dialog open onOpenChange={(open) => !open && !native && dismiss()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('remoteServers.startupTitle')}</DialogTitle>
           <DialogDescription>
             {registry.servers.length === 0
-              ? t('remoteServers.startupEmpty')
+              ? native
+                ? t('remoteServers.startupNative')
+                : t('remoteServers.startupEmpty')
               : t('remoteServers.startupPick')}
           </DialogDescription>
         </DialogHeader>
@@ -332,13 +359,23 @@ export function RemoteServerStartupGate() {
             ))}
           </div>
         ) : (
-          <ManageRemoteServers registry={registry} onCommit={commit} onChoose={chooseEntry} />
+          <div className="grid gap-3">
+            {native ? (
+              <Button className="justify-start gap-2" onClick={() => void chooseLocalServer()}>
+                <Server className="size-3.5" />
+                {t('remoteServers.chooseLocalServer', { origin: DEFAULT_LOCAL_SERVER_ORIGIN })}
+              </Button>
+            ) : null}
+            <ManageRemoteServers registry={registry} onCommit={commit} onChoose={chooseEntry} />
+          </div>
         )}
-        <DialogFooter>
-          <Button variant="ghost" onClick={dismiss}>
-            {t('remoteServers.continueWithout')}
-          </Button>
-        </DialogFooter>
+        {native ? null : (
+          <DialogFooter>
+            <Button variant="ghost" onClick={dismiss}>
+              {t('remoteServers.continueWithout')}
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -388,7 +425,18 @@ function ManageRemoteServers({
 }) {
   const { t } = useTranslation();
   const probeToast = useProbeToast();
-  const [form, setForm] = useState<ServerForm>(EMPTY_FORM);
+  const [form, setForm] = useState<ServerForm>(() =>
+    registry.servers.length === 0 &&
+    (detectShellKind() === 'native' ||
+      isNativeClientOrigin(typeof location === 'undefined' ? null : location.origin))
+      ? {
+          ...EMPTY_FORM,
+          name: t('remoteServers.localServerName'),
+          origin: DEFAULT_LOCAL_SERVER_ORIGIN,
+          authMethod: 'system-login',
+        }
+      : EMPTY_FORM,
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const set = (key: keyof ServerForm) => (event: { target: { value: string } }) =>
     setForm({ ...form, [key]: event.target.value });

@@ -1,20 +1,14 @@
-import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
-import type { RemoteSessionState } from './connect-remote-server';
-import { setState } from './connect-remote-server-set-state';
-import { remoteSessionState } from './remote-session-state';
-import { setActiveRemoteServer } from './set-active-remote-server';
+import {
+  disconnectRemoteServer as disconnect,
+  type RemoteSessionState,
+} from './connect-remote-server';
 
-/** Back to same-origin: epoch bump + teardown + tunnel stop. */
+/**
+ * Back to same-origin (web) / no server (native): epoch bump,
+ * teardown and tunnel stop, via the canonical session wiring in
+ * connect-remote-server.ts so the active endpoint that actually
+ * serves auth/tRPC is the one cleared.
+ */
 export function disconnectRemoteServer(): RemoteSessionState {
-  remoteSessionState.attempt += 1;
-  remoteSessionState.pendingHostKey = null;
-  remoteSessionState.lastSwitch = null;
-  const tunnel = remoteSessionState.activeTunnel;
-  remoteSessionState.activeTunnel = null;
-  if (tunnel)
-    void tunnel.runner.stopTunnel(tunnel.serverId).catch((error) => {
-      reportCaughtError('stop remote tunnel on disconnect', error);
-    });
-  setActiveRemoteServer(null);
-  return setState({ status: 'same-origin' });
+  return disconnect();
 }

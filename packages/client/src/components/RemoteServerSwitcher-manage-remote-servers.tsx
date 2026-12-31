@@ -1,4 +1,9 @@
 import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
+import {
+  DEFAULT_LOCAL_SERVER_ORIGIN,
+  isNativeClientOrigin,
+} from '@dockflow/lib/remote-servers/native-client-origin';
 import type {
   RemoteServerEntry,
   RemoteServerRegistry,
@@ -34,7 +39,18 @@ export function ManageRemoteServers({
 }) {
   const { t } = useTranslation();
   const probeToast = useProbeToast();
-  const [form, setForm] = useState<ServerForm>(EMPTY_FORM);
+  const [form, setForm] = useState<ServerForm>(() =>
+    registry.servers.length === 0 &&
+    (detectShellKind() === 'native' ||
+      isNativeClientOrigin(typeof location === 'undefined' ? null : location.origin))
+      ? {
+          ...EMPTY_FORM,
+          name: t('remoteServers.localServerName'),
+          origin: DEFAULT_LOCAL_SERVER_ORIGIN,
+          authMethod: 'system-login',
+        }
+      : EMPTY_FORM,
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const set = (key: keyof ServerForm) => (event: { target: { value: string } }) =>
     setForm({ ...form, [key]: event.target.value });

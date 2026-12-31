@@ -139,11 +139,49 @@ describe('withCorsHeaders', () => {
 
 describe('cookie policy derivation (resolveServerConfig)', () => {
   const Secret = 'x'.repeat(64);
-  test('same-origin default stays Lax, not Secure over http dev', () => {
+  test('loopback default derives SameSite=None; Secure so native pairing keeps its session', () => {
+    // The native client origin is cross-site to 127.0.0.1, so Lax
+    // would withhold the session cookie on its POSTs. Loopback is a
+    // trustworthy context, so Secure is honoured over http there.
     const config = resolveServerConfig({});
-    expect(config.cookieSameSite).toBe('lax');
-    expect(config.cookieSecure).toBe(false);
+    expect(config.cookieSameSite).toBe('none');
+    expect(config.cookieSecure).toBe(true);
     expect(config.warnings).toEqual([]);
+    const local = resolveServerConfig({
+      NODE_ENV: 'production',
+      PUBLIC_URL: 'http://127.0.0.1:3001',
+      BETTER_AUTH_SECRET: Secret,
+    });
+    expect(local.cookieSameSite).toBe('none');
+    expect(local.cookieSecure).toBe(true);
+    expect(local.trustedOrigins).toContain('http://tauri.localhost');
+  });
+  test('native origin preflight is credentialed-allowed by default config', () => {
+    const config = resolveServerConfig({});
+    const res = corsGate(
+      new Request('http://127.0.0.1:3001/api/trpc/setup.status', {
+        method: 'OPTIONS',
+        headers: {
+          origin: 'http://tauri.localhost',
+          'access-control-request-method': 'POST',
+          'access-control-request-headers': 'content-type',
+        },
+      }),
+      config.trustedOrigins,
+    );
+    expect(res?.status).toBe(204);
+    expect(res?.headers.get('access-control-allow-origin')).toBe('http://tauri.localhost');
+    expect(res?.headers.get('access-control-allow-credentials')).toBe('true');
+    // And its mutations pass the CSRF gate.
+    expect(
+      corsGate(
+        new Request('http://127.0.0.1:3001/api/auth/sign-in/email', {
+          method: 'POST',
+          headers: { origin: 'http://tauri.localhost' },
+        }),
+        config.trustedOrigins,
+      ),
+    ).toBeNull();
   });
   test('https public URL + trusted remote client derives SameSite=None; Secure', () => {
     const config = resolveServerConfig({
@@ -175,12 +213,19 @@ describe('cookie policy derivation (resolveServerConfig)', () => {
     });
     expect(config.cookieSameSite).toBe('strict');
     expect(config.warnings.join(' ')).toContain('SameSite=strict');
-    expect(() =>
+    // Loopback http is a trustworthy context: explicit none works.
+    expect(
       resolveServerConfig({
         PUBLIC_URL: 'http://127.0.0.1:3001',
         DOCKFLOW_COOKIE_SAMESITE: 'none',
+      }).cookieSecure,
+    ).toBe(true);
+    expect(() =>
+      resolveServerConfig({
+        PUBLIC_URL: 'http://192.168.1.10:3001',
+        DOCKFLOW_COOKIE_SAMESITE: 'none',
       }),
-    ).toThrow('https PUBLIC_URL');
+    ).toThrow('https or loopback PUBLIC_URL');
     expect(() => resolveServerConfig({ DOCKFLOW_COOKIE_SAMESITE: 'sometimes' })).toThrow(
       'DOCKFLOW_COOKIE_SAMESITE',
     );

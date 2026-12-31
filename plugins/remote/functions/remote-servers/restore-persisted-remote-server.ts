@@ -1,32 +1,21 @@
 import type { RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
-import { activeRemoteServer } from './active-remote-server';
 import {
   type ConnectRemoteServerDeps,
-  connectRemoteServer,
   type RemoteSessionState,
+  restorePersistedRemoteServer as restorePersisted,
 } from './connect-remote-server';
-import { getActiveRemoteServer } from './get-active-remote-server';
-import { loadRemoteServerRegistry } from './load-remote-server-registry';
-import { remoteSessionState } from './remote-session-state';
 
 /**
- * Startup restore: reconnect the persisted selection once. A failed
- * restore keeps the persisted selection (retry stays possible) and
- * leaves the endpoint on same-origin with an honest error state.
+ * Startup restore: reconnect the persisted selection once. Delegates
+ * to the canonical session wiring in connect-remote-server.ts so
+ * every caller shares one restore attempt and one session state; a
+ * native (Tauri) asset origin is never reconnected as a server, and
+ * a persisted real server reconnects from the native shell exactly
+ * as from the web client.
  */
-export async function restorePersistedRemoteServer(
+export function restorePersistedRemoteServer(
   deps: ConnectRemoteServerDeps = {},
-  registry: RemoteServerRegistry = loadRemoteServerRegistry(),
+  registry?: RemoteServerRegistry,
 ): Promise<RemoteSessionState> {
-  if (remoteSessionState.restoreAttempted) return remoteSessionState.state;
-  remoteSessionState.restoreAttempted = true;
-  const entry = activeRemoteServer(registry);
-  if (!entry || getActiveRemoteServer()?.id === entry.id) return remoteSessionState.state;
-  // The seeded current-origin entry IS this deployment: same-origin
-  // session handling already covers it. Connecting to it as a remote
-  // server would park a needs-auth dialog over the normal sign-in.
-  const currentOrigin =
-    deps.currentOrigin ?? (typeof location === 'undefined' ? null : location.origin);
-  if (currentOrigin && entry.origin === currentOrigin) return remoteSessionState.state;
-  return connectRemoteServer(entry, deps);
+  return registry ? restorePersisted(deps, registry) : restorePersisted(deps);
 }

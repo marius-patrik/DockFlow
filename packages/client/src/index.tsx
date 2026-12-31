@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { RootErrorBoundary } from './components/root-error-boundary';
 import { i18nReady } from './i18n';
 import { installPixelSnapVars } from './lib/pixel-snap/install-pixel-snap-vars';
 import { generatedClientPlugins } from './lib/plugins.generated.client';
@@ -46,7 +47,9 @@ void i18nReady
   .then(() => {
     createRoot(rootElement).render(
       <StrictMode>
-        <App />
+        <RootErrorBoundary>
+          <App />
+        </RootErrorBoundary>
       </StrictMode>,
     );
   });

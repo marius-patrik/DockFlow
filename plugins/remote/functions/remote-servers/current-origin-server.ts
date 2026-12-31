@@ -1,4 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { isNativeClientOrigin } from '@dockflow/lib/remote-servers/native-client-origin';
 import type {
   RemoteServerEntry,
   RemoteServerRegistry,
@@ -8,13 +9,15 @@ import type {
  * The registry entry for the origin serving this client, seeded or
  * user-added. That server is already where the client is talking,
  * so status reflects it and the startup picker never auto-opens
- * asking the user to choose the server they are already on.
+ * asking the user to choose the server they are already on. The
+ * native (Tauri) asset origin is never such a server, even if a
+ * poisoned registry entry claims it.
  */
 export function currentOriginServer(
   registry: RemoteServerRegistry,
   origin: string | null,
 ): RemoteServerEntry | null {
-  if (!origin) return null;
+  if (!origin || isNativeClientOrigin(origin)) return null;
   let normalized: string;
   try {
     normalized = new URL(origin).origin;
@@ -28,6 +31,7 @@ export function currentOriginServer(
   }
   return (
     registry.servers.find((server) => {
+      if (isNativeClientOrigin(server.origin)) return false;
       try {
         return new URL(server.origin).origin === normalized;
       } catch (error) {
