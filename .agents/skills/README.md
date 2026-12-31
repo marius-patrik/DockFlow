@@ -21,10 +21,12 @@ in verify's docs shard); do not hand-edit between the markers.
 | [alignment](alignment.md) | Alignment | Repair records so they match reality, from audit findings or a directly observed difference. |
 | [audit](audit.md) | Audit | Compare records with reality and report every difference with evidence. |
 | [branch-and-stack](branch-and-stack.md) | Branch and stack | One branch is one issue. |
+| [canonical-definition](canonical-definition.md) | Canonical definition | Define once, canonically, in a form everything else derives from, including copies. |
 | [configurability](configurability.md) | Configurability | Everything is configurable. |
 | [coordination](coordination.md) | Coordination | Move dispatched tracks live without collisions and without redefining the work. |
 | [decision-asking](decision-asking.md) | Decision asking | A maintainer decision is a choice where different options lead to materially different outcomes the maintainer would care about, and the confirmed task does not already settle it. |
 | [evidence](evidence.md) | Evidence | Every claim carries checkable proof. |
+| [fix-the-root](fix-the-root.md) | Fix the root | Do not compensate, fix the root. |
 | [implementation](implementation.md) | Implementation | Build one bounded unit against its contract and prove it done. |
 | [interpretation](interpretation.md) | Interpretation | When the maintainer says something, first state exactly how it is interpreted, then act on that interpretation. |
 | [issue-planning](issue-planning.md) | Issue planning | GitHub issues are the work list. |

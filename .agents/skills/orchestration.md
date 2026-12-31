@@ -25,3 +25,5 @@ structure as results return.
   the gate or drop the approach, and say what changed and why.
 - Dispatch only work the maintainer confirmed. A discussion leads to
   a proposed task first.
+- Dispatch and skill/role design follow the fix-the-root skill
+  (`.agents/skills/fix-the-root.md`).
