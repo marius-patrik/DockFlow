@@ -31,8 +31,6 @@ const LABELS = [
   'Open Music',
   'Open Video',
   'Open Preferences',
-  'Open Appearance',
-  'Open Layout editor',
   'Edit shell layout',
   'Split right',
   'Split below',
@@ -71,8 +69,6 @@ const PANEL_IDS_BY_LABEL: Record<string, string> = {
   'Open Music': 'music',
   'Open Video': 'video',
   'Open Preferences': 'settings',
-  'Open Appearance': 'appearance',
-  'Open Layout editor': 'layout',
 };
 
 /** Ranking haystack exactly as CommandPalette builds it. */
@@ -113,9 +109,11 @@ const INTENTS: readonly (readonly [string, string])[] = [
   ['video', 'Open Video'],
   ['preferences', 'Open Preferences'],
   ['settings', 'Open Preferences'],
-  ['appearance', 'Open Appearance'],
-  ['theme', 'Open Appearance'],
-  ['layout editor', 'Open Layout editor'],
+  // One Settings app: appearance/theme/layout-editor words find it
+  // through its search aliases, not separate panels.
+  ['appearance', 'Open Preferences'],
+  ['theme', 'Open Preferences'],
+  ['layout editor', 'Open Preferences'],
   ['edit shell layout', 'Edit shell layout'],
   ['split right', 'Split right'],
   ['split below', 'Split below'],

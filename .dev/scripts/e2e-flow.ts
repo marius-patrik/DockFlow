@@ -340,14 +340,27 @@ try {
     // lazy panel chunks; the handler exercised is the same.
     let opened = false;
     for (let attempt = 0; attempt < 4 && !opened; attempt++) {
-      let button = page.getByRole('button', { name, exact: true }).first();
-      if ((await button.count().catch(() => 0)) === 0)
-        button = page.locator(`button[aria-label="${name}"]`).first();
-      // count() does not wait: a missing button fails the probe in
-      // seconds instead of burning the 60s default timeout per attempt.
-      if ((await button.count().catch(() => 0)) > 0)
-        await button.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
-      else if (
+      // Click the panel's own button, never a same-named Settings nav
+      // section: the one Settings app's nav carries Terminal/Browser/
+      // Agent/... sections, and clicking one switches the form section
+      // instead of opening that panel.
+      const clickedPanelButton = await page
+        .evaluate((panelName: string) => {
+          const candidates = [...document.querySelectorAll<HTMLButtonElement>('button')].filter(
+            (element) =>
+              !element.closest('nav[aria-label="Settings sections"]') &&
+              (element.getAttribute('aria-label') === panelName ||
+                element.textContent?.trim().replace(/\s+/g, ' ') === panelName),
+          );
+          const target =
+            candidates.find((element) => element.getClientRects().length > 0) ?? candidates[0];
+          target?.click();
+          return Boolean(target);
+        }, name)
+        .catch(() => false);
+      if (clickedPanelButton) {
+        // Panel button clicked; the probe below decides.
+      } else if (
         (await page
           .getByRole('button', { name: 'Show sidebar', exact: true })
           .first()
@@ -364,8 +377,8 @@ try {
           .catch(() => undefined);
         await page.waitForTimeout(1200);
       } else {
-        // No direct button (unpinned panel, or Appearance/Preferences
-        // with the sidebar collapsed): open it through the command
+        // No direct button (unpinned panel, or Preferences with the
+        // sidebar collapsed): open it through the command
         // palette, as a user would — Ctrl+K, "Open <panel>", Enter.
         // The View > Panels submenu does not open reliably headless
         // (hover submenu), and the palette is the omnibar surface
@@ -535,16 +548,8 @@ try {
       .isVisible()
       .catch(() => false),
   );
-  // Density lives in Appearance (Preferences holds everything else).
-  // Probe the density field itself: a search input also exists in
-  // Preferences, so it cannot prove the Appearance panel opened.
-  await openPanel('Appearance', async () =>
-    page
-      .locator('[data-setting-key="appearance.density"]')
-      .first()
-      .isVisible()
-      .catch(() => false),
-  );
+  // Density lives in the Appearance section of the one Settings app;
+  // the nav jump below mounts it (no separate Appearance panel).
 
   // --- Settings change: density applies live and persists ------------------
   const densityBefore = await page.evaluate(() => document.documentElement.dataset.density);
@@ -553,8 +558,7 @@ try {
   // Jump to the Appearance section if the density field is not mounted.
   const densityField = page.locator('[data-setting-key="appearance.density"]');
   if (!(await densityField.isVisible().catch(() => false))) {
-    // Scope to the section nav: bare text 'Appearance' matches the
-    // panel tab first, which does not switch the form section.
+    // Scope to the section nav so the click switches the form section.
     await page
       .locator('nav[aria-label="Settings sections"] button', { hasText: 'Appearance' })
       .filter({ visible: true })

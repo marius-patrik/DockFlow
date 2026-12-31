@@ -179,14 +179,14 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   duplicated implementations; prefer the powerful general mechanism over
   one-off features.
 
-- **Form follows function.** **Appearance vs Preferences**: Appearance
-  tab owns all appearance settings (Layout+Appearance, Profiles &
-  themes, Theme, Pinned, Window rules, shell-layout editing); the
-  user-visible name for settings is **Preferences** (everything else);
-  partition `packages/client/src/lib/settings-surface.ts` total +
-  disjoint, gate-tested, never duplicated across both. Shared dialogs:
-  in-app prompt/confirm + DatePicker, never native
-  prompt/confirm/date/title.
+- **Form follows function.** **One Settings app**: Appearance and the
+  Layout editor are sections/views inside the single `settings` panel
+  (user-visible name **Preferences**), never separate panels; the
+  canonical definition `packages/lib/src/settings-app.ts` enumerates
+  its views once and navigation, omnibar, toolbar View menu and
+  deep-link validation derive from it, gate-tested, nothing
+  duplicated. Shared dialogs: in-app prompt/confirm + DatePicker,
+  never native prompt/confirm/date/title.
 
 - **No decorative window-control buttons**: the titlebar carries no
   close/minimise/maximise traffic-light or caption buttons in any

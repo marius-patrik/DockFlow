@@ -70,9 +70,9 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [CAD](cad.md) <!-- req:readme-0026 -->
 - [Music](music.md) <!-- req:readme-0027 -->
 - [Video](video.md) <!-- req:readme-0028 -->
-- [Preferences](settings.md) <!-- req:readme-0029 -->
-- [Layout editor](layout.md) <!-- req:readme-0030 -->
-- [Appearance](appearance.md) <!-- req:readme-0031 -->
+- [Preferences — the one Settings app](settings.md) <!-- req:readme-0029 -->
+- [Layout editor (Settings app view)](layout.md) <!-- req:readme-0030 -->
+- [Appearance (Settings app sections/views)](appearance.md) <!-- req:readme-0031 -->
 
 ## Dynamic tabs and systems <!-- req:readme-0032 -->
 

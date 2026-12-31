@@ -27,6 +27,8 @@ export const shellHostState: {
     setSelectedShellInstance: () => {},
     subscribeSelectedShellInstance: () => () => {},
     setShellEditMode: () => {},
+    shellEditMode: () => false,
+    subscribeShellEditMode: () => () => {},
     zenMode: () => false,
     subscribeZenMode: () => () => {},
     omnibarVisible: () => true,
