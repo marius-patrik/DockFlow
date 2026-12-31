@@ -94,7 +94,19 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
           else importImage.mutate({ name: file.name, dataBase64 });
         }}
       />
-      <div className="flex w-12 flex-col items-center gap-1 overflow-y-auto border-e p-1">
+      {/* Tool rail: width is the adjustable --image-tool-rail-width
+          token. scrollbar-gutter stable both-edges reserves the
+          scrollbar space symmetrically so items stay centred whether
+          or not the scrollbar shows; children take the full
+          content-box width instead of a fixed size the gutter then
+          clips (w-12 left a 24px content box for 28px buttons at the
+          14px root). shrink-0/min-h-0 keep panel squeeze from
+          compressing the rail below its token. */}
+      <div
+        role="toolbar"
+        aria-label="Image tools"
+        className="flex w-(--image-tool-rail-width) min-h-0 shrink-0 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto border-e p-1 [scrollbar-gutter:stable_both-edges]"
+      >
         {(
           [
             ['brush', Brush, 'Brush (B)'],
@@ -124,6 +136,8 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
               size="icon"
               variant={tool === id ? 'default' : 'ghost'}
               aria-label={label}
+              aria-pressed={tool === id}
+              className="w-full"
               onClick={() => setTool(id)}
             >
               <Icon className="size-4" />
@@ -136,18 +150,34 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
             variant={showNavigator ? 'default' : 'ghost'}
             aria-label="Toggle navigator"
             aria-pressed={showNavigator}
+            className="w-full"
             onClick={() => setShowNavigator((shown) => !shown)}
           >
             <Compass className="size-4" />
           </Button>
         </Tip>
-        <ColorPicker value={color} onChange={setColor} label="Foreground colour" />
-        <ColorPicker value={bgColor} onChange={setBgColor} label="Background colour" />
+        {/* Compact swatch-only pickers: the full picker carries a hex
+            text input far wider than the rail and was clipped. The
+            swatch button fills the rail content box like the tools. */}
+        <ColorPicker
+          compact
+          value={color}
+          onChange={setColor}
+          label="Foreground colour"
+          className="w-full shrink-0 [&>button]:w-full"
+        />
+        <ColorPicker
+          compact
+          value={bgColor}
+          onChange={setBgColor}
+          label="Background colour"
+          className="w-full shrink-0 [&>button]:w-full"
+        />
         <Button
           variant="plain"
           size="none"
           type="button"
-          className="text-xs text-muted-foreground"
+          className="w-full shrink-0 justify-center text-xs text-muted-foreground"
           aria-label="Swap foreground and background (X)"
           onClick={() => {
             setColor(bgColor);
@@ -156,7 +186,7 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
         >
           ⇄
         </Button>
-        <div className="mt-1 flex flex-wrap justify-center gap-0.5">
+        <div className="mt-1 flex w-full shrink-0 flex-wrap justify-center gap-0.5">
           {[
             '#000000',
             '#ffffff',
