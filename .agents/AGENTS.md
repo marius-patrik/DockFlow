@@ -22,6 +22,16 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
 
 - **Never be scared to delete or rewrite anything.** No legacy
   preservation for its own sake — if a rewrite is cleaner, rewrite.
+- **A dead-code finding is evidence something is unused, not an
+  instruction to delete it.** Something can simply be removed when
+  the requirements, the owning issue, and the code together clearly
+  show it was replaced or never intended. Anything where that is
+  not clear, especially tooling, quality gates, or a possible
+  intended feature, gets asked about rather than deleted, because
+  the alternative may be wiring it up properly. An unused
+  mutation-testing dependency, for example, may be an intended gate
+  that was never wired, and a dead-code check cannot tell that from
+  dead weight.
 - **Everything configurable**: ultracustomizable is the
   goal — every visual/behavioural value (theme vars, shell layout,
   keybindings, highlight/button/shadow styles, placements, sizes, motion)
