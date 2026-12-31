@@ -153,6 +153,15 @@ if (inSection('static'))
     '.dev/scripts/generate-plugin-index.ts',
     '--check',
   ]);
+// Generated settings defaults drift: the checked-in literal matches
+// settings.yaml (build/dev regenerate it; this gate catches a stale
+// copy landing without regeneration).
+if (inSection('static'))
+  await run('generated settings defaults drift', [
+    'bun',
+    '.dev/scripts/generate-settings-defaults.ts',
+    '--check',
+  ]);
 if (inSection('static'))
   await run('WCAG contrast audit', ['bun', '.dev/scripts/contrast-audit.ts']);
 // Production-grade bar (TODO row 35): measured criteria report;
