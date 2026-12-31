@@ -1,8 +1,8 @@
-# Music MCP & automation (slice 23)
+# Music MCP & automation (slice 23) <!-- req:music-mcp-automation-0001 -->
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist.
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:music-mcp-automation-0002 -->
 
-The whole `music.*` tRPC surface already auto-projects as MCP tools
+The whole `music.*` tRPC surface already auto-projects as MCP tools <!-- req:music-mcp-automation-0003 -->
 (ADR-0028). This slice closes the remaining MCP & automation parity
 section: agent-grade playback control, music state as MCP resources,
 music workflows as MCP prompts, confirmation gating for tag
@@ -12,9 +12,9 @@ special cases: every capability is a general `music.*` procedure, so
 the panel, chat agents, ACP agents and external MCP clients share one
 API, one permission model and one confirmation gate.
 
-## Pure logic — `packages/client/src/lib/music-automation.ts`
+## Pure logic — `packages/client/src/lib/music-automation.ts` <!-- req:music-mcp-automation-0004 -->
 
-- `parseSmartPlaylistRequest(text)` — deterministic, explainable
+- `parseSmartPlaylistRequest(text)` — deterministic, explainable <!-- req:music-mcp-automation-0005 -->
   natural-language → `SmartPlaylistRules` parser (EN/CS/SK,
   diacritics-folded). Recognises favourites, never/not-recently/recently
   played, recently added, rating/BPM/energy/valence/danceability,
@@ -23,36 +23,36 @@ API, one permission model and one confirmation gate.
   `N tracks` limits. Returns `{ name, rules, explanations }`; every
   rule carries a human explanation, and an unrecognised request still
   returns a valid empty-rules playlist rather than failing.
-- Automation event catalogue: `track.change`, `playlist.created`,
+- Automation event catalogue: `track.change`, `playlist.created`, <!-- req:music-mcp-automation-0006 -->
   `playlist.updated`, `playlist.deleted`, `queue.changed`,
   `automation.test`.
-- `validateWebhookUrl(url)` — http/https only, no embedded
+- `validateWebhookUrl(url)` — http/https only, no embedded <!-- req:music-mcp-automation-0007 -->
   credentials, cloud-metadata hosts refused. LAN targets are allowed
   because subscription management is host-access gated (below).
-- `buildAutomationEvent(type, payload, now)` — versioned envelope
+- `buildAutomationEvent(type, payload, now)` — versioned envelope <!-- req:music-mcp-automation-0008 -->
   `{ id, type, createdAt, data }`; `webhookSignature(secret, body)`
   input is the exact JSON body (HMAC-SHA256, `sha256=<hex>` header,
   computed server-side with node:crypto).
-- `summariseNowPlaying(queue, devices)` — queue current item plus the
+- `summariseNowPlaying(queue, devices)` — queue current item plus the <!-- req:music-mcp-automation-0009 -->
   freshest device state, for the resource and the panel.
 
-## Server — `packages/server/src/music-automation.ts`
+## Server — `packages/server/src/music-automation.ts` <!-- req:music-mcp-automation-0010 -->
 
-Procedures (all auto-MCP):
+Procedures (all auto-MCP): <!-- req:music-mcp-automation-0011 -->
 
-- `music.nowPlaying` (query) — persisted queue, current item,
+- `music.nowPlaying` (query) — persisted queue, current item, <!-- req:music-mcp-automation-0012 -->
   shuffle/repeat, and per-device playback state.
-- `music.playbackControl` — play/pause/toggle/next/previous/seek/
+- `music.playbackControl` — play/pause/toggle/next/previous/seek/ <!-- req:music-mcp-automation-0013 -->
   volume queued to a named device or the freshest online device
   (freshest known device when none is online; plain error when the
   account has no device at all). Returns target + online flag.
-- `music.playTracks` — resolve owned track ids or a library search
+- `music.playTracks` — resolve owned track ids or a library search <!-- req:music-mcp-automation-0014 -->
   query, replace / play-next / append the persisted queue, and queue
   a transfer+play command to the target device when one exists.
   Without a device the queue is persisted for the next client.
-- `music.smartPlaylistFromText` — parse, preview count + matched ids,
+- `music.smartPlaylistFromText` — parse, preview count + matched ids, <!-- req:music-mcp-automation-0015 -->
   and optionally create the smart playlist in one call.
-- Webhooks: `music.automationHooks` (list, secrets masked),
+- Webhooks: `music.automationHooks` (list, secrets masked), <!-- req:music-mcp-automation-0016 -->
   `music.createAutomationHook` / `music.deleteAutomationHook` /
   `music.testAutomationHook` (host-access gated: a webhook makes the
   server call a user-chosen URL, including LAN addresses),
@@ -63,24 +63,24 @@ Procedures (all auto-MCP):
   timeout, retries at 30 s and 5 min (in-memory timers; a restart
   drops pending retries, recorded deliveries remain).
 
-Event emission points: `recordPlay` → `track.change`; playlist
+Event emission points: `recordPlay` → `track.change`; playlist <!-- req:music-mcp-automation-0017 -->
 create/smart-create/rename/delete/set-tracks/add → `playlist.*`;
 `playTracks` queue writes → `queue.changed`.
 
-## MCP surface — `packages/server/src/mcp/create-mcp-server.ts`
+## MCP surface — `packages/server/src/mcp/create-mcp-server.ts` <!-- req:music-mcp-automation-0018 -->
 
-- Resources: `dockflow://state/music/now-playing`,
+- Resources: `dockflow://state/music/now-playing`, <!-- req:music-mcp-automation-0019 -->
   `dockflow://state/music/queue`, `dockflow://state/music/stats`
   (backed by `music.nowPlaying` / `music.queue` / `music.statistics`).
-- Prompts: `dockflow_music_build_playlist` (mood/activity argument),
+- Prompts: `dockflow_music_build_playlist` (mood/activity argument), <!-- req:music-mcp-automation-0020 -->
   `dockflow_music_rediscover`, `dockflow_music_focus_mix`. Prompts
   instruct the agent to preview via `music.smartPlaylistFromText` /
   `music.previewSmartPlaylist` before creating, and to respect the
   confirmation gate.
 
-## Confirmation gating — `packages/server/src/mcp/classify-tool.ts`
+## Confirmation gating — `packages/server/src/mcp/classify-tool.ts` <!-- req:music-mcp-automation-0021 -->
 
-Destructive music operations require the two-step confirmation:
+Destructive music operations require the two-step confirmation: <!-- req:music-mcp-automation-0022 -->
 playlist/file deletion already matched the destructive pattern;
 tag write-back (`music.updateTrackMetadata`), playlist replacement
 (`music.setPlaylistTracks`, `music.mergePlaylists`,
@@ -88,9 +88,9 @@ tag write-back (`music.updateTrackMetadata`), playlist replacement
 (`music.createAutomationHook`, `music.deleteAutomationHook`) are
 explicitly gated. Reads and ordinary writes stay ungated.
 
-## Panel
+## Panel <!-- req:music-mcp-automation-0023 -->
 
-Music sidebar gains an **Automation** section
+Music sidebar gains an **Automation** section <!-- req:music-mcp-automation-0024 -->
 (`music-automation-view.tsx`): now-playing readout, natural-language
 smart-playlist builder (preview explanations + create), webhook
 subscription list with create/test/delete and recent delivery
@@ -98,9 +98,9 @@ outcomes, and the MCP resources/prompts catalogue. EN/CS/SK strings;
 the section joins the customisable sidebar-section list like every
 other section.
 
-## Verification
+## Verification <!-- req:music-mcp-automation-0025 -->
 
-Unit tests (`.dev/tests/unit/music-automation.test.ts`): NL parser across
+Unit tests (`.dev/tests/unit/music-automation.test.ts`): NL parser across <!-- req:music-mcp-automation-0026 -->
 EN/CS/SK, webhook URL validation, event envelope, now-playing
 summary, classify gating. Smoke (`.dev/scripts/music-automation-smoke.ts`):
 procedure + MCP projection presence, NL preview/create against the

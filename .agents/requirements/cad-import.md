@@ -1,24 +1,26 @@
-# CAD import breadth — contract (Fusion parity §1, slice 22)
+# CAD import breadth — contract (Fusion parity §1, slice 22) <!-- req:cad-import-0001 -->
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Proprietary-format status notes are current; remaining CAD import work is tracked in GitHub issues, parity state in [fusion360.md](fusion360.md).
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Proprietary-format status notes are current; remaining CAD import work is tracked in GitHub issues, parity state in [fusion360.md](fusion360.md). <!-- req:cad-import-0002 -->
 
-## Scope
+## Scope <!-- req:cad-import-0003 -->
 
-§1 Import block, top-down. Formats with a real decoder in the existing
+§1 Import block, top-down. Formats with a real decoder in the existing <!-- req:cad-import-0004 -->
 stack land as working imports; formats whose decoder is a dependency
 decision are catalogued with an honest status and refused plainly
 (never faked):
 
-- **Working**: STEP AP203/AP214/AP242 (OCCT, solids/assemblies),
+- **Working**: STEP AP203/AP214/AP242 (OCCT, solids/assemblies), <!-- req:cad-import-0005 -->
   IGES (OCCT `IGESControl_Reader`, surfaces/solids), DXF (2D geometry
   to sketch, layers preserved), SVG (curves to sketch), STL
   (binary + ASCII mesh body), OBJ (mesh body, groups/materials),
   PLY (ASCII + binary mesh body), 3MF (mesh body with
   colour/material data, components + build transforms).
-- **Status only** (proprietary formats, decision 2026-12-28: open
+- **Status only** (proprietary formats, decision 2026-12-28: open <!-- req:cad-import-0006 -->
   formats plus LibreDWG, no licensed SDKs): the catalogue
   (`CAD_IMPORT_FORMATS`) carries each status note in-product; the
   table below is the same status for maintainers.
+
+<!-- req:cad-import-0007 -->
 
 | Format | Status | Interchange path today | What unlocks it |
 |---|---|---|---|
@@ -29,15 +31,17 @@ decision are catalogued with an honest status and refused plainly
 | DWG (.dwg) | LibreDWG dwg2dxf wired server-side; host provisioner installs `tools/libredwg`; CAD sketch import status until a real DWG verifies end to end | DXF (same geometry) | Real-file DWG verification, then sketch wiring |
 | Rhino .3dm | openNURBS not in the stack | STEP/IGES from Rhino | openNURBS/rhino3dm dependency decision |
 | SketchUp .skp | Proprietary container | STL/OBJ/3MF export from SketchUp | SketchUp SDK decision |
-- **Insert component from another design** (linked reference) and
+- **Insert component from another design** (linked reference) and <!-- req:cad-import-0008 -->
   **standard-part catalogue** (McMaster-Carr-style parametric
   fasteners generated as features) land in this slice.
   TraceParts-style manufacturer search is catalogued as status
   (needs a provider/API-key decision).
 
-## Model
+## Model <!-- req:cad-import-0009 -->
 
-Imported geometry is an editable **base feature** in the timeline:
+Imported geometry is an editable **base feature** in the timeline: <!-- req:cad-import-0010 -->
+
+<!-- req:cad-import-0011 -->
 
 ```ts
 interface CadImportFeature extends CadSolidFeatureBase {
@@ -57,22 +61,22 @@ interface CadImportFeature extends CadSolidFeatureBase {
 }
 ```
 
-DXF/SVG import produces sketch features (one per layer/group when
+DXF/SVG import produces sketch features (one per layer/group when <!-- req:cad-import-0012 -->
 layers exist, entities capped), so the sketch stays editable and can
 be extruded like any other sketch.
 
-Caps (bounded zod in `cad-input.ts`, so panel saves keep imports):
+Caps (bounded zod in `cad-input.ts`, so panel saves keep imports): <!-- req:cad-import-0013 -->
 source base64 ≤ 96 MB in the procedure, ≤ 32 MB stored in a feature;
 mesh ≤ 150k triangles stored (binary base64); sketch entities ≤ 20k per import. Document bound raised 4 → 16 MB for import payloads.
 
-## Engine (`packages/client/src/lib/cad/import.ts`, pure)
+## Engine (`packages/client/src/lib/cad/import.ts`, pure) <!-- req:cad-import-0014 -->
 
-- `CAD_IMPORT_FORMATS` catalogue: extension, kind
+- `CAD_IMPORT_FORMATS` catalogue: extension, kind <!-- req:cad-import-0015 -->
   (solid/sketch/mesh/status), decoder, status note.
-- `detectImportFormat(fileName, bytes)` — extension + magic sniff
+- `detectImportFormat(fileName, bytes)` — extension + magic sniff <!-- req:cad-import-0016 -->
   (STEP header, IGES start section, binary STL size check, ZIP for
   3MF, `<svg`, DXF `SECTION`).
-- Parsers: `parseDxf` (LINE/LWPOLYLINE/POLYLINE/CIRCLE/ARC/ELLIPSE/
+- Parsers: `parseDxf` (LINE/LWPOLYLINE/POLYLINE/CIRCLE/ARC/ELLIPSE/ <!-- req:cad-import-0017 -->
   SPLINE-as-polyline/POINT, `$INSUNITS`, layers), `parseSvg`
   (path M/L/H/V/C/S/Q/T/A/Z flattened, rect/circle/ellipse/line/
   polyline/polygon, transforms, width/viewBox units),
@@ -80,51 +84,51 @@ mesh ≤ 150k triangles stored (binary base64); sketch entities ≤ 20k per impo
   (ascii/binary LE/BE, vertex colours), `parse3mfModel`
   (objects/components/build, basematerials colours; server unzips
   with the existing jszip dependency).
-- `analyseMesh` — bbox, signed volume, area, centroid, watertight
+- `analyseMesh` — bbox, signed volume, area, centroid, watertight <!-- req:cad-import-0018 -->
   (open-edge count), degenerate count.
-- `healMesh` — weld vertices (tolerance), drop degenerates,
+- `healMesh` — weld vertices (tolerance), drop degenerates, <!-- req:cad-import-0019 -->
   reorient inward shells (negative volume flips), report what changed.
-- `importUnitScale(unit)` — mm/cm/m/in/ft → mm; detection from
+- `importUnitScale(unit)` — mm/cm/m/in/ft → mm; detection from <!-- req:cad-import-0020 -->
   DXF `$INSUNITS`, SVG width unit, 3MF `unit` attribute; override wins.
-- `standardPartCatalogue` + `standardPartDesign` — parametric
+- `standardPartCatalogue` + `standardPartDesign` — parametric <!-- req:cad-import-0021 -->
   socket-head cap screw / hex bolt / hex nut / washer / dowel pin
   generated as ordinary features (primitive + hole + pattern), so a
   catalogue part is editable, not a dumb solid.
 
-## Kernel (`packages/server/src/cad/kernel.py`)
+## Kernel (`packages/server/src/cad/kernel.py`) <!-- req:cad-import-0022 -->
 
-- `importIges` op beside `importStep`; both share the shape-result
+- `importIges` op beside `importStep`; both share the shape-result <!-- req:cad-import-0023 -->
   path. `apply_feature` handles `kind: 'import'`: STEP/IGES bytes →
   OCCT shape; mesh → sewn shell, solid when closed
   (`BRepBuilderAPI_Sewing` + `MakeSolid`, orientation fixed), then
   the feature's boolean operation against the current body.
-- Heal/stitch option maps to sewing tolerance + `ShapeFix_Shape`
+- Heal/stitch option maps to sewing tolerance + `ShapeFix_Shape` <!-- req:cad-import-0024 -->
   for STEP/IGES when requested.
 
-## Server (`packages/server/src/cad-import.ts`, auto-MCP)
+## Server (`packages/server/src/cad-import.ts`, auto-MCP) <!-- req:cad-import-0025 -->
 
-`cad.import.*`: `catalogue`, `inspect` (detect + parse + report,
+`cad.import.*`: `catalogue`, `inspect` (detect + parse + report, <!-- req:cad-import-0026 -->
 no document change), `intoDesign` (document + file + options →
 new document with base feature / sketch / component definition +
 instance), `insertComponent` (linked reference to another saved
 design), `standardParts`, `insertStandardPart`. Host-access is not
 required (uploads are bytes, not host paths); size caps before parse.
 
-Options: `target: 'base-feature' | 'new-body' | 'new-component' |
+Options: `target: 'base-feature' | 'new-body' | 'new-component' | <!-- req:cad-import-0027 -->
 'new-design'`, `unit: 'auto' | 'mm' | 'cm' | 'm' | 'in' | 'ft'`,
 `heal: boolean`, `stitchToleranceMm`, `operation`.
 
-## Panel
+## Panel <!-- req:cad-import-0028 -->
 
-New **Import** sidebar section: file picker (all catalogue
+New **Import** sidebar section: file picker (all catalogue <!-- req:cad-import-0029 -->
 extensions), detected format + report readout (bodies, triangles/
 entities, bbox, volume, watertight, units), target/unit/heal
 options, Import button; insert-component picker over saved designs;
 standard-part picker with size fields. EN/CS/SK `cadImport.*`.
 
-## Verification
+## Verification <!-- req:cad-import-0030 -->
 
-Unit tests (`.dev/tests/unit/cad-import.test.ts`): detection, every
+Unit tests (`.dev/tests/unit/cad-import.test.ts`): detection, every <!-- req:cad-import-0031 -->
 parser on generated fixtures, heal/analyse invariants, unit scales,
 DXF/SVG sketch output, 3MF colour/component transforms, standard
 parts. `.dev/scripts/cad-smoke.ts`: IGES round-trip through the kernel,

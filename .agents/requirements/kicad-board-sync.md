@@ -1,53 +1,53 @@
-# KiCad board synchronisation (slice 31)
+# KiCad board synchronisation (slice 31) <!-- req:kicad-board-sync-0001 -->
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §2.
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §2. <!-- req:kicad-board-sync-0002 -->
 
-## Identity
+## Identity <!-- req:kicad-board-sync-0003 -->
 
-- A footprint carries `symbolPath` (`/<symbol uuid>`, KiCad's `(path …)`
+- A footprint carries `symbolPath` (`/<symbol uuid>`, KiCad's `(path …)` <!-- req:kicad-board-sync-0004 -->
   node in `.kicad_pcb`, parsed and serialised round-trip). Forward
   annotation stamps it; matching by path survives reference renames.
-- Multi-unit packages annotate once per reference (first unit wins);
+- Multi-unit packages annotate once per reference (first unit wins); <!-- req:kicad-board-sync-0005 -->
   power symbols (`#…`), symbols without a footprint, and
   `onBoard: false` symbols stay off the board and are reported.
 
-## Engine (`packages/client/src/lib/kicad/board-sync.ts`, pure)
+## Engine (`packages/client/src/lib/kicad/board-sync.ts`, pure) <!-- req:kicad-board-sync-0006 -->
 
-- `planForwardAnnotation(board, schematic, options)` → `SyncReport`
+- `planForwardAnnotation(board, schematic, options)` → `SyncReport` <!-- req:kicad-board-sync-0007 -->
   without mutating: `added`, `removed`, `changed[]`
   (`{reference, field, from, to}` for reference/value/footprint/net),
   `unchanged`, `warnings` (duplicate references, missing footprint
   assignment, locked extras kept, unmatched path), counts.
-- `applyForwardAnnotation(board, schematic, options)` →
+- `applyForwardAnnotation(board, schematic, options)` → <!-- req:kicad-board-sync-0008 -->
   `{ board, report }`; placement, angle, layer, locked state and
   routing survive; pad nets recompile from the schematic.
-- Options: `matchBy: 'reference' | 'path'` (path falls back to
+- Options: `matchBy: 'reference' | 'path'` (path falls back to <!-- req:kicad-board-sync-0009 -->
   reference for unstamped footprints, then stamps), `reassignFootprints`
   (replace libId/pads when the schematic footprint changed; off keeps
   the placed footprint and reports the divergence), `deleteExtraFootprints`
   (off keeps extras and reports them; locked extras always kept).
-- `backAnnotate(board, schematic, options)` → `{ schematic, report }`:
+- `backAnnotate(board, schematic, options)` → `{ schematic, report }`: <!-- req:kicad-board-sync-0010 -->
   reference/value/footprint changes flow PCB → schematic, matched by
   path then reference; a rename colliding with an existing reference is
   refused and warned, never silently merged. Fields selectable.
-- `footprintForSymbol(board, symbol)` / `symbolForFootprint(schematic,
+- `footprintForSymbol(board, symbol)` / `symbolForFootprint(schematic, <!-- req:kicad-board-sync-0011 -->
   footprint)` — cross-probing lookups (path first, reference fallback).
-- `syncReportText(report, direction)` — plain-text report for export.
-- `updateBoardFromSchematic` (board.ts) keeps its signature and now
+- `syncReportText(report, direction)` — plain-text report for export. <!-- req:kicad-board-sync-0012 -->
+- `updateBoardFromSchematic` (board.ts) keeps its signature and now <!-- req:kicad-board-sync-0013 -->
   delegates to `applyForwardAnnotation` with KiCad defaults
   (match by reference, reassign, delete extra).
 
-## Server (`packages/server/src/kicad-board-sync.ts`, auto-MCP)
+## Server (`packages/server/src/kicad-board-sync.ts`, auto-MCP) <!-- req:kicad-board-sync-0014 -->
 
-`kicad.boardSync.*`: `planForward` (preview), `applyForward`,
+`kicad.boardSync.*`: `planForward` (preview), `applyForward`, <!-- req:kicad-board-sync-0015 -->
 `backAnnotate`, `crossProbe` (symbol uuid or footprint uuid →
 counterpart + reference). Protected procedures over the shared
 board/schematic zod inputs; `symbolPath` joins the board input schema
 so panel saves keep it.
 
-## Panel
+## Panel <!-- req:kicad-board-sync-0016 -->
 
-- New **Board sync** sidebar section in the schematic editor:
+- New **Board sync** sidebar section in the schematic editor: <!-- req:kicad-board-sync-0017 -->
   match-by / reassign / delete-extra options, live change-report
   preview (added/removed/changed/warnings), Apply (forward),
   Back-annotate, report copy, and cross-probe buttons for the selected
@@ -55,11 +55,11 @@ so panel saves keep it.
   centres the footprint; selecting a footprint offers "Highlight in
   schematic" back. F8 / Update PCB button opens the same flow with
   defaults applied only after the report is shown in the section.
-- No profile special cases; colours from theme vars.
+- No profile special cases; colours from theme vars. <!-- req:kicad-board-sync-0018 -->
 
-## Verification
+## Verification <!-- req:kicad-board-sync-0019 -->
 
-Unit tests: path matching across a rename, reference matching,
+Unit tests: path matching across a rename, reference matching, <!-- req:kicad-board-sync-0020 -->
 reassign off/on, delete-extra off/on + locked extra kept, multi-unit
 single footprint, onBoard/power exclusion, pad-net recompile,
 back-annotation rename/value/footprint + collision refusal,

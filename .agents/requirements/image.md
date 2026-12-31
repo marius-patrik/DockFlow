@@ -2,11 +2,12 @@
 title: Image requirements
 status: partial
 updated: 2026-12-30
+# req:image-0001
 ---
 
-# Image
+# Image <!-- req:image-0002 -->
 
-Status: partial (PRD §5.14). The Photoshop-parity raster editor is
+Status: partial (PRD §5.14). The Photoshop-parity raster editor is <!-- req:image-0003 -->
 live; checklist annotations in [photoshop.md](photoshop.md) record
 slices through 38, beyond the master plan's slice-24 status.
 Counted boxes at the last contract extraction: 4 checked / 744 open
@@ -18,23 +19,23 @@ authoring, Adobe-binary preset
 formats, live co-editing (presence + lock today), and hosted/ONNX AI
 model quality behind the existing API.
 
-## Purpose
+## Purpose <!-- req:image-0004 -->
 
-The `image` panel edits raster artwork at Photoshop parity — layers,
+The `image` panel edits raster artwork at Photoshop parity — layers, <!-- req:image-0005 -->
 masks, retouch, colour, type, filters, Camera Raw, automation — with
 a WebGPU tile renderer in the client and the document and all heavy
 processing on the server.
 
-## Behaviour and interfaces
+## Behaviour and interfaces <!-- req:image-0006 -->
 
-- One panel instance per open document (`image:<docId>` tab params);
+- One panel instance per open document (`image:<docId>` tab params); <!-- req:image-0007 -->
   raster file types (PSD/PSB/PNG/JPEG/WebP/TIFF/GIF/BMP/TGA/ICO/AVIF,
   Cineon/DPX/PCX/SGI/IFF, JPEG 2000 (JP2/JPX/J2K), camera RAW, SVG/EPS/PDF by
   rasterise-or-place choice) route here
   from Explorer, omnibar, drag-drop, and paste, with magic-byte
   sniffing winning over extension. New documents are created
   server-side immediately and gain a file association on Save As.
-- External decoders (HEIC/JXL/JPEG 2000/EXR/RAW, server-side)
+- External decoders (HEIC/JXL/JPEG 2000/EXR/RAW, server-side) <!-- req:image-0008 -->
   preserve depth into the decoded intermediate: JXL and JPEG 2000
   (JP2 container and raw J2K codestream, ffmpeg jpeg2000 decoder)
   force 16-bit PNG, EXR decodes
@@ -55,7 +56,7 @@ processing on the server.
   depth through every entry point, compressed float TIFF and
   non-finite samples refuse by name, and document bitDepth follows
   the deepest master placed into it.
-- OpenEXR and Radiance HDR are built-in server codecs
+- OpenEXR and Radiance HDR are built-in server codecs <!-- req:image-0009 -->
   (`image-exr.ts`, `image-radiance-hdr.ts`): EXR scanline read/write
   with half/float/uint arbitrary channels (sampling included),
   none/RLE/ZIPS/ZIP compression, associated alpha unpremultiplied
@@ -67,7 +68,7 @@ processing on the server.
   import and place as 32-bit float-master documents and export from
   the float composite at any document depth, with EXR channel
   depth/compression/alpha and Radiance RLE configurable at export.
-- Cineon, DPX, PCX, SGI and IFF ILBM open, import and place through
+- Cineon, DPX, PCX, SGI and IFF ILBM open, import and place through <!-- req:image-0010 -->
   built-in server readers (`image-cineon.ts`, `image-dpx.ts`,
   `image-pcx-sgi-iff.ts`): Cineon grey/printing-density/Rec.709 at
   8/10/12/16-bit with pixel/line/channel interleave and tight/cell
@@ -92,7 +93,7 @@ processing on the server.
   RGB(A) planes, SGI RGB(A) at 8/16-bit (16-bit for 16/32-bit
   documents) and IFF 24/32-plane direct-colour ILBM, each with
   compression (RLE/ByteRun1) and alpha configurable.
-- JPEG 2000 writes from the float composite (`image-jpeg2000.ts`,
+- JPEG 2000 writes from the float composite (`image-jpeg2000.ts`, <!-- req:image-0011 -->
   export options in the formats section) through the provisioned
   ffmpeg/libopenjpeg encoder — no new dependency, and a missing
   tool or encoder refuses by name. ffmpeg encodes the codestream
@@ -113,7 +114,7 @@ processing on the server.
   Dockflow colour maths from the exact codestream samples; JPM
   compound containers and JPX compositing layers refuse by name,
   and >16-bit samples remain.
-- ICC profiles embed/extract/honour across JPEG APP2, PNG iCCP,
+- ICC profiles embed/extract/honour across JPEG APP2, PNG iCCP, <!-- req:image-0012 -->
   PSD/PSB image resource 1039, TIFF tag 34675 (classic + BigTIFF,
   first IFD rebuilt at EOF so strip offsets stay valid), WebP ICCP
   (VP8X synthesised for simple VP8/VP8L files), AVIF/HEIC
@@ -164,7 +165,7 @@ processing on the server.
   with a CMYK/gray profile refuses by name rather than
   misdeclaring the values, and third-party profiles stay
   preserved-by-name with conversion refused by name.
-- 16-bit and 32-bit documents share one linear float layer master
+- 16-bit and 32-bit documents share one linear float layer master <!-- req:image-0013 -->
   (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
   and place) land at full uint16 precision with document bitDepth 16,
   HDR float at 32, each beside the clamped 8-bit preview cache.
@@ -210,7 +211,7 @@ processing on the server.
   highlights above white, colour/detail stages shared with the
   ordinary develop path), seeded from the merge toning controls
   with gamma folded into the point curve.
-- Layers with masks, adjustment/fill layers, clipping, blend modes and
+- Layers with masks, adjustment/fill layers, clipping, blend modes and <!-- req:image-0014 -->
   layer styles; brush and retouch tools; selections; destructive and
   smart filters; colour modes and proofing; type/shapes/paths; Camera
   Raw; HDR/photomerge; AI segmentation and generative tools; history
@@ -219,19 +220,19 @@ processing on the server.
   role-enforced shared editing and share-for-review links; print and
   prepress; metadata and ICC colour management; broad format support
   including PSD.
-- Canvas, tool strip, and dockable side panels are panel content;
+- Canvas, tool strip, and dockable side panels are panel content; <!-- req:image-0015 -->
   tools, options-bar content, and status (zoom, size, colour mode,
   profile, save state, job progress) register through the global
   toolbar, focused-target actions, context menus, omnibar, and
   rebindable `image.*` keybindings. EN/CS/SK throughout.
 
-## API, data and persistence
+## API, data and persistence <!-- req:image-0016 -->
 
-- tRPC `image.*` (`packages/server/src/image.ts` and slice modules) covers
+- tRPC `image.*` (`packages/server/src/image.ts` and slice modules) covers <!-- req:image-0017 -->
   document CRUD, layer/tool/filter/colour/raw/AI/automation/
   collaboration operations, presets, workspaces, and verification
   matrices; every procedure is an MCP tool automatically (ADR-0028).
-- Documents are server-side and file-backed per account under
+- Documents are server-side and file-backed per account under <!-- req:image-0018 -->
   `data/image-docs/<userId>/` (document JSON plus history), with
   collaboration state under `data/image-collab/<documentId>.json`;
   tool options, presets, and workspace state persist per account
@@ -239,9 +240,9 @@ processing on the server.
   stores into Postgres is remaining work under the data-everywhere
   rule; the API contract is unchanged by that move.
 
-## Configuration
+## Configuration <!-- req:image-0019 -->
 
-A full preferences model (15 categories: general, interface,
+A full preferences model (15 categories: general, interface, <!-- req:image-0020 -->
 workspace, tools, history/cache, file handling, performance, cursors,
 transparency/gamut, units/rulers, guides/grid/slices, plug-ins, type,
 3D, technology previews) with defaults, clamping, diff-from-defaults,
@@ -250,40 +251,40 @@ workspaces, menu customisation, and shortcut sets. The shell profile
 and theme layers remain the outer customisation layer; a dedicated
 `image` section in `settings.yaml` is remaining wiring.
 
-## Invariants and security
+## Invariants and security <!-- req:image-0021 -->
 
-- Processing is server-side (ADR-0017): compositing, filters, raw
+- Processing is server-side (ADR-0017): compositing, filters, raw <!-- req:image-0022 -->
   development, AI engines, and export run on the server; the client
   renders tiles and sends operations. Deterministic engines are
   seeded, so the same operation on the same document reproduces.
-- Shared documents enforce roles on every procedure (viewer read,
+- Shared documents enforce roles on every procedure (viewer read, <!-- req:image-0023 -->
   commenter comment, editor edit, owner share/delete); share-for-
   review links store only a SHA-256 hash of a one-time-shown token,
   expire, and bind redemption to a signed-in account.
-- Scripting runs in a sandbox with no host objects; plugins are
+- Scripting runs in a sandbox with no host objects; plugins are <!-- req:image-0024 -->
   declarative manifests. Format support states read/write/status
   honestly per format in the registry.
 
-## Verification
+## Verification <!-- req:image-0025 -->
 
-`.dev/scripts/image-smoke.ts` runs the end-to-end flows (including the
+`.dev/scripts/image-smoke.ts` runs the end-to-end flows (including the <!-- req:image-0026 -->
 multi-account collaboration flow), unit tests cover the slice
 engines, and verification matrices check blend modes, adjustments,
 filters, tools, and export formats against reference cases.
 `bun run verify` gates the whole change; compound parity boxes flip
 only when every clause verifies (ADR-0022).
 
-## Links
+## Links <!-- req:image-0027 -->
 
-- Product: [PRD §5.14](../PRD.md); requirements:
+- Product: [PRD §5.14](../PRD.md); requirements: <!-- req:image-0028 -->
   [requirements/photoshop.md](photoshop.md)
-- Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),
+- Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:image-0029 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plan: [photoshop-editor](../plans/photoshop-editor.md) (future
+- Plan: [photoshop-editor](../plans/photoshop-editor.md) (future <!-- req:image-0032 -->
   remainder and sequencing; the implemented contract is in
   [photoshop.md](photoshop.md))
-- Module requirements: [image-detail-verification](image-detail-verification.md),
+- Module requirements: [image-detail-verification](image-detail-verification.md), <!-- req:image-0030 -->
   [image-filter-verification](image-filter-verification.md),
   [image-raw-verification](image-raw-verification.md)
-- Sibling contracts: [shell.md](shell.md), [illustrator.md](illustrator.md)
+- Sibling contracts: [shell.md](shell.md), [illustrator.md](illustrator.md) <!-- req:image-0031 -->
