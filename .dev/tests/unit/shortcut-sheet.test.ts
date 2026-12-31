@@ -1,8 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import {
   groupShortcuts,
   type ShortcutEntry,
 } from '../../../packages/client/src/lib/shortcut-sheet/group-shortcuts';
+import { ShortcutChips } from '../../../packages/lib/src/components/ShortcutChips';
 
 const entry = (partial: Partial<ShortcutEntry>): ShortcutEntry => ({
   id: 'x',
@@ -50,5 +54,23 @@ describe('groupShortcuts', () => {
     expect(groupShortcuts(entries, 'rozdelit')[0]?.entries[0]?.id).toBe('view.split');
     expect(groupShortcuts(entries, 'mod+k')[0]?.entries[0]?.id).toBe('palette.open');
     expect(groupShortcuts(entries, 'zzz')).toEqual([]);
+  });
+});
+
+describe('shortcut sheet binding chips', () => {
+  test('each binding renders as individual ShortcutChips key caps', () => {
+    const html = renderToString(createElement(ShortcutChips, { label: 'Ctrl+Shift+Z' }));
+    expect(html).toContain('data-slot="shortcut-chips"');
+    expect(html).toContain('aria-label="Ctrl+Shift+Z"');
+    expect(html.match(/data-slot="kbd"/g)).toHaveLength(3);
+    expect(html).toContain('>Ctrl<');
+    expect(html).toContain('>Shift<');
+    expect(html).toContain('>Z<');
+  });
+
+  test('the sheet dialog renders entry bindings through ShortcutChips', () => {
+    const source = readFileSync('packages/client/src/components/ShortcutSheetDialog.tsx', 'utf8');
+    expect(source).toContain("import { ShortcutChips } from '@/components/ShortcutChips';");
+    expect(source).toContain('<ShortcutChips label={entry.bindingLabel} />');
   });
 });

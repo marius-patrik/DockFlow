@@ -1,11 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { resolveDockRecents } from '@/lib/dock-recents/resolve-dock-recents';
 import { resolveDockSeparators } from '@/lib/dock-recents/resolve-dock-separators';
 import { resolveTaskbarLabelsMode } from '@/lib/dock-recents/resolve-taskbar-labels-mode';
 import { taskbarLabelsVisible } from '@/lib/dock-recents/taskbar-labels-visible';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { DockSeparator } from '../../../packages/client/src/components/PinnedApps/dock-separator';
 
 describe('resolveDockRecents', () => {
   test('open unpinned in MRU order, then open order, capped', () => {
@@ -64,6 +67,18 @@ describe('resolveDockSeparators', () => {
     expect(
       resolveDockSeparators({ placement: 'none', hasRecents: true, showSettings: true }),
     ).toEqual({ beforeRecents: false, beforeSettings: false });
+  });
+});
+
+describe('DockSeparator', () => {
+  test('renders a marked, aria-hidden divider in both orientations', () => {
+    const horizontal = renderToString(createElement(DockSeparator, { horizontal: true }));
+    expect(horizontal).toContain('data-dock-separator=""');
+    expect(horizontal).toContain('aria-hidden="true"');
+    expect(horizontal).toContain('width:1px');
+    const vertical = renderToString(createElement(DockSeparator, { horizontal: false }));
+    expect(vertical).toContain('data-dock-separator=""');
+    expect(vertical).toContain('height:1px');
   });
 });
 

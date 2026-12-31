@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -9,7 +10,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Kbd } from '@/components/ui/kbd';
 import { bindingFor } from '@/lib/binding-for';
 import { formatBinding } from '@/lib/format-binding';
 import { isOverridden } from '@/lib/is-overridden';
@@ -145,7 +145,7 @@ export function ShortcutSheetDialog({
                         </span>
                       ) : null}
                     </span>
-                    <Kbd className="shrink-0">{entry.bindingLabel}</Kbd>
+                    <ShortcutChips label={entry.bindingLabel} />
                   </li>
                 ))}
               </ul>
