@@ -24,9 +24,10 @@
   "orphanAgeSeconds": 3600,
   "instanceCleanup": "Instance dir deleted after its one job, verified gone, retried every poll until gone (pending_deletes). Orphan dirs older than orphanAgeSeconds with no online runner registration are swept. Idle kill terminates the whole process tree first so no child holds files locked.",
   "dynamic": {
-    "reserveRamGb": 1.5,
-    "ramPerRunnerGb": 2,
-    "maxLoadPerCpu": 2,
-    "reasoning": "No fixed cap on any host (Patrik 2026-12-31: why cap desktop runners; throttle the runner polling, not agents, PC not at full load). Capacity per poll = queued portable jobs bounded by measured headroom: available RAM above reserve at ramPerRunnerGb per new runner, logical cpu count, load <= maxLoadPerCpu*cpu. Desktop measured 2026-12-31 queued=11 running=3/3 avail=4.7GiB cpu=20%: fixed cap was binding, machine was not. VM same day avail=1.5GiB load1=23/4cpu: headroom gate spawns none, hosted fallback carries queue. Poll 15s both hosts with status-filtered bounded scan, early stop past cpu+4 queued, 120s backoff on API failure: rate-limit root was 3-5s full scans, not runner count."
+    "reserveRamGb": 1,
+    "ramPerRunnerGb": 0.5,
+    "runnersPerCpu": 2,
+    "maxLoadPerCpu": 3,
+    "reasoning": "No fixed cap on any host (Patrik 2026-12-31: why cap desktop runners; throttle the runner polling, not agents, PC not at full load). Capacity per poll = queued portable jobs bounded by measured headroom: available RAM above reserve at ramPerRunnerGb per new runner, runnersPerCpu*logical cpus (jobs are IO/install-bound, 1 runner/cpu left desktop CPU 29-74% with 10 runners), load <= maxLoadPerCpu*cpu. Measured 2026-12-31 desktop per-runner process-tree working set over 60s, 10 runners: max 64-1407MB, median ~180MB, mean of maxes ~461MB (build/rsbuild is the 1.4GB outlier, static/docs/install 64-473MB); ramPerRunnerGb=0.5 is the measured mean peak, reserve 1GB protects app/server. Patrik: use the whole CPU. Desktop measured 2026-12-31 queued=11 running=3/3 avail=4.7GiB cpu=20%: fixed cap was binding, machine was not. VM same day avail=1.5GiB load1=23/4cpu: headroom gate spawns none, hosted fallback carries queue. Poll 15s both hosts with status-filtered bounded scan, early stop past cpu+4 queued, 120s backoff on API failure: rate-limit root was 3-5s full scans, not runner count."
   }
 }
