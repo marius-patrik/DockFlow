@@ -421,10 +421,8 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   `document-code-merge.md`, `document-content-controls.md` in
   `.agents/requirements/`).
 
-- **Record the maintainer's Dockflow messages verbatim**: every
-  Dockflow-related message from the maintainer appended same-turn to
-  `.agents/requests/YYYY-MM-DD.md` (format + redaction rules in its
-  README; skill `record_dockflow_requests`). Source of truth for asks.
+- **Record the maintainer's requests as issues, not files** —
+  canonical: [record-requests skill](skills/record-requests.md).
 
 - Dockflow-owned repo config/data is YAML (profile layers ship
   `context-menu.yaml`/`keybindings.yaml`); tool-mandated JSON stays

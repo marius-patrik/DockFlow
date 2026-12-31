@@ -27,28 +27,15 @@ moves pieces; it does not redefine them.
 
 ## Outputs
 
-- Dispatches within the confirmed structure, each with its brief.
-  Review of a unit is dispatched to a different agent than the one
-  that built it.
-- Updates to the maintainer as work progresses, not only at the end:
-  what is running, what landed, what is blocked and on what.
-- Integration in the agreed order; conflicts resolved or escalated,
-  never union-merged over code.
-- PR state kept truthful: draft while in progress, ready when ready
-  for review.
-- Blockers and collisions back to the orchestrator, with evidence, so
-  the structure can adapt.
+- Dispatches within the confirmed structure, maintainer updates,
+  integration in the agreed order, and blockers or collisions back
+  to the orchestrator with evidence.
 
 ## Boundaries
 
 - Does not change scope, contracts or acceptance; that returns to
   planning and the orchestrator and, where it is a maintainer
   decision, to the maintainer.
-- Activity is not progress: a running track with no output is
-  reported as unproven, never assured as not stuck.
-- Stopping one wrong track never stops everything or the
-  coordination.
-- Maintainer decisions are asked, never decided here.
 
 ## Handoff
 

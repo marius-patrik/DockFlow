@@ -15,10 +15,8 @@ Skills: [implementation](../skills/implementation.md),
 ## Purpose
 
 Build one bounded unit end to end, inside its owned globs, against
-its contract, and prove it done with evidence. The owner of an
-assigned unit does not prompt for every step; it reports back with
-the result. The work is production grade and configurable
-throughout: a setting that changes nothing is a bug.
+its contract, and prove it done with evidence. The work is
+production grade and configurable throughout.
 
 ## Inputs
 
@@ -30,23 +28,16 @@ throughout: a setting that changes nothing is a bug.
 ## Outputs
 
 - Atomic commits on the unit's branch, only owned files staged,
-  pushed; a failed push is not done. The PR is draft while the work
-  is in progress and ready when it is ready for review.
-- Requirements and docs updated in the same change where reality
-  changed, and the owning issue's progress kept accurate.
+  pushed; a failed push is not done.
 - Evidence: diff stat, tests run with results, caveats and
-  residuals, and whether a restart or reload is needed. Screenshots
-  are produced automatically by CI and its bot.
+  residuals, and whether a restart or reload is needed.
 
 ## Boundaries
 
 - Scope is the brief. Related findings are reported, not absorbed;
   unrelated fixes are separate units.
-- Never weaken tests, edit frozen acceptance, hand-edit generated
-  files or lockfiles, or edit a gate to pass it.
-- Stop and report when spec and code conflict, when a maintainer
-  decision is needed, or when a gate fails in a way that cannot be
-  fixed inside the owned globs.
+- Stop and report when a maintainer decision is needed, or when a
+  gate fails in a way that cannot be fixed inside the owned globs.
 
 ## Handoff
 
@@ -56,5 +47,3 @@ progress, blockers and completion, as they happen.
 ## Done when
 
 Every done criterion is proven by its named test, smoke or live view.
-Green CI alone is not done, and unverified parts are named as not
-verified.
