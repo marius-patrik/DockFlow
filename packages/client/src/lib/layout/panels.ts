@@ -2,15 +2,20 @@
  * Panel operations: close/pin/float/split/open panel, editor/document/search opens. Split from layout.ts.
  */
 
-import i18n from '@/i18n';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { DOCUMENT_FILE_COMPONENT, documentPanelId, documentPathFromPanelId } from '@/lib/document';
-import { type EditorGroupFocusTarget, editorGroupFocusIndex } from '@/lib/editor-group-focus';
+import { isTerminalPanelId } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
+import { nextTerminalSessionId } from '@dockflow/lib/terminal-sessions/next-terminal-session-id';
 import {
-  distributePanels,
-  type EditorGroupLayoutId,
-  editorGroupLayoutPreset,
-} from '@/lib/editor-group-layout';
+  type EditorGroupFocusTarget,
+  editorGroupFocusIndex,
+} from '@dockflow/plugin-code/functions/editor-group-focus';
+import type { EditorGroupLayoutId } from '@dockflow/plugin-code/functions/editor-group-layout';
+import {
+  DOCUMENT_FILE_COMPONENT,
+  documentPanelId,
+} from '@dockflow/plugin-document/functions/document';
+import { normalizeSearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/normalize-search-editor-spec';
+import type { SearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-spec';
+import { searchEditorTitle } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-title';
 import {
   EDITOR_FILE_COMPONENT,
   EDITOR_FILE_TAB,
@@ -26,34 +31,32 @@ import {
 import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
 import { findPanelMotionTarget } from '@/lib/motion-origin/find-panel-motion-target';
 import { takeMotionOrigin } from '@/lib/motion-origin/take-motion-origin';
-import {
-  closableTabIds,
-  popClosedFile,
-  pushClosedFile,
-  savedClosableTabIds,
-} from '@/lib/pinned-tabs';
-import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
-import { getSettingsValues } from '@/lib/settings';
-import { isTerminalPanelId } from '@/lib/terminal-sessions/is-terminal-panel-id';
-import { nextTerminalSessionId } from '@/lib/terminal-sessions/next-terminal-session-id';
-import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
-import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
-import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
 import { useAppStore } from '@/store/app-store';
+import { closableTabIds } from '../closable-tab-ids';
+import { decidePreviewOpen } from '../decide-preview-open';
+import { distributePanels } from '../distribute-panels';
+import { editorGroupLayoutPreset } from '../editor-group-layout-preset';
+import { getSettingsValues } from '../get-settings-values';
+import { keepPreviewOpen } from '../keep-preview-open';
+import { popClosedFile } from '../pop-closed-file';
+import { pushClosedFile } from '../push-closed-file';
+import { savedClosableTabIds } from '../saved-closable-tab-ids';
+import { areaGroup } from './area-group';
+import { areaOfGroup } from './area-of-group';
+import { areaState } from './area-state';
 import { addPanel } from './blob';
-import { api, type DockGroup, loadPinnedPanelIds, savePinnedPanelIds } from './core';
-import { openPanelInSecondarySidebar } from './edge-actions';
-import {
-  areaGroup,
-  areaOfGroup,
-  areaState,
-  groupPosition,
-  openTargetGroup,
-  panelArea,
-  revealArea,
-  revealPanel,
-} from './edge-areas';
-import { saveLayout, syncStore } from './sync';
+import type { DockGroup } from './core';
+import { panelArea } from './edge-areas';
+import { groupPosition } from './group-position';
+import { loadPinnedPanelIds } from './load-pinned-panel-ids';
+import { openPanelInSecondarySidebar } from './open-panel-in-secondary-sidebar';
+import { openTargetGroup } from './open-target-group';
+import { revealArea } from './reveal-area';
+import { revealPanel } from './reveal-panel';
+import { saveLayout } from './save-layout';
+import { savePinnedPanelIds } from './save-pinned-panel-ids';
+import { api } from './set-api';
+import { syncStore } from './sync-store';
 import { applyWindowRuleForPanel } from './workspaces';
 
 /** Record an editor tab on the recently-closed stack (Ctrl+Shift+T)
@@ -67,7 +70,7 @@ function recordClosedEditor(panel: { id: string } | undefined) {
   store.setClosedFiles(pushClosedFile(store.closedFiles, path));
 }
 
-const closingPanels = new Set<string>();
+export const closingPanels = new Set<string>();
 
 export function closePanelById(id: string) {
   if (closingPanels.has(id)) return;
@@ -438,53 +441,12 @@ export function applyEditorGroupLayout(id: EditorGroupLayoutId): boolean {
   return true;
 }
 
-/**
- * Close a tab with the same guards as its close button: dirty-editor
- * confirm (`general.confirmCloseDirty`) and terminal-session confirm.
- * Every user-initiated close routes here — tab button, Cmd/Ctrl+W
- * (`window.close-panel`), palette, menus — so no path silently discards
- * unsaved work or kills a terminal session. Resolves true when closed.
- */
-export async function requestClosePanelById(id: string, label?: string): Promise<boolean> {
-  const panel = api?.getPanel(id);
-  if (!panel) return false;
-  const name = label ?? panel.api.title ?? id;
-  // Editor/document/pdf tabs carry their file path in the panel id;
-  // dirty state is keyed by that path (same derivation as the tab).
-  const path = pathFromPanelId(id) ?? documentPathFromPanelId(id);
-  const dirty = path ? Boolean(useAppStore.getState().dirtyFiles[path]) : false;
-  if (
-    dirty &&
-    getSettingsValues()['general.confirmCloseDirty'] !== false &&
-    !(await requestConfirm({
-      title: i18n.t('confirmDialog.closeDirtyTitle', { label: name }),
-      description: i18n.t('confirmDialog.closeDirtyBody', { label: name }),
-      actionLabel: i18n.t('confirmDialog.closeAnyway'),
-      destructive: true,
-    }))
-  ) {
-    return false;
-  }
-  // Terminal sessions do not survive panel close: warn first (§20).
-  if (
-    (id === 'terminal' || id.startsWith('terminal:')) &&
-    !(await requestConfirm({
-      title: i18n.t('panelUx.terminalCloseTitle'),
-      description: i18n.t('panelUx.terminalCloseBody'),
-      actionLabel: i18n.t('panelUx.terminalCloseAction'),
-      destructive: true,
-    }))
-  ) {
-    return false;
-  }
-  closePanelById(id);
-  return true;
-}
-
 export function closeActivePanel() {
   const active = api?.activePanel;
   if (!active) return;
-  void requestClosePanelById(active.id);
+  recordClosedEditor(active);
+  active.api.close();
+  syncStore();
 }
 
 /** Initial floating-window geometry: near the source group, capped, and

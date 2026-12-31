@@ -4,22 +4,20 @@ import {
   officeTheme,
   type SheetWorkbook,
   sheetWorkbookSchema,
-} from '../../../plugins/sheet/functions/sheet-model';
-import { themeFromXml, themeToXml } from '../../../plugins/sheet/functions/sheet-theme-xml';
-import {
-  applyTheme,
-  applyThemeTint,
-  deleteCustomTheme,
-  resolveThemeColor,
-  saveCustomTheme,
-  setThemeColors,
-  setThemeEffects,
-  setThemeFonts,
-  THEME_COLOR_SLOTS,
-  THEME_GALLERY,
-  themeColorSteps,
-  themeInfo,
-} from '../../../plugins/sheet/functions/sheet-themes';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { THEME_COLOR_SLOTS, THEME_GALLERY } from '@dockflow/plugin-sheet/functions/sheet-themes';
+import { applyTheme } from '../../../packages/client/src/lib/apply-theme';
+import { applyThemeTint } from '../../../packages/client/src/lib/apply-theme-tint';
+import { deleteCustomTheme } from '../../../packages/client/src/lib/delete-custom-theme';
+import { resolveThemeColor } from '../../../packages/client/src/lib/resolve-theme-color';
+import { saveCustomTheme } from '../../../packages/client/src/lib/save-custom-theme';
+import { setThemeColors } from '../../../packages/client/src/lib/set-theme-colors';
+import { setThemeEffects } from '../../../packages/client/src/lib/set-theme-effects';
+import { setThemeFonts } from '../../../packages/client/src/lib/set-theme-fonts';
+import { themeColorSteps } from '../../../packages/client/src/lib/theme-color-steps';
+import { themeFromXml } from '../../../packages/client/src/lib/theme-from-xml';
+import { themeInfo } from '../../../packages/client/src/lib/theme-info';
+import { themeToXml } from '../../../packages/client/src/lib/theme-to-xml';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Themes');

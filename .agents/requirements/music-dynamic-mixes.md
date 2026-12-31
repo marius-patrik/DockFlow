@@ -4,12 +4,12 @@ Status: implemented. This file is the module contract code links to; <!-- req:mu
 parity state and open clauses live in the owning checklist
 [music.md](music.md) §Smart playlists & rules (measured 15/15
 checked at conversion) and §Recommendations & stats (measured
-8/14 checked, 6 open). No new dependencies, no profile special
+8/, . No new dependencies, no profile special
 cases.
 
 ## Engine <!-- req:music-dynamic-mixes-0003 -->
 
-Pure engine `packages/client/src/lib/music-dynamic-mixes.ts`. Input: <!-- req:music-dynamic-mixes-0004 -->
+Pure engine . Input: <!-- req:music-dynamic-mixes-0004 -->
 library tracks enriched with `plays`/`lastPlayedAt`, play history
 snapshots (`trackId`, `playedAt`), and options `{ now, limit, seed,
 followedArtists, blendArtists, externalCandidates }`. Every mix is

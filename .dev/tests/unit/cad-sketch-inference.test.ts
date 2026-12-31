@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { inferenceGuides } from '../../../packages/client/src/lib/cad/sketch-inference';
+import { inferenceGuides } from '@dockflow/plugin-cad/functions/sketch-inference';
 
 describe('cad sketch inferencing guides (PLAN 70)', () => {
   test('horizontal and vertical axis guides snap the cursor onto the axis', () => {

@@ -2,9 +2,9 @@
  * Remote/Tailscale smoke: binary detection, status shape, procedure +
  * MCP projection presence. Never logs in or mutates a real tailnet.
  */
-import { parseTailscaleStatus } from '../../packages/client/src/lib/tailscale/parse-tailscale-status';
+import { parseTailscaleStatus } from '@dockflow/lib/tailscale/parse-tailscale-status';
 import { remoteRouter } from '../../packages/server/src/remote';
-import { findTailscaleBinary } from '../../packages/server/src/tailscale/paths';
+import { findTailscaleBinary } from '../../packages/server/src/tailscale/find-tailscale-binary';
 
 const checks: Array<[string, boolean]> = [];
 const binary = findTailscaleBinary();

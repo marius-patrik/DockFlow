@@ -6,7 +6,5 @@
  * auto-projects as an MCP tool (dockflow_illustrator_*).
  */
 
-/** Split into declaration parts under ./illustrator-formats/ so no single file is a god-file. */
-export { renderPdf } from './illustrator-formats/part-01';
-export { importPdf } from './illustrator-formats/part-02';
 export { illustratorFormatsProcedures } from './illustrator-formats/part-03';
+/** Split into declaration parts under ./illustrator-formats/ so no single file is a god-file. */

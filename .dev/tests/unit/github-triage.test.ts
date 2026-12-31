@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { parseInboxPrefs } from '../../../packages/client/src/lib/github-triage/parse-inbox-prefs';
-import { serializeInboxPrefs } from '../../../packages/client/src/lib/github-triage/serialize-inbox-prefs';
-import { triageActionForKey } from '../../../packages/client/src/lib/github-triage/triage-action-for-key';
-import { TRIAGE_CORE_ACTIONS } from '../../../packages/client/src/lib/github-triage/triage-types';
+import { parseInboxPrefs } from '../../../plugins/forge/functions/github-triage/parse-inbox-prefs';
+import { serializeInboxPrefs } from '../../../plugins/forge/functions/github-triage/serialize-inbox-prefs';
+import { triageActionForKey } from '../../../plugins/forge/functions/github-triage/triage-action-for-key';
+import { TRIAGE_CORE_ACTIONS } from '../../../plugins/forge/functions/github-triage/triage-types';
 
 const INBOX = [...TRIAGE_CORE_ACTIONS, 'done', 'read', 'save'] as const;
 const THREADS = [...TRIAGE_CORE_ACTIONS, 'create'] as const;

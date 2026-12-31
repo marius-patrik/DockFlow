@@ -3,7 +3,7 @@
 Status: implemented. This file is the module contract code links to; <!-- req:music-library-sources-0002 -->
 parity state and open clauses live in the owning checklist
 [music.md](music.md) §Library — sources & ingestion (measured
-18/26 checked, 8 open at conversion). Foundations it builds on:
+18/, at conversion). Foundations it builds on:
 library roots with per-root enable/disable in `music.libraryRoots`
 ([music-settings-depth.md](music-settings-depth.md)),
 `music.scanHostFolder` chunked recursive scan with

@@ -23,7 +23,6 @@ import {
   translateMatrix,
 } from './path-ops';
 import { warpPoint } from './warp-effect';
-
 /**
  * Live containers (parity §14): Envelope Distort, Blend and Repeat.
  * Each is a group carrying a spec; children stay editable and
@@ -281,6 +280,9 @@ export function replaceBlendSpine(
   };
 }
 
+/** Hard cap on blend intermediates, whatever a persisted spec claims. */
+export const MAX_BLEND_STEPS = 1000;
+
 /** Intermediate step count for a blend between two sources. */
 export function blendStepCount(
   spec: BlendSpec,
@@ -288,7 +290,10 @@ export function blendStepCount(
   second: VectorNode,
   doc: VectorDocument,
 ): number {
-  if (spec.spacing === 'specified-steps') return Math.max(0, Math.round(spec.steps));
+  if (spec.spacing === 'specified-steps')
+    return Number.isFinite(spec.steps)
+      ? Math.min(MAX_BLEND_STEPS, Math.max(0, Math.round(spec.steps)))
+      : 0;
   const a = nodeBounds(first);
   const b = nodeBounds(second);
   const dist = Math.hypot(
@@ -296,7 +301,10 @@ export function blendStepCount(
     b.y + b.height / 2 - (a.y + a.height / 2),
   );
   if (spec.spacing === 'specified-distance')
-    return Math.max(0, Math.floor(dist / Math.max(spec.distance, 1)) - 1);
+    return Math.min(
+      MAX_BLEND_STEPS,
+      Math.max(0, Math.floor(dist / Math.max(spec.distance, 1)) - 1),
+    );
   // Smooth colour: steps from the largest colour-channel difference.
   const colourOf = (node: VectorNode): string => {
     const fill = node.appearance.items.find((item) => item.kind === 'fill' && item.visible);
@@ -383,15 +391,42 @@ function interpolateAppearance(
   return { items, opacity: a.opacity + (b.opacity - a.opacity) * t };
 }
 
+/**
+ * Rotate a closed subpath so `anchor` becomes its start point (Blend-tool
+ * anchor correspondence). Open subpaths and out-of-range anchors return
+ * the subpath unchanged; handles travel with their anchor objects.
+ */
+export function rotateSubpathStart(subpath: Subpath, anchor: number): Subpath {
+  const count = subpath.anchors.length;
+  if (!subpath.closed || count < 2) return subpath;
+  const start = ((Math.trunc(anchor) % count) + count) % count;
+  if (start === 0) return subpath;
+  return {
+    closed: true,
+    anchors: [...subpath.anchors.slice(start), ...subpath.anchors.slice(0, start)],
+  };
+}
+
+const withAnchorStart = (
+  paths: Subpath[],
+  start: { subpath: number; anchor: number } | undefined,
+): Subpath[] =>
+  start
+    ? paths.map((path, index) =>
+        index === start.subpath ? rotateSubpathStart(path, start.anchor) : path,
+      )
+    : paths;
+
 /** One interpolated blend intermediate at t (0 = first, 1 = second). */
 export function blendIntermediate(
   doc: VectorDocument,
   first: VectorNode,
   second: VectorNode,
   t: number,
+  spec?: BlendSpec,
 ): VectorNode {
-  const aPaths = nodeSubpaths(first);
-  const bPaths = nodeSubpaths(second);
+  const aPaths = withAnchorStart(nodeSubpaths(first), spec?.anchorStart?.first);
+  const bPaths = withAnchorStart(nodeSubpaths(second), spec?.anchorStart?.second);
   const count = Math.max(aPaths.length, bPaths.length);
   const subpaths: Subpath[] = [];
   for (let i = 0; i < count; i++) {
@@ -495,7 +530,9 @@ export function repeatTransforms(spec: RepeatSpec, bounds: EffectBounds): Matrix
     return matrices;
   }
   if (spec.mode === 'mirror') {
-    const rad = (spec.angle * Math.PI) / 180;
+    // Offset displaces the axis along its normal (angle + 90°); displacing
+    // along the axis direction would leave the reflection line unchanged.
+    const rad = ((spec.angle + 90) * Math.PI) / 180;
     const axisPoint = {
       x: centre.x + Math.cos(rad) * spec.mirrorOffset,
       y: centre.y + Math.sin(rad) * spec.mirrorOffset,

@@ -1,28 +1,27 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { buildOfflinePlan } from '@dockflow/client/lib/build-offline-plan';
+import { buildPortablePlaylist } from '@dockflow/client/lib/build-portable-playlist';
+import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
+import { isOfflineQuality } from '@dockflow/client/lib/is-offline-quality';
+import { offlineCollections } from '@dockflow/client/lib/offline-collections';
+import { parseSmartPlaylistRules } from '@dockflow/client/lib/parse-smart-playlist-rules';
+import { playlistCollection } from '@dockflow/client/lib/playlist-collection';
+import { portableExportPaths } from '@dockflow/client/lib/portable-export-paths';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
-  buildOfflinePlan,
-  buildPortablePlaylist,
-  isOfflineQuality,
   OFFLINE_QUALITIES,
   OFFLINE_QUALITY_KBPS,
   type OfflineQuality,
   type OfflineScopeKind,
-  offlineCollections,
-  playlistCollection,
-  portableExportPaths,
-} from '@dockflow/client/lib/music-offline';
-import {
-  evaluateSmartPlaylist,
-  parseSmartPlaylistRules,
-} from '@dockflow/client/lib/music-smart-playlist';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-offline';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { musicPlaylists, musicTracks } from './db/schema';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 19: offline & downloads. The server resolves download

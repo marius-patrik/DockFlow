@@ -1,9 +1,8 @@
-import { userSettings } from '@dockflow/client/db/schema';
 import { resolveAccountLocale } from '@dockflow/client/lib/date-time/resolve-account-locale';
 import { resolveTimeZone } from '@dockflow/client/lib/date-time/resolve-time-zone';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { eq } from 'drizzle-orm';
-import { requireDb } from './procedure';
+import { requireDb } from './require-db';
+import { readUserSettingValues } from './settings-rows/read-user-setting-values';
 
 /**
  * Account locale server-side (anyone programme): exports and
@@ -17,12 +16,11 @@ export async function accountLocaleFor(
 ): Promise<{ locale: string; timeZone: string }> {
   try {
     const db = requireDb();
-    const [row] = await db
-      .select({ data: userSettings.data })
-      .from(userSettings)
-      .where(eq(userSettings.userId, userId))
-      .limit(1);
-    const data = (row?.data ?? {}) as Record<string, unknown>;
+    const data = await readUserSettingValues(db, userId, [
+      'general.language',
+      'general.region',
+      'general.timeZone',
+    ]);
     return {
       locale: resolveAccountLocale(data['general.language'], data['general.region']),
       timeZone: resolveTimeZone(data['general.timeZone'], 'UTC'),

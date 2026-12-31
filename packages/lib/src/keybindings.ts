@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { detectShellKind, type ShellKind } from './detect-shell-kind';
 import { getContextKeys } from './keybinding-when/context-keys';
 import { whenClauseMatches } from './keybinding-when/evaluate-when-clause';
 import { whenClausesAreDisjoint } from './keybinding-when/when-clauses-are-disjoint';
@@ -15,7 +16,13 @@ import type { CommandArgument } from './palette/command-argument';
  * binding via `bindingLabel(commandId)` / `useKeybindingsVersion()`.
  *
  * Binding format: `mod+shift+k`, `mod+enter`, `alt+arrowleft`, … where
- * `mod` is Cmd on macOS / Ctrl elsewhere. Chord bindings join two
+ * `mod` is Cmd on macOS / Ctrl elsewhere. A command whose default is
+ * browser-reserved (e.g. `mod+w` closes the browser tab before the page
+ * sees it) declares a `webBinding`: the web shell defaults to that
+ * chord, the native (Tauri) shell keeps `defaultBinding`, and a user
+ * override wins on both shells. On web the native chord is still
+ * accepted when a browser does deliver it (installed-app window,
+ * fullscreen), it just is not the advertised default. Chord bindings join two
  * strokes with a space (`mod+k z`, VS Code style): the first stroke is
  * held briefly; a matching second stroke runs the chord command,
  * otherwise the first stroke's own command runs (after a short wait,
@@ -27,6 +34,18 @@ export interface KeyCommand {
   label: string;
   category: string;
   defaultBinding: string;
+  /**
+   * Web-shell default when `defaultBinding` is browser-reserved and
+   * never reaches the page in a normal browser tab (`mod+w`, `mod+t`).
+   * Native keeps `defaultBinding`; user overrides win on both shells.
+   */
+  webBinding?: string | undefined;
+  /**
+   * Leave Ctrl+<key> to the terminal on macOS, where Cmd is the `mod`
+   * key and Ctrl belongs to the shell (Ctrl+W = delete word). The
+   * command still fires on Cmd+<key>, and on Ctrl+<key> elsewhere.
+   */
+  terminalCtrlPassthrough?: boolean | undefined;
   handler?: ((argument?: string) => void) | undefined;
   /** One value the palette collects inline before running (UX §2). */
   argument?: CommandArgument | undefined;
@@ -65,6 +84,7 @@ export interface CommandAlias {
   targetId: string;
   whenClause?: string | undefined;
   defaultBinding?: string | undefined;
+  webBinding?: string | undefined;
   allowInInput?: boolean | undefined;
 }
 
@@ -92,6 +112,7 @@ export function registerCommand(command: KeyCommand): () => void {
     existing.label !== command.label ||
     existing.category !== command.category ||
     existing.defaultBinding !== command.defaultBinding ||
+    existing.webBinding !== command.webBinding ||
     Boolean(existing.handler) !== Boolean(command.handler)
   ) {
     emit();
@@ -115,7 +136,8 @@ export function useKeyCommand(command: KeyCommand) {
   handlerRef.current = command.handler;
   const whenRef = useRef(command.when);
   whenRef.current = command.when;
-  const { id, label, category, defaultBinding, allowInInput, whenClause, argument } = command;
+  const { id, label, category, defaultBinding, webBinding, terminalCtrlPassthrough } = command;
+  const { allowInInput, whenClause, argument } = command;
   useEffect(
     () =>
       registerCommand({
@@ -123,13 +145,25 @@ export function useKeyCommand(command: KeyCommand) {
         label,
         category,
         defaultBinding,
+        webBinding,
+        terminalCtrlPassthrough,
         allowInInput,
         whenClause,
         argument,
         when: () => whenRef.current?.() ?? true,
         handler: (value) => handlerRef.current?.(value),
       }),
-    [id, label, category, defaultBinding, allowInInput, whenClause, argument],
+    [
+      id,
+      label,
+      category,
+      defaultBinding,
+      webBinding,
+      terminalCtrlPassthrough,
+      allowInInput,
+      whenClause,
+      argument,
+    ],
   );
 }
 
@@ -141,7 +175,8 @@ export function registerCommandAlias(alias: CommandAlias): () => void {
     existing.label !== alias.label ||
     existing.category !== alias.category ||
     existing.targetId !== alias.targetId ||
-    existing.defaultBinding !== alias.defaultBinding
+    existing.defaultBinding !== alias.defaultBinding ||
+    existing.webBinding !== alias.webBinding
   ) {
     emit();
   }
@@ -170,6 +205,7 @@ function aliasAsCommand(alias: CommandAlias): KeyCommand {
     label: alias.label,
     category: alias.category,
     defaultBinding: alias.defaultBinding ?? '',
+    webBinding: alias.webBinding,
     allowInInput: alias.allowInInput,
     whenClause: alias.whenClause,
     aliasOf: alias.targetId,
@@ -227,13 +263,37 @@ function commandEnabled(command: KeyCommand): boolean {
   return whenClauseMatches(whenClauseFor(command.id), getContextKeys());
 }
 
-export function bindingFor(commandId: string): string {
-  return (
-    overrides[commandId] ??
-    commands.get(commandId)?.defaultBinding ??
-    aliases.get(commandId)?.defaultBinding ??
-    ''
-  );
+/** Shell-effective default (no user override) for a command/alias id. */
+export function defaultBindingFor(commandId: string, shell: ShellKind = detectShellKind()): string {
+  const entry = commands.get(commandId) ?? aliases.get(commandId);
+  if (!entry) return '';
+  return (shell === 'web' ? entry.webBinding : undefined) ?? entry.defaultBinding ?? '';
+}
+
+export function bindingFor(commandId: string, shell: ShellKind = detectShellKind()): string {
+  return overrides[commandId] ?? defaultBindingFor(commandId, shell);
+}
+
+/**
+ * Every chord that currently fires the command: the effective binding,
+ * plus — on web, with no user override — the native default, for the
+ * browsers/surfaces that do deliver a reserved chord (installed-app
+ * window, fullscreen). Labels and conflict checks use `bindingFor`.
+ */
+export function bindingsFor(commandId: string, shell: ShellKind = detectShellKind()): string[] {
+  const effective = bindingFor(commandId, shell);
+  const entry = commands.get(commandId) ?? aliases.get(commandId);
+  const native = entry?.defaultBinding ?? '';
+  if (
+    shell === 'web' &&
+    !(commandId in overrides) &&
+    entry?.webBinding &&
+    native &&
+    native !== effective
+  ) {
+    return [effective, native].filter(Boolean);
+  }
+  return effective ? [effective] : [];
 }
 
 export function isOverridden(commandId: string): boolean {
@@ -287,6 +347,39 @@ function formatStroke(binding: string): string {
 }
 
 /** Binding string for a keyboard event, or null for modifier-only presses. */
+/** Physical punctuation keys spell as their unshifted character
+ * (Shift+[ is '{' as a character but '[' as a binding) — parity with
+ * the client binding-from-event module (#1819). */
+const PUNCTUATION_CODE_KEYS = new Map<string, string>([
+  ['Minus', '-'],
+  ['Equal', '='],
+  ['BracketLeft', '['],
+  ['BracketRight', ']'],
+  ['Backslash', '\\'],
+  ['Semicolon', ';'],
+  ['Quote', "'"],
+  ['Backquote', '`'],
+  ['Comma', ','],
+  ['Period', '.'],
+  ['Slash', '/'],
+]);
+
+/** Shifted glyphs normalise to the unshifted binding key when the
+ * physical code is unavailable. */
+const SHIFTED_GLYPH_KEYS = new Map<string, string>([
+  ['?', '/'],
+  ['>', '.'],
+  ['<', ','],
+  ['{', '['],
+  ['}', ']'],
+  ['|', '\\'],
+  [':', ';'],
+  ['"', "'"],
+  ['~', '`'],
+  ['_', '-'],
+  ['+', '='],
+]);
+
 export function bindingFromEvent(event: KeyboardEvent): string | null {
   const key = event.key.toLowerCase();
   if (['meta', 'control', 'shift', 'alt'].includes(key)) return null;
@@ -304,14 +397,10 @@ export function bindingFromEvent(event: KeyboardEvent): string | null {
       : // Comma/Period likewise: Shift+. is '>' and macOS Option+Shift+.
         // composes a character, but bindings spell the physical key
         // (`alt+shift+.` — VS Code auto-fix default).
-        event.code === 'Comma'
-        ? ','
-        : event.code === 'Period'
-          ? '.'
-          : null;
+        (PUNCTUATION_CODE_KEYS.get(event.code) ?? null);
   // `?` is Shift+/ on most layouts; normalise so `shift+/` (the cheat
   // sheet) matches the physical key the user pressed.
-  parts.push(physical ?? (key === ' ' ? 'space' : key === '?' ? '/' : key));
+  parts.push(physical ?? (key === ' ' ? 'space' : (SHIFTED_GLYPH_KEYS.get(key) ?? key)));
   return parts.join('+');
 }
 
@@ -357,19 +446,32 @@ export function isChordPrefix(stroke: string): boolean {
   for (const command of listCommands()) {
     if (!command.handler) continue;
     if (!commandEnabled(command)) continue;
-    const binding = bindingFor(command.id);
-    if (binding.startsWith(`${stroke} `)) return true;
+    if (bindingsFor(command.id).some((binding) => binding.startsWith(`${stroke} `))) return true;
   }
   return false;
 }
 
-function runBoundCommand(binding: string, typing: boolean): boolean {
+export interface BindingDispatchOptions {
+  /**
+   * The chord arrived as Ctrl (not Cmd) with focus in a terminal on
+   * macOS: commands flagged `terminalCtrlPassthrough` must not consume
+   * it, the shell owns Ctrl there.
+   */
+  macTerminalCtrl?: boolean | undefined;
+}
+
+function runBoundCommand(
+  binding: string,
+  typing: boolean,
+  options: BindingDispatchOptions = {},
+): boolean {
   const candidates = listCommands().filter((command) => {
     if (!command.handler) return false;
     // An alias whose target is not currently registered must not swallow the key.
     if (command.aliasOf && !commands.get(resolveCommandId(command.id))?.handler) return false;
     if (!commandEnabled(command)) return false;
-    if (bindingFor(command.id) !== binding) return false;
+    if (options.macTerminalCtrl && command.terminalCtrlPassthrough) return false;
+    if (!bindingsFor(command.id).includes(binding)) return false;
     if (typing && !binding.includes('mod') && !command.allowInInput) return false;
     return true;
   });
@@ -392,8 +494,7 @@ export function listActiveBindings(): string[] {
   for (const command of listCommands()) {
     if (!command.handler) continue;
     if (!commandEnabled(command)) continue;
-    const binding = bindingFor(command.id);
-    if (binding) bindings.add(binding);
+    for (const binding of bindingsFor(command.id)) bindings.add(binding);
   }
   return [...bindings];
 }
@@ -402,7 +503,11 @@ export function listActiveBindings(): string[] {
  * Run the command bound to `binding`, if any. Used for keydowns forwarded
  * from proxied browser iframes, where the parent never sees the event.
  */
-export function handleBinding(binding: string, typing = false): boolean {
+export function handleBinding(
+  binding: string,
+  typing = false,
+  options: BindingDispatchOptions = {},
+): boolean {
   if (captureActive) {
     clearPendingChord();
     return false;
@@ -411,10 +516,10 @@ export function handleBinding(binding: string, typing = false): boolean {
     const { stroke, typing: prefixTyping } = pendingChord;
     clearPendingChord();
     if (binding === 'escape') return true;
-    if (runBoundCommand(`${stroke} ${binding}`, typing || prefixTyping)) return true;
+    if (runBoundCommand(`${stroke} ${binding}`, typing || prefixTyping, options)) return true;
     // Not a chord completion: the held stroke's own command runs now,
     // then this key is processed normally below.
-    runBoundCommand(stroke, prefixTyping);
+    runBoundCommand(stroke, prefixTyping, options);
   }
   if (isChordPrefix(binding)) {
     pendingChord = {
@@ -423,12 +528,12 @@ export function handleBinding(binding: string, typing = false): boolean {
       timer: setTimeout(() => {
         const pending = pendingChord;
         pendingChord = null;
-        if (pending) runBoundCommand(pending.stroke, pending.typing);
+        if (pending) runBoundCommand(pending.stroke, pending.typing, options);
       }, CHORD_TIMEOUT_MS),
     };
     return true;
   }
-  return runBoundCommand(binding, typing);
+  return runBoundCommand(binding, typing, options);
 }
 
 /** Run a registered command by id (custom context-menu actions). */
@@ -444,7 +549,16 @@ export function handleKeybindingEvent(event: KeyboardEvent): boolean {
   if (captureActive) return false;
   const binding = bindingFromEvent(event);
   if (!binding) return false;
-  if (!handleBinding(binding, isTypingTarget(event))) return false;
+  // macOS terminal: Ctrl is the shell's (Ctrl+W deletes a word), Cmd is
+  // the app modifier. `mod` collapses the two, so the raw modifier and
+  // the .xterm focus travel with the dispatch for flagged commands.
+  const target = event.target as HTMLElement | null;
+  const macTerminalCtrl =
+    event.ctrlKey &&
+    !event.metaKey &&
+    /Mac|iPhone|iPad/.test(navigator.platform) &&
+    Boolean(target?.closest('.xterm'));
+  if (!handleBinding(binding, isTypingTarget(event), { macTerminalCtrl })) return false;
   event.preventDefault();
   event.stopPropagation();
   return true;

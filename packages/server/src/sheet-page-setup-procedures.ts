@@ -1,20 +1,18 @@
+import { applyMarginPreset } from '@dockflow/client/lib/apply-margin-preset';
+import { copyPageSetup } from '@dockflow/client/lib/copy-page-setup';
+import { pageSetupInfo } from '@dockflow/client/lib/page-setup-info';
+import { renderHeaderFooter } from '@dockflow/client/lib/render-header-footer';
+import { resetPageBreaks } from '@dockflow/client/lib/reset-page-breaks';
+import { setBackgroundPicture } from '@dockflow/client/lib/set-background-picture';
+import { setHeaderFooter } from '@dockflow/client/lib/set-header-footer';
+import { setPageBreak } from '@dockflow/client/lib/set-page-break';
+import { setPageSetup } from '@dockflow/client/lib/set-page-setup';
+import { setPrintArea } from '@dockflow/client/lib/set-print-area';
+import { setPrintTitles } from '@dockflow/client/lib/set-print-titles';
 import {
   sheetPaperSizeSchema,
   sheetWorkbookSchema,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
-import {
-  applyMarginPreset,
-  copyPageSetup,
-  pageSetupInfo,
-  renderHeaderFooter,
-  resetPageBreaks,
-  setBackgroundPicture,
-  setHeaderFooter,
-  setPageBreak,
-  setPageSetup,
-  setPrintArea,
-  setPrintTitles,
-} from '@dockflow/plugin-sheet/functions/sheet-page-setup';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

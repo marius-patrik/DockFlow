@@ -1,3 +1,7 @@
+import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
+import { tabHoverPreview } from '@dockflow/lib/panel-ux/tab-hover-preview';
+import { resolveWorkbenchOptions } from '@dockflow/lib/workbench-options/resolve-workbench-options';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import type { IDockviewPanelHeaderProps } from 'dockview-react';
 import { Pin } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -9,15 +13,10 @@ import { TruncatedText } from '@/components/TruncatedText';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
-import { FileTypeIcon } from '@/lib/file-icons';
-import type { PanelId } from '@/lib/layout';
-import { keepEditorTabOpen, requestClosePanelById } from '@/lib/layout';
-import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
-import { tabHoverPreview } from '@/lib/panel-ux/tab-hover-preview';
-import { useSetting } from '@/lib/settings';
-import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
-import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
+import { keepEditorTabOpen, requestClosePanelById, type PanelId } from '@/lib/layout';
 import { useAppStore } from '@/store/app-store';
+import { shouldCloseOnMiddleClick } from '../lib/should-close-on-middle-click';
+import { useSetting } from '../lib/use-setting';
 
 /**
  * Custom Dockview tab renderer for every panel: panel icon (or file icon for
@@ -28,6 +27,9 @@ import { useAppStore } from '@/store/app-store';
 export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>) {
   const { t } = useTranslation();
   const tabDisplay = useAppStore((state) => state.tabDisplay);
+  // Dockview does not re-render custom headers on active-panel change;
+  // the store mirror (syncStore on onDidActivePanelChange) drives it.
+  const isActive = useAppStore((state) => state.activePanelId === props.api.id);
   const [title, setTitle] = useState(props.api.title ?? props.api.id);
   const [labelClipped, setLabelClipped] = useState(false);
 
@@ -106,7 +108,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
         data-pinned-tab={pinned || undefined}
         data-readonly-tab={readonly || undefined}
         role="tab"
-        aria-selected={props.api.isActive}
+        aria-selected={isActive}
         tabIndex={-1}
         onDoubleClick={() => {
           if (preview && filePath) keepEditorTabOpen(filePath);

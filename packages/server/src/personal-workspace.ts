@@ -1,6 +1,6 @@
-import { workspaceMembers, workspaces } from '@dockflow/client/db/workspace-schema';
 import { and, eq, isNull } from 'drizzle-orm';
-import type { requireDb } from './procedure';
+import { workspaceMembers, workspaces } from './db/workspace-schema';
+import type { requireDb } from './require-db';
 import { setRlsUserId } from './workspace-rls';
 
 /**

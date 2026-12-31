@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  dvdSelectedCells,
-  dvdTitlePlan,
-  formatDiscTime,
-  mplsChapters,
-  mplsPlaybackPlan,
-  parseDvdBcdTime,
-  parseDvdVmgIfo,
-  parseDvdVtsIfo,
-  parseMpls,
-} from '../../../packages/client/src/lib/video-disc-navigation';
+import { dvdSelectedCells } from '../../../packages/client/src/lib/dvd-selected-cells';
+import { dvdTitlePlan } from '../../../packages/client/src/lib/dvd-title-plan';
+import { formatDiscTime } from '../../../packages/client/src/lib/format-disc-time';
+import { mplsChapters } from '../../../packages/client/src/lib/mpls-chapters';
+import { mplsPlaybackPlan } from '../../../packages/client/src/lib/mpls-playback-plan';
+import { parseDvdBcdTime } from '../../../packages/client/src/lib/parse-dvd-bcd-time';
+import { parseDvdVmgIfo } from '../../../packages/client/src/lib/parse-dvd-vmg-ifo';
+import { parseDvdVtsIfo } from '../../../packages/client/src/lib/parse-dvd-vts-ifo';
+import { parseMpls } from '../../../packages/client/src/lib/parse-mpls';
 
 // ------------------------------------------------------------ fixtures ----
 

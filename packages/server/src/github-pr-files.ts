@@ -1,4 +1,5 @@
-import { isCopilotLogin, normaliseViewedState } from '@dockflow/client/lib/github-diff';
+import { isCopilotLogin } from '@dockflow/client/lib/is-copilot-login';
+import { normaliseViewedState } from '@dockflow/client/lib/normalise-viewed-state';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';

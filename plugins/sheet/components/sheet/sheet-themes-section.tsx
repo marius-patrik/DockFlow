@@ -1,18 +1,25 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { themeInfo } from '@dockflow/lib/theme-info';
+import { SHEET_FONTS } from '@dockflow/plugin-sheet/functions/sheet-format';
+import type {
+  SheetTheme,
+  SheetThemeColorSlot,
+  SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { THEME_COLOR_SLOTS } from '@dockflow/plugin-sheet/functions/sheet-themes';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SHEET_FONTS } from '../../functions/sheet-format';
-import type { SheetTheme, SheetThemeColorSlot, SheetWorkbook } from '../../functions/sheet-model';
-import { THEME_COLOR_SLOTS, themeInfo } from '../../functions/sheet-themes';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
@@ -172,48 +179,46 @@ export function SheetThemesSection(props: Props) {
       <p className={headCls}>{t('sheet.themes.fonts')}</p>
       <label className="flex flex-col gap-0.5 px-1 text-xs">
         {t('sheet.themes.majorFont')}
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={theme.majorFont}
-          onChange={(e) => run((wb) => props.setThemeFonts(wb, { majorFont: e.target.value }))}
+          onValueChange={(e) => run((wb) => props.setThemeFonts(wb, { majorFont: e }))}
         >
           {fonts.map((font) => (
             <option key={font} value={font}>
               {font}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <label className="flex flex-col gap-0.5 px-1 text-xs">
         {t('sheet.themes.minorFont')}
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={theme.minorFont}
-          onChange={(e) => run((wb) => props.setThemeFonts(wb, { minorFont: e.target.value }))}
+          onValueChange={(e) => run((wb) => props.setThemeFonts(wb, { minorFont: e }))}
         >
           {fonts.map((font) => (
             <option key={font} value={font}>
               {font}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
 
       <p className={headCls}>{t('sheet.themes.effects')}</p>
-      <select
+      <ChoiceSelect
         aria-label={t('sheet.themes.effects')}
         className={inputCls}
         value={theme.effects}
-        onChange={(e) =>
-          run((wb) => props.setThemeEffects(wb, e.target.value as SheetTheme['effects']))
-        }
+        onValueChange={(e) => run((wb) => props.setThemeEffects(wb, e as SheetTheme['effects']))}
       >
         {(['office', 'subtle', 'moderate', 'intense'] as const).map((effects) => (
           <option key={effects} value={effects}>
             {t(`sheet.themes.effects_${effects}`)}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
 
       <p className={headCls}>{t('sheet.themes.custom')}</p>
       <div className="px-1">
@@ -225,7 +230,7 @@ export function SheetThemesSection(props: Props) {
             {t('sheet.themes.customName')}
             <RequiredMark />
           </label>
-          <input
+          <Input
             id="sheet-custom-theme-name"
             className={inputCls}
             value={customName}

@@ -1,30 +1,32 @@
 import { randomUUID } from 'node:crypto';
-import { musicTracks } from '@dockflow/client/db/schema';
+import { diffClientManifest } from '@dockflow/client/lib/diff-client-manifest';
+import { locationsForTrack } from '@dockflow/client/lib/locations-for-track';
+import { matchesResidencyFilter } from '@dockflow/client/lib/matches-residency-filter';
 import { planRelayStream } from '@dockflow/client/lib/music-relay';
 import {
-  diffClientManifest,
   LOCATION_KINDS,
-  locationsForTrack,
-  matchesResidencyFilter,
-  normalizeManifest,
-  normalizeTrackLocation,
   RESIDENCY_FILTERS,
-  residencyBadges,
-  residencyUsage,
-  resolvePlaybackLocation,
   SOURCE_CAPABILITIES,
-  storedLocations,
   type TrackLocation,
-  unifyLibraryRows,
-  withStoredLocations,
 } from '@dockflow/client/lib/music-residency';
-import { planTagWriteback } from '@dockflow/client/lib/music-tag-writeback';
-import { planTransientTranscode } from '@dockflow/client/lib/music-transient-transcode';
-import { planChunkedUpload, uploadProgress } from '@dockflow/client/lib/music-upload';
+import { planChunkedUpload } from '@dockflow/client/lib/music-upload-plan-chunked-upload';
+import { normalizeManifest } from '@dockflow/client/lib/normalize-manifest';
+import { normalizeTrackLocation } from '@dockflow/client/lib/normalize-track-location';
+import { residencyBadges } from '@dockflow/client/lib/residency-badges';
+import { residencyUsage } from '@dockflow/client/lib/residency-usage';
+import { resolvePlaybackLocation } from '@dockflow/client/lib/resolve-playback-location';
+import { storedLocations } from '@dockflow/client/lib/stored-locations';
+import { unifyLibraryRows } from '@dockflow/client/lib/unify-library-rows';
+import { uploadProgress } from '@dockflow/client/lib/upload-progress';
+import { withStoredLocations } from '@dockflow/client/lib/with-stored-locations';
+import { planTagWriteback } from '@dockflow/plugin-music/functions/music-tag-writeback';
+import { planTransientTranscode } from '@dockflow/plugin-music/functions/music-transient-transcode';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicTracks } from './db/schema';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music library residency (slice 34, contract

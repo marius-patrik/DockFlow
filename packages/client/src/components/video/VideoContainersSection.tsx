@@ -1,14 +1,13 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Boxes } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Input } from '@/components/ui/input';
-import {
-  classifyContainer,
-  containerPlan,
-  containersCatalogue,
-  imageSequencePlan,
-} from '@/lib/video-containers';
+import { classifyContainer } from '@/lib/classify-container';
+import { containerPlan } from '@/lib/container-plan';
+import { containersCatalogue } from '@/lib/containers-catalogue';
+import { imageSequencePlan } from '@/lib/image-sequence-plan';
 
 /**
  * Video slice 37 sidebar section (parity §2): container catalogue with
@@ -48,7 +47,7 @@ export function VideoContainersSection({ currentPath }: { currentPath: string })
   const toggle = (label: string, checked: boolean, onChange: (value: boolean) => void) => (
     <label className="flex items-center justify-between gap-2 text-sm">
       {label}
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={checked} onCheckedChange={(e) => onChange(e)} />
     </label>
   );
   return (

@@ -1,6 +1,6 @@
-import { nodes } from '@dockflow/client/db/schema';
 import { and, eq, isNull, ne, sql } from 'drizzle-orm';
-import type { requireDb } from './procedure';
+import { nodes } from './db/schema';
+import type { requireDb } from './require-db';
 
 /**
  * Unique live sibling names (database.md §1): the partial unique

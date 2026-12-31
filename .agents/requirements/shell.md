@@ -9,8 +9,9 @@ updated: 2026-12-29
 
 Status: implemented. The dockable workspace, chrome, contribution <!-- req:shell-0003 -->
 systems, window manager, and layout editing described here are live in
-the client (PRD §4); the fully declarative layout tree is planned
-work in the backlog.
+the client (PRD §4); the declarative layout tree (schema, renderer,
+profiles-as-trees, shell rendering) is implemented, with the exact
+contract in [layout.md](layout.md).
 
 ## Purpose <!-- req:shell-0004 -->
 
@@ -31,8 +32,9 @@ movable, removable, and configurable through general mechanisms.
   area, a secondary panel area (`mod+j`), and a secondary sidebar edge
   area (`mod+alt+b`); each area's close-X closes its tabs and
   collapses it, and a same-side conflict flips the other area.
-- A desktop window manager offers tiling (columns/rows/grid/main+stack/ <!-- req:shell-0009 -->
-  spiral/monocle, directional focus/swap/resize, equalize) and floating
+- A desktop window manager offers tiling (columns/rows/grid/main-stack/ <!-- req:shell-0009 -->
+  main-bottom/center-main/bsp/spiral/monocle, directional
+  focus/swap/resize, equalize) and floating
   (drag/resize, z-order, always-on-top, snap with preview,
   picture-in-picture, minimize/restore) as peers; tile⇄float preserves
   geometry. Workspaces carry per-workspace layout and tiling memory,
@@ -66,8 +68,11 @@ movable, removable, and configurable through general mechanisms.
   palette.
 - Pinned apps place in the sidebar, an activity bar on any edge, a <!-- req:shell-0013 -->
   macOS-style floating dock, or a Windows-style bottom taskbar, with
-  drag-reorder and live switching. The sidebar collapses to a centred
-  icon rail and sits left or right.
+  drag-reorder and live switching. There is one primary shell sidebar
+  (one position/width/visibility; the activity rail is a section of
+  it) and an independent secondary sidebar — exact contract in
+  [layout.md](layout.md). The sidebar collapses to a centred icon
+  rail and sits left or right.
 - Clipboard cut/copy/paste/select-all appears in right-click menus <!-- req:shell-0014 -->
   everywhere with correct enablement, plus a persisted history manager
   (`mod+shift+v`); sensitive copies stay out of history.
@@ -144,11 +149,56 @@ console.
   [ADR-0023 secondary sidebar](../decisions/0023-secondary-sidebar-edge-area.md),
   [ADR-0025 pinned placement](../decisions/0025-pinned-apps-placement.md),
   [ADR-0026 global toolbar](../decisions/0026-global-toolbar-focused-target.md)
-- Plans: [desktop-tiling](../plans/desktop-tiling.md), <!-- req:shell-0032 -->
+- Contracts: desktop tiling, declarative layout and one shell <!-- req:shell-0032 -->
+  sidebar in [layout.md](layout.md);
   [global-toolbar](../requirements/global-toolbar.md),
-  [declarative-layout](../plans/declarative-layout.md),
   [layout-edit-everything](layout-edit-everything.md),
   [motion-and-focus](../requirements/motion-and-focus.md)
 - Sibling contracts: [settings-theme.md](settings-theme.md), <!-- req:shell-0033 -->
   [data-server-api.md](data-server-api.md),
   [quality-ci.md](quality-ci.md)
+
+## Plan-converted requirements (2026-12-30) <!-- req:shell-0034 -->
+
+Converted from the diagram-cursor half of <!-- req:shell-0035 -->
+`.agents/plans/cursors-deeplinks-verification.md` (#1088 two-window,
+#1091 cursor relay; deep links are in
+[custom-links.md](custom-links.md)).
+
+### Diagram cursor presence <!-- req:shell-0036 -->
+
+Contracts: `plugins/diagram/functions/diagram-cursors/` + <!-- req:shell-0037 -->
+`packages/server/src/diagram-cursors/relay-hub.ts`.
+
+- [x] Two windows on the real `BroadcastChannel` transport <!-- req:shell-0038 -->
+  (`DIAGRAM_CURSOR_CHANNEL`), each applying frames with the exact
+  `DiagramCursorLayer` rules (parse, leave-filter / upsert with
+  self + document + stale filtering): presence both ways, name and
+  flow position intact, self never rendered, colour stable per peer,
+  initials from the name, move updates in place, a peer on another
+  document stays invisible, leave removes the peer, a vanished peer
+  is stale-pruned.
+- [x] The same presence through the real server relay hub: delivered <!-- req:shell-0039 -->
+  to the room peer with the session display name restamped (a frame
+  cannot impersonate), never echoed to the sender, socket close
+  broadcasts leave, empty room dropped.
+- [x] Agent-closable evidence runs anywhere in the unit gate: <!-- req:shell-0040 -->
+  `bun run verify:cursors-deeplinks`
+  (`.dev/scripts/verify-cursors-deeplinks.ts`, core
+  `.dev/scripts/cursors-deeplinks-harness.ts`, gate
+  `.dev/tests/unit/verify-cursors-deeplinks.test.ts`) proves the
+  above through the real modules.
+- [ ] Live two-window verification: same diagram in two real <!-- req:shell-0041 -->
+  signed-in browser windows on the serving host (second window a
+  second account or browser profile for a distinct name/colour);
+  window B shows one peer cursor chip
+  (`data-testid="diagram-peer-cursor"`) tracking A in flow space
+  through pan/zoom, label = name (initials with
+  `diagram.cursorLabel=initials`), colour stable across moves, A
+  never shows its own cursor; a different diagram in a third window
+  shows no cursor in A/B; closing A removes its cursor promptly
+  (pagehide leave), never a ghost beyond
+  `diagram.cursorStaleSeconds`; `diagram.shareCursor` off in A stops
+  B seeing A, `diagram.realtimeCursors` off in B renders no peers.
+  Screenshot evidence of the rendered peer cursor in the maintainer
+  view is the pass condition.

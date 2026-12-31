@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { DOCUMENT_SHORTCUTS } from '@/lib/document/keyboard-shortcut-catalogue';
+import { DOCUMENT_SHORTCUTS } from '@dockflow/plugin-document/functions/keyboard-shortcut-catalogue';
 import {
   bindingFor,
   bindingsFor,

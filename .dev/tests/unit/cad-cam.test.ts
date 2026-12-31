@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { CadCamSetup, CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   applyCamTemplate,
   CAM_MACHINES,
@@ -11,13 +12,12 @@ import {
   importCamTools,
   offsetPolygon,
   resolveStockBounds,
-} from '../../../packages/client/src/lib/cad/cam';
+} from '@dockflow/plugin-cad/functions/cam';
 import {
   camSetupSheet,
   postProcessCam,
   simulateCamToolpaths,
-} from '../../../packages/client/src/lib/cad/cam-post';
-import type { CadCamSetup, CadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cam-post';
 
 const design: CadDesign = { version: 1, units: 'mm', features: [] };
 const modelBounds = {

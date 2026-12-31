@@ -75,7 +75,7 @@ describe('one upstream fetch (server)', () => {
     expect(
       directFetchSites(
         [
-          "import { fetchUpstream } from '../fetch-upstream';",
+          '',
           'const r = await fetchUpstream(url, { maxBytes: 1024 });',
           'await client.fetch(url);',
           'await this.#fetch(url);',

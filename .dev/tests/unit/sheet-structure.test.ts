@@ -4,26 +4,24 @@ import {
   blankPageSetup,
   blankWorkbook,
   type SheetWorkbook,
-} from '../../../plugins/sheet/functions/sheet-model';
-import {
-  clearRange,
-  copySheet,
-  deleteCells,
-  deleteColumns,
-  deleteRows,
-  deleteSheet,
-  insertCells,
-  insertColumns,
-  insertRows,
-  insertSheet,
-  moveSheet,
-  renameSheet,
-  setColumnWidth,
-  setHidden,
-  setRowHeight,
-  setSheetHidden,
-  setSheetTabColor,
-} from '../../../plugins/sheet/functions/sheet-structure';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { clearRange } from '../../../packages/client/src/lib/clear-range';
+import { copySheet } from '../../../packages/client/src/lib/copy-sheet';
+import { deleteCells } from '../../../packages/client/src/lib/delete-cells';
+import { deleteColumns } from '../../../packages/client/src/lib/delete-columns';
+import { deleteRows } from '../../../packages/client/src/lib/delete-rows';
+import { deleteSheet } from '../../../packages/client/src/lib/delete-sheet';
+import { insertCells } from '../../../packages/client/src/lib/insert-cells';
+import { insertColumns } from '../../../packages/client/src/lib/insert-columns';
+import { insertRows } from '../../../packages/client/src/lib/insert-rows';
+import { insertSheet } from '../../../packages/client/src/lib/insert-sheet';
+import { moveSheet } from '../../../packages/client/src/lib/move-sheet';
+import { renameSheet } from '../../../packages/client/src/lib/rename-sheet';
+import { setColumnWidth } from '../../../packages/client/src/lib/set-column-width';
+import { setHidden } from '../../../packages/client/src/lib/set-hidden';
+import { setRowHeight } from '../../../packages/client/src/lib/set-row-height';
+import { setSheetHidden } from '../../../packages/client/src/lib/set-sheet-hidden';
+import { setSheetTabColor } from '../../../packages/client/src/lib/set-sheet-tab-color';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Structure');

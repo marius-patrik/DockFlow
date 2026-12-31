@@ -1,8 +1,10 @@
-import { paintBaseColor, proxyPaint } from '../functions/illustrator/appearance';
-import { documentDefaultAppearance } from '../functions/illustrator/appearance-stack';
+import { alignNodeToPixelGrid } from '../functions/illustrator/align-node-to-pixel-grid';
+import { constrainAngle } from '../functions/illustrator/constrain-angle';
+import { createShapeNode } from '../functions/illustrator/create-shape-node';
+import { documentDefaultAppearance } from '../functions/illustrator/document-default-appearance';
+import { dragShapeBounds } from '../functions/illustrator/drag-shape-bounds';
 import { insertWithDrawingMode } from '../functions/illustrator/drawing';
-import { snapDrawingPointComplete } from '../functions/illustrator/drawing-finish';
-import { livePaintHit, pickPaintAt } from '../functions/illustrator/live-paint';
+import { livePaintHit } from '../functions/illustrator/live-paint-hit';
 import {
   type Appearance,
   defaultAppearance,
@@ -14,16 +16,15 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../functions/illustrator/model';
-import { starCreationRatio } from '../functions/illustrator/shape-widgets';
-import {
-  constrainAngle,
-  createShapeNode,
-  dragShapeBounds,
-  type PrimitiveKind,
-  type ShapeSpec,
-} from '../functions/illustrator/shapes';
-import { alignNodeToPixelGrid, rotateViewPoint } from '../functions/illustrator/view-system';
-import { hitNode, type Tool, type useIllustratorState } from './illustrator-state';
+import { paintBaseColor } from '../functions/illustrator/paint-base-color';
+import { pickPaintAt } from '../functions/illustrator/pick-paint-at';
+import { proxyPaint } from '../functions/illustrator/proxy-paint';
+import { rotateViewPoint } from '../functions/illustrator/rotate-view-point';
+import type { PrimitiveKind, ShapeSpec } from '../functions/illustrator/shapes';
+import { snapDrawingPointComplete } from '../functions/illustrator/snap-drawing-point-complete';
+import { starCreationRatio } from '../functions/illustrator/star-creation-ratio';
+import type { Tool, useIllustratorState } from './illustrator-state';
+import { hitNode } from './illustrator-state';
 
 /** Derived selection, appearance application, live-paint/shape-builder/shaper gestures and shape construction.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour

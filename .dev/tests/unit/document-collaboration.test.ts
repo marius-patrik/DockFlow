@@ -1,35 +1,35 @@
 import { describe, expect, test } from 'bun:test';
+import { acquireLock } from '@dockflow/plugin-document/functions/acquire-lock';
+import { activityFor } from '@dockflow/plugin-document/functions/activity-for';
+import { appendActivity } from '@dockflow/plugin-document/functions/append-activity';
+import { applyCommentSync } from '@dockflow/plugin-document/functions/apply-comment-sync';
+import { applyOps } from '@dockflow/plugin-document/functions/apply-ops';
+import { blockAuthor } from '@dockflow/plugin-document/functions/block-author';
+import { canEditBlock } from '@dockflow/plugin-document/functions/can-edit-block';
+import { canEditDocument } from '@dockflow/plugin-document/functions/can-edit-document';
+import { canPerform } from '@dockflow/plugin-document/functions/can-perform';
 import {
-  acquireLock,
-  activityFor,
-  appendActivity,
-  applyCommentSync,
-  applyOps,
-  authorColour,
-  blockAuthor,
   COLLABORATION_STATUS,
-  canEditBlock,
-  canEditDocument,
-  canPerform,
-  defaultShareLink,
   type EditOp,
-  enqueueOffline,
-  followAuthor,
-  heartbeat,
-  joinPresence,
-  leavePresence,
-  lockKey,
-  makeAuthor,
-  mentionNotifications,
-  mergeOfflineQueue,
-  ownUndoOp,
-  prunePresence,
-  releaseLock,
-  remoteCaretFlags,
-  revisionsByAuthor,
-  shareLinkStatus,
-  transformOp,
-} from '../../../packages/client/src/lib/document/collaboration';
+} from '@dockflow/plugin-document/functions/collaboration';
+import { authorColour } from '@dockflow/plugin-document/functions/collaboration-author-colour';
+import { defaultShareLink } from '@dockflow/plugin-document/functions/default-share-link';
+import { enqueueOffline } from '@dockflow/plugin-document/functions/enqueue-offline';
+import { followAuthor } from '@dockflow/plugin-document/functions/follow-author';
+import { heartbeat } from '@dockflow/plugin-document/functions/heartbeat';
+import { joinPresence } from '@dockflow/plugin-document/functions/join-presence';
+import { leavePresence } from '@dockflow/plugin-document/functions/leave-presence';
+import { lockKey } from '@dockflow/plugin-document/functions/lock-key';
+import { makeAuthor } from '@dockflow/plugin-document/functions/make-author';
+import { mentionNotifications } from '@dockflow/plugin-document/functions/mention-notifications';
+import { mergeOfflineQueue } from '@dockflow/plugin-document/functions/merge-offline-queue';
+import { ownUndoOp } from '@dockflow/plugin-document/functions/own-undo-op';
+import { prunePresence } from '@dockflow/plugin-document/functions/prune-presence';
+import { releaseLock } from '@dockflow/plugin-document/functions/release-lock';
+import { remoteCaretFlags } from '@dockflow/plugin-document/functions/remote-caret-flags';
+import { revisionsByAuthor } from '@dockflow/plugin-document/functions/revisions-by-author';
+import { shareLinkStatus } from '@dockflow/plugin-document/functions/share-link-status';
+import { transformOp } from '@dockflow/plugin-document/functions/transform-op';
 
 const ada = makeAuthor('ada', 'Ada');
 const ben = makeAuthor('ben', 'Ben');

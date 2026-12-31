@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveScrollShadow } from '../../../packages/client/src/lib/scroll/resolve-scroll-shadow';
+import { resolveScrollShadow } from '@dockflow/lib/scroll/resolve-scroll-shadow';
 
 describe('scroll shadows indicate more content (UX §6, row 41)', () => {
   test('at the top only the bottom shadow shows', () => {

@@ -1,0 +1,84 @@
+{
+  "name": "@dockflow/plugin-code",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/code-host/*": {
+      "types": "./components/code-host/*.ts",
+      "default": "./components/code-host/*.ts"
+    },
+    "./components/vscode/*": {
+      "types": "./components/vscode/*.tsx",
+      "default": "./components/vscode/*.tsx"
+    },
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./functions/code-profile/*": {
+      "types": "./functions/code-profile/*.ts",
+      "default": "./functions/code-profile/*.ts"
+    },
+    "./functions/editor/*": {
+      "types": "./functions/editor/*.ts",
+      "default": "./functions/editor/*.ts"
+    },
+    "./functions/editor-options/*": {
+      "types": "./functions/editor-options/*.ts",
+      "default": "./functions/editor-options/*.ts"
+    },
+    "./functions/editor-scroll-sync/*": {
+      "types": "./functions/editor-scroll-sync/*.ts",
+      "default": "./functions/editor-scroll-sync/*.ts"
+    },
+    "./functions/editor-symbols/*": {
+      "types": "./functions/editor-symbols/*.ts",
+      "default": "./functions/editor-symbols/*.ts"
+    },
+    "./functions/snippets/*": {
+      "types": "./functions/snippets/*.ts",
+      "default": "./functions/snippets/*.ts"
+    },
+    "./functions/symbols/*": {
+      "types": "./functions/symbols/*.ts",
+      "default": "./functions/symbols/*.ts"
+    },
+    "./functions/tasks/*": {
+      "types": "./functions/tasks/*.ts",
+      "default": "./functions/tasks/*.ts"
+    },
+    "./functions/vscode-format/*": {
+      "types": "./functions/vscode-format/*.ts",
+      "default": "./functions/vscode-format/*.ts"
+    },
+    "./manifest.json": {
+      "types": "./manifest.json",
+      "default": "./manifest.json"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@monaco-editor/react": "^4.7.0",
+    "@tanstack/react-query": "^5.108.10",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
+    "monaco-editor": "^0.58.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
+  }
+}

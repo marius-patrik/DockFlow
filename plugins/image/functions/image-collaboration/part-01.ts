@@ -54,12 +54,37 @@ export interface ImageComment {
   replies: CommentReply[];
 }
 
+/** One delivered @mention: created when a comment/reply names a
+ * participant, read only by its recipient (never broadcast in the
+ * public collaboration state). */
+export interface MentionNotification {
+  id: string;
+  recipientId: string;
+  recipientEmail: string | null;
+  commentId: string;
+  replyId: string | null;
+  authorId: string;
+  authorName: string;
+  excerpt: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface PresenceRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface PresenceEntry {
   userId: string;
   name: string;
   color: string;
   cursor: { x: number; y: number } | null;
   selectionLabel: string | null;
+  /** Remote selection outline rect; null when nothing is selected. */
+  selection: PresenceRect | null;
   layerId: string | null;
   updatedAt: string;
 }
@@ -125,6 +150,7 @@ export interface CollaborationState {
   invites: ImageInvite[];
   links: ShareLink[];
   comments: ImageComment[];
+  notifications: MentionNotification[];
   presence: PresenceEntry[];
   lock: EditLock | null;
   versions: VersionEntry[];
@@ -168,6 +194,23 @@ export function rolePermissions(role: CollabRole | null): RolePermissions {
 
 export const clamp01 = (n: unknown, fallback = 0.5) =>
   typeof n === 'number' && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : fallback;
+/** Junk-tolerant presence rect: finite numbers only, clamped inside the
+ * canvas (x+width and y+height never exceed 1); anything else is null. */
+export function normalizePresenceRect(v: unknown): PresenceRect | null {
+  if (!v || typeof v !== 'object') return null;
+  const r = v as Record<string, unknown>;
+  const nums = [r.x, r.y, r.width, r.height];
+  if (!nums.every((n) => typeof n === 'number' && Number.isFinite(n))) return null;
+  const x = clamp01(r.x as number, 0);
+  const y = clamp01(r.y as number, 0);
+  const width = Math.min(clamp01(r.width as number, 0), 1 - x);
+  const height = Math.min(clamp01(r.height as number, 0), 1 - y);
+  const round6 = (n: number) => Math.round(n * 1e6) / 1e6;
+  return width > 0 && height > 0
+    ? { x: round6(x), y: round6(y), width: round6(width), height: round6(height) }
+    : null;
+}
+
 export const str = (v: unknown, max = 500) => (typeof v === 'string' ? v.slice(0, max) : '');
 export const iso = (v: unknown, fallback: string) =>
   typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? v : fallback;
@@ -226,6 +269,7 @@ export function emptyCollaborationState(
     invites: [],
     links: [],
     comments: [],
+    notifications: [],
     presence: [],
     lock: null,
     versions: [],
@@ -320,6 +364,31 @@ export function normalizeCollaborationState(
             createdAt: iso(reply.createdAt, now),
           })),
       })),
+    notifications: arr<Record<string, unknown>>(r.notifications)
+      .filter(
+        (n) =>
+          n !== null &&
+          typeof n === 'object' &&
+          str(n.id, 160) &&
+          str(n.recipientId, 80) &&
+          str(n.commentId, 80),
+      )
+      .slice(-500)
+      .map((n) => ({
+        id: str(n.id, 160),
+        recipientId: str(n.recipientId, 80),
+        recipientEmail:
+          typeof n.recipientEmail === 'string' && isEmail(n.recipientEmail)
+            ? normalizeEmail(n.recipientEmail)
+            : null,
+        commentId: str(n.commentId, 80),
+        replyId: typeof n.replyId === 'string' ? n.replyId.slice(0, 80) : null,
+        authorId: str(n.authorId, 80),
+        authorName: str(n.authorName, 100) || 'Guest',
+        excerpt: str(n.excerpt, 200),
+        createdAt: iso(n.createdAt, now),
+        readAt: typeof n.readAt === 'string' ? iso(n.readAt, now) : null,
+      })),
     presence: arr<Record<string, unknown>>(r.presence)
       .filter((p) => str(p.userId, 80))
       .slice(-50)
@@ -338,6 +407,7 @@ export function normalizeCollaborationState(
             : null,
         selectionLabel:
           typeof p.selectionLabel === 'string' ? p.selectionLabel.slice(0, 200) : null,
+        selection: normalizePresenceRect(p.selection),
         layerId: typeof p.layerId === 'string' ? p.layerId : null,
         updatedAt: iso(p.updatedAt, now),
       })),
@@ -596,4 +666,60 @@ export function addComment(
     replies: [],
   };
   return { ...state, comments: [...state.comments, comment].slice(-500), updatedAt: now };
+}
+
+/** Guest commenting (row 64): a share link only accepts unauthenticated
+ * comments when the owner explicitly enabled allowGuestComment on it.
+ * A commenter-role link without that flag still works for signed-in
+ * redeem, but never silently becomes an unauthenticated write path. */
+export const guestCommentLink = (
+  state: CollaborationState,
+  tokenHash: string,
+  now = new Date(),
+) => {
+  const link = redeemableLink(state, tokenHash, now);
+  return link?.allowGuestComment ? link : null;
+};
+
+export const guestAuthorId = (linkId: string) => `guest:${linkId}`;
+/** Per-link cap so a leaked guest link cannot flood out real comments
+ * (the global list keeps only the newest 500). */
+export const GUEST_COMMENT_LIMIT = 100;
+
+const guestDisplayName = (name: string) => {
+  const trimmed = name.trim().slice(0, 92);
+  if (!trimmed) throw new Error('Guest name is required');
+  return `${trimmed} (guest)`;
+};
+
+export function addGuestComment(
+  state: CollaborationState,
+  input: {
+    tokenHash: string;
+    id: string;
+    guestName: string;
+    x: number;
+    y: number;
+    layerId?: string | null;
+    body: string;
+    now?: Date | undefined;
+  },
+): CollaborationState {
+  const now = input.now ?? new Date();
+  const link = guestCommentLink(state, input.tokenHash, now);
+  if (!link) throw new Error('Guest commenting is not enabled for this link');
+  const authorId = guestAuthorId(link.id);
+  if (state.comments.filter((c) => c.authorId === authorId).length >= GUEST_COMMENT_LIMIT) {
+    throw new Error('Guest comment limit reached for this link');
+  }
+  return addComment(state, {
+    id: input.id,
+    authorId,
+    authorName: guestDisplayName(input.guestName),
+    x: input.x,
+    y: input.y,
+    layerId: input.layerId ?? null,
+    body: input.body,
+    now,
+  });
 }

@@ -21,7 +21,7 @@ stay valid:
     `{ tenting, covering, plugging, filling }` booleans, plus
     `perNetClass` partial overrides keyed by class name.
 
-## Engine (`packages/client/src/lib/kicad/design-rule-settings.ts`, pure) <!-- req:kicad-design-rule-settings-0010 -->
+## Engine (`plugins/pcb/functions/design-rule-settings.ts`, pure) <!-- req:kicad-design-rule-settings-0010 -->
 
 - `normalizeDesignRuleSettings(raw)` — junk-tolerant: unknown keys <!-- req:kicad-design-rule-settings-0011 -->
   dropped, ratios/delays clamped, caps on profile/override counts.

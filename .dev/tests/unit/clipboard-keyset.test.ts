@@ -59,7 +59,7 @@ describe('clipboard keyset cursor (database.md §22)', () => {
     const rows = [row(3, false, 60), row(2, false, 60), row(1, false, 1)];
     const page = clipboardKeysetPage(rows, 3, (r) => r.size, 100);
     expect(page.items.map((r) => r.id)).toEqual([3]);
-    expect(decodeClipboardCursor(page.nextCursor!).id).toBe(3);
+    expect(decodeClipboardCursor(page.nextCursor ?? undefined)?.id).toBe(3);
   });
 
   test('oversized first row still rides so paging progresses', () => {

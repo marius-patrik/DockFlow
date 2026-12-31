@@ -13,8 +13,8 @@ import {
   type StyleRef,
   toggleAllowedStyle,
   toProtectAllowedStyles,
-} from '../../../packages/client/src/lib/document/formatting-restrictions';
-import { DOCUMENT_STYLES } from '../../../packages/client/src/lib/document/styles';
+} from '@dockflow/plugin-document/functions/formatting-restrictions';
+import { DOCUMENT_STYLES } from '@dockflow/plugin-document/functions/styles';
 
 const catalogue: StyleRef[] = [
   { id: 'normal', kind: 'paragraph', recommended: true },

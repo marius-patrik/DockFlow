@@ -12,30 +12,27 @@
  * reproduce stock behaviour exactly.
  */
 
+/** One function per file under ./video-preferences/; this entry re-exports the surface. */
+export { defaultVideoPreferences } from './video-preferences/default-video-preferences';
+export { deriveVideoPreferenceEffects } from './video-preferences/derive-video-preference-effects';
+export { diffVideoPreferences } from './video-preferences/diff-video-preferences';
+export { expandFilenamePattern } from './video-preferences/expand-filename-pattern';
+export { exportVideoPreferences } from './video-preferences/export-video-preferences';
+export { groupVideoPreferences } from './video-preferences/group-video-preferences';
+export { importVideoPreferences } from './video-preferences/import-video-preferences';
+export { normalizeVideoPreferences } from './video-preferences/normalize-video-preferences';
+export { parseLanguageOrder } from './video-preferences/parse-language-order';
+export { rankByLanguageOrder } from './video-preferences/rank-by-language-order';
+export { resetVideoPreferences } from './video-preferences/reset-video-preferences';
+export { searchVideoPreferences } from './video-preferences/search-video-preferences';
 export type {
   VideoPreferenceArea,
   VideoPreferenceDefinition,
   VideoPreferenceValue,
   VideoPreferenceValues,
-} from './video-preferences/part-01';
-/** Split into declaration parts under ./video-preferences/ so no single file is a god-file. */
+} from './video-preferences/video-preference-catalogue';
 export {
-  defaultVideoPreferences,
   VIDEO_PREFERENCE_AREAS,
   VIDEO_PREFERENCES,
-} from './video-preferences/part-01';
-
-export {
-  deriveVideoPreferenceEffects,
-  diffVideoPreferences,
-  expandFilenamePattern,
-  exportVideoPreferences,
-  groupVideoPreferences,
-  importVideoPreferences,
-  normalizeVideoPreferences,
-  parseLanguageOrder,
-  rankByLanguageOrder,
-  resetVideoPreferences,
-  searchVideoPreferences,
-  videoPreferencesFromSettings,
-} from './video-preferences/part-02';
+} from './video-preferences/video-preference-catalogue';
+export { videoPreferencesFromSettings } from './video-preferences/video-preferences-from-settings';

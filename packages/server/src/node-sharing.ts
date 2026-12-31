@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { and, asc, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import {
   NODE_SHARE_ROLES,
   type NodeShareRole,
@@ -8,9 +9,8 @@ import {
   type ShareLinkRole,
   shareLinks,
   workspaceMembers,
-} from '@dockflow/client/db/schema';
-import { and, asc, eq, gt, isNull, or, sql } from 'drizzle-orm';
-import type { requireDb } from './procedure';
+} from './db/schema';
+import type { requireDb } from './require-db';
 
 /**
  * Node sharing mechanism (database.md §1): grants and hashed-token

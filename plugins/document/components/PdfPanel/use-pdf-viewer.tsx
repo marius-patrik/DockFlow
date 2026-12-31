@@ -1,13 +1,21 @@
 /** Extracted from ../PdfPanel.tsx (ratchet split): PDF search, forms and toolbar actions hook (part 2). Behavior preserved verbatim. */
 
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@dockflow/lib/clipboard';
 import { isUnauthorized, PanelError, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { toast } from '@dockflow/lib/components/ui/toast';
-import { useKeyCommand } from '@dockflow/lib/keybindings';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
+import type { PageSearchHighlight } from '@dockflow/plugin-document/components/pdf/PdfPage';
+import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/toolbar-animated-icon';
+import {
+  OPEN_PDF_EVENT,
+  PDF_HIGHLIGHT_COLORS,
+  type PdfAnnotation,
+  type PdfCommandAction,
+} from '@dockflow/plugin-document/functions/pdf';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -26,20 +34,7 @@ import {
 } from 'lucide-animated';
 import { Printer, ZoomIn, ZoomOut } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
-import {
-  bytesToBase64,
-  OPEN_PDF_EVENT,
-  PDF_HIGHLIGHT_COLORS,
-  type PdfAnnotation,
-  type PdfCommandAction,
-  registerPdfCommandHandler,
-  runPdfCommand,
-} from '../../functions/pdf';
-import { getDocumentHost } from '../document-host/get-document-host';
-import { toolbarAnimatedIcon } from '../pdf/animated-icon';
-import type { PageSearchHighlight } from '../pdf/PdfPage';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
-
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
   const {
     t,
@@ -168,67 +163,6 @@ export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
       setNotePlacement,
     ],
   );
-
-  useEffect(() => registerPdfCommandHandler(panelId, handleCommand), [panelId, handleCommand]);
-
-  useKeyCommand({
-    id: 'pdf.search',
-    label: 'Search in PDF',
-    category: 'PDF',
-    defaultBinding: 'mod+f',
-    handler: () => {
-      if (!runPdfCommand('search')) getDocumentHost().runDocumentCommand('find');
-    },
-  });
-  useKeyCommand({
-    id: 'pdf.zoom-in',
-    label: 'PDF zoom in',
-    category: 'PDF',
-    defaultBinding: 'mod+=',
-    handler: () => runPdfCommand('zoom-in'),
-  });
-  useKeyCommand({
-    id: 'pdf.zoom-out',
-    label: 'PDF zoom out',
-    category: 'PDF',
-    defaultBinding: 'mod+-',
-    handler: () => runPdfCommand('zoom-out'),
-  });
-  useKeyCommand({
-    id: 'pdf.zoom-fit',
-    label: 'PDF fit width',
-    category: 'PDF',
-    defaultBinding: 'mod+0',
-    handler: () => runPdfCommand('zoom-reset'),
-  });
-  useKeyCommand({
-    id: 'pdf.rotate',
-    label: 'Rotate PDF page',
-    category: 'PDF',
-    defaultBinding: 'mod+shift+r',
-    handler: () => runPdfCommand('rotate'),
-  });
-  useKeyCommand({
-    id: 'pdf.highlight',
-    label: 'Highlight PDF selection',
-    category: 'PDF',
-    defaultBinding: 'mod+shift+h',
-    handler: () => runPdfCommand('highlight'),
-  });
-  useKeyCommand({
-    id: 'pdf.note',
-    label: 'Add PDF note',
-    category: 'PDF',
-    defaultBinding: 'mod+shift+n',
-    handler: () => runPdfCommand('note'),
-  });
-  useKeyCommand({
-    id: 'pdf.presentation',
-    label: 'PDF presentation mode',
-    category: 'PDF',
-    defaultBinding: 'mod+shift+p',
-    handler: () => runPdfCommand('presentation'),
-  });
 
   // ---- toolbar contributions ----------------------------------------------
   const zoomLabel = `${Math.round(scale * 100)}%`;

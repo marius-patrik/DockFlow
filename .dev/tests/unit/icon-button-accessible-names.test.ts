@@ -36,7 +36,7 @@ describe('icon-only buttons have accessible names', () => {
     for (const file of [...tsxFiles('packages/client/src'), ...tsxFiles('packages/lib/src')]) {
       // Toast close puts aria-label on the ToastPrimitive.Close wrapper that
       // renders this Button; the name exists, just not on the Button tag.
-      if (file.endsWith('packages/lib/src/components/ui/toast.tsx')) continue;
+      if (file.endsWith('components/ui/toast.tsx')) continue;
       const source = readFileSync(file, 'utf8');
       for (const match of source.matchAll(/<Button\b/g)) {
         const start = match.index;

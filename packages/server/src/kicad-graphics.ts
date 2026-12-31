@@ -19,8 +19,8 @@ import {
   outlineFromFootprint,
   outlineFromGraphics,
   stackupTable,
-} from '@dockflow/client/lib/kicad/board-graphics';
-import { importDxf } from '@dockflow/client/lib/kicad/interchange';
+} from '@dockflow/plugin-pcb/functions/board-graphics';
+import { importDxf } from '@dockflow/plugin-pcb/functions/interchange';
 import QRCode from 'qrcode';
 import { z } from 'zod';
 import { boardInput, pointInput, toBoard } from './kicad-board-input';

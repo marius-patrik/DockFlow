@@ -1,19 +1,17 @@
-import type { PartialUndefined } from '@dockflow/client/lib/omit-undefined';
-import {
-  applyDataSet,
-  captureDataSet,
-  createGraph,
-  exportActionSet,
-  exportVariablesXml,
-  findNode,
-  importActionSet,
-  importVariablesXml,
-  parseGraphData,
-  playAction,
-  regenerateGraph,
-  runScript,
-  transposeGraphData,
-} from '@dockflow/plugin-vector/functions/illustrator/automation';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
+import { applyDataSet } from '@dockflow/plugin-vector/functions/illustrator/apply-data-set';
+import { attachToPlane } from '@dockflow/plugin-vector/functions/illustrator/attach-to-plane';
+import { findNode } from '@dockflow/plugin-vector/functions/illustrator/automation-find-node';
+import { captureDataSet } from '@dockflow/plugin-vector/functions/illustrator/capture-data-set';
+import { createGraph } from '@dockflow/plugin-vector/functions/illustrator/create-graph';
+import { defaultTraceOptions } from '@dockflow/plugin-vector/functions/illustrator/default-trace-options';
+import { dimensionArtwork } from '@dockflow/plugin-vector/functions/illustrator/dimension-artwork';
+import { effectivePpi } from '@dockflow/plugin-vector/functions/illustrator/effective-ppi';
+import { exportActionSet } from '@dockflow/plugin-vector/functions/illustrator/export-action-set';
+import { exportVariablesXml } from '@dockflow/plugin-vector/functions/illustrator/export-variables-xml';
+import { importActionSet } from '@dockflow/plugin-vector/functions/illustrator/import-action-set';
+import { importVariablesXml } from '@dockflow/plugin-vector/functions/illustrator/import-variables-xml';
+import { measurePoints } from '@dockflow/plugin-vector/functions/illustrator/measure-points';
 import {
   type ActionDef,
   type DimensionSpec,
@@ -24,24 +22,22 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  attachToPlane,
-  dimensionArtwork,
-  measurePoints,
-  PERSPECTIVE_PRESETS,
-} from '@dockflow/plugin-vector/functions/illustrator/perspective';
+import { parseGraphData } from '@dockflow/plugin-vector/functions/illustrator/parse-graph-data';
+import { PERSPECTIVE_PRESETS } from '@dockflow/plugin-vector/functions/illustrator/perspective';
+import { playAction } from '@dockflow/plugin-vector/functions/illustrator/play-action';
+import { regenerateGraph } from '@dockflow/plugin-vector/functions/illustrator/regenerate-graph';
+import { runScript } from '@dockflow/plugin-vector/functions/illustrator/run-script';
 import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 import {
-  defaultTraceOptions,
-  effectivePpi,
   TRACE_PRESETS,
   type TraceOptions,
-  tracePixels,
 } from '@dockflow/plugin-vector/functions/illustrator/trace';
+import { tracePixels } from '@dockflow/plugin-vector/functions/illustrator/trace-pixels';
+import { transposeGraphData } from '@dockflow/plugin-vector/functions/illustrator/transpose-graph-data';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

@@ -18,11 +18,33 @@ fn take_pending_deep_links(state: tauri::State<'_, PendingDeepLinks>) -> Vec<Str
     std::mem::take(&mut *pending)
 }
 
+/// Only the canonical hostless spelling reaches the frontend:
+/// `dockflow://action/<path>`. Anything else the OS hands us (a host in
+/// the link, credentials, another scheme) is dropped here, and the
+/// client parser refuses it again — fail closed at both layers, links
+/// resolve against the current host only.
+fn is_canonical_deep_link(url: &str) -> bool {
+    let Some(rest) = url
+        .get(.."dockflow://action/".len())
+        .filter(|prefix| prefix.eq_ignore_ascii_case("dockflow://action/"))
+        .map(|_| &url["dockflow://action/".len()..])
+    else {
+        return false;
+    };
+    !rest.is_empty()
+        && !rest.contains(['\\', ' ', '#'])
+        && rest.chars().all(|c| !c.is_control())
+}
+
 fn queue_deep_links<T: ToString>(app: &tauri::AppHandle, urls: Vec<T>) {
-    if urls.is_empty() {
+    let links: Vec<String> = urls
+        .iter()
+        .map(ToString::to_string)
+        .filter(|url| is_canonical_deep_link(url))
+        .collect();
+    if links.is_empty() {
         return;
     }
-    let links: Vec<String> = urls.iter().map(ToString::to_string).collect();
     if let Some(state) = app.try_state::<PendingDeepLinks>() {
         let mut pending = state.0.lock().unwrap_or_else(|err| err.into_inner());
         pending.extend(links.iter().cloned());
@@ -131,4 +153,32 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("error while running Dockflow");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_canonical_deep_link;
+
+    #[test]
+    fn canonical_hostless_links_pass() {
+        assert!(is_canonical_deep_link(
+            "dockflow://action/ui.openPanel?panelId=settings"
+        ));
+        assert!(is_canonical_deep_link("DOCKFLOW://ACTION/settings.get"));
+    }
+
+    #[test]
+    fn host_in_link_and_unknown_forms_drop() {
+        for url in [
+            "dockflow://evil.example/action/ui.openPanel",
+            "dockflow://user:pass@action/ui.openPanel",
+            "dockflow://action:8443/ui.openPanel",
+            "dockflow://ui.openPanel",
+            "dockflow://action/",
+            "https://evil.example/link/ui.openPanel",
+            "dockflow://action/ui.openPanel#fragment",
+        ] {
+            assert!(!is_canonical_deep_link(url), "{url}");
+        }
+    }
 }

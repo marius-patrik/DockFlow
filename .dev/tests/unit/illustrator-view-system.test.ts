@@ -1,34 +1,32 @@
 import { describe, expect, test } from 'bun:test';
+import { alignNodeToPixelGrid } from '@dockflow/plugin-vector/functions/illustrator/align-node-to-pixel-grid';
+import { animatedZoomSteps } from '@dockflow/plugin-vector/functions/illustrator/animated-zoom-steps';
+import { applyPerspectivePreset } from '@dockflow/plugin-vector/functions/illustrator/apply-perspective-preset';
+import { definePerspectiveGrid } from '@dockflow/plugin-vector/functions/illustrator/define-perspective-grid';
+import { gridLines } from '@dockflow/plugin-vector/functions/illustrator/grid-lines';
+import { guideFromRuler } from '@dockflow/plugin-vector/functions/illustrator/guide-from-ruler';
+import { guidesFromSelection } from '@dockflow/plugin-vector/functions/illustrator/guides-from-selection';
+import { infoReadout } from '@dockflow/plugin-vector/functions/illustrator/info-readout';
 import {
   createDocument,
   nodeBounds,
   normalizeDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  alignNodeToPixelGrid,
-  animatedZoomSteps,
-  applyPerspectivePreset,
-  definePerspectiveGrid,
-  gridLines,
-  guideFromRuler,
-  guidesFromSelection,
-  infoReadout,
-  moveInPlane,
-  movePerspectiveHandle,
-  navigatorCentre,
-  navigatorGeometry,
-  panView,
-  previewStatus,
-  releaseGuides,
-  rotateViewPoint,
-  rulerOrigin,
-  rulerTicks,
-  savePerspectivePreset,
-  scrubbyZoom,
-  snapToPixel,
-  zoomAtPoint,
-  zoomMarquee,
-} from '@dockflow/plugin-vector/functions/illustrator/view-system';
+import { moveInPlane } from '@dockflow/plugin-vector/functions/illustrator/move-in-plane';
+import { movePerspectiveHandle } from '@dockflow/plugin-vector/functions/illustrator/move-perspective-handle';
+import { navigatorCentre } from '@dockflow/plugin-vector/functions/illustrator/navigator-centre';
+import { navigatorGeometry } from '@dockflow/plugin-vector/functions/illustrator/navigator-geometry';
+import { panView } from '@dockflow/plugin-vector/functions/illustrator/pan-view';
+import { previewStatus } from '@dockflow/plugin-vector/functions/illustrator/preview-status';
+import { releaseGuides } from '@dockflow/plugin-vector/functions/illustrator/release-guides';
+import { rotateViewPoint } from '@dockflow/plugin-vector/functions/illustrator/rotate-view-point';
+import { rulerOrigin } from '@dockflow/plugin-vector/functions/illustrator/ruler-origin';
+import { rulerTicks } from '@dockflow/plugin-vector/functions/illustrator/ruler-ticks';
+import { savePerspectivePreset } from '@dockflow/plugin-vector/functions/illustrator/save-perspective-preset';
+import { scrubbyZoom } from '@dockflow/plugin-vector/functions/illustrator/scrubby-zoom';
+import { snapToPixel } from '@dockflow/plugin-vector/functions/illustrator/snap-to-pixel';
+import { zoomAtPoint } from '@dockflow/plugin-vector/functions/illustrator/zoom-at-point';
+import { zoomMarquee } from '@dockflow/plugin-vector/functions/illustrator/zoom-marquee';
 
 const rect = (id: string, x: number, y: number, w = 100, h = 80) => ({
   kind: 'shape' as const,

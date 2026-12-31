@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { TAG_WRITEBACK_EXTENSIONS } from '@dockflow/lib/music-formats';
 import {
   type ExtendedMusicMetadata,
   filenameFromMetadata,
@@ -12,21 +13,25 @@ import {
   normalizeGenre,
   parseMusicBrainzRecordingSearch,
   splitArtists,
-} from '@dockflow/client/lib/music-metadata-depth/index';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from '../db/schema';
 import { fetchUpstream } from '../fetch-upstream';
-import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
-import { artworkObjectPath, MAX_ARTWORK_BYTES, storeArtworkBytes } from './artwork-store';
-import { databaseMetadataMap, fileMetadataSnapshot } from './metadata-snapshot';
+import { hostProcedure, protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
+import { artworkObjectPath } from './artwork-object-path';
+import { MAX_ARTWORK_BYTES } from './artwork-store';
+import { databaseMetadataMap } from './database-metadata-map';
+import { fileMetadataSnapshot } from './file-metadata-snapshot';
 import { metadataUndoEntry, metadataUndoEntrySchema } from './metadata-undo';
 import { OBJECTS_DIR, STAGING_DIR } from './music-store-constants';
 import { ownedTrackIds } from './owned-track-ids';
 import { parseMetadataFieldMap } from './parse-metadata-field-map';
 import { probeAudio } from './probe-audio';
 import { runCommand } from './run-command';
+import { storeArtworkBytes } from './store-artwork-bytes';
 
 type TrackRow = typeof musicTracks.$inferSelect;
 
@@ -54,28 +59,8 @@ function serverFile(track: TrackRow): string | null {
   return resolved.startsWith(`${path.resolve(OBJECTS_DIR)}${path.sep}`) ? resolved : null;
 }
 
-const WRITEABLE_EXTENSIONS = new Set([
-  '.mp3',
-  '.m4a',
-  '.aac',
-  '.flac',
-  '.ogg',
-  '.oga',
-  '.opus',
-  '.wav',
-  '.aiff',
-  '.aif',
-  '.webm',
-  '.mka',
-  '.wma',
-  '.ape',
-  '.wv',
-  '.tta',
-  '.mpc',
-  '.dsf',
-  '.dff',
-  '.mp4',
-]);
+// Derived from the audio format catalogue (#1730), dotted for extname().
+const WRITEABLE_EXTENSIONS = new Set(TAG_WRITEBACK_EXTENSIONS.map((ext) => `.${ext}`));
 
 function tagArguments(track: TrackRow, extended: ExtendedMusicMetadata): string[] {
   const pairs: Array<[string, string]> = [

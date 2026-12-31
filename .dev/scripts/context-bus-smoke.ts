@@ -1,15 +1,15 @@
+import { makeContextItem, renderContextItems } from '../../packages/client/src/lib/context-bus';
 import {
   capContextItems,
   isSensitiveContextItem,
-  makeContextItem,
-  renderContextItems,
 } from '../../packages/client/src/lib/context-bus-core';
-import { singleHunkPatch, splitFileDiff } from '../../packages/client/src/lib/diff-hunks';
+import { singleHunkPatch } from '../../packages/client/src/lib/single-hunk-patch';
+import { splitFileDiff } from '../../packages/client/src/lib/split-file-diff';
 import {
   issueBranchName,
   parseGithubRemote,
   pullRequestPrefill,
-} from '../../packages/client/src/lib/github-remote';
+} from '../../packages/lib/src/github-remote';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {
