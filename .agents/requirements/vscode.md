@@ -927,7 +927,7 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.view.scm` <!-- req:vscode-0831 -->
 - [ ] Command `workbench.view.debug` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain <!-- req:vscode-0832 -->
 - [x] Command `workbench.view.extensions` — 2026-12-28 commands batch 4 (§31.3): Settings → Language servers (install/manage language tooling, Dockflow's extension surface); no VS Code extension host <!-- req:vscode-0833 -->
-- [x] Command `workbench.action.files.newUntitledFile` (opens Code panel untitled buffer) <!-- req:vscode-0834 -->
+- [x] Command `workbench.action.files.newUntitledFile` (opens the Document panel untitled buffer via `panel.open.document`) <!-- req:vscode-0834 -->
 - [x] Command `workbench.action.files.openFile` <!-- req:vscode-0835 -->
 - [x] Command `workbench.action.files.openFolder` — 2026-12-28 commands batch 4: opens Explorer + the workspace/repo picker (workspace folders, clones, GitHub repos); switching sets the active workspace context <!-- req:vscode-0836 -->
 - [x] Command `workbench.action.files.save` <!-- req:vscode-0837 -->

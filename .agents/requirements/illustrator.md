@@ -5,12 +5,16 @@
 ## Illustrator (Vector) <!-- req:illustrator-0003 -->
 
 Status: partial (PRD §5.15). The Illustrator-parity vector editor <!-- req:illustrator-0004 -->
-(panel id `illustrator`, display name Vector) is live through slice
-10 of its plan; parity stands at 491/718 in
-[requirements/illustrator.md](illustrator.md) and
-resumes after the freeze (PRD §10). Open gaps include Live Paint /
-Shape Builder depth, compound shapes as live operands, and the
-remaining checklist clauses.
+(panel id `illustrator`, display name Vector) is live; checklist
+annotations record slices through 36, beyond the master plan's
+slice-21 status history. Counted boxes at the last contract
+extraction: 488 checked / 226 open in the checklist below, which
+is the parity record; parity work resumes after the freeze
+(PRD §10). The exact contract extracted from the master plan,
+merged and deduplicated with status checked against code, is in
+the Contract sections below; future remainder, open decisions and
+honest partials are not in this header and live in the open
+checklist boxes.
 
 ### Purpose <!-- req:illustrator-0005 -->
 
@@ -46,9 +50,9 @@ format work on the server.
 
 ### API, data and persistence <!-- req:illustrator-0011 -->
 
-- Scene model `packages/client/src/lib/illustrator/` (document version 2; version-1 <!-- req:illustrator-0012 -->
+- Scene model `plugins/vector/functions/illustrator/` (document version 2; version-1 <!-- req:illustrator-0012 -->
   documents migrate on load). One evaluated form
-  (`packages/client/src/lib/illustrator/evaluate.ts`) feeds the WebGPU renderer, the
+  (`plugins/vector/functions/illustrator/evaluate.ts`) feeds the WebGPU renderer, the
   Canvas2D fallback, and SVG export, so all three agree.
 - tRPC `illustrator.*`: document CRUD, Clipper2 boolean/offset and <!-- req:illustrator-0013 -->
   Pathfinder, HarfBuzz shaping and text layout, SVG import/export with
@@ -93,19 +97,227 @@ shaping, and SVG round-trip; `bun run verify` gates unit tests,
 format, and UI screenshots. Parity boxes flip only on end-to-end
 verification (ADR-0022).
 
+### Contract — panel, routing and chrome <!-- req:illustrator-0790 -->
+
+- Panel id `illustrator`, component <!-- req:illustrator-0791 -->
+  `plugins/vector/components/IllustratorPanel.tsx`, lazy-loaded and
+  idle-prefetched; its chunk carries the canvas renderer and panel
+  CSS, the shell carries none of it. Tab params are
+  `{ path?: string, documentId?: string }` with exactly one set;
+  untitled documents start as `documentId` drafts.
+- File routing: `.ai`, `.ait`, `.svg`, `.svgz`, `.eps`, `.dxf` and <!-- req:illustrator-0792 -->
+  `.dwg` open here; `.pdf` keeps its viewer route by default and
+  gains an "Open as artwork" action routing here; `.svg` gains an
+  "Open as code" action routing to the Code panel, and Code gains
+  the inverse. Routing entries live beside the Document/Sheet/Slide
+  routing, one entry per extension.
+- No secondary header or toolbar inside the panel. Menus <!-- req:illustrator-0793 -->
+  (File / Edit / Object / Type / Select / Effect / View / Window,
+  every command a stable `illustrator.<verb>` action id), current-tool
+  options and frequent commands register as toolbar contributions;
+  status contributions carry active artboard, zoom, cursor X/Y,
+  selection count/bounds, colour mode and dirty/save state.
+- Focused targets `vector-object`, `vector-anchor`, `vector-text`, <!-- req:illustrator-0794 -->
+  `vector-artboard`, `vector-layer` and `vector-swatch` contribute
+  their contextual actions through `useToolbarFocus` from the
+  component owning selection state. Context menus are target-aware
+  (`ctxAttrs` + `useContextActions`), customisable through
+  `general.contextMenu` with no panel-specific mechanism.
+- The omnibar exposes every menu command, tool, panel toggle, <!-- req:illustrator-0795 -->
+  swatch/style/symbol by name (EN/CS/SK), recent artwork and export
+  presets; commands run by action id, shared with toolbar, palette
+  and keybinding dispatch. Every tool and command registers a
+  rebindable `illustrator.*` keybinding with the Illustrator default
+  set; single-key tools are suppressed while typing in text objects
+  or fields, and conflicts surface in the Keyboard Shortcuts dialog.
+- In-panel content surfaces: the canvas, the Tools palette <!-- req:illustrator-0796 -->
+  (dockable/collapsible, single/double column), inspector sidebars
+  (Layers, Appearance, Colour, Swatches, Character/Paragraph,
+  Brushes, Symbols, Artboards, Links, Actions, Variables,
+  Separations/Flattener preview, Properties, Control options),
+  rulers/guides/grid overlays, isolation breadcrumb and find/replace
+  bar. Tooltips go through `Tip`; colour editing goes through
+  `react-colorful` everywhere, never native colour inputs.
+
+### Contract — settings and profile layers <!-- req:illustrator-0797 -->
+
+- Settings namespace `illustrator.*` (typed, per-account, <!-- req:illustrator-0798 -->
+  localStorage + Postgres): units, keyboard increment, constrain
+  angle, selection tolerance, anchor/handle display, smart-guide
+  toggles, grid/guide colours, type increments, default colour
+  mode/profile, raster-effects resolution, clipboard format,
+  autosave interval, GPU-preview toggle, canvas colour.
+- Profile layers (ADR-0024) carry workspace layout, keyboard <!-- req:illustrator-0799 -->
+  shortcut set, context-menu config, swatch/brush/symbol/
+  graphic-style libraries, colour-book selection, print/export
+  presets and action sets as portable files beside
+  `context-menu.yaml`, so a profile is a complete portable setup.
+- Document-level state (colour mode, profiles, raster resolution, <!-- req:illustrator-0800 -->
+  artboards, guides, view) lives in the document, never in settings.
+
+### Contract — document model <!-- req:illustrator-0801 -->
+
+- The scene model is `plugins/vector/functions/illustrator/model.ts` <!-- req:illustrator-0802 -->
+  (`VectorDocument`, document version 2; version-1 documents migrate
+  on load, junk is repaired in `normalizeDocument`). Coordinates are
+  points, y-down, in one shared canvas space that artboards frame;
+  conversion happens at format boundaries. Every node carries a
+  stable id that survives save/reopen and copy within the document
+  (new ids on paste).
+- `VectorDocument` carries name, colour mode (`rgb`/`cmyk`), bleed, <!-- req:illustrator-0803 -->
+  Document Info/XMP metadata, artboards with presets and an active
+  artboard, layers/sublayers with comps and
+  paste-remembers-layers, the node list, swatches and colour groups
+  (global/spot with tints), graphic/character/paragraph styles,
+  brushes, symbols, width profiles, raster-effects resolution,
+  transparency grid, recent colours, variables and data sets,
+  actions, graphs, dimensions, perspective grid and presets,
+  guides, saved selections, web slices/assets/export history, and
+  view preferences (rulers, grid, snap, trim/outline/pixel preview,
+  selection tolerance, preview bounds, GPU/CPU/outline preview).
+- Nodes are layers, groups, paths, live shapes, text, placed <!-- req:illustrator-0804 -->
+  images, symbol instances, Live Paint groups, blends, envelopes,
+  repeats, meshes and graphs. Paths are subpaths of cubic Bézier
+  segments; anchors carry in/out handles and a corner/smooth flag;
+  compound paths carry fill rule and subpath direction. Live shapes
+  store parameters (per-corner radii/types, ellipse pie angles,
+  polygon/star values) and evaluate to paths, staying live under
+  move/scale/rotate/reflect.
+- The appearance stack is model-level: ordered fills, strokes and <!-- req:illustrator-0805 -->
+  live effects per node, group or layer, evaluated bottom to top,
+  with multiple fills/strokes, solid/gradient/pattern paints,
+  per-item opacity/blend/visibility, full stroke style, and
+  graphic-style links. Live effects, envelopes, blends, repeats,
+  Live Paint, compound shapes, dynamic symbols and puppet warp are
+  live data evaluated non-destructively; Expand Appearance bakes
+  the evaluated result as an explicit undoable command.
+- Text is story, paragraphs and runs with character/paragraph style <!-- req:illustrator-0806 -->
+  links and direct overrides; shaping and layout are computed
+  server-side with HarfBuzz and shipped as positioned glyph runs.
+- One evaluated form (`plugins/vector/functions/illustrator/evaluate.ts`) <!-- req:illustrator-0807 -->
+  feeds the WebGPU renderer, the Canvas2D fallback and SVG export,
+  so all three agree. Account documents persist in Postgres
+  `illustrator_documents` (per account, scene JSON, bounded-JSON
+  validated at the tRPC boundary) with a localStorage mirror;
+  workspace files are import/export serialisations of the same
+  model and save back through the workspace-path guard. Large
+  placed images and embedded fonts are blob attachments referenced
+  by id, never inlined in diffs.
+
+### Contract — rendering and server split <!-- req:illustrator-0808 -->
+
+- The client renders the evaluated scene with a WebGPU renderer <!-- req:illustrator-0809 -->
+  (gradient/pattern vertex sampling, blend batches,
+  dash/cap/join/align/arrowhead stroke geometry, fragment-shader
+  clip/mask test) and a Canvas2D fallback when WebGPU is
+  unavailable. The renderer is a pure function of the evaluated
+  scene, view transform and selection/tool overlay state; overlays
+  (anchors, handles, guides, smart-guide hints, bounding box)
+  render in a separate pass above artwork.
+- All processing is server-side (ADR-0017): geometry kernel, <!-- req:illustrator-0810 -->
+  boolean/offset/stroke operations, colour conversion, text
+  shaping/layout, image trace, raster effects, 3D evaluation,
+  separations/flattener, every import/export and batch run execute
+  on the server. The client captures input, echoes direct
+  manipulation optimistically, renders, and reconciles server
+  results. Fonts, colour books, libraries and dictionaries are
+  server assets; the client receives glyph runs, swatch colours
+  and thumbnails.
+- Latency tiers: T0 local echo (anchor/handle/object drags, pen <!-- req:illustrator-0811 -->
+  and pencil strokes in progress, marquee, pan/zoom render locally
+  at frame rate; one coalesced command lands at gesture end or
+  throttled during long drags); T1 optimistic command (discrete
+  edits apply immediately and reconcile on ack); T2
+  server-evaluated (boolean/Pathfinder, offset, outline stroke,
+  simplify, recolour, envelope/blend/repeat re-evaluation, text
+  reflow show progress on the affected objects, never a frozen
+  canvas); T3 batch job (image trace, full-resolution raster
+  effects, 3D render, separations/flattener preview, import/export,
+  package and data-set batch run with progress and cancel while
+  the canvas stays editable).
+- Preview tiers share one evaluation pipeline: interaction preview <!-- req:illustrator-0812 -->
+  (client-composited), settled preview (server tiles at document
+  raster resolution) and export/print render (server, full
+  fidelity), so what settles is what exports. Overprint, proof and
+  separations previews are server-computed plate/ink simulations.
+- Every `illustrator.*` tRPC procedure is an MCP tool automatically <!-- req:illustrator-0813 -->
+  (ADR-0028), session-gated and scoped to the owning account.
+
+### Contract — settled dependency decisions <!-- req:illustrator-0814 -->
+
+These picks are settled and in code; they are not open decisions. <!-- req:illustrator-0815 -->
+
+<!-- req:illustrator-0816 -->
+
+| Area | Settled choice | Evidence in code |
+| --- | --- | --- |
+| Renderer | Custom WebGPU renderer, Canvas2D fallback | `plugins/vector/components/illustrator/webgpu-renderer.ts` |
+| Scene graph | Custom shared model, no Paper.js/Fabric/Konva | `plugins/vector/functions/illustrator/model.ts` |
+| Boolean/offset geometry | Clipper2 (`clipper2-wasm`) server-side, adaptive curve flattening | Pathfinder, Live Paint and path-operations engines |
+| Text shaping | HarfBuzz (`harfbuzzjs`) server-side, server hyphenation/composer | `packages/server/src/illustrator-text.ts` |
+| PDF write / AI write | pdf-lib; `.ai` is PDF-compatible artwork plus Dockflow private editing data, reopening losslessly in Dockflow and as PDF artwork in Illustrator | `packages/server/src/illustrator-formats.ts` |
+| EPS/DXF | Pure operator-subset EPS reader (incl. legacy AI) and R2000 DXF reader/writer; every import returns an itemised conversion report | `plugins/vector/functions/illustrator/formats.ts` |
+| DWG read | LibreDWG `dwg2dxf` server-side (decided 2026-12-28), DWG to DXF to the DXF importer, fails closed when the binary is absent; no DWG writer, DXF is the write path | `packages/server/src/dwg-convert.ts` |
+| Image trace | Deterministic custom trace (median-cut quantisation, connected regions, boundary rings, RDP simplification) with server sharp decode; no potrace/VTracer | `packages/server/src/illustrator-automation.ts` |
+| Raster export/effects | sharp server-side | `packages/server/src/illustrator-web.ts` |
+| 3D effects | Custom vector extrude/revolve/inflate/rotate evaluation through the evaluated form | `plugins/vector/functions/illustrator/three-d.ts` |
+
+### Contract — formats and fidelity <!-- req:illustrator-0817 -->
+
+- Native lossless forms are the account document and <!-- req:illustrator-0818 -->
+  `.ai`-with-Dockflow-data. Everything else is an interchange
+  serialisation with a fidelity report; unmodelled content is
+  reported, never silently faked as round-tripped.
+- SVG is near-lossless for paths, gradients, patterns, symbols, <!-- req:illustrator-0819 -->
+  masks, blend modes and live text, with gradient/pattern
+  definitions and metadata round-trip; appearance stacks flatten
+  to layered elements, and spot colour, overprint, CMYK and most
+  live effects export as documented approximations.
+- PDF export is print-faithful: seven presets including <!-- req:illustrator-0820 -->
+  PDF/X-1a/X-3/X-4 with declared FOGRA39 output intent, trim/bleed
+  boxes, printer's marks, overprint/transparency ExtGStates and an
+  XMP stream. Foreign PDF artwork extracts from the content stream.
+- EPS write is DSC EPS with CMYK/spot/marks and flattened <!-- req:illustrator-0821 -->
+  transparency, itemised in the report. DXF carries geometry,
+  layers and lineweights, with colour/appearance/text styling
+  approximate by format nature. SVGZ, raster export, print plan
+  and package zip run through the same server renderer.
+- Pantone colour data is licensed content: Dockflow ships the <!-- req:illustrator-0822 -->
+  colour-book mechanism and user-importable libraries; spot colours
+  created by name and alternate values work fully without a
+  licence. Adobe proprietary effect internals are reimplemented to
+  visual parity against fixtures with per-effect parameter mapping;
+  byte-identical Adobe rendering is outside the contract. Foreign
+  PDF-based `.ai` artwork extracts from the PDF content stream and
+  legacy EPS-based `.ai` converts through the EPS reader, each with
+  an itemised conversion report.
+
+### Contract — verification <!-- req:illustrator-0823 -->
+
+- `.dev/scripts/illustrator-smoke.ts` exercises the scene model, <!-- req:illustrator-0824 -->
+  Pathfinder, shaping, formats and SVG round-trip; unit tests under
+  `.dev/tests/unit/illustrator-*.test.ts` cover the pure engines
+  (path operations, selection, drawing, shapes, structure,
+  lifecycle, colour, appearance, formats, verification).
+- Kernel property tests cover boolean/offset robustness on <!-- req:illustrator-0825 -->
+  adversarial geometry (coincident edges, slivers,
+  self-intersections, holes). Fixture round-trips diff the scene
+  graph structurally and the server render visually; separations
+  diff by plate.
+- A parity box flips only in the change that lands and verifies <!-- req:illustrator-0826 -->
+  it, with the verification named inline (ADR-0022).
+
 ### Links <!-- req:illustrator-0023 -->
 
 - Product: [PRD §5.15](../PRD.md); requirements: <!-- req:illustrator-0024 -->
-  [requirements/illustrator.md](illustrator.md)
+  [illustrator.md](illustrator.md)
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:illustrator-0025 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0024 stacking themes/profiles](../decisions/0024-stacking-themes-profiles.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [illustrator-editor](../plans/illustrator-editor.md) <!-- req:illustrator-0026 -->
-  (master plan + contract) and the `vector-*.md` slice contracts in
-  [plans/](../plans/) (core engine, path operations,
-  selection/canvas, colour system, appearance styles, type, align,
-  view system, preferences, print)
+- Plan: [illustrator-editor](../plans/illustrator-editor.md) <!-- req:illustrator-0026 -->
+  (future remainder and sequencing; the implemented contract is
+  the Contract sections above)
 - Sibling contracts: [shell.md](shell.md), [image.md](image.md) <!-- req:illustrator-0027 -->
 
 ## Parity checklist <!-- req:illustrator-0028 -->
@@ -125,9 +337,9 @@ verification (ADR-0022).
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs Illustrator .ai fixture`).
 >
-> Plan + contract: `.agents/plans/illustrator-editor.md` (panel contract,
-> document model, rendering, server-processing split, dependency options
-> awaiting the maintainer's picks, sequencing slices).
+> Contract: the Contract sections in the implemented-requirements
+> header above. Future remainder and sequencing:
+> `.agents/plans/illustrator-editor.md`.
 
 ## Architecture (maintainer rule) <!-- req:illustrator-0031 -->
 
