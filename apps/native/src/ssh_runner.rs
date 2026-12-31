@@ -451,7 +451,7 @@ pub async fn ssh_sign_challenge(
 #[cfg(test)]
 mod tests {
     use super::{
-        expand_home, identity_candidates, sign_argv, validate_challenge, PathBuf,
+        expand_home, identity_candidates, sign_argv, validate_argv, validate_challenge, PathBuf,
     };
 
     fn argv(parts: &[&str]) -> Vec<String> {
