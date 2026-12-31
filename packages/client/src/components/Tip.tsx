@@ -72,7 +72,7 @@ export function Tip({
   repeatVisibleLabel = false,
   children,
   ...triggerProps
-}: TooltipOptions & { children: ReactNode } & HTMLAttributes<HTMLElement>) {
+}: TooltipOptions & { children: ReactNode } & Omit<HTMLAttributes<HTMLElement>, 'content'>) {
   const enabled = useSetting<boolean>('appearance.tooltipsEnabled');
   const child = isValidElement(children)
     ? cloneElement(
