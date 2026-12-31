@@ -12,12 +12,22 @@ export async function runGithub<T>(operation: () => Promise<T>): Promise<T> {
     const rateLimited = status === 403 && headers?.['x-ratelimit-remaining'] === '0';
     const reset = headers?.['x-ratelimit-reset'];
     throw new TRPCError({
-      code: status === 404 ? 'NOT_FOUND' : status === 422 ? 'BAD_REQUEST' : 'BAD_GATEWAY',
-      message: rateLimited
-        ? `GitHub rate limit reached${reset ? `, resets ${new Date(Number(reset) * 1000).toLocaleTimeString()}` : ''}.`
-        : status
-          ? `GitHub API ${status}: ${message}`
-          : message,
+      code:
+        status === 401
+          ? 'UNAUTHORIZED'
+          : status === 404
+            ? 'NOT_FOUND'
+            : status === 422
+              ? 'BAD_REQUEST'
+              : 'BAD_GATEWAY',
+      message:
+        status === 401
+          ? 'GitHub authorization expired or was revoked. Reconnect GitHub to continue.'
+          : rateLimited
+            ? `GitHub rate limit reached${reset ? `, resets ${new Date(Number(reset) * 1000).toLocaleTimeString()}` : ''}.`
+            : status
+              ? `GitHub API ${status}: ${message}`
+              : message,
     });
   }
 }

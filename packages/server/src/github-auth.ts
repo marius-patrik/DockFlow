@@ -343,6 +343,38 @@ function flowStatus(flow: Flow): Promise<GithubAuthStatus> {
   });
 }
 
+/**
+ * Stored-token validity cache. A stored row alone is not proof of a
+ * working connection: OAuth tokens can expire or be revoked, and
+ * reporting `connected` then makes every GitHub query fail with a
+ * raw 401 instead of offering re-authorisation. Validate against
+ * /user, cached briefly so status polling does not hammer GitHub.
+ * Only a definite 401 marks the connection expired; transient
+ * failures keep the last known state.
+ */
+const validityCache = new Map<string, { checkedAt: number; valid: boolean }>();
+const VALIDITY_TTL_MS = 60_000;
+
+async function storedTokenValid(
+  userId: string,
+  token: string,
+  hostname: string,
+  updatedAt: Date,
+): Promise<boolean> {
+  const key = `${userId}:${updatedAt.getTime()}`;
+  const cached = validityCache.get(key);
+  if (cached && Date.now() - cached.checkedAt < VALIDITY_TTL_MS) return cached.valid;
+  let valid = true;
+  try {
+    await fetchIdentity(token, hostname);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (/\b401\b/.test(message)) valid = false;
+  }
+  validityCache.set(key, { checkedAt: Date.now(), valid });
+  return valid;
+}
+
 /** Current connection state: pending flow > stored/adopted > tombstone. */
 async function currentStatus(userId: string): Promise<GithubAuthStatus> {
   const flow = flows.get(userId);
@@ -364,13 +396,36 @@ async function currentStatus(userId: string): Promise<GithubAuthStatus> {
       );
     }
     if (hostname) {
+      const authMethod =
+        row.authMethod === 'pat' || row.authMethod === 'oauth' ? row.authMethod : 'device';
+      let valid = true;
+      try {
+        valid = await storedTokenValid(
+          userId,
+          decryptPassword(row.tokenEncrypted),
+          hostname,
+          row.updatedAt,
+        );
+      } catch {
+        valid = false;
+      }
+      if (!valid) {
+        return statusShape({
+          state: 'expired',
+          login: row.login,
+          avatarUrl: row.avatarUrl,
+          scopes: row.scopes,
+          error: 'GitHub authorization expired or was revoked. Reconnect GitHub to continue.',
+          authMethod,
+          hostname,
+        });
+      }
       return statusShape({
         state: 'connected',
         login: row.login,
         avatarUrl: row.avatarUrl,
         scopes: row.scopes,
-        authMethod:
-          row.authMethod === 'pat' || row.authMethod === 'oauth' ? row.authMethod : 'device',
+        authMethod,
         hostname,
       });
     }
