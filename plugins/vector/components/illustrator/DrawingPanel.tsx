@@ -1,6 +1,9 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import type { DrawingMode, DrawingOptions } from '../../functions/illustrator/drawing';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const btn = 'rounded border px-1.5 py-1 text-xs hover:bg-accent';
 
@@ -30,10 +33,9 @@ export function DrawingPanel({
   const check = (label: string, key: keyof DrawingOptions) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <input
-        type="checkbox"
+      <Checkbox
         checked={Boolean(options[key])}
-        onChange={(e) => set({ [key]: e.target.checked } as Partial<DrawingOptions>)}
+        onCheckedChange={(e) => set({ [key]: e } as Partial<DrawingOptions>)}
       />
     </label>
   );

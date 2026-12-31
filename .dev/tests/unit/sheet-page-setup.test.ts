@@ -1,27 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { workbookToXlsx } from '../../../packages/server/src/sheet-xlsx/workbook-to-xlsx';
-import { xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx/xlsx-to-workbook';
 import {
   blankWorkbook,
   type SheetWorkbook,
   sheetWorkbookSchema,
-} from '../../../plugins/sheet/functions/sheet-model';
-import {
-  applyMarginPreset,
-  copyPageSetup,
-  pageSetupInfo,
-  paperSizeCode,
-  paperSizeFromCode,
-  renderHeaderFooter,
-  renderHeaderFooterText,
-  resetPageBreaks,
-  setBackgroundPicture,
-  setHeaderFooter,
-  setPageBreak,
-  setPageSetup,
-  setPrintArea,
-  setPrintTitles,
-} from '../../../plugins/sheet/functions/sheet-page-setup';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { applyMarginPreset } from '../../../packages/client/src/lib/apply-margin-preset';
+import { copyPageSetup } from '../../../packages/client/src/lib/copy-page-setup';
+import { pageSetupInfo } from '../../../packages/client/src/lib/page-setup-info';
+import { paperSizeCode } from '../../../packages/client/src/lib/paper-size-code';
+import { paperSizeFromCode } from '../../../packages/client/src/lib/paper-size-from-code';
+import { renderHeaderFooter } from '../../../packages/client/src/lib/render-header-footer';
+import { renderHeaderFooterText } from '../../../packages/client/src/lib/render-header-footer-text';
+import { resetPageBreaks } from '../../../packages/client/src/lib/reset-page-breaks';
+import { setBackgroundPicture } from '../../../packages/client/src/lib/set-background-picture';
+import { setHeaderFooter } from '../../../packages/client/src/lib/set-header-footer';
+import { setPageBreak } from '../../../packages/client/src/lib/set-page-break';
+import { setPageSetup } from '../../../packages/client/src/lib/set-page-setup';
+import { setPrintArea } from '../../../packages/client/src/lib/set-print-area';
+import { setPrintTitles } from '../../../packages/client/src/lib/set-print-titles';
+import { workbookToXlsx, xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('PageSetup');

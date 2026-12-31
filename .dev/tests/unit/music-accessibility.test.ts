@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  activeCueIndex,
-  bestTextOn,
-  COLOURBLIND_PALETTES,
-  contrastRatio,
-  nextListIndex,
-  paletteColourAt,
-  parseAccessibilityPrefs,
-  parseCaptions,
-  parseVoiceCommand,
-  reducedMotionDecision,
-  scrimOpacityForContrast,
-  typeaheadIndex,
-} from '../../../packages/client/src/lib/music-accessibility';
+import { activeCueIndex } from '../../../packages/client/src/lib/active-cue-index';
+import { bestTextOn } from '../../../packages/client/src/lib/best-text-on';
+import { contrastRatio } from '../../../packages/client/src/lib/contrast-ratio';
+import { COLOURBLIND_PALETTES } from '../../../packages/client/src/lib/music-accessibility';
+import { nextListIndex } from '../../../packages/client/src/lib/next-list-index';
+import { paletteColourAt } from '../../../packages/client/src/lib/palette-colour-at';
+import { parseAccessibilityPrefs } from '../../../packages/client/src/lib/parse-accessibility-prefs';
+import { parseCaptions } from '../../../packages/client/src/lib/parse-captions';
+import { parseVoiceCommand } from '../../../packages/client/src/lib/parse-voice-command';
+import { reducedMotionDecision } from '../../../packages/client/src/lib/reduced-motion-decision';
+import { scrimOpacityForContrast } from '../../../packages/client/src/lib/scrim-opacity-for-contrast';
+import { typeaheadIndex } from '../../../packages/client/src/lib/typeahead-index';
 
 describe('music accessibility prefs', () => {
   test('defaults and junk repair', () => {

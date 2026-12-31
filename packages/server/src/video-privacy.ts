@@ -1,17 +1,16 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
-import {
-  ratingLocked,
-  redactStreamUrl,
-  streamUrlHasCredentials,
-  VIDEO_PRIVACY_CATALOGUE,
-} from '@dockflow/client/lib/video-privacy';
+import { ratingLocked } from '@dockflow/client/lib/rating-locked';
+import { redactStreamUrl } from '@dockflow/client/lib/redact-stream-url';
+import { streamUrlHasCredentials } from '@dockflow/client/lib/stream-url-has-credentials';
+import { VIDEO_PRIVACY_CATALOGUE } from '@dockflow/client/lib/video-privacy';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { videoLibraryItems } from './db/schema';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Video slice 25 (parity §28): privacy & safety procedures. The

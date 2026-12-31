@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  adjacentRevisionIndex,
-  applyProofingAction,
-  authorColour,
-  DEFAULT_PROOFING_SESSION,
-  detectProofingLanguage,
-  normalizeProofingSession,
-  normalizeProtectionSession,
-  runProofingCheck,
-  settleComparedRevision,
-  splitReadAloudSentences,
-  startProtection,
-  stopProtection,
-  translateGlossary,
-} from '../../../packages/client/src/lib/document/review-session';
+import { adjacentRevisionIndex } from '@dockflow/plugin-document/functions/adjacent-revision-index';
+import { applyProofingAction } from '@dockflow/plugin-document/functions/apply-proofing-action';
+import { detectProofingLanguage } from '@dockflow/plugin-document/functions/detect-proofing-language';
+import { normalizeProofingSession } from '@dockflow/plugin-document/functions/normalize-proofing-session';
+import { normalizeProtectionSession } from '@dockflow/plugin-document/functions/normalize-protection-session';
+import { DEFAULT_PROOFING_SESSION } from '@dockflow/plugin-document/functions/review-session';
+import { authorColour } from '@dockflow/plugin-document/functions/review-session-author-colour';
+import { runProofingCheck } from '@dockflow/plugin-document/functions/run-proofing-check';
+import { settleComparedRevision } from '@dockflow/plugin-document/functions/settle-compared-revision';
+import { splitReadAloudSentences } from '@dockflow/plugin-document/functions/split-read-aloud-sentences';
+import { startProtection } from '@dockflow/plugin-document/functions/start-protection';
+import { stopProtection } from '@dockflow/plugin-document/functions/stop-protection';
+import { translateGlossary } from '@dockflow/plugin-document/functions/translate-glossary';
 
 describe('document review session §9', () => {
   test('detects proofing language', () => {

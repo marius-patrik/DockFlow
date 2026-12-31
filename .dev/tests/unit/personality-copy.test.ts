@@ -1,4 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { personalityDay } from '@dockflow/lib/microcopy/personality-day';
+import {
+  PERSONALITY_LINE_COUNT,
+  personalityLineKey,
+} from '@dockflow/lib/microcopy/personality-line-key';
 import cs from '../../../packages/client/src/i18n/cs';
 import en from '../../../packages/client/src/i18n/en';
 import sk from '../../../packages/client/src/i18n/sk';
@@ -6,11 +11,6 @@ import {
   flattenTranslations,
   type TranslationTree,
 } from '../../../packages/client/src/lib/i18n-parity/flatten-translations';
-import { personalityDay } from '../../../packages/client/src/lib/microcopy/personality-day';
-import {
-  PERSONALITY_LINE_COUNT,
-  personalityLineKey,
-} from '../../../packages/client/src/lib/microcopy/personality-line-key';
 
 // UX §4 (TODO row 39): personality in low-stakes copy — empty Agent
 // chat and browser new-tab page rotate a warm line daily in every

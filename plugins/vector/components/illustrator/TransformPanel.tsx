@@ -1,25 +1,24 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { useState } from 'react';
-import {
-  type AlignBounds,
-  type AlignMode,
-  type AlignTarget,
-  alignObjects,
-  distributeObjects,
-  snapToPixelGrid,
-} from '../../functions/illustrator/align-system';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@dockflow/lib/components/ui/radio-group';
+import { useEffect, useState } from 'react';
+import { alignObjects } from '../../functions/illustrator/align-objects';
+import type { AlignBounds, AlignMode, AlignTarget } from '../../functions/illustrator/align-system';
+import { applyDialogTransform } from '../../functions/illustrator/apply-dialog-transform';
+import { applyTransformEach } from '../../functions/illustrator/apply-transform-each';
+import { distributeObjects } from '../../functions/illustrator/distribute-objects';
+import { loadVectorPreferences } from '../../functions/illustrator/load-vector-preferences';
 import type { VectorDocument } from '../../functions/illustrator/model';
-import {
-  applyDialogTransform,
-  applyTransformEach,
-  type DialogTransform,
-  parseUnitExpression,
-  type ReferencePoint,
-  transformEachPreview,
-  transformFillsOnly,
-} from '../../functions/illustrator/transform-system';
+import { parseUnitExpression } from '../../functions/illustrator/parse-unit-expression';
+import { VECTOR_PREFERENCES_EVENT } from '../../functions/illustrator/preferences';
+import { resolveVectorTransformDefaults } from '../../functions/illustrator/resolve-vector-transform-defaults';
+import { snapToPixelGrid } from '../../functions/illustrator/snap-to-pixel-grid';
+import { transformEachPreview } from '../../functions/illustrator/transform-each-preview';
+import { transformFillsOnly } from '../../functions/illustrator/transform-fills-only';
+import type { DialogTransform, ReferencePoint } from '../../functions/illustrator/transform-system';
 import { panelHeading } from './panel-controls';
-
 /** Transform dialogs section (parity §14): rotate/reflect/scale/shear/each. */
 export function TransformPanel(props: {
   doc: VectorDocument;
@@ -35,12 +34,31 @@ export function TransformPanel(props: {
   const [moveX, setMoveX] = useState('10mm');
   const [referencePoint, setReferencePoint] = useState<ReferencePoint>(4);
   const [copy, setCopy] = useState(false);
-  const [scaleStrokes, setScaleStrokes] = useState(false);
+  // General preferences seed the transform defaults (scale strokes,
+  // pattern tiles, preview bounds) and re-seed live on a preference edit.
+  const [scaleStrokes, setScaleStrokes] = useState(
+    () => resolveVectorTransformDefaults(loadVectorPreferences()).scaleStrokes,
+  );
+  const [transformPatternTiles, setTransformPatternTiles] = useState(
+    () => resolveVectorTransformDefaults(loadVectorPreferences()).transformPatternTiles,
+  );
   const [fillsOnly, setFillsOnly] = useState(false);
   const [random, setRandom] = useState(false);
   const [alignTarget, setAlignTarget] = useState<AlignTarget>('selection');
   const [keyNodeId, setKeyNodeId] = useState('');
-  const [alignBoundsMode, setAlignBoundsMode] = useState<AlignBounds>('geometric');
+  const [alignBoundsMode, setAlignBoundsMode] = useState<AlignBounds>(
+    () => resolveVectorTransformDefaults(loadVectorPreferences()).alignBounds,
+  );
+  useEffect(() => {
+    const reload = () => {
+      const defaults = resolveVectorTransformDefaults(loadVectorPreferences());
+      setScaleStrokes(defaults.scaleStrokes);
+      setTransformPatternTiles(defaults.transformPatternTiles);
+      setAlignBoundsMode(defaults.alignBounds);
+    };
+    window.addEventListener(VECTOR_PREFERENCES_EVENT, reload);
+    return () => window.removeEventListener(VECTOR_PREFERENCES_EVENT, reload);
+  }, []);
   const [pixelGrid, setPixelGrid] = useState(false);
   const [spacing, setSpacing] = useState('10');
   const disabled = selectedIds.length === 0;
@@ -83,6 +101,7 @@ export function TransformPanel(props: {
       referencePoint,
       copy,
       scaleStrokes,
+      transformFills: transformPatternTiles,
     });
     props.onDoc(result.document);
     props.onSelect(result.nodeIds);
@@ -102,7 +121,7 @@ export function TransformPanel(props: {
   const field = (label: string, value: string, set: (v: string) => void) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <input
+      <Input
         aria-label={label}
         className="h-7 w-24 rounded border bg-transparent px-1 text-end"
         value={value}
@@ -124,7 +143,7 @@ export function TransformPanel(props: {
   );
   const check = (label: string, value: boolean, set: (v: boolean) => void) => (
     <label className="flex items-center gap-1 text-xs">
-      <input type="checkbox" checked={value} onChange={(e) => set(e.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(e) => set(e)} />
       {label}
     </label>
   );
@@ -134,19 +153,22 @@ export function TransformPanel(props: {
       <h3 className={panelHeading}>Transform</h3>
       <div className="flex items-center justify-between text-xs">
         <span className="text-muted-foreground">Reference point</span>
-        <fieldset className="grid grid-cols-3 gap-0.5" aria-label="Reference point">
+        <RadioGroup
+          className="grid grid-cols-3 gap-0.5"
+          name="transform-reference-point"
+          aria-label="Reference point"
+          value={String(referencePoint)}
+          onValueChange={(value) => setReferencePoint(Number(value) as ReferencePoint)}
+        >
           {([0, 1, 2, 3, 4, 5, 6, 7, 8] as ReferencePoint[]).map((point) => (
-            <input
+            <RadioGroupItem
               key={point}
-              type="radio"
-              name="transform-reference-point"
+              value={String(point)}
               aria-label={`Reference point ${point + 1}`}
               className="h-3 w-3"
-              checked={referencePoint === point}
-              onChange={() => setReferencePoint(point)}
             />
           ))}
-        </fieldset>
+        </RadioGroup>
       </div>
       {field('Angle (deg or expr)', angle, setAngle)}
       {field('Scale X %', scaleX, setScaleX)}
@@ -172,50 +194,51 @@ export function TransformPanel(props: {
       </div>
       {check('Copy', copy, setCopy)}
       {check('Scale strokes & effects', scaleStrokes, setScaleStrokes)}
+      {check('Transform pattern tiles', transformPatternTiles, setTransformPatternTiles)}
       {check('Pattern/gradient only', fillsOnly, setFillsOnly)}
       <h3 className={panelHeading}>Align</h3>
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Align to</span>
-        <select
+        <ChoiceSelect
           aria-label="Align to"
           className="h-7 rounded border bg-transparent px-1"
           value={alignTarget}
-          onChange={(e) => setAlignTarget(e.target.value as AlignTarget)}
+          onValueChange={(e) => setAlignTarget(e as AlignTarget)}
         >
           <option value="selection">Selection</option>
           <option value="key-object">Key object</option>
           <option value="artboard">Artboard</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {alignTarget === 'key-object' && (
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Key object</span>
-          <select
+          <ChoiceSelect
             aria-label="Key object"
             className="h-7 max-w-32 rounded border bg-transparent px-1"
             value={keyNodeId || selectedIds[0] || ''}
-            onChange={(e) => setKeyNodeId(e.target.value)}
+            onValueChange={(e) => setKeyNodeId(e)}
           >
             {selectedIds.map((id) => (
               <option key={id} value={id}>
                 {doc.nodes.find((n) => n.id === id)?.name ?? id}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       )}
       <label className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Bounds</span>
-        <select
+        <ChoiceSelect
           aria-label="Align bounds"
           className="h-7 rounded border bg-transparent px-1"
           value={alignBoundsMode}
-          onChange={(e) => setAlignBoundsMode(e.target.value as AlignBounds)}
+          onValueChange={(e) => setAlignBoundsMode(e as AlignBounds)}
         >
           <option value="geometric">Geometric</option>
           <option value="preview">Preview (stroke)</option>
           <option value="glyph">Glyph bounds</option>
-        </select>
+        </ChoiceSelect>
       </label>
       {check('Align to pixel grid', pixelGrid, setPixelGrid)}
       <div className="flex flex-wrap gap-1">

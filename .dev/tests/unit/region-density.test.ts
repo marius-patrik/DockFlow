@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parseYaml } from '@/lib/parse-yaml';
+import { regionDensityKey } from '../../../packages/client/src/lib/density/region-density-key';
 import {
   DENSITY_REGIONS,
-  regionDensityKey,
   resolveRegionDensity,
 } from '../../../packages/client/src/lib/density/resolve-region-density';
 import { SETTING_DEFAULTS } from '../../../packages/client/src/lib/settings-defaults';

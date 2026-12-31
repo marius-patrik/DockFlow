@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  appendNotification,
-  clearNotifications,
-  getNotifications,
-  markAllNotificationsRead,
-  markNotificationsRead,
-  type NotificationRecord,
-  recordNotification,
-  unreadNotificationCount,
-  upsertNotification,
-} from '@/lib/notifications';
+import { appendNotification } from '@/lib/append-notification';
+import { clearNotifications } from '@/lib/clear-notifications';
+import { getNotifications } from '@/lib/get-notifications';
+import { markAllNotificationsRead } from '@/lib/mark-all-notifications-read';
+import { markNotificationsRead } from '@/lib/mark-notifications-read';
+import type { NotificationRecord } from '@/lib/notifications';
+import { recordNotification } from '@/lib/record-notification';
+import { unreadNotificationCount } from '@/lib/unread-notification-count';
+import { upsertNotification } from '@/lib/upsert-notification';
 
 function record(partial: Partial<NotificationRecord>): NotificationRecord {
   return { id: 1, title: 'Saved', at: 1000, read: false, ...partial };

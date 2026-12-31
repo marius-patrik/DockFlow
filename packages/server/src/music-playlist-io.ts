@@ -1,27 +1,22 @@
-import { musicHistory, musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
-import { exportTrackList } from '@dockflow/client/lib/music-library';
-import {
-  matchPlaylistEntries,
-  type ParsedPlaylistFile,
-  parsePlaylistFile,
-} from '@dockflow/client/lib/music-playlist-io';
-import {
-  dedupeTrackIds,
-  exportPlaylistPls,
-  exportPlaylistXspf,
-  mergeTrackIds,
-  PLAYLIST_SORT_FIELDS,
-  playlistStats,
-  sortPlaylistTracks,
-} from '@dockflow/client/lib/music-playlist-tools';
-import {
-  evaluateSmartPlaylist,
-  parseSmartPlaylistRules,
-} from '@dockflow/client/lib/music-smart-playlist';
+import { dedupeTrackIds } from '@dockflow/client/lib/dedupe-track-ids';
+import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
+import { exportPlaylistPls } from '@dockflow/client/lib/export-playlist-pls';
+import { exportPlaylistXspf } from '@dockflow/client/lib/export-playlist-xspf';
+import { exportTrackList } from '@dockflow/client/lib/export-track-list';
+import { matchPlaylistEntries } from '@dockflow/client/lib/match-playlist-entries';
+import { mergeTrackIds } from '@dockflow/client/lib/merge-track-ids';
+import { parsePlaylistFile } from '@dockflow/client/lib/parse-playlist-file';
+import { parseSmartPlaylistRules } from '@dockflow/client/lib/parse-smart-playlist-rules';
+import { playlistStats } from '@dockflow/client/lib/playlist-stats';
+import { sortPlaylistTracks } from '@dockflow/client/lib/sort-playlist-tracks';
+import type { ParsedPlaylistFile } from '@dockflow/plugin-music/functions/music-playlist-io';
+import { PLAYLIST_SORT_FIELDS } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicHistory, musicPlaylists, musicTracks } from './db/schema';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 14: playlist import/export + playlist tools
@@ -193,9 +188,10 @@ export const musicPlaylistIoProcedures = {
           .insert(musicPlaylists)
           .values({ userId, name, trackIds, kind: 'manual' })
           .returning();
+        if (!row) throw new Error('row write returned no row');
         created.push({
-          id: row!.id,
-          name: row!.name,
+          id: row.id,
+          name: row.name,
           total: playlist.entries.length,
           matchedCount: trackIds.length,
           unmatchedCount: playlist.entries.length - matchedIds.length,

@@ -342,7 +342,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   handlers exist. Aliases carry no default binding:
   `keybindings.overrides` is now theme-managed, so any profile can ship
   a keymap as layer data; the VS Code profile ships its keymap in
-  `.data/resourcepacks/vscode/profiles/vscode-keybindings.json` (mod+shift+p, mod+p, mod+b/j/alt+b,
+  `.data/resourcepacks/vscode/profiles/keybindings.yaml` (mod+shift+p, mod+p, mod+b/j/alt+b,
   mod+k z, zoom, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\,
   mod+`, mod+,, mod+k mod+s/t) and unbinds conflicting Dockflow
   defaults in that profile only. Palette gains a searchable Commands
@@ -363,7 +363,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   extracted from SidebarSection: Aa/ab|/.* toggles, replace +
   preview/replace-all, include/exclude inputs, grouped highlighted
   results with dismiss match/file, count summary, persisted history.
-  Pure engine `packages/client/src/lib/workspace-search/` unit-tested 8/8. Parity
+  Pure engine `plugins/explorer/functions/workspace-search/` unit-tested 8/8. Parity
   132 -> 134 checked / 518 open (§10 partials annotated: open-editors
   only, collapse/expand all, per-match replace diff/single,
   clear/refresh, search editors remain). Remaining slices: 3
@@ -379,7 +379,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   consumed as Search view defaults (stock defaults reproduce
   Dockflow; VS Code profile ships exclude/follow/seed as layout
   data); `search.maxResults` now honoured by the view instead of a
-  hardcoded cap. Pure engines in `lib/workspace-search/`
+  hardcoded cap. Pure engines in `plugins/explorer/functions/workspace-search/`
   (resolve-search-settings, effective-case-sensitive,
   filter-open-editors, apply-replacement-on-line), unit tests 14/14.
   Parity 134 -> 143 checked / 508 open. Remaining §10: search

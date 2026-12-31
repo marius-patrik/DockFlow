@@ -1,8 +1,10 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { WARP_PRESETS, type WarpPreset } from '@dockflow/plugin-image/functions/image-transform';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { WARP_PRESETS, type WarpPreset } from '../../functions/image-transform';
 import { getImageHost } from '../image-host/get-image-host';
 import type { ImageOutputs } from '../image-host/image-host-types';
 
@@ -44,7 +46,7 @@ export function TransformSection({ doc }: { doc: Doc }) {
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search transform checks"
             className={inputCls}
             placeholder="Search transform checks…"
@@ -94,18 +96,18 @@ export function TransformSection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             Warp preset
-            <select
+            <ChoiceSelect
               aria-label="Warp preview preset"
               className={inputCls}
               value={preset}
-              onChange={(e) => setPreset(e.target.value as WarpPreset)}
+              onValueChange={(e) => setPreset(e as WarpPreset)}
             >
               {WARP_PRESETS.map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center gap-1">
             Bend

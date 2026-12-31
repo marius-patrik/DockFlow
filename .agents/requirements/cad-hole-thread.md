@@ -4,10 +4,10 @@ Status: implemented. This file is the module contract code links to; <!-- req:ca
 parity state and open clauses live in the owning requirements
 checklist [`fusion360.md`](fusion360.md) §4. No new dependencies;
 the OCCT kernel (`packages/server/src/cad/kernel.py`) stays the geometry authority and
-`packages/client/src/lib/cad/hole-thread.ts` is the pure catalogue/resolution engine
+`plugins/cad/functions/hole-thread.ts` is the pure catalogue/resolution engine
 shared by panel, server procedures (auto-MCP) and tests.
 
-## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid) <!-- req:cad-hole-thread-0003 -->
+## Model (`plugins/cad/functions/cad-types.ts`, all optional — old saves valid) <!-- req:cad-hole-thread-0003 -->
 
 `CadHoleFeature` gains: <!-- req:cad-hole-thread-0004 -->
 
@@ -33,7 +33,7 @@ modelled`, `internal: boolean`, `thread` spec as above,
 Cosmetic records the callout and leaves geometry untouched; modelled
 sweeps a triangular helical profile (cut internal, fuse external).
 
-## Engine (`packages/client/src/lib/cad/hole-thread.ts`) <!-- req:cad-hole-thread-0011 -->
+## Engine (`plugins/cad/functions/hole-thread.ts`) <!-- req:cad-hole-thread-0011 -->
 
 - `THREAD_CATALOGUE`: per standard, sizes with nominal diameter, <!-- req:cad-hole-thread-0012 -->
   pitch (mm), tap-drill, clearance close/normal/free, minor diameter.

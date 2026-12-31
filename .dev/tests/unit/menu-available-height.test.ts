@@ -11,7 +11,8 @@ import { readFileSync } from 'node:fs';
 const MENU_FILES = [
   'packages/client/src/components/toolbar-items.tsx',
   'packages/client/src/components/GlobalToolbar.tsx',
-  'packages/client/src/components/status-elements.tsx',
+  'packages/client/src/components/panel-status-element.tsx',
+  'packages/client/src/components/notifications-status-element.tsx',
   'packages/client/src/components/context-menu/context-submenu.tsx',
   'packages/client/src/components/GlobalContextMenu.tsx',
 ];

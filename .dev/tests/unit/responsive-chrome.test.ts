@@ -84,7 +84,7 @@ describe('emptyHintVariant', () => {
 });
 
 import { resolveSwipeGesture } from '../../../packages/client/src/lib/responsive/resolve-swipe-gesture';
-import { clampWindowRect } from '../../../packages/client/src/lib/window-manager/snap-rect';
+import { clampWindowRect } from '../../../packages/client/src/lib/window-manager/clamp-window-rect';
 
 describe('resolveSwipeGesture (UX §11 touch)', () => {
   const base = { viewportWidthPx: 480, sidebarSide: 'left' as const, sidebarOpen: false };

@@ -1,16 +1,14 @@
+import { applySubtotals } from '@dockflow/client/lib/apply-subtotals';
+import { autoOutline } from '@dockflow/client/lib/auto-outline';
+import { clearOutline } from '@dockflow/client/lib/clear-outline';
+import { groupRange } from '@dockflow/client/lib/group-range';
+import { outlineInfo } from '@dockflow/client/lib/outline-info';
+import { removeSubtotals } from '@dockflow/client/lib/remove-subtotals';
+import { setGroupCollapsed } from '@dockflow/client/lib/set-group-collapsed';
+import { setOutlineSettings } from '@dockflow/client/lib/set-outline-settings';
+import { showOutlineLevel } from '@dockflow/client/lib/show-outline-level';
+import { ungroupRange } from '@dockflow/client/lib/ungroup-range';
 import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
-import {
-  applySubtotals,
-  autoOutline,
-  clearOutline,
-  groupRange,
-  outlineInfo,
-  removeSubtotals,
-  setGroupCollapsed,
-  setOutlineSettings,
-  showOutlineLevel,
-  ungroupRange,
-} from '@dockflow/plugin-sheet/functions/sheet-outline';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

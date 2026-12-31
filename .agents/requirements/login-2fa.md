@@ -22,7 +22,7 @@ authentication (TOTP + backup codes) with a passkey path planned.
   on mode switch; `autoComplete="new-password"`.
 - Strength meter: four segments + label, backed by **zxcvbn** <!-- req:login-2fa-0009 -->
   (`@zxcvbn-ts/core`, already a dependency; shared scorer in
-  `packages/client/src/lib/keychain-crypto/password-strength.ts`). Loaded lazily
+  `plugins/keychain/functions/keychain-crypto/password-strength.ts`). Loaded lazily
   when the sign-up form first shows a password, so the shell bundle
   does not carry zxcvbn; until it loads, the lightweight estimator
   (`estimate-password-strength.ts`) renders. Warning/suggestion text
@@ -40,7 +40,7 @@ new dependency.
 - Server (`packages/server/src/auth.ts`): `plugins: [twoFactor({ issuer: <!-- req:login-2fa-0012 -->
   'Dockflow' })]`. TOTP + backup codes on; email OTP off (no mail
   sender configured — enabling it would fake a channel).
-- Schema (`packages/client/src/db/auth-schema.ts`): `user.two_factor_enabled` <!-- req:login-2fa-0013 -->
+- Schema (`packages/server/src/db/auth-schema.ts`): `user.two_factor_enabled` <!-- req:login-2fa-0013 -->
   boolean default false; `two_factor` table (id, secret,
   backup_codes, user_id FK cascade, verified,
   failed_verification_count, locked_until) per the plugin schema.

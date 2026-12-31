@@ -34,7 +34,7 @@ document state, mirror, and export paths that already exist:
   `shortCitation`. `documentAuthorities` (block atom): categories,
   leader, passim. Entries derived from marks.
 
-## Engine (`packages/client/src/lib/document/references.ts`, pure) <!-- req:document-references-0012 -->
+## Engine (`plugins/document/functions/references.ts`, pure) <!-- req:document-references-0012 -->
 
 - Heading/TC collection, TOC entry building (levels, formats); <!-- req:document-references-0013 -->
   `toc-field.ts` TOC/TC field instructions (`\t` style→level,

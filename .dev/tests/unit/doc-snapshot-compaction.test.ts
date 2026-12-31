@@ -3,17 +3,15 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { docSnapshots } from '../../../packages/client/src/db/doc-log-schema';
 import { APPEND_ONLY_TABLES } from '../../../packages/server/src/db/append-only-sql';
-import {
-  DOC_SNAPSHOT_DEFAULT_POLICY,
-  docPlaintextProjection,
-  resolveDocSnapshotPolicy,
-  shouldCompactDoc,
-} from '../../../packages/server/src/doc-snapshot';
+import { docSnapshots } from '../../../packages/server/src/db/doc-log-schema';
+import { docPlaintextProjection } from '../../../packages/server/src/doc-plaintext-projection';
+import { DOC_SNAPSHOT_DEFAULT_POLICY } from '../../../packages/server/src/doc-snapshot';
 import { documentSnapshotProcedures } from '../../../packages/server/src/document-snapshot-procedures';
 import { buildToolRegistry } from '../../../packages/server/src/mcp/build-tool-registry';
 import { t } from '../../../packages/server/src/procedure';
+import { resolveDocSnapshotPolicy } from '../../../packages/server/src/resolve-doc-snapshot-policy';
+import { shouldCompactDoc } from '../../../packages/server/src/should-compact-doc';
 
 /**
  * CRDT persistence remainder (database.md §22, PLAN row 19):
@@ -88,12 +86,13 @@ describe('compaction policy (settings, not a gate)', () => {
         'database.docSnapshotUpdateThreshold': 5,
         'database.docSnapshotByteThreshold': 2048,
         'database.docSnapshotPruneUpdates': true,
+        'database.docUpdateCoalesceMs': 250,
       }),
     ).toEqual({
       updateThreshold: 5,
       byteThreshold: 2048,
       pruneUpdates: true,
-      docUpdateCoalesceMs: 0,
+      docUpdateCoalesceMs: 250,
     });
     expect(
       resolveDocSnapshotPolicy({ 'database.docSnapshotUpdateThreshold': 0 }).updateThreshold,

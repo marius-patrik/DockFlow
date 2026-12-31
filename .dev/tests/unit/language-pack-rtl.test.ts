@@ -1,18 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { exportLanguagePack } from '../../../packages/client/src/lib/language-pack/export-language-pack';
 import { importLanguagePack } from '../../../packages/client/src/lib/language-pack/import-language-pack';
-import {
-  installLanguagePack,
-  loadLanguagePacks,
-} from '../../../packages/client/src/lib/language-pack/language-pack-registry';
+import { installLanguagePack } from '../../../packages/client/src/lib/language-pack/install-language-pack';
 import type { LanguagePack } from '../../../packages/client/src/lib/language-pack/language-pack-types';
+import { loadLanguagePacks } from '../../../packages/client/src/lib/language-pack/load-language-packs';
 import { resolvePackDirection } from '../../../packages/client/src/lib/language-pack/resolve-pack-direction';
 import { validateLanguagePack } from '../../../packages/client/src/lib/language-pack/validate-language-pack';
-import { applyHtmlDirection } from '../../../packages/client/src/lib/layout-direction/apply-html-direction';
-import {
-  localeDirection,
-  resolveLayoutDirection,
-} from '../../../packages/client/src/lib/layout-direction/resolve-layout-direction';
+import { localeDirection } from '../../../packages/client/src/lib/layout-direction/locale-direction';
+import { resolveLayoutDirection } from '../../../packages/client/src/lib/layout-direction/resolve-layout-direction';
+import { applyHtmlDirection } from '../../../packages/lib/src/layout-direction/apply-html-direction';
 import { convertPhysicalUtilities, isExempt } from '../../scripts/rtl-logical-codemod';
 
 function pack(
@@ -206,6 +202,6 @@ describe('rtl logical codemod', () => {
     expect(isExempt('packages/client/src/components/hairline/timeline.tsx')).toBe(true);
     expect(isExempt('packages/client/src/components/agent/markdown.tsx')).toBe(true);
     expect(isExempt('packages/client/src/components/ui/sheet.tsx')).toBe(true);
-    expect(isExempt('packages/client/src/panels/TerminalPanel.tsx')).toBe(false);
+    expect(isExempt('plugins/terminal/components/TerminalPanel.tsx')).toBe(false);
   });
 });

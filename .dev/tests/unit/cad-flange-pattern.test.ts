@@ -3,7 +3,7 @@ import {
   type CadFlangeDescriptor,
   flangePatternCatalogue,
   resolveFlangePattern,
-} from '../../../packages/client/src/lib/cad/flange-pattern';
+} from '@dockflow/plugin-cad/functions/flange-pattern';
 
 const flange: CadFlangeDescriptor = {
   id: 'lip',

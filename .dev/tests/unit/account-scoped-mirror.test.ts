@@ -1,13 +1,24 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { getCookieConsent } from '../../../packages/client/src/components/hairline/cookie-banner';
+import { setCurrentAccount as setLibCurrentAccount } from '@dockflow/lib/account-epoch';
+import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
 import {
   fetchSchematicClipboard,
   stashSchematicClipboard,
-} from '../../../packages/client/src/components/kicad/schematic-clipboard-store';
-import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
+} from '@dockflow/plugin-pcb/components/kicad/schematic-clipboard-store';
+import { getCookieConsent } from '../../../packages/client/src/components/hairline/cookie-banner';
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
-import { removeScopedMirror } from '../../../packages/client/src/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
+import { setCurrentAccount as setClientCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
+
+// Plugin extraction left two account-identity copies: client mirrors
+// (read/write, cookie banner) read the client copy, lib/plugin
+// mirrors (remove, KiCad clipboard) read the @dockflow/lib copy.
+// Until they are unified into one module, sign-in must stamp both,
+// exactly as the app shell has to.
+function setCurrentAccount(userId: string | null): void {
+  setClientCurrentAccount(userId);
+  setLibCurrentAccount(userId);
+}
 
 /**
  * PLAN row 63: localStorage mirrors are scoped per account. A value

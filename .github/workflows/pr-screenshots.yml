@@ -122,9 +122,12 @@ jobs:
             echo "DOCKFLOW_CHROME_BIN=$chrome_bin"
           } >> "$GITHUB_ENV"
 
-      - name: Create database schema
+      # Fresh CI database: full reviewed migration journal before
+      # the app/seed, same bootstrap as CI's headless shard (db:push
+      # is local-dev convergence and records no journal).
+      - name: Migrate database schema
         if: steps.plan.outputs.has_surfaces == 'true'
-        run: bun run db:push
+        run: bun run db:migrate
         timeout-minutes: 5
 
       - name: Start API and dev server

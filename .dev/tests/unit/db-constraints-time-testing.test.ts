@@ -5,16 +5,14 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
   MUSIC_TRACK_SOURCES,
   musicTracks,
-} from '../../../packages/client/src/db/tables/music-tracks';
+} from '../../../packages/server/src/db/tables/music-tracks';
 import { auditDbSources } from '../../scripts/db-audit';
-import {
-  factorySuffix,
-  makeSearchChunk,
-  makeTrack,
-  makeUser,
-  makeWorkspace,
-  withRollback,
-} from '../../scripts/db-test-factories';
+import { factorySuffix } from '../../scripts/factory-suffix';
+import { makeSearchChunk } from '../../scripts/make-search-chunk';
+import { makeTrack } from '../../scripts/make-track';
+import { makeUser } from '../../scripts/make-user';
+import { makeWorkspace } from '../../scripts/make-workspace';
+import { withRollback } from '../../scripts/with-rollback';
 
 /**
  * PLAN rows 10/13/15 (database.md §14/§13/§20): the last
@@ -155,7 +153,7 @@ describe('DB test factories (§20)', () => {
     const workspaces = [makeWorkspace('u1'), makeWorkspace('u1')];
     expect(workspaces[0]?.slug).not.toBe(workspaces[1]?.slug);
     expect(makeTrack('u1', 'w1').source).toBe('catalogue');
-    expect(makeSearchChunk('u1', 'w1', 'term').body).toContain('term');
+    expect(makeSearchChunk('u1', 'w1', 'term', 'node-1').body).toContain('term');
     expect(factorySuffix('x')).not.toBe(factorySuffix('x'));
   });
 

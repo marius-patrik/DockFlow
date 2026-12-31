@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateCadExpression } from '../../../packages/client/src/lib/cad/evaluate-cad-expression';
+import { type CadDesign, defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import { evaluateCadExpression } from '@dockflow/plugin-cad/functions/evaluate-cad-expression';
 import {
   applyCadHistory,
   configurationsFromCsv,
@@ -10,9 +11,8 @@ import {
   parametersToCsv,
   snapshotConfiguration,
   sortParameters,
-} from '../../../packages/client/src/lib/cad/history';
-import { resolveDesignParameters } from '../../../packages/client/src/lib/cad/resolve-design-parameters';
-import { type CadDesign, defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/history';
+import { resolveDesignParameters } from '@dockflow/plugin-cad/functions/resolve-design-parameters';
 
 describe('cad expressions: units and conditionals', () => {
   test('unit suffixes convert to mm', () => {

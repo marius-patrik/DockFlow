@@ -4,7 +4,7 @@ Status: implemented. This file is the module contract code links to; parity stat
 
 ## Mechanism <!-- req:service-keys-0003 -->
 
-- `service_keys` table (`packages/client/src/db/tables/service-keys.ts`): one row per <!-- req:service-keys-0004 -->
+- `service_keys` table (`packages/server/src/db/tables/service-keys.ts`): one row per <!-- req:service-keys-0004 -->
   (account, service), UUIDv7 id, owner-scoped with cascade delete.
   `value_encrypted` is AES-256-GCM ciphertext (the shared
   `encryptPassword` helper, same custody as GitHub connection tokens);
@@ -15,7 +15,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   chat. `.env` keeps server secrets only; a server-wide env key stays
   a fallback only where the service is a host-level lookup (AcoustID),
   never for an account credential such as OpenSubtitles.
-- Catalogue + validation: `packages/client/src/lib/service-keys/` — service ids, <!-- req:service-keys-0005 -->
+- Catalogue + validation: `packages/lib/src/service-keys/` — service ids, <!-- req:service-keys-0005 -->
   value normalisation (trimmed, no whitespace, bounded length), hint
   masking, AI provider presets and base-URL validation (https, or
   http on loopback for a local gateway).
@@ -75,13 +75,9 @@ Status: implemented. This file is the module contract code links to; parity stat
   resurrect from plaintext). `keychain.serviceKeys.test` live-checks
   the saved key/account and reports status only.
 
-## GitHub PAT sign-in <!-- req:service-keys-0013 -->
+## GitHub sign-in <!-- req:service-keys-0013 -->
 
-`githubAuth.connectPat` is the third GitHub sign-in option beside the <!-- req:service-keys-0014 -->
-gh device flow and the own-OAuth-app flow: the pasted token is
-validated for shape, confirmed against `GET /user` on the chosen host
-(github.com or GHES), and stored encrypted in `github_connections`
-with `auth_method = 'pat'` exactly like a device-flow token. The
-connect dialog offers device code or personal access token, links to
-the host's token-creation page with the scopes Dockflow uses, and
-shows inline validation. Disconnect is unchanged.
+GitHub connection is OAuth only (Patrik, 2026-12-31; issue #1839): <!-- req:service-keys-0014 -->
+no `gh` CLI login and no personal access token (PAT) login. PAT
+account-management web links are not a login path. Disconnect is
+unchanged.

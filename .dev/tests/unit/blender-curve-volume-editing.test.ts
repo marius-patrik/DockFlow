@@ -13,8 +13,8 @@ import {
   reverseCurve,
   type SplineValue,
   setSplineCyclic,
-} from '../../../packages/client/src/lib/blender/curve-volume-editing';
-import type { Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/curve-volume-editing';
+import type { Vec3 } from '../../../packages/client/src/lib/cad/surface';
 
 const spline = (points: Vec3[], cyclic = false): SplineValue => ({
   points,

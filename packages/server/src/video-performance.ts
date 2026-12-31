@@ -1,12 +1,12 @@
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { assessSamples } from '@dockflow/client/lib/assess-samples';
+import { fairQueueOrder } from '@dockflow/client/lib/fair-queue-order';
+import { ladderFallback } from '@dockflow/client/lib/ladder-fallback';
+import { recoveryPlan } from '@dockflow/client/lib/recovery-plan';
+import { sessionHealth } from '@dockflow/client/lib/session-health';
+import { transcodeCost } from '@dockflow/client/lib/transcode-cost';
 import {
-  assessSamples,
-  fairQueueOrder,
-  ladderFallback,
-  recoveryPlan,
-  sessionHealth,
-  transcodeCost,
   VIDEO_MEMORY_CAPS,
   VIDEO_PERFORMANCE_BUDGETS,
   VIDEO_PERFORMANCE_CATALOGUE,

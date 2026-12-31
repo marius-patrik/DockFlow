@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { autofillFieldSpecs } from '../../../packages/client/src/lib/keychain-guidance/autofill-field-specs';
+import { autofillFieldSpecs } from '@dockflow/plugin-keychain/functions/keychain-guidance/autofill-field-specs';
 import {
   autofillPromptFor,
   type OpportunityField,
-} from '../../../packages/client/src/lib/keychain-guidance/autofill-prompt-for';
+} from '@dockflow/plugin-keychain/functions/keychain-guidance/autofill-prompt-for';
 
 const field = (partial: Partial<OpportunityField>): OpportunityField => ({
   type: 'text',

@@ -14,7 +14,6 @@ import {
   type StylusSample,
   smoothSubpaths,
 } from '../functions/illustrator/drawing';
-import { pencilWidthPoints } from '../functions/illustrator/drawing-finish';
 import {
   fillItem,
   newId,
@@ -26,12 +25,14 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../functions/illustrator/model';
-import { recogniseShape } from '../functions/illustrator/path-ops';
+import { pencilWidthPoints } from '../functions/illustrator/pencil-width-points';
+import { recogniseShape } from '../functions/illustrator/recognise-shape';
 import { ILLUSTRATOR_TEXT_FONT_SIZE } from '../functions/illustrator/text';
 import { useVectorOps } from './illustrator/use-vector-ops';
 import { useVectorSlice5 } from './illustrator/use-vector-slice5';
 import type { useIllustratorSelection } from './illustrator-selection';
-import { hitNode, type Tool } from './illustrator-state';
+import type { Tool } from './illustrator-state';
+import { hitNode } from './illustrator-state';
 
 /** Finishing pen/curvature/freehand/drawing strokes, slice-5 and vector ops, and text creation/layout. Defined before pointer-down, which calls these handlers.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour
