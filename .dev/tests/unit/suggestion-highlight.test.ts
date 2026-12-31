@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { firstSuggestionHighlight } from '../../../packages/client/src/lib/omnibar/first-suggestion-highlight';
-import { moveSuggestionHighlight } from '../../../packages/client/src/lib/omnibar/move-suggestion-highlight';
+import { firstSuggestionHighlight } from '../../../packages/lib/src/omnibar/first-suggestion-highlight';
+import { moveSuggestionHighlight } from '../../../packages/lib/src/omnibar/move-suggestion-highlight';
 
 /** Verdict group C: search highlight — one row highlighted whenever
  *  results show, disabled rows never highlighted. */

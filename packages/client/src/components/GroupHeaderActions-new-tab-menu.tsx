@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { openPanelInGroup } from '@/lib/layout';
 
-/** The "+" new-tab dropdown; identical in both alignments. */
+/** The "+" new-tab dropdown; identical in both alignments. Derives
+ *  from the canonical panel menu like the tab list. */
 export function NewTabMenu({
   group,
   align,
@@ -18,6 +19,8 @@ export function NewTabMenu({
   align: 'start' | 'end';
 }) {
   const { t } = useTranslation();
+  const DocumentIcon = PANEL_ICONS.document;
+  const FlowIcon = PANEL_ICONS.flow;
   return (
     <DropdownMenu>
       <Tip content="New tab">
@@ -47,19 +50,13 @@ export function NewTabMenu({
               {
                 id: 'new-document',
                 title: 'New document / code file',
-                icon: (() => {
-                  const Icon = PANEL_ICONS.document;
-                  return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
-                })(),
+                icon: <DocumentIcon className="size-(--icon-size) shrink-0" animateOnHover />,
                 onSelect: () => openPanelInGroup('document', group),
               },
               {
                 id: 'new-diagram',
                 title: 'New diagram',
-                icon: (() => {
-                  const Icon = PANEL_ICONS.flow;
-                  return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
-                })(),
+                icon: <FlowIcon className="size-(--icon-size) shrink-0" animateOnHover />,
                 onSelect: () => openPanelInGroup('flow', group),
               },
             ],
