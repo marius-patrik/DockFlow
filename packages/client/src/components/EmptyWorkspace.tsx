@@ -33,16 +33,19 @@ import {
 } from '@/lib/layout';
 import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 import { useSetting } from '@/lib/settings';
+import { emptyWorkspaceReservesTabBarTop } from '@/lib/tab-bar-visibility/resolve-empty-workspace-top-reserve';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { allProfiles, parseProfileState } from '@/lib/theme-stack';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * Empty main area (UX phase 12, .agents/plans/ux-phase12.md): the tab bar
- * never disappears — an empty grid group stays (lib/layout
- * ensureMainGroup) and paints the card + header, so this is only the
- * centred content below that header, inset half --main-inset from the
+ * Empty main area (UX phase 12, .agents/plans/ux-phase12.md): an empty
+ * grid group stays (lib/layout ensureMainGroup) and paints the card;
+ * its header paints only while appearance.tabBarVisibility keeps it
+ * (Windows/macOS profiles hide the empty tab bar), so this is the
+ * centred content below that header when present, inset half
+ * --main-inset from the
  * main slot boundary on every side. The slot boundary moves with the
  * secondary area: when it is visible (expanded or collapsed strip) the
  * content stops half an inset short of it, so it stays centred in the
@@ -152,10 +155,19 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
       location === side ? secondarySlotSize : sidebarSide === side ? secondarySidebarSlotSize : 0;
     return slot > 0 ? `calc(${slot}px + var(--main-gap) / 2)` : halfInset;
   };
+  const tabBarVisibility = useSetting<string>('appearance.tabBarVisibility');
+  const tabBarPosition = useSetting<string>('appearance.tabBarPosition');
+  const reservesTabBarTop = emptyWorkspaceReservesTabBarTop({
+    tabBarVisibility,
+    tabBarPosition,
+  });
   const style: React.CSSProperties = {
-    // Below the always-present empty-group tab bar (header height
-    // includes its border, like EdgeAreaEmptyHint's content box).
-    top: `calc(${sideInset('top')} + var(--tabbar-height))`,
+    // Below the empty-group tab bar while it paints at the top
+    // (header height includes its border, like EdgeAreaEmptyHint's
+    // content box); no reserve when the bar is hidden or elsewhere.
+    top: reservesTabBarTop
+      ? `calc(${sideInset('top')} + var(--tabbar-height))`
+      : sideInset('top'),
     bottom: sideInset('bottom'),
     left: sideInset('left'),
     right: sideInset('right'),
