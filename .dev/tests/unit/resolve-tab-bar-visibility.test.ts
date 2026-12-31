@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { emptyWorkspaceReservesTabBarTop } from '../../../packages/client/src/lib/tab-bar-visibility/resolve-empty-workspace-top-reserve';
 import { resolveTabBarVisibility } from '../../../packages/client/src/lib/tab-bar-visibility/resolve-tab-bar-visibility';
 
@@ -45,8 +46,10 @@ describe('emptyWorkspaceReservesTabBarTop', () => {
 
   test('Windows and macOS profile data hide the empty main tab bar', () => {
     for (const profile of ['windows', 'macos']) {
-      const layout = readFileSync(`.data/resourcepacks/${profile}/profiles/layout.yaml`, 'utf8');
-      expect(layout).toContain('appearance.tabBarVisibility: auto-hide-empty');
+      const layout = parseYaml<{ settings: Record<string, unknown> }>(
+        readFileSync(`.data/resourcepacks/${profile}/profiles/layout.yaml`, 'utf8'),
+      );
+      expect(layout.settings['appearance.tabBarVisibility']).toBe('auto-hide-empty');
     }
   });
 });

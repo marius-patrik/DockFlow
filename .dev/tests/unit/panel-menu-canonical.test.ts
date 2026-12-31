@@ -1,35 +1,34 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { tsStructure } from '../../scripts/ts-structure';
 
-const read = (relative: string) =>
-  readFileSync(path.join(import.meta.dir, '../../..', relative), 'utf8');
+const structure = (relative: string) =>
+  tsStructure(readFileSync(path.join(import.meta.dir, '../../..', relative), 'utf8'));
 
 /**
  * Verdict group B: the tab list and the panel picker are one
  * canonical menu. Both surfaces (and the empty edge-area picker)
  * derive from PanelMenuContent; no surface hand-rolls its own menu
- * content, width or row rendering again.
+ * content, width or row rendering again. Parsed JSX structure, not
+ * source snippets.
  */
 describe('canonical panel menu', () => {
   test('tab list, new-tab picker and edge hint derive from PanelMenuContent', () => {
-    const groupHeader = read('packages/client/src/components/GroupHeaderActions.tsx');
-    const edgeHint = read('packages/client/src/components/EdgeAreaEmptyHint.tsx');
-    // Tab list + new-tab picker: two derivations in GroupHeaderActions.
-    expect(groupHeader.match(/<PanelMenuContent/g)?.length).toBe(2);
-    expect(edgeHint).toContain('<PanelMenuContent');
-    // No second menu definition: neither surface renders raw dropdown
-    // content/items or its own menu width.
-    for (const source of [groupHeader, edgeHint]) {
-      expect(source).not.toContain('DropdownMenuContent');
-      expect(source).not.toContain('DropdownMenuItem');
-      expect(source).not.toMatch(/className="w-\d+"/);
+    const groupHeader = structure('packages/client/src/components/GroupHeaderActions.tsx');
+    const edgeHint = structure('packages/client/src/components/EdgeAreaEmptyHint.tsx');
+    expect(groupHeader.jsxUsages.filter((tag) => tag.startsWith('PanelMenuContent'))).toHaveLength(2);
+    expect(edgeHint.jsxUsages.some((tag) => tag.startsWith('PanelMenuContent'))).toBe(true);
+    for (const surface of [groupHeader, edgeHint]) {
+      expect(surface.jsxTags).not.toContain('DropdownMenuContent');
+      expect(surface.jsxTags).not.toContain('DropdownMenuItem');
+      expect(surface.stringLiterals.filter((value) => /^w-\d+$/.test(value))).toEqual([]);
     }
   });
 
   test('panel picker is a section of the canonical menu, not a renderer', () => {
-    const picker = read('packages/client/src/components/PanelPickerItems.tsx');
-    expect(picker).toContain('panelPickerSection');
-    expect(picker).not.toContain('DropdownMenuItem');
+    const picker = structure('packages/client/src/components/PanelPickerItems.tsx');
+    expect(picker.identifiers).toContain('panelPickerSection');
+    expect(picker.jsxTags).not.toContain('DropdownMenuItem');
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import {
   COMMAND_PALETTE_PLACEMENTS,
   resolveCommandPalettePlacement,
@@ -20,9 +21,11 @@ describe('resolveCommandPalettePlacement', () => {
   });
 
   test('Windows profile data places the palette bottom-left with no backdrop blur', () => {
-    const layout = readFileSync('.data/resourcepacks/windows/profiles/layout.yaml', 'utf8');
-    expect(layout).toContain('general.commandPalettePlacement: bottom-left');
-    expect(layout).toContain('general.omnibarBackdropStyle: none');
+    const layout = parseYaml<{ settings: Record<string, unknown> }>(
+      readFileSync('.data/resourcepacks/windows/profiles/layout.yaml', 'utf8'),
+    );
+    expect(layout.settings['general.commandPalettePlacement']).toBe('bottom-left');
+    expect(layout.settings['general.omnibarBackdropStyle']).toBe('none');
     expect(
       resolveOmnibarBackdrop({ style: 'none', blur: 12, color: '#000000', opacity: 45 }).filter,
     ).toBe('none');
