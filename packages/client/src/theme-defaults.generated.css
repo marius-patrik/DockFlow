@@ -772,6 +772,7 @@
   --mermaid-note-text: #333333;
   --mermaid-error-background: #552222;
   --mermaid-error-text: #ffcccc;
+  --diagram-rail-width: 4rem;
   /* Shape */
   --radius: 0.625rem;
   --radius-sm: max(0px, calc(var(--radius) - 4px));
