@@ -7,6 +7,7 @@ import {
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Slider } from '@dockflow/lib/components/ui/slider';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
@@ -17,8 +18,47 @@ import { getImageHost } from '../image-host/get-image-host';
 import type { ImageOutputs } from '../image-host/image-host-types';
 
 type Doc = ImageOutputs['get'];
-const labelCls = 'text-caption opacity-70';
-const inputCls = 'w-full rounded border bg-transparent px-1 py-0.5 text-xs';
+const labelCls = 'text-caption text-muted-foreground';
+// Select/Input wrappers own their border, radius and padding tokens
+// (--input-radius, border-input, density heights); callers only size them.
+const inputCls = 'w-full';
+
+/** One Camera Raw slider row: caption + value over the shared DockFlow
+ * Slider (Base UI), whose fill/thumb consume --dockflow-accent. */
+function RawSlider({
+  label,
+  display,
+  value,
+  min,
+  max,
+  step = 1,
+  onChange,
+}: {
+  label: string;
+  display: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div className="grid gap-1">
+      <span className={`${labelCls} flex items-baseline justify-between gap-1`}>
+        {label}
+        <span className="tabular-nums text-foreground">{display}</span>
+      </span>
+      <Slider
+        aria-label={label}
+        value={[value]}
+        min={min}
+        max={max}
+        step={step}
+        onValueChange={(next) => onChange(Array.isArray(next) ? next[0] : next)}
+      />
+    </div>
+  );
+}
 
 const SLIDERS = [
   ['exposure', 'Exposure', -5, 5, 0.1],
@@ -216,46 +256,38 @@ export function RawSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className={labelCls}>
-          Temperature {temperature}K
-          <input
-            type="range"
-            min={2000}
-            max={12000}
-            step={50}
-            value={temperature}
-            onChange={(e) => {
-              setTemperature(Number(e.target.value));
-              setWhiteBalance('custom');
-            }}
-            className="w-full"
-          />
-        </label>
-        <label className={labelCls}>
-          Tint {tint}
-          <input
-            type="range"
-            min={-150}
-            max={150}
-            value={tint}
-            onChange={(e) => setTint(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
+        <RawSlider
+          label="Temperature"
+          display={`${temperature}K`}
+          value={temperature}
+          min={2000}
+          max={12000}
+          step={50}
+          onChange={(next) => {
+            setTemperature(next);
+            setWhiteBalance('custom');
+          }}
+        />
+        <RawSlider
+          label="Tint"
+          display={String(tint)}
+          value={tint}
+          min={-150}
+          max={150}
+          onChange={setTint}
+        />
       </div>
       {SLIDERS.map(([key, label, min, max, step]) => (
-        <label key={key} className={`${labelCls} block`}>
-          {label} {values[key]}
-          <input
-            type="range"
-            min={min}
-            max={max}
-            step={step}
-            value={values[key]}
-            onChange={(e) => setValues({ ...values, [key]: Number(e.target.value) })}
-            className="w-full"
-          />
-        </label>
+        <RawSlider
+          key={key}
+          label={label}
+          display={String(values[key])}
+          value={values[key]}
+          min={min}
+          max={max}
+          step={step}
+          onChange={(next) => setValues({ ...values, [key]: next })}
+        />
       ))}
       <div className="grid grid-cols-2 gap-1">
         <label className={labelCls}>
@@ -271,18 +303,15 @@ export function RawSection({
             <option value="luminance-range">luminance range</option>
           </ChoiceSelect>
         </label>
-        <label className={labelCls}>
-          Mask exposure {maskExposure}
-          <input
-            type="range"
-            min={-3}
-            max={3}
-            step={0.1}
-            value={maskExposure}
-            onChange={(e) => setMaskExposure(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
+        <RawSlider
+          label="Mask exposure"
+          display={String(maskExposure)}
+          value={maskExposure}
+          min={-3}
+          max={3}
+          step={0.1}
+          onChange={setMaskExposure}
+        />
       </div>
       <div className="flex flex-wrap gap-1">
         <Button
@@ -390,42 +419,30 @@ export function RawSection({
           <Checkbox checked={hdrDeghost} onCheckedChange={(e) => setHdrDeghost(e)} />
           Remove ghosts
         </label>
-        <label className={labelCls}>
-          Max align shift {hdrAlignMaxShift}px
-          <input
-            type="range"
-            min={0}
-            max={128}
-            step={1}
-            value={hdrAlignMaxShift}
-            onChange={(e) => setHdrAlignMaxShift(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
-        <label className={labelCls}>
-          Deghost amount {hdrDeghostAmount}%
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={hdrDeghostAmount}
-            onChange={(e) => setHdrDeghostAmount(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
-        <label className={labelCls}>
-          Deghost feather {hdrDeghostRadius}px
-          <input
-            type="range"
-            min={0}
-            max={32}
-            step={1}
-            value={hdrDeghostRadius}
-            onChange={(e) => setHdrDeghostRadius(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
+        <RawSlider
+          label="Max align shift"
+          display={`${hdrAlignMaxShift}px`}
+          value={hdrAlignMaxShift}
+          min={0}
+          max={128}
+          onChange={setHdrAlignMaxShift}
+        />
+        <RawSlider
+          label="Deghost amount"
+          display={`${hdrDeghostAmount}%`}
+          value={hdrDeghostAmount}
+          min={0}
+          max={100}
+          onChange={setHdrDeghostAmount}
+        />
+        <RawSlider
+          label="Deghost feather"
+          display={`${hdrDeghostRadius}px`}
+          value={hdrDeghostRadius}
+          min={0}
+          max={32}
+          onChange={setHdrDeghostRadius}
+        />
         <label className={labelCls}>
           Deghost reference
           <ChoiceSelect
@@ -456,18 +473,16 @@ export function RawSection({
             ['HDR saturation', hdrSaturation, setHdrSaturation, -100, 100, 1],
           ] as const
         ).map(([label, value, set, min, max, step]) => (
-          <label key={label} className={labelCls}>
-            {label} {value}
-            <input
-              type="range"
-              min={min}
-              max={max}
-              step={step}
-              value={value}
-              onChange={(e) => set(Number(e.target.value))}
-              className="w-full"
-            />
-          </label>
+          <RawSlider
+            key={label}
+            label={label}
+            display={String(value)}
+            value={value}
+            min={min}
+            max={max}
+            step={step}
+            onChange={set}
+          />
         ))}
         <label className={labelCls}>
           HDR toning curve
