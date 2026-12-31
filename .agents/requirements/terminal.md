@@ -67,7 +67,17 @@ follows the shell theme variables.
 - The PTY environment is an allowlist (`packages/server/src/terminal-env.ts`), <!-- req:terminal-0017 -->
   never the server's own environment, so server secrets stay out of
   the shell. Profile argv and environment additions are validated
-  before spawn.
+  before spawn. The allowlist is the one canonical definition for
+  every host-user subprocess (terminal, LSP, agent terminals derive
+  from it) and is platform-complete: on Windows it passes PATHEXT,
+  SystemRoot/windir, ComSpec, USERPROFILE, APPDATA/LOCALAPPDATA,
+  Program Files, TEMP/TMP and PSModulePath, because without PATHEXT
+  PowerShell cannot resolve .exe/.cmd/.bat and installed apps are
+  "not found" despite a complete PATH. Windows PATH is refreshed
+  from the registry (Machine then User) at spawn, so an app installed
+  after the server started appears without a server restart, matching
+  a new system terminal; registry failure falls back to the server
+  process PATH.
 - Agent filesystem and terminal access stay confined to the project <!-- req:terminal-0018 -->
   root with the same environment allowlist (PRD §8); the human
   terminal is the user's own shell on their own host.
