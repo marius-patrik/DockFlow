@@ -176,6 +176,28 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // Defaults reproduce stock primitive classes; density tokens stay the
   // source for menu-row/input defaults so density presets keep working.
   length('Transient', 'menu-row-min-height', 'Menu row minimum height', '0px', 0, 999, 0.5, 'px'),
+  // Global context menu width: sizes to its longest row between these
+  // bounds (and never past the available viewport width).
+  length(
+    'Transient',
+    'context-menu-min-width',
+    'Context menu minimum width',
+    '15rem',
+    0,
+    64,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Transient',
+    'context-menu-max-width',
+    'Context menu maximum width',
+    '24rem',
+    0,
+    64,
+    0.0625,
+    'rem',
+  ),
   {
     group: 'Transient',
     name: '--menu-row-padding-x',

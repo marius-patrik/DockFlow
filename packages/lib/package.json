@@ -46,6 +46,10 @@
       "types": "./src/context-menu-config.ts",
       "default": "./src/context-menu-config.ts"
     },
+    "./context-menu-registry": {
+      "types": "./src/context-menu-registry.ts",
+      "default": "./src/context-menu-registry.ts"
+    },
     "./contrast/*": {
       "types": "./src/contrast/*.ts",
       "default": "./src/contrast/*.ts"

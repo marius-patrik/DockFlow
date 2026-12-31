@@ -415,6 +415,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--context-menu-max-width': [
+    {
+      area: 'client',
+      count: 1,
+    },
+  ],
   '--contrast-border': [
     {
       area: 'client',

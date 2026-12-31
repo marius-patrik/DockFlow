@@ -262,8 +262,14 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   non-active tab acts on that tab (by-id ops in
   `packages/client/src/lib/layout.ts`).
 
-- **Context menu fully customizable**
-  (`packages/client/src/lib/context-menu-config.ts`):
+- **Context menu fully customizable** (canonical registry
+  `packages/lib/src/context-menu-registry.ts`: sections, per-context
+  section order, groups/group order, Explorer file/folder defaults ---
+  GlobalContextMenu, Explorer grouping, the settings catalogue and the
+  Dockflow profile `context-menu.yaml` all derive from it, sync-tested;
+  config layer `packages/lib/src/context-menu-config.ts`, client shim
+  `packages/client/src/lib/context-menu-config.ts`; menu width from
+  `--context-menu-min-width`/`--context-menu-max-width` theme tokens):
   `general.contextMenu` JSON layer (profiles ship `context-menu.yaml`, a
   stackable theme layer) filters/renames/reorders/regroups hook actions
   per target type (`*` = everywhere; group = submenu, `primary` =
