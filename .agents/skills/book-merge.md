@@ -17,6 +17,12 @@ of per-branch landings each gated on CI.
 - When everything finished is in the book, run CI once on the book
   head. Fix every failure in the book, at its root, until the book
   is green on its exact head.
+- Exact CI failures are read from the PR, not the Actions UI: the
+  CI failure comment workflow
+  (`.github/workflows/ci-failure-comment.yml`, mechanism in
+  `.dev/scripts/ci-failure-comment.ts`) keeps one comment per head
+  naming the failed job, failed step, root files, failing tests and
+  log excerpt, updated in place on reruns. Fix from that comment.
 - Merge the green book into `dev` once. Verify `dev` CI on the
   merged head; a red `dev` is fixed forward in the book's follow-up,
   not by unmerging.
