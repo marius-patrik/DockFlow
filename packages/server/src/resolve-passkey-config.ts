@@ -82,6 +82,12 @@ function derivedConfig(publicUrl: string, trustedOrigins: string[]): PasskeyConf
   for (const origin of trustedOrigins) {
     const url = new URL(origin);
     if (url.protocol !== 'https:') continue;
+    // Native-shell origins (https://tauri.localhost, always trusted for
+    // the paired client) are not a deployment RP: counting one made it
+    // the sole https host on a localhost deployment (rp.id
+    // tauri.localhost, ceremony SecurityError on the localhost page)
+    // and a second ambiguous host beside a real https deployment.
+    if (isLocalhost(url.hostname)) continue;
     httpsByHost.set(url.hostname, [...(httpsByHost.get(url.hostname) ?? []), url.origin]);
   }
   const publicHost = new URL(publicUrl).hostname;
@@ -98,7 +104,9 @@ function derivedConfig(publicUrl: string, trustedOrigins: string[]): PasskeyConf
   if (publicOrigin.protocol === 'http:' && isLocalhost(publicOrigin.hostname)) {
     const origins = trustedOrigins.filter((origin) => {
       const url = new URL(origin);
-      return url.protocol === 'http:' && isLocalhost(url.hostname);
+      // Exact localhost only: *.localhost here is the native shell
+      // (tauri.localhost), not this deployment's ceremony origin.
+      return url.protocol === 'http:' && url.hostname === 'localhost';
     });
     return { rpId: 'localhost', origins: [...new Set(origins)], source: 'derived' };
   }

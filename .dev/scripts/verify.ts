@@ -103,8 +103,19 @@ async function run(
       .map((l, i) => (/FAIL|\(fail\)|error TS\d+|error[: ]|Unhandled/.test(l) ? i : -1))
       .filter((i) => i >= 0)
       .slice(0, 40);
-    const failures = failureIdx.flatMap((i) => lines.slice(Math.max(0, i - 3), i + 4));
-    const shown = [...failures, ...lines.slice(-15)];
+    // Dedupe by line index: overlapping +/-3 windows around repeated
+    // failure lines otherwise print the same lines many times over.
+    const shownIdx = [
+      ...new Set([
+        ...failureIdx.flatMap((i) =>
+          Array.from({ length: 7 }, (_, offset) => i - 3 + offset).filter(
+            (idx) => idx >= 0 && idx < lines.length,
+          ),
+        ),
+        ...lines.map((_, idx) => idx).slice(-15),
+      ]),
+    ].sort((a, b) => a - b);
+    const shown = shownIdx.map((idx) => lines[idx] ?? '');
     console.log(shown.map((l) => `    ${l}`).join('\n'));
     return false;
   } catch (e) {
