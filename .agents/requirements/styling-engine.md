@@ -447,7 +447,7 @@ parameter values. Every row must be a Dockflow parameter:
   dock, dock button, chat bubble/composer/row
 - [x] Shadow scale `--shadow-sm/md/lg`; dock + composer shadow vars <!-- req:styling-engine-0142 -->
 - [x] Focus ring: one 2px `var(--ring)` everywhere <!-- req:styling-engine-0143 -->
-- [x] Radius scale tokens `--radius-sm/md/lg/xl/2xl/full` derived from <!-- req:styling-engine-0144 -->
+- [x] Radius scale tokens `--radius-xs/sm/md/lg/xl/2xl/3xl/4xl/full` derived from <!-- req:styling-engine-0144 -->
   `--radius`, each registered + independently overridable;
   Tailwind `rounded-*` resolves through them
 - [x] Border style vars `--border-style` (controls) + <!-- req:styling-engine-0145 -->
@@ -459,7 +459,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Concentric-radius rule encoded: `--menu-item-radius` = <!-- req:styling-engine-0148 -->
   `max(0px, --menu-radius − --menu-padding)`, computed not hand-set;
   dialog footer follows `--dialog-radius`
-- [x] Radius scale tokens (sm/md/lg/xl/full) derived from `--radius` <!-- req:styling-engine-0149 -->
+- [x] Radius scale tokens (xs/sm/md/lg/xl/2xl/3xl/4xl/full) derived from `--radius`; every surface radius default derives from it too (flush surfaces square), bare `rounded` rebound to `--radius-sm` (#1835) <!-- req:styling-engine-0149 -->
 - [x] Border style var (solid/dashed) per surface class <!-- req:styling-engine-0150 -->
 - [x] Menu/dialog/popover radius + shadow vars (currently shared) <!-- req:styling-engine-0151 -->
 - [x] Button/input radius vars independent of `--radius` <!-- req:styling-engine-0152 -->

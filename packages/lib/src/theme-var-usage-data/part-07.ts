@@ -125,10 +125,22 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--radius-full': [
+  '--radius-3xl': [
     {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--radius-4xl': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--radius-full': [
+    {
+      area: 'index.css',
+      count: 5,
     },
   ],
   '--radius-lg': [
@@ -154,15 +166,11 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       area: 'index.css',
       count: 1,
     },
-    {
-      area: 'lib',
-      count: 1,
-    },
   ],
   '--radius-sm': [
     {
       area: 'index.css',
-      count: 6,
+      count: 15,
     },
     {
       area: 'client',
@@ -177,6 +185,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--radius-xs': [
+    {
+      area: 'index.css',
+      count: 3,
     },
   ],
   '--ring': [
@@ -496,24 +510,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--settings-modified-item-indicator': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--settings-number-input-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--settings-number-input-border': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--settings-number-input-foreground': [
     {
       area: 'index.css',
       count: 1,
