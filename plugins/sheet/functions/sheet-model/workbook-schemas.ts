@@ -1,7 +1,4 @@
 import { z } from 'zod';
-import { defaultCalculation } from './default-calculation';
-import { defaultReviewSettings } from './default-review-settings';
-import { defaultViewSettings } from './default-view-settings';
 import { officeTheme } from './office-theme';
 import {
   sheetCellStyleSchema,

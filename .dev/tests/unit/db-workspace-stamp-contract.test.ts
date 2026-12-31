@@ -57,6 +57,7 @@ function withoutSegmentStorage(sql: string): string {
  */
 function publicEra(sql: string): string {
   return sql
+    .replaceAll('SET search_path = app, auth, system, public, pg_temp;\n', '')
     .replaceAll('app.workspaces', 'public.workspaces')
     .replaceAll('app.workspace_members', 'public.workspace_members')
     .replaceAll(

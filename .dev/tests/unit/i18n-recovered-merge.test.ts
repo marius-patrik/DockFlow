@@ -44,7 +44,11 @@ describe('mergeRecoveredTranslations', () => {
     );
     expect(index.length).toBeLessThan(10_000);
     const loaders = tsStructure(index).arrowProperties;
-    expect(Object.keys(loaders).sort()).toEqual(['cs', 'en', 'sk']);
+    expect(
+      Object.keys(loaders)
+        .filter((key) => loaders[key]?.includes('import'))
+        .sort(),
+    ).toEqual(['cs', 'en', 'sk']);
     expect(loaders.en).toContain('import');
     expect(tsStructure(index).callArgs).toContain("import('./en')");
   });

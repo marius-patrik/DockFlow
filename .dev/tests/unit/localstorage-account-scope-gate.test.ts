@@ -77,12 +77,18 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.removeItem(key)', 'scoped'],
   ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.setItem(key)', 'scoped'],
   ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.setItem(key)', 'scoped'],
-  ['lib/context-chips/load-persisted-chips.ts :: storage.getItem(persistedChipsKey())', 'scoped'],
   [
-    'lib/context-chips/save-persisted-chips.ts :: storage.removeItem(persistedChipsKey())',
+    'packages/lib/src/context-chips/load-persisted-chips.ts :: storage.getItem(persistedChipsKey())',
     'scoped',
   ],
-  ['lib/context-chips/save-persisted-chips.ts :: storage.setItem(persistedChipsKey())', 'scoped'],
+  [
+    'packages/lib/src/context-chips/save-persisted-chips.ts :: storage.removeItem(persistedChipsKey())',
+    'scoped',
+  ],
+  [
+    'packages/lib/src/context-chips/save-persisted-chips.ts :: storage.setItem(persistedChipsKey())',
+    'scoped',
+  ],
   ['lib/deep-links/pending-deep-links.ts :: storage.getItem(PENDING_DEEP_LINKS_KEY)', 'session'],
   ['lib/deep-links/pending-deep-links.ts :: storage.removeItem(PENDING_DEEP_LINKS_KEY)', 'session'],
   ['lib/deep-links/pending-deep-links.ts :: storage.setItem(PENDING_DEEP_LINKS_KEY)', 'session'],

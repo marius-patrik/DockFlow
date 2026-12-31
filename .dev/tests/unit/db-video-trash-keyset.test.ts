@@ -274,7 +274,7 @@ describe('video bookmarks + conversations trash keyset pagination (§22)', () =>
     );
     const panelPath = 'plugins/agent/components/AgentPanel.tsx';
     const panel = structure(panelPath);
-    expect(panel.imports).toContain('@/lib/fetch-all-keyset-pages:fetchAllKeysetPages');
+    expect(panel.imports).toContain('@dockflow/lib/fetch-all-keyset-pages:fetchAllKeysetPages');
     expect(propertyValues(panelPath, 'queryKey')).toContain(
       'trpc.agent.conversations.trash.queryKey()',
     );

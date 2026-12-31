@@ -169,7 +169,7 @@ describe('profiles + db connections keyset pagination (§22)', () => {
     expect(methodCalls('packages/server/src/profiles.ts')).toContain('slice(0, limit + 1)');
     expect(profiles.memberChains).toContain('page.nextCursor');
     expect(objectReturns('packages/server/src/profiles.ts')).toContain(
-      'profiles, nextCursor: page.nextCursor',
+      'items: page.items.map(({ manifest, layers',
     );
     const connectionsParsed = structure('packages/server/src/database/connection-procedures.ts');
     expect(connectionsParsed.imports).toContain('../keyset-list-input:keysetListInput');

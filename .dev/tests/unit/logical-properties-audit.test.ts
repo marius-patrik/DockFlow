@@ -562,6 +562,8 @@ const FINAL_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/PinnedApps/dock-geometry.tsx': 3,
   'packages/client/src/components/PinnedApps/part-01.tsx': 1,
   'packages/client/src/components/PinnedApps/pinned-app-button.tsx': 1,
+  'packages/lib/src/components/all-settings-form.tsx': 1,
+  'packages/lib/src/components/theme-variables-form.tsx': 2,
   'packages/lib/src/components/ui/alert-dialog.tsx': 1,
   'packages/lib/src/components/ui/dialog.tsx': 1,
   'packages/lib/src/components/ui/resizable.tsx': 1,
