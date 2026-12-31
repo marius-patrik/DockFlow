@@ -179,7 +179,7 @@ export function DocumentPrintBar({
   return (
     <section
       aria-label={t('document.printTitle', 'Print')}
-      className="flex max-h-[32rem] shrink-0 flex-col gap-2 overflow-auto border-b border-border bg-(--shell-background) px-2 py-2"
+      className="flex max-h-128 shrink-0 flex-col gap-2 overflow-auto border-b border-border bg-(--shell-background) px-2 py-2"
     >
       <div className="flex flex-wrap items-center gap-2">
         <strong className="text-sm">{t('document.printTitle', 'Print')}</strong>

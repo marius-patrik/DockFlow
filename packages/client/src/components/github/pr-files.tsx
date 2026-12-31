@@ -303,7 +303,7 @@ export function PrFiles({
       <div className="grid min-w-0 gap-2 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <nav
           aria-label={t('repository.prFiles.changedFiles')}
-          className="max-h-[32rem] overflow-auto rounded-md border border-border p-1"
+          className="max-h-128 overflow-auto rounded-md border border-border p-1"
         >
           {tree.map((node) => (
             <TreeNode
@@ -382,7 +382,7 @@ export function PrFiles({
                   </span>
                 </div>
                 {isCollapsed ? null : file.patch ? (
-                  <div className="max-h-[36rem] overflow-auto py-1">
+                  <div className="max-h-144 overflow-auto py-1">
                     {hunks.map((hunk) =>
                       mode === 'split' ? (
                         <SplitHunk
