@@ -1,4 +1,4 @@
-import { setContextKey } from './context-keys';
+import { setContextKey } from '@dockflow/lib/keybinding-when/context-keys';
 
 export interface ShellContextState {
   hiddenRegions: readonly string[];

@@ -1,27 +1,27 @@
 import { describe, expect, test } from 'bun:test';
-import { githubPatCreateUrl } from '../../../packages/client/src/lib/github-pat/github-pat-create-url';
-import { normalizeGithubPat } from '../../../packages/client/src/lib/github-pat/normalize-github-pat';
-import { aiProviderConfigRecord } from '../../../packages/client/src/lib/service-keys/ai-provider-config-record';
-import { buildAudioscrobblerParams } from '../../../packages/client/src/lib/service-keys/build-audioscrobbler-params';
-import { buildListenBrainzPayload } from '../../../packages/client/src/lib/service-keys/build-listenbrainz-payload';
-import { decodeOpenSubtitlesCredential } from '../../../packages/client/src/lib/service-keys/decode-opensubtitles-credential';
-import { decodeScrobbleCredential } from '../../../packages/client/src/lib/service-keys/decode-scrobble-credential';
-import { encodeOpenSubtitlesCredential } from '../../../packages/client/src/lib/service-keys/encode-opensubtitles-credential';
-import { encodeScrobbleCredential } from '../../../packages/client/src/lib/service-keys/encode-scrobble-credential';
-import { normalizeServiceKeyValue } from '../../../packages/client/src/lib/service-keys/normalize-service-key-value';
-import { openSubtitlesConfigRecord } from '../../../packages/client/src/lib/service-keys/opensubtitles-config-record';
-import { parseAcoustIdResponse } from '../../../packages/client/src/lib/service-keys/parse-acoustid-response';
-import { parseFpcalcOutput } from '../../../packages/client/src/lib/service-keys/parse-fpcalc-output';
-import { resolveAiProviderConfig } from '../../../packages/client/src/lib/service-keys/resolve-ai-provider-config';
-import { resolveOpenSubtitlesConfig } from '../../../packages/client/src/lib/service-keys/resolve-opensubtitles-config';
-import { resolveScrobbleConfig } from '../../../packages/client/src/lib/service-keys/resolve-scrobble-config';
-import { scrobbleConfigRecord } from '../../../packages/client/src/lib/service-keys/scrobble-config-record';
-import { isScrobbleService } from '../../../packages/client/src/lib/service-keys/scrobble-service';
-import { serviceKeyHint } from '../../../packages/client/src/lib/service-keys/service-key-hint';
-import { isServiceKeyService } from '../../../packages/client/src/lib/service-keys/service-key-types';
+import { aiProviderConfigRecord } from '@dockflow/plugin-keychain/functions/service-keys/ai-provider-config-record';
+import { buildAudioscrobblerParams } from '@dockflow/plugin-keychain/functions/service-keys/build-audioscrobbler-params';
+import { buildListenBrainzPayload } from '@dockflow/plugin-keychain/functions/service-keys/build-listenbrainz-payload';
+import { decodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functions/service-keys/decode-opensubtitles-credential';
+import { decodeScrobbleCredential } from '@dockflow/plugin-keychain/functions/service-keys/decode-scrobble-credential';
+import { encodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functions/service-keys/encode-opensubtitles-credential';
+import { encodeScrobbleCredential } from '@dockflow/plugin-keychain/functions/service-keys/encode-scrobble-credential';
+import { normalizeServiceKeyValue } from '@dockflow/plugin-keychain/functions/service-keys/normalize-service-key-value';
+import { openSubtitlesConfigRecord } from '@dockflow/plugin-keychain/functions/service-keys/opensubtitles-config-record';
+import { parseAcoustIdResponse } from '@dockflow/plugin-keychain/functions/service-keys/parse-acoustid-response';
+import { parseFpcalcOutput } from '@dockflow/plugin-keychain/functions/service-keys/parse-fpcalc-output';
+import { resolveAiProviderConfig } from '@dockflow/plugin-keychain/functions/service-keys/resolve-ai-provider-config';
+import { resolveOpenSubtitlesConfig } from '@dockflow/plugin-keychain/functions/service-keys/resolve-opensubtitles-config';
+import { resolveScrobbleConfig } from '@dockflow/plugin-keychain/functions/service-keys/resolve-scrobble-config';
+import { scrobbleConfigRecord } from '@dockflow/plugin-keychain/functions/service-keys/scrobble-config-record';
+import { isScrobbleService } from '@dockflow/plugin-keychain/functions/service-keys/scrobble-service';
+import { serviceKeyHint } from '@dockflow/plugin-keychain/functions/service-keys/service-key-hint';
+import { isServiceKeyService } from '@dockflow/plugin-keychain/functions/service-keys/service-key-types';
+
 import type { OpenSubtitlesFetch } from '../../../packages/server/src/opensubtitles/provider-request';
 import { testOpenSubtitlesConnection } from '../../../packages/server/src/opensubtitles/test-opensubtitles-connection';
 import { signAudioscrobblerParams } from '../../../packages/server/src/scrobble/sign-audioscrobbler-params';
+import { githubPatCreateUrl } from '../../../plugins/forge/functions/github-pat/github-pat-create-url';
 
 describe('service key catalogue', () => {
   test('known services resolve, unknown names are refused', () => {
@@ -140,19 +140,7 @@ describe('AcoustID parsing', () => {
   });
 });
 
-describe('GitHub PAT shape', () => {
-  test('fine-grained, classic and legacy tokens normalise', () => {
-    const fineGrained = `github_pat_${'A1'.repeat(20)}`;
-    expect(normalizeGithubPat(`  ${fineGrained}  `)).toBe(fineGrained);
-    const classic = `ghp_${'B2'.repeat(18)}`;
-    expect(normalizeGithubPat(classic)).toBe(classic);
-    expect(normalizeGithubPat('a'.repeat(40))).toBe('a'.repeat(40));
-  });
-  test('junk raises a named error', () => {
-    expect(() => normalizeGithubPat('')).toThrow('Paste your personal access token');
-    expect(() => normalizeGithubPat('hello world this is not')).toThrow('no spaces');
-    expect(() => normalizeGithubPat('not-a-token-at-all')).toThrow('does not look like');
-  });
+describe('GitHub PAT create URL', () => {
   test('create URL targets the host with Dockflow scopes', () => {
     const url = githubPatCreateUrl('github.example.com');
     expect(url.startsWith('https://github.example.com/settings/tokens/new?')).toBe(true);

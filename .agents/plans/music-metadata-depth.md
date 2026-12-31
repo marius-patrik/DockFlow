@@ -28,7 +28,7 @@ Both are junk-repaired by `normalizeExtendedMetadata` on every read
 path that matters; unknown keys are dropped, strings bounded, numbers
 clamped.
 
-## Pure engine — `packages/client/src/lib/music-metadata-depth.ts`
+## Pure engine — `plugins/music/functions/music-metadata-depth.ts`
 
 - `extendedMetadataFromProbeTags(tags)`: one mapping for the names
   ID3v2.3/v2.4, Vorbis comments, MP4 atoms and APE tags surface as

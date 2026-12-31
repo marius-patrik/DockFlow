@@ -125,6 +125,7 @@ settings:
   appearance.windowMinimizeEffect: genie
   general.pinnedDockMinimizeIntoIcon: true
   appearance.material: vibrancy
+  appearance.wallpaper: macos-horizon
 root:
   container: stack
   id: root

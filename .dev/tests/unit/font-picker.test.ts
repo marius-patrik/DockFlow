@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { MONO_FONT_OPTIONS } from '../../../packages/client/src/lib/font-picker/mono-font-options';
-import { resolveFontPicker } from '../../../packages/client/src/lib/font-picker/resolve-font-picker';
+import { MONO_FONT_OPTIONS } from '../../../packages/lib/src/font-picker/mono-font-options';
+import { resolveFontPicker } from '../../../packages/lib/src/font-picker/resolve-font-picker';
 
 describe('font picker', () => {
   test('empty and junk values follow the theme', () => {

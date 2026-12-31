@@ -1,9 +1,12 @@
 import { defineConfig } from 'drizzle-kit';
-import { migratorUrl } from './packages/client/src/db/migrator-url';
+import { migratorUrl } from './packages/server/src/db/migrator-url';
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: ['./packages/client/src/db/schema.ts', './packages/client/src/db/auth-schema.ts'],
+  // Tables live in the app/auth/system namespaces (migration 0064);
+  // public holds only extension objects drizzle-kit must not manage.
+  schemaFilter: ['app', 'auth', 'system'],
+  schema: ['./packages/server/src/db/schema.ts', './packages/server/src/db/auth-schema.ts'],
   out: './packages/server/src/db/migrations',
   dbCredentials: {
     // Migrations run as the migrator role (table owner) when configured;

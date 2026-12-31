@@ -1,26 +1,26 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { idempotencyKeys } from '../../../packages/client/src/db/idempotency-schema';
+import { idempotencyKeys } from '../../../packages/server/src/db/idempotency-schema';
+import { decideIdempotency } from '../../../packages/server/src/decide-idempotency';
+import { hashIdempotentProcedureRequest } from '../../../packages/server/src/hash-idempotent-procedure-request';
+import { hashIdempotentRequest } from '../../../packages/server/src/hash-idempotent-request';
 import {
-  decideIdempotency,
-  hashIdempotentProcedureRequest,
-  hashIdempotentRequest,
   type IdempotencyClaim,
   IdempotencyConflictError,
   IdempotencyInProgressError,
   IdempotencyReplayUnavailableError,
   type IdempotencyStore,
-  idempotencyExpiry,
-  idempotencyRefusalReason,
-  resolveIdempotencyTtlMs,
-  runIdempotent,
   type StoredIdempotencyKey,
-  sweepExpiredIdempotencyKeys,
-  validateIdempotencyClaim,
 } from '../../../packages/server/src/idempotency';
 import { idempotencyBatchRefusal } from '../../../packages/server/src/idempotency-batch-refusal';
+import { idempotencyExpiry } from '../../../packages/server/src/idempotency-expiry';
+import { idempotencyRefusalReason } from '../../../packages/server/src/idempotency-refusal-reason';
 import { buildToolRegistry } from '../../../packages/server/src/mcp/build-tool-registry';
 import { protectedProcedure, publicProcedure, t } from '../../../packages/server/src/procedure';
+import { resolveIdempotencyTtlMs } from '../../../packages/server/src/resolve-idempotency-ttl-ms';
+import { runIdempotent } from '../../../packages/server/src/run-idempotent';
+import { sweepExpiredIdempotencyKeys } from '../../../packages/server/src/sweep-expired-idempotency-keys';
+import { validateIdempotencyClaim } from '../../../packages/server/src/validate-idempotency-claim';
 
 const hash = hashIdempotentRequest('{"a":1}');
 const WS_A = '11111111-1111-4111-8111-111111111111';

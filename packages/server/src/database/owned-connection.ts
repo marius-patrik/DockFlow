@@ -1,7 +1,7 @@
-import { dbConnections } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
-import { requireDb } from '../procedure';
+import { dbConnections } from '../db/schema';
+import { requireDb } from '../require-db';
 import type { ConnectionRow } from './connection-row';
 
 export async function ownedConnection(userId: string, id: number): Promise<ConnectionRow> {

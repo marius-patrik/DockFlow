@@ -1,3 +1,4 @@
+import './register-cad-host';
 import { cadProceduresPart01 } from './cad/part-01';
 import { cadProceduresPart02 } from './cad/part-02';
 import { cadProceduresPart03 } from './cad/part-03';

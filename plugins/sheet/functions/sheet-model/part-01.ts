@@ -1,5 +1,6 @@
-/** Part 1 of 2 — split from ../sheet-model.ts; entry re-exports all parts. */
 import { z } from 'zod';
+import { blankOutline } from './blank-outline';
+import { blankPageSetup } from './blank-page-setup';
 
 export const sheetCellSchema = z.object({
   v: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(),
@@ -8,6 +9,7 @@ export const sheetCellSchema = z.object({
   f: z.string().max(8192).optional(),
   s: z.union([z.string(), z.record(z.string(), z.unknown())]).optional(),
 });
+
 export type SheetCell = z.infer<typeof sheetCellSchema>;
 
 export const sheetRangeSchema = z.object({
@@ -16,6 +18,7 @@ export const sheetRangeSchema = z.object({
   endRow: z.number().int().min(0),
   endColumn: z.number().int().min(0),
 });
+
 export const sheetConditionalFormatSchema = z.object({
   range: sheetRangeSchema,
   type: z.enum([
@@ -55,6 +58,7 @@ export const sheetConditionalFormatSchema = z.object({
     })
     .default({}),
 });
+
 export const sheetDataValidationSchema = z.object({
   range: sheetRangeSchema,
   type: z.enum(['any', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom']),
@@ -79,6 +83,7 @@ export const sheetDataValidationSchema = z.object({
   error: z.string().max(1024).optional(),
   errorStyle: z.enum(['stop', 'warning', 'information']).optional(),
 });
+
 export const sheetDefinedNameSchema = z.object({
   name: z.string().min(1).max(255),
   refersTo: z.string().min(1).max(2048),
@@ -105,6 +110,7 @@ export const sheetTableColumnSchema = z.object({
   totalFormula: z.string().max(8192).optional(),
   calculatedFormula: z.string().max(8192).optional(),
 });
+
 export type SheetTableColumn = z.infer<typeof sheetTableColumnSchema>;
 
 export const sheetTableSchema = z.object({
@@ -134,6 +140,7 @@ export const sheetTableSchema = z.object({
     }),
   columns: z.array(sheetTableColumnSchema).min(1).max(16384),
 });
+
 export type SheetTable = z.infer<typeof sheetTableSchema>;
 
 /** Outline/grouping state (slice 14, .agents/requirements/sheet-outline.md). */
@@ -150,17 +157,8 @@ export const sheetOutlineSchema = z.object({
   /** Manual page breaks: break before this row index. */
   rowBreaks: z.array(z.number().int().min(0)).max(100_000).default([]),
 });
+
 export type SheetOutline = z.infer<typeof sheetOutlineSchema>;
-export const blankOutline = (): SheetOutline => ({
-  summaryBelow: true,
-  summaryRight: true,
-  showSymbols: true,
-  rowLevels: {},
-  columnLevels: {},
-  collapsedRows: [],
-  collapsedColumns: [],
-  rowBreaks: [],
-});
 
 /** Inserted hyperlink (slice 15, .agents/requirements/sheet-links-symbols.md). */
 export const sheetHyperlinkSchema = z.object({
@@ -174,7 +172,9 @@ export const sheetHyperlinkSchema = z.object({
   /** External-workbook fragment: Sheet!A1 inside the target file. */
   location: z.string().max(512).optional(),
 });
+
 export type SheetHyperlink = z.infer<typeof sheetHyperlinkSchema>;
+
 export type SheetHyperlinkKind = SheetHyperlink['kind'];
 
 /** Paper sizes with Excel paper-size codes (slice 16). */
@@ -194,6 +194,7 @@ export const sheetPaperSizeSchema = z.enum([
   'envelopeC5',
   'envelopeMonarch',
 ]);
+
 export type SheetPaperSize = z.infer<typeof sheetPaperSizeSchema>;
 
 /** Page setup + scale to fit (slice 16, .agents/requirements/sheet-page-setup.md). */
@@ -288,8 +289,8 @@ export const sheetPageSetupSchema = z.object({
   showGridLines: z.boolean().default(true),
   showHeadings: z.boolean().default(true),
 });
+
 export type SheetPageSetup = z.infer<typeof sheetPageSetupSchema>;
-export const blankPageSetup = (): SheetPageSetup => sheetPageSetupSchema.parse({});
 
 /** Chart types (slice 18, .agents/requirements/sheet-charts.md). */
 export const sheetChartTypeSchema = z.enum([
@@ -314,6 +315,7 @@ export const sheetChartTypeSchema = z.enum([
   'histogram',
   'pareto',
 ]);
+
 export type SheetChartType = z.infer<typeof sheetChartTypeSchema>;
 
 export const sheetChartSeriesSchema = z.object({
@@ -330,6 +332,7 @@ export const sheetChartSeriesSchema = z.object({
     .optional(),
   hidden: z.boolean().default(false),
 });
+
 export type SheetChartSeries = z.infer<typeof sheetChartSeriesSchema>;
 
 /** Embedded chart object (slice 18). Computation is server-side. */
@@ -435,6 +438,7 @@ export const sheetChartSchema = z.object({
     })
     .default({ row: 0, column: 0, width: 480, height: 288 }),
 });
+
 export type SheetChart = z.infer<typeof sheetChartSchema>;
 
 export const sheetWorksheetSchema = z.object({
@@ -521,6 +525,7 @@ export const sheetWorksheetSchema = z.object({
     })
     .optional(),
 });
+
 export type SheetWorksheet = z.infer<typeof sheetWorksheetSchema>;
 
 /**
@@ -603,6 +608,7 @@ export const sheetCellStyleFormatSchema = z.object({
   textDirection: z.enum(['ltr', 'rtl']).nullable().optional(),
   numberFormat: z.string().max(512).nullable().optional(),
 });
+
 export type SheetCellStyleFormat = z.infer<typeof sheetCellStyleFormatSchema>;
 
 export const sheetWorkbookPropertiesSchema = z.object({
@@ -618,6 +624,7 @@ export const sheetWorkbookPropertiesSchema = z.object({
   status: z.string().max(256).optional(),
   language: z.string().max(64).optional(),
 });
+
 export type SheetWorkbookProperties = z.infer<typeof sheetWorkbookPropertiesSchema>;
 
 export const sheetCustomPropertySchema = z.object({
@@ -625,6 +632,7 @@ export const sheetCustomPropertySchema = z.object({
   type: z.enum(['text', 'number', 'date', 'boolean']),
   value: z.union([z.string().max(4096), z.number(), z.boolean()]),
 });
+
 export type SheetCustomProperty = z.infer<typeof sheetCustomPropertySchema>;
 
 /**
@@ -741,6 +749,7 @@ export const sheetCellStyleSchema = z.object({
     .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })
     .optional(),
 });
+
 export type SheetCellStyle = z.infer<typeof sheetCellStyleSchema>;
 
 /** Custom table style definition (slice 12). */
@@ -751,6 +760,7 @@ export const sheetTableStyleSchema = z.object({
   bandFill: z.string().max(16),
   totalFill: z.string().max(16).optional(),
 });
+
 export type SheetTableStyle = z.infer<typeof sheetTableStyleSchema>;
 
 /** Workbook theme (slice 17, .agents/requirements/sheet-themes.md). */
@@ -768,5 +778,7 @@ export const sheetThemeColorSlotSchema = z.enum([
   'hlink',
   'folHlink',
 ]);
+
 export type SheetThemeColorSlot = z.infer<typeof sheetThemeColorSlotSchema>;
+
 export const themeHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);

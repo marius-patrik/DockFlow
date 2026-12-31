@@ -10,8 +10,11 @@
  * (--leading-*), size-(--icon-size…) / var(--shell-spacing) and
  * calc()s over them, Tailwind spacing scale values.
  *
- * Scope: packages/{client,lib}/src/**.{ts,tsx,css} minus vendored hairline/react-bits,
+ * Scope: packages/{client,lib}/src + plugins/**.{ts,tsx,css} minus vendored hairline/react-bits,
  * i18n copy, and the token-definition files. Comment lines exempt.
+ * All styling comes from variables (Patrik 2026-12-31): colour and
+ * font-family consumption literals are gated the same way; content
+ * palettes/defaults in .ts data are not styling consumption.
  *
  * Usage: bun .dev/scripts/styling-ratchet.ts
  */
@@ -19,14 +22,18 @@ import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { toPosixPath } from './posix-path';
 
-const root = path.resolve(import.meta.dir, '../..');
+export const root = path.resolve(import.meta.dir, '../..');
 
-const EXCLUDED = [
+export const EXCLUDED = [
   'packages/client/src/components/hairline/',
   'packages/client/src/components/react-bits/',
   'packages/client/src/i18n/',
   'packages/lib/src/theme-registry.ts',
-  'packages/client/src/lib/theme-var-usage-data.ts',
+  // Generated token definitions + colour-vision token overrides:
+  // these define variables, they do not consume styling.
+  'packages/client/src/theme-defaults.generated.css',
+  'packages/client/src/colour-vision.css',
+  'packages/lib/src/theme-var-usage-data.ts',
 ];
 
 /** Vendored/i18n/token-definition files are out of scope on every
@@ -73,6 +80,20 @@ export const COUNT_PATTERNS: Record<string, RegExp> = {
   // Inline style / canvas fontSize: 13 — route through a token or
   // a named document-content value, not a bare literal.
   inlineFontSizeNumeric: /\bfontSize:\s*\d+(?:\.\d+)?(?=[,}\s])/g,
+  // max-h-[28rem] / translate-y-[2.5rem]: literal rem/em utility
+  // bypasses the spacing scale (max-h-112 / translate-y-10) and
+  // variables. calc()/var() forms stay legal.
+  arbitraryRemEmUtility: /(?<![\w-])[a-z][a-z0-9-]*-\[-?\d+(?:\.\d+)?(?:rem|em)\]/g,
+  // bg-[#fff] / text-[rgb(…)] / ring-[oklch(…]: literal colour
+  // utility bypasses theme colour variables.
+  arbitraryColorClass:
+    /\b(?:bg|text|border|ring|fill|stroke|shadow|from|to|via|outline|decoration)-\[(?:#|rgb\(|rgba\(|hsl\(|hsla\(|oklch\(|oklab\()/g,
+  // CSS colour consumption with a literal value; var()/color-mix()
+  // over variables stay legal, --token: definitions never match.
+  cssColorLiteral:
+    /(?:^|[;{])\s*(?:color|background|background-color|border-color|fill|stroke|outline-color):\s*(?:#[0-9a-fA-F]{3,8}\b|(?:rgb|rgba|hsl|hsla|oklch|oklab)\(\s*\d)/gm,
+  // font-family: <literal stack>; var(--font-…) and inherit legal.
+  cssFontFamilyLiteral: /(?<![\w-])font-family:(?!\s*(?:var\(|inherit\b))[^;]+;/g,
 };
 
 /**
@@ -122,11 +143,43 @@ export function measureStylingRatchet(texts: Iterable<string>): Record<string, n
   return counts;
 }
 
+/**
+ * Allowlist with reasons, colour/font patterns only: exported-file
+ * templates and user-content style serialisation cannot consume
+ * DockFlow CSS variables, they generate standalone documents or
+ * carry the user's own font/colour choices as data.
+ */
+export const COLOR_FONT_ALLOWLIST: Record<string, string> = {
+  'plugins/cad/functions/cam-post.ts': 'exported standalone HTML report template',
+  'plugins/document/functions/character-format.ts': 'serialises user document font choice',
+  'plugins/pcb/functions/manufacturing-outputs.ts': 'exported standalone BOM HTML template',
+  'packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet.ts':
+    'printable standalone shortcut sheet template',
+  'packages/client/src/lib/video-subtitles/subtitle-cue-css.ts':
+    'serialises user subtitle style choices',
+  'packages/lib/src/vscode-format/ensure-icon-theme-fonts.ts':
+    '@font-face definitions for imported icon themes',
+  'plugins/cad/functions/cam-setup-sheet.ts': 'exported standalone HTML setup sheet template',
+  'plugins/pcb/functions/interactive-bom-html.ts': 'exported standalone BOM HTML template',
+  'plugins/document/functions/character-format-style.ts': 'serialises user document font choice',
+  'plugins/image/functions/image-detail/type-shapes.ts': 'serialises user type font choice',
+};
+
 export function measureRepo(): Record<string, number> {
-  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', { cwd: root })
+  const files = globSync('{packages/{client,lib}/src,plugins}/**/*.{ts,tsx,css}', { cwd: root })
     .map(toPosixPath)
     .filter((f) => !isStylingExcluded(f));
-  return measureStylingRatchet(files.map((f) => readFileSync(path.join(root, f), 'utf8')));
+  const texts = new Map(files.map((f) => [f, readFileSync(path.join(root, f), 'utf8')]));
+  const counts = measureStylingRatchet(texts.values());
+  for (const file of Object.keys(COLOR_FONT_ALLOWLIST)) {
+    const text = texts.get(file);
+    if (!text) continue;
+    const allowed = measureStylingRatchet([text]);
+    counts.cssColorLiteral = (counts.cssColorLiteral ?? 0) - (allowed.cssColorLiteral ?? 0);
+    counts.cssFontFamilyLiteral =
+      (counts.cssFontFamilyLiteral ?? 0) - (allowed.cssFontFamilyLiteral ?? 0);
+  }
+  return counts;
 }
 
 const REPORT_ONLY = new Set(['distinctSizeClassValues', 'distinctSpacingScaleValues']);

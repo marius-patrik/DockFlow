@@ -20,6 +20,7 @@ const CODICON_BY_PANEL_ICON: Record<string, string> = {
   github: 'github',
   image: 'file-media',
   key: 'key',
+  'layout-dashboard': 'layout',
   'message-square': 'comment',
   music: 'music',
   'pen-tool': 'pencil',

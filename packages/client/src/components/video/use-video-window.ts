@@ -1,15 +1,12 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  cycleAspect,
-  cycleCrop,
-  type DisplayState,
-  doubleTapSeekSeconds,
-  stepZoom,
-  swipeAction,
-  type WindowPrefs,
-} from '@/lib/video-display';
+import { cycleAspect } from '@/lib/cycle-aspect';
+import { cycleCrop } from '@/lib/cycle-crop';
+import { doubleTapSeekSeconds } from '@/lib/double-tap-seek-seconds';
+import { stepZoom } from '@/lib/step-zoom';
+import { swipeAction } from '@/lib/swipe-action';
+import type { DisplayState, WindowPrefs } from '@/lib/video-display';
 
 /**
  * Video slice 11 window behaviour (parity §9): fullscreen state +

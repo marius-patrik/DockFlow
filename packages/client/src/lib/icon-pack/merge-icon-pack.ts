@@ -1,7 +1,7 @@
 import {
   parseVsCodeIconThemeDocuments,
   type VsCodeIconThemeDocuments,
-} from '@/lib/vscode-format/icon-theme-document';
+} from '@dockflow/plugin-code/functions/vscode-format/icon-theme-document';
 import type { IconPackMapping, ParsedIconPack } from './icon-pack-types';
 import { parseIconMappings } from './parse-icon-mappings';
 

@@ -22,7 +22,59 @@
       "types": "./functions/*.ts",
       "default": "./functions/*.ts"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./functions/accessibility/*": {
+      "types": "./functions/accessibility/*.ts",
+      "default": "./functions/accessibility/*.ts"
+    },
+    "./functions/chart-svg/*": {
+      "types": "./functions/chart-svg/*.ts",
+      "default": "./functions/chart-svg/*.ts"
+    },
+    "./functions/design/*": {
+      "types": "./functions/design/*.ts",
+      "default": "./functions/design/*.ts"
+    },
+    "./functions/fields/*": {
+      "types": "./functions/fields/*.ts",
+      "default": "./functions/fields/*.ts"
+    },
+    "./functions/insert-text/*": {
+      "types": "./functions/insert-text/*.ts",
+      "default": "./functions/insert-text/*.ts"
+    },
+    "./functions/smartart/*": {
+      "types": "./functions/smartart/*.ts",
+      "default": "./functions/smartart/*.ts"
+    },
+    "./functions/style-sets/*": {
+      "types": "./functions/style-sets/*.ts",
+      "default": "./functions/style-sets/*.ts"
+    },
+    "./functions/styles/*": {
+      "types": "./functions/styles/*.ts",
+      "default": "./functions/styles/*.ts"
+    },
+    "./functions/symbols/*": {
+      "types": "./functions/symbols/*.ts",
+      "default": "./functions/symbols/*.ts"
+    },
+    "./components/document/*": {
+      "types": "./components/document/*.tsx",
+      "default": "./components/document/*.tsx"
+    },
+    "./components/document/DocumentDesignBar/*": {
+      "types": "./components/document/DocumentDesignBar/*.tsx",
+      "default": "./components/document/DocumentDesignBar/*.tsx"
+    },
+    "./components/document/DocumentFindBar/*": {
+      "types": "./components/document/DocumentFindBar/*.tsx",
+      "default": "./components/document/DocumentFindBar/*.tsx"
+    },
+    "./components/document/DocumentReviewBar/*": {
+      "types": "./components/document/DocumentReviewBar/*.tsx",
+      "default": "./components/document/DocumentReviewBar/*.tsx"
+    }
   },
   "files": [
     "components",
@@ -33,10 +85,26 @@
   },
   "dependencies": {
     "@dockflow/lib": "workspace:*",
+    "@monaco-editor/react": "^4.7.0",
+    "@tiptap/extension-character-count": "^3.35.3",
+    "@tiptap/extension-highlight": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-link": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extension-task-item": "^3.35.3",
+    "@tiptap/extension-task-list": "^3.35.3",
+    "@tiptap/extension-text-align": "^3.35.3",
+    "@tiptap/extension-typography": "^3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "i18next": "^27.2.17",
+    "jszip": "3.10.2",
     "lucide-animated": "^1.0.5",
     "lucide-react": "^1.96.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
+    "react-colorful": "^5.9.0",
     "react-i18next": "^18.0.5",
     "zod": "^4.6.7"
   }

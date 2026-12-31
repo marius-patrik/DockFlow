@@ -1,41 +1,42 @@
-import { auditEvents } from '@dockflow/client/db/audit-schema';
-import { user } from '@dockflow/client/db/auth-schema';
+import { TRPCError } from '@trpc/server';
+import { and, asc, desc, eq, gt, isNull, ne, or, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import { canInviteAtRole } from './can-invite-at-role';
+import { auditEvents } from './db/audit-schema';
+import { user } from './db/auth-schema';
 import {
   type WorkspaceRole,
   workspaceInvites,
   workspaceMembers,
   workspaces,
-} from '@dockflow/client/db/workspace-schema';
-import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, gt, isNull, ne, or, sql } from 'drizzle-orm';
-import { z } from 'zod';
-import { writeAuditAndOutbox } from './audit-outbox';
-import { isSha256 } from './blob-store';
+} from './db/workspace-schema';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
-import { hasHostCapability, listCapabilityGrants } from './host-capability';
-import {
-  INVITE_SIGNUP_GRANT_TTL_MS,
-  peekInviteSignupGrant,
-  recordInviteSignupGrant,
-} from './invite-signup-grant';
+import { ensureUserWorkspace } from './ensure-user-workspace';
+import { eraseWorkspaceData } from './erase-workspace-data';
+import { exportWorkspaceData } from './export-workspace-data';
+import { generateWorkspaceInviteToken } from './generate-workspace-invite-token';
+import { hasHostCapability } from './has-host-capability';
+import { hashWorkspaceInviteToken } from './hash-workspace-invite-token';
+import { INVITE_SIGNUP_GRANT_TTL_MS } from './invite-signup-grant';
 import { inviteSignupGrantClaimDecision } from './invite-signup-grant-claim-decision';
+import { isSha256 } from './is-sha256';
 import { enqueueWorkspaceErasure } from './jobs/enqueue-workspace-erasure';
 import { enqueueWorkspaceExport } from './jobs/enqueue-workspace-export';
+import { listCapabilityGrants } from './list-capability-grants';
 import { mapDbError } from './map-db-error';
-import { nodePermissionCache, resolveNodeAccess } from './node-permissions';
-import { planWorkspaceOwnershipTransfer, type WorkspaceTransferPlan } from './ownership-transfer';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { nodePermissionCache } from './node-permissions';
+import type { WorkspaceTransferPlan } from './ownership-transfer';
+import { peekInviteSignupGrant } from './peek-invite-signup-grant';
+import { planWorkspaceOwnershipTransfer } from './plan-workspace-ownership-transfer';
+import { protectedProcedure, t } from './procedure';
+import { recordInviteSignupGrant } from './record-invite-signup-grant';
+import { requireDb } from './require-db';
+import { resolveNodeAccess } from './resolve-node-access';
 import { resolveBlobStore } from './s3-blob-store';
-import { ensureUserWorkspace } from './user-workspace-data';
-import { eraseWorkspaceData, exportWorkspaceData, workspaceErasureRefusal } from './workspace-data';
+import { validateWorkspaceInviteInput } from './validate-workspace-invite-input';
+import { workspaceErasureRefusal } from './workspace-erasure-refusal';
 import { exportArtefactMaxBytes, exportArtefactsFromAudit } from './workspace-export-artefacts';
-import {
-  canInviteAtRole,
-  generateWorkspaceInviteToken,
-  hashWorkspaceInviteToken,
-  validateWorkspaceInviteInput,
-  workspaceInviteRejection,
-} from './workspace-invites';
+import { workspaceInviteRejection } from './workspace-invite-rejection';
 import { workspaceKeysetPage } from './workspace-keyset-page';
 import {
   setRlsInviteTokenHash,
@@ -43,6 +44,7 @@ import {
   validateWorkspaceInput,
   workspaceRoleAtLeast,
 } from './workspace-rls';
+import { writeAuditAndOutbox } from './write-audit-and-outbox';
 
 /**
  * Workspaces + invites (TODO row 102 anyone programme, row 118

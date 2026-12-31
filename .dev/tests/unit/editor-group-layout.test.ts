@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  distributePanels,
-  EDITOR_GROUP_LAYOUTS,
-  editorGroupLayoutPreset,
-} from '../../../packages/client/src/lib/editor-group-layout';
+import { EDITOR_GROUP_LAYOUTS } from '@dockflow/plugin-code/functions/editor-group-layout';
+import { distributePanels } from '../../../packages/client/src/lib/distribute-panels';
+import { editorGroupLayoutPreset } from '../../../packages/client/src/lib/editor-group-layout-preset';
 
 describe('editor group layout presets', () => {
   test('every preset slot splits from an earlier slot', () => {

@@ -1,10 +1,10 @@
-# Document requirements — §8 Mailings
+# Document requirements — §8 Mailings <!-- req:document-mailings-0001 -->
 
-Status: implemented. This file is the module contract code links to;
+Status: implemented. This file is the module contract code links to; <!-- req:document-mailings-0002 -->
 parity state and open clauses live in [document.md](document.md)
 (§8 Mailings). No profile special cases.
 
-Engine `packages/client/src/lib/document/mailings.ts` (pure, junk-tolerant):
+Engine `packages/client/src/lib/document/mailings.ts` (pure, junk-tolerant): <!-- req:document-mailings-0003 -->
 recipient tables (fields + records + included flags), CSV/TSV parse
 (quoted cells), sort/filter (field/operator/value, AND/OR),
 duplicates, validation (missing name/address/email shape), match-fields
@@ -13,7 +13,7 @@ composition, merge-field template rendering (`«Field»` and
 `{{Field}}`), stateless rules (If…Then…Else, Skip Record If,
 Merge Record #), finish merge to per-record documents, envelope and
 label catalogues with geometry. Stateful rules engine
-`packages/client/src/lib/document/mailings-rules.ts` (2026-12-30):
+`plugins/document/functions/mailings-rules.ts` (2026-12-30):
 Ask (prompted once, sets bookmark), Fill-in (per document),
 Set Bookmark/Ref, Merge Sequence #, Next Record (consumes the
 next included record into the same document), Next Record If —
@@ -32,7 +32,7 @@ collation order) and email messages (To field, per-record subject,
 HTML/attachment/plain placement, named missing/invalid-To refusals,
 duplicate-recipient report); plans only, `dispatch: 'planned'`. Server `document.mailings.*`
 label catalogues with geometry. Docx field engine
-`packages/client/src/lib/document/mailings-docx-fields.ts` (pure):
+`plugins/document/functions/mailings-docx-fields.ts` (pure):
 MERGEFIELD/ADDRESSBLOCK/GREETINGLINE instruction parse/format with
 switches, template ↔ field markers, w:fldSimple and complex-field
 document.xml extraction, \b/\f affixes and \*/\#/\@ formatting
@@ -69,7 +69,7 @@ current index snaps to the nearest included record. Server
 `document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
 envelope, labels. Return-address default engine
-`packages/client/src/lib/document/mailings-return-address.ts` (pure,
+`plugins/document/functions/mailings-return-address.ts` (pure,
 junk-tolerant): user-info normalisation, structured/free-text
 composition, omit > override > saved-default > user-info precedence,
 remember-default, named gaps. Panel: Mailings bar (wizard steps,
@@ -77,8 +77,8 @@ recipients, fields, preview navigation, envelopes/labels). No new
 dependencies, no profile special cases. Email sending/print are status-only
 (no mail transport in Dockflow); merged output is documents/text.
 
-Envelopes & labels depth engine
-`packages/client/src/lib/document/mailings-envelope-labels.ts` (pure,
+Envelopes & labels depth engine <!-- req:document-mailings-0004 -->
+`plugins/document/functions/mailings-envelope-labels.ts` (pure,
 junk-tolerant, millimetres): envelope options normalisation (size,
 delivery/return fonts and explicit-or-auto positions, omit-return,
 feed method + clockwise rotation) with named option issues, envelope

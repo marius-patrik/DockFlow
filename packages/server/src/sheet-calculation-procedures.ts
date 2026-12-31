@@ -3,13 +3,11 @@ import {
   sheetWorkbookSchema,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
+import { calculateWorkbookNow } from './calculate-workbook-now';
+import { calculationSettings } from './calculation-settings';
+import { calculationStatus } from './calculation-status';
 import { protectedProcedure } from './procedure';
-import {
-  calculateWorkbookNow,
-  calculationSettings,
-  calculationStatus,
-  setCalculationSettings,
-} from './sheet-calculation';
+import { setCalculationSettings } from './set-calculation-settings';
 
 /**
  * Formulas > Calculation procedures (slice 19,

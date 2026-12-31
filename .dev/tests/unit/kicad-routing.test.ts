@@ -1,19 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { type Board, emptyBoard, type Track } from '../../../packages/client/src/lib/kicad/board';
-import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/board-setup';
+import { type Board, emptyBoard, type Track } from '@dockflow/plugin-pcb/functions/board';
+import { defaultBoardDesignSetup } from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   arcTrack,
   breakTrack,
   cleanupBoard,
   cleanupReport,
   delayPs,
-  deleteRoutingItems,
   dragCorner,
-  dragCornerDetailed,
   dragTrackSegment,
-  dragTrackSegmentDetailed,
   dragVia,
-  dragViaDetailed,
   editTracks,
   fanoutFootprint,
   healTracks,
@@ -35,18 +31,24 @@ import {
   snapRoutePoint,
   swapDiffPairPolarity,
   teardropPolygon,
-  trackAtPoint,
   trackChain,
   tuneDiffPairSkew,
   tuneNetLength,
   unroute,
-  viaAtPoint,
   viaShielding,
   viaSpan,
   viaStitching,
   walkAroundPath,
   widthChoices,
-} from '../../../packages/client/src/lib/kicad/routing';
+} from '@dockflow/plugin-pcb/functions/routing';
+import {
+  deleteRoutingItems,
+  dragCornerDetailed,
+  dragTrackSegmentDetailed,
+  dragViaDetailed,
+  trackAtPoint,
+  viaAtPoint,
+} from '@dockflow/plugin-pcb/functions/routing/part-02';
 
 const track = (uuid: string, start: [number, number], end: [number, number], netId = 1): Track => ({
   uuid,

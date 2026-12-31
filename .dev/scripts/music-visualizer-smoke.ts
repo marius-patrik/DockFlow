@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict';
-import {
-  artworkPalette,
-  bassEnergy,
-  beatPulse,
-  frameLevels,
-  lyricsOffsetKey,
-  parseLyricsOffsets,
-  parseVisualizerPrefs,
-  spectrumBars,
-  VISUALIZER_PRESETS,
-  waveformPeaks,
-  withLyricsOffset,
-} from '../../packages/client/src/lib/music-visualizer';
+import { VISUALIZER_PRESETS } from '@dockflow/plugin-music/functions/music-visualizer';
+import { artworkPalette } from '../../packages/client/src/lib/artwork-palette';
+import { bassEnergy } from '../../packages/client/src/lib/bass-energy';
+import { beatPulse } from '../../packages/client/src/lib/beat-pulse';
+import { frameLevels } from '../../packages/client/src/lib/frame-levels';
+import { lyricsOffsetKey } from '../../packages/client/src/lib/lyrics-offset-key';
+import { spectrumBars } from '../../packages/client/src/lib/music-visualizer-spectrum-bars';
+import { parseLyricsOffsets } from '../../packages/client/src/lib/parse-lyrics-offsets';
+import { parseVisualizerPrefs } from '../../packages/client/src/lib/parse-visualizer-prefs';
+import { waveformPeaks } from '../../packages/client/src/lib/waveform-peaks';
+import { withLyricsOffset } from '../../packages/client/src/lib/with-lyrics-offset';
 import { musicRouter } from '../../packages/server/src/music';
 
 // Prefs parse/clamp.

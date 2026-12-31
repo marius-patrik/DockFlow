@@ -14,7 +14,7 @@ import {
   semanticDiff,
   svgStructureDiff,
   upgradeReport,
-} from '@dockflow/client/lib/kicad/round-trip';
+} from '@dockflow/plugin-pcb/functions/round-trip';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

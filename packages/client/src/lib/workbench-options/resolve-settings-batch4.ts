@@ -1,4 +1,5 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell extraction enabling diagram components move). Import from
- * '@dockflow/lib/workbench-options/resolve-settings-batch4' in new code. */
-export * from '@dockflow/lib/workbench-options/resolve-settings-batch4';
+export type TelemetryLevel = 'off' | 'error' | 'crash' | 'all';
+
+export type UpdateChannel = 'none' | 'stable' | 'insider';
+
+export type ExtensionsAutoUpdate = 'true' | 'false' | 'onlyEnabledExtensions';

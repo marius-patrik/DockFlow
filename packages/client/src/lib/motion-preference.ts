@@ -1,4 +1,2 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell extraction enabling diagram components move). Import from
- * '@dockflow/lib/motion-preference' in new code. */
-export * from '@dockflow/lib/motion-preference';
+/** Moved to @dockflow/plugin-music/functions/motion-preference; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-music/functions/motion-preference';

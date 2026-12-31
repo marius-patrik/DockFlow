@@ -4,7 +4,7 @@ import {
   blankSlide,
   makeSlideShape,
   slideDeckSchema,
-} from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-model';
 import {
   accessibilityCheck,
   addAutoCorrect,
@@ -33,7 +33,7 @@ import {
   thesaurusLookup,
   translateDeck,
   translateText,
-} from '../../../packages/client/src/lib/slide-review';
+} from '../../../plugins/slide/functions/slide-review';
 
 function deckWith(text: string) {
   const deck = blankDeck();

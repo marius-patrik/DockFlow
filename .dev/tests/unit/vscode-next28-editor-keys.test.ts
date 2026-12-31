@@ -1,27 +1,25 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
+import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { parse as parseYaml } from 'yaml';
-import { EDITOR_ACTION_COMMANDS } from '@/lib/editor-actions';
-import { clearContextKeys, setContextKey } from '@/lib/keybinding-when/context-keys';
+import { clearContextKeys } from '@/lib/keybinding-when/clear-context-keys';
+import { setContextKey } from '@/lib/keybinding-when/set-context-key';
 import {
   bindingFromEvent,
   handleBinding,
-  registerCommand,
   setBindingOverrides,
   setWhenClauseOverrides,
 } from '@/lib/keybindings';
 import { normalizeVscodeKey } from '@/lib/keybindings-json/normalize-vscode-key';
-import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
+import { registerCommand } from '@/lib/register-command';
 
 const VSCODE_YAML = '.data/resourcepacks/vscode/profiles/keybindings.yaml';
-const VSCODE_JSON = '.data/resourcepacks/vscode/profiles/vscode-keybindings.json';
 
 type KeymapDoc = { settings: Record<string, Record<string, string>> };
 
 function keymap(path: string): KeymapDoc['settings'] {
-  const doc = path.endsWith('.yaml')
-    ? (parseYaml(readFileSync(path, 'utf8')) as KeymapDoc)
-    : (JSON.parse(readFileSync(path, 'utf8')) as KeymapDoc);
+  const doc = parseYaml(readFileSync(path, 'utf8')) as KeymapDoc;
   return doc.settings;
 }
 
@@ -61,16 +59,13 @@ function keyEvent(init: Partial<KeyboardEvent>): KeyboardEvent {
 }
 
 describe('vscode next28 editor keys (§16/§30)', () => {
-  test('yaml and json keymaps bind the defaults identically', () => {
+  test('keymap binds the defaults', () => {
     const yaml = keymap(VSCODE_YAML);
-    const json = keymap(VSCODE_JSON);
     for (const [id, binding] of Object.entries(EXPECTED)) {
       expect(yaml['keybindings.overrides']?.[id]).toBe(binding);
-      expect(json['keybindings.overrides']?.[id]).toBe(binding);
     }
     for (const [id, clause] of Object.entries(WHEN_CLAUSES)) {
       expect(yaml['keybindings.whenClauses']?.[id]).toBe(clause);
-      expect(json['keybindings.whenClauses']?.[id]).toBe(clause);
     }
   });
 

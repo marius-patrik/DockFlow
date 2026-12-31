@@ -1,30 +1,22 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useState } from 'react';
-import {
-  defaultBlend,
-  defaultEnvelope,
-  defaultRepeat,
-  makeBlend,
-  makeEnvelope,
-  makeRepeat,
-  releaseEnvelope,
-  reverseBlend,
-  updateBlend,
-  updateEnvelope,
-  updateRepeat,
-} from '../../functions/illustrator/containers';
+
+import { applyEffectToSelection } from '../../functions/illustrator/apply-effect-to-selection';
+import { defaultBlend } from '../../functions/illustrator/default-blend';
+import { defaultEnvelope } from '../../functions/illustrator/default-envelope';
+import { defaultRepeat } from '../../functions/illustrator/default-repeat';
 import {
   defaultEffect,
   EFFECT_CATALOG,
   EFFECT_LABELS,
 } from '../../functions/illustrator/effect-catalog';
-import {
-  applyEffectToSelection,
-  moveEffect,
-  removeEffect,
-  updateEffect,
-} from '../../functions/illustrator/effects';
 import { expandAppearance } from '../../functions/illustrator/evaluate';
+import { makeBlend } from '../../functions/illustrator/make-blend';
+import { makeEnvelope } from '../../functions/illustrator/make-envelope';
+import { makeRepeat } from '../../functions/illustrator/make-repeat';
 import {
   BLEND_MODES,
   type LiveEffect,
@@ -33,9 +25,19 @@ import {
   type VectorNode,
   WARP_STYLES,
 } from '../../functions/illustrator/model';
+import { moveEffect } from '../../functions/illustrator/move-effect';
+import { releaseEnvelope } from '../../functions/illustrator/release-envelope';
+import { removeEffect } from '../../functions/illustrator/remove-effect';
+import { reverseBlend } from '../../functions/illustrator/reverse-blend';
 import { THREE_D_POSITION_PRESETS } from '../../functions/illustrator/three-d';
+import { updateBlend } from '../../functions/illustrator/update-blend';
+import { updateEffect } from '../../functions/illustrator/update-effect';
+import { updateEnvelope } from '../../functions/illustrator/update-envelope';
+import { updateRepeat } from '../../functions/illustrator/update-repeat';
 import type { WarpBrushTool } from '../../functions/illustrator/warp-brush';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const THREE_D_NUMERIC: [string, string, number][] = [
   ['depth', 'Depth', 1],
@@ -302,17 +304,16 @@ export function EffectsPanel({
               {(BOOL_FIELDS[effect.kind] ?? []).map(([key, label]) => (
                 <label key={key} className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">{label}</span>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={Boolean((effect as Record<string, unknown>)[key])}
-                    onChange={(event) => patchEffect(effect, { [key]: event.target.checked })}
+                    onCheckedChange={(event) => patchEffect(effect, { [key]: event })}
                   />
                 </label>
               ))}
               {'color' in effect && (
                 <label className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-muted-foreground">Colour</span>
-                  <input
+                  <Input
                     className="w-20 rounded border bg-transparent px-1 py-0.5 text-end"
                     defaultValue={effect.color}
                     key={effect.color}
@@ -337,7 +338,7 @@ export function EffectsPanel({
               {effect.kind === 'svg-filter' && (
                 <label className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-muted-foreground">Filter</span>
-                  <input
+                  <Input
                     className="w-32 rounded border bg-transparent px-1 py-0.5 text-end"
                     defaultValue={effect.name}
                     key={effect.name}
@@ -359,11 +360,11 @@ export function EffectsPanel({
             </div>
           ))}
           <div className="flex items-center gap-2">
-            <select
+            <ChoiceSelect
               aria-label="Effect to add"
               className="min-w-0 flex-1 rounded border bg-transparent px-1 py-1 text-xs"
               value={addKind}
-              onChange={(event) => setAddKind(event.target.value as LiveEffectKind)}
+              onValueChange={(event) => setAddKind(event as LiveEffectKind)}
             >
               {EFFECT_CATALOG.map((group) => (
                 <optgroup key={group.group} label={group.group}>
@@ -374,7 +375,7 @@ export function EffectsPanel({
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               variant="plain"
               size="none"
