@@ -24,6 +24,7 @@ import { z } from 'zod';
 import { decryptPassword } from './db-drivers/decrypt-password';
 import { encryptPassword } from './db-drivers/encrypt-password';
 import { hostProcedure, requireDb, t } from './procedure';
+import { DEV_CLIENT_PORT, resolveServeTargetPort } from './resolve-server-config';
 import { installManagedTailscale } from './tailscale/install';
 import { findTailscaleBinary, tailscaleUserDir } from './tailscale/paths';
 import {
@@ -70,7 +71,8 @@ async function writeConfig(userId: string, config: RemoteConfig): Promise<void> 
 
 function serveTarget(port?: number): string {
   return (
-    process.env.DOCKFLOW_SERVE_TARGET ?? `http://127.0.0.1:${port ?? process.env.PORT ?? 5173}`
+    process.env.DOCKFLOW_SERVE_TARGET ??
+    `http://127.0.0.1:${resolveServeTargetPort(process.env, port)}`
   );
 }
 
@@ -394,7 +396,7 @@ export const remoteRouter = t.router({
             '--bg',
             `--https=${input.httpsPort}`,
             `--set-path=${input.path}`,
-            `http://127.0.0.1:${input.targetPort ?? 5173}`,
+            `http://127.0.0.1:${input.targetPort ?? DEV_CLIENT_PORT}`,
           ]
         : ['serve', `--https=${input.httpsPort}`, `--set-path=${input.path}`, 'off'];
       const result = await runTailscaleCli(userId, args);
