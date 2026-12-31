@@ -29,6 +29,9 @@ import { useSetting } from '../lib/use-setting';
 export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>) {
   const { t } = useTranslation();
   const tabDisplay = useAppStore((state) => state.tabDisplay);
+  // Dockview does not re-render custom headers on active-panel change;
+  // the store mirror (syncStore on onDidActivePanelChange) drives it.
+  const isActive = useAppStore((state) => state.activePanelId === props.api.id);
   const [title, setTitle] = useState(props.api.title ?? props.api.id);
   const [labelClipped, setLabelClipped] = useState(false);
 
@@ -131,7 +134,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
         data-pinned-tab={pinned || undefined}
         data-readonly-tab={readonly || undefined}
         role="tab"
-        aria-selected={props.api.isActive}
+        aria-selected={isActive}
         tabIndex={-1}
         onDoubleClick={() => {
           if (preview && filePath) keepEditorTabOpen(filePath);

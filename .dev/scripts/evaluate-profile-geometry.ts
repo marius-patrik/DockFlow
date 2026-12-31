@@ -22,8 +22,11 @@ export function evaluateProfileGeometry(
   // unmeasured. Silence on any of these is a failure, not a pass.
   if (!Number.isFinite(input.spacing) || input.spacing <= 0)
     problems.push(`shell spacing token unobserved (${input.spacing}px)`);
-  if (input.regions.length === 0) problems.push('no shell regions collected');
-  if (!kinds.has('region-inset') && !kinds.has('sibling-gap'))
+  // A profile may hide every chrome region (windows: titlebar,
+  // statusbar and sidebar all off); then there is no junction to
+  // measure and the main-inset + pinned measurements carry coverage.
+  // Regions present but unmeasured is still a failure.
+  if (input.regions.length > 0 && !kinds.has('region-inset') && !kinds.has('sibling-gap'))
     problems.push('no shell junction spacing measurement (region inset or sibling gap)');
   if (!input.mainCard) problems.push('main card not collected');
   else if (!kinds.has('main-inset'))

@@ -13,10 +13,22 @@ export function measureMainCard(input: ProbeInput): ProbeMeasurement[] {
     // The positioning box sits half the gap from chrome/window edge;
     // the visible card border is the other half inside the slot.
     const expected = mainGap / 2;
+    // Chrome-facing sides inset from the chrome edge, not the window:
+    // a flush profile (gap 0) surrounded by titlebar/sidebar/statusbar
+    // has no window-edge side, but its card-to-chrome junctions are
+    // exactly the half-gap assertion.
+    const region = (id: string) => input.regions.find((r) => r.id === id)?.rect;
+    const titlebar = region('titlebar');
+    const statusbar = region('statusbar');
+    const sidebar = region('sidebar');
+    const leftEdge = sidebar && sidebar.right <= card.left ? sidebar.right : 0;
+    const topEdge = titlebar && titlebar.bottom <= card.top ? titlebar.bottom : 0;
+    const rightEdge = sidebar && sidebar.left >= card.right ? sidebar.left : viewport.width;
+    const bottomEdge = statusbar && statusbar.top >= card.bottom ? statusbar.top : viewport.height;
     const sides = [
       {
         id: 'left',
-        value: card.left,
+        value: card.left - leftEdge,
         seg: {
           x1: 0,
           y1: mid(card.top, card.bottom),
@@ -26,7 +38,7 @@ export function measureMainCard(input: ProbeInput): ProbeMeasurement[] {
       },
       {
         id: 'top',
-        value: card.top,
+        value: card.top - topEdge,
         seg: {
           x1: mid(card.left, card.right),
           y1: 0,
@@ -36,7 +48,7 @@ export function measureMainCard(input: ProbeInput): ProbeMeasurement[] {
       },
       {
         id: 'right',
-        value: viewport.width - card.right,
+        value: rightEdge - card.right,
         seg: {
           x1: card.right,
           y1: mid(card.top, card.bottom),
@@ -46,7 +58,7 @@ export function measureMainCard(input: ProbeInput): ProbeMeasurement[] {
       },
       {
         id: 'bottom',
-        value: viewport.height - card.bottom,
+        value: bottomEdge - card.bottom,
         seg: {
           x1: mid(card.left, card.right),
           y1: card.bottom,
