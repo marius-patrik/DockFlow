@@ -282,10 +282,16 @@ result is authoritative: the viewport shows the recomputed body, and
 a failed feature reports its diagnostic instead of silently keeping
 stale geometry.
 
-Disposition: steps 1–2 and the failure semantics are implemented as
-stated (a failing feature records an error state and keeps the
-previous body), except the topo-name map in the feature output,
-which is open with topological naming above. Step 3's
+Disposition: steps 1–2 are implemented as stated except the
+topo-name map in the feature output, which is open with
+topological naming above. The failure semantics are only partly
+implemented: a failing feature records a named error state and the
+previous shape is kept (`recompute_shape` in
+`packages/server/src/cad/kernel.py`), but its downstream branch
+does not stop — recompute continues applying later features to
+that last-good shape, and a failure before any solid exists
+re-raises and fails the whole recompute. Stopping the downstream
+branch (and marking the features it blocks) is open. Step 3's
 changed-bodies-only tessellation diffed against client mesh hashes,
 step 4's stream order, and step 5's per-feature result caching by
 hash(inputs + upstream hashes) are open requirements: today
@@ -312,6 +318,13 @@ land together.
   drags move the least-constrained DOF: the solver minimises
   displacement from the drag-start pose subject to constraints +
   cursor target, so dragging stays continuous and predictable.
+  Disposition: open in that form. A drag bypasses planegcs and
+  runs the LM solver (`planegcs-solve.ts`), warm-started from the
+  current pose with the drag point added as a fix/residual row
+  (`solve-sketch.ts`); the cost is constraint + drag residuals
+  only, with no displacement-from-drag-start term, and the drag
+  target carries no drag-start pose. Warm-start continuity is
+  implemented; displacement minimisation is not.
 - Diagnostics are first-class outputs: DOF count, redundant set,
   conflicting set, fully-constrained flag — computed from Jacobian
   rank (rank gives DOF; row dependence gives the redundant set;
@@ -321,7 +334,14 @@ land together.
 - Profiles (closed regions, islands) derived server-side after each
   solve; profile identity is stable across small edits (region
   signature from bounding entity ids) so extrude references survive
-  sketch tweaks.
+  sketch tweaks. Disposition: open. Profiles are derived on demand
+  by `sketchHealth` (`sketch-geometry/part-02.ts`: connected
+  components by shared endpoints, with closed/area/nesting depth),
+  and `SketchProfile` carries only entity indexes, closed, area,
+  and depth — no region signature. Sketch entities have no ids
+  (references are by index), so there are no bounding entity ids
+  to sign with, and solid features reference the sketch
+  (`sketchId`), not a profile region.
 - Projected geometry enters the sketch as reference entities bound
   to topo names; recompute re-projects before solving, so a
   projection follows its source face/edge across upstream edits.
@@ -351,7 +371,22 @@ land together.
   import files and job outputs — declared/actual sizes are checked
   before bodies are buffered, kernel responses are size-capped
   before parsing, and an over-cap import or job output is refused
-  with a named error rather than truncated.
+  with a named error rather than truncated. Disposition: partial.
+  Implemented: import request bodies are capped at the edge
+  (`capRequestBody`, 64 MB on the tRPC/MCP routes — declared
+  content-length refused pre-read, streaming read cancelled when
+  the cap is crossed), the base64 import payload is length-checked
+  by zod before decoding (`cad-import.ts`), kernel responses are
+  capped at 128 MB as chunks accumulate and the worker is killed
+  with a named error before any over-cap content is parsed
+  (`cad-kernel.ts`; the JSON-lines protocol carries no declared
+  size to check earlier), and exports over 96 MB are refused with
+  a named error before base64 encoding (`cad-export.ts`). Open:
+  that export cap is checked after the bytes are generated, not
+  before buffering; sim/CAM/render/generative job outputs have no
+  named pre-buffer cap; and the mesh/sketch import entity caps
+  (300k triangles, 20k sketch entities, stored-mesh document
+  bound) truncate with a warning instead of refusing.
 - Determinism: same document + same kernel version ⇒ identical mass
   properties; the kernel version is recorded per design version so
   upgrades are auditable and re-verifiable against the fixture
