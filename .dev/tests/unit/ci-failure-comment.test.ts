@@ -2,11 +2,11 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   commentMarker,
+  type FailureReport,
   failingTests,
   logExcerpt,
   reconcileCommentBody,
   rootFiles,
-  type FailureReport,
 } from '../../scripts/ci-failure-comment';
 
 const LOG = [

@@ -141,7 +141,9 @@ export function renderSection(report: FailureReport): string {
         `#### Job: [${job.name}](${job.htmlUrl}) (${job.conclusion ?? 'failed'})`,
         '',
         `- **Failed step:** ${
-          failedSteps.length > 0 ? failedSteps.map((step) => `\`${step.name}\``).join(', ') : 'not reported'
+          failedSteps.length > 0
+            ? failedSteps.map((step) => `\`${step.name}\``).join(', ')
+            : 'not reported'
         }`,
       );
       const files = rootFiles(job.log);
@@ -155,7 +157,16 @@ export function renderSection(report: FailureReport): string {
       }
       const excerpt = logExcerpt(job.log);
       if (excerpt) {
-        lines.push('', '<details><summary>Log excerpt</summary>', '', '```text', excerpt, '```', '', '</details>');
+        lines.push(
+          '',
+          '<details><summary>Log excerpt</summary>',
+          '',
+          '```text',
+          excerpt,
+          '```',
+          '',
+          '</details>',
+        );
       }
       lines.push('');
     }
@@ -183,7 +194,7 @@ export function reconcileCommentBody(
     `One comment per head, updated in place. Last update ${updatedAt}.`,
     '',
   ].join('\n');
-  if (!existing || !existing.includes(commentMarker(report.headSha))) {
+  if (!existing?.includes(commentMarker(report.headSha))) {
     return `${header}${section}\n`;
   }
   const start = existing.indexOf(sectionStart(report.workflowName));
@@ -203,6 +214,7 @@ interface GhJob {
   id: number;
   name: string;
   conclusion: string | null;
+  // biome-ignore lint/style/useNamingConvention: GitHub API field name
   html_url: string;
   steps?: { name: string; conclusion: string | null }[];
 }
@@ -224,20 +236,102 @@ async function gh<T>(token: string, path: string, init?: RequestInit): Promise<T
 }
 
 async function jobLog(token: string, repo: string, jobId: number): Promise<string> {
-  const response = await fetch(
-    `https://api.github.com/repos/${repo}/actions/jobs/${jobId}/logs`,
-    {
-      headers: {
-        authorization: `Bearer ${token}`,
-        accept: 'application/vnd.github+json',
-        'x-github-api-version': '2022-11-28',
-      },
+  const response = await fetch(`https://api.github.com/repos/${repo}/actions/jobs/${jobId}/logs`, {
+    headers: {
+      authorization: `Bearer ${token}`,
+      accept: 'application/vnd.github+json',
+      'x-github-api-version': '2022-11-28',
     },
-  );
+  });
   if (!response.ok) return `(log unavailable: HTTP ${response.status})`;
   const text = await response.text();
   // Bound memory: failure evidence lives at the end of long logs.
   return text.length > 2_000_000 ? text.slice(-2_000_000) : text;
+}
+
+async function resolvePrNumbers(
+  token: string,
+  repo: string,
+  headSha: string,
+  env: Record<string, string | undefined>,
+): Promise<number[]> {
+  const fromEnv = (env.PR_NUMBERS ?? '')
+    .split(',')
+    .map((value) => Number(value.trim()))
+    .filter((value) => value > 0);
+  if (fromEnv.length > 0) return fromEnv;
+  const pulls = await gh<{ number: number }[]>(
+    token,
+    `/repos/${repo}/commits/${headSha}/pulls?per_page=20`,
+  );
+  return pulls.map((pull) => pull.number);
+}
+
+async function collectFailedJobs(
+  token: string,
+  repo: string,
+  runId: number,
+  conclusion: string,
+): Promise<FailedJob[]> {
+  if (conclusion === 'success') return [];
+  const jobs: FailedJob[] = [];
+  for (let page = 1; ; page++) {
+    const data = await gh<{ jobs: GhJob[] }>(
+      token,
+      `/repos/${repo}/actions/runs/${runId}/jobs?per_page=100&page=${page}`,
+    );
+    for (const job of data.jobs) {
+      if (job.conclusion === 'failure' || job.conclusion === 'timed_out') {
+        jobs.push({
+          id: job.id,
+          name: job.name,
+          conclusion: job.conclusion,
+          htmlUrl: job.html_url,
+          steps: job.steps ?? [],
+          log: await jobLog(token, repo, job.id),
+        });
+      }
+    }
+    if (data.jobs.length < 100) break;
+  }
+  return jobs;
+}
+
+async function upsertComment(
+  token: string,
+  repo: string,
+  pr: number,
+  report: FailureReport,
+  updatedAt: string,
+): Promise<void> {
+  const marker = commentMarker(report.headSha);
+  let existing: { id: number; body: string } | undefined;
+  for (let page = 1; !existing; page++) {
+    const comments = await gh<{ id: number; body: string }[]>(
+      token,
+      `/repos/${repo}/issues/${pr}/comments?per_page=100&page=${page}`,
+    );
+    existing = comments.find((comment) => comment.body?.includes(marker));
+    if (comments.length < 100) break;
+  }
+  const body = reconcileCommentBody(existing?.body ?? null, report, updatedAt);
+  if (existing) {
+    await gh(token, `/repos/${repo}/issues/comments/${existing.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ body }),
+    });
+    console.log(`updated comment ${existing.id} on PR #${pr} for head ${report.headSha}`);
+  } else if (report.conclusion !== 'success') {
+    const created = await gh<{ id: number }>(token, `/repos/${repo}/issues/${pr}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ body }),
+    });
+    console.log(`created comment ${created.id} on PR #${pr} for head ${report.headSha}`);
+  } else {
+    console.log(
+      `PR #${pr} head ${report.headSha} passed with no failure comment; nothing to update`,
+    );
+  }
 }
 
 export async function main(env: Record<string, string | undefined>): Promise<void> {
@@ -252,77 +346,16 @@ export async function main(env: Record<string, string | undefined>): Promise<voi
     throw new Error('ci-failure-comment needs GITHUB_TOKEN, GITHUB_REPOSITORY, RUN_ID, HEAD_SHA');
   }
 
-  // PRs for this head: workflow_run payload first, API search as the
-  // fallback (payload pull_requests is empty for some fork runs).
-  let prNumbers = (env.PR_NUMBERS ?? '')
-    .split(',')
-    .map((value) => Number(value.trim()))
-    .filter((value) => value > 0);
-  if (prNumbers.length === 0) {
-    const pulls = await gh<{ number: number }[]>(
-      token,
-      `/repos/${repo}/commits/${headSha}/pulls?per_page=20`,
-    );
-    prNumbers = pulls.map((pull) => pull.number);
-  }
+  const prNumbers = await resolvePrNumbers(token, repo, headSha, env);
   if (prNumbers.length === 0) {
     console.log(`no PR for head ${headSha}; nothing to comment`);
     return;
   }
-
-  const jobs: FailedJob[] = [];
-  if (conclusion !== 'success') {
-    for (let page = 1; ; page++) {
-      const data = await gh<{ jobs: GhJob[] }>(
-        token,
-        `/repos/${repo}/actions/runs/${runId}/jobs?per_page=100&page=${page}`,
-      );
-      for (const job of data.jobs) {
-        if (job.conclusion === 'failure' || job.conclusion === 'timed_out') {
-          jobs.push({
-            id: job.id,
-            name: job.name,
-            conclusion: job.conclusion,
-            htmlUrl: job.html_url,
-            steps: job.steps ?? [],
-            log: await jobLog(token, repo, job.id),
-          });
-        }
-      }
-      if (data.jobs.length < 100) break;
-    }
-  }
-
+  const jobs = await collectFailedJobs(token, repo, runId, conclusion);
   const report: FailureReport = { workflowName, conclusion, runId, runUrl, headSha, jobs };
   const updatedAt = new Date().toISOString();
-  const marker = commentMarker(headSha);
-
   for (const pr of prNumbers) {
-    let existing: { id: number; body: string } | undefined;
-    for (let page = 1; !existing; page++) {
-      const comments = await gh<{ id: number; body: string }[]>(
-        token,
-        `/repos/${repo}/issues/${pr}/comments?per_page=100&page=${page}`,
-      );
-      existing = comments.find((comment) => comment.body?.includes(marker));
-      if (comments.length < 100) break;
-    }
-    const body = reconcileCommentBody(existing?.body ?? null, report, updatedAt);
-    if (existing) {
-      await gh(token, `/repos/${repo}/issues/comments/${existing.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ body }),
-      });
-      console.log(`updated comment ${existing.id} on PR #${pr} for head ${headSha}`);
-    } else if (conclusion !== 'success') {
-      const created = await gh<{ id: number }>(token, `/repos/${repo}/issues/${pr}/comments`, {
-        method: 'POST',
-        body: JSON.stringify({ body }),
-      });
-      console.log(`created comment ${created.id} on PR #${pr} for head ${headSha}`);
-    } else {
-      console.log(`PR #${pr} head ${headSha} passed with no failure comment; nothing to update`);
-    }
+    await upsertComment(token, repo, pr, report, updatedAt);
   }
 }
 
