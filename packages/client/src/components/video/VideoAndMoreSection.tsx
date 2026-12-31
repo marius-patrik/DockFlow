@@ -4,15 +4,13 @@ import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { LayoutGrid } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
-import {
-  evaluateProfileDefaults,
-  hdrAnalysis,
-  multiViewLayout,
-  phoneRemotePairing,
-  theatrePlan,
-} from '@/lib/video-and-more';
+import { evaluateProfileDefaults } from '@/lib/evaluate-profile-defaults';
+import { hdrAnalysis } from '@/lib/hdr-analysis';
+import { multiViewLayout } from '@/lib/multi-view-layout';
+import { phoneRemotePairing } from '@/lib/phone-remote-pairing';
+import { theatrePlan } from '@/lib/theatre-plan';
 
 /**
  * Video slice 35 sidebar section (parity §32): multi-view grid plan,

@@ -22,7 +22,7 @@ import type {
   TypeAreaOptions,
   Vec,
   WidthPoint,
-} from './part-01';
+} from './model-types';
 
 /**
  * Brush definition (parity §11). One record for every brush family;

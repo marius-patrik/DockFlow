@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { planAccountErasure } from '../../../packages/server/src/account-erasure';
+import { assertWorkspaceDataTable } from '../../../packages/server/src/assert-workspace-data-table';
+import { evaluateNodeAncestry } from '../../../packages/server/src/evaluate-node-ancestry';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 import {
-  evaluateNodeAncestry,
   type NodeAncestorRow,
   NodePermissionCache,
 } from '../../../packages/server/src/node-permissions';
+import { planAccountErasure } from '../../../packages/server/src/plan-account-erasure';
+import { redactExportRow } from '../../../packages/server/src/redact-export-row';
 import {
-  assertWorkspaceDataTable,
-  redactExportRow,
   WORKSPACE_DATA_TABLES,
   WORKSPACE_ERASURE_EXPLICIT_TABLES,
-  workspaceErasureRefusal,
 } from '../../../packages/server/src/workspace-data';
+import { workspaceErasureRefusal } from '../../../packages/server/src/workspace-erasure-refusal';
 
 /** database.md §2: multi-tenancy isolation remainder. */
 
@@ -48,6 +48,13 @@ describe('workspace export/erasure registry', () => {
       'conversation_participants',
       'node_shares',
       'share_links',
+      'sheet_cells',
+      'sheet_tabs',
+      'node_comments',
+      'tags',
+      'documents',
+      'sheets',
+      'node_tags',
       'outbox_events',
     ]);
   });

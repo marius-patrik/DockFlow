@@ -1,4 +1,4 @@
-import { isBlockedHostname } from '@dockflow/client/lib/browser-blocklist';
+import { isBlockedHostname } from '@dockflow/plugin-browser/functions/browser-blocklist';
 import { fetchUpstream } from '../fetch-upstream';
 
 export const MAX_FETCH_BODY_BYTES = 64 * 1024 * 1024;

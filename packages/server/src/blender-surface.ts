@@ -2,7 +2,7 @@ import {
   applySurfaceOperator,
   type SurfaceOperator,
   surfaceStatistics,
-} from '@dockflow/client/lib/blender/evaluate-surface';
+} from '@dockflow/plugin-3d/functions/evaluate-surface';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadObject, saveDocument } from './blender-scene-store';

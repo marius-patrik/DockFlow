@@ -9,8 +9,8 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { contrastPairs } from '../../packages/client/src/lib/contrast/contrast-pairs';
 import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
+import { contrastPairs } from '../../packages/lib/src/contrast/contrast-pairs';
 
 const root = path.join(import.meta.dir, '../..');
 type Rgba = [number, number, number, number];
@@ -88,7 +88,7 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | n
     const first = parseColor(mix[1] ?? '', vars, depth + 1);
     const second = parseColor(mix[3] ?? '', vars, depth + 1);
     if (!first || !second) return null;
-    // Premultiplied sRGB blend, mirroring packages/client/src/lib/contrast/resolve-var-color
+    // Premultiplied sRGB blend, mirroring packages/lib/src/contrast/resolve-var-color
     // (approximation of the oklch mix, close enough for the audit).
     const firstPct = Number.parseFloat(mix[2] ?? '');
     const secondPct = mix[4] ? Number.parseFloat(mix[4]) : 100 - firstPct;
@@ -209,8 +209,7 @@ function auditProfile(
 const all: Failure[] = [];
 for (const mode of ['dark', 'light'] as const) all.push(...auditProfile('defaults', mode, {}));
 // Profile colour layers the app actually loads (theme-stack imports
-// profiles/color.yaml) plus the selectable themes/<pack>.json copies:
-// both audited so the copies cannot diverge into a contrast failure.
+// profiles/color.yaml; the one canonical copy per pack, #1730).
 const profilesDir = path.join(root, '.data', 'resourcepacks');
 if (existsSync(profilesDir)) {
   for (const name of readdirSync(profilesDir).sort()) {
@@ -222,20 +221,6 @@ if (existsSync(profilesDir)) {
     const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};
     for (const mode of ['dark', 'light'] as const) {
       if (themeVars[mode]) all.push(...auditProfile(`${name}-profile`, mode, themeVars[mode]));
-    }
-  }
-}
-const packsDir = path.join(root, '.data', 'resourcepacks');
-if (existsSync(packsDir)) {
-  for (const name of readdirSync(packsDir).sort()) {
-    const file = path.join(packsDir, name, 'themes', `${name}.json`);
-    if (!existsSync(file)) continue;
-    const doc = JSON.parse(readFileSync(file, 'utf8')) as {
-      settings?: Record<string, Record<string, Record<string, string>>>;
-    };
-    const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};
-    for (const mode of ['dark', 'light'] as const) {
-      if (themeVars[mode]) all.push(...auditProfile(name, mode, themeVars[mode]));
     }
   }
 }

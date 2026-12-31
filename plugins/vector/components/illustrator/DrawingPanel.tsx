@@ -1,7 +1,9 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import type { DrawingMode, DrawingOptions } from '../../functions/illustrator/drawing';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const btn = 'rounded border px-1.5 py-1 text-xs hover:bg-accent';
 

@@ -1,25 +1,23 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { parseGlobList } from '@dockflow/client/lib/workspace-search/parse-glob-list';
-import { parseRemoteSearchOutput } from '@dockflow/client/lib/workspace-search/parse-remote-search-output';
+import { parseGlobList } from '@dockflow/plugin-explorer/functions/workspace-search/parse-glob-list';
+import { parseRemoteSearchOutput } from '@dockflow/plugin-explorer/functions/workspace-search/parse-remote-search-output';
 import type {
   SearchMatchResult,
   WorkspaceSearchOptions,
-} from '@dockflow/client/lib/workspace-search/search-options';
+} from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
 import { TRPCError } from '@trpc/server';
-import {
-  decodeFileBuffer,
-  detectFileEncoding,
-  encodeFileContent,
-  type FileEncoding,
-} from '../file-encoding';
+import { decodeFileBuffer } from '../decode-file-buffer';
+import { detectFileEncoding } from '../detect-file-encoding';
+import { encodeFileContent } from '../encode-file-content';
+import type { FileEncoding } from '../file-encoding';
 import { isEnvFile } from '../workspace-path';
 import { remoteExec, remoteGuard, remotePathExpr, validateRemoteRel } from './remote-workspace';
-import { shellQuote } from './ssh-args';
+import { shellQuote } from './shell-quote';
 
-const IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist']);
-const MAX_READ = 1024 * 1024;
+export const IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist']);
+export const MAX_READ = 1024 * 1024;
 
-export async function remoteList(host: HostInfo, inputPath: string) {
+async function _remoteList(host: HostInfo, inputPath: string) {
   const rel = validateRemoteRel(inputPath);
   const dir = remotePathExpr(host, rel);
   const out = await remoteExec(
@@ -84,7 +82,7 @@ async function remoteWriteBytes(host: HostInfo, rel: string, base64: string, exc
   );
 }
 
-export async function remoteWrite(
+async function _remoteWrite(
   host: HostInfo,
   inputPath: string,
   content: string,
@@ -105,7 +103,7 @@ export async function remoteWrite(
   return { path: rel, bytes: bytes.length };
 }
 
-export async function remoteCreate(host: HostInfo, inputPath: string, type: 'file' | 'directory') {
+async function _remoteCreate(host: HostInfo, inputPath: string, type: 'file' | 'directory') {
   const rel = validateRemoteRel(inputPath);
   if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Cannot create the root' });
   const target = remotePathExpr(host, rel);
@@ -119,7 +117,7 @@ export async function remoteCreate(host: HostInfo, inputPath: string, type: 'fil
   return { path: rel };
 }
 
-export async function remoteRename(host: HostInfo, fromInput: string, toInput: string) {
+async function _remoteRename(host: HostInfo, fromInput: string, toInput: string) {
   const from = validateRemoteRel(fromInput);
   const to = validateRemoteRel(toInput);
   if (!from || !to) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Cannot rename the root' });
@@ -132,7 +130,7 @@ export async function remoteRename(host: HostInfo, fromInput: string, toInput: s
   return { path: to };
 }
 
-export async function remoteDelete(host: HostInfo, inputPath: string) {
+async function _remoteDelete(host: HostInfo, inputPath: string) {
   const rel = validateRemoteRel(inputPath);
   if (!rel) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Cannot delete the root' });
   await remoteExec(
@@ -142,7 +140,7 @@ export async function remoteDelete(host: HostInfo, inputPath: string) {
   return { path: rel };
 }
 
-export async function remoteCopy(host: HostInfo, fromInput: string, toInput: string) {
+async function _remoteCopy(host: HostInfo, fromInput: string, toInput: string) {
   const from = validateRemoteRel(fromInput);
   const to = validateRemoteRel(toInput);
   if (!from || !to) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Cannot copy the root' });
@@ -156,12 +154,7 @@ export async function remoteCopy(host: HostInfo, fromInput: string, toInput: str
   return { path: to };
 }
 
-export async function remoteUpload(
-  host: HostInfo,
-  inputPath: string,
-  base64: string,
-  bytes: number,
-) {
+async function _remoteUpload(host: HostInfo, inputPath: string, base64: string, bytes: number) {
   const rel = validateRemoteRel(inputPath);
   if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Cannot upload to the root' });
   await remoteWriteBytes(host, rel, base64, true);
@@ -170,7 +163,7 @@ export async function remoteUpload(
 
 export type RemoteSearchResult = SearchMatchResult;
 
-export async function remoteSearch(
+async function _remoteSearch(
   host: HostInfo,
   query: string,
   options: WorkspaceSearchOptions = {},
@@ -213,7 +206,7 @@ export async function remoteSearch(
   const [filesPart, contentPart = ''] = out.split('__CONTENT__\n');
   const results: RemoteSearchResult[] = [];
   const needle = query.toLowerCase();
-  for (const file of filesPart!.split('\n')) {
+  for (const file of (filesPart ?? '').split('\n')) {
     if (results.length >= 20) break;
     const clean = file.replace(/^\.\//, '').trim();
     if (clean && !isEnvFile(clean) && clean.toLowerCase().includes(needle))

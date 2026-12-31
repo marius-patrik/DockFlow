@@ -6,7 +6,12 @@ import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { deletePrintPreset } from '../../functions/illustrator/delete-print-preset';
+import { exportPrintPresets } from '../../functions/illustrator/export-print-presets';
+import { importPrintPresets } from '../../functions/illustrator/import-print-presets';
+import { loadVectorPreferences } from '../../functions/illustrator/load-vector-preferences';
 import { normalizeDocument, type VectorDocument } from '../../functions/illustrator/model';
+import { normalizePrintPresets } from '../../functions/illustrator/normalize-print-presets';
 import {
   convertColorMode,
   defaultPrintSettings,
@@ -14,20 +19,16 @@ import {
   preflight,
   separations,
 } from '../../functions/illustrator/prepress';
-import {
-  deletePrintPreset,
-  exportPrintPresets,
-  importPrintPresets,
-  MEDIA_PRESETS,
-  normalizePrintPresets,
-  type PrintPreset,
-  printSummary,
-  readAttributes,
-  setAttributes,
-  upsertPrintPreset,
-} from '../../functions/illustrator/print-system';
+import { printSummary } from '../../functions/illustrator/print-summary';
+import { MEDIA_PRESETS, type PrintPreset } from '../../functions/illustrator/print-system';
+import { readAttributes } from '../../functions/illustrator/read-attributes';
+import { resolveVectorBlackExport } from '../../functions/illustrator/resolve-vector-black-export';
+import { setAttributes } from '../../functions/illustrator/set-attributes';
+import { upsertPrintPreset } from '../../functions/illustrator/upsert-print-preset';
 import { getVectorHost } from '../vector-host/get-vector-host';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /** Prepress panel (slice 7, parity §1/§21/§26): document setup,
  * separations preview, preflight, print, format export/import, package.
@@ -111,16 +112,23 @@ export function PrepressPanel({
           document,
           preset: preset as never,
           marks: print.marks,
+          blackExport: resolveVectorBlackExport(loadVectorPreferences()),
         });
         downloadBase64(result.filename, result.base64, 'application/pdf');
       } else if (format === 'ai' || format === 'ait') {
         const result = await client.illustrator.exportAi.mutate({
           document,
           template: format === 'ait',
+          pdfCompatible: loadVectorPreferences().fileHandling.pdfCompatibility,
+          blackExport: resolveVectorBlackExport(loadVectorPreferences()),
         });
         downloadBase64(result.filename, result.base64, 'application/pdf');
       } else if (format === 'eps') {
-        const result = await client.illustrator.exportEps.mutate({ document, marks: print.marks });
+        const result = await client.illustrator.exportEps.mutate({
+          document,
+          marks: print.marks,
+          blackExport: resolveVectorBlackExport(loadVectorPreferences()),
+        });
         download(result.filename, new Blob([result.text], { type: 'application/postscript' }));
       } else if (format === 'dxf') {
         const result = await client.illustrator.exportDxf.mutate({ document });
@@ -134,13 +142,17 @@ export function PrepressPanel({
       } else {
         const result = await client.illustrator.exportRaster.mutate({
           document,
-          format: format as 'png' | 'jpeg' | 'tiff' | 'webp' | 'gif' | 'bmp' | 'tga',
+          format: format as 'png' | 'jpeg' | 'tiff' | 'webp' | 'gif' | 'bmp' | 'tga' | 'psd',
           scale: 2,
         });
         downloadBase64(
           result.filename,
           result.base64,
-          format === 'tga' ? 'image/x-tga' : `image/${format}`,
+          format === 'tga'
+            ? 'image/x-tga'
+            : format === 'psd'
+              ? 'image/vnd.adobe.photoshop'
+              : `image/${format}`,
         );
       }
     });
@@ -745,6 +757,7 @@ export function PrepressPanel({
           'gif',
           'bmp',
           'tga',
+          'psd',
           'package',
         ].map((format) => (
           <Button key={format} size="sm" variant="outline" onClick={() => void exportAs(format)}>

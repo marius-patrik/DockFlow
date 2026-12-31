@@ -10,11 +10,16 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { themeInfo } from '@dockflow/lib/theme-info';
+import { SHEET_FONTS } from '@dockflow/plugin-sheet/functions/sheet-format';
+import type {
+  SheetTheme,
+  SheetThemeColorSlot,
+  SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { THEME_COLOR_SLOTS } from '@dockflow/plugin-sheet/functions/sheet-themes';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SHEET_FONTS } from '../../functions/sheet-format';
-import type { SheetTheme, SheetThemeColorSlot, SheetWorkbook } from '../../functions/sheet-model';
-import { THEME_COLOR_SLOTS, themeInfo } from '../../functions/sheet-themes';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';

@@ -1,7 +1,7 @@
-import { docSnapshots, docUpdates, docVersions } from '@dockflow/client/db/doc-log-schema';
 import { and, desc, eq } from 'drizzle-orm';
+import { appendDocUpdate } from '../append-doc-update';
 import type { AuditOutboxTx } from '../audit-outbox';
-import { appendDocUpdate } from '../doc-log';
+import { docSnapshots, docUpdates, docVersions } from '../db/doc-log-schema';
 
 /**
  * Restore a document version (database.md §10): restore is a new

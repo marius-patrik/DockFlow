@@ -1,6 +1,6 @@
-import { musicSocialProfiles } from '@dockflow/client/db/schema';
-import { parseSocialPrivacy } from '@dockflow/client/lib/music-social';
+import { parseSocialPrivacy } from '@dockflow/client/lib/parse-social-privacy';
 import { eq } from 'drizzle-orm';
+import { musicSocialProfiles } from '../db/schema';
 import type { Db } from './social-types';
 
 export async function privacyOf(db: Db, userId: string) {

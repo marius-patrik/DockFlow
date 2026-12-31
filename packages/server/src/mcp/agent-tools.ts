@@ -2,7 +2,7 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import type { Context } from '../procedure';
 import { callDockflowTool } from './call-tool';
-import { searchTools } from './registry';
+import { searchTools } from './search-tools';
 
 /**
  * Agent consumption of the MCP registry (.agents/plans/mcp-app-api.md):

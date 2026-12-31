@@ -1,28 +1,9 @@
 import path from 'node:path';
+import { AUDIO_FILE_EXTENSIONS } from '@dockflow/lib/music-formats';
 
 export const OBJECTS_DIR = path.join(process.cwd(), 'data', 'music', 'objects');
 export const STAGING_DIR = path.join(process.cwd(), 'data', 'music', 'staging');
 export const ARTWORK_DIR = path.join(process.cwd(), 'data', 'music', 'artwork');
 export const MAX_AUDIO_BYTES = 200 * 1024 * 1024;
-export const AUDIO_EXTENSIONS = new Set([
-  '.mp3',
-  '.m4a',
-  '.aac',
-  '.flac',
-  '.ogg',
-  '.opus',
-  '.wav',
-  '.webm',
-  '.aiff',
-  '.aif',
-  '.wma',
-  '.ape',
-  '.wv',
-  '.tta',
-  '.dsf',
-  '.dff',
-  '.mpc',
-  '.m4b',
-  '.oga',
-  '.mka',
-]);
+// Derived from the audio format catalogue (#1730), dotted for extname().
+export const AUDIO_EXTENSIONS = new Set(AUDIO_FILE_EXTENSIONS.map((ext) => `.${ext}`));

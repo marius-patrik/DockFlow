@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { formatCount } from '../../../packages/client/src/lib/number-format/format-count';
-import { formatPercentPoints } from '../../../packages/client/src/lib/number-format/format-percent-points';
+import { formatCount } from '../../../packages/lib/src/number-format/format-count';
+import { formatPercentPoints } from '../../../packages/lib/src/number-format/format-percent-points';
 
 describe('formatCount', () => {
   test('grouping follows the app locale, not the browser locale', () => {

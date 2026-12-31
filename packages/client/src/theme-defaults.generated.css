@@ -369,6 +369,9 @@
   /* Shell */
   --sidebar-header-height: 24px;
   --sidebar-header-font-size: 12px;
+  --inspector-section-gap: 0.5rem;
+  --inspector-row-gap: 0.5rem;
+  --inspector-label-font-size: 0.75rem;
   --sidebar-min-width: 180px;
   --sidebar-max-width: 480px;
   --sidebar-footer-height: var(--chrome-element-height);

@@ -3,15 +3,13 @@
  * discography / album models, wishlist matching, hit actions,
  * provider status and procedure presence. Pure — no DB/network.
  */
-import {
-  catalogueHitActions,
-  catalogueProviderStatus,
-  parseDiscography,
-  parseDiscogsResults,
-  parseMusicBrainzRelease,
-  parseWishlist,
-  wishlistStatus,
-} from '../../packages/client/src/lib/music-catalogue-depth';
+import { catalogueHitActions } from '../../packages/client/src/lib/catalogue-hit-actions';
+import { catalogueProviderStatus } from '../../packages/client/src/lib/catalogue-provider-status';
+import { parseDiscography } from '../../packages/client/src/lib/parse-discography';
+import { parseDiscogsResults } from '../../packages/client/src/lib/parse-discogs-results';
+import { parseMusicBrainzRelease } from '../../packages/client/src/lib/parse-music-brainz-release';
+import { parseWishlist } from '../../packages/client/src/lib/parse-wishlist';
+import { wishlistStatus } from '../../packages/client/src/lib/wishlist-status';
 import { musicCatalogueDepthProcedures } from '../../packages/server/src/music-catalogue-depth';
 
 let failures = 0;

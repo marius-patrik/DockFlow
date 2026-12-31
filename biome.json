@@ -47,7 +47,7 @@
         "noLabelWithoutControl": {
           "level": "error",
           "options": {
-            "inputComponents": ["ChoiceSelect", "Checkbox", "Input", "Textarea"]
+            "inputComponents": ["ChoiceSelect", "Checkbox", "Input", "Textarea", "RadioGroupItem"]
           }
         }
       }
@@ -86,7 +86,16 @@
       }
     },
     {
-      "includes": ["packages/client/src/theme-defaults.generated.css"],
+      "includes": [
+        "packages/client/src/theme-defaults.generated.css",
+        "packages/lib/src/settings-defaults.generated.ts"
+      ],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
+      "includes": [".agents/requirements/index.json"],
       "formatter": {
         "enabled": false
       }

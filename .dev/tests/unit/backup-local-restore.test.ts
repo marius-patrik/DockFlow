@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { setCurrentAccount } from '@/lib/account-epoch';
 import { buildBackupExport } from '@/lib/backup/build-backup-export';
 import { restoreBackupEntries } from '@/lib/backup/restore-backup-entries';
 import { verifyBackupRestore } from '@/lib/backup/verify-backup-restore';
+import { setCurrentAccount } from '@/lib/set-current-account';
 
 describe('verifyBackupRestore', () => {
   test('a real export verifies and round-trips entries exactly', () => {

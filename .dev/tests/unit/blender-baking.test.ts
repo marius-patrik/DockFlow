@@ -5,15 +5,15 @@ import {
   bakeImageName,
   bakeObject,
   normalizeBakeSettings,
-} from '../../../packages/client/src/lib/blender/baking';
-import { defaultMaterial } from '../../../packages/client/src/lib/blender/materials';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+} from '@dockflow/plugin-3d/functions/baking';
+import { defaultMaterial } from '@dockflow/plugin-3d/functions/default-material';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
   identityTransform,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { unwrapMesh } from '../../../packages/client/src/lib/blender/uv-unwrap';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { unwrapMesh } from '@dockflow/plugin-3d/functions/uv-unwrap';
 
 function docWithCube(materialPatch = {}): BlenderSceneDocument {
   const doc = defaultSceneDocument();

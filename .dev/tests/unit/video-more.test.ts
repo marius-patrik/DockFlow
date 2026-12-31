@@ -1,22 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  ambientColour,
-  buildClipArgs,
-  detectSkipSegments,
-  dialogueEnhanceFilter,
-  dualCuesAt,
-  findDuplicates,
-  formatTranscript,
-  loudnessGainDb,
-  parseCues,
-  parseLoudnorm,
-  parseSceneTimestamps,
-  planPrune,
-  playbackAnalytics,
-  sceneChapters,
-  searchTranscript,
-  validateClip,
-} from '../../../packages/client/src/lib/video-more';
+import { ambientColour } from '../../../packages/client/src/lib/ambient-colour';
+import { buildClipArgs } from '../../../packages/client/src/lib/build-clip-args';
+import { detectSkipSegments } from '../../../packages/client/src/lib/detect-skip-segments';
+import { dialogueEnhanceFilter } from '../../../packages/client/src/lib/dialogue-enhance-filter';
+import { dualCuesAt } from '../../../packages/client/src/lib/dual-cues-at';
+import { formatTranscript } from '../../../packages/client/src/lib/format-transcript';
+import { loudnessGainDb } from '../../../packages/client/src/lib/loudness-gain-db';
+import { parseCues } from '../../../packages/client/src/lib/parse-cues';
+import { parseLoudnorm } from '../../../packages/client/src/lib/parse-loudnorm';
+import { parseSceneTimestamps } from '../../../packages/client/src/lib/parse-scene-timestamps';
+import { planPrune } from '../../../packages/client/src/lib/plan-prune';
+import { playbackAnalytics } from '../../../packages/client/src/lib/playback-analytics';
+import { sceneChapters } from '../../../packages/client/src/lib/scene-chapters';
+import { searchTranscript } from '../../../packages/client/src/lib/search-transcript';
+import { validateClip } from '../../../packages/client/src/lib/validate-clip';
+import { findDuplicates } from '../../../packages/client/src/lib/video-more-find-duplicates';
 
 const VTT = `WEBVTT
 

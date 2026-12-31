@@ -1,6 +1,12 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { useEffect, useState } from 'react';
+import { breakThread } from '../../functions/illustrator/break-thread';
+import { convertTextMode } from '../../functions/illustrator/convert-text-mode';
+import { createOutlines } from '../../functions/illustrator/create-outlines';
+import { linkThread } from '../../functions/illustrator/link-thread';
+import { loadVectorPreferences } from '../../functions/illustrator/load-vector-preferences';
 import {
   type CharacterAttrs,
   newId,
@@ -9,16 +15,16 @@ import {
   type TextNode,
 } from '../../functions/illustrator/model';
 import {
-  breakThread,
-  convertTextMode,
-  createOutlines,
-  linkThread,
-} from '../../functions/illustrator/text';
-import {
-  redefineCharacterStyle,
-  redefineParagraphStyle,
-} from '../../functions/illustrator/type-system';
-import { Check, FEATURES, Num, Section, Sel, type TypePanelReadyCtx } from './type-panel-state';
+  VECTOR_PREFERENCES_EVENT,
+  vectorTypePreferences,
+} from '../../functions/illustrator/preferences';
+import { redefineCharacterStyle } from '../../functions/illustrator/redefine-character-style';
+import { redefineParagraphStyle } from '../../functions/illustrator/redefine-paragraph-style';
+import { Check } from './check';
+import { Section } from './section';
+import { FEATURES, type TypePanelReadyCtx } from './type-panel-state';
+import { Num } from './type-panel-state-num';
+import { Sel } from './type-panel-state-sel';
 
 /** Type object, Character, Paragraph, OpenType and Styles sections.
  * Split from TypePanel.tsx (ratchet god-file split). */
@@ -40,6 +46,14 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
     axes,
     areaSelection,
   } = ctx;
+  // Type preferences (increments + font preview size), refreshed live
+  // when Workspace -> Preferences edits them.
+  const [typePrefs, setTypePrefs] = useState(() => vectorTypePreferences(loadVectorPreferences()));
+  useEffect(() => {
+    const reload = () => setTypePrefs(vectorTypePreferences(loadVectorPreferences()));
+    window.addEventListener(VECTOR_PREFERENCES_EVENT, reload);
+    return () => window.removeEventListener(VECTOR_PREFERENCES_EVENT, reload);
+  }, []);
   return (
     <>
       <Section title="Type object">
@@ -196,25 +210,35 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
           ).map((style) => [style, style])}
           onChange={(v) => setChar({ fontStyle: v })}
         />
+        <p
+          aria-hidden="true"
+          className="truncate leading-ui text-muted-foreground"
+          style={{ fontFamily: character.fontFamily, fontSize: typePrefs.fontPreviewPx }}
+        >
+          {character.fontFamily}
+        </p>
         <Num
           label="Size (pt)"
           value={character.fontSize}
+          step={typePrefs.sizeStep}
           onCommit={(v) => setChar({ fontSize: v })}
         />
         <Num
           label="Leading (0=auto)"
           value={character.leading}
+          step={typePrefs.leadingStep}
           onCommit={(v) => setChar({ leading: v })}
         />
         <Num
           label="Tracking (‰ em)"
           value={character.tracking}
-          step={10}
+          step={typePrefs.trackingStep}
           onCommit={(v) => setChar({ tracking: v })}
         />
         <Num
           label="Baseline shift"
           value={character.baselineShift}
+          step={typePrefs.baselineShiftStep}
           onCommit={(v) => setChar({ baselineShift: v })}
         />
         <Num

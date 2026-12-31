@@ -1,37 +1,39 @@
-import { keychainItems } from '@dockflow/client/db/keychain-schema';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, isNotNull, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb, t } from '../procedure';
-import { decodeKeychainItemCursor } from './decode-keychain-item-cursor';
+import { keychainItems } from '../db/keychain-schema';
+import { decodeKeychainItemCursor } from '../decode-keychain-item-cursor';
+import { keychainItemKeysetPage } from '../keychain-item-keyset-page';
+import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { itemToClient } from './item-to-client';
 import { idInput, itemFields, MAX_BULK_ITEMS } from './keychain-inputs';
-import { keychainItemsKeysetPage } from './keychain-items-keyset-page';
 import { requireOwnVault } from './require-own-vault';
 
 export const itemProcedures = t.router({
+  /**
+   * Keyset-paged in `(title, id)` asc (database.md §22): the
+   * title order this list already used, id breaking equal-title
+   * ties. Owner filter (trashed rows included, as before — the
+   * panel splits trash client-side) and tuple resume are in
+   * the SQL WHERE before the `limit + 1` probe. Item shape is
+   * unchanged: ciphertext payload only, exactly as before.
+   * The cursor bound is wider than the shared keyset input
+   * because it carries a title (up to 500 chars).
+   */
   list: protectedProcedure
     .input(
       z
         .object({
-          cursor: z.string().min(1).max(2048).optional(),
-          limit: z.number().int().min(1).max(500).optional(),
+          cursor: z.string().min(1).max(4096).optional(),
+          limit: z.number().int().min(1).max(KEYSET_PAGE_MAX).optional(),
         })
         .optional(),
     )
     .query(async ({ ctx, input }) => {
-      // Keyset pagination on (title, id) asc (database.md §22): no
-      // OFFSET, so concurrent item creation cannot shift a page.
-      // Malformed cursors fail closed.
-      const limit = input?.limit ?? 200;
-      let cursor: ReturnType<typeof decodeKeychainItemCursor> | null = null;
-      if (input?.cursor) {
-        try {
-          cursor = decodeKeychainItemCursor(input.cursor);
-        } catch {
-          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-        }
-      }
+      const cursor = decodeKeychainItemCursor(input?.cursor);
+      const limit = input?.limit ?? KEYSET_PAGE_DEFAULT;
       const db = requireDb();
       const rows = await db
         .select()
@@ -49,7 +51,7 @@ export const itemProcedures = t.router({
         )
         .orderBy(asc(keychainItems.title), asc(keychainItems.id))
         .limit(limit + 1);
-      const page = keychainItemsKeysetPage(rows, limit);
+      const page = keychainItemKeysetPage(rows, limit);
       return { items: page.items.map(itemToClient), nextCursor: page.nextCursor };
     }),
   create: protectedProcedure

@@ -1,7 +1,14 @@
+import { AppSearchInput } from '@dockflow/lib/components/AppSearchInput';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { databaseConnectionState } from '@dockflow/lib/panel-ux/database-connection-state';
+import { filterSchemaEntries } from '@dockflow/lib/panel-ux/filter-schema-entries';
+import type {
+  SavedConnection,
+  TableEntry,
+} from '@dockflow/plugin-database/functions/database-types';
 import { Table2 } from 'lucide-react';
 import { Eye, PanelLeftClose, Plus, RefreshCw, SquarePen } from '@/components/AnimatedIcon';
-import { AppSearchInput } from '@/components/AppSearchInput';
-import { PanelError } from '@/components/PanelStates';
+import { PanelError } from '@/components/panel-error';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,13 +20,9 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import i18n from '@/i18n';
-import { ctxAttrs } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/ctx-attrs';
 import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
-import { formatCount } from '@/lib/number-format/format-count';
-import { databaseConnectionState } from '@/lib/panel-ux/database-connection-state';
-import { filterSchemaEntries } from '@/lib/panel-ux/filter-schema-entries';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
-import type { SavedConnection, TableEntry } from './database-types';
 
 export function DatabaseSidebar({
   width,

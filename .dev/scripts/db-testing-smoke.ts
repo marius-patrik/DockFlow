@@ -10,27 +10,26 @@
  * db-migration-replay-smoke.ts; backup restore is backup-drill.ts.
  */
 import { and, eq, sql } from 'drizzle-orm';
-import { user } from '../../packages/client/src/db/auth-schema';
-import { getDb } from '../../packages/client/src/db/index';
-import { nodes } from '../../packages/client/src/db/nodes-schema';
+import { user } from '../../packages/server/src/db/auth-schema';
+import { getDb } from '../../packages/server/src/db/index';
+import { nodes } from '../../packages/server/src/db/nodes-schema';
 import {
   agentMessages,
   conversations,
   musicTracks,
   workspaces,
-} from '../../packages/client/src/db/schema';
-import { searchChunks } from '../../packages/client/src/db/search-schema';
-import { purgeTrashedNode, trashNode } from '../../packages/server/src/node-trash';
+} from '../../packages/server/src/db/schema';
+import { searchChunks } from '../../packages/server/src/db/search-schema';
+import { purgeTrashedNode } from '../../packages/server/src/purge-trashed-node';
 import { searchProjection } from '../../packages/server/src/search-projection';
-import {
-  factorySuffix,
-  makeNode,
-  makeSearchChunk,
-  makeTrack,
-  makeUser,
-  makeWorkspace,
-  withRollback,
-} from './db-test-factories';
+import { trashNode } from '../../packages/server/src/trash-node';
+import { factorySuffix } from './factory-suffix';
+import { makeNode } from './make-node';
+import { makeSearchChunk } from './make-search-chunk';
+import { makeTrack } from './make-track';
+import { makeUser } from './make-user';
+import { makeWorkspace } from './make-workspace';
+import { withRollback } from './with-rollback';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -147,11 +146,20 @@ try {
   check('deleting a user cascades to owned tracks', trackLeft.length === 0);
 
   // --- Search permission filtering (§20) ---
+  const [ownerSearchNode] = await db
+    .insert(nodes)
+    .values(makeNode(owner.id, ownerWs.id, 'document'))
+    .returning();
+  const [otherSearchNode] = await db
+    .insert(nodes)
+    .values(makeNode(other.id, otherWs.id, 'document'))
+    .returning();
+  if (!ownerSearchNode || !otherSearchNode) throw new Error('search node seed failed');
   await db
     .insert(searchChunks)
     .values([
-      makeSearchChunk(owner.id, ownerWs.id, term),
-      makeSearchChunk(other.id, otherWs.id, term),
+      makeSearchChunk(owner.id, ownerWs.id, term, ownerSearchNode.id),
+      makeSearchChunk(other.id, otherWs.id, term, otherSearchNode.id),
     ]);
   const ownHits = await searchProjection(db, owner.id, term);
   check(

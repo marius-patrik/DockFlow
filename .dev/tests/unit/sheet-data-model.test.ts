@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  type DataModel,
-  daxReferences,
-  evaluateDax,
-  materializeCalculatedColumns,
-  normalizeDataModel,
-  parseCubeCall,
-  relationshipPath,
-  validateDataModel,
-} from '../../../plugins/sheet/functions/sheet-data-model';
+import type { DataModel } from '@dockflow/plugin-sheet/functions/sheet-data-model';
+import { daxReferences } from '../../../packages/client/src/lib/dax-references';
+import { evaluateDax } from '../../../packages/client/src/lib/evaluate-dax';
+import { materializeCalculatedColumns } from '../../../packages/client/src/lib/materialize-calculated-columns';
+import { normalizeDataModel } from '../../../packages/client/src/lib/normalize-data-model';
+import { parseCubeCall } from '../../../packages/client/src/lib/parse-cube-call';
+import { relationshipPath } from '../../../packages/client/src/lib/relationship-path';
+import { validateDataModel } from '../../../packages/client/src/lib/validate-data-model';
 
 const model: DataModel = {
   tables: [

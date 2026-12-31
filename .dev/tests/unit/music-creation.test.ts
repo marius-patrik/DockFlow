@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  clipFilterChain,
-  encoderArgs,
-  exportFilenameStem,
-  formatExportDuration,
-  mixtapeCueSheet,
-  mixtapeFfmetadata,
-  planClip,
-  planMixtape,
-} from '../../../packages/client/src/lib/music-creation';
+import { clipFilterChain } from '../../../packages/client/src/lib/clip-filter-chain';
+import { encoderArgs } from '../../../packages/client/src/lib/encoder-args';
+import { exportFilenameStem } from '../../../packages/client/src/lib/export-filename-stem';
+import { formatExportDuration } from '../../../packages/client/src/lib/format-export-duration';
+import { mixtapeCueSheet } from '../../../packages/client/src/lib/mixtape-cue-sheet';
+import { mixtapeFfmetadata } from '../../../packages/client/src/lib/mixtape-ffmetadata';
+import { planClip } from '../../../packages/client/src/lib/plan-clip';
+import { planMixtape } from '../../../packages/client/src/lib/plan-mixtape';
 
 describe('planClip', () => {
   test('ringtone caps at 40s', () => {

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { VSCODE_BUNDLED_THEMES } from '@dockflow/plugin-code/functions/vscode-theme-catalogue';
 import {
   BUNDLED_THEME_PROFILES,
   bundledProfileSettings,
@@ -8,7 +9,6 @@ import {
   selectBundledThemeProfile,
   validateBundledThemeProfiles,
 } from '../../../packages/client/src/lib/vscode-bundled-theme-profiles';
-import { VSCODE_BUNDLED_THEMES } from '../../../packages/client/src/lib/vscode-theme-catalogue';
 
 describe('VS Code bundled theme profiles (§17)', () => {
   test('every bundled theme ships a selectable profile, catalogue order kept', () => {

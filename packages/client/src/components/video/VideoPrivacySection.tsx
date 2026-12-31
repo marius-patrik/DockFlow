@@ -4,16 +4,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { parentalPinErrors } from '@/lib/parental-pin-errors';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { redactStreamUrl } from '@/lib/redact-stream-url';
 import { useTRPC } from '@/lib/trpc';
-import { redactStreamUrl, VIDEO_PRIVACY_CATALOGUE } from '@/lib/video-privacy';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
+import { VIDEO_PRIVACY_CATALOGUE } from '@/lib/video-privacy';
 
 /**
  * Video slice 25 sidebar section (parity §28): network-fetch opt-in,

@@ -2,11 +2,22 @@ import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { TeachEmptyState } from '@dockflow/lib/components/panel-states/TeachEmptyState';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import type { ImagePanelState } from '@dockflow/plugin-image/components/use-image-panel';
+import { clampCanvasZoom } from '@dockflow/plugin-image/functions/image-canvas';
+import {
+  imageCanvasCursor,
+  imageClampPan,
+  imageShowTooltips,
+  imageWheelZooms,
+  imageZoomFactor,
+  resolveImageCanvasColour,
+} from '@dockflow/plugin-image/functions/image-workspace';
 import {
   Bandage,
   Blend,
   Brush,
   Circle,
+  Compass,
   Droplet,
   Eraser,
   Hand,
@@ -18,21 +29,13 @@ import {
   Sun,
   Waves,
 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { clampCanvasZoom } from '../functions/image-canvas';
-import {
-  imageCanvasCursor,
-  imageClampPan,
-  imageShowTooltips,
-  imageWheelZooms,
-  imageZoomFactor,
-  resolveImageCanvasColour,
-} from '../functions/image-workspace';
+import { ImagePanelNavigator } from './ImagePanelNavigator';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
-import type { ImagePanelState } from './use-image-panel';
-
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
   const { t } = useTranslation();
+  const [showNavigator, setShowNavigator] = useState(false);
   const {
     trpc,
     queryClient,
@@ -127,6 +130,17 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
             </Button>
           </Tip>
         ))}
+        <Tip content={imageShowTooltips(imagePrefs) ? 'Toggle navigator' : null} side="right">
+          <Button
+            size="icon"
+            variant={showNavigator ? 'default' : 'ghost'}
+            aria-label="Toggle navigator"
+            aria-pressed={showNavigator}
+            onClick={() => setShowNavigator((shown) => !shown)}
+          >
+            <Compass className="size-4" />
+          </Button>
+        </Tip>
         <ColorPicker value={color} onChange={setColor} label="Foreground colour" />
         <ColorPicker value={bgColor} onChange={setBgColor} label="Background colour" />
         <Button
@@ -375,6 +389,7 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
             />
           </>
         )}
+        {doc && showNavigator && <ImagePanelNavigator state={state} />}
         {error && (
           <div className="absolute bottom-2 start-2 rounded bg-destructive px-2 py-1 text-xs text-white">
             {error}

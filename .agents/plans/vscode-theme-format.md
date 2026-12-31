@@ -1,7 +1,6 @@
 # VS Code theme format as Dockflow's theme format, extended
 
-Status: plan, companion to `vscode-format-extended.md` (PLAN BACKLOG rows 54-57); choices D1-D7 settle with that programme. Requested 2026-12-27 23:30:
-"plan vscode theme support via our themes being just that format extended".
+Status: plan, companion to `vscode-format-extended.md` (no dedicated PLAN row); choices D1-D7 settle with that programme. Gate: approval in DECISIONS before implementation.
 
 ## Idea in one line
 
@@ -12,31 +11,17 @@ theme from the marketplace drops in and works; any Dockflow theme exports
 to a valid VS Code theme (extensions stripped or kept, D4) that VS Code
 itself can load. One format, no translation layer as the source of truth.
 
-## Where we are today (audited 2026-12-27)
+## Current import path (the gap this closes)
 
-- Profiles are folders of 7 layer files (`profiles/<id>/`: layout, color,
-  ui-icons, file-icons, context-menu, keybindings, video) stacked as data
-  (ADR-0024). The colour layer is
-  `{ kind:'color', settings:{ 'appearance.theme', 'appearance.accentColor',
-  'appearance.themeVars': { dark:{ '--var': value }, light:{...} } } }`.
-- `profiles/vscode/color.json` pins ~410 CSS vars to Dark Modern values.
-  The registry (`packages/client/src/lib/theme-registry.ts`, ~3.2k lines) defines every
-  `--var` with group/default/editor metadata; defaults chain in
-  `index.css`; profile layers override as data. No profile special cases.
-- VS Code theme **import exists but is lossy**: `vscodeThemeProfile()` in
-  `packages/client/src/lib/theme-stack.ts` maps only **36** `colors` keys through
-  `VSCODE_COLOR_MAP` into `--vars`, discards the other ~700 possible
-  workbench keys, and drops `tokenColors` / `semanticTokenColors`
-  entirely. No export. Imported themes become colour-only profiles.
-- Monaco syntax colours therefore do not follow imported themes;
-  editor chrome vars (`--editor-*`) cover only the 36 mapped keys.
-- Zed theme JSON import and iTerm/Windows Terminal/Windows theme import
-  exist alongside (`packages/client/src/lib/theme-import/`), all normalising into
-  `--vars` profiles.
-
-So today VS Code format is an import source we sample from. This plan
-inverts it: VS Code format becomes the canonical colour-theme document,
-and `--vars` become a **projection** of it.
+VS Code theme import maps a subset of `colors` keys into `--vars`
+through `VSCODE_COLOR_MAP` in `packages/client/src/lib/theme-stack.ts`
+and drops `tokenColors` / `semanticTokenColors`; imported themes
+become colour-only profiles, Monaco syntax colours do not follow
+them, and there is no export. Zed and terminal theme imports
+normalise into `--vars` profiles alongside
+(`packages/client/src/lib/theme-import/`). This plan inverts the
+relationship: VS Code format becomes the canonical colour-theme
+document, and `--vars` become a **projection** of it.
 
 ## Target format
 

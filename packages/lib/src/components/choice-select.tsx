@@ -39,7 +39,7 @@ function collectOptions(children: React.ReactNode, group?: string): ChoiceOption
       value?: string | number;
       label?: string;
       disabled?: boolean | undefined;
-      children?: React.ReactNode;
+      children?: React.ReactNode | undefined;
     };
     if (child.type === 'optgroup') {
       out.push(...collectOptions(props.children, props.label));
@@ -58,22 +58,25 @@ function collectOptions(children: React.ReactNode, group?: string): ChoiceOption
 }
 
 export interface ChoiceSelectProps {
-  value?: string | number | readonly string[];
-  defaultValue?: string | number;
-  onValueChange?: (value: string) => void;
-  onValuesChange?: (values: string[]) => void;
-  multiple?: boolean;
+  value?: string | number | readonly string[] | undefined;
+  defaultValue?: string | number | undefined;
+  onValueChange?: ((value: string) => void) | undefined;
+  onValuesChange?: ((values: string[]) => void) | undefined;
+  multiple?: boolean | undefined;
   disabled?: boolean | undefined;
-  required?: boolean;
-  id?: string;
-  name?: string;
-  title?: string;
+  required?: boolean | undefined;
+  id?: string | undefined;
+  name?: string | undefined;
+  title?: string | undefined;
   /** Trigger size; `default` matches the NumericInput/Input height
    * and --input-radius, `sm` is the compact density-sm height. */
-  size?: 'sm' | 'default';
-  className?: string;
-  'aria-label'?: string;
-  children?: React.ReactNode;
+  size?: 'sm' | 'default' | undefined;
+  className?: string | undefined;
+  'aria-label'?: string | undefined;
+  'aria-invalid'?: React.AriaAttributes['aria-invalid'] | undefined;
+  'aria-required'?: React.AriaAttributes['aria-required'] | undefined;
+  'aria-describedby'?: string | undefined;
+  children?: React.ReactNode | undefined;
 }
 
 export function ChoiceSelect({
@@ -83,6 +86,8 @@ export function ChoiceSelect({
   onValuesChange,
   multiple,
   disabled,
+  required,
+  name,
   id,
   size = 'sm',
   className,
@@ -104,6 +109,8 @@ export function ChoiceSelect({
       items={items}
       multiple={multiple}
       disabled={disabled}
+      required={required}
+      name={name}
       value={current}
       defaultValue={defaultValue === undefined ? undefined : encode(String(defaultValue))}
       onValueChange={(next: string | string[] | null) => {
@@ -116,6 +123,9 @@ export function ChoiceSelect({
         size={size}
         className={className}
         aria-label={rest['aria-label']}
+        aria-invalid={rest['aria-invalid']}
+        aria-required={rest['aria-required']}
+        aria-describedby={rest['aria-describedby']}
         title={rest.title}
       >
         <SelectValue />

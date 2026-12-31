@@ -4,14 +4,11 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { outlineInfo } from '@dockflow/lib/outline-info';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { OutlineAxis, SubtotalFunction } from '@dockflow/plugin-sheet/functions/sheet-outline';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SheetWorkbook } from '../../functions/sheet-model';
-import {
-  type OutlineAxis,
-  outlineInfo,
-  type SubtotalFunction,
-} from '../../functions/sheet-outline';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';

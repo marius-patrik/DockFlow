@@ -14,12 +14,7 @@ import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-erro
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  paintBaseColor,
-  proxyPaint,
-  setProxyPaint,
-  usedColors,
-} from '../../functions/illustrator/appearance';
+
 import type { HarmonyRule } from '../../functions/illustrator/colour';
 import {
   COLOR_MODES,
@@ -62,8 +57,14 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../../functions/illustrator/model';
+import { paintBaseColor } from '../../functions/illustrator/paint-base-color';
+import { proxyPaint } from '../../functions/illustrator/proxy-paint';
+import { setProxyPaint } from '../../functions/illustrator/set-proxy-paint';
+import { usedColors } from '../../functions/illustrator/used-colors';
 import { MODE_CHANNELS, MODE_LABELS } from './colour-panel-modes';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 const btn = 'h-7 text-xs';
 /**

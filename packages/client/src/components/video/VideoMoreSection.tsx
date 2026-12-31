@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { formatTimestamp } from '@/lib/format-timestamp';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
-import { formatTimestamp } from '@/lib/video-more';
 
 /**
  * Video slice 7 sidebar section (parity §32): transcript + spoken-word

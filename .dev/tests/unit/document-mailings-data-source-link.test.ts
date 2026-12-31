@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import type { RecipientTable } from '../../../packages/client/src/lib/document/mailings';
 import {
   assessReopen,
   createDataSourceLink,
@@ -12,7 +11,8 @@ import {
   relinkDataSource,
   removeMergeData,
   serializeDataSourceLink,
-} from '../../../packages/client/src/lib/document/mailings-data-source-link';
+} from '@dockflow/plugin-document/functions/mailings-data-source-link';
+import type { RecipientTable } from '../../../packages/client/src/lib/document/mailings';
 
 const NOW = '2026-12-30T11:00:00.000Z';
 const table: RecipientTable = {

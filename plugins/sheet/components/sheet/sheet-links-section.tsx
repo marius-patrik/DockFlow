@@ -3,11 +3,15 @@ import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { listHyperlinks } from '@dockflow/lib/list-hyperlinks';
+import { searchSymbols } from '@dockflow/lib/search-symbols';
+import type { HyperlinkAction } from '@dockflow/plugin-sheet/functions/sheet-links';
+import type {
+  SheetHyperlinkKind,
+  SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type HyperlinkAction, listHyperlinks } from '../../functions/sheet-links';
-import type { SheetHyperlinkKind, SheetWorkbook } from '../../functions/sheet-model';
-import { searchSymbols } from '../../functions/sheet-symbols';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';

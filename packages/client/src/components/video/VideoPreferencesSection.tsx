@@ -5,7 +5,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import { getSettingsValues, subscribeSettings, updateSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { subscribeSettings } from '@/lib/subscribe-settings';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 import {
   diffVideoPreferences,
   exportVideoPreferences,

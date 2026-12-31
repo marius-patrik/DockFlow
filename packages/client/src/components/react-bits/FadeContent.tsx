@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { omitUndefined } from '../../lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 gsap.registerPlugin(ScrollTrigger);
 

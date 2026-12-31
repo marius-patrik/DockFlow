@@ -1,0 +1,110 @@
+{
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0"
+  },
+  "exports": {
+    "./components/*": {
+      "default": "./components/*.tsx",
+      "types": "./components/*.tsx"
+    },
+    "./components/blender/*": {
+      "default": "./components/blender/*.tsx",
+      "types": "./components/blender/*.tsx"
+    },
+    "./components/3d-host/*": {
+      "default": "./components/3d-host/*.ts",
+      "types": "./components/3d-host/*.ts"
+    },
+    "./functions/*": {
+      "default": "./functions/*.ts",
+      "types": "./functions/*.ts"
+    },
+    "./functions/animation/*": {
+      "default": "./functions/animation/*.ts",
+      "types": "./functions/animation/*.ts"
+    },
+    "./functions/armature/*": {
+      "default": "./functions/armature/*.ts",
+      "types": "./functions/armature/*.ts"
+    },
+    "./functions/baking/*": {
+      "default": "./functions/baking/*.ts",
+      "types": "./functions/baking/*.ts"
+    },
+    "./functions/geometry-nodes/*": {
+      "default": "./functions/geometry-nodes/*.ts",
+      "types": "./functions/geometry-nodes/*.ts"
+    },
+    "./functions/grease-pencil/*": {
+      "default": "./functions/grease-pencil/*.ts",
+      "types": "./functions/grease-pencil/*.ts"
+    },
+    "./functions/input/*": {
+      "default": "./functions/input/*.ts",
+      "types": "./functions/input/*.ts"
+    },
+    "./functions/node-groups/*": {
+      "default": "./functions/node-groups/*.ts",
+      "types": "./functions/node-groups/*.ts"
+    },
+    "./functions/paint/*": {
+      "default": "./functions/paint/*.ts",
+      "types": "./functions/paint/*.ts"
+    },
+    "./functions/particles/*": {
+      "default": "./functions/particles/*.ts",
+      "types": "./functions/particles/*.ts"
+    },
+    "./functions/rendering/*": {
+      "default": "./functions/rendering/*.ts",
+      "types": "./functions/rendering/*.ts"
+    },
+    "./functions/scene-types/*": {
+      "default": "./functions/scene-types/*.ts",
+      "types": "./functions/scene-types/*.ts"
+    },
+    "./functions/scripting/*": {
+      "default": "./functions/scripting/*.ts",
+      "types": "./functions/scripting/*.ts"
+    },
+    "./functions/scripting-interpreter/*": {
+      "default": "./functions/scripting-interpreter/*.ts",
+      "types": "./functions/scripting-interpreter/*.ts"
+    },
+    "./functions/sculpt/*": {
+      "default": "./functions/sculpt/*.ts",
+      "types": "./functions/sculpt/*.ts"
+    },
+    "./functions/uv-unwrap/*": {
+      "default": "./functions/uv-unwrap/*.ts",
+      "types": "./functions/uv-unwrap/*.ts"
+    },
+    "./functions/workspaces/*": {
+      "default": "./functions/workspaces/*.ts",
+      "types": "./functions/workspaces/*.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "functions"
+  ],
+  "license": "AGPL-3.0-only",
+  "name": "@dockflow/plugin-3d",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.1.6241"
+}
