@@ -9,7 +9,7 @@ import { type CommandAlias, registerCommandAlias } from '@/lib/keybindings';
  * VS Code ids (`EDITOR_ACTION_COMMANDS` in lib/editor-actions.ts).
  *
  * Aliases carry no default binding: the VS Code keymap ships as profile
- * data (`keybindings.overrides` in .data/resourcepacks/vscode/profiles/vscode-keybindings.json), so
+ * data (`keybindings.overrides` in .data/resourcepacks/vscode/profiles/keybindings.yaml), so
  * other profiles keep Dockflow bindings and any profile can ship its
  * own keymap the same way.
  */

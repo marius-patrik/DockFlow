@@ -1,6 +1,0 @@
-{
-  "id": "chatgpt",
-  "label": "ChatGPT",
-  "description": "Narrow rail, wide sidebar, centred content column.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
-}

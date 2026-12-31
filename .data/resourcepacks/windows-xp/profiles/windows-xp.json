@@ -1,6 +1,0 @@
-{
-  "id": "windows-xp",
-  "label": "Windows XP",
-  "description": "Luna taskbar and title bars, green Start button, Tahoma.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
-}
