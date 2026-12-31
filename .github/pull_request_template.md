@@ -29,6 +29,10 @@
 - [ ] Code review complete
 - [ ] Contract complete (requirements and owning issue checklist
       match what this PR actually delivers; remaining rows named)
+- [ ] Ready to merge: contract complete above and CI green on this
+      exact head, mergeable and not behind base. Until both hold
+      this PR stays a draft — ready means ready to merge, not
+      ready for review (`.agents/skills/branch-and-stack.md`).
 - [ ] UI change: screenshots attached (the PR screenshots workflow
       posts them for same-repo heads; attach manually otherwise),
       or marked not verified live

@@ -20,11 +20,19 @@ of per-branch landings each gated on CI.
 - Merge the green book into `dev` once. Verify `dev` CI on the
   merged head; a red `dev` is fixed forward in the book's follow-up,
   not by unmerging.
-- Drafts and unfinished work stay out of the book until finished.
+- Drafts and unfinished work stay out of the book until finished:
+  a constituent is finished only when its contract is complete
+  (ready definition in [branch-and-stack](branch-and-stack.md));
+  its own CI need not be green, because the book runs CI once.
+  The book PR itself is ready only when that CI is green on its
+  exact head — until then it is a draft in everything but the
+  auto-merge armed on it, and its bound issues stay In Progress,
+  moving to In Review only when the book is truly ready.
   A finished branch that conflicts is resolved in the book, not
   sent back for a rebase round.
 - Every issue bound to a constituent PR carries project status
-  In Progress while the book is open. The book PR body binds every
+  In Progress while the book is open and not yet green, In Review
+  only once the book is ready to merge. The book PR body binds every
   constituent issue with an Advances or Closes checklist naming
   exactly which rows the book completed and which remain; an
   Advances binding that does not advance is not a binding.

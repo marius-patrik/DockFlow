@@ -33,8 +33,11 @@ skill; this role owns doing it.
 - Constituent PRs closed and branches deleted once containment is
   verified, with exact counts before and after.
 - Bound issues at project status In Progress while the book is
-  open, and Advances checklists in the book PR body naming
-  completed versus remaining rows per issue.
+  open and not yet green, In Review only when the book is ready
+  to merge (contract complete and CI green on its exact head,
+  per the ready definition in the branch-and-stack skill), and
+  Advances checklists in the book PR body naming completed versus
+  remaining rows per issue.
 
 ## Boundaries
 
@@ -42,7 +45,9 @@ skill; this role owns doing it.
   constituent is fixed at its root in the book, and anything
   needing new scope goes back to implementation as its own issue.
 - Drafts and unfinished work are never pulled into the book to
-  make counts look better.
+  make counts look better. A ready PR that is red, pending,
+  conflicting, behind, or contract-incomplete is not ready: it is
+  fixed in parallel or returned to draft, never left ready.
 - No per-branch rebase-and-CI rounds, no waiting for a round:
   finished work lands as it comes, through the book.
 - No native PR stacks: any ready PR stacked on another branch or

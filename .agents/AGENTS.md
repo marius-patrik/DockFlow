@@ -76,7 +76,12 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   `.agents/skills/fix-the-root.md`.
 - **Book merge** is how finished branches land, owned by the
   merge agent: see `.agents/skills/book-merge.md` and
-  `.agents/agents/merge.md`.
+  `.agents/agents/merge.md`. **Ready means ready to merge**
+  (Patrik, 2026-12-31): contract complete and CI green on the
+  exact head, defined once in
+  `.agents/skills/branch-and-stack.md`, checked by
+  `.dev/scripts/pr-ready-gate.ts`; anything else is a draft, and
+  bound issues are In Review only while truly ready.
 - **Everything configurable**: ultracustomizable is the
   goal — every visual/behavioural value (theme vars, shell layout,
   keybindings, highlight/button/shadow styles, placements, sizes, motion)
