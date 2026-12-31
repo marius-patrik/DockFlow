@@ -44,7 +44,7 @@ the server `document.insert.*` procedures (auto-MCP), same pattern as
 
 Agents get the identical conversion the UI runs; no bespoke AI path. <!-- req:document-insert-tables-0015 -->
 
-## UI — `packages/client/src/components/document/DocumentTableBar.tsx` <!-- req:document-insert-tables-0016 -->
+## UI — `plugins/document/components/document/DocumentTableBar.tsx` <!-- req:document-insert-tables-0016 -->
 
 Transient bar (find/insert-bar pattern, no in-panel toolbar), opened by <!-- req:document-insert-tables-0017 -->
 the existing Insert table toolbar action; replaces the inline grid

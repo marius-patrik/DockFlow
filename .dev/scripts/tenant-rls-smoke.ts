@@ -43,13 +43,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
 import { Pool, type PoolClient } from 'pg';
-import { applyRlsContextToPool } from '../../packages/client/src/db/apply-rls-context-to-pool';
-import { runWithRlsContext } from '../../packages/client/src/db/run-with-rls-context';
+import { applyRlsContextToPool } from '../../packages/server/src/db/apply-rls-context-to-pool';
 import {
   AUDIT_OUTBOX_RLS_SQL,
   AUDIT_OUTBOX_RLS_TABLES,
 } from '../../packages/server/src/db/audit-outbox-rls-sql';
 import { RLS_HELPERS_SQL } from '../../packages/server/src/db/rls-helpers';
+import { runWithRlsContext } from '../../packages/server/src/db/run-with-rls-context';
 import { SHARE_RLS_SQL } from '../../packages/server/src/db/share-rls-sql';
 import { TENANT_RLS_SQL, TENANT_RLS_TABLES } from '../../packages/server/src/db/tenant-rls-sql';
 import { WORKSPACE_CONTRACT_TABLES } from '../../packages/server/src/db/workspace-backfill-sql';
@@ -98,11 +98,14 @@ try {
     await pg.createDatabase('dockflow');
     connectionString = `postgres://dockflow:dockflow@127.0.0.1:${port}/dockflow`;
   }
-  pool = new Pool({ connectionString });
+  pool = new Pool({ connectionString, options: '-c search_path=app,auth,system,public,pg_temp' });
   const db = pool;
+  await pool.query(
+    'create schema if not exists app; create schema if not exists auth; create schema if not exists system;',
+  );
 
   await pool.query(`
-    create table "user" (id text primary key, email text not null default '');
+    create table auth."user" (id text primary key, email text not null default '');
     create table workspaces (
       id uuid primary key, owner_id text not null, name text not null,
       slug text not null, kind text not null default 'shared',
@@ -115,14 +118,14 @@ try {
         ? `create table cad_designs (id serial primary key, user_id text not null, workspace_id uuid not null, name text not null, document jsonb not null default '{}');`
         : `create table ${table} (id serial primary key, ${ownerColumn} text not null, workspace_id uuid not null);`,
     ).join('\n')}
-    create table audit_events (
+    create table system.audit_events (
       id bigint generated always as identity primary key,
       user_id text, workspace_id uuid, actor_type text not null, action text not null);
-    create table outbox_events (
+    create table system.outbox_events (
       id bigint generated always as identity primary key,
       user_id text, workspace_id uuid, topic text not null,
       status text not null default 'pending', claimed_by text);
-    create table outbox_deliveries (
+    create table system.outbox_deliveries (
       event_id bigint not null references outbox_events(id) on delete cascade,
       consumer text not null, workspace_id uuid,
       primary key (event_id, consumer));
@@ -145,12 +148,12 @@ try {
     `select c.relname, c.relrowsecurity as rls, c.relforcerowsecurity as forced,
             (select count(*) from pg_policy p where p.polrelid = c.oid)::text as policies
        from pg_class c join pg_namespace n on n.oid = c.relnamespace
-      where n.nspname = 'public' and c.relname = any($1)`,
+      where n.nspname = 'app' and c.relname = any($1)`,
     [TENANT_RLS_TABLES],
   );
   check(
-    'all 25 contract tables ENABLE RLS, FORCE off; cad_designs carries tenant + 3 share policies',
-    catalog.rows.length === 25 &&
+    'all contract tables ENABLE RLS, FORCE off; cad_designs carries tenant + 3 share policies',
+    catalog.rows.length === TENANT_RLS_TABLES.length &&
       catalog.rows.every(
         (r) => r.rls && !r.forced && r.policies === (r.relname === 'cad_designs' ? '4' : '1'),
       ),
@@ -179,7 +182,8 @@ try {
   await pool.query(
     `grant select, insert, update, delete on ${[...TENANT_RLS_TABLES, ...AUDIT_OUTBOX_RLS_TABLES].join(', ')} to ${role}`,
   );
-  await pool.query(`grant usage, select on all sequences in schema public to ${role}`);
+  await pool.query(`grant usage on schema app, auth, system to ${role}`);
+  await pool.query(`grant usage, select on all sequences in schema app, auth, system to ${role}`);
 
   async function asPrincipal<T>(
     principal: string | null,
@@ -287,7 +291,7 @@ try {
     `select c.relname, c.relrowsecurity as rls, c.relforcerowsecurity as forced,
             (select count(*) from pg_policy p where p.polrelid = c.oid)::text as policies
        from pg_class c join pg_namespace n on n.oid = c.relnamespace
-      where n.nspname = 'public' and c.relname = any($1)`,
+      where n.nspname = 'system' and c.relname = any($1)`,
     [AUDIT_OUTBOX_RLS_TABLES],
   );
   check(
@@ -571,13 +575,22 @@ try {
   await pool.query(
     `grant select, insert, update, delete on ${[...TENANT_RLS_TABLES, ...AUDIT_OUTBOX_RLS_TABLES].join(', ')} to ${appRole}`,
   );
-  await pool.query(`grant usage, select on all sequences in schema public to ${appRole}`);
+  await pool.query(`grant usage on schema app, auth, system to ${appRole}`);
+  await pool.query(
+    `grant usage, select on all sequences in schema app, auth, system to ${appRole}`,
+  );
   const appUrl = new URL(connectionString);
   appUrl.username = appRole;
   appUrl.password = 'smoke';
   // max 1: every statement reuses the same pooled connection, so a
   // leaked principal would be visible to the next statement.
-  const appPool = applyRlsContextToPool(new Pool({ connectionString: appUrl.toString(), max: 1 }));
+  const appPool = applyRlsContextToPool(
+    new Pool({
+      connectionString: appUrl.toString(),
+      max: 1,
+      options: '-c search_path=app,auth,system,public,pg_temp',
+    }),
+  );
   try {
     const ownWrite = await runWithRlsContext({ userId: userA }, async () => {
       const inserted = await appPool.query(

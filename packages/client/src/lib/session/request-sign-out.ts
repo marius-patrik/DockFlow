@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { currentSyncState } from '@/lib/current-sync-state';
 import { pendingSyncConflict } from '@/lib/sync-conflict/pending-sync-conflict';
-import { currentSyncState } from '@/lib/sync-status';
 import { useAppStore } from '@/store/app-store';
 import { signOutGuard } from './sign-out-guard';
 

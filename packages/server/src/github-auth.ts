@@ -2,22 +2,22 @@ import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, chmod, constants, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { githubConnections } from '@dockflow/client/db/github-auth-schema';
+import { resolveGithubStoredHostname } from '@dockflow/client/lib/resolve-github-stored-hostname';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   GITHUB_DOTCOM,
   githubApiBaseUrl,
   githubDeviceUrl,
   normalizeGithubHostname,
-} from '@dockflow/client/lib/github-enterprise';
-import { assessGithubPatScopes } from '@dockflow/client/lib/github-pat/assess-github-pat-scopes';
-import { assessGithubPatExpiration } from '@dockflow/client/lib/github-pat/github-pat-expiration';
-import { normalizeGithubPat } from '@dockflow/client/lib/github-pat/normalize-github-pat';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { resolveGithubStoredHostname } from '@dockflow/client/lib/resolve-github-stored-hostname';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/lib/github-enterprise';
+import { assessGithubPatScopes } from '@dockflow/lib/github-pat/assess-github-pat-scopes';
+import { assessGithubPatExpiration } from '@dockflow/lib/github-pat/github-pat-expiration';
+import { normalizeGithubPat } from '@dockflow/lib/github-pat/normalize-github-pat';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { githubConnections } from './db/github-auth-schema';
 import { decryptPassword, encryptPassword } from './db-drivers';
 import { fetchUpstream } from './fetch-upstream';
 import { deviceFlowError } from './github-device-flow/device-flow-error';
@@ -31,7 +31,8 @@ import type { OauthHttpPost } from './github-oauth/oauth-http';
 import { pollAccessToken } from './github-oauth/poll-access-token';
 import { requestDeviceCode } from './github-oauth/request-device-code';
 import { type GithubOauthConfig, resolveOauthConfig } from './github-oauth/resolve-oauth-config';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 import { stripAnsiEscapes } from './strip-ansi-escapes';
 
 /**

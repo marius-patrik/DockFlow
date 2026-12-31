@@ -12,7 +12,7 @@ import './forced-colors.css';
 import './scrollbars.css';
 import './text-flow.css';
 import './ux-foundations.css';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 // Hairlines snap to the physical pixel grid at fractional scaling
 // (125%/150%) before first paint, and re-snap on display change.
@@ -22,7 +22,7 @@ installPixelSnapVars();
 // load only when the generated index names a plugin, so a
 // zero-plugin core pays no bundle cost for the plugin system.
 if (generatedClientPlugins.length > 0) {
-  void import('./lib/plugin-host')
+  void import('./lib/start-client-plugins')
     .then((host) => host.startClientPlugins())
     .catch((error: unknown) => {
       console.error('[plugins] client host failed to start:', error);

@@ -3,7 +3,7 @@
 ## Implemented requirements <!-- req:kicad-0002 -->
 
 Status: partial (PRD §5.16). Panel id `kicad`, component <!-- req:kicad-0003 -->
-`packages/client/src/panels/KicadPanel.tsx`. Counted boxes at the
+`plugins/pcb/components/KicadPanel.tsx` (`@dockflow/plugin-pcb`). Counted boxes at the
 last contract extraction: 466 checked / 71 open in the checklist
 below, which is the parity record; checklist annotations record
 slices through 44, beyond the master plan's slice-26 status
@@ -81,7 +81,7 @@ with simulation and output generation on the server.
 
 ### Contract — panel and sub-editors <!-- req:kicad-0617 -->
 
-- One panel (`kicad`, `packages/client/src/panels/KicadPanel.tsx`), <!-- req:kicad-0618 -->
+- One panel (`kicad`, `plugins/pcb/components/KicadPanel.tsx`), <!-- req:kicad-0618 -->
   content-focused, tools in the titlebar via the global toolbar.
   Inside the panel, sub-editors present as tabs: Schematic
   (`.kicad_sch` sheet set, Canvas2D), PCB (`.kicad_pcb` board),
@@ -230,7 +230,7 @@ These picks are settled and in code; they are not open decisions. <!-- req:kicad
 | Interactive router | Custom push-and-shove/walk-around on the server, 45°/90°/free corner modes, diff pairs, length tuning | `packages/client/src/lib/kicad/routing.ts` |
 | SPICE | ngspice server binary, host-gated argv-only runner, validated user SPICE text (no `.control`/shell) | `packages/server/src/kicad-spice.ts` |
 | File format parser | Custom s-expression parser/serialiser in TypeScript with unknown-node preservation; no `kicad-cli` subprocess | library-files, round-trip engines |
-| Libraries | Native KiCad library formats and PCM package metadata; official libraries drop in unchanged | `packages/client/src/lib/kicad/library-manager.ts` |
+| Libraries | Native KiCad library formats and PCM package metadata; official libraries drop in unchanged | `plugins/pcb/functions/library-manager.ts` |
 | 3D models | Custom STEP (AP203/AP214 subset) and VRML97 parsers into one `ModelMesh` form, canvas presentation; no three.js scene in this panel | [kicad-view3d-models.md](kicad-view3d-models.md) |
 | Gerber/drill writers | Custom, golden-file tested | manufacturing engines |
 | DXF | Custom reader/writer subset with `$INSUNITS` scaling and layer mapping | interchange engine |
@@ -275,7 +275,7 @@ documented) and does not link KiCad code.
   CPU/memory/time limits, audit hooks refusing file/process/
   network access, and a capability-scoped API.
 - Verification: the round-trip engine <!-- req:kicad-0647 -->
-  (`packages/client/src/lib/kicad/round-trip.ts`) detects
+  (`plugins/pcb/functions/round-trip.ts`) detects
   format/version, reports KiCad 7/8 upgrades, diffs s-expressions
   semantically and reports fidelity per file kind over a fixture
   corpus; ERC/DRC fixture comparison diffs marker sets against

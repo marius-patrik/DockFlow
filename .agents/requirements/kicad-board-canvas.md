@@ -6,7 +6,7 @@ Contract: slice 40's navigation engine (`board-navigation.ts`) gets its <!-- req
 canvas consumers in `BoardEditor`, closing the gesture/visibility
 remainders of parity §5 "PCB canvas and navigation".
 
-- Pure view maths in `packages/client/src/lib/kicad/board-canvas.ts`: anchored zoom <!-- req:kicad-board-canvas-0004 -->
+- Pure view maths in `plugins/pcb/functions/board-canvas.ts`: anchored zoom <!-- req:kicad-board-canvas-0004 -->
   (board point under cursor stays put, scale clamped), pan, screen↔board
   conversion with optional mirror flip about a board axis, copper-layer
   cycling, layer-pair swap, drag-box rect + mode (left→right contain,

@@ -16,36 +16,7 @@
 > and depth. Ultracustomizable stays: every improvement works across all
 > profiles/themes/placements, never by removing customisation.
 
-## Evidence: screenshot audit 2026-12-27 <!-- req:ux-0004 -->
-
-Headless Chrome (`~/workspace/tools/pwtest/ux-programme.mjs`, signed-out, <!-- req:ux-0005 -->
-1600×1000 + 800×600 + 480×800; screenshots in
-`~/workspace/tools/pwtest/ux-programme/`), plus the same-day profile and
-UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
-`pinned-*.png`).
-
-- First run is a near-black void: "Nothing open. Pick a panel from the <!-- req:ux-0006 -->
-  sidebar…" with three small buttons; no welcome, no value proposition,
-  no guided setup, no sign-in prompt with a reason, no sample content.
-  The Claude profile shows the same emptiness in cream — the empty state
-  carries the whole first impression and it is a placeholder.
-- The dev build-failed overlay covered the app during the audit <!-- req:ux-0007 -->
-  (parallel-agent churn): production UX includes never showing a raw
-  compiler overlay to a user — a designed recovery surface instead.
-- DOM metrics, signed-out shell: 39 interactive elements, 5 targets under <!-- req:ux-0008 -->
-  24 px, 0 without an accessible name (good), font sizes
-  10.5/11/11.2/12.25/13/14/21 px (fractional, unscaled type ramp),
-  `html lang=""` (empty), two `<main>` landmarks, no skip link,
-  title is bare "Dockflow".
-- 480×800: sidebar vanishes with no obvious way back except a tiny <!-- req:ux-0009 -->
-  titlebar toggle; omnibar truncates to "Search files and com…";
-  "sign in for git" status text crowds the bar; empty-state copy still
-  says "pick a panel from the sidebar" when there is no sidebar.
-- Strengths to keep: uniform 4 px spacing token, equal tab-pill gaps, <!-- req:ux-0010 -->
-  highlight-style consistency, collapsed-rail centring, one account
-  control, target-aware context menus, profile switching live.
-
-## Definition of production grade (the bar) <!-- req:ux-0011 -->
+## Definition of production grade (the bar) <!-- req:ux-0004 -->
 
 Measured by `bun .dev/scripts/production-bar.ts` (verify static report; <!-- req:ux-0012 -->
 `--strict` exits 1 until every criterion's sections are fully
@@ -635,7 +606,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   offers one-click fix; profile stack preview before apply. (Live
   per-var + summary warnings over the declared pairs; each failing
   pair carries a Fix button writing the smallest foreground blend
-  that reaches AA — `packages/client/src/lib/contrast/fix-contrast.ts`, undoable
+  that reaches AA — `packages/lib/src/contrast/fix-contrast.ts`, undoable
   through the editor history. Profile cards preview their colour
   layer as a swatch strip before Apply —
   `packages/client/src/lib/profile-preview/profile-preview-swatches.ts`, unset vars
@@ -1267,7 +1238,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   apply live to the shell with per-var + summary WCAG contrast
   warnings; edits land in the user override layer, built-in profiles
   duplicate before editing; undo/redo history over theme edits incl.
-  presets (`packages/client/src/lib/theme-var-editor/theme-edit-history.ts`);
+  presets (`plugins/appearance/functions/theme-edit-history.ts`);
   unit tests ux-checklist-d.)
 - [x] **P2** Settings history/audit: what changed, when, by which layer; <!-- req:ux-0161 -->
   one-click revert. (Preferences → History records every change at
@@ -1456,7 +1427,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   GitHub gist create/edit (visible labels, description optional,
   filename/content required, duplicate filenames explained,
   summary + inline + focus-first-error, pure
-  `packages/client/src/lib/github-gist-draft-errors.ts`), GitHub block-user,
+  `packages/lib/src/github-gist-draft-errors.ts`), GitHub block-user,
   Blender material preset Add and CAD sketch explode-text; submit
   disabled only while pending. Screenshot specimen
   `~/workspace/screenshots/todo21-forms/`.)
@@ -1719,13 +1690,13 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   GitHub `relativeTime`/`formatBytes` delegate so all call sites
   localise, repo list adopts the component — unit tests 8/8.
   Phase 20: number audit — pure
-  `packages/client/src/lib/number-format/` (`formatCount`, `formatPercentPoints`);
+  `packages/lib/src/number-format/` (`formatCount`, `formatPercentPoints`);
   every non-vendor bare `toLocaleString()` count (chat tokens,
   Repository stars/totals, database rows) now groups in the app
   locale instead of the browser locale, percent readouts use the
   locale decimal separator + pre-% space, and the last absolute
   timestamps carry their timezone — unit tests 8/8, grep gate
-  clean. Currency: `formatCurrency` in `packages/client/src/lib/number-format/`
+  clean. Currency: `formatCurrency` in `packages/lib/src/number-format/`
   (Intl currency style, junk-safe) ready for the first money surface;
   unit tests ux-checklist-d.)
 - [x] **P1** RTL readiness: logical properties, mirrored chrome option, <!-- req:ux-0185 -->
@@ -1780,7 +1751,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   tabs; tab hover preview (title/path/dirty); middle-click close.
   (Checklist J: searchable all-tabs overflow menu in the group header,
   hover preview carries title + path + unsaved state; pinned tabs and
-  middle-click close already shipped — `packages/client/src/lib/panel-ux/`, unit tests
+  middle-click close already shipped — `packages/lib/src/panel-ux/`, unit tests
   8/8. TODO row 55 completion: preview also names pinned/read-only/
   preview states and the tab pin/lock/close aria labels are localised
   EN/CS/SK instead of hardcoded English.)
@@ -1888,13 +1859,13 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   inbox, create issue/PR from context. (Saved filters + triage keys
   j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped;
   named issue/PR filters save/apply/delete per kind, persisted
-  locally — `packages/client/src/lib/panel-ux/parse-saved-thread-filters.ts`;
+  locally — `packages/lib/src/panel-ux/parse-saved-thread-filters.ts`;
   create-from-context shipped: issue/PR row context menu opens a
   follow-up issue prefilled with title + source reference.
   Notifications inbox: list with unread state, mark read/all-read,
   done, unsubscribe, save, watch levels and open-target routing, now
   with the same triage keys (j/k/arrows/Home/End roving focus, Enter/o
-  open, e done, r mark read, s save — `packages/client/src/lib/github-triage/`,
+  open, e done, r mark read, s save — `packages/lib/src/github-triage/`,
   `useTriageList`) and filter/grouping persisted across sessions;
   EN/CS/SK copy, unit tests github-triage 5/5. Verified by code audit
   (slices 36-38 included); live GitHub account view not exercised.)
@@ -1902,7 +1873,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line
   numbers, with a matching-line count and clear action —
-  `packages/client/src/lib/panel-ux/filter-log-lines.ts`, unit tests
+  `packages/lib/src/panel-ux/filter-log-lines.ts`, unit tests
   filter-log-lines; EN/CS/SK copy.)
 
 ### Terminal <!-- req:ux-0214 -->
@@ -1957,7 +1928,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   Ctrl+Home/End/PageUp/PageDown move between cells, Enter/F2 opens the
   editor, Tab/Shift+Tab saves and walks cells in reading order,
   Escape cancels without the blur-save firing, Enter saves and
-  refocuses the cell — `packages/client/src/lib/panel-ux/next-grid-cell.ts`,
+  refocuses the cell — `packages/lib/src/panel-ux/next-grid-cell.ts`,
   unit-tested. Whole-table export CSV/JSON pages the rows procedure
   in 500-row chunks respecting applied filters/order, with a
   progress bar, row counts and cancel; EN/CS/SK.)
@@ -1972,19 +1943,19 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   Database menu/toolbar, plain EXPLAIN per engine — Postgres FORMAT
   JSON tree with cost/rows, SQLite QUERY PLAN nesting, statement
   never executed, always read-only;
-  `packages/client/src/lib/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
+  `packages/lib/src/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
   unit tests. ER diagram: Database view → ER diagram renders every
   visible table in the schema (server `db.erDiagram`, internal tables
   follow the reveal rule, capped at 100 tables with the cap stated)
   as PK/FK cards in dependency layers with labelled FK edges,
   references outside the schema named, click a table to open it —
-  `packages/client/src/lib/panel-ux/build-er-diagram.ts`, unit-tested; EN/CS/SK.)
+  `packages/lib/src/panel-ux/build-er-diagram.ts`, unit-tested; EN/CS/SK.)
 - [x] **P2** Data diff between environments; scheduled exports. <!-- req:ux-0222 -->
   (Data diff: Database view → Data diff compares the open table
   against another connection/schema, matched by primary key (all
   columns when keyless, stated), added/removed/changed rows with
   per-column before → after, paged reads capped at 5,000 rows/side
-  with the cap stated — `packages/client/src/lib/panel-ux/diff-rows.ts`,
+  with the cap stated — `packages/lib/src/panel-ux/diff-rows.ts`,
   unit-tested. Scheduled exports: hourly/daily/weekly CSV schedule
   per table from the Database menu, persisted server-side in
   `db_export_schedules` and run by the server runner whether or
@@ -2037,7 +2008,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   Retry resending the preserved prompt ship in the Agent view;
   model + token usage now attach as stream message metadata on
   finish and persist as a `data-usage` part, cost shown only when
-  the gateway reports one — `packages/client/src/lib/panel-ux/format-usage-label.ts`,
+  the gateway reports one — `packages/lib/src/panel-ux/format-usage-label.ts`,
   `packages/server/src/agent/agent-message-metadata.ts`, unit tests in
   `.dev/tests/unit/agent-keychain-ux.test.ts`; specimen screenshot
   `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
@@ -2056,21 +2027,21 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   Copy + Open in editor ship; Run now writes the scratch snippet,
   confirms the exact interpreter command (confirm-destructive
   setting honoured) and runs it in the Terminal panel —
-  `packages/client/src/lib/panel-ux/code-block-run-command.ts`, EN/CS/SK, unit
+  `packages/lib/src/panel-ux/code-block-run-command.ts`, EN/CS/SK, unit
   tests in `.dev/tests/unit/agent-keychain-ux.test.ts`.)
 - [x] **P1** Agent permission requests: exact action, scope, remember <!-- req:ux-0231 -->
   choice, audit trail. (ACP requests show exact tool title + raw
   input and per-option scope/remembered state; answered decisions
   now record action, choice, scope and time in the persisted
   transcript and Markdown export —
-  `packages/client/src/lib/panel-ux/permission-decision-record.ts`, unit tests in
+  `packages/lib/src/panel-ux/permission-decision-record.ts`, unit tests in
   `.dev/tests/unit/agent-keychain-ux.test.ts`.)
 - [x] **P2** Suggested prompts per context; voice input. (TODO row 63: <!-- req:ux-0232 -->
   empty chat/assistant/ACP conversations offer prompts matched to the
   attached context-chip kinds — diff/terminal/db/page/issue/image/text
   — generic starters with no context, deduped and capped, EN/CS/SK,
   picking fills the composer draft for review and never sends;
-  `packages/client/src/lib/panel-ux/suggested-prompts.ts`. Voice input: the shared
+  `packages/lib/src/panel-ux/suggested-prompts.ts`. Voice input: the shared
   composer carries a mic where Web Speech recognition exists —
   interim words live, final transcripts appended to the draft for
   review and never sent, recognition locale follows the UI language,
@@ -2082,12 +2053,12 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 - [x] **P0** Address bar: lock/identity, search vs URL clarity, history <!-- req:ux-0234 -->
   suggestions, per-site permissions UI. (Site identity from the real URL —
   secure lock / not-secure / local / internal — in the omnibar mode label
-  and status bar, `packages/client/src/lib/browser-url/site-identity.ts`; suggestions label
+  and status bar, `plugins/browser/functions/browser-url/site-identity.ts`; suggestions label
   Open address vs Search for, grouped Bookmarks/History/Search; per-site
   permissions dialog enforces pop-ups/downloads/autofill in the page-event
   bridge and camera/mic/location/clipboard/fullscreen/autoplay via the
   iframe Permissions-Policy, persisted per origin, session-only in private
-  tabs — `packages/client/src/lib/browser-permissions/`, unit tests in
+  tabs — `plugins/browser/functions/browser-permissions/`, unit tests in
   `.dev/tests/unit/browser-panel-ux.test.ts`.)
 - [x] **P0** Load progress, failure page with cause + retry + open <!-- req:ux-0235 -->
   externally; download shelf with progress/open/reveal. (Indeterminate
@@ -2141,7 +2112,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   the reported fields, dismiss suppresses the host for the session;
   confirm copy EN/CS/SK; unit tests 4/4. Passkey confirmation
   names RP + account + origin, Deny is the default, locked vault
-  blocks approval — `packages/client/src/components/keychain/passkey-confirm.tsx`;
+  blocks approval — `plugins/keychain/components/passkey-confirm.tsx`;
   specimen screenshot
   `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
 - [x] **P2** Watchtower-style health dashboard. (Health strip above <!-- req:ux-0242 -->
@@ -2219,7 +2190,7 @@ Evidence (group F): `packages/client/src/lib/trust/` permission-prompt catalogue
   stacked on Tauri updater); rollback: installing records the
   version being left, post-restart launches offer a bounded
   (14 days, 3 launches) route back to that exact previous signed
-  release, EN/CS/SK — `packages/client/src/lib/native-update/*rollback*`, unit
+  release, EN/CS/SK — `plugins/remote/functions/native-update/*rollback*`, unit
   tests 4/4.
 - [x] **P1** Beta/stable channel setting; feature flags surfaced as <!-- req:ux-0261 -->
   "Labs" with per-feature toggles + feedback link. `update.channel`
@@ -2235,7 +2206,7 @@ Evidence (group F): `packages/client/src/lib/trust/` permission-prompt catalogue
   directives; deterministic per-install cohort, deferred installs get
   staged messaging with install-anyway, migration notices show before
   install and settings snapshot Undo restores pre-update mirrors —
-  `packages/client/src/lib/native-update/`, unit tests 5/5.)
+  `plugins/remote/functions/native-update/`, unit tests 5/5.)
 
 ## 23. Measurement & verification (how we know) <!-- req:ux-0263 -->
 

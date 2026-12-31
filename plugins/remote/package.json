@@ -1,0 +1,63 @@
+{
+  "name": "@dockflow/plugin-remote",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/RemotePanel/*": {
+      "types": "./components/RemotePanel/*.tsx",
+      "default": "./components/RemotePanel/*.tsx"
+    },
+    "./components/remote-host/*": {
+      "types": "./components/remote-host/*.ts",
+      "default": "./components/remote-host/*.ts"
+    },
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./package.json": "./package.json",
+    "./functions/native-update/*": {
+      "types": "./functions/native-update/*.ts",
+      "default": "./functions/native-update/*.ts"
+    },
+    "./functions/remote-servers/*": {
+      "types": "./functions/remote-servers/*.ts",
+      "default": "./functions/remote-servers/*.ts"
+    },
+    "./functions/remote-servers/ssh-login/*": {
+      "types": "./functions/remote-servers/ssh-login/*.ts",
+      "default": "./functions/remote-servers/ssh-login/*.ts"
+    },
+    "./functions/tailscale/*": {
+      "types": "./functions/tailscale/*.ts",
+      "default": "./functions/tailscale/*.ts"
+    }
+  },
+  "files": [
+    "components",
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-updater": "^2",
+    "lucide-react": "^1.96.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6"
+  }
+}

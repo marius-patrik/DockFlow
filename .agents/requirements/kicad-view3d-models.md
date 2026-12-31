@@ -4,7 +4,7 @@ Status: implemented. This file is the module contract code links to; parity stat
 
 ## Model space <!-- req:kicad-view3d-models-0003 -->
 
-One evaluated form: `ModelMesh` (`packages/client/src/lib/kicad/model-mesh.ts`) — <!-- req:kicad-view3d-models-0004 -->
+One evaluated form: `ModelMesh` (`plugins/pcb/functions/model-mesh.ts`) — <!-- req:kicad-view3d-models-0004 -->
 triangulated faces, vertices in mm, right-handed z-up model space
 (x right, y back, z up), optional `#rrggbb` colour and opacity.
 Parsers normalise into it; the scene compiler places meshes; canvas,

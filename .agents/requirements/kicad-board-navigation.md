@@ -2,7 +2,7 @@
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §5. Canvas gesture wiring for box select, click cycling and the visibility toggles is the slice-44 contract in [kicad-board-canvas.md](kicad-board-canvas.md). <!-- req:kicad-board-navigation-0002 -->
 
-## Engine (`packages/client/src/lib/kicad/board-navigation.ts`, pure) <!-- req:kicad-board-navigation-0003 -->
+## Engine (`plugins/pcb/functions/board-navigation.ts`, pure) <!-- req:kicad-board-navigation-0003 -->
 
 - **Item catalogue** — every board item as `{uuid, kind, label, <!-- req:kicad-board-navigation-0004 -->
   layer, netId?, bounds, centre}`: footprint, pad (uuid

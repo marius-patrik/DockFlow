@@ -10,10 +10,12 @@ import {
 import { Copy, FolderOpen, X } from '@/components/AnimatedIcon';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { bindingLabel } from '@/lib/binding-label';
 import { writeClipboardText } from '@/lib/clipboard';
 import type { ContextTarget } from '@/lib/context-target';
+import { buildPanelDeepLink } from '@/lib/deep-links/build-panel-deep-link';
 import { copyDeepLink } from '@/lib/deep-links/copy-deep-link';
-import { bindingLabel } from '@/lib/keybindings';
+import { isLinkablePanelId } from '@/lib/deep-links/is-linkable-panel-id';
 import {
   activatePanelById,
   closeOtherPanels,
@@ -99,47 +101,45 @@ export function buildBuiltinTargetActions(
         label: isPinned ? 'Unpin tab' : 'Pin tab',
         onSelect: () => togglePinPanelById(id),
       },
-      {
-        // Copy-link affordance (PLAN row 23): the tab's read action is
-        // ui.openPanel for this panel, in either link spelling.
-        id: 'tab.copy-link',
-        label: i18n.t('deepLink.copyLink'),
-        icon: Link2,
-        submenu: [
-          {
-            id: 'tab.copy-link.https',
-            label: i18n.t('deepLink.copyHttpsLink'),
-            onSelect: () =>
-              void copyDeepLink(
-                'ui.openPanel',
-                { panelId: id },
-                { form: 'https', source: i18n.t('deepLink.copyLink') },
-              ).catch((error: unknown) =>
-                toast.error(
-                  i18n.t('deepLink.refused', {
-                    reason: error instanceof Error ? error.message : String(error),
-                  }),
-                ),
-              ),
-          },
-          {
-            id: 'tab.copy-link.scheme',
-            label: i18n.t('deepLink.copySchemeLink'),
-            onSelect: () =>
-              void copyDeepLink(
-                'ui.openPanel',
-                { panelId: id },
-                { form: 'scheme', source: i18n.t('deepLink.copyLink') },
-              ).catch((error: unknown) =>
-                toast.error(
-                  i18n.t('deepLink.refused', {
-                    reason: error instanceof Error ? error.message : String(error),
-                  }),
-                ),
-              ),
-          },
-        ],
-      },
+      // Copy-link affordance (PLAN rows 23/26): registered panels mint
+      // a current-host ui.openPanel link in either spelling; editor
+      // tabs and unknown ids offer no copy action (they keep Copy path).
+      ...(isLinkablePanelId(id)
+        ? [
+            {
+              id: 'tab.copy-link',
+              label: i18n.t('deepLink.copyLink'),
+              icon: Link2,
+              submenu: [
+                {
+                  id: 'tab.copy-link.https',
+                  label: i18n.t('deepLink.copyHttpsLink'),
+                  onSelect: () => {
+                    const link = buildPanelDeepLink(id, window.location.origin);
+                    if (link)
+                      void writeClipboardText(link, { source: i18n.t('deepLink.copyLink') });
+                  },
+                },
+                {
+                  id: 'tab.copy-link.scheme',
+                  label: i18n.t('deepLink.copySchemeLink'),
+                  onSelect: () =>
+                    void copyDeepLink(
+                      'ui.openPanel',
+                      { panelId: id },
+                      { form: 'scheme', source: i18n.t('deepLink.copyLink') },
+                    ).catch((error: unknown) =>
+                      toast.error(
+                        i18n.t('deepLink.refused', {
+                          reason: error instanceof Error ? error.message : String(error),
+                        }),
+                      ),
+                    ),
+                },
+              ],
+            },
+          ]
+        : []),
       ...(hasClosed
         ? [
             {

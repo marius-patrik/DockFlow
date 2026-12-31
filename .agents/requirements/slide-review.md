@@ -2,7 +2,7 @@
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [slide.md](slide.md) §10. Old decks parse unchanged (all fields defaulted). No new dependencies, no profile special cases. <!-- req:slide-review-0002 -->
 
-## Model (`packages/client/src/lib/slide-model.ts`) <!-- req:slide-review-0003 -->
+## Model (`plugins/slide/functions/slide-model.ts`) <!-- req:slide-review-0003 -->
 
 - Deck `reviewSettings` (prefault): proofing language, auto-detect <!-- req:slide-review-0004 -->
   language, check spelling / grammar / contextual spelling / repeated
@@ -14,7 +14,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   (kind insertion/deletion/formatting/slide, slide/shape ids, before /
   after text, author, accepted/rejected/pending).
 
-## Engine (`packages/client/src/lib/slide-review.ts`, pure) <!-- req:slide-review-0006 -->
+## Engine (`plugins/slide/functions/slide-review.ts`, pure) <!-- req:slide-review-0006 -->
 
 - `reviewCatalogue`, `normalizeReviewSettings`, `reviewSummary`. <!-- req:slide-review-0007 -->
 - Text harvest: every shape text + speaker notes, with slide/shape ids. <!-- req:slide-review-0008 -->

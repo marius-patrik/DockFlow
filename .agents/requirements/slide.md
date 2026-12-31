@@ -41,7 +41,7 @@ server, so a deck round-trips between Dockflow and PowerPoint files.
 
 ### API, data and persistence <!-- req:slide-0011 -->
 
-- Deck model `packages/client/src/lib/slide-model.ts`, shared client/server and <!-- req:slide-0012 -->
+- Deck model `plugins/slide/functions/slide-model.ts`, shared client/server and <!-- req:slide-0012 -->
   zod-validated: `SlideDeck` (title, size, theme, footer options,
   properties, final flag, slides), `Slide` (background, notes, layout,
   hidden, transition, shapes), `SlideShape` (kind, geometry in inches,
@@ -89,7 +89,7 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 
 ### Contract — deck model <!-- req:slide-0684 -->
 
-- Deck model `packages/client/src/lib/slide-model.ts`, shared <!-- req:slide-0685 -->
+- Deck model `plugins/slide/functions/slide-model.ts`, shared <!-- req:slide-0685 -->
   client/server and zod-validated: `SlideDeck` (title, width/height
   in inches, theme, footer text, show slide number/footer/date,
   document properties, final flag, slides, and the defaulted
@@ -104,7 +104,7 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
   PPTX unit. Every field added after slice 1 carries a zod
   default/prefault, so decks saved by older builds parse unchanged.
 - Layouts, themes and sizes live in <!-- req:slide-0686 -->
-  `packages/client/src/lib/slide-layouts.ts`: 8 layouts (title,
+  `plugins/slide/functions/slide-layouts.ts`: 8 layouts (title,
   title-content, two-content, section, title-only, blank,
   comparison, picture-caption), 6 built-in themes and 6 slide-size
   presets. `createSlideFromLayout` themes and scales placeholders;
@@ -113,11 +113,11 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
   backgrounds, placeholders and section bands deck-wide. Pure deck
   operations (duplicate, arrange, align, find/replace, table/chart
   factories, visible-slide list) live in
-  `packages/client/src/lib/slide-operations.ts`.
+  `plugins/slide/functions/slide-operations.ts`.
 - Ink shapes (kind `ink`) carry points in inches with <!-- req:slide-0687 -->
   pressure/tilt/time, tool (pen/highlighter/pencil), width, colour,
   opacity and dash; the pure engine
-  `packages/client/src/lib/slide-ink.ts` does RDP simplify, bounds,
+  `plugins/slide/functions/slide-ink.ts` does RDP simplify, bounds,
   hit-test, stroke/point erase with splitting, lasso select,
   move/resize, Ink to Shape recognition (line/rect/ellipse/
   triangle), convert to freeform shape, replay timeline, pen
@@ -159,10 +159,10 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
   AutoRecover snapshots the deck to localStorage every 30s while
   dirty and offers recovery on open when the snapshot is newer
   than the saved row (pure decision logic in
-  `packages/client/src/lib/slide-file.ts`).
-- Client `packages/client/src/panels/SlidePanel.tsx` (panel id <!-- req:slide-0693 -->
+  `plugins/slide/functions/slide-file.ts`).
+- Client `plugins/slide/components/SlidePanel.tsx` (panel id <!-- req:slide-0693 -->
   `slide`, orchestration only) with split sections in
-  `packages/client/src/components/slide/` (canvas including Draw
+  `plugins/slide/components/slide/` (canvas including Draw
   Table overlay, thumbnail, shape view for every kind, inspector
   hosting the File/Insert/Font/Paragraph/Drawing/Editing/Record/
   Review sections, clipboard pane, banners, and the contributions,
@@ -862,14 +862,14 @@ pdf-lib. No other dependency decision is recorded in the plan.
 ## 19. Printing & Handouts <!-- req:slide-0564 -->
 
 - [ ] Print backstage: printer picker, copies, collation, printer properties <!-- req:slide-0565 -->
-- [ ] Print range: all slides, selection, current slide, custom range, sections — partial 2026-12-29: print engine `packages/client/src/lib/slide-print.ts` (all/current/selection/custom resolution, custom range parse with named errors, hidden-slide option, unit-tested); sections and print backstage UI remain <!-- req:slide-0566 -->
+- [ ] Print range: all slides, selection, current slide, custom range, sections — partial 2026-12-29: print engine `plugins/slide/functions/slide-print.ts` (all/current/selection/custom resolution, custom range parse with named errors, hidden-slide option, unit-tested); sections and print backstage UI remain <!-- req:slide-0566 -->
 - [ ] Print layout: full-page slides <!-- req:slide-0567 -->
-- [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order — partial 2026-12-29: handout layout engine in `packages/client/src/lib/slide-print.ts` (grids 1/2/3/4/6/9, note lines on 3, horizontal/vertical fill, collated/uncollated copy order, unit-tested); rendering and preview remain <!-- req:slide-0568 -->
+- [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order — partial 2026-12-29: handout layout engine in `plugins/slide/functions/slide-print.ts` (grids 1/2/3/4/6/9, note lines on 3, horizontal/vertical fill, collated/uncollated copy order, unit-tested); rendering and preview remain <!-- req:slide-0568 -->
 - [ ] Print notes pages, outline view printing <!-- req:slide-0569 -->
-- [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups — partial 2026-12-30: frame + scale-to-fit placement engine in `packages/client/src/lib/slide-print.ts` (`fitSlideToPage`: centred in printable area, aspect-preserving, overflow named, frame rect hugs placed slide, unit-tested); high-quality/comments rendering remain <!-- req:slide-0570 -->
+- [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups — partial 2026-12-30: frame + scale-to-fit placement engine in `plugins/slide/functions/slide-print.ts` (`fitSlideToPage`: centred in printable area, aspect-preserving, overflow named, frame rect hugs placed slide, unit-tested); high-quality/comments rendering remain <!-- req:slide-0570 -->
 - [ ] Colour / grayscale / pure black-and-white printing <!-- req:slide-0571 -->
 - [ ] Header/footer on handouts/notes (date, page number, header, footer) <!-- req:slide-0572 -->
-- [ ] Page setup: paper size, orientation, margins for handouts/notes — partial 2026-12-30: page-setup engine in `packages/client/src/lib/slide-print.ts` (`printPageSetup`: letter/legal/tabloid/A3/A4/A5, portrait/landscape, margins with named errors, printable area, unit-tested); handout/notes surfaces consuming it remain <!-- req:slide-0573 -->
+- [ ] Page setup: paper size, orientation, margins for handouts/notes — partial 2026-12-30: page-setup engine in `plugins/slide/functions/slide-print.ts` (`printPageSetup`: letter/legal/tabloid/A3/A4/A5, portrait/landscape, margins with named errors, printable area, unit-tested); handout/notes surfaces consuming it remain <!-- req:slide-0573 -->
 - [ ] Handout Master / Notes Master affect print layout (see §12) <!-- req:slide-0574 -->
 - [ ] Print preview with page navigation, zoom <!-- req:slide-0575 -->
 - [ ] Export handouts to Word (notes next to / below slides, blank lines, outline only, paste vs link) <!-- req:slide-0576 -->

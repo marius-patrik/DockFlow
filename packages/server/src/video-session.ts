@@ -1,13 +1,11 @@
-import {
-  audioFocusActions,
-  exportVideoState,
-  importVideoState,
-  normalizeSnapshot,
-  recoverSession,
-  sleepTimerPlan,
-  stateKeyFor,
-  wakeStatus,
-} from '@dockflow/client/lib/video-session';
+import { audioFocusActions } from '@dockflow/client/lib/audio-focus-actions';
+import { exportVideoState } from '@dockflow/client/lib/export-video-state';
+import { importVideoState } from '@dockflow/client/lib/import-video-state';
+import { normalizeSnapshot } from '@dockflow/client/lib/normalize-snapshot';
+import { recoverSession } from '@dockflow/client/lib/recover-session';
+import { sleepTimerPlan } from '@dockflow/client/lib/sleep-timer-plan';
+import { stateKeyFor } from '@dockflow/client/lib/state-key-for';
+import { wakeStatus } from '@dockflow/client/lib/wake-status';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

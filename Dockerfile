@@ -70,11 +70,28 @@ COPY packages/lib/package.json packages/lib/package.json
 COPY packages/sdk/package.json packages/sdk/package.json
 COPY packages/server/package.json packages/server/package.json
 COPY plugins/diagram/package.json plugins/diagram/package.json
-COPY plugins/document/package.json plugins/document/package.json
 COPY plugins/layout/package.json plugins/layout/package.json
+COPY plugins/document/package.json plugins/document/package.json
 COPY plugins/sheet/package.json plugins/sheet/package.json
 COPY plugins/image/package.json plugins/image/package.json
 COPY plugins/vector/package.json plugins/vector/package.json
+COPY plugins/code/package.json plugins/code/package.json
+COPY plugins/terminal/package.json plugins/terminal/package.json
+COPY plugins/appearance/package.json plugins/appearance/package.json
+COPY plugins/git/package.json plugins/git/package.json
+COPY plugins/forge/package.json plugins/forge/package.json
+COPY plugins/pcb/package.json plugins/pcb/package.json
+COPY plugins/keychain/package.json plugins/keychain/package.json
+COPY plugins/3d/package.json plugins/3d/package.json
+COPY plugins/preferences/package.json plugins/preferences/package.json
+COPY plugins/cad/package.json plugins/cad/package.json
+COPY plugins/browser/package.json plugins/browser/package.json
+COPY plugins/slide/package.json plugins/slide/package.json
+COPY plugins/remote/package.json plugins/remote/package.json
+COPY plugins/explorer/package.json plugins/explorer/package.json
+COPY plugins/agent/package.json plugins/agent/package.json
+COPY plugins/database/package.json plugins/database/package.json
+COPY plugins/music/package.json plugins/music/package.json
 # The root prepare script runs this file; the install layer has no
 # .git, so it no-ops here (git hooks are a clone-only concern) while
 # trusted dependency install scripts still run.

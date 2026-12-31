@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  matchesSmartRules,
-  parseM3u,
-  parseVideoFilename,
-  serializeM3u,
-} from '../../../packages/client/src/lib/video-library';
+import { matchesSmartRules } from '../../../packages/client/src/lib/matches-smart-rules';
+import { parseM3u } from '../../../packages/client/src/lib/parse-m3u';
+import { parseVideoFilename } from '../../../packages/client/src/lib/parse-video-filename';
+import { serializeM3u } from '../../../packages/client/src/lib/serialize-m3u';
 
 describe('parseVideoFilename', () => {
   test('show episode', () => {

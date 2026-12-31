@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { PHYSICAL_MATERIAL_LIBRARY } from '../../../packages/client/src/lib/cad/materials';
+import type { CadSimulationStudy } from '@dockflow/plugin-cad/functions/cad-types';
+import { PHYSICAL_MATERIAL_LIBRARY } from '@dockflow/plugin-cad/functions/materials';
 import {
   fatigueLifeCycles,
   pointInMesh,
   principalStresses,
   probeResult,
   solveSimulation,
-} from '../../../packages/client/src/lib/cad/simulation';
-import type { CadSimulationStudy } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/simulation';
 
 const v = [
   [0, 0, 0],

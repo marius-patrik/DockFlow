@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { checkFile, targetZone, zoneOf } from '../../scripts/import-boundaries';
+import { checkFile } from '../../scripts/check-file';
+import { targetZone } from '../../scripts/target-zone';
+import { zoneOf } from '../../scripts/zone-of';
 
 /** @dockflow/lib is the extracted shared core (PLAN row 38): it never
  * depends on client/server/db, and both apps may import it. */

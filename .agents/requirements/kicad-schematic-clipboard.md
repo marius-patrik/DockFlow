@@ -2,7 +2,7 @@
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §2. <!-- req:kicad-schematic-clipboard-0002 -->
 
-## Engine (`packages/client/src/lib/kicad/schematic-clipboard.ts`, pure) <!-- req:kicad-schematic-clipboard-0003 -->
+## Engine (`plugins/pcb/functions/schematic-clipboard.ts`, pure) <!-- req:kicad-schematic-clipboard-0003 -->
 
 - **Clipboard payload** — versioned JSON document <!-- req:kicad-schematic-clipboard-0004 -->
   (`format: 'dockflow.kicad.schematic-clipboard'`, `version: 1`) carrying

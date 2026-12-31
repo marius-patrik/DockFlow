@@ -4,7 +4,7 @@ Contract for the Formats & codecs parity section
 (`.agents/requirements/music.md`), previously 0 checked despite playback and
 quality transcodes existing since slices 1/19.
 
-## Pure engine — `packages/client/src/lib/music-formats.ts`
+## Pure engine — `plugins/music/functions/music-formats.ts`
 
 - `AUDIO_FORMATS`: catalogue as data. Each entry: id, label,
   extensions, MIME type, ffprobe codec names, lossless flag, and

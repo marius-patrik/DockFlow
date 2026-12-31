@@ -11,7 +11,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   power symbols (`#…`), symbols without a footprint, and
   `onBoard: false` symbols stay off the board and are reported.
 
-## Engine (`packages/client/src/lib/kicad/board-sync.ts`, pure) <!-- req:kicad-board-sync-0006 -->
+## Engine (`plugins/pcb/functions/board-sync.ts`, pure) <!-- req:kicad-board-sync-0006 -->
 
 - `planForwardAnnotation(board, schematic, options)` → `SyncReport` <!-- req:kicad-board-sync-0007 -->
   without mutating: `added`, `removed`, `changed[]`

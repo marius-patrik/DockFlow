@@ -13,7 +13,7 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 describe('document panel split', () => {
   test('panel is under 800 lines and delegates to the extracted hooks', () => {
-    const panelText = read('packages/client/src/panels/DocumentPanel.tsx');
+    const panelText = read('plugins/document/components/DocumentPanel.tsx');
     expect(panelText.split('\n').length).toBeLessThan(800);
     const panel = tsStructure(panelText);
     for (const hook of [
@@ -33,7 +33,7 @@ describe('document panel split', () => {
       ['document-export', 'useDocumentExport'],
       ['document-commands', 'useDocumentCommands'],
     ] as const) {
-      expect(tsStructure(read(`packages/client/src/panels/${file}.ts`)).identifiers).toContain(
+      expect(tsStructure(read(`plugins/document/components/${file}.ts`)).identifiers).toContain(
         hook,
       );
     }

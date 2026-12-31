@@ -1,43 +1,44 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useState } from 'react';
+
+import { applySavedSelection } from '../../functions/illustrator/apply-saved-selection';
+import { applyTransformSpec } from '../../functions/illustrator/apply-transform-spec';
+import { boundsOf } from '../../functions/illustrator/bounds-of';
+import { copyNodes } from '../../functions/illustrator/copy-nodes';
+import { cutNodes } from '../../functions/illustrator/cut-nodes';
+import { defaultMagicWand } from '../../functions/illustrator/default-magic-wand';
+import { deleteSavedSelection } from '../../functions/illustrator/delete-saved-selection';
+import { findByName } from '../../functions/illustrator/find-by-name';
+import { hideSelected } from '../../functions/illustrator/hide-selected';
+import { identityTransform } from '../../functions/illustrator/identity-transform';
+import { lockSelected } from '../../functions/illustrator/lock-selected';
+import { magicWand } from '../../functions/illustrator/magic-wand';
 import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
-import {
-  applySavedSelection,
-  type ClipboardPayload,
-  copyNodes,
-  cutNodes,
-  defaultMagicWand,
-  deleteSavedSelection,
-  hideSelected,
-  lockSelected,
-  type MagicWandOptions,
-  magicWand,
-  type ObjectCriterion,
-  type PasteMode,
-  pasteClipboard,
-  renameSavedSelection,
-  type SameCriterion,
-  saveSelection,
-  selectAll,
-  selectInverse,
-  selectObject,
-  selectOnActiveArtboard,
-  selectSame,
-  showAll,
-  unlockAll,
+import { moveFromDistanceAngle } from '../../functions/illustrator/move-from-distance-angle';
+import { pasteClipboard } from '../../functions/illustrator/paste-clipboard';
+import { renameSavedSelection } from '../../functions/illustrator/rename-saved-selection';
+import { saveSelection } from '../../functions/illustrator/save-selection';
+import { selectAll } from '../../functions/illustrator/select-all';
+import { selectInverse } from '../../functions/illustrator/select-inverse';
+import { selectObject } from '../../functions/illustrator/select-object';
+import { selectOnActiveArtboard } from '../../functions/illustrator/select-on-active-artboard';
+import { selectSame } from '../../functions/illustrator/select-same';
+import type {
+  ClipboardPayload,
+  MagicWandOptions,
+  ObjectCriterion,
+  PasteMode,
+  SameCriterion,
 } from '../../functions/illustrator/selection';
-import {
-  applyTransformSpec,
-  findByName,
-  identityTransform,
-  moveFromDistanceAngle,
-  selectionHighlights,
-  setSelectionTransform,
-  type TransformSpec,
-} from '../../functions/illustrator/selection-transform';
-import { boundsOf } from '../../functions/illustrator/structure';
-import { Num, panelHeading } from './panel-controls';
+import { selectionHighlights } from '../../functions/illustrator/selection-highlights';
+import type { TransformSpec } from '../../functions/illustrator/selection-transform';
+import { setSelectionTransform } from '../../functions/illustrator/set-selection-transform';
+import { showAll } from '../../functions/illustrator/show-all';
+import { unlockAll } from '../../functions/illustrator/unlock-all';
+
+import { panelHeading } from './panel-controls';
+import { Num } from './panel-controls-num';
 import { TransformPanel } from './TransformPanel';
 
 const SectionTitle = ({ children }: { children: string }) => (

@@ -1,7 +1,7 @@
 # Preferences (settings) — panel requirements <!-- req:settings-0001 -->
 
 Status: done (PRD §5.23, §4). Panel id `settings`, user-visible name <!-- req:settings-0002 -->
-Preferences, component `packages/client/src/panels/SettingsPanel.tsx`. Appearance
+Preferences, component `plugins/preferences/components/SettingsPanel.tsx`. Appearance
 owns every appearance setting; Preferences owns everything else.
 
 ## Purpose <!-- req:settings-0003 -->

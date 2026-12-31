@@ -1,31 +1,27 @@
 import path from 'node:path';
-import { videoBookmarks, videoLibraryItems, videoPlaylists } from '@dockflow/client/db/schema';
-import {
-  matchesSmartRules,
-  parseVideoFilename,
-  type SmartRules,
-  serializeM3u,
-} from '@dockflow/client/lib/video-library';
-import { parsePlaylistText } from '@dockflow/client/lib/video-open';
-import {
-  dedupePlaylistRows,
-  filterPlaylistRows,
-  nextPlayIndex,
-  normalizeItemMetadataPatch,
-  PLAYLIST_SORT_KEYS,
-  type PlaylistRow,
-  parseBookmarks,
-  playlistTotals,
-  scanDeadEntries,
-  serializeBookmarks,
-  serializeXspf,
-  shufflePlaylistOrder,
-  sortPlaylistRows,
-} from '@dockflow/client/lib/video-playlist';
+import { dedupePlaylistRows } from '@dockflow/client/lib/dedupe-playlist-rows';
+import { filterPlaylistRows } from '@dockflow/client/lib/filter-playlist-rows';
+import { matchesSmartRules } from '@dockflow/client/lib/matches-smart-rules';
+import { nextPlayIndex } from '@dockflow/client/lib/next-play-index';
+import { normalizeItemMetadataPatch } from '@dockflow/client/lib/normalize-item-metadata-patch';
+import { parseBookmarks } from '@dockflow/client/lib/parse-bookmarks';
+import { parsePlaylistText } from '@dockflow/client/lib/parse-playlist-text';
+import { parseVideoFilename } from '@dockflow/client/lib/parse-video-filename';
+import { playlistTotals } from '@dockflow/client/lib/playlist-totals';
+import { scanDeadEntries } from '@dockflow/client/lib/scan-dead-entries';
+import { serializeBookmarks } from '@dockflow/client/lib/serialize-bookmarks';
+import { serializeM3u } from '@dockflow/client/lib/serialize-m3u';
+import { serializeXspf } from '@dockflow/client/lib/serialize-xspf';
+import { shufflePlaylistOrder } from '@dockflow/client/lib/shuffle-playlist-order';
+import { sortPlaylistRows } from '@dockflow/client/lib/sort-playlist-rows';
+import type { SmartRules } from '@dockflow/client/lib/video-library';
+import { PLAYLIST_SORT_KEYS, type PlaylistRow } from '@dockflow/client/lib/video-playlist';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { videoBookmarks, videoLibraryItems, videoPlaylists } from './db/schema';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /** Video slice 13 (parity §11 + §14): playlist table operations
  * (add/remove/clear/duplicate entries, drag-reorder persistence,

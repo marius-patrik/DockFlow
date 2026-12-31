@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SetupChecklist } from '@/components/SetupChecklist';
+import { SetupChecklist } from '@/components/setup-checklist';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -21,19 +21,17 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { APP_VERSION } from '@/lib/help/app-version';
+import { buildDiagnosticsBundle } from '@/lib/help/build-diagnostics-bundle';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
-import { buildDiagnosticsBundle } from '@/lib/help/diagnostics-bundle';
 import { filterHelpList } from '@/lib/help/filter-help-list';
+import { loadWhatsNewSeenDate } from '@/lib/help/load-whats-new-seen-date';
+import { markWhatsNewSeen } from '@/lib/help/mark-whats-new-seen';
 import { PANEL_TUTORIALS, type TutorialProgress } from '@/lib/help/panel-tutorials';
 import { parseTutorialProgress } from '@/lib/help/parse-tutorial-progress';
 import { resolveWhatsNewTarget } from '@/lib/help/resolve-whats-new-target';
 import { toggleTutorialStep } from '@/lib/help/toggle-tutorial-step';
 import { tutorialProgress } from '@/lib/help/tutorial-progress';
-import {
-  loadWhatsNewSeenDate,
-  markWhatsNewSeen,
-  unseenWhatsNewSinceDate,
-} from '@/lib/help/unseen-whats-new';
+import { unseenWhatsNewSinceDate } from '@/lib/help/unseen-whats-new-since-date';
 import { WHATS_NEW, type WhatsNewTarget } from '@/lib/help/whats-new';
 import { PRD_HELP_CORPUS } from '@/lib/help-search/prd-help-corpus';
 import { openPanel, type PanelId } from '@/lib/layout';

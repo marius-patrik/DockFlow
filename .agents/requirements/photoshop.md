@@ -1,8 +1,8 @@
 # Image Editor — Adobe Photoshop Parity Checklist <!-- req:photoshop-0001 -->
 
-## Implemented requirements <!-- req:photoshop-0860 -->
+## Implemented requirements <!-- req:photoshop-0894 -->
 
-Status: partial (PRD §5.14). The Photoshop-parity raster editor <!-- req:photoshop-0861 -->
+Status: partial (PRD §5.14). The Photoshop-parity raster editor <!-- req:photoshop-0895 -->
 (panel id `image`) is live; the checklist below holds compound
 boxes that flip only when every clause verifies, so slice landing
 and box counts stay distinct. Counted boxes at the last contract
@@ -13,7 +13,7 @@ status checked against code. Future remainder, open decisions and
 honest partials are not in this section; open clauses live in the
 checklist boxes below.
 
-### Contract — panel, routing and chrome <!-- req:photoshop-0862 -->
+### Contract — panel, routing and chrome <!-- req:photoshop-0896 -->
 
 - Panel id `image`, one panel instance per open document <!-- req:photoshop-0863 -->
   (`image:<docId>` tab params, where `docId` is the server
@@ -276,7 +276,10 @@ These picks are settled and in code; they are not open decisions. <!-- req:photo
 
 ## Slice progress <!-- req:photoshop-0009 -->
 
-- Slice r2340 (2026-12-29, PLAN 94+96): §2 canvas view engine as data (`plugins/image/functions/image-canvas.ts`: zoom 0.1%–12800% stops/scrubby/percent field + pixel-grid gate, fit/fill/print-size/bird's-eye, navigator view box, rotate-view snap, flick pan + overscroll clamp, guides + guide layouts, grid + snap to guides/grid/layers/bounds, extras/screen modes/checkerboard, canvas-size anchor/trim/reveal-all, status/tab readouts; panel wheel zoom clamps via engine) and compound-clause flip engine (`plugins/image/functions/image-compound-clauses.ts`: clause splitting with scope-note separation, missing-clause status, checklist audit, fail-closed flip) with positive unit tests. Honest scope: engines + panel zoom clamp only; live canvas surfaces (rulers/guides/grid rendering, navigator, rotate view, artboards, crop) not yet exercised in the client, so every compound box stays unchecked (749 open). <!-- req:photoshop-0010 -->
+- Slice refill0921-row63 (2026-12-30, PLAN 63): live grid extras surface — document grid overlay rendered on the image panel canvas (tool-column toggle, Ctrl+' and toolbar action; appearance from the stored `guidesGridSlices` preferences: colour, lines/dashed/dots style, gridline spacing and subdivisions) plus the pixel grid above 500% effective zoom, both clipped to the visible rect with a density guard at low zoom (`canvasGridSegments`/`canvasPixelGridSegments`/`resolveCanvasGridSettings` in `plugins/image/functions/image-canvas.ts`, drawn in `use-image-panel.ts` drawPreview). Positive unit tests cover settings resolution, visible-rect clipping, major/minor marking, density guard and pixel-grid gating. Honest scope: grid/pixel-grid surfaces only; rulers/guides/navigator/rotate-view/artboards/crop surfaces still not exercised in the client, so every compound box stays unchecked (749 open). <!-- req:photoshop-0860 -->
+- Slice refill0921-row63c (2026-12-30, PLAN 63): live navigator surface — server composite thumbnail with visible-region view box on the image panel canvas (tool-column toggle; drag box/thumbnail to centre that document point, drag box corner to resize the visible region, logarithmic zoom slider + step buttons with absolute percent readout, box colour from the stored `guidesGridSlices` guide colour) in `plugins/image/components/ImagePanelNavigator.tsx`, geometry in `plugins/image/functions/image-canvas.ts` (`canvasFitScale`/`canvasAbsoluteZoom`/`navigatorPanForPoint`/`navigatorViewZoomForBoxFraction`/`navigatorSliderZoom`). Positive unit tests cover fit/absolute conversion, thumbnail aspect, drag centring, box-resize zoom, slider round-trip and colour fallback. Honest scope: navigator only; rulers/guides/rotate-view/artboards/crop surfaces still not exercised in the client, so every compound box stays unchecked (749 open). <!-- req:photoshop-0861 -->
+
+- Slice r2340 (2026-12-29, PLAN 94+96): §2 canvas view engine as data (`plugins/image/functions/image-canvas.ts`: zoom 0.1%–12800% stops/scrubby/percent field + pixel-grid gate, fit/fill/print-size/bird's-eye, navigator view box, rotate-view snap, flick pan + overscroll clamp, guides + guide layouts, grid + snap to guides/grid/layers/bounds, extras/screen modes/checkerboard, canvas-size anchor/trim/reveal-all, status/tab readouts; panel wheel zoom clamps via engine) and compound-clause flip engine (`plugins/image/functions/image-compound-clauses.ts`: clause splitting with scope-note separation, missing-clause status, checklist audit, fail-closed flip) with positive unit tests. Honest scope: engines + panel zoom clamp only; live canvas surfaces (rulers/guides/grid rendering, navigator, rotate view, artboards, crop) not yet exercised in the client, so every compound box stays unchecked (749 open). <!-- req:photoshop-0862 -->
 
 - Slice 38 (2026-12-28): filters verification §53 — 12-case catalogue as data (`plugins/image/functions/image-filters/` catalogue/filter-maths: blur kernels, motion/radial/surface, distort remaps, seeded noise/median/dust, pixelate, clouds/fibers/flare, sharpen/unsharp, stylize, custom 5x5/high-pass/morphology/offset/HSB, gallery coverage, smart-filter stack/mask/fade/last-filter, availability matrix), server engine (`packages/server/src/image-filters-verify.ts`: live availability report, composite preview, probes 12/12), panel Filters verification section, 5 new `image.*` auto-MCP (`filtersCatalogue/verifyFilters/filtersProbe/filtersReport/filtersPreview`); verified unit tests 10/10 new. Honest partials: lens/shape blur, displace/glass, reduce noise, facet/fragment/mezzotint, lighting/tree/flame, smart sharpen, extrude/oil paint, most gallery effects; compound boxes stay unchecked (748 open). <!-- req:photoshop-0011 -->
 

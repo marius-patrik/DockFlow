@@ -2,15 +2,25 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
-import { capScrollbackLines } from '../../../packages/client/src/lib/terminal-scrollback/cap-scrollback-lines';
-import { parseScrollback } from '../../../packages/client/src/lib/terminal-scrollback/parse-scrollback';
-import { serializeScrollback } from '../../../packages/client/src/lib/terminal-scrollback/serialize-scrollback';
+import { setCurrentAccount as setLibCurrentAccount } from '@dockflow/lib/account-epoch';
 import {
   hotExitRestore,
   hotExitStorageKey,
   serializeHotExitDraft,
-} from '../../../packages/client/src/lib/workbench-options/hot-exit-draft';
+} from '@dockflow/plugin-preferences/functions/hot-exit-draft';
+import { capScrollbackLines } from '@dockflow/plugin-terminal/functions/cap-scrollback-lines';
+import { parseScrollback } from '@dockflow/plugin-terminal/functions/parse-scrollback';
+import { serializeScrollback } from '@dockflow/plugin-terminal/functions/serialize-scrollback';
+import { setCurrentAccount as setClientCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
+
+// Two account-identity copies exist (client + @dockflow/lib); the
+// hot-exit key reads the lib copy, so sign-in stamps both, exactly
+// as the app shell does (see account-scoped-mirror.test.ts).
+function setCurrentAccount(userId: string | null): void {
+  setClientCurrentAccount(userId);
+  setLibCurrentAccount(userId);
+}
+
 import { isTrashEntryId } from '../../../packages/server/src/file-trash/is-trash-entry-id';
 import { isTrashExpired } from '../../../packages/server/src/file-trash/is-trash-expired';
 import { moveToTrash } from '../../../packages/server/src/file-trash/move-to-trash';

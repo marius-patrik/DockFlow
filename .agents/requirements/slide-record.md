@@ -2,7 +2,7 @@
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [slide.md](slide.md) §9. Old decks parse unchanged (all fields defaulted). No new dependencies, no profile special cases. <!-- req:slide-record-0002 -->
 
-## Model (`packages/client/src/lib/slide-model.ts`) <!-- req:slide-record-0003 -->
+## Model (`plugins/slide/functions/slide-model.ts`) <!-- req:slide-record-0003 -->
 
 - Per slide `recording` (prefault): narration data URL + mime + duration + <!-- req:slide-record-0004 -->
   recorded-at, ink/laser strokes with per-point `tMs`, caption cues
@@ -12,7 +12,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   slide, camera/mic toggles, teleprompter speed + font size, publish
   target name (recorded only).
 
-## Engine (`packages/client/src/lib/slide-record.ts`, pure) <!-- req:slide-record-0006 -->
+## Engine (`plugins/slide/functions/slide-record.ts`, pure) <!-- req:slide-record-0006 -->
 
 - `recordCatalogue`, `normalizeRecordSettings`, `recordSummary`. <!-- req:slide-record-0007 -->
 - Narration: `setNarration` (retake replaces; writes slide timing from <!-- req:slide-record-0008 -->

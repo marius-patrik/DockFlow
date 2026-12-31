@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addComment,
-  addNote,
-  commentNavigation,
-  convertNotesToComments,
-  editNote,
-  parseMentions,
-  replyComment,
-  reviewAccessibility,
-  setChartAltText,
-  setCommentResolved,
-  sortedComments,
-  workbookStatistics,
-} from '../../../packages/server/src/sheet-review';
-import { blankWorkbook, sheetChartSchema } from '../../../plugins/sheet/functions/sheet-model';
+import { blankWorkbook, sheetChartSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { addComment } from '../../../packages/server/src/add-comment';
+import { addNote } from '../../../packages/server/src/add-note';
+import { commentNavigation } from '../../../packages/server/src/comment-navigation';
+import { convertNotesToComments } from '../../../packages/server/src/convert-notes-to-comments';
+import { editNote } from '../../../packages/server/src/edit-note';
+import { parseMentions } from '../../../packages/server/src/parse-mentions';
+import { replyComment } from '../../../packages/server/src/reply-comment';
+import { reviewAccessibility } from '../../../packages/server/src/review-accessibility';
+import { setChartAltText } from '../../../packages/server/src/set-chart-alt-text';
+import { setCommentResolved } from '../../../packages/server/src/set-comment-resolved';
+import { workbookStatistics } from '../../../packages/server/src/sheet-review-workbook-statistics';
+import { sortedComments } from '../../../packages/server/src/sorted-comments';
 
 describe('sheet review (slice 22)', () => {
   test('threaded comment lifecycle with mentions and resolve/reopen on reply', () => {

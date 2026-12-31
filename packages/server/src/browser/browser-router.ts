@@ -1,17 +1,18 @@
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq, lt } from 'drizzle-orm';
+import { z } from 'zod';
 import {
   browserBookmarks,
   browserDownloads,
   browserHistory,
   browserSessions,
-} from '@dockflow/client/db/browser-schema';
-import { TRPCError } from '@trpc/server';
-import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
-import { z } from 'zod';
-import { browserDownloadsKeysetPage } from '../browser-downloads-keyset-page';
-import { browserHistoryKeysetPage } from '../browser-history-keyset-page';
-import { decodeKeysetCursor } from '../decode-keyset-cursor';
-import { protectedProcedure, requireDb, t } from '../procedure';
+} from '../db/browser-schema';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { downloadToWorkspace } from './download-to-workspace';
+import { BROWSER_BOOKMARKS_PAGE_MAX, listBrowserBookmarks } from './list-browser-bookmarks';
+import { BROWSER_DOWNLOADS_PAGE_MAX, listBrowserDownloads } from './list-browser-downloads';
+import { BROWSER_HISTORY_PAGE_MAX, listBrowserHistory } from './list-browser-history';
 
 const urlInput = z.string().min(1).max(8192);
 const tabInput = z.object({
@@ -31,73 +32,24 @@ function historyRow(row: typeof browserHistory.$inferSelect) {
 function bookmarkRow(row: typeof browserBookmarks.$inferSelect) {
   return { ...row, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString() };
 }
-function downloadRow(row: typeof browserDownloads.$inferSelect) {
-  return {
-    ...row,
-    createdAt: row.createdAt.toISOString(),
-    completedAt: row.completedAt?.toISOString() ?? null,
-  };
-}
 
 export const browserRouter = t.router({
   history: t.router({
+    // Keyset pagination on (last_visited_at, id) desc (§22):
+    // returns { items, nextCursor }; pass nextCursor back as
+    // `cursor` for the next page. Auto-projects as MCP tool
+    // browser.history.list with the same shape.
     list: protectedProcedure
       .input(
         z
           .object({
             query: z.string().max(256).optional(),
             cursor: z.string().min(1).max(512).optional(),
-            limit: z.number().int().min(1).max(500).optional(),
+            limit: z.number().int().min(1).max(BROWSER_HISTORY_PAGE_MAX).optional(),
           })
           .optional(),
       )
-      .query(async ({ ctx, input }) => {
-        // Keyset pagination on (last_visited_at, id) desc
-        // (database.md §22): no OFFSET, so concurrent visits cannot
-        // shift a page. Malformed cursors fail closed. Search
-        // narrows in SQL before paging.
-        const limit = input?.limit ?? 100;
-        let cursor: ReturnType<typeof decodeKeysetCursor> | null = null;
-        if (input?.cursor) {
-          try {
-            cursor = decodeKeysetCursor(input.cursor);
-          } catch {
-            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-          }
-          if (!Number.isInteger(Number(cursor.id))) {
-            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-          }
-        }
-        const db = requireDb();
-        const query = input?.query?.trim();
-        const rows = await db
-          .select()
-          .from(browserHistory)
-          .where(
-            and(
-              eq(browserHistory.userId, ctx.session.user.id),
-              query
-                ? or(
-                    ilike(browserHistory.url, `%${query}%`),
-                    ilike(browserHistory.title, `%${query}%`),
-                  )
-                : undefined,
-              cursor
-                ? or(
-                    lt(browserHistory.lastVisitedAt, new Date(cursor.createdAt)),
-                    and(
-                      eq(browserHistory.lastVisitedAt, new Date(cursor.createdAt)),
-                      lt(browserHistory.id, Number(cursor.id)),
-                    ),
-                  )
-                : undefined,
-            ),
-          )
-          .orderBy(desc(browserHistory.lastVisitedAt), desc(browserHistory.id))
-          .limit(limit + 1);
-        const page = browserHistoryKeysetPage(rows, limit);
-        return { items: page.items.map(historyRow), nextCursor: page.nextCursor };
-      }),
+      .query(({ ctx, input }) => listBrowserHistory(requireDb(), ctx.session.user.id, input ?? {})),
     add: protectedProcedure
       .input(
         z.object({
@@ -175,19 +127,22 @@ export const browserRouter = t.router({
   }),
 
   bookmarks: t.router({
-    list: protectedProcedure.query(async ({ ctx }) => {
-      const db = requireDb();
-      const rows = await db
-        .select()
-        .from(browserBookmarks)
-        .where(eq(browserBookmarks.userId, ctx.session.user.id))
-        .orderBy(
-          browserBookmarks.sortOrder,
-          desc(browserBookmarks.createdAt),
-          desc(browserBookmarks.id),
-        );
-      return rows.map(bookmarkRow);
-    }),
+    // Keyset pagination on (sort_order, id) — sort_order asc,
+    // id desc (§22): returns { items, nextCursor } like
+    // history.list. Auto-projects as MCP tool
+    // browser.bookmarks.list with the same shape.
+    list: protectedProcedure
+      .input(
+        z
+          .object({
+            cursor: z.string().min(1).max(512).optional(),
+            limit: z.number().int().min(1).max(BROWSER_BOOKMARKS_PAGE_MAX).optional(),
+          })
+          .optional(),
+      )
+      .query(({ ctx, input }) =>
+        listBrowserBookmarks(requireDb(), ctx.session.user.id, input ?? {}),
+      ),
     add: protectedProcedure
       .input(
         z.object({
@@ -254,54 +209,20 @@ export const browserRouter = t.router({
   }),
 
   downloads: t.router({
+    // Keyset pagination on (created_at, id) desc (§22):
+    // returns { items, nextCursor } like history.list.
     list: protectedProcedure
       .input(
         z
           .object({
             cursor: z.string().min(1).max(512).optional(),
-            limit: z.number().int().min(1).max(200).optional(),
+            limit: z.number().int().min(1).max(BROWSER_DOWNLOADS_PAGE_MAX).optional(),
           })
           .optional(),
       )
-      .query(async ({ ctx, input }) => {
-        // Keyset pagination on (created_at, id) desc (database.md
-        // §22): no OFFSET, so concurrent downloads cannot shift a
-        // page. Malformed cursors fail closed.
-        const limit = input?.limit ?? 200;
-        let cursor: ReturnType<typeof decodeKeysetCursor> | null = null;
-        if (input?.cursor) {
-          try {
-            cursor = decodeKeysetCursor(input.cursor);
-          } catch {
-            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-          }
-          if (!Number.isInteger(Number(cursor.id))) {
-            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-          }
-        }
-        const db = requireDb();
-        const rows = await db
-          .select()
-          .from(browserDownloads)
-          .where(
-            and(
-              eq(browserDownloads.userId, ctx.session.user.id),
-              cursor
-                ? or(
-                    lt(browserDownloads.createdAt, new Date(cursor.createdAt)),
-                    and(
-                      eq(browserDownloads.createdAt, new Date(cursor.createdAt)),
-                      lt(browserDownloads.id, Number(cursor.id)),
-                    ),
-                  )
-                : undefined,
-            ),
-          )
-          .orderBy(desc(browserDownloads.createdAt), desc(browserDownloads.id))
-          .limit(limit + 1);
-        const page = browserDownloadsKeysetPage(rows, limit);
-        return { items: page.items.map(downloadRow), nextCursor: page.nextCursor };
-      }),
+      .query(({ ctx, input }) =>
+        listBrowserDownloads(requireDb(), ctx.session.user.id, input ?? {}),
+      ),
     create: protectedProcedure
       .input(
         z.object({
