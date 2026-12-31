@@ -4,10 +4,10 @@ Contract for closing the Lyrics section of `.agents/requirements/music.md`.
 Existing foundations stay: LRCLIB synced/plain fetch with manual
 search override, line highlighting/auto-scroll, click-to-seek and
 per-track offset in Now Playing (`parseSyncedLyrics` /
-`activeLyricIndex` in `packages/client/src/lib/music-library.ts`), embedded-lyrics
+`activeLyricIndex` in `plugins/music/functions/music-library.ts`), embedded-lyrics
 metadata field (slice 29).
 
-## Engine — `packages/client/src/lib/music-lyrics-depth.ts` (pure)
+## Engine — `plugins/music/functions/music-lyrics-depth.ts` (pure)
 
 - `parseEnhancedLyrics(text)`: LRC + A2 enhanced word tags
   (`<mm:ss.xx>`), metadata tags (`ti/ar/al/by/offset/length`),

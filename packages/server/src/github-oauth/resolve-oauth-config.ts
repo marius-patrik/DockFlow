@@ -1,7 +1,6 @@
 /**
  * Host configuration for the OAuth-app GitHub sign-in option
- * (one of the supported options alongside a personal access token
- * and the `gh` CLI device flow). The device flow is a public-client
+ * (the only GitHub login implementation). The device flow is a public-client
  * flow, so no client secret exists in Dockflow, in the client, or
  * in transit — only a public client_id:
  *
@@ -23,9 +22,10 @@
  *   repo default only authorises on github.com) and status reports
  *   `oauthConfigured: false` with setup guidance.
  * - `DOCKFLOW_GITHUB_OAUTH_SCOPES` replaces the requested scopes
- *   (comma-separated; default matches the `gh` device flow's full
- *   set: repo, read:org, gist, workflow, read:user, user:email,
- *   project).
+ *   (comma-separated; default: repo, read:org, gist, workflow,
+ *   read:user, user:email, project).
+ * - `GITHUB_DEFAULT_HOSTNAME` sets the connect dialog's starting
+ *   host (GHES).
  *
  * The OAuth app is registered on one host (github.com or a GHES
  * hostname); the device endpoints are host-relative, so the same
@@ -33,7 +33,7 @@
  * Invalid values throw with the offending variable named; callers
  * surface that as the flow's error state (fail-closed).
  */
-import { normalizeGithubHostname } from '@dockflow/client/lib/github-enterprise';
+import { normalizeGithubHostname } from '@dockflow/lib/github-enterprise';
 import { DEFAULT_GITHUB_OAUTH_CLIENT_ID, DEFAULT_GITHUB_OAUTH_HOSTNAME } from './default-client-id';
 
 export interface GithubOauthConfig {
@@ -45,6 +45,8 @@ export interface GithubOauthConfig {
   /** Host the OAuth app is registered on, or null for any host. */
   hostname: string | null;
   scopes: string[];
+  /** Connect dialog starting host (GITHUB_DEFAULT_HOSTNAME). */
+  defaultHostname: string;
 }
 
 const DEFAULT_OAUTH_SCOPES = [
@@ -131,5 +133,22 @@ export function resolveOauthConfig(
     }
   }
 
-  return { clientId, clientIdSource, enabled, hostname, scopes };
+  return {
+    clientId,
+    clientIdSource,
+    enabled,
+    hostname,
+    scopes,
+    defaultHostname: defaultHostname(env),
+  };
+}
+
+function defaultHostname(env: Record<string, string | undefined>): string {
+  try {
+    return normalizeGithubHostname(env.GITHUB_DEFAULT_HOSTNAME);
+  } catch (error) {
+    throw new Error(
+      `GITHUB_DEFAULT_HOSTNAME is invalid: ${error instanceof Error ? error.message : error}`,
+    );
+  }
 }

@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
+import { attenuator } from '@dockflow/plugin-pcb/functions/attenuator';
 import {
-  attenuator,
-  coax,
-  electricalSpacing,
-  eSeriesFinder,
-  microstrip,
-  reflection,
-  regulatorDivider,
   resistorColourDecode,
   resistorColourEncode,
   rfConversions,
-  trackCurrentCapacity,
-  trackWidth,
-  viaProperties,
-} from '../../../packages/client/src/lib/kicad/calculators';
+} from '@dockflow/plugin-pcb/functions/calculators';
+import { coax } from '@dockflow/plugin-pcb/functions/coax';
+import { eSeriesFinder } from '@dockflow/plugin-pcb/functions/e-series-finder';
+import { electricalSpacing } from '@dockflow/plugin-pcb/functions/electrical-spacing';
+import { microstrip } from '@dockflow/plugin-pcb/functions/microstrip';
+import { reflection } from '@dockflow/plugin-pcb/functions/reflection';
+import { regulatorDivider } from '@dockflow/plugin-pcb/functions/regulator-divider';
+import { trackCurrentCapacity } from '@dockflow/plugin-pcb/functions/track-current-capacity';
+import { trackWidth } from '@dockflow/plugin-pcb/functions/track-width';
+import { viaProperties } from '@dockflow/plugin-pcb/functions/via-properties';
 
 describe('kicad calculators', () => {
   test('track width IPC-2221 known point: 1A, 10C, 1oz external ≈ 0.3mm', () => {

@@ -1,7 +1,7 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { cleanInlineAssistReply } from '@dockflow/client/lib/inline-ai-assist/clean-inline-assist-reply';
 import { inlineAssistPrompt } from '@dockflow/client/lib/inline-ai-assist/inline-assist-prompt';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { generateText } from 'ai';
 import { z } from 'zod';

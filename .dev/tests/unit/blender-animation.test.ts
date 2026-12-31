@@ -6,9 +6,9 @@ import {
   evaluateCurve,
   evaluateExpression,
   normalizeAnimation,
-} from '../../../packages/client/src/lib/blender/animation';
-import type { BlenderFCurve } from '../../../packages/client/src/lib/blender/scene-types';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/animation';
+import type { BlenderFCurve } from '@dockflow/plugin-3d/functions/scene-types';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 
 function curve(partial: Partial<BlenderFCurve> = {}): BlenderFCurve {
   return {

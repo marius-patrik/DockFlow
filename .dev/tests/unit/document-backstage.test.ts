@@ -1,40 +1,40 @@
 import { describe, expect, test } from 'bun:test';
+import { addDocumentVersion } from '@dockflow/plugin-document/functions/add-document-version';
 import {
-  addDocumentVersion,
   BACKSTAGE_TEMPLATES,
-  canEditInMode,
-  closeDecision,
-  compareVersions,
   DEFAULT_PDF_EXPORT,
-  documentStatistics,
-  editingAllowed,
-  emptyDocumentProperties,
-  inspectDocument,
-  isUserTemplateFile,
-  normalizeDocumentProperties,
-  normalizeRecentDocuments,
-  normalizeRecoverySnapshots,
-  normalizeTemplatePreviewSize,
-  normalizeTextEncoding,
-  pruneRecoverySnapshots,
-  pushRecentDocument,
-  recoveryNeeded,
-  registerUserTemplate,
-  removePersonalInformation,
-  removeRecentDocument,
-  searchCommands,
-  searchTemplates,
-  templateCategories,
-  templatePreviewLines,
-  templateStarterContent,
-  toggleMarkFinal,
-  togglePinRecent,
-  upsertCustomProperty,
-  upsertRecoverySnapshot,
-  validateCustomProperty,
-  validatePdfExportOptions,
-  versionById,
-} from '../../../packages/client/src/lib/document/backstage';
+} from '@dockflow/plugin-document/functions/backstage';
+import { canEditInMode } from '@dockflow/plugin-document/functions/can-edit-in-mode';
+import { closeDecision } from '@dockflow/plugin-document/functions/close-decision';
+import { compareVersions } from '@dockflow/plugin-document/functions/compare-versions';
+import { documentStatistics } from '@dockflow/plugin-document/functions/document-statistics';
+import { editingAllowed } from '@dockflow/plugin-document/functions/editing-allowed';
+import { emptyDocumentProperties } from '@dockflow/plugin-document/functions/empty-document-properties';
+import { inspectDocument } from '@dockflow/plugin-document/functions/inspect-document';
+import { isUserTemplateFile } from '@dockflow/plugin-document/functions/is-user-template-file';
+import { normalizeDocumentProperties } from '@dockflow/plugin-document/functions/normalize-document-properties';
+import { normalizeRecentDocuments } from '@dockflow/plugin-document/functions/normalize-recent-documents';
+import { normalizeRecoverySnapshots } from '@dockflow/plugin-document/functions/normalize-recovery-snapshots';
+import { normalizeTemplatePreviewSize } from '@dockflow/plugin-document/functions/normalize-template-preview-size';
+import { normalizeTextEncoding } from '@dockflow/plugin-document/functions/normalize-text-encoding';
+import { pruneRecoverySnapshots } from '@dockflow/plugin-document/functions/prune-recovery-snapshots';
+import { pushRecentDocument } from '@dockflow/plugin-document/functions/push-recent-document';
+import { recoveryNeeded } from '@dockflow/plugin-document/functions/recovery-needed';
+import { registerUserTemplate } from '@dockflow/plugin-document/functions/register-user-template';
+import { removePersonalInformation } from '@dockflow/plugin-document/functions/remove-personal-information';
+import { removeRecentDocument } from '@dockflow/plugin-document/functions/remove-recent-document';
+import { searchCommands } from '@dockflow/plugin-document/functions/search-commands';
+import { searchTemplates } from '@dockflow/plugin-document/functions/search-templates';
+import { templateCategories } from '@dockflow/plugin-document/functions/template-categories';
+import { templatePreviewLines } from '@dockflow/plugin-document/functions/template-preview-lines';
+import { templateStarterContent } from '@dockflow/plugin-document/functions/template-starter-content';
+import { toggleMarkFinal } from '@dockflow/plugin-document/functions/toggle-mark-final';
+import { togglePinRecent } from '@dockflow/plugin-document/functions/toggle-pin-recent';
+import { upsertCustomProperty } from '@dockflow/plugin-document/functions/upsert-custom-property';
+import { upsertRecoverySnapshot } from '@dockflow/plugin-document/functions/upsert-recovery-snapshot';
+import { validateCustomProperty } from '@dockflow/plugin-document/functions/validate-custom-property';
+import { validatePdfExportOptions } from '@dockflow/plugin-document/functions/validate-pdf-export-options';
+import { versionById } from '@dockflow/plugin-document/functions/version-by-id';
 
 describe('backstage §1 recent documents', () => {
   test('pinned first, then most recent; push dedupes and caps', () => {

@@ -1,7 +1,7 @@
-import { conversations } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
-import { requireDb } from '../procedure';
+import { conversations } from '../db/schema';
+import { requireDb } from '../require-db';
 
 export async function ownedConversation(userId: string, id: number) {
   const db = requireDb();

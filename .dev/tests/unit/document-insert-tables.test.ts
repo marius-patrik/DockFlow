@@ -9,7 +9,7 @@ import {
   QUICK_TABLES,
   tableBlockToText,
   textToTableRows,
-} from '../../../packages/client/src/lib/document/insert-tables';
+} from '@dockflow/plugin-document/functions/insert-tables';
 
 describe('insert table spec', () => {
   test('defaults and clamps', () => {

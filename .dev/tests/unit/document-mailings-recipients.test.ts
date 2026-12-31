@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addAddressField,
-  addAddressRecord,
-  classifyExistingList,
-  contactsToRecipientTable,
-  findRecipient,
-  moveAddressField,
-  newAddressList,
-  planRecipientSource,
-  recipientTableFromExistingList,
-  removeAddressField,
-  renameAddressField,
-  setAddressCell,
-  setRecipientIncluded,
-} from '../../../packages/client/src/lib/document/mailings-recipients';
+import { addAddressField } from '@dockflow/plugin-document/functions/add-address-field';
+import { addAddressRecord } from '@dockflow/plugin-document/functions/add-address-record';
+import { classifyExistingList } from '@dockflow/plugin-document/functions/classify-existing-list';
+import { contactsToRecipientTable } from '@dockflow/plugin-document/functions/contacts-to-recipient-table';
+import { findRecipient } from '@dockflow/plugin-document/functions/find-recipient';
+import { moveAddressField } from '@dockflow/plugin-document/functions/move-address-field';
+import { newAddressList } from '@dockflow/plugin-document/functions/new-address-list';
+import { planRecipientSource } from '@dockflow/plugin-document/functions/plan-recipient-source';
+import { recipientTableFromExistingList } from '@dockflow/plugin-document/functions/recipient-table-from-existing-list';
+import { removeAddressField } from '@dockflow/plugin-document/functions/remove-address-field';
+import { renameAddressField } from '@dockflow/plugin-document/functions/rename-address-field';
+import { setAddressCell } from '@dockflow/plugin-document/functions/set-address-cell';
+import { setRecipientIncluded } from '@dockflow/plugin-document/functions/set-recipient-included';
 
 describe('document mailings recipient sources', () => {
   test('classifies existing list sources with named routes', () => {

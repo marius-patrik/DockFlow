@@ -1,25 +1,23 @@
 import { describe, expect, test } from 'bun:test';
+import { applyDialogTransform } from '@dockflow/plugin-vector/functions/illustrator/apply-dialog-transform';
+import { applyTransformEach } from '@dockflow/plugin-vector/functions/illustrator/apply-transform-each';
+import { editBlendSpine } from '@dockflow/plugin-vector/functions/illustrator/edit-blend-spine';
+import { freeDistort } from '@dockflow/plugin-vector/functions/illustrator/free-distort';
 import {
   createDocument,
   nodeBounds,
   type VectorNode,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  applyDialogTransform,
-  applyTransformEach,
-  editBlendSpine,
-  freeDistort,
-  parseUnitExpression,
-  puppetPinOrder,
-  quadHomography,
-  referencePointCoords,
-  repeatHandleDrag,
-  repeatHandles,
-  transformEachPreview,
-  transformFillsOnly,
-  transformPaintOnly,
-  transformSnapHints,
-} from '@dockflow/plugin-vector/functions/illustrator/transform-system';
+import { parseUnitExpression } from '@dockflow/plugin-vector/functions/illustrator/parse-unit-expression';
+import { puppetPinOrder } from '@dockflow/plugin-vector/functions/illustrator/puppet-pin-order';
+import { quadHomography } from '@dockflow/plugin-vector/functions/illustrator/quad-homography';
+import { referencePointCoords } from '@dockflow/plugin-vector/functions/illustrator/reference-point-coords';
+import { repeatHandleDrag } from '@dockflow/plugin-vector/functions/illustrator/repeat-handle-drag';
+import { repeatHandles } from '@dockflow/plugin-vector/functions/illustrator/repeat-handles';
+import { transformEachPreview } from '@dockflow/plugin-vector/functions/illustrator/transform-each-preview';
+import { transformFillsOnly } from '@dockflow/plugin-vector/functions/illustrator/transform-fills-only';
+import { transformPaintOnly } from '@dockflow/plugin-vector/functions/illustrator/transform-paint-only';
+import { transformSnapHints } from '@dockflow/plugin-vector/functions/illustrator/transform-snap-hints';
 
 const rect = (id: string, x: number, y: number): VectorNode =>
   ({

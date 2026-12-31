@@ -1,22 +1,18 @@
-import {
-  abLoopJump,
-  advanceAbLoop,
-  clampEqGains,
-  clampSpeed,
-  clampVolume,
-  EQ_FREQUENCIES,
-  eqPresetName,
-  parsePlaybackPrefs,
-  seekTarget,
-  sleepTimerExpired,
-  sleepTimerFromMinutes,
-  sleepTimerRemainingMs,
-} from '../../packages/client/src/lib/music-playback';
-import {
-  playbackRecoveryPlan,
-  resolvePlaybackGain,
-  seekBarModel,
-} from '../../packages/client/src/lib/music-playback-engine';
+import { EQ_FREQUENCIES } from '@dockflow/plugin-music/functions/music-playback';
+import { abLoopJump } from '../../packages/client/src/lib/ab-loop-jump';
+import { advanceAbLoop } from '../../packages/client/src/lib/advance-ab-loop';
+import { clampEqGains } from '../../packages/client/src/lib/clamp-eq-gains';
+import { clampSpeed } from '../../packages/client/src/lib/clamp-speed';
+import { clampVolume } from '../../packages/client/src/lib/clamp-volume';
+import { eqPresetName } from '../../packages/client/src/lib/eq-preset-name';
+import { parsePlaybackPrefs } from '../../packages/client/src/lib/music-playback-parse-playback-prefs';
+import { playbackRecoveryPlan } from '../../packages/client/src/lib/playback-recovery-plan';
+import { resolvePlaybackGain } from '../../packages/client/src/lib/resolve-playback-gain';
+import { seekBarModel } from '../../packages/client/src/lib/seek-bar-model';
+import { seekTarget } from '../../packages/client/src/lib/seek-target';
+import { sleepTimerExpired } from '../../packages/client/src/lib/sleep-timer-expired';
+import { sleepTimerFromMinutes } from '../../packages/client/src/lib/sleep-timer-from-minutes';
+import { sleepTimerRemainingMs } from '../../packages/client/src/lib/sleep-timer-remaining-ms';
 import { musicPlaybackProcedures } from '../../packages/server/src/music-playback';
 
 let failures = 0;

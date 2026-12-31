@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
-import { omitUndefined } from '../../lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 export interface CardNavLink {
   label: string;

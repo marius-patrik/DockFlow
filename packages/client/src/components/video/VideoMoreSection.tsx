@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Captions, Clapperboard, Gauge, Scissors, Sparkles } from 'lucide-react';
 import { useState } from 'react';
@@ -5,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { formatTimestamp } from '@/lib/format-timestamp';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
-import { formatTimestamp } from '@/lib/video-more';
 
 /**
  * Video slice 7 sidebar section (parity §32): transcript + spoken-word
@@ -184,16 +185,16 @@ export function VideoMoreSection({
           placeholder="Clip caption (optional)"
           aria-label="Clip caption"
         />
-        <select
+        <ChoiceSelect
           value={clipFormat}
-          onChange={(event) => setClipFormat(event.target.value as typeof clipFormat)}
+          onValueChange={(event) => setClipFormat(event as typeof clipFormat)}
           aria-label="Clip format"
           className="rounded border bg-background px-1 text-xs"
         >
           <option value="gif">GIF</option>
           <option value="webp">WebP</option>
           <option value="mp4">MP4</option>
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="outline"

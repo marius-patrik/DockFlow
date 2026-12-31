@@ -1,13 +1,15 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { parseA1Range } from '../../functions/sheet-a1-range';
+import { parseA1Range } from '@dockflow/lib/parse-a1-range';
 import {
   SHEET_FUNCTION_CATEGORIES,
   searchSheetFunctions,
-} from '../../functions/sheet-function-catalogue';
-import type { SheetWorkbook } from '../../functions/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-function-catalogue';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
@@ -58,17 +60,17 @@ export function SheetFunctionsSection({ snapshot, apply }: Props) {
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.functions.title')}</p>
-      <input
+      <Input
         className={inputCls}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t('sheet.functions.search')}
         aria-label={t('sheet.functions.search')}
       />
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={category}
-        onChange={(e) => setCategory(e.target.value)}
+        onValueChange={(e) => setCategory(e)}
         aria-label={t('sheet.functions.category')}
       >
         <option value="">{t('sheet.functions.allCategories')}</option>
@@ -77,7 +79,7 @@ export function SheetFunctionsSection({ snapshot, apply }: Props) {
             {c}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <div className="max-h-48 overflow-y-auto">
         {results.map((f) => (
           <Button
@@ -107,7 +109,7 @@ export function SheetFunctionsSection({ snapshot, apply }: Props) {
         </div>
       )}
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={cellRef}
           onChange={(e) => setCellRef(e.target.value)}

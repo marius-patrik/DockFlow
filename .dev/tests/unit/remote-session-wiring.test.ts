@@ -4,7 +4,8 @@ import {
   endpointUrl,
   getActiveRemoteServer,
   onEndpointTeardown,
-} from '../../../packages/client/src/lib/remote-servers/active-endpoint';
+} from '../../../packages/lib/src/remote-servers/active-endpoint';
+import type { RemoteServerEntry } from '../../../packages/lib/src/remote-servers/remote-server-types';
 import {
   cancelPendingHostKey,
   confirmPendingHostKey,
@@ -14,15 +15,14 @@ import {
   recheckRemoteSession,
   resetRemoteSessionForTests,
   restorePersistedRemoteServer,
-} from '../../../packages/client/src/lib/remote-servers/connect-remote-server';
-import type { RemoteServerHandshake } from '../../../packages/client/src/lib/remote-servers/handshake-remote-server';
-import type { RemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/remote-server-types';
-import type { SshBootstrapPlan } from '../../../packages/client/src/lib/remote-servers/ssh-login/build-ssh-bootstrap-plan';
-import { DEFAULT_SSH_LOGIN_SETTINGS } from '../../../packages/client/src/lib/remote-servers/ssh-login/ssh-login-settings';
+} from '../../../plugins/remote/functions/remote-servers/connect-remote-server';
+import type { RemoteServerHandshake } from '../../../plugins/remote/functions/remote-servers/handshake-remote-server';
+import type { SshBootstrapPlan } from '../../../plugins/remote/functions/remote-servers/ssh-login/build-ssh-bootstrap-plan';
+import { DEFAULT_SSH_LOGIN_SETTINGS } from '../../../plugins/remote/functions/remote-servers/ssh-login/ssh-login-settings';
 import {
   deriveLocalForwardPort,
   type SshRunner,
-} from '../../../packages/client/src/lib/remote-servers/ssh-login/ssh-runner';
+} from '../../../plugins/remote/functions/remote-servers/ssh-login/ssh-runner';
 
 const mac: RemoteServerEntry = {
   id: 'mac',

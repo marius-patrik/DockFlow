@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
+import { applyShapeStyle } from '@dockflow/plugin-document/functions/apply-shape-style';
+import { changeShape } from '@dockflow/plugin-document/functions/change-shape';
+import { defaultDocumentIcon } from '@dockflow/plugin-document/functions/default-document-icon';
+import { defaultDocumentShape } from '@dockflow/plugin-document/functions/default-document-shape';
+import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/normalize-document-shape';
+import { searchIcons } from '@dockflow/plugin-document/functions/search-icons';
+import { shapeBoxStyle } from '@dockflow/plugin-document/functions/shape-box-style';
+import { shapeSvg } from '@dockflow/plugin-document/functions/shape-svg';
 import {
-  applyShapeStyle,
-  changeShape,
-  defaultDocumentIcon,
-  defaultDocumentShape,
   ICON_CATALOGUE,
-  normalizeDocumentShape,
   SHAPE_CATALOGUE,
   SHAPE_CATEGORIES,
-  searchIcons,
-  shapeBoxStyle,
-  shapeSvg,
-} from '../../../packages/client/src/lib/document/shapes';
+} from '@dockflow/plugin-document/functions/shapes';
 
 describe('document shapes engine', () => {
   test('catalogue covers every Word category with unique ids', () => {

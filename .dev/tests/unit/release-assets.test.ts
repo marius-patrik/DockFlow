@@ -3,18 +3,20 @@ import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { serveWebClient } from '../../../packages/server/src/serve-web-client';
+import { assertArchiveComplete } from '../../scripts/assert-archive-complete';
+import { buildReleaseNotes } from '../../scripts/build-release-notes';
 import { clientAssetName } from '../../scripts/collect-client-assets';
+import { collectSidecarClosure } from '../../scripts/collect-sidecar-closure';
+import { formatBytes } from '../../scripts/format-bytes';
+import { formatChecksumLine } from '../../scripts/format-checksum-line';
+import { missingArchivePaths } from '../../scripts/missing-archive-paths';
 import {
   ARCHIVE_FILES,
-  assertArchiveComplete,
-  collectSidecarClosure,
-  missingArchivePaths,
   REQUIRED_ARCHIVE_PATHS,
   SIDECAR_PACKAGES,
 } from '../../scripts/package-server';
-import { formatChecksumLine } from '../../scripts/release-checksums';
-import { buildReleaseNotes, formatBytes } from '../../scripts/release-notes';
-import { parseReleaseTag, releaseVersionFromCommitCount } from '../../scripts/release-version';
+import { parseReleaseTag } from '../../scripts/parse-release-tag';
+import { releaseVersionFromCommitCount } from '../../scripts/release-version-from-commit-count';
 
 describe('release version = commit count', () => {
   test('tag and bundle forms, monotonic, never resets', () => {

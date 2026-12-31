@@ -11,7 +11,6 @@ import {
 import { Maximize2, RotateCcw, X } from '@/components/AnimatedIcon';
 import { toast } from '@/components/ui/toast';
 import { openClipboardManager } from '@/lib/clipboard';
-import { runCommandById } from '@/lib/keybindings';
 import {
   closeActivePanel,
   floatActivePanel,
@@ -22,6 +21,7 @@ import {
   toggleSecondaryPanel,
   toggleSecondarySidebar,
 } from '@/lib/layout';
+import { runCommandById } from '@/lib/run-command-by-id';
 import { useAppStore } from '@/store/app-store';
 
 /** Layout/shell actions offered by the command palette. */

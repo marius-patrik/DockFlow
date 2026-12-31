@@ -1,5 +1,7 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -107,7 +109,7 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.structure.title')}</p>
-      <input
+      <Input
         className={inputCls}
         value={range}
         onChange={(e) => setRange(e.target.value)}
@@ -129,16 +131,16 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
         ))}
       </div>
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={clearMode}
-          onChange={(e) => setClearMode(e.target.value as SheetClearMode)}
+          onValueChange={(e) => setClearMode(e as SheetClearMode)}
           aria-label={t('sheet.structure.clear')}
         >
           <option value="all">{t('sheet.structure.clearAll')}</option>
           <option value="formats">{t('sheet.structure.clearFormats')}</option>
           <option value="contents">{t('sheet.structure.clearContents')}</option>
-        </select>
+        </ChoiceSelect>
         <Button
           variant="outline"
           size="sm"
@@ -150,7 +152,7 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
         </Button>
       </div>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={height}
           onChange={(e) => setHeight(e.target.value)}
@@ -173,7 +175,7 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
         </Button>
       </div>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={width}
           onChange={(e) => setWidth(e.target.value)}
@@ -196,14 +198,14 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
         </Button>
       </div>
       <p className={headCls}>{t('sheet.structure.sheetsTitle')}</p>
-      <input
+      <Input
         className={inputCls}
         value={sheetName}
         onChange={(e) => setSheetName(e.target.value)}
         aria-label={t('sheet.structure.sheetName')}
         placeholder={t('sheet.structure.sheetName')}
       />
-      <input
+      <Input
         className={inputCls}
         value={newName}
         onChange={(e) => setNewName(e.target.value)}
@@ -258,7 +260,7 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
         </Button>
       </div>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={tabColor}
           onChange={(e) => setTabColor(e.target.value)}
@@ -276,16 +278,16 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
         </Button>
       </div>
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={visibility}
-          onChange={(e) => setVisibility(e.target.value as typeof visibility)}
+          onValueChange={(e) => setVisibility(e as typeof visibility)}
           aria-label={t('sheet.structure.visibility')}
         >
           <option value="visible">{t('sheet.structure.visible')}</option>
           <option value="hidden">{t('sheet.structure.hidden')}</option>
           <option value="veryHidden">{t('sheet.structure.veryHidden')}</option>
-        </select>
+        </ChoiceSelect>
         <Button
           variant="outline"
           size="sm"

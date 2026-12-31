@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { RemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/remote-server-types';
-import { completeRemoteLoginChallenge } from '../../../packages/client/src/lib/remote-servers/ssh-login/complete-remote-login-challenge';
+import type { RemoteServerEntry } from '../../../packages/lib/src/remote-servers/remote-server-types';
+import { completeRemoteLoginChallenge } from '../../../plugins/remote/functions/remote-servers/ssh-login/complete-remote-login-challenge';
 
 const entry: RemoteServerEntry = {
   id: 'box',

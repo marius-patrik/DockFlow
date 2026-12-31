@@ -3,13 +3,12 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { commitCountFromVersion } from '../../../packages/client/src/lib/help/commit-count-from-version';
-import { releaseVersionFromCommitCount } from '../../scripts/release-version';
-import {
-  checkVersionManifests,
-  manifestVersions,
-  stampVersionManifests,
-  versionManifests,
-} from '../../scripts/version-manifests';
+import { checkVersionManifests } from '../../scripts/check-version-manifests';
+import { manifestVersions } from '../../scripts/manifest-versions';
+import { releaseVersionFromCommitCount } from '../../scripts/release-version-from-commit-count';
+import { stampVersionManifests } from '../../scripts/stamp-version-manifests';
+import { lockWorkspaceVersions, versionManifests } from '../../scripts/version-manifests';
+import { WORKSPACES } from '../../scripts/workspace-registry';
 
 const repoRoot = path.resolve(import.meta.dir, '../../..');
 
@@ -31,38 +30,41 @@ function write(root: string, relative: string, text: string): void {
 describe('one version scheme across every manifest', () => {
   test('committed manifests all carry the same stamped version', () => {
     const versions = manifestVersions(repoRoot);
-    expect(Object.keys(versions).sort()).toEqual([
-      'apps/cli/Cargo.toml',
-      'apps/native/Cargo.toml',
-      'apps/native/tauri.conf.json',
-      'apps/tui/Cargo.toml',
-      'package.json',
-      'packages/client/package.json',
-      'packages/core/package.json',
-      'packages/framework/package.json',
-      'packages/lib/package.json',
-      'packages/sdk/package.json',
-      'packages/server/package.json',
-    ]);
+    expect(Object.keys(versions).sort()).toEqual(
+      [
+        'apps/cli/Cargo.toml',
+        'apps/native/Cargo.toml',
+        'apps/native/tauri.conf.json',
+        'apps/tui/Cargo.toml',
+        'package.json',
+        ...WORKSPACES.map((dir) => `${dir}/package.json`),
+      ].sort(),
+    );
     const stamped = new Set(Object.values(versions));
     expect(stamped.size).toBe(1);
     const [version] = [...stamped] as [string];
     // Parts sum to a real commit count, and bun.lock records the same
     // workspace versions so frozen installs stay green.
     expect(commitCountFromVersion(version)).toBeGreaterThan(0);
-    const lock = readFileSync(path.join(repoRoot, 'bun.lock'), 'utf8');
-    const lockVersions = [
-      ...lock.matchAll(
-        /"packages\/[^"]+": \{\s*\n\s*"name": "[^"]+",\s*\n\s*"version": "([^"]*)"/g,
-      ),
-    ].map((match) => match[1]);
-    expect(lockVersions).toEqual([version, version, version, version, version, version]);
+    const lockVersions = lockWorkspaceVersions(
+      readFileSync(path.join(repoRoot, 'bun.lock'), 'utf8'),
+    );
+    // Every workspace (packages/* + plugins/*) at the stamped version.
+    expect(lockVersions.map((entry) => entry.workspace).sort()).toEqual([...WORKSPACES].sort());
+    expect(lockVersions.map((entry) => entry.version)).toEqual(
+      Array.from({ length: WORKSPACES.length }, () => version),
+    );
   });
 
-  test('stamp discovers new packages/apps and rewrites every manifest + bun.lock', () => {
+  test('stamp discovers new packages/plugins/apps and rewrites every manifest + bun.lock', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
     write(root, 'package.json', '{\n  "name": "dockflow",\n  "version": "0.1.9"\n}\n');
     write(root, 'packages/newpkg/package.json', '{"name":"@dockflow/newpkg","version":"0.0.1"}\n');
+    write(
+      root,
+      'plugins/newplugin/package.json',
+      '{"name":"@dockflow/plugin-newplugin","version":"0.0.2"}\n',
+    );
     write(
       root,
       'apps/newapp/Cargo.toml',
@@ -72,12 +74,13 @@ describe('one version scheme across every manifest', () => {
     write(
       root,
       'bun.lock',
-      '{\n  "workspaces": {\n    "packages/newpkg": {\n      "name": "@dockflow/newpkg",\n      "version": "0.0.1",\n    },\n  },\n}\n',
+      '{\n  "workspaces": {\n    "packages/newpkg": {\n      "name": "@dockflow/newpkg",\n      "version": "0.0.1",\n    },\n    "plugins/newplugin": {\n      "name": "@dockflow/plugin-newplugin",\n      "version": "0.0.2",\n    },\n  },\n}\n',
     );
 
     expect(versionManifests(root).map((manifest) => manifest.path)).toEqual([
       'package.json',
       'packages/newpkg/package.json',
+      'plugins/newplugin/package.json',
       'apps/newapp/Cargo.toml',
       'apps/native/tauri.conf.json',
     ]);
@@ -85,14 +88,18 @@ describe('one version scheme across every manifest', () => {
     expect(stamped).toContain('bun.lock');
     expect(new Set(Object.values(manifestVersions(root)))).toEqual(new Set(['3.6340.4']));
     // Dependency versions are not the package version and stay put.
-    const cargo = readFileSync(path.join(root, 'apps/newapp/Cargo.toml'), 'utf8');
-    const dependencies = cargo.slice(cargo.indexOf('[dependencies]'));
-    const clapVersion = dependencies.match(/^clap = \{ version = "([^"]*)" \}$/m)?.[1];
-    expect(clapVersion).toBe('4');
+    const cargoLines = readFileSync(path.join(root, 'apps/newapp/Cargo.toml'), 'utf8')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    expect(cargoLines.slice(cargoLines.indexOf('[dependencies]') + 1)).toEqual([
+      'clap = { version = "4" }',
+    ]);
     const lock = JSON.parse(
       readFileSync(path.join(root, 'bun.lock'), 'utf8').replace(/,\s*([}\]])/g, '$1'),
     ) as { workspaces: Record<string, { version: string }> };
     expect(lock.workspaces['packages/newpkg']?.version).toBe('3.6340.4');
+    expect(lock.workspaces['plugins/newplugin']?.version).toBe('3.6340.4');
   });
 
   test('stamp refuses a manifest without a version field, writing nothing', () => {
@@ -156,7 +163,7 @@ describe('one version scheme across every manifest', () => {
     expect(drifted.version).toBeNull();
     expect(drifted.problems).toEqual([
       'apps/native/Cargo.toml carries 0.0.4121, root package.json carries 0.1.6115',
-      'bun.lock workspace version 0.1.6114 != 0.1.6115',
+      'bun.lock workspace packages/client version 0.1.6114 != 0.1.6115',
     ]);
     // Stamping the same tree makes the gate pass at the new version.
     stampVersionManifests(root, '0.1.6116');
@@ -192,5 +199,71 @@ describe('one version scheme across every manifest', () => {
     stampVersionManifests(root, '1.2.6113');
     expect(new Set(Object.values(manifestVersions(root)))).toEqual(new Set(['1.2.6113']));
     expect(checkVersionManifests(root).problems).toEqual([]);
+  });
+
+  test('gate catches planted plugin manifest and bun.lock disagreement', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
+    const lockWith = (pluginVersion: string) =>
+      '{\n  "workspaces": {\n' +
+      '    "packages/client": {\n      "name": "@dockflow/client",\n      "version": "0.1.6115",\n    },\n' +
+      `    "plugins/image": {\n      "name": "@dockflow/plugin-image",\n      "version": "${pluginVersion}",\n    },\n` +
+      '  },\n}\n';
+    write(root, 'package.json', '{"name":"dockflow","version":"0.1.6115"}\n');
+    write(
+      root,
+      'packages/client/package.json',
+      '{"name":"@dockflow/client","version":"0.1.6115"}\n',
+    );
+    write(
+      root,
+      'plugins/image/package.json',
+      '{"name":"@dockflow/plugin-image","version":"0.1.6115"}\n',
+    );
+    write(root, 'bun.lock', lockWith('0.1.6115'));
+    expect(checkVersionManifests(root)).toMatchObject({ version: '0.1.6115', problems: [] });
+
+    // Planted drift in the plugin manifest alone: named, gate fails.
+    write(
+      root,
+      'plugins/image/package.json',
+      '{"name":"@dockflow/plugin-image","version":"0.1.6114"}\n',
+    );
+    const manifestDrift = checkVersionManifests(root);
+    expect(manifestDrift.version).toBeNull();
+    expect(manifestDrift.problems).toEqual([
+      'plugins/image/package.json carries 0.1.6114, root package.json carries 0.1.6115',
+    ]);
+
+    // Planted drift in the plugin's bun.lock entry alone: named too.
+    write(
+      root,
+      'plugins/image/package.json',
+      '{"name":"@dockflow/plugin-image","version":"0.1.6115"}\n',
+    );
+    write(root, 'bun.lock', lockWith('0.1.6114'));
+    expect(checkVersionManifests(root).problems).toEqual([
+      'bun.lock workspace plugins/image version 0.1.6114 != 0.1.6115',
+    ]);
+
+    // A plugin workspace bun.lock does not record yet: the gate names
+    // the count gap and stamping refuses before writing anything.
+    write(
+      root,
+      'bun.lock',
+      '{\n  "workspaces": {\n    "packages/client": {\n      "name": "@dockflow/client",\n      "version": "0.1.6115",\n    },\n  },\n}\n',
+    );
+    expect(checkVersionManifests(root).problems).toEqual([
+      'bun.lock records 1 workspace versions for 2 workspace manifests (packages/*, plugins/*)',
+    ]);
+    expect(() => stampVersionManifests(root, '0.1.6116')).toThrow(
+      'bun.lock records 1 workspace versions for 2 workspace manifests',
+    );
+    expect(manifestVersions(root)['package.json']).toBe('0.1.6115');
+
+    // With the lock complete again, one stamp covers plugin + lock.
+    write(root, 'bun.lock', lockWith('0.1.6114'));
+    stampVersionManifests(root, '0.1.6116');
+    expect(checkVersionManifests(root)).toMatchObject({ version: '0.1.6116', problems: [] });
+    expect(manifestVersions(root)['plugins/image/package.json']).toBe('0.1.6116');
   });
 });

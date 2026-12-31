@@ -28,8 +28,8 @@ describe('reserved space (CLS, UX §10)', () => {
 
   test('chat markdown images reserve an aspect box before load', () => {
     expect(
-      structure('packages/client/src/components/agent/markdown.tsx').stringLiterals.filter(
-        (literal) => literal.includes('aspect-['),
+      structure('plugins/agent/components/agent/markdown.tsx').stringLiterals.filter((literal) =>
+        literal.includes('aspect-['),
       ),
     ).toEqual([
       'my-1 aspect-[4/3] max-h-80 w-full max-w-xl rounded-md border border-border object-contain',
@@ -41,8 +41,8 @@ describe('reserved space (CLS, UX §10)', () => {
     expect(rows.imports).toContain('@/lib/perf/virtual-window:virtualWindow');
     expect(rows.calls).toContain('virtualWindow');
     for (const file of [
-      'packages/client/src/components/FileTreeNodes.tsx',
-      'packages/client/src/components/FileTree.tsx',
+      'plugins/explorer/components/FileTreeNodes.tsx',
+      'plugins/explorer/components/FileTree.tsx',
     ]) {
       const tree = structure(file);
       expect(tree.imports.some((entry) => entry.endsWith(':ChunkedRows'))).toBe(true);
@@ -51,21 +51,27 @@ describe('reserved space (CLS, UX §10)', () => {
   });
 
   test('long tasks show honest progress, never a fabricated percent', () => {
-    expect(structure('packages/client/src/components/RepoSelector.tsx').jsxTags).toContain(
+    expect(structure('plugins/forge/components/RepoSelector.tsx').jsxTags).toContain(
       'LongWorkStatus',
     );
-    for (const file of [
-      'packages/client/src/panels/DocumentPanel.tsx',
-      'packages/client/src/panels/MusicPanel/music-panel-sidebar.tsx',
-    ]) {
+    for (const [file, progressImport] of [
+      [
+        'plugins/document/components/DocumentPanel.tsx',
+        '@dockflow/lib/components/ui/progress:HonestProgress',
+      ],
+      [
+        'plugins/music/components/MusicPanel/music-panel-sidebar.tsx',
+        '@dockflow/lib/components/ui/progress:HonestProgress',
+      ],
+    ] as const) {
       const panel = structure(file);
-      expect(panel.imports).toContain('@/components/ui/progress:HonestProgress');
+      expect(panel.imports).toContain(progressImport);
       expect(panel.jsxTags).toContain('HonestProgress');
     }
   });
 
   test('failed Assistant send rolls back echo and restores the draft', () => {
-    const view = structure('packages/client/src/components/agent/assistant-view.tsx');
+    const view = structure('plugins/agent/components/agent/assistant-view.tsx');
     expect(view.calls).toContain('removeOptimisticMessage');
     expect(view.callArgs).toContain('setDraft(trimmed)');
   });
