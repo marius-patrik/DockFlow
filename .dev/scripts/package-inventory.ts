@@ -414,6 +414,7 @@ const LIB_SEGMENTS = new Set([
   'theme-var-usage-data.ts',
   'theme.ts',
   'toast',
+  'toolbar-button-label.ts',
   'toolbar-customisation',
   'toolbar-focus.ts',
   'toolbar.ts',
