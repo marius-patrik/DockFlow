@@ -60,8 +60,8 @@ function collectOptions(children: React.ReactNode, group?: string): ChoiceOption
 export interface ChoiceSelectProps {
   value?: string | number | readonly string[] | undefined;
   defaultValue?: string | number | undefined;
-  onValueChange?: (value: string) => void | undefined;
-  onValuesChange?: (values: string[]) => void | undefined;
+  onValueChange?: ((value: string) => void) | undefined;
+  onValuesChange?: ((values: string[]) => void) | undefined;
   multiple?: boolean | undefined;
   disabled?: boolean | undefined;
   required?: boolean | undefined;
