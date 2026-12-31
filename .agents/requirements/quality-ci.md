@@ -2,25 +2,26 @@
 title: Quality and CI requirements
 status: implemented
 updated: 2026-12-30
+# req:quality-ci-0001
 ---
 
-# Quality and CI
+# Quality and CI <!-- req:quality-ci-0002 -->
 
-Status: implemented. The verify gate, CI sharding, landing rules, and
+Status: implemented. The verify gate, CI sharding, landing rules, and <!-- req:quality-ci-0003 -->
 zero-defect standards below are live (AGENTS.md § Verification,
 § Landing, § Gates); TODO holds everything except editor
 parity checklist work, which lives in BACKLOG.
 
-## Purpose
+## Purpose <!-- req:quality-ci-0004 -->
 
-Production commercial grade, proven automatically: error hunting is
+Production commercial grade, proven automatically: error hunting is <!-- req:quality-ci-0005 -->
 automated so human testing is judgement and input. A feature or parity
 box is done only when implemented and verified end to end, and status
 numbers are measured, timestamped, and reconciled before quoting.
 
-## Behaviour and interfaces
+## Behaviour and interfaces <!-- req:quality-ci-0006 -->
 
-- `bun run verify` (`.dev/scripts/verify.ts`; `--quick` skips build and
+- `bun run verify` (`.dev/scripts/verify.ts`; `--quick` skips build and <!-- req:quality-ci-0007 -->
   headless) runs docs presence, requirements checkbox counts, format,
   lint, typecheck, unit tests, build, dead-code check (knip; zero
   dead files/deps/exports), smoke tests (`.dev/scripts/*-smoke.ts` on the
@@ -29,11 +30,11 @@ numbers are measured, timestamped, and reconciled before quoting.
   tests when Chrome and a dev server are available. Exit 1 on any
   failure; failures are reported honestly and skips always carry a
   reason.
-- `bun run preflight` checks changed-files format/lint against
+- `bun run preflight` checks changed-files format/lint against <!-- req:quality-ci-0008 -->
   `origin/dev` before every push, enforced by git hooks and the push
   script; typecheck is sharded and incremental locally with the same
   coverage, single-program in CI.
-- CI shards the verify sections across parallel docs/static-tests/
+- CI shards the verify sections across parallel docs/static-tests/ <!-- req:quality-ci-0009 -->
   build/headless jobs plus named Typecheck/Lint/Format/Dead code jobs
   running the identical package scripts. The smoke suite runs
   exactly once in CI, inside the app image built from the root
@@ -51,7 +52,7 @@ numbers are measured, timestamped, and reconciled before quoting.
   and the `dev` push proving the tree. Docs-only changes run the
   dependency-free docs shard plus aggregator. Checks are added in
   `.dev/scripts/verify.ts`, never in workflow YAML.
-- Landing: `dev` is the direct-push integration branch; `main` is
+- Landing: `dev` is the direct-push integration branch; `main` is <!-- req:quality-ci-0010 -->
   promotion-only by PR with strict up-to-date and full required
   checks. Slices are worktree commits off `dev`, one agent per
   slot/worktree/branch; the integrator batch-merges locally, verifies
@@ -60,16 +61,16 @@ numbers are measured, timestamped, and reconciled before quoting.
   PR. Done means merged to `dev`, pushed, CI green on the `dev` push,
   cleaned up, and verified live on the client; merged branches and
   worktrees are deleted and local branches always match GitHub.
-- UI changes carry headless screenshots of the changed surfaces,
+- UI changes carry headless screenshots of the changed surfaces, <!-- req:quality-ci-0011 -->
   captured as the e2e test account; screenshot automation plans
   surfaces from the diff and names any omitted, on PRs (inline
   comment) and on every direct `dev` landing push (step summary,
   images under `dev-<short-sha>/` on the screenshots branch), so a
   landed batch carries its visual evidence without a PR.
 
-## Data and persistence
+## Data and persistence <!-- req:quality-ci-0012 -->
 
-The work list is GitHub issues (one task per issue, full plan,
+The work list is GitHub issues (one task per issue, full plan, <!-- req:quality-ci-0013 -->
 acceptance and progress on the issue), updated
 in the same change as every completion, merge, request, or decision.
 Product requirements live in `.agents/PRD.md`, binding rules in
@@ -79,60 +80,60 @@ checklists in `.agents/requirements/`, contracts in
 `.agents/plans/`. Artefacts are positive-only and current; git
 history is the record of the past.
 
-## Configuration
+## Configuration <!-- req:quality-ci-0014 -->
 
-Risk tiers (`bun .dev/scripts/risk-tier.ts`) scale review: 0 docs-only,
+Risk tiers (`bun .dev/scripts/risk-tier.ts`) scale review: 0 docs-only, <!-- req:quality-ci-0015 -->
 1 ordinary, 2 schema/auth/deps/large, 3 gates/CI/secrets/rules.
 Heavy commands run through the semaphore. Desktop self-hosted runners
 serve named checks when online for non-fork heads, with hosted fallback.
 
-## Invariants and security
+## Invariants and security <!-- req:quality-ci-0016 -->
 
-- Zero defects in CI: ratcheted defect counts (any/as/suppressions,
+- Zero defects in CI: ratcheted defect counts (any/as/suppressions, <!-- req:quality-ci-0017 -->
   silent-disabled submits, raw inputs, profile-identity branches,
   styling literals, contrast failures) are zero, never baselined;
   arbitrary-number gates (file size, coverage %, bundle/latency
   budgets) do not exist — size limits warn only, one function per
   file is enforced, and performance is measured and reported.
-- Tests prove what the app does: positive behaviour through the real
+- Tests prove what the app does: positive behaviour through the real <!-- req:quality-ci-0018 -->
   API, exact results for filtering/redaction/rejection, a regression
   test with every bug fix. Gates check mechanism (parse, types,
   counts, links, registry sync, behaviour); semantic rules are
   judgement, briefed, reviewed on the diff, and audited by reading —
   never hardcoded string pins.
-- Gates, CI, and acceptance tests are never edited to make a change
+- Gates, CI, and acceptance tests are never edited to make a change <!-- req:quality-ci-0019 -->
   pass. Dependency choices are discussed before adding. Secrets and
   personal data stay out of artefacts, chat, and screenshots.
 
-## Verification
+## Verification <!-- req:quality-ci-0020 -->
 
-This contract verifies itself: a settled green full-CI run on the
+This contract verifies itself: a settled green full-CI run on the <!-- req:quality-ci-0021 -->
 `dev` push, the live client signed in across all panels with a clean
 console, and reconciled counts (running/queued/planned/stale summing
 to the total) in every status report.
 
-## Links
+## Links <!-- req:quality-ci-0022 -->
 
-- Product: [PRD §3, §9–§10](../PRD.md); rules:
+- Product: [PRD §3, §9–§10](../PRD.md); rules: <!-- req:quality-ci-0023 -->
   [AGENTS.md](../AGENTS.md); work list: GitHub issues
-- Decisions: [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
+- Decisions: [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md), <!-- req:quality-ci-0024 -->
   [ADR-0034 text-safe foregrounds](../decisions/0034-verify-gate-text-safe-foregrounds.md),
   [ADR-0035 CI verify environment](../decisions/0035-ci-verify-environment-and-icon-resolution.md),
   [ADR-0036 CI desktop pool](../decisions/0036-ci-desktop-pool-stack-child-queue.md),
   [ADR-0037 DIY batch train](../decisions/0037-merge-queue-diy-batch-train.md)
-- Plans: [test-floor](../requirements/test-floor.md),
+- Plans: [test-floor](../requirements/test-floor.md), <!-- req:quality-ci-0025 -->
   [ci-up-to-date-branches](../plans/ci-up-to-date-branches.md),
   [autonomy](../plans/autonomy.md),
   [release-assets](../requirements/release-assets.md)
-- Requirements: [database.md](database.md),
+- Requirements: [database.md](database.md), <!-- req:quality-ci-0026 -->
   [github.md](github.md),
   [vscode.md](vscode.md)
-- Sibling contracts: [shell.md](shell.md),
+- Sibling contracts: [shell.md](shell.md), <!-- req:quality-ci-0027 -->
   [native-updates.md](native-updates.md)
 
-## Plan-converted requirements (2026-12-30)
+## Plan-converted requirements (2026-12-30) <!-- req:quality-ci-0028 -->
 
-Converted from `.agents/plans/ci-up-to-date-branches.md`
+Converted from `.agents/plans/ci-up-to-date-branches.md` <!-- req:quality-ci-0029 -->
 (implemented; issues #334, #352 closed) and the process contract in
 [autonomy.md](autonomy.md). Landing rules above; below is the
 up-to-date-branch contract residue. Note the current landing model:
@@ -140,17 +141,17 @@ up-to-date-branch contract residue. Note the current landing model:
 strict up-to-date + required checks bind `main`; the workflows below
 serve PRs targeting `dev`/`main`.
 
-- [x] Contract: PRs to `dev`/`main` merge only when the head contains
+- [x] Contract: PRs to `dev`/`main` merge only when the head contains <!-- req:quality-ci-0030 -->
   the current tip of the base and every required check succeeded.
   No skipped required checks: every non-draft PR runs full CI.
-- [x] Branch protection on `main`: PR required, Verify +
+- [x] Branch protection on `main`: PR required, Verify + <!-- req:quality-ci-0031 -->
   Typecheck/Lint/Format/Dead code + Up-to-date required, strict
   up-to-date, no direct push. Repo settings `allow_update_branch:
   true` (Update branch button) and `allow_auto_merge: true`.
-- [x] Workflow `Up to date` (`.github/workflows/up-to-date.yml`, PRs
+- [x] Workflow `Up to date` (`.github/workflows/up-to-date.yml`, PRs <!-- req:quality-ci-0032 -->
   only, seconds): compare API ancestor check; failure message names
   the fix (Update branch button / auto-rebase sweep).
-- [x] Easy updating (`.github/workflows/update-branches.yml`): on
+- [x] Easy updating (`.github/workflows/update-branches.yml`): on <!-- req:quality-ci-0033 -->
   push to `dev`/`main`, every open non-draft same-repo PR targeting
   that base whose head is behind is rebased onto the base tip by
   `github-actions[bot]` (`.dev/scripts/update-pr-branches.ts`,
@@ -162,15 +163,15 @@ serve PRs targeting `dev`/`main`.
   drafts are skipped. Conflicts abort clean, get the `needs-rebase`
   label + one comment, and the label clears on the next successful
   rebase.
-- [x] Manual dispatch takes a base (`dev`/`main`/`all`) or a single
+- [x] Manual dispatch takes a base (`dev`/`main`/`all`) or a single <!-- req:quality-ci-0034 -->
   PR number. Sweeps never cancel mid-run; GitHub keeps only the
   newest pending sweep per base and it fetches the base tip per PR,
   so it rebases onto the newest tip.
-- [x] Promotion PR (`dev` to `main`) is never auto-updated by merging
+- [x] Promotion PR (`dev` to `main`) is never auto-updated by merging <!-- req:quality-ci-0035 -->
   `main` into `dev` directly (dev is PR-only for that direction):
   the workflow skips head=`dev` and the back-merge goes through its
   own PR (`main` to `dev`).
-- Costs/caveats: every `dev`/`main` push rebases all behind open PR
+- Costs/caveats: every `dev`/`main` push rebases all behind open PR <!-- req:quality-ci-0036 -->
   heads targeting that base; bot pushes use `GITHUB_TOKEN`, which
   does not retrigger workflows, so the sweep costs one workflow run
   per base push; drafts and `no-auto-update` are the per-PR
