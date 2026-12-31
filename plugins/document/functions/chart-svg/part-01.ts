@@ -384,11 +384,10 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
   return parts.join('');
 }
 export type { Plot } from './chart-plot';
+export { H, W } from './chart-plot';
 export { esc } from './esc';
 export { fillFor } from './fill-for';
-export { H } from './chart-plot';
 export { labelText } from './label-text';
 export { num } from './num';
 export { pieSvg } from './pie-svg';
 export { radarSvg } from './radar-svg';
-export { W } from './chart-plot';

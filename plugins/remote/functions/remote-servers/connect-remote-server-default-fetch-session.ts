@@ -1,7 +1,7 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { RemoteSessionUser } from './connect-remote-server';
 import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 import { resolveRemoteServerEndpoints } from '@dockflow/lib/remote-servers/resolve-remote-server-endpoints';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import type { RemoteSessionUser } from './connect-remote-server';
 
 export async function defaultFetchSession(
   entry: RemoteServerEntry,

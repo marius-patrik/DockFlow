@@ -133,6 +133,6 @@ export { altTextFromFilename } from './alt-text-from-filename';
 export { cropForAspect } from './crop-for-aspect';
 export { defaultPictureFormat } from './default-picture-format';
 export { normalizePictureFormat } from './normalize-picture-format';
+export { pictureCssStyle } from './picture-css-style';
 export { resetPictureFormat } from './reset-picture-format';
 export { resizePicture } from './resize-picture';
-export { pictureCssStyle } from './picture-css-style';

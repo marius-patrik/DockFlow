@@ -438,12 +438,12 @@ export const DASH_ARRAYS: Record<ShapeOutlineDash, string> = {
   'dash-dot': '8 3.5 1.5 3.5',
 };
 
-export { iconDefinition } from './icon-definition';
-export { searchIcons } from './search-icons';
-export { defaultDocumentShape } from './default-document-shape';
-export { shapeSvg } from './shape-svg';
 export { applyShapeStyle } from './apply-shape-style';
 export { changeShape } from './change-shape';
 export { defaultDocumentIcon } from './default-document-icon';
+export { defaultDocumentShape } from './default-document-shape';
+export { iconDefinition } from './icon-definition';
 export { normalizeDocumentShape } from './normalize-document-shape';
+export { searchIcons } from './search-icons';
 export { shapeBoxStyle } from './shape-box-style';
+export { shapeSvg } from './shape-svg';

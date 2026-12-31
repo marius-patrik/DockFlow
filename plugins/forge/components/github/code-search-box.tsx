@@ -6,8 +6,8 @@ import { PanelError } from '@/components/panel-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { GitHubRoute } from '../../functions/github-route';
 import { useTRPC } from '@/lib/trpc';
+import type { GitHubRoute } from '../../functions/github-route';
 import { splitRepo } from './split-repo';
 
 /** Code search within the repository (GitHub search API, text matches). */

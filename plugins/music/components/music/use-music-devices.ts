@@ -1,4 +1,3 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -8,6 +7,7 @@ import { defaultDeviceName } from '@/lib/default-device-name';
 import { detectDeviceKind } from '@/lib/detect-device-kind';
 import { isMusicDeviceId } from '@/lib/is-music-device-id';
 import type { MusicDeviceCommand, MusicDeviceState } from '../../functions/music-devices';
+import { getMusicHost } from '../music-host/get-music-host';
 
 export interface MusicDeviceHandlers {
   play: () => void;

@@ -8,15 +8,6 @@ import { XIcon } from 'lucide-animated';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  distributeColumnWidths,
-  evaluateTableFormula,
-  normalizeTableProperties,
-  resolveTableStyle,
-  sortTable,
-  type TableProperties,
-  tableStyleGallery,
-} from '../../functions/tables';
-import {
   buildEmptyTable,
   buildQuickTable,
   buildTableBlock,
@@ -28,6 +19,15 @@ import {
   tableBlockToText,
   textToTableRows,
 } from '../../functions/insert-tables';
+import {
+  distributeColumnWidths,
+  evaluateTableFormula,
+  normalizeTableProperties,
+  resolveTableStyle,
+  sortTable,
+  type TableProperties,
+  tableStyleGallery,
+} from '../../functions/tables';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /**

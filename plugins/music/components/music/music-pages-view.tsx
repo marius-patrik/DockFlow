@@ -1,9 +1,7 @@
-import { fetchAllKeysetPages } from '../../../../packages/lib/src/fetch-all-keyset-pages';
-import { Button } from '@dockflow/lib/components/ui/button';
-import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { getMusicHost } from '../music-host/get-music-host';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useQuery } from '@tanstack/react-query';
 import { Folder, Play } from 'lucide-react';
@@ -20,6 +18,7 @@ import {
   parseVisibleColumns,
 } from '@/lib/music-browsing-depth';
 import { requestMusicPlayback } from '@/lib/music-shell';
+import { getMusicHost } from '../music-host/get-music-host';
 
 type PageRef =
   | { kind: 'artist'; name: string }

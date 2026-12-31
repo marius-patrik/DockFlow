@@ -85,15 +85,11 @@ export interface ZoomLink {
 }
 export { addGuide } from '../../../packages/client/src/lib/add-guide';
 export { addSection } from '../../../packages/client/src/lib/add-section';
-export { clampZoom } from '../../document/components/document/wysiwyg-extensions';
 export { collapseAllOutline } from '../../../packages/client/src/lib/collapse-all-outline';
 export { collapseAllSections } from '../../../packages/client/src/lib/collapse-all-sections';
-export { deleteGuide } from '../../image/functions/image-canvas';
 export { fitZoomPercent } from '../../../packages/client/src/lib/fit-zoom-percent';
 export { grayscaleFilter } from '../../../packages/client/src/lib/grayscale-filter';
-export { moveGuide } from '../../image/functions/image-canvas';
 export { moveSlide } from '../../../packages/client/src/lib/move-slide';
-export { normalizeViewSettings } from './normalize-view-settings';
 export { notesPageModel } from '../../../packages/client/src/lib/notes-page-model';
 export { outlineDemote } from '../../../packages/client/src/lib/outline-demote';
 export { outlineLines } from '../../../packages/client/src/lib/outline-lines';
@@ -111,3 +107,6 @@ export { sorterCells } from '../../../packages/client/src/lib/sorter-cells';
 export { statusBarModel } from '../../../packages/client/src/lib/status-bar-model';
 export { zoomLinks } from '../../../packages/client/src/lib/zoom-links';
 export { zoomToSelectionPercent } from '../../../packages/client/src/lib/zoom-to-selection-percent';
+export { clampZoom } from '../../document/components/document/wysiwyg-extensions';
+export { deleteGuide, moveGuide } from '../../image/functions/image-canvas';
+export { normalizeViewSettings } from './normalize-view-settings';

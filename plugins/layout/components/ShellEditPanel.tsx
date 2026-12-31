@@ -7,16 +7,15 @@
  * work across regions wherever the tab is docked or floating.
  */
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Trash2 } from 'lucide-react';
 import { setSelectedShellInstance } from '@dockflow/lib/shell-host/set-selected-shell-instance';
 import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
 import { useSelectedShellInstance } from '@dockflow/lib/shell-host/use-selected-shell-instance';
 import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
 import { AllSettingsForm } from '@/components/all-settings-form';
 import { ColorPicker } from '@/components/ColorPicker';
-import { DeclarativeLayoutEditor } from './declarative-layout/DeclarativeLayoutEditor';
 import { GeometryProbeOverlay, type GeometryProbeReading } from '@/components/GeometryProbeOverlay';
 import { GeneratedSettingField } from '@/components/generated-setting-field';
 import { NumericInput } from '@/components/numeric-input';
@@ -58,6 +57,7 @@ import { updateSettingsValues } from '@/lib/update-settings-values';
 import { updateShellInstance } from '@/lib/update-shell-instance';
 import { useSetting } from '@/lib/use-setting';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+import { DeclarativeLayoutEditor } from './declarative-layout/DeclarativeLayoutEditor';
 
 function PaletteItem({ elementId }: { elementId: string }) {
   const def = SHELL_ELEMENT_MAP.get(elementId);

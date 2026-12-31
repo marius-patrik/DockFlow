@@ -1,4 +1,3 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
@@ -10,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { addToWishlist } from '@/lib/add-to-wishlist';
 import type { WishlistEntry } from '@/lib/music-catalogue-depth';
 import { parseWishlist } from '@/lib/parse-wishlist';
+import { getMusicHost } from '../music-host/get-music-host';
 
 const WISHLIST_KEY = 'dockflow.music.wishlist';
 

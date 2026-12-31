@@ -2,15 +2,15 @@
 
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { Disc3, ListPlus, MonitorPlay, Play, Plus, Sparkles } from 'lucide-react';
-import { MusicPlaylistView, MusicQueueView } from '../music/music-queue-playlist-views';
-import { MusicSmartPlaylistBuilder } from '../music/music-smart-playlist';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
-import { filterExplicit } from '../../functions/music-settings';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import { promptText } from '@/lib/prompt/prompt-text';
+import { filterExplicit } from '../../functions/music-settings';
+import { MusicPlaylistView, MusicQueueView } from '../music/music-queue-playlist-views';
+import { MusicSmartPlaylistBuilder } from '../music/music-smart-playlist';
 import { formatDuration } from './shared';
 import type { MusicPanelContext } from './use-music-panel';
 

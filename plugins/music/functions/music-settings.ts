@@ -103,13 +103,13 @@ export interface CustomEqPreset {
   name: string;
   gains: number[];
 }
-export { resolveMusicSettings } from '../../../packages/client/src/lib/resolve-music-settings';
-export { visualizerModeForDefault } from '../../../packages/client/src/lib/visualizer-mode-for-default';
 export { crossfadeInFactor } from '../../../packages/client/src/lib/crossfade-in-factor';
 export { crossfadeOutFactor } from '../../../packages/client/src/lib/crossfade-out-factor';
-export { filterExplicit } from '../../../packages/client/src/lib/filter-explicit';
 export { effectiveStreamQuality } from '../../../packages/client/src/lib/effective-stream-quality';
+export { filterExplicit } from '../../../packages/client/src/lib/filter-explicit';
 export { lyricsSourcePlan } from '../../../packages/client/src/lib/lyrics-source-plan';
 export { musicStreamUrl } from '../../../packages/client/src/lib/music-stream-url';
 export { normaliseSections } from '../../../packages/client/src/lib/normalise-sections';
 export { orderHomeSections } from '../../../packages/client/src/lib/order-home-sections';
+export { resolveMusicSettings } from '../../../packages/client/src/lib/resolve-music-settings';
+export { visualizerModeForDefault } from '../../../packages/client/src/lib/visualizer-mode-for-default';

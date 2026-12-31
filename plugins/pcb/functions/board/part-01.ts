@@ -325,14 +325,14 @@ export interface DrcMarker {
   y?: number | undefined;
   net?: string | undefined;
 }
+export { boardFromSchematic } from './board-from-schematic';
 export { emptyBoard } from './empty-board';
+export { instantiateFootprint } from './instantiate-footprint';
+export { netIdFor } from './net-id-for';
 export { netName } from './net-name';
 export { padLayer } from './pad-layer';
 export { padPosition } from './pad-position';
 export { pointSegmentDistance } from './point-segment-distance';
 export { ratsnest } from './ratsnest';
 export { segmentDistance } from './segment-distance';
-export { boardFromSchematic } from './board-from-schematic';
-export { instantiateFootprint } from './instantiate-footprint';
-export { netIdFor } from './net-id-for';
 export { updateBoardFromSchematic } from './update-board-from-schematic';

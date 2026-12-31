@@ -26,10 +26,10 @@ import type { GitHubRoute } from '../../../functions/github-route';
 import {
   GITHUB_SEARCH_TYPES,
   type GitHubSearchType,
+  qualifiersForType,
   type SavedGitHubSearch,
   parseSavedSearches,
   upsertSavedSearch,
-  qualifiersForType,
 } from '../../../functions/github-search';
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { LabelChips, relativeTime, selectClassName, ToggleChips } from '../shared';

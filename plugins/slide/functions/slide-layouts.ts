@@ -67,5 +67,5 @@ export const SLIDE_THEMES: SlideTheme[] = (
   ] as const
 ).map((t) => slideThemeSchema.parse(t));
 export { applyLayoutToSlide } from '../../../packages/client/src/lib/apply-layout-to-slide';
-export { createSlideFromLayout } from './create-slide-from-layout';
 export { resetSlideToLayout } from '../../../packages/client/src/lib/reset-slide-to-layout';
+export { createSlideFromLayout } from './create-slide-from-layout';

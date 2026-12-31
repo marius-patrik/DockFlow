@@ -80,8 +80,8 @@ export interface SimilarTrack {
   favourite?: boolean;
   rating?: number | null;
 }
-export { parseLibraryRoots } from '../../../packages/client/src/lib/parse-library-roots';
-export { scanDue } from '../../../packages/client/src/lib/scan-due';
 export { autoplayPlan } from '../../../packages/client/src/lib/autoplay-plan';
+export { parseLibraryRoots } from '../../../packages/client/src/lib/parse-library-roots';
 export { parseTrackColumns } from '../../../packages/client/src/lib/parse-track-columns';
+export { scanDue } from '../../../packages/client/src/lib/scan-due';
 export { trackColumnLine } from '../../../packages/client/src/lib/track-column-line';

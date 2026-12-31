@@ -32,16 +32,18 @@ const methodCalls = (rel: string) =>
     (match) => `${match[1]}(${match[2]!.replace(/\s+/g, ' ').trim()})`,
   );
 const parseCreateIndexes = (sql: string) =>
-  [...sql.matchAll(/CREATE INDEX (?:IF NOT EXISTS )?"([^"]+)" ON "([^"]+)" USING btree \(([^)]+)\)/g)].map(
-    (match) => ({
-      name: match[1],
-      table: match[2],
-      columns: match[3]!.split(',').map((column) => {
-        const parsed = /"([^"]+)"\s*(DESC)?/.exec(column.trim());
-        return { name: parsed![1], order: parsed![2] ? 'desc' : 'asc' };
-      }),
+  [
+    ...sql.matchAll(
+      /CREATE INDEX (?:IF NOT EXISTS )?"([^"]+)" ON "([^"]+)" USING btree \(([^)]+)\)/g,
+    ),
+  ].map((match) => ({
+    name: match[1],
+    table: match[2],
+    columns: match[3]!.split(',').map((column) => {
+      const parsed = /"([^"]+)"\s*(DESC)?/.exec(column.trim());
+      return { name: parsed![1], order: parsed![2] ? 'desc' : 'asc' };
     }),
-  );
+  }));
 
 interface Row {
   id: number;

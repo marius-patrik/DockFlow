@@ -1,4 +1,3 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -9,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { FollowedArtist } from '@/lib/music-enrichment';
 import { parseFollowedArtists } from '@/lib/parse-followed-artists';
 import { toggleFollowedArtist } from '@/lib/toggle-followed-artist';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Music slice 16: Enrichment view — artist pages (bio/image from

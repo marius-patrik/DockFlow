@@ -37,7 +37,6 @@ import {
 import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
 import type { HostInfo } from '@/lib/host-types';
 import { useTRPCClient } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
 import { getRemoteHost } from './remote-host/get-remote-host';
 import { SshIdentitySettings } from './SshIdentitySettings';
 

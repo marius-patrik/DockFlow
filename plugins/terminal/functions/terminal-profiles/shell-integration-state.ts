@@ -1,5 +1,5 @@
-import type { ShellIntegrationState } from './shell-integration-state';
 import { unescapeOsc633Command } from '../unescape-osc633-command';
+import type { ShellIntegrationState } from './shell-integration-state';
 
 /**
  * Fold one OSC 633 payload (the part after `633;`) into the state.

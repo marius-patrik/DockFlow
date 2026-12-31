@@ -1,4 +1,3 @@
-import type { SheetBackgroundPicture } from '../../functions/sheet-page-setup';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { NumericInput, OptionalNumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -8,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { pageSetupInfo } from '@/lib/page-setup-info';
 import { printTitlesRefs } from '@/lib/print-titles-refs';
 import type { SheetPageSetup, SheetPaperSize, SheetWorkbook } from '../../functions/sheet-model';
+import type { SheetBackgroundPicture } from '../../functions/sheet-page-setup';
 import {
   type MarginPreset,
   PAPER_SIZES,

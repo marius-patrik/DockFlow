@@ -1,4 +1,3 @@
-import { getMusicHost } from '../music-host/get-music-host';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -20,6 +19,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isWirelessOutput } from '@/lib/is-wireless-output';
 import type { MusicDeviceKind } from '../../functions/music-devices';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Music slice 18: Devices & remote control view — every signed-in

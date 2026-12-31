@@ -66,6 +66,6 @@ export const INK_WIDTHS_PT = [0.75, 1.5, 2.25, 3.5, 6, 10, 14, 24];
 
 export type RecognisedShape = 'line' | 'rect' | 'ellipse' | 'triangle';
 export { isInk } from '../../../packages/client/src/lib/is-ink';
+export { recogniseInk } from '../../../packages/client/src/lib/recognise-ink';
 export { resizeInk } from '../../../packages/client/src/lib/resize-ink';
 export { inkToShape } from '../../document/functions/ink-to-shape';
-export { recogniseInk } from '../../../packages/client/src/lib/recognise-ink';

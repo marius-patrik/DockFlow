@@ -8,7 +8,6 @@ import { clearQueuedItems } from '@/lib/clear-queued-items';
 import { dedupeQueue } from '@/lib/dedupe-queue';
 import { moveQueueItem } from '@/lib/move-queue-item';
 import { emptyQueue } from '@/lib/music-queue';
-import type { MusicQueueDepthPrefs } from '../../functions/music-queue-depth';
 import { queueTiming } from '@/lib/music-queue-queue-timing';
 import { parseQueueDepthPrefs } from '@/lib/parse-queue-depth-prefs';
 import { queueDurationMs } from '@/lib/queue-duration-ms';
@@ -18,6 +17,7 @@ import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { removeQueueItem } from '@/lib/remove-queue-item';
 import { returnToContextIndex } from '@/lib/return-to-context-index';
 import { shuffleQueue } from '@/lib/shuffle-queue';
+import type { MusicQueueDepthPrefs } from '../../functions/music-queue-depth';
 import { formatMusicDuration } from './format-music-duration';
 import type { QueueViewProps } from './music-queue-playlist-views';
 

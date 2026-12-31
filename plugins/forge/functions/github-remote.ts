@@ -14,6 +14,8 @@ export interface ChecksSummary {
   pending: number;
   failingNames: string[];
 }
-export { parseGithubRemote } from '../../../packages/lib/src/github-remote';
-export { pullRequestPrefill } from '../../../packages/lib/src/github-remote';
-export { issueBranchName } from '../../../packages/lib/src/github-remote';
+export {
+  issueBranchName,
+  parseGithubRemote,
+  pullRequestPrefill,
+} from '../../../packages/lib/src/github-remote';

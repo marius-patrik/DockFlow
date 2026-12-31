@@ -6,13 +6,13 @@
  */
 
 import { RotateCcw } from '@dockflow/lib/components/AnimatedIcon';
-import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
-import { useMemo, useState } from 'react';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
+import { useMemo, useState } from 'react';
 import {
   Select,
   SelectContent,

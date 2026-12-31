@@ -1,4 +1,4 @@
-import type { FileEntry } from '@dockflow/plugin-explorer/components/FileTreeShared';
+import { type FileEntry } from '@dockflow/plugin-explorer/components/FileTreeShared';
 import {
   type NestedEntry,
   nestFileEntries,

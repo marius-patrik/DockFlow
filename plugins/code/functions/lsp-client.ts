@@ -1,9 +1,9 @@
-import { getCodeHost } from '../components/code-host/get-code-host';
 import {
   endpointWsUrl,
   getActiveRemoteServerId,
   onEndpointTeardown,
 } from '@dockflow/lib/remote-servers/active-endpoint';
+import { getCodeHost } from '../components/code-host/get-code-host';
 import { monaco } from './monaco';
 import { requestLineReveal } from './outline';
 
