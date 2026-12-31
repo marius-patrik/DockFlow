@@ -2,8 +2,10 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { collectionRef } from '@dockflow/lib/collection-ref';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { connectionAllowsDownload } from '@dockflow/lib/connection-allows-download';
 import { formatOfflineBytes } from '@dockflow/lib/format-offline-bytes';
@@ -273,13 +275,13 @@ export function MusicOfflineView() {
       <div className="flex flex-wrap items-end gap-4">
         <label className="flex flex-col gap-1 text-sm">
           {t('music.offlineQuality')}
-          <select
+          <ChoiceSelect
             className="rounded-md border bg-background px-2 py-1.5"
             value={settings.quality}
-            onChange={(event) =>
+            onValueChange={(event) =>
               setSettings((prev) => ({
                 ...prev,
-                quality: isOfflineQuality(event.target.value) ? event.target.value : 'normal',
+                quality: isOfflineQuality(event) ? event : 'normal',
               }))
             }
           >
@@ -288,33 +290,26 @@ export function MusicOfflineView() {
                 {t(`music.offlineQuality_${quality}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={settings.unmeteredOnly}
-            onChange={(event) =>
-              setSettings((prev) => ({ ...prev, unmeteredOnly: event.target.checked }))
-            }
+            onCheckedChange={(event) => setSettings((prev) => ({ ...prev, unmeteredOnly: event }))}
           />
           {t('music.offlineUnmeteredOnly')}
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={settings.autoFavourites}
-            onChange={(event) =>
-              setSettings((prev) => ({ ...prev, autoFavourites: event.target.checked }))
-            }
+            onCheckedChange={(event) => setSettings((prev) => ({ ...prev, autoFavourites: event }))}
           />
           {t('music.offlineAutoFavourites')}
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={downloadedOnly}
-            onChange={(event) => setDownloadedOnly(event.target.checked)}
+            onCheckedChange={(event) => setDownloadedOnly(event)}
           />
           {t('music.offlineDownloadedOnly')}
         </label>

@@ -1,5 +1,9 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { addRecordStroke } from '@dockflow/plugin-slide/functions/add-record-stroke';
 import { captionsFromTranscript } from '@dockflow/plugin-slide/functions/captions-from-transcript';
@@ -111,10 +115,9 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
     });
   const check = (label: string, value: boolean, key: keyof SlideRecordSettings) => (
     <label className="flex items-center gap-2 text-sm">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={value}
-        onChange={(e) => set({ [key]: e.target.checked } as Partial<SlideRecordSettings>)}
+        onCheckedChange={(e) => set({ [key]: e } as Partial<SlideRecordSettings>)}
       />
       {label}
     </label>
@@ -663,7 +666,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       <h4 className="text-sm font-medium">
         {t('slide.recordCaptions', { defaultValue: 'Captions from narration' })}
       </h4>
-      <textarea
+      <Textarea
         className={inputClass}
         rows={3}
         value={transcript}
@@ -694,7 +697,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
         </Button>
       </div>
       {slide.recording.captions.map((cue, i) => (
-        <input
+        <Input
           key={captionIds[i]}
           className={inputClass}
           aria-label={`Caption ${i + 1}`}
@@ -706,30 +709,30 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
         {t('slide.exportVideo', { defaultValue: 'Export to video' })}
       </h4>
       <div className="grid grid-cols-2 gap-1">
-        <select
+        <ChoiceSelect
           className={inputClass}
           aria-label="Quality"
           value={s.quality}
-          onChange={(e) => set({ quality: e.target.value as SlideRecordSettings['quality'] })}
+          onValueChange={(e) => set({ quality: e as SlideRecordSettings['quality'] })}
         >
           {['1080p', '720p', '480p'].map((q) => (
             <option key={q} value={q}>
               {q}
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={inputClass}
           aria-label="Format"
           value={s.format}
-          onChange={(e) => set({ format: e.target.value as SlideRecordSettings['format'] })}
+          onValueChange={(e) => set({ format: e as SlideRecordSettings['format'] })}
         >
           {['mp4', 'wmv', 'webm'].map((f) => (
             <option key={f} value={f}>
               {f.toUpperCase()}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
       {check(
         t('slide.useRecordedTimings', { defaultValue: 'Use recorded timings' }),
@@ -742,16 +745,13 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
         'useRecordedNarrations',
       )}
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={slide.recording.cameo}
-          onChange={(e) =>
+          onCheckedChange={(e) =>
             props.onReplaceDeck({
               ...deck,
               slides: deck.slides.map((sl, i) =>
-                i === index
-                  ? { ...sl, recording: { ...sl.recording, cameo: e.target.checked } }
-                  : sl,
+                i === index ? { ...sl, recording: { ...sl.recording, cameo: e } } : sl,
               ),
             })
           }
@@ -796,7 +796,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
           {t('slide.exportVideo', { defaultValue: 'Export to video' })}
         </Button>
       )}
-      <input
+      <Input
         className={inputClass}
         value={s.publishTarget}
         placeholder={t('slide.publishTarget', {

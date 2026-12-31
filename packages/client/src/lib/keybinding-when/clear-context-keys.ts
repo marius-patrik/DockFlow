@@ -1,6 +1,4 @@
-import { contextKeys } from './context-keys';
-
-/** Test helper: drop every published key. */
-export function clearContextKeys(): void {
-  for (const name of Object.keys(contextKeys)) delete contextKeys[name];
-}
+/** Strangler shim: context-key state is single in
+ * @dockflow/lib/keybinding-when/context-keys, read by the canonical
+ * keybinding registry (#1730). Import from there in new code. */
+export { clearContextKeys } from '@dockflow/lib/keybinding-when/context-keys';

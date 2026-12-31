@@ -1,9 +1,11 @@
 import { Github } from '@dockflow/lib/components/AnimatedIcon';
 import { AppSearchInput } from '@dockflow/lib/components/AppSearchInput';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { RelativeTime } from '@dockflow/lib/components/RelativeTime';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { ctxAttrs } from '@dockflow/lib/context-target';
@@ -95,33 +97,33 @@ export function RepoList({
         </div>
         {!compact ? (
           <div className="flex flex-wrap items-center gap-1.5">
-            <select
+            <ChoiceSelect
               aria-label={t('repository.sortRepositories')}
               className={selectClassName}
               value={sort}
-              onChange={(event) => setSort(event.target.value as SortKey)}
+              onValueChange={(event) => setSort(event as SortKey)}
             >
               <option value="pushed">{t('repository.sortPushed')}</option>
               <option value="name">{t('repository.sortName')}</option>
               <option value="stars">{t('repository.sortStars')}</option>
               <option value="forks">{t('repository.sortForks')}</option>
               <option value="issues">{t('repository.sortIssues')}</option>
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label={t('repository.visibility')}
               className={selectClassName}
               value={visibility}
-              onChange={(event) => setVisibility(event.target.value as VisibilityFilter)}
+              onValueChange={(event) => setVisibility(event as VisibilityFilter)}
             >
               <option value="all">{t('repository.allVisibility')}</option>
               <option value="public">{t('repository.public')}</option>
               <option value="private">{t('repository.private')}</option>
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label={t('repository.owner')}
               className={selectClassName}
               value={ownerFilter}
-              onChange={(event) => setOwnerFilter(event.target.value)}
+              onValueChange={(event) => setOwnerFilter(event)}
             >
               <option value="all">{t('repository.allOwners')}</option>
               {owners.map((owner) => (
@@ -129,20 +131,15 @@ export function RepoList({
                   {owner}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <label className="flex items-center gap-1 text-xs text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={hideForks}
-                onChange={(event) => setHideForks(event.target.checked)}
-              />
+              <Checkbox checked={hideForks} onCheckedChange={(event) => setHideForks(event)} />
               {t('repository.hideForks')}
             </label>
             <label className="flex items-center gap-1 text-xs text-muted-foreground">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={hideArchived}
-                onChange={(event) => setHideArchived(event.target.checked)}
+                onCheckedChange={(event) => setHideArchived(event)}
               />
               {t('repository.hideArchived')}
             </label>

@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { formatBinding, getBindingOverrides } from '@dockflow/lib/keybindings';
 import { useId, useMemo, useState } from 'react';
@@ -74,18 +76,18 @@ export function PreferencesPanel({
       <div className="flex flex-col gap-1">
         <label className={labelClass}>
           <span>{label}</span>
-          <select
+          <ChoiceSelect
             aria-label={ariaLabel}
             className={selectClass}
             value={value}
-            onChange={(event) => apply(event.target.value)}
+            onValueChange={(event) => apply(event)}
           >
             {PCB_THEMES.map((candidate) => (
               <option key={candidate.id} value={candidate.id}>
                 {candidate.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <div className="flex items-center gap-1" aria-hidden="true">
           {(
@@ -111,12 +113,7 @@ export function PreferencesPanel({
   const toggle = (label: string, value: boolean, apply: (next: boolean) => void) => (
     <label className={labelClass}>
       <span>{label}</span>
-      <input
-        type="checkbox"
-        checked={value}
-        onChange={(event) => apply(event.target.checked)}
-        className="h-4 w-4"
-      />
+      <Checkbox checked={value} onCheckedChange={(event) => apply(event)} className="h-4 w-4" />
     </label>
   );
 
@@ -152,17 +149,17 @@ export function PreferencesPanel({
           <h3 className="text-sm font-semibold">{t('pcbPrefs.keymap')}</h3>
           <label className={labelClass}>
             <span>{t('pcbPrefs.preset')}</span>
-            <select
+            <ChoiceSelect
               aria-label={t('pcbPrefs.preset')}
               className={selectClass}
               value={preferences.keymapPreset}
-              onChange={(event) =>
-                patch({ keymapPreset: event.target.value as PcbPreferences['keymapPreset'] })
+              onValueChange={(event) =>
+                patch({ keymapPreset: event as PcbPreferences['keymapPreset'] })
               }
             >
               <option value="dockflow">Dockflow</option>
               <option value="kicad">KiCad</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <p className="text-xs text-muted-foreground">{t('pcbPrefs.rebindHint')}</p>
           <p className="text-xs" role="status">
@@ -206,17 +203,15 @@ export function PreferencesPanel({
           )}
           <label className={labelClass}>
             <span>{t('pcbCanvas.gridStyle')}</span>
-            <select
+            <ChoiceSelect
               aria-label={t('pcbCanvas.gridStyle')}
               className={selectClass}
               value={preferences.gridStyle}
-              onChange={(event) =>
-                patch({ gridStyle: event.target.value as PcbPreferences['gridStyle'] })
-              }
+              onValueChange={(event) => patch({ gridStyle: event as PcbPreferences['gridStyle'] })}
             >
               <option value="dots">{t('pcbCanvas.dots')}</option>
               <option value="lines">{t('pcbCanvas.lines')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           {toggle(t('pcbCanvas.showGrid'), preferences.showGrid, (v) => patch({ showGrid: v }))}
           {toggle(t('pcbCanvas.showRulers'), preferences.showRulers, (v) =>
@@ -226,19 +221,17 @@ export function PreferencesPanel({
           {toggle(t('pcbPrefs.snapPins'), preferences.snapToPins, (v) => patch({ snapToPins: v }))}
           <label className={labelClass}>
             <span>{t('pcbPrefs.cursor')}</span>
-            <select
+            <ChoiceSelect
               aria-label={t('pcbPrefs.cursor')}
               className={selectClass}
               value={preferences.cursor}
-              onChange={(event) =>
-                patch({ cursor: event.target.value as PcbPreferences['cursor'] })
-              }
+              onValueChange={(event) => patch({ cursor: event as PcbPreferences['cursor'] })}
             >
               <option value="crosshair">{t('pcbCanvas.cursorSmall')}</option>
               <option value="full-crosshair">{t('pcbCanvas.cursorFull')}</option>
               <option value="dot">{t('pcbCanvas.cursorDot')}</option>
               <option value="arrow">{t('pcbCanvas.cursorArrow')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           {number(
             t('pcbPrefs.selectionWidth'),
@@ -271,17 +264,17 @@ export function PreferencesPanel({
           <h3 className="text-sm font-semibold">{t('pcbPrefs.input')}</h3>
           <label className={labelClass}>
             <span>{t('pcbPrefs.wheel')}</span>
-            <select
+            <ChoiceSelect
               aria-label={t('pcbPrefs.wheel')}
               className={selectClass}
               value={preferences.wheelAction}
-              onChange={(event) =>
-                patch({ wheelAction: event.target.value as PcbPreferences['wheelAction'] })
+              onValueChange={(event) =>
+                patch({ wheelAction: event as PcbPreferences['wheelAction'] })
               }
             >
               <option value="zoom">{t('pcbPrefs.wheelZoom')}</option>
               <option value="pan">{t('pcbPrefs.wheelPan')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           {toggle(t('pcbPrefs.pinchZoom'), preferences.pinchZoom, (v) => patch({ pinchZoom: v }))}
           {toggle(t('pcbPrefs.twoFingerPan'), preferences.twoFingerPan, (v) =>
@@ -298,18 +291,18 @@ export function PreferencesPanel({
           )}
           <label className={labelClass}>
             <span>{t('pcbPrefs.reducedMotion')}</span>
-            <select
+            <ChoiceSelect
               aria-label={t('pcbPrefs.reducedMotion')}
               className={selectClass}
               value={preferences.reducedMotion}
-              onChange={(event) =>
-                patch({ reducedMotion: event.target.value as PcbPreferences['reducedMotion'] })
+              onValueChange={(event) =>
+                patch({ reducedMotion: event as PcbPreferences['reducedMotion'] })
               }
             >
               <option value="system">{t('pcbPrefs.motionSystem')}</option>
               <option value="reduce">{t('pcbPrefs.motionReduce')}</option>
               <option value="full">{t('pcbPrefs.motionFull')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           {toggle(t('pcbPrefs.announceSelection'), preferences.announceSelection, (v) =>
             patch({ announceSelection: v }),
@@ -323,16 +316,16 @@ export function PreferencesPanel({
           <h3 className="text-sm font-semibold">{t('pcbPrefs.units')}</h3>
           <label className={labelClass}>
             <span>{t('pcbPrefs.unit')}</span>
-            <select
+            <ChoiceSelect
               aria-label={t('pcbPrefs.unit')}
               className={selectClass}
               value={preferences.unit}
-              onChange={(event) => patch({ unit: event.target.value as PcbPreferences['unit'] })}
+              onValueChange={(event) => patch({ unit: event as PcbPreferences['unit'] })}
             >
               <option value="mm">mm</option>
               <option value="mil">mil</option>
               <option value="inch">inch</option>
-            </select>
+            </ChoiceSelect>
           </label>
           {number(
             t('pcbPrefs.decimals'),

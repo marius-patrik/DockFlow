@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useEffect, useRef, useState } from 'react';
 import { createShapeNode } from '../../functions/illustrator/create-shape-node';
 import { expandShape } from '../../functions/illustrator/expand-shape';
@@ -158,10 +159,9 @@ export function ShapesPanel({
         <>
           <Num label="Sweep °" value={spec.angle ?? 90} onCommit={(angle) => patch({ angle })} />
           <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={spec.filled ?? false}
-              onChange={(e) => patch({ filled: e.target.checked })}
+              onCheckedChange={(e) => patch({ filled: e })}
             />
             Filled (closed pie)
           </label>
@@ -196,18 +196,16 @@ export function ShapesPanel({
           />
           <Num label="Skew %" value={spec.skew ?? 0} onCommit={(skew) => patch({ skew })} />
           <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={spec.useOutsideAsFrame ?? false}
-              onChange={(e) => patch({ useOutsideAsFrame: e.target.checked })}
+              onCheckedChange={(e) => patch({ useOutsideAsFrame: e })}
             />
             Use outside rectangle as frame
           </label>
           <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={spec.filled ?? false}
-              onChange={(e) => patch({ filled: e.target.checked })}
+              onCheckedChange={(e) => patch({ filled: e })}
             />
             Fill grid
           </label>
@@ -335,11 +333,10 @@ export function ShapesPanel({
           {shape.shape === 'rect' && (
             <>
               <label className="flex items-center gap-2 text-xs">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={shape.live?.cornerRadiusLinked ?? false}
-                  onChange={(e) =>
-                    replace(updateLiveShape(shape, { cornerRadiusLinked: e.target.checked }))
+                  onCheckedChange={(e) =>
+                    replace(updateLiveShape(shape, { cornerRadiusLinked: e }))
                   }
                 />
                 Link corner radii
@@ -382,13 +379,12 @@ export function ShapesPanel({
               .join(' · ')}
           </p>
           <label className="flex items-center gap-1.5 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={doc.viewPrefs.usePreviewBounds}
-              onChange={(event) =>
+              onCheckedChange={(event) =>
                 commit({
                   ...doc,
-                  viewPrefs: { ...doc.viewPrefs, usePreviewBounds: event.target.checked },
+                  viewPrefs: { ...doc.viewPrefs, usePreviewBounds: event },
                 })
               }
             />

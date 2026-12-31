@@ -72,3 +72,29 @@ describe('styling ratchet', () => {
     expect(counts.spacingArbitraryLiteral).toBe(0);
   });
 });
+
+describe('styling from variables (issue #1719 condition)', () => {
+  test('variable forms are free', () => {
+    const counts = measureStylingRatchet([
+      'className="max-h-112 translate-y-10 bg-(--shell-background) text-foreground"',
+      'background: color-mix(in srgb, var(--accent) 25%, transparent); color: var(--foreground);',
+      'font-family: var(--font-mono);',
+    ]);
+    expect(counts.arbitraryRemEmUtility).toBe(0);
+    expect(counts.arbitraryColorClass).toBe(0);
+    expect(counts.cssColorLiteral).toBe(0);
+    expect(counts.cssFontFamilyLiteral).toBe(0);
+  });
+
+  test('planted hardcoded styling is counted', () => {
+    const counts = measureStylingRatchet([
+      'className="max-h-[28rem] bg-[#ffffff] text-[rgb(1,2,3)]"',
+      'background: #000; color: rgb(1 2 3);',
+      'font-family: ui-monospace, monospace;',
+    ]);
+    expect(counts.arbitraryRemEmUtility).toBe(1);
+    expect(counts.arbitraryColorClass).toBe(2);
+    expect(counts.cssColorLiteral).toBe(2);
+    expect(counts.cssFontFamilyLiteral).toBe(1);
+  });
+});

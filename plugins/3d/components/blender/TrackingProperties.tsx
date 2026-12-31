@@ -1,5 +1,6 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useId, useMemo, useState } from 'react';
 import type { BlenderSceneDocument } from '../../functions/scene-types';
 import {
@@ -58,7 +59,7 @@ export function TrackingProperties({ document, onOperator }: Props) {
         </label>
         <label className="text-xs text-muted-foreground">
           Motion model
-          <input className={inputClass} value={active?.motionModel ?? 'translation'} readOnly />
+          <Input className={inputClass} value={active?.motionModel ?? 'translation'} readOnly />
         </label>
       </div>
       <p className="text-xs text-muted-foreground">

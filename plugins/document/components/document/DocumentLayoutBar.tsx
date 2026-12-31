@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import type { PageSetup, SectionStartType } from '@dockflow/lib/document-types';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -91,28 +93,24 @@ export function DocumentLayoutBar({
   ) => (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <select
+      <ChoiceSelect
         id={id}
         className="h-7 rounded-md border bg-background px-1 text-xs text-foreground"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
             {optionLabel}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
   const toggle = (label: string, checked: boolean, onChange: (value: boolean) => void) => (
     <label className="flex items-center gap-1 text-xs text-muted-foreground">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
+      <Checkbox checked={checked} onCheckedChange={(event) => onChange(event)} />
       {label}
     </label>
   );

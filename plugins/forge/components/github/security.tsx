@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -150,11 +151,11 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
             setExpanded(null);
           }}
         />
-        <select
+        <ChoiceSelect
           aria-label={t('repository.security.alertState')}
           className={cn(selectClassName, 'ms-auto')}
           value={state}
-          onChange={(event) => setState(event.target.value as AlertState)}
+          onValueChange={(event) => setState(event as AlertState)}
         >
           <option value="open">{t('repository.security.stateOpen')}</option>
           {kind === 'secret-scanning' ? (
@@ -166,7 +167,7 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
             </>
           )}
           <option value="all">{t('repository.security.stateAll')}</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <ScrollArea className="min-h-0 min-w-0 flex-1">
         <div className="grid gap-0.5 p-2">
@@ -315,18 +316,18 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
           <div className="grid gap-2">
             <label className="grid gap-1 text-xs text-muted-foreground">
               {t('repository.security.reason')}
-              <select
+              <ChoiceSelect
                 aria-label={t('repository.security.dismissalReason')}
                 className={cn(selectClassName, 'h-8')}
                 value={reason}
-                onChange={(event) => setReason(event.target.value)}
+                onValueChange={(event) => setReason(event)}
               >
                 {DISMISS_REASONS[kind].map(([value, label]) => (
                   <option key={value} value={value}>
                     {t(label)}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <Textarea
               value={comment}

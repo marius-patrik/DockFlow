@@ -1,4 +1,5 @@
 import { foldDiacritics } from '@dockflow/lib/music-accessibility';
+import { isLosslessFormat } from '@dockflow/lib/music-formats';
 
 /**
  * Music library health engine (slice 30, contract
@@ -26,23 +27,7 @@ export interface HealthTrack {
   artworkUrl: string | null;
 }
 
-export const LOSSLESS_FORMATS = new Set([
-  'flac',
-  'alac',
-  'wav',
-  'aiff',
-  'aif',
-  'ape',
-  'wv',
-  'tta',
-  'dsf',
-  'dff',
-  'shn',
-]);
-
-export function isLosslessFormat(format: string | null): boolean {
-  return format != null && LOSSLESS_FORMATS.has(format.toLowerCase());
-}
+export { isLosslessFormat };
 
 /** ISRCs compare without punctuation/case: `cz-a01-23-00001` = `CZA012300001`. */
 export function normalizeIsrc(isrc: string | null | undefined): string {

@@ -1,8 +1,11 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useMemo, useState } from 'react';
@@ -190,11 +193,10 @@ export function DocumentContentControlsBar({
   );
   const checkField = (label: string, checked: boolean, onChange: (value: boolean) => void) => (
     <label className="flex items-center gap-1 text-xs">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={checked}
         disabled={!propertiesEditable}
-        onChange={(event) => onChange(event.target.checked)}
+        onCheckedChange={(event) => onChange(event)}
       />
       {label}
     </label>
@@ -283,14 +285,12 @@ export function DocumentContentControlsBar({
             : null}
           <label className="flex items-center gap-1 text-xs">
             {t('document.contentControls.showAs', 'Show as')}
-            <select
+            <ChoiceSelect
               aria-label={t('document.contentControls.showAs', 'Show as')}
               className="h-6 rounded border border-border bg-transparent px-1 text-xs"
               value={selected.showAs}
               disabled={!propertiesEditable}
-              onChange={(event) =>
-                patchSelected({ showAs: event.target.value as ContentControlShowAs })
-              }
+              onValueChange={(event) => patchSelected({ showAs: event as ContentControlShowAs })}
             >
               <option value="bounding-box">
                 {t('document.contentControls.showBoundingBox', 'Bounding box')}
@@ -299,7 +299,7 @@ export function DocumentContentControlsBar({
                 {t('document.contentControls.showTags', 'Start/end tags')}
               </option>
               <option value="none">{t('document.contentControls.showNone', 'None')}</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <span className="flex items-center gap-1 text-xs">
             {t('document.contentControls.colour', 'Colour')}
@@ -331,7 +331,7 @@ export function DocumentContentControlsBar({
           {selected.kind === 'combo-box' || selected.kind === 'drop-down-list' ? (
             <label className="flex items-center gap-1 text-xs">
               {t('document.contentControls.options', 'Options')}
-              <textarea
+              <Textarea
                 key={selected.id}
                 aria-label={t('document.contentControls.options', 'Options')}
                 className="h-12 w-44 rounded border border-border bg-transparent px-1 text-xs"

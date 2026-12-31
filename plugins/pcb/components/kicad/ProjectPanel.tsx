@@ -1,6 +1,7 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
@@ -212,10 +213,10 @@ export function ProjectPanel({
             onChange={(event) => setLocation(event.target.value)}
             className="w-44"
           />
-          <select
+          <ChoiceSelect
             aria-label="Template"
             value={templateId}
-            onChange={(event) => setTemplateId(event.target.value)}
+            onValueChange={(event) => setTemplateId(event)}
             className="rounded border bg-transparent px-2 py-1"
           >
             {BUILTIN_TEMPLATES.map((template) => (
@@ -223,7 +224,7 @@ export function ProjectPanel({
                 {template.name} ({template.category})
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button size="sm" onClick={() => void runWizard()} disabled={planNew.isPending}>
             Plan new project
           </Button>

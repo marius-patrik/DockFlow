@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
@@ -81,19 +82,19 @@ export function RebaseDialog({
                     {row.shortHash}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm">{row.message}</span>
-                  <select
+                  <ChoiceSelect
                     aria-label={`Action for ${row.shortHash}`}
                     className="h-7 shrink-0 rounded-md border border-border bg-background px-1 text-xs"
                     value={row.action}
-                    onChange={(event) =>
-                      updateRow(row.hash, { action: event.target.value as RebaseAction })
+                    onValueChange={(event) =>
+                      updateRow(row.hash, { action: event as RebaseAction })
                     }
                   >
                     <option value="pick">Pick</option>
                     <option value="reword">Reword</option>
                     <option value="squash">Squash into previous</option>
                     <option value="drop">Drop</option>
-                  </select>
+                  </ChoiceSelect>
                 </div>
                 {row.action === 'reword' ? (
                   <Input

@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -120,31 +122,31 @@ export function DressUpSection({
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs">
           {t('cadDressUp.filletMode')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={filletMode}
-            onChange={(e) => setFilletMode(e.target.value as CadFilletMode)}
+            onValueChange={(e) => setFilletMode(e as CadFilletMode)}
           >
             {FILLET_MODES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadDressUp.fillet_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadDressUp.edges')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={edges}
-            onChange={(e) => setEdges(e.target.value as CadEdgeSelector)}
+            onValueChange={(e) => setEdges(e as CadEdgeSelector)}
           >
             {(['all', 'vertical', 'horizontal'] as const).map((v) => (
               <option key={v} value={v}>
                 {t(`cadDressUp.edges_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-fillet-radius">
           {t('cadDressUp.radius')}
@@ -170,17 +172,17 @@ export function DressUpSection({
         </label>
         <label className="text-xs">
           {t('cadDressUp.faceSet')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={faceSet}
-            onChange={(e) => setFaceSet(e.target.value as CadFaceSet)}
+            onValueChange={(e) => setFaceSet(e as CadFaceSet)}
           >
             {FACE_SETS.map((v) => (
               <option key={v} value={v}>
                 {t(`cadDressUp.face_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-fillet-setback">
           {t('cadDressUp.cornerSetback')}
@@ -188,28 +190,28 @@ export function DressUpSection({
         </label>
         <label className="text-xs">
           {t('cadDressUp.continuity')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={continuity}
-            onChange={(e) => setContinuity(e.target.value as typeof continuity)}
+            onValueChange={(e) => setContinuity(e as typeof continuity)}
           >
             <option value="tangent">{t('cadDressUp.tangent')}</option>
             <option value="curvature">{t('cadDressUp.curvature')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadDressUp.chamferMode')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={chamferMode}
-            onChange={(e) => setChamferMode(e.target.value as CadChamferMode)}
+            onValueChange={(e) => setChamferMode(e as CadChamferMode)}
           >
             {CHAMFER_MODES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadDressUp.chamfer_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-chamfer-distance">
           {t('cadDressUp.distance')}
@@ -236,15 +238,11 @@ export function DressUpSection({
       </div>
       <div className="mt-2 flex gap-4 text-xs">
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={tangentChain}
-            onChange={(e) => setTangentChain(e.target.checked)}
-          />
+          <Checkbox checked={tangentChain} onCheckedChange={(e) => setTangentChain(e)} />
           {t('cadDressUp.tangentChain')}
         </label>
         <label className="flex items-center gap-1">
-          <input type="checkbox" checked={flip} onChange={(e) => setFlip(e.target.checked)} />
+          <Checkbox checked={flip} onCheckedChange={(e) => setFlip(e)} />
           {t('cadDressUp.flip')}
         </label>
       </div>

@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Camera, Circle, Disc3, MonitorUp, Play, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -232,12 +233,12 @@ export function VideoDiscCaptureSection({ onPlayPath }: { onPlayPath: (path: str
                 {title.playable && (title.angleCount ?? 1) > 1 ? (
                   <label className="flex items-center gap-1 text-xs text-muted-foreground">
                     Angle
-                    <select
+                    <ChoiceSelect
                       aria-label={`Angle for ${title.label}`}
                       className="rounded border bg-background px-1 py-0.5 text-xs"
                       value={angles[title.id] ?? 1}
-                      onChange={(event) =>
-                        setAngles((prev) => ({ ...prev, [title.id]: Number(event.target.value) }))
+                      onValueChange={(event) =>
+                        setAngles((prev) => ({ ...prev, [title.id]: Number(event) }))
                       }
                     >
                       {Array.from({ length: title.angleCount ?? 1 }, (_, i) => i + 1).map(
@@ -247,7 +248,7 @@ export function VideoDiscCaptureSection({ onPlayPath }: { onPlayPath: (path: str
                           </option>
                         ),
                       )}
-                    </select>
+                    </ChoiceSelect>
                   </label>
                 ) : null}
                 {title.playable ? (

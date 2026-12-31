@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { codeBlockRunCommand } from '@dockflow/lib/panel-ux/code-block-run-command';
 import { codeBlockScratchPaths } from '@dockflow/lib/panel-ux/code-block-scratch-paths';
@@ -167,8 +168,7 @@ function renderList(items: ListItem[], keyPrefix: string): ReactNode {
           <li key={`${keyPrefix}-${key}`} className="leading-prose">
             {task ? (
               <span className="flex items-start gap-2">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={task[1]?.toLowerCase() === 'x'}
                   disabled
                   className="mt-1 shrink-0"

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@dockflow/lib/parse-yaml';
 import { incrementalName } from '@dockflow/plugin-preferences/functions/incremental-name';
 import { resolveIncrementalNaming } from '@dockflow/plugin-preferences/functions/resolve-incremental-naming';
 import { resolveMenuBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-menu-bar-visibility';
@@ -88,11 +89,9 @@ describe('workbench chrome settings contract', () => {
   });
 
   test('VS Code profile ships simple incremental naming as layout data', () => {
-    const layout = JSON.parse(
-      readFileSync('.data/resourcepacks/vscode/layouts/vscode.json', 'utf8'),
-    ) as {
-      settings: Record<string, unknown>;
-    };
+    const layout = parseYaml<{ settings: Record<string, unknown> }>(
+      readFileSync('.data/resourcepacks/vscode/profiles/layout.yaml', 'utf8'),
+    );
     expect(layout.settings['explorer.incrementalNaming']).toBe('simple');
   });
 

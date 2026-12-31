@@ -1,4 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { applyDataSet } from '../../functions/illustrator/apply-data-set';
 import { attachToPlane } from '../../functions/illustrator/attach-to-plane';
 import { ACTION_OPS } from '../../functions/illustrator/automation';
@@ -200,11 +204,7 @@ export function DataPanel(props: DataPanelProps) {
           onCommit={setPreview}
         />
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
-            checked={ignoreWhite}
-            onChange={(e) => setIgnoreWhite(e.target.checked)}
-          />
+          <Checkbox checked={ignoreWhite} onCheckedChange={(e) => setIgnoreWhite(e)} />
           Ignore white
         </label>
         <div className="flex gap-1">
@@ -220,11 +220,10 @@ export function DataPanel(props: DataPanelProps) {
       <section className={panelSection}>
         <h3 className={panelHeading}>Perspective & measure</h3>
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={doc.perspective.visible}
-            onChange={(e) =>
-              onDoc({ ...doc, perspective: { ...doc.perspective, visible: e.target.checked } })
+            onCheckedChange={(e) =>
+              onDoc({ ...doc, perspective: { ...doc.perspective, visible: e } })
             }
           />
           Show perspective grid (Shift+P)
@@ -331,11 +330,10 @@ export function DataPanel(props: DataPanelProps) {
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={doc.viewPrefs[key]}
-                onChange={(e) =>
-                  onDoc({ ...doc, viewPrefs: { ...doc.viewPrefs, [key]: e.target.checked } })
+                onCheckedChange={(e) =>
+                  onDoc({ ...doc, viewPrefs: { ...doc.viewPrefs, [key]: e } })
                 }
               />
               {label}
@@ -347,15 +345,15 @@ export function DataPanel(props: DataPanelProps) {
       <section className={panelSection}>
         <h3 className={panelHeading}>Variables & data sets</h3>
         <div className="flex gap-1">
-          <input
+          <Input
             value={varName}
             onChange={(e) => setVarName(e.target.value)}
             className="min-w-0 flex-1 rounded border bg-transparent px-1 py-0.5 text-xs"
             aria-label="Variable name"
           />
-          <select
+          <ChoiceSelect
             value={varKind}
-            onChange={(e) => setVarKind(e.target.value as typeof varKind)}
+            onValueChange={(e) => setVarKind(e as typeof varKind)}
             className="rounded border bg-transparent px-1 py-0.5 text-xs"
             aria-label="Variable kind"
           >
@@ -363,7 +361,7 @@ export function DataPanel(props: DataPanelProps) {
             <option value="visibility">Visibility</option>
             <option value="linked-file">Linked file</option>
             <option value="graph-data">Graph data</option>
-          </select>
+          </ChoiceSelect>
         </div>
         <Button
           size="sm"
@@ -494,7 +492,7 @@ export function DataPanel(props: DataPanelProps) {
           ]}
           onCommit={setGraphType}
         />
-        <textarea
+        <Textarea
           value={graphText}
           onChange={(e) => setGraphText(e.target.value)}
           rows={5}
@@ -562,7 +560,7 @@ export function DataPanel(props: DataPanelProps) {
       <section className={panelSection}>
         <h3 className={panelHeading}>Actions</h3>
         <div className="flex gap-1">
-          <input
+          <Input
             value={actionName}
             onChange={(e) => setActionName(e.target.value)}
             className="min-w-0 flex-1 rounded border bg-transparent px-1 py-0.5 text-xs"
@@ -684,7 +682,7 @@ export function DataPanel(props: DataPanelProps) {
 
       <section className={panelSection}>
         <h3 className={panelHeading}>Script</h3>
-        <textarea
+        <Textarea
           value={script}
           onChange={(e) => setScript(e.target.value)}
           rows={6}

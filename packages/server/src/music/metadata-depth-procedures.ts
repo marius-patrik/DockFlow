@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { TAG_WRITEBACK_EXTENSIONS } from '@dockflow/lib/music-formats';
 import {
   type ExtendedMusicMetadata,
   filenameFromMetadata,
@@ -58,28 +59,8 @@ function serverFile(track: TrackRow): string | null {
   return resolved.startsWith(`${path.resolve(OBJECTS_DIR)}${path.sep}`) ? resolved : null;
 }
 
-const WRITEABLE_EXTENSIONS = new Set([
-  '.mp3',
-  '.m4a',
-  '.aac',
-  '.flac',
-  '.ogg',
-  '.oga',
-  '.opus',
-  '.wav',
-  '.aiff',
-  '.aif',
-  '.webm',
-  '.mka',
-  '.wma',
-  '.ape',
-  '.wv',
-  '.tta',
-  '.mpc',
-  '.dsf',
-  '.dff',
-  '.mp4',
-]);
+// Derived from the audio format catalogue (#1730), dotted for extname().
+const WRITEABLE_EXTENSIONS = new Set(TAG_WRITEBACK_EXTENSIONS.map((ext) => `.${ext}`));
 
 function tagArguments(track: TrackRow, extended: ExtendedMusicMetadata): string[] {
   const pairs: Array<[string, string]> = [

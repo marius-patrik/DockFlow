@@ -1,6 +1,9 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { colourPolicyMode, resolveMismatch, workingSpace } from '../../functions/image-colour';
@@ -231,7 +234,7 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search import sources"
             className={inputCls}
             placeholder="Search import…"
@@ -303,24 +306,24 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
             />
           </label>
           <label className={rowCls}>
-            <input type="checkbox" checked={linked} onChange={(e) => setLinked(e.target.checked)} />
+            <Checkbox checked={linked} onCheckedChange={(e) => setLinked(e)} />
             Linked
           </label>
-          <input
+          <Input
             aria-label="Place scale percent"
             className={`${inputCls} w-20`}
             placeholder="Scale %"
             value={scale}
             onChange={(e) => setScale(e.target.value)}
           />
-          <input
+          <Input
             aria-label="Rasterise dpi"
             className={`${inputCls} w-20`}
             placeholder="DPI"
             value={dpi}
             onChange={(e) => setDpi(e.target.value)}
           />
-          <input
+          <Input
             aria-label="PDF page"
             className={`${inputCls} w-16`}
             placeholder="Page"
@@ -328,11 +331,7 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
             onChange={(e) => setPage(e.target.value)}
           />
           <label className={rowCls}>
-            <input
-              type="checkbox"
-              checked={antiAlias}
-              onChange={(e) => setAntiAlias(e.target.checked)}
-            />
+            <Checkbox checked={antiAlias} onCheckedChange={(e) => setAntiAlias(e)} />
             Anti-alias
           </label>
         </div>
@@ -371,18 +370,18 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
           <Button size="sm" variant="outline" onClick={() => void pasteFromClipboard()}>
             Paste from clipboard
           </Button>
-          <select
+          <ChoiceSelect
             aria-label="Clipboard profile policy"
             className="bg-transparent text-xs"
             value={policy}
-            onChange={(e) => setPolicy(e.target.value as typeof policy)}
+            onValueChange={(e) => setPolicy(e as typeof policy)}
           >
             <option value="ask">Ask on profile mismatch</option>
             <option value="assume-working">Assume working profile</option>
             <option value="convert">Convert to working</option>
             <option value="discard">Discard embedded profile</option>
-          </select>
-          <input
+          </ChoiceSelect>
+          <Input
             aria-label="Import URL"
             className={`${inputCls} w-56`}
             placeholder="https://…/image.png"
@@ -444,11 +443,7 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
               </Button>
             ))}
             <label className={rowCls}>
-              <input
-                type="checkbox"
-                checked={rememberProfile}
-                onChange={(e) => setRememberProfile(e.target.checked)}
-              />
+              <Checkbox checked={rememberProfile} onCheckedChange={(e) => setRememberProfile(e)} />
               Remember for this profile
             </label>
             <Button size="sm" variant="outline" onClick={() => setPendingProfile(null)}>

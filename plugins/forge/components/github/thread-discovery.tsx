@@ -1,6 +1,8 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import {
@@ -114,18 +116,18 @@ export function ThreadFilterBar({
         t('repository.filterBar.milestoneFilter'),
       )}
       {kind === 'pull' ? (
-        <select
+        <ChoiceSelect
           aria-label={t('repository.filterBar.draftFilter')}
           className={selectClassName}
           value={draft.draft}
-          onChange={(event) =>
-            setDraft({ ...draft, draft: event.target.value as ThreadFilterValue['draft'] })
+          onValueChange={(event) =>
+            setDraft({ ...draft, draft: event as ThreadFilterValue['draft'] })
           }
         >
           <option value="">{t('repository.filterBar.draftAny')}</option>
           <option value="true">{t('repository.filterBar.draftOnly')}</option>
           <option value="false">{t('repository.filterBar.readyOnly')}</option>
-        </select>
+        </ChoiceSelect>
       ) : null}
       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onApply(draft)}>
         {t('repository.filterBar.filter')}
@@ -142,12 +144,12 @@ export function ThreadFilterBar({
         {t('repository.filterBar.clear')}
       </Button>
       {saved.length > 0 ? (
-        <select
+        <ChoiceSelect
           aria-label={t('repository.filterBar.saved')}
           className={selectClassName}
           value=""
-          onChange={(event) => {
-            const entry = saved.find((filter) => filter.name === event.target.value);
+          onValueChange={(event) => {
+            const entry = saved.find((filter) => filter.name === event);
             if (entry) {
               setDraft(entry.value);
               onApply(entry.value);
@@ -160,7 +162,7 @@ export function ThreadFilterBar({
               {filter.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       ) : null}
       <Input
         aria-label={t('repository.filterBar.filterName')}
@@ -174,13 +176,13 @@ export function ThreadFilterBar({
         {t('repository.filterBar.saveFilter')}
       </Button>
       {saved.length > 0 ? (
-        <select
+        <ChoiceSelect
           aria-label={t('repository.filterBar.deleteSaved')}
           className={selectClassName}
           value=""
-          onChange={(event) => {
-            if (event.target.value) {
-              persist(removeSavedThreadFilter(saved, kind, event.target.value));
+          onValueChange={(event) => {
+            if (event) {
+              persist(removeSavedThreadFilter(saved, kind, event));
             }
           }}
         >
@@ -190,7 +192,7 @@ export function ThreadFilterBar({
               {filter.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       ) : null}
     </div>
   );
@@ -228,18 +230,13 @@ function FormField({
           onChange={(event) => onChange(event.target.value)}
         />
       ) : field.type === 'dropdown' ? (
-        <select
+        <ChoiceSelect
           aria-label={field.label}
           className={selectClassName}
           multiple={field.multiple}
           value={field.multiple ? selected : (selected[0] ?? '')}
-          onChange={(event) =>
-            onChange(
-              field.multiple
-                ? [...event.target.selectedOptions].map((option) => option.value)
-                : event.target.value,
-            )
-          }
+          onValueChange={(event) => onChange(event)}
+          onValuesChange={(event) => onChange(event)}
         >
           {field.multiple ? null : <option value="">{t('repository.filterBar.select')}</option>}
           {field.options.map((option) => (
@@ -247,19 +244,16 @@ function FormField({
               {option}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       ) : field.type === 'checkboxes' ? (
         <div className="grid gap-1">
           {field.options.map((option) => (
             <label key={option} className="flex items-center gap-1.5 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={selected.includes(option)}
-                onChange={(event) =>
+                onCheckedChange={(event) =>
                   onChange(
-                    event.target.checked
-                      ? [...selected, option]
-                      : selected.filter((entry) => entry !== option),
+                    event ? [...selected, option] : selected.filter((entry) => entry !== option),
                   )
                 }
               />

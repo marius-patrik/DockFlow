@@ -1,5 +1,9 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -137,10 +141,9 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
   );
   const check = (label: string, value: boolean, key: keyof SlideShape) => (
     <label className="flex items-center gap-2 text-sm">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={value}
-        onChange={(e) => patch({ [key]: e.target.checked } as Partial<SlideShape>)}
+        onCheckedChange={(e) => patch({ [key]: e } as Partial<SlideShape>)}
       />
       {label}
     </label>
@@ -159,7 +162,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
         />
       </label>
       <div className="flex gap-1">
-        <input
+        <Input
           className={inputClass}
           placeholder={t('slide.mediaUrl', { defaultValue: 'YouTube/Vimeo/media URL…' })}
           aria-label={t('slide.mediaUrl', { defaultValue: 'YouTube/Vimeo/media URL…' })}
@@ -177,7 +180,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
         </Button>
       </div>
       {cls && <p className="text-xs text-muted-foreground">{cls.reason}</p>}
-      <input
+      <Input
         className={inputClass}
         placeholder={t('slide.mediaStock', { defaultValue: 'Search stock videos…' })}
         aria-label={t('slide.mediaStock', { defaultValue: 'Search stock videos…' })}
@@ -267,10 +270,10 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
             <span className="text-xs text-muted-foreground">
               {t('slide.mediaStart', { defaultValue: 'Start' })}
             </span>
-            <select
+            <ChoiceSelect
               className={inputClass}
               value={selected.mediaStart}
-              onChange={(e) => patch({ mediaStart: e.target.value as SlideShape['mediaStart'] })}
+              onValueChange={(e) => patch({ mediaStart: e as SlideShape['mediaStart'] })}
             >
               <option value="onClick">
                 {t('slide.mediaOnClick', { defaultValue: 'On click' })}
@@ -281,7 +284,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
               <option value="inClickSequence">
                 {t('slide.mediaInSequence', { defaultValue: 'In click sequence' })}
               </option>
-            </select>
+            </ChoiceSelect>
           </label>
           {check(t('slide.mediaLoop', { defaultValue: 'Loop' }), selected.mediaLoop, 'mediaLoop')}
           {check(
@@ -332,7 +335,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
               {t('slide.mediaCaptions', { defaultValue: 'Captions (WebVTT)' })} (
               {parseWebVtt(selected.mediaCaptionsVtt).length})
             </span>
-            <textarea
+            <Textarea
               className={inputClass}
               rows={3}
               value={selected.mediaCaptionsVtt}
@@ -346,7 +349,7 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
             selected.mediaCaptionsShown,
             'mediaCaptionsShown',
           )}
-          <input
+          <Input
             className={inputClass}
             placeholder={t('slide.mediaAlt', { defaultValue: 'Alt text' })}
             aria-label={t('slide.mediaAlt', { defaultValue: 'Alt text' })}
@@ -355,32 +358,30 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
           />
           {selected.kind === 'cameo' && (
             <>
-              <select
+              <ChoiceSelect
                 aria-label={t('a11y.cameoShape')}
                 className={inputClass}
                 value={selected.cameoShape}
-                onChange={(e) => patch({ cameoShape: e.target.value as SlideShape['cameoShape'] })}
+                onValueChange={(e) => patch({ cameoShape: e as SlideShape['cameoShape'] })}
               >
                 {['rect', 'rounded', 'oval', 'circle'].map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
                 ))}
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 aria-label="Cameo effect"
                 className={inputClass}
                 value={selected.cameoEffect}
-                onChange={(e) =>
-                  patch({ cameoEffect: e.target.value as SlideShape['cameoEffect'] })
-                }
+                onValueChange={(e) => patch({ cameoEffect: e as SlideShape['cameoEffect'] })}
               >
                 {['none', 'blurBackground', 'softEdges', 'grayscale'].map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </>
           )}
           <Button

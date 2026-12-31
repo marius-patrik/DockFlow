@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -37,18 +38,18 @@ function TrendingTab({ navigate }: { navigate: Navigate }) {
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
-        <select
+        <ChoiceSelect
           aria-label={t('repository.discovery.trendingWindow')}
           className={selectClassName}
           value={window}
-          onChange={(event) => setWindow(event.target.value as TrendingWindow)}
+          onValueChange={(event) => setWindow(event as TrendingWindow)}
         >
           {TRENDING_WINDOWS.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Input
           value={language}
           onChange={(event) => setLanguage(event.target.value)}
@@ -179,18 +180,18 @@ function MarketplaceTab({ navigate }: { navigate: Navigate }) {
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
-        <select
+        <ChoiceSelect
           aria-label={t('repository.discovery.marketplaceCategory')}
           className={selectClassName}
           value={category}
-          onChange={(event) => setCategory(event.target.value)}
+          onValueChange={(event) => setCategory(event)}
         >
           {MARKETPLACE_CATEGORIES.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}

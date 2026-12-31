@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -73,64 +75,60 @@ export function ModifySection({
         </label>
         <label className="text-xs">
           {t('cadModify.pullAxis')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={pullAxis}
-            onChange={(e) => setPullAxis(e.target.value as CadAxis)}
+            onValueChange={(e) => setPullAxis(e as CadAxis)}
           >
             {PULL_AXES.map((v) => (
               <option key={v} value={v}>
                 {v.toUpperCase()}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-modify-parting">
           {t('cadModify.parting')}
           <NumericInput id="cad-modify-parting" value={parting} onChange={setParting} />
         </label>
         <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" checked={split} onChange={(e) => setSplit(e.target.checked)} />
+          <Checkbox checked={split} onCheckedChange={(e) => setSplit(e)} />
           {t('cadModify.split')}
         </label>
         <label className="text-xs">
           {t('cadModify.operation')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={operation}
-            onChange={(e) => setOperation(e.target.value as CadCombineOperation)}
+            onValueChange={(e) => setOperation(e as CadCombineOperation)}
           >
             {COMBINE_OPERATIONS.map((v) => (
               <option key={v} value={v}>
                 {t(`cadModify.op_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs">
           {t('cadModify.toolShape')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={toolShape}
-            onChange={(e) => setToolShape(e.target.value as CadToolShape)}
+            onValueChange={(e) => setToolShape(e as CadToolShape)}
           >
             {TOOL_SHAPES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadModify.shape_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-modify-tool-size">
           {t('cadModify.toolSize')}
           <NumericInput id="cad-modify-tool-size" value={toolSize} min={0} onChange={setToolSize} />
         </label>
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
-            checked={keepTool}
-            onChange={(e) => setKeepTool(e.target.checked)}
-          />
+          <Checkbox checked={keepTool} onCheckedChange={(e) => setKeepTool(e)} />
           {t('cadModify.keepTool')}
         </label>
         <label className="text-xs" htmlFor="cad-modify-move-to">
@@ -139,17 +137,17 @@ export function ModifySection({
         </label>
         <label className="text-xs">
           {t('cadModify.alignFace')}
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={alignFace}
-            onChange={(e) => setAlignFace(e.target.value as CadAlignFace)}
+            onValueChange={(e) => setAlignFace(e as CadAlignFace)}
           >
             {ALIGN_FACES.map((v) => (
               <option key={v} value={v}>
                 {t(`cadModify.face_${v}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs" htmlFor="cad-modify-align-target">
           {t('cadModify.alignTarget')}

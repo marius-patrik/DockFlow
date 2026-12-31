@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useEffect, useState } from 'react';
 import { breakThread } from '../../functions/illustrator/break-thread';
@@ -56,7 +57,7 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
   return (
     <>
       <Section title="Type object">
-        <textarea
+        <Textarea
           className="w-full rounded border bg-transparent p-1.5 text-sm"
           rows={3}
           defaultValue={node.text}
@@ -211,7 +212,7 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
         />
         <p
           aria-hidden="true"
-          className="truncate leading-tight text-muted-foreground"
+          className="truncate leading-ui text-muted-foreground"
           style={{ fontFamily: character.fontFamily, fontSize: typePrefs.fontPreviewPx }}
         >
           {character.fontFamily}

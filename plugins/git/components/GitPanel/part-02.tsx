@@ -8,6 +8,7 @@ import {
   Plus,
   RefreshCw,
 } from '@dockflow/lib/components/AnimatedIcon';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -789,10 +790,9 @@ export function GitPanel() {
               }}
             />
             <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={stashUntracked}
-                onChange={(event) => setStashUntracked(event.target.checked)}
+                onCheckedChange={(event) => setStashUntracked(event)}
               />
               {t('contextBus.stashIncludeUntracked', {
                 defaultValue: 'Include untracked files',

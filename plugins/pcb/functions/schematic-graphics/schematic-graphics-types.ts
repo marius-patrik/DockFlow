@@ -1,3 +1,5 @@
+import { KICAD_PAPER_SIZES_MM } from '../paper-sizes';
+
 /** KiCad's default schematic text size (mm; 50 mil). */
 export const SCHEMATIC_TEXT_FONT_SIZE_MM = 1.27;
 
@@ -124,16 +126,9 @@ export interface PageSetup {
 }
 
 export const PAPER_SIZES_MM: Record<string, [number, number]> = {
-  A5: [210, 148.5],
-  A4: [297, 210],
-  A3: [420, 297],
-  A2: [594, 420],
-  A1: [841, 594],
-  A0: [1189, 841],
-  Letter: [279.4, 215.9],
-  Legal: [355.6, 215.9],
-  Tabloid: [431.8, 279.4],
-  Ledger: [431.8, 279.4],
+  ...KICAD_PAPER_SIZES_MM,
+  // Ledger is Tabloid rotated; KiCad lists both names.
+  Ledger: [...(KICAD_PAPER_SIZES_MM.Tabloid ?? [0, 0])] as [number, number],
 };
 
 export const GRAPHIC_HEADS = new Set([

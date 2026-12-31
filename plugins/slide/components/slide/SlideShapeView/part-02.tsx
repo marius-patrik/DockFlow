@@ -1,3 +1,4 @@
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { fillCss } from '@dockflow/plugin-slide/functions/fill-css';
 import { galleryShape } from '@dockflow/plugin-slide/functions/gallery-shape';
 import { paragraphRangeAt } from '@dockflow/plugin-slide/functions/paragraph-range-at';
@@ -196,7 +197,7 @@ export function SlideShapeView(props: SlideShapeViewProps) {
         </svg>
       )}
       {editing && interactive ? (
-        <textarea
+        <Textarea
           className="h-full w-full resize-none bg-transparent outline-none"
           style={textStyle}
           value={shape.text}

@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
 import type { SurfaceOperator } from '../../functions/evaluate-surface';
@@ -99,18 +100,18 @@ export function SurfaceProperties({
       </div>
       <div className="flex flex-wrap items-center gap-1">
         <span className="text-xs text-muted-foreground">Point</span>
-        <select
+        <ChoiceSelect
           aria-label="Active control point"
           className="rounded-md border border-border bg-background px-1 py-0.5 text-xs"
           value={index}
-          onChange={(e) => setPointIndex(Number(e.target.value))}
+          onValueChange={(e) => setPointIndex(Number(e))}
         >
           {surface.points.map((candidate, i) => (
             <option key={candidate.id ?? `point-${i}`} value={i}>
               U{i % surface.pointsU} V{Math.floor(i / surface.pointsU)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="grid grid-cols-4 gap-1">
         {point.co.map((value, axis) => (

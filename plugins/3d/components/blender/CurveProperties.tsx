@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
 import type { CurveOperator } from '../../functions/evaluate-curve';
@@ -82,12 +83,12 @@ export function CurveProperties({ curve, onUpdateCurve, onCurveOperator, onConve
         <>
           <div className="flex flex-wrap items-center gap-1">
             <span className="text-xs text-muted-foreground">Spline</span>
-            <select
+            <ChoiceSelect
               aria-label="Active spline"
               className="rounded-md border border-border bg-background px-1 py-0.5 text-xs"
               value={splineIndex}
-              onChange={(e) => {
-                setSplineIndex(Number(e.target.value));
+              onValueChange={(e) => {
+                setSplineIndex(Number(e));
                 setPointIndex(0);
               }}
             >
@@ -96,7 +97,7 @@ export function CurveProperties({ curve, onUpdateCurve, onCurveOperator, onConve
                   Spline {index + 1} ({s.type})
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               variant="ghost"
               size="sm"
@@ -195,18 +196,18 @@ export function CurveProperties({ curve, onUpdateCurve, onCurveOperator, onConve
             <>
               <div className="flex flex-wrap items-center gap-1">
                 <span className="text-xs text-muted-foreground">Point</span>
-                <select
+                <ChoiceSelect
                   aria-label="Active point"
                   className="rounded-md border border-border bg-background px-1 py-0.5 text-xs"
                   value={pointIndex}
-                  onChange={(e) => setPointIndex(Number(e.target.value))}
+                  onValueChange={(e) => setPointIndex(Number(e))}
                 >
                   {spline.points.map((cp, index) => (
                     <option key={cp.id ?? cp.co.join(',')} value={index}>
                       Point {index + 1}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </div>
               <div className="grid grid-cols-3 gap-1">
                 {point.co.map((value, axis) => (

@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useId } from 'react';
 import {
   BRUSH_TEXTURE_KINDS,
@@ -53,33 +55,33 @@ export function BrushTextureControls({ texture, onChange }: Props) {
       <div className="grid grid-cols-2 gap-2">
         <label htmlFor={kindId} className="block text-xs text-muted-foreground">
           Texture
-          <select
+          <ChoiceSelect
             id={kindId}
             className={selectClass}
             value={current.kind}
-            onChange={(e) => set({ kind: e.target.value as BrushTexture['kind'] })}
+            onValueChange={(e) => set({ kind: e as BrushTexture['kind'] })}
           >
             {BRUSH_TEXTURE_KINDS.map((kind) => (
               <option key={kind} value={kind}>
                 {label(kind)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label htmlFor={mappingId} className="block text-xs text-muted-foreground">
           Mapping
-          <select
+          <ChoiceSelect
             id={mappingId}
             className={selectClass}
             value={current.mapping}
-            onChange={(e) => set({ mapping: e.target.value as BrushTexture['mapping'] })}
+            onValueChange={(e) => set({ mapping: e as BrushTexture['mapping'] })}
           >
             {BRUSH_TEXTURE_MAPPINGS.map((mapping) => (
               <option key={mapping} value={mapping}>
                 {label(mapping)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       {current.kind !== 'none' && (
@@ -109,11 +111,7 @@ export function BrushTextureControls({ texture, onChange }: Props) {
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={current.invert}
-                onChange={(e) => set({ invert: e.target.checked })}
-              />
+              <Checkbox checked={current.invert} onCheckedChange={(e) => set({ invert: e })} />
               Invert texture
             </label>
             <label className="flex items-center gap-1">
