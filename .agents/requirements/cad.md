@@ -84,6 +84,21 @@ for anyone, with the geometry kernel on the server.
   `cad-sketch-dimensions.md`, `cad-sketch-geometry.md`,
   `cad-viewport.md` and the other `cad-*.md`
   plans)
+- Contracts: [`fusion360-editor.md`](fusion360-editor.md) (umbrella),
+  [`cad-accessibility-i18n.md`](cad-accessibility-i18n.md),
+  [`cad-bodies.md`](cad-bodies.md),
+  [`cad-draft-combine.md`](cad-draft-combine.md),
+  [`cad-dress-up.md`](cad-dress-up.md), [`cad-export.md`](cad-export.md),
+  [`cad-form.md`](cad-form.md),
+  [`cad-history-depth.md`](cad-history-depth.md),
+  [`cad-hole-thread.md`](cad-hole-thread.md),
+  [`cad-import.md`](cad-import.md), [`cad-patterns.md`](cad-patterns.md),
+  [`cad-sketch-dimensions.md`](cad-sketch-dimensions.md),
+  [`cad-sketch-geometry.md`](cad-sketch-geometry.md),
+  [`cad-sketch-planes.md`](cad-sketch-planes.md),
+  [`cad-surfaces.md`](cad-surfaces.md),
+  [`cad-viewport.md`](cad-viewport.md),
+  [`cad-viewport-interaction.md`](cad-viewport-interaction.md)
 - Decisions: [`../decisions/0029-cad-occt-kernel-worker.md`](../decisions/0029-cad-occt-kernel-worker.md),
   [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md),
   [`../decisions/0017-server-processing-client-frontend.md`](../decisions/0017-server-processing-client-frontend.md),

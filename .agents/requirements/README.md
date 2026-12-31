@@ -88,7 +88,7 @@ complete index of record. Do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
-142 documents, generated from this directory.
+177 documents, generated from this directory.
 
 ### agent (1)
 
@@ -114,9 +114,13 @@ complete index of record. Do not hand-edit between the markers.
 
 - [auth.md](auth.md) — Auth requirements — status: implemented for email/password, TOTP, passkeys, and GitHub own OAuth app + device flow + PAT; Google/Apple deferred
 
-### blender (4)
+### blender (8)
 
+- [blender-animation.md](blender-animation.md) — Blender animation — contract (parity §13, slice 31)
+- [blender-armature.md](blender-armature.md) — Blender armature & rigging — contract (parity §12, slice 30)
+- [blender-editor.md](blender-editor.md) — Blender-parity 3D editor panel — umbrella contract
 - [blender-geometry-nodes.md](blender-geometry-nodes.md) — Geometry Nodes core (slice 27, parity §9)
+- [blender-grease-pencil.md](blender-grease-pencil.md) — Blender Grease Pencil — contract (parity §14, slice 32)
 - [blender-particles.md](blender-particles.md) — Particles & Hair core (slice 28, parity §10)
 - [blender-physics.md](blender-physics.md) — Physics & Simulation core (slice 29, parity §11)
 - [blender.md](blender.md) — Blender — Blender Parity Checklist
@@ -126,13 +130,23 @@ complete index of record. Do not hand-edit between the markers.
 - [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) — Browser / keychain trust boundary
 - [browser.md](browser.md) — Browser requirements (`browser`)
 
-### cad (7)
+### cad (17)
 
+- [cad-accessibility-i18n.md](cad-accessibility-i18n.md) — CAD accessibility & internationalisation — contract (Fusion parity §18 + §19 core, slice 17)
+- [cad-bodies.md](cad-bodies.md) — CAD bodies & components in modelling — contract (Fusion parity §4)
+- [cad-draft-combine.md](cad-draft-combine.md) — CAD draft / combine / move / align depth — contract (Fusion parity §4, slice 31)
+- [cad-dress-up.md](cad-dress-up.md) — CAD dress-up depth: fillet + chamfer — contract (Fusion parity §4, slice 29)
 - [cad-export.md](cad-export.md) — CAD export breadth — contract (Fusion parity §1, slice 23)
+- [cad-form.md](cad-form.md) — CAD form / T-spline sculpting — contract (Fusion parity §6, slice 33)
+- [cad-history-depth.md](cad-history-depth.md) — CAD history depth — contract (Fusion parity §9, slice 34)
+- [cad-hole-thread.md](cad-hole-thread.md) — CAD hole + thread depth — contract (Fusion parity §4, slice 28)
 - [cad-import.md](cad-import.md) — CAD import breadth — contract (Fusion parity §1, slice 22)
+- [cad-patterns.md](cad-patterns.md) — CAD patterns & mirror depth — contract (Fusion parity §4, slice 30)
 - [cad-sketch-dimensions.md](cad-sketch-dimensions.md) — CAD sketch dimensions + constraint glyphs — contract (Fusion parity §3, slice 27)
 - [cad-sketch-geometry.md](cad-sketch-geometry.md) — CAD sketch geometry — contract (Fusion parity §3, slice 25)
 - [cad-sketch-planes.md](cad-sketch-planes.md) — CAD sketch planes, roles, text and projection — contract (Fusion parity §3, slice 26)
+- [cad-surfaces.md](cad-surfaces.md) — CAD surfaces: creation, boundary editing, depth & analysis — contract (Fusion parity §5, slice 32)
+- [cad-viewport-interaction.md](cad-viewport-interaction.md) — CAD viewport interaction depth — contract (Fusion parity §2 remainder + §1 close, slice 35)
 - [cad-viewport.md](cad-viewport.md) — CAD viewport, navigation, selection — contract (Fusion parity §2, slice 24)
 - [cad.md](cad.md) — CAD — panel requirements
 
@@ -202,8 +216,9 @@ complete index of record. Do not hand-edit between the markers.
 
 - [flow.md](flow.md) — Diagram requirements (`flow`)
 
-### fusion360 (1)
+### fusion360 (2)
 
+- [fusion360-editor.md](fusion360-editor.md) — CAD editor (Fusion 360 parity) — umbrella contract
 - [fusion360.md](fusion360.md) — CAD — Autodesk Fusion 360 Parity Checklist
 
 ### game (1)
@@ -271,12 +286,29 @@ complete index of record. Do not hand-edit between the markers.
 
 - [motion-and-focus.md](motion-and-focus.md) — Motion, micro-interactions and keyboard focus — requirements
 
-### music (5)
+### music (22)
 
 - [music-accessibility.md](music-accessibility.md) — Music accessibility & input (slice 24)
+- [music-acquisition.md](music-acquisition.md) — Music acquisition depth (slice 45)
+- [music-app.md](music-app.md) — Music app — umbrella contract (Spotify + Apple Music parity, personal files)
+- [music-browsing-depth.md](music-browsing-depth.md) — Music browsing depth (slice 36)
+- [music-catalogue-depth.md](music-catalogue-depth.md) — Music catalogue depth — Discogs, artist/album pages, wishlist (slice 35)
+- [music-dynamic-mixes.md](music-dynamic-mixes.md) — Music dynamic mixes (slice 38)
+- [music-formats.md](music-formats.md) — Music formats & codecs (slice 28)
 - [music-library-health.md](music-library-health.md) — Music library health (slice 30)
+- [music-library-sources.md](music-library-sources.md) — Music library sources & ingestion (slice 39)
+- [music-lyrics-depth.md](music-lyrics-depth.md) — Music lyrics depth (slice 40)
 - [music-mcp-automation.md](music-mcp-automation.md) — Music MCP & automation (slice 23)
+- [music-metadata-depth.md](music-metadata-depth.md) — Music metadata & artwork depth (slice 29)
 - [music-performance.md](music-performance.md) — Music performance & scale (slice 25)
+- [music-playback-engine.md](music-playback-engine.md) — Music playback engine depth (slice 32)
+- [music-playlist-depth.md](music-playlist-depth.md) — Music playlist depth (slice 37)
+- [music-podcast-depth.md](music-podcast-depth.md) — Music podcast & audiobook depth (slice 41)
+- [music-privacy.md](music-privacy.md) — Music privacy, safety & legal (slice 26)
+- [music-remote-sources.md](music-remote-sources.md) — Music free & legal remote sources (slice 33)
+- [music-residency-depth.md](music-residency-depth.md) — Music library residency depth — client-device sources (slice 44)
+- [music-residency.md](music-residency.md) — Music library residency — locations model (slice 34)
+- [music-settings-depth.md](music-settings-depth.md) — Music settings depth (slice 27)
 - [music.md](music.md) — Music — Spotify + Apple Music Parity (and more) Checklist
 
 ### native (1)
@@ -402,10 +434,13 @@ complete index of record. Do not hand-edit between the markers.
 
 - [ux.md](ux.md) — Dockflow — Production-Grade UX Programme
 
-### video (3)
+### video (6)
 
+- [video-cast-dlna.md](video-cast-dlna.md) — Video UPnP/DLNA, Cast & Renderers (slice 20, §24)
 - [video-disc-navigation.md](video-disc-navigation.md) — Video slice 22 — Disc Navigation Depth (§22 remainder)
 - [video-extensions-control.md](video-extensions-control.md) — Video slice 21 — Extensions, Scripting & Control Interfaces (§25)
+- [video-player.md](video-player.md) — Video player — umbrella contract (VLC parity)
+- [video-sout-watch.md](video-sout-watch.md) — Video stream output + watch together (slice 19, §21/§20/§32)
 - [video.md](video.md) — Video Player — VLC Parity Checklist (and more)
 
 ### vscode (1)

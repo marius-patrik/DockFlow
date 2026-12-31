@@ -77,10 +77,15 @@ probing and transcoding on the server.
 
 - PRD §5.20: [`../../PRD.md`](../PRD.md)
 - Requirements: [`video.md`](video.md)
-- Plan: [`../plans/video-player.md`](../plans/video-player.md)
-  (slice plans alongside it: `video-cast-dlna.md`,
-  `video-disc-navigation.md`, `video-extensions-control.md`,
-  `video-sout-watch.md`)
+- Module contracts: [video-player](video-player.md) (umbrella),
+  [video-cast-dlna](video-cast-dlna.md),
+  [video-disc-navigation](video-disc-navigation.md),
+  [video-extensions-control](video-extensions-control.md),
+  [video-sout-watch](video-sout-watch.md)
+- Future remainder: GitHub issue #289 and its child issues (the
+  live remainder by concern); exact contract is
+  [video-player.md](video-player.md) plus the module contracts
+  above
 - Decisions: [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md),
   [`../decisions/0017-server-processing-client-frontend.md`](../decisions/0017-server-processing-client-frontend.md),
   [`../decisions/0028-entire-app-api-as-mcp.md`](../decisions/0028-entire-app-api-as-mcp.md)
@@ -103,7 +108,8 @@ probing and transcoding on the server.
 > that lands + verifies the item, and note the verification method/date
 > if it is not obvious (e.g. `— verified 2026-12-27 vs fixture mkv`).
 >
-> Plan + contract: `.agents/plans/video-player.md`. Items naming VLC
+> Contract: [video-player.md](video-player.md); future remainder
+> in GitHub issue #289 and its children. Items naming VLC
 > services/protocols are parity targets served by Dockflow equivalents
 > (server ffmpeg pipeline), verified by behaviour, not by VLC branding.
 > "And more" items (§32) are Dockflow extensions beyond VLC.
@@ -119,7 +125,7 @@ probing and transcoding on the server.
   remux vs transcode decision, rendition ladder, subtitle/audio track
   selection state of record, watch position, and every operation in this
   list execute server-side (ADR-0017; tiers in
-  `.agents/plans/video-player.md`).
+  [video-player.md](video-player.md)).
 - **Client capability probe is data, not processing**: the client reports
   `canPlayType`/`MediaSource.isTypeSupported`/display HDR facts; the
   server picks the pipeline from them.

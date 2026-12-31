@@ -17,6 +17,8 @@
 >
 > Plan + contract: `.agents/plans/fusion360-editor.md`. Dependency choices in
 > that plan are flagged for the maintainer and land only after that decision.
+> Umbrella contract: [`fusion360-editor.md`](fusion360-editor.md); exact
+> slice contracts are the `cad-*.md` files alongside this checklist.
 
 ## Architecture (maintainer rule)
 
