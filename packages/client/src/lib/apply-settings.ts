@@ -1,3 +1,4 @@
+import { ensureStackProfiles, profileStackApplied } from '@dockflow/lib/theme-stack';
 import { formatWindowTitle } from '@dockflow/lib/workbench-options/format-window-title';
 import { resolveShowTabs } from '@dockflow/lib/workbench-options/resolve-show-tabs';
 import { resolveWorkbenchOptions } from '@dockflow/lib/workbench-options/resolve-workbench-options';
@@ -167,10 +168,23 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const profileState = parseProfileState(rawValues['appearance.profileState']);
   // Lazy built-in profile layers: stored live values carry the resolved
   // look until they arrive, then re-resolve against the real documents.
+  void ensureStackProfiles(profileState).then((loaded) => {
+    if (loaded) applySettings(rawValues);
+  });
   void ensureAllBuiltinProfiles().then((loaded) => {
     if (loaded) applySettings(rawValues);
   });
   const values = resolveThemedValues(rawValues, profileState);
+  // Applied-profile stamp: capture tooling waits on both attributes
+  // instead of screenshotting the pre-load default render.
+  if (typeof document !== 'undefined') {
+    if (profileState.activeProfileId) {
+      document.documentElement.dataset.activeProfile = profileState.activeProfileId;
+    } else {
+      delete document.documentElement.dataset.activeProfile;
+    }
+    document.documentElement.dataset.profileApplied = String(profileStackApplied(profileState));
+  }
   const merged = mergeWithDefaults(values);
   // A patch that doesn't mention the shell layout (e.g. Settings form state
   // captured before an edit) must not wipe a stored layout.
