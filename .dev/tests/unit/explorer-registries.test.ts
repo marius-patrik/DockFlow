@@ -43,9 +43,9 @@ describe('explorer registry enumeration', () => {
       'context-menu-action': 171,
       command: 457,
       'file-extension': 191,
-      'trpc-procedure': 3297,
+      'trpc-procedure': 3299,
     });
-    expect(entries.length).toBe(4968);
+    expect(entries.length).toBe(4970);
     // Every entry is traceable and uniquely keyable for the
     // unit 1/4 accounting (which throws on duplicate ids).
     for (const entry of entries) {
@@ -75,7 +75,7 @@ describe('explorer registry enumeration', () => {
     expect(byPack('vscode')).toBe(227);
     expect(byPack('zed')).toBe(55);
     // 109 vscode + 1 zed when-clauses ride on the entries verbatim.
-    expect(keybindings.filter((e) => e.when !== undefined).length).toBe(110);
+    expect(keybindings.filter((e) => e.when !== undefined).length).toBe(113);
     expect(
       keybindings.find(
         (e) => e.id === 'editor.action.formatDocument' && e.source.includes('/vscode/'),
@@ -256,10 +256,10 @@ describe('explorer registry gaps', () => {
 
   test('tRPC procedures enumerate statically with no unresolved expressions', () => {
     const { trpc } = all();
-    expect(trpc.procedures.length).toBe(3297);
+    expect(trpc.procedures.length).toBe(3299);
     expect(trpc.unresolved).toEqual([]);
     const ids = new Set(trpc.procedures.map((p) => p.id));
-    expect(ids.size).toBe(3297);
+    expect(ids.size).toBe(3299);
     for (const id of [
       'health',
       'me',

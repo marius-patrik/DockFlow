@@ -70,6 +70,7 @@ const WRITER_AUDIT: Record<string, string> = {
   'agent/ensure-agent-seq.ts': 'helper: conversation/message procedures',
   'agent/message-procedures.ts': 'procedure: protected/host middleware context',
   'agent/touch-conversation.ts': 'helper: message procedures',
+  'assistant.ts': 'procedure: protected/host middleware context',
   'backfill-nodes.ts': 'maintenance: per-owner context',
   'backup.ts': 'procedure: protected/host middleware context',
   'blender-scene-store.ts': 'helper: blender procedures',

@@ -44,7 +44,7 @@ describe('wrapper constraint contract', () => {
       'flex touch-none bg-(--scrollbar-track) transition-colors select-none data-horizontal:h-(--scrollbar-width) data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-(--scrollbar-width) data-vertical:border-s data-vertical:border-s-transparent',
     );
     expect(structure.stringLiterals).toContain(
-      'relative flex-1 rounded-(--scrollbar-thumb-radius) bg-(--scrollbar-thumb) hover:bg-(--scrollbar-thumb-hover) active:bg-(--scrollbar-thumb-active)',
+      'relative flex-1 rounded-(--scrollbar-thumb-radius) bg-(--scrollbar-thumb) transition-colors hover:bg-(--scrollbar-thumb-hover) active:bg-(--scrollbar-thumb-active)',
     );
     // The tokens it derives from are registered theme variables,
     // the same values native scrollbars consume.

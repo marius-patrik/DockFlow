@@ -126,7 +126,7 @@ export const assistantRouter = t.router({
       .where(
         and(eq(conversations.userId, ctx.session.user.id), eq(conversations.kind, 'assistant')),
       )
-      .orderBy(desc(conversations.updatedAt));
+      .orderBy(desc(conversations.updatedAt), desc(conversations.id));
     const pending = [];
     for (const conversation of owned) {
       const [lastReply] = await db

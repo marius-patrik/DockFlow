@@ -222,8 +222,7 @@ export function resolveServerConfig(env: Env): ServerConfig {
 
   const cookiePolicy = resolveCookiePolicy(env, publicUrl, extraOrigins);
 
-  const ownerEmail =
-    firstSet(env, ['DOCKFLOW_OWNER_EMAIL'])?.toLowerCase() ?? null;
+  const ownerEmail = firstSet(env, ['DOCKFLOW_OWNER_EMAIL'])?.toLowerCase() ?? null;
 
   return {
     host,
