@@ -14,7 +14,7 @@ describe('image tool rail width token (#1837, rail icons clipped)', () => {
       group: 'Image',
       name: '--image-tool-rail-width',
       label: 'Tool rail width',
-      type: 'length',
+      type: 'length' as const,
       dark: '4rem',
       light: '4rem',
       min: 3,

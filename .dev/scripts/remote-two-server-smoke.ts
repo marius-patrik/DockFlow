@@ -203,7 +203,7 @@ interface SmokeServer {
   databaseUrl: string;
   sshd?: ChildProcess;
   server?: ChildProcess;
-  tunnel?: ChildProcess;
+  tunnel?: ChildProcess | undefined;
   serverLog: string;
   sshdLogFile: string;
 }
@@ -761,10 +761,14 @@ try {
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-    server.server.stderr.on('data', (chunk: Buffer) => {
+    const { stderr: serverStderr, stdout: serverStdout } = server.server;
+    if (!serverStderr || !serverStdout) {
+      throw new Error(`server ${server.id} spawned without piped stdio`);
+    }
+    serverStderr.on('data', (chunk: Buffer) => {
       server.serverLog = `${server.serverLog}${chunk.toString('utf8')}`.slice(-8192);
     });
-    server.server.stdout.on('data', (chunk: Buffer) => {
+    serverStdout.on('data', (chunk: Buffer) => {
       server.serverLog = `${server.serverLog}${chunk.toString('utf8')}`.slice(-8192);
     });
     children.push(server.server);

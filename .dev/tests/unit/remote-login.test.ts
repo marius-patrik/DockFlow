@@ -14,6 +14,7 @@ import {
   parsePasswdEntry,
   REMOTE_LOGIN_NAMESPACE,
   RemoteLoginError,
+  type RemoteLoginFailure,
   type SystemUser,
 } from '../../../packages/server/src/remote-login';
 
@@ -57,7 +58,7 @@ async function sign(keyPath: string, payload: string): Promise<string> {
 }
 
 type ServiceDeps = Parameters<typeof createRemoteLoginService>[0];
-function makeService(overrides: ServiceDeps = { audience: AUDIENCE }) {
+function makeService(overrides: Partial<ServiceDeps> = {}) {
   const logs: string[] = [];
   let nowMs = Date.parse('2026-12-31T00:00:00.000Z');
   const homes: Record<string, string> = { alice: aliceHome, bob: bobHome };
@@ -81,7 +82,10 @@ function makeService(overrides: ServiceDeps = { audience: AUDIENCE }) {
   };
 }
 
-async function expectVerifyFailure(promise: Promise<unknown>, reason: string): Promise<void> {
+async function expectVerifyFailure(
+  promise: Promise<unknown>,
+  reason: RemoteLoginFailure,
+): Promise<void> {
   try {
     await promise;
     throw new Error(`expected verify to fail with ${reason}`);

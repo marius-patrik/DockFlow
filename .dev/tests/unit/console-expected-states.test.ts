@@ -20,6 +20,9 @@ describe('secret files are hidden/refused like env files', () => {
 describe('intent prefetch skips binary names', () => {
   test('binary extensions are recognised, text is not', () => {
     expect(isBinaryFileName('run.exe')).toBe(true);
+    expect(isBinaryFileName('icon.png')).toBe(true);
+    expect(isBinaryFileName('icon.ico')).toBe(true);
+    expect(isBinaryFileName('icon.icns')).toBe(true);
     expect(isBinaryFileName('archive.zip')).toBe(true);
     expect(isBinaryFileName('notes.md')).toBe(false);
     expect(isBinaryFileName('Makefile')).toBe(false);

@@ -4,6 +4,7 @@ import {
   cloneElement,
   type HTMLAttributes,
   isValidElement,
+  type PropsWithChildren,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -72,7 +73,7 @@ export function Tip({
   repeatVisibleLabel = false,
   children,
   ...triggerProps
-}: TooltipOptions & { children: ReactNode } & Omit<HTMLAttributes<HTMLElement>, 'content'>) {
+}: PropsWithChildren<TooltipOptions & Omit<HTMLAttributes<HTMLElement>, 'content'>>) {
   const enabled = useSetting<boolean>('appearance.tooltipsEnabled');
   const child = isValidElement(children)
     ? cloneElement(

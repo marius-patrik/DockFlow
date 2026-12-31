@@ -455,7 +455,7 @@ export function createRemoteLoginService(deps: RemoteLoginDeps): RemoteLoginServ
         audit('verify-failed', '-', 'unknown-challenge');
         throw new RemoteLoginError('unknown-challenge');
       }
-      const fail = (reason: RemoteLoginFailure): never => {
+      const fail: (reason: RemoteLoginFailure) => never = (reason) => {
         audit('verify-failed', entry.username, reason);
         throw new RemoteLoginError(reason);
       };

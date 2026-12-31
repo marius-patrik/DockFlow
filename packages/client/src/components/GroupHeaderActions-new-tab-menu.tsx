@@ -1,18 +1,12 @@
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
+import { useTranslation } from 'react-i18next';
 import { Plus } from '@/components/AnimatedIcon';
-import { PanelPickerItems } from '@/components/PanelPickerItems';
+import { PanelMenuContent } from '@/components/PanelMenu';
+import { panelPickerSection } from '@/components/PanelPickerItems';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { openPanelInGroup } from '@/lib/layout';
 
 /** The "+" new-tab dropdown; identical in both alignments. */
@@ -23,6 +17,7 @@ export function NewTabMenu({
   group: IDockviewHeaderActionsProps['group'];
   align: 'start' | 'end';
 }) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu>
       <Tip content="New tab">
@@ -41,27 +36,40 @@ export function NewTabMenu({
           }
         />
       </Tip>
-      <DropdownMenuContent align={align} className="w-52">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>New tab</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => openPanelInGroup('document', group)}>
-            {(() => {
-              const Icon = PANEL_ICONS.document;
-              return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
-            })()}
-            New document / code file
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => openPanelInGroup('flow', group)}>
-            {(() => {
-              const Icon = PANEL_ICONS.flow;
-              return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
-            })()}
-            New diagram
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <PanelPickerItems label="Panels" onOpenPanel={(id) => openPanelInGroup(id, group)} />
-      </DropdownMenuContent>
+      <PanelMenuContent
+        align={align}
+        searchPlaceholder={t('panelUx.searchPanels')}
+        emptyLabel={t('panelUx.noPanelsMatch')}
+        sections={[
+          {
+            label: 'New tab',
+            items: [
+              {
+                id: 'new-document',
+                title: 'New document / code file',
+                icon: (() => {
+                  const Icon = PANEL_ICONS.document;
+                  return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
+                })(),
+                onSelect: () => openPanelInGroup('document', group),
+              },
+              {
+                id: 'new-diagram',
+                title: 'New diagram',
+                icon: (() => {
+                  const Icon = PANEL_ICONS.flow;
+                  return <Icon className="size-(--icon-size) shrink-0" animateOnHover />;
+                })(),
+                onSelect: () => openPanelInGroup('flow', group),
+              },
+            ],
+          },
+          panelPickerSection({
+            label: 'Panels',
+            onOpenPanel: (id) => openPanelInGroup(id, group),
+          }),
+        ]}
+      />
     </DropdownMenu>
   );
 }

@@ -39,8 +39,8 @@ type RenderLayer = {
   visible: boolean;
   opacity: number;
   blendMode: Layer['blendMode'];
-  maskPngBase64: string | null;
-  maskEnabled?: boolean;
+  maskPngBase64?: string | null | undefined;
+  maskEnabled?: boolean | undefined;
   pngBase64: string;
 };
 

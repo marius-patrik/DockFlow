@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { SshBootstrapPlan } from '../../../plugins/remote/functions/remote-servers/ssh-login/build-ssh-bootstrap-plan';
+import { createTauriSshRunner as createSplitTauriSshRunner } from '../../../plugins/remote/functions/remote-servers/ssh-login/create-tauri-ssh-runner';
 import {
   forgetKnownHostKey,
   knownHostKeyFingerprint,
@@ -168,6 +169,10 @@ describe('ssh runner helpers', () => {
     ]);
     const broken = createTauriSshRunner(async () => ({ signature: 'not-a-signature' }));
     await expect(broken.signChallenge('chal-123', null)).rejects.toThrow('returned no signature');
+    // The split runner unit (default-ssh-runner) carries the same
+    // signChallenge contract as the canonical ssh-runner module.
+    const split = createSplitTauriSshRunner(async () => ({ signature }));
+    expect(await split.signChallenge('chal-123', null)).toBe(signature);
   });
 
   test('tunnel start failure carries the run result for classification', async () => {

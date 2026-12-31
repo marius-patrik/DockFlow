@@ -17,6 +17,7 @@ import {
   resolveEditorLanguage,
 } from '@dockflow/lib/editor-status';
 import { formatBlameDecoration } from '@dockflow/lib/git-blame/format-blame-decoration';
+import { isBinaryFileName } from '@dockflow/lib/is-binary-file-name';
 import { fileSearchSuggestions, useOmnibarContribution } from '@dockflow/lib/omnibar';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
@@ -313,6 +314,10 @@ export function RealFileEditor({ path }: { path: string }) {
   });
   const host = getCodeHost();
   const trpc = host.useTrpc();
+  // Binary names route here until image/music/video path handoff
+  // lands (file-types registry); files.read can only refuse them
+  // with a 400, and the 5s poll below would repeat it per tab.
+  const isBinary = isBinaryFileName(path);
   const queryClient = useQueryClient();
   const { data: session, isPending: isSessionPending } = host.useSession();
   useUserSnippets(Boolean(session));
@@ -328,7 +333,7 @@ export function RealFileEditor({ path }: { path: string }) {
           ? { encoding: defaultEncoding }
           : {}),
     }),
-    enabled: Boolean(session),
+    enabled: Boolean(session) && !isBinary,
     refetchInterval: 5000,
   });
   const fileEncoding = saveEncoding ?? file.data?.encoding ?? 'utf8';
@@ -713,6 +718,18 @@ export function RealFileEditor({ path }: { path: string }) {
 
   if (isSessionPending) return <PanelLoading label={`Loading ${path}…`} />;
   if (!session || isUnauthorized(file.error)) return <SignInRequired />;
+  if (isBinary) {
+    return (
+      <div
+        data-binary-file
+        className="flex h-full items-center justify-center p-4 text-sm text-muted-foreground"
+      >
+        {t('editor.binaryFile', {
+          defaultValue: 'Binary file — no text preview in the code editor.',
+        })}
+      </div>
+    );
+  }
   if (file.isPending)
     return (
       <PanelLoading

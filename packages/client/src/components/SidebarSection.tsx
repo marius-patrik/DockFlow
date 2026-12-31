@@ -59,6 +59,7 @@ import '@/store/register-code-host';
 import { requestLineReveal, scanSymbols } from '@dockflow/plugin-code/functions/outline';
 import { useSession } from '@/lib/auth-client';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { isBinaryFileName } from '@/lib/is-binary-file-name';
 import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
@@ -731,9 +732,8 @@ function OutlineView() {
 
   // Binary documents have no text outline (files.read would return
   // garbage); text/code/markdown files scan fine.
-  const isBinary = /\.(pdf|docx?|xlsx?|pptx?|odt|png|jpe?g|gif|webp|zip|gz)$/i.test(
-    activeFile ?? '',
-  );
+  const isBinary =
+    isBinaryFileName(activeFile ?? '') || /\.(pdf|docx?|xlsx?|pptx?|odt)$/i.test(activeFile ?? '');
   const file = useQuery({
     ...trpc.files.read.queryOptions({ path: activeFile ?? '' }),
     enabled: Boolean(session) && Boolean(activeFile) && !isBinary,
