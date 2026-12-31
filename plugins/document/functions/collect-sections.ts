@@ -4,8 +4,8 @@ import type {
   SectionProperties,
   SectionStartType,
 } from '@dockflow/lib/document-types';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { normalizeHeaderFooter } from '@dockflow/plugin-document/functions/normalize-header-footer';
-import { omitUndefined } from '../omit-undefined';
 import { normalizeSectionProperties } from './normalize-section-properties';
 import { normalizeStartType } from './normalize-start-type';
 import type { DocumentSection } from './sections';

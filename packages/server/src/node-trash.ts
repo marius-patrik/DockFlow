@@ -4,7 +4,7 @@ import { nodePermissionCache } from './node-permissions';
 import { lockNodeSiblingScope } from './node-sibling-name';
 import { purgeNodeIds } from './node-trash-purge-node-ids';
 import type { NodeBackfillKind } from './nodes-backfill';
-import type { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 
 /**
  * Node soft delete (database.md §11): `nodes.deleted_at` is the trash

@@ -1,11 +1,11 @@
-import { fillCss } from '@/lib/fill-css';
-import { galleryShape } from '@/lib/gallery-shape';
-import { paragraphRangeAt } from '@/lib/paragraph-range-at';
-import { shapeEffectCss } from '@/lib/shape-effect-css';
-import { shapeTransform3d } from '@/lib/shape-transform3d';
-import { smartCutSpacing } from '@/lib/smart-cut-spacing';
-import { smartPasteSpacing } from '@/lib/smart-paste-spacing';
-import { wordRangeAt } from '@/lib/word-range-at';
+import { fillCss } from '@dockflow/plugin-slide/functions/fill-css';
+import { galleryShape } from '@dockflow/plugin-slide/functions/gallery-shape';
+import { paragraphRangeAt } from '@dockflow/plugin-slide/functions/paragraph-range-at';
+import { shapeEffectCss } from '@dockflow/plugin-slide/functions/shape-effect-css';
+import { shapeTransform3d } from '@dockflow/plugin-slide/functions/shape-transform3d';
+import { smartCutSpacing } from '@dockflow/plugin-slide/functions/smart-cut-spacing';
+import { smartPasteSpacing } from '@dockflow/plugin-slide/functions/smart-paste-spacing';
+import { wordRangeAt } from '@dockflow/plugin-slide/functions/word-range-at';
 /** Part 2 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
 
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';

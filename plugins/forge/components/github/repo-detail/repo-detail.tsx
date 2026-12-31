@@ -1,4 +1,4 @@
-import { hasThreadFilters } from '@/lib/has-thread-filters';
+import { hasThreadFilters } from '@dockflow/plugin-forge/functions/has-thread-filters';
 /** Part 1 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
 
 import { PanelError } from '@dockflow/lib/components/PanelStates';

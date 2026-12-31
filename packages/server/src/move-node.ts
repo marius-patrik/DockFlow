@@ -4,7 +4,6 @@ import { listNodeAncestors } from './list-node-ancestors';
 import type { Db, MoveNodeResult } from './nodes-tree';
 import { requireNodeId } from './nodes-tree-require-node-id';
 import { requireOwnerId } from './nodes-tree-require-owner-id';
-
 /**
  * Reparent a live node (`newParentId: null` moves it to the
  * root). Refuses — changing nothing — when the node or the new
@@ -46,20 +45,22 @@ export async function moveNode(
         return { moved: false, reason: 'cycle' } as const;
       }
     }
-    const [sibling] = await tx
+    const parentMatch =
+      newParentId === null ? isNull(nodes.parentId) : eq(nodes.parentId, newParentId);
+    const [conflict] = await tx
       .select({ id: nodes.id })
       .from(nodes)
       .where(
         and(
           eq(nodes.ownerId, ownerId),
-          newParentId === null ? isNull(nodes.parentId) : eq(nodes.parentId, newParentId),
-          eq(nodes.name, node.name),
-          isNull(nodes.deletedAt),
+          parentMatch,
           ne(nodes.id, nodeId),
+          isNull(nodes.deletedAt),
+          sql`lower(${nodes.name}) = lower(${node.name})`,
         ),
       )
       .limit(1);
-    if (sibling) return { moved: false, reason: 'name-conflict' } as const;
+    if (conflict) return { moved: false, reason: 'name-conflict' } as const;
     const [updated] = await tx
       .update(nodes)
       .set({ parentId: newParentId, updatedAt: now, version: sql`${nodes.version} + 1` })

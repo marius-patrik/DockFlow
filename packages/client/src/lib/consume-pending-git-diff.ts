@@ -1,10 +1,2 @@
-import {
-  type GitDiffSelection,
-  pendingDiffHolder,
-} from '@dockflow/plugin-git/functions/git-diff-request';
-
-export function consumePendingGitDiff(): GitDiffSelection | null {
-  const selection = pendingDiffHolder.current;
-  pendingDiffHolder.current = null;
-  return selection;
-}
+/** Moved to plugins/git/functions/consume-pending-git-diff.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { consumePendingGitDiff } from '@dockflow/plugin-git/functions/consume-pending-git-diff';

@@ -11,7 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-
+import { getMusicHost } from '../music-host/get-music-host';
 /**
  * Compact Music view for the sidebar lower section (slice 22): the
  * same playback the Music tab owns, driven through the shell store —

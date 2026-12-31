@@ -1,8 +1,2 @@
-import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function ungroupShapes(shapes: SlideShape[], ids: string[]): SlideShape[] {
-  const groups = new Set(
-    shapes.filter((s) => ids.includes(s.id) && s.groupId).map((s) => s.groupId),
-  );
-  return shapes.map((s) => (groups.has(s.groupId) ? { ...s, groupId: '' } : s));
-}
+/** Moved to plugins/slide/functions/ungroup-shapes.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { ungroupShapes } from '@dockflow/plugin-slide/functions/ungroup-shapes';

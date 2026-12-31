@@ -108,7 +108,7 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
                 <span className="text-xs text-muted-foreground" role="status">
                   {t('repository.actions.logMatchCount', {
                     count: filteredLog.matchCount,
-                    total: formatCount(filteredLog.totalLines, getShellHost().language()),
+                    total: formatCount(filteredLog.totalLines, getShellHost().language() ?? 'en'),
                   })}
                 </span>
                 <Button size="sm" variant="ghost" onClick={() => setLogSearch('')}>

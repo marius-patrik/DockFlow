@@ -1,8 +1,8 @@
 import type { Board } from '../board/board-types';
-import { meshBounds } from '../mesh-bounds';
 import type { Vec3 } from '../model-mesh';
 import { buildBoardScene } from './build-board-scene';
 import { hexToRgb } from './hex-to-rgb';
+import { meshBounds } from './mesh-bounds';
 import type { View3dOptions } from './view3d-types';
 
 /** glTF 2.0 JSON with embedded buffer (unit cube scaled per node, metres). */

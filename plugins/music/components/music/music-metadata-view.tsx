@@ -17,6 +17,8 @@ import { Disc3, Tags, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getMusicHost } from '../music-host/get-music-host';
+
 type UndoEntries = Array<Record<string, unknown>>;
 
 function displayValue(value: unknown): string {

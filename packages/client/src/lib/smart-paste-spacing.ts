@@ -1,8 +1,2 @@
-/** Insert pasted text between before/after with single-space joins. */
-export function smartPasteSpacing(before: string, pasted: string, after: string): string {
-  const core = pasted.trim();
-  if (!core) return before + after;
-  const lead = before && !/[\s([{“‘]$/.test(before) && !/^[,.;:!?%)\]}”’]/.test(core) ? ' ' : '';
-  const trail = after && !/^[\s,.;:!?%)\]}”’]/.test(after) && !/[([{“‘]$/.test(core) ? ' ' : '';
-  return before + lead + core + trail + after;
-}
+/** Moved to @dockflow/plugin-slide/functions/smart-paste-spacing; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-slide/functions/smart-paste-spacing';

@@ -68,7 +68,6 @@ import { useSetting } from '@/lib/use-setting';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useAppStore } from '@/store/app-store';
 import { fetchAllKeysetItems } from '../lib/fetch-all-keyset-items';
-
 export function DatabasePanel() {
   const { t } = useTranslation();
   const { data: session, isPending } = useSession();

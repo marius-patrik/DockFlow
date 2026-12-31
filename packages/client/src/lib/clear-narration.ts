@@ -1,21 +1,2 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function clearNarration(deck: SlideDeck, slideIndex?: number): SlideDeck {
-  return {
-    ...deck,
-    slides: deck.slides.map((slide, i) =>
-      slideIndex === undefined || i === slideIndex
-        ? {
-            ...slide,
-            recording: {
-              ...slide.recording,
-              narrationDataUrl: '',
-              narrationMime: '',
-              narrationDurationMs: 0,
-              recordedAt: '',
-            },
-          }
-        : slide,
-    ),
-  };
-}
+/** Moved to plugins/slide/functions/clear-narration.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { clearNarration } from '@dockflow/plugin-slide/functions/clear-narration';

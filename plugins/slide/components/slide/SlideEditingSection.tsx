@@ -8,13 +8,13 @@ import {
 import { Button } from '@dockflow/lib/components/ui/button';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { selectAllShapeIds } from '@dockflow/lib/select-all-shape-ids';
+import { selectObjectIds } from '@dockflow/lib/select-object-ids';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { findSlideText } from '@dockflow/plugin-slide/functions/find-slide-text';
+import { replaceSlideMatches } from '@dockflow/plugin-slide/functions/replace-slide-matches';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { findSlideText } from '@/lib/find-slide-text';
-import { replaceSlideMatches } from '@/lib/replace-slide-matches';
-import { selectAllShapeIds } from '@/lib/select-all-shape-ids';
-import { selectObjectIds } from '@/lib/select-object-ids';
 import {
   type AutoCorrectOptions,
   DEFAULT_AUTOCORRECT,

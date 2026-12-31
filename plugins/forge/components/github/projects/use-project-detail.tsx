@@ -1,5 +1,5 @@
-import { boardGroupField } from '@/lib/board-group-field';
-import { filterProjectItems } from '@/lib/filter-project-items';
+import { boardGroupField } from '@dockflow/plugin-forge/functions/board-group-field';
+import { filterProjectItems } from '@dockflow/plugin-forge/functions/filter-project-items';
 /** Extracted from ../projects.tsx (ratchet split): GitHub project detail data, filtering and actions hook. Behavior preserved verbatim. */
 
 import { toast } from '@dockflow/lib/components/ui/toast';

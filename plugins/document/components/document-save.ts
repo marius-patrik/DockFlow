@@ -1,4 +1,4 @@
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 /**
  * Document save/autosave, extracted from DocumentPanel (god-file
  * ratchet split, TODO row 28); behaviour unchanged. Mirror + account

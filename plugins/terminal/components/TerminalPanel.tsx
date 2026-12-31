@@ -40,6 +40,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { commandHistoryStorageKey } from '../functions/command-history-storage-key';
 import { createBellAnnouncer } from '../functions/create-bell-announcer';
 import {
@@ -68,7 +69,6 @@ import { trackCommandLine } from '../functions/track-command-line';
 import { CommandBlocksDrawer } from './CommandBlocksDrawer';
 import { CommandHistoryOverlay } from './CommandHistoryOverlay';
 import { getTerminalHost } from './terminal-host/get-terminal-host';
-
 /** Dockview props: instance id/title for `terminal:<n>` sessions and the
  * profile a session tab was opened with (persisted in layout params). */
 export interface TerminalPanelProps {

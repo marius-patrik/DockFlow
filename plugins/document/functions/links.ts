@@ -1,5 +1,4 @@
 import type { TiptapNode } from '@dockflow/lib/document-types';
-
 /**
  * Insert > Links engine (Word parity §3): hyperlink normalisation,
  * bookmark naming, and cross-reference target extraction over the
@@ -179,7 +178,7 @@ export function findAutoLink(
 ): { from: number; to: number; href: string; kind: HyperlinkKind } | null {
   const match = /(?:^|\s)(\S+)$/.exec(text);
   if (!match) return null;
-  const token = match[1]!.replace(/[.,;:!?)\]]+$/, '');
+  const token = match[1]?.replace(/[.,;:!?)\]]+$/, '');
   if (!token) return null;
   const from = text.length - match[1]!.length;
   const isUrl =

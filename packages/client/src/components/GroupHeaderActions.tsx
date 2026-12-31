@@ -33,7 +33,6 @@ import {
 } from '@/lib/layout';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
-
 /**
  * Where the "+" new-tab button sits in each group tab bar
  * (`appearance.tabPlusAlignment`): 'right' (default) with the layout

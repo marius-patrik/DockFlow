@@ -1,11 +1,2 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { patchBodyLevel } from './slide-view-patch-body-level';
-
-export function outlineDemote(
-  deck: SlideDeck,
-  slideIndex: number,
-  shapeId: string,
-  lineIndex: number,
-): SlideDeck {
-  return patchBodyLevel(deck, slideIndex, shapeId, lineIndex, 1);
-}
+/** Moved to plugins/slide/functions/outline-demote.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { outlineDemote } from '@dockflow/plugin-slide/functions/outline-demote';

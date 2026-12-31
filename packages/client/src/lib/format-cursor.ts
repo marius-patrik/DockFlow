@@ -1,6 +1,2 @@
-import type { CursorState } from './editor-status';
-
-export function formatCursor(cursor: CursorState): string {
-  const base = `Ln ${cursor.line}, Col ${cursor.column}`;
-  return cursor.selected > 0 ? `${base} (${cursor.selected} selected)` : base;
-}
+/** Moved to plugins/code/functions/format-cursor.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { formatCursor } from '@dockflow/plugin-code/functions/format-cursor';

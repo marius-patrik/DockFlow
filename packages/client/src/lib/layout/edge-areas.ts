@@ -9,7 +9,6 @@ import type { EdgeAreaId } from './core';
 import { edgeThemeSize } from './edge-areas-edge-theme-size';
 import { edgeMinSize } from './edge-min-size';
 import { isSecondaryLocation } from './is-secondary-location';
-
 // --- secondary edge areas ----------------------------------------------------
 // Two Dockview edge groups (built-in EdgeGroup module in dockview-core
 // 8.11, not enterprise: AutoHide/AutoEdgeGroup are, and are not used):
@@ -33,15 +32,6 @@ import { isSecondaryLocation } from './is-secondary-location';
 // open intent preserved; its store location + setting are updated so
 // the UI tells the truth). A straight side-swap routes the panel
 // through bottom temporarily, since the sidebar cannot go there.
-
-/** Persist a flipped location after a side conflict. Merges into the
- * stored settings record, NOT updateSettingsValues' in-memory snapshot:
- * conflict resolution can run during initLayout, before applySettings
- * has loaded the user's values into that snapshot (it still holds
- * defaults), and merging into defaults would wipe their settings. */
-function persistSetting(key: string, value: string) {
-  updateSettingsValues({ ...loadLocalSettings().values, [key]: value });
-}
 
 export const SECONDARY_GROUP_ID = 'dockflow-secondary';
 
@@ -92,6 +82,15 @@ export interface EdgeArea {
   }) => void;
   /** Persist a flipped location after a side conflict (see header). */
   persistLocation: (location: SecondaryPanelLocation) => void;
+}
+
+/** Persist a flipped location after a side conflict. Merges into the
+ * stored settings record, NOT updateSettingsValues' in-memory snapshot:
+ * conflict resolution can run during initLayout, before applySettings
+ * has loaded the user's values into that snapshot (it still holds
+ * defaults), and merging into defaults would wipe their settings. */
+function persistSetting(key: string, value: string) {
+  updateSettingsValues({ ...loadLocalSettings().values, [key]: value });
 }
 
 export const panelArea: EdgeArea = {

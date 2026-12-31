@@ -1,4 +1,2 @@
-/** True when two lines differ only in whitespace (or not at all). */
-export function isWhitespaceOnlyChange(before: string, after: string): boolean {
-  return before.replace(/\s+/g, '') === after.replace(/\s+/g, '');
-}
+/** Moved to @dockflow/plugin-forge/functions/is-whitespace-only-change; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-forge/functions/is-whitespace-only-change';

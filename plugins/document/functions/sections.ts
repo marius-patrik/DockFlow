@@ -8,12 +8,11 @@ import type {
 } from '@dockflow/lib/document-types';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
+  CONTRACT_PAPER_CM,
   normalizeColumns,
   normalizeLineNumbers,
 } from '@dockflow/plugin-document/functions/document/layout';
 import { normalizeHeaderFooter } from '@dockflow/plugin-document/functions/header-footer';
-import { CONTRACT_PAPER_CM } from '@dockflow/plugin-document/functions/document/layout';
-
 /**
  * Sections, Headers & Footers engine (.agents/requirements/document-sections.md,
  * Word parity §12): section model with Word sectPr semantics (the
@@ -718,7 +717,7 @@ export function balanceColumns(blocks: readonly unknown[], columnCount: unknown)
   const ranges: Array<[number, number]> = [];
   let state: State | null = best;
   let to = items.length;
-  while (state && state.prev) {
+  while (state?.prev) {
     ranges.unshift([state.from, to]);
     to = state.from;
     state = state.prev;

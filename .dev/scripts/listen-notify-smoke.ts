@@ -82,7 +82,10 @@ try {
   process.env.DATABASE_URL = connectionString;
   delete process.env.DATABASE_DIRECT_URL;
 
-  pool = new Pool({ connectionString });
+  pool = new Pool({
+    connectionString,
+    options: '-c search_path=app,auth,system,public,pg_temp',
+  });
   pool.on('error', () => undefined);
   adminPool?.on('error', () => undefined);
   const query = async (text: string, params?: unknown[]) => {
@@ -93,14 +96,17 @@ try {
 
   // Minimal real shape of the three realtime tables (columns exactly
   // as audit-schema.ts; FKs to user/workspaces are not under test).
-  await query(`create table audit_events (
+  await query(
+    'create schema if not exists app; create schema if not exists auth; create schema if not exists system;',
+  );
+  await query(`create table system.audit_events (
     id bigint generated always as identity primary key,
     user_id text, workspace_id uuid, actor_type text not null,
     actor_id text, action text not null, entity_type text, entity_id text,
     metadata jsonb not null default '{}', request_id text,
     schema_version integer not null default 1,
     created_at timestamptz not null default now())`);
-  await query(`create table outbox_events (
+  await query(`create table system.outbox_events (
     id bigint generated always as identity primary key,
     user_id text, workspace_id uuid, topic text not null,
     payload jsonb not null default '{}',
@@ -111,8 +117,8 @@ try {
     last_error text, dead_lettered_at timestamptz, request_id text,
     schema_version integer not null default 1,
     created_at timestamptz not null default now(), delivered_at timestamptz)`);
-  await query(`create table outbox_deliveries (
-    event_id bigint not null references outbox_events(id) on delete cascade,
+  await query(`create table system.outbox_deliveries (
+    event_id bigint not null references system.outbox_events(id) on delete cascade,
     consumer text not null, workspace_id uuid,
     delivered_at timestamptz not null default now(),
     primary key (event_id, consumer))`);

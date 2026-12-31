@@ -5,12 +5,12 @@ import {
   encodingLabel,
   languageDisplayName,
 } from '@dockflow/lib/editor-status';
+import { updateSettingsValues } from '@dockflow/lib/settings';
 import type { ToolbarStatusItem } from '@dockflow/lib/toolbar';
-import { convertEol } from '@/lib/convert-eol';
-import { convertIndentation } from '@/lib/convert-indentation';
-import { detectEol } from '@/lib/detect-eol';
-import { indentationLabel } from '@/lib/indentation-label';
-import { updateSettingsValues } from '@/lib/settings';
+import { convertEol } from '@dockflow/plugin-code/functions/convert-eol';
+import { convertIndentation } from '@dockflow/plugin-code/functions/convert-indentation';
+import { detectEol } from '@dockflow/plugin-code/functions/detect-eol';
+import { indentationLabel } from '@dockflow/plugin-code/functions/indentation-label';
 
 /**
  * Editor status-bar items with picker menus (VS Code parity slice 6):

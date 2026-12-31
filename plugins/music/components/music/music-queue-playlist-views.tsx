@@ -1,4 +1,7 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { clearQueuedItems } from '@dockflow/lib/clear-queued-items';
+import { Button } from '@dockflow/lib/components/ui/button';
 import { parseQueueDepthPrefs } from '@dockflow/lib/parse-queue-depth-prefs';
 import { queueSummary } from '@dockflow/lib/queue-summary';
 import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
@@ -30,14 +33,13 @@ import {
   removeQueueItem,
   shuffleQueue,
 } from '../../functions/music-queue';
-
 export function formatMusicDuration(ms: number | null | undefined): string {
   if (!ms) return '';
   const seconds = Math.round(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-interface QueueViewProps {
+export interface QueueViewProps {
   queue: MusicQueueState;
   /** Playhead inside the current item, for remaining/end-time (slice 43). */
   positionMs?: number;
@@ -302,7 +304,7 @@ export interface MusicPlaylistTrack {
   durationMs: number | null;
 }
 
-interface PlaylistViewProps {
+export interface PlaylistViewProps {
   name: string;
   trackIds: number[];
   tracks: MusicPlaylistTrack[];

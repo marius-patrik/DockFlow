@@ -1,5 +1,6 @@
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { FilePenLine, FileText, Lock, Redo, Undo } from '@dockflow/lib/components/AnimatedIcon';
 import {
   isUnauthorized,
@@ -12,7 +13,6 @@ import { consumePendingReveal } from '@dockflow/lib/consume-pending-reveal';
 import {
   type CursorState,
   type EditorEncoding,
-  formatCursor,
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@dockflow/lib/editor-status';
@@ -46,6 +46,7 @@ import { externalChangeState } from '@dockflow/plugin-code/functions/editor/exte
 import { registerEditorActions } from '@dockflow/plugin-code/functions/editor-actions';
 import { editorScrollSync } from '@dockflow/plugin-code/functions/editor-scroll-sync/editor-scroll-sync';
 import { registerFallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/register-fallback-document-symbols';
+import { formatCursor } from '@dockflow/plugin-code/functions/format-cursor';
 import {
   ensureLspClient,
   lspServerForLanguage,
@@ -68,6 +69,7 @@ import { Save } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getCodeHost } from '../code-host/get-code-host';
 export type RevealableEditor = {
   revealLineInCenter: (line: number) => void;
   setPosition: (position: { lineNumber: number; column: number }) => void;
@@ -356,7 +358,7 @@ export function RealFileEditor({ path }: { path: string }) {
     lspServer && workspaceRoot && lspEnabled !== false && lspServerStatus?.state !== 'unavailable',
   );
   useEffect(() => {
-    if (lspActive && lspServer) void ensureLspClient(lspServer, workspaceRoot);
+    if (lspActive && lspServer && workspaceRoot) void ensureLspClient(lspServer, workspaceRoot);
   }, [lspActive, lspServer, workspaceRoot]);
   useUserSnippets(Boolean(session));
   const [draft, setDraft] = useState<string | null>(null);

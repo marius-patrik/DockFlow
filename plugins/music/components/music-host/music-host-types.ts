@@ -21,7 +21,6 @@
 
 import type { ScrobbleService } from '@dockflow/lib/service-keys/scrobble-service';
 import type { ComponentType, ReactNode } from 'react';
-import type { playlistStats } from '@/lib/playlist-stats';
 import type { CaptionFormat } from '../../functions/music-accessibility';
 import type { MusicAutomationEventType } from '../../functions/music-automation';
 import type { KeyRelation } from '../../functions/music-automix';
@@ -43,7 +42,7 @@ import type { ClientSourceMode, DevicePermission } from '../../functions/music-r
 import type { SmartField, SmartLimitBy, SmartOperator } from '../../functions/music-smart-playlist';
 import type { ShareKind } from '../../functions/music-social';
 import type { MusicStatsPeriod } from '../../functions/music-stats';
-
+import type { playlistStats } from '../../functions/playlist-stats';
 export interface MusicSession {
   data: { user: { id: string; email: string; name: string } } | null;
   isPending: boolean;

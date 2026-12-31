@@ -1,3 +1,7 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import { ctxAttrs } from '@dockflow/lib/ctx-attrs';
+import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
+import { formatAbsoluteDateTime } from '@dockflow/lib/date-time/format-absolute-date-time';
 import { parseTrackColumns } from '@dockflow/lib/parse-track-columns';
 import { scrollTopForIndex } from '@dockflow/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '@dockflow/lib/perf/virtual-window';
@@ -5,6 +9,7 @@ import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-ur
 import { useSetting } from '@dockflow/lib/settings';
 import { trackColumnLine } from '@dockflow/lib/track-column-line';
 import { groupMusicFacet } from '@dockflow/plugin-music/functions/group-music-facet';
+import { musicContextType } from '@dockflow/plugin-music/functions/music-context-type';
 import {
   groupAlbums,
   groupArtists,
@@ -15,17 +20,13 @@ import {
 } from '@dockflow/plugin-music/functions/music-library';
 import type { MusicFacet } from '@dockflow/plugin-music/functions/music-metadata';
 import { MUSIC_PERFORMANCE_BUDGETS } from '@dockflow/plugin-music/functions/music-performance';
-import {
-  type MusicFocusTarget,
-  musicContextType,
-  musicTargetPayload,
-} from '@dockflow/plugin-music/functions/music-shell';
+import type { MusicFocusTarget } from '@dockflow/plugin-music/functions/music-shell';
+import { musicTargetPayload } from '@dockflow/plugin-music/functions/music-target-payload';
 import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { nextListIndex, typeaheadIndex } from '../../functions/music-accessibility';
 import { formatMusicDuration } from './music-queue-playlist-views';
-
 export type MusicLibrarySection =
   'songs' | 'albums' | 'artists' | 'genres' | 'composers' | 'years' | 'favourites' | 'recent';
 

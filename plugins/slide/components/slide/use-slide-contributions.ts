@@ -1,7 +1,14 @@
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { selectAllShapeIds } from '@dockflow/lib/select-all-shape-ids';
+import { selectObjectIds } from '@dockflow/lib/select-object-ids';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
+import { deleteSlides } from '@dockflow/plugin-slide/functions/delete-slides';
+import { duplicateShape } from '@dockflow/plugin-slide/functions/duplicate-shape';
+import { makeChartShape } from '@dockflow/plugin-slide/functions/make-chart-shape';
+import { makeTableShape } from '@dockflow/plugin-slide/functions/make-table-shape';
+import { resetSlideToLayout } from '@dockflow/plugin-slide/functions/reset-slide-to-layout';
 import {
   BarChart3,
   Bold,
@@ -32,13 +39,6 @@ import {
   Upload,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { deleteSlides } from '@/lib/delete-slides';
-import { duplicateShape } from '@/lib/duplicate-shape';
-import { makeChartShape } from '@/lib/make-chart-shape';
-import { makeTableShape } from '@/lib/make-table-shape';
-import { resetSlideToLayout } from '@/lib/reset-slide-to-layout';
-import { selectAllShapeIds } from '@/lib/select-all-shape-ids';
-import { selectObjectIds } from '@/lib/select-object-ids';
 import {
   captureFormat,
   PASTE_MODES,

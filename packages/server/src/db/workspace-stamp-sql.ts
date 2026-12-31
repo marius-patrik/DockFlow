@@ -2,7 +2,6 @@ import {
   WORKSPACE_BACKFILL_TABLES,
   WORKSPACE_PARENT_BACKFILL_TABLES,
 } from './workspace-backfill-sql';
-
 /**
  * Workspace_id stamp trigger (DB slice 5, PLAN row 21, issue #322;
  * expand–contract contract phase). The expand step added nullable
@@ -56,6 +55,7 @@ import {
  * then does NOT NULL check the row.
  */
 export const WORKSPACE_OWNER_STAMP_SQL = `
+SET search_path = app, auth, system, public, pg_temp;
 create schema if not exists dockflow_private;
 grant usage on schema dockflow_private to public;
 
@@ -118,6 +118,7 @@ ${WORKSPACE_BACKFILL_TABLES.map(
  * the push.
  */
 export const WORKSPACE_PARENT_STAMP_SQL = `
+SET search_path = app, auth, system, public, pg_temp;
 create schema if not exists dockflow_private;
 grant usage on schema dockflow_private to public;
 

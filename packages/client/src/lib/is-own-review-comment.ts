@@ -1,8 +1,2 @@
-/** Edit/delete gate: only the viewer's own comments (case-insensitive). */
-export function isOwnReviewComment(
-  authorLogin: string | null | undefined,
-  viewerLogin: string | null | undefined,
-): boolean {
-  if (!authorLogin || !viewerLogin) return false;
-  return authorLogin.toLowerCase() === viewerLogin.toLowerCase();
-}
+/** Moved to @dockflow/plugin-forge/functions/is-own-review-comment; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-forge/functions/is-own-review-comment';

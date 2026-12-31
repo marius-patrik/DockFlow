@@ -1,15 +1,18 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { autoplayPlan } from '@dockflow/lib/autoplay-plan';
 import { buildContextQueue } from '@dockflow/lib/build-context-queue';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import { insertQueuedItems } from '@dockflow/lib/insert-queued-items';
+import { nextRepeatMode } from '@dockflow/lib/next-repeat-mode';
 import { parseQueueDepthPrefs } from '@dockflow/lib/parse-queue-depth-prefs';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { resumeAudioContext } from '@dockflow/lib/resume-audio-context';
 import { getSettingsValues } from '@dockflow/lib/settings';
-import { nextRepeatMode } from '@dockflow/plugin-music/functions/music-shell';
 import { resolveMusicSettings } from '@dockflow/plugin-music/functions/resolve-music-settings';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { foldDiacritics, type MusicVoiceCommand } from '../../functions/music-accessibility';
-import { seekTarget } from '../../functions/music-playback';
 import { parseResumeMap, shouldResume } from '../../functions/music-playback-engine';
 import {
   contextQueueItems,
@@ -19,9 +22,11 @@ import {
   nextQueueIndex,
   previousQueueIndex,
 } from '../../functions/music-queue';
+import { seekTarget } from '../../functions/seek-target';
+import type { PlayableEpisode } from '../music/music-podcast-view';
+import type { PlayableStation } from '../music/music-radio-view';
 import type { Playable } from './shared';
 import type { MusicPanelCore } from './use-music-panel-core';
-
 export function useMusicPanelPlayback(ctx: MusicPanelCore) {
   const {
     t,

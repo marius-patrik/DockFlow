@@ -2,15 +2,15 @@ import { bookletSides } from './booklet-sides';
 import { normalizePrintSettings } from './normalize-print-settings';
 import { parsePageRange } from './parse-page-range';
 import { printerById } from './printer-by-id';
-import {
-  GRID,
-  type PagePlacement,
-  type PagesPerSheet,
-  type PaperName,
-  type PrintDocInfo,
-  type PrintJobPlan,
-  type PrintSheet,
+import type {
+  PagePlacement,
+  PagesPerSheet,
+  PaperName,
+  PrintDocInfo,
+  PrintJobPlan,
+  PrintSheet,
 } from './printing';
+import { GRID } from './printing';
 import { scaleToPaperPercent } from './scale-to-paper-percent';
 
 function gridPlacements(pages: number[], perSheet: PagesPerSheet): PagePlacement[] {

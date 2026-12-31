@@ -1,5 +1,2 @@
-import type { ProjectFieldValue, ProjectItem } from '@dockflow/lib/github-projects';
-
-export function fieldValueOf(item: ProjectItem, fieldId: string): ProjectFieldValue | null {
-  return item.fieldValues.find((value) => value.fieldId === fieldId) ?? null;
-}
+/** Moved to @dockflow/plugin-forge/functions/field-value-of; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-forge/functions/field-value-of';

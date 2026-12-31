@@ -1,2 +1,2 @@
-export const commitSubject = (message: string): string =>
-  message.split('\n')[0]?.trim() || '(no commit message)';
+/** Moved to @dockflow/plugin-forge/functions/commit-subject; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-forge/functions/commit-subject';

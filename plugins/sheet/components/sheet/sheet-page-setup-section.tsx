@@ -13,6 +13,7 @@ import {
   type MarginPreset,
   PAPER_SIZES,
   type PageSetupPatch,
+  type SheetBackgroundPicture,
 } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

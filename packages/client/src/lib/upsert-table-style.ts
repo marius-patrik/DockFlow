@@ -1,21 +1,2 @@
-import type { SheetTableStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { BUILTIN_TABLE_STYLES } from '@dockflow/plugin-sheet/functions/sheet-styles';
-import { clone } from './sheet-styles-clone';
-import { sameName } from './sheet-styles-same-name';
-
-export function upsertTableStyle(
-  workbook: SheetWorkbook,
-  options: SheetTableStyle,
-): { workbook: SheetWorkbook; style: SheetTableStyle } {
-  const name = options.name.trim();
-  if (!name) throw new Error('Table style name is required');
-  if (BUILTIN_TABLE_STYLES.some((s) => sameName(s.name, name))) {
-    throw new Error(`Built-in table style cannot be redefined: ${name}`);
-  }
-  const next = clone(workbook);
-  const entry: SheetTableStyle = { ...options, name };
-  const index = next.tableStyles.findIndex((c) => sameName(c.name, name));
-  if (index >= 0) next.tableStyles[index] = entry;
-  else next.tableStyles.push(entry);
-  return { workbook: next, style: entry };
-}
+/** Moved to @dockflow/plugin-sheet/functions/upsert-table-style; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/upsert-table-style';

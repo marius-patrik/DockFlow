@@ -11,10 +11,15 @@ import {
   viewBelongsToSurface,
 } from '@dockflow/lib/settings-surface';
 import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
-import { prefetchPlugins } from './lazy-editors';
-import { getPreferencesHost } from './preferences-host/get-preferences-host';
+import {
+  prefetchContextMenuEditor,
+  prefetchJsonView,
+  prefetchLanguageServers,
+  prefetchPlugins,
+  prefetchProfileEditor,
+  prefetchThemeEditor,
+} from './lazy-editors';
 import type { SettingsNavItem } from './SettingsNav';
-
 /**
  * Settings/Appearance navigation items (ratchet split from
  * use-settings-panel): schema sections for the surface plus the
@@ -75,7 +80,7 @@ export function settingsNavItems({
       label: 'Profiles & themes',
       active: tab === 'profiles',
       onSelect: () => setTab('profiles'),
-      prefetch: () => void getPreferencesHost().loadProfileStackEditor(),
+      prefetch: prefetchProfileEditor,
     },
     {
       id: 'view-theme',
@@ -83,7 +88,7 @@ export function settingsNavItems({
       label: 'Theme',
       active: tab === 'theme',
       onSelect: () => setTab('theme'),
-      prefetch: () => void getPreferencesHost().loadThemeEditor(),
+      prefetch: prefetchThemeEditor,
     },
     {
       id: 'view-pinned',
@@ -112,7 +117,7 @@ export function settingsNavItems({
       label: 'Context menu',
       active: tab === 'context-menu',
       onSelect: () => setTab('context-menu'),
-      prefetch: () => void getPreferencesHost().loadContextMenuEditor(),
+      prefetch: prefetchContextMenuEditor,
     },
     {
       id: 'view-workspaces',
@@ -152,7 +157,7 @@ export function settingsNavItems({
       label: 'Language servers',
       active: tab === 'language-servers',
       onSelect: () => setTab('language-servers'),
-      prefetch: () => void import('./LanguageServersSettings'),
+      prefetch: prefetchLanguageServers,
     },
     {
       id: 'view-plugins',
@@ -182,7 +187,7 @@ export function settingsNavItems({
       label: 'JSON values',
       active: tab === 'json',
       onSelect: () => setTab('json'),
-      prefetch: () => getPreferencesHost().prefetchJsonView(),
+      prefetch: prefetchJsonView,
     },
   ].filter(
     (item) =>

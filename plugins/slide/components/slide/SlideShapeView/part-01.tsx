@@ -1,9 +1,8 @@
-import { highlightSegments } from '@/lib/highlight-segments';
+import { highlightSegments } from '@dockflow/lib/highlight-segments';
 /** Part 1 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
 
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { type CSSProperties, createElement, type ReactElement } from 'react';
-
 import { characterCss } from '../../../functions/slide-font';
 import {
   histogramBins,
@@ -23,7 +22,6 @@ import {
   paragraphLines,
   textAlignCss,
 } from '../../../functions/slide-paragraph';
-
 export const CLIP_PATHS: Record<string, string> = {
   triangle: 'polygon(50% 0%, 100% 100%, 0% 100%)',
   diamond: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',

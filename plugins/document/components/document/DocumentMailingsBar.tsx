@@ -20,13 +20,13 @@ import {
   validateRecipients,
   WIZARD_STEPS,
 } from '@dockflow/plugin-document/functions/document/mailings';
+import type { RecipientSourceKind } from '@dockflow/plugin-document/functions/mailings-recipients';
+import { applyRecipientSourceSelection } from '@dockflow/plugin-document/functions/mailings-select';
 import { moveAddressField } from '@dockflow/plugin-document/functions/move-address-field';
-import { type RecipientSourceKind } from '@dockflow/plugin-document/functions/mailings-recipients';
 import { removeAddressField } from '@dockflow/plugin-document/functions/remove-address-field';
 import { removeAddressRecord } from '@dockflow/plugin-document/functions/remove-address-record';
 import { renameAddressField } from '@dockflow/plugin-document/functions/rename-address-field';
 import { setAddressCell } from '@dockflow/plugin-document/functions/set-address-cell';
-import { applyRecipientSourceSelection } from '@dockflow/plugin-document/functions/mailings-select';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';

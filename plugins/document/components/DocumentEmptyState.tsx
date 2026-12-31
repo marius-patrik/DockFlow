@@ -1,4 +1,4 @@
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { templatePreviewBlocks } from '../functions/template-preview-blocks';
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
 

@@ -1,6 +1,5 @@
 import { EMAIL_PATTERN, type HyperlinkKind } from './links';
 import { normalizeHyperlink } from './normalize-hyperlink';
-
 /**
  * Auto-hyperlink candidate: a URL or email at the end of typed text
  * (Word autoformats it when the following space/punctuation lands).
@@ -10,7 +9,7 @@ export function findAutoLink(
 ): { from: number; to: number; href: string; kind: HyperlinkKind } | null {
   const match = /(?:^|\s)(\S+)$/.exec(text);
   if (!match) return null;
-  const token = match[1]!.replace(/[.,;:!?)\]]+$/, '');
+  const token = match[1]?.replace(/[.,;:!?)\]]+$/, '');
   if (!token) return null;
   const from = text.length - match[1]!.length;
   const isUrl =

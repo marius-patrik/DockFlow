@@ -1,7 +1,6 @@
 import { formatFormulaValue } from './format-formula-value';
 import { parseCellReference } from './parse-cell-reference';
 import { FORMULA_FUNCTIONS, type FormulaResult } from './tables';
-
 /**
  * Word table formula over a text grid. `at` is the formula cell (for
  * ABOVE/LEFT/BELOW/RIGHT); bookmarks resolve through `bookmarks`.
@@ -213,7 +212,7 @@ export function evaluateTableFormula(
         case 'SIGN':
           return Math.sign(first);
         case 'DEFINED':
-          return args.length > 0 && args[0]!.length > 0 ? 1 : 0;
+          return args.length > 0 && (args[0]?.length ?? 0) > 0 ? 1 : 0;
         case 'AND':
           return flat.every((value) => value !== 0) ? 1 : 0;
         case 'OR':

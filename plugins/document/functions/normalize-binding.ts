@@ -1,5 +1,4 @@
 import { DISPLAY_MODIFIER_ORDER, MODIFIER_ALIASES } from './keyboard-shortcuts';
-
 /** Canonical binding: modifiers Ctrl, Alt, Shift in order, key last. */
 export function normalizeBinding(raw: unknown): string | null {
   if (typeof raw !== 'string' || !raw.trim()) return null;

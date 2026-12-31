@@ -1,5 +1,5 @@
-import { isOwnReviewComment } from '@/lib/is-own-review-comment';
-import { suggestionBlock } from '@/lib/suggestion-block';
+import { isOwnReviewComment } from '@dockflow/plugin-forge/functions/is-own-review-comment';
+import { suggestionBlock } from '@dockflow/plugin-forge/functions/suggestion-block';
 /** Part 1 of 2 — split from ../thread-detail.tsx; entry re-exports all parts. */
 
 import {

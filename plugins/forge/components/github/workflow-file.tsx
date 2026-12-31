@@ -18,12 +18,12 @@ import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { summariseWorkflowYaml } from '@dockflow/lib/summarise-workflow-yaml';
+import { validateWorkflowYaml } from '@dockflow/lib/validate-workflow-yaml';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { FileCode2, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { summariseWorkflowYaml } from '@/lib/summarise-workflow-yaml';
-import { validateWorkflowYaml } from '@/lib/validate-workflow-yaml';
 
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { githubErrorToast, relativeTime, splitRepo, useInvalidateGitHub } from './shared';

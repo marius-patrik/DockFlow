@@ -26,6 +26,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GitHubRoute } from '../../../functions/github-route';
 import { getForgeHost } from '../../forge-host/get-forge-host';
+
 import { OrgSettings } from '../org-settings';
 import { relativeTime } from '../relative-time';
 import { selectClassName } from '../shared';
@@ -36,7 +37,6 @@ import { ConfirmDialog } from './confirm-dialog';
 import type { OrgTab, TeamSummary } from './org-types';
 import { TeamDialog } from './team-dialog';
 import { TeamPanel } from './team-panel';
-
 export function OrgDetail({
   org,
   navigate,

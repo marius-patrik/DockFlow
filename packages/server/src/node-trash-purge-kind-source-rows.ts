@@ -1,11 +1,15 @@
 import { CAD_RECOVERY_PREFIX } from '@dockflow/plugin-cad/functions/documents';
 import { CAD_VERSION_PREFIX } from '@dockflow/plugin-cad/functions/versioning';
 import { and, eq, inArray, like } from 'drizzle-orm';
-import { cadDesigns } from './db/schema';
 import { documentStates } from './db/document-schema';
+import { blenderScenes } from './db/tables/blender-scenes';
+import { cadDesigns } from './db/tables/cad-designs';
+import { diagrams } from './db/tables/diagrams';
+import { illustratorDocuments } from './db/tables/illustrator-documents';
+import { presentations } from './db/tables/presentations';
+import { sheetWorkbooks } from './db/tables/sheet-workbooks';
 import { legacyNodeId } from './legacy-node-id';
 import type { SourceGroup, Tx } from './node-trash';
-
 /**
  * Kind source tables: every one is owner-keyed by `user_id` + serial
  * `id`. Defined beside the purge writer so the db-writer audit can

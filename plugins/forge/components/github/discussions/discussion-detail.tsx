@@ -1,5 +1,5 @@
-import { normalizeReactionGroups } from '@/lib/normalize-reaction-groups';
-import { pollPercent } from '@/lib/poll-percent';
+import { normalizeReactionGroups } from '@dockflow/plugin-forge/functions/normalize-reaction-groups';
+import { pollPercent } from '@dockflow/plugin-forge/functions/poll-percent';
 import { CommentCard } from '../comment-card';
 import { CommentComposer } from '../comment-composer';
 /** Part 2 of 2 — split from ../discussions.tsx; entry re-exports all parts. */

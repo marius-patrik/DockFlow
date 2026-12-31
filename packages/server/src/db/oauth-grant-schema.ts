@@ -4,7 +4,6 @@ import { user } from './auth-schema';
 import { authSchema } from './namespaces';
 import { uuidv7PrimaryKey } from './uuidv7';
 import { workspaces } from './workspace-schema';
-
 /**
  * OAuth 2.1 authorization-server state for MCP/API access
  * (database.md §22): dynamically registered public clients,
@@ -58,7 +57,6 @@ export const oauthGrants = authSchema.table(
   },
   (table) => [
     index('oauth_grants_user_idx').on(table.userId, table.createdAt),
-    index('oauth_grants_workspace_idx').on(table.workspaceId),
     // Composite parent key (database.md §19 shard-readiness): child
     // rows (refresh tokens) composite-FK on (workspace_id, grant_id).
     uniqueIndex('oauth_grants_workspace_id_idx').on(table.workspaceId, table.id),

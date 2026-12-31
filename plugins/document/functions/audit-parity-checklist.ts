@@ -1,5 +1,4 @@
 import { type ChecklistAudit, NAMED_VERIFICATION } from './verification';
-
 /**
  * Named-verification gate: every checked parity box must name its
  * evidence (fixture, test, manual check with date) on the same line.

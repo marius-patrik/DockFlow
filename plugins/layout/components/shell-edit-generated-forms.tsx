@@ -22,19 +22,20 @@ import {
 } from '@dockflow/lib/components/ui/select';
 import { Slider } from '@dockflow/lib/components/ui/slider';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
-import { filterSettingSections } from '@dockflow/lib/layout-edit-forms';
-import { generatedFieldControlKind } from '@dockflow/lib/layout-edit-forms';
-import { groupThemeVariables } from '@dockflow/lib/layout-edit-forms';
-import { isTabThemeVariable } from '@dockflow/lib/layout-edit-forms';
-import { parseThemeOverrides } from '@dockflow/lib/theme';
+import {
+  filterSettingSections,
+  generatedFieldControlKind,
+  groupThemeVariables,
+  isTabThemeVariable,
+  tabSettingFields,
+} from '@dockflow/lib/layout-edit-forms';
 import type { SettingField } from '@dockflow/lib/settings';
+import { updateSettingsValues, useSetting } from '@dockflow/lib/settings';
 import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
-import { tabSettingFields } from '@dockflow/lib/layout-edit-forms';
+
 import type { ThemeVariable } from '@dockflow/lib/theme';
+import { parseThemeOverrides, themeValue } from '@dockflow/lib/theme';
 import { THEME_VARIABLES } from '@dockflow/lib/theme-registry';
-import { themeValue } from '@dockflow/lib/theme';
-import { updateSettingsValues } from '@dockflow/lib/settings';
-import { useSetting } from '@dockflow/lib/settings';
 
 /** One settings-schema field as a form control (all field types). */
 function settingFieldControl(

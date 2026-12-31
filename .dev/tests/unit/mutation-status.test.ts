@@ -49,14 +49,16 @@ describe('mutation testing adapter (ADR-0038)', () => {
   });
 
   test('every mutate pattern resolves to real files in the tree', async () => {
-    for (const pattern of mutationConfig().mutate) {
-      const matches = await Array.fromAsync(new Bun.Glob(pattern).scan({ cwd: root.pathname }));
+    for (const pattern of mutationConfig().mutate!) {
+      const matches = await Array.fromAsync(
+        new Bun.Glob(pattern as string).scan({ cwd: root.pathname }),
+      );
       expect(matches.length).toBeGreaterThan(0);
     }
   });
 
   test('test command runs exactly the scoped test files, all present', async () => {
-    expect(mutationConfig().commandRunner.command).toBe(
+    expect(mutationConfig().commandRunner!.command).toBe(
       `bun test --bail=1 ${MUTATION_TEST_FILES.join(' ')}`,
     );
     for (const file of MUTATION_TEST_FILES) {

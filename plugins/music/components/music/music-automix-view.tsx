@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play, Save, Shuffle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Music slice 12: automix view — generates a harmonic DJ set from the

@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getMusicHost } from '../music-host/get-music-host';
 
 const DEVICE_KEY = 'dockflow.music.deviceId';
 const PREFS_KEY = 'dockflow.music.residencyPrefs';

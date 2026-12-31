@@ -1,7 +1,2 @@
-import type { SheetCellStyle } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { builtinCellStyles } from './builtin-cell-styles';
-import { sameName } from './sheet-cell-styles-same-name';
-
-export function builtInStyle(name: string): SheetCellStyle | undefined {
-  return builtinCellStyles().find((style) => sameName(style.name, name));
-}
+/** Moved to @dockflow/plugin-sheet/functions/sheet-cell-styles-built-in-style; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/sheet-cell-styles-built-in-style';

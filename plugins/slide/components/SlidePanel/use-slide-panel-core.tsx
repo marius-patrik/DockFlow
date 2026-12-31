@@ -16,21 +16,19 @@ import { persistSlideDeck } from '@dockflow/plugin-slide/components/slide/persis
 import { IDLE_DRAW } from '@dockflow/plugin-slide/components/slide/SlideDrawSection';
 import type { SlideEditingPrefs } from '@dockflow/plugin-slide/components/slide/SlideEditingSection';
 import { IDLE_DRAW_TABLE } from '@dockflow/plugin-slide/components/slide/SlideInsertSection';
-import {
-  captionText,
-  keepShowInk,
-  normalizeShowSettings,
-  rehearseKeep,
-  type ShowInkStroke,
-  showSequence,
-} from '@dockflow/plugin-slide/functions/slide-show';
+import { captionText } from '@dockflow/plugin-slide/functions/caption-text';
+import { keepShowInk } from '@dockflow/plugin-slide/functions/keep-show-ink';
+import { normalizeShowSettings } from '@dockflow/plugin-slide/functions/normalize-show-settings';
+import { rehearseKeep } from '@dockflow/plugin-slide/functions/rehearse-keep';
+import { showSequence } from '@dockflow/plugin-slide/functions/show-sequence';
+import type { ShowInkStroke } from '@dockflow/plugin-slide/functions/slide-show';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { createSlideFromLayout } from '../../functions/create-slide-from-layout';
 import { clickStepCount } from '../../functions/slide-animations';
 import { actionVerdict, resolveLink } from '../../functions/slide-illustrations';
 import type { InkPoint } from '../../functions/slide-ink';
-import { createSlideFromLayout } from '../../functions/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '../../functions/slide-model';
 import { getSlideHost } from '../slide-host/get-slide-host';
 

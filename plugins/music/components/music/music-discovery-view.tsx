@@ -16,6 +16,8 @@ import { Play, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getMusicHost } from '../music-host/get-music-host';
+
 /**
  * Music slice 15: Discover view — instant typo-tolerant global search
  * over the owned library (tracks/albums/artists/playlists, genre/year/

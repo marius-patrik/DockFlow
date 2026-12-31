@@ -1,6 +1,2 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { setViewSettings } from './set-view-settings';
-
-export function collapseAllOutline(deck: SlideDeck, collapse: boolean): SlideDeck {
-  return setViewSettings(deck, { outlineCollapsedLevels: collapse ? [0] : [] });
-}
+/** Moved to plugins/slide/functions/collapse-all-outline.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { collapseAllOutline } from '@dockflow/plugin-slide/functions/collapse-all-outline';

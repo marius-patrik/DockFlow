@@ -1,9 +1,9 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
-import { LAYER_BLEND_MODES, type LayerBlendMode } from '../../functions/image-layers';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { LAYER_BLEND_MODES, type LayerBlendMode } from '../../functions/image-layers';
 import { getImageHost } from '../image-host/get-image-host';
 import type { ImageOutputs } from '../image-host/image-host-types';
 

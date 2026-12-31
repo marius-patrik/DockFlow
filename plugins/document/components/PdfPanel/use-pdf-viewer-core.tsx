@@ -10,6 +10,7 @@ import { pageSize } from '@dockflow/lib/page-size';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { saveAnnotationMirror } from '@dockflow/lib/save-annotation-mirror';
 import { useSetting } from '@dockflow/lib/settings';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 import type { PdfSidebarTab } from '@dockflow/plugin-document/components/pdf/PdfSidebar';
 import { wrappedAnimatedIcon } from '@dockflow/plugin-document/components/pdf/wrapped-animated-icon';
 import { loadPdfDocument } from '@dockflow/plugin-document/functions/load-pdf-document';
@@ -25,8 +26,10 @@ import { searchPdf } from '@dockflow/plugin-document/functions/search-pdf';
 import { FileTextIcon } from 'lucide-animated';
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { clampScale } from './clamp-scale';
 
+import type { PdfApi } from '../document-host/document-host-types';
+import { getDocumentHost } from '../document-host/get-document-host';
+import { clampScale } from './clamp-scale';
 export type ZoomMode = 'fit-width' | 'fit-page' | 'custom';
 
 export const DEFAULT_PAGE = { width: 612, height: 792 };

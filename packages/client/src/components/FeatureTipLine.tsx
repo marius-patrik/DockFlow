@@ -25,8 +25,7 @@ import { runCommandById } from '@/lib/run-command-by-id';
 import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
-
-const STORAGE_KEY = 'dockflow-feature-tips-v1';
+export const STORAGE_KEY = 'dockflow-feature-tips-v1';
 const PERSONALISED_KEY = 'dockflow-personalised-start-v1';
 const USED_APPS_KEY = 'dockflow-used-apps-v1';
 

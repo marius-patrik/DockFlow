@@ -1,3 +1,5 @@
+import type { AgentToolCallStatus } from '../agent-host/agent-host-types';
+
 export function toolPartStatus(state: unknown): AgentToolCallStatus {
   switch (state) {
     case 'input-streaming':

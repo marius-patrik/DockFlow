@@ -5,11 +5,11 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { filterPackages } from '@dockflow/plugin-forge/functions/filter-packages';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Package, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { filterPackages } from '@/lib/filter-packages';
 import { type GitHubPackageType, PACKAGE_TYPES } from '../../functions/github-insights';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {

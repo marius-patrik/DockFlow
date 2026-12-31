@@ -1,11 +1,11 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { inkToShape } from '@dockflow/plugin-slide/functions/ink-to-shape';
+import { isInk } from '@dockflow/plugin-slide/functions/is-ink';
+import { recogniseInk } from '@dockflow/plugin-slide/functions/recognise-ink';
+import { replayDurationMs } from '@dockflow/plugin-slide/functions/replay-duration-ms';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { inkToShape } from '@/lib/ink-to-shape';
-import { isInk } from '@/lib/is-ink';
-import { recogniseInk } from '@/lib/recognise-ink';
-import { replayDurationMs } from '@/lib/replay-duration-ms';
 import {
   type DrawTool,
   INK_WIDTHS_PT,

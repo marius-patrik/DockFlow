@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Bell, BookOpen, Check, Play, Search, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Music slice 16: Enrichment view — artist pages (bio/image from

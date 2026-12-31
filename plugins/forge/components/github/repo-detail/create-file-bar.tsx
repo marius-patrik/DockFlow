@@ -15,13 +15,13 @@ import {
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { useFormRecovery } from '@dockflow/lib/components/use-form-recovery';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useTRPC } from '@dockflow/lib/trpc';
 import { useMutation } from '@tanstack/react-query';
 import { type File, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useFormRecovery } from '../../use-form-recovery';
 import { splitRepo } from '../split-repo';
 
 /** Create a text file or upload files (picker + drag-drop) with a commit. */

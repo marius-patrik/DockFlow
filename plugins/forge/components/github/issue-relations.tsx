@@ -10,6 +10,7 @@ import { Label } from '@dockflow/lib/components/ui/label';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { issueBranchName } from '@dockflow/plugin-forge/functions/issue-branch-name';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   ArrowRightLeft,
@@ -22,7 +23,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { issueBranchName } from '@/lib/issue-branch-name';
 import { parseIssueReference } from '../../functions/github-issue-relations';
 
 import type { GitHubRoute } from '../../functions/github-route';

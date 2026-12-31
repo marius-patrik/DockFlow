@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { fetchAllDbConnectionPages } from '../../../packages/client/src/lib/fetch-all-db-connection-pages';
 import { dbConnectionsKeysetPage } from '../../../packages/server/src/database/db-connections-keyset-page';
-import { decodeDbConnectionCursor } from '../../../packages/server/src/database/decode-db-connection-cursor';
 import { encodeDbConnectionCursor } from '../../../packages/server/src/database/encode-db-connection-cursor';
+import { decodeDbConnectionCursor } from '../../../packages/server/src/decode-db-connection-cursor';
 
 /**
  * database.md §22: the saved-connections list pages by (name, id)

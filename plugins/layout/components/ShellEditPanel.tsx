@@ -50,6 +50,10 @@ import {
 import type { SettingField } from '@dockflow/lib/settings';
 import { updateSettingsValues, useSetting } from '@dockflow/lib/settings';
 import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
+import { setSelectedShellInstance } from '@dockflow/lib/shell-host/set-selected-shell-instance';
+import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
+import { useSelectedShellInstance } from '@dockflow/lib/shell-host/use-selected-shell-instance';
+import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
 import {
   createShellInstance,
   findShellInstance,
@@ -61,7 +65,11 @@ import {
   type ShellRegionId,
   withShellRegionVisible,
 } from '@dockflow/lib/shell-layout';
-import { updateShellInstance } from '@dockflow/lib/shell-layout-actions';
+import {
+  addShellElement,
+  removeShellElementInstance,
+  updateShellInstance,
+} from '@dockflow/lib/shell-layout-actions';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { DeclarativeLayoutEditor } from '@dockflow/plugin-layout/components/declarative-layout/DeclarativeLayoutEditor';
 import { Trash2 } from 'lucide-react';

@@ -1,7 +1,6 @@
-import type { MusicQueueState, QueueTiming } from './music-queue';
 import { queueDurationMs } from '@dockflow/lib/queue-duration-ms';
 import { queueItemOrigin } from '@dockflow/lib/queue-item-origin';
-
+import type { MusicQueueState, QueueTiming } from './music-queue';
 export function queueTiming(
   state: MusicQueueState,
   positionMs = 0,

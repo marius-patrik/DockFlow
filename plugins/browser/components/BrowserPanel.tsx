@@ -67,7 +67,6 @@ import {
   openBrowserTab,
   recordLocalBrowserTab,
 } from '../functions/browser-engine';
-import { registerBrowserFrame } from '../functions/browser-frame-registry';
 import { iframeAllow } from '../functions/browser-permissions/iframe-allow';
 import { parseSitePermissions } from '../functions/browser-permissions/parse-site-permissions';
 import { recordSitePermission } from '../functions/browser-permissions/record-site-permission';
@@ -89,8 +88,8 @@ import { groupBrowserTabs } from '../functions/browser-tab-groups/group-browser-
 import { parseBrowserTabGroups } from '../functions/browser-tab-groups/parse-browser-tab-groups';
 import { removeBrowserTabGroup } from '../functions/browser-tab-groups/remove-browser-tab-group';
 import { upsertBrowserTabGroup } from '../functions/browser-tab-groups/upsert-browser-tab-group';
+import { registerBrowserFrame } from '../functions/register-browser-frame';
 import { getBrowserHost } from './browser-host/get-browser-host';
-
 /**
  * Browser panel: one Dockview tab per page (browser:<id>, singleton
  * 'browser' = new-tab). Pages run proxied through scramjet in an iframe
@@ -194,7 +193,10 @@ export function BrowserPanel(props: BrowserPanelProps) {
   });
   const bookmarksQuery = useQuery({
     queryKey: ['browser', 'bookmarks'],
-    queryFn: () => api.bookmarks.list.query(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        api.bookmarks.list.query(cursor ? { cursor, limit: 200 } : { limit: 200 }),
+      ),
     enabled,
   });
   const downloadsQuery = useQuery({
@@ -860,6 +862,12 @@ export function BrowserPanel(props: BrowserPanelProps) {
             onRemoveDownload={(id) =>
               void api.downloads.remove.mutate({ id }).then(() => invalidate('downloads'))
             }
+            hasMoreHistory={false}
+            onLoadMoreHistory={() => {}}
+            hasMoreBookmarks={false}
+            onLoadMoreBookmarks={() => {}}
+            hasMoreDownloads={false}
+            onLoadMoreDownloads={() => {}}
             onClearHistory={() => {
               if (confirmDestructiveEnabled()) setClearHistoryConfirm(true);
               else void api.history.clear.mutate().then(() => invalidate('history'));

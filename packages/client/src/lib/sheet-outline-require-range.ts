@@ -1,8 +1,2 @@
-import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
-import { parseA1Range } from './parse-a1-range';
-
-export function requireRange(text: string): SheetRange {
-  const range = parseA1Range(text);
-  if (!range) throw new Error(`Invalid range: ${text}`);
-  return range;
-}
+/** Moved to @dockflow/plugin-sheet/functions/sheet-outline-require-range; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/sheet-outline-require-range';

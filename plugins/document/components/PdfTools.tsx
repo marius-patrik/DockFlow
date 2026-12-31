@@ -31,6 +31,7 @@ import { Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getDocumentHost } from './document-host/get-document-host';
 /**
  * PDF tools drawer for the Document panel: page management
  * (reorder/delete/rotate/split/merge), AcroForm fill, redaction and

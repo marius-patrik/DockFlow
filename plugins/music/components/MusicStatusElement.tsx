@@ -12,7 +12,7 @@ import { subscribeMusicNowPlaying } from '@dockflow/plugin-music/functions/subsc
 import { Music2, Pause, Play, SkipForward } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-
+import { getMusicHost } from './music-host/get-music-host';
 export function MusicStatusElement() {
   const { t } = useTranslation();
   const snapshot = useSyncExternalStore(

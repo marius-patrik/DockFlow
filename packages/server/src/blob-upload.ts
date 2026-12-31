@@ -82,6 +82,5 @@ export interface MultipartInitiateResult {
 /** Default incomplete-multipart lifetime before the sweep aborts it. */
 export const MULTIPART_ABORT_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 
-export { completeMultipartBlobUpload } from './complete-multipart-blob-upload';
 export { initiateMultipartBlobUpload } from './initiate-multipart-blob-upload';
 export { sweepStaleMultipartUploads } from './sweep-stale-multipart-uploads';

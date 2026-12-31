@@ -54,7 +54,10 @@ const role = `dockflow_rls_test_${process.pid}`;
 const inviteToken = `invite-${randomUUID()}`;
 const inviteHash = createHash('sha256').update(inviteToken).digest('hex');
 
-const pool = new Pool({ connectionString: databaseUrl });
+const pool = new Pool({
+  connectionString: databaseUrl,
+  options: '-c search_path=app,auth,system,public,pg_temp',
+});
 
 async function asPrincipal<T>(
   principal: string | null,
@@ -569,6 +572,16 @@ try {
       [blob.sha256, blob.sizeBytes, blob.storageKey, aged],
     );
   }
+  const versionNodeD = randomUUID();
+  const versionNodeE = randomUUID();
+  const versionNodeSole = randomUUID();
+  await pool.query(
+    `insert into nodes (id, owner_id, workspace_id, parent_id, kind, name) values
+       ($1, $2, $3, null, 'document', 'D versioned doc'),
+       ($4, $5, $6, null, 'document', 'E versioned doc'),
+       ($7, $2, $3, null, 'document', 'D sole doc')`,
+    [versionNodeD, userD, wsPersonalD, versionNodeE, userE, wsPersonalE, versionNodeSole],
+  );
   await pool.query(
     `insert into file_versions (id, node_id, workspace_id, version_no, blob_sha, created_by) values
        ($1, $2, $3, 1, $4, $5),
@@ -576,16 +589,16 @@ try {
        ($10, $11, $3, 1, $12, $5)`,
     [
       randomUUID(),
-      randomUUID(),
+      versionNodeD,
       wsPersonalD,
       sharedBlob.sha256,
       userD,
       randomUUID(),
-      randomUUID(),
+      versionNodeE,
       wsPersonalE,
       userE,
       randomUUID(),
-      randomUUID(),
+      versionNodeSole,
       soleBlob.sha256,
     ],
   );

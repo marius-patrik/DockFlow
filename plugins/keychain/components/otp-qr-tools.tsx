@@ -17,7 +17,6 @@ import { otpCode } from '../functions/keychain-otp/otp-code';
 import { otpRemainingMs } from '../functions/keychain-otp/otp-remaining-ms';
 import { CopyButton } from './fields';
 import { RefreshCw } from './icon';
-
 /**
  * Live one-time code with countdown. TOTP re-renders every 250ms and the
  * bar drains over the period; HOTP shows the next counter value and only

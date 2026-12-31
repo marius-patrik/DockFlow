@@ -2,7 +2,12 @@ import { getMusicHost } from '../music-host/get-music-host';
 
 /** Music panel core state, queries and audio graph (split from ../MusicPanel.tsx). */
 
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import { effectiveStreamQuality } from '@dockflow/lib/effective-stream-quality';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { lyricsSourcePlan } from '@dockflow/lib/lyrics-source-plan';
 import { parseLibraryRoots } from '@dockflow/lib/parse-library-roots';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
@@ -24,18 +29,18 @@ import {
   parseAccessibilityPrefs,
 } from '../../functions/music-accessibility';
 import { normalizeExtendedMetadata } from '../../functions/music-metadata-depth/normalize-extended-metadata';
+import { parsePlaybackPrefs } from '../../functions/music-parse-playback-prefs';
 import {
   type AbLoop,
   EQ_FREQUENCIES,
   type PlaybackPrefs,
-  parsePlaybackPrefs,
   type SleepTimer,
-  sleepTimerExpired,
 } from '../../functions/music-playback';
 import { dspSpec, resolvePlaybackGain } from '../../functions/music-playback-engine';
 import { emptyQueue, type MusicQueueItem, type MusicQueueState } from '../../functions/music-queue';
+import { sleepTimerExpired } from '../../functions/sleep-timer-expired';
+import type { MusicLibrarySection, MusicLibraryTrack } from '../music/music-library-views';
 import type { Playable } from './shared';
-
 export function useMusicPanelCore() {
   const { t } = useTranslation();
   const musicApi = getMusicHost().useMusicApi();

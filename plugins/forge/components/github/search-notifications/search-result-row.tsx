@@ -82,7 +82,7 @@ export function SearchResultRow({
       </span>
       {typeof item.stars === 'number' ? (
         <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-          <Star className="size-3.5" /> {formatCount(item.stars, getShellHost().language())}
+          <Star className="size-3.5" /> {formatCount(item.stars, getShellHost().language() ?? 'en')}
         </span>
       ) : null}
     </Button>

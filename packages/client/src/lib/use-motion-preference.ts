@@ -1,13 +1,2 @@
-import {
-  type MotionPreference,
-  resolveMotionPreference,
-} from '@/lib/motion-preference/resolve-motion-preference';
-import { useSetting } from '@/lib/use-setting';
-import { useOsReducedMotion } from './use-os-reduced-motion';
-
-/** Resolved motion preference, live to setting and OS changes. */
-export function useMotionPreference(): MotionPreference {
-  const setting = useSetting<string | undefined>('appearance.motion');
-  const osReduced = useOsReducedMotion();
-  return resolveMotionPreference(setting, osReduced);
-}
+/** Moved to @dockflow/plugin-music/functions/use-motion-preference; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-music/functions/use-motion-preference';

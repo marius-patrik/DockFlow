@@ -20,6 +20,7 @@ import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import '@/store/register-preferences-host';
 import '@/store/register-remote-host';
+
 import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SyncStatusElement } from '@/components/SyncStatusElement';
 import {

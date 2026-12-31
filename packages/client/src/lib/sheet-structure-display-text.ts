@@ -1,6 +1,2 @@
-import type { SheetCell } from '@dockflow/plugin-sheet/functions/sheet-model';
-
-export function displayText(cell: SheetCell | undefined): string {
-  if (!cell || cell.v === undefined || cell.v === null) return '';
-  return String(cell.v);
-}
+/** Moved to @dockflow/plugin-sheet/functions/sheet-structure-display-text; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/sheet-structure-display-text';

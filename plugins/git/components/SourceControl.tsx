@@ -51,7 +51,7 @@ import type { GitDiffSelection } from '../functions/git-diff-request';
 import { applyOptimisticStage } from '../functions/git-status/apply-optimistic-stage';
 import { GitHubSection } from './source-control/GitHubSection';
 
-export { consumePendingGitDiff } from '@/lib/consume-pending-git-diff';
+export { consumePendingGitDiff } from '@dockflow/plugin-git/functions/consume-pending-git-diff';
 export { GIT_DIFF_EVENT, type GitDiffSelection } from '../functions/git-diff-request';
 
 import { useKeyCommand } from '@dockflow/lib/keybindings';

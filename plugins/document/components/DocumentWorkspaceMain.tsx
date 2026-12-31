@@ -1,8 +1,9 @@
-import { base64ToBytes } from '@/lib/base64-to-bytes';
+import { base64ToBytes } from '@dockflow/lib/base64-to-bytes';
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
 
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
+
 import { LoaderCircleIcon } from 'lucide-animated';
 import type {
   DocumentComment,

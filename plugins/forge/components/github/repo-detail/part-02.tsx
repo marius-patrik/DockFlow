@@ -1,5 +1,5 @@
-import { missingRequiredFields } from '@/lib/missing-required-fields';
-import { renderIssueFormBody } from '@/lib/render-issue-form-body';
+import { missingRequiredFields } from '@dockflow/plugin-forge/functions/missing-required-fields';
+import { renderIssueFormBody } from '@dockflow/plugin-forge/functions/render-issue-form-body';
 /** Part 2 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -22,6 +22,7 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { useFormRecovery } from '@dockflow/lib/components/use-form-recovery';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type File, Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -31,7 +32,6 @@ import type { GitHubTemplate } from '../../../functions/github-thread-discovery'
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { selectClassName, splitRepo } from '../shared';
 import { TemplateFormFields } from '../thread-discovery';
-
 export function CreateDialog({
   kind,
   prefill,

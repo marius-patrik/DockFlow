@@ -23,6 +23,7 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, RefreshCw, Trash2 } from 'lucide-react
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getMusicHost } from '../music-host/get-music-host';
 /**
  * Music slice 20: Settings & customisation view. Every control writes
  * the canonical `music.*` shell settings (Settings → Music shows the

@@ -40,8 +40,8 @@ import { DraftRestoredNotice } from '../draft-restored-notice';
 import { MessageView, TypingIndicator } from '../message-view';
 import { SuggestedPrompts } from '../suggested-prompts';
 import { useAgentDraft } from '../use-agent-draft';
-import type { AcpViewProps, Block, PermissionRequest, Phase } from './part-01';
 
+import type { AcpViewProps, Block, PermissionRequest, Phase } from './part-01';
 export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   const { t } = useTranslation();
   const client = getAgentHost().useAgentClient();

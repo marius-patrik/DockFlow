@@ -1,8 +1,9 @@
-import { base64ToBytes } from '@/lib/base64-to-bytes';
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
+import { base64ToBytes } from '@dockflow/lib/base64-to-bytes';
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
 
 import { toast } from '@dockflow/lib/components/ui/toast';
+
 import { useCallback } from 'react';
 import {
   type DocumentComment,

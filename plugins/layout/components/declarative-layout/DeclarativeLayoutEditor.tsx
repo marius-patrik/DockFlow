@@ -12,10 +12,9 @@ import {
   type WholeShellSeeds,
   wholeShellLayoutDocument,
 } from '@dockflow/lib/declarative-layout/whole-shell-layout-document';
-import { getSettingsValues } from '@dockflow/lib/settings';
 import { PANEL_IDS } from '@dockflow/lib/panel-ids';
-import { updateSettingsValues } from '@dockflow/lib/settings';
-import { useSetting } from '@dockflow/lib/settings';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
 import { addLayoutElement } from '@dockflow/plugin-layout/functions/declarative-layout/add-layout-element';
 import { collectLayoutDiagnostics } from '@dockflow/plugin-layout/functions/declarative-layout/collect-layout-diagnostics';
 import { layoutContainerIds } from '@dockflow/plugin-layout/functions/declarative-layout/layout-container-ids';
@@ -23,6 +22,8 @@ import { layoutElementCatalogue } from '@dockflow/plugin-layout/functions/declar
 import { moveLayoutNode } from '@dockflow/plugin-layout/functions/declarative-layout/move-layout-node';
 import { removeLayoutNode } from '@dockflow/plugin-layout/functions/declarative-layout/remove-layout-node';
 import { restoreLayoutNode } from '@dockflow/plugin-layout/functions/declarative-layout/restore-layout-node';
+import { useMemo, useState } from 'react';
+import { LayoutNodeView } from './LayoutNodeView';
 
 /**
  * Declarative layout edit mode: the whole-shell tree rendered by

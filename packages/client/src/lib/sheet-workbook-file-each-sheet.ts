@@ -1,7 +1,2 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-
-export function eachSheet(workbook: SheetWorkbook) {
-  return workbook.sheetOrder
-    .map((id) => workbook.sheets[id])
-    .filter((s): s is NonNullable<typeof s> => Boolean(s));
-}
+/** Moved to @dockflow/plugin-sheet/functions/sheet-workbook-file-each-sheet; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/sheet-workbook-file-each-sheet';

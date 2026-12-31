@@ -1,7 +1,2 @@
-import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
-import { useMotionPreference } from './use-motion-preference';
-
-/** True when decorative/hover motion should stay still. */
-export function useReducedMotion(): boolean {
-  return !motionAllowsAnimation(useMotionPreference());
-}
+/** Moved to @dockflow/plugin-music/functions/use-reduced-motion; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-music/functions/use-reduced-motion';

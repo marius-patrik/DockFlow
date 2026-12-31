@@ -12,13 +12,13 @@ import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { defaultDependabotConfig } from '@dockflow/plugin-forge/functions/default-dependabot-config';
+import { validateDependabotConfig } from '@dockflow/plugin-forge/functions/validate-dependabot-config';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { defaultDependabotConfig } from '@/lib/default-dependabot-config';
-import { validateDependabotConfig } from '@/lib/validate-dependabot-config';
 
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {

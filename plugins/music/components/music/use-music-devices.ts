@@ -11,6 +11,7 @@ import type {
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { getMusicHost } from '../music-host/get-music-host';
 export interface MusicDeviceHandlers {
   play: () => void;
   pause: () => void;

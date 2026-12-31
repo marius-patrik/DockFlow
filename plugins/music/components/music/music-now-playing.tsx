@@ -1,6 +1,10 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { artworkPalette } from '@dockflow/lib/artwork-palette';
 import { bassEnergy } from '@dockflow/lib/bass-energy';
 import { beatPulse } from '@dockflow/lib/beat-pulse';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { Button } from '@dockflow/lib/components/ui/button';
 import { frameLevels } from '@dockflow/lib/frame-levels';
 import { lyricsOffsetKey } from '@dockflow/lib/lyrics-offset-key';
 import { parseLyricsOffsets } from '@dockflow/lib/parse-lyrics-offsets';
@@ -16,6 +20,7 @@ import {
   VISUALIZER_PRESETS,
   type VisualizerPrefs,
 } from '@dockflow/plugin-music/functions/music-visualizer';
+import { useReducedMotion } from '@dockflow/plugin-music/functions/use-reduced-motion';
 import {
   Disc3,
   Heart,
@@ -38,8 +43,8 @@ import {
 } from '../../functions/music-accessibility';
 import { activeLyricIndex, parseSyncedLyrics } from '../../functions/music-library';
 import { seekBarModel } from '../../functions/music-playback-engine';
-import { resolveMusicSettings, visualizerModeForDefault } from '../../functions/music-settings';
-
+import { resolveMusicSettings } from '../../functions/resolve-music-settings';
+import { visualizerModeForDefault } from '../../functions/visualizer-mode-for-default';
 export interface NowPlayingTrack {
   trackId?: number | null | undefined;
   title: string;
@@ -213,7 +218,7 @@ export function MusicNowPlayingView(props: Props) {
         analyser.getByteFrequencyData(freq);
         analyser.getByteTimeDomainData(time);
       }
-      const bars = spectrumBars(freq, 64, analyser?.context.sampleRate ?? 48000, prefs.fftSize);
+      const bars = spectrumBars(freq, 64);
       const bass = bassEnergy(bars);
       bassAverage = bassAverage * 0.95 + bass * 0.05;
       const pulse = reducedMotion ? 0 : beatPulse(bass, bassAverage);

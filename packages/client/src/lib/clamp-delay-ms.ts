@@ -1,4 +1,2 @@
-export function clampDelayMs(ms: number): number {
-  if (!Number.isFinite(ms)) return 0;
-  return Math.min(60_000, Math.max(-60_000, Math.round(ms)));
-}
+/** Moved to plugins/music/functions/clamp-delay-ms.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { clampDelayMs } from '@dockflow/plugin-music/functions/clamp-delay-ms';

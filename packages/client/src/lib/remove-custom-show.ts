@@ -1,5 +1,2 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function removeCustomShow(deck: SlideDeck, name: string): SlideDeck {
-  return { ...deck, customShows: deck.customShows.filter((c) => c.name !== name) };
-}
+/** Moved to plugins/slide/functions/remove-custom-show.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { removeCustomShow } from '@dockflow/plugin-slide/functions/remove-custom-show';

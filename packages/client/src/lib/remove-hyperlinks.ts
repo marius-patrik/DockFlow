@@ -1,22 +1,2 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { clone } from './sheet-links-clone';
-import { intersects } from './sheet-links-intersects';
-import { pickSheet } from './sheet-links-pick-sheet';
-import { requireRange } from './sheet-links-require-range';
-
-/** Remove hyperlinks intersecting a range (all on the sheet if omitted). */
-export function removeHyperlinks(
-  workbook: SheetWorkbook,
-  input: { sheetName?: string | undefined; range?: string | undefined } = {},
-): { workbook: SheetWorkbook; removed: number } {
-  const next = clone(workbook);
-  const sheet = pickSheet(next, input.sheetName);
-  const before = sheet.hyperlinks.length;
-  if (input.range) {
-    const range = requireRange(input.range);
-    sheet.hyperlinks = sheet.hyperlinks.filter((l) => !intersects(l.range, range));
-  } else {
-    sheet.hyperlinks = [];
-  }
-  return { workbook: next, removed: before - sheet.hyperlinks.length };
-}
+/** Moved to @dockflow/plugin-sheet/functions/remove-hyperlinks; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/remove-hyperlinks';

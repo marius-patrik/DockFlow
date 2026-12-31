@@ -1,3 +1,4 @@
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Cast, Pause, Play, Radio, Square, Tv, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -6,11 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { CAST_STATUS, RENDERER_PROFILES } from '@/lib/video-cast';
 import { loadCachedRenderers } from './load-cached-renderers';
 import { type CachedRenderer, type ProfileId, RENDERERS_KEY } from './VideoCastSection';
-
 export function VideoCastSection({
   currentPath,
   onPlayUrl,
@@ -19,6 +19,7 @@ export function VideoCastSection({
   onPlayUrl: (url: string) => void;
 }) {
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [renderers, setRenderers] = useState<CachedRenderer[]>(() => loadCachedRenderers());
   const [selected, setSelected] = useState('');
@@ -27,8 +28,14 @@ export function VideoCastSection({
   const [volume, setVolume] = useState(50);
   const [seekSec, setSeekSec] = useState(0);
 
-  const library = useQuery(trpc.video.library.queryOptions({}));
-  const currentItem = (library.data?.items ?? []).find((item) => item.path === currentPath) ?? null;
+  const library = useQuery({
+    queryKey: trpc.video.library.queryKey({}),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.library.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
+  const currentItem = (library.data ?? []).find((item) => item.path === currentPath) ?? null;
   const shareStatus = useQuery(trpc.video.dlnaShareStatus.queryOptions());
 
   const discover = useMutation(

@@ -1,9 +1,2 @@
-import type { SlideDeck, SlideViewSettings } from '@dockflow/plugin-slide/functions/slide-model';
-import { normalizeViewSettings } from './normalize-view-settings';
-
-export function setViewSettings(deck: SlideDeck, patch: Partial<SlideViewSettings>): SlideDeck {
-  return {
-    ...deck,
-    viewSettings: normalizeViewSettings({ ...deck.viewSettings, ...patch }),
-  };
-}
+/** Moved to plugins/slide/functions/set-view-settings.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { setViewSettings } from '@dockflow/plugin-slide/functions/set-view-settings';

@@ -134,7 +134,7 @@ export function useImagePanel() {
         }),
       );
     }
-  }, [trpc, docId]);
+  }, [trpc, docId, queryClient]);
   const create = useMutation(
     trpc.image.create.mutationOptions({
       onSuccess: (d) => {

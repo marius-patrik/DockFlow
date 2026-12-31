@@ -1,6 +1,2 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { sameName } from './sheet-cell-styles-same-name';
-
-export function isDeletedBuiltIn(workbook: SheetWorkbook, name: string): boolean {
-  return workbook.deletedBuiltInCellStyles.some((deleted) => sameName(deleted, name));
-}
+/** Moved to @dockflow/plugin-sheet/functions/sheet-cell-styles-is-deleted-built-in; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/sheet-cell-styles-is-deleted-built-in';

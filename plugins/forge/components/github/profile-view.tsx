@@ -16,8 +16,8 @@ import { Building2, GitFork, Link2, Lock, Star, UserMinus, UserPlus } from 'luci
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PinnedItemsNote } from './pinned-items-note';
+import type { Navigate } from './projects/use-project-detail';
 import { relativeTime } from './relative-time';
-import type { Navigate } from './social';
 
 function RepoRows({
   items,

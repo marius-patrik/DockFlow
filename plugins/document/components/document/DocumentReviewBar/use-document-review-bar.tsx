@@ -11,6 +11,7 @@ import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mir
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import type { ProofingIssue } from '../../../functions/proofing';
 import {
   adjacentCommentIndex,

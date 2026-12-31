@@ -1,10 +1,2 @@
-import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
-import type { SheetCellStyle } from '@dockflow/plugin-sheet/functions/sheet-model';
-
-/** Effective format: a non-empty `format` wins, else the slice-12 `patch`. */
-export function styleFormat(style: SheetCellStyle): SheetFormatPatch {
-  if (style.format && Object.keys(style.format).length) {
-    return structuredClone(style.format) as SheetFormatPatch;
-  }
-  return structuredClone(style.patch ?? style.format ?? {}) as SheetFormatPatch;
-}
+/** Moved to @dockflow/plugin-sheet/functions/sheet-cell-styles-style-format; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/sheet-cell-styles-style-format';

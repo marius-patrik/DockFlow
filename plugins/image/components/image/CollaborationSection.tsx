@@ -10,6 +10,9 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getImageHost } from '../image-host/get-image-host';
+import type { ImageOutputs } from '../image-host/image-host-types';
+
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';

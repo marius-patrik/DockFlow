@@ -10,6 +10,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Copy, Heart, ImageDown, Link2, Trash2, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fetchAllMusicPlaylistPages } from '../../functions/fetch-all-music-playlist-pages';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Music slice 17: Share & social view — per-surface privacy profile,

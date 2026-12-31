@@ -1,5 +1,2 @@
-/* ---------------- Zoom (§11.3) ---------------- */
-
-export function clampZoom(percent: number): number {
-  return Math.min(400, Math.max(10, Math.round(percent)));
-}
+/** Moved to plugins/slide/functions/clamp-zoom.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { clampZoom } from '@dockflow/plugin-slide/functions/clamp-zoom';

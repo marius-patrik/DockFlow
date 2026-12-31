@@ -1,6 +1,2 @@
-import { SHAPE_GALLERY } from '@dockflow/plugin-slide/functions/slide-drawing';
-import type { GalleryShape } from '@dockflow/plugin-slide/functions/slide-shape-gallery-basic';
-
-export function galleryShape(preset: string): GalleryShape | undefined {
-  return SHAPE_GALLERY.find((s) => s.preset === preset);
-}
+/** Moved to plugins/slide/functions/gallery-shape.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { galleryShape } from '@dockflow/plugin-slide/functions/gallery-shape';

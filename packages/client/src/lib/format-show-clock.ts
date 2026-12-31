@@ -1,6 +1,2 @@
-export function formatShowClock(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const m = Math.floor(total / 60);
-  const sec = total % 60;
-  return `${m}:${String(sec).padStart(2, '0')}`;
-}
+/** Moved to plugins/slide/functions/format-show-clock.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { formatShowClock } from '@dockflow/plugin-slide/functions/format-show-clock';

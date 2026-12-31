@@ -294,6 +294,7 @@ export interface ImageProcedureTypesPart07 {
         | null
         | undefined;
       selectionLabel?: string | null | undefined;
+      selection?: { x: number; y: number; width: number; height: number } | null | undefined;
       layerId?: string | null | undefined;
     };
     output: {

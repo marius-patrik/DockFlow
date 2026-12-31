@@ -1,9 +1,17 @@
 /** Music panel now-playing and primary views (split from ../MusicPanel.tsx). */
 
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import { crossfadeInFactor } from '@dockflow/lib/crossfade-in-factor';
 import { crossfadeOutFactor } from '@dockflow/lib/crossfade-out-factor';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { abLoopJump } from '@dockflow/plugin-music/functions/ab-loop-jump';
+import { advanceAbLoop } from '@dockflow/plugin-music/functions/advance-ab-loop';
 import {
   introSkipDue,
   parseResumeMap,
@@ -14,9 +22,38 @@ import {
 import { nextQueueIndex } from '@dockflow/plugin-music/functions/music-queue';
 import { Music2, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
 import { Suspense } from 'react';
+import { MusicAccessibilityView } from '../music/music-accessibility-view';
+import { MusicAnalysisView } from '../music/music-analysis-view';
+import { MusicAutomationView } from '../music/music-automation-view';
+import { MusicAutomixView } from '../music/music-automix-view';
+import { MusicCatalogueView } from '../music/music-catalogue-view';
+import { MusicCreationView } from '../music/music-creation-view';
+import { MusicDevicesView } from '../music/music-devices-view';
+import { MusicDiscoveryView } from '../music/music-discovery-view';
+import { MusicEnrichmentView } from '../music/music-enrichment-view';
+import { MusicFormatsView } from '../music/music-formats-view';
+import { MusicHealthView } from '../music/music-health-view';
+import { MusicLibraryView } from '../music/music-library-views';
+import { MusicLyricsView } from '../music/music-lyrics-view';
+import { MusicMetadataEditor } from '../music/music-metadata-editor';
+import { MusicMetadataView } from '../music/music-metadata-view';
+import { MusicMixesView } from '../music/music-mixes-view';
+import { MusicOfflineView } from '../music/music-offline-view';
+import { MusicPagesView } from '../music/music-pages-view';
+import { MusicPlaybackControls } from '../music/music-playback-controls';
+import { MusicPlaylistIoView } from '../music/music-playlist-io-view';
+import { MusicPlaylistPagesView } from '../music/music-playlist-pages-view';
+import { MusicPodcastView } from '../music/music-podcast-view';
+import { MusicPrivacyView } from '../music/music-privacy-view';
+import { MusicRadioView } from '../music/music-radio-view';
+import { MusicRemoteSourcesView } from '../music/music-remote-sources-view';
+import { MusicResidencyView } from '../music/music-residency-view';
+import { MusicSettingsView } from '../music/music-settings-view';
+import { MusicSocialView } from '../music/music-social-view';
+import { MusicSourcesView } from '../music/music-sources-view';
+import { MusicStatsView } from '../music/music-stats-view';
 import { MusicNowPlayingView, MusicPerformanceView } from './shared';
 import type { MusicPanelContext } from './use-music-panel';
-
 export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
   const {
     t,

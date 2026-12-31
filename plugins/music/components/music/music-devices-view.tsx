@@ -20,6 +20,8 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getMusicHost } from '../music-host/get-music-host';
+
 /**
  * Music slice 18: Devices & remote control view — every signed-in
  * client heartbeating to the Connect registry, remote transport +

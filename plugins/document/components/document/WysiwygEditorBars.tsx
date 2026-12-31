@@ -12,6 +12,7 @@ import type { AutoCorrectOptions } from '../../functions/autocorrect';
 import { isEmptyCharacterFormat, normalizeCharacterFormat } from '../../functions/character-format';
 import type { PageSetup } from '../../functions/document';
 import { keytipsFor, SHORTCUT_CATEGORIES } from '../../functions/keyboard-shortcuts';
+
 import { customStyleCssRules, type DocumentStyle } from '../../functions/styles';
 import type { ViewSettings } from '../../functions/view';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';

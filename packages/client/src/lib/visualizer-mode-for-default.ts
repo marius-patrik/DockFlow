@@ -1,7 +1,2 @@
-/** music.visualizerDefault -> Now Playing visualizer mode (null = off). */
-export function visualizerModeForDefault(value: string): 'spectrum' | 'waveform' | 'aurora' | null {
-  if (value === 'off') return null;
-  if (value === 'wave') return 'waveform';
-  if (value === 'circles') return 'aurora';
-  return 'spectrum';
-}
+/** Moved to plugins/music/functions/visualizer-mode-for-default.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { visualizerModeForDefault } from '@dockflow/plugin-music/functions/visualizer-mode-for-default';

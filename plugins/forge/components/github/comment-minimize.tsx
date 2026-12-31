@@ -1,9 +1,10 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { minimizedReasonKey } from '@dockflow/lib/github-comment-minimize';
 import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { minimizedReasonKey } from '@/lib/minimized-reason-key';
+
 import {
   COMMENT_MINIMIZE_CLASSIFIERS,
   type CommentMinimizeClassifier,
@@ -11,7 +12,6 @@ import {
 } from '../../functions/github-comment-minimize';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { githubErrorToast, selectClassName, useInvalidateGitHub } from './shared';
-
 /**
  * Minimized (hidden) comment wrapper (slice 47), shared by issue/PR
  * threads, inline review comments and discussion comments/replies.

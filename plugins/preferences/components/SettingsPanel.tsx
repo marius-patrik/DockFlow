@@ -12,7 +12,12 @@ import { isUndoShortcut } from '@dockflow/lib/undo/is-undo-shortcut';
 import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { KeybindingsEditor } from './KeybindingsEditor';
-import { LanguageServersSettings } from './LanguageServersSettings';
+import {
+  ContextMenuEditor,
+  LanguageServersSettings,
+  ProfileStackEditor,
+  ThemeEditor,
+} from './lazy-editors';
 import { PinnedPanelsEditor } from './PinnedPanelsEditor';
 import { getPreferencesHost } from './preferences-host/get-preferences-host';
 import { SettingsDialogs } from './SettingsDialogs';
@@ -22,13 +27,14 @@ import { SettingsNav } from './SettingsNav';
 import { PluginsSettings, useSettingsPanel } from './use-settings-panel';
 import { WindowRulesEditor } from './WindowRulesEditor';
 
-const ThemeEditor = lazy(() => getPreferencesHost().loadThemeEditor());
-const ProfileStackEditor = lazy(() => getPreferencesHost().loadProfileStackEditor());
-const ContextMenuEditor = lazy(() => getPreferencesHost().loadContextMenuEditor());
 const JsonValuesView = lazy(() => getPreferencesHost().loadJsonValuesView());
+
 const HostAccessAdmin = lazy(() => getPreferencesHost().loadHostAccessAdmin());
+
 const AccountErasure = lazy(() => getPreferencesHost().loadAccountErasure());
+
 const WorkspaceInvites = lazy(() => getPreferencesHost().loadWorkspaceInvites());
+
 const RemoteServerSettings = lazy(() => getPreferencesHost().loadRemoteServerSettings());
 
 function ViewFallback({ label }: { label: string }) {

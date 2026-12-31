@@ -1,9 +1,9 @@
 import type { Board } from '../board/board-types';
-import { meshBounds } from '../mesh-bounds';
 import type { ModelMesh, Vec3 } from '../model-mesh';
 import { transformModelMesh } from '../transform-model-mesh';
 import { boardOutline } from './board-outline';
 import { componentBox } from './component-box';
+import { meshBounds } from './mesh-bounds';
 import { rotate } from './rotate';
 import {
   type BoardScene,

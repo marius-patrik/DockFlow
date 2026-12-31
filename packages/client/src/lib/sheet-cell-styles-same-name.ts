@@ -1,3 +1,2 @@
-export function sameName(a: string, b: string): boolean {
-  return a.toLowerCase() === b.toLowerCase();
-}
+/** Moved to @dockflow/plugin-sheet/functions/sheet-cell-styles-same-name; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/sheet-cell-styles-same-name';

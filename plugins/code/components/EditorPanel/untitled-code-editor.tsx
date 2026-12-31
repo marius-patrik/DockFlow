@@ -43,18 +43,17 @@ import {
   useUserSnippets,
 } from '@dockflow/plugin-code/components/EditorPanel/part-01';
 import { registerFallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/register-fallback-document-symbols';
-import {
-  registerMonacoClipboard,
-  useMonacoOptions,
-  useMonacoTheme,
-} from '@dockflow/plugin-code/functions/monaco';
+import { registerMonacoClipboard } from '@dockflow/plugin-code/functions/register-monaco-clipboard';
 import { registerSnippetCompletions } from '@dockflow/plugin-code/functions/snippets/register-snippet-completions';
+import { useMonacoOptions } from '@dockflow/plugin-code/functions/use-monaco-options';
+import { useMonacoTheme } from '@dockflow/plugin-code/functions/use-monaco-theme';
 import Editor from '@monaco-editor/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Save, SaveAll } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getCodeHost } from '../code-host/get-code-host';
 /**
  * Code mode of the unified Document app: an empty untitled buffer,
  * immediately editable (draft kept in localStorage). Save / Save As

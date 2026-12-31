@@ -1,6 +1,6 @@
-import { cherryPickGuidance } from '@/lib/cherry-pick-guidance';
-import { commitSubject } from '@/lib/commit-subject';
-import { revertGuidance } from '@/lib/revert-guidance';
+import { cherryPickGuidance } from '@dockflow/plugin-forge/functions/cherry-pick-guidance';
+import { commitSubject } from '@dockflow/plugin-forge/functions/commit-subject';
+import { revertGuidance } from '@dockflow/plugin-forge/functions/revert-guidance';
 /** Part 2 of 2 — split from ../refs.tsx; entry re-exports all parts. */
 
 import {
@@ -24,6 +24,7 @@ import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { BadgeCheck, Plus, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -34,7 +35,6 @@ import { getForgeHost } from '../../forge-host/get-forge-host';
 import { prFileStatusLabel } from '../pr-files';
 import { MarkdownBody, relativeTime, selectClassName, splitRepo, UserChip } from '../shared';
 import { requestFailed, useInvalidate } from './part-01';
-
 export function CommitDialog({
   fullName,
   sha,

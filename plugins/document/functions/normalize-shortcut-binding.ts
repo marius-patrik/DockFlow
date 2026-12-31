@@ -1,5 +1,4 @@
 import { KEY_ALIASES, MODIFIER_ORDER } from './keyboard-shortcuts';
-
 /** Canonical binding (`Ctrl+Shift+W` → `mod+shift+w`), or null if invalid. */
 export function normalizeShortcutBinding(input: string): string | null {
   const raw = input.trim().toLowerCase();

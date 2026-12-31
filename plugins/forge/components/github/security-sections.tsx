@@ -12,11 +12,11 @@ import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { defaultSecurityPolicy } from '@dockflow/plugin-forge/functions/default-security-policy';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { defaultSecurityPolicy } from '@/lib/default-security-policy';
 import { SECURITY_POLICY_PATHS } from '../../functions/github-security';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {

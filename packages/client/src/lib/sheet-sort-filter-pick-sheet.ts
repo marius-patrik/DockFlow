@@ -1,9 +1,2 @@
-import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
-
-export function pickSheet(workbook: SheetWorkbook, sheetName?: string | undefined): SheetWorksheet {
-  const sheet =
-    (sheetName && Object.values(workbook.sheets).find((s) => s.name === sheetName)) ||
-    workbook.sheets[workbook.sheetOrder[0] as string];
-  if (!sheet) throw new Error('Workbook has no sheets');
-  return sheet;
-}
+/** Moved to @dockflow/plugin-sheet/functions/sheet-sort-filter-pick-sheet; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/sheet-sort-filter-pick-sheet';

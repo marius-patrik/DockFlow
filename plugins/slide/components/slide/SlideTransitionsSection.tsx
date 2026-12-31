@@ -1,14 +1,14 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { applyTransitionToAll } from '@dockflow/plugin-slide/functions/apply-transition-to-all';
+import { applyTransitionToSection } from '@dockflow/plugin-slide/functions/apply-transition-to-section';
+import { blankTransition } from '@dockflow/plugin-slide/functions/blank-transition';
+import { morphPairing } from '@dockflow/plugin-slide/functions/morph-pairing';
+import { normalizeTransition } from '@dockflow/plugin-slide/functions/normalize-transition';
+import { transitionInfo } from '@dockflow/plugin-slide/functions/transition-info';
+import { transitionSummary } from '@dockflow/plugin-slide/functions/transition-summary';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { applyTransitionToAll } from '@/lib/apply-transition-to-all';
-import { applyTransitionToSection } from '@/lib/apply-transition-to-section';
-import { blankTransition } from '@/lib/blank-transition';
-import { morphPairing } from '@/lib/morph-pairing';
-import { normalizeTransition } from '@/lib/normalize-transition';
-import { transitionInfo } from '@/lib/transition-info';
-import { transitionSummary } from '@/lib/transition-summary';
 import type {
   Slide,
   SlideDeck,

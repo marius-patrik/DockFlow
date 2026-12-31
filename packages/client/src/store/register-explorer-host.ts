@@ -7,6 +7,7 @@ import type {
 } from '@dockflow/plugin-explorer/components/explorer-host/explorer-host-types';
 import { registerExplorerHost } from '@dockflow/plugin-explorer/components/explorer-host/register-explorer-host';
 import { monacoLanguageForPath } from '@dockflow/plugin-forge/functions/github-code';
+import { requestMusicPlayback } from '@dockflow/plugin-music/functions/request-music-playback';
 import { compactFolderChild } from '@dockflow/plugin-preferences/functions/compact-folder-chain';
 import { incrementalName } from '@dockflow/plugin-preferences/functions/incremental-name';
 import { keyboardNavMatch } from '@dockflow/plugin-preferences/functions/keyboard-nav-match';
@@ -21,8 +22,8 @@ import {
 } from '@dockflow/plugin-preferences/functions/sort-explorer-entries';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { isMusicAudioPath } from '@/lib/is-music-audio-path';
 import { openPanel, openSearchEditor, type PanelId } from '@/lib/layout';
-import { isMusicAudioPath, requestMusicPlayback } from '@/lib/music-shell';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 import './register-shell-host';

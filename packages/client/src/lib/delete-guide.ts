@@ -1,8 +1,2 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { normalizeViewSettings } from './normalize-view-settings';
-import { setViewSettings } from './set-view-settings';
-
-export function deleteGuide(deck: SlideDeck, guideId: string): SlideDeck {
-  const s = normalizeViewSettings(deck.viewSettings);
-  return setViewSettings(deck, { guides: s.guides.filter((g) => g.id !== guideId) });
-}
+/** Moved to @dockflow/plugin-slide/functions/delete-guide; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-slide/functions/delete-guide';

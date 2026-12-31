@@ -20,10 +20,9 @@ import {
   parseSshPublicKey,
   shortenKeyBlob,
 } from '@dockflow/lib/github-account';
-import type { GitHubAccountSection } from '@dockflow/lib/github-route';
+import type { GitHubAccountSection, GitHubRoute } from '@dockflow/lib/github-route';
 import { githubSessionsQueryPolicy } from '@dockflow/plugin-forge/functions/github-sessions-query-policy';
 import { githubSessionsViewState } from '@dockflow/plugin-forge/functions/github-sessions-view-state';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Heart, KeyRound, Mail, Plus, RefreshCw, ShieldBan, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -703,7 +702,7 @@ function SessionsSection({ focused }: { focused: boolean }) {
   // Never cached: re-verify the connected host on mount/focus/reconnect
   // so links never point at a host disconnected or replaced elsewhere.
   const sessions = useQuery(
-    trpc.integrations.githubSessions.queryOptions(undefined, {
+    trpc.integrations.githubSessions.queryOptions({
       ...githubSessionsQueryPolicy(),
       enabled: focused,
     }),

@@ -18,7 +18,7 @@ import {
 
 import { parseSmartPlaylistRules } from '@dockflow/plugin-music/functions/music-smart-playlist';
 import { Disc3, ListPlus, MonitorPlay, Play, Plus, Sparkles } from 'lucide-react';
-import { formatDuration } from './shared';
+import { formatDuration } from './format-duration';
 import type { MusicPanelContext } from './use-music-panel';
 
 export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {

@@ -1,22 +1,22 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { addRecordStroke } from '@dockflow/plugin-slide/functions/add-record-stroke';
+import { captionsFromTranscript } from '@dockflow/plugin-slide/functions/captions-from-transcript';
+import { captionsToWebVtt } from '@dockflow/plugin-slide/functions/captions-to-web-vtt';
+import { clearNarration } from '@dockflow/plugin-slide/functions/clear-narration';
+import { clearRecordInk } from '@dockflow/plugin-slide/functions/clear-record-ink';
+import { clearRecordTiming } from '@dockflow/plugin-slide/functions/clear-record-timing';
+import { editCaption } from '@dockflow/plugin-slide/functions/edit-caption';
+import { exportVideoPlan } from '@dockflow/plugin-slide/functions/export-video-plan';
+import { normalizeRecordSettings } from '@dockflow/plugin-slide/functions/normalize-record-settings';
+import { recordSessionStep } from '@dockflow/plugin-slide/functions/record-session-step';
+import { recordSummary } from '@dockflow/plugin-slide/functions/record-summary';
+import { setCaptions } from '@dockflow/plugin-slide/functions/set-captions';
+import { setNarration } from '@dockflow/plugin-slide/functions/set-narration';
+import { teleprompterLines } from '@dockflow/plugin-slide/functions/teleprompter-lines';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addRecordStroke } from '@/lib/add-record-stroke';
-import { captionsFromTranscript } from '@/lib/captions-from-transcript';
-import { captionsToWebVtt } from '@/lib/captions-to-web-vtt';
-import { clearNarration } from '@/lib/clear-narration';
-import { clearRecordInk } from '@/lib/clear-record-ink';
-import { clearRecordTiming } from '@/lib/clear-record-timing';
-import { editCaption } from '@/lib/edit-caption';
-import { exportVideoPlan } from '@/lib/export-video-plan';
-import { normalizeRecordSettings } from '@/lib/normalize-record-settings';
-import { recordSessionStep } from '@/lib/record-session-step';
-import { recordSummary } from '@/lib/record-summary';
-import { setCaptions } from '@/lib/set-captions';
-import { setNarration } from '@/lib/set-narration';
-import { teleprompterLines } from '@/lib/teleprompter-lines';
 import {
   makeSlideShape,
   type Slide,

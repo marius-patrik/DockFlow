@@ -7,15 +7,9 @@ import {
   nodes,
   searchChunks,
 } from './db/schema';
-import {
-  type Db,
-  EMPTY_CASCADE,
-  type NodePurgeCascade,
-  SOURCE_TABLES,
-  type SourceGroup,
-} from './node-trash';
+import { type Db, EMPTY_CASCADE, type NodePurgeCascade, type SourceGroup } from './node-trash';
 import { collectSubtreeIds } from './node-trash-collect-subtree-ids';
-import { purgeKindSourceRows } from './node-trash-purge-kind-source-rows';
+import { purgeKindSourceRows, SOURCE_TABLES } from './node-trash-purge-kind-source-rows';
 import type { NodeBackfillKind } from './nodes-backfill';
 
 export async function purgeNodeIds(db: Db, rootIds: readonly string[]): Promise<NodePurgeCascade> {

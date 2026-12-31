@@ -7,7 +7,6 @@ import {
   type WorkspaceExport,
   type WorkspaceExportTable,
 } from './workspace-data';
-
 /**
  * Export every tenant row of one workspace (search chunks included —
  * they are in the registry), redacted, row-capped per table with an
@@ -33,7 +32,8 @@ export async function exportWorkspaceData(
     };
   }
   const blobResult = await tx.execute(sql`
-    select distinct b.sha256, b.size_bytes, b.content_type, b.storage_key
+    select distinct b.sha256, b.size_bytes, b.content_type, b.storage_key,
+      left(b.storage_key, length(b.storage_key) - 64) as object_prefix
     from blobs b
     where b.sha256 in (
       select blob_sha from file_versions where workspace_id = ${workspaceId}

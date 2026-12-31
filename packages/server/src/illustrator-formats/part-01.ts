@@ -51,7 +51,6 @@ import {
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from '../json-object-within-bytes';
 import { rgb01 } from './rgb01';
-
 export const documentInput = jsonObjectWithinBytes(4 * 1024 * 1024);
 
 export const marksInput = z

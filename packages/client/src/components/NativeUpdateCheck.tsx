@@ -18,7 +18,6 @@ import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { useSetting } from '@/lib/settings';
-
 /**
  * Signed auto-update offer (TODO 111): native shell checks the
  * updater manifest once per launch; an available update is a toast

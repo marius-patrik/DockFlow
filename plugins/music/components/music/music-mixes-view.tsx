@@ -9,6 +9,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play, Save, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getMusicHost } from '../music-host/get-music-host';
 import { formatMusicDuration } from './format-music-duration';
 
 const FOLLOWED_KEY = 'dockflow.music.followedArtists';

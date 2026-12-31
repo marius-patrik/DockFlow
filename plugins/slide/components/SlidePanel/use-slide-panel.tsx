@@ -1,15 +1,15 @@
-import { createDeckFromTemplate } from '@/lib/create-deck-from-template';
-import { duplicateShape } from '@/lib/duplicate-shape';
-import { duplicateSlide } from '@/lib/duplicate-slide';
-import { groupMemberIds } from '@/lib/group-member-ids';
-import { isInk } from '@/lib/is-ink';
-import { jumpToSlideNumber } from '@/lib/jump-to-slide-number';
-import { makeGalleryShape } from '@/lib/make-gallery-shape';
-import { moveInk } from '@/lib/move-ink';
-import { resizeInk } from '@/lib/resize-ink';
-import { selectAllShapeIds } from '@/lib/select-all-shape-ids';
-import { shouldOfferRecovery } from '@/lib/should-offer-recovery';
-import { showKeyAction } from '@/lib/show-key-action';
+import { selectAllShapeIds } from '@dockflow/lib/select-all-shape-ids';
+import { createDeckFromTemplate } from '@dockflow/plugin-slide/functions/create-deck-from-template';
+import { duplicateShape } from '@dockflow/plugin-slide/functions/duplicate-shape';
+import { duplicateSlide } from '@dockflow/plugin-slide/functions/duplicate-slide';
+import { groupMemberIds } from '@dockflow/plugin-slide/functions/group-member-ids';
+import { isInk } from '@dockflow/plugin-slide/functions/is-ink';
+import { jumpToSlideNumber } from '@dockflow/plugin-slide/functions/jump-to-slide-number';
+import { makeGalleryShape } from '@dockflow/plugin-slide/functions/make-gallery-shape';
+import { moveInk } from '@dockflow/plugin-slide/functions/move-ink';
+import { resizeInk } from '@dockflow/plugin-slide/functions/resize-ink';
+import { shouldOfferRecovery } from '@dockflow/plugin-slide/functions/should-offer-recovery';
+import { showKeyAction } from '@dockflow/plugin-slide/functions/show-key-action';
 /** Extracted from ../SlidePanel.tsx (ratchet split): slide editing, clipboard and canvas actions hook (part 2). Behavior preserved verbatim. */
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';

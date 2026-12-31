@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Disc3, Heart, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getMusicHost } from '../music-host/get-music-host';
 
 const WISHLIST_KEY = 'dockflow.music.wishlist';
 

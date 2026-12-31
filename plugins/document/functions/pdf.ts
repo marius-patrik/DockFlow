@@ -1,5 +1,5 @@
+import type { RouterOutputs } from '@dockflow/lib/trpc';
 import { z } from 'zod';
-import type { RouterOutputs } from '@/lib/trpc';
 
 export type PdfSource =
   | { kind: 'path'; path: string }

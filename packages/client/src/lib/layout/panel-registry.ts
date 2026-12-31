@@ -286,7 +286,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'appearance',
     titleKey: 'appearance',
     loader: () =>
-      import('@/store/register-preferences-host')
+      import('@/store/register-appearance-host')
         .then(() => import('@dockflow/plugin-appearance/components/AppearancePanel'))
         .then((module) => ({ default: module.AppearancePanel })),
     loadingLabel: 'Loading appearance…',
@@ -497,7 +497,7 @@ export const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
       () => import('@dockflow/plugin-preferences/components/SettingsPanel'),
     ),
   appearance: () =>
-    import('@/store/register-preferences-host').then(
+    import('@/store/register-appearance-host').then(
       () => import('@dockflow/plugin-appearance/components/AppearancePanel'),
     ),
   git: () => import('@dockflow/plugin-git/components/GitPanel'),

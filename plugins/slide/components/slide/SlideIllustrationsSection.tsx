@@ -1,9 +1,9 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { makeGalleryShape } from '@dockflow/plugin-slide/functions/make-gallery-shape';
+import { searchShapeGallery } from '@dockflow/plugin-slide/functions/search-shape-gallery';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { makeGalleryShape } from '@/lib/make-gallery-shape';
-import { searchShapeGallery } from '@/lib/search-shape-gallery';
 
 import {
   actionVerdict,

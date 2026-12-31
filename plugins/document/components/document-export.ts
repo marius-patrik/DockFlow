@@ -1,5 +1,5 @@
-import { base64ToBytes } from '@/lib/base64-to-bytes';
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
+import { base64ToBytes } from '@dockflow/lib/base64-to-bytes';
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { checkCompatibility } from '../functions/check-compatibility';
 import { scanDocumentFeatures } from '../functions/scan-document-features';
 /**

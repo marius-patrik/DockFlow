@@ -1,3 +1,5 @@
+import type { AgentToolCallStatus } from '../agent-host/agent-host-types';
+
 export function acpToolStatus(status: unknown): AgentToolCallStatus {
   switch (status) {
     case 'completed':

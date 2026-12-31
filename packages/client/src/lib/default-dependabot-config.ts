@@ -1,12 +1,2 @@
-/** Starter Dependabot config for one ecosystem. */
-export function defaultDependabotConfig(ecosystem = 'github-actions'): string {
-  return [
-    'version: 2',
-    'updates:',
-    `  - package-ecosystem: "${ecosystem}"`,
-    '    directory: "/"',
-    '    schedule:',
-    '      interval: "weekly"',
-    '',
-  ].join('\n');
-}
+/** Moved to @dockflow/plugin-forge/functions/default-dependabot-config; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-forge/functions/default-dependabot-config';

@@ -16,6 +16,7 @@ import { useSession } from '@/lib/auth-client';
 import { findBrowserFrameByIframe } from '@/lib/find-browser-frame-by-iframe';
 import { findBrowserFrameBySource } from '@/lib/find-browser-frame-by-source';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
+
 import './register-shell-host';
 
 /**

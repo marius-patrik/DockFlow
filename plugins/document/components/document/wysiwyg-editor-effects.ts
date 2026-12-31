@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { EXTEND_LEVELS } from '../../functions/autocorrect';
 import { type ChangeCaseMode, changeCase } from '../../functions/change-case';
 import { growFontSize, normalizeCharacterFormat } from '../../functions/character-format';
+
 import { normalizeParagraphFormat } from '../../functions/paragraph-format';
 import type { CapturedFormatting } from '../../functions/styles';
 import type { ViewSettings } from '../../functions/view';

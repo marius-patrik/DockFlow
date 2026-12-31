@@ -2,9 +2,9 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { deleteSlides } from '@dockflow/plugin-slide/functions/delete-slides';
+import { smartPasteSpacing } from '@dockflow/plugin-slide/functions/smart-paste-spacing';
 import { type MutableRefObject, useCallback, useEffect, useState } from 'react';
-import { deleteSlides } from '@/lib/delete-slides';
-import { smartPasteSpacing } from '@/lib/smart-paste-spacing';
 import {
   PASTE_MODES,
   type PasteMode,

@@ -3,4 +3,5 @@
 -- on at the flip. The refresh-token workspace_id column itself landed
 -- in migration 0054_oauth_refresh_workspace.
 SET search_path = app, auth, system, public, pg_temp;--> statement-breakpoint
-CREATE UNIQUE INDEX "oauth_grants_workspace_id_idx" ON "oauth_grants" USING btree ("workspace_id","id");
+CREATE UNIQUE INDEX "oauth_grants_workspace_id_idx" ON "oauth_grants" USING btree ("workspace_id","id");--> statement-breakpoint
+DROP INDEX IF EXISTS "oauth_grants_workspace_idx";

@@ -3,7 +3,6 @@ import type { FileSearchClient } from '@dockflow/lib/omnibar';
 import type { UseMutationOptions, UseQueryOptions } from '@tanstack/react-query';
 import type { ComponentType } from 'react';
 import type { CodeDiagnosticsResult } from '../../functions/code-diagnostics-types';
-
 /** Signed-in user the Problems panel gate needs. */
 export interface CodeSession {
   user: { id: string; name?: string | null; email?: string | null };

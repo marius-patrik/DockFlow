@@ -1,3 +1,7 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
 import {
   alphabetJumpIndex,
@@ -9,11 +13,12 @@ import {
   parseGridDensity,
   parseVisibleColumns,
 } from '@dockflow/plugin-music/functions/music-browsing-depth';
-import { requestMusicPlayback } from '@dockflow/plugin-music/functions/music-shell';
+import { requestMusicPlayback } from '@dockflow/plugin-music/functions/request-music-playback';
 import { useQuery } from '@tanstack/react-query';
 import { Folder, Play } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getMusicHost } from '../music-host/get-music-host';
 
 type PageRef =
   | { kind: 'artist'; name: string }

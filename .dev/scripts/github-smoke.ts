@@ -540,7 +540,7 @@ check(
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/thread-discovery.tsx',
     '../../plugins/forge/components/github/repo-detail.tsx',
-    '../../plugins/forge/functions/github-thread-discovery.ts',
+    '../../packages/lib/src/github-thread-discovery.ts',
   ]).then(
     ([server, trpc, ui, detail, lib]) =>
       ['githubThreadSearch', 'githubTemplates'].every((name) => server!.includes(name)) &&
@@ -561,7 +561,7 @@ check(
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/pr-readiness.tsx',
     '../../plugins/forge/components/github/thread-detail.tsx',
-    '../../plugins/forge/functions/github-pr-readiness.ts',
+    '../../packages/lib/src/github-pr-readiness.ts',
   ]).then(
     ([server, trpc, ui, detail, lib]) =>
       [
@@ -616,10 +616,8 @@ check(
   'slice 17 shell integration wired',
   await readSources([
     '../../packages/lib/src/github-shell.ts',
-    '../../packages/client/src/components/GitHubBrowser.tsx',
-    '../../packages/client/src/components/GitHubBrowser/use-github-browser.tsx',
-    '../../plugins/forge/functions/github-shell.ts',
     '../../plugins/forge/components/GitHubBrowser.tsx',
+    '../../plugins/forge/components/GitHubBrowser/use-github-browser.tsx',
     '../../packages/client/src/components/ContextProducers.tsx',
     '../../plugins/forge/components/github/repo-detail.tsx',
     '../../plugins/forge/components/GitHubPanel.tsx',
@@ -669,17 +667,19 @@ check(
 check(
   'slice 19 actions completion wired',
   await readSources([
-    '../../plugins/forge/functions/github-actions.ts',
+    '../../packages/lib/src/github-actions.ts',
+    '../../packages/client/src/lib/aggregate-actions-usage.ts',
+    '../../plugins/forge/functions/validate-workflow-yaml.ts',
     '../../packages/server/src/github-actions-extra.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/workflow-file.tsx',
     '../../plugins/forge/components/github/actions.tsx',
     '../../plugins/forge/components/github/releases.tsx',
   ]).then(
-    ([lib, server, trpc, ui, actions, releases]) =>
+    ([lib, aggregate, validate, server, trpc, ui, actions, releases]) =>
       lib!.includes('STARTER_WORKFLOWS') &&
-      lib!.includes('aggregateActionsUsage') &&
-      lib!.includes('validateWorkflowYaml') &&
+      aggregate!.includes('aggregateActionsUsage') &&
+      validate!.includes('validateWorkflowYaml') &&
       server!.includes('githubWorkflowFile') &&
       server!.includes('githubSaveWorkflowFile') &&
       server!.includes('githubStarterWorkflows') &&
@@ -697,7 +697,7 @@ check(
 check(
   'slice 20 PR diff completion wired',
   await readSources([
-    '../../plugins/forge/functions/github-diff.ts',
+    '../../packages/lib/src/github-diff.ts',
     '../../packages/server/src/github-pr-files.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/pr-files.tsx',
@@ -725,7 +725,7 @@ check(
 check(
   'slice 21 org settings wired',
   await readSources([
-    '../../plugins/forge/functions/github-org-settings.ts',
+    '../../packages/lib/src/github-org-settings.ts',
     '../../packages/server/src/github-org-settings.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/org-settings.tsx',
@@ -748,7 +748,7 @@ check(
 check(
   'slice 22 wiki wired',
   await readSources([
-    '../../plugins/forge/functions/github-wiki.ts',
+    '../../packages/lib/src/github-wiki.ts',
     '../../packages/server/src/github-wiki.ts',
     '../../packages/server/src/github-wiki/wiki-read-procedures.ts',
     '../../packages/server/src/github-wiki/wiki-write-procedures.ts',
@@ -800,7 +800,7 @@ check(
 check(
   'slice 24 commit ops wired',
   await readSources([
-    '../../plugins/forge/functions/github-commit-ops.ts',
+    '../../packages/lib/src/github-commit-ops.ts',
     '../../packages/server/src/github-commit-ops.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/refs.tsx',
@@ -823,11 +823,11 @@ check(
 check(
   'slice 25 enterprise hostname wired',
   await readSources([
-    '../../plugins/forge/functions/github-enterprise.ts',
+    '../../packages/lib/src/github-enterprise.ts',
     '../../packages/server/src/github-auth.ts',
     '../../packages/server/src/github/github-client.ts',
     '../../plugins/forge/components/GitHubConnectDialog.tsx',
-    '../../packages/client/src/db/github-auth-schema.ts',
+    '../../packages/server/src/db/github-auth-schema.ts',
   ]).then(
     ([lib, auth, server, ui, schema]) =>
       lib!.includes('normalizeGithubHostname') &&
@@ -843,7 +843,7 @@ check(
 check(
   'slice 26 codespaces + copilot wired',
   await readSources([
-    '../../plugins/forge/functions/github-codespaces-copilot.ts',
+    '../../packages/lib/src/github-codespaces-copilot.ts',
     '../../packages/server/src/github-codespaces.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/codespaces-copilot.tsx',

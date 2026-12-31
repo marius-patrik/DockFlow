@@ -926,14 +926,10 @@ try {
   const probeEmbedding = Array.from({ length: SEARCH_EMBEDDING_DIMENSIONS }, (_, i) =>
     i === 3 ? 1 : 0,
   );
-  const [semanticNode] = await db
-    .insert(nodes)
-    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'Semantic' })
-    .returning();
-  if (!semanticNode) throw new Error('semantic node seed failed');
+  const semanticNodeId = legacyNodeId(userId, 'document', doc.id);
   await replaceSearchChunks(db as never, {
     userId,
-    nodeId: semanticNode.id,
+    nodeId: semanticNodeId,
     title: 'Unrelated heading',
     body: 'words that share nothing with the probe',
     embeddings: [probeEmbedding],
@@ -943,7 +939,7 @@ try {
     queryEmbedding: probeEmbedding,
     embeddingModel: 'db-wiring-probe',
   });
-  const semanticHit = hybridHits.find((hit) => hit.nodeId === semanticNode.id);
+  const semanticHit = hybridHits.find((hit) => hit.nodeId === semanticNodeId);
   check(
     'hybrid RRF search fuses a semantic-only hit with cosine score',
     semanticHit !== undefined &&
@@ -955,8 +951,8 @@ try {
   let dimensionRefused = false;
   try {
     await db.execute(
-      sql`insert into search_chunks (user_id, node_id, chunk_index, title, body, embedding, embedding_model)
-          values (${userId}, ${semanticNode.id}, 0, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
+      sql`insert into system.search_chunks (user_id, node_id, chunk_index, title, body, embedding, embedding_model)
+          values (${userId}, ${semanticNodeId}, 99, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
     );
   } catch {
     dimensionRefused = true;
@@ -964,7 +960,7 @@ try {
   check('embedding dimension CHECK refuses a short vector', dimensionRefused);
   await replaceSearchChunks(db as never, {
     userId,
-    nodeId: semanticNode.id,
+    nodeId: semanticNodeId,
     title: '',
     body: '',
   });
@@ -1161,10 +1157,10 @@ try {
   try {
     await transformClient.query(`create schema "${scratch}"`);
     await transformClient.query(
-      `create table "${scratch}".user_settings (user_id text primary key references public."user"(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now())`,
+      `create table "${scratch}".user_settings (user_id text primary key references auth."user"(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now())`,
     );
     await transformClient.query(
-      `create table "${scratch}".layouts (user_id text primary key references public."user"(id) on delete cascade, workspace_id uuid not null references public.workspaces(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now(), constraint layouts_data_size_cap check (pg_column_size(data) <= 4194304))`,
+      `create table "${scratch}".layouts (user_id text primary key references auth."user"(id) on delete cascade, workspace_id uuid not null references app.workspaces(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now(), constraint layouts_data_size_cap check (pg_column_size(data) <= 4194304))`,
     );
     await transformClient.query(
       `insert into "${scratch}".user_settings (user_id, data, version) values ($1, '{"general.language":"cs","smoke.n":3}', 5)`,
@@ -1745,7 +1741,10 @@ try {
          where user_id = ${userId} and deleted_at is null
          order by updated_at desc, id desc limit 50`,
   );
-  await db.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`set local statement_timeout = 0`);
+    await tx.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
+  });
 
   // --- Index audit (§6): redundant/unused/extension verdicts -------
   // Scratch table with a prefix-redundant index, a cold index and a
@@ -3705,6 +3704,7 @@ try {
   );
 
   // --- Observability snapshot (database.md §21) against live PG -----
+  await db.execute(sql`create extension if not exists pg_stat_statements`).catch(() => undefined);
   const snapshot = await collectDbObservability({
     query: async (text) => {
       const result = await db.execute(sql.raw(text));
@@ -3974,18 +3974,25 @@ try {
     malformedClipCursor === 'Invalid pagination cursor',
     malformedClipCursor,
   );
+  const creatorId = `dbwiring-creator-${suffix}`;
   // Creator lists (§22): (updated_at, id) desc keyset with
   // trashed identity rows anti-joined in SQL before paging.
   // The SQL identity twin must equal the JS derivation.
   const twinRows = await db.execute(
-    sql`select dockflow_legacy_node_id(${userId}, 'diagram', 42) as id`,
+    sql`select dockflow_legacy_node_id(${creatorId}, 'diagram', 42) as id`,
   );
   check(
     'dockflow_legacy_node_id matches legacyNodeId',
-    (twinRows.rows[0] as { id: string }).id === legacyNodeId(userId, 'diagram', 42),
+    (twinRows.rows[0] as { id: string }).id === legacyNodeId(creatorId, 'diagram', 42),
   );
+  await db.insert(user).values({
+    id: creatorId,
+    name: 'DB Creator',
+    email: `${creatorId}@test.invalid`,
+    emailVerified: true,
+  });
   const creatorCtx = {
-    session: { user: { id: userId, email: 'creator@example.com' } },
+    session: { user: { id: creatorId, email: 'creator@example.com' } },
     headers: new Headers(),
   } as never;
   const walkCreator = async (
@@ -4011,7 +4018,7 @@ try {
     .insert(diagrams)
     .values(
       diagramSeed.map((hours, i) => ({
-        userId,
+        userId: creatorId,
         name: `keyset diagram ${i}`,
         code: 'graph TD',
         updatedAt: new Date(keysetBase + hours * 3_600_000),
@@ -4025,7 +4032,7 @@ try {
     updatedAt: new Date(keysetBase + 10 * 3_600_000),
   });
   await trashNodeIdentity(db, {
-    ownerId: userId,
+    ownerId: creatorId,
     kind: 'diagram',
     sourceId: seededDiagrams[2]!.id,
     name: seededDiagrams[2]!.name,
@@ -4072,7 +4079,7 @@ try {
     .insert(presentations)
     .values(
       slideSeed.map(([pinned, hours], i) => ({
-        userId,
+        userId: creatorId,
         name: `keyset deck ${i}`,
         deck: { ...blankDeck(), pinned },
         updatedAt: new Date(keysetBase + hours * 3_600_000),
@@ -4111,7 +4118,7 @@ try {
     .insert(cadDesigns)
     .values(
       cadSeed.map(([name, hours, trashedAt]) => ({
-        userId,
+        userId: creatorId,
         name,
         document: {
           version: 1,
@@ -4124,7 +4131,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: userId,
+    ownerId: creatorId,
     kind: 'cad',
     sourceId: seededCad[6]!.id,
     name: seededCad[6]!.name,
@@ -4140,7 +4147,7 @@ try {
     .insert(documentStates)
     .values(
       [9, 6, 6, 1].map((hours, i) => ({
-        userId,
+        userId: creatorId,
         fileKey: `untitled:keyset-${suffix}-${i}`,
         title: `keyset doc ${i}`,
         mode: 'wysiwyg',
@@ -4149,7 +4156,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: userId,
+    ownerId: creatorId,
     kind: 'document',
     sourceId: seededDocs[1]!.id,
     name: seededDocs[1]!.title,
@@ -4160,7 +4167,7 @@ try {
   check(
     'creator document walk: trashed excluded, fileKeys in order',
     JSON.stringify(walkedDocs) ===
-      JSON.stringify([seededDocs[0]?.fileKey, seededDocs[2]?.fileKey, seededDocs[3]?.fileKey]),
+      JSON.stringify([seededDocs[0]!.fileKey, seededDocs[2]!.fileKey, seededDocs[3]!.fileKey]),
     walkedDocs.join(','),
   );
   // Sheet/illustrator/blender share the helper; one live
@@ -4169,7 +4176,7 @@ try {
     .insert(sheetWorkbooks)
     .values(
       [9, 6, 1].map((hours, i) => ({
-        userId,
+        userId: creatorId,
         name: `keyset sheet ${i}`,
         workbook: {},
         updatedAt: new Date(keysetBase + hours * 3_600_000),
@@ -4177,7 +4184,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: userId,
+    ownerId: creatorId,
     kind: 'sheet',
     sourceId: seededSheets[0]!.id,
     name: seededSheets[0]!.name,
@@ -4194,7 +4201,7 @@ try {
     .insert(illustratorDocuments)
     .values(
       [9, 6, 1].map((hours, i) => ({
-        userId,
+        userId: creatorId,
         name: `keyset vector ${i}`,
         document: {},
         updatedAt: new Date(keysetBase + hours * 3_600_000),
@@ -4202,7 +4209,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: userId,
+    ownerId: creatorId,
     kind: 'vector',
     sourceId: seededVectors[1]!.id,
     name: seededVectors[1]!.name,
@@ -4219,7 +4226,7 @@ try {
     .insert(blenderScenes)
     .values(
       [9, 6, 1].map((hours, i) => ({
-        userId,
+        userId: creatorId,
         name: `keyset scene ${i}`,
         document: { objects: [] },
         updatedAt: new Date(keysetBase + hours * 3_600_000),
@@ -4227,7 +4234,7 @@ try {
     )
     .returning();
   await trashNodeIdentity(db, {
-    ownerId: userId,
+    ownerId: creatorId,
     kind: 'blender',
     sourceId: seededScenes[2]!.id,
     name: seededScenes[2]!.name,
@@ -4247,7 +4254,7 @@ try {
     .insert(dbConnections)
     .values(
       ['beta', 'alpha', 'alpha', 'gamma', 'alpha'].map((name) => ({
-        userId,
+        userId: creatorId,
         name,
         engine: 'postgres',
       })),
@@ -4308,7 +4315,7 @@ try {
       },
     })),
   });
-  const profileBase = path.join(process.cwd(), '.data', 'user-profiles', userId);
+  const profileBase = path.join(process.cwd(), '.data', 'user-profiles', creatorId);
   await mkdir(path.join(profileBase, 'bravo-invalid'), { recursive: true });
   const walkedProfiles: string[] = [];
   let profileCursor: string | undefined;
@@ -4316,9 +4323,7 @@ try {
     const page = await profilesRouter
       .createCaller(creatorCtx)
       .list({ cursor: profileCursor, limit: 2 });
-    walkedProfiles.push(
-      ...page.profiles.map((item) => (item as { manifest: { id: string } }).manifest.id),
-    );
+    walkedProfiles.push(...page.items.map((item) => (item.manifest as { id: string }).id));
     if (!page.nextCursor) break;
     profileCursor = page.nextCursor;
   }
@@ -4333,7 +4338,7 @@ try {
     .list({ limit: profileIds.length });
   check(
     'profiles exact page size closes with null nextCursor',
-    exactProfiles.profiles.length === profileIds.length && exactProfiles.nextCursor === null,
+    exactProfiles.items.length === profileIds.length && exactProfiles.nextCursor === null,
   );
   let malformedProfileCursor = '';
   try {
@@ -4356,7 +4361,7 @@ try {
   const vaultId = crypto.randomUUID();
   await db.insert(keychainVaults).values({
     id: vaultId,
-    userId,
+    userId: creatorId,
     kdfSalt: 'c2FsdA==',
     kdfParams: { algorithm: 'argon2id', t: 3, m: 65536, p: 1, dkLen: 32, version: 1 },
     wrappedKey: 'd3JhcA==',
@@ -4369,7 +4374,7 @@ try {
     itemTitles.map((title, index) => ({
       id: itemIds[index]!,
       vaultId,
-      userId,
+      userId: creatorId,
       type: 'login',
       title,
       encryptedPayload: 'AAAA',
@@ -4430,7 +4435,7 @@ try {
   await db.insert(keychainShares).values(
     shareTimes.map((createdAt, index) => ({
       id: shareIds[index]!,
-      userId,
+      userId: creatorId,
       itemId: index === 2 ? itemIds[0]! : itemIds[1]!,
       tokenHash: `smoke-${suffix}-${index}`,
       title: 'alpha',
@@ -4489,26 +4494,32 @@ try {
     'keychain shares item filter applies before paging',
     sharesForItem.items.length === 2 && sharesForItem.nextCursor !== null,
   );
-  const [smokePdfNode] = await db
+  const [annotationNode] = await db
     .insert(nodes)
-    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'smoke.pdf' })
-    .returning();
+    .values({
+      ownerId: creatorId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: 'smoke.pdf',
+    })
+    .returning({ id: nodes.id });
   const [otherPdfNode] = await db
     .insert(nodes)
-    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'other.pdf' })
-    .returning();
+    .values({ ownerId: creatorId, workspaceId: workspace.id, kind: 'document', name: 'other.pdf' })
+    .returning({ id: nodes.id });
   const [otherUserPdfNode] = await db
     .insert(nodes)
-    .values({ ownerId: otherId, kind: 'document', name: 'smoke.pdf' })
-    .returning();
-  if (!smokePdfNode || !otherPdfNode || !otherUserPdfNode)
-    throw new Error('pdf annotation node seed failed');
+    .values({ ownerId: otherId, workspaceId: workspace.id, kind: 'document', name: 'smoke.pdf' })
+    .returning({ id: nodes.id });
+  if (!annotationNode || !otherPdfNode || !otherUserPdfNode)
+    throw new Error('annotation node seed failed');
   const annotationRows = await db
     .insert(pdfAnnotations)
     .values([
       {
-        userId,
-        nodeId: smokePdfNode.id,
+        userId: creatorId,
+        workspaceId: workspace.id,
+        nodeId: annotationNode.id,
         fileKey: 'smoke.pdf',
         page: 2,
         type: 'note',
@@ -4516,8 +4527,9 @@ try {
         createdAt: new Date('2026-12-30T10:00:00Z'),
       },
       {
-        userId,
-        nodeId: smokePdfNode.id,
+        userId: creatorId,
+        workspaceId: workspace.id,
+        nodeId: annotationNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4525,8 +4537,9 @@ try {
         createdAt: new Date('2026-12-30T11:00:00Z'),
       },
       {
-        userId,
-        nodeId: smokePdfNode.id,
+        userId: creatorId,
+        workspaceId: workspace.id,
+        nodeId: annotationNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'highlight',
@@ -4534,8 +4547,9 @@ try {
         createdAt: new Date('2026-12-30T11:00:00Z'),
       },
       {
-        userId,
-        nodeId: smokePdfNode.id,
+        userId: creatorId,
+        workspaceId: workspace.id,
+        nodeId: annotationNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4543,7 +4557,8 @@ try {
         createdAt: new Date('2026-12-30T09:00:00Z'),
       },
       {
-        userId,
+        userId: creatorId,
+        workspaceId: workspace.id,
         nodeId: otherPdfNode.id,
         fileKey: 'other.pdf',
         page: 1,
@@ -4553,6 +4568,7 @@ try {
       },
       {
         userId: otherId,
+        workspaceId: workspace.id,
         nodeId: otherUserPdfNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
@@ -4626,13 +4642,13 @@ try {
   const videoBookmarkRows = await db
     .insert(videoBookmarks)
     .values([
-      { userId, path: 'smoke.mkv', positionSec: 60, name: 'mid' },
-      { userId, path: 'smoke.mkv', positionSec: 30, name: 'early-a' },
-      { userId, path: 'smoke.mkv', positionSec: 30, name: 'early-b' },
-      { userId, path: 'smoke.mkv', positionSec: 90, name: 'late' },
-      { userId, path: 'smoke.mkv', positionSec: 30, name: 'early-c' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 60, name: 'mid' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-a' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-b' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 90, name: 'late' },
+      { userId: creatorId, path: 'smoke.mkv', positionSec: 30, name: 'early-c' },
       { userId: otherId, path: 'smoke.mkv', positionSec: 30, name: 'other' },
-      { userId, path: 'other.mkv', positionSec: 10, name: 'other-file' },
+      { userId: creatorId, path: 'other.mkv', positionSec: 10, name: 'other-file' },
     ])
     .returning();
   const expectedVideoBookmarks = videoBookmarkRows
@@ -4665,18 +4681,38 @@ try {
   const trashRows = await db
     .insert(conversations)
     .values([
-      { userId, title: 'trash-2h', kind: 'chat', deletedAt: new Date(Date.now() - 2 * hour) },
-      { userId, title: 'trash-1h-a', kind: 'chat', deletedAt: new Date(Date.now() - hour) },
-      { userId, title: 'trash-1h-b', kind: 'chat', deletedAt: new Date(Date.now() - hour) },
-      { userId, title: 'trash-4h', kind: 'chat', deletedAt: new Date(Date.now() - 4 * hour) },
       {
-        userId,
+        userId: creatorId,
+        title: 'trash-2h',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - 2 * hour),
+      },
+      {
+        userId: creatorId,
+        title: 'trash-1h-a',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - hour),
+      },
+      {
+        userId: creatorId,
+        title: 'trash-1h-b',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - hour),
+      },
+      {
+        userId: creatorId,
+        title: 'trash-4h',
+        kind: 'chat',
+        deletedAt: new Date(Date.now() - 4 * hour),
+      },
+      {
+        userId: creatorId,
         title: 'trash-expired',
         kind: 'chat',
         deletedAt: new Date(Date.now() - 40 * 24 * hour),
       },
       { userId: otherId, title: 'trash-other', kind: 'chat', deletedAt: new Date() },
-      { userId, title: 'live', kind: 'chat' },
+      { userId: creatorId, title: 'live', kind: 'chat' },
     ])
     .returning();
   // The two 1h rows may land a millisecond apart; expected

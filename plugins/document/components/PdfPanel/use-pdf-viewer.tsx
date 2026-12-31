@@ -37,8 +37,8 @@ import {
 } from 'lucide-animated';
 import { Printer, ZoomIn, ZoomOut } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
+import { getDocumentHost } from '../document-host/get-document-host';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
-
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
   const {
     t,

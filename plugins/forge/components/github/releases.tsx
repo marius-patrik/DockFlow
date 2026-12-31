@@ -19,11 +19,11 @@ import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { defaultCompareTag } from '@dockflow/plugin-forge/functions/default-compare-tag';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, Package, Pencil, Plus, Sparkles, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { defaultCompareTag } from '@/lib/default-compare-tag';
 
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {

@@ -1,9 +1,2 @@
-import { isValidCellStyleName } from './is-valid-cell-style-name';
-
-export function normalizeCellStyleName(name: string): string {
-  const trimmed = name.trim();
-  if (!isValidCellStyleName(trimmed)) {
-    throw new Error(`Invalid cell style name: ${name}`);
-  }
-  return trimmed;
-}
+/** Moved to @dockflow/plugin-sheet/functions/normalize-cell-style-name; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/normalize-cell-style-name';

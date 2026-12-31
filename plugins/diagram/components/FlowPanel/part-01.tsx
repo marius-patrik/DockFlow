@@ -72,6 +72,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getDiagramHost } from '../diagram-host/get-diagram-host';
 export function FlowPanel() {
   const { t } = useTranslation();
   const resolvedTheme = useResolvedTheme();

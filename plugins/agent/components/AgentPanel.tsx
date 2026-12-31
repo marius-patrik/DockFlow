@@ -19,9 +19,6 @@ import {
   loadMirror,
   saveMirror,
 } from '@dockflow/plugin-agent/components/agent/api';
-import { AcpView } from './agent/acp-view';
-import { AgentEmptyState } from './agent/agent-empty-state';
-import { AgentView } from './agent/agent-view';
 import { AssistantView } from '@dockflow/plugin-agent/components/agent/assistant-view';
 import { ConversationDialogs } from '@dockflow/plugin-agent/components/agent/conversation-dialogs';
 import { ConversationSidebar } from '@dockflow/plugin-agent/components/agent/conversation-sidebar';
@@ -29,8 +26,10 @@ import { useAgentContributions } from '@dockflow/plugin-agent/components/agent/u
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AcpView } from './agent/acp-view';
+import { AgentEmptyState } from './agent/agent-empty-state';
+import { AgentView } from './agent/agent-view';
 import { getAgentHost } from './agent-host/get-agent-host';
-
 /**
  * Agent panel: model agents (LiteLLM gateway via /api/agent), ACP coding
  * agents, and the pinned Assistant conversation. Conversation sidebar mirrors

@@ -1,12 +1,2 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function clearRecordInk(deck: SlideDeck, slideIndex?: number): SlideDeck {
-  return {
-    ...deck,
-    slides: deck.slides.map((slide, i) =>
-      slideIndex === undefined || i === slideIndex
-        ? { ...slide, recording: { ...slide.recording, strokes: [] } }
-        : slide,
-    ),
-  };
-}
+/** Moved to plugins/slide/functions/clear-record-ink.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { clearRecordInk } from '@dockflow/plugin-slide/functions/clear-record-ink';

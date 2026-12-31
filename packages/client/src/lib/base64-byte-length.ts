@@ -1,5 +1,2 @@
-/** Decoded byte length of a base64 string, without decoding it. */
-export function base64ByteLength(dataBase64: string): number {
-  const padding = dataBase64.endsWith('==') ? 2 : dataBase64.endsWith('=') ? 1 : 0;
-  return Math.max(0, Math.floor(dataBase64.length / 4) * 3 - padding);
-}
+/** Moved to @dockflow/plugin-sheet/functions/base64-byte-length; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-sheet/functions/base64-byte-length';

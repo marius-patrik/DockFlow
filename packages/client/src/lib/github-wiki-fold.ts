@@ -1,5 +1,2 @@
-export const fold = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
+/** Moved to @dockflow/plugin-forge/functions/github-wiki-fold; re-exported for client/.dev importers. */
+export * from '@dockflow/plugin-forge/functions/github-wiki-fold';

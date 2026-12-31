@@ -1,6 +1,2 @@
-import type { QueueItem } from './video-open';
-
-export function previousQueueIndex(queue: QueueItem[], current: number): number | null {
-  if (queue.length === 0) return null;
-  return current > 0 ? current - 1 : 0;
-}
+/** Moved to plugins/music/functions/previous-queue-index.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { previousQueueIndex } from '@dockflow/plugin-music/functions/previous-queue-index';
