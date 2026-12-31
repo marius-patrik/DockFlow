@@ -1,10 +1,10 @@
-# Document requirements — §8 Mailings
+# Document requirements — §8 Mailings <!-- req:document-mailings-0001 -->
 
-Status: implemented. This file is the module contract code links to;
+Status: implemented. This file is the module contract code links to; <!-- req:document-mailings-0002 -->
 parity state and open clauses live in [document.md](document.md)
 (§8 Mailings). No profile special cases.
 
-Engine `packages/client/src/lib/document/mailings.ts` (pure, junk-tolerant):
+Engine `packages/client/src/lib/document/mailings.ts` (pure, junk-tolerant): <!-- req:document-mailings-0003 -->
 recipient tables (fields + records + included flags), CSV/TSV parse
 (quoted cells), sort/filter (field/operator/value, AND/OR),
 duplicates, validation (missing name/address/email shape), match-fields
@@ -77,7 +77,7 @@ recipients, fields, preview navigation, envelopes/labels). No new
 dependencies, no profile special cases. Email sending/print are status-only
 (no mail transport in Dockflow); merged output is documents/text.
 
-Envelopes & labels depth engine
+Envelopes & labels depth engine <!-- req:document-mailings-0004 -->
 `packages/client/src/lib/document/mailings-envelope-labels.ts` (pure,
 junk-tolerant, millimetres): envelope options normalisation (size,
 delivery/return fonts and explicit-or-auto positions, omit-return,

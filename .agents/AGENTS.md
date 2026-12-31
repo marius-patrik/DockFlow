@@ -53,7 +53,11 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   panel and system has current requirements in `.agents/requirements/`
   (index `.agents/requirements/README.md`, coverage gate-tested against
   the panel registry), updated in the same change when reality changes,
-  linking the detailed future plans in `.agents/plans/`. There is no
+  linking the detailed future plans in `.agents/plans/`. Every block in
+  a requirements file is an enumerable row with a stable `req:` id
+  under the one canonical schema in `.dev/scripts/requirements-rows.ts`
+  (generated `.agents/requirements/index.json`, gate `--check`); new
+  rows get ids from its `--assign`, never by hand-renumbering. There is no
   contracts directory: a contract is either a plan (future) or
   requirements (implemented). Architecture decisions live in
   `.agents/decisions/`.

@@ -1,6 +1,6 @@
-# Music library residency depth — client-device sources (slice 44)
+# Music library residency depth — client-device sources (slice 44) <!-- req:music-residency-depth-0001 -->
 
-Status: implemented. This file is the module contract code links to;
+Status: implemented. This file is the module contract code links to; <!-- req:music-residency-depth-0002 -->
 parity state and open clauses live in the owning checklist
 [music.md](music.md) §Library residency (measured 8/22 checked,
 14 open at conversion). It extends the locations model in
@@ -10,9 +10,9 @@ No new dependencies, no schema change. Pure logic in
 `packages/server/src/music-residency-depth.ts` (auto-MCP); panel
 surface in the Residency view.
 
-## Contract
+## Contract <!-- req:music-residency-depth-0003 -->
 
-- **Client-device folder source (File System Access)**: the panel
+- **Client-device folder source (File System Access)**: the panel <!-- req:music-residency-depth-0004 -->
   picks a folder with `showDirectoryPicker`, persists the directory
   handle in IndexedDB (`dockflow-music` / `client-folders`) with its
   manifest, and re-grants permission with one click when the browser
@@ -21,14 +21,14 @@ surface in the Residency view.
   auto-rescan-on-open / mark-missing prefs, persisted locally),
   builds the relative manifest and syncs it. Absolute paths never
   leave the device; the server sees `sourceName/relative/path` only.
-- **Firefox/Safari fallback**: where the picker is absent, a
+- **Firefox/Safari fallback**: where the picker is absent, a <!-- req:music-residency-depth-0005 -->
   `webkitdirectory` input imports the folder manifest the same way
   (no handle persistence, so no rescan), and the picked files can
   instead be uploaded to the server library through the existing
   host-gated upload. Capability detection is a pure descriptor
   (`clientSourceCapability`) so the UI states exactly what this
   browser can do.
-- **Manifest sync (server)**: `music.clientSourceSync` diffs the
+- **Manifest sync (server)**: `music.clientSourceSync` diffs the <!-- req:music-residency-depth-0006 -->
   previous manifest against the current one, registers added audio
   files as client-resident tracks (title/artist/album/track number
   parsed from the relative path), updates sizes of changed files,
@@ -38,25 +38,25 @@ surface in the Residency view.
   present/missing, last seen); `locationsForTrack` honours it, so
   the resolver's same-device and missing rules apply to primary
   client rows. Reappearing files clear the missing mark.
-- **Client-device playback**: a client track whose folder handle is
+- **Client-device playback**: a client track whose folder handle is <!-- req:music-residency-depth-0007 -->
   granted plays straight from the device file (object URL through
   the same audio graph); no bytes go to the server.
-- **Per-device source registry**: `music.deviceSources` derives the
+- **Per-device source registry**: `music.deviceSources` derives the <!-- req:music-residency-depth-0008 -->
   registry (device, source name, track count, missing count, last
   seen) from client locations across the library; the panel lists
   this device's saved folders with permission state, last scan,
   track count, rescan / re-grant / remove.
-- **Recovery actions**: unavailable copies get named one-click
+- **Recovery actions**: unavailable copies get named one-click <!-- req:music-residency-depth-0009 -->
   recovery actions (`recoveryActionsFor`): re-grant permission,
   rescan folder, pick folder again, play another copy, remove copy.
-- **Copy/move + delete-copy plans**: `copyMovePlan` and
+- **Copy/move + delete-copy plans**: `copyMovePlan` and <!-- req:music-residency-depth-0010 -->
   `deleteCopyPlan` validate a client ⇄ server copy/move or a copy
   deletion (quota, device-online, hash-verify steps, only-copy
   confirmation gate) and return the ordered steps.
 
-## Honest limits
+## Honest limits <!-- req:music-residency-depth-0011 -->
 
-Copy/move and delete-copy are validated plans with ordered steps and
+Copy/move and delete-copy are validated plans with ordered steps and <!-- req:music-residency-depth-0012 -->
 an only-copy confirmation gate; the plan contract does not claim an
 execution transport behind it. Folder handles and absolute paths
 never leave the device. The audio element lives in the panel.

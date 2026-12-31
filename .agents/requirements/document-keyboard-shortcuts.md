@@ -1,40 +1,40 @@
-# Document requirements — keyboard shortcuts (Word parity §19)
+# Document requirements — keyboard shortcuts (Word parity §19) <!-- req:document-keyboard-shortcuts-0001 -->
 
-Status: implemented. This file is the module contract code links to;
+Status: implemented. This file is the module contract code links to; <!-- req:document-keyboard-shortcuts-0002 -->
 parity state and open clauses live in [document.md](document.md)
 (§19 Keyboard shortcuts). No profile special cases.
 
-Form follows function.
+Form follows function. <!-- req:document-keyboard-shortcuts-0003 -->
 
-## Engine (`packages/client/src/lib/document/keyboard-shortcuts.ts`, pure, server-usable)
+## Engine (`packages/client/src/lib/document/keyboard-shortcuts.ts`, pure, server-usable) <!-- req:document-keyboard-shortcuts-0004 -->
 
-- `DOCUMENT_SHORTCUTS`: catalogue of every Word §19 binding — id,
+- `DOCUMENT_SHORTCUTS`: catalogue of every Word §19 binding — id, <!-- req:document-keyboard-shortcuts-0005 -->
   category, label, Windows binding (`Ctrl+…`), command id. One entry
   per binding; grouped File / Editing / Formatting / Paragraph /
   Styles / Navigation / Selection / Insert / Fields / Tables /
   Outline / Review / View / Ribbon / Symbols.
-- `normalizeBinding`: canonical modifier order Ctrl, Alt, Shift, key;
+- `normalizeBinding`: canonical modifier order Ctrl, Alt, Shift, key; <!-- req:document-keyboard-shortcuts-0006 -->
   `Cmd`/`Meta`/`Mod` fold to Ctrl so one catalogue serves both
   platforms.
-- `macBinding`: Ctrl → Cmd, Alt → Option, Shift kept; F-keys unchanged.
-- `bindingFromKeyboardEvent`: DOM event shape → canonical binding
+- `macBinding`: Ctrl → Cmd, Alt → Option, Shift kept; F-keys unchanged. <!-- req:document-keyboard-shortcuts-0007 -->
+- `bindingFromKeyboardEvent`: DOM event shape → canonical binding <!-- req:document-keyboard-shortcuts-0008 -->
   (code-based for letters/digits/punctuation, so layout-independent).
-- Custom assignments per template:
+- Custom assignments per template: <!-- req:document-keyboard-shortcuts-0009 -->
   `Record<template, Record<shortcutId, binding | null>>` where null
   removes the binding. `assignShortcut` / `removeShortcut` /
   `resetShortcuts` are pure; `resolveAssignments` merges defaults +
   template overrides; `shortcutConflicts` reports bindings claimed by
   more than one command; serialize/deserialize round-trips JSON and
   drops unknown ids/bindings.
-- `printKeyAssignments`: sorted `{ keys, command }` listing feeding
+- `printKeyAssignments`: sorted `{ keys, command }` listing feeding <!-- req:document-keyboard-shortcuts-0010 -->
   the §18 print-what key-assignments output.
-- `ribbonKeytips`: unique Alt keytip letter per ribbon tab/command
+- `ribbonKeytips`: unique Alt keytip letter per ribbon tab/command <!-- req:document-keyboard-shortcuts-0011 -->
   label, first-free-letter allocation.
-- `searchShortcuts`: label/category/binding substring search.
+- `searchShortcuts`: label/category/binding substring search. <!-- req:document-keyboard-shortcuts-0012 -->
 
-## Editor wiring (`WysiwygEditor`)
+## Editor wiring (`WysiwygEditor`) <!-- req:document-keyboard-shortcuts-0013 -->
 
-Existing bindings stay (TipTap Mod-B/I/U, sub/superscript, caps,
+Existing bindings stay (TipTap Mod-B/I/U, sub/superscript, caps, <!-- req:document-keyboard-shortcuts-0014 -->
 Ctrl+M indent, page break, F3/F4/F7/F8, fields F9/F11, Ctrl+K,
 Ctrl+F/H/G, Ctrl+Alt+M, Ctrl+Shift+E, Ctrl+Shift+8, Alt+=).
 Slice 19 adds the missing §19 handlers in the same keydown surface:
@@ -54,21 +54,21 @@ outline promote/demote/move, view modes, non-breaking space/hyphen,
 optional hyphen, em/en dash. Custom template assignments from the
 shortcuts bar override defaults by command id.
 
-## UI (`DocumentShortcutsBar`)
+## UI (`DocumentShortcutsBar`) <!-- req:document-keyboard-shortcuts-0015 -->
 
-Searchable catalogue, capture-to-assign, remove, reset (per template),
+Searchable catalogue, capture-to-assign, remove, reset (per template), <!-- req:document-keyboard-shortcuts-0016 -->
 conflict badges, mac equivalents shown, print-assignments listing.
 Opened from the Document toolbar; assignments persist in
 localStorage per template name.
 
-## Verification
+## Verification <!-- req:document-keyboard-shortcuts-0017 -->
 
-Unit tests for catalogue coverage (every §19 box represented),
+Unit tests for catalogue coverage (every §19 box represented), <!-- req:document-keyboard-shortcuts-0018 -->
 normalization/mac mapping, event binding, assign/remove/reset,
 conflicts, print listing, keytips. Scoped biome + unit run; full
 Verify after landing drain per the maintainer.
-# Document keyboard shortcuts (Word parity §19) — contract
-Canonical catalogue: `packages/client/src/lib/document/keyboard-shortcuts.ts` — every §19
+# Document keyboard shortcuts (Word parity §19) — contract <!-- req:document-keyboard-shortcuts-0019 -->
+Canonical catalogue: `packages/client/src/lib/document/keyboard-shortcuts.ts` — every §19 <!-- req:document-keyboard-shortcuts-0020 -->
 command as data `{id, category, binding, labels{en,cs,sk}, native}`.
 Ids are `document.<slug>`; bindings use the shell registry format
 (`mod+shift+w`, `f12`, `alt+f4`) where `mod` is Ctrl on Windows/Linux

@@ -1,28 +1,28 @@
-# Server processing — phase 1: PDF + Typst serialization
+# Server processing — phase 1: PDF + Typst serialization <!-- req:server-processing-phase-1-0001 -->
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Rule: everything through the server, client frontend only (AGENTS.md).
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Rule: everything through the server, client frontend only (AGENTS.md). <!-- req:server-processing-phase-1-0002 -->
 
-## Scope
+## Scope <!-- req:server-processing-phase-1-0003 -->
 
-Server-side (tRPC, session required):
+Server-side (tRPC, session required): <!-- req:server-processing-phase-1-0004 -->
 
-1. **pdf-lib operations** — page count, form-field listing, merge, reorder/
+1. **pdf-lib operations** — page count, form-field listing, merge, reorder/ <!-- req:server-processing-phase-1-0005 -->
    delete/duplicate, split by range, rotate, AcroForm fill/flatten,
    redaction cover, redaction rasterised-page assembly.
-2. **pdf.js text extraction** — page-by-page text lines plus the heuristic
+2. **pdf.js text extraction** — page-by-page text lines plus the heuristic <!-- req:server-processing-phase-1-0006 -->
    flow into a Tiptap JSON document (`extractedTextToTiptap`).
-3. **Tiptap ↔ Typst serialization** — Tiptap JSON → Typst source, Typst
+3. **Tiptap ↔ Typst serialization** — Tiptap JSON → Typst source, Typst <!-- req:server-processing-phase-1-0007 -->
    source → Tiptap JSON, page-setup preamble generation/application.
 
-Client-side by design (interactive rendering / UI derivation, latency):
+Client-side by design (interactive rendering / UI derivation, latency): <!-- req:server-processing-phase-1-0008 -->
 PDF page rendering + text layer + search highlighting (pdf.js in the lazy
 panel chunk), redaction-box drawing and page rasterisation to PNG (canvas),
 outline + plain-text derivation from the already-loaded editor document,
 all editor state.
 
-## Contract
+## Contract <!-- req:server-processing-phase-1-0009 -->
 
-All procedures live on the existing `document` router
+All procedures live on the existing `document` router <!-- req:server-processing-phase-1-0010 -->
 (`packages/server/src/document.ts`), `protectedProcedure`. Binary payloads travel
 as base64 strings (the established convention: `convert`, `compileTypst`,
 `readFile`/`writeFile`/`upload`). Inputs are zod-validated with caps:
@@ -31,7 +31,9 @@ merge total across parts, page-order/rect/field counts bounded.
 Non-PDF input fails with `BAD_REQUEST` ("Not a PDF file"); operation
 errors surface their message as `BAD_REQUEST`.
 
-### `document.pdf.*`
+### `document.pdf.*` <!-- req:server-processing-phase-1-0011 -->
+
+<!-- req:server-processing-phase-1-0012 -->
 
 | Procedure | Input | Output |
 | --- | --- | --- |
@@ -45,13 +47,15 @@ errors surface their message as `BAD_REQUEST`.
 | `redactRasterized` | `{ dataBase64, replacements: [{ page, pngBase64, width, height }] }` | same |
 | `extractText` | `{ dataBase64 }` | `{ pages: ExtractedPdfPage[], doc: TiptapNode, pageCount }` |
 
-`PdfFormField = { name, type: 'text'|'checkbox'|'radio'|'dropdown'|
+`PdfFormField = { name, type: 'text'|'checkbox'|'radio'|'dropdown'| <!-- req:server-processing-phase-1-0013 -->
 'option-list'|'other', value, options?, readOnly }`.
 `RedactRect = { page, x, y, w, h }` — 1-based page, page-relative
 fractions, top-left origin as displayed.
 `ExtractedPdfPage = { page, lines: string[], text: string }`.
 
-### `document.typst.*`
+### `document.typst.*` <!-- req:server-processing-phase-1-0014 -->
+
+<!-- req:server-processing-phase-1-0015 -->
 
 | Procedure | Input | Output |
 | --- | --- | --- |
@@ -59,37 +63,37 @@ fractions, top-left origin as displayed.
 | `parse` | `{ source }` | `{ doc: TiptapNode, unsupported: string[] }` |
 | `applyPreamble` | `{ body, pageSetup }` | `{ source }` |
 
-`compileTypst` gains optional `pageSetup`: the server applies the
+`compileTypst` gains optional `pageSetup`: the server applies the <!-- req:server-processing-phase-1-0016 -->
 preamble before compiling, so the client sends body + setup.
 
-`pageSetup` is the existing schema: `{ paper, marginCm, fontFamily,
+`pageSetup` is the existing schema: `{ paper, marginCm, fontFamily, <!-- req:server-processing-phase-1-0017 -->
 fontSizePt, header, footer, pageNumbers }`. `doc` is Tiptap JSON
 (unknown, size-capped); `unsupported` lists node/mark types the
 serializer dropped, exactly as the client implementation reported.
 
-## Implementation map
+## Implementation map <!-- req:server-processing-phase-1-0018 -->
 
-- `packages/server/src/pdf-operations.ts` — pdf-lib logic (moved from
+- `packages/server/src/pdf-operations.ts` — pdf-lib logic (moved from <!-- req:server-processing-phase-1-0019 -->
   `packages/client/src/lib/document-pdf.ts`, which is deleted).
-- `packages/server/src/pdf-text-extraction.ts` — pdf.js legacy build under Bun
+- `packages/server/src/pdf-text-extraction.ts` — pdf.js legacy build under Bun <!-- req:server-processing-phase-1-0020 -->
   (`pdfjs-dist/legacy/build/pdf.mjs`, `standardFontDataUrl`/`cMapUrl`
   resolved from the installed package) + line reconstruction +
   `extractedTextToTiptap` (moved from `packages/client/src/lib/pdf-engine.ts`).
-- `packages/server/src/tiptap-typst.ts` — serializer/parser/preamble (moved from
+- `packages/server/src/tiptap-typst.ts` — serializer/parser/preamble (moved from <!-- req:server-processing-phase-1-0021 -->
   `packages/client/src/lib/document-typst.ts`, which is deleted; outline/plain-text UI
   derivations move to `packages/client/src/lib/document-outline.ts`).
-- `packages/client/src/lib/document.ts` — shared contract types (`PdfFormField`,
+- `packages/client/src/lib/document.ts` — shared contract types (`PdfFormField`, <!-- req:server-processing-phase-1-0022 -->
   `RedactRect`, `TiptapNode`, `PageSetup`) + mirrored client interface
   extended with the new procedures.
-- `PdfTools.tsx` / `DocumentPanel.tsx` — send bytes/edits, receive
+- `PdfTools.tsx` / `DocumentPanel.tsx` — send bytes/edits, receive <!-- req:server-processing-phase-1-0023 -->
   results; no pdf-lib or serializer imports remain client-side, so
   pdf-lib leaves the client bundle entirely.
 
-## Verification
+## Verification <!-- req:server-processing-phase-1-0024 -->
 
-- `.dev/scripts/document-smoke.ts` exercises the server modules directly
+- `.dev/scripts/document-smoke.ts` exercises the server modules directly <!-- req:server-processing-phase-1-0025 -->
   (pdf-lib ops, serializer roundtrip, text extraction) — run by
   `bun run verify`.
-- Build passes; client bundle contains no pdf-lib.
-- Behaviour preserved: same functions, same error messages, same
+- Build passes; client bundle contains no pdf-lib. <!-- req:server-processing-phase-1-0026 -->
+- Behaviour preserved: same functions, same error messages, same <!-- req:server-processing-phase-1-0027 -->
   `unsupported` reporting; only the execution site changes.

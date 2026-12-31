@@ -1,12 +1,12 @@
-# Anyone requirements
+# Anyone requirements <!-- req:anyone-0001 -->
 
-Dockflow is for anyone: no person, machine, account, host, locale, or
+Dockflow is for anyone: no person, machine, account, host, locale, or <!-- req:anyone-0002 -->
 profile is special-cased in product code, defaults, ops, or fixtures.
 Remaining work is tracked as individual PLAN rows (issue #275).
 Host login is the gate; invite links also admit sign-up + join
 workspace (PLAN row 92).
 
-- Workspace invite links (`packages/server/src/workspaces.ts`,
+- Workspace invite links (`packages/server/src/workspaces.ts`, <!-- req:anyone-0003 -->
   `workspace-invites.ts`, `invite-signup-grant.ts`): owner/admin issue
   single-use, expiring, hashed-at-rest tokens (admin invites
   member-only, never owner, optional bound email), revocable while
@@ -22,7 +22,7 @@ workspace (PLAN row 92).
   back, so the token is not burned), and a transient sign-up accept
   failure restores the consumed grant at its original expiry.
 
-- Per-user workspace roots and data directories
+- Per-user workspace roots and data directories <!-- req:anyone-0004 -->
   (`packages/server/src/user-workspace-data.ts`: configurable
   `DOCKFLOW_USER_WORKSPACE_DIR`, `<base>/<sha256(userId)[:32]>/{files,
   data,cache}` at 0700, `workspaces.myData`), with capability grants
@@ -30,7 +30,7 @@ workspace (PLAN row 92).
   `revokeCapability`, `workspaces.checkPathAccess`,
   `requireHostCapability`); the legacy host-access boolean resolves as
   a full-host grant.
-- Per-user SSH identity and hosts; SSH configuration and keys belong
+- Per-user SSH identity and hosts; SSH configuration and keys belong <!-- req:anyone-0005 -->
   to the account, not the server process: each account owns
   `<data>/home/.ssh/{config,known_hosts,keys/}` (0700) under its
   workspace data root, every ssh spawn uses that config/known_hosts
@@ -50,7 +50,7 @@ workspace (PLAN row 92).
   material never returned (`hosts.sshConfig`/`setSshConfig`/
   `sshKeys`/`generateSshKey`/`deleteSshKey`,
   `packages/server/src/hosts/user-ssh-dir.ts`).
-- Explicit owner/admin/member roles, assigned deliberately by the
+- Explicit owner/admin/member roles, assigned deliberately by the <!-- req:anyone-0006 -->
   owner (`admin.setRole`, Preferences → Host access; admins see roles
   read-only), with atomic ownership transfer
   (`admin.transferOwnership` for the account,
@@ -63,21 +63,21 @@ workspace (PLAN row 92).
   standing privilege beyond initial setup (new accounts are members
   without host access, and role/host-access fields are not
   client-settable at sign-up).
-- Parameterised ops origin and install paths: generated units derive
+- Parameterised ops origin and install paths: generated units derive <!-- req:anyone-0007 -->
   home (`DOCKFLOW_HOME`/`$HOME`), bun/gh tool discovery (PATH), egress
   proxy (empty = direct) and public origin (`DOCKFLOW_PUBLIC_URL`
   rendered as `PUBLIC_URL`) from the deployment
   (`.dev/ops/defaults.sh`), with `.dev/ops/ensure-stack.sh --check`
   naming anything missing or invalid.
-- Locale, region, and timezone as account settings seeded from the
+- Locale, region, and timezone as account settings seeded from the <!-- req:anyone-0008 -->
   browser (`general.language` + `general.region` + `general.timeZone`,
   seeded on first run by `seedAccountLocaleSettings`); formatting uses
   the resolved account locale through `Intl` everywhere — the client
   registry in `lib/date-time/account-locale.ts` feeds every date/number
   surface, and server exports resolve the same settings per account
   (`packages/server/src/account-locale.ts`).
-- Generic sample and fixture data: examples name no operator,
+- Generic sample and fixture data: examples name no operator, <!-- req:anyone-0009 -->
   machine, account, or home directory.
-- A configurable assistant bridge (name, avatar, transport per
+- A configurable assistant bridge (name, avatar, transport per <!-- req:anyone-0010 -->
   deployment or per user) with no named-agent special case in schema,
   API, UI, settings, or environment.

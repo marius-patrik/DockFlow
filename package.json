@@ -68,6 +68,7 @@
     "plan:renumber": "bun run .dev/scripts/plan-renumber.ts",
     "theme:css": "bun .dev/scripts/generate-theme-css.ts",
     "plugins:index": "bun .dev/scripts/generate-plugin-index.ts",
+    "requirements:rows": "bun .dev/scripts/requirements-rows.ts",
     "lint:type-aware": "biome lint --config-path biome.type-aware.json --only=lint/nursery/noFloatingPromises packages .dev/scripts .dev/tests",
     "screenshots:pr": "bun run .dev/scripts/pr-screenshots.ts",
     "client:ready": "bun run .dev/scripts/client-readiness-check.ts",

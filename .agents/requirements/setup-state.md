@@ -1,11 +1,13 @@
-# Setup state + sync status (IMPROVEMENTS P0 #1, #2 element)
+# Setup state + sync status (IMPROVEMENTS P0 #1, #2 element) <!-- req:setup-state-0001 -->
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Setup checklist, setup-status and sync-status shell elements. Backup/restore and production serving remain open in [improvements.md](improvements.md).
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Setup checklist, setup-status and sync-status shell elements. Backup/restore and production serving remain open in [improvements.md](improvements.md). <!-- req:setup-state-0002 -->
 
-## Contract: `setup.status`
+## Contract: `setup.status` <!-- req:setup-state-0003 -->
 
-Public tRPC query (session optional; signed-out is a row, not an error).
+Public tRPC query (session optional; signed-out is a row, not an error). <!-- req:setup-state-0004 -->
 Returns `{ items, attention }` where each item is:
+
+<!-- req:setup-state-0005 -->
 
 ```ts
 {
@@ -17,7 +19,7 @@ Returns `{ items, attention }` where each item is:
 }
 ```
 
-`attention` counts items whose state is `attention`. Server checks, in
+`attention` counts items whose state is `attention`. Server checks, in <!-- req:setup-state-0006 -->
 order: session present; GitHub device-flow connection row (or linked
 GitHub account); LiteLLM gateway reachable (`fetchGatewayModels`, 1.5 s
 cap) and a provider key present in server env (presence only, names
@@ -26,26 +28,26 @@ from `.dev/ops/litellm/config.yaml`); Scramjet assets present on disk
 account; newest file under `data/backups/` (mtime) when present;
 social providers configured (`configuredProviders`).
 
-Every check degrades to `unknown` on error — setup status never throws
+Every check degrades to `unknown` on error — setup status never throws <!-- req:setup-state-0007 -->
 and never blocks the shell. Query is cheap and cacheable (client
 staleTime 30 s).
 
-## Surfaces
+## Surfaces <!-- req:setup-state-0008 -->
 
-- Empty workspace renders `SetupChecklist` (one-click fix per row:
+- Empty workspace renders `SetupChecklist` (one-click fix per row: <!-- req:setup-state-0009 -->
   sign-in dialog or the owning panel) under the existing actions.
-- `setup-status` shell element (status bar by default, movable):
+- `setup-status` shell element (status bar by default, movable): <!-- req:setup-state-0010 -->
   badge = attention count; click opens the same checklist in a dialog.
   Shell-layout v5 migration appends it once to saved layouts.
-- `sync-status` shell element (status bar by default, movable):
+- `sync-status` shell element (status bar by default, movable): <!-- req:setup-state-0011 -->
   saved / syncing / offline / conflict from `packages/client/src/lib/sync-status.ts`.
   Layout + settings save queues report start/success/failure; a
   `CONFLICT` tRPC error maps to conflict, other failures to offline.
   Browser online/offline events feed the same store. Shell-layout v6
   migration appends it once.
 
-## Verification
+## Verification <!-- req:setup-state-0012 -->
 
-`.dev/scripts/setup-status-smoke.ts` exercises the pure item builders
+`.dev/scripts/setup-status-smoke.ts` exercises the pure item builders <!-- req:setup-state-0013 -->
 (signed-out, all-ok, attention counting). Headless: empty workspace
 shows the checklist; status bar shows both elements.
