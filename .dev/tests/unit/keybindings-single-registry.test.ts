@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import * as lib from '@dockflow/lib/keybindings';
+import { registerOmnibarFocusHandler } from '@dockflow/lib/omnibar';
 import * as client from '@/lib/keybindings';
 
 // #1730 P0: two live registries diverged — settings wrote overrides to
@@ -75,5 +76,19 @@ describe('single keybinding registry (#1730)', () => {
     expect(lib.bindingFromEvent(event)).toBe('mod+shift+[');
     const angle = { ...event, key: '>', code: 'Unknown' } as KeyboardEvent;
     expect(lib.bindingFromEvent(angle)).toBe('mod+shift+.');
+  });
+
+  test('omnibar mod+l dispatches through the shell registry (#1819)', () => {
+    let focused = 0;
+    const unregister = registerOmnibarFocusHandler(() => {
+      focused += 1;
+    });
+    try {
+      expect(client.bindingFor('omnibar.focus')).toBe('mod+l');
+      expect(client.handleBinding('mod+l')).toBe(true);
+      expect(focused).toBe(1);
+    } finally {
+      unregister();
+    }
   });
 });

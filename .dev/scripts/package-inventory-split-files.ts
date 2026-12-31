@@ -313,9 +313,7 @@ export const SPLIT_FILE_TARGETS: Record<string, readonly string[]> = {
     'lib/load-outline.ts',
     'lib/load-pdf-document.ts',
     'lib/page-size.ts',
-    'lib/register-pdf-command-handler.ts',
     'lib/rotate-rect.ts',
-    'lib/run-pdf-command.ts',
     'lib/save-annotation-mirror.ts',
   ],
   'plugins/explorer': [

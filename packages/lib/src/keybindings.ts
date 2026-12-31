@@ -287,6 +287,39 @@ function formatStroke(binding: string): string {
 }
 
 /** Binding string for a keyboard event, or null for modifier-only presses. */
+/** Physical punctuation keys spell as their unshifted character
+ * (Shift+[ is '{' as a character but '[' as a binding) — parity with
+ * the client binding-from-event module (#1819). */
+const PUNCTUATION_CODE_KEYS = new Map<string, string>([
+  ['Minus', '-'],
+  ['Equal', '='],
+  ['BracketLeft', '['],
+  ['BracketRight', ']'],
+  ['Backslash', '\\'],
+  ['Semicolon', ';'],
+  ['Quote', "'"],
+  ['Backquote', '`'],
+  ['Comma', ','],
+  ['Period', '.'],
+  ['Slash', '/'],
+]);
+
+/** Shifted glyphs normalise to the unshifted binding key when the
+ * physical code is unavailable. */
+const SHIFTED_GLYPH_KEYS = new Map<string, string>([
+  ['?', '/'],
+  ['>', '.'],
+  ['<', ','],
+  ['{', '['],
+  ['}', ']'],
+  ['|', '\\'],
+  [':', ';'],
+  ['"', "'"],
+  ['~', '`'],
+  ['_', '-'],
+  ['+', '='],
+]);
+
 export function bindingFromEvent(event: KeyboardEvent): string | null {
   const key = event.key.toLowerCase();
   if (['meta', 'control', 'shift', 'alt'].includes(key)) return null;
@@ -297,34 +330,17 @@ export function bindingFromEvent(event: KeyboardEvent): string | null {
   // Letters/digits come from the physical key (`event.code`): with
   // Alt/Option held, `event.key` is a composed character (macOS
   // Option+Shift+L → 'Ò'), which would never match a binding.
-  // Punctuation likewise: Shift+. is '>' and macOS Option+Shift+.
-  // composes a character, but bindings spell the physical key
-  // (`alt+shift+.` — VS Code auto-fix default).
-  const PunctuationCodes: Record<string, string> = {
-    BracketLeft: '[',
-    BracketRight: ']',
-    Period: '.',
-    Comma: ',',
-    Slash: '/',
-    Backslash: '\\',
-    Semicolon: ';',
-    Quote: "'",
-    Backquote: '`',
-    Minus: '-',
-    Equal: '=',
-  };
   const physical = /^Key([A-Z])$/.test(event.code)
     ? event.code.slice(3).toLowerCase()
     : /^Digit([0-9])$/.test(event.code)
       ? event.code.slice(5)
-      : (PunctuationCodes[event.code] ?? null);
+      : // Comma/Period likewise: Shift+. is '>' and macOS Option+Shift+.
+        // composes a character, but bindings spell the physical key
+        // (`alt+shift+.` — VS Code auto-fix default).
+        (PUNCTUATION_CODE_KEYS.get(event.code) ?? null);
   // `?` is Shift+/ on most layouts; normalise so `shift+/` (the cheat
-  // sheet) matches the physical key the user pressed. Likewise `<`/`>`
-  // are Shift+,/Shift+. (VS Code in-place replace: Ctrl+Shift+,/.).
-  parts.push(
-    physical ??
-      (key === ' ' ? 'space' : key === '?' ? '/' : key === '<' ? ',' : key === '>' ? '.' : key),
-  );
+  // sheet) matches the physical key the user pressed.
+  parts.push(physical ?? (key === ' ' ? 'space' : (SHIFTED_GLYPH_KEYS.get(key) ?? key)));
   return parts.join('+');
 }
 

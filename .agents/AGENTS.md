@@ -379,8 +379,7 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
   reduced/off + OS query collapse all durations app-wide and gate JS
   motion (dock magnification, icons) via
-  `packages/client/src/lib/motion-preference.ts` (`useReducedMotion`,
-  `.agents/plans/ux-phase5.md`); one 2px `var(--ring)` keyboard ring
+  `packages/client/src/lib/motion-preference.ts` (`useReducedMotion`); one 2px `var(--ring)` keyboard ring
   everywhere (global `:focus-visible` fallback in index.css);
   colour/opacity/transform transitions only, panel switches instant. UX
   foundations (`packages/client/src/ux-foundations.css`): pressed
