@@ -1,0 +1,37 @@
+---
+title: Book merge
+canonical: .agents/skills/book-merge.md
+self-maintaining: true
+---
+
+# Book merge
+
+Landing many finished branches is one book merge, never a sequence
+of per-branch landings each gated on CI.
+
+- Merge every finished branch into one book branch. Between merges,
+  fix conflicts only: resolve each conflict semantically once, in
+  the book, keeping both sides' intent. No CI runs between merges,
+  and no branch is rebased onto `dev` or onto the book to be
+  re-proven on its own.
+- When everything finished is in the book, run CI once on the book
+  head. Fix every failure in the book, at its root, until the book
+  is green on its exact head.
+- Merge the green book into `dev` once. Verify `dev` CI on the
+  merged head; a red `dev` is fixed forward in the book's follow-up,
+  not by unmerging.
+- Drafts and unfinished work stay out of the book until finished.
+  A finished branch that conflicts is resolved in the book, not
+  sent back for a rebase round.
+- Every issue bound to a constituent PR carries project status
+  In Progress while the book is open. The book PR body binds every
+  constituent issue with an Advances or Closes checklist naming
+  exactly which rows the book completed and which remain; an
+  Advances binding that does not advance is not a binding.
+- Once a constituent PR's commits are verified contained in the
+  book, close that PR and delete its branch; the commits live in
+  the book. Exact counts before and after, never "about".
+- Native PR stacks are for dependent work still being built, base
+  = parent branch. Finished stack layers land through the book like
+  everything else; the stack shape does not force sequential
+  CI-gated landings.

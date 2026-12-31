@@ -74,6 +74,9 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
 - **Canonical definition** and **fix the root** are binding:
   see `.agents/skills/canonical-definition.md` and
   `.agents/skills/fix-the-root.md`.
+- **Book merge** is how finished branches land, owned by the
+  merge agent: see `.agents/skills/book-merge.md` and
+  `.agents/agents/merge.md`.
 - **Everything configurable**: ultracustomizable is the
   goal — every visual/behavioural value (theme vars, shell layout,
   keybindings, highlight/button/shadow styles, placements, sizes, motion)

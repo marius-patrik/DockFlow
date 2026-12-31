@@ -8,7 +8,8 @@ self-maintaining: true
 # Review
 
 Skills: [review](../skills/review.md),
-[evidence](../skills/evidence.md).
+[evidence](../skills/evidence.md),
+[book-merge](../skills/book-merge.md).
 
 ## Purpose
 
