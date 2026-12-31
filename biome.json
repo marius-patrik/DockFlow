@@ -92,6 +92,12 @@
       }
     },
     {
+      "includes": [".agents/requirements/index.json"],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
       "includes": [
         "packages/client/src/components/hairline/**",
         "packages/client/src/components/react-bits/**"
