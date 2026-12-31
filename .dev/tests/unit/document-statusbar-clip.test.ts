@@ -35,14 +35,14 @@ describe('document status bar does not wrap or clip (#1852)', () => {
     ]) {
       expect(bar).toContain(token);
     }
-    expect(bar).not.toContain('flex-wrap');
-    expect(bar).not.toContain('h-7');
+    expect(bar.includes('flex-wrap')).toBe(false);
+    expect(bar.includes('h-7')).toBe(false);
   });
 
   test('item strip scrolls horizontally inside min-w-0 instead of wrapping', () => {
     expect(strip).toContain('min-w-0 flex-1');
     expect(strip).toContain('overflow-x-auto overflow-y-hidden');
-    expect(strip).not.toContain('flex-wrap');
+    expect(strip.includes('flex-wrap')).toBe(false);
   });
 
   test('every bar item is element-height, nowrap and shrink-0', () => {
