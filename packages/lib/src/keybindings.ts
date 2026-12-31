@@ -297,21 +297,34 @@ export function bindingFromEvent(event: KeyboardEvent): string | null {
   // Letters/digits come from the physical key (`event.code`): with
   // Alt/Option held, `event.key` is a composed character (macOS
   // Option+Shift+L → 'Ò'), which would never match a binding.
+  // Punctuation likewise: Shift+. is '>' and macOS Option+Shift+.
+  // composes a character, but bindings spell the physical key
+  // (`alt+shift+.` — VS Code auto-fix default).
+  const PunctuationCodes: Record<string, string> = {
+    BracketLeft: '[',
+    BracketRight: ']',
+    Period: '.',
+    Comma: ',',
+    Slash: '/',
+    Backslash: '\\',
+    Semicolon: ';',
+    Quote: "'",
+    Backquote: '`',
+    Minus: '-',
+    Equal: '=',
+  };
   const physical = /^Key([A-Z])$/.test(event.code)
     ? event.code.slice(3).toLowerCase()
     : /^Digit([0-9])$/.test(event.code)
       ? event.code.slice(5)
-      : // Comma/Period likewise: Shift+. is '>' and macOS Option+Shift+.
-        // composes a character, but bindings spell the physical key
-        // (`alt+shift+.` — VS Code auto-fix default).
-        event.code === 'Comma'
-        ? ','
-        : event.code === 'Period'
-          ? '.'
-          : null;
+      : (PunctuationCodes[event.code] ?? null);
   // `?` is Shift+/ on most layouts; normalise so `shift+/` (the cheat
-  // sheet) matches the physical key the user pressed.
-  parts.push(physical ?? (key === ' ' ? 'space' : key === '?' ? '/' : key));
+  // sheet) matches the physical key the user pressed. Likewise `<`/`>`
+  // are Shift+,/Shift+. (VS Code in-place replace: Ctrl+Shift+,/.).
+  parts.push(
+    physical ??
+      (key === ' ' ? 'space' : key === '?' ? '/' : key === '<' ? ',' : key === '>' ? '.' : key),
+  );
   return parts.join('+');
 }
 
