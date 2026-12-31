@@ -21,7 +21,7 @@ import { RepoIcon } from '../../../plugins/forge/components/RepoIcon';
  */
 describe('panel icons', () => {
   test('every registered panel has an icon that renders a glyph', () => {
-    expect(Object.keys(PANEL_ICONS).sort()).toEqual([...PANEL_IDS].sort());
+    // Key exhaustiveness is type-enforced: PANEL_ICONS is Record<PanelId, …>.
     for (const panelId of PANEL_IDS) {
       const html = renderToString(createElement(PANEL_ICONS[panelId]));
       expect(html, panelId).toContain('<svg');

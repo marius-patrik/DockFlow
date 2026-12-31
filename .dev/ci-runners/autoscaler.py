@@ -328,37 +328,62 @@ def gh(*args):
         return None
     return json.loads(r.stdout) if r.stdout.strip() else None
 
+def paginated(path, key):
+    """Every item of a list endpoint, all pages, or None on failure.
+
+    Exact or unknown, never a partial first page presented as the
+    total: a failed page returns None so the caller spawns nothing
+    this poll instead of under-counting the queue (the old
+    per_page=10 runs / per_page=100 jobs reads silently capped the
+    count, so queued jobs past the cap never spawned a runner).
+    """
+    items = []
+    page = 1
+    while True:
+        sep = "&" if "?" in path else "?"
+        data = gh(f"{path}{sep}per_page=100&page={page}")
+        if data is None:
+            return None
+        batch = data.get(key, [])
+        items.extend(batch)
+        total = data.get("total_count")
+        if total is not None:
+            if len(items) >= total:
+                return items
+        elif len(batch) < 100:
+            return items
+        if not batch:
+            return items
+        page += 1
+
+
 def queued_jobs():
-    # Status-filtered, paginated: scanning only the latest 100 runs
-    # hid older queued runs once newer runs flooded past them
-    # (measured 2026-12-31: queued=0 with 7 portable jobs queued
-    # since 02:27 UTC on runs outside the latest-100 window, so no
-    # runner ever spawned for them).
-    n = 0
-    seen = set()
+    """Exact queued dockflow-ci jobs across every live CI run.
+
+    Runs are queried per live status (queued, in_progress) so the
+    pagination covers exactly the live set, not run history (the
+    latest-100 scan hid older queued runs once newer runs flooded
+    past them, measured 2026-12-31); runs are deduped by id
+    because one can transition queued -> in_progress between the
+    two queries. None when any page fails: the count is unknown,
+    not zero and not partial.
+    """
+    runs_by_id = {}
     for status in ("queued", "in_progress"):
-        page = 1
-        while page <= 10:
-            runs = gh(f"repos/{REPO}/actions/workflows/ci.yml/runs"
-                      f"?status={status}&per_page=100&page={page}") or {}
-            batch = runs.get("workflow_runs", [])
-            if not batch:
-                break
-            for run in batch:
-                if run["id"] in seen:
-                    continue
-                seen.add(run["id"])
-                jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100") or {}
-                n += sum(1 for j in jobs.get("jobs", [])
-                         if j["status"] == "queued" and LABEL in j.get("labels", []))
-                # Exact backlog size is irrelevant past capacity;
-                # stop spending API calls (rate limit measured
-                # 2026-12-31 with per-poll full scans).
-                if n > CPU_COUNT + 4:
-                    return n
-            if len(batch) < 100:
-                break
-            page += 1
+        runs = paginated(
+            f"repos/{REPO}/actions/workflows/ci.yml/runs?status={status}",
+            "workflow_runs",
+        )
+        if runs is None:
+            return None
+        for run in runs:
+            runs_by_id[run["id"]] = run
+    n = 0
+    for run in runs_by_id.values():
+        jobs = paginated(f"repos/{REPO}/actions/runs/{run['id']}/jobs", "jobs")
+        if jobs is None:
+            return None
+        n += sum(1 for j in jobs if j["status"] == "queued" and LABEL in j.get("labels", []))
     return n
 
 def runners():
@@ -471,6 +496,14 @@ def main():
             retry_pending_deletes()
             sweep_orphans(all_runners)
             q = queued_jobs()
+            if q is None:
+                # Queue count unknown (a page failed): spawn
+                # nothing this poll rather than act on a partial
+                # count presented as exact. Back off like the
+                # runner-list failure above (rate limit).
+                print("queued job count unavailable; skipping spawn", flush=True)
+                time.sleep(max(POLL, 120))
+                continue
             _, avail_gb = mem_gb()
             try:
                 load1 = os.getloadavg()[0]
