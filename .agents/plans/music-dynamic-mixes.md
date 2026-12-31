@@ -3,7 +3,7 @@
 Contract for closing the Smart playlists & rules dynamic-mix boxes in
 `.agents/requirements/music.md`. No new dependencies, no profile special cases.
 
-## Engine (`packages/client/src/lib/music-dynamic-mixes.ts`, pure)
+## Engine (`plugins/music/functions/music-dynamic-mixes.ts`, pure)
 
 Input: library tracks enriched with `plays`/`lastPlayedAt`, play
 history snapshots (`trackId`, `playedAt`), and options

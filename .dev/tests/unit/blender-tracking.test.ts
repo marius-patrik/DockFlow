@@ -1,22 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
-import {
-  distortPoint,
-  exportTracking,
-  fitMotion,
-  importTracking,
-  maskCoverage,
-  maskValueAt,
-  normalizeTracking,
-  patchNcc,
-  patchSad,
-  searchPattern,
-  solveReadout,
-  stabilizationAt,
-  TRACKING_CATALOGUE,
-  undistortPoint,
-} from '../../../packages/client/src/lib/blender/tracking';
-import { applyTrackingOperator } from '../../../packages/client/src/lib/blender/tracking-operators';
+import { distortPoint } from '@dockflow/plugin-3d/functions/distort-point';
+import { exportTracking } from '@dockflow/plugin-3d/functions/export-tracking';
+import { fitMotion } from '@dockflow/plugin-3d/functions/fit-motion';
+import { importTracking } from '@dockflow/plugin-3d/functions/import-tracking';
+import { maskCoverage } from '@dockflow/plugin-3d/functions/mask-coverage';
+import { maskValueAt } from '@dockflow/plugin-3d/functions/mask-value-at';
+import { normalizeTracking } from '@dockflow/plugin-3d/functions/normalize-tracking';
+import { patchNcc } from '@dockflow/plugin-3d/functions/patch-ncc';
+import { patchSad } from '@dockflow/plugin-3d/functions/patch-sad';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
+import { searchPattern } from '@dockflow/plugin-3d/functions/search-pattern';
+import { solveReadout } from '@dockflow/plugin-3d/functions/solve-readout';
+import { stabilizationAt } from '@dockflow/plugin-3d/functions/stabilization-at';
+import { TRACKING_CATALOGUE } from '@dockflow/plugin-3d/functions/tracking';
+import { applyTrackingOperator } from '@dockflow/plugin-3d/functions/tracking-operators';
+import { undistortPoint } from '@dockflow/plugin-3d/functions/undistort-point';
 
 describe('blender motion tracking', () => {
   test('normalize repairs junk and defaults', () => {

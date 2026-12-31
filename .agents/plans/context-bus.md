@@ -13,24 +13,6 @@ session. The same loop closes on the way out: Source Control creates pull
 requests, shows PR status/checks, and branches from issues, so work an
 agent produces lands as a reviewable PR without leaving Dockflow.
 
-## Current state (2026-12-27)
-
-- Chat tab: `chat` conversations (LiteLLM via AI SDK), `acp` conversations
-  (ACP stdio agents, SSE events, permission queue), pinned `assistant`
-  conversation (file bridge `.dev/ops/assistant-bridge.md`, owner-only). Messages
-  persist as AI SDK UIMessage `parts` jsonb (`conversations`,
-  `chat_messages`); attachments are upload-only.
-- Context targets exist for right-click (`packages/client/src/lib/context-target.ts`) and
-  focused targets for the global toolbar (`packages/client/src/lib/toolbar-focus.ts`);
-  clipboard history exists with sensitive-item exclusion.
-- Git router (`packages/server/src/git.ts`): status/log/branches/diff/show/stage/
-  unstage/discard/commit/checkout/createBranch/fetch/pull/push/remotes.
-- GitHub router (`packages/server/src/github.ts`): viewer/repos/issues/pullRequests
-  reads via Octokit with the device-flow token. PR creation, PR status in
-  Source Control, and branch-from-issue are the new surface.
-- Omnibar contributions, toolbar registry, keybinding registry and the
-  customizable context menu are the contribution systems this plan reuses.
-
 ## Contract
 
 ### 1. Context item — the unit that travels

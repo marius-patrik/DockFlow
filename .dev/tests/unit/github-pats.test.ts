@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { githubPatCreateUrl } from '../../../packages/client/src/lib/github-pat/github-pat-create-url';
-import { githubPersonalAccessTokensState } from '../../../packages/client/src/lib/github-pat/github-personal-access-tokens-state';
+import { githubPatCreateUrl } from '../../../packages/lib/src/github-pat/github-pat-create-url';
+import { githubPersonalAccessTokensState } from '../../../packages/lib/src/github-pat/github-personal-access-tokens-state';
 
 describe('githubPersonalAccessTokensState (PLAN row 57)', () => {
   test('dotcom: honest refusal state with host token pages', () => {

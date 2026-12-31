@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  paintBaseColor,
-  usedColors,
-} from '@dockflow/plugin-vector/functions/illustrator/appearance';
-import {
   colorValues,
   colourVariations,
   convertColors,
@@ -39,6 +35,8 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/paint-base-color';
+import { usedColors } from '@dockflow/plugin-vector/functions/illustrator/used-colors';
 
 const rect = (id: string, color: string, x = 0): VectorNode =>
   ({

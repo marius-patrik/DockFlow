@@ -1,4 +1,4 @@
-import { githubWebOrigin } from '@dockflow/client/lib/github-enterprise';
+import { githubWebOrigin } from '@dockflow/client/lib/github-web-origin';
 import type { OauthHttpPost } from './oauth-http';
 
 /**

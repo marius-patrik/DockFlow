@@ -1,10 +1,11 @@
-import { searchChunks } from '@dockflow/client/db/search-schema';
 import { count, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { searchChunks } from './db/search-schema';
+import { deleteSearchChunks } from './delete-search-chunks';
+import { protectedProcedure, t } from './procedure';
+import { replaceSearchChunks } from './replace-search-chunks';
+import { requireDb } from './require-db';
 import {
-  deleteSearchChunks,
-  replaceSearchChunks,
   SEARCH_EMBEDDING_DIMENSIONS,
   SEARCH_FUZZY_THRESHOLD,
   SEARCH_MAX_LIMIT,
@@ -28,8 +29,7 @@ import {
 const MAX_INDEX_BODY_CHARS = 1_000_000;
 
 const entityRef = {
-  entityType: z.string().trim().min(1).max(64),
-  entityId: z.string().trim().min(1).max(512),
+  nodeId: z.string().uuid(),
 };
 
 export const searchRouter = t.router({
@@ -40,7 +40,7 @@ export const searchRouter = t.router({
         limit: z.number().int().min(1).max(SEARCH_MAX_LIMIT).default(20),
         fuzzyThreshold: z.number().min(0).max(1).default(SEARCH_FUZZY_THRESHOLD),
         workspaceId: z.string().uuid().optional(),
-        entityTypes: z.array(z.string().trim().min(1).max(64)).max(32).optional(),
+        kinds: z.array(z.string().trim().min(1).max(64)).max(32).optional(),
         queryEmbedding: z.array(z.number().finite()).length(SEARCH_EMBEDDING_DIMENSIONS).optional(),
         embeddingModel: z.string().trim().min(1).max(128).optional(),
         rrfK: z.number().min(1).max(10_000).default(SEARCH_RRF_K),
@@ -53,7 +53,7 @@ export const searchRouter = t.router({
         limit: input.limit,
         fuzzyThreshold: input.fuzzyThreshold,
         workspaceId: input.workspaceId ?? null,
-        ...(input.entityTypes ? { entityTypes: input.entityTypes } : {}),
+        ...(input.kinds ? { kinds: input.kinds } : {}),
         queryEmbedding: input.queryEmbedding ?? null,
         embeddingModel: input.embeddingModel ?? null,
         rrfK: input.rrfK,
@@ -69,7 +69,6 @@ export const searchRouter = t.router({
         title: z.string().max(2_048).default(''),
         body: z.string().max(MAX_INDEX_BODY_CHARS),
         workspaceId: z.string().uuid().optional(),
-        nodeId: z.string().uuid().optional(),
         embeddings: z
           .array(z.array(z.number().finite()).length(SEARCH_EMBEDDING_DIMENSIONS).nullable())
           .max(4_096)
@@ -82,12 +81,10 @@ export const searchRouter = t.router({
       const chunks = await db.transaction(async (tx) =>
         replaceSearchChunks(tx, {
           userId: ctx.session.user.id,
-          entityType: input.entityType,
-          entityId: input.entityId,
+          nodeId: input.nodeId,
           title: input.title,
           body: input.body,
           workspaceId: input.workspaceId ?? null,
-          nodeId: input.nodeId ?? null,
           embeddings: input.embeddings ?? null,
           embeddingModel: input.embeddingModel ?? null,
         }),
@@ -100,8 +97,7 @@ export const searchRouter = t.router({
     await db.transaction(async (tx) =>
       deleteSearchChunks(tx, {
         userId: ctx.session.user.id,
-        entityType: input.entityType,
-        entityId: input.entityId,
+        nodeId: input.nodeId,
       }),
     );
     return { removed: true };

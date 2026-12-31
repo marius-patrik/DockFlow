@@ -3,24 +3,25 @@ import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  branchNameForCommitOp,
-  type CommitOpKind,
-  type CommitOpTarget,
-  commitOpConflictMessage,
-  commitOpPullBody,
-  commitOpPullTitle,
-  commitSubject,
-  isMergeCommit,
-  parseConflictedFiles,
-} from '@dockflow/client/lib/github-commit-ops';
-import { githubCloneUrl } from '@dockflow/client/lib/github-enterprise';
+import { branchNameForCommitOp } from '@dockflow/client/lib/branch-name-for-commit-op';
+import { commitOpConflictMessage } from '@dockflow/client/lib/commit-op-conflict-message';
+import { commitOpPullBody } from '@dockflow/client/lib/commit-op-pull-body';
+import { commitOpPullTitle } from '@dockflow/client/lib/commit-op-pull-title';
+import { commitSubject } from '@dockflow/client/lib/commit-subject';
+import { githubCloneUrl } from '@dockflow/client/lib/github-clone-url';
+import { isMergeCommit } from '@dockflow/client/lib/is-merge-commit';
+import { parseConflictedFiles } from '@dockflow/client/lib/parse-conflicted-files';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type {
+  CommitOpKind,
+  CommitOpTarget,
+} from '@dockflow/plugin-forge/functions/github-commit-ops';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
-import { hostProcedure, providerAccessToken } from './procedure';
+import { hostProcedure } from './procedure';
+import { providerAccessToken } from './provider-access-token';
 import { WORKSPACE_ROOT } from './workspace-path';
 
 /**

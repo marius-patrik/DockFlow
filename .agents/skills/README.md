@@ -11,20 +11,27 @@ what the job is and references the skills it uses. One skill per
 file, how only: no role boundaries, no task state, no personal
 facts.
 
-| Skill | How |
-|---|---|
-| [issue-planning](issue-planning.md) | write and bind the owning issue |
-| [decision-asking](decision-asking.md) | ask the user for maintainer decisions |
-| [interpretation](interpretation.md) | state how an instruction is interpreted |
-| [record-requests](record-requests.md) | record maintainer requests verbatim |
-| [orchestration](orchestration.md) | decompose and adapt the work structure |
-| [branch-and-stack](branch-and-stack.md) | branch, commit and stack shape |
-| [coordination](coordination.md) | move dispatched tracks without collisions |
-| [implementation](implementation.md) | build a unit against its contract |
-| [configurability](configurability.md) | shared tokens and settings, nothing hardcoded |
-| [performance](performance.md) | design performance into the architecture |
-| [review](review.md) | check a change against its acceptance |
-| [evidence](evidence.md) | make claims checkable |
-| [audit](audit.md) | compare records with reality |
-| [alignment](alignment.md) | repair records to match reality |
-| [memory-hygiene](memory-hygiene.md) | one canonical source, dedupe, provenance |
+Generated from this directory by `bun run docs:index` (checked
+in verify's docs shard); do not hand-edit between the markers.
+
+<!-- generated-index:start -->
+
+| Skill | Title | How |
+|---|---|---|
+| [alignment](alignment.md) | Alignment | Repair records so they match reality, from audit findings or a directly observed difference. |
+| [audit](audit.md) | Audit | Compare records with reality and report every difference with evidence. |
+| [branch-and-stack](branch-and-stack.md) | Branch and stack | One branch is one issue. |
+| [configurability](configurability.md) | Configurability | Everything is configurable. |
+| [coordination](coordination.md) | Coordination | Move dispatched tracks live without collisions and without redefining the work. |
+| [decision-asking](decision-asking.md) | Decision asking | A maintainer decision is a choice where different options lead to materially different outcomes the maintainer would care about, and the confirmed task does not already settle it. |
+| [evidence](evidence.md) | Evidence | Every claim carries checkable proof. |
+| [implementation](implementation.md) | Implementation | Build one bounded unit against its contract and prove it done. |
+| [interpretation](interpretation.md) | Interpretation | When the maintainer says something, first state exactly how it is interpreted, then act on that interpretation. |
+| [issue-planning](issue-planning.md) | Issue planning | GitHub issues are the work list. |
+| [memory-hygiene](memory-hygiene.md) | Memory hygiene | Keep the written record one canonical, current, deduplicated source of truth. |
+| [orchestration](orchestration.md) | Orchestration | Decompose a confirmed task into bounded units and adapt the structure as results return. |
+| [performance](performance.md) | Performance | Performance is an architectural property, not a finishing step. |
+| [record-requests](record-requests.md) | Record requests | Requests are GitHub issues, not files. |
+| [review](review.md) | Review | Check a finished change against its owning issue's acceptance and give a verdict with reasons. |
+
+<!-- generated-index:end -->

@@ -15,7 +15,7 @@ import {
   postnetBarcode,
   postnetBarcodeField,
   upcaBarcode,
-} from '../../../packages/client/src/lib/document/mailings-barcode';
+} from '@dockflow/plugin-document/functions/mailings-barcode';
 
 describe('document mailings barcode', () => {
   test('POSTNET encodes ZIP, ZIP+4 and delivery point with check digit and frame bars', () => {

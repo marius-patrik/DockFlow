@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+
+import { parseSbom } from '../../../packages/client/src/lib/parse-sbom';
 import {
   defaultDependabotConfig,
   mapBypassRequest,
   parseCweIds,
-  parseSbom,
   summariseDependencyChanges,
   validateDependabotConfig,
-} from '../../../packages/client/src/lib/github-security';
+} from '../../../packages/lib/src/github-security';
 
 describe('dependabot config validation', () => {
   test('starter config is valid', () => {

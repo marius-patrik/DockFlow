@@ -1,14 +1,15 @@
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   normalizeWorkspaces,
   WORKSPACES_CATALOGUE,
   workspacesReadout,
-} from '@dockflow/client/lib/blender/workspaces';
-import { applyWorkspacesOperator } from '@dockflow/client/lib/blender/workspaces-operators';
+} from '@dockflow/plugin-3d/functions/workspaces';
+import { applyWorkspacesOperator } from '@dockflow/plugin-3d/functions/workspaces-operators';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Workspaces procedures (slice 37), spread into the blender router
  * so they auto-project as MCP tools. Layout/preference edits are

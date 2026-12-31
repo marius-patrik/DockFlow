@@ -5,13 +5,13 @@
  * Run: bun run .dev/scripts/cad-solver-smoke.ts
  */
 
-import { solveSketch } from '../../packages/client/src/lib/cad/solve-sketch';
 import type {
   CadConstraint,
   CadDesign,
   CadSketchEntity,
-} from '../../packages/client/src/lib/cad-types';
-import { defaultCadDesign } from '../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import { defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import { solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';
 import { cadKernelInstalled, callCadKernel } from '../../packages/server/src/cad-kernel';
 import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';
 import { appRouter } from '../../packages/server/src/trpc';

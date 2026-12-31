@@ -1,18 +1,25 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput, OptionalNumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { SheetPageSetup, SheetPaperSize, SheetWorkbook } from '../../functions/sheet-model';
+import { pageSetupInfo } from '@dockflow/lib/page-setup-info';
+import { printTitlesRefs } from '@dockflow/lib/print-titles-refs';
+import type {
+  SheetPageSetup,
+  SheetPaperSize,
+  SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import {
   type MarginPreset,
   PAPER_SIZES,
   type PageSetupPatch,
-  pageSetupInfo,
-  printTitlesRefs,
   type SheetBackgroundPicture,
-} from '../../functions/sheet-page-setup';
+} from '@dockflow/plugin-sheet/functions/sheet-page-setup';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
@@ -126,33 +133,29 @@ export function SheetPageSetupSection(props: Props) {
       </p>
 
       <p className={headCls}>{t('sheet.pageSetup.page')}</p>
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={setup.orientation}
         aria-label={t('sheet.pageSetup.orientation')}
-        onChange={(e) => patch({ orientation: e.target.value as SheetPageSetup['orientation'] })}
+        onValueChange={(e) => patch({ orientation: e as SheetPageSetup['orientation'] })}
       >
         <option value="portrait">{t('sheet.pageSetup.portrait')}</option>
         <option value="landscape">{t('sheet.pageSetup.landscape')}</option>
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         className={inputCls}
         value={setup.paperSize}
         aria-label={t('sheet.pageSetup.paperSize')}
-        onChange={(e) => patch({ paperSize: e.target.value as SheetPaperSize })}
+        onValueChange={(e) => patch({ paperSize: e as SheetPaperSize })}
       >
         {PAPER_SIZES.map((paper) => (
           <option key={paper.id} value={paper.id}>
             {paper.label}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <label className={checkCls}>
-        <input
-          type="checkbox"
-          checked={setup.fitToPage}
-          onChange={(e) => patch({ fitToPage: e.target.checked })}
-        />
+        <Checkbox checked={setup.fitToPage} onCheckedChange={(e) => patch({ fitToPage: e })} />
         {t('sheet.pageSetup.fitTo')}
       </label>
       <div className="flex gap-1.5">
@@ -186,15 +189,15 @@ export function SheetPageSetupSection(props: Props) {
           onChange={(scale) => patch({ fitToPage: false, scale })}
         />
       </div>
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={setup.pageOrder}
         aria-label={t('sheet.pageSetup.pageOrder')}
-        onChange={(e) => patch({ pageOrder: e.target.value as SheetPageSetup['pageOrder'] })}
+        onValueChange={(e) => patch({ pageOrder: e as SheetPageSetup['pageOrder'] })}
       >
         <option value="downThenOver">{t('sheet.pageSetup.downThenOver')}</option>
         <option value="overThenDown">{t('sheet.pageSetup.overThenDown')}</option>
-      </select>
+      </ChoiceSelect>
       <NumericInput
         className="h-7 px-2 text-xs"
         min={0}
@@ -248,7 +251,7 @@ export function SheetPageSetupSection(props: Props) {
           ['firstFooter', hf.firstFooter],
         ] as const
       ).map(([key, value]) => (
-        <input
+        <Input
           key={`${key}-${value}-${refresh}`}
           className={inputCls}
           defaultValue={value}
@@ -261,28 +264,22 @@ export function SheetPageSetupSection(props: Props) {
         />
       ))}
       <label className={checkCls}>
-        <input
-          type="checkbox"
+        <Checkbox
           checked={hf.differentFirst}
-          onChange={(e) =>
-            run((wb) => props.setHeaderFooter(wb, { differentFirst: e.target.checked }))
-          }
+          onCheckedChange={(e) => run((wb) => props.setHeaderFooter(wb, { differentFirst: e }))}
         />
         {t('sheet.pageSetup.differentFirst')}
       </label>
       <label className={checkCls}>
-        <input
-          type="checkbox"
+        <Checkbox
           checked={hf.differentOddEven}
-          onChange={(e) =>
-            run((wb) => props.setHeaderFooter(wb, { differentOddEven: e.target.checked }))
-          }
+          onCheckedChange={(e) => run((wb) => props.setHeaderFooter(wb, { differentOddEven: e }))}
         />
         {t('sheet.pageSetup.differentOddEven')}
       </label>
 
       <p className={headCls}>{t('sheet.pageSetup.sheet')}</p>
-      <input
+      <Input
         className={inputCls}
         value={printArea}
         onChange={(e) => setPrintAreaText(e.target.value)}
@@ -320,14 +317,14 @@ export function SheetPageSetupSection(props: Props) {
         </Button>
       </div>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={titleRows}
           onChange={(e) => setTitleRows(e.target.value)}
           aria-label={t('sheet.pageSetup.repeatRows')}
           placeholder={`${t('sheet.pageSetup.repeatRows')}${titles.rows ? `: ${titles.rows}` : ''}`}
         />
-        <input
+        <Input
           className={inputCls}
           value={titleColumns}
           onChange={(e) => setTitleColumns(e.target.value)}
@@ -405,35 +402,34 @@ export function SheetPageSetupSection(props: Props) {
       )}
       {toggles.map((toggle) => (
         <label key={toggle.key} className={checkCls}>
-          <input
-            type="checkbox"
+          <Checkbox
             checked={toggle.value}
-            onChange={(e) => patch({ [toggle.key]: e.target.checked } as PageSetupPatch)}
+            onCheckedChange={(e) => patch({ [toggle.key]: e } as PageSetupPatch)}
           />
           {toggle.label}
         </label>
       ))}
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={setup.comments}
         aria-label={t('sheet.pageSetup.comments')}
-        onChange={(e) => patch({ comments: e.target.value as SheetPageSetup['comments'] })}
+        onValueChange={(e) => patch({ comments: e as SheetPageSetup['comments'] })}
       >
         <option value="none">{t('sheet.pageSetup.commentsNone')}</option>
         <option value="asDisplayed">{t('sheet.pageSetup.commentsAsDisplayed')}</option>
         <option value="atEnd">{t('sheet.pageSetup.commentsAtEnd')}</option>
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         className={inputCls}
         value={setup.errors}
         aria-label={t('sheet.pageSetup.errors')}
-        onChange={(e) => patch({ errors: e.target.value as SheetPageSetup['errors'] })}
+        onValueChange={(e) => patch({ errors: e as SheetPageSetup['errors'] })}
       >
         <option value="displayed">{t('sheet.pageSetup.errorsDisplayed')}</option>
         <option value="blank">{t('sheet.pageSetup.errorsBlank')}</option>
         <option value="dash">{t('sheet.pageSetup.errorsDash')}</option>
         <option value="na">{t('sheet.pageSetup.errorsNa')}</option>
-      </select>
+      </ChoiceSelect>
       <p className={headCls}>
         {t('sheet.pageSetup.background', { defaultValue: 'Background picture (screen only)' })}
       </p>

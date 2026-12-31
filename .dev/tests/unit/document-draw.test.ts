@@ -1,29 +1,30 @@
 import { describe, expect, test } from 'bun:test';
-import { blockToTypst } from '@dockflow/server/tiptap-typst/block-to-typst';
-import { parseTypstDocument } from '@dockflow/server/tiptap-typst/parse-typst-document';
+import { addPen } from '@dockflow/plugin-document/functions/add-pen';
+import { applyInkToShape } from '@dockflow/plugin-document/functions/apply-ink-to-shape';
 import {
-  addPen,
-  applyInkToShape,
   BUILTIN_PENS,
   type DocumentDrawing,
-  drawingSvg,
-  drawingToInkMl,
-  drawingTypst,
-  eraseInk,
-  formatInk,
   type InkStroke,
-  inkToShape,
-  lassoSelect,
-  normalizeDocumentDrawing,
-  normalizePenSet,
-  parseInkMl,
-  pressureWidthFactor,
-  removePen,
-  replayDurationMs,
-  replayStrokes,
-  snapToRuler,
-} from '@/lib/document/draw';
-import { recognizeMath, recognizeText } from '@/lib/document/draw-recognition';
+} from '@dockflow/plugin-document/functions/draw';
+import { drawingSvg } from '@dockflow/plugin-document/functions/drawing-svg';
+import { drawingToInkMl } from '@dockflow/plugin-document/functions/drawing-to-ink-ml';
+import { drawingTypst } from '@dockflow/plugin-document/functions/drawing-typst';
+import { eraseInk } from '@dockflow/plugin-document/functions/erase-ink';
+import { formatInk } from '@dockflow/plugin-document/functions/format-ink';
+import { inkToShape } from '@dockflow/plugin-document/functions/ink-to-shape';
+import { lassoSelect } from '@dockflow/plugin-document/functions/lasso-select';
+import { normalizeDocumentDrawing } from '@dockflow/plugin-document/functions/normalize-document-drawing';
+import { normalizePenSet } from '@dockflow/plugin-document/functions/normalize-pen-set';
+import { parseInkMl } from '@dockflow/plugin-document/functions/parse-ink-ml';
+import { pressureWidthFactor } from '@dockflow/plugin-document/functions/pressure-width-factor';
+import { recognizeMath } from '@dockflow/plugin-document/functions/recognize-math';
+import { recognizeText } from '@dockflow/plugin-document/functions/recognize-text';
+import { removePen } from '@dockflow/plugin-document/functions/remove-pen';
+import { replayDurationMs } from '@dockflow/plugin-document/functions/replay-duration-ms';
+import { replayStrokes } from '@dockflow/plugin-document/functions/replay-strokes';
+import { snapToRuler } from '@dockflow/plugin-document/functions/snap-to-ruler';
+import { blockToTypst } from '@dockflow/server/tiptap-typst/block-to-typst';
+import { parseTypstDocument } from '@dockflow/server/tiptap-typst/parse-typst-document';
 
 const stroke = (
   id: string,

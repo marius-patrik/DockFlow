@@ -1,12 +1,12 @@
 import type { ProviderCredentials } from '@dockflow/client/lib/video-subtitles';
 import { fetchUpstream } from '../fetch-upstream';
+import { openSubtitlesJson } from './open-subtitles-json';
+import { openSubtitlesRequest } from './open-subtitles-request';
 import {
   OpenSubtitlesAccountRequiredError,
   type OpenSubtitlesFetch,
   OpenSubtitlesNotConfiguredError,
   OpenSubtitlesProviderError,
-  openSubtitlesJson,
-  openSubtitlesRequest,
 } from './provider-request';
 
 /** Downloaded subtitle files are capped before buffering. */

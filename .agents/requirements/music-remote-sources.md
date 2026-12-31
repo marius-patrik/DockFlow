@@ -3,8 +3,8 @@
 Status: implemented. This file is the module contract code links to; <!-- req:music-remote-sources-0002 -->
 parity state and open clauses live in the owning checklist
 [music.md](music.md) §Free & legal remote sources (measured 10/14
-checked, 4 open at conversion) and §Catalogue search & acquisition
-(measured 10/21, 11 open). No new dependencies: direct REST clients
+checked, at conversion) and §Catalogue search & acquisition
+(measured 10/21, . No new dependencies: direct REST clients
 over the shared SSRF-guarded `fetchUpstream`; pure
 parsing/ranking/licence logic in
 `packages/client/src/lib/music-remote-sources.ts` so panel, server

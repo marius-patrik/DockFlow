@@ -7,9 +7,10 @@ import {
   meshToVolume,
   setCurveNormal,
   volumeToMesh,
-} from '../../../packages/client/src/lib/blender/curve-volume-conversions';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
-import type { BlenderMesh, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/curve-volume-conversions';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-statistics';
+import type { BlenderMesh } from '@dockflow/plugin-3d/functions/scene-types/object-types';
+import type { Vec3 } from '../../../packages/client/src/lib/cad/surface';
 
 const curve = (
   points: Vec3[],

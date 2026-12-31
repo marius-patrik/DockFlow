@@ -1,9 +1,9 @@
 # museic free-team signing renewal
 
-Status: PLAN row 58 (TODO P2), Issue #253. Separate track: museic,
+Status: PLAN DECISIONS (P2), Issue #253. Separate track: museic,
 unrelated to Dockflow; the app checkout is `~/workspace/projects/museic`
 on the Mac. This plan is the renewal contract for the installed iOS
-build; it stays while PLAN row 58 stays.
+build; it stays while its PLAN row stays.
 
 ## Current state (verified 2026-12-29)
 
@@ -26,18 +26,18 @@ build; it stays while PLAN row 58 stays.
    new provisioning-profile expiry.
 3. Launch museic on the iPhone and confirm playback starts.
 
-## Done evidence (all four, recorded in PLAN row 58)
+## Done evidence (all four, recorded in PLAN)
 
 - Signed build succeeds in the GUI session.
 - `codesign` verification passes on the installed bundle.
 - `devicectl` install to the iPhone succeeds and the app launches.
 - The new profile expiry printed by the script replaces the old date
-  in PLAN row 58 in the same change that reports the renewal.
+  in PLAN in the same change that reports the renewal.
 
 ## Cadence
 
 Free-team provisioning is short-lived, so renewal repeats before each
 printed expiry: run the same GUI-session script, record the new
-expiry in PLAN row 58, and keep the row open while the free-team
+expiry in PLAN, and keep the row open while the free-team
 route is the installed route. The row closes when a longer-lived
 signing route replaces it or museic stops being installed this way.

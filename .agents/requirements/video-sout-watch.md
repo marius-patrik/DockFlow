@@ -2,9 +2,9 @@
 
 Status: implemented. This file is the module contract code links to; <!-- req:video-sout-watch-0002 -->
 parity state and open clauses live in the owning checklist
-[video.md](video.md) §21 Stream Output (measured 6/6 checked at
+[video.md](video.md) §21 Stream Output (measured 6/ at
 conversion), §20 Convert / Save (measured 12/12, hardware-encoder
-status), and §32 And More (measured 14/29 checked, 15 open;
+status), and §32 And More (measured 14/
 watch-together). No new dependencies; no profile special cases;
 every procedure auto-projects as an MCP tool.
 

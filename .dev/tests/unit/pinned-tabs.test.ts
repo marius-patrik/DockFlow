@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  closableTabIds,
-  popClosedFile,
-  pushClosedFile,
-  savedClosableTabIds,
-} from '../../../packages/client/src/lib/pinned-tabs';
+import { closableTabIds } from '../../../packages/client/src/lib/closable-tab-ids';
+import { popClosedFile } from '../../../packages/client/src/lib/pop-closed-file';
+import { pushClosedFile } from '../../../packages/client/src/lib/push-closed-file';
+import { savedClosableTabIds } from '../../../packages/client/src/lib/saved-closable-tab-ids';
 
 describe('pinned tabs', () => {
   test('bulk close spares the kept tab and pinned tabs', () => {

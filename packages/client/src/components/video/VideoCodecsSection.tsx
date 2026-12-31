@@ -1,8 +1,11 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Film } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
-import { classifyVideoCodec, codecsCatalogue, videoCodecPlan } from '@/lib/video-codecs';
+import { classifyVideoCodec } from '@/lib/classify-video-codec';
+import { codecsCatalogue } from '@/lib/codecs-catalogue';
+import { videoCodecPlan } from '@/lib/video-codec-plan';
 
 /**
  * Video slice 38 sidebar section (parity §3): codec catalogue with
@@ -41,7 +44,7 @@ export function VideoCodecsSection() {
   const toggle = (label: string, checked: boolean, onChange: (value: boolean) => void) => (
     <label className="flex items-center justify-between gap-2 text-sm">
       {label}
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={checked} onCheckedChange={(e) => onChange(e)} />
     </label>
   );
   return (

@@ -3,7 +3,7 @@ import {
   citationNodeStaticText,
   convertCitationsToStaticText,
   normalizeCitationStaticOptions,
-} from '../../../packages/client/src/lib/document/citation-static';
+} from '@dockflow/plugin-document/functions/citation-static';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const smith = {

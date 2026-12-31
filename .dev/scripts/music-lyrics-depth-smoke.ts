@@ -3,17 +3,15 @@
  * embedded/sidecar, translation alignment, romanisation, badge,
  * snippet, save plan, procedure presence. Pure — no DB.
  */
-import {
-  alignLyricsTranslation,
-  extractEmbeddedLyrics,
-  karaokeProgress,
-  lyricsAvailability,
-  parseEnhancedLyrics,
-  parseSidecarLyrics,
-  planLyricsSave,
-  romaniseLyrics,
-  shareLyricSnippet,
-} from '../../packages/client/src/lib/music-lyrics-depth';
+import { alignLyricsTranslation } from '../../packages/client/src/lib/align-lyrics-translation';
+import { extractEmbeddedLyrics } from '../../packages/client/src/lib/extract-embedded-lyrics';
+import { karaokeProgress } from '../../packages/client/src/lib/karaoke-progress';
+import { lyricsAvailability } from '../../packages/client/src/lib/lyrics-availability';
+import { parseEnhancedLyrics } from '../../packages/client/src/lib/parse-enhanced-lyrics';
+import { parseSidecarLyrics } from '../../packages/client/src/lib/parse-sidecar-lyrics';
+import { planLyricsSave } from '../../packages/client/src/lib/plan-lyrics-save';
+import { romaniseLyrics } from '../../packages/client/src/lib/romanise-lyrics';
+import { shareLyricSnippet } from '../../packages/client/src/lib/share-lyric-snippet';
 import { musicLyricsDepthProcedures } from '../../packages/server/src/music-lyrics-depth';
 
 let failures = 0;

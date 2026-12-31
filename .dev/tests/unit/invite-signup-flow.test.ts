@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { consumeInviteSignupGrant } from '../../../packages/server/src/consume-invite-signup-grant';
 import { decideSignupAllowed } from '../../../packages/server/src/decide-signup-allowed';
-import {
-  consumeInviteSignupGrant,
-  INVITE_SIGNUP_GRANT_TTL_MS,
-  peekInviteSignupGrant,
-  recordInviteSignupGrant,
-} from '../../../packages/server/src/invite-signup-grant';
+import { INVITE_SIGNUP_GRANT_TTL_MS } from '../../../packages/server/src/invite-signup-grant';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
+import { peekInviteSignupGrant } from '../../../packages/server/src/peek-invite-signup-grant';
+import { recordInviteSignupGrant } from '../../../packages/server/src/record-invite-signup-grant';
 
 /** PLAN row 92: host login is the gate, invite links admit sign-up. */
 describe('invite signup grants', () => {

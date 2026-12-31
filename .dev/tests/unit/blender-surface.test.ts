@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applySurfaceOperator,
-  defaultSurface,
-  evaluateSurfaceMesh,
-  evaluateSurfacePoint,
-  surfaceStatistics,
-} from '../../../packages/client/src/lib/blender/evaluate-surface';
-import type { BlenderSurface } from '../../../packages/client/src/lib/blender/scene-types';
+import { applySurfaceOperator } from '@dockflow/plugin-3d/functions/apply-surface-operator';
+import { defaultSurface } from '@dockflow/plugin-3d/functions/default-surface';
+import { evaluateSurfaceMesh } from '@dockflow/plugin-3d/functions/evaluate-surface-mesh';
+import { evaluateSurfacePoint } from '@dockflow/plugin-3d/functions/evaluate-surface-point';
+import type { BlenderSurface } from '@dockflow/plugin-3d/functions/scene-types';
+import { surfaceStatistics } from '@dockflow/plugin-3d/functions/surface-statistics';
 
 const flatPatch = (): BlenderSurface => {
   const surface = defaultSurface('patch');
