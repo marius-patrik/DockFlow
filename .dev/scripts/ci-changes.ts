@@ -8,8 +8,10 @@
  * fixed to a runner or fixed-size pool. Every self-hosted runner
  * shares the dockflow-ci label and every portable job asks for
  * it: whichever runner is free takes the next job, total runner
- * count is however many are enrolled. DOCKFLOW_CI_POOL=false or
- * fork head routes portable jobs to hosted ubuntu.
+ * count is however many are enrolled. DOCKFLOW_CI_POOL=false, an
+ * unset variable, or a fork head routes portable jobs to hosted
+ * ubuntu; any other variable value fails this job (see allocator).
+ * The chosen route and its reason are logged on every run.
  *
  * Env in: EVENT_NAME, GITHUB_REPOSITORY, GITHUB_OUTPUT,
  * CI_POOL_VAR, HEAD_REPO. Out: portable_runner (JSON label array
@@ -17,16 +19,21 @@
  * $GITHUB_OUTPUT.
  */
 import { appendFileSync } from 'node:fs';
-import { poolRunner } from './ci-runner-allocator';
+import { poolRoute } from './ci-runner-allocator';
 
 if (import.meta.main) {
   const { EVENT_NAME, GITHUB_REPOSITORY, GITHUB_OUTPUT, CI_POOL_VAR, HEAD_REPO } = process.env;
-  const runner = poolRunner({
+  // Throws on a DOCKFLOW_CI_POOL value that is neither exactly
+  // "true"/"false" nor unset: the Changes job fails loudly instead
+  // of silently draining (or pooling) on a typo.
+  const { runner, route, reason } = poolRoute({
     variable: CI_POOL_VAR,
     eventName: EVENT_NAME,
     headRepo: HEAD_REPO || GITHUB_REPOSITORY,
     repository: GITHUB_REPOSITORY,
   });
+  if (!CI_POOL_VAR) console.log(`::warning::${reason}`);
+  console.log(`portable_runner route=${route} reason=${reason}`);
   // Headless matrix is generated, not hand-listed: client-smoke
   // panels shard across elastic hosted runners, so shard count is
   // a computed value (6 smoke shards + flow/geometry/shell).

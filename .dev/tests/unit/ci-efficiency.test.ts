@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '@/lib/parse-yaml';
-import { HOSTED_RUNNER, POOL_RUNNER, poolRunner } from '../../scripts/ci-runner-allocator';
+import { HOSTED_RUNNER, POOL_RUNNER, poolRoute } from '../../scripts/ci-runner-allocator';
 import {
   NAMED_JOB_SECTIONS,
   sectionsForShard,
@@ -38,13 +38,37 @@ describe('dynamic runner allocation', () => {
     repository: 'example-org/example-repo',
   };
   test('every portable job shares the one pool label, no fixed amount', () => {
-    expect(poolRunner(base)).toEqual(['self-hosted', 'dockflow-ci']);
-    expect(poolRunner({ ...base, eventName: 'push' })).toEqual(POOL_RUNNER);
+    const route = poolRoute(base);
+    expect(route.runner).toEqual(['self-hosted', 'dockflow-ci']);
+    expect(route.route).toBe('pool');
+    expect(route.reason).toContain('DOCKFLOW_CI_POOL=true');
+    expect(poolRoute({ ...base, eventName: 'push' }).runner).toEqual(POOL_RUNNER);
   });
-  test('variable off or fork head routes portable jobs hosted', () => {
-    expect(poolRunner({ ...base, variable: 'false' })).toEqual(HOSTED_RUNNER);
-    expect(poolRunner({ ...base, variable: undefined })).toEqual(HOSTED_RUNNER);
-    expect(poolRunner({ ...base, headRepo: 'someone/example-repo' })).toEqual(HOSTED_RUNNER);
+  test('variable off or fork head routes portable jobs hosted, with reason', () => {
+    const off = poolRoute({ ...base, variable: 'false' });
+    expect(off.runner).toEqual(HOSTED_RUNNER);
+    expect(off.route).toBe('hosted');
+    expect(off.reason).toContain('DOCKFLOW_CI_POOL=false');
+    const fork = poolRoute({ ...base, headRepo: 'someone/example-repo' });
+    expect(fork.runner).toEqual(HOSTED_RUNNER);
+    expect(fork.route).toBe('hosted');
+    expect(fork.reason).toContain('fork head');
+  });
+  test('unset variable routes hosted with a loud warning reason', () => {
+    for (const variable of [undefined, '']) {
+      const route = poolRoute({ ...base, variable });
+      expect(route.runner).toEqual(HOSTED_RUNNER);
+      expect(route.route).toBe('hosted');
+      expect(route.reason).toContain('WARNING');
+      expect(route.reason).toContain('DOCKFLOW_CI_POOL is unset');
+    }
+  });
+  test('any other variable value fails instead of silently draining', () => {
+    for (const variable of ['yes', 'True', 'TRUE', '1', ' true', 'false ']) {
+      expect(() => poolRoute({ ...base, variable })).toThrow(
+        `DOCKFLOW_CI_POOL must be exactly "true" or "false" (or unset); got ${JSON.stringify(variable)}`,
+      );
+    }
   });
 });
 
