@@ -65,4 +65,3 @@ export const PEN_PRESETS: PenPreset[] = [
 export const INK_WIDTHS_PT = [0.75, 1.5, 2.25, 3.5, 6, 10, 14, 24];
 
 export type RecognisedShape = 'line' | 'rect' | 'ellipse' | 'triangle';
-export { inkToShape } from '../../document/functions/ink-to-shape';

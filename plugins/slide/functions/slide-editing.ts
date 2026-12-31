@@ -205,6 +205,4 @@ export const EDITING_CATALOGUE = [
   { id: 'autocorrect', label: 'AutoCorrect options', shortcut: '' },
   { id: 'spellcheck', label: 'Check spelling as you type', shortcut: '' },
 ] as const;
-export { smartPasteSpacing } from '../../document/functions/smart-paste-spacing';
-export { highlightSegments } from '../../explorer/functions/workspace-search/highlight-segments';
 export { autoCorrectText } from './auto-correct-text';
