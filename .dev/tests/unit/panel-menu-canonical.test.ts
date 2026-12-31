@@ -17,7 +17,9 @@ describe('canonical panel menu', () => {
   test('tab list, new-tab picker and edge hint derive from PanelMenuContent', () => {
     const groupHeader = structure('packages/client/src/components/GroupHeaderActions.tsx');
     const edgeHint = structure('packages/client/src/components/EdgeAreaEmptyHint.tsx');
-    expect(groupHeader.jsxUsages.filter((tag) => tag.startsWith('PanelMenuContent'))).toHaveLength(2);
+    expect(groupHeader.jsxUsages.filter((tag) => tag.startsWith('PanelMenuContent'))).toHaveLength(
+      2,
+    );
     expect(edgeHint.jsxUsages.some((tag) => tag.startsWith('PanelMenuContent'))).toBe(true);
     for (const surface of [groupHeader, edgeHint]) {
       expect(surface.jsxTags.filter((tag) => tag === 'DropdownMenuContent')).toEqual([]);

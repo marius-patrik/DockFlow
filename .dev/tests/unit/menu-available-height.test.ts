@@ -36,7 +36,9 @@ describe('menu available height', () => {
       readFileSync('packages/client/src/components/AuthControls/part-01.tsx', 'utf8'),
     ).stringLiterals;
     expect(literals).toContain('truncate font-medium');
-    expect(literals).toContain('truncate text-(length:--account-detail-font-size) text-muted-foreground');
+    expect(literals).toContain(
+      'truncate text-(length:--account-detail-font-size) text-muted-foreground',
+    );
     expect(literals).toContain('truncate text-xs text-muted-foreground');
     expect(literals.some((value) => value.startsWith('grid min-w-0'))).toBe(true);
   });
