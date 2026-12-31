@@ -1,5 +1,1 @@
-import { activeEndpointState } from './active-endpoint-state';
-
-export function isCurrentEndpointEpoch(candidate: number): boolean {
-  return candidate === activeEndpointState.epoch;
-}
+export { isCurrentEndpointEpoch } from '@dockflow/lib/remote-servers/active-endpoint';
