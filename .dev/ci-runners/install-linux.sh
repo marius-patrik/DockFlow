@@ -56,7 +56,7 @@ Environment=RUNNER_ALLOW_RUNASROOT=1
 EnvironmentFile=$ENV_FILE
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=default.target
 EOF
 
 # Fixed runner stays stopped: no fixed service, autoscaler only.

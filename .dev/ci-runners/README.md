@@ -21,3 +21,5 @@ change here, re-run the install script for that host.
 
 Jobs set up their own full environment in the workflow; runners provide
 only OS, template runner binaries, and `gh` auth for the autoscaler.
+
+Pool: hosted + VM dynamic + desktop dynamic when on. Desktop is not always on and nothing depends on it being reachable; routing is by job requirements with hosted fallback, never stall waiting for a host.
