@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
+import { TruncatedText } from '@/components/TruncatedText';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
@@ -199,31 +200,31 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
             Favourites
           </Button>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-1">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,var(--card-grid-min-width)),1fr))] gap-1">
           {(search.data ?? []).slice(0, 60).map((item) => (
             <div
               key={item.libId}
-              className="flex items-start gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-w-0 items-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-(--density-card-spacing-sm) py-2 transition-colors hover:bg-secondary hover:text-foreground"
             >
               <Button
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 text-start"
+                className="min-w-0 flex-1 shrink whitespace-normal text-start"
                 onClick={() =>
                   save({ ...state, usage: recordRecent(state.usage, item.libId, Date.now()) })
                 }
               >
-                <span className="block truncate text-sm font-medium">{item.libId}</span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {item.description || item.keywords || item.kind}
-                  {item.datasheet ? ' · datasheet' : ''}
-                  {item.model3d ? ' · 3D model' : ''}
-                </span>
+                <TruncatedText text={item.libId} className="block text-sm font-medium" />
+                <TruncatedText
+                  text={`${item.description || item.keywords || item.kind}${item.datasheet ? ' · datasheet' : ''}${item.model3d ? ' · 3D model' : ''}`}
+                  className="block text-xs text-muted-foreground"
+                />
               </Button>
               <Button
                 size="sm"
                 variant="ghost"
+                className="shrink-0"
                 aria-label={`Favourite ${item.libId}`}
                 onClick={() => save({ ...state, usage: toggleFavourite(state.usage, item.libId) })}
               >
@@ -337,18 +338,20 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
           {effective.map((entry) => (
             <div
               key={`${entry.scope}:${entry.kind}:${entry.nickname}`}
-              className="flex items-center gap-2 border-b px-2 py-1 text-sm last:border-b-0"
+              className="flex min-w-0 items-center gap-2 border-b px-2 py-1 text-sm last:border-b-0"
             >
-              <span className="w-44 truncate font-medium">{entry.nickname}</span>
-              <span className="w-24 text-xs text-muted-foreground">
+              <TruncatedText
+                text={entry.nickname}
+                className="basis-(--list-label-column-width) font-medium"
+              />
+              <span className="w-24 shrink-0 text-xs text-muted-foreground">
                 {entry.kind} · {entry.scope}
               </span>
-              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                {entry.uri}
-              </span>
+              <TruncatedText text={entry.uri} className="flex-1 text-xs text-muted-foreground" />
               <Button
                 size="sm"
                 variant="ghost"
+                className="shrink-0"
                 onClick={() =>
                   save({
                     ...state,
@@ -364,6 +367,7 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
               <Button
                 size="sm"
                 variant="ghost"
+                className="shrink-0"
                 onClick={() =>
                   save({
                     ...state,
@@ -433,20 +437,18 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
           return (
             <div
               key={pkg.identifier}
-              className="flex items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
+              className="flex min-w-0 items-center gap-2 rounded-(--button-radius) border border-border bg-transparent px-(--density-card-spacing-sm) py-2 text-sm transition-colors hover:bg-secondary hover:text-foreground"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">
-                  {pkg.name} <span className="text-xs text-muted-foreground">({pkg.type})</span>
-                </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {pkg.description} · {pkg.licence || 'no licence stated'} ·{' '}
-                  {pkg.versions.map((version) => version.version).join(', ')}
-                  {installed ? ` · installed ${installed.version}` : ''}
-                </span>
+                <TruncatedText text={`${pkg.name} (${pkg.type})`} className="block font-medium" />
+                <TruncatedText
+                  text={`${pkg.description} · ${pkg.licence || 'no licence stated'} · ${pkg.versions.map((version) => version.version).join(', ')}${installed ? ` · installed ${installed.version}` : ''}`}
+                  className="block text-xs text-muted-foreground"
+                />
               </span>
               <Button
                 size="sm"
+                className="shrink-0"
                 disabled={plan.action === 'none' || !plan.compatible}
                 onClick={() =>
                   save({
@@ -465,6 +467,7 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
                 <Button
                   size="sm"
                   variant="ghost"
+                  className="shrink-0"
                   onClick={() =>
                     save({
                       ...state,
