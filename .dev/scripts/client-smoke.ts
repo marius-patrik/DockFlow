@@ -561,8 +561,11 @@ try {
       // switch panels rapidly and repeatedly; any page error blocks.
       where = 'case:monaco-diff-switch';
       await openPanel('Source Control', 'Source Control');
+      // changed.txt only: a bare .e2e-fixture match clicks the fixture
+      // directory row, which the server rightly refuses to open as a
+      // file ("Is a directory") and the smoke records as a blocker.
       const changedFile = page
-        .locator('button, [role="button"]', { hasText: /\.e2e-fixture|changed\.txt/ })
+        .locator('button, [role="button"]', { hasText: /changed\.txt/ })
         .first();
       if ((await changedFile.count().catch(() => 0)) > 0) await domClick(changedFile);
       await settle(200, 5_000);
