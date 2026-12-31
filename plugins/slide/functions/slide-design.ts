@@ -239,16 +239,5 @@ export interface DesignIdea {
   backgroundStyleId?: string;
   colorVariantId?: string;
 }
-export { applyBackgroundFill } from '../../../packages/client/src/lib/apply-background-fill';
-export { applyColorVariant } from '../../../packages/client/src/lib/apply-color-variant';
-export { applyDesignIdea } from '../../../packages/client/src/lib/apply-design-idea';
-export { applyEffectVariant } from '../../../packages/client/src/lib/apply-effect-variant';
-export { applyFontVariant } from '../../../packages/client/src/lib/apply-font-variant';
-export { applyThemeScope } from '../../../packages/client/src/lib/apply-theme-scope';
-export { backgroundCss } from '../../../packages/client/src/lib/background-css';
-export { designIdeas } from '../../../packages/client/src/lib/design-ideas';
-export { resetSlideBackground } from '../../../packages/client/src/lib/reset-slide-background';
-export { resizeDeck } from '../../../packages/client/src/lib/resize-deck';
-export { withThemeColors } from '../../../packages/client/src/lib/with-theme-colors';
 export { backgroundStyleFill } from './background-style-fill';
 export { themeColors } from './theme-colors';

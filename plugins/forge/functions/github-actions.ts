@@ -313,6 +313,3 @@ export interface ActionsUsage {
   billableMinutes: number;
   byOs: Array<{ os: RunnerOs; jobs: number; jobMinutes: number; billableMinutes: number }>;
 }
-export { defaultCompareTag } from '../../../packages/client/src/lib/default-compare-tag';
-export { summariseWorkflowYaml } from '../../../packages/client/src/lib/summarise-workflow-yaml';
-export { validateWorkflowYaml } from '../../../packages/client/src/lib/validate-workflow-yaml';

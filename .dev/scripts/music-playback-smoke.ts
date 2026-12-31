@@ -39,10 +39,7 @@ check('ab jumps at B', abLoopJump(loop, 20.1) === 10);
 check('ab holds before B', abLoopJump(loop, 15) === null);
 loop = advanceAbLoop(loop, 30);
 check('ab clears', loop.aSec === null && loop.bSec === null);
-check(
-  'ab B before A restarts',
-  advanceAbLoop({ aSec: 20, bSec: null }, 10).aSec === 10,
-);
+check('ab B before A restarts', advanceAbLoop({ aSec: 20, bSec: null }, 10).aSec === 10);
 
 const timer = sleepTimerFromMinutes(15, 1_000);
 check('sleep remaining', sleepTimerRemainingMs(timer, 1_000) === 900_000);

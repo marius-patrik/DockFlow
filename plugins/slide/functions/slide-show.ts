@@ -25,16 +25,3 @@ export interface ShowInkStroke {
   color: string;
   points: { x: number; y: number }[];
 }
-export { captionText } from '../../../packages/client/src/lib/caption-text';
-export { clearTimings } from '../../../packages/client/src/lib/clear-timings';
-export { copyCustomShow } from '../../../packages/client/src/lib/copy-custom-show';
-export { createCustomShow } from '../../../packages/client/src/lib/create-custom-show';
-export { formatShowClock } from '../../../packages/client/src/lib/format-show-clock';
-export { jumpToSlideNumber } from '../../../packages/client/src/lib/jump-to-slide-number';
-export { keepShowInk } from '../../../packages/client/src/lib/keep-show-ink';
-export { normalizeShowSettings } from '../../../packages/client/src/lib/normalize-show-settings';
-export { rehearseKeep } from '../../../packages/client/src/lib/rehearse-keep';
-export { removeCustomShow } from '../../../packages/client/src/lib/remove-custom-show';
-export { showKeyAction } from '../../../packages/client/src/lib/show-key-action';
-export { showSequence } from '../../../packages/client/src/lib/show-sequence';
-export { showSummary } from '../../../packages/client/src/lib/show-summary';

@@ -102,4 +102,3 @@ export const SLIDE_TEMPLATES: SlideTemplate[] = [
     ],
   },
 ];
-export { createDeckFromTemplate } from '../../../packages/client/src/lib/create-deck-from-template';

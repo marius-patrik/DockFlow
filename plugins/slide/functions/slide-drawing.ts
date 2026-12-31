@@ -96,19 +96,3 @@ export interface SelectionPaneRow {
   locked: boolean;
   groupId: string;
 }
-export { alignShapes } from '../../../packages/client/src/lib/align-shapes';
-export { distributeShapes } from '../../../packages/client/src/lib/distribute-shapes';
-export { fillCss } from '../../../packages/client/src/lib/fill-css';
-export { galleryShape } from '../../../packages/client/src/lib/gallery-shape';
-export { groupMemberIds } from '../../../packages/client/src/lib/group-member-ids';
-export { groupShapes } from '../../../packages/client/src/lib/group-shapes';
-export { makeGalleryShape } from '../../../packages/client/src/lib/make-gallery-shape';
-export { moveShapeInZOrder } from '../../../packages/client/src/lib/move-shape-in-z-order';
-export { pushRecentShape } from '../../../packages/client/src/lib/push-recent-shape';
-export { quickStylePatch } from '../../../packages/client/src/lib/quick-style-patch';
-export { rotateShapes } from '../../../packages/client/src/lib/rotate-shapes';
-export { searchShapeGallery } from '../../../packages/client/src/lib/search-shape-gallery';
-export { selectionPaneRows } from '../../../packages/client/src/lib/selection-pane-rows';
-export { shapeEffectCss } from '../../../packages/client/src/lib/shape-effect-css';
-export { shapeTransform3d } from '../../../packages/client/src/lib/shape-transform3d';
-export { ungroupShapes } from '../../../packages/client/src/lib/ungroup-shapes';

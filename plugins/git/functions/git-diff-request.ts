@@ -19,4 +19,3 @@ export function requestGitDiff(selection: GitDiffSelection): void {
   pendingDiffHolder.current = selection;
   window.dispatchEvent(new CustomEvent<GitDiffSelection>(GIT_DIFF_EVENT, { detail: selection }));
 }
-export { consumePendingGitDiff } from '../../../packages/client/src/lib/consume-pending-git-diff';

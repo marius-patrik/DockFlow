@@ -71,4 +71,3 @@ export type MusicMetadataField = (typeof MUSIC_METADATA_FIELDS)[number];
 export type MusicMetadataPatch = Partial<
   Record<MusicMetadataField, string | number | boolean | null | undefined>
 >;
-export { groupMusicFacet } from '../../../packages/client/src/lib/group-music-facet';

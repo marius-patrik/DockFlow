@@ -52,11 +52,3 @@ export interface ArtworkPalette {
   /** readable foreground on `dominant` */
   onDominant: string;
 }
-export { artworkPalette } from '../../../packages/client/src/lib/artwork-palette';
-export { bassEnergy } from '../../../packages/client/src/lib/bass-energy';
-export { beatPulse } from '../../../packages/client/src/lib/beat-pulse';
-export { frameLevels } from '../../../packages/client/src/lib/frame-levels';
-export { lyricsOffsetKey } from '../../../packages/client/src/lib/lyrics-offset-key';
-export { parseLyricsOffsets } from '../../../packages/client/src/lib/parse-lyrics-offsets';
-export { parseVisualizerPrefs } from '../../../packages/client/src/lib/parse-visualizer-prefs';
-export { withLyricsOffset } from '../../../packages/client/src/lib/with-lyrics-offset';
