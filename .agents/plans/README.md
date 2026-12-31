@@ -36,7 +36,7 @@ directory.
 ## Live plans (issues)
 
 The numbers below are legacy PLAN positions at the last index
-update (2026-12-30, 126 plans retained); the owning GitHub
+update (2026-12-30, 125 plans retained); the owning GitHub
 issue is canonical. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
@@ -53,7 +53,6 @@ references stripped in the same change.
 | [github-without-gh-cli.md](github-without-gh-cli.md) | 4 |
 | [language-pack-format.md](language-pack-format.md) | 45 |
 | [multipackage-workspace.md](multipackage-workspace.md) | 33 |
-| [museic-signing-renewal.md](museic-signing-renewal.md) | 49 |
 | [project-management.md](project-management.md) | 109 |
 | [update-and-version-switching.md](update-and-version-switching.md) | 96 |
 | [vscode-format-extended.md](vscode-format-extended.md) | 26 |
@@ -193,10 +192,6 @@ only by leaving the directory (retention rule above).
 ### multipackage (1)
 
 [multipackage-workspace.md](multipackage-workspace.md)
-
-### museic (1)
-
-[museic-signing-renewal.md](museic-signing-renewal.md)
 
 ### music (17)
 
