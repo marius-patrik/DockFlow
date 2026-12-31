@@ -278,6 +278,13 @@ export default {
         point3:
           'Export warns before a lossy conversion, so fidelity surprises happen before the file is written.',
       },
+      code: {
+        title: 'Code',
+        summary: 'A Monaco code editor as its own app, with an untitled buffer ready to type in.',
+        point1: 'Start typing in the untitled buffer; the draft survives reload until you save it.',
+        point2: 'Save As writes the buffer to a path and opens it as a normal editor file tab.',
+        point3: 'Files opened from Explorer get their own editor tabs with language tooling.',
+      },
       sheet: {
         title: 'Sheet',
         summary:
@@ -431,6 +438,7 @@ export default {
     newTab: 'New tab',
     noBookmarks: 'No bookmarks yet — bookmark a page and it will appear here.',
     noDownloads: 'No downloads yet — downloaded files will appear here.',
+    loadMore: 'Load more',
     noHistory: 'No history yet — pages you visit will appear here.',
     privateDescription:
       'Pages in a private tab use a separate cookie jar and are not saved to history or session restore.',

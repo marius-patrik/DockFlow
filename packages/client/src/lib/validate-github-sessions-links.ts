@@ -3,7 +3,7 @@ import {
   githubSecurityLogUrl,
   githubSessionsUrl,
   normalizeGithubHostname,
-} from './github-enterprise';
+} from '@dockflow/lib/github-enterprise';
 
 /**
  * Client-side validation of the sessions / security-log handoff

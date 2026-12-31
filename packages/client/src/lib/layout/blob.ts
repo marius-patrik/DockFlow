@@ -2,50 +2,42 @@
  * Layout blob load/reset + Dockview init wiring. Split from layout.ts.
  */
 
+import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  DOCUMENT_FILE_COMPONENT,
-  documentPathFromPanelId,
-  LEGACY_PDF_FILE_COMPONENT,
-} from '@/lib/document';
 import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import {
-  BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
-  EDITOR_FILE_COMPONENT,
   PANEL_IDS,
   type PanelId,
-  panelTitle,
-  pathFromPanelId,
   SEARCH_EDITOR_PREFIX,
-  TERMINAL_SESSION_COMPONENT,
   TERMINAL_SESSION_PREFIX,
-} from '@/lib/layout/panel-registry';
+} from '@/lib/layout/panel-ids';
+import { DOCKVIEW_COMPONENT_NAMES, panelTitle, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
 import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot';
 import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';
-import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
 import { loadLocalSettings } from '@/lib/settings';
-import { parseWindowsMeta } from '@/lib/window-manager/workspace-model';
-import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
-import {
-  api,
-  disposables,
-  globalSlot,
-  preservingWindowsMeta,
-  setApi,
-  setApplying,
-  setDisposables,
-  setLastOpenTarget,
-  setWindowsMeta,
-} from './core';
-import { ensureAreaGroup } from './edge-actions';
-import { areaGroup, type EdgeArea, groupPosition, panelArea, sidebarArea } from './edge-areas';
+import { type LayoutBlob, useAppStore } from '@/store/app-store';
+import { registerEditorOpener } from '@/store/register-editor-opener';
+import { parseWindowsMeta } from '../window-manager/parse-windows-meta';
+import { areaGroup } from './area-group';
+import { globalSlot } from './core';
+import { type EdgeArea, panelArea, sidebarArea } from './edge-areas';
+import { ensureAreaGroup } from './ensure-area-group';
+import { groupPosition } from './group-position';
 import { openDocumentFile, openFileInEditor, openPanel } from './panels';
-import { saveLayout, schedulePersist, syncStore } from './sync';
+import { saveLayout } from './save-layout';
+import { schedulePersist } from './schedule-persist';
+import { api, setApi } from './set-api';
+import { setApplying } from './set-applying';
+import { disposables, setDisposables } from './set-disposables';
+import { setLastOpenTarget } from './set-last-open-target';
+import { preservingWindowsMeta } from './set-preserving-windows-meta';
+import { setWindowsMeta } from './set-windows-meta';
+import { syncStore } from './sync-store';
 
 export function isValidBlob(value: unknown): value is LayoutBlob {
   if (!value || typeof value !== 'object') return false;
@@ -53,17 +45,12 @@ export function isValidBlob(value: unknown): value is LayoutBlob {
   return blob.version === 1 && Boolean(blob.layout) && typeof blob.layout === 'object';
 }
 
-const KNOWN_COMPONENTS = new Set<string>([
-  ...PANEL_IDS,
-  EDITOR_FILE_COMPONENT,
-  BROWSER_PAGE_COMPONENT,
-  DOCUMENT_FILE_COMPONENT,
-  LEGACY_PDF_FILE_COMPONENT,
-  TERMINAL_SESSION_COMPONENT,
-  'pdf',
-]);
+// Derived from the one component-name definition (#1730): the hand
+// list here had drifted and pruned search-editor/editor panels out
+// of saved layouts.
+export const KNOWN_COMPONENTS = new Set<string>(DOCKVIEW_COMPONENT_NAMES);
 
-type SerializedNode = {
+export type SerializedNode = {
   type?: string | undefined;
   data?: unknown | undefined;
   [key: string]: unknown;
@@ -428,14 +415,12 @@ export function initLayout(event: DockviewReadyEvent) {
   // unless a start panel is explicitly set in settings).
   if (dockApi.panels.length === 0) {
     const startPanel = loadLocalSettings().values['general.startPanel'];
-    if (startPanel === 'editor') {
-      // Legacy Code start panel: Document app in code mode.
-      try {
-        writeScopedMirror(DOCUMENT_APP_MODE_KEY, 'code');
-      } catch {
-        // ignore
-      }
-      openPanel('document');
+    if (startPanel === 'chat') {
+      // Legacy Chat start panel: renamed to Agent.
+      openPanel('agent');
+    } else if (startPanel === 'editor') {
+      // Legacy Code start panel: the Code app.
+      openPanel('code');
     } else if (
       typeof startPanel === 'string' &&
       startPanel !== 'none' &&
@@ -491,10 +476,15 @@ export function initLayout(event: DockviewReadyEvent) {
   };
   window.addEventListener('dockflow:open-document', onOpenDocument);
   window.addEventListener('dockflow:open-pdf', onOpenDocument);
+  // Illustrator routing (#1818): the panel consumes the pending path
+  // from @dockflow/lib/illustrator-open-request on mount.
+  const onOpenIllustrator = () => openPanel('illustrator');
+  window.addEventListener('dockflow:open-illustrator', onOpenIllustrator);
   disposables.push({
     dispose: () => {
       window.removeEventListener('dockflow:open-document', onOpenDocument);
       window.removeEventListener('dockflow:open-pdf', onOpenDocument);
+      window.removeEventListener('dockflow:open-illustrator', onOpenIllustrator);
     },
   });
 

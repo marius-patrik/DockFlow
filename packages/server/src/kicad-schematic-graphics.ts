@@ -12,7 +12,7 @@ import {
   graphicHyperlinks,
   pageDimensions,
   plotSchematic,
-} from '@dockflow/client/lib/kicad/schematic-graphics';
+} from '@dockflow/plugin-pcb/functions/schematic-graphics';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

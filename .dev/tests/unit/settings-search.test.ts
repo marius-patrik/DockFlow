@@ -4,10 +4,10 @@ import schemaJsonYaml from '../../../settings.yaml';
 
 const schemaJson: any = parseYaml(schemaJsonYaml);
 
-import { normalizeSearchText } from '../../../packages/client/src/lib/palette/normalize-search-text';
-import { matchesSectionQuery } from '../../../packages/client/src/lib/settings-search/matches-section-query';
-import { matchesSettingQuery } from '../../../packages/client/src/lib/settings-search/matches-setting-query';
-import { scoreSettingMatch } from '../../../packages/client/src/lib/settings-search/score-setting-match';
+import { normalizeSearchText } from '../../../packages/lib/src/palette/normalize-search-text';
+import { matchesSectionQuery } from '../../../packages/lib/src/settings-search/matches-section-query';
+import { matchesSettingQuery } from '../../../packages/lib/src/settings-search/matches-setting-query';
+import { scoreSettingMatch } from '../../../packages/lib/src/settings-search/score-setting-match';
 
 interface Field {
   key: string;

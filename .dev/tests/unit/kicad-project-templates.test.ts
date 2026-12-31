@@ -1,22 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { addRecentProject } from '@dockflow/plugin-pcb/functions/add-recent-project';
+import { clearRecentProjects } from '@dockflow/plugin-pcb/functions/clear-recent-projects';
+import { markRecentMissing } from '@dockflow/plugin-pcb/functions/mark-recent-missing';
+import { checkArchiveEntries } from '@dockflow/plugin-pcb/functions/project-archive';
 import {
-  checkArchiveEntries,
-  safeArchivePath,
-} from '../../../packages/client/src/lib/kicad/project-archive';
-import {
-  addRecentProject,
   BUILTIN_TEMPLATES,
-  clearRecentProjects,
   instantiateTemplate,
-  markRecentMissing,
   parseUserTemplate,
-  removeRecentProject,
   saveAsTemplate,
   templateBoard,
   templateById,
   templatesByCategory,
-  toggleRecentPin,
-} from '../../../packages/client/src/lib/kicad/project-templates';
+} from '@dockflow/plugin-pcb/functions/project-templates';
+import { removeRecentProject } from '@dockflow/plugin-pcb/functions/remove-recent-project';
+import { safeArchivePath } from '@dockflow/plugin-pcb/functions/safe-archive-path';
+import { toggleRecentPin } from '@dockflow/plugin-pcb/functions/toggle-recent-pin';
 
 describe('kicad project templates', () => {
   test('built-in gallery covers shield, HAT, Eurocard and fab categories', () => {

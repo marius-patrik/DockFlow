@@ -13,7 +13,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from 'react';
-import { omitUndefined } from '../../lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 export interface PillNavItem {
   label: string;

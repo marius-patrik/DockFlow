@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /**
  * Parse the local-only used-apps record (UX §1 self-check). The
  * record is monotonic — an app once opened stays counted — unlike

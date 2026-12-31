@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveTerminalScreenReaderMode } from '../../../packages/client/src/lib/accessibility/resolve-terminal-screen-reader-mode';
+import { resolveTerminalScreenReaderMode } from '@dockflow/plugin-terminal/functions/resolve-terminal-screen-reader-mode';
 
 describe('terminal screen reader mode (TODO row 43)', () => {
   test('on by default: unset and explicit true expose terminal text', () => {

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { gitHubRouteUrl, parseGitHubUrl } from '../../../packages/client/src/lib/github-route';
+import { gitHubRouteUrl, parseGitHubUrl } from '../../../packages/lib/src/github-route';
 import {
   extractGitHubRouteFromText,
   parsePersistedRoute,
   routeLabel,
-} from '../../../packages/client/src/lib/github-shell';
+} from '../../../packages/lib/src/github-shell';
 
 /**
  * Sessions / security-log deep links (PLAN row 58). Listing and

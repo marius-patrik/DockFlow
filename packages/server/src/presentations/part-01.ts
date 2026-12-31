@@ -1,20 +1,19 @@
 /** presentations router procedures, part 1 of 4 — merged by ../presentations.ts. */
 
-import { presentations } from '@dockflow/client/db/schema';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { cleanSlideDeck } from '@dockflow/client/lib/clean-slide-deck';
+import { createDeckFromTemplate } from '@dockflow/client/lib/create-deck-from-template';
+import { inspectSlideDeck } from '@dockflow/client/lib/inspect-slide-deck';
+import { searchSlideTemplates } from '@dockflow/client/lib/search-slide-templates';
+import { slideDeckInfo } from '@dockflow/client/lib/slide-deck-info';
+import { slideStatistics } from '@dockflow/client/lib/slide-statistics';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   clipboardPreview,
   PASTE_MODES,
   parseClipboardPayload,
   pastePayload,
   slideClipboardPayloadSchema,
-} from '@dockflow/client/lib/slide-clipboard';
-import {
-  cleanSlideDeck,
-  inspectSlideDeck,
-  slideDeckInfo,
-  sortRecentPresentations,
-} from '@dockflow/client/lib/slide-file';
+} from '@dockflow/plugin-slide/functions/slide-clipboard';
 import {
   changeCase,
   clearFormatting,
@@ -22,13 +21,12 @@ import {
   FONT_CATALOGUE,
   FONT_SIZES,
   missingFonts,
-} from '@dockflow/client/lib/slide-font';
+} from '@dockflow/plugin-slide/functions/slide-font';
 import {
   type SlideDeck,
   slideDeckSchema,
   slideShapeSchema,
-} from '@dockflow/client/lib/slide-model';
-import { slideStatistics } from '@dockflow/client/lib/slide-operations';
+} from '@dockflow/plugin-slide/functions/slide-model';
 import {
   BULLET_GALLERY,
   convertParagraphsToSmartArt,
@@ -37,88 +35,70 @@ import {
   paragraphLines,
   shiftListLevels,
   smartArtConversionPreview,
-} from '@dockflow/client/lib/slide-paragraph';
-import { createDeckFromTemplate, searchSlideTemplates } from '@dockflow/client/lib/slide-templates';
+} from '@dockflow/plugin-slide/functions/slide-paragraph';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
+import { creatorKeysetPage } from '../creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from '../creator-list-input';
+import { creatorListWhere } from '../creator-list-where';
+import { presentations } from '../db/schema';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
-import { decodeKeysetCursor } from '../decode-keyset-cursor';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
-import { presentationsKeysetPage } from '../presentations-keyset-page';
-import { protectedProcedure, requireDb } from '../procedure';
+import { decodeCreatorCursor } from '../decode-creator-cursor';
+import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { exportDeckToPdf } from '../slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../slide-pptx';
 import { MAX_PPTX_BYTES, nameInput, toClient } from './shared';
 
 export const presentationsProceduresPart01 = {
-  list: protectedProcedure
-    .input(
-      z
-        .object({
-          cursor: z.string().min(1).max(512).optional(),
-          limit: z.number().int().min(1).max(100).optional(),
-        })
-        .optional(),
-    )
-    .query(async ({ ctx, input }) => {
-      // Keyset pagination on (updated_at, id) desc (database.md
-      // §22): no OFFSET, so concurrent saves cannot shift a page.
-      // Rows carry their full deck JSON, so the page cap is 100.
-      const limit = input?.limit ?? 50;
-      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
-      const cursorId = cursor ? Number(cursor.id) : null;
-      if (cursor && (!Number.isInteger(cursorId) || (cursorId as number) < 1)) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-      }
-      const db = requireDb();
-      const rows = await db
-        .select()
-        .from(presentations)
-        .where(
-          and(
-            eq(presentations.userId, ctx.session.user.id),
-            cursor
-              ? or(
-                  lt(presentations.updatedAt, new Date(cursor.createdAt)),
-                  and(
-                    eq(presentations.updatedAt, new Date(cursor.createdAt)),
-                    lt(presentations.id, cursorId as number),
-                  ),
-                )
-              : undefined,
-          ),
-        )
-        .orderBy(desc(presentations.updatedAt), desc(presentations.id))
-        .limit(limit + 1);
-      const trashed = await trashedNodeSourceIds(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'slide',
-        sourceIds: rows.map((row) => row.id),
-      });
-      const page = presentationsKeysetPage(rows, limit, trashed);
-      return {
-        items: sortRecentPresentations(
-          page.items.map((r) => {
-            const deck = slideDeckSchema.parse(r.deck);
-            const info = slideDeckInfo(deck);
-            return {
-              id: r.id,
-              name: r.name,
-              createdAt: r.createdAt.toISOString(),
-              updatedAt: r.updatedAt.toISOString(),
-              pinned: deck.pinned,
-              final: deck.final,
-              slideCount: info.slideCount,
-              sizeBytes: info.sizeBytes,
-            };
-          }),
-        ),
-        nextCursor: page.nextCursor,
-      };
-    }),
+  // Keyset page (§22): pinned-first (pinned lives in the
+  // deck JSON), then (updated_at, id) desc — the order the
+  // list already used — trashed identity rows anti-joined
+  // in SQL before paging, { items, nextCursor }; the panel
+  // walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
+    const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
+    const pinned = sql<boolean>`(${presentations.deck} -> 'pinned' = 'true'::jsonb)`;
+    const rows = await db
+      .select()
+      .from(presentations)
+      .where(
+        creatorListWhere({
+          userId: presentations.userId,
+          updatedAt: presentations.updatedAt,
+          id: presentations.id,
+          ownerId: ctx.session.user.id,
+          kind: 'slide',
+          cursor: decodeCreatorCursor(input?.cursor),
+          pinned,
+        }),
+      )
+      .orderBy(desc(pinned), desc(presentations.updatedAt), desc(presentations.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit, (row) => slideDeckSchema.parse(row.deck).pinned);
+    return {
+      items: page.items.map((r) => {
+        const deck = slideDeckSchema.parse(r.deck);
+        const info = slideDeckInfo(deck);
+        return {
+          id: r.id,
+          name: r.name,
+          createdAt: r.createdAt.toISOString(),
+          updatedAt: r.updatedAt.toISOString(),
+          pinned: deck.pinned,
+          final: deck.final,
+          slideCount: info.slideCount,
+          sizeBytes: info.sizeBytes,
+        };
+      }),
+      nextCursor: page.nextCursor,
+    };
+  }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ ctx, input }) => {
@@ -145,13 +125,14 @@ export const presentationsProceduresPart01 = {
         .insert(presentations)
         .values({ userId: ctx.session.user.id, name: input.name, deck: input.deck })
         .returning();
+      if (!row) throw new Error('row write returned no row');
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'slide',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row.id,
+        name: row.name,
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   update: protectedProcedure
     .input(

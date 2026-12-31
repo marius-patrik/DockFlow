@@ -10,6 +10,7 @@ export const DEFAULT_PINNED_PANELS: readonly string[] = [
   'flow',
   'data',
   'document',
+  'code',
   'image',
   'agent',
   'browser',

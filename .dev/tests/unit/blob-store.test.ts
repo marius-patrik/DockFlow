@@ -2,14 +2,12 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  assertWithinQuota,
-  blobGcCandidates,
-  blobStorageKey,
-  isSha256,
-  LocalBlobStore,
-  sha256Hex,
-} from '../../../packages/server/src/blob-store';
+import { assertWithinQuota } from '../../../packages/server/src/assert-within-quota';
+import { blobGcCandidates } from '../../../packages/server/src/blob-gc-candidates';
+import { blobStorageKey } from '../../../packages/server/src/blob-storage-key';
+import { LocalBlobStore } from '../../../packages/server/src/blob-store';
+import { isSha256 } from '../../../packages/server/src/is-sha256';
+import { sha256Hex } from '../../../packages/server/src/sha256-hex';
 import { auditDbSources } from '../../scripts/db-audit';
 
 describe('blob store (DB-8)', () => {
@@ -111,7 +109,7 @@ describe('blob store (DB-8)', () => {
         '..',
         '..',
         'packages',
-        'client',
+        'server',
         'src',
         'db',
         'blob-schema.ts',

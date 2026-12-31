@@ -281,6 +281,13 @@ export default {
         point3:
           'Export varuje před ztrátovou konverzí, takže překvapení s věrností přijdou před zápisem souboru.',
       },
+      code: {
+        title: 'Kód',
+        summary: 'Editor kódu Monaco jako vlastní aplikace s prázdným bufferem připraveným k psaní.',
+        point1: 'Začněte psát do nepojmenovaného bufferu; koncept přežije obnovení, dokud ho neuložíte.',
+        point2: 'Uložit jako zapíše buffer na cestu a otevře ho jako běžnou záložku souboru.',
+        point3: 'Soubory otevřené z Průzkumníka dostanou vlastní záložky editoru s jazykovými nástroji.',
+      },
       sheet: {
         title: 'Tabulka',
         summary:
@@ -435,6 +442,7 @@ export default {
     newTab: 'Nová karta',
     noBookmarks: 'Zatím žádné záložky — uložte stránku do záložek a objeví se zde.',
     noDownloads: 'Zatím žádné stahování — stažené soubory se objeví zde.',
+    loadMore: 'Načíst další',
     noHistory: 'Zatím žádná historie — navštívené stránky se objeví zde.',
     privateDescription:
       'Stránky v soukromé kartě používají oddělené cookies a neukládají se do historie ani obnovení relace.',

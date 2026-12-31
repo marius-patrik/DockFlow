@@ -1,6 +1,6 @@
-# CAD form / T-spline sculpting — contract (Fusion parity §6, slice 33)
+# CAD form / T-spline sculpting — contract (Fusion parity §6, slice 33) <!-- req:cad-form-0001 -->
 
-Status: implemented. This file is the module contract code links to;
+Status: implemented. This file is the module contract code links to; <!-- req:cad-form-0002 -->
 parity state and open clauses live in the owning requirements
 checklist [`fusion360.md`](fusion360.md) §6. A form body is a quad
 control net stored in the timeline as one `form` feature; editing
@@ -15,28 +15,28 @@ top/bottom face, replayed through an ordered operation list).
 optional except primitive/size/operation, so old designs parse
 unchanged. No new dependencies, no profile special cases.
 
-## Editable-body model (`CadFormBody`)
+## Editable-body model (`CadFormBody`) <!-- req:cad-form-0003 -->
 
-- `vertices: [x,y,z][]` (mm), `faces: number[][]` (quad-dominant,
+- `vertices: [x,y,z][]` (mm), `faces: number[][]` (quad-dominant, <!-- req:cad-form-0004 -->
   indices into vertices), `creases: [a,b][]` (sharp edges).
-- `symmetry`: `{ kind: 'mirror', plane } | { kind: 'circular',
+- `symmetry`: `{ kind: 'mirror', plane } | { kind: 'circular', <!-- req:cad-form-0005 -->
   axis, count } | null` — edits mirror/rotate to symmetric copies
   at resolve time; clearing symmetry bakes the copies in.
-- `displayMode`: `smooth | box | smoothBox`.
-- Feature: `kind: 'form'`, `body`, `finish: 'solid' | 'surface'`,
+- `displayMode`: `smooth | box | smoothBox`. <!-- req:cad-form-0006 -->
+- Feature: `kind: 'form'`, `body`, `finish: 'solid' | 'surface'`, <!-- req:cad-form-0007 -->
   optional `thickenMm` + `thickenDirection: 'inside'|'outside'|'both'`,
   `subdivision` (kernel smoothing levels, default 1), `operation`.
 
-## Primitive-net model
+## Primitive-net model <!-- req:cad-form-0008 -->
 
-- Primitives: box, cylinder, sphere, torus, quadball, plane, pipe.
+- Primitives: box, cylinder, sphere, torus, quadball, plane, pipe. <!-- req:cad-form-0009 -->
   `size` mm (extents for box/plane; diameter+height cylinder/pipe;
   diameters sphere/quadball; major+minor torus), `origin`,
   `segments` [u, v] control-net density, `sourceFace` seeds the net
   from the current body's top/bottom face bounds (B-rep → form).
-- `displayMode` smooth | box | smoothBox; `selectionMode`
+- `displayMode` smooth | box | smoothBox; `selectionMode` <!-- req:cad-form-0010 -->
   face | edge | vertex. Both persisted, both adjustable in panel.
-- Operations (replayed in order; reopening the feature for edit
+- Operations (replayed in order; reopening the feature for edit <!-- req:cad-form-0011 -->
   appends operations): edit (translate/rotate/scale triad on a
   face/edge/vertex selection, soft-modification falloff radius),
   insertEdge, insertPoint, subdivide (Catmull-Clark; selected faces
@@ -45,9 +45,9 @@ unchanged. No new dependencies, no profile special cases.
   circularSymmetry (radial repeats), thicken (wall + direction),
   pull (toward reference points, strength), convert (solid|surface).
 
-## Engine (`packages/client/src/lib/cad/form.ts`, pure, junk-tolerant)
+## Engine (`packages/client/src/lib/cad/form.ts`, pure, junk-tolerant) <!-- req:cad-form-0012 -->
 
-Primitives as quad nets (both models); selection resolution
+Primitives as quad nets (both models); selection resolution <!-- req:cad-form-0013 -->
 (face/edge/vertex modes expand to vertex sets); edit-form transform
 (translate/rotate/scale about the selection centroid) with
 soft-modification falloff radius; insert edge (split face ring),
@@ -65,9 +65,9 @@ self-intersection warning (triangle-pair test on the triangulated
 net, bounding-box pruned), area, signed volume, bbox, closed/open +
 Euler readout. Warnings, never throws.
 
-## Kernel (`packages/server/src/cad/kernel.py`)
+## Kernel (`packages/server/src/cad/kernel.py`) <!-- req:cad-form-0014 -->
 
-Re-derives the net from the same fields. `form` feature:
+Re-derives the net from the same fields. `form` feature: <!-- req:cad-form-0015 -->
 Catmull-Clark subdivide `subdivision` levels (crease edges stay
 sharp), facet quads to triangular OCCT faces, sew; closed shell +
 `finish: 'solid'` (convert=solid, default) becomes a solid, open or
@@ -77,9 +77,9 @@ thickener). Boolean-combines via `operation` like surfaces. Creases
 affect the TS smooth surface; the kernel body is the control net
 converted to B-rep (finish-form), matching Fusion's convert step.
 
-## Server / panel
+## Server / panel <!-- req:cad-form-0016 -->
 
-`cad.form.*` procedures (catalogue, primitive, resolve, analyze,
+`cad.form.*` procedures (catalogue, primitive, resolve, analyze, <!-- req:cad-form-0017 -->
 edit, topology, thicken, pull, interpolate, convertFace, validate,
 browser) — auto-MCP. Panel: Form section — primitive picker + size,
 segments, selection mode, transform + falloff, topology ops,

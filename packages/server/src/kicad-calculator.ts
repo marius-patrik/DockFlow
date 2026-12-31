@@ -20,7 +20,7 @@ import {
   trackWidth,
   twistedPair,
   viaProperties,
-} from '@dockflow/client/lib/kicad/calculators';
+} from '@dockflow/plugin-pcb/functions/calculators';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

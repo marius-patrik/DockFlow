@@ -1,20 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { EDITOR_ACTION_COMMANDS } from '@/lib/editor-actions';
+import { readdirSync, readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
 import {
-  bindingFor,
-  conflictsFor,
-  handleBinding,
-  listCommands,
-  registerCommand,
-  registerCommandAlias,
-  resolveCommandId,
-  runCommandById,
-  setBindingOverrides,
-} from '@/lib/keybindings';
+  danglingAliasTargets,
+  VSCODE_COMMAND_ALIASES,
+} from '@dockflow/plugin-code/functions/vscode-command-aliases';
+import { bindingFor } from '@/lib/binding-for';
+import { conflictsFor } from '@/lib/conflicts-for';
+import { handleBinding } from '@/lib/handle-binding';
+import { PANEL_IDS } from '@/lib/layout/panel-ids';
+import { listCommands } from '@/lib/list-commands';
 import { parseYaml } from '@/lib/parse-yaml';
+import { registerCommand } from '@/lib/register-command';
+import { registerCommandAlias } from '@/lib/register-command-alias';
+import { resolveCommandId } from '@/lib/resolve-command-id';
+import { runCommandById } from '@/lib/run-command-by-id';
+import { setBindingOverrides } from '@/lib/set-binding-overrides';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
 describe('command aliases', () => {
   test('alias runs target, resolves ids, appears in listCommands', () => {
@@ -205,4 +209,66 @@ describe('command aliases', () => {
     expect(keymap['editor.action.formatDocument']).toBe('alt+shift+f');
     expect(keymap['editor.action.marker.next']).toBe('f8');
   });
+
+  test('every VS Code alias target is a registered command (gate, #1820)', async () => {
+    // Registered ids derived from the registration sites themselves:
+    // literal `id:` values and tuple-first ids in every file that calls
+    // registerCommand/useKeyCommand, plus the two generated families
+    // (panel.open.<panel> from PANEL_IDS, editor actions from
+    // EDITOR_ACTION_COMMANDS). A target outside this set would
+    // silently no-op in the palette.
+    const registered = new Set<string>([
+      ...PANEL_IDS.map((id) => `panel.open.${id}`),
+      ...EDITOR_ACTION_COMMANDS.map(([id]) => id),
+    ]);
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        if (entry.isDirectory()) {
+          return ['node_modules', 'hairline', 'react-bits', 'i18n'].includes(entry.name)
+            ? []
+            : walk(join(dir, entry.name));
+        }
+        return entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')
+          ? [join(dir, entry.name)]
+          : [];
+      });
+    const files = [...walk('packages/client/src'), ...walk('plugins')];
+    const sources = await Promise.all(files.map((file) => readFile(file, 'utf8')));
+    for (const source of sources) {
+      if (!source.includes('registerCommand(') && !source.includes('useKeyCommand(')) continue;
+      for (const match of source.matchAll(/\bid:\s*'([^']+)'/g)) {
+        if (match[1]) registered.add(match[1]);
+      }
+      for (const match of source.matchAll(/\[\s*'([a-z][\w.-]*)',\s*'/g)) {
+        if (match[1]) registered.add(match[1]);
+      }
+    }
+    expect(danglingAliasTargets(VSCODE_COMMAND_ALIASES, registered)).toEqual([]);
+    // Planted proof: the gate names a dangling alias instead of
+    // passing it, and passes the same alias once its target registers.
+    const planted = [
+      ...VSCODE_COMMAND_ALIASES,
+      {
+        id: 'workbench.action.plantedDangling',
+        label: 'Planted Dangling',
+        category: 'View',
+        targetId: 'view.focus-group-99',
+      },
+    ];
+    expect(danglingAliasTargets(planted, registered).map((alias) => alias.id)).toEqual([
+      'workbench.action.plantedDangling',
+    ]);
+    expect(danglingAliasTargets(planted, new Set([...registered, 'view.focus-group-99']))).toEqual(
+      [],
+    );
+    // The nine formerly dangling targets resolve to real commands.
+    for (const target of [
+      'panel.open.document',
+      'view.focus-group-2',
+      'view.focus-group-8',
+      'view.focus-last-group',
+    ]) {
+      expect(registered.has(target)).toBe(true);
+    }
+  }, 30000);
 });

@@ -1,6 +1,6 @@
 /**
- * Migrate a persisted pinned-panel list after the Document + Code merge:
- * the legacy Code panel (`editor`) becomes the unified Document app,
+ * Migrate a persisted pinned-panel list: the legacy Code panel
+ * (`editor`) becomes the Code app (`code`),
  * duplicates collapse, order is preserved, non-string entries drop.
  */
 export function migratePinnedPanels(raw: unknown): string[] {

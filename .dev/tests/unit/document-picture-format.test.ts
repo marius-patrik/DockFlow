@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  altTextFromFilename,
-  compressPlan,
-  cropForAspect,
-  defaultPictureFormat,
-  detectPictureFormat,
-  normalizePictureFormat,
-  pictureCssStyle,
-  resetPictureFormat,
-  resizePicture,
-  validatePictureInsert,
-} from '../../../packages/client/src/lib/document/picture-format';
+import { altTextFromFilename } from '@dockflow/plugin-document/functions/alt-text-from-filename';
+import { compressPlan } from '@dockflow/plugin-document/functions/compress-plan';
+import { cropForAspect } from '@dockflow/plugin-document/functions/crop-for-aspect';
+import { defaultPictureFormat } from '@dockflow/plugin-document/functions/default-picture-format';
+import { detectPictureFormat } from '@dockflow/plugin-document/functions/detect-picture-format';
+import { normalizePictureFormat } from '@dockflow/plugin-document/functions/normalize-picture-format';
+import { pictureCssStyle } from '@dockflow/plugin-document/functions/picture-css-style';
+import { resetPictureFormat } from '@dockflow/plugin-document/functions/reset-picture-format';
+import { resizePicture } from '@dockflow/plugin-document/functions/resize-picture';
+import { validatePictureInsert } from '@dockflow/plugin-document/functions/validate-picture-insert';
 
 const bytes = (...values: number[]) => new Uint8Array(values);
 

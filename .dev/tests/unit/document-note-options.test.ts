@@ -10,8 +10,8 @@ import {
   noteOptionsFromKindOptions,
   parseNotePrXml,
   serializeNotePrXml,
-} from '../../../packages/client/src/lib/document/note-options';
-import { DEFAULT_NOTE_OPTIONS } from '../../../packages/client/src/lib/document/references';
+} from '@dockflow/plugin-document/functions/note-options';
+import { DEFAULT_NOTE_OPTIONS } from '@dockflow/plugin-document/functions/references';
 
 const both = (
   footnote: Partial<NoteKindOptions> = {},

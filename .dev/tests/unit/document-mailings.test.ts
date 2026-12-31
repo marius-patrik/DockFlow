@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addressBlock,
-  filterRecipients,
-  findDuplicates,
-  greetingLine,
-  LABELS,
-  labelSheet,
-  matchFields,
-  parseRecipientText,
-  renderMerge,
-  runMerge,
-  sortRecipients,
-  validateRecipients,
-} from '../../../packages/client/src/lib/document/mailings';
+import { addressBlock } from '@dockflow/plugin-document/functions/address-block';
+import { filterRecipients } from '@dockflow/plugin-document/functions/filter-recipients';
+import { findDuplicates } from '@dockflow/plugin-document/functions/find-duplicates';
+import { greetingLine } from '@dockflow/plugin-document/functions/greeting-line';
+import { labelSheet } from '@dockflow/plugin-document/functions/label-sheet';
+import { LABELS } from '@dockflow/plugin-document/functions/mailings';
+import { matchFields } from '@dockflow/plugin-document/functions/match-fields';
+import { parseRecipientText } from '@dockflow/plugin-document/functions/parse-recipient-text';
+import { renderMerge } from '@dockflow/plugin-document/functions/render-merge';
+import { runMerge } from '@dockflow/plugin-document/functions/run-merge';
+import { sortRecipients } from '@dockflow/plugin-document/functions/sort-recipients';
+import { validateRecipients } from '@dockflow/plugin-document/functions/validate-recipients';
 
 const csv =
   'FirstName,LastName,City,Email\n"Ján","Novák, Jr.",Bratislava,jan@example.sk\nEva,Horváthová,Košice,bad-email\nJán,"Novák, Jr.",Bratislava,jan@example.sk';

@@ -15,7 +15,7 @@ const registry = tsStructure(
   readSourceWithParts('packages/client/src/lib/layout/panel-registry.ts'),
 );
 const shellLayout = tsStructure(
-  readSourceWithParts('packages/client/src/components/ShellLayout.tsx'),
+  readSourceWithParts('packages/client/src/components/shell-layout-provider.tsx'),
 );
 const editPanel = tsStructure(readSourceWithParts('plugins/layout/components/ShellEditPanel.tsx'));
 
@@ -67,6 +67,7 @@ describe('layout editor tab (panel set)', () => {
       'browser',
       'keychain',
       'document',
+      'code',
       'image',
       'slide',
       'sheet',

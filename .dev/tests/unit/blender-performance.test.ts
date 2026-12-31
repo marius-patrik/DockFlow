@@ -1,25 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  depsgraphPlan,
-  deterministicHash,
-  frameBudgetEstimate,
-  jobSchedule,
-  normalizePerformance,
-  performanceReadout,
-  progressiveLoadPlan,
-  resolveConflict,
-  sceneStatistics,
-  simplifyPlan,
-  streamingPlan,
-  textureCachePlan,
-  undoReadout,
-} from '../../../packages/client/src/lib/blender/performance';
-import { applyPerformanceOperator } from '../../../packages/client/src/lib/blender/performance-operators';
+import { depsgraphPlan } from '@dockflow/plugin-3d/functions/depsgraph-plan';
+import { deterministicHash } from '@dockflow/plugin-3d/functions/deterministic-hash';
+import { frameBudgetEstimate } from '@dockflow/plugin-3d/functions/frame-budget-estimate';
+import { jobSchedule } from '@dockflow/plugin-3d/functions/job-schedule';
+import { normalizePerformance } from '@dockflow/plugin-3d/functions/normalize-performance';
+import { applyPerformanceOperator } from '@dockflow/plugin-3d/functions/performance-operators';
+import { performanceReadout } from '@dockflow/plugin-3d/functions/performance-readout';
+import { progressiveLoadPlan } from '@dockflow/plugin-3d/functions/progressive-load-plan';
+import { resolveConflict } from '@dockflow/plugin-3d/functions/resolve-conflict';
+import { sceneStatistics } from '@dockflow/plugin-3d/functions/scene-statistics';
 import type {
   BlenderObject,
   BlenderSceneDocument,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
+import { simplifyPlan } from '@dockflow/plugin-3d/functions/simplify-plan';
+import { streamingPlan } from '@dockflow/plugin-3d/functions/streaming-plan';
+import { textureCachePlan } from '@dockflow/plugin-3d/functions/texture-cache-plan';
+import { undoReadout } from '@dockflow/plugin-3d/functions/undo-readout';
 
 function cube(id: string, parentId?: string): BlenderObject {
   return {
