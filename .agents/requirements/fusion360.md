@@ -80,7 +80,8 @@
 - [x] Version preview (open read-only at version) — slice 20, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0040 -->
 - [x] Restore / promote an older version to latest — slice 20, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0041 -->
 - [x] Version comments / milestone flag on a version — slice 20, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0042 -->
-- [x] Compare versions: geometry diff highlight, parameter diff list — slice 20 (feature-level highlight set + kind deltas + thumbnails; per-face B-rep diff remains), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0043 -->
+- [x] Compare versions: geometry diff highlight, parameter diff list — slice 20 (feature-level highlight set + kind deltas + thumbnails), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0043 -->
+- [ ] Compare versions: geometry diff highlight, parameter diff list: remaining part — Remaining: per-face B-rep diff remains <!-- req:fusion360-0791 -->
 - [x] Branch a design (copy-on-write branch, merge back) — slice 20, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0044 -->
 - [x] Merge branches with conflict report (feature-level) — slice 20, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0045 -->
 - [x] Referenced-component version pinning (assembly locks child version) — slice 20, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0046 -->
@@ -94,10 +95,13 @@
 - [x] Share link with expiry and optional password — slice 21 (token + salted password stored hashed, shown once), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0052 -->
 - [x] Public view link (browser viewer, no account) — slice 21 (read-only summary + thumbnail + comments, never the document), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0053 -->
 - [x] Real-time co-editing presence (who is in the design, active component) — slice 21 (15 s heartbeat, 30 s expiry), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0054 -->
-- [x] Remote selection highlight with author name/colour — slice 21 (author-coloured selection readout; viewport overlay remains), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0055 -->
+- [x] Remote selection highlight with author name/colour — slice 21 (author-coloured selection readout), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0055 -->
+- [ ] Remote selection highlight with author name/colour: remaining part — Remaining: viewport overlay remains <!-- req:fusion360-0792 -->
 - [x] Comments pinned to faces/edges/components, threaded replies — slice 21, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0056 -->
-- [x] @mentions in comments with notifications — slice 21 (in-app notifications list; email/push remains), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0057 -->
-- [x] Markup / redline sketches attached to comments — slice 21 (sketch-pad polylines stored with comment; viewport projection remains), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0058 -->
+- [x] @mentions in comments with notifications — slice 21 (in-app notifications list), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0057 -->
+- [ ] @mentions in comments with notifications: remaining part — Remaining: email/push remains <!-- req:fusion360-0793 -->
+- [x] Markup / redline sketches attached to comments — slice 21 (sketch-pad polylines stored with comment), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0058 -->
+- [ ] Markup / redline sketches attached to comments: remaining part — Remaining: viewport projection remains <!-- req:fusion360-0794 -->
 - [x] Activity feed: saves, versions, comments, shares, job completions — slice 21 (shares/links/comments/lock/saves/offline-sync recorded; version/job entries via save activity), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0059 -->
 - [x] Check-out / exclusive-edit lock option per design — slice 21 (expiry, enforced in cad.save + offline sync), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0060 -->
 - [x] Offline edits queue + merge on reconnect, conflict surfacing UI — slice 21 (queued comments/saves, stale-base save conflicts surfaced, panel queue + sync), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0061 -->
@@ -105,7 +109,8 @@
 
 ### Import <!-- req:fusion360-0063 -->
 
-- [x] Import STEP AP203/AP214/AP242 (.step/.stp): solids, assemblies, names, colours — slice 22 (OCCT reader, assembly STEP; per-face colours remain), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0064 -->
+- [x] Import STEP AP203/AP214/AP242 (.step/.stp): solids, assemblies, names, colours — slice 22 (OCCT reader, assembly STEP), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0064 -->
+- [ ] Import STEP AP203/AP214/AP242 (.step/.stp): solids, assemblies, names, colours: remaining part — Remaining: per-face colours remain <!-- req:fusion360-0795 -->
 - [x] Import IGES (.iges/.igs): surfaces and solids — slice 22 (OCCT IGESControl_Reader, heal option, round-trip smoke), unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0065 -->
 - [ ] Import SAT (.sat, ACIS): solids — status: no ACIS kernel; dependency decision, STEP path today (slice 22 catalogue) <!-- req:fusion360-0066 -->
 - [ ] Import Parasolid (.x_t/.x_b): solids and assemblies — status: no Parasolid kernel; dependency decision, STEP path today (slice 22 catalogue) <!-- req:fusion360-0067 -->
@@ -170,7 +175,8 @@
 - [x] Named views: save, recall, update, delete — save/recall/update/delete in design.viewport; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0120 -->
 - [x] Standard views: front/back/left/right/top/bottom/isometric — front/back/left/right/top/bottom/isometric; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0121 -->
 - [x] Look-at face (normal to selected face/sketch plane) — lookAtPose engine + cad.viewport.resolve; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0122 -->
-- [x] Zoom fit, zoom window, zoom to selection — zoom fit + fit-to-bounds (zoom window remains); slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0123 -->
+- [x] Zoom fit, zoom window, zoom to selection — zoom fit + fit-to-bounds; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0123 -->
+- [ ] Zoom fit, zoom window, zoom to selection: remaining part — Remaining: zoom window remains <!-- req:fusion360-0796 -->
 - [x] Perspective / orthographic camera toggle, focal length — camera mode + focal length; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0124 -->
 - [x] Camera bookmarks per workspace (design/render/animation) — named views carry workspace (design/render/animation); slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0125 -->
 - [x] Turntable / constrained orbit modes — turntable auto-rotate + constrained polar clamp; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0126 -->
@@ -178,7 +184,8 @@
 - [x] Touch gestures: one-finger orbit, pinch zoom, two-finger pan — OrbitControls touch orbit/pinch/pan; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0128 -->
 - [x] Display styles: shaded, shaded with edges, wireframe, wireframe with hidden edges — shaded/shaded-edges/wireframe/wireframe-hidden; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0129 -->
 - [x] Hidden-line removal quality controls — edge overlay angle by quality (low/medium/high); slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0130 -->
-- [x] Ground plane, shadows, ambient occlusion, environment lighting — ground shadow plane + shadows toggle (AO/env remains); slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0131 -->
+- [x] Ground plane, shadows, ambient occlusion, environment lighting — ground shadow plane + shadows toggle; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0131 -->
+- [ ] Ground plane, shadows, ambient occlusion, environment lighting: remaining part — Remaining: AO/env remains <!-- req:fusion360-0797 -->
 - [x] Background colour / gradient / environment image — background colour + gradient flag; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0132 -->
 - [x] Grid display + snap, grid spacing follows zoom/units — grid toggle, spacing follows zoom (1/2/5 steps); slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0133 -->
 - [x] Origin planes/axes display toggle per component — origin axes toggle; slice 24, unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0134 -->
@@ -222,7 +229,7 @@
 - [x] Create sketch on tangent plane to cylindrical face — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0169 -->
 - [x] Sketch orientation: normal flip, horizontal/vertical axis choice — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0170 -->
 - [x] Redefine sketch plane after creation, geometry follows — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0171 -->
-- [ ] Edit sketch from timeline / browser, return to 3D — partial slice 26: sketch selector + host/role/text tools in the Sketch sidebar section; timeline/browser click-to-edit pending <!-- req:fusion360-0172 -->
+- [ ] Edit sketch from timeline / browser, return to 3D — Remaining: timeline/browser click-to-edit pending. Implemented part: slice 26: sketch selector + host/role/text tools in the Sketch sidebar section <!-- req:fusion360-0172 -->
 - [x] Sketch visibility toggle, auto-hide on feature creation — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0173 -->
 - [x] Multiple sketches per component, sketch naming (create/rename via panel + `cad.sketch.lifecycle`, componentId grouping) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0174 -->
 - [ ] 3D sketch mode (geometry off-plane, 3D constraints subset) <!-- req:fusion360-0175 -->
@@ -237,7 +244,7 @@
 - [x] Polygon: circumscribed, inscribed, edge-defined — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0182 -->
 - [x] Slot: centre-to-centre, overall, centre-point, 3-point arc slot — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0183 -->
 - [x] Spline: control-point spline, fit-point spline — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0184 -->
-- [ ] Spline handles: tangent magnitude/direction drag — kernel on branch `agent/annie-refill0921-row39r-cad18`: `lib/cad/spline-handles` drag resolution (symmetric/smooth/broken coupling, direction/magnitude locks, angle snap, Catmull-Rom defaults matching fit spline) + `cad.splineHandles.*` auto-MCP + unit tests; canvas drag wiring remains <!-- req:fusion360-0185 -->
+- [ ] Spline handles: tangent magnitude/direction drag — Remaining: canvas drag wiring remains. Implemented part: kernel on branch `agent/annie-refill0921-row39r-cad18`: `lib/cad/spline-handles` drag resolution (symmetric/smooth/broken coupling, direction/magnitude locks, angle snap, Catmull-Rom defaults matching fit spline) + `cad.splineHandles.*` auto-MCP + unit tests <!-- req:fusion360-0185 -->
 - [x] Conic curve (rho control) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0186 -->
 - [x] Point (construction / reference) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0187 -->
 - [x] Text in sketch: font, height, bold/italic, alignment (stroke-font profile geometry; TrueType outlines are a font dependency decision) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0188 -->
@@ -278,7 +285,8 @@
 - [ ] Smooth (G2 curvature continuity, spline joins) — engine: `curvatureJoinReport` classifies G0/G1/G2 and solves the corrected second derivative, `cad.sketch.curvatureJoin`, unit tests; applying to stored spline entities/canvas remains; also: continuity engine reports G0/G1/G2 with signed curvature per side (`cad.sketch.continuity`, unit-tested); solver smooth constraint kind remains <!-- req:fusion360-0221 -->
 - [ ] Curvature constraint (equal curvature at join) — engine: signed curvature + equal-curvature correction in `sketch-curvature.ts`, `cad.sketch.curvatureJoin`, unit tests; persistent constraint in solver remains; also: continuity engine reports signed curvature difference residual (`cad.sketch.continuity`, unit-tested); solver curvature constraint kind remains <!-- req:fusion360-0222 -->
 - [x] Horizontal/vertical distance dimension as constraint (§ dimensions) <!-- req:fusion360-0223 -->
-- [x] Constraint inference while drawing (snap glyphs, auto-constrain) — slice 27: inference engine (coincident/h/v/parallel/perpendicular/equal/concentric/midpoint/tangent, confidence + reason, apply on click) + glyph catalogue/placement; in-canvas snap glyphs during drawing pending viewport interaction <!-- req:fusion360-0224 -->
+- [x] Constraint inference while drawing (snap glyphs, auto-constrain) — slice 27: inference engine (coincident/h/v/parallel/perpendicular/equal/concentric/midpoint/tangent, confidence + reason, apply on click) + glyph catalogue/placement <!-- req:fusion360-0224 -->
+- [ ] Constraint inference while drawing (snap glyphs, auto-constrain): remaining part — Remaining: in-canvas snap glyphs during drawing pending viewport interaction <!-- req:fusion360-0798 -->
 - [x] Constraint glyphs display, hover highlights constrained entities — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0225 -->
 - [x] Show/delete constraints list per entity <!-- req:fusion360-0226 -->
 - [x] Constraint conflict highlighting (redundant vs conflicting states) <!-- req:fusion360-0227 -->
@@ -301,7 +309,7 @@
 - [ ] Dimension placement drag, leader orientation — slice 27: placement/leader geometry engine (offset model, aligned/horizontal/radial); in-canvas drag handles pending <!-- req:fusion360-0242 -->
 - [x] Ordinate-style dimensions in sketch — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0243 -->
 - [x] Show dimensions toggle per sketch — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0244 -->
-- [ ] Edit dimension by double-click, live geometry update — slice 27: panel dimension list expression edit writes constraint back live; in-canvas double-click pending <!-- req:fusion360-0245 -->
+- [ ] Edit dimension by double-click, live geometry update — Remaining: in-canvas double-click pending. Implemented part: slice 27: panel dimension list expression edit writes constraint back live <!-- req:fusion360-0245 -->
 - [x] Dimension precision / trailing zeros follows document settings — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0246 -->
 - [x] Auto-dimension: fully constrain sketch with generated dimensions — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0247 -->
 
@@ -321,7 +329,7 @@
 - [x] Sketch health check: open ends, tiny entities, duplicate geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0260 -->
 - [ ] Undo/redo inside sketch editing session — engine + `cad.sketch.history` (snapshot stack, drag coalescing, cap, redo invalidation), unit tests; canvas session wiring pending <!-- req:fusion360-0261 -->
 - [x] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27 <!-- req:fusion360-0262 -->
-- [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides — engine on branch `agent/annie-even-68-70`: `inferenceGuides` horizontal/vertical/parallel/perpendicular/tangent within tolerance with snapped cursor, `cad.sketch.inference`; canvas guide rendering remains <!-- req:fusion360-0263 -->
+- [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides — Remaining: canvas guide rendering remains. Implemented part: engine on branch `agent/annie-even-68-70`: `inferenceGuides` horizontal/vertical/parallel/perpendicular/tangent within tolerance with snapped cursor, `cad.sketch.inference` <!-- req:fusion360-0263 -->
 - [ ] Dimension input boxes appear during geometry creation (type-to-size) <!-- req:fusion360-0264 -->
 
 ## 4. Solid Modelling <!-- req:fusion360-0265 -->
@@ -337,7 +345,8 @@
 - [x] Pipe primitive (path, section diameter, hollow option) <!-- req:fusion360-0273 -->
 - [x] Construction plane: offset from face/plane <!-- req:fusion360-0274 -->
 - [x] Construction plane: at angle to face/edge <!-- req:fusion360-0275 -->
-- [x] Construction plane: tangent to cylindrical face — `mode: 'tangent'` with `tangentCylinder` (axis point/direction, radius, angle around axis, flip), arbitrary axis, frame x circumferential / y axial / normal radial matching the tangent-cylinder sketch host for Z cylinders; `lib/cad/solid-tangent-plane.ts` resolution + `cad.tangentPlane.*`, Construct toolbar entry naming the latest cylinder primitive, hosts sketches via `planeId`; kernel-verified: r10 cylinder + tangent-plane sketch pad 8×10×3 = +240 mm³ exact, bbox x max 13 (click-picked face pending, cylinder named numerically) <!-- req:fusion360-0276 -->
+- [x] Construction plane: tangent to cylindrical face — `mode: 'tangent'` with `tangentCylinder` (axis point/direction, radius, angle around axis, flip), arbitrary axis, frame x circumferential / y axial / normal radial matching the tangent-cylinder sketch host for Z cylinders; `lib/cad/solid-tangent-plane.ts` resolution + `cad.tangentPlane.*`, Construct toolbar entry naming the latest cylinder primitive, hosts sketches via `planeId`; kernel-verified: r10 cylinder + tangent-plane sketch pad 8×10×3 = +240 mm³ exact, bbox x max 13 <!-- req:fusion360-0276 -->
+- [ ] Construction plane: tangent to cylindrical face: remaining part — Remaining: click-picked face pending, cylinder named numerically <!-- req:fusion360-0799 -->
 - [x] Construction plane: through two edges / three points <!-- req:fusion360-0277 -->
 - [x] Construction plane: midplane between two faces <!-- req:fusion360-0278 -->
 - [x] Construction axis: through cylinder/cone, two points, edge, face normal <!-- req:fusion360-0279 -->
@@ -361,12 +370,14 @@
 - [ ] Loft: closed loft (wrap-around), ruled vs smooth surface <!-- req:fusion360-0295 -->
 - [x] Rib: profile to walls, thickness, direction, draft <!-- req:fusion360-0296 -->
 - [ ] Web: network of profiles, thickness, depth type (slice 5: rib/web share the thickened-sheet mechanism; multi-profile network pending) <!-- req:fusion360-0297 -->
-- [x] Emboss: sketch/profile onto curved face, depth, taper — `kind: 'emboss'` on a cylindrical face (feature `cylinder` or tangent-cylinder sketch host), profile in tangent-plane coordinates projected radially (side walls are planes through the axis), tool clipped to the radius..radius+depth annular shell so the raised face conforms; `lib/cad/solid-emboss.ts` resolution + `cad.emboss.*`, toolbar entry; kernel-verified: 8×10 profile on r10 cylinder, depth 2 = +167.42 mm³ exact sector volume, offset profile exact, taper 20° = +144.26 (click-picked face pending, cylinder named numerically) <!-- req:fusion360-0298 -->
+- [x] Emboss: sketch/profile onto curved face, depth, taper — `kind: 'emboss'` on a cylindrical face (feature `cylinder` or tangent-cylinder sketch host), profile in tangent-plane coordinates projected radially (side walls are planes through the axis), tool clipped to the radius..radius+depth annular shell so the raised face conforms; `lib/cad/solid-emboss.ts` resolution + `cad.emboss.*`, toolbar entry; kernel-verified: 8×10 profile on r10 cylinder, depth 2 = +167.42 mm³ exact sector volume, offset profile exact, taper 20° = +144.26 <!-- req:fusion360-0298 -->
+- [ ] Emboss: sketch/profile onto curved face, depth, taper: remaining part — Remaining: click-picked face pending, cylinder named numerically <!-- req:fusion360-0800 -->
 - [x] Deboss (engrave) counterpart of emboss — same feature `mode: 'deboss'`, shell radius−depth..radius, cut; kernel-verified −136.98 mm³ exact sector volume, taper 20° = −118.37, depth ≥ radius refused by name <!-- req:fusion360-0299 -->
 - [x] Hole: simple, counterbore, countersink, spotface — slice 28 placement variants below complete the box <!-- req:fusion360-0300 -->
 - [x] Hole: clearance/tapped/threaded, thread standard + size + class — slice 28 fit resolution (`cad.holeThread.*`, clearance close/normal/free, tap-drill, minor) <!-- req:fusion360-0301 -->
 - [x] Hole: depth types (distance, through all, to object), drill point angle — slice 28 `depthType` + `targetZ`, drill-point cone kept <!-- req:fusion360-0302 -->
-- [x] Hole placement: on face point, sketch points, concentric reference — slice 28 `placements` + `concentric` centres (face point numeric XY, click-to-place pending) <!-- req:fusion360-0303 -->
+- [x] Hole placement: on face point, sketch points, concentric reference — slice 28 `placements` + `concentric` centres <!-- req:fusion360-0303 -->
+- [ ] Hole placement: on face point, sketch points, concentric reference: remaining part — Remaining: face point numeric XY, click-to-place pending <!-- req:fusion360-0801 -->
 - [x] Thread feature: cosmetic vs modelled threads — slice 28 `kind: 'thread'`, modelled helical triangular sweep, cosmetic callout only <!-- req:fusion360-0304 -->
 - [x] Thread: ISO metric, UNC/UNF, BSP, NPT standards; pitch, class, handedness — slice 28 catalogue + callouts (NPT taper callout-only, class allowance note) <!-- req:fusion360-0305 -->
 - [x] Thread: full length / partial length, offset from face — slice 28 `lengthType`/`length`/`offset` in kernel sweep <!-- req:fusion360-0306 -->
@@ -376,14 +387,17 @@
 - [x] Fillet: constant radius, edge chain selection — slice 29 `tangentChain` expands along tangent-continuous edges (`cad.dressUp.*`) <!-- req:fusion360-0308 -->
 - [x] Fillet: variable radius (stations along edge) — slice 29 linear `radiusEnd` + station law (sampled into the OCCT law) <!-- req:fusion360-0309 -->
 - [x] Fillet: chord-length fillet — slice 29 `chordLength` + dihedral resolves radius <!-- req:fusion360-0310 -->
-- [x] Fillet: face fillet (between two face sets, rolling ball) — slice 29 face-set selection (top/bottom/side rim edges; click-picked face sets pending) <!-- req:fusion360-0311 -->
+- [x] Fillet: face fillet (between two face sets, rolling ball) — slice 29 face-set selection (top/bottom/side rim edges) <!-- req:fusion360-0311 -->
+- [ ] Fillet: face fillet (between two face sets, rolling ball): remaining part — Remaining: click-picked face sets pending <!-- req:fusion360-0802 -->
 - [x] Fillet: full-round fillet (three faces) — slice 29 face set + opposite rim (face-set selection, as above) <!-- req:fusion360-0312 -->
-- [x] Fillet: corner blend / setback at three-edge corners — slice 29 `cornerSetback` radius-law taper at both ends (true corner patch pending) <!-- req:fusion360-0313 -->
+- [x] Fillet: corner blend / setback at three-edge corners — slice 29 `cornerSetback` radius-law taper at both ends <!-- req:fusion360-0313 -->
+- [ ] Fillet: corner blend / setback at three-edge corners: remaining part — Remaining: true corner patch pending <!-- req:fusion360-0803 -->
 - [x] Chamfer: distance-distance, distance-angle, two distances — slice 29 modes + flip (distance-angle resolves via two-distance kernel path) <!-- req:fusion360-0314 -->
 - [x] Chamfer: tangent propagation along edge chains — slice 29 `tangentChain` shared with fillet <!-- req:fusion360-0315 -->
 - [x] Shell: hollow body, wall thickness, faces to remove <!-- req:fusion360-0316 -->
 - [x] Shell: inside/outside/both thickness direction <!-- req:fusion360-0317 -->
-- [x] Draft: face draft about plane/edge, angle, parting line — slice 31 pull axis/flip + parting plane offset, planar side-face set (`cad.modify.*`; click-picked faces/edge neutral pending) <!-- req:fusion360-0318 -->
+- [x] Draft: face draft about plane/edge, angle, parting line — slice 31 pull axis/flip + parting plane offset, planar side-face set (`cad.modify.*`) <!-- req:fusion360-0318 -->
+- [ ] Draft: face draft about plane/edge, angle, parting line: remaining part — Remaining: click-picked faces/edge neutral pending <!-- req:fusion360-0804 -->
 - [x] Draft: split-face draft (both directions from parting line) — slice 31 body halved at parting plane, opposite drafts fused, angle2 second side <!-- req:fusion360-0319 -->
 - [x] Thicken: surface to solid, thickness, side, join/cut <!-- req:fusion360-0320 -->
 - [x] Offset face: push/pull face distance, tangent chain option <!-- req:fusion360-0321 -->
@@ -391,20 +405,25 @@
 - [ ] Delete face with heal (patch gap) — heal resolution engine `cad.dressUp.deleteFaceHeal`: extend neighbours to triple-plane intersections (chamfer triangle restores the corner point) or patch the boundary loop (planar/faceted fan, g1 tangent deviations), auto falls back with named reason, refusals named; kernel patch application + viewport face picking pending <!-- req:fusion360-0323 -->
 - [x] Split face by sketch/curve/plane <!-- req:fusion360-0324 -->
 - [x] Split body by plane, keep both sides option (face/sketch split open) <!-- req:fusion360-0325 -->
-- [x] Combine: join, cut, intersect between bodies, keep-tool option — slice 31 primitive tool body, keepTool compound (named second body pending multi-body) <!-- req:fusion360-0326 -->
+- [x] Combine: join, cut, intersect between bodies, keep-tool option — slice 31 primitive tool body, keepTool compound <!-- req:fusion360-0326 -->
+- [ ] Combine: join, cut, intersect between bodies, keep-tool option: remaining part — Remaining: named second body pending multi-body <!-- req:fusion360-0805 -->
 - [ ] Boundary fill: enclosed volumes from surfaces/planes become solid (slice 5: stitch closes a shell into a solid; planar-boundary engine `cad/boundary-fill.ts` + `cad.surface.boundaryFill*`: exact convex cell volume/centroid/faces, void subtraction, per-cell selection, overlap/redundancy/unbounded diagnostics, unit tests; curved surface boundaries + timeline feature pending) <!-- req:fusion360-0327 -->
 - [x] Scale body: uniform, non-uniform XYZ, about point/origin <!-- req:fusion360-0328 -->
-- [x] Move/copy body: translate, rotate, point-to-point, free drag triad — slice 31 point-to-point + rotation point (free-drag triad pending) <!-- req:fusion360-0329 -->
-- [x] Align bodies/components (face-to-face, axis alignment) — slice 31 bbox min/max/centre face onto target coordinate per axis (click-picked face pairs pending) <!-- req:fusion360-0330 -->
+- [x] Move/copy body: translate, rotate, point-to-point, free drag triad — slice 31 point-to-point + rotation point <!-- req:fusion360-0329 -->
+- [ ] Move/copy body: translate, rotate, point-to-point, free drag triad: remaining part — Remaining: free-drag triad pending <!-- req:fusion360-0806 -->
+- [x] Align bodies/components (face-to-face, axis alignment) — slice 31 bbox min/max/centre face onto target coordinate per axis <!-- req:fusion360-0330 -->
+- [ ] Align bodies/components (face-to-face, axis alignment): remaining part — Remaining: click-picked face pairs pending <!-- req:fusion360-0807 -->
 - [ ] Press-pull direct edit: face offset, fillet radius, hole diameter (slice 5: offsetFace press-pull on planar top/bottom; fillet/hole resolution engine `cad.modify.pressPull` — drag/value, adjacent-face radius limit, edge/counterbore diameter limits, fit-override warning, named refusals; viewport face picking pending) <!-- req:fusion360-0331 -->
 - [ ] Remove features: delete feature keeps downstream references healed <!-- req:fusion360-0332 -->
 
 ### Patterns and mirror <!-- req:fusion360-0333 -->
 
-- [x] Mirror feature/body/component about plane or planar face — slice 30 origin/arbitrary point+normal/bbox-face planes + target type (`cad.pattern.*`; face is bbox extreme, click-picked pending) <!-- req:fusion360-0334 -->
+- [x] Mirror feature/body/component about plane or planar face — slice 30 origin/arbitrary point+normal/bbox-face planes + target type (`cad.pattern.*`) <!-- req:fusion360-0334 -->
+- [ ] Mirror feature/body/component about plane or planar face: remaining part — Remaining: face is bbox extreme, click-picked pending <!-- req:fusion360-0808 -->
 - [x] Rectangular pattern: two directions, spacing type (extent/spacing), count — slice 30 direction vectors + extent/spacing <!-- req:fusion360-0335 -->
 - [x] Circular pattern: axis, total angle, count, suppression of instances <!-- req:fusion360-0336 -->
-- [x] Pattern on path: instances along curve, orientation control — slice 30 polyline arc-length stations, tangent/fixed (sketch-curve path pending) <!-- req:fusion360-0337 -->
+- [x] Pattern on path: instances along curve, orientation control — slice 30 polyline arc-length stations, tangent/fixed <!-- req:fusion360-0337 -->
+- [ ] Pattern on path: instances along curve, orientation control: remaining part — Remaining: sketch-curve path pending <!-- req:fusion360-0809 -->
 - [x] Pattern features, bodies, or components (type selector) — slice 30 `targetType` (single-body geometry shared, stated) <!-- req:fusion360-0338 -->
 - [x] Pattern compute types: optimised / identical / adjust (reference tracking) — slice 30 `computeType` (adjust re-derives at recompute; geometry identical single-body) <!-- req:fusion360-0339 -->
 - [x] Suppress individual pattern instances <!-- req:fusion360-0340 -->
@@ -426,13 +445,15 @@
 
 - [x] Extrude surface (open profile, sheet body) <!-- req:fusion360-0353 -->
 - [x] Revolve surface <!-- req:fusion360-0354 -->
-- [x] Sweep surface with rails — slice 32 profile/path/rails polylines, rails pin profile ends (`cad.surface.*`; sketch-curve rails pending) <!-- req:fusion360-0355 -->
+- [x] Sweep surface with rails — slice 32 profile/path/rails polylines, rails pin profile ends (`cad.surface.*`) <!-- req:fusion360-0355 -->
+- [ ] Sweep surface with rails: remaining part — Remaining: sketch-curve rails pending <!-- req:fusion360-0810 -->
 - [x] Loft surface between profiles <!-- req:fusion360-0356 -->
 - [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions — slice 32 boundary loop + per-segment g0/g1/g2 ring-height blend (faceted fan, not true G1/G2 filling); true tangent/curvature solving pending <!-- req:fusion360-0357 -->
 - [x] Patch with internal guide curves / points — slice 32 guides/guidePoints raise patch centre <!-- req:fusion360-0358 -->
 - [x] Offset surface (distance, flip) <!-- req:fusion360-0359 -->
 - [x] Ruled surface between edges (normal/tangent/sweep direction types) — slice 32 edge polylines, arc-length/tangent-shift/sweep-offset correspondence <!-- req:fusion360-0360 -->
-- [x] Trim surface by curve/sketch/face, keep sides selection — slice 32 curve loop/sketch prism, face = bbox extreme plane (click-picked pending), plane tool, inside/outside/both <!-- req:fusion360-0361 -->
+- [x] Trim surface by curve/sketch/face, keep sides selection — slice 32 curve loop/sketch prism, face = bbox extreme plane , plane tool, inside/outside/both <!-- req:fusion360-0361 -->
+- [ ] Trim surface by curve/sketch/face, keep sides selection: remaining part — Remaining: click-picked pending <!-- req:fusion360-0811 -->
 - [x] Untrim surface (restore original boundary) — slice 32 restores stored pre-trim boundary of named trim feature <!-- req:fusion360-0362 -->
 - [x] Extend surface (distance, to object, natural/linear extension type) — slice 32 bbox-side or polyline edge, distance/toPoint, natural per-point vs linear <!-- req:fusion360-0363 -->
 - [x] Stitch surfaces into quilt/solid with tolerance control <!-- req:fusion360-0364 -->
@@ -494,7 +515,7 @@
 - [x] Hem: closed, open, teardrop, rolled types <!-- req:fusion360-0413 -->
 - [x] Bend feature: bend existing flat region about sketch line <!-- req:fusion360-0414 -->
 - [ ] Unfold: flatten selected bends for editing, refold (slice 6: unfold feature flattens all bends to the blank solid, suppress to refold; per-bend selection pending) <!-- req:fusion360-0415 -->
-- [ ] Cut across bend (cut in flat state propagates to folded) — engine landed on branch: leg/bend chain on the neutral axis, flat cut polygon subdivided at tangent lines + bend arc steps and mapped to the folded surface with normals, crossed bends named, per-zone area with inner/outer face stretch, distortion warnings, `cad.sheetMetalCutAcrossBend` auto-MCP; viewport cut-tool wiring remains <!-- req:fusion360-0416 -->
+- [ ] Cut across bend (cut in flat state propagates to folded) — Remaining: viewport cut-tool wiring remains. Implemented part: engine landed on branch: leg/bend chain on the neutral axis, flat cut polygon subdivided at tangent lines + bend arc steps and mapped to the folded surface with normals, crossed bends named, per-zone area with inner/outer face stretch, distortion warnings, `cad.sheetMetalCutAcrossBend` auto-MCP <!-- req:fusion360-0416 -->
 - [x] Hole/punch features in sheet metal (§4 hole, sheet-aware) <!-- req:fusion360-0417 -->
 - [ ] Corner relief editing per corner (slice 6: relief width per flange feature + rule relief shape/depth; per-corner editing pending) <!-- req:fusion360-0418 -->
 - [ ] Corner seam / rip corner for closed corners <!-- req:fusion360-0419 -->
@@ -518,13 +539,13 @@
 
 - [x] Component hierarchy: nested subassemblies, unlimited depth <!-- req:fusion360-0433 -->
 - [x] Internal components (defined in design) and external referenced components <!-- req:fusion360-0434 -->
-- [ ] Insert component: place, rotate, ground on insert option (partial: insert external design + ground toggle; placement transform is document data, viewport drag/rotate pending) <!-- req:fusion360-0435 -->
+- [ ] Insert component: place, rotate, ground on insert option — Remaining: placement transform is document data, viewport drag/rotate pending. Implemented part: implemented subset: insert external design + ground toggle <!-- req:fusion360-0435 -->
 - [x] Copy component: independent copy vs instance of same definition <!-- req:fusion360-0436 -->
 - [x] Replace component with another design, joints remapped where possible <!-- req:fusion360-0437 -->
-- [ ] Restructure: drag components between parents, browser reorder (partial: parent select restructures; drag reorder pending) <!-- req:fusion360-0438 -->
+- [ ] Restructure: drag components between parents, browser reorder — Remaining: drag reorder pending. Implemented part: implemented subset: parent select restructures <!-- req:fusion360-0438 -->
 - [x] Derive: insert geometry from another design with selective features <!-- req:fusion360-0439 -->
 - [x] Derive updates when source design changes <!-- req:fusion360-0440 -->
-- [ ] Assembly BOM structure mirrors component tree (§14) (partial: BOM rows carry hierarchy paths; drawing BOM table pending §14) <!-- req:fusion360-0441 -->
+- [ ] Assembly BOM structure mirrors component tree (§14) — Remaining: drawing BOM table pending §14. Implemented part: implemented subset: BOM rows carry hierarchy paths <!-- req:fusion360-0441 -->
 - [x] Phantom/reference component flag excluded from BOM/mass <!-- req:fusion360-0442 -->
 - [x] Suppressed components excluded from solve, mass, drawings <!-- req:fusion360-0443 -->
 
@@ -538,31 +559,31 @@
 - [x] Planar joint (slide in plane + rotate about normal) <!-- req:fusion360-0450 -->
 - [x] Ball joint (rotation about point, angular limits) <!-- req:fusion360-0451 -->
 - [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis (partial: origin/axis are document data; snap resolution engine `jointOriginSnap` + `cad.jointOrigin.snap` auto-MCP — face area centroid/normal, edge midpoint, vertex, hole-axis projection clamped to depth, nearest wins with specificity tie-break, degenerate candidates refused by name; viewport snap picking pending) <!-- req:fusion360-0452 -->
-- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis (partial: origin/axis are document data; `snapJointOrigin` engine + `cad.jointOriginSnap` resolve nearest candidate within tolerance, hole-axis picks project onto the bore centreline at picked depth; viewport candidate harvesting/snap picking pending) <!-- req:fusion360-0453 -->
-- [ ] Joint origin offset/rotation edit after creation (partial: offset stored and honoured; inspector edit pending) <!-- req:fusion360-0454 -->
+- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis — Remaining: viewport candidate harvesting/snap picking pending. Implemented part: implemented subset: origin/axis are document data; `snapJointOrigin` engine + `cad.jointOriginSnap` resolve nearest candidate within tolerance, hole-axis picks project onto the bore centreline at picked depth <!-- req:fusion360-0453 -->
+- [ ] Joint origin offset/rotation edit after creation — Remaining: inspector edit pending. Implemented part: implemented subset: offset stored and honoured <!-- req:fusion360-0454 -->
 - [x] As-built joint (capture current positions, no snap move) <!-- req:fusion360-0455 -->
-- [ ] Joint limits: min/max, rest, stiffness/damping for motion study (partial: limits/rest enforced, stiffness/damping stored; motion-study dynamics pending) <!-- req:fusion360-0456 -->
+- [ ] Joint limits: min/max, rest, stiffness/damping for motion study — Remaining: motion-study dynamics pending. Implemented part: implemented subset: limits/rest enforced, stiffness/damping stored <!-- req:fusion360-0456 -->
 - [x] Joint drive: animate single joint through its range <!-- req:fusion360-0457 -->
 - [ ] Contact sets: components collide and push during drag/motion (partial: interference + clearance detection exact; push-apart solving engine `solveContactSets` + `cad.contactSets.solve` auto-MCP — pairs sharing an enabled set separate along the minimum-overlap axis by inverse mass, grounded never moves, dragged component is kinematic and reports `blockedBy`, residual penetration per contact, velocity impulse with restitution, degenerate input refused by name; viewport drag wiring pending) <!-- req:fusion360-0458 -->
 - [x] Ground / pin component, unground <!-- req:fusion360-0459 -->
 - [x] Joint conflict diagnostics: over-constrained assembly report <!-- req:fusion360-0460 -->
-- [ ] Edit joint type/origin/limits from timeline or browser (partial: drive/suppress/delete in browser; type/origin/limits inspector pending) <!-- req:fusion360-0461 -->
+- [ ] Edit joint type/origin/limits from timeline or browser — Remaining: type/origin/limits inspector pending. Implemented part: implemented subset: drive/suppress/delete in browser <!-- req:fusion360-0461 -->
 - [x] Suppress/delete joint, downstream joints keep solving <!-- req:fusion360-0462 -->
 
 ### Motion and analysis <!-- req:fusion360-0463 -->
 
-- [ ] Drag component with joints solving live (partial: joint drive slider recomputes live; viewport drag pending) <!-- req:fusion360-0464 -->
+- [ ] Drag component with joints solving live — Remaining: viewport drag pending. Implemented part: implemented subset: joint drive slider recomputes live <!-- req:fusion360-0464 -->
 - [ ] Motion study: joint positions keyframed over time (engine `cad.bodies.motionStudy*` — per-joint keyframe tracks, storyboard easing, joint-limit validation with named refusals, sample/apply poses the design; viewport keyframe editing pending) <!-- req:fusion360-0465 -->
 - [x] Motion link: ratio coupling between two joints (gear/belt relation) <!-- req:fusion360-0466 -->
 - [ ] Animate model: play joint motion, loop, speed control (playback clock `cad.bodies.motionPlayback` — elapsed × speed, once/loop/ping-pong, cycle + direction, frame times; viewport play controls pending) <!-- req:fusion360-0467 -->
 - [x] Interference check: all-pairs or selected, overlap volume reported <!-- req:fusion360-0468 -->
 - [x] Clearance check: minimum gap below threshold flagged <!-- req:fusion360-0469 -->
 - [ ] Section view through assembly (§2) <!-- req:fusion360-0470 -->
-- [ ] Exploded view: auto-explode by hierarchy/distance (partial: exploded transforms computed server-side by depth/distance; viewport toggle pending) <!-- req:fusion360-0471 -->
+- [ ] Exploded view: auto-explode by hierarchy/distance — Remaining: viewport toggle pending. Implemented part: implemented subset: exploded transforms computed server-side by depth/distance <!-- req:fusion360-0471 -->
 - [ ] Exploded view: manual tweak component along axes, trail lines (engine `cad.viewport.explodeTweak` — axis/plane/free drag over auto/manual offset, snap + max-travel clamp, grounded/unknown/duplicate refused by name fail-closed, straight or axis-elbow trail polylines with lengths; viewport drag handles pending) <!-- req:fusion360-0472 -->
 - [x] Exploded view saved as named view / animation storyboard (§15) <!-- req:fusion360-0473 -->
 - [x] Assembly mass properties: total mass, centroid, inertia (§4) <!-- req:fusion360-0474 -->
-- [ ] Centre-of-mass marker follows joint motion (partial: assembly centroid readout updates; viewport marker pending) <!-- req:fusion360-0475 -->
+- [ ] Centre-of-mass marker follows joint motion — Remaining: viewport marker pending. Implemented part: implemented subset: assembly centroid readout updates <!-- req:fusion360-0475 -->
 
 ## 9. Parametric History, Direct Modelling, Parameters <!-- req:fusion360-0476 -->
 
@@ -570,10 +591,13 @@
 
 - [x] Timeline strip: every feature, sketch, joint, pattern in order <!-- req:fusion360-0478 -->
 - [x] Roll timeline marker back/forward; model rebuilds to marker <!-- req:fusion360-0479 -->
-- [x] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs; full per-kind dialog pending) (slice 34) <!-- req:fusion360-0480 -->
+- [x] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs) (slice 34) <!-- req:fusion360-0480 -->
+- [ ] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs; full per-kind dialog pending): remaining part — Remaining: full per-kind dialog pending <!-- req:fusion360-0812 -->
 - [x] Suppress/unsuppress feature; downstream features adapt <!-- req:fusion360-0481 -->
-- [x] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal; pre-delete prompt pending) (slice 34) <!-- req:fusion360-0482 -->
-- [x] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder; drag + dependency check pending) (slice 34) <!-- req:fusion360-0483 -->
+- [x] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal) (slice 34) <!-- req:fusion360-0482 -->
+- [ ] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal; pre-delete prompt pending): remaining part — Remaining: pre-delete prompt pending <!-- req:fusion360-0813 -->
+- [x] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder) (slice 34) <!-- req:fusion360-0483 -->
+- [ ] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder; drag + dependency check pending): remaining part — Remaining: drag + dependency check pending <!-- req:fusion360-0814 -->
 - [x] Feature groups in timeline (named, collapsible) <!-- req:fusion360-0484 -->
 - [x] Timeline per component (active component shows its history) (slice 34) <!-- req:fusion360-0485 -->
 - [x] Base feature from imported geometry (§1) (slice 34) <!-- req:fusion360-0486 -->
@@ -581,7 +605,8 @@
 - [x] Recompute all (force full rebuild) command <!-- req:fusion360-0488 -->
 - [x] Recompute errors: feature flagged, error message names cause <!-- req:fusion360-0489 -->
 - [x] Warning state: feature succeeds with warning (e.g. tangent lost) <!-- req:fusion360-0490 -->
-- [x] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report; face/edge topo-name re-pick pending) (slice 34) <!-- req:fusion360-0491 -->
+- [x] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report) (slice 34) <!-- req:fusion360-0491 -->
+- [ ] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report; face/edge topo-name re-pick pending): remaining part — Remaining: face/edge topo-name re-pick pending <!-- req:fusion360-0815 -->
 - [x] Design history toggle: capture / do-not-capture per design (slice 34) <!-- req:fusion360-0492 -->
 - [x] Convert direct design to parametric (history starts from current state) (slice 34) <!-- req:fusion360-0493 -->
 
@@ -601,7 +626,8 @@
 - [x] Unit-aware expressions (mm + in converts, unit mismatch flagged) <!-- req:fusion360-0504 -->
 - [x] Conditional expressions (if/then) in parameters <!-- req:fusion360-0505 -->
 - [x] Parameter favourites pinned to top of table <!-- req:fusion360-0506 -->
-- [x] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first; component filter pending §8 timeline) (slice 34) <!-- req:fusion360-0507 -->
+- [x] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first) (slice 34) <!-- req:fusion360-0507 -->
+- [ ] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first; component filter pending §8 timeline): remaining part — Remaining: component filter pending §8 timeline <!-- req:fusion360-0816 -->
 - [x] Import/export parameters CSV (§1) <!-- req:fusion360-0508 -->
 - [ ] Linked parameters from spreadsheet (server sheet sync) (slice 34: link cell + server sync procedure + panel sheet-values sync; live Sheet-document binding pending) <!-- req:fusion360-0509 -->
 - [ ] Parameter change triggers full recompute with progress + cancel (slice 8: parameter edits recompute immediately; progress/cancel pending job system) <!-- req:fusion360-0510 -->
@@ -613,7 +639,8 @@
 - [x] Configure parameter values per variant <!-- req:fusion360-0514 -->
 - [x] Configure feature suppression per variant <!-- req:fusion360-0515 -->
 - [x] Configure material/appearance per variant (slice 34) <!-- req:fusion360-0516 -->
-- [x] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture; panel/CSV editor pending) (slice 34) <!-- req:fusion360-0517 -->
+- [x] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture) (slice 34) <!-- req:fusion360-0517 -->
+- [ ] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture; panel/CSV editor pending): remaining part — Remaining: panel/CSV editor pending <!-- req:fusion360-0817 -->
 - [ ] Switch active configuration, model + drawings + BOM update (slice 8: switching recomputes model + assembly BOM; drawings pending §14) <!-- req:fusion360-0518 -->
 - [x] Insert configured component instance with chosen variant (slice 34) <!-- req:fusion360-0519 -->
 - [x] Configuration names/part numbers per variant for BOM <!-- req:fusion360-0520 -->
@@ -624,7 +651,7 @@
 - [x] Physical material library: metals, plastics, wood, composites, glass… <!-- req:fusion360-0523 -->
 - [x] Material properties: density, yield/ultimate strength, Young's modulus <!-- req:fusion360-0524 -->
 - [x] Material properties: Poisson ratio, thermal conductivity, expansion <!-- req:fusion360-0525 -->
-- [ ] Custom material creation from library copy, saved to account library (partial: copy + edit land, customs persist with the design; shared account-wide library table remains) <!-- req:fusion360-0526 -->
+- [ ] Custom material creation from library copy, saved to account library — Remaining: shared account-wide library table remains. Implemented part: implemented subset: copy + edit land, customs persist with the design <!-- req:fusion360-0526 -->
 - [x] Assign material per body/component, mass updates immediately <!-- req:fusion360-0527 -->
 - [x] Appearance library: paint, metal finishes, plastic, fabric, glass… <!-- req:fusion360-0528 -->
 - [x] Appearance editor: colour, roughness, metalness, reflectivity <!-- req:fusion360-0529 -->
@@ -635,14 +662,14 @@
 - [x] Canvas: reference image on plane, calibrate scale, opacity <!-- req:fusion360-0534 -->
 - [x] Canvas calibration by two-point known distance <!-- req:fusion360-0535 -->
 - [x] Material/appearance sync: appearance follows physical material option <!-- req:fusion360-0536 -->
-- [ ] Render appearance fidelity matches viewport material model (§15) (partial: viewport renders the resolved PBR model agents read; §15 renderer remains) <!-- req:fusion360-0537 -->
+- [ ] Render appearance fidelity matches viewport material model (§15) — Remaining: §15 renderer remains. Implemented part: implemented subset: viewport renders the resolved PBR model agents read <!-- req:fusion360-0537 -->
 
 ## 11. Simulation <!-- req:fusion360-0538 -->
 
 ### Setup common to all studies <!-- req:fusion360-0539 -->
 
 - [x] Study types list (below), multiple studies per design <!-- req:fusion360-0540 -->
-- [ ] Simulation model simplification: suppress features, remove small fillets (partial: per-study feature suppression at recompute; automatic small-fillet removal remains) <!-- req:fusion360-0541 -->
+- [ ] Simulation model simplification: suppress features, remove small fillets — Remaining: automatic small-fillet removal remains. Implemented part: implemented subset: per-study feature suppression at recompute <!-- req:fusion360-0541 -->
 - [x] Material assignment per body for study (§10 properties) <!-- req:fusion360-0542 -->
 - [x] Mesh generation: element size, refinement at faces/edges <!-- req:fusion360-0543 -->
 - [x] Mesh quality report: element count, aspect ratio, Jacobian warnings <!-- req:fusion360-0544 -->
@@ -651,10 +678,10 @@
 - [x] Constraints: fixed, pinned, frictionless, prescribed displacement <!-- req:fusion360-0547 -->
 - [x] Contacts: bonded, separation, sliding, shrink fit between bodies <!-- req:fusion360-0548 -->
 - [x] Connectors: bolt, pin, spring, rigid link idealisations <!-- req:fusion360-0549 -->
-- [ ] Solve on server as job: progress, cancel, queue position (partial: synchronous server solve via cad.simulationSolve; async job queue/progress/cancel remains) <!-- req:fusion360-0550 -->
-- [ ] Results: contour plot with legend, min/max markers (partial: contour legend + min/max readout + per-element field data; viewport contour rendering remains) <!-- req:fusion360-0551 -->
+- [ ] Solve on server as job: progress, cancel, queue position — Remaining: async job queue/progress/cancel remains. Implemented part: implemented subset: synchronous server solve via cad.simulationSolve <!-- req:fusion360-0550 -->
+- [ ] Results: contour plot with legend, min/max markers — Remaining: viewport contour rendering remains. Implemented part: implemented subset: contour legend + min/max readout + per-element field data <!-- req:fusion360-0551 -->
 - [x] Results: probe values at points, reaction forces readout <!-- req:fusion360-0552 -->
-- [ ] Results: deformed shape scale control, animation of deformation (partial: deformed positions + scale control; deformation animation remains) <!-- req:fusion360-0553 -->
+- [ ] Results: deformed shape scale control, animation of deformation — Remaining: deformation animation remains. Implemented part: implemented subset: deformed positions + scale control <!-- req:fusion360-0553 -->
 - [ ] Results: section/clip through results volume <!-- req:fusion360-0554 -->
 - [x] Results comparison between studies / design versions <!-- req:fusion360-0555 -->
 - [x] Safety factor plot from yield strength <!-- req:fusion360-0556 -->
@@ -663,7 +690,7 @@
 ### Study types <!-- req:fusion360-0558 -->
 
 - [x] Static stress (linear): von Mises, principal stresses, displacement, strain <!-- req:fusion360-0559 -->
-- [ ] Nonlinear static: large deformation, material plasticity, contact (partial: deformation-plasticity secant iteration + penalty contacts; large-deformation geometry update remains) <!-- req:fusion360-0560 -->
+- [ ] Nonlinear static: large deformation, material plasticity, contact — Remaining: large-deformation geometry update remains. Implemented part: implemented subset: deformation-plasticity secant iteration + penalty contacts <!-- req:fusion360-0560 -->
 - [x] Modal frequencies: natural frequencies + mode shapes animation <!-- req:fusion360-0561 -->
 - [x] Thermal steady-state: temperature field, heat flux <!-- req:fusion360-0562 -->
 - [x] Thermal transient: temperature over time steps <!-- req:fusion360-0563 -->
@@ -671,7 +698,7 @@
 - [x] Buckling: critical load factor + buckled shape <!-- req:fusion360-0565 -->
 - [x] Fatigue: S-N life estimate from static results + load cycles <!-- req:fusion360-0566 -->
 - [ ] Drop test / explicit dynamics status <!-- req:fusion360-0567 -->
-- [ ] Shape optimisation: minimise mass at stiffness target, result body (partial: SIMP-lite density field + mass saving; editable result body remains) <!-- req:fusion360-0568 -->
+- [ ] Shape optimisation: minimise mass at stiffness target, result body — Remaining: editable result body remains. Implemented part: implemented subset: SIMP-lite density field + mass saving <!-- req:fusion360-0568 -->
 - [x] Shape optimisation: preserve regions (keep faces/geometry) <!-- req:fusion360-0569 -->
 - [ ] Electronics cooling study link (§16) <!-- req:fusion360-0570 -->
 
@@ -687,7 +714,8 @@
 - [x] Cloud/server solve job: progress, cancel, outcome count (in-memory per-account job registry; survives panel close, not API restart) <!-- req:fusion360-0579 -->
 - [x] Outcome exploration: thumbnail grid, filter by mass/material/method <!-- req:fusion360-0580 -->
 - [x] Outcome detail: stress plot, mass, estimated cost <!-- req:fusion360-0581 -->
-- [x] Outcome to design: editable solid body inserted as feature (kept voxels merged into run-length box primitive features in a timeline group; surface-fitted B-rep smoothing remains) <!-- req:fusion360-0582 -->
+- [x] Outcome to design: editable solid body inserted as feature (kept voxels merged into run-length box primitive features in a timeline group) <!-- req:fusion360-0582 -->
+- [ ] Outcome to design: editable solid body inserted as feature (kept voxels merged into run-length box primitive features in a timeline group; surface-fitted B-rep smoothing remains): remaining part — Remaining: surface-fitted B-rep smoothing remains <!-- req:fusion360-0818 -->
 - [x] Outcome comparison scatter (mass vs stiffness vs cost) <!-- req:fusion360-0583 -->
 
 ## 13. CAM / Manufacturing <!-- req:fusion360-0584 -->
@@ -697,11 +725,11 @@
 - [x] Manufacturing workspace with setups per design <!-- req:fusion360-0586 -->
 - [x] Setup: stock definition (box/cylinder/from body, offsets) <!-- req:fusion360-0587 -->
 - [x] Setup: work coordinate system origin + orientation <!-- req:fusion360-0588 -->
-- [ ] Setup: fixture selection, model selection, avoid surfaces — partial: fixture name/bounds + avoid bounds with collision/gouge reporting; model is the design body (no per-setup model picker yet) <!-- req:fusion360-0589 -->
+- [ ] Setup: fixture selection, model selection, avoid surfaces — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: fixture name/bounds + avoid bounds with collision/gouge reporting; model is the design body (no per-setup model picker yet <!-- req:fusion360-0589 -->
 - [x] Machine definition: mill/turn/mill-turn, axes, travel limits <!-- req:fusion360-0590 -->
 - [x] Tool library: end mills, ball, bull-nose, drills, taps, turning tools <!-- req:fusion360-0591 -->
 - [x] Tool definition: geometry, flutes, material, holder, stick-out <!-- req:fusion360-0592 -->
-- [ ] Tool library sharing: account library, import/export tool files — partial: JSON import/export + custom tools persist with the design; account-wide library table remains <!-- req:fusion360-0593 -->
+- [ ] Tool library sharing: account library, import/export tool files — Remaining: account-wide library table remains. Implemented part: implemented subset: JSON import/export + custom tools persist with the design <!-- req:fusion360-0593 -->
 - [x] Cutting data presets per tool/material (speeds and feeds) <!-- req:fusion360-0594 -->
 - [x] Operation templates: save/apply parameter sets <!-- req:fusion360-0595 -->
 - [x] Toolpath generation on server as job: progress, cancel <!-- req:fusion360-0596 -->
@@ -798,7 +826,7 @@ path; tessellation edges are the current geometry source.
 - [x] Auxiliary view normal to angled face <!-- req:fusion360-0664 -->
 - [x] Break view (shorten long parts, break style) <!-- req:fusion360-0665 -->
 - [x] Broken-out section <!-- req:fusion360-0666 -->
-- [ ] Exploded view on drawing from storyboard (§8/§15) — partial: exploded view renders assembly instances offset by factor/per-instance offsets with labels; storyboard-driven explode (§15) remains <!-- req:fusion360-0667 -->
+- [ ] Exploded view on drawing from storyboard (§8/§15) — Remaining: storyboard-driven explode (§15) remains. Implemented part: implemented subset: exploded view renders assembly instances offset by factor/per-instance offsets with labels <!-- req:fusion360-0667 -->
 - [x] Flat-pattern view for sheet metal with bend annotations (§7) <!-- req:fusion360-0668 -->
 - [x] View update when model changes; out-of-date flag + update command <!-- req:fusion360-0669 -->
 - [x] Tangent edge display options per view <!-- req:fusion360-0670 -->
@@ -832,8 +860,8 @@ path; tessellation edges are the current geometry source.
 - [x] Balloon numbering matches BOM item numbers, renumber command <!-- req:fusion360-0694 -->
 - [x] Hole table (tag, X/Y, diameter, depth) <!-- req:fusion360-0695 -->
 - [x] Bend table for sheet metal (§7) <!-- req:fusion360-0696 -->
-- [ ] Revision table rows bound to version history (§1) — partial: revision table renders drawing revisions; binding rows to design version history remains <!-- req:fusion360-0697 -->
-- [ ] Drawing export PDF/DWG/DXF with layers (§1) — partial: vector PDF (multi-page, true sheet size), layered DXF and SVG export live; DWG binary writing remains on the translator path <!-- req:fusion360-0698 -->
+- [ ] Revision table rows bound to version history (§1) — Remaining: binding rows to design version history remains. Implemented part: implemented subset: revision table renders drawing revisions <!-- req:fusion360-0697 -->
+- [ ] Drawing export PDF/DWG/DXF with layers (§1) — Remaining: DWG binary writing remains on the translator path. Implemented part: implemented subset: vector PDF (multi-page, true sheet size), layered DXF and SVG export live <!-- req:fusion360-0698 -->
 - [x] Drawing print with scale verification (1:1 calibration) <!-- req:fusion360-0699 -->
 
 ## 15. Render and Animation <!-- req:fusion360-0700 -->
@@ -860,7 +888,8 @@ no per-instance attribution.
 ### Render <!-- req:fusion360-0702 -->
 
 - [x] Render workspace: scene setup separate from design view <!-- req:fusion360-0703 -->
-- [x] Environment library: studio HDRI, outdoor, custom image upload — procedural studio/outdoor/workshop/sunset/dark/white environments; custom image sampled to a lighting gradient server-side (true HDRI image-based lighting remains) <!-- req:fusion360-0704 -->
+- [x] Environment library: studio HDRI, outdoor, custom image upload — procedural studio/outdoor/workshop/sunset/dark/white environments; custom image sampled to a lighting gradient server-side <!-- req:fusion360-0704 -->
+- [ ] Environment library: studio HDRI, outdoor, custom image upload: remaining part — Remaining: true HDRI image-based lighting remains <!-- req:fusion360-0819 -->
 - [x] Environment rotation, exposure, background visibility <!-- req:fusion360-0705 -->
 - [x] Ground plane: shadow catcher, reflections <!-- req:fusion360-0706 -->
 - [x] Camera: focal length, depth of field (focus distance, aperture) <!-- req:fusion360-0707 -->
@@ -871,7 +900,7 @@ no per-instance attribution.
 - [x] Turntable render (frame sequence / video) <!-- req:fusion360-0712 -->
 - [x] Appearance fidelity: physical materials §10 render true to editor <!-- req:fusion360-0713 -->
 - [x] Decals and canvases appear in render (§10) <!-- req:fusion360-0714 -->
-- [ ] Render gallery per design with download/share links — partial: gallery persists with the design with PNG download; share links remain <!-- req:fusion360-0715 -->
+- [ ] Render gallery per design with download/share links — Remaining: share links remain. Implemented part: implemented subset: gallery persists with the design with PNG download <!-- req:fusion360-0715 -->
 
 ### Animation <!-- req:fusion360-0716 -->
 

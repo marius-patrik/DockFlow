@@ -6,7 +6,12 @@ and data, configuration, invariants, verification), alongside the
 feature-by-feature parity, UX, styling-engine, anyone, customisation,
 and improvement checklists. A box flips only when the item is
 implemented and verified end to end; compound boxes flip only when
-every clause verifies. Counts are measured by
+every clause verifies. Checkbox state matches row text: a checked row
+carries no remainder clause, and an open row with an implemented subset
+names what remains (`— Remaining: … Implemented part: …`), splitting
+compound rows into a checked part and an open `<behaviour>: remaining
+part` row. The gate is `.dev/scripts/requirements-state.ts`
+(`--write` reconciles, preserving row ids). Counts are measured by
 `bun .dev/scripts/parity-count.ts`, never restated as the record.
 
 Future work is a plan in `.agents/plans/`, linked from the owning <!-- req:readme-0003 -->
