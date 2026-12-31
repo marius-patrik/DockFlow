@@ -1,3 +1,4 @@
+import { omitUndefined } from '../omit-undefined';
 import type { ShellLayoutConfig, ShellRegionId } from '../shell-layout';
 import { isShellRegionHidden, SHELL_REGIONS } from '../shell-layout';
 import { shellRegionNode } from './layout-document-from-shell-layout';
@@ -78,11 +79,11 @@ export function wholeShellLayoutDocument(
   );
 
   // Window area, split with the secondary panel area on its edge.
-  const windowArea: LayoutNode = {
-    windowArea: true,
+  const windowArea: LayoutNode = omitUndefined({
+    windowArea: true as const,
     id: 'window-area',
     extra: seeds.tabBarPosition ? { tabBarPosition: seeds.tabBarPosition } : undefined,
-  };
+  });
   const secondaryPanel: LayoutNode = { element: 'secondary-panel-area', id: 'secondary-panel' };
   let center: LayoutNode = windowArea;
   if (seeds.secondaryPanelEnabled !== false) {

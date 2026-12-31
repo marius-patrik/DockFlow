@@ -17,11 +17,17 @@ describe('canonical panel menu', () => {
   test('tab list, new-tab picker and edge hint derive from PanelMenuContent', () => {
     const groupHeader = structure('packages/client/src/components/GroupHeaderActions.tsx');
     const edgeHint = structure('packages/client/src/components/EdgeAreaEmptyHint.tsx');
-    expect(groupHeader.jsxUsages.filter((tag) => tag.startsWith('PanelMenuContent'))).toHaveLength(2);
+    expect(groupHeader.jsxUsages.filter((tag) => tag.startsWith('PanelMenuContent'))).toHaveLength(
+      2,
+    );
     expect(edgeHint.jsxUsages.some((tag) => tag.startsWith('PanelMenuContent'))).toBe(true);
     for (const surface of [groupHeader, edgeHint]) {
-      expect(surface.jsxTags).not.toContain('DropdownMenuContent');
-      expect(surface.jsxTags).not.toContain('DropdownMenuItem');
+      // Each surface owns exactly the menu shell + trigger; the
+      // content and rows are PanelMenuContent's alone.
+      expect(surface.jsxTags.filter((tag) => tag.startsWith('DropdownMenu'))).toEqual([
+        'DropdownMenu',
+        'DropdownMenuTrigger',
+      ]);
       expect(surface.stringLiterals.filter((value) => /^w-\d+$/.test(value))).toEqual([]);
     }
   });
@@ -29,6 +35,8 @@ describe('canonical panel menu', () => {
   test('panel picker is a section of the canonical menu, not a renderer', () => {
     const picker = structure('packages/client/src/components/PanelPickerItems.tsx');
     expect(picker.identifiers).toContain('panelPickerSection');
-    expect(picker.jsxTags).not.toContain('DropdownMenuItem');
+    // The picker builds section data; its only rendered element is
+    // each panel's icon — rows render in PanelMenuContent.
+    expect(picker.jsxTags).toEqual(['Icon']);
   });
 });

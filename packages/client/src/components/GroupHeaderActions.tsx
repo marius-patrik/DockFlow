@@ -1,4 +1,3 @@
-import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
 import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
 import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import type { IDockviewHeaderActionsProps } from 'dockview-react';

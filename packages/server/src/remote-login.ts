@@ -274,8 +274,7 @@ export function createSystemUserResolver(
 ): (username: string) => Promise<SystemUser | null> {
   return async (username) => {
     if (!isValidRemoteLoginUsername(username)) return null;
-    const getent =
-      (await firstExisting(['/usr/bin/getent', '/bin/getent'])) ?? 'getent';
+    const getent = (await firstExisting(['/usr/bin/getent', '/bin/getent'])) ?? 'getent';
     const result = await runCommand([getent, 'passwd', username], {
       timeoutMs: COMMAND_TIMEOUT_MS,
     }).catch(() => null);
@@ -352,10 +351,7 @@ const BASE64_KEY_PATTERN = /^[A-Za-z0-9+/]+={0,3}$/;
  * Each emitted line pins the principal to the username and the
  * namespace to dockflow-login, on top of the -I/-n verify flags.
  */
-export function authorizedKeysToAllowedSigners(
-  authorizedKeys: string,
-  username: string,
-): string {
+export function authorizedKeysToAllowedSigners(authorizedKeys: string, username: string): string {
   const lines: string[] = [];
   for (const rawLine of authorizedKeys.split('\n')) {
     const line = rawLine.trim();
@@ -364,16 +360,17 @@ export function authorizedKeysToAllowedSigners(
     if (!keyType || !keyData) continue;
     if (!TRUSTED_KEY_TYPES.has(keyType)) continue;
     if (keyData.length < 40 || !BASE64_KEY_PATTERN.test(keyData)) continue;
-    lines.push(
-      `${username} namespaces="${REMOTE_LOGIN_NAMESPACE}" ${keyType} ${keyData}`,
-    );
+    lines.push(`${username} namespaces="${REMOTE_LOGIN_NAMESPACE}" ${keyType} ${keyData}`);
   }
   return lines.length ? `${lines.join('\n')}\n` : '';
 }
 
 function isWellFormedSignature(signature: string): boolean {
   if (signature.length === 0 || signature.length > MAX_SIGNATURE_CHARS) return false;
-  const lines = signature.trim().split('\n').map((line) => line.trim());
+  const lines = signature
+    .trim()
+    .split('\n')
+    .map((line) => line.trim());
   if (lines[0] !== '-----BEGIN SSH SIGNATURE-----') return false;
   if (lines[lines.length - 1] !== '-----END SSH SIGNATURE-----') return false;
   // ssh-keygen does the real parse; this only bounds the input shape.
@@ -399,10 +396,7 @@ export function createRemoteLoginService(deps: RemoteLoginDeps): RemoteLoginServ
   }
 
   function audit(outcome: string, username: string, reason?: string): void {
-    log(
-      `[remote-login] ${outcome} username=${username}` +
-        (reason ? ` reason=${reason}` : ''),
-    );
+    log(`[remote-login] ${outcome} username=${username}` + (reason ? ` reason=${reason}` : ''));
   }
 
   return {
@@ -486,10 +480,7 @@ export function createRemoteLoginService(deps: RemoteLoginDeps): RemoteLoginServ
 
       const authorizedKeys = await readAuthorizedKeys(user).catch(() => null);
       if (!authorizedKeys) fail('no-authorized-keys');
-      const allowedSigners = authorizedKeysToAllowedSigners(
-        authorizedKeys,
-        entry.username,
-      );
+      const allowedSigners = authorizedKeysToAllowedSigners(authorizedKeys, entry.username);
       if (!allowedSigners) fail('no-authorized-keys');
 
       const sshKeygen =

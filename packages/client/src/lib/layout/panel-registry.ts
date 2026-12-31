@@ -6,11 +6,7 @@
  */
 
 import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
-import {
-  DOCUMENT_FILE_COMPONENT,
-  documentPathFromPanelId,
-  LEGACY_PDF_FILE_COMPONENT,
-} from '@dockflow/plugin-document/functions/document';
+import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 import {
   isTerminalPanelId,
   TERMINAL_SESSION_COMPONENT,
@@ -40,9 +36,11 @@ import {
 import {
   BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
+  DOCKVIEW_COMPONENT_NAMES,
   EDITOR_FILE_COMPONENT,
   PANEL_IDS,
   type PanelId,
+  SEARCH_EDITOR_COMPONENT,
   SEARCH_EDITOR_PREFIX,
 } from '@/lib/layout/panel-ids';
 import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
@@ -52,9 +50,11 @@ import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/
 export {
   BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
+  DOCKVIEW_COMPONENT_NAMES,
   EDITOR_FILE_COMPONENT,
   PANEL_IDS,
   type PanelId,
+  SEARCH_EDITOR_COMPONENT,
   SEARCH_EDITOR_PREFIX,
 };
 
@@ -92,8 +92,6 @@ export function pathFromPanelId(id: string | null | undefined): string | null {
   return id?.startsWith(EDITOR_FILE_PREFIX) ? id.slice(EDITOR_FILE_PREFIX.length) : null;
 }
 
-/** Search editors are dynamic tabs: id `search:<id>`, spec in params. */
-export const SEARCH_EDITOR_COMPONENT = 'search-editor';
 /** Extra terminal sessions: id `terminal:<n>`, one PTY per tab/split. */
 export { TERMINAL_SESSION_COMPONENT, TERMINAL_SESSION_PREFIX };
 
@@ -518,26 +516,10 @@ function RegistryPanel(props: IDockviewPanelProps) {
 /** Component map for DockviewReact (component name === panel id, plus the
  * dynamic per-file editor component; saved layouts restore editor:<path>
  * panels through it, with the path in params). Every key renders through
- * RegistryPanel, which resolves the panel source from the instance id. */
-/**
- * Every Dockview content-component name that exists: the panel
- * catalogue plus the dynamic/legacy components. This is the one
- * definition both the Dockview component map and saved-layout
- * pruning (layout/blob.ts) derive from (#1730) — a component added
- * here restores from saved layouts in the same change.
- */
-export const DOCKVIEW_COMPONENT_NAMES: readonly string[] = [
-  ...PANEL_IDS,
-  BROWSER_PAGE_COMPONENT,
-  DOCUMENT_FILE_COMPONENT,
-  LEGACY_PDF_FILE_COMPONENT,
-  'editor',
-  'pdf',
-  SEARCH_EDITOR_COMPONENT,
-  EDITOR_FILE_COMPONENT,
-  TERMINAL_SESSION_COMPONENT,
-];
-
+ * RegistryPanel, which resolves the panel source from the instance id.
+ * Keys derive from DOCKVIEW_COMPONENT_NAMES, defined in the leaf
+ * panel-ids.ts so layout/blob.ts can read the same list at module top
+ * level without cycling through this registry (#1730). */
 export const dockviewComponents: Record<
   string,
   FunctionComponent<IDockviewPanelProps>

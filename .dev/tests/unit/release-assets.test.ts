@@ -57,8 +57,12 @@ describe('release version = commit count', () => {
     const labels = RELEASE_ASSET_MATRIX.map((row) => `${row.class}:${row.label}`);
     expect(labels).toContain('brainless:ios-arm64');
     expect(labels).toContain('brainless:android-arm64');
-    expect(labels).not.toContain('integrated:ios-arm64');
-    expect(labels).not.toContain('headless:android-arm64');
+    // Mobile rows are exactly the brainless pair.
+    expect(
+      labels
+        .filter((label) => label.endsWith(':ios-arm64') || label.endsWith(':android-arm64'))
+        .sort(),
+    ).toEqual(['brainless:android-arm64', 'brainless:ios-arm64']);
     // Pairing contract per class.
     for (const row of RELEASE_ASSET_MATRIX) {
       expect(row.pairing).toBe(
@@ -117,7 +121,9 @@ describe('release checksums and notes', () => {
     expect(notes).toContain('dockflow-headless-v0.1.7915-linux-x64.tar.gz');
     expect(notes).toContain('dockflow-integrated-*');
     expect(notes).toContain('dockflow-brainless-*');
-    expect(notes).not.toContain('does not yet pair');
+    expect(notes).toContain('Exposes pairing for');
+    expect(notes).toContain('Pairs with its bundled local server automatically.');
+    expect(notes).toContain('Pairs with a remote server');
     expect(notes).toContain('unsigned');
     expect(notes).toContain('sha256sum -c SHA256SUMS');
   });

@@ -84,7 +84,9 @@ describe('host update manifest (signing key reuse, D1)', () => {
       channel: 'dev',
       pubDate: '2026-12-29T00:00:00.000Z',
       repoSlug: 'example/dockflow-fork',
-      assets: [{ name: 'dockflow-headless-v0.1.9-dev-macos-arm64.tar.gz', sha256: SHA256_A, size: 1 }],
+      assets: [
+        { name: 'dockflow-headless-v0.1.9-dev-macos-arm64.tar.gz', sha256: SHA256_A, size: 1 },
+      ],
     });
     expect(manifest.channel).toBe('dev');
     expect(manifest.assets['dockflow-headless-v0.1.9-dev-macos-arm64.tar.gz']?.url).toBe(

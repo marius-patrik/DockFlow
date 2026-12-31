@@ -45,7 +45,13 @@ async function sign(keyPath: string, payload: string): Promise<string> {
   const file = path.join(root, `payload-${Math.random().toString(36).slice(2)}`);
   await writeFile(file, payload);
   await execFileAsync('ssh-keygen', [
-    '-Y', 'sign', '-f', keyPath, '-n', REMOTE_LOGIN_NAMESPACE, file,
+    '-Y',
+    'sign',
+    '-f',
+    keyPath,
+    '-n',
+    REMOTE_LOGIN_NAMESPACE,
+    file,
   ]);
   return readFile(`${file}.sig`, 'utf8');
 }
@@ -75,10 +81,7 @@ function makeService(overrides: ServiceDeps = { audience: AUDIENCE }) {
   };
 }
 
-async function expectVerifyFailure(
-  promise: Promise<unknown>,
-  reason: string,
-): Promise<void> {
+async function expectVerifyFailure(promise: Promise<unknown>, reason: string): Promise<void> {
   try {
     await promise;
     throw new Error(`expected verify to fail with ${reason}`);
@@ -226,8 +229,19 @@ describe('remote-login validation helpers', () => {
   test('username validation is strict', () => {
     expect(isValidRemoteLoginUsername('alice')).toBe(true);
     expect(isValidRemoteLoginUsername('a_b-c9')).toBe(true);
-    const badNames = ['', 'Alice', '../alice', '-oProxyCommand=x', 'a b', 'a/b', 'a\nb',
-      '9alice', 'a'.repeat(33), 42, null];
+    const badNames = [
+      '',
+      'Alice',
+      '../alice',
+      '-oProxyCommand=x',
+      'a b',
+      'a/b',
+      'a\nb',
+      '9alice',
+      'a'.repeat(33),
+      42,
+      null,
+    ];
     for (const bad of badNames) {
       expect(isValidRemoteLoginUsername(bad)).toBe(false);
     }
@@ -315,9 +329,7 @@ describe('remote-login HTTP handler', () => {
       log: (line) => logs.push(line),
       resolveSystemUser: async (username) => {
         const home = homes[username];
-        return home
-          ? { username, uid: process.getuid?.() ?? 0, home, shell: '/bin/bash' }
-          : null;
+        return home ? { username, uid: process.getuid?.() ?? 0, home, shell: '/bin/bash' } : null;
       },
     });
   }

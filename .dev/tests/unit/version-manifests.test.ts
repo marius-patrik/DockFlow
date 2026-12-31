@@ -132,7 +132,9 @@ describe('one version scheme across every manifest', () => {
       releaseVersionFromCommitCount(6118, '0.2.0').version,
       releaseVersionFromCommitCount(6119, '1.2.0').version,
     ];
-    expect(sequence).toEqual(['0.1.6115', '0.1.6116', '0.2.6116', '1.2.6116']);
+    // Patch is the commit count itself (canonical 0.1.<build>), so
+    // each successive count lands verbatim in the version.
+    expect(sequence).toEqual(['0.1.6116', '0.1.6117', '0.2.6118', '1.2.6119']);
     for (let i = 1; i < sequence.length; i++) {
       expect(compareSemver(sequence[i] as string, sequence[i - 1] as string)).toBeGreaterThan(0);
     }

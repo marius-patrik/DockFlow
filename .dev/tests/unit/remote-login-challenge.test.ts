@@ -20,8 +20,7 @@ const entry: RemoteServerEntry = {
   icon: null,
 };
 
-const SIGNATURE =
-  '-----BEGIN SSH SIGNATURE-----\nU1NIU0lH\n-----END SSH SIGNATURE-----';
+const SIGNATURE = '-----BEGIN SSH SIGNATURE-----\nU1NIU0lH\n-----END SSH SIGNATURE-----';
 
 function recordingFetch(responses: { ok: boolean; status: number; body: unknown }[]) {
   const calls: { url: string; body: Record<string, unknown> }[] = [];

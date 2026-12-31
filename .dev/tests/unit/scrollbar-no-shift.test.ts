@@ -14,12 +14,14 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
     }
   });
 
-  test('the stable gutter covers exactly the overflow utilities (issue #1824)', () => {
+  test('the stable gutter covers exactly the overflow utilities and the xterm viewport (issue #1824)', () => {
     // The shell root never scrolls (fixed-height frame, panels
     // scroll internally), so the gutter set is the panel scroll
     // containers only: reserving it on the root put
     // --scrollbar-width of dead space on the right window edge
-    // with none on the left.
+    // with none on the left. The xterm viewport is such a panel
+    // scroll container (overflow-y: scroll in xterm.css), so it
+    // reserves the same gutter instead of shifting terminal text.
     const gutter = sheet.rules.filter((rule) => rule.declarations['scrollbar-gutter']);
     expect(gutter.map((rule) => rule.selectors)).toEqual([
       [
@@ -29,6 +31,7 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
         '.overflow-scroll',
         '.overflow-y-scroll',
         '.overflow-x-scroll',
+        '.xterm .xterm-viewport',
       ],
     ]);
   });

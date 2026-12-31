@@ -79,10 +79,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
         <Tip content={action.label} shortcut={hint} consequence={action.consequence}>
           <DropdownMenuTrigger render={button} />
         </Tip>
-        <DropdownMenuContent
-          align="end"
-          className="max-h-(--available-height) overflow-y-auto"
-        >
+        <DropdownMenuContent align="end" className="max-h-(--available-height) overflow-y-auto">
           <ToolbarDropdownItems items={action.submenu} />
         </DropdownMenuContent>
       </DropdownMenu>
@@ -322,10 +319,7 @@ function ToolbarRow({
               <Ellipsis className="size-4" />
             </DropdownMenuTrigger>
           </Tip>
-          <DropdownMenuContent
-            align="end"
-            className="max-h-(--available-height) overflow-y-auto"
-          >
+          <DropdownMenuContent align="end" className="max-h-(--available-height) overflow-y-auto">
             <ToolbarDropdownItems items={overflow} />
             {customiseItems.length > 0 ? (
               <>

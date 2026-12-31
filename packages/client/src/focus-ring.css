@@ -26,6 +26,8 @@
   select,
   textarea,
   [contenteditable="true"],
+  [contenteditable=""],
+  [contenteditable="plaintext-only"],
   [role="textbox"],
   [role="searchbox"],
   [role="combobox"],
@@ -50,6 +52,8 @@ html[data-high-contrast="on"]
     select,
     textarea,
     [contenteditable="true"],
+    [contenteditable=""],
+    [contenteditable="plaintext-only"],
     [role="textbox"],
     [role="searchbox"],
     [role="combobox"],
@@ -63,13 +67,12 @@ html[data-high-contrast="on"]
   box-shadow: 0 0 0 var(--ring-width) var(--contrast-border);
 }
 
-/* Role-based controls and editable surfaces the shell rule misses
-   (UX §8): menu/option/tree/switch/slider roles are focusable without
-   a native element or tabindex in some renderers, and contenteditable
-   also ships as "" / "plaintext-only". Same ring, same exclusions. */
+/* Role-based controls the shell rule misses (UX §8):
+   menu/option/tree/switch/slider roles are focusable without a
+   native element or tabindex in some renderers. Editable surfaces
+   (contenteditable "true" / "" / "plaintext-only") are fields and
+   take the rounded shadow ring above, not this outline ring. */
 :is(
-  [contenteditable=""],
-  [contenteditable="plaintext-only"],
   [role="menuitem"],
   [role="menuitemcheckbox"],
   [role="menuitemradio"],

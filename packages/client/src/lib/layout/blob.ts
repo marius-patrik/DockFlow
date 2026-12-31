@@ -10,12 +10,13 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import {
   BROWSER_PAGE_PREFIX,
+  DOCKVIEW_COMPONENT_NAMES,
   PANEL_IDS,
   type PanelId,
   SEARCH_EDITOR_PREFIX,
   TERMINAL_SESSION_PREFIX,
 } from '@/lib/layout/panel-ids';
-import { DOCKVIEW_COMPONENT_NAMES, panelTitle, pathFromPanelId } from '@/lib/layout/panel-registry';
+import { panelTitle, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
 import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot';
 import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';

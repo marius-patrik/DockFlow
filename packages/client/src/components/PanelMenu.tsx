@@ -1,3 +1,4 @@
+import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Check } from '@/components/AnimatedIcon';
@@ -9,7 +10,6 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
 
 /**
  * The one canonical panel menu (verdict group B): the tab list

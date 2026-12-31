@@ -86,7 +86,7 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   'folder-tree': lazyAnimatedIcon('FolderTree', FolderTree, 'FolderTree'),
   // lucide-animated has no FolderGit glyph: the static form renders in
   // every pack (lazyAnimatedIcon falls back when the name is absent).
-  'folder-git': lazyAnimatedIcon('FolderGit2', FolderGit2, 'FolderGit'),
+  'folder-git': lazyAnimatedIcon('FolderGit', FolderGit2, 'FolderGit'),
   'git-branch': lazyAnimatedIcon('GitBranch', GitBranch, 'GitBranch'),
   github: lazyAnimatedIcon('Github', GithubStatic, 'Github'),
   key: lazyAnimatedIcon('Key', KeyRound, 'Key'),

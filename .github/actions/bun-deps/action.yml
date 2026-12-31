@@ -62,9 +62,6 @@ runs:
         path: |
           node_modules
           packages/client/node_modules
-          packages/core/node_modules
-          packages/framework/node_modules
-          packages/sdk/node_modules
           packages/lib/node_modules
           packages/server/node_modules
           plugins/diagram/node_modules
@@ -134,9 +131,6 @@ runs:
         path: |
           node_modules
           packages/client/node_modules
-          packages/core/node_modules
-          packages/framework/node_modules
-          packages/sdk/node_modules
           packages/lib/node_modules
           packages/server/node_modules
           plugins/diagram/node_modules

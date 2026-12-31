@@ -117,8 +117,6 @@ export async function completeRemoteLoginChallenge(
     args.username;
   return {
     verifiedIdentity,
-    user: userId
-      ? { userId, username: firstString(userRecord, ['name', 'username']) }
-      : null,
+    user: userId ? { userId, username: firstString(userRecord, ['name', 'username']) } : null,
   };
 }

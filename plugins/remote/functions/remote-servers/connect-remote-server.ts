@@ -553,8 +553,7 @@ export async function connectRemoteServer(
         await abandonCandidate();
         return state;
       }
-      challengeLoginError =
-        caught instanceof Error ? caught.message : 'Challenge login failed';
+      challengeLoginError = caught instanceof Error ? caught.message : 'Challenge login failed';
     }
   } else if (!user && entry.authMethod === 'ssh-key' && !sshRunner) {
     // Plain web client (or a direct entry): no local key to sign

@@ -8,9 +8,9 @@ import {
   PANEL_ICON_NAMES,
   PANEL_ICONS,
 } from '../../../packages/client/src/components/panel-icons';
-import { RepoIcon } from '../../../plugins/forge/components/RepoIcon';
 import { codiconName } from '../../../packages/client/src/lib/icon-pack/codicon-name';
 import { PANEL_IDS } from '../../../packages/lib/src/panel-ids';
+import { RepoIcon } from '../../../plugins/forge/components/RepoIcon';
 
 /**
  * Regression: `problems` defaulted to `circle-alert`, which existed in
@@ -48,6 +48,7 @@ describe('panel icons', () => {
     // And no two registrations share one animated lookup name.
     const lookupNames = registrations.map((match) => match[1]);
     expect(new Set(lookupNames).size).toBe(lookupNames.length);
+  });
 
   test('general repository glyph is registered once and is the repository default', () => {
     // `folder-git` resolves in the registry (both packs render it via

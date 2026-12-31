@@ -423,9 +423,9 @@ describe('ssh host shell', () => {
       fetchSession: signedOut,
     });
     expect(state).toMatchObject({ status: 'needs-auth', challengeIdentity: null });
-    expect(
-      state.status === 'needs-auth' ? state.challengeLoginError : null,
-    ).toContain('desktop shell');
+    expect(state.status === 'needs-auth' ? state.challengeLoginError : null).toContain(
+      'desktop shell',
+    );
   });
 
   test('auth-denied probe never starts a tunnel and never asks for a password', async () => {

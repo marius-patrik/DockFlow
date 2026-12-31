@@ -99,16 +99,23 @@ describe('focus ring + zoom/text-spacing CSS (UX §8)', () => {
         '0 0 0 var(--ring-width) color-mix(in oklab, var(--ring) 50%, transparent)',
     );
     const covered = ringRules.map((rule) => rule.selector).join(' ');
+    // Editable variants are fields: rounded shadow ring.
+    for (const selector of ['[contenteditable=""]', '[contenteditable="plaintext-only"]']) {
+      expect(covered).toContain(selector);
+    }
+    // Role controls take the outline ring rule.
+    const outlineCovered = sheet.rules
+      .filter((rule) => rule.declarations.outline === 'var(--ring-width) solid var(--ring)')
+      .map((rule) => rule.selector)
+      .join(' ');
     for (const selector of [
-      '[contenteditable=""]',
-      '[contenteditable="plaintext-only"]',
       '[role="menuitem"]',
       '[role="option"]',
       '[role="treeitem"]',
       '[role="switch"]',
       '[role="slider"]',
     ]) {
-      expect(covered).toContain(selector);
+      expect(outlineCovered).toContain(selector);
     }
     expect(sheet.values('scroll-margin')).toEqual(['8px']);
   });
