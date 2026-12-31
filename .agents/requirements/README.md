@@ -76,6 +76,11 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Internationalisation and help](i18n-help.md) <!-- req:readme-0039 -->
 - [Native shell and updates](native-updates.md) <!-- req:readme-0040 -->
 - [Quality and CI](quality-ci.md) <!-- req:readme-0041 -->
+- [Autonomy](autonomy.md) <!-- req:readme-0071 -->
+- [Cordis plugin system](cordis.md) <!-- req:readme-0067 -->
+- [Multipackage workspace](multipackage.md) <!-- req:readme-0068 -->
+- [Custom links](custom-links.md) <!-- req:readme-0069 -->
+- [YAML data format](yaml.md) <!-- req:readme-0070 -->
 
 ## Checklists and reference <!-- req:readme-0042 -->
 

@@ -41,11 +41,11 @@ Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (measured 2026-12-30): 152 checked / 39 open / 191 total.** <!-- req:database-0006 -->
+**Counts (measured 2026-12-30): 162 checked / 42 open / 204 total.** <!-- req:database-0006 -->
 Per section (checked/open): §1 19/15 · §2 5/5 · §3 9/0 · §4 5/0 ·
 §5 9/2 · §6 5/3 · §7 3/0 · §8 7/0 · §9 10/0 · §10 6/0 · §11 6/0 ·
 §12 3/2 · §13 6/0 · §14 10/0 · §15 6/2 · §16 5/0 · §17 4/0 · §18 6/0 ·
-§19 2/2 · §20 7/0 · §21 5/0 · §22 10/0 · §23 4/8. The checked core is
+§19 2/2 · §20 7/0 · §21 5/0 · §22 10/0 · §23 4/8 · §24 10/3. The checked core is
 the single-user foundation plus the wired multi-user layer (workspaces,
 nodes, blobs + quota + GC, audit/outbox/jobs/idempotency, search
 projection, DB tests against real Postgres); the open mass is the
@@ -335,3 +335,160 @@ multipart upload.
 - [ ] Search: `search_chunks` with GIN + HNSW (§8) — `search_chunks` landed with generated weighted `tsvector` + GIN, `(workspace_id, user_id)` index, `node_id` FK (cascade), pg_trgm title GIN (migration `0025`) and fixed-dimension embedding + HNSW-where-pgvector + RRF hybrid fusion (migration `0054`, §8, live-verified 2026-12-30); remains: dropping the `entity_type`/`entity_id` projection key once every entity is node-backed (§1/§8) <!-- req:database-0220 -->
 - [x] System: `audit_events`, `outbox_events` (partial undelivered index), `jobs` (partial pending index, dedupe key), `idempotency_keys` — all landed: audit/outbox bigint identity + partial undelivered/claim indexes (§10), `jobs` migration `0034` (partial claim index + active dedupe unique), `idempotency_keys` workspace-scoped migration `0035`; live-verified 2026-12-30 in `db-wiring-smoke.ts` + `idempotency-api-smoke.ts` <!-- req:database-0221 -->
 - [ ] All tenant tables carry `workspace_id` + RLS policy; all instants `timestamptz`; editable rows carry `version` — re-audit: `workspace_id` expand + stamp trigger + validated NOT-NULL CHECKs landed (PLAN row 21), RLS FORCE only on workspace tables (§15), Better Auth timestamps still zone-less, `version` only on nodes/doc rows; remains: literal NOT NULL flip, tenant RLS policies, auth `timestamptz`, version columns (§§2/13/15) <!-- req:database-0222 -->
+
+## 24. Plan-converted contract residue (2026-12-30) <!-- req:database-0223 -->
+
+Converted from `.agents/plans/database-contracts.md`, <!-- req:database-0224 -->
+`.agents/plans/database-design.md`, `.agents/plans/oauth-grants.md`
+and `.agents/plans/uuidv7-serial-migration.md`, non-overlap only:
+the two database plans overlap heavily (both claim governing-contract
+status; workspace tenancy, nodes, RLS, JSONB, migrations, outbox,
+search, blobs, collaboration and scaling are stated in both and are
+already covered by §1-§23 above, so they are not restated here).
+Which of the two plan texts survives as the governing contract, and
+whether issue #1570 ("rebuild database clean, no legacy support")
+supersedes parts of both plus the UUIDv7 contract phase, is an open
+maintainer decision recorded for step 3 — no decision is invented
+here. Boxes below are only the contract clauses §1-§23 do not
+already state.
+
+- [x] Outbox topic registry (versioned payloads, `v` field): <!-- req:database-0225 -->
+  `node.created/updated/moved/trashed/restored/purged`,
+  `node.version.created`, `share.granted/revoked`,
+  `workspace.member.changed`, `settings.changed`, `layout.changed`,
+  `blob.uploaded`, `media.derivative.ready`, `search.reindex`
+  (internal), `chat.message.created`, `doc.updated` (coarse; CRDT
+  ops flow on their own channel). New topics register in the same
+  change that emits them.
+- [x] JSONB payload registry: every evolving payload names its <!-- req:database-0226 -->
+  owner panel/app contract and versioning (layouts `v` inside;
+  settings schema version; document Tiptap JSON + page
+  setup/comments; sheet workbook snapshot; slide deck model; vector
+  scene model; 3D scene document; CAD feature program with geometry
+  derived, never stored; diagram Mermaid source stays text; chat
+  message AI SDK parts; music extension columns with
+  normalize-on-read repair; video tags/rules; browser session tabs
+  with private tabs excluded by construction; keychain metadata
+  jsonb only, ciphertext columns stay text). Playlist
+  `track_ids`/`item_ids` jsonb arrays are the transitional shape and
+  become ordered join tables with fractional-index order keys.
+- [x] Payload schema-version read contract <!-- req:database-0227 -->
+  (`packages/client/src/db/schema-version.ts`:
+  `CURRENT_PAYLOAD_SCHEMA_VERSION`, `readVersionedObjectPayload`
+  step migrators): old versions migrate on read and the migrated
+  form is what the next save persists; newer-build payloads are
+  refused on read and on overwrite; writers stamp the current
+  version explicitly. Wired for `user_settings`/`layouts` reads,
+  saves and backup restore.
+- [ ] Human chat as a separate domain from AI `conversations`: <!-- req:database-0228 -->
+  `chat_conversations(id, workspace_id, kind direct|group, title,
+  last_seq, last_message_at)`, `chat_participants(conversation_id,
+  user_id, role, last_read_seq, muted_at)`,
+  `chat_messages(id uuid, conversation_id, seq, sender_id,
+  client_id, body, reply_to_id, edited_at, deleted_at,
+  UNIQUE(conversation_id, seq), UNIQUE(sender_id, client_id))`,
+  index `(conversation_id, seq DESC)`; `seq` assigned from the
+  conversation counter inside the insert transaction; read state is
+  the participant cursor, not per-message receipts; history pages by
+  keyset cursor, never OFFSET; attachments are blobs + node
+  references. (Decision D3 proposed separate tables; §23 chat box
+  tracks the current-shape remainder.) Owner: #1021 under DB
+  programme #224 (assigned 2026-12-31).
+- [x] Search language and extractors: FTS config `'simple'` by <!-- req:database-0229 -->
+  default (filenames, code, mixed EN/CS/SK; stemming is wrong for
+  identifiers), per-workspace language config is a later setting;
+  extractors per node kind (document plaintext, sheet cell text,
+  slide text, diagram code, media title/artist/album, CAD/PCB/3D
+  names + metadata, extractable file text) registered beside the
+  node-kind registry; a kind without an extractor is still findable
+  by name via the trigram arm; chunk rebuild is one job
+  (`search.reindex` per node / per workspace) exercised in CI.
+- [x] Blob registration and quota rule: existing music/video bytes <!-- req:database-0230 -->
+  register by hardlink into the content-addressed store from
+  maintenance before GC (migration `0017_blobs_register_media` adds
+  nullable `blob_sha` FKs; GC counts music/video references; the
+  music import writer catalogues bytes at import; `location`/`path`
+  stay the read paths until the contract step);
+  `workspaces.storage_bytes` charges logical size per file version
+  (dedup savings are the platform's), maintained in the upload
+  transaction and reconciled by a nightly job; refcount is derived
+  from references, never a maintained counter; GC deletes
+  zero-reference blobs after a 7-day grace, advisory-locked against
+  concurrent uploads. S3 implementation landed 2026-12-30
+  (`packages/server/src/s3-blob-store.ts`, SigV4 via node:crypto,
+  env-selected by `resolveBlobStore`, partial config refuses,
+  presigned GET for export transfer past caps, private bucket).
+- [x] RLS membership helper and invite claim: membership inside <!-- req:database-0231 -->
+  policies is answered by the SECURITY DEFINER helper
+  `dockflow_private.has_workspace_role`
+  (`packages/server/src/db/rls-helpers.ts`, migration
+  `0009_workspace_rls_helpers`) because a policy subquery on
+  `workspace_members` recurses infinitely; invite acceptance exposes
+  exactly the presented token hash via the `app.invite_token_hash`
+  GUC; ownership transfer runs under the
+  `workspaces_owner_transfer` policy.
+- [x] Node writer switch-over: document/sheet/slide/diagram/vector/ <!-- req:database-0232 -->
+  CAD/3D create, save and delete procedures maintain their `nodes`
+  row in the same request (`packages/server/src/nodes-writer.ts`,
+  deterministic `legacyNodeId` identity, upsert bumps `version`,
+  delete removes the row); the maintenance backfill
+  (`nodes-backfill.ts`) reconciles rows from imports, restores and
+  recovery/version rows. Host filesystem paths stay a separate
+  surface; a host file becomes a node when imported/shared/indexed.
+- [ ] Per-workspace export and erasure as tested jobs: export = <!-- req:database-0233 -->
+  rows + blob manifest + search chunks for one `workspace_id`;
+  erasure = hard delete across search chunks, rows, then blobs via
+  refcount GC, in that order; soft delete is never erasure.
+  (`host_access` stays a user property orthogonal to workspace
+  role: workspace editor never implies host access, host access
+  never implies workspace membership.) Owner: #1023 under DB
+  programme #224 (assigned 2026-12-31), reconciling this box
+  against the checked §2 export/erasure evidence above.
+- [x] OAuth grants for MCP/API (full contract in <!-- req:database-0234 -->
+  [auth.md](auth.md)): Dockflow is an OAuth 2.1 authorization server
+  on the Better Auth session, no new dependency; tables
+  `oauth_clients`, `oauth_grants`, `oauth_authorization_codes`,
+  `oauth_refresh_tokens`, `mcp_tokens.oauth_grant_id`; migrations
+  `0053_oauth_grants` + `0054_oauth_refresh_workspace`; grants
+  snapshot `workspace_role` at creation and refresh refuses when
+  the live role drops below the snapshot.
+- [x] UUIDv7 expand complete for all 33 legacy serial tables: <!-- req:database-0235 -->
+  `uuidv7ExpandSql(table)` generates nullable `uuid_id`, backfill
+  with UUIDv7 timestamped from `created_at` (`music_history`:
+  `played_at`), unique index; idempotent; serial `id` stays PK;
+  schema carries `uuidv7ExpandColumn()` for app-side dual-write;
+  migrations `0014`/`0022`/`0023` expanded three tables and
+  `0047_serial_pk_uuidv7_expand` the remaining 30, re-running the
+  idempotent backfill over all 33; `UUIDV7_EXPAND_TABLES` is pinned
+  equal to the db-audit ratchet by
+  `.dev/tests/unit/db-uuidv7.test.ts`. New tables use
+  `uuidv7PrimaryKey()`; the db-audit allowlist only shrinks.
+- [x] UUIDv7 dual-write guarantee: all 33 tables carry the <!-- req:database-0236 -->
+  `dockflow_private.mint_uuid_id()` BEFORE INSERT trigger (and
+  `db:push` post-push convergence via
+  `uuidv7ExpandConvergenceSql()`): a writer leaving `uuid_id` null
+  gets a UUIDv7 minted at insert; an explicit `uuid_id` is
+  preserved; no writer can produce a fresh null.
+- [ ] UUIDv7 contract phase per table, only after host zero-null <!-- req:database-0237 -->
+  verification (`SELECT count(*) FROM <table> WHERE uuid_id IS
+  NULL` = 0 for all 33 on the serving host): `uuid_id` NOT NULL,
+  inbound FK columns repoint (children gain uuid FK columns first
+  where they only carry the integer FK), PK swap, serial column +
+  sequence drop, API id types flip number to string, table removed
+  from the legacy serial allowlist in the same change. Contract
+  never rides an expand migration and does not land before the host
+  dual-write verification. Order: leaf tables first (blender_scenes,
+  browser_bookmarks, browser_downloads, browser_history,
+  cad_designs, chat_messages, clipboard_items, db_connections,
+  diagrams, document_states, illustrator_documents,
+  music_acquisitions, music_blocks, music_follows, music_history,
+  music_podcast_bookmarks, music_reports, music_share_likes,
+  music_stations, pdf_annotations, presentations, sheet_workbooks,
+  video_bookmarks), then parents after their children's FK columns
+  have uuid counterparts (conversations, music_playlists +
+  music_tracks, music_podcasts, music_podcast_episodes,
+  music_shares, music_share_comments, ssh_hosts, video_playlists +
+  video_library_items). One contract has landed
+  (`0050_chat_sender_uuidv7_contract`); the rest is the remainder
+  (issue #305 programme, constituents #1075, #1077-#1082 cover
+  expand groups; contract phase has no per-table issues yet).
