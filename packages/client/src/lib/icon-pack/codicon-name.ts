@@ -15,6 +15,7 @@ const CODICON_BY_PANEL_ICON: Record<string, string> = {
   database: 'database',
   'file-pen-line': 'edit',
   'file-text': 'file',
+  'folder-git': 'repo',
   'folder-tree': 'files',
   'git-branch': 'source-control',
   github: 'github',

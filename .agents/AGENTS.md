@@ -196,6 +196,12 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   `appearance.animateIcons` toggle; respect reduced motion. Every default panel icon name resolves in BOTH animated+static packs (`panel-icons.tsx`, gate `.dev/tests/unit/panel-icons.test.ts`) — a missing name renders undefined and crashes the shell. Icon sizes:
   exactly three shared tokens (`--icon-size-sm`/`--icon-size`/
   `--icon-size-lg`, adjustable, gate `.dev/tests/unit/icon-size-tokens.test.ts`).
+  The general repository glyph is `folder-git`, registered once in
+  `panel-icons.tsx` (both packs + codicon `repo`): the repository panel
+  default, sidebar Repository view and `RepoIcon` point at it, so icon
+  theme pack/mapping/colour/size govern them uniformly; the GitHub brand
+  glyph is only for specifically-GitHub surfaces (rows, accounts, connect)
+  and explicit icon-theme mappings.
 - Standards: fail-closed, no silent no-ops; honest not-done, live-verified
   before claiming done; positive tests (§ Verification); code merges 3-way,
   union for append-only files only, never line-dedupe code (§ Landing);
