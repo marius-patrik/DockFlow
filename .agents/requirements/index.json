@@ -10,17 +10,17 @@
     "level"
   ],
   "totals": {
-    "files": 196,
-    "rows": 14989,
+    "files": 199,
+    "rows": 15002,
     "byKind": {
       "frontmatter": 18,
-      "heading": 1833,
+      "heading": 1836,
       "checkbox": 9072,
-      "bullet": 2937,
+      "bullet": 2940,
       "numbered": 70,
-      "prose": 945,
+      "prose": 949,
       "quote": 39,
-      "table": 25,
+      "table": 28,
       "code": 44,
       "rule": 6
     },
@@ -30,7 +30,7 @@
       "total": 9072
     },
     "filesWithCheckboxes": 31,
-    "filesWithoutCheckboxes": 165
+    "filesWithoutCheckboxes": 168
   },
   "files": [
     {
@@ -96,13 +96,16 @@
         ["readme-0052", "bullet", "none", 106, "readme-0042", null],
         ["readme-0053", "bullet", "none", 107, "readme-0042", null],
         ["readme-0054", "bullet", "none", 108, "readme-0042", null],
-        ["readme-0055", "bullet", "none", 109, "readme-0042", null],
-        ["readme-0056", "bullet", "none", 110, "readme-0042", null],
-        ["readme-0057", "bullet", "none", 111, "readme-0042", null],
-        ["readme-0058", "bullet", "none", 112, "readme-0042", null],
-        ["readme-0059", "bullet", "none", 113, "readme-0042", null],
-        ["readme-0060", "heading", "none", 115, "readme-0042", 2],
-        ["readme-0061", "prose", "none", 117, "readme-0060", null]
+        ["readme-0072", "bullet", "none", 109, "readme-0042", null],
+        ["readme-0073", "bullet", "none", 110, "readme-0042", null],
+        ["readme-0074", "bullet", "none", 111, "readme-0042", null],
+        ["readme-0055", "bullet", "none", 112, "readme-0042", null],
+        ["readme-0056", "bullet", "none", 113, "readme-0042", null],
+        ["readme-0057", "bullet", "none", 114, "readme-0042", null],
+        ["readme-0058", "bullet", "none", 115, "readme-0042", null],
+        ["readme-0059", "bullet", "none", 116, "readme-0042", null],
+        ["readme-0060", "heading", "none", 118, "readme-0042", 2],
+        ["readme-0061", "prose", "none", 120, "readme-0060", null]
       ]
     },
     {
@@ -2041,6 +2044,14 @@
         ["code-quality-0005", "prose", "none", 28, "code-quality-0003", null],
         ["code-quality-0006", "heading", "none", 34, "code-quality-0003", 2],
         ["code-quality-0007", "prose", "none", 36, "code-quality-0006", null]
+      ]
+    },
+    {
+      "file": ".agents/requirements/commands-inventory.md",
+      "rows": [
+        ["commands-inventory-0001", "heading", "none", 1, null, 1],
+        ["commands-inventory-0002", "prose", "none", 3, "commands-inventory-0001", null],
+        ["commands-inventory-0003", "table", "none", 14, "commands-inventory-0001", null]
       ]
     },
     {
@@ -10812,6 +10823,14 @@
       ]
     },
     {
+      "file": ".agents/requirements/settings-inventory.md",
+      "rows": [
+        ["settings-inventory-0001", "heading", "none", 1, null, 1],
+        ["settings-inventory-0002", "prose", "none", 3, "settings-inventory-0001", null],
+        ["settings-inventory-0003", "table", "none", 11, "settings-inventory-0001", null]
+      ]
+    },
+    {
       "file": ".agents/requirements/settings-theme.md",
       "rows": [
         ["settings-theme-0001", "frontmatter", "none", 1, null, null],
@@ -13728,6 +13747,15 @@
         ["test-floor-0011", "bullet", "none", 41, "test-floor-0007", null],
         ["test-floor-0012", "bullet", "none", 43, "test-floor-0007", null],
         ["test-floor-0013", "bullet", "none", 45, "test-floor-0007", null]
+      ]
+    },
+    {
+      "file": ".agents/requirements/trpc-inventory.md",
+      "rows": [
+        ["trpc-inventory-0001", "heading", "none", 1, null, 1],
+        ["trpc-inventory-0002", "prose", "none", 3, "trpc-inventory-0001", null],
+        ["trpc-inventory-0003", "prose", "none", 11, "trpc-inventory-0001", null],
+        ["trpc-inventory-0004", "table", "none", 15, "trpc-inventory-0001", null]
       ]
     },
     {

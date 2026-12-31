@@ -166,7 +166,7 @@ get DOM types and no Bun types, server/plugin-functions the reverse.
 ## Current state vs target (2026-12-30) <!-- req:multipackage-0029 -->
 
 - [x] moved (Tauri). <!-- req:multipackage-0030 -->
-- [x] Workspace skeleton,, <!-- req:multipackage-0031 -->
+- [x] Workspace skeleton, <!-- req:multipackage-0031 -->
   `packages/client` exist as workspace packages.
 - [x] Prep inventory: + unit <!-- req:multipackage-0032 -->
   gate maps every `packages/client/src/` file to its target package

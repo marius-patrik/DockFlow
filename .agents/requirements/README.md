@@ -106,6 +106,9 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Customisation](customization.md) <!-- req:readme-0052 -->
 - [Improvements](improvements.md) <!-- req:readme-0053 -->
 - [Parity status inventories](parity-status.md) <!-- req:readme-0054 -->
+- [Native commands inventory](commands-inventory.md) <!-- req:readme-0072 -->
+- [Settings inventory](settings-inventory.md) <!-- req:readme-0073 -->
+- [tRPC inventory](trpc-inventory.md) <!-- req:readme-0074 -->
 - [Architecture](architecture.md) <!-- req:readme-0055 -->
 - [Gotchas](gotchas.md) <!-- req:readme-0056 -->
 - [Code quality](code-quality.md) <!-- req:readme-0057 -->
@@ -121,7 +124,7 @@ complete index of record. Do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
-195 documents, generated from this directory.
+198 documents, generated from this directory.
 
 ### agent (1)
 
@@ -190,6 +193,10 @@ complete index of record. Do not hand-edit between the markers.
 ### code (1)
 
 - [code-quality.md](code-quality.md) — Code quality — current state + refactor queue <!-- req:code-quality-0001 -->
+
+### commands (1)
+
+- [commands-inventory.md](commands-inventory.md) — Native commands inventory <!-- req:commands-inventory-0001 -->
 
 ### cordis (1)
 
@@ -426,8 +433,9 @@ complete index of record. Do not hand-edit between the markers.
 
 - [service-keys.md](service-keys.md) — Per-user service keys in Keychain — contract <!-- req:service-keys-0001 -->
 
-### settings (2)
+### settings (3)
 
+- [settings-inventory.md](settings-inventory.md) — Settings inventory <!-- req:settings-inventory-0001 -->
 - [settings-theme.md](settings-theme.md) — Settings and theme requirements — status: implemented, with profile folder mirroring partial
 - [settings.md](settings.md) — Preferences (settings) — panel requirements <!-- req:settings-0001 -->
 
@@ -490,6 +498,10 @@ complete index of record. Do not hand-edit between the markers.
 ### test (1)
 
 - [test-floor.md](test-floor.md) — Test floor — requirements <!-- req:test-floor-0001 -->
+
+### trpc (1)
+
+- [trpc-inventory.md](trpc-inventory.md) — tRPC inventory <!-- req:trpc-inventory-0001 -->
 
 ### typed (1)
 
