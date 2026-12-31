@@ -524,7 +524,8 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
               tabSelected: tab?.getAttribute('aria-selected') === 'true',
               loading: host?.querySelector('[role="status"][aria-label^="Loading"]') != null,
               probeInHost: text.includes(probe),
-              errorFallback: text.includes(`Unknown panel: ${id}`),
+              errorFallback:
+                text.includes(`Unknown panel: ${id}`) || text.includes('Sign in to use this panel'),
               contentElements: host
                 ? [...host.querySelectorAll('*')].filter((el) => {
                     const box = el.getBoundingClientRect();
