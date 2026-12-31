@@ -19,6 +19,7 @@ import {
 import { formatBlameDecoration } from '@dockflow/lib/git-blame/format-blame-decoration';
 import { isBinaryFileName } from '@dockflow/lib/is-binary-file-name';
 import { fileSearchSuggestions, useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { hideDiffOriginalScrollbar } from '@dockflow/lib/scroll/hide-diff-original-scrollbar';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import {
@@ -770,6 +771,7 @@ export function RealFileEditor({ path }: { path: string }) {
             original={file.data.content}
             modified={content}
             options={{ ...monacoOptions, readOnly: true, renderSideBySide: true }}
+            onMount={hideDiffOriginalScrollbar}
           />
         ) : (
           <Editor

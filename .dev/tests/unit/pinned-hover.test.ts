@@ -95,7 +95,9 @@ describe('settings, profile data, theme vars', () => {
     );
     const expected: Record<string, string> = {
       '--pinned-hover-width': '224px',
-      '--pinned-hover-radius': '0.75rem',
+      // Derives from the canonical --radius (0.625rem stock + 2px =
+      // the former 0.75rem literal; #1835 one radius system).
+      '--pinned-hover-radius': 'calc(var(--radius) + 2px)',
       '--pinned-hover-padding': '8px',
       '--pinned-hover-gap': '8px',
       '--pinned-hover-thumbnail-height': '96px',

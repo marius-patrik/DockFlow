@@ -8,7 +8,7 @@ import type { ImageOutputs } from '../image-host/image-host-types';
 
 type Doc = ImageOutputs['get'];
 type ProofPreset = ImageOutputs['detailCatalogue']['proofPresets'][number]['id'];
-const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
+const inputCls = 'rounded-(--input-radius) border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 
 /** Slice 26 panel section: additional detail verification (§41) —

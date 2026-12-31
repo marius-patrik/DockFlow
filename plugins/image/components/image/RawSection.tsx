@@ -19,9 +19,10 @@ import type { ImageOutputs } from '../image-host/image-host-types';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption text-muted-foreground';
-// Select/Input wrappers own their border, radius and padding tokens
-// (--input-radius, border-input, density heights); callers only size them.
-const inputCls = 'w-full';
+// Select/Input wrappers own their border and padding tokens
+// (border-input, density heights); callers only size them and state
+// the shared --input-radius token (one radius system).
+const inputCls = 'w-full rounded-(--input-radius)';
 
 /** One Camera Raw slider row: caption + value over the shared DockFlow
  * Slider (Base UI), whose fill/thumb consume --dockflow-accent. */

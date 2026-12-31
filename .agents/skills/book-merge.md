@@ -31,7 +31,11 @@ of per-branch landings each gated on CI.
 - Once a constituent PR's commits are verified contained in the
   book, close that PR and delete its branch; the commits live in
   the book. Exact counts before and after, never "about".
-- Native PR stacks are for dependent work still being built, base
-  = parent branch. Finished stack layers land through the book like
-  everything else; the stack shape does not force sequential
-  CI-gated landings.
+- No native PR stacks. Ready work is never stacked: a ready PR
+  whose base is not `dev`, or whose branch contains another ready
+  PR's branch, collapses into the book — merge the containing
+  branch into the book fixing conflicts only, no CI between, then
+  close every contained PR and delete its branch with exact
+  counts. Dependent unfinished work stays a draft branch off its
+  parent; when it is ready it collapses into the book the same
+  way, never as a stack layer landing bottom-up.

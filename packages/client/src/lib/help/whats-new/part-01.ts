@@ -10,6 +10,13 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     target: { kind: 'panel', panelId: 'files' },
   },
   {
+    date: '2026-12-31',
+    title:
+      'One scrollbar in the Source Control diff: the side-by-side Monaco diff no longer shows a duplicate vertical scrollbar on the original pane, and native lists, the shared scroll area and Monaco all share the same adjustable scrollbar width, thumb colours and radius',
+    surface: 'Source Control, Editor',
+    target: { kind: 'panel', panelId: 'git' },
+  },
+  {
     date: '2026-12-30',
     title:
       'Plugins view in Preferences: install defaults and per-account enable/disable and load order, diagnostics, and remembered choices for absent plugin folders',

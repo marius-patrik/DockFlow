@@ -81,8 +81,14 @@ describe('requestConfirm', () => {
 
 describe('native confirm migration (row 42)', () => {
   test('shell surfaces use the in-app dialog, not window.confirm', () => {
+    // Tab close (button and Cmd/Ctrl+W) routes through the one
+    // canonical guarded close, which owns the in-app confirms; the
+    // tab surface itself must route there, not confirm inline.
+    const tab = structure('packages/client/src/components/DockviewTab.tsx');
+    expect(tab.imports).toContain('@/lib/layout:requestClosePanelById');
+    expect(tab.calls).toContain('requestClosePanelById');
     for (const path of [
-      'packages/client/src/components/DockviewTab.tsx',
+      'packages/client/src/lib/layout/request-close-panel-by-id.ts',
       'packages/client/src/components/GroupHeaderActions.tsx',
       'plugins/git/components/SourceControl.tsx',
     ]) {
