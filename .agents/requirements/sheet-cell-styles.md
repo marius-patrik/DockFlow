@@ -36,7 +36,7 @@ system section.
 
 ## Contract <!-- req:sheet-cell-styles-0010 -->
 
-Model (`packages/client/src/lib/sheet-model.ts`, additive; defaults keep old <!-- req:sheet-cell-styles-0011 -->
+Model (, additive; defaults keep old <!-- req:sheet-cell-styles-0011 -->
 snapshots valid):
 
 <!-- req:sheet-cell-styles-0012 -->
@@ -51,14 +51,14 @@ SheetCellStyle = { name, builtIn?, format: SheetCellStyleFormat,
 
 `SheetCellStyleFormat` is the serialisable subset of slice 11's <!-- req:sheet-cell-styles-0013 -->
 `SheetFormatPatch` (no deltas, no clearFormats). Built-ins live as
-data in `packages/client/src/lib/sheet-cell-style-catalogue.ts` and materialise into
+data in `plugins/sheet/functions/sheet-cell-style-catalogue.ts` and materialise into
 `cellStyles` on first modify/duplicate/apply so every operation
 works uniformly. Assignments are workbook-level (precedent:
 `customLists`, `definedNames`) because Univer owns the cell snapshot
 shape; the panel preserves workbook-level fields across Univer
 save/load in a sidecar ref.
 
-Pure engine `packages/client/src/lib/sheet-cell-styles.ts` over `SheetWorkbook` <!-- req:sheet-cell-styles-0014 -->
+Pure engine `plugins/sheet/functions/sheet-cell-styles.ts` over `SheetWorkbook` <!-- req:sheet-cell-styles-0014 -->
 (server-side processing rule: procedures run it, panel renders):
 
 <!-- req:sheet-cell-styles-0015 -->

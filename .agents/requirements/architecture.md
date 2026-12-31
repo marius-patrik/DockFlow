@@ -33,7 +33,7 @@ current same-change.
   version 2 (v1→v2 migration appends the secondary-sidebar toggle).
 - Diagram: interactive-first React Flow visual editor (lazy chunk <!-- req:architecture-0007 -->
   `DiagramVisualEditor.tsx`) + Monaco code view; bidirectional sync in
-  `packages/client/src/lib/diagram-model.ts` (flowchart subset parse/generate). Persisted
+  `plugins/diagram/functions/diagram-model.ts` (flowchart subset parse/generate). Persisted
   source of truth stays Mermaid `code` (localStorage + Postgres `diagrams`,
   name/code only — no JSON column/migration); layout/actor/note/routing ride
   in a trailing `%% dockflow:visual {json}` comment. Non-flowchart types stay
@@ -87,7 +87,7 @@ current same-change.
   (compact = sidebar, comfortable = tab; tab wrappers keep
   toolbar/omnibar/diff). Sidebar diff click parks a pending selection
   (`requestGitDiff`) and opens the Git tab; Outline/Search line jumps
-  park a reveal request (`packages/client/src/lib/outline.ts`, editor consumes it).
+  park a reveal request (, editor consumes it).
   `git.discard` endpoint: worktree/staged/untracked modes.
 - Agent: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project <!-- req:architecture-0012 -->
   root; Assistant bridge via `~/workspace/assistant-bridge/{inbox,outbox,processed}`
@@ -106,7 +106,7 @@ current same-change.
   `KeychainBridgeHost` (lazy chunk): source binds to a registered
   Browser iframe (`plugins/browser/functions/browser-frame-registry.ts`), page identity is
   the panel-read proxied URL, rpId/autofill host validate against it
-  (`packages/client/src/lib/keychain-bridge-validation.ts`), user confirms every secret
+  (`plugins/keychain/functions/keychain-bridge-validation.ts`), user confirms every secret
   release, responses are origin-pinned. Contract:
   `.agents/requirements/browser-keychain-trust-boundary.md`.
 - Document: one editor any file type; Tiptap WYSIWYG + Typst source + <!-- req:architecture-0015 -->
@@ -129,12 +129,12 @@ current same-change.
   the `user.host_access` flag (default false, read fresh per gated
   call): terminal/watch WS, files, git, database writes, ACP and
   gated MCP tools require it (`hostProcedure`,
-  `packages/server/src/host-access.ts`, contract `.agents/plans/host-access.md`).
+  , contract `.agents/plans/host-access.md`).
   Owner grants per account in Preferences → Host access.
 - Clipboard: one API `packages/client/src/lib/clipboard.ts` (migration barrel; <!-- req:architecture-0018 -->
   implementations one function per file in `packages/client/src/lib/clipboard/`, shared
   state in named `*-state.ts` modules; same pattern for
-  `packages/client/src/lib/keychain-crypto/` and `packages/server/src/db-drivers/` — god-file
+  `plugins/keychain/functions/keychain-crypto` and `packages/server/src/db-drivers/` — god-file
   splits phase 1, 2026-12-27) (write/read text/rich/image,
   execCommand fallback, permission-denied toasts); never call
   `navigator.clipboard` ad hoc. History localStorage + Postgres

@@ -9,7 +9,7 @@ updated: 2026-12-30
 
 Status: partial (PRD §5.14). The Photoshop-parity raster editor is <!-- req:image-0003 -->
 live through slice 24 of its plan; the checklist in
-[requirements/photoshop.md](photoshop.md) holds 746 open compound
+[requirements/photoshop.md](photoshop.md) holds compound
 boxes (2 exposure/HDR boxes verified 2026-12-30, PLAN 27) that flip
 only as every clause verifies, so slice
 landing and box counts stay distinct. Open gaps include third-party

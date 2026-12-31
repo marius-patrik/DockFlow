@@ -2,7 +2,7 @@
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-lyrics-depth-0002 -->
 parity state and open clauses live in the owning checklist
-[music.md](music.md) §Lyrics (measured 13/16 checked, 3 open at
+[music.md](music.md) §Lyrics (measured 13/, at
 conversion). Foundations: LRCLIB synced/plain fetch with manual
 search override, line highlighting/auto-scroll, click-to-seek and
 per-track offset in Now Playing (`parseSyncedLyrics` /

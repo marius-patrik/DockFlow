@@ -36,7 +36,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract <!-- req:sheet-workbook-file-0011 -->
 
-Model (`packages/client/src/lib/sheet-model.ts`, all optional with defaults so existing <!-- req:sheet-workbook-file-0012 -->
+Model (, all optional with defaults so existing <!-- req:sheet-workbook-file-0012 -->
 snapshots parse unchanged):
 
 <!-- req:sheet-workbook-file-0013 -->
@@ -50,12 +50,12 @@ customProperties: [{ name, type: 'text'|'number'|'date'|'boolean', value }]
 final: boolean (default false)
 ```
 
-Pure engine `packages/client/src/lib/sheet-workbook-file.ts` (one concern, unit-tested): <!-- req:sheet-workbook-file-0014 -->
+Pure engine `plugins/sheet/functions/sheet-workbook-file.ts` (one concern, unit-tested): <!-- req:sheet-workbook-file-0014 -->
 `inspectWorkbook`, `removePersonalInfo`, `checkAccessibility`,
 `checkCompatibility`, `validateCustomProperties`. Server procedures in
 `packages/server/src/sheet.ts` (auto-MCP): `sheet.inspect`, `sheet.accessibility`,
 `sheet.compatibility`, `sheet.removePersonalInfo`, `sheet.setFinal`,
-`sheet.saveAs`. Panel: `packages/client/src/components/sheet/sheet-file-section.tsx`
+`sheet.saveAs`. Panel: `plugins/sheet/components/sheet/sheet-file-section.tsx`
 sidebar section (properties editor, custom properties, final toggle,
 inspect/accessibility/compatibility reports, Save As name field).
 i18n EN/CS/SK under `sheet.file.*`.

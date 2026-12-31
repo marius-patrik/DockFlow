@@ -11,7 +11,12 @@ carries no remainder clause, and an open row with an implemented subset
 names what remains (`— Remaining: … Implemented part: …`), splitting
 compound rows into a checked part and an open `<behaviour>: remaining
 part` row. The gate is `.dev/scripts/requirements-state.ts`
-(`--write` reconciles, preserving row ids). Counts are measured by
+(`--write` reconciles, preserving row ids). Rows state behaviour, not
+history: no slice/batch references, dates, branch names, restated
+checkbox counts, or source/test paths in checkbox rows; prose contracts
+may name source paths that exist. The gate is
+`.dev/scripts/requirements-detail.ts` (`--write` strips/derives).
+Counts are measured by
 `bun .dev/scripts/parity-count.ts`, never restated as the record.
 
 Future work is a plan in `.agents/plans/`, linked from the owning <!-- req:readme-0003 -->

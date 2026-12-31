@@ -1,7 +1,7 @@
 # Layout editor — panel requirements <!-- req:layout-0001 -->
 
 Status: done (PRD §5.23, §4). Panel id `layout`, component <!-- req:layout-0002 -->
-`packages/client/src/panels/LayoutEditorPanel.tsx` rendering `ShellEditPanel` inside
+`plugins/layout/components/LayoutEditorPanel.tsx` rendering `ShellEditPanel` inside
 the shell-layout provider. The declarative whole-shell tree
 (`packages/client/src/lib/declarative-layout/whole-shell-layout-document.ts`)
 expresses the full composition as data; renderer/profiles/

@@ -230,7 +230,6 @@ parameter values. Every row must be a Dockflow parameter:
 | Minimize/open animation | genie/scale, bounce | thumbnail preview | none | motion tokens; bounce/preview in checklist |
 | Multi-display | per-display dock | per-display taskbar | n/a | n/a (single window) |
 
-
 <!-- req:styling-engine-0056 -->
 
 ---
@@ -239,7 +238,7 @@ parameter values. Every row must be a Dockflow parameter:
 
 ## A. Token foundations <!-- req:styling-engine-0058 -->
 
-- [x] Colour tokens are CSS vars registered in `packages/client/src/lib/theme.ts` <!-- req:styling-engine-0059 -->
+- [x] Colour tokens are CSS vars registered in <!-- req:styling-engine-0059 -->
   (235 vars) and editable in the theme editor
 - [x] Every var has dark + light values <!-- req:styling-engine-0060 -->
 - [x] Vars chain (`--dock-background: var(--popover)`) so palette <!-- req:styling-engine-0061 -->
@@ -252,7 +251,7 @@ parameter values. Every row must be a Dockflow parameter:
   control points, filter amount, OpenType feature toggles, length
   expressions (number+unit / var reference / calc multiplier /
   keyword); Raw toggle keeps every CSS value expressible)
-- [x] Registry/CSS drift gate in verify (`.dev/scripts/theme-drift.ts`): <!-- req:styling-engine-0064 -->
+- [x] Registry/CSS drift gate in verify: <!-- req:styling-engine-0064 -->
   generated defaults checked against the registry, hand-written
   registered defaults in unconditional `index.css` blocks fail,
   Tailwind `@theme` namespace values must mirror registry defaults,
@@ -286,7 +285,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Alpha is part of the colour value, never a separate opacity <!-- req:styling-engine-0067 -->
   hack in components (hex alpha digits, `/ alpha`, mix alpha scaling;
   picker emits #rrggbbaa, `withAlpha` rewrites the value itself)
-- [x] Contrast pairs declared per token pair (`packages/client/src/lib/contrast/`: <!-- req:styling-engine-0068 -->
+- [x] Contrast pairs declared per token pair (: <!-- req:styling-engine-0068 -->
   every `*-foreground` on its surface, AA 4.5:1, soft tiers + ring
   3:1); theme editor warns below WCAG AA (see §K)
 - [x] Colour format freedom: hex/rgb/hsl/oklch/oklab/lab/lch/ <!-- req:styling-engine-0069 -->
@@ -505,7 +504,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Hover/active surfaces via shell-accent vars <!-- req:styling-engine-0168 -->
 - [x] Disabled opacity var <!-- req:styling-engine-0169 -->
 - [x] Selection colour var; editor/terminal selection vars <!-- req:styling-engine-0170 -->
-- [x] Pressed scale var `--pressed-scale` (button :active) <!-- req:styling-engine-0171 -->
+- [x] Pressed scale var `--pressed-scale` (button:active) <!-- req:styling-engine-0171 -->
 - [x] Drag ghost `--drag-ghost-opacity` + drop indicator `--drop-indicator-*` vars <!-- req:styling-engine-0172 -->
 - [x] Drop-target highlight style enum (`appearance.dropTargetStyle` <!-- req:styling-engine-0173 -->
   outline/fill/outline-fill/dashed, theme-managed, stamped
@@ -927,7 +926,7 @@ parameter values. Every row must be a Dockflow parameter:
   capture — the pre-load default look is never measured as that
   profile
 - [x] Grep gate: no hardcoded colour/size literals in shell components outside var defaults (`shellHardcodedColours` and `shellArbitraryPx` at zero in verify; comment/placeholder example copy exempt) <!-- req:styling-engine-0328 -->
-- [x] Grep gate: no profile-name branches anywhere in `packages/client/src/` <!-- req:styling-engine-0329 -->
+- [x] Grep gate: no profile-name branches anywhere in <!-- req:styling-engine-0329 -->
   (`profileIdentityBranches` zero, all comparison
   forms + membership tests; window-controls style enum exempt)
 
