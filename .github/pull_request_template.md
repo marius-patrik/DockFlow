@@ -26,9 +26,14 @@
 - [ ] `bun run typecheck`
 - [ ] Targeted tests: `bun test <path>`
 - [ ] `bun run lint` / format on touched files
+- [ ] Code review complete
+- [ ] Contract complete (requirements and owning issue checklist
+      match what this PR actually delivers; remaining rows named)
 - [ ] UI change: screenshots attached (the PR screenshots workflow
       posts them for same-repo heads; attach manually otherwise),
       or marked not verified live
+- [ ] UI change: screenshots reviewed (looked at the rendered
+      result, not just attached; defects found are fixed or named)
 - [ ] Owning GitHub issue updated in this change (plan/acceptance/progress)
 - [ ] Docs updated in this change (`README.md` / `.agents/AGENTS.md` /
       `.agents/requirements/`, `.agents/plans/`, `.agents/requirements/`) where behaviour, architecture, or conventions changed
