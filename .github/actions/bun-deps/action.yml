@@ -62,6 +62,9 @@ runs:
         path: |
           node_modules
           packages/client/node_modules
+          packages/core/node_modules
+          packages/framework/node_modules
+          packages/sdk/node_modules
           packages/lib/node_modules
           packages/server/node_modules
           plugins/diagram/node_modules
@@ -87,7 +90,7 @@ runs:
           plugins/agent/node_modules
           plugins/database/node_modules
           plugins/music/node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v2-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v4-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
 
     - name: Cache Bun dependencies
       if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
@@ -131,6 +134,9 @@ runs:
         path: |
           node_modules
           packages/client/node_modules
+          packages/core/node_modules
+          packages/framework/node_modules
+          packages/sdk/node_modules
           packages/lib/node_modules
           packages/server/node_modules
           plugins/diagram/node_modules
@@ -156,4 +162,4 @@ runs:
           plugins/agent/node_modules
           plugins/database/node_modules
           plugins/music/node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v2-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v4-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
