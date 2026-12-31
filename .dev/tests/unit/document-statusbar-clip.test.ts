@@ -46,7 +46,9 @@ describe('document status bar does not wrap or clip (#1852)', () => {
   });
 
   test('every bar item is element-height, nowrap and shrink-0', () => {
-    expect(barButtons.length).toBeGreaterThanOrEqual(7);
+    // Exact bar item set size: a dropped or duplicated item fails,
+    // where a floor would pass both.
+    expect(barButtons.length).toBe(7);
     for (const button of barButtons) {
       expect(button).toContain('size="none"');
       expect(button).toContain('h-(--statusbar-element-height) shrink-0');

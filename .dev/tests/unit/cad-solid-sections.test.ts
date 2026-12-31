@@ -47,14 +47,16 @@ describe('CAD Solid sections share one inspector layout (#1858)', () => {
   test('both sections use the shared classes and default-size selects, no native controls', () => {
     for (const section of sections) {
       expect(section.imports).toContain('./cad-section-classes:cadSectionClass');
-      expect(section.jsxTags).not.toContain('select');
-      expect(section.jsxTags).not.toContain('input');
+      expect(section.jsxTags.includes('select')).toBe(false);
+      expect(section.jsxTags.includes('input')).toBe(false);
       const selects = section.jsxUsages.filter((u) => u.startsWith('ChoiceSelect '));
       expect(selects.length).toBeGreaterThan(0);
       for (const select of selects) expect(select).toContain('size="default"');
-      expect(section.stringLiterals).not.toContain(
-        'h-8 w-full rounded-md border border-input bg-background px-2 text-sm',
-      );
+      expect(
+        section.stringLiterals.includes(
+          'h-8 w-full rounded-md border border-input bg-background px-2 text-sm',
+        ),
+      ).toBe(false);
     }
   });
 });
