@@ -1,13 +1,14 @@
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
-import { parseAcoustIdResponse } from '@dockflow/client/lib/service-keys/parse-acoustid-response';
-import { parseFpcalcOutput } from '@dockflow/client/lib/service-keys/parse-fpcalc-output';
+import { parseAcoustIdResponse } from '@dockflow/plugin-keychain/functions/service-keys/parse-acoustid-response';
+import { parseFpcalcOutput } from '@dockflow/plugin-keychain/functions/service-keys/parse-fpcalc-output';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from '../db/schema';
 import { fetchUpstream } from '../fetch-upstream';
 import { getServiceKey } from '../keychain/get-service-key';
-import { protectedProcedure, requireDb } from '../procedure';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { OBJECTS_DIR } from './music-store-constants';
 import { runCommand } from './run-command';
 

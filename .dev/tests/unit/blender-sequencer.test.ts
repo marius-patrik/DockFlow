@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
-import {
-  defaultStrip,
-  evaluateSequencer,
-  normalizeSequencer,
-  SEQUENCER_CATALOGUE,
-  sequencerPlan,
-  snapFrame,
-  sourceFrameAt,
-} from '../../../packages/client/src/lib/blender/sequencer';
-import { applySequencerOperator } from '../../../packages/client/src/lib/blender/sequencer-operators';
+import { defaultStrip } from '@dockflow/plugin-3d/functions/default-strip';
+import { evaluateSequencer } from '@dockflow/plugin-3d/functions/evaluate-sequencer';
+import { normalizeSequencer } from '@dockflow/plugin-3d/functions/normalize-sequencer';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
+import { SEQUENCER_CATALOGUE } from '@dockflow/plugin-3d/functions/sequencer';
+import { applySequencerOperator } from '@dockflow/plugin-3d/functions/sequencer-operators';
+import { sequencerPlan } from '@dockflow/plugin-3d/functions/sequencer-plan';
+import { snapFrame } from '@dockflow/plugin-3d/functions/snap-frame';
+import { sourceFrameAt } from '@dockflow/plugin-3d/functions/source-frame-at';
 
 describe('blender video sequencer', () => {
   test('normalize repairs junk and defaults strips', () => {

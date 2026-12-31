@@ -1,18 +1,7 @@
 /** Shared helpers/inputs for the cad router parts (split from ../cad.ts). */
 
-import type { cadDesigns } from '@dockflow/client/db/schema';
-import { normalizeStoryboard } from '@dockflow/client/lib/cad/animation';
-import { generateCamToolpaths } from '@dockflow/client/lib/cad/cam';
-import { camSetupSheet, simulateCamToolpaths } from '@dockflow/client/lib/cad/cam-post';
-import { drawingToPdf } from '@dockflow/client/lib/cad/drawing-export';
-import { generateDrawing } from '@dockflow/client/lib/cad/drawings';
-import { normalizeGenerativeStudy } from '@dockflow/client/lib/cad/generative';
-import { applyCadHistory } from '@dockflow/client/lib/cad/history';
-import { resolveHolePlan, resolveThread } from '@dockflow/client/lib/cad/hole-thread';
-import { defaultRenderScene } from '@dockflow/client/lib/cad/render';
-import { resolveDesignParameters } from '@dockflow/client/lib/cad/resolve-design-parameters';
-import { solveSimulation, studyMaterial } from '@dockflow/client/lib/cad/simulation';
-import { solveSketch } from '@dockflow/client/lib/cad/solve-sketch';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { normalizeStoryboard } from '@dockflow/plugin-cad/functions/animation';
 import type {
   CadCamBounds,
   CadCamResult,
@@ -26,11 +15,23 @@ import type {
   CadRenderScene,
   CadSimulationStudy,
   CadStoryboard,
-} from '@dockflow/client/lib/cad-types';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import { generateCamToolpaths } from '@dockflow/plugin-cad/functions/cam';
+import { camSetupSheet, simulateCamToolpaths } from '@dockflow/plugin-cad/functions/cam-post';
+import { drawingToPdf } from '@dockflow/plugin-cad/functions/drawing-export';
+import { generateDrawing } from '@dockflow/plugin-cad/functions/drawings';
+import { normalizeGenerativeStudy } from '@dockflow/plugin-cad/functions/generative';
+import { applyCadHistory } from '@dockflow/plugin-cad/functions/history';
+import { resolveHolePlan, resolveThread } from '@dockflow/plugin-cad/functions/hole-thread';
+import { defaultRenderScene } from '@dockflow/plugin-cad/functions/render';
+import { resolveDesignParameters } from '@dockflow/plugin-cad/functions/resolve-design-parameters';
+import { solveSimulation, studyMaterial } from '@dockflow/plugin-cad/functions/simulation';
+import { solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';
 import { TRPCError } from '@trpc/server';
-import { assemblyRequest, hasAssembly } from '../cad-assembly';
+import { assemblyRequest } from '../assembly-request';
 import { cadKernelInstalled, callCadKernel, kernelUnavailableResult } from '../cad-kernel';
+import type { cadDesigns } from '../db/schema';
+import { hasAssembly } from '../has-assembly';
 
 /**
  * CAD editor (Fusion parity, .agents/plans/fusion360-editor.md): design

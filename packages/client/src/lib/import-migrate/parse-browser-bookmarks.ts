@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /**
  * Browser bookmark export → importable entries (UX §1 import,
  * contract .agents/plans/import-migrate.md). Accepts the

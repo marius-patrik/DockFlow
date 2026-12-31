@@ -19,7 +19,8 @@ import { pathToFileURL } from 'node:url';
 import { panelDensityAudit } from '../../packages/client/src/lib/density/panel-density-audit';
 import { panelCatalogueIds } from '../../packages/client/src/lib/discoverability/panel-catalogue-ids';
 import { buildSwitcherEntries } from '../../packages/client/src/lib/switcher/build-switcher-entries';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
 
 function panelSources(dir: string): { path: string; source: string }[] {
   const out: { path: string; source: string }[] = [];

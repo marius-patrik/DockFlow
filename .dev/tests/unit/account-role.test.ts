@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  canAdministerAccounts,
-  effectiveAccountRole,
-  hostAccessChangeAllowed,
-  roleAssignmentEffects,
-  roleChangeAllowed,
-  storedAccountRole,
-} from '../../../packages/server/src/account-role';
+import { canAdministerAccounts } from '../../../packages/server/src/can-administer-accounts';
+import { effectiveAccountRole } from '../../../packages/server/src/effective-account-role';
+import { hostAccessChangeAllowed } from '../../../packages/server/src/host-access-change-allowed';
+import { roleAssignmentEffects } from '../../../packages/server/src/role-assignment-effects';
+import { roleChangeAllowed } from '../../../packages/server/src/role-change-allowed';
+import { storedAccountRole } from '../../../packages/server/src/stored-account-role';
 
 const first = { id: 'a', email: 'a@example.eu', role: 'member' };
 const second = { id: 'b', email: 'b@example.eu', role: 'member' };

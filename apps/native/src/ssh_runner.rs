@@ -2,7 +2,7 @@
 //!
 //! Spawns system OpenSSH for registry servers the user configured in
 //! the client. The argv is built and validated in TypeScript
-//! (`packages/client/src/lib/remote-servers/ssh-login/build-ssh-bootstrap-plan.ts`)
+//! (`plugins/remote/functions/remote-servers/ssh-login/build-ssh-bootstrap-plan.ts`)
 //! and re-validated here at the spawn boundary: only `ssh`, only an
 //! allowlist of `-o` options (never ProxyCommand/LocalCommand or a
 //! config-file override), no shell ever. Stdin is closed and no

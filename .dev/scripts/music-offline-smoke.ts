@@ -6,16 +6,14 @@
  */
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  buildOfflinePlan,
-  buildPortablePlaylist,
-  connectionAllowsDownload,
-  normalizeCachedDownloads,
-  offlineCollections,
-  planEviction,
-  portableExportPaths,
-  summarizeCachedDownloads,
-} from '../../packages/client/src/lib/music-offline';
+import { buildOfflinePlan } from '../../packages/client/src/lib/build-offline-plan';
+import { buildPortablePlaylist } from '../../packages/client/src/lib/build-portable-playlist';
+import { connectionAllowsDownload } from '../../packages/client/src/lib/connection-allows-download';
+import { normalizeCachedDownloads } from '../../packages/client/src/lib/normalize-cached-downloads';
+import { offlineCollections } from '../../packages/client/src/lib/offline-collections';
+import { planEviction } from '../../packages/client/src/lib/plan-eviction';
+import { portableExportPaths } from '../../packages/client/src/lib/portable-export-paths';
+import { summarizeCachedDownloads } from '../../packages/client/src/lib/summarize-cached-downloads';
 import {
   musicOfflineProcedures,
   transcodeCacheFile,

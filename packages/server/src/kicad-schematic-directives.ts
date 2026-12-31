@@ -6,6 +6,7 @@
  * `kicad.schematicDirectives.*`, auto-MCP.
  */
 
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   autoPlaceRemainingUnits,
   classifySchematicText,
@@ -17,8 +18,7 @@ import {
   swapPins,
   swappablePinGroups,
   updateNetClassDirective,
-} from '@dockflow/client/lib/kicad/schematic-directives';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-pcb/functions/schematic-directives';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

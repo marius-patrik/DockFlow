@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addLibraryRoot,
-  autoplayPlan,
-  moveTrackColumn,
-  parseLibraryRoots,
-  parseTrackColumns,
-  rankSimilarTracks,
-  removeLibraryRoot,
-  scanDue,
-  similarTrackScore,
-  toggleLibraryRoot,
-  toggleTrackColumn,
-  trackColumnLine,
-  validateLibraryRootPath,
-} from '@/lib/music-settings-depth';
+import { addLibraryRoot } from '@/lib/add-library-root';
+import { autoplayPlan } from '@/lib/autoplay-plan';
+import { moveTrackColumn } from '@/lib/move-track-column';
+import { parseLibraryRoots } from '@/lib/parse-library-roots';
+import { parseTrackColumns } from '@/lib/parse-track-columns';
+import { rankSimilarTracks } from '@/lib/rank-similar-tracks';
+import { removeLibraryRoot } from '@/lib/remove-library-root';
+import { scanDue } from '@/lib/scan-due';
+import { similarTrackScore } from '@/lib/similar-track-score';
+import { toggleLibraryRoot } from '@/lib/toggle-library-root';
+import { toggleTrackColumn } from '@/lib/toggle-track-column';
+import { trackColumnLine } from '@/lib/track-column-line';
+import { validateLibraryRootPath } from '@/lib/validate-library-root-path';
 
 describe('library roots', () => {
   test('validates workspace-relative paths only', () => {

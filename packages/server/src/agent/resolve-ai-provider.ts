@@ -1,4 +1,4 @@
-import { resolveAiProviderConfig } from '@dockflow/client/lib/service-keys/resolve-ai-provider-config';
+import { resolveAiProviderConfig } from '@dockflow/plugin-keychain/functions/service-keys/resolve-ai-provider-config';
 import { getServiceKey } from '../keychain/get-service-key';
 import { litellmBaseUrl } from './litellm-base-url';
 

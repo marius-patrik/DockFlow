@@ -9,7 +9,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../model';
-
+import { type InkAlias, type InkAliasIssue, resolveInkAliases } from '../resolve-ink-aliases';
 export type VectorFormat =
   'ai' | 'pdf' | 'eps' | 'svg' | 'svgz' | 'dxf' | 'dwg' | 'png' | 'jpeg' | 'unknown';
 
@@ -102,16 +102,26 @@ export function nodeArea(node: VectorNode): number {
 }
 
 /** Separations preview data: CMYK process plates + one plate per used
- * spot swatch, with coverage and ink-limit readout (§21). */
+ * spot swatch, with coverage and ink-limit readout (§21). Ink aliases
+ * (§8/§21) merge a spot ink onto another spot or process plate; invalid
+ * aliases are named in `inkAliasIssues` and the ink keeps its own plate. */
 export function separations(
   doc: VectorDocument,
-  options: { convertSpotToProcess?: boolean | undefined } = {},
+  options: {
+    convertSpotToProcess?: boolean | undefined;
+    inkAliases?: readonly InkAlias[] | undefined;
+  } = {},
 ): {
   plates: InkPlate[];
   totalInkMax: number;
   spotNames: string[];
+  inkAliasIssues: InkAliasIssue[];
 } {
   const channels = ['Cyan', 'Magenta', 'Yellow', 'Black'] as const;
+  const aliasResolution = resolveInkAliases(
+    doc.swatches.filter((s) => s.kind === 'spot').map((s) => s.name),
+    options.inkAliases ?? [],
+  );
   const plateColors = ['#00aeef', '#ec008c', '#fff200', '#000000'];
   const totals = channels.map(() => ({ objects: 0, weighted: 0, area: 0, max: 0 }));
   const spots = new Map<
@@ -135,8 +145,22 @@ export function separations(
       const alpha = item.opacity * node.appearance.opacity;
       if (swatch?.kind === 'spot' && !options.convertSpotToProcess) {
         const tint = (item.paint.type === 'solid' ? (item.paint.tint ?? 100) : 100) / 100;
-        const plate = spots.get(swatch.name) ?? {
-          color: swatch.color,
+        const target = aliasResolution.mapping[swatch.name] ?? swatch.name;
+        const channel = channels.findIndex((name) => name === target);
+        if (channel >= 0) {
+          const total = totals[channel];
+          if (total && tint * alpha > 0.001) {
+            total.objects += 1;
+            total.weighted += tint * alpha * area;
+            total.area += area;
+            total.max = Math.max(total.max, tint * alpha);
+            totalInkMax = Math.max(totalInkMax, tint * alpha);
+          }
+          continue;
+        }
+        const targetSwatch = doc.swatches.find((s) => s.kind === 'spot' && s.name === target);
+        const plate = spots.get(target) ?? {
+          color: targetSwatch?.color ?? swatch.color,
           objects: 0,
           weighted: 0,
           area: 0,
@@ -146,7 +170,7 @@ export function separations(
         plate.weighted += tint * alpha * area;
         plate.area += area;
         plate.max = Math.max(plate.max, tint * alpha);
-        spots.set(swatch.name, plate);
+        spots.set(target, plate);
         continue;
       }
       const cmyk = hexToCmyk(color);
@@ -186,7 +210,12 @@ export function separations(
       maxInk: plate.max,
     });
   }
-  return { plates, totalInkMax, spotNames: [...spots.keys()] };
+  return {
+    plates,
+    totalInkMax,
+    spotNames: [...spots.keys()],
+    inkAliasIssues: aliasResolution.issues,
+  };
 }
 
 export interface PreflightIssue {

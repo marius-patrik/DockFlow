@@ -12,7 +12,7 @@ import {
   quotaCheck,
   resolveImportTarget,
   scoreYoutubeCandidates,
-} from '../../../packages/client/src/lib/music-acquisition';
+} from '@dockflow/plugin-music/functions/music-acquisition';
 
 describe('classify', () => {
   test('magnet, youtube, playlist, provider, direct, junk', () => {

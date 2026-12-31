@@ -19,14 +19,17 @@ import {
   resizeCanvas,
   selectionMask,
 } from '../image-core';
-import type { ApplyState, ScriptExtras, ScriptOp, ScriptResult } from './part-01';
 import {
+  type ApplyState,
   BOOTSTRAP,
   clamp,
   layerByName,
   morphSelection,
   paintSelection,
   parseColor,
+  type ScriptExtras,
+  type ScriptOp,
+  type ScriptResult,
   scriptDocumentSummary,
   str,
 } from './part-01';

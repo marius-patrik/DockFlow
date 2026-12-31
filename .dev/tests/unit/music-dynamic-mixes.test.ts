@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  daySeed,
-  dynamicMixCatalogue,
-  generateDynamicMix,
-  generateDynamicMixes,
-  type MixHistoryLike,
-  type MixTrackLike,
-  tasteProfile,
-  weekSeed,
-} from '../../../packages/client/src/lib/music-dynamic-mixes';
+import type {
+  MixHistoryLike,
+  MixTrackLike,
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
+import { daySeed } from '../../../packages/client/src/lib/day-seed';
+import { dynamicMixCatalogue } from '../../../packages/client/src/lib/dynamic-mix-catalogue';
+import { generateDynamicMix } from '../../../packages/client/src/lib/generate-dynamic-mix';
+import { generateDynamicMixes } from '../../../packages/client/src/lib/generate-dynamic-mixes';
+import { tasteProfile } from '../../../packages/client/src/lib/taste-profile';
+import { weekSeed } from '../../../packages/client/src/lib/week-seed';
 
 const NOW = Date.parse('2026-12-27T12:00:00Z');
 const DAY = 86_400_000;

@@ -1,29 +1,28 @@
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
-import {
-  enhanceSuggestions,
-  expandAddSelection,
-  movePositions,
-  normalizeCoverUrl,
-  normalizeFolderPath,
-  normalizePlaylistDetails,
-  type PlaylistDetails,
-  playlistAccess,
-  playlistFolderTree,
-  playlistPage,
-  playlistRadioQueue,
-  recordPlaylistChange,
-  removePositions,
-  sortPlaylistsForSidebar,
-  sortWithUndo,
-  trashState,
-  versionDiff,
-} from '@dockflow/client/lib/music-playlist-depth';
-import { PLAYLIST_SORT_FIELDS } from '@dockflow/client/lib/music-playlist-tools';
+import { enhanceSuggestions } from '@dockflow/client/lib/enhance-suggestions';
+import { expandAddSelection } from '@dockflow/client/lib/expand-add-selection';
+import { movePositions } from '@dockflow/client/lib/move-positions';
+import type { PlaylistDetails } from '@dockflow/client/lib/music-playlist-depth';
+import { normalizeCoverUrl } from '@dockflow/client/lib/normalize-cover-url';
+import { normalizeFolderPath } from '@dockflow/client/lib/normalize-folder-path';
+import { normalizePlaylistDetails } from '@dockflow/client/lib/normalize-playlist-details';
+import { playlistAccess } from '@dockflow/client/lib/playlist-access';
+import { playlistFolderTree } from '@dockflow/client/lib/playlist-folder-tree';
+import { playlistPage } from '@dockflow/client/lib/playlist-page';
+import { playlistRadioQueue } from '@dockflow/client/lib/playlist-radio-queue';
+import { recordPlaylistChange } from '@dockflow/client/lib/record-playlist-change';
+import { removePositions } from '@dockflow/client/lib/remove-positions';
+import { sortPlaylistsForSidebar } from '@dockflow/client/lib/sort-playlists-for-sidebar';
+import { sortWithUndo } from '@dockflow/client/lib/sort-with-undo';
+import { trashState } from '@dockflow/client/lib/trash-state';
+import { versionDiff } from '@dockflow/client/lib/version-diff';
+import { PLAYLIST_SORT_FIELDS } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { resolvedPlaylistTrackIds } from './music/resolved-playlist-track-ids';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Playlist depth procedures (slice 37,

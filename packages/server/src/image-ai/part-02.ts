@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 import type { GenerativeParams, ProvenanceRecord } from '@dockflow/server/image-ai-types';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument, type ImageLayer, selectionMask } from '../image-core';
-import type { NeuralFilterId } from './part-01';
 import {
   AI_MODELS,
   blurred,
@@ -13,6 +12,7 @@ import {
   fbm,
   luma,
   maskPng,
+  type NeuralFilterId,
   pngOf,
   promptGuardrail,
   rawOf,

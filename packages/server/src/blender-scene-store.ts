@@ -1,8 +1,8 @@
-import { blenderScenes } from '@dockflow/client/db/schema';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
-import { requireDb } from './procedure';
+import { blenderScenes } from './db/schema';
+import { requireDb } from './require-db';
 
 /** Scene persistence helpers shared by the blender router and the
  * per-data-type procedure modules (curve/metaball), extracted so the

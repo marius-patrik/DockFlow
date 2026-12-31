@@ -15,26 +15,32 @@ describe('lazy auth construction', () => {
     const env: Record<string, string | undefined> = { ...process.env };
     delete env.DATABASE_URL;
     delete env.BETTER_AUTH_SECRET;
-    const authPath = `${import.meta.dir}/../../../packages/server/src/auth.ts`;
+    // Canonical split modules (auth.ts only carries the configured-
+    // provider flags and the Session type): getAuth/getServerConfig
+    // are the singletons the server actually constructs.
+    const getAuthPath = `${import.meta.dir}/../../../packages/server/src/get-auth.ts`;
+    const configPath = `${import.meta.dir}/../../../packages/server/src/get-server-config.ts`;
     const proc = Bun.spawnSync(
       [
         process.execPath,
         '-e',
-        `const m = await import(${JSON.stringify(authPath)});` +
-          'try { m.getAuth(); console.log("auth ok without url"); }' +
+        `const { getAuth } = await import(${JSON.stringify(getAuthPath)});` +
+          `const { getServerConfig } = await import(${JSON.stringify(configPath)});` +
+          'try { getAuth(); console.log("auth ok without url"); }' +
           'catch (e) { console.log("auth throws:", e.message); }' +
           // With a URL present (never connected to here: the pg pool is
           // lazy), construction succeeds and the singleton is stable.
           "process.env.DATABASE_URL = 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';" +
           "process.env.BETTER_AUTH_SECRET = 'lazy-auth-test-secret';" +
-          'const auth = m.getAuth();' +
+          'const auth = getAuth();' +
           'console.log("api defined:", auth.api !== undefined);' +
-          'console.log("singleton stable:", m.getAuth() === auth);' +
-          'console.log("config stable:", m.getServerConfig() === m.getServerConfig());',
+          'console.log("singleton stable:", getAuth() === auth);' +
+          'console.log("config stable:", getServerConfig() === getServerConfig());',
       ],
       { cwd: '/tmp', env },
     );
     const out = proc.stdout.toString();
+    expect(proc.stderr.toString()).toBe('');
     expect(proc.exitCode).toBe(0);
     expect(out).toContain('auth throws: DATABASE_URL is required for Better Auth');
     expect(out).toContain('api defined: true');
@@ -54,15 +60,19 @@ describe('lazy auth construction', () => {
     delete env.DATABASE_URL;
     delete env.BETTER_AUTH_SECRET;
     const authPath = `${import.meta.dir}/../../../packages/server/src/auth.ts`;
+    const configPath = `${import.meta.dir}/../../../packages/server/src/get-server-config.ts`;
+    const getAuthPath = `${import.meta.dir}/../../../packages/server/src/get-auth.ts`;
     const proc = Bun.spawnSync(
       [
         process.execPath,
         '-e',
-        `const m = await import(${JSON.stringify(authPath)});` +
+        `await import(${JSON.stringify(authPath)});` +
+          `const { getServerConfig } = await import(${JSON.stringify(configPath)});` +
+          `const { getAuth } = await import(${JSON.stringify(getAuthPath)});` +
           "console.log('import ok');" +
-          'try { m.getServerConfig(); console.log("config ok"); }' +
+          'try { getServerConfig(); console.log("config ok"); }' +
           'catch (e) { console.log("config throws:", e.message); }' +
-          'try { m.getAuth(); console.log("auth ok"); }' +
+          'try { getAuth(); console.log("auth ok"); }' +
           'catch (e) { console.log("auth throws:", e.message); }',
       ],
       { cwd: '/tmp', env },

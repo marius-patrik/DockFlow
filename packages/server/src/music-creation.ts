@@ -1,24 +1,25 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { clipFilterChain } from '@dockflow/client/lib/clip-filter-chain';
+import { encoderArgs } from '@dockflow/client/lib/encoder-args';
+import { exportFilenameStem } from '@dockflow/client/lib/export-filename-stem';
+import { mixtapeCueSheet } from '@dockflow/client/lib/mixtape-cue-sheet';
+import { mixtapeFfmetadata } from '@dockflow/client/lib/mixtape-ffmetadata';
 import {
-  clipFilterChain,
   EXPORT_FORMAT_SPECS,
-  encoderArgs,
-  exportFilenameStem,
   MUSIC_EXPORT_FORMATS,
   type MusicExportFormat,
-  mixtapeCueSheet,
-  mixtapeFfmetadata,
-  planClip,
-  planMixtape,
 } from '@dockflow/client/lib/music-creation';
+import { planClip } from '@dockflow/client/lib/plan-clip';
+import { planMixtape } from '@dockflow/client/lib/plan-mixtape';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicPlaylists, musicTracks } from './db/schema';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music slice 13: DJ creation tools (.agents/plans/music-app.md).

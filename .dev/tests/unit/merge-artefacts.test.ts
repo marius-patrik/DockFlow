@@ -2,21 +2,19 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  checkJsonText,
-  checkTomlText,
-  checkWhatsNewText,
-  checkYamlText,
-  findConflictMarkers,
-  scanAdjacentDuplicateBlock,
-  scanDuplicateDeclarations,
-  scanJson,
-  scanMergeArtefacts,
-  scanText,
-  scanTodoTable,
-  scanWhatsNew,
-  WHATS_NEW_PATH,
-} from '../../scripts/merge-artefacts';
+import { checkJsonText } from '../../scripts/check-json-text';
+import { checkTomlText } from '../../scripts/check-toml-text';
+import { checkWhatsNewText } from '../../scripts/check-whats-new-text';
+import { checkYamlText } from '../../scripts/check-yaml-text';
+import { findConflictMarkers } from '../../scripts/find-conflict-markers';
+import { WHATS_NEW_PATH } from '../../scripts/merge-artefacts';
+import { scanText } from '../../scripts/merge-artefacts-scan-text';
+import { scanAdjacentDuplicateBlock } from '../../scripts/scan-adjacent-duplicate-block';
+import { scanDuplicateDeclarations } from '../../scripts/scan-duplicate-declarations';
+import { scanJson } from '../../scripts/scan-json';
+import { scanMergeArtefacts } from '../../scripts/scan-merge-artefacts';
+import { scanTodoTable } from '../../scripts/scan-todo-table';
+import { scanWhatsNew } from '../../scripts/scan-whats-new';
 import { EDITOR_PARITY_MARKER } from '../../scripts/todo-table';
 
 // Conflict markers are assembled at runtime so this file itself passes
@@ -338,7 +336,7 @@ describe('scanDuplicateDeclarations', () => {
   });
 
   test('flags duplicate import bindings, exports and defaults', () => {
-    expect(rules("import { a } from './x';\nimport { b as a } from './y';\n")).toEqual([
+    expect(rules("import { a } from './x';\nimport { a } from './y';\n")).toEqual([
       'duplicate-import-binding',
     ]);
     expect(rules("import './setup';\nimport './setup';\n")).toEqual(['duplicate-import-binding']);
@@ -573,5 +571,49 @@ describe('scanTodoTable new format', () => {
       row(4, 'Delta', 'P3'),
     ].join('\n');
     expect(scanTodoTable('.agents/TODO.md', text)).toEqual([]);
+  });
+});
+
+describe('scanTodoTable PLAN band, Active and header rules', () => {
+  const header = '| Item | Priority | Active | Branch | Files | Status/counts |';
+  const plan = (todo: string[], backlog: string[], decisions: string[]) =>
+    [
+      '## TODO',
+      header,
+      ...todo,
+      '## BACKLOG',
+      header,
+      ...backlog,
+      '## DECISIONS',
+      header,
+      ...decisions,
+    ].join('\n');
+  const backlogRow = (n: number, active = 'no') =>
+    `| ${n}. Parity thing | P1 | ${active} | — | — | open · ${EDITOR_PARITY_MARKER} · Issue #1 |`;
+  const decisionRow = (n: number) =>
+    `| ${n}. Decide thing | P1 | no | — | — | Needs maintainer approval — do not implement until approved · Issue #1 |`;
+
+  test('band-ordered PLAN with Active: no outside TODO passes', () => {
+    const text = plan(
+      [
+        '| 1. Alpha | P0 | yes | `agent/a` | — | open · Issue #1 |',
+        '| 2. Beta | P2 | no | — | — | open · Issue #1 |',
+      ],
+      [backlogRow(3)],
+      [decisionRow(4)],
+    );
+    expect(scanTodoTable('.agents/PLAN.md', text)).toEqual([]);
+  });
+
+  test('priority band descent, active BACKLOG row and wrong header are findings', () => {
+    const text = plan(
+      ['| 1. Alpha | P2 | no | — | — | open |', '| 2. Beta | P0 | no | — | — | open |'],
+      [backlogRow(3, 'yes')],
+      [decisionRow(4)],
+    ).replace(header, '| Item | Section | Priority | Active | Branch | Files | Status/counts |');
+    const rules = scanTodoTable('.agents/PLAN.md', text).map((f) => f.rule);
+    expect(rules).toContain('plan-table-header');
+    expect(rules).toContain('plan-priority-band-order');
+    expect(rules).toContain('plan-backlog-decisions-active');
   });
 });

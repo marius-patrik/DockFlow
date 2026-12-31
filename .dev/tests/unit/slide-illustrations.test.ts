@@ -16,12 +16,12 @@ import {
   searchIcons,
   smartArtNodes,
   waterfallSteps,
-} from '../../../packages/client/src/lib/slide-illustrations';
+} from '../../../plugins/slide/functions/slide-illustrations';
 import {
   blankDeck,
   makeSlideShape,
   slideDeckSchema,
-} from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-model';
 
 describe('slide illustrations + links (slice 12)', () => {
   test('icon catalogue search folds diacritics and filters category', () => {

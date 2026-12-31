@@ -1,4 +1,4 @@
-import { solveContactSets } from '@dockflow/client/lib/cad/contact-sets';
+import { solveContactSets } from '@dockflow/plugin-cad/functions/contact-sets';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

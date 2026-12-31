@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  evaluateLoad,
-  type LoadSample,
-  parseLoadThresholds,
-  parseMemAvailableBytes,
-  waitForLoad,
-} from '../../scripts/load-aware';
+import { evaluateLoad } from '../../scripts/evaluate-load';
+import type { LoadSample } from '../../scripts/load-aware';
+import { parseLoadThresholds } from '../../scripts/parse-load-thresholds';
+import { parseMemAvailableBytes } from '../../scripts/parse-mem-available-bytes';
+import { waitForLoad } from '../../scripts/wait-for-load';
 
 const LOAD_GATE = 'DOCKFLOW_LOAD_GATE';
 const LOAD_MAX_LOAD1_PER_CPU = 'DOCKFLOW_LOAD_MAX_LOAD1_PER_CPU';

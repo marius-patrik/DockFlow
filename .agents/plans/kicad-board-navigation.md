@@ -7,7 +7,7 @@ text with jump, measure with snap, net/clearance/length inspectors,
 zoom-to-fit board/selection. No new dependencies, no profile
 special cases; engine pure, panel renders, procedures auto-MCP.
 
-## Engine (`packages/client/src/lib/kicad/board-navigation.ts`, pure)
+## Engine (`plugins/pcb/functions/board-navigation.ts`, pure)
 
 - **Item catalogue** — every board item as `{uuid, kind, label,
   layer, netId?, bounds, centre}`: footprint, pad (uuid

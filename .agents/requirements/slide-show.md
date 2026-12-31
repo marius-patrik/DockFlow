@@ -48,7 +48,7 @@ Old decks parse unchanged.
 
 ## Engine / server / panel <!-- req:slide-show-0015 -->
 
-Pure engine `packages/client/src/lib/slide-show.ts`: settings normalize, show <!-- req:slide-show-0016 -->
+Pure engine `plugins/slide/functions/slide-show.ts`: settings normalize, show <!-- req:slide-show-0016 -->
 sequence resolution (hidden/range/custom), custom-show CRUD ops,
 navigation key map, number-jump resolution, rehearse-timing
 session + keep/discard application, presenter model

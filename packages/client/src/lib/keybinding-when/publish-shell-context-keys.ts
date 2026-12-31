@@ -1,4 +1,4 @@
-import { setContextKey } from './context-keys';
+import { setContextKey } from './set-context-key';
 
 export interface ShellContextState {
   hiddenRegions: readonly string[];

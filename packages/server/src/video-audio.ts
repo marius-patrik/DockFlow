@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { parseLoudnorm } from '@dockflow/client/lib/parse-loudnorm';
+import { parseReplayGain } from '@dockflow/client/lib/parse-replay-gain';
+import { replayGainTagsFor } from '@dockflow/client/lib/replay-gain-tags-for';
 import {
   AUDIO_STAGE_LABELS,
   AUDIO_STAGES,
@@ -9,19 +12,17 @@ import {
   EQ_BAND_FREQUENCIES,
   EQ_PRESETS,
   NORMALIZE_TARGETS,
-  parseReplayGain,
   REPLAYGAIN_REFERENCE_LUFS,
   RESAMPLE_QUALITIES,
   RESAMPLE_RATES,
-  replayGainTagsFor,
   SPATIAL_MODES,
 } from '@dockflow/client/lib/video-audio';
-import { parseLoudnorm } from '@dockflow/client/lib/video-more';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { hostProcedure, protectedProcedure } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /**
  * Video slice 12 server audio procedures (parity §10): the catalogue

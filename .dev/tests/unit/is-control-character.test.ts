@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { validateFileEntryName } from '../../../packages/client/src/lib/file-tree/validate-file-entry-name';
 import { isControlCharacter } from '../../../packages/lib/src/is-control-character';
 import { safeDownloadFilename } from '../../../packages/server/src/browser/safe-download-filename';
+import { validateFileEntryName } from '../../../plugins/explorer/functions/file-tree/validate-file-entry-name';
 
 describe('isControlCharacter', () => {
   test('flags C0 controls and DEL, passes printable and C1 characters', () => {

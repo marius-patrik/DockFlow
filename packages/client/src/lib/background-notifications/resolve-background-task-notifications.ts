@@ -1,4 +1,4 @@
-import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
+import { resolveAgentNotification } from '@dockflow/plugin-agent/functions/agent-notifications/resolve-agent-notification';
 
 /**
  * Non-ACP background task completion (UX §13): a server job the user

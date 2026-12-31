@@ -19,14 +19,14 @@ import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { toPosixPath } from './posix-path';
 
-const root = path.resolve(import.meta.dir, '../..');
+export const root = path.resolve(import.meta.dir, '../..');
 
-const EXCLUDED = [
+export const EXCLUDED = [
   'packages/client/src/components/hairline/',
   'packages/client/src/components/react-bits/',
   'packages/client/src/i18n/',
   'packages/lib/src/theme-registry.ts',
-  'packages/client/src/lib/theme-var-usage-data.ts',
+  'packages/lib/src/theme-var-usage-data.ts',
 ];
 
 /** Vendored/i18n/token-definition files are out of scope on every

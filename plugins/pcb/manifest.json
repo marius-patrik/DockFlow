@@ -1,0 +1,9 @@
+{
+  "clientEntry": "components/client-entry.ts",
+  "id": "pcb",
+  "inject": [],
+  "permissions": ["fs:workspace", "shell"],
+  "serverEntry": "functions/server-entry.ts",
+  "title": "PCB",
+  "version": "0.1.6241"
+}

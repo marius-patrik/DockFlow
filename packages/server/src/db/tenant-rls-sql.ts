@@ -61,11 +61,11 @@ declare
   t text;
 begin
   foreach t in array array[${TENANT_RLS_TABLES.map((t) => `'${t}'`).join(', ')}] loop
-    if exists (select from pg_tables where schemaname = 'public' and tablename = t) then
-      execute format('alter table public.%I enable row level security', t);
-      execute format('drop policy if exists %I on public.%I', t || '_tenant_member_all', t);
+    if exists (select from pg_tables where schemaname = 'app' and tablename = t) then
+      execute format('alter table app.%I enable row level security', t);
+      execute format('drop policy if exists %I on app.%I', t || '_tenant_member_all', t);
       execute format(
-        'create policy %I on public.%I as permissive for all to public using (%s) with check (%s)',
+        'create policy %I on app.%I as permissive for all to public using (%s) with check (%s)',
         t || '_tenant_member_all', t, $expr$${TENANT_RLS_EXPR}$expr$, $expr$${TENANT_RLS_EXPR}$expr$);
     end if;
   end loop;

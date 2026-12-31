@@ -1,41 +1,39 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addVersion,
-  applyDocumentSetup,
-  autosaveDue,
-  builtinTemplates,
-  changeColourProfile,
-  clearRecents,
-  closeDecision,
-  compareVersions,
-  createFromSpec,
-  type DocumentSession,
-  defaultAutosave,
-  documentFonts,
-  formatLength,
-  instantiateTemplate,
-  intentPresets,
-  makeRecoverySnapshot,
-  makeUserTemplate,
-  normalizeNewDocumentSpec,
-  parseLength,
-  planSave,
-  pointsToUnit,
-  reconcileRecents,
-  recordRecent,
-  recoveryOffer,
-  removeRecent,
-  replaceFont,
-  saveFilename,
-  specFromPreset,
-  templateCategories,
-  toggleRecentPin,
-  unitToPoints,
-} from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
+import { addVersion } from '@dockflow/plugin-vector/functions/illustrator/add-version';
+import { applyDocumentSetup } from '@dockflow/plugin-vector/functions/illustrator/apply-document-setup';
+import { autosaveDue } from '@dockflow/plugin-vector/functions/illustrator/autosave-due';
+import { builtinTemplates } from '@dockflow/plugin-vector/functions/illustrator/builtin-templates';
+import { changeColourProfile } from '@dockflow/plugin-vector/functions/illustrator/change-colour-profile';
+import { clearRecents } from '@dockflow/plugin-vector/functions/illustrator/clear-recents';
+import { closeDecision } from '@dockflow/plugin-vector/functions/illustrator/close-decision';
+import { compareVersions } from '@dockflow/plugin-vector/functions/illustrator/compare-versions';
+import { createFromSpec } from '@dockflow/plugin-vector/functions/illustrator/create-from-spec';
+import { defaultAutosave } from '@dockflow/plugin-vector/functions/illustrator/default-autosave';
+import { documentFonts } from '@dockflow/plugin-vector/functions/illustrator/document-fonts';
+import { formatLength } from '@dockflow/plugin-vector/functions/illustrator/format-length';
+import { instantiateTemplate } from '@dockflow/plugin-vector/functions/illustrator/instantiate-template';
+import { intentPresets } from '@dockflow/plugin-vector/functions/illustrator/intent-presets';
+import type { DocumentSession } from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
+import { replaceFont } from '@dockflow/plugin-vector/functions/illustrator/lifecycle-replace-font';
+import { makeRecoverySnapshot } from '@dockflow/plugin-vector/functions/illustrator/make-recovery-snapshot';
+import { makeUserTemplate } from '@dockflow/plugin-vector/functions/illustrator/make-user-template';
 import {
   createDocument,
   defaultAppearance,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { normalizeNewDocumentSpec } from '@dockflow/plugin-vector/functions/illustrator/normalize-new-document-spec';
+import { parseLength } from '@dockflow/plugin-vector/functions/illustrator/parse-length';
+import { planSave } from '@dockflow/plugin-vector/functions/illustrator/plan-save';
+import { pointsToUnit } from '@dockflow/plugin-vector/functions/illustrator/points-to-unit';
+import { reconcileRecents } from '@dockflow/plugin-vector/functions/illustrator/reconcile-recents';
+import { recordRecent } from '@dockflow/plugin-vector/functions/illustrator/record-recent';
+import { recoveryOffer } from '@dockflow/plugin-vector/functions/illustrator/recovery-offer';
+import { removeRecent } from '@dockflow/plugin-vector/functions/illustrator/remove-recent';
+import { saveFilename } from '@dockflow/plugin-vector/functions/illustrator/save-filename';
+import { specFromPreset } from '@dockflow/plugin-vector/functions/illustrator/spec-from-preset';
+import { templateCategories } from '@dockflow/plugin-vector/functions/illustrator/template-categories';
+import { toggleRecentPin } from '@dockflow/plugin-vector/functions/illustrator/toggle-recent-pin';
+import { unitToPoints } from '@dockflow/plugin-vector/functions/illustrator/unit-to-points';
 
 const session = (over: Partial<DocumentSession> = {}): DocumentSession => ({
   documentId: 7,

@@ -3,14 +3,11 @@ import { Gauge } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
+import { assessSamples } from '@/lib/assess-samples';
+import { ladderFallback } from '@/lib/ladder-fallback';
+import { transcodeCost } from '@/lib/transcode-cost';
 import { useTRPC } from '@/lib/trpc';
-import {
-  assessSamples,
-  ladderFallback,
-  transcodeCost,
-  VIDEO_PERFORMANCE_BUDGETS,
-  VIDEO_PERFORMANCE_CATALOGUE,
-} from '@/lib/video-performance';
+import { VIDEO_PERFORMANCE_BUDGETS, VIDEO_PERFORMANCE_CATALOGUE } from '@/lib/video-performance';
 
 /**
  * Video slice 26 sidebar section (parity §29): startup/seek budgets
