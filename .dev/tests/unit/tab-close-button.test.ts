@@ -38,12 +38,25 @@ describe('tab close button', () => {
   });
 
   test('canonical tab component marks the button and shares the size token with its slot', () => {
-    const tab = read('packages/client/src/components/DockviewTab.tsx');
-    expect(tab).toContain('data-tab-close-button');
-    expect(tab).toContain('size="none"');
-    expect(tab).toContain('shape="pill"');
-    expect(tab).toContain('size-(--tab-close-size)');
-    expect(tab).not.toContain('size="icon-xs"');
+    // Parsed lines, exact positive contract: the slot sizes from
+    // --tab-close-size and the button's only size/shape props are
+    // none/pill (the generic icon-xs sizing never claims it).
+    const lines = read('packages/client/src/components/DockviewTab.tsx')
+      .split('\n')
+      .map((line) => line.trim());
+    const contract = lines.filter(
+      (line) =>
+        line.includes('size-(--') ||
+        line.startsWith('size=') ||
+        line.startsWith('shape=') ||
+        line === 'data-tab-close-button',
+    );
+    expect(contract).toEqual([
+      '<span className="relative flex size-(--tab-close-size) shrink-0 items-center justify-center">',
+      'size="none"',
+      'shape="pill"',
+      'data-tab-close-button',
+    ]);
   });
 
   test('geometry comes from the tokens and beats the generic button rules', () => {
