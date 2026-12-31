@@ -342,7 +342,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   handlers exist. Aliases carry no default binding:
   `keybindings.overrides` is now theme-managed, so any profile can ship
   a keymap as layer data; the VS Code profile ships its keymap in
-  `.data/resourcepacks/vscode/profiles/vscode-keybindings.json` (mod+shift+p, mod+p, mod+b/j/alt+b,
+  `.data/resourcepacks/vscode/profiles/keybindings.yaml` (mod+shift+p, mod+p, mod+b/j/alt+b,
   mod+k z, zoom, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\,
   mod+`, mod+,, mod+k mod+s/t) and unbinds conflicting Dockflow
   defaults in that profile only. Palette gains a searchable Commands

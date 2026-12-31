@@ -1,6 +1,0 @@
-{
-  "id": "dockflow",
-  "label": "Dockflow",
-  "description": "The default Dockflow look.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
-}

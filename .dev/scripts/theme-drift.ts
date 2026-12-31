@@ -171,7 +171,6 @@ export function measureThemeDrift(): string[] {
   const registered = new Set(THEME_VARIABLES.map((v) => v.name));
   for (const file of [
     ...globSync('profiles/**/*.yaml', { cwd: root }),
-    ...globSync('.data/resourcepacks/**/*.json', { cwd: root }),
     ...globSync('.data/resourcepacks/**/*.yaml', { cwd: root }),
   ].map(toPosixPath)) {
     const text = readFileSync(path.join(root, file), 'utf8');

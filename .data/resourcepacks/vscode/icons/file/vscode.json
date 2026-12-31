@@ -1,8 +1,0 @@
-{
-  "kind": "file-icons",
-  "label": "VS Code file icons",
-  "settings": {
-    "appearance.fileIconPack": "seti",
-    "appearance.fileIconColorMode": "brand"
-  }
-}

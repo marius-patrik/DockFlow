@@ -1,6 +1,0 @@
-{
-  "id": "claude",
-  "label": "Claude",
-  "description": "Warm off-white surfaces with a clay accent.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
-}

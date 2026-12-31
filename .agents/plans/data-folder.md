@@ -14,18 +14,13 @@ resource packs — subfolders languages/layouts/profiles/icons
     translations belong in resource packs; empty today, `.gitkeep`;
     EN/CS/SK stay in `packages/client/src/i18n/` until the language-pack migration,
     `.agents/plans/language-pack-format.md` §7, moves them here).
-  - `layouts/<pack>.json` — layout layer (`kind:'layout'`).
-  - `profiles/<pack>.json` — profile manifest
-    `{id,label,description,stack}`; the context-menu, keybindings and
-    video layers sit beside it as `profiles/<pack>-context-menu.json`,
-    `profiles/<pack>-keybindings.json`, `profiles/<pack>-video.json`.
-  - `icons/file/<pack>.json` — file-icon layer (`kind:'file-icons'`).
-  - `icons/ui/<pack>.json` — UI-icon layer (`kind:'ui-icons'`).
-  - `themes/<pack>.json` — colour layer (`kind:'color'`).
-  - Files are named per pack. `<pack>.json` is the default option in
-    each subfolder; a pack ships further options as
-    `<pack>-<option>.json` beside it (multiple options each), wired in
-    `packages/client/src/lib/theme-stack.ts` when a surface offers the choice.
+  - `profiles/profile.yaml` — profile manifest
+    `{id,label,description,stack}`; the layers sit beside it as
+    `profiles/layout.yaml`, `profiles/color.yaml`,
+    `profiles/ui-icons.yaml`, `profiles/file-icons.yaml`,
+    `profiles/context-menu.yaml`, `profiles/keybindings.yaml`,
+    `profiles/video.yaml`. One canonical YAML document per layer;
+    no JSON copies (#1730).
 - `.data/user-profiles/<userId>/<id>/` — server mirror of an account's
   user profiles (`packages/server/src/profiles.ts`), gitignored runtime data.
   Kept apart from the shipped packs so a user id can never collide

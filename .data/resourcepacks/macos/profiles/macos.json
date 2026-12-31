@@ -1,6 +1,0 @@
-{
-  "id": "macos",
-  "label": "macOS",
-  "description": "Traffic-light window controls, menu bar and dock.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
-}

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import type { SettingField } from '@/lib/settings';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
@@ -88,11 +89,9 @@ describe('workbench chrome settings contract', () => {
   });
 
   test('VS Code profile ships simple incremental naming as layout data', () => {
-    const layout = JSON.parse(
-      readFileSync('.data/resourcepacks/vscode/layouts/vscode.json', 'utf8'),
-    ) as {
-      settings: Record<string, unknown>;
-    };
+    const layout = parseYaml<{ settings: Record<string, unknown> }>(
+      readFileSync('.data/resourcepacks/vscode/profiles/layout.yaml', 'utf8'),
+    );
     expect(layout.settings['explorer.incrementalNaming']).toBe('simple');
   });
 

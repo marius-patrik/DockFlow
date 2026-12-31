@@ -103,6 +103,13 @@ settings:
       --shadow-md: 2px 2px 6px rgb(0 0 0 / 0.35)
       --shadow-lg: 4px 4px 12px rgb(0 0 0 / 0.4)
       --window-title-color: "#ffffff"
+      --card-foreground: "#000000"
+      --popover-foreground: "#000000"
+      --secondary-foreground: "#000000"
+      --destructive: "#c0392b"
+      --destructive-foreground: "#ffffff"
+      --dock-foreground: "#000000"
+      --tab-pill-foreground: "#000000"
     dark:
       --background: "#ece9d8"
       --foreground: "#000000"
@@ -204,3 +211,8 @@ settings:
       --shadow-md: 2px 2px 6px rgb(0 0 0 / 0.35)
       --shadow-lg: 4px 4px 12px rgb(0 0 0 / 0.4)
       --window-title-color: "#ffffff"
+
+      --destructive: "#c0392b"
+      --destructive-foreground: "#ffffff"
+      --dock-foreground: "#000000"
+      --tab-pill-foreground: "#000000"

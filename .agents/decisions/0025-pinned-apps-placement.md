@@ -57,7 +57,7 @@ Horizontal/hidden activity-bar placements are general options for
 every profile; the fixed sidebar offsets by the horizontal bar height
 (and by hidden titlebar/statusbar regions taking no offset) so it
 never paints over chrome. Profile defaults
-(`.data/resourcepacks/*/layouts/*.json`): VS Code → activity bar (left), macOS →
+(`.data/resourcepacks/*/profiles/layout.yaml`): VS Code → activity bar (left), macOS →
 floating dock (bottom, magnification, statusbar hidden), Windows →
 bottom activity bar (centred, start button, omnibar in the bar,
 titlebar+statusbar hidden via `hiddenRegions`), Dockflow/Claude/
