@@ -53,8 +53,7 @@ function customWallpaperImage(raw: unknown): string | null {
   return null;
 }
 
-const SOLID_COLOR =
-  /^(?:#[0-9a-f]{3,8}|(?:rgb|hsl|oklch|oklab|lab|lch|color-mix)\([^;{}<>]*\))$/i;
+const SOLID_COLOR = /^(?:#[0-9a-f]{3,8}|(?:rgb|hsl|oklch|oklab|lab|lch|color-mix)\([^;{}<>]*\))$/i;
 
 function solidWallpaperImage(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
