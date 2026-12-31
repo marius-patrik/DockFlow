@@ -565,6 +565,16 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'color-mix(in oklch, var(--foreground) 10%, transparent)',
   ),
   length('Controls', 'account-menu-width', 'Account menu width', '15rem', 0, 64, 0.0625, 'rem'),
+  length(
+    'Controls',
+    'settings-nav-width',
+    'Settings navigation width',
+    '10rem',
+    0,
+    64,
+    0.0625,
+    'rem',
+  ),
   length('Controls', 'kbd-font-size', 'Kbd font size', 'var(--text-caption)', 0, 64, 0.0625, 'rem'),
   {
     group: 'Controls',

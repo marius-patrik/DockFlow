@@ -17,7 +17,7 @@ export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
   return (
     <nav
       aria-label="Settings sections"
-      className="flex w-44 shrink-0 flex-col items-stretch justify-start gap-0.5 overflow-y-auto border-e border-border p-2 text-start"
+      className="flex w-(--settings-nav-width) shrink-0 flex-col items-stretch justify-start gap-0.5 overflow-y-auto border-e border-border p-2 text-start"
     >
       {navItems.map((item, index) => (
         <div key={item.id} className="contents">
