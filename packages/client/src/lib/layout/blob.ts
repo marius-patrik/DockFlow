@@ -484,10 +484,15 @@ export function initLayout(event: DockviewReadyEvent) {
   };
   window.addEventListener('dockflow:open-document', onOpenDocument);
   window.addEventListener('dockflow:open-pdf', onOpenDocument);
+  // Illustrator routing (#1818): the panel consumes the pending path
+  // from @dockflow/lib/illustrator-open-request on mount.
+  const onOpenIllustrator = () => openPanel('illustrator');
+  window.addEventListener('dockflow:open-illustrator', onOpenIllustrator);
   disposables.push({
     dispose: () => {
       window.removeEventListener('dockflow:open-document', onOpenDocument);
       window.removeEventListener('dockflow:open-pdf', onOpenDocument);
+      window.removeEventListener('dockflow:open-illustrator', onOpenIllustrator);
     },
   });
 
