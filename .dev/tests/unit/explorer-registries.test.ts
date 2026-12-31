@@ -74,7 +74,7 @@ describe('explorer registry enumeration', () => {
       keybindings.filter((e) => e.source.includes(`/${pack}/`)).length;
     expect(byPack('vscode')).toBe(227);
     expect(byPack('zed')).toBe(55);
-    // 109 vscode + 1 zed when-clauses ride on the entries verbatim.
+    // 112 vscode + 1 zed when-clauses ride on the entries verbatim.
     expect(keybindings.filter((e) => e.when !== undefined).length).toBe(113);
     expect(
       keybindings.find(
