@@ -132,9 +132,9 @@ function Value({ value }: { value: unknown }) {
   if (typeof value === 'string')
     return <span className="break-words text-foreground">{value}</span>;
   if (typeof value === 'number' || typeof value === 'boolean' || value === null)
-    return <span className="font-mono text-[12px] text-foreground">{String(value)}</span>;
+    return <span className="font-mono text-xs text-foreground">{String(value)}</span>;
   return (
-    <span className="break-all font-mono text-[11.5px] text-muted-foreground">
+    <span className="break-all font-mono text-xs text-muted-foreground">
       {JSON.stringify(value)}
     </span>
   );
@@ -144,15 +144,15 @@ function Fields({ value }: { value: unknown }) {
   if (isPlainObject(value)) {
     const entries = Object.entries(value);
     if (entries.length === 0)
-      return <p className="text-[12.5px] text-muted-foreground">No arguments</p>;
+      return <p className="text-xs text-muted-foreground">No arguments</p>;
     return (
-      <dl className="grid grid-cols-[minmax(0,auto)_1fr] gap-x-4 gap-y-1.5 text-[12.5px]">
+      <dl className="grid grid-cols-[minmax(0,auto)_1fr] gap-x-4 gap-y-1.5 text-xs">
         {entries.map(([key, v]) => (
           <React.Fragment key={key}>
-            <dt className="truncate font-mono text-[11.5px] leading-5 text-muted-foreground">
+            <dt className="truncate font-mono text-xs leading-row text-muted-foreground">
               {key}
             </dt>
-            <dd className="min-w-0 leading-5">
+            <dd className="min-w-0 leading-row">
               <Value value={v} />
             </dd>
           </React.Fragment>
@@ -161,9 +161,9 @@ function Fields({ value }: { value: unknown }) {
     );
   }
   if (typeof value === 'string')
-    return <p className="whitespace-pre-wrap text-[12.5px] text-foreground">{value}</p>;
+    return <p className="whitespace-pre-wrap text-xs text-foreground">{value}</p>;
   return (
-    <pre className="max-h-56 overflow-auto rounded-md bg-muted px-3 py-2 font-mono text-[11.5px] leading-5 text-foreground">
+    <pre className="max-h-56 overflow-auto rounded-md bg-muted px-3 py-2 font-mono text-xs leading-row text-foreground">
       {JSON.stringify(value, null, 2)}
     </pre>
   );
@@ -171,7 +171,7 @@ function Fields({ value }: { value: unknown }) {
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
+    <p className="mb-1.5 text-caption font-medium uppercase tracking-wider text-muted-foreground">
       {children}
     </p>
   );
@@ -238,7 +238,7 @@ export function ToolCall({
     // Spins only while running, so a hidden spinner never keeps the page busy.
     running: (
       <span
-        className={`size-3 rounded-full border-[1.5px] border-border border-t-foreground/70 motion-reduce:animate-none ${status === 'running' ? 'animate-spin' : ''}`}
+        className={`size-3 rounded-full border-[calc(var(--df-hairline)*1.5)] border-border border-t-foreground/70 motion-reduce:animate-none ${status === 'running' ? 'animate-spin' : ''}`}
       />
     ),
     done: (
@@ -251,7 +251,7 @@ export function ToolCall({
   };
   const badge = (
     <span
-      className={`flex items-center text-[12px] transition-colors duration-300 ${status === 'error' ? 'font-medium text-red-500' : status === 'preparing' ? 'font-medium' : 'text-muted-foreground'}`}
+      className={`flex items-center text-xs transition-colors duration-300 ${status === 'error' ? 'font-medium text-red-500' : status === 'preparing' ? 'font-medium' : 'text-muted-foreground'}`}
     >
       <span
         aria-hidden="true"
@@ -314,11 +314,11 @@ export function ToolCall({
           {icon ?? <Wrench className="size-3.5" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium text-foreground">
+          <span className="block truncate text-sm font-medium text-foreground">
             {title ?? name}
           </span>
           {title && (
-            <span className="block truncate font-mono text-[11px] text-muted-foreground">
+            <span className="block truncate font-mono text-caption text-muted-foreground">
               {name}
             </span>
           )}
@@ -363,14 +363,14 @@ export function ToolCall({
 
             {status === 'error' && (
               <section className="flex items-start justify-between gap-3 animate-[ui-fade-up_300ms_cubic-bezier(0.23,1,0.32,1)_both] motion-reduce:animate-none">
-                <p className="text-[12.5px] leading-5 text-red-500">
+                <p className="text-xs leading-row text-red-500">
                   {errorText ?? 'The tool failed.'}
                 </p>
                 {onRetry && (
                   <button
                     type="button"
                     onClick={onRetry}
-                    className={`cursor-pointer flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2 py-1 text-[12px] font-medium text-foreground transition-colors hover:bg-accent ${FOCUS}`}
+                    className={`cursor-pointer flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent ${FOCUS}`}
                   >
                     <RotateCcw aria-hidden="true" className="size-3" />
                     Retry
@@ -380,7 +380,7 @@ export function ToolCall({
             )}
 
             {status === 'denied' && (
-              <p className="text-[12.5px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 You declined this action, so it didn’t run.
               </p>
             )}

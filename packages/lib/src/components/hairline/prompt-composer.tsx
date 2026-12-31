@@ -242,7 +242,7 @@ export function PromptComposer({
       {...props}
     >
       <Fold show={Boolean(disabled && disabledReason)} reduced={reduced}>
-        <div className="border-b border-border px-3 py-1.5 text-[11.5px] text-muted-foreground sm:px-3.5 sm:py-2 sm:text-[12px]">
+        <div className="border-b border-border px-3 py-1.5 text-xs text-muted-foreground sm:px-3.5 sm:py-2 sm:text-xs">
           {disabledReason}
         </div>
       </Fold>
@@ -269,7 +269,7 @@ export function PromptComposer({
               e.preventDefault();
           }}
           onScroll={() => paint(true)}
-          className={`block max-h-[200px] w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-[16px] leading-6 text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-3.5 sm:pt-3 sm:text-[14px] ${
+          className={`block max-h-50 w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-lg leading-code text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-3.5 sm:pt-3 sm:text-base ${
             overflows ? 'pe-5 sm:pe-6' : ''
           }`}
         />
@@ -305,7 +305,7 @@ export function PromptComposer({
           >
             <span
               ref={thumb}
-              className="absolute end-1.5 top-0 w-[3px] rounded-full bg-foreground/25 transition-[opacity,width] duration-300 hover:w-[5px] hover:bg-foreground/35"
+              className="absolute end-1.5 top-0 w-0.75 rounded-full bg-foreground/25 transition-[opacity,width] duration-300 hover:w-1.25 hover:bg-foreground/35"
               style={{ opacity: 0 }}
             />
           </span>
@@ -359,7 +359,7 @@ export function PromptComposer({
               }}
             >
               <span
-                className={`flex min-w-0 items-baseline overflow-hidden whitespace-nowrap font-mono text-[11px] tabular-nums transition-colors duration-300 ${
+                className={`flex min-w-0 items-baseline overflow-hidden whitespace-nowrap font-mono text-caption tabular-nums transition-colors duration-300 ${
                   text.length > maxLength ? 'text-red-500' : 'text-muted-foreground'
                 }`}
               >
@@ -396,7 +396,7 @@ export function PromptComposer({
             >
               {/* Spins only while it's showing. */}
               <span
-                className={`size-3.5 rounded-full border-[1.5px] border-current/35 border-t-current motion-reduce:animate-none ${action === 'wait' ? 'animate-spin' : ''}`}
+                className={`size-3.5 rounded-full border-[calc(var(--df-hairline)*1.5)] border-current/35 border-t-current motion-reduce:animate-none ${action === 'wait' ? 'animate-spin' : ''}`}
               />
             </span>
           </button>
@@ -405,7 +405,7 @@ export function PromptComposer({
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-background/85 text-[13px] font-medium text-foreground"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-background/85 text-sm font-medium text-foreground"
         style={{
           opacity: dragging ? 1 : 0,
           transition: reduced ? 'none' : `opacity 200ms ${MORPH}`,
