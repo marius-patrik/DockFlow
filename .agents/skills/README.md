@@ -28,3 +28,5 @@ facts.
 | [audit](audit.md) | compare records with reality |
 | [alignment](alignment.md) | repair records to match reality |
 | [memory-hygiene](memory-hygiene.md) | one canonical source, dedupe, provenance |
+| [canonical-definition](canonical-definition.md) | define once, derive everything else |
+| [fix-the-root](fix-the-root.md) | do not compensate, fix the root |

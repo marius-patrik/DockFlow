@@ -28,6 +28,5 @@ redefining the work.
 - A blocker, collision or dead premise goes back to the orchestrator
   with evidence so the structure can adapt. Stopping one wrong track
   never stops everything.
-- Coordination follows the fix-the-root rule in `.agents/AGENTS.md`
-  (Binding rules): a recurring collision or workaround is fixed in
-  the structure, not compensated for with more process.
+- Coordination follows the fix-the-root skill
+  (`.agents/skills/fix-the-root.md`).
