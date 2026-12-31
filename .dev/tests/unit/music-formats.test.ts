@@ -1,12 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  AUDIO_FILE_EXTENSIONS,
+  AUDIO_FILE_PATTERN,
   AUDIO_FORMATS,
   adaptiveProfile,
   channelLayout,
   classifyAudioFormat,
+  isLosslessFormat,
+  NATIVE_AUDIO_PATTERN,
   normaliseChapters,
   parseCueSheet,
   qualityBadge,
+  TAG_WRITEBACK_EXTENSIONS,
   TRANSCODE_PROFILES,
   transcodePlan,
 } from '../../../packages/client/src/lib/music-formats';
@@ -142,5 +147,38 @@ describe('cue sheets, chapters, channels', () => {
     expect(channelLayout(6)).toEqual({ label: '5.1', downmixToStereo: true });
     expect(channelLayout(8).label).toBe('7.1');
     expect(channelLayout(null).downmixToStereo).toBe(false);
+  });
+});
+
+describe('derived audio projections (#1730)', () => {
+  test('extension lists derive from the catalogue, drift corrected', () => {
+    // Previously missing from scan/ingest lists:
+    for (const ext of ['tak', 'shn', 'mka', 'wave', 'm4b', 'mpc', 'tta', 'dsf']) {
+      expect(AUDIO_FILE_EXTENSIONS).toContain(ext);
+    }
+    // Video containers / sidecars / render-only formats never ingest:
+    for (const ext of ['mp4', 'asf', 'cue', 'mid', 'mod']) {
+      expect(AUDIO_FILE_EXTENSIONS).not.toContain(ext);
+    }
+    expect(new Set(AUDIO_FILE_EXTENSIONS).size).toBe(AUDIO_FILE_EXTENSIONS.length);
+    // Tag write-back is the catalogue tagWriteback projection:
+    expect(TAG_WRITEBACK_EXTENSIONS).toContain('mp4');
+    expect(TAG_WRITEBACK_EXTENSIONS).toContain('mka');
+    expect(TAG_WRITEBACK_EXTENSIONS).not.toContain('tak');
+    expect(TAG_WRITEBACK_EXTENSIONS).not.toContain('shn');
+  });
+
+  test('patterns and lossless check share the catalogue definition', () => {
+    expect(AUDIO_FILE_PATTERN.test('https://x.test/song.TAK?dl=1')).toBe(true);
+    expect(AUDIO_FILE_PATTERN.test('https://x.test/movie.mp4')).toBe(false);
+    expect(NATIVE_AUDIO_PATTERN.test('album/song.webm')).toBe(true);
+    expect(NATIVE_AUDIO_PATTERN.test('album/song.wma')).toBe(false);
+    // Lossless sets previously disagreed on tta/dsd/tak/shn:
+    for (const format of ['flac', 'ALAC', '.wv', 'tta', 'dsd', 'dsf', 'tak', 'shn', 'aif']) {
+      expect(isLosslessFormat(format)).toBe(true);
+    }
+    for (const format of ['mp3', 'opus', 'cue', 'nonsense', '', null, undefined]) {
+      expect(isLosslessFormat(format)).toBe(false);
+    }
   });
 });

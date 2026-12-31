@@ -4,6 +4,8 @@
  * cover collage). Pure logic shared by server procedures and the
  * panel; parsing/matching lives in `music-playlist-io.ts`.
  */
+
+import { isLosslessFormat } from './music-formats';
 import { type MatchableTrack, normalizeForMatch } from './music-playlist-io';
 
 function escapeXml(text: string): string {
@@ -156,8 +158,6 @@ export function filterPlaylistTracks<T extends ExportableTrack>(tracks: T[], que
   );
 }
 
-const LOSSLESS_FORMATS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'wv', 'dsf', 'dff']);
-
 export function playlistStats(tracks: ExportableTrack[]): {
   count: number;
   totalDurationMs: number;
@@ -176,9 +176,7 @@ export function playlistStats(tracks: ExportableTrack[]): {
     count: tracks.length,
     totalDurationMs: tracks.reduce((sum, track) => sum + (track.durationMs ?? 0), 0),
     totalSizeBytes: tracks.reduce((sum, track) => sum + (track.sizeBytes ?? 0), 0),
-    losslessCount: tracks.filter((track) =>
-      LOSSLESS_FORMATS.has((track.format ?? '').toLowerCase()),
-    ).length,
+    losslessCount: tracks.filter((track) => isLosslessFormat(track.format)).length,
     artworkUrls,
   };
 }

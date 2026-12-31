@@ -8,6 +8,8 @@
  * (one browse/search row per recording across every copy). Shared by the panel, the
  * server procedures (auto-MCP) and tests — one implementation.
  */
+
+import { isLosslessFormat } from './music-formats';
 import { foldLibraryText } from './music-library';
 
 export type LocationKind = 'client' | 'server' | 'remote' | 'relay' | 'youtube';
@@ -43,11 +45,7 @@ export interface TrackLocation {
   primary: boolean;
 }
 
-const LOSSLESS_FORMATS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'wv', 'dsd', 'tta']);
-
-export function isLosslessFormat(format: string | null | undefined): boolean {
-  return LOSSLESS_FORMATS.has((format ?? '').toLowerCase().replace(/^\./, ''));
-}
+export { isLosslessFormat };
 
 function str(value: unknown, max = 2000): string {
   return typeof value === 'string' ? value.slice(0, max) : '';

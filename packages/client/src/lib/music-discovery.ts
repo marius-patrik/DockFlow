@@ -8,6 +8,7 @@
  * external service: everything derives from the account's own data.
  */
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { isLosslessFormat } from './music-formats';
 
 export interface DiscoveryTrack {
   id: number;
@@ -101,11 +102,7 @@ export function scoreDiscoveryField(field: string, tokens: string[]): number {
   return total / tokens.length;
 }
 
-const LOSSLESS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'wv', 'dsf', 'dff']);
-
-export function isLosslessFormat(format: string | null): boolean {
-  return format != null && LOSSLESS.has(format.toLowerCase().replace(/^\./, ''));
-}
+export { isLosslessFormat };
 
 export interface DiscoverySearchOptions {
   types?: Array<'track' | 'album' | 'artist' | 'playlist'> | undefined;
