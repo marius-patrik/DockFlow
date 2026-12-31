@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { COMMAND_HISTORY_LIMIT } from './record-command-history';
 
 /** Parse the persisted history JSON; junk resolves to an empty list. */

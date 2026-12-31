@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { getCodeHost } from '../code-host/get-code-host';
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
@@ -16,31 +17,31 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@dockflow/lib/editor-status';
+import { formatBlameDecoration } from '@dockflow/lib/git-blame/format-blame-decoration';
 import { fileSearchSuggestions, useOmnibarContribution } from '@dockflow/lib/omnibar';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
-import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
-import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
-import { findMatchRanges } from '@dockflow/plugin-explorer/functions/workspace-search/find-match-ranges';
-import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
 import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
-} from '@dockflow/plugin-preferences/functions/apply-file-save-options';
-import { associatedLanguage as associatedLanguageGlob } from '@dockflow/plugin-preferences/functions/associated-language';
+} from '@dockflow/lib/workbench-options/apply-file-save-options';
+import { associatedLanguage as associatedLanguageGlob } from '@dockflow/lib/workbench-options/associated-language';
 import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,
   legacyHotExitStorageKey,
   serializeHotExitDraft,
-} from '@dockflow/plugin-preferences/functions/hot-exit-draft';
+} from '@dockflow/lib/workbench-options/hot-exit-draft';
 import {
   associatedLanguage,
   parseFileAssociations as parseFileAssociationsText,
-} from '@dockflow/plugin-preferences/functions/match-file-associations';
-import { parseFileAssociations } from '@dockflow/plugin-preferences/functions/parse-file-associations';
-import { resolveFilesEncoding } from '@dockflow/plugin-preferences/functions/resolve-files-encoding';
+} from '@dockflow/lib/workbench-options/match-file-associations';
+import { parseFileAssociations } from '@dockflow/lib/workbench-options/parse-file-associations';
+import { resolveFilesEncoding } from '@dockflow/lib/workbench-options/resolve-files-encoding';
+import { findMatchRanges } from '@dockflow/lib/workspace-search/find-match-ranges';
+import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
+import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
 import Editor, { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
@@ -107,7 +108,7 @@ export function publishEditorActions(editor: MountedEditor, panelId: string) {
     const action = editor.getAction(actionId);
     if (!action) return false;
     editor.focus();
-    void action.run();
+    fireAndForget('editor action', action.run());
     return true;
   });
   editor.onDidDispose(dispose);
@@ -357,7 +358,8 @@ export function RealFileEditor({ path }: { path: string }) {
     lspServer && workspaceRoot && lspEnabled !== false && lspServerStatus?.state !== 'unavailable',
   );
   useEffect(() => {
-    if (lspActive && lspServer) void ensureLspClient(lspServer, workspaceRoot);
+    if (lspActive && lspServer)
+      fireAndForget('lsp client', ensureLspClient(lspServer, workspaceRoot));
   }, [lspActive, lspServer, workspaceRoot]);
   useUserSnippets(Boolean(session));
   const [draft, setDraft] = useState<string | null>(null);
@@ -463,17 +465,20 @@ export function RealFileEditor({ path }: { path: string }) {
   saveRef.current = () => {
     if (readonly || !dirty || save.isPending || conflict) return;
     if (formatOnSave && editorRef.current) {
-      void editorRef.current
-        .getAction('editor.action.formatDocument')
-        ?.run()
-        .then(() => {
-          const formatted = applyFileSaveOptions(
-            editorRef.current?.getValue() ?? content,
-            resolveFileSaveOptions(getSettingsValues()),
-          );
-          setDraft(formatted);
-          save.mutate({ path, content: formatted, encoding: fileEncoding });
-        });
+      fireAndForget(
+        'editor format-on-save',
+        editorRef.current
+          .getAction('editor.action.formatDocument')
+          ?.run()
+          .then(() => {
+            const formatted = applyFileSaveOptions(
+              editorRef.current?.getValue() ?? content,
+              resolveFileSaveOptions(getSettingsValues()),
+            );
+            setDraft(formatted);
+            save.mutate({ path, content: formatted, encoding: fileEncoding });
+          }),
+      );
       return;
     }
     const transformed = applyFileSaveOptions(content, resolveFileSaveOptions(getSettingsValues()));

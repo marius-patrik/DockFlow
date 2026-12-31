@@ -1,16 +1,16 @@
+import { PanelError } from '@dockflow/lib/components/PanelStates';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@dockflow/lib/components/ui/tabs';
+import { topicSearchQuery } from '@dockflow/lib/topic-search-query';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { Compass, Search, Tag } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PanelError } from '@/components/panel-error';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { topicSearchQuery } from '@/lib/topic-search-query';
-import { useTRPC } from '@/lib/trpc';
 import {
   MARKETPLACE_CATEGORIES,
   TRENDING_WINDOWS,

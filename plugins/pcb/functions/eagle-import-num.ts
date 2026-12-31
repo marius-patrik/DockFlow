@@ -1,6 +1,3 @@
-import type { XmlNode } from './eagle-import';
-
-export const num = (node: XmlNode, attr: string, fallback = 0): number => {
-  const value = Number(node.attrs[attr]);
-  return Number.isFinite(value) ? value : fallback;
-};
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/eagle-import-num' in new code. */
+export * from '@dockflow/lib/pcb/eagle-import-num';

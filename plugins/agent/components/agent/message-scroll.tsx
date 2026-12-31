@@ -1,5 +1,5 @@
+import { useSetting } from '@dockflow/lib/settings';
 import { type ReactNode, useEffect, useRef } from 'react';
-import { useSetting } from '@/lib/use-setting';
 
 /**
  * Scrollable message column that sticks to the bottom while streaming,

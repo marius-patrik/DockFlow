@@ -1,13 +1,13 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { sniffSocialPreviewFormat } from '@dockflow/lib/sniff-social-preview-format';
+import { validateSocialPreviewImage } from '@dockflow/lib/validate-social-preview-image';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { Download, ExternalLink, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { sniffSocialPreviewFormat } from '@/lib/sniff-social-preview-format';
-import { useTRPC } from '@/lib/trpc';
-import { validateSocialPreviewImage } from '@/lib/validate-social-preview-image';
 import type { SocialPreviewValidation } from '../../functions/github-discovery';
 import { splitRepo } from './split-repo';
 

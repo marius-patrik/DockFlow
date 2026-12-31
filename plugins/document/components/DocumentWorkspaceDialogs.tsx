@@ -1,3 +1,4 @@
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import {
   FormErrorSummary,
@@ -19,7 +20,6 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { useState } from 'react';
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import {
   applyMarginPreset,
   type DocumentComment,

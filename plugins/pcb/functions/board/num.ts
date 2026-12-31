@@ -1,6 +1,3 @@
-import { scalarAt } from '../scalar-at';
-import type { SList } from '../sexpr';
-
-// --- .kicad_pcb parse / serialise ---------------------------------------------
-export const num = (node: SList | undefined, index: number) =>
-  Number(node && scalarAt(node, index)) || 0;
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board/num' in new code. */
+export * from '@dockflow/lib/pcb/board/num';

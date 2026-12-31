@@ -1,5 +1,3 @@
-import type { PenDefinition } from './draw';
-
-export function removePen(pens: PenDefinition[], id: string): PenDefinition[] {
-  return pens.length <= 1 ? pens : pens.filter((p) => p.id !== id);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/remove-pen' in new code. */
+export * from '@dockflow/lib/document/remove-pen';

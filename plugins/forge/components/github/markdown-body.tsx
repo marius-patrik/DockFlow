@@ -1,5 +1,5 @@
+import { Markdown } from '@dockflow/lib/components/agent/agent/markdown';
 import { useTranslation } from 'react-i18next';
-import { Markdown } from '@dockflow/plugin-agent/components/agent/markdown';
 
 /** Rendered markdown body; link clicks are intercepted by the panel. */
 export function MarkdownBody({ text, empty }: { text: string; empty?: string }) {

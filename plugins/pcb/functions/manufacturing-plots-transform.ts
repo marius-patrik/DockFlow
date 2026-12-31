@@ -1,15 +1,3 @@
-import type { Board } from './board';
-import { boardBounds } from './board-bounds';
-import type { PlotOptions } from './manufacturing-plots';
-
-export const transform = (board: Board, options: PlotOptions) => {
-  const bounds = boardBounds(board);
-  const scale = options.scale ?? 1;
-  return {
-    bounds,
-    scale,
-    x: (value: number) =>
-      (options.mirror ? bounds.minX + bounds.width - (value - bounds.minX) : value) * scale,
-    y: (value: number) => value * scale,
-  };
-};
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/manufacturing-plots-transform' in new code. */
+export * from '@dockflow/lib/pcb/manufacturing-plots-transform';

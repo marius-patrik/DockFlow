@@ -5,6 +5,7 @@ import { PanelSidebar } from '@dockflow/lib/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { fetchAllCadPages } from '@dockflow/lib/fetch-all-cad-pages';
 import {
   cadNewDesignDefaults,
   cadRecoveryIntervalMs,
@@ -16,7 +17,6 @@ import { cn } from 'cn';
 import { Box, ChevronDown, ChevronUp, Eye, EyeOff, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllCadPages } from '@/lib/fetch-all-cad-pages';
 import {
   cadAnnouncement,
   normalizeCadAccessibility,

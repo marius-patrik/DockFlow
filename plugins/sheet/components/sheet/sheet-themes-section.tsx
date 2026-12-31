@@ -8,6 +8,7 @@ import {
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { themeInfo } from '@dockflow/lib/theme-info';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { themeInfo } from '@/lib/theme-info';

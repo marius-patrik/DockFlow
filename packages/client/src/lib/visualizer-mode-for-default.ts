@@ -1,7 +1,3 @@
-/** music.visualizerDefault -> Now Playing visualizer mode (null = off). */
-export function visualizerModeForDefault(value: string): 'spectrum' | 'waveform' | 'aurora' | null {
-  if (value === 'off') return null;
-  if (value === 'wave') return 'waveform';
-  if (value === 'circles') return 'aurora';
-  return 'spectrum';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/visualizer-mode-for-default' in new code. */
+export * from '@dockflow/lib/visualizer-mode-for-default';

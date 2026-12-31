@@ -1,13 +1,3 @@
-import { setPageSetup } from './set-page-setup';
-import type { SheetPageSetup, SheetWorkbook } from './sheet-model';
-import { MARGIN_PRESETS, type MarginPreset } from './sheet-page-setup';
-
-export function applyMarginPreset(
-  workbook: SheetWorkbook,
-  options: { sheetName?: string | undefined; preset: MarginPreset },
-): { workbook: SheetWorkbook; setup: SheetPageSetup } {
-  return setPageSetup(workbook, {
-    sheetName: options.sheetName,
-    patch: { margins: { ...MARGIN_PRESETS[options.preset] } },
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/apply-margin-preset' in new code. */
+export * from '@dockflow/lib/sheet/apply-margin-preset';

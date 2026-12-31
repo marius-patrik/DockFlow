@@ -1,9 +1,3 @@
-import { newSlideId, type Slide } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function duplicateSlide(slide: Slide): Slide {
-  return {
-    ...slide,
-    id: newSlideId(),
-    shapes: slide.shapes.map((s) => ({ ...s, id: newSlideId() })),
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/duplicate-slide' in new code. */
+export * from '@dockflow/lib/duplicate-slide';

@@ -1,15 +1,3 @@
-import { atom } from '../atom';
-import { formatNumber } from '../format-number';
-import { list } from '../list';
-import type { SList } from '../sexpr';
-import { colorNode } from './color-node';
-import type { GraphicStroke } from './schematic-graphics-types';
-
-export function strokeNode(stroke?: GraphicStroke): SList {
-  return list(
-    atom('stroke'),
-    list(atom('width'), atom(formatNumber(stroke?.width ?? 0))),
-    list(atom('type'), atom(stroke?.type ?? 'default')),
-    ...(stroke?.color ? [colorNode(stroke.color)] : []),
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic-graphics/stroke-node' in new code. */
+export * from '@dockflow/lib/pcb/schematic-graphics/stroke-node';

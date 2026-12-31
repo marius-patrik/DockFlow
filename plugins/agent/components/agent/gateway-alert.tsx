@@ -1,6 +1,6 @@
+import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
 import { CircleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { GatewayModels } from './agent-view';
 
 export function GatewayAlert({ gateway }: { gateway: GatewayModels | undefined }) {

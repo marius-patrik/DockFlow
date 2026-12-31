@@ -1,6 +1,3 @@
-import { type SlideViewSettings, slideViewSettingsSchema } from './slide-model';
-
-export function normalizeViewSettings(input: unknown): SlideViewSettings {
-  const parsed = slideViewSettingsSchema.safeParse(input ?? {});
-  return parsed.success ? parsed.data : slideViewSettingsSchema.parse({});
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/slide/normalize-view-settings' in new code. */
+export * from '@dockflow/lib/slide/normalize-view-settings';

@@ -1,3 +1,3 @@
-export function foldMusicText(value: string): string {
-  return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/fold-music-text' in new code. */
+export * from '@dockflow/lib/fold-music-text';

@@ -1,17 +1,3 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function readingViewModel(deck: SlideDeck, slideIndex: number) {
-  const visible = deck.slides.map((s, i) => ({ s, i })).filter(({ s }) => !s.hidden);
-  const pos = Math.max(
-    0,
-    visible.findIndex(({ i }) => i >= slideIndex),
-  );
-  return {
-    windowed: true,
-    exitKey: 'Escape',
-    current: visible[pos]?.i ?? 0,
-    previous: visible[pos - 1]?.i ?? null,
-    next: visible[pos + 1]?.i ?? null,
-    total: visible.length,
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/reading-view-model' in new code. */
+export * from '@dockflow/lib/reading-view-model';

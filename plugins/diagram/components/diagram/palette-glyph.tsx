@@ -1,4 +1,4 @@
-import { DIAGRAM_PALETTE_GLYPH_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
+import { DIAGRAM_PALETTE_GLYPH_STROKE_WIDTH } from '@dockflow/lib/svg-preview-stroke-widths';
 import type { ShapeKind } from '../../functions/diagram-model';
 import { ShapeSvg } from './ShapeSvg';
 

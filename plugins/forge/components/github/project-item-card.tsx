@@ -1,12 +1,12 @@
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useMutation } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
-import { useTRPC } from '@/lib/trpc';
 import type { ProjectField, ProjectItem } from '../../functions/github-projects';
 import { githubErrorToast } from './github-error-toast';
 import { LabelChips } from './label-chips';

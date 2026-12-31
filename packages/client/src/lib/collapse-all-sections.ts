@@ -1,9 +1,3 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { sectionList } from './section-list';
-import { setViewSettings } from './set-view-settings';
-
-export function collapseAllSections(deck: SlideDeck, collapse: boolean): SlideDeck {
-  return setViewSettings(deck, {
-    collapsedSections: collapse ? sectionList(deck).map((s) => s.name) : [],
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/collapse-all-sections' in new code. */
+export * from '@dockflow/lib/collapse-all-sections';

@@ -1,5 +1,3 @@
-import { SMARTART_LAYOUTS, type SmartArtLayout } from './part-01';
-
-export function smartArtLayout(id: string): SmartArtLayout | null {
-  return SMARTART_LAYOUTS.find((l) => l.id === id) ?? null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/slide/slide-illustrations/smart-art-layout' in new code. */
+export * from '@dockflow/lib/slide/slide-illustrations/smart-art-layout';

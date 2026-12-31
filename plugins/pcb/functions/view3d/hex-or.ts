@@ -1,2 +1,3 @@
-export const hexOr = (value: unknown, fallback: string) =>
-  typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/view3d/hex-or' in new code. */
+export * from '@dockflow/lib/pcb/view3d/hex-or';

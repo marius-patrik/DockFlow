@@ -1,7 +1,3 @@
-import type { SheetCell, SheetWorkbook } from './sheet-model';
-
-export function styleOf(workbook: SheetWorkbook, cell: SheetCell | undefined) {
-  if (!cell?.s) return undefined;
-  const style = typeof cell.s === 'string' ? workbook.styles[cell.s] : cell.s;
-  return style as { bg?: { rgb?: string }; cl?: { rgb?: string } } | undefined;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-sort-filter-style-of' in new code. */
+export * from '@dockflow/lib/sheet/sheet-sort-filter-style-of';

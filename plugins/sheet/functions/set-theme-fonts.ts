@@ -1,17 +1,3 @@
-import type { SheetWorkbook } from './sheet-model';
-import { customised } from './sheet-themes-customised';
-
-export function setThemeFonts(
-  workbook: SheetWorkbook,
-  input: {
-    majorFont?: string | undefined;
-    minorFont?: string | undefined;
-    name?: string | undefined;
-  },
-) {
-  return customised(workbook, {
-    majorFont: input.majorFont?.trim() || undefined,
-    minorFont: input.minorFont?.trim() || undefined,
-    name: input.name,
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/set-theme-fonts' in new code. */
+export * from '@dockflow/lib/sheet/set-theme-fonts';

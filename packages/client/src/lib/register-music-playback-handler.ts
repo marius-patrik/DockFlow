@@ -1,17 +1,3 @@
-import { musicShellState } from '@dockflow/plugin-music/functions/music-shell';
-import type { MusicPlaybackRequest } from './music-shell';
-
-/** Panel registers its playback handler; drains any pending request. */
-export function registerMusicPlaybackHandler(
-  next: (request: MusicPlaybackRequest) => void,
-): () => void {
-  musicShellState.playbackHandler = next;
-  if (musicShellState.pendingPlayback) {
-    const request = musicShellState.pendingPlayback;
-    musicShellState.pendingPlayback = null;
-    next(request);
-  }
-  return () => {
-    if (musicShellState.playbackHandler === next) musicShellState.playbackHandler = null;
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/register-music-playback-handler' in new code. */
+export * from '@dockflow/lib/register-music-playback-handler';

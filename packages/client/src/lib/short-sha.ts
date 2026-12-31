@@ -1,1 +1,3 @@
-export const shortSha = (sha: string): string => sha.slice(0, 7).toLowerCase();
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/short-sha' in new code. */
+export * from '@dockflow/lib/short-sha';

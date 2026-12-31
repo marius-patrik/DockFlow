@@ -1,4 +1,4 @@
-import type { PageNumberFormat } from '@/lib/document-types';
+import type { PageNumberFormat } from '@dockflow/lib/document-types';
 import { ROMAN } from './header-footer';
 
 export function formatPageNumber(

@@ -1,4 +1,4 @@
-import { useContextBus } from '@/lib/context-bus';
+import { useContextBus } from '@dockflow/lib/context-bus';
 
 /** Destination picker: Agent / Assistant / Agent (last used persists). */
 export function ContextDestinationPicker() {

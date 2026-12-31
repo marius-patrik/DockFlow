@@ -1,3 +1,3 @@
-export function formatNumber(value: number): string {
-  return Number.isInteger(value) ? String(value) : String(Math.round(value * 10000) / 10000);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/format-number' in new code. */
+export * from '@dockflow/lib/pcb/format-number';

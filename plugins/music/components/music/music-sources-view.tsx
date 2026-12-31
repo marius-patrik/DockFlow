@@ -1,12 +1,12 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { classifyIngestFiles } from '@dockflow/lib/classify-ingest-files';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { LIBRARY_SOURCE_KINDS, type LibrarySourceKind } from '@dockflow/lib/music-library-sources';
+import { planChunkedUpload } from '@dockflow/lib/plan-chunked-upload';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { FolderInput, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { classifyIngestFiles } from '@/lib/classify-ingest-files';
-import { LIBRARY_SOURCE_KINDS, type LibrarySourceKind } from '@/lib/music-library-sources';
-import { planChunkedUpload } from '@/lib/plan-chunked-upload';
 import { getMusicHost } from '../music-host/get-music-host';
 
 function fileToBase64(file: File): Promise<string> {

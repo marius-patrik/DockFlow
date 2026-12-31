@@ -1,3 +1,3 @@
-import type { SExpr, SList } from './sexpr';
-
-export const isList = (node: SExpr | undefined): node is SList => node?.kind === 'list';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/is-list' in new code. */
+export * from '@dockflow/lib/pcb/is-list';

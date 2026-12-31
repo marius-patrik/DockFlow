@@ -1,3 +1,3 @@
-export function polygon(points: Array<[number, number]>): string {
-  return `polygon(${points.map(([x, y]) => `${x}% ${y}%`).join(', ')})`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/slide/polygon' in new code. */
+export * from '@dockflow/lib/slide/polygon';

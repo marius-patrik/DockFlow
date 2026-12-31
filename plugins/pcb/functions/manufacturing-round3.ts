@@ -1,1 +1,3 @@
-export const round3 = (value: number) => Math.round(value * 1000) / 1000;
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/manufacturing-round3' in new code. */
+export * from '@dockflow/lib/pcb/manufacturing-round3';

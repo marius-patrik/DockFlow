@@ -1,4 +1,3 @@
-export const oneOf = <T extends string>(value: unknown, list: readonly T[], fallback: T): T =>
-  typeof value === 'string' && (list as readonly string[]).includes(value)
-    ? (value as T)
-    : fallback;
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/draw-one-of' in new code. */
+export * from '@dockflow/lib/document/draw-one-of';

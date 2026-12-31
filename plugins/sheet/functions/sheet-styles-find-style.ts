@@ -1,10 +1,3 @@
-import type { SheetWorkbook } from './sheet-model';
-import type { CellStyleEntry } from './sheet-styles';
-import { cellStyleCatalogue } from './sheet-styles-cell-style-catalogue';
-import { sameName } from './sheet-styles-same-name';
-
-export function findStyle(workbook: SheetWorkbook, styleName: string): CellStyleEntry {
-  const found = cellStyleCatalogue(workbook).styles.find((s) => sameName(s.name, styleName));
-  if (!found) throw new Error(`Cell style not found: ${styleName}`);
-  return found;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-styles-find-style' in new code. */
+export * from '@dockflow/lib/sheet/sheet-styles-find-style';

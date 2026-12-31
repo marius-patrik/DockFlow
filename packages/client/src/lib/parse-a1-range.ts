@@ -1,3 +1,3 @@
-/** Strangler shim: canonical implementation lives in @dockflow/plugin-sheet
- * (plugin extraction). Import from '@dockflow/plugin-sheet/functions/parse-a1-range' in new code. */
-export * from '@dockflow/plugin-sheet/functions/parse-a1-range';
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/parse-a1-range' in new code. */
+export * from '@dockflow/lib/parse-a1-range';

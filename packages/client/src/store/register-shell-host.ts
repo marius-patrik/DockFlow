@@ -1,4 +1,6 @@
+import type { PanelId } from '@dockflow/lib/panel-ids';
 import { registerShellHost } from '@dockflow/lib/shell-host/register-shell-host';
+import { openPanel } from '@/lib/layout';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import { activeFilePathFromPanelId, useAppStore } from './app-store';
 
@@ -50,4 +52,5 @@ registerShellHost({
   },
   subscribeOmnibarVisible: (listener) => useAppStore.subscribe(() => listener()),
   openAuthDialog: () => useAppStore.getState().setAuthDialogOpen(true),
+  openPanel: (panelId) => openPanel(panelId as PanelId),
 });

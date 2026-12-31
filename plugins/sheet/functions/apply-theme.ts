@@ -1,15 +1,3 @@
-import { applyThemeToWorkbook } from './apply-theme-to-workbook';
-import type { SheetTheme, SheetWorkbook } from './sheet-model';
-import { THEME_GALLERY } from './sheet-themes';
-
-export function applyTheme(
-  workbook: SheetWorkbook,
-  input: { themeId?: string | undefined; theme?: SheetTheme | undefined },
-) {
-  const theme =
-    input.theme ??
-    THEME_GALLERY.find((entry) => entry.name === input.themeId) ??
-    (workbook.customThemes ?? []).find((entry) => entry.name === input.themeId);
-  if (!theme) throw new Error(`Theme not found: ${input.themeId ?? '(none)'}`);
-  return applyThemeToWorkbook(workbook, theme);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/apply-theme' in new code. */
+export * from '@dockflow/lib/sheet/apply-theme';

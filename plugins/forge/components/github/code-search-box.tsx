@@ -1,12 +1,12 @@
+import { PanelError } from '@dockflow/lib/components/PanelStates';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PanelError } from '@/components/panel-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useTRPC } from '@/lib/trpc';
 import type { GitHubRoute } from '../../functions/github-route';
 import { splitRepo } from './split-repo';
 

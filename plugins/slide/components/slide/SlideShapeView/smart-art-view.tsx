@@ -1,4 +1,4 @@
-import { withContentKeys } from '@/lib/with-content-keys';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { SMARTART_PALETTE, smartArtNodes } from '../../../functions/slide-illustrations';
 import type { SlideShape } from '../../../functions/slide-model';
 

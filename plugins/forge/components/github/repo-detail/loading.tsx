@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 
 export function Loading() {
   return (

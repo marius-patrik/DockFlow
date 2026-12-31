@@ -1,8 +1,8 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { parseA1Range } from '@dockflow/lib/parse-a1-range';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { parseA1Range } from '@/lib/parse-a1-range';
 import {
   SHEET_FUNCTION_CATEGORIES,
   searchSheetFunctions,

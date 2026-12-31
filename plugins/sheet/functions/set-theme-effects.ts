@@ -1,9 +1,3 @@
-import type { SheetTheme, SheetWorkbook } from './sheet-model';
-import { customised } from './sheet-themes-customised';
-
-export function setThemeEffects(
-  workbook: SheetWorkbook,
-  input: { effects: SheetTheme['effects']; name?: string | undefined },
-) {
-  return customised(workbook, { effects: input.effects, name: input.name });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/set-theme-effects' in new code. */
+export * from '@dockflow/lib/sheet/set-theme-effects';

@@ -1,4 +1,4 @@
-import type { HeaderFooterConfig } from '@/lib/document-types';
+import type { HeaderFooterConfig } from '@dockflow/lib/document-types';
 
 /** Displayed page number for a physical page (startAt offset applied). */
 export function displayedPageNumber(config: HeaderFooterConfig, physicalPage: number): number {

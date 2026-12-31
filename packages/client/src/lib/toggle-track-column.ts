@@ -1,13 +1,3 @@
-import type {
-  MusicTrackColumn,
-  TrackColumn,
-} from '@dockflow/plugin-music/functions/music-settings-depth';
-
-export function toggleTrackColumn(
-  columns: readonly TrackColumn[],
-  id: MusicTrackColumn,
-): TrackColumn[] {
-  return columns.map((column) =>
-    column.id === id ? { ...column, visible: !column.visible } : { ...column },
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/toggle-track-column' in new code. */
+export * from '@dockflow/lib/toggle-track-column';

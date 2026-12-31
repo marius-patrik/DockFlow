@@ -1,16 +1,3 @@
-import type { SheetWorkbook } from './sheet-model';
-import { applyEdit } from './sheet-structure-apply-edit';
-import { requireRange } from './sheet-structure-require-range';
-
-export function deleteRows(
-  workbook: SheetWorkbook,
-  options: { sheetName?: string | undefined; range: string },
-): { workbook: SheetWorkbook; moved: number } {
-  const range = requireRange(options.range);
-  return applyEdit(workbook, options.sheetName, {
-    axis: 'row',
-    kind: 'delete',
-    at: range.startRow,
-    count: range.endRow - range.startRow + 1,
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/delete-rows' in new code. */
+export * from '@dockflow/lib/sheet/delete-rows';

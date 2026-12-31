@@ -1,4 +1,3 @@
-/** A stopped/archived codespace can start; a running one can stop. */
-export function codespaceCanStart(state: string): boolean {
-  return state === 'Shutdown' || state === 'Archived' || state === 'Created';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/codespace-can-start' in new code. */
+export * from '@dockflow/lib/codespace-can-start';

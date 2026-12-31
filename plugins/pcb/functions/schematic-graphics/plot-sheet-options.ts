@@ -1,18 +1,3 @@
-// --- Plot -------------------------------------------------------------------
-export interface PlotSheetOptions {
-  format: 'svg' | 'pdf' | 'dxf' | 'hpgl' | 'ps';
-  colour?: boolean | undefined;
-  scope?: 'sheet' | 'all' | undefined;
-  scale?: number | undefined;
-  frame?: boolean | undefined;
-}
-
-export interface Item {
-  kind: 'line' | 'rect' | 'circle' | 'text' | 'polyline';
-  points: Array<[number, number]>;
-  width: number;
-  color: string;
-  text?: string | undefined;
-  size?: number | undefined;
-  filled?: boolean | undefined;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic-graphics/plot-sheet-options' in new code. */
+export * from '@dockflow/lib/pcb/schematic-graphics/plot-sheet-options';

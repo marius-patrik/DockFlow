@@ -1,7 +1,3 @@
-import type { SheetWorkbook } from './sheet-model';
-
-export function newSheetId(workbook: SheetWorkbook): string {
-  let id = `sheet-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
-  while (workbook.sheets[id]) id = `${id}-x`;
-  return id;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-structure-new-sheet-id' in new code. */
+export * from '@dockflow/lib/sheet/sheet-structure-new-sheet-id';

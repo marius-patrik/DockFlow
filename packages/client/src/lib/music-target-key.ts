@@ -1,5 +1,3 @@
-import type { MusicFocusTarget } from './music-shell';
-
-export function musicTargetKey(target: MusicFocusTarget): string {
-  return `music-${target.kind}:${target.id}`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/music-target-key' in new code. */
+export * from '@dockflow/lib/music-target-key';

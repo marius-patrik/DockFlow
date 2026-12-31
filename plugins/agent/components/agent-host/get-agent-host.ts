@@ -1,7 +1,3 @@
-import { agentHostState } from './agent-host-state';
-import type { AgentHost } from './agent-host-types';
-
-/** The registered agent host, or the signed-out/local-only defaults. */
-export function getAgentHost(): AgentHost {
-  return agentHostState.host;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/components/agent/agent-host/get-agent-host' in new code. */
+export * from '@dockflow/lib/components/agent/agent-host/get-agent-host';

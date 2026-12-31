@@ -1,13 +1,13 @@
 /** Music panel queue, playlist, browse and lyrics views (split from ../MusicPanel.tsx). */
 
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { activeLyricIndex, parseSyncedLyrics } from '@dockflow/lib/music-library';
+import { parseSmartPlaylistRules } from '@dockflow/lib/music-smart-playlist';
+import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
 import { Disc3, ListPlus, MonitorPlay, Play, Plus, Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
-import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
-import { promptText } from '@/lib/prompt/prompt-text';
 import { filterExplicit } from '../../functions/music-settings';
 import { MusicPlaylistView, MusicQueueView } from '../music/music-queue-playlist-views';
 import { MusicSmartPlaylistBuilder } from '../music/music-smart-playlist';

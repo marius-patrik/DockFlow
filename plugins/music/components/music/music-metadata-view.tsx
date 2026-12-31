@@ -1,15 +1,17 @@
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Disc3, Tags, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { deriveSortName, splitArtists } from '../../functions/music-metadata-depth';
 import { getMusicHost } from '../music-host/get-music-host';
 

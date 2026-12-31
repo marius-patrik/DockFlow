@@ -1,6 +1,3 @@
-import type { SettingField, SettingSection } from '@/lib/settings';
-import { isTabSettingField } from './is-tab-setting-field';
-
-export function tabSettingFields(sections: SettingSection[]): SettingField[] {
-  return sections.flatMap((section) => section.fields).filter(isTabSettingField);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/tab-setting-fields' in new code. */
+export * from '@dockflow/lib/tab-setting-fields';

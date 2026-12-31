@@ -1,5 +1,3 @@
-/** Clamp a start-at offset to a sane range (0 .. 24 h). */
-export function clampStartSec(value: number): number {
-  if (!Number.isFinite(value) || value <= 0) return 0;
-  return Math.min(Math.floor(value), 24 * 60 * 60);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/clamp-start-sec' in new code. */
+export * from '@dockflow/lib/clamp-start-sec';

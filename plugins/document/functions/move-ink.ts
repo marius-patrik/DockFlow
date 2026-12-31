@@ -1,19 +1,3 @@
-import type { DocumentDrawing } from './draw';
-import { normalizeDocumentDrawing } from './normalize-document-drawing';
-
-/** Move selected strokes by a delta (select-mode drag / align group). */
-export function moveInk(
-  drawing: DocumentDrawing,
-  ids: string[],
-  dxMm: number,
-  dyMm: number,
-): DocumentDrawing {
-  return normalizeDocumentDrawing({
-    ...drawing,
-    strokes: drawing.strokes.map((s) =>
-      ids.includes(s.id)
-        ? { ...s, points: s.points.map((p) => ({ ...p, x: p.x + dxMm, y: p.y + dyMm })) }
-        : s,
-    ),
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/move-ink' in new code. */
+export * from '@dockflow/lib/document/move-ink';

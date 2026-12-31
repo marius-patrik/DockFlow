@@ -1,2 +1,3 @@
-export const clamp = (value: number, min: number, max: number) =>
-  Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board-graphics/clamp' in new code. */
+export * from '@dockflow/lib/pcb/board-graphics/clamp';

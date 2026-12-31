@@ -766,6 +766,4478 @@
     "./format-cursor": {
       "types": "./src/format-cursor.ts",
       "default": "./src/format-cursor.ts"
+    },
+    "./ab-loop-jump": {
+      "types": "./src/ab-loop-jump.ts",
+      "default": "./src/ab-loop-jump.ts"
+    },
+    "./active-cue-index": {
+      "types": "./src/active-cue-index.ts",
+      "default": "./src/active-cue-index.ts"
+    },
+    "./adaptive-profile": {
+      "types": "./src/adaptive-profile.ts",
+      "default": "./src/adaptive-profile.ts"
+    },
+    "./add-conditional-format": {
+      "types": "./src/add-conditional-format.ts",
+      "default": "./src/add-conditional-format.ts"
+    },
+    "./add-data-validation": {
+      "types": "./src/add-data-validation.ts",
+      "default": "./src/add-data-validation.ts"
+    },
+    "./add-guide": {
+      "types": "./src/add-guide.ts",
+      "default": "./src/add-guide.ts"
+    },
+    "./add-library-root": {
+      "types": "./src/add-library-root.ts",
+      "default": "./src/add-library-root.ts"
+    },
+    "./add-record-stroke": {
+      "types": "./src/add-record-stroke.ts",
+      "default": "./src/add-record-stroke.ts"
+    },
+    "./add-section": {
+      "types": "./src/add-section.ts",
+      "default": "./src/add-section.ts"
+    },
+    "./add-shell-element": {
+      "types": "./src/add-shell-element.ts",
+      "default": "./src/add-shell-element.ts"
+    },
+    "./add-to-wishlist": {
+      "types": "./src/add-to-wishlist.ts",
+      "default": "./src/add-to-wishlist.ts"
+    },
+    "./advance-ab-loop": {
+      "types": "./src/advance-ab-loop.ts",
+      "default": "./src/advance-ab-loop.ts"
+    },
+    "./align-lyrics-translation": {
+      "types": "./src/align-lyrics-translation.ts",
+      "default": "./src/align-lyrics-translation.ts"
+    },
+    "./align-shape-to-slide": {
+      "types": "./src/align-shape-to-slide.ts",
+      "default": "./src/align-shape-to-slide.ts"
+    },
+    "./align-shapes": {
+      "types": "./src/align-shapes.ts",
+      "default": "./src/align-shapes.ts"
+    },
+    "./apply-background-fill": {
+      "types": "./src/apply-background-fill.ts",
+      "default": "./src/apply-background-fill.ts"
+    },
+    "./apply-color-variant": {
+      "types": "./src/apply-color-variant.ts",
+      "default": "./src/apply-color-variant.ts"
+    },
+    "./apply-design-idea": {
+      "types": "./src/apply-design-idea.ts",
+      "default": "./src/apply-design-idea.ts"
+    },
+    "./apply-effect-variant": {
+      "types": "./src/apply-effect-variant.ts",
+      "default": "./src/apply-effect-variant.ts"
+    },
+    "./apply-font-variant": {
+      "types": "./src/apply-font-variant.ts",
+      "default": "./src/apply-font-variant.ts"
+    },
+    "./apply-layout-to-slide": {
+      "types": "./src/apply-layout-to-slide.ts",
+      "default": "./src/apply-layout-to-slide.ts"
+    },
+    "./apply-theme-scope": {
+      "types": "./src/apply-theme-scope.ts",
+      "default": "./src/apply-theme-scope.ts"
+    },
+    "./apply-theme-tint": {
+      "types": "./src/apply-theme-tint.ts",
+      "default": "./src/apply-theme-tint.ts"
+    },
+    "./apply-theme-to-deck": {
+      "types": "./src/apply-theme-to-deck.ts",
+      "default": "./src/apply-theme-to-deck.ts"
+    },
+    "./arrange-shape": {
+      "types": "./src/arrange-shape.ts",
+      "default": "./src/arrange-shape.ts"
+    },
+    "./artwork-palette": {
+      "types": "./src/artwork-palette.ts",
+      "default": "./src/artwork-palette.ts"
+    },
+    "./auto-download-plan": {
+      "types": "./src/auto-download-plan.ts",
+      "default": "./src/auto-download-plan.ts"
+    },
+    "./auto-fit-scale": {
+      "types": "./src/auto-fit-scale.ts",
+      "default": "./src/auto-fit-scale.ts"
+    },
+    "./auto-format-line": {
+      "types": "./src/auto-format-line.ts",
+      "default": "./src/auto-format-line.ts"
+    },
+    "./auto-format-text": {
+      "types": "./src/auto-format-text.ts",
+      "default": "./src/auto-format-text.ts"
+    },
+    "./autoplay-plan": {
+      "types": "./src/autoplay-plan.ts",
+      "default": "./src/autoplay-plan.ts"
+    },
+    "./background-css": {
+      "types": "./src/background-css.ts",
+      "default": "./src/background-css.ts"
+    },
+    "./background-mirror-color": {
+      "types": "./src/background-mirror-color.ts",
+      "default": "./src/background-mirror-color.ts"
+    },
+    "./background-style-fill": {
+      "types": "./src/background-style-fill.ts",
+      "default": "./src/background-style-fill.ts"
+    },
+    "./base64-byte-length": {
+      "types": "./src/base64-byte-length.ts",
+      "default": "./src/base64-byte-length.ts"
+    },
+    "./base64-to-bytes": {
+      "types": "./src/base64-to-bytes.ts",
+      "default": "./src/base64-to-bytes.ts"
+    },
+    "./bass-energy": {
+      "types": "./src/bass-energy.ts",
+      "default": "./src/bass-energy.ts"
+    },
+    "./beat-pulse": {
+      "types": "./src/beat-pulse.ts",
+      "default": "./src/beat-pulse.ts"
+    },
+    "./branch-name-for-commit-op": {
+      "types": "./src/branch-name-for-commit-op.ts",
+      "default": "./src/branch-name-for-commit-op.ts"
+    },
+    "./browser-frame-registry": {
+      "types": "./src/browser-frame-registry.ts",
+      "default": "./src/browser-frame-registry.ts"
+    },
+    "./build-context-queue": {
+      "types": "./src/build-context-queue.ts",
+      "default": "./src/build-context-queue.ts"
+    },
+    "./build-music-omnibar-suggestions": {
+      "types": "./src/build-music-omnibar-suggestions.ts",
+      "default": "./src/build-music-omnibar-suggestions.ts"
+    },
+    "./bytes-to-base64": {
+      "types": "./src/bytes-to-base64.ts",
+      "default": "./src/bytes-to-base64.ts"
+    },
+    "./cad/accessibility": {
+      "types": "./src/cad/accessibility.ts",
+      "default": "./src/cad/accessibility.ts"
+    },
+    "./cad/cad-types": {
+      "types": "./src/cad/cad-types.ts",
+      "default": "./src/cad/cad-types.ts"
+    },
+    "./cad/cad-types/part-01": {
+      "types": "./src/cad/cad-types/part-01.ts",
+      "default": "./src/cad/cad-types/part-01.ts"
+    },
+    "./cad/cad-types/part-02": {
+      "types": "./src/cad/cad-types/part-02.ts",
+      "default": "./src/cad/cad-types/part-02.ts"
+    },
+    "./cad/cad-types/part-03": {
+      "types": "./src/cad/cad-types/part-03.ts",
+      "default": "./src/cad/cad-types/part-03.ts"
+    },
+    "./cad/cad-types/part-04": {
+      "types": "./src/cad/cad-types/part-04.ts",
+      "default": "./src/cad/cad-types/part-04.ts"
+    },
+    "./cad/customisation-types": {
+      "types": "./src/cad/customisation-types.ts",
+      "default": "./src/cad/customisation-types.ts"
+    },
+    "./cad/drawing-types": {
+      "types": "./src/cad/drawing-types.ts",
+      "default": "./src/cad/drawing-types.ts"
+    },
+    "./cad/electronics-types": {
+      "types": "./src/cad/electronics-types.ts",
+      "default": "./src/cad/electronics-types.ts"
+    },
+    "./cad/render-types": {
+      "types": "./src/cad/render-types.ts",
+      "default": "./src/cad/render-types.ts"
+    },
+    "./cad/sheet-metal": {
+      "types": "./src/cad/sheet-metal.ts",
+      "default": "./src/cad/sheet-metal.ts"
+    },
+    "./cad/viewport-types": {
+      "types": "./src/cad/viewport-types.ts",
+      "default": "./src/cad/viewport-types.ts"
+    },
+    "./caption-text": {
+      "types": "./src/caption-text.ts",
+      "default": "./src/caption-text.ts"
+    },
+    "./captions-from-transcript": {
+      "types": "./src/captions-from-transcript.ts",
+      "default": "./src/captions-from-transcript.ts"
+    },
+    "./captions-to-web-vtt": {
+      "types": "./src/captions-to-web-vtt.ts",
+      "default": "./src/captions-to-web-vtt.ts"
+    },
+    "./capture-context": {
+      "types": "./src/capture-context.ts",
+      "default": "./src/capture-context.ts"
+    },
+    "./character-css": {
+      "types": "./src/character-css.ts",
+      "default": "./src/character-css.ts"
+    },
+    "./cherry-pick-guidance": {
+      "types": "./src/cherry-pick-guidance.ts",
+      "default": "./src/cherry-pick-guidance.ts"
+    },
+    "./clamp-eq-gains": {
+      "types": "./src/clamp-eq-gains.ts",
+      "default": "./src/clamp-eq-gains.ts"
+    },
+    "./clamp-start-sec": {
+      "types": "./src/clamp-start-sec.ts",
+      "default": "./src/clamp-start-sec.ts"
+    },
+    "./clamp-zoom": {
+      "types": "./src/clamp-zoom.ts",
+      "default": "./src/clamp-zoom.ts"
+    },
+    "./classify-ingest-files": {
+      "types": "./src/classify-ingest-files.ts",
+      "default": "./src/classify-ingest-files.ts"
+    },
+    "./clear-conditional-formats": {
+      "types": "./src/clear-conditional-formats.ts",
+      "default": "./src/clear-conditional-formats.ts"
+    },
+    "./clear-narration": {
+      "types": "./src/clear-narration.ts",
+      "default": "./src/clear-narration.ts"
+    },
+    "./clear-queued-items": {
+      "types": "./src/clear-queued-items.ts",
+      "default": "./src/clear-queued-items.ts"
+    },
+    "./clear-record-ink": {
+      "types": "./src/clear-record-ink.ts",
+      "default": "./src/clear-record-ink.ts"
+    },
+    "./clear-record-timing": {
+      "types": "./src/clear-record-timing.ts",
+      "default": "./src/clear-record-timing.ts"
+    },
+    "./clear-timings": {
+      "types": "./src/clear-timings.ts",
+      "default": "./src/clear-timings.ts"
+    },
+    "./client-source-capability": {
+      "types": "./src/client-source-capability.ts",
+      "default": "./src/client-source-capability.ts"
+    },
+    "./clipboard-preview": {
+      "types": "./src/clipboard-preview.ts",
+      "default": "./src/clipboard-preview.ts"
+    },
+    "./clone-commands": {
+      "types": "./src/clone-commands.ts",
+      "default": "./src/clone-commands.ts"
+    },
+    "./code/build-monaco-theme": {
+      "types": "./src/code/build-monaco-theme.ts",
+      "default": "./src/code/build-monaco-theme.ts"
+    },
+    "./code/build-monaco-token-rules": {
+      "types": "./src/code/build-monaco-token-rules.ts",
+      "default": "./src/code/build-monaco-token-rules.ts"
+    },
+    "./code/build-monaco-widget-colors": {
+      "types": "./src/code/build-monaco-widget-colors.ts",
+      "default": "./src/code/build-monaco-widget-colors.ts"
+    },
+    "./code/monaco": {
+      "types": "./src/code/monaco.ts",
+      "default": "./src/code/monaco.ts"
+    },
+    "./code/monaco-theme-palette": {
+      "types": "./src/code/monaco-theme-palette.ts",
+      "default": "./src/code/monaco-theme-palette.ts"
+    },
+    "./code/outline": {
+      "types": "./src/code/outline.ts",
+      "default": "./src/code/outline.ts"
+    },
+    "./codespace-can-start": {
+      "types": "./src/codespace-can-start.ts",
+      "default": "./src/codespace-can-start.ts"
+    },
+    "./codespace-can-stop": {
+      "types": "./src/codespace-can-stop.ts",
+      "default": "./src/codespace-can-stop.ts"
+    },
+    "./collapse-all-outline": {
+      "types": "./src/collapse-all-outline.ts",
+      "default": "./src/collapse-all-outline.ts"
+    },
+    "./collapse-all-sections": {
+      "types": "./src/collapse-all-sections.ts",
+      "default": "./src/collapse-all-sections.ts"
+    },
+    "./collection-ref": {
+      "types": "./src/collection-ref.ts",
+      "default": "./src/collection-ref.ts"
+    },
+    "./column-from-input": {
+      "types": "./src/column-from-input.ts",
+      "default": "./src/column-from-input.ts"
+    },
+    "./commit-subject": {
+      "types": "./src/commit-subject.ts",
+      "default": "./src/commit-subject.ts"
+    },
+    "./common-music-metadata": {
+      "types": "./src/common-music-metadata.ts",
+      "default": "./src/common-music-metadata.ts"
+    },
+    "./components/agent/agent-host/agent-host-state": {
+      "types": "./src/components/agent/agent-host/agent-host-state.ts",
+      "default": "./src/components/agent/agent-host/agent-host-state.ts"
+    },
+    "./components/agent/agent-host/agent-host-types": {
+      "types": "./src/components/agent/agent-host/agent-host-types.ts",
+      "default": "./src/components/agent/agent-host/agent-host-types.ts"
+    },
+    "./components/agent/agent-host/get-agent-host": {
+      "types": "./src/components/agent/agent-host/get-agent-host.ts",
+      "default": "./src/components/agent/agent-host/get-agent-host.ts"
+    },
+    "./components/cad/cad-host/cad-host-state": {
+      "types": "./src/components/cad/cad-host/cad-host-state.ts",
+      "default": "./src/components/cad/cad-host/cad-host-state.ts"
+    },
+    "./components/cad/cad-host/cad-host-types": {
+      "types": "./src/components/cad/cad-host/cad-host-types.ts",
+      "default": "./src/components/cad/cad-host/cad-host-types.ts"
+    },
+    "./components/cad/cad-host/get-cad-host": {
+      "types": "./src/components/cad/cad-host/get-cad-host.ts",
+      "default": "./src/components/cad/cad-host/get-cad-host.ts"
+    },
+    "./components/image/image-host/get-image-host": {
+      "types": "./src/components/image/image-host/get-image-host.ts",
+      "default": "./src/components/image/image-host/get-image-host.ts"
+    },
+    "./components/image/image-host/image-host-state": {
+      "types": "./src/components/image/image-host/image-host-state.ts",
+      "default": "./src/components/image/image-host/image-host-state.ts"
+    },
+    "./components/image/image-host/image-host-types": {
+      "types": "./src/components/image/image-host/image-host-types.ts",
+      "default": "./src/components/image/image-host/image-host-types.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-01": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-01.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-01.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-02": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-02.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-02.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-03": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-03.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-03.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-04": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-04.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-04.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-05": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-05.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-05.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-06": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-06.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-06.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-07": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-07.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-07.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-08": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-08.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-08.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-09": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-09.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-09.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-10": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-10.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-10.ts"
+    },
+    "./components/image/image-host/image-procedure-types-part-11": {
+      "types": "./src/components/image/image-host/image-procedure-types-part-11.ts",
+      "default": "./src/components/image/image-host/image-procedure-types-part-11.ts"
+    },
+    "./components/image/image-host/image-server-types": {
+      "types": "./src/components/image/image-host/image-server-types.ts",
+      "default": "./src/components/image/image-host/image-server-types.ts"
+    },
+    "./components/image/image-panel-webgpu": {
+      "types": "./src/components/image/image-panel-webgpu.ts",
+      "default": "./src/components/image/image-panel-webgpu.ts"
+    },
+    "./components/image/use-image-panel": {
+      "types": "./src/components/image/use-image-panel.ts",
+      "default": "./src/components/image/use-image-panel.ts"
+    },
+    "./connection-allows-download": {
+      "types": "./src/connection-allows-download.ts",
+      "default": "./src/connection-allows-download.ts"
+    },
+    "./consume-pending-git-diff": {
+      "types": "./src/consume-pending-git-diff.ts",
+      "default": "./src/consume-pending-git-diff.ts"
+    },
+    "./consume-pending-reveal": {
+      "types": "./src/consume-pending-reveal.ts",
+      "default": "./src/consume-pending-reveal.ts"
+    },
+    "./context-bus": {
+      "types": "./src/context-bus.ts",
+      "default": "./src/context-bus.ts"
+    },
+    "./context-chips/load-persisted-chips": {
+      "types": "./src/context-chips/load-persisted-chips.ts",
+      "default": "./src/context-chips/load-persisted-chips.ts"
+    },
+    "./context-chips/parse-persisted-chips": {
+      "types": "./src/context-chips/parse-persisted-chips.ts",
+      "default": "./src/context-chips/parse-persisted-chips.ts"
+    },
+    "./context-chips/persisted-chips-key": {
+      "types": "./src/context-chips/persisted-chips-key.ts",
+      "default": "./src/context-chips/persisted-chips-key.ts"
+    },
+    "./context-chips/persisted-chips-storage": {
+      "types": "./src/context-chips/persisted-chips-storage.ts",
+      "default": "./src/context-chips/persisted-chips-storage.ts"
+    },
+    "./context-chips/persisted-chips-storage-default-storage": {
+      "types": "./src/context-chips/persisted-chips-storage-default-storage.ts",
+      "default": "./src/context-chips/persisted-chips-storage-default-storage.ts"
+    },
+    "./context-chips/save-persisted-chips": {
+      "types": "./src/context-chips/save-persisted-chips.ts",
+      "default": "./src/context-chips/save-persisted-chips.ts"
+    },
+    "./copy-custom-show": {
+      "types": "./src/copy-custom-show.ts",
+      "default": "./src/copy-custom-show.ts"
+    },
+    "./create-custom-list": {
+      "types": "./src/create-custom-list.ts",
+      "default": "./src/create-custom-list.ts"
+    },
+    "./create-custom-show": {
+      "types": "./src/create-custom-show.ts",
+      "default": "./src/create-custom-show.ts"
+    },
+    "./create-deck-from-template": {
+      "types": "./src/create-deck-from-template.ts",
+      "default": "./src/create-deck-from-template.ts"
+    },
+    "./create-names-from-top-row": {
+      "types": "./src/create-names-from-top-row.ts",
+      "default": "./src/create-names-from-top-row.ts"
+    },
+    "./create-slide-from-layout": {
+      "types": "./src/create-slide-from-layout.ts",
+      "default": "./src/create-slide-from-layout.ts"
+    },
+    "./crossfade-in-factor": {
+      "types": "./src/crossfade-in-factor.ts",
+      "default": "./src/crossfade-in-factor.ts"
+    },
+    "./crossfade-out-factor": {
+      "types": "./src/crossfade-out-factor.ts",
+      "default": "./src/crossfade-out-factor.ts"
+    },
+    "./dedupe-queue": {
+      "types": "./src/dedupe-queue.ts",
+      "default": "./src/dedupe-queue.ts"
+    },
+    "./default-compare-tag": {
+      "types": "./src/default-compare-tag.ts",
+      "default": "./src/default-compare-tag.ts"
+    },
+    "./default-dependabot-config": {
+      "types": "./src/default-dependabot-config.ts",
+      "default": "./src/default-dependabot-config.ts"
+    },
+    "./default-device-name": {
+      "types": "./src/default-device-name.ts",
+      "default": "./src/default-device-name.ts"
+    },
+    "./default-security-policy": {
+      "types": "./src/default-security-policy.ts",
+      "default": "./src/default-security-policy.ts"
+    },
+    "./delete-custom-eq-preset": {
+      "types": "./src/delete-custom-eq-preset.ts",
+      "default": "./src/delete-custom-eq-preset.ts"
+    },
+    "./delete-custom-list": {
+      "types": "./src/delete-custom-list.ts",
+      "default": "./src/delete-custom-list.ts"
+    },
+    "./delete-slides": {
+      "types": "./src/delete-slides.ts",
+      "default": "./src/delete-slides.ts"
+    },
+    "./design-ideas": {
+      "types": "./src/design-ideas.ts",
+      "default": "./src/design-ideas.ts"
+    },
+    "./detect-device-kind": {
+      "types": "./src/detect-device-kind.ts",
+      "default": "./src/detect-device-kind.ts"
+    },
+    "./detect-hyperlink": {
+      "types": "./src/detect-hyperlink.ts",
+      "default": "./src/detect-hyperlink.ts"
+    },
+    "./distribute-shapes": {
+      "types": "./src/distribute-shapes.ts",
+      "default": "./src/distribute-shapes.ts"
+    },
+    "./document/add-pen": {
+      "types": "./src/document/add-pen.ts",
+      "default": "./src/document/add-pen.ts"
+    },
+    "./document/apply-cover-properties": {
+      "types": "./src/document/apply-cover-properties.ts",
+      "default": "./src/document/apply-cover-properties.ts"
+    },
+    "./document/apply-ink-to-shape": {
+      "types": "./src/document/apply-ink-to-shape.ts",
+      "default": "./src/document/apply-ink-to-shape.ts"
+    },
+    "./document/blank-page-blocks": {
+      "types": "./src/document/blank-page-blocks.ts",
+      "default": "./src/document/blank-page-blocks.ts"
+    },
+    "./document/border-sides": {
+      "types": "./src/document/border-sides.ts",
+      "default": "./src/document/border-sides.ts"
+    },
+    "./document/build-cover-page": {
+      "types": "./src/document/build-cover-page.ts",
+      "default": "./src/document/build-cover-page.ts"
+    },
+    "./document/character-format": {
+      "types": "./src/document/character-format.ts",
+      "default": "./src/document/character-format.ts"
+    },
+    "./document/character-format-style": {
+      "types": "./src/document/character-format-style.ts",
+      "default": "./src/document/character-format-style.ts"
+    },
+    "./document/cover-page-range": {
+      "types": "./src/document/cover-page-range.ts",
+      "default": "./src/document/cover-page-range.ts"
+    },
+    "./document/cover-properties-from-blocks": {
+      "types": "./src/document/cover-properties-from-blocks.ts",
+      "default": "./src/document/cover-properties-from-blocks.ts"
+    },
+    "./document/cover-template": {
+      "types": "./src/document/cover-template.ts",
+      "default": "./src/document/cover-template.ts"
+    },
+    "./document/default-document-drawing": {
+      "types": "./src/document/default-document-drawing.ts",
+      "default": "./src/document/default-document-drawing.ts"
+    },
+    "./document/draw": {
+      "types": "./src/document/draw.ts",
+      "default": "./src/document/draw.ts"
+    },
+    "./document/draw-clamp": {
+      "types": "./src/document/draw-clamp.ts",
+      "default": "./src/document/draw-clamp.ts"
+    },
+    "./document/draw-colour": {
+      "types": "./src/document/draw-colour.ts",
+      "default": "./src/document/draw-colour.ts"
+    },
+    "./document/draw-dist": {
+      "types": "./src/document/draw-dist.ts",
+      "default": "./src/document/draw-dist.ts"
+    },
+    "./document/draw-esc": {
+      "types": "./src/document/draw-esc.ts",
+      "default": "./src/document/draw-esc.ts"
+    },
+    "./document/draw-one-of": {
+      "types": "./src/document/draw-one-of.ts",
+      "default": "./src/document/draw-one-of.ts"
+    },
+    "./document/draw-segment-distance": {
+      "types": "./src/document/draw-segment-distance.ts",
+      "default": "./src/document/draw-segment-distance.ts"
+    },
+    "./document/draw-str": {
+      "types": "./src/document/draw-str.ts",
+      "default": "./src/document/draw-str.ts"
+    },
+    "./document/drawing-box-style": {
+      "types": "./src/document/drawing-box-style.ts",
+      "default": "./src/document/drawing-box-style.ts"
+    },
+    "./document/drawing-svg": {
+      "types": "./src/document/drawing-svg.ts",
+      "default": "./src/document/drawing-svg.ts"
+    },
+    "./document/erase-ink": {
+      "types": "./src/document/erase-ink.ts",
+      "default": "./src/document/erase-ink.ts"
+    },
+    "./document/expand-replacement": {
+      "types": "./src/document/expand-replacement.ts",
+      "default": "./src/document/expand-replacement.ts"
+    },
+    "./document/find-document-matches": {
+      "types": "./src/document/find-document-matches.ts",
+      "default": "./src/document/find-document-matches.ts"
+    },
+    "./document/find-replace": {
+      "types": "./src/document/find-replace.ts",
+      "default": "./src/document/find-replace.ts"
+    },
+    "./document/find-replace-escape-reg-exp": {
+      "types": "./src/document/find-replace-escape-reg-exp.ts",
+      "default": "./src/document/find-replace-escape-reg-exp.ts"
+    },
+    "./document/find-replace-plain-to-reg-exp-source": {
+      "types": "./src/document/find-replace-plain-to-reg-exp-source.ts",
+      "default": "./src/document/find-replace-plain-to-reg-exp-source.ts"
+    },
+    "./document/find-replace-strip-ignored": {
+      "types": "./src/document/find-replace-strip-ignored.ts",
+      "default": "./src/document/find-replace-strip-ignored.ts"
+    },
+    "./document/format-ink": {
+      "types": "./src/document/format-ink.ts",
+      "default": "./src/document/format-ink.ts"
+    },
+    "./document/grow-font-size": {
+      "types": "./src/document/grow-font-size.ts",
+      "default": "./src/document/grow-font-size.ts"
+    },
+    "./document/ink-to-shape": {
+      "types": "./src/document/ink-to-shape.ts",
+      "default": "./src/document/ink-to-shape.ts"
+    },
+    "./document/insert-pages": {
+      "types": "./src/document/insert-pages.ts",
+      "default": "./src/document/insert-pages.ts"
+    },
+    "./document/is-empty-character-format": {
+      "types": "./src/document/is-empty-character-format.ts",
+      "default": "./src/document/is-empty-character-format.ts"
+    },
+    "./document/lasso-select": {
+      "types": "./src/document/lasso-select.ts",
+      "default": "./src/document/lasso-select.ts"
+    },
+    "./document/layout": {
+      "types": "./src/document/layout.ts",
+      "default": "./src/document/layout.ts"
+    },
+    "./document/list-format": {
+      "types": "./src/document/list-format.ts",
+      "default": "./src/document/list-format.ts"
+    },
+    "./document/list-format-style": {
+      "types": "./src/document/list-format-style.ts",
+      "default": "./src/document/list-format-style.ts"
+    },
+    "./document/mailings": {
+      "types": "./src/document/mailings.ts",
+      "default": "./src/document/mailings.ts"
+    },
+    "./document/match-snippet": {
+      "types": "./src/document/match-snippet.ts",
+      "default": "./src/document/match-snippet.ts"
+    },
+    "./document/move-ink": {
+      "types": "./src/document/move-ink.ts",
+      "default": "./src/document/move-ink.ts"
+    },
+    "./document/normalize-character-format": {
+      "types": "./src/document/normalize-character-format.ts",
+      "default": "./src/document/normalize-character-format.ts"
+    },
+    "./document/normalize-cover-properties": {
+      "types": "./src/document/normalize-cover-properties.ts",
+      "default": "./src/document/normalize-cover-properties.ts"
+    },
+    "./document/normalize-document-drawing": {
+      "types": "./src/document/normalize-document-drawing.ts",
+      "default": "./src/document/normalize-document-drawing.ts"
+    },
+    "./document/normalize-ink-point": {
+      "types": "./src/document/normalize-ink-point.ts",
+      "default": "./src/document/normalize-ink-point.ts"
+    },
+    "./document/normalize-ink-stroke": {
+      "types": "./src/document/normalize-ink-stroke.ts",
+      "default": "./src/document/normalize-ink-stroke.ts"
+    },
+    "./document/normalize-list-format": {
+      "types": "./src/document/normalize-list-format.ts",
+      "default": "./src/document/normalize-list-format.ts"
+    },
+    "./document/normalize-paragraph-format": {
+      "types": "./src/document/normalize-paragraph-format.ts",
+      "default": "./src/document/normalize-paragraph-format.ts"
+    },
+    "./document/normalize-pen-set": {
+      "types": "./src/document/normalize-pen-set.ts",
+      "default": "./src/document/normalize-pen-set.ts"
+    },
+    "./document/normalize-tab-stops": {
+      "types": "./src/document/normalize-tab-stops.ts",
+      "default": "./src/document/normalize-tab-stops.ts"
+    },
+    "./document/open-type-features": {
+      "types": "./src/document/open-type-features.ts",
+      "default": "./src/document/open-type-features.ts"
+    },
+    "./document/paragraph-format": {
+      "types": "./src/document/paragraph-format.ts",
+      "default": "./src/document/paragraph-format.ts"
+    },
+    "./document/paragraph-format-finite-in": {
+      "types": "./src/document/paragraph-format-finite-in.ts",
+      "default": "./src/document/paragraph-format-finite-in.ts"
+    },
+    "./document/paragraph-format-style": {
+      "types": "./src/document/paragraph-format-style.ts",
+      "default": "./src/document/paragraph-format-style.ts"
+    },
+    "./document/parse-go-to": {
+      "types": "./src/document/parse-go-to.ts",
+      "default": "./src/document/parse-go-to.ts"
+    },
+    "./document/pdf": {
+      "types": "./src/document/pdf.ts",
+      "default": "./src/document/pdf.ts"
+    },
+    "./document/pdf-engine": {
+      "types": "./src/document/pdf-engine.ts",
+      "default": "./src/document/pdf-engine.ts"
+    },
+    "./document/pressure-width-factor": {
+      "types": "./src/document/pressure-width-factor.ts",
+      "default": "./src/document/pressure-width-factor.ts"
+    },
+    "./document/remove-cover-page": {
+      "types": "./src/document/remove-cover-page.ts",
+      "default": "./src/document/remove-cover-page.ts"
+    },
+    "./document/remove-pen": {
+      "types": "./src/document/remove-pen.ts",
+      "default": "./src/document/remove-pen.ts"
+    },
+    "./document/replace-document-matches": {
+      "types": "./src/document/replace-document-matches.ts",
+      "default": "./src/document/replace-document-matches.ts"
+    },
+    "./document/replay-duration-ms": {
+      "types": "./src/document/replay-duration-ms.ts",
+      "default": "./src/document/replay-duration-ms.ts"
+    },
+    "./document/replay-strokes": {
+      "types": "./src/document/replay-strokes.ts",
+      "default": "./src/document/replay-strokes.ts"
+    },
+    "./document/smart-paste-spacing": {
+      "types": "./src/document/smart-paste-spacing.ts",
+      "default": "./src/document/smart-paste-spacing.ts"
+    },
+    "./document/snap-to-ruler": {
+      "types": "./src/document/snap-to-ruler.ts",
+      "default": "./src/document/snap-to-ruler.ts"
+    },
+    "./document/soundex": {
+      "types": "./src/document/soundex.ts",
+      "default": "./src/document/soundex.ts"
+    },
+    "./document/stroke-bounds": {
+      "types": "./src/document/stroke-bounds.ts",
+      "default": "./src/document/stroke-bounds.ts"
+    },
+    "./document/styles": {
+      "types": "./src/document/styles.ts",
+      "default": "./src/document/styles.ts"
+    },
+    "./document/styles/character-style": {
+      "types": "./src/document/styles/character-style.ts",
+      "default": "./src/document/styles/character-style.ts"
+    },
+    "./document/styles/character-style-css": {
+      "types": "./src/document/styles/character-style-css.ts",
+      "default": "./src/document/styles/character-style-css.ts"
+    },
+    "./document/styles/custom-style-css-rules": {
+      "types": "./src/document/styles/custom-style-css-rules.ts",
+      "default": "./src/document/styles/custom-style-css-rules.ts"
+    },
+    "./document/styles/document-style": {
+      "types": "./src/document/styles/document-style.ts",
+      "default": "./src/document/styles/document-style.ts"
+    },
+    "./document/styles/document-styles": {
+      "types": "./src/document/styles/document-styles.ts",
+      "default": "./src/document/styles/document-styles.ts"
+    },
+    "./document/styles/export-styles-json": {
+      "types": "./src/document/styles/export-styles-json.ts",
+      "default": "./src/document/styles/export-styles-json.ts"
+    },
+    "./document/styles/heading-style-id": {
+      "types": "./src/document/styles/heading-style-id.ts",
+      "default": "./src/document/styles/heading-style-id.ts"
+    },
+    "./document/styles/import-styles-json": {
+      "types": "./src/document/styles/import-styles-json.ts",
+      "default": "./src/document/styles/import-styles-json.ts"
+    },
+    "./document/styles/is-user-style-id": {
+      "types": "./src/document/styles/is-user-style-id.ts",
+      "default": "./src/document/styles/is-user-style-id.ts"
+    },
+    "./document/styles/merge-imported-styles": {
+      "types": "./src/document/styles/merge-imported-styles.ts",
+      "default": "./src/document/styles/merge-imported-styles.ts"
+    },
+    "./document/styles/normalize-custom-styles": {
+      "types": "./src/document/styles/normalize-custom-styles.ts",
+      "default": "./src/document/styles/normalize-custom-styles.ts"
+    },
+    "./document/styles/normalize-style-character": {
+      "types": "./src/document/styles/normalize-style-character.ts",
+      "default": "./src/document/styles/normalize-style-character.ts"
+    },
+    "./document/styles/normalize-style-id": {
+      "types": "./src/document/styles/normalize-style-id.ts",
+      "default": "./src/document/styles/normalize-style-id.ts"
+    },
+    "./document/styles/paragraph-style": {
+      "types": "./src/document/styles/paragraph-style.ts",
+      "default": "./src/document/styles/paragraph-style.ts"
+    },
+    "./document/styles/paragraph-style-css": {
+      "types": "./src/document/styles/paragraph-style-css.ts",
+      "default": "./src/document/styles/paragraph-style-css.ts"
+    },
+    "./document/styles/pick-known": {
+      "types": "./src/document/styles/pick-known.ts",
+      "default": "./src/document/styles/pick-known.ts"
+    },
+    "./document/styles/record-of": {
+      "types": "./src/document/styles/record-of.ts",
+      "default": "./src/document/styles/record-of.ts"
+    },
+    "./document/styles/resolve-document-style": {
+      "types": "./src/document/styles/resolve-document-style.ts",
+      "default": "./src/document/styles/resolve-document-style.ts"
+    },
+    "./document/styles/slugify": {
+      "types": "./src/document/styles/slugify.ts",
+      "default": "./src/document/styles/slugify.ts"
+    },
+    "./document/styles/style-catalogue": {
+      "types": "./src/document/styles/style-catalogue.ts",
+      "default": "./src/document/styles/style-catalogue.ts"
+    },
+    "./document/styles/style-character-css": {
+      "types": "./src/document/styles/style-character-css.ts",
+      "default": "./src/document/styles/style-character-css.ts"
+    },
+    "./document/styles/style-description": {
+      "types": "./src/document/styles/style-description.ts",
+      "default": "./src/document/styles/style-description.ts"
+    },
+    "./document/styles/style-from-selection": {
+      "types": "./src/document/styles/style-from-selection.ts",
+      "default": "./src/document/styles/style-from-selection.ts"
+    },
+    "./document/styles/style-shortcut-matches": {
+      "types": "./src/document/styles/style-shortcut-matches.ts",
+      "default": "./src/document/styles/style-shortcut-matches.ts"
+    },
+    "./document/styles/style-shortcut-types": {
+      "types": "./src/document/styles/style-shortcut-types.ts",
+      "default": "./src/document/styles/style-shortcut-types.ts"
+    },
+    "./document/styles/style-updated-from-selection": {
+      "types": "./src/document/styles/style-updated-from-selection.ts",
+      "default": "./src/document/styles/style-updated-from-selection.ts"
+    },
+    "./document/styles/styles-in-use": {
+      "types": "./src/document/styles/styles-in-use.ts",
+      "default": "./src/document/styles/styles-in-use.ts"
+    },
+    "./document/styles/typst-character-wrap": {
+      "types": "./src/document/styles/typst-character-wrap.ts",
+      "default": "./src/document/styles/typst-character-wrap.ts"
+    },
+    "./document/styles/typst-paragraph-wrap": {
+      "types": "./src/document/styles/typst-paragraph-wrap.ts",
+      "default": "./src/document/styles/typst-paragraph-wrap.ts"
+    },
+    "./document/styles/typst-style-definitions": {
+      "types": "./src/document/styles/typst-style-definitions.ts",
+      "default": "./src/document/styles/typst-style-definitions.ts"
+    },
+    "./document/styles/typst-style-function": {
+      "types": "./src/document/styles/typst-style-function.ts",
+      "default": "./src/document/styles/typst-style-function.ts"
+    },
+    "./document/styles/typst-text-args": {
+      "types": "./src/document/styles/typst-text-args.ts",
+      "default": "./src/document/styles/typst-text-args.ts"
+    },
+    "./document/typst-leading": {
+      "types": "./src/document/typst-leading.ts",
+      "default": "./src/document/typst-leading.ts"
+    },
+    "./document/wildcard-to-reg-exp-source": {
+      "types": "./src/document/wildcard-to-reg-exp-source.ts",
+      "default": "./src/document/wildcard-to-reg-exp-source.ts"
+    },
+    "./document/word-forms": {
+      "types": "./src/document/word-forms.ts",
+      "default": "./src/document/word-forms.ts"
+    },
+    "./duplicate-shape": {
+      "types": "./src/duplicate-shape.ts",
+      "default": "./src/duplicate-shape.ts"
+    },
+    "./duplicate-slide": {
+      "types": "./src/duplicate-slide.ts",
+      "default": "./src/duplicate-slide.ts"
+    },
+    "./edit-caption": {
+      "types": "./src/edit-caption.ts",
+      "default": "./src/edit-caption.ts"
+    },
+    "./effective-stream-quality": {
+      "types": "./src/effective-stream-quality.ts",
+      "default": "./src/effective-stream-quality.ts"
+    },
+    "./episode-queue-plan": {
+      "types": "./src/episode-queue-plan.ts",
+      "default": "./src/episode-queue-plan.ts"
+    },
+    "./episode-resume-sec": {
+      "types": "./src/episode-resume-sec.ts",
+      "default": "./src/episode-resume-sec.ts"
+    },
+    "./eq-preset-name": {
+      "types": "./src/eq-preset-name.ts",
+      "default": "./src/eq-preset-name.ts"
+    },
+    "./estimate-text-height-in": {
+      "types": "./src/estimate-text-height-in.ts",
+      "default": "./src/estimate-text-height-in.ts"
+    },
+    "./evaluate-sheet-cells": {
+      "types": "./src/evaluate-sheet-cells.ts",
+      "default": "./src/evaluate-sheet-cells.ts"
+    },
+    "./expand-tab-stops": {
+      "types": "./src/expand-tab-stops.ts",
+      "default": "./src/expand-tab-stops.ts"
+    },
+    "./explicit-badge": {
+      "types": "./src/explicit-badge.ts",
+      "default": "./src/explicit-badge.ts"
+    },
+    "./explorer/workspace-search/highlight-segments": {
+      "types": "./src/explorer/workspace-search/highlight-segments.ts",
+      "default": "./src/explorer/workspace-search/highlight-segments.ts"
+    },
+    "./export-video-plan": {
+      "types": "./src/export-video-plan.ts",
+      "default": "./src/export-video-plan.ts"
+    },
+    "./facet-label": {
+      "types": "./src/facet-label.ts",
+      "default": "./src/facet-label.ts"
+    },
+    "./fetch-all-blender-pages": {
+      "types": "./src/fetch-all-blender-pages.ts",
+      "default": "./src/fetch-all-blender-pages.ts"
+    },
+    "./fetch-all-cad-pages": {
+      "types": "./src/fetch-all-cad-pages.ts",
+      "default": "./src/fetch-all-cad-pages.ts"
+    },
+    "./fetch-all-host-pages": {
+      "types": "./src/fetch-all-host-pages.ts",
+      "default": "./src/fetch-all-host-pages.ts"
+    },
+    "./fetch-all-keyset-items": {
+      "types": "./src/fetch-all-keyset-items.ts",
+      "default": "./src/fetch-all-keyset-items.ts"
+    },
+    "./field-value-of": {
+      "types": "./src/field-value-of.ts",
+      "default": "./src/field-value-of.ts"
+    },
+    "./fill-css": {
+      "types": "./src/fill-css.ts",
+      "default": "./src/fill-css.ts"
+    },
+    "./filter-explicit": {
+      "types": "./src/filter-explicit.ts",
+      "default": "./src/filter-explicit.ts"
+    },
+    "./filter-playlist-tracks": {
+      "types": "./src/filter-playlist-tracks.ts",
+      "default": "./src/filter-playlist-tracks.ts"
+    },
+    "./filter-setting-sections": {
+      "types": "./src/filter-setting-sections.ts",
+      "default": "./src/filter-setting-sections.ts"
+    },
+    "./find-slide-text": {
+      "types": "./src/find-slide-text.ts",
+      "default": "./src/find-slide-text.ts"
+    },
+    "./fit-zoom-percent": {
+      "types": "./src/fit-zoom-percent.ts",
+      "default": "./src/fit-zoom-percent.ts"
+    },
+    "./fold-enrichment-text": {
+      "types": "./src/fold-enrichment-text.ts",
+      "default": "./src/fold-enrichment-text.ts"
+    },
+    "./fold-for-search": {
+      "types": "./src/fold-for-search.ts",
+      "default": "./src/fold-for-search.ts"
+    },
+    "./fold-music-text": {
+      "types": "./src/fold-music-text.ts",
+      "default": "./src/fold-music-text.ts"
+    },
+    "./forge/github-enterprise": {
+      "types": "./src/forge/github-enterprise.ts",
+      "default": "./src/forge/github-enterprise.ts"
+    },
+    "./format-a1-range": {
+      "types": "./src/format-a1-range.ts",
+      "default": "./src/format-a1-range.ts"
+    },
+    "./format-export-duration": {
+      "types": "./src/format-export-duration.ts",
+      "default": "./src/format-export-duration.ts"
+    },
+    "./format-list-number": {
+      "types": "./src/format-list-number.ts",
+      "default": "./src/format-list-number.ts"
+    },
+    "./format-now-playing": {
+      "types": "./src/format-now-playing.ts",
+      "default": "./src/format-now-playing.ts"
+    },
+    "./format-offline-bytes": {
+      "types": "./src/format-offline-bytes.ts",
+      "default": "./src/format-offline-bytes.ts"
+    },
+    "./format-show-clock": {
+      "types": "./src/format-show-clock.ts",
+      "default": "./src/format-show-clock.ts"
+    },
+    "./frame-levels": {
+      "types": "./src/frame-levels.ts",
+      "default": "./src/frame-levels.ts"
+    },
+    "./gallery-shape": {
+      "types": "./src/gallery-shape.ts",
+      "default": "./src/gallery-shape.ts"
+    },
+    "./generated-field-control-kind": {
+      "types": "./src/generated-field-control-kind.ts",
+      "default": "./src/generated-field-control-kind.ts"
+    },
+    "./get-music-now-playing": {
+      "types": "./src/get-music-now-playing.ts",
+      "default": "./src/get-music-now-playing.ts"
+    },
+    "./git/git-diff-request": {
+      "types": "./src/git/git-diff-request.ts",
+      "default": "./src/git/git-diff-request.ts"
+    },
+    "./github-code-origin-for": {
+      "types": "./src/github-code-origin-for.ts",
+      "default": "./src/github-code-origin-for.ts"
+    },
+    "./github-sessions-query-policy": {
+      "types": "./src/github-sessions-query-policy.ts",
+      "default": "./src/github-sessions-query-policy.ts"
+    },
+    "./github-sessions-view-state": {
+      "types": "./src/github-sessions-view-state.ts",
+      "default": "./src/github-sessions-view-state.ts"
+    },
+    "./github-web-origin": {
+      "types": "./src/github-web-origin.ts",
+      "default": "./src/github-web-origin.ts"
+    },
+    "./grayscale-filter": {
+      "types": "./src/grayscale-filter.ts",
+      "default": "./src/grayscale-filter.ts"
+    },
+    "./group-member-ids": {
+      "types": "./src/group-member-ids.ts",
+      "default": "./src/group-member-ids.ts"
+    },
+    "./group-music-facet": {
+      "types": "./src/group-music-facet.ts",
+      "default": "./src/group-music-facet.ts"
+    },
+    "./group-shapes": {
+      "types": "./src/group-shapes.ts",
+      "default": "./src/group-shapes.ts"
+    },
+    "./group-theme-variables": {
+      "types": "./src/group-theme-variables.ts",
+      "default": "./src/group-theme-variables.ts"
+    },
+    "./highlight-color-css": {
+      "types": "./src/highlight-color-css.ts",
+      "default": "./src/highlight-color-css.ts"
+    },
+    "./highlight-segments": {
+      "types": "./src/highlight-segments.ts",
+      "default": "./src/highlight-segments.ts"
+    },
+    "./image/image-access-formats": {
+      "types": "./src/image/image-access-formats.ts",
+      "default": "./src/image/image-access-formats.ts"
+    },
+    "./image/image-access-formats/part-01": {
+      "types": "./src/image/image-access-formats/part-01.ts",
+      "default": "./src/image/image-access-formats/part-01.ts"
+    },
+    "./image/image-access-formats/part-02": {
+      "types": "./src/image/image-access-formats/part-02.ts",
+      "default": "./src/image/image-access-formats/part-02.ts"
+    },
+    "./image/image-access-formats/part-03": {
+      "types": "./src/image/image-access-formats/part-03.ts",
+      "default": "./src/image/image-access-formats/part-03.ts"
+    },
+    "./image/image-access-formats/part-04": {
+      "types": "./src/image/image-access-formats/part-04.ts",
+      "default": "./src/image/image-access-formats/part-04.ts"
+    },
+    "./image/image-adjustments/catalogue": {
+      "types": "./src/image/image-adjustments/catalogue.ts",
+      "default": "./src/image/image-adjustments/catalogue.ts"
+    },
+    "./image/image-analysis": {
+      "types": "./src/image/image-analysis.ts",
+      "default": "./src/image/image-analysis.ts"
+    },
+    "./image/image-automation": {
+      "types": "./src/image/image-automation.ts",
+      "default": "./src/image/image-automation.ts"
+    },
+    "./image/image-canvas": {
+      "types": "./src/image/image-canvas.ts",
+      "default": "./src/image/image-canvas.ts"
+    },
+    "./image/image-collaboration/part-01": {
+      "types": "./src/image/image-collaboration/part-01.ts",
+      "default": "./src/image/image-collaboration/part-01.ts"
+    },
+    "./image/image-collaboration/part-02": {
+      "types": "./src/image/image-collaboration/part-02.ts",
+      "default": "./src/image/image-collaboration/part-02.ts"
+    },
+    "./image/image-colour": {
+      "types": "./src/image/image-colour.ts",
+      "default": "./src/image/image-colour.ts"
+    },
+    "./image/image-colour/catalogue": {
+      "types": "./src/image/image-colour/catalogue.ts",
+      "default": "./src/image/image-colour/catalogue.ts"
+    },
+    "./image/image-colour/containers": {
+      "types": "./src/image/image-colour/containers.ts",
+      "default": "./src/image/image-colour/containers.ts"
+    },
+    "./image/image-colour/icc": {
+      "types": "./src/image/image-colour/icc.ts",
+      "default": "./src/image/image-colour/icc.ts"
+    },
+    "./image/image-colour/maths": {
+      "types": "./src/image/image-colour/maths.ts",
+      "default": "./src/image/image-colour/maths.ts"
+    },
+    "./image/image-colour/profiles": {
+      "types": "./src/image/image-colour/profiles.ts",
+      "default": "./src/image/image-colour/profiles.ts"
+    },
+    "./image/image-detail": {
+      "types": "./src/image/image-detail.ts",
+      "default": "./src/image/image-detail.ts"
+    },
+    "./image/image-detail/catalogue": {
+      "types": "./src/image/image-detail/catalogue.ts",
+      "default": "./src/image/image-detail/catalogue.ts"
+    },
+    "./image/image-detail/colour": {
+      "types": "./src/image/image-detail/colour.ts",
+      "default": "./src/image/image-detail/colour.ts"
+    },
+    "./image/image-detail/layers-painting": {
+      "types": "./src/image/image-detail/layers-painting.ts",
+      "default": "./src/image/image-detail/layers-painting.ts"
+    },
+    "./image/image-detail/type-shapes": {
+      "types": "./src/image/image-detail/type-shapes.ts",
+      "default": "./src/image/image-detail/type-shapes.ts"
+    },
+    "./image/image-edge-states/part-01": {
+      "types": "./src/image/image-edge-states/part-01.ts",
+      "default": "./src/image/image-edge-states/part-01.ts"
+    },
+    "./image/image-engine": {
+      "types": "./src/image/image-engine.ts",
+      "default": "./src/image/image-engine.ts"
+    },
+    "./image/image-engine/part-01": {
+      "types": "./src/image/image-engine/part-01.ts",
+      "default": "./src/image/image-engine/part-01.ts"
+    },
+    "./image/image-engine/part-02": {
+      "types": "./src/image/image-engine/part-02.ts",
+      "default": "./src/image/image-engine/part-02.ts"
+    },
+    "./image/image-engine/part-03": {
+      "types": "./src/image/image-engine/part-03.ts",
+      "default": "./src/image/image-engine/part-03.ts"
+    },
+    "./image/image-export-extras": {
+      "types": "./src/image/image-export-extras.ts",
+      "default": "./src/image/image-export-extras.ts"
+    },
+    "./image/image-filter-catalogue": {
+      "types": "./src/image/image-filter-catalogue.ts",
+      "default": "./src/image/image-filter-catalogue.ts"
+    },
+    "./image/image-filters": {
+      "types": "./src/image/image-filters.ts",
+      "default": "./src/image/image-filters.ts"
+    },
+    "./image/image-filters/catalogue": {
+      "types": "./src/image/image-filters/catalogue.ts",
+      "default": "./src/image/image-filters/catalogue.ts"
+    },
+    "./image/image-filters/filter-maths": {
+      "types": "./src/image/image-filters/filter-maths.ts",
+      "default": "./src/image/image-filters/filter-maths.ts"
+    },
+    "./image/image-filters/filter-maths/part-01": {
+      "types": "./src/image/image-filters/filter-maths/part-01.ts",
+      "default": "./src/image/image-filters/filter-maths/part-01.ts"
+    },
+    "./image/image-filters/filter-maths/part-02": {
+      "types": "./src/image/image-filters/filter-maths/part-02.ts",
+      "default": "./src/image/image-filters/filter-maths/part-02.ts"
+    },
+    "./image/image-generators": {
+      "types": "./src/image/image-generators.ts",
+      "default": "./src/image/image-generators.ts"
+    },
+    "./image/image-history": {
+      "types": "./src/image/image-history.ts",
+      "default": "./src/image/image-history.ts"
+    },
+    "./image/image-history/catalogue": {
+      "types": "./src/image/image-history/catalogue.ts",
+      "default": "./src/image/image-history/catalogue.ts"
+    },
+    "./image/image-history/history-maths": {
+      "types": "./src/image/image-history/history-maths.ts",
+      "default": "./src/image/image-history/history-maths.ts"
+    },
+    "./image/image-import": {
+      "types": "./src/image/image-import.ts",
+      "default": "./src/image/image-import.ts"
+    },
+    "./image/image-interactive/catalogue": {
+      "types": "./src/image/image-interactive/catalogue.ts",
+      "default": "./src/image/image-interactive/catalogue.ts"
+    },
+    "./image/image-interactive/collab-a11y-session": {
+      "types": "./src/image/image-interactive/collab-a11y-session.ts",
+      "default": "./src/image/image-interactive/collab-a11y-session.ts"
+    },
+    "./image/image-interactive/type-painting": {
+      "types": "./src/image/image-interactive/type-painting.ts",
+      "default": "./src/image/image-interactive/type-painting.ts"
+    },
+    "./image/image-layers/blend-maths": {
+      "types": "./src/image/image-layers/blend-maths.ts",
+      "default": "./src/image/image-layers/blend-maths.ts"
+    },
+    "./image/image-layers/catalogue": {
+      "types": "./src/image/image-layers/catalogue.ts",
+      "default": "./src/image/image-layers/catalogue.ts"
+    },
+    "./image/image-metadata/catalogue": {
+      "types": "./src/image/image-metadata/catalogue.ts",
+      "default": "./src/image/image-metadata/catalogue.ts"
+    },
+    "./image/image-metadata/containers-policy": {
+      "types": "./src/image/image-metadata/containers-policy.ts",
+      "default": "./src/image/image-metadata/containers-policy.ts"
+    },
+    "./image/image-metadata/exif-iptc": {
+      "types": "./src/image/image-metadata/exif-iptc.ts",
+      "default": "./src/image/image-metadata/exif-iptc.ts"
+    },
+    "./image/image-metadata/xmp": {
+      "types": "./src/image/image-metadata/xmp.ts",
+      "default": "./src/image/image-metadata/xmp.ts"
+    },
+    "./image/image-options/part-01": {
+      "types": "./src/image/image-options/part-01.ts",
+      "default": "./src/image/image-options/part-01.ts"
+    },
+    "./image/image-options/part-02": {
+      "types": "./src/image/image-options/part-02.ts",
+      "default": "./src/image/image-options/part-02.ts"
+    },
+    "./image/image-options/part-03": {
+      "types": "./src/image/image-options/part-03.ts",
+      "default": "./src/image/image-options/part-03.ts"
+    },
+    "./image/image-options/part-04": {
+      "types": "./src/image/image-options/part-04.ts",
+      "default": "./src/image/image-options/part-04.ts"
+    },
+    "./image/image-painting": {
+      "types": "./src/image/image-painting.ts",
+      "default": "./src/image/image-painting.ts"
+    },
+    "./image/image-painting/brush-maths": {
+      "types": "./src/image/image-painting/brush-maths.ts",
+      "default": "./src/image/image-painting/brush-maths.ts"
+    },
+    "./image/image-painting/catalogue": {
+      "types": "./src/image/image-painting/catalogue.ts",
+      "default": "./src/image/image-painting/catalogue.ts"
+    },
+    "./image/image-prepress": {
+      "types": "./src/image/image-prepress.ts",
+      "default": "./src/image/image-prepress.ts"
+    },
+    "./image/image-presets": {
+      "types": "./src/image/image-presets.ts",
+      "default": "./src/image/image-presets.ts"
+    },
+    "./image/image-presets/part-01": {
+      "types": "./src/image/image-presets/part-01.ts",
+      "default": "./src/image/image-presets/part-01.ts"
+    },
+    "./image/image-presets/part-02": {
+      "types": "./src/image/image-presets/part-02.ts",
+      "default": "./src/image/image-presets/part-02.ts"
+    },
+    "./image/image-presets/part-03": {
+      "types": "./src/image/image-presets/part-03.ts",
+      "default": "./src/image/image-presets/part-03.ts"
+    },
+    "./image/image-presets/part-04": {
+      "types": "./src/image/image-presets/part-04.ts",
+      "default": "./src/image/image-presets/part-04.ts"
+    },
+    "./image/image-raw-panels": {
+      "types": "./src/image/image-raw-panels.ts",
+      "default": "./src/image/image-raw-panels.ts"
+    },
+    "./image/image-retouch/catalogue": {
+      "types": "./src/image/image-retouch/catalogue.ts",
+      "default": "./src/image/image-retouch/catalogue.ts"
+    },
+    "./image/image-scripting": {
+      "types": "./src/image/image-scripting.ts",
+      "default": "./src/image/image-scripting.ts"
+    },
+    "./image/image-selection/catalogue": {
+      "types": "./src/image/image-selection/catalogue.ts",
+      "default": "./src/image/image-selection/catalogue.ts"
+    },
+    "./image/image-selection/mask-maths": {
+      "types": "./src/image/image-selection/mask-maths.ts",
+      "default": "./src/image/image-selection/mask-maths.ts"
+    },
+    "./image/image-timeline": {
+      "types": "./src/image/image-timeline.ts",
+      "default": "./src/image/image-timeline.ts"
+    },
+    "./image/image-tools/part-01": {
+      "types": "./src/image/image-tools/part-01.ts",
+      "default": "./src/image/image-tools/part-01.ts"
+    },
+    "./image/image-transform/catalogue": {
+      "types": "./src/image/image-transform/catalogue.ts",
+      "default": "./src/image/image-transform/catalogue.ts"
+    },
+    "./image/image-typeshape/catalogue": {
+      "types": "./src/image/image-typeshape/catalogue.ts",
+      "default": "./src/image/image-typeshape/catalogue.ts"
+    },
+    "./image/image-verification": {
+      "types": "./src/image/image-verification.ts",
+      "default": "./src/image/image-verification.ts"
+    },
+    "./image/image-workspace": {
+      "types": "./src/image/image-workspace.ts",
+      "default": "./src/image/image-workspace.ts"
+    },
+    "./image/image-workspace/part-01": {
+      "types": "./src/image/image-workspace/part-01.ts",
+      "default": "./src/image/image-workspace/part-01.ts"
+    },
+    "./image/image-workspace/part-02": {
+      "types": "./src/image/image-workspace/part-02.ts",
+      "default": "./src/image/image-workspace/part-02.ts"
+    },
+    "./ink-bounds": {
+      "types": "./src/ink-bounds.ts",
+      "default": "./src/ink-bounds.ts"
+    },
+    "./insert-queued-items": {
+      "types": "./src/insert-queued-items.ts",
+      "default": "./src/insert-queued-items.ts"
+    },
+    "./inspect-slide-deck": {
+      "types": "./src/inspect-slide-deck.ts",
+      "default": "./src/inspect-slide-deck.ts"
+    },
+    "./is-client-audio-path": {
+      "types": "./src/is-client-audio-path.ts",
+      "default": "./src/is-client-audio-path.ts"
+    },
+    "./is-colourblind-palette": {
+      "types": "./src/is-colourblind-palette.ts",
+      "default": "./src/is-colourblind-palette.ts"
+    },
+    "./is-ink": {
+      "types": "./src/is-ink.ts",
+      "default": "./src/is-ink.ts"
+    },
+    "./is-merge-commit": {
+      "types": "./src/is-merge-commit.ts",
+      "default": "./src/is-merge-commit.ts"
+    },
+    "./is-metered-connection": {
+      "types": "./src/is-metered-connection.ts",
+      "default": "./src/is-metered-connection.ts"
+    },
+    "./is-music-device-id": {
+      "types": "./src/is-music-device-id.ts",
+      "default": "./src/is-music-device-id.ts"
+    },
+    "./is-offline-quality": {
+      "types": "./src/is-offline-quality.ts",
+      "default": "./src/is-offline-quality.ts"
+    },
+    "./is-private-hostname": {
+      "types": "./src/is-private-hostname.ts",
+      "default": "./src/is-private-hostname.ts"
+    },
+    "./is-share-token": {
+      "types": "./src/is-share-token.ts",
+      "default": "./src/is-share-token.ts"
+    },
+    "./is-tab-setting-field": {
+      "types": "./src/is-tab-setting-field.ts",
+      "default": "./src/is-tab-setting-field.ts"
+    },
+    "./is-tab-theme-variable": {
+      "types": "./src/is-tab-theme-variable.ts",
+      "default": "./src/is-tab-theme-variable.ts"
+    },
+    "./is-wireless-output": {
+      "types": "./src/is-wireless-output.ts",
+      "default": "./src/is-wireless-output.ts"
+    },
+    "./jump-to-slide-number": {
+      "types": "./src/jump-to-slide-number.ts",
+      "default": "./src/jump-to-slide-number.ts"
+    },
+    "./karaoke-progress": {
+      "types": "./src/karaoke-progress.ts",
+      "default": "./src/karaoke-progress.ts"
+    },
+    "./keep-show-ink": {
+      "types": "./src/keep-show-ink.ts",
+      "default": "./src/keep-show-ink.ts"
+    },
+    "./language-color": {
+      "types": "./src/language-color.ts",
+      "default": "./src/language-color.ts"
+    },
+    "./layout-edit-forms-has-tab-word": {
+      "types": "./src/layout-edit-forms-has-tab-word.ts",
+      "default": "./src/layout-edit-forms-has-tab-word.ts"
+    },
+    "./layout-edit-forms-name-words": {
+      "types": "./src/layout-edit-forms-name-words.ts",
+      "default": "./src/layout-edit-forms-name-words.ts"
+    },
+    "./layout/declarative-layout/edit-layout-document": {
+      "types": "./src/layout/declarative-layout/edit-layout-document.ts",
+      "default": "./src/layout/declarative-layout/edit-layout-document.ts"
+    },
+    "./line-level": {
+      "types": "./src/line-level.ts",
+      "default": "./src/line-level.ts"
+    },
+    "./line-spacing-css": {
+      "types": "./src/line-spacing-css.ts",
+      "default": "./src/line-spacing-css.ts"
+    },
+    "./list-custom-lists": {
+      "types": "./src/list-custom-lists.ts",
+      "default": "./src/list-custom-lists.ts"
+    },
+    "./list-hyperlinks": {
+      "types": "./src/list-hyperlinks.ts",
+      "default": "./src/list-hyperlinks.ts"
+    },
+    "./load-annotation-mirror": {
+      "types": "./src/load-annotation-mirror.ts",
+      "default": "./src/load-annotation-mirror.ts"
+    },
+    "./load-outline": {
+      "types": "./src/load-outline.ts",
+      "default": "./src/load-outline.ts"
+    },
+    "./load-pdf-document": {
+      "types": "./src/load-pdf-document.ts",
+      "default": "./src/load-pdf-document.ts"
+    },
+    "./lyrics-availability": {
+      "types": "./src/lyrics-availability.ts",
+      "default": "./src/lyrics-availability.ts"
+    },
+    "./lyrics-offset-key": {
+      "types": "./src/lyrics-offset-key.ts",
+      "default": "./src/lyrics-offset-key.ts"
+    },
+    "./lyrics-script": {
+      "types": "./src/lyrics-script.ts",
+      "default": "./src/lyrics-script.ts"
+    },
+    "./lyrics-source-plan": {
+      "types": "./src/lyrics-source-plan.ts",
+      "default": "./src/lyrics-source-plan.ts"
+    },
+    "./machine-label": {
+      "types": "./src/machine-label.ts",
+      "default": "./src/machine-label.ts"
+    },
+    "./make-chart-shape": {
+      "types": "./src/make-chart-shape.ts",
+      "default": "./src/make-chart-shape.ts"
+    },
+    "./make-gallery-shape": {
+      "types": "./src/make-gallery-shape.ts",
+      "default": "./src/make-gallery-shape.ts"
+    },
+    "./make-table-shape": {
+      "types": "./src/make-table-shape.ts",
+      "default": "./src/make-table-shape.ts"
+    },
+    "./matches-search": {
+      "types": "./src/matches-search.ts",
+      "default": "./src/matches-search.ts"
+    },
+    "./move-queue-item": {
+      "types": "./src/move-queue-item.ts",
+      "default": "./src/move-queue-item.ts"
+    },
+    "./move-shape-in-z-order": {
+      "types": "./src/move-shape-in-z-order.ts",
+      "default": "./src/move-shape-in-z-order.ts"
+    },
+    "./move-slide": {
+      "types": "./src/move-slide.ts",
+      "default": "./src/move-slide.ts"
+    },
+    "./move-track-column": {
+      "types": "./src/move-track-column.ts",
+      "default": "./src/move-track-column.ts"
+    },
+    "./music-accessibility": {
+      "types": "./src/music-accessibility.ts",
+      "default": "./src/music-accessibility.ts"
+    },
+    "./music-automix": {
+      "types": "./src/music-automix.ts",
+      "default": "./src/music-automix.ts"
+    },
+    "./music-browsing-depth": {
+      "types": "./src/music-browsing-depth.ts",
+      "default": "./src/music-browsing-depth.ts"
+    },
+    "./music-catalogue-depth": {
+      "types": "./src/music-catalogue-depth.ts",
+      "default": "./src/music-catalogue-depth.ts"
+    },
+    "./music-catalogue-depth-as-array": {
+      "types": "./src/music-catalogue-depth-as-array.ts",
+      "default": "./src/music-catalogue-depth-as-array.ts"
+    },
+    "./music-catalogue-depth-as-number": {
+      "types": "./src/music-catalogue-depth-as-number.ts",
+      "default": "./src/music-catalogue-depth-as-number.ts"
+    },
+    "./music-catalogue-depth-as-record": {
+      "types": "./src/music-catalogue-depth-as-record.ts",
+      "default": "./src/music-catalogue-depth-as-record.ts"
+    },
+    "./music-catalogue-depth-as-string": {
+      "types": "./src/music-catalogue-depth-as-string.ts",
+      "default": "./src/music-catalogue-depth-as-string.ts"
+    },
+    "./music-context-body": {
+      "types": "./src/music-context-body.ts",
+      "default": "./src/music-context-body.ts"
+    },
+    "./music-context-type": {
+      "types": "./src/music-context-type.ts",
+      "default": "./src/music-context-type.ts"
+    },
+    "./music-creation": {
+      "types": "./src/music-creation.ts",
+      "default": "./src/music-creation.ts"
+    },
+    "./music-discovery": {
+      "types": "./src/music-discovery.ts",
+      "default": "./src/music-discovery.ts"
+    },
+    "./music-enrichment": {
+      "types": "./src/music-enrichment.ts",
+      "default": "./src/music-enrichment.ts"
+    },
+    "./music-library": {
+      "types": "./src/music-library.ts",
+      "default": "./src/music-library.ts"
+    },
+    "./music-library-sources": {
+      "types": "./src/music-library-sources.ts",
+      "default": "./src/music-library-sources.ts"
+    },
+    "./music-lyrics-depth": {
+      "types": "./src/music-lyrics-depth.ts",
+      "default": "./src/music-lyrics-depth.ts"
+    },
+    "./music-lyrics-depth-format-stamp": {
+      "types": "./src/music-lyrics-depth-format-stamp.ts",
+      "default": "./src/music-lyrics-depth-format-stamp.ts"
+    },
+    "./music-lyrics-depth-parse-words": {
+      "types": "./src/music-lyrics-depth-parse-words.ts",
+      "default": "./src/music-lyrics-depth-parse-words.ts"
+    },
+    "./music-lyrics-depth-stamp-ms": {
+      "types": "./src/music-lyrics-depth-stamp-ms.ts",
+      "default": "./src/music-lyrics-depth-stamp-ms.ts"
+    },
+    "./music-performance": {
+      "types": "./src/music-performance.ts",
+      "default": "./src/music-performance.ts"
+    },
+    "./music-performance-scan-progress": {
+      "types": "./src/music-performance-scan-progress.ts",
+      "default": "./src/music-performance-scan-progress.ts"
+    },
+    "./music-playback-engine": {
+      "types": "./src/music-playback-engine.ts",
+      "default": "./src/music-playback-engine.ts"
+    },
+    "./music-playlist-depth": {
+      "types": "./src/music-playlist-depth.ts",
+      "default": "./src/music-playlist-depth.ts"
+    },
+    "./music-podcast-depth": {
+      "types": "./src/music-podcast-depth.ts",
+      "default": "./src/music-podcast-depth.ts"
+    },
+    "./music-podcast-depth-finite-number": {
+      "types": "./src/music-podcast-depth-finite-number.ts",
+      "default": "./src/music-podcast-depth-finite-number.ts"
+    },
+    "./music-podcast-depth-is-record": {
+      "types": "./src/music-podcast-depth-is-record.ts",
+      "default": "./src/music-podcast-depth-is-record.ts"
+    },
+    "./music-podcast-depth-parse-timestamp": {
+      "types": "./src/music-podcast-depth-parse-timestamp.ts",
+      "default": "./src/music-podcast-depth-parse-timestamp.ts"
+    },
+    "./music-podcast-depth-search-transcript": {
+      "types": "./src/music-podcast-depth-search-transcript.ts",
+      "default": "./src/music-podcast-depth-search-transcript.ts"
+    },
+    "./music-privacy": {
+      "types": "./src/music-privacy.ts",
+      "default": "./src/music-privacy.ts"
+    },
+    "./music-queue": {
+      "types": "./src/music-queue.ts",
+      "default": "./src/music-queue.ts"
+    },
+    "./music-queue-next-queue-index": {
+      "types": "./src/music-queue-next-queue-index.ts",
+      "default": "./src/music-queue-next-queue-index.ts"
+    },
+    "./music-queue-queue-timing": {
+      "types": "./src/music-queue-queue-timing.ts",
+      "default": "./src/music-queue-queue-timing.ts"
+    },
+    "./music-remote-sources": {
+      "types": "./src/music-remote-sources.ts",
+      "default": "./src/music-remote-sources.ts"
+    },
+    "./music-residency": {
+      "types": "./src/music-residency.ts",
+      "default": "./src/music-residency.ts"
+    },
+    "./music-residency-depth": {
+      "types": "./src/music-residency-depth.ts",
+      "default": "./src/music-residency-depth.ts"
+    },
+    "./music-settings-depth-safe-parse": {
+      "types": "./src/music-settings-depth-safe-parse.ts",
+      "default": "./src/music-settings-depth-safe-parse.ts"
+    },
+    "./music-settings-move-section": {
+      "types": "./src/music-settings-move-section.ts",
+      "default": "./src/music-settings-move-section.ts"
+    },
+    "./music-settings-safe-parse": {
+      "types": "./src/music-settings-safe-parse.ts",
+      "default": "./src/music-settings-safe-parse.ts"
+    },
+    "./music-shell": {
+      "types": "./src/music-shell.ts",
+      "default": "./src/music-shell.ts"
+    },
+    "./music-smart-playlist": {
+      "types": "./src/music-smart-playlist.ts",
+      "default": "./src/music-smart-playlist.ts"
+    },
+    "./music-social": {
+      "types": "./src/music-social.ts",
+      "default": "./src/music-social.ts"
+    },
+    "./music-social-format-timestamp": {
+      "types": "./src/music-social-format-timestamp.ts",
+      "default": "./src/music-social-format-timestamp.ts"
+    },
+    "./music-stream-url": {
+      "types": "./src/music-stream-url.ts",
+      "default": "./src/music-stream-url.ts"
+    },
+    "./music-target-action-ids": {
+      "types": "./src/music-target-action-ids.ts",
+      "default": "./src/music-target-action-ids.ts"
+    },
+    "./music-target-from-payload": {
+      "types": "./src/music-target-from-payload.ts",
+      "default": "./src/music-target-from-payload.ts"
+    },
+    "./music-target-key": {
+      "types": "./src/music-target-key.ts",
+      "default": "./src/music-target-key.ts"
+    },
+    "./music-target-payload": {
+      "types": "./src/music-target-payload.ts",
+      "default": "./src/music-target-payload.ts"
+    },
+    "./music/adaptive-profile": {
+      "types": "./src/music/adaptive-profile.ts",
+      "default": "./src/music/adaptive-profile.ts"
+    },
+    "./music/music-devices": {
+      "types": "./src/music/music-devices.ts",
+      "default": "./src/music/music-devices.ts"
+    },
+    "./music/music-formats": {
+      "types": "./src/music/music-formats.ts",
+      "default": "./src/music/music-formats.ts"
+    },
+    "./music/music-library": {
+      "types": "./src/music/music-library.ts",
+      "default": "./src/music/music-library.ts"
+    },
+    "./music/music-metadata": {
+      "types": "./src/music/music-metadata.ts",
+      "default": "./src/music/music-metadata.ts"
+    },
+    "./music/music-metadata-depth/derive-sort-name": {
+      "types": "./src/music/music-metadata-depth/derive-sort-name.ts",
+      "default": "./src/music/music-metadata-depth/derive-sort-name.ts"
+    },
+    "./music/music-metadata-depth/normalize-extended-metadata": {
+      "types": "./src/music/music-metadata-depth/normalize-extended-metadata.ts",
+      "default": "./src/music/music-metadata-depth/normalize-extended-metadata.ts"
+    },
+    "./music/music-metadata-depth/normalize-genre": {
+      "types": "./src/music/music-metadata-depth/normalize-genre.ts",
+      "default": "./src/music/music-metadata-depth/normalize-genre.ts"
+    },
+    "./music/music-metadata-depth/split-artists": {
+      "types": "./src/music/music-metadata-depth/split-artists.ts",
+      "default": "./src/music/music-metadata-depth/split-artists.ts"
+    },
+    "./music/music-metadata-depth/types": {
+      "types": "./src/music/music-metadata-depth/types.ts",
+      "default": "./src/music/music-metadata-depth/types.ts"
+    },
+    "./music/music-offline": {
+      "types": "./src/music/music-offline.ts",
+      "default": "./src/music/music-offline.ts"
+    },
+    "./music/music-playback": {
+      "types": "./src/music/music-playback.ts",
+      "default": "./src/music/music-playback.ts"
+    },
+    "./music/music-playback-engine": {
+      "types": "./src/music/music-playback-engine.ts",
+      "default": "./src/music/music-playback-engine.ts"
+    },
+    "./music/music-playlist-io": {
+      "types": "./src/music/music-playlist-io.ts",
+      "default": "./src/music/music-playlist-io.ts"
+    },
+    "./music/music-playlist-tools": {
+      "types": "./src/music/music-playlist-tools.ts",
+      "default": "./src/music/music-playlist-tools.ts"
+    },
+    "./music/music-queue": {
+      "types": "./src/music/music-queue.ts",
+      "default": "./src/music/music-queue.ts"
+    },
+    "./music/music-queue-depth": {
+      "types": "./src/music/music-queue-depth.ts",
+      "default": "./src/music/music-queue-depth.ts"
+    },
+    "./music/music-settings": {
+      "types": "./src/music/music-settings.ts",
+      "default": "./src/music/music-settings.ts"
+    },
+    "./music/music-settings-depth": {
+      "types": "./src/music/music-settings-depth.ts",
+      "default": "./src/music/music-settings-depth.ts"
+    },
+    "./music/music-shell": {
+      "types": "./src/music/music-shell.ts",
+      "default": "./src/music/music-shell.ts"
+    },
+    "./music/music-visualizer": {
+      "types": "./src/music/music-visualizer.ts",
+      "default": "./src/music/music-visualizer.ts"
+    },
+    "./music/transcode-profile": {
+      "types": "./src/music/transcode-profile.ts",
+      "default": "./src/music/transcode-profile.ts"
+    },
+    "./next-repeat-mode": {
+      "types": "./src/next-repeat-mode.ts",
+      "default": "./src/next-repeat-mode.ts"
+    },
+    "./normalise-sections": {
+      "types": "./src/normalise-sections.ts",
+      "default": "./src/normalise-sections.ts"
+    },
+    "./normalise-source-priority": {
+      "types": "./src/normalise-source-priority.ts",
+      "default": "./src/normalise-source-priority.ts"
+    },
+    "./normalise-topic": {
+      "types": "./src/normalise-topic.ts",
+      "default": "./src/normalise-topic.ts"
+    },
+    "./normalize-cached-downloads": {
+      "types": "./src/normalize-cached-downloads.ts",
+      "default": "./src/normalize-cached-downloads.ts"
+    },
+    "./normalize-for-match": {
+      "types": "./src/normalize-for-match.ts",
+      "default": "./src/normalize-for-match.ts"
+    },
+    "./normalize-github-hostname": {
+      "types": "./src/normalize-github-hostname.ts",
+      "default": "./src/normalize-github-hostname.ts"
+    },
+    "./normalize-record-settings": {
+      "types": "./src/normalize-record-settings.ts",
+      "default": "./src/normalize-record-settings.ts"
+    },
+    "./normalize-residency-depth-prefs": {
+      "types": "./src/normalize-residency-depth-prefs.ts",
+      "default": "./src/normalize-residency-depth-prefs.ts"
+    },
+    "./normalize-show-settings": {
+      "types": "./src/normalize-show-settings.ts",
+      "default": "./src/normalize-show-settings.ts"
+    },
+    "./normalize-theme-hex": {
+      "types": "./src/normalize-theme-hex.ts",
+      "default": "./src/normalize-theme-hex.ts"
+    },
+    "./normalize-view-settings": {
+      "types": "./src/normalize-view-settings.ts",
+      "default": "./src/normalize-view-settings.ts"
+    },
+    "./notes-page-model": {
+      "types": "./src/notes-page-model.ts",
+      "default": "./src/notes-page-model.ts"
+    },
+    "./offline-stream-url": {
+      "types": "./src/offline-stream-url.ts",
+      "default": "./src/offline-stream-url.ts"
+    },
+    "./order-home-sections": {
+      "types": "./src/order-home-sections.ts",
+      "default": "./src/order-home-sections.ts"
+    },
+    "./outline-demote": {
+      "types": "./src/outline-demote.ts",
+      "default": "./src/outline-demote.ts"
+    },
+    "./outline-groups": {
+      "types": "./src/outline-groups.ts",
+      "default": "./src/outline-groups.ts"
+    },
+    "./outline-info": {
+      "types": "./src/outline-info.ts",
+      "default": "./src/outline-info.ts"
+    },
+    "./outline-lines": {
+      "types": "./src/outline-lines.ts",
+      "default": "./src/outline-lines.ts"
+    },
+    "./outline-promote": {
+      "types": "./src/outline-promote.ts",
+      "default": "./src/outline-promote.ts"
+    },
+    "./page-setup-info": {
+      "types": "./src/page-setup-info.ts",
+      "default": "./src/page-setup-info.ts"
+    },
+    "./page-size": {
+      "types": "./src/page-size.ts",
+      "default": "./src/page-size.ts"
+    },
+    "./panels/ImagePanelNavigator": {
+      "types": "./src/panels/ImagePanelNavigator.tsx",
+      "default": "./src/panels/ImagePanelNavigator.tsx"
+    },
+    "./paragraph-css": {
+      "types": "./src/paragraph-css.ts",
+      "default": "./src/paragraph-css.ts"
+    },
+    "./paragraph-lines": {
+      "types": "./src/paragraph-lines.ts",
+      "default": "./src/paragraph-lines.ts"
+    },
+    "./parse-a1-range": {
+      "types": "./src/parse-a1-range.ts",
+      "default": "./src/parse-a1-range.ts"
+    },
+    "./parse-accessibility-prefs": {
+      "types": "./src/parse-accessibility-prefs.ts",
+      "default": "./src/parse-accessibility-prefs.ts"
+    },
+    "./parse-custom-eq-presets": {
+      "types": "./src/parse-custom-eq-presets.ts",
+      "default": "./src/parse-custom-eq-presets.ts"
+    },
+    "./parse-custom-list-entries": {
+      "types": "./src/parse-custom-list-entries.ts",
+      "default": "./src/parse-custom-list-entries.ts"
+    },
+    "./parse-enhanced-lyrics": {
+      "types": "./src/parse-enhanced-lyrics.ts",
+      "default": "./src/parse-enhanced-lyrics.ts"
+    },
+    "./parse-followed-artists": {
+      "types": "./src/parse-followed-artists.ts",
+      "default": "./src/parse-followed-artists.ts"
+    },
+    "./parse-import-source": {
+      "types": "./src/parse-import-source.ts",
+      "default": "./src/parse-import-source.ts"
+    },
+    "./parse-library-roots": {
+      "types": "./src/parse-library-roots.ts",
+      "default": "./src/parse-library-roots.ts"
+    },
+    "./parse-lyrics-offsets": {
+      "types": "./src/parse-lyrics-offsets.ts",
+      "default": "./src/parse-lyrics-offsets.ts"
+    },
+    "./parse-music-omnibar-command": {
+      "types": "./src/parse-music-omnibar-command.ts",
+      "default": "./src/parse-music-omnibar-command.ts"
+    },
+    "./parse-owner-repo": {
+      "types": "./src/parse-owner-repo.ts",
+      "default": "./src/parse-owner-repo.ts"
+    },
+    "./parse-podcast-chapters": {
+      "types": "./src/parse-podcast-chapters.ts",
+      "default": "./src/parse-podcast-chapters.ts"
+    },
+    "./parse-queue-depth-prefs": {
+      "types": "./src/parse-queue-depth-prefs.ts",
+      "default": "./src/parse-queue-depth-prefs.ts"
+    },
+    "./parse-saved-replies": {
+      "types": "./src/parse-saved-replies.ts",
+      "default": "./src/parse-saved-replies.ts"
+    },
+    "./parse-saved-searches": {
+      "types": "./src/parse-saved-searches.ts",
+      "default": "./src/parse-saved-searches.ts"
+    },
+    "./parse-scan-checkpoint": {
+      "types": "./src/parse-scan-checkpoint.ts",
+      "default": "./src/parse-scan-checkpoint.ts"
+    },
+    "./parse-share-link": {
+      "types": "./src/parse-share-link.ts",
+      "default": "./src/parse-share-link.ts"
+    },
+    "./parse-timestamp": {
+      "types": "./src/parse-timestamp.ts",
+      "default": "./src/parse-timestamp.ts"
+    },
+    "./parse-track-columns": {
+      "types": "./src/parse-track-columns.ts",
+      "default": "./src/parse-track-columns.ts"
+    },
+    "./parse-transcript": {
+      "types": "./src/parse-transcript.ts",
+      "default": "./src/parse-transcript.ts"
+    },
+    "./parse-visualizer-prefs": {
+      "types": "./src/parse-visualizer-prefs.ts",
+      "default": "./src/parse-visualizer-prefs.ts"
+    },
+    "./parse-voice-command": {
+      "types": "./src/parse-voice-command.ts",
+      "default": "./src/parse-voice-command.ts"
+    },
+    "./parse-wishlist": {
+      "types": "./src/parse-wishlist.ts",
+      "default": "./src/parse-wishlist.ts"
+    },
+    "./pcb/assembly-drawing": {
+      "types": "./src/pcb/assembly-drawing.ts",
+      "default": "./src/pcb/assembly-drawing.ts"
+    },
+    "./pcb/atom": {
+      "types": "./src/pcb/atom.ts",
+      "default": "./src/pcb/atom.ts"
+    },
+    "./pcb/board": {
+      "types": "./src/pcb/board.ts",
+      "default": "./src/pcb/board.ts"
+    },
+    "./pcb/board-bounds": {
+      "types": "./src/pcb/board-bounds.ts",
+      "default": "./src/pcb/board-bounds.ts"
+    },
+    "./pcb/board-graphics": {
+      "types": "./src/pcb/board-graphics.ts",
+      "default": "./src/pcb/board-graphics.ts"
+    },
+    "./pcb/board-graphics/analyse-outline": {
+      "types": "./src/pcb/board-graphics/analyse-outline.ts",
+      "default": "./src/pcb/board-graphics/analyse-outline.ts"
+    },
+    "./pcb/board-graphics/arc-circle": {
+      "types": "./src/pcb/board-graphics/arc-circle.ts",
+      "default": "./src/pcb/board-graphics/arc-circle.ts"
+    },
+    "./pcb/board-graphics/arc-points": {
+      "types": "./src/pcb/board-graphics/arc-points.ts",
+      "default": "./src/pcb/board-graphics/arc-points.ts"
+    },
+    "./pcb/board-graphics/barcode-modules": {
+      "types": "./src/pcb/board-graphics/barcode-modules.ts",
+      "default": "./src/pcb/board-graphics/barcode-modules.ts"
+    },
+    "./pcb/board-graphics/board-graphics-types": {
+      "types": "./src/pcb/board-graphics/board-graphics-types.ts",
+      "default": "./src/pcb/board-graphics/board-graphics-types.ts"
+    },
+    "./pcb/board-graphics/clamp": {
+      "types": "./src/pcb/board-graphics/clamp.ts",
+      "default": "./src/pcb/board-graphics/clamp.ts"
+    },
+    "./pcb/board-graphics/code39-modules": {
+      "types": "./src/pcb/board-graphics/code39-modules.ts",
+      "default": "./src/pcb/board-graphics/code39-modules.ts"
+    },
+    "./pcb/board-graphics/convert-graphic-to-outline": {
+      "types": "./src/pcb/board-graphics/convert-graphic-to-outline.ts",
+      "default": "./src/pcb/board-graphics/convert-graphic-to-outline.ts"
+    },
+    "./pcb/board-graphics/create-graphic": {
+      "types": "./src/pcb/board-graphics/create-graphic.ts",
+      "default": "./src/pcb/board-graphics/create-graphic.ts"
+    },
+    "./pcb/board-graphics/dimension-geometry": {
+      "types": "./src/pcb/board-graphics/dimension-geometry.ts",
+      "default": "./src/pcb/board-graphics/dimension-geometry.ts"
+    },
+    "./pcb/board-graphics/drill-table": {
+      "types": "./src/pcb/board-graphics/drill-table.ts",
+      "default": "./src/pcb/board-graphics/drill-table.ts"
+    },
+    "./pcb/board-graphics/ean13-modules": {
+      "types": "./src/pcb/board-graphics/ean13-modules.ts",
+      "default": "./src/pcb/board-graphics/ean13-modules.ts"
+    },
+    "./pcb/board-graphics/expand-graphic-for-plot": {
+      "types": "./src/pcb/board-graphics/expand-graphic-for-plot.ts",
+      "default": "./src/pcb/board-graphics/expand-graphic-for-plot.ts"
+    },
+    "./pcb/board-graphics/graphic-endpoints": {
+      "types": "./src/pcb/board-graphics/graphic-endpoints.ts",
+      "default": "./src/pcb/board-graphics/graphic-endpoints.ts"
+    },
+    "./pcb/board-graphics/graphic-kinds": {
+      "types": "./src/pcb/board-graphics/graphic-kinds.ts",
+      "default": "./src/pcb/board-graphics/graphic-kinds.ts"
+    },
+    "./pcb/board-graphics/graphic-length": {
+      "types": "./src/pcb/board-graphics/graphic-length.ts",
+      "default": "./src/pcb/board-graphics/graphic-length.ts"
+    },
+    "./pcb/board-graphics/normalize-dimension": {
+      "types": "./src/pcb/board-graphics/normalize-dimension.ts",
+      "default": "./src/pcb/board-graphics/normalize-dimension.ts"
+    },
+    "./pcb/board-graphics/normalize-graphic": {
+      "types": "./src/pcb/board-graphics/normalize-graphic.ts",
+      "default": "./src/pcb/board-graphics/normalize-graphic.ts"
+    },
+    "./pcb/board-graphics/origin-markers": {
+      "types": "./src/pcb/board-graphics/origin-markers.ts",
+      "default": "./src/pcb/board-graphics/origin-markers.ts"
+    },
+    "./pcb/board-graphics/outline-from-footprint": {
+      "types": "./src/pcb/board-graphics/outline-from-footprint.ts",
+      "default": "./src/pcb/board-graphics/outline-from-footprint.ts"
+    },
+    "./pcb/board-graphics/outline-from-graphics": {
+      "types": "./src/pcb/board-graphics/outline-from-graphics.ts",
+      "default": "./src/pcb/board-graphics/outline-from-graphics.ts"
+    },
+    "./pcb/board-graphics/point": {
+      "types": "./src/pcb/board-graphics/point.ts",
+      "default": "./src/pcb/board-graphics/point.ts"
+    },
+    "./pcb/board-graphics/stackup-table": {
+      "types": "./src/pcb/board-graphics/stackup-table.ts",
+      "default": "./src/pcb/board-graphics/stackup-table.ts"
+    },
+    "./pcb/board/board-from-schematic": {
+      "types": "./src/pcb/board/board-from-schematic.ts",
+      "default": "./src/pcb/board/board-from-schematic.ts"
+    },
+    "./pcb/board/board-types": {
+      "types": "./src/pcb/board/board-types.ts",
+      "default": "./src/pcb/board/board-types.ts"
+    },
+    "./pcb/board/copper-nodes": {
+      "types": "./src/pcb/board/copper-nodes.ts",
+      "default": "./src/pcb/board/copper-nodes.ts"
+    },
+    "./pcb/board/empty-board": {
+      "types": "./src/pcb/board/empty-board.ts",
+      "default": "./src/pcb/board/empty-board.ts"
+    },
+    "./pcb/board/instantiate-footprint": {
+      "types": "./src/pcb/board/instantiate-footprint.ts",
+      "default": "./src/pcb/board/instantiate-footprint.ts"
+    },
+    "./pcb/board/known-heads": {
+      "types": "./src/pcb/board/known-heads.ts",
+      "default": "./src/pcb/board/known-heads.ts"
+    },
+    "./pcb/board/near": {
+      "types": "./src/pcb/board/near.ts",
+      "default": "./src/pcb/board/near.ts"
+    },
+    "./pcb/board/net-id-for": {
+      "types": "./src/pcb/board/net-id-for.ts",
+      "default": "./src/pcb/board/net-id-for.ts"
+    },
+    "./pcb/board/net-name": {
+      "types": "./src/pcb/board/net-name.ts",
+      "default": "./src/pcb/board/net-name.ts"
+    },
+    "./pcb/board/num": {
+      "types": "./src/pcb/board/num.ts",
+      "default": "./src/pcb/board/num.ts"
+    },
+    "./pcb/board/pad-layer": {
+      "types": "./src/pcb/board/pad-layer.ts",
+      "default": "./src/pcb/board/pad-layer.ts"
+    },
+    "./pcb/board/pad-position": {
+      "types": "./src/pcb/board/pad-position.ts",
+      "default": "./src/pcb/board/pad-position.ts"
+    },
+    "./pcb/board/parse-board": {
+      "types": "./src/pcb/board/parse-board.ts",
+      "default": "./src/pcb/board/parse-board.ts"
+    },
+    "./pcb/board/parse-footprint": {
+      "types": "./src/pcb/board/parse-footprint.ts",
+      "default": "./src/pcb/board/parse-footprint.ts"
+    },
+    "./pcb/board/parse-graphic": {
+      "types": "./src/pcb/board/parse-graphic.ts",
+      "default": "./src/pcb/board/parse-graphic.ts"
+    },
+    "./pcb/board/parse-zone": {
+      "types": "./src/pcb/board/parse-zone.ts",
+      "default": "./src/pcb/board/parse-zone.ts"
+    },
+    "./pcb/board/part-01": {
+      "types": "./src/pcb/board/part-01.ts",
+      "default": "./src/pcb/board/part-01.ts"
+    },
+    "./pcb/board/point-of": {
+      "types": "./src/pcb/board/point-of.ts",
+      "default": "./src/pcb/board/point-of.ts"
+    },
+    "./pcb/board/point-segment-distance": {
+      "types": "./src/pcb/board/point-segment-distance.ts",
+      "default": "./src/pcb/board/point-segment-distance.ts"
+    },
+    "./pcb/board/ratsnest": {
+      "types": "./src/pcb/board/ratsnest.ts",
+      "default": "./src/pcb/board/ratsnest.ts"
+    },
+    "./pcb/board/route-points": {
+      "types": "./src/pcb/board/route-points.ts",
+      "default": "./src/pcb/board/route-points.ts"
+    },
+    "./pcb/board/run-drc": {
+      "types": "./src/pcb/board/run-drc.ts",
+      "default": "./src/pcb/board/run-drc.ts"
+    },
+    "./pcb/board/segment-distance": {
+      "types": "./src/pcb/board/segment-distance.ts",
+      "default": "./src/pcb/board/segment-distance.ts"
+    },
+    "./pcb/board/serialize-board": {
+      "types": "./src/pcb/board/serialize-board.ts",
+      "default": "./src/pcb/board/serialize-board.ts"
+    },
+    "./pcb/board/serialize-graphic": {
+      "types": "./src/pcb/board/serialize-graphic.ts",
+      "default": "./src/pcb/board/serialize-graphic.ts"
+    },
+    "./pcb/board/smd": {
+      "types": "./src/pcb/board/smd.ts",
+      "default": "./src/pcb/board/smd.ts"
+    },
+    "./pcb/board/two-pad": {
+      "types": "./src/pcb/board/two-pad.ts",
+      "default": "./src/pcb/board/two-pad.ts"
+    },
+    "./pcb/board/update-board-from-schematic": {
+      "types": "./src/pcb/board/update-board-from-schematic.ts",
+      "default": "./src/pcb/board/update-board-from-schematic.ts"
+    },
+    "./pcb/box-mesh": {
+      "types": "./src/pcb/box-mesh.ts",
+      "default": "./src/pcb/box-mesh.ts"
+    },
+    "./pcb/child-list": {
+      "types": "./src/pcb/child-list.ts",
+      "default": "./src/pcb/child-list.ts"
+    },
+    "./pcb/child-lists": {
+      "types": "./src/pcb/child-lists.ts",
+      "default": "./src/pcb/child-lists.ts"
+    },
+    "./pcb/detect-foreign-format": {
+      "types": "./src/pcb/detect-foreign-format.ts",
+      "default": "./src/pcb/detect-foreign-format.ts"
+    },
+    "./pcb/eagle-import": {
+      "types": "./src/pcb/eagle-import.ts",
+      "default": "./src/pcb/eagle-import.ts"
+    },
+    "./pcb/eagle-import-eagle-footprint-def": {
+      "types": "./src/pcb/eagle-import-eagle-footprint-def.ts",
+      "default": "./src/pcb/eagle-import-eagle-footprint-def.ts"
+    },
+    "./pcb/eagle-import-eagle-symbol-def": {
+      "types": "./src/pcb/eagle-import-eagle-symbol-def.ts",
+      "default": "./src/pcb/eagle-import-eagle-symbol-def.ts"
+    },
+    "./pcb/eagle-import-kid": {
+      "types": "./src/pcb/eagle-import-kid.ts",
+      "default": "./src/pcb/eagle-import-kid.ts"
+    },
+    "./pcb/eagle-import-kids": {
+      "types": "./src/pcb/eagle-import-kids.ts",
+      "default": "./src/pcb/eagle-import-kids.ts"
+    },
+    "./pcb/eagle-import-num": {
+      "types": "./src/pcb/eagle-import-num.ts",
+      "default": "./src/pcb/eagle-import-num.ts"
+    },
+    "./pcb/eagle-import-parse-eagle-libraries": {
+      "types": "./src/pcb/eagle-import-parse-eagle-libraries.ts",
+      "default": "./src/pcb/eagle-import-parse-eagle-libraries.ts"
+    },
+    "./pcb/export-board-dxf": {
+      "types": "./src/pcb/export-board-dxf.ts",
+      "default": "./src/pcb/export-board-dxf.ts"
+    },
+    "./pcb/export-idf": {
+      "types": "./src/pcb/export-idf.ts",
+      "default": "./src/pcb/export-idf.ts"
+    },
+    "./pcb/export-step": {
+      "types": "./src/pcb/export-step.ts",
+      "default": "./src/pcb/export-step.ts"
+    },
+    "./pcb/export-step-meshes": {
+      "types": "./src/pcb/export-step-meshes.ts",
+      "default": "./src/pcb/export-step-meshes.ts"
+    },
+    "./pcb/fabrication-drawing": {
+      "types": "./src/pcb/fabrication-drawing.ts",
+      "default": "./src/pcb/fabrication-drawing.ts"
+    },
+    "./pcb/footprint-file": {
+      "types": "./src/pcb/footprint-file.ts",
+      "default": "./src/pcb/footprint-file.ts"
+    },
+    "./pcb/footprint-file-num": {
+      "types": "./src/pcb/footprint-file-num.ts",
+      "default": "./src/pcb/footprint-file-num.ts"
+    },
+    "./pcb/format-number": {
+      "types": "./src/pcb/format-number.ts",
+      "default": "./src/pcb/format-number.ts"
+    },
+    "./pcb/gerber-job-file": {
+      "types": "./src/pcb/gerber-job-file.ts",
+      "default": "./src/pcb/gerber-job-file.ts"
+    },
+    "./pcb/head-of": {
+      "types": "./src/pcb/head-of.ts",
+      "default": "./src/pcb/head-of.ts"
+    },
+    "./pcb/import-altium-project": {
+      "types": "./src/pcb/import-altium-project.ts",
+      "default": "./src/pcb/import-altium-project.ts"
+    },
+    "./pcb/import-dxf": {
+      "types": "./src/pcb/import-dxf.ts",
+      "default": "./src/pcb/import-dxf.ts"
+    },
+    "./pcb/import-eagle-board": {
+      "types": "./src/pcb/import-eagle-board.ts",
+      "default": "./src/pcb/import-eagle-board.ts"
+    },
+    "./pcb/import-eagle-library": {
+      "types": "./src/pcb/import-eagle-library.ts",
+      "default": "./src/pcb/import-eagle-library.ts"
+    },
+    "./pcb/import-eagle-schematic": {
+      "types": "./src/pcb/import-eagle-schematic.ts",
+      "default": "./src/pcb/import-eagle-schematic.ts"
+    },
+    "./pcb/import-easy-eda": {
+      "types": "./src/pcb/import-easy-eda.ts",
+      "default": "./src/pcb/import-easy-eda.ts"
+    },
+    "./pcb/import-export": {
+      "types": "./src/pcb/import-export.ts",
+      "default": "./src/pcb/import-export.ts"
+    },
+    "./pcb/import-geda-schematic": {
+      "types": "./src/pcb/import-geda-schematic.ts",
+      "default": "./src/pcb/import-geda-schematic.ts"
+    },
+    "./pcb/import-pads-board": {
+      "types": "./src/pcb/import-pads-board.ts",
+      "default": "./src/pcb/import-pads-board.ts"
+    },
+    "./pcb/interchange": {
+      "types": "./src/pcb/interchange.ts",
+      "default": "./src/pcb/interchange.ts"
+    },
+    "./pcb/interchange-esc": {
+      "types": "./src/pcb/interchange-esc.ts",
+      "default": "./src/pcb/interchange-esc.ts"
+    },
+    "./pcb/interchange-f3": {
+      "types": "./src/pcb/interchange-f3.ts",
+      "default": "./src/pcb/interchange-f3.ts"
+    },
+    "./pcb/is-list": {
+      "types": "./src/pcb/is-list.ts",
+      "default": "./src/pcb/is-list.ts"
+    },
+    "./pcb/list": {
+      "types": "./src/pcb/list.ts",
+      "default": "./src/pcb/list.ts"
+    },
+    "./pcb/manufacturing": {
+      "types": "./src/pcb/manufacturing.ts",
+      "default": "./src/pcb/manufacturing.ts"
+    },
+    "./pcb/manufacturing-plots": {
+      "types": "./src/pcb/manufacturing-plots.ts",
+      "default": "./src/pcb/manufacturing-plots.ts"
+    },
+    "./pcb/manufacturing-plots-esc": {
+      "types": "./src/pcb/manufacturing-plots-esc.ts",
+      "default": "./src/pcb/manufacturing-plots-esc.ts"
+    },
+    "./pcb/manufacturing-plots-f3": {
+      "types": "./src/pcb/manufacturing-plots-f3.ts",
+      "default": "./src/pcb/manufacturing-plots-f3.ts"
+    },
+    "./pcb/manufacturing-plots-layer-items": {
+      "types": "./src/pcb/manufacturing-plots-layer-items.ts",
+      "default": "./src/pcb/manufacturing-plots-layer-items.ts"
+    },
+    "./pcb/manufacturing-plots-transform": {
+      "types": "./src/pcb/manufacturing-plots-transform.ts",
+      "default": "./src/pcb/manufacturing-plots-transform.ts"
+    },
+    "./pcb/manufacturing-round3": {
+      "types": "./src/pcb/manufacturing-round3.ts",
+      "default": "./src/pcb/manufacturing-round3.ts"
+    },
+    "./pcb/mesh-bounds": {
+      "types": "./src/pcb/mesh-bounds.ts",
+      "default": "./src/pcb/mesh-bounds.ts"
+    },
+    "./pcb/model-mesh": {
+      "types": "./src/pcb/model-mesh.ts",
+      "default": "./src/pcb/model-mesh.ts"
+    },
+    "./pcb/new-report": {
+      "types": "./src/pcb/new-report.ts",
+      "default": "./src/pcb/new-report.ts"
+    },
+    "./pcb/parse-eagle-rot": {
+      "types": "./src/pcb/parse-eagle-rot.ts",
+      "default": "./src/pcb/parse-eagle-rot.ts"
+    },
+    "./pcb/parse-footprint": {
+      "types": "./src/pcb/parse-footprint.ts",
+      "default": "./src/pcb/parse-footprint.ts"
+    },
+    "./pcb/parse-sexpr": {
+      "types": "./src/pcb/parse-sexpr.ts",
+      "default": "./src/pcb/parse-sexpr.ts"
+    },
+    "./pcb/parse-xml": {
+      "types": "./src/pcb/parse-xml.ts",
+      "default": "./src/pcb/parse-xml.ts"
+    },
+    "./pcb/pdf-from-draw-items": {
+      "types": "./src/pcb/pdf-from-draw-items.ts",
+      "default": "./src/pcb/pdf-from-draw-items.ts"
+    },
+    "./pcb/plot-gerbers": {
+      "types": "./src/pcb/plot-gerbers.ts",
+      "default": "./src/pcb/plot-gerbers.ts"
+    },
+    "./pcb/plot-layer": {
+      "types": "./src/pcb/plot-layer.ts",
+      "default": "./src/pcb/plot-layer.ts"
+    },
+    "./pcb/plot-layer-dxf": {
+      "types": "./src/pcb/plot-layer-dxf.ts",
+      "default": "./src/pcb/plot-layer-dxf.ts"
+    },
+    "./pcb/plot-layer-hpgl": {
+      "types": "./src/pcb/plot-layer-hpgl.ts",
+      "default": "./src/pcb/plot-layer-hpgl.ts"
+    },
+    "./pcb/plot-layer-pdf": {
+      "types": "./src/pcb/plot-layer-pdf.ts",
+      "default": "./src/pcb/plot-layer-pdf.ts"
+    },
+    "./pcb/plot-layer-post-script": {
+      "types": "./src/pcb/plot-layer-post-script.ts",
+      "default": "./src/pcb/plot-layer-post-script.ts"
+    },
+    "./pcb/plot-layer-svg": {
+      "types": "./src/pcb/plot-layer-svg.ts",
+      "default": "./src/pcb/plot-layer-svg.ts"
+    },
+    "./pcb/report-text": {
+      "types": "./src/pcb/report-text.ts",
+      "default": "./src/pcb/report-text.ts"
+    },
+    "./pcb/scalar-at": {
+      "types": "./src/pcb/scalar-at.ts",
+      "default": "./src/pcb/scalar-at.ts"
+    },
+    "./pcb/schematic": {
+      "types": "./src/pcb/schematic.ts",
+      "default": "./src/pcb/schematic.ts"
+    },
+    "./pcb/schematic-graphics": {
+      "types": "./src/pcb/schematic-graphics.ts",
+      "default": "./src/pcb/schematic-graphics.ts"
+    },
+    "./pcb/schematic-graphics/apply-graphic-op": {
+      "types": "./src/pcb/schematic-graphics/apply-graphic-op.ts",
+      "default": "./src/pcb/schematic-graphics/apply-graphic-op.ts"
+    },
+    "./pcb/schematic-graphics/at-of": {
+      "types": "./src/pcb/schematic-graphics/at-of.ts",
+      "default": "./src/pcb/schematic-graphics/at-of.ts"
+    },
+    "./pcb/schematic-graphics/color-hex": {
+      "types": "./src/pcb/schematic-graphics/color-hex.ts",
+      "default": "./src/pcb/schematic-graphics/color-hex.ts"
+    },
+    "./pcb/schematic-graphics/color-node": {
+      "types": "./src/pcb/schematic-graphics/color-node.ts",
+      "default": "./src/pcb/schematic-graphics/color-node.ts"
+    },
+    "./pcb/schematic-graphics/default-page-setup": {
+      "types": "./src/pcb/schematic-graphics/default-page-setup.ts",
+      "default": "./src/pcb/schematic-graphics/default-page-setup.ts"
+    },
+    "./pcb/schematic-graphics/drawing-sheet-frame": {
+      "types": "./src/pcb/schematic-graphics/drawing-sheet-frame.ts",
+      "default": "./src/pcb/schematic-graphics/drawing-sheet-frame.ts"
+    },
+    "./pcb/schematic-graphics/effects-node": {
+      "types": "./src/pcb/schematic-graphics/effects-node.ts",
+      "default": "./src/pcb/schematic-graphics/effects-node.ts"
+    },
+    "./pcb/schematic-graphics/esc": {
+      "types": "./src/pcb/schematic-graphics/esc.ts",
+      "default": "./src/pcb/schematic-graphics/esc.ts"
+    },
+    "./pcb/schematic-graphics/f3": {
+      "types": "./src/pcb/schematic-graphics/f3.ts",
+      "default": "./src/pcb/schematic-graphics/f3.ts"
+    },
+    "./pcb/schematic-graphics/fill-node": {
+      "types": "./src/pcb/schematic-graphics/fill-node.ts",
+      "default": "./src/pcb/schematic-graphics/fill-node.ts"
+    },
+    "./pcb/schematic-graphics/graphic-hyperlinks": {
+      "types": "./src/pcb/schematic-graphics/graphic-hyperlinks.ts",
+      "default": "./src/pcb/schematic-graphics/graphic-hyperlinks.ts"
+    },
+    "./pcb/schematic-graphics/graphic-to-sexpr": {
+      "types": "./src/pcb/schematic-graphics/graphic-to-sexpr.ts",
+      "default": "./src/pcb/schematic-graphics/graphic-to-sexpr.ts"
+    },
+    "./pcb/schematic-graphics/normalize-page-setup": {
+      "types": "./src/pcb/schematic-graphics/normalize-page-setup.ts",
+      "default": "./src/pcb/schematic-graphics/normalize-page-setup.ts"
+    },
+    "./pcb/schematic-graphics/num": {
+      "types": "./src/pcb/schematic-graphics/num.ts",
+      "default": "./src/pcb/schematic-graphics/num.ts"
+    },
+    "./pcb/schematic-graphics/page-dimensions": {
+      "types": "./src/pcb/schematic-graphics/page-dimensions.ts",
+      "default": "./src/pcb/schematic-graphics/page-dimensions.ts"
+    },
+    "./pcb/schematic-graphics/page-setup-to-sexpr": {
+      "types": "./src/pcb/schematic-graphics/page-setup-to-sexpr.ts",
+      "default": "./src/pcb/schematic-graphics/page-setup-to-sexpr.ts"
+    },
+    "./pcb/schematic-graphics/parse-effects": {
+      "types": "./src/pcb/schematic-graphics/parse-effects.ts",
+      "default": "./src/pcb/schematic-graphics/parse-effects.ts"
+    },
+    "./pcb/schematic-graphics/parse-fill": {
+      "types": "./src/pcb/schematic-graphics/parse-fill.ts",
+      "default": "./src/pcb/schematic-graphics/parse-fill.ts"
+    },
+    "./pcb/schematic-graphics/parse-graphic": {
+      "types": "./src/pcb/schematic-graphics/parse-graphic.ts",
+      "default": "./src/pcb/schematic-graphics/parse-graphic.ts"
+    },
+    "./pcb/schematic-graphics/parse-page-setup": {
+      "types": "./src/pcb/schematic-graphics/parse-page-setup.ts",
+      "default": "./src/pcb/schematic-graphics/parse-page-setup.ts"
+    },
+    "./pcb/schematic-graphics/parse-stroke": {
+      "types": "./src/pcb/schematic-graphics/parse-stroke.ts",
+      "default": "./src/pcb/schematic-graphics/parse-stroke.ts"
+    },
+    "./pcb/schematic-graphics/plot-schematic": {
+      "types": "./src/pcb/schematic-graphics/plot-schematic.ts",
+      "default": "./src/pcb/schematic-graphics/plot-schematic.ts"
+    },
+    "./pcb/schematic-graphics/plot-sheet-options": {
+      "types": "./src/pcb/schematic-graphics/plot-sheet-options.ts",
+      "default": "./src/pcb/schematic-graphics/plot-sheet-options.ts"
+    },
+    "./pcb/schematic-graphics/pts-of": {
+      "types": "./src/pcb/schematic-graphics/pts-of.ts",
+      "default": "./src/pcb/schematic-graphics/pts-of.ts"
+    },
+    "./pcb/schematic-graphics/schematic-graphics-types": {
+      "types": "./src/pcb/schematic-graphics/schematic-graphics-types.ts",
+      "default": "./src/pcb/schematic-graphics/schematic-graphics-types.ts"
+    },
+    "./pcb/schematic-graphics/sheet-items": {
+      "types": "./src/pcb/schematic-graphics/sheet-items.ts",
+      "default": "./src/pcb/schematic-graphics/sheet-items.ts"
+    },
+    "./pcb/schematic-graphics/stroke-node": {
+      "types": "./src/pcb/schematic-graphics/stroke-node.ts",
+      "default": "./src/pcb/schematic-graphics/stroke-node.ts"
+    },
+    "./pcb/schematic-graphics/uuid-of": {
+      "types": "./src/pcb/schematic-graphics/uuid-of.ts",
+      "default": "./src/pcb/schematic-graphics/uuid-of.ts"
+    },
+    "./pcb/schematic-graphics/xy": {
+      "types": "./src/pcb/schematic-graphics/xy.ts",
+      "default": "./src/pcb/schematic-graphics/xy.ts"
+    },
+    "./pcb/schematic/color-node": {
+      "types": "./src/pcb/schematic/color-node.ts",
+      "default": "./src/pcb/schematic/color-node.ts"
+    },
+    "./pcb/schematic/color-value": {
+      "types": "./src/pcb/schematic/color-value.ts",
+      "default": "./src/pcb/schematic/color-value.ts"
+    },
+    "./pcb/schematic/compile-nets": {
+      "types": "./src/pcb/schematic/compile-nets.ts",
+      "default": "./src/pcb/schematic/compile-nets.ts"
+    },
+    "./pcb/schematic/default-erc-settings": {
+      "types": "./src/pcb/schematic/default-erc-settings.ts",
+      "default": "./src/pcb/schematic/default-erc-settings.ts"
+    },
+    "./pcb/schematic/duplicate-references": {
+      "types": "./src/pcb/schematic/duplicate-references.ts",
+      "default": "./src/pcb/schematic/duplicate-references.ts"
+    },
+    "./pcb/schematic/empty-schematic": {
+      "types": "./src/pcb/schematic/empty-schematic.ts",
+      "default": "./src/pcb/schematic/empty-schematic.ts"
+    },
+    "./pcb/schematic/erc-marker": {
+      "types": "./src/pcb/schematic/erc-marker.ts",
+      "default": "./src/pcb/schematic/erc-marker.ts"
+    },
+    "./pcb/schematic/expand-bus-members": {
+      "types": "./src/pcb/schematic/expand-bus-members.ts",
+      "default": "./src/pcb/schematic/expand-bus-members.ts"
+    },
+    "./pcb/schematic/is-bus-name": {
+      "types": "./src/pcb/schematic/is-bus-name.ts",
+      "default": "./src/pcb/schematic/is-bus-name.ts"
+    },
+    "./pcb/schematic/new-uuid": {
+      "types": "./src/pcb/schematic/new-uuid.ts",
+      "default": "./src/pcb/schematic/new-uuid.ts"
+    },
+    "./pcb/schematic/next-reference": {
+      "types": "./src/pcb/schematic/next-reference.ts",
+      "default": "./src/pcb/schematic/next-reference.ts"
+    },
+    "./pcb/schematic/parse-label": {
+      "types": "./src/pcb/schematic/parse-label.ts",
+      "default": "./src/pcb/schematic/parse-label.ts"
+    },
+    "./pcb/schematic/parse-placed-symbol": {
+      "types": "./src/pcb/schematic/parse-placed-symbol.ts",
+      "default": "./src/pcb/schematic/parse-placed-symbol.ts"
+    },
+    "./pcb/schematic/parse-rule-param-value": {
+      "types": "./src/pcb/schematic/parse-rule-param-value.ts",
+      "default": "./src/pcb/schematic/parse-rule-param-value.ts"
+    },
+    "./pcb/schematic/parse-schematic": {
+      "types": "./src/pcb/schematic/parse-schematic.ts",
+      "default": "./src/pcb/schematic/parse-schematic.ts"
+    },
+    "./pcb/schematic/parse-sheet": {
+      "types": "./src/pcb/schematic/parse-sheet.ts",
+      "default": "./src/pcb/schematic/parse-sheet.ts"
+    },
+    "./pcb/schematic/parse-wire": {
+      "types": "./src/pcb/schematic/parse-wire.ts",
+      "default": "./src/pcb/schematic/parse-wire.ts"
+    },
+    "./pcb/schematic/placed-pins": {
+      "types": "./src/pcb/schematic/placed-pins.ts",
+      "default": "./src/pcb/schematic/placed-pins.ts"
+    },
+    "./pcb/schematic/run-erc": {
+      "types": "./src/pcb/schematic/run-erc.ts",
+      "default": "./src/pcb/schematic/run-erc.ts"
+    },
+    "./pcb/schematic/schematic-types": {
+      "types": "./src/pcb/schematic/schematic-types.ts",
+      "default": "./src/pcb/schematic/schematic-types.ts"
+    },
+    "./pcb/schematic/serialize-schematic": {
+      "types": "./src/pcb/schematic/serialize-schematic.ts",
+      "default": "./src/pcb/schematic/serialize-schematic.ts"
+    },
+    "./pcb/schematic/stroke-color": {
+      "types": "./src/pcb/schematic/stroke-color.ts",
+      "default": "./src/pcb/schematic/stroke-color.ts"
+    },
+    "./pcb/schematic/symbol-def-for": {
+      "types": "./src/pcb/schematic/symbol-def-for.ts",
+      "default": "./src/pcb/schematic/symbol-def-for.ts"
+    },
+    "./pcb/serialize-footprint": {
+      "types": "./src/pcb/serialize-footprint.ts",
+      "default": "./src/pcb/serialize-footprint.ts"
+    },
+    "./pcb/serialize-sexpr": {
+      "types": "./src/pcb/serialize-sexpr.ts",
+      "default": "./src/pcb/serialize-sexpr.ts"
+    },
+    "./pcb/sexpr": {
+      "types": "./src/pcb/sexpr.ts",
+      "default": "./src/pcb/sexpr.ts"
+    },
+    "./pcb/str": {
+      "types": "./src/pcb/str.ts",
+      "default": "./src/pcb/str.ts"
+    },
+    "./pcb/symbol-library": {
+      "types": "./src/pcb/symbol-library.ts",
+      "default": "./src/pcb/symbol-library.ts"
+    },
+    "./pcb/symbol-library/builtin-symbols": {
+      "types": "./src/pcb/symbol-library/builtin-symbols.ts",
+      "default": "./src/pcb/symbol-library/builtin-symbols.ts"
+    },
+    "./pcb/symbol-library/graphic-to-sexpr": {
+      "types": "./src/pcb/symbol-library/graphic-to-sexpr.ts",
+      "default": "./src/pcb/symbol-library/graphic-to-sexpr.ts"
+    },
+    "./pcb/symbol-library/parse-symbol-def": {
+      "types": "./src/pcb/symbol-library/parse-symbol-def.ts",
+      "default": "./src/pcb/symbol-library/parse-symbol-def.ts"
+    },
+    "./pcb/symbol-library/parse-symbol-library": {
+      "types": "./src/pcb/symbol-library/parse-symbol-library.ts",
+      "default": "./src/pcb/symbol-library/parse-symbol-library.ts"
+    },
+    "./pcb/symbol-library/pin": {
+      "types": "./src/pcb/symbol-library/pin.ts",
+      "default": "./src/pcb/symbol-library/pin.ts"
+    },
+    "./pcb/symbol-library/quad-nand": {
+      "types": "./src/pcb/symbol-library/quad-nand.ts",
+      "default": "./src/pcb/symbol-library/quad-nand.ts"
+    },
+    "./pcb/symbol-library/search-symbols": {
+      "types": "./src/pcb/symbol-library/search-symbols.ts",
+      "default": "./src/pcb/symbol-library/search-symbols.ts"
+    },
+    "./pcb/symbol-library/symbol-body-styles": {
+      "types": "./src/pcb/symbol-library/symbol-body-styles.ts",
+      "default": "./src/pcb/symbol-library/symbol-body-styles.ts"
+    },
+    "./pcb/symbol-library/symbol-def-to-sexpr": {
+      "types": "./src/pcb/symbol-library/symbol-def-to-sexpr.ts",
+      "default": "./src/pcb/symbol-library/symbol-def-to-sexpr.ts"
+    },
+    "./pcb/symbol-library/symbol-graphics-for": {
+      "types": "./src/pcb/symbol-library/symbol-graphics-for.ts",
+      "default": "./src/pcb/symbol-library/symbol-graphics-for.ts"
+    },
+    "./pcb/symbol-library/symbol-library-types": {
+      "types": "./src/pcb/symbol-library/symbol-library-types.ts",
+      "default": "./src/pcb/symbol-library/symbol-library-types.ts"
+    },
+    "./pcb/symbol-library/symbol-pins-for": {
+      "types": "./src/pcb/symbol-library/symbol-pins-for.ts",
+      "default": "./src/pcb/symbol-library/symbol-pins-for.ts"
+    },
+    "./pcb/symbol-library/symbol-unit-count": {
+      "types": "./src/pcb/symbol-library/symbol-unit-count.ts",
+      "default": "./src/pcb/symbol-library/symbol-unit-count.ts"
+    },
+    "./pcb/transform-model-mesh": {
+      "types": "./src/pcb/transform-model-mesh.ts",
+      "default": "./src/pcb/transform-model-mesh.ts"
+    },
+    "./pcb/triangulate-polygon": {
+      "types": "./src/pcb/triangulate-polygon.ts",
+      "default": "./src/pcb/triangulate-polygon.ts"
+    },
+    "./pcb/view3d": {
+      "types": "./src/pcb/view3d.ts",
+      "default": "./src/pcb/view3d.ts"
+    },
+    "./pcb/view3d/board-outline": {
+      "types": "./src/pcb/view3d/board-outline.ts",
+      "default": "./src/pcb/view3d/board-outline.ts"
+    },
+    "./pcb/view3d/build-board-scene": {
+      "types": "./src/pcb/view3d/build-board-scene.ts",
+      "default": "./src/pcb/view3d/build-board-scene.ts"
+    },
+    "./pcb/view3d/clamp": {
+      "types": "./src/pcb/view3d/clamp.ts",
+      "default": "./src/pcb/view3d/clamp.ts"
+    },
+    "./pcb/view3d/component-box": {
+      "types": "./src/pcb/view3d/component-box.ts",
+      "default": "./src/pcb/view3d/component-box.ts"
+    },
+    "./pcb/view3d/component-collisions": {
+      "types": "./src/pcb/view3d/component-collisions.ts",
+      "default": "./src/pcb/view3d/component-collisions.ts"
+    },
+    "./pcb/view3d/component-height": {
+      "types": "./src/pcb/view3d/component-height.ts",
+      "default": "./src/pcb/view3d/component-height.ts"
+    },
+    "./pcb/view3d/cross-probe-target": {
+      "types": "./src/pcb/view3d/cross-probe-target.ts",
+      "default": "./src/pcb/view3d/cross-probe-target.ts"
+    },
+    "./pcb/view3d/export-board-step": {
+      "types": "./src/pcb/view3d/export-board-step.ts",
+      "default": "./src/pcb/view3d/export-board-step.ts"
+    },
+    "./pcb/view3d/export-gltf": {
+      "types": "./src/pcb/view3d/export-gltf.ts",
+      "default": "./src/pcb/view3d/export-gltf.ts"
+    },
+    "./pcb/view3d/export-vrml": {
+      "types": "./src/pcb/view3d/export-vrml.ts",
+      "default": "./src/pcb/view3d/export-vrml.ts"
+    },
+    "./pcb/view3d/hex-or": {
+      "types": "./src/pcb/view3d/hex-or.ts",
+      "default": "./src/pcb/view3d/hex-or.ts"
+    },
+    "./pcb/view3d/hex-to-rgb": {
+      "types": "./src/pcb/view3d/hex-to-rgb.ts",
+      "default": "./src/pcb/view3d/hex-to-rgb.ts"
+    },
+    "./pcb/view3d/measure3d": {
+      "types": "./src/pcb/view3d/measure3d.ts",
+      "default": "./src/pcb/view3d/measure3d.ts"
+    },
+    "./pcb/view3d/normalize-presentation": {
+      "types": "./src/pcb/view3d/normalize-presentation.ts",
+      "default": "./src/pcb/view3d/normalize-presentation.ts"
+    },
+    "./pcb/view3d/rotate": {
+      "types": "./src/pcb/view3d/rotate.ts",
+      "default": "./src/pcb/view3d/rotate.ts"
+    },
+    "./pcb/view3d/view3d-types": {
+      "types": "./src/pcb/view3d/view3d-types.ts",
+      "default": "./src/pcb/view3d/view3d-types.ts"
+    },
+    "./pdf-file-key": {
+      "types": "./src/pdf-file-key.ts",
+      "default": "./src/pdf-file-key.ts"
+    },
+    "./pdf-source-title": {
+      "types": "./src/pdf-source-title.ts",
+      "default": "./src/pdf-source-title.ts"
+    },
+    "./pick-auto-tag-candidate": {
+      "types": "./src/pick-auto-tag-candidate.ts",
+      "default": "./src/pick-auto-tag-candidate.ts"
+    },
+    "./plan-chunked-upload": {
+      "types": "./src/plan-chunked-upload.ts",
+      "default": "./src/plan-chunked-upload.ts"
+    },
+    "./plan-eviction": {
+      "types": "./src/plan-eviction.ts",
+      "default": "./src/plan-eviction.ts"
+    },
+    "./plan-lyrics-save": {
+      "types": "./src/plan-lyrics-save.ts",
+      "default": "./src/plan-lyrics-save.ts"
+    },
+    "./playlist-stats": {
+      "types": "./src/playlist-stats.ts",
+      "default": "./src/playlist-stats.ts"
+    },
+    "./point-segment-distance": {
+      "types": "./src/point-segment-distance.ts",
+      "default": "./src/point-segment-distance.ts"
+    },
+    "./print-titles-refs": {
+      "types": "./src/print-titles-refs.ts",
+      "default": "./src/print-titles-refs.ts"
+    },
+    "./publish-music-now-playing": {
+      "types": "./src/publish-music-now-playing.ts",
+      "default": "./src/publish-music-now-playing.ts"
+    },
+    "./push-recent-shape": {
+      "types": "./src/push-recent-shape.ts",
+      "default": "./src/push-recent-shape.ts"
+    },
+    "./queue-duration-ms": {
+      "types": "./src/queue-duration-ms.ts",
+      "default": "./src/queue-duration-ms.ts"
+    },
+    "./queue-item-origin": {
+      "types": "./src/queue-item-origin.ts",
+      "default": "./src/queue-item-origin.ts"
+    },
+    "./queue-summary": {
+      "types": "./src/queue-summary.ts",
+      "default": "./src/queue-summary.ts"
+    },
+    "./quick-style-patch": {
+      "types": "./src/quick-style-patch.ts",
+      "default": "./src/quick-style-patch.ts"
+    },
+    "./reading-view-model": {
+      "types": "./src/reading-view-model.ts",
+      "default": "./src/reading-view-model.ts"
+    },
+    "./recognise-ink": {
+      "types": "./src/recognise-ink.ts",
+      "default": "./src/recognise-ink.ts"
+    },
+    "./recolour-guide": {
+      "types": "./src/recolour-guide.ts",
+      "default": "./src/recolour-guide.ts"
+    },
+    "./record-session-step": {
+      "types": "./src/record-session-step.ts",
+      "default": "./src/record-session-step.ts"
+    },
+    "./record-summary": {
+      "types": "./src/record-summary.ts",
+      "default": "./src/record-summary.ts"
+    },
+    "./recovery-actions-for": {
+      "types": "./src/recovery-actions-for.ts",
+      "default": "./src/recovery-actions-for.ts"
+    },
+    "./reduced-motion-decision": {
+      "types": "./src/reduced-motion-decision.ts",
+      "default": "./src/reduced-motion-decision.ts"
+    },
+    "./register-monaco-clipboard": {
+      "types": "./src/register-monaco-clipboard.ts",
+      "default": "./src/register-monaco-clipboard.ts"
+    },
+    "./register-music-playback-handler": {
+      "types": "./src/register-music-playback-handler.ts",
+      "default": "./src/register-music-playback-handler.ts"
+    },
+    "./register-music-shell-handler": {
+      "types": "./src/register-music-shell-handler.ts",
+      "default": "./src/register-music-shell-handler.ts"
+    },
+    "./register-pdf-command-handler": {
+      "types": "./src/register-pdf-command-handler.ts",
+      "default": "./src/register-pdf-command-handler.ts"
+    },
+    "./rehearse-keep": {
+      "types": "./src/rehearse-keep.ts",
+      "default": "./src/rehearse-keep.ts"
+    },
+    "./remove-conditional-format": {
+      "types": "./src/remove-conditional-format.ts",
+      "default": "./src/remove-conditional-format.ts"
+    },
+    "./remove-custom-show": {
+      "types": "./src/remove-custom-show.ts",
+      "default": "./src/remove-custom-show.ts"
+    },
+    "./remove-data-validation": {
+      "types": "./src/remove-data-validation.ts",
+      "default": "./src/remove-data-validation.ts"
+    },
+    "./remove-defined-name": {
+      "types": "./src/remove-defined-name.ts",
+      "default": "./src/remove-defined-name.ts"
+    },
+    "./remove-library-root": {
+      "types": "./src/remove-library-root.ts",
+      "default": "./src/remove-library-root.ts"
+    },
+    "./remove-queue-item": {
+      "types": "./src/remove-queue-item.ts",
+      "default": "./src/remove-queue-item.ts"
+    },
+    "./remove-saved-reply": {
+      "types": "./src/remove-saved-reply.ts",
+      "default": "./src/remove-saved-reply.ts"
+    },
+    "./remove-section": {
+      "types": "./src/remove-section.ts",
+      "default": "./src/remove-section.ts"
+    },
+    "./remove-shell-element-instance": {
+      "types": "./src/remove-shell-element-instance.ts",
+      "default": "./src/remove-shell-element-instance.ts"
+    },
+    "./rename-section": {
+      "types": "./src/rename-section.ts",
+      "default": "./src/rename-section.ts"
+    },
+    "./replace-slide-matches": {
+      "types": "./src/replace-slide-matches.ts",
+      "default": "./src/replace-slide-matches.ts"
+    },
+    "./request-music-playback": {
+      "types": "./src/request-music-playback.ts",
+      "default": "./src/request-music-playback.ts"
+    },
+    "./reset-slide-background": {
+      "types": "./src/reset-slide-background.ts",
+      "default": "./src/reset-slide-background.ts"
+    },
+    "./reset-slide-to-layout": {
+      "types": "./src/reset-slide-to-layout.ts",
+      "default": "./src/reset-slide-to-layout.ts"
+    },
+    "./resize-deck": {
+      "types": "./src/resize-deck.ts",
+      "default": "./src/resize-deck.ts"
+    },
+    "./resize-ink": {
+      "types": "./src/resize-ink.ts",
+      "default": "./src/resize-ink.ts"
+    },
+    "./resolve-music-settings": {
+      "types": "./src/resolve-music-settings.ts",
+      "default": "./src/resolve-music-settings.ts"
+    },
+    "./resolve-theme-color": {
+      "types": "./src/resolve-theme-color.ts",
+      "default": "./src/resolve-theme-color.ts"
+    },
+    "./retention-plan": {
+      "types": "./src/retention-plan.ts",
+      "default": "./src/retention-plan.ts"
+    },
+    "./return-to-context-index": {
+      "types": "./src/return-to-context-index.ts",
+      "default": "./src/return-to-context-index.ts"
+    },
+    "./revert-guidance": {
+      "types": "./src/revert-guidance.ts",
+      "default": "./src/revert-guidance.ts"
+    },
+    "./romanise-lyrics": {
+      "types": "./src/romanise-lyrics.ts",
+      "default": "./src/romanise-lyrics.ts"
+    },
+    "./rotate-rect": {
+      "types": "./src/rotate-rect.ts",
+      "default": "./src/rotate-rect.ts"
+    },
+    "./rotate-shapes": {
+      "types": "./src/rotate-shapes.ts",
+      "default": "./src/rotate-shapes.ts"
+    },
+    "./run-music-shell-command": {
+      "types": "./src/run-music-shell-command.ts",
+      "default": "./src/run-music-shell-command.ts"
+    },
+    "./run-pdf-command": {
+      "types": "./src/run-pdf-command.ts",
+      "default": "./src/run-pdf-command.ts"
+    },
+    "./save-annotation-mirror": {
+      "types": "./src/save-annotation-mirror.ts",
+      "default": "./src/save-annotation-mirror.ts"
+    },
+    "./save-custom-eq-preset": {
+      "types": "./src/save-custom-eq-preset.ts",
+      "default": "./src/save-custom-eq-preset.ts"
+    },
+    "./scan-due": {
+      "types": "./src/scan-due.ts",
+      "default": "./src/scan-due.ts"
+    },
+    "./search-pdf": {
+      "types": "./src/search-pdf.ts",
+      "default": "./src/search-pdf.ts"
+    },
+    "./search-shape-gallery": {
+      "types": "./src/search-shape-gallery.ts",
+      "default": "./src/search-shape-gallery.ts"
+    },
+    "./search-symbols": {
+      "types": "./src/search-symbols.ts",
+      "default": "./src/search-symbols.ts"
+    },
+    "./section-list": {
+      "types": "./src/section-list.ts",
+      "default": "./src/section-list.ts"
+    },
+    "./seek-target": {
+      "types": "./src/seek-target.ts",
+      "default": "./src/seek-target.ts"
+    },
+    "./select-all-shape-ids": {
+      "types": "./src/select-all-shape-ids.ts",
+      "default": "./src/select-all-shape-ids.ts"
+    },
+    "./select-object-ids": {
+      "types": "./src/select-object-ids.ts",
+      "default": "./src/select-object-ids.ts"
+    },
+    "./selection-pane-rows": {
+      "types": "./src/selection-pane-rows.ts",
+      "default": "./src/selection-pane-rows.ts"
+    },
+    "./send-items-to-composer": {
+      "types": "./src/send-items-to-composer.ts",
+      "default": "./src/send-items-to-composer.ts"
+    },
+    "./serialize-clipboard-payload": {
+      "types": "./src/serialize-clipboard-payload.ts",
+      "default": "./src/serialize-clipboard-payload.ts"
+    },
+    "./serialize-lyrics-lrc": {
+      "types": "./src/serialize-lyrics-lrc.ts",
+      "default": "./src/serialize-lyrics-lrc.ts"
+    },
+    "./set-captions": {
+      "types": "./src/set-captions.ts",
+      "default": "./src/set-captions.ts"
+    },
+    "./set-narration": {
+      "types": "./src/set-narration.ts",
+      "default": "./src/set-narration.ts"
+    },
+    "./set-outline-collapsed": {
+      "types": "./src/set-outline-collapsed.ts",
+      "default": "./src/set-outline-collapsed.ts"
+    },
+    "./set-section-collapsed": {
+      "types": "./src/set-section-collapsed.ts",
+      "default": "./src/set-section-collapsed.ts"
+    },
+    "./set-shape-grayscale": {
+      "types": "./src/set-shape-grayscale.ts",
+      "default": "./src/set-shape-grayscale.ts"
+    },
+    "./set-view-settings": {
+      "types": "./src/set-view-settings.ts",
+      "default": "./src/set-view-settings.ts"
+    },
+    "./shape-effect-css": {
+      "types": "./src/shape-effect-css.ts",
+      "default": "./src/shape-effect-css.ts"
+    },
+    "./shape-transform3d": {
+      "types": "./src/shape-transform3d.ts",
+      "default": "./src/shape-transform3d.ts"
+    },
+    "./share-lyric-snippet": {
+      "types": "./src/share-lyric-snippet.ts",
+      "default": "./src/share-lyric-snippet.ts"
+    },
+    "./sheet-links-defined-name-of": {
+      "types": "./src/sheet-links-defined-name-of.ts",
+      "default": "./src/sheet-links-defined-name-of.ts"
+    },
+    "./sheet-links-infer-kind": {
+      "types": "./src/sheet-links-infer-kind.ts",
+      "default": "./src/sheet-links-infer-kind.ts"
+    },
+    "./sheet-links-normalize-target": {
+      "types": "./src/sheet-links-normalize-target.ts",
+      "default": "./src/sheet-links-normalize-target.ts"
+    },
+    "./sheet-links-parse-place": {
+      "types": "./src/sheet-links-parse-place.ts",
+      "default": "./src/sheet-links-parse-place.ts"
+    },
+    "./sheet-links-pick-sheet": {
+      "types": "./src/sheet-links-pick-sheet.ts",
+      "default": "./src/sheet-links-pick-sheet.ts"
+    },
+    "./sheet-links-quote-sheet-name": {
+      "types": "./src/sheet-links-quote-sheet-name.ts",
+      "default": "./src/sheet-links-quote-sheet-name.ts"
+    },
+    "./sheet-outline-clone": {
+      "types": "./src/sheet-outline-clone.ts",
+      "default": "./src/sheet-outline-clone.ts"
+    },
+    "./sheet-outline-level-at": {
+      "types": "./src/sheet-outline-level-at.ts",
+      "default": "./src/sheet-outline-level-at.ts"
+    },
+    "./sheet-outline-levels-of": {
+      "types": "./src/sheet-outline-levels-of.ts",
+      "default": "./src/sheet-outline-levels-of.ts"
+    },
+    "./sheet-outline-pick-sheet": {
+      "types": "./src/sheet-outline-pick-sheet.ts",
+      "default": "./src/sheet-outline-pick-sheet.ts"
+    },
+    "./sheet-page-setup-pick-sheet": {
+      "types": "./src/sheet-page-setup-pick-sheet.ts",
+      "default": "./src/sheet-page-setup-pick-sheet.ts"
+    },
+    "./sheet-rule-edits-with-sheet": {
+      "types": "./src/sheet-rule-edits-with-sheet.ts",
+      "default": "./src/sheet-rule-edits-with-sheet.ts"
+    },
+    "./sheet-sort-filter-clone": {
+      "types": "./src/sheet-sort-filter-clone.ts",
+      "default": "./src/sheet-sort-filter-clone.ts"
+    },
+    "./sheet-styles-cell-style-catalogue": {
+      "types": "./src/sheet-styles-cell-style-catalogue.ts",
+      "default": "./src/sheet-styles-cell-style-catalogue.ts"
+    },
+    "./sheet-styles-same-name": {
+      "types": "./src/sheet-styles-same-name.ts",
+      "default": "./src/sheet-styles-same-name.ts"
+    },
+    "./sheet/adjust-range": {
+      "types": "./src/sheet/adjust-range.ts",
+      "default": "./src/sheet/adjust-range.ts"
+    },
+    "./sheet/adjust-span": {
+      "types": "./src/sheet/adjust-span.ts",
+      "default": "./src/sheet/adjust-span.ts"
+    },
+    "./sheet/apply-cell-format": {
+      "types": "./src/sheet/apply-cell-format.ts",
+      "default": "./src/sheet/apply-cell-format.ts"
+    },
+    "./sheet/apply-filter": {
+      "types": "./src/sheet/apply-filter.ts",
+      "default": "./src/sheet/apply-filter.ts"
+    },
+    "./sheet/apply-margin-preset": {
+      "types": "./src/sheet/apply-margin-preset.ts",
+      "default": "./src/sheet/apply-margin-preset.ts"
+    },
+    "./sheet/apply-subtotals": {
+      "types": "./src/sheet/apply-subtotals.ts",
+      "default": "./src/sheet/apply-subtotals.ts"
+    },
+    "./sheet/apply-table-style": {
+      "types": "./src/sheet/apply-table-style.ts",
+      "default": "./src/sheet/apply-table-style.ts"
+    },
+    "./sheet/apply-theme": {
+      "types": "./src/sheet/apply-theme.ts",
+      "default": "./src/sheet/apply-theme.ts"
+    },
+    "./sheet/apply-theme-tint": {
+      "types": "./src/sheet/apply-theme-tint.ts",
+      "default": "./src/sheet/apply-theme-tint.ts"
+    },
+    "./sheet/apply-theme-to-workbook": {
+      "types": "./src/sheet/apply-theme-to-workbook.ts",
+      "default": "./src/sheet/apply-theme-to-workbook.ts"
+    },
+    "./sheet/auto-outline": {
+      "types": "./src/sheet/auto-outline.ts",
+      "default": "./src/sheet/auto-outline.ts"
+    },
+    "./sheet/base64-byte-length": {
+      "types": "./src/sheet/base64-byte-length.ts",
+      "default": "./src/sheet/base64-byte-length.ts"
+    },
+    "./sheet/clear-filter": {
+      "types": "./src/sheet/clear-filter.ts",
+      "default": "./src/sheet/clear-filter.ts"
+    },
+    "./sheet/clear-outline": {
+      "types": "./src/sheet/clear-outline.ts",
+      "default": "./src/sheet/clear-outline.ts"
+    },
+    "./sheet/clear-range": {
+      "types": "./src/sheet/clear-range.ts",
+      "default": "./src/sheet/clear-range.ts"
+    },
+    "./sheet/compare-cells": {
+      "types": "./src/sheet/compare-cells.ts",
+      "default": "./src/sheet/compare-cells.ts"
+    },
+    "./sheet/copy-page-setup": {
+      "types": "./src/sheet/copy-page-setup.ts",
+      "default": "./src/sheet/copy-page-setup.ts"
+    },
+    "./sheet/copy-sheet": {
+      "types": "./src/sheet/copy-sheet.ts",
+      "default": "./src/sheet/copy-sheet.ts"
+    },
+    "./sheet/delete-cells": {
+      "types": "./src/sheet/delete-cells.ts",
+      "default": "./src/sheet/delete-cells.ts"
+    },
+    "./sheet/delete-columns": {
+      "types": "./src/sheet/delete-columns.ts",
+      "default": "./src/sheet/delete-columns.ts"
+    },
+    "./sheet/delete-custom-theme": {
+      "types": "./src/sheet/delete-custom-theme.ts",
+      "default": "./src/sheet/delete-custom-theme.ts"
+    },
+    "./sheet/delete-rows": {
+      "types": "./src/sheet/delete-rows.ts",
+      "default": "./src/sheet/delete-rows.ts"
+    },
+    "./sheet/delete-sheet": {
+      "types": "./src/sheet/delete-sheet.ts",
+      "default": "./src/sheet/delete-sheet.ts"
+    },
+    "./sheet/delete-table-style": {
+      "types": "./src/sheet/delete-table-style.ts",
+      "default": "./src/sheet/delete-table-style.ts"
+    },
+    "./sheet/detect-hyperlinks": {
+      "types": "./src/sheet/detect-hyperlinks.ts",
+      "default": "./src/sheet/detect-hyperlinks.ts"
+    },
+    "./sheet/format-a1-range": {
+      "types": "./src/sheet/format-a1-range.ts",
+      "default": "./src/sheet/format-a1-range.ts"
+    },
+    "./sheet/group-range": {
+      "types": "./src/sheet/group-range.ts",
+      "default": "./src/sheet/group-range.ts"
+    },
+    "./sheet/insert-cells": {
+      "types": "./src/sheet/insert-cells.ts",
+      "default": "./src/sheet/insert-cells.ts"
+    },
+    "./sheet/insert-columns": {
+      "types": "./src/sheet/insert-columns.ts",
+      "default": "./src/sheet/insert-columns.ts"
+    },
+    "./sheet/insert-rows": {
+      "types": "./src/sheet/insert-rows.ts",
+      "default": "./src/sheet/insert-rows.ts"
+    },
+    "./sheet/insert-sheet": {
+      "types": "./src/sheet/insert-sheet.ts",
+      "default": "./src/sheet/insert-sheet.ts"
+    },
+    "./sheet/insert-symbol": {
+      "types": "./src/sheet/insert-symbol.ts",
+      "default": "./src/sheet/insert-symbol.ts"
+    },
+    "./sheet/list-hyperlinks": {
+      "types": "./src/sheet/list-hyperlinks.ts",
+      "default": "./src/sheet/list-hyperlinks.ts"
+    },
+    "./sheet/merge-cells": {
+      "types": "./src/sheet/merge-cells.ts",
+      "default": "./src/sheet/merge-cells.ts"
+    },
+    "./sheet/move-sheet": {
+      "types": "./src/sheet/move-sheet.ts",
+      "default": "./src/sheet/move-sheet.ts"
+    },
+    "./sheet/normalize-theme-hex": {
+      "types": "./src/sheet/normalize-theme-hex.ts",
+      "default": "./src/sheet/normalize-theme-hex.ts"
+    },
+    "./sheet/outline-groups": {
+      "types": "./src/sheet/outline-groups.ts",
+      "default": "./src/sheet/outline-groups.ts"
+    },
+    "./sheet/outline-info": {
+      "types": "./src/sheet/outline-info.ts",
+      "default": "./src/sheet/outline-info.ts"
+    },
+    "./sheet/parse-a1-range": {
+      "types": "./src/sheet/parse-a1-range.ts",
+      "default": "./src/sheet/parse-a1-range.ts"
+    },
+    "./sheet/patch-from-style-object": {
+      "types": "./src/sheet/patch-from-style-object.ts",
+      "default": "./src/sheet/patch-from-style-object.ts"
+    },
+    "./sheet/preview-number-format": {
+      "types": "./src/sheet/preview-number-format.ts",
+      "default": "./src/sheet/preview-number-format.ts"
+    },
+    "./sheet/quote-sheet-name": {
+      "types": "./src/sheet/quote-sheet-name.ts",
+      "default": "./src/sheet/quote-sheet-name.ts"
+    },
+    "./sheet/remove-duplicates": {
+      "types": "./src/sheet/remove-duplicates.ts",
+      "default": "./src/sheet/remove-duplicates.ts"
+    },
+    "./sheet/remove-hyperlinks": {
+      "types": "./src/sheet/remove-hyperlinks.ts",
+      "default": "./src/sheet/remove-hyperlinks.ts"
+    },
+    "./sheet/remove-subtotals": {
+      "types": "./src/sheet/remove-subtotals.ts",
+      "default": "./src/sheet/remove-subtotals.ts"
+    },
+    "./sheet/rename-sheet": {
+      "types": "./src/sheet/rename-sheet.ts",
+      "default": "./src/sheet/rename-sheet.ts"
+    },
+    "./sheet/rename-sheet-references": {
+      "types": "./src/sheet/rename-sheet-references.ts",
+      "default": "./src/sheet/rename-sheet-references.ts"
+    },
+    "./sheet/reset-page-breaks": {
+      "types": "./src/sheet/reset-page-breaks.ts",
+      "default": "./src/sheet/reset-page-breaks.ts"
+    },
+    "./sheet/resolve-hyperlink": {
+      "types": "./src/sheet/resolve-hyperlink.ts",
+      "default": "./src/sheet/resolve-hyperlink.ts"
+    },
+    "./sheet/resolve-theme-color": {
+      "types": "./src/sheet/resolve-theme-color.ts",
+      "default": "./src/sheet/resolve-theme-color.ts"
+    },
+    "./sheet/rewrite-formula-for-edit": {
+      "types": "./src/sheet/rewrite-formula-for-edit.ts",
+      "default": "./src/sheet/rewrite-formula-for-edit.ts"
+    },
+    "./sheet/rewrite-workbook-references": {
+      "types": "./src/sheet/rewrite-workbook-references.ts",
+      "default": "./src/sheet/rewrite-workbook-references.ts"
+    },
+    "./sheet/save-custom-theme": {
+      "types": "./src/sheet/save-custom-theme.ts",
+      "default": "./src/sheet/save-custom-theme.ts"
+    },
+    "./sheet/set-auto-filter": {
+      "types": "./src/sheet/set-auto-filter.ts",
+      "default": "./src/sheet/set-auto-filter.ts"
+    },
+    "./sheet/set-background-picture": {
+      "types": "./src/sheet/set-background-picture.ts",
+      "default": "./src/sheet/set-background-picture.ts"
+    },
+    "./sheet/set-column-width": {
+      "types": "./src/sheet/set-column-width.ts",
+      "default": "./src/sheet/set-column-width.ts"
+    },
+    "./sheet/set-group-collapsed": {
+      "types": "./src/sheet/set-group-collapsed.ts",
+      "default": "./src/sheet/set-group-collapsed.ts"
+    },
+    "./sheet/set-header-footer": {
+      "types": "./src/sheet/set-header-footer.ts",
+      "default": "./src/sheet/set-header-footer.ts"
+    },
+    "./sheet/set-hidden": {
+      "types": "./src/sheet/set-hidden.ts",
+      "default": "./src/sheet/set-hidden.ts"
+    },
+    "./sheet/set-hyperlink": {
+      "types": "./src/sheet/set-hyperlink.ts",
+      "default": "./src/sheet/set-hyperlink.ts"
+    },
+    "./sheet/set-outline-settings": {
+      "types": "./src/sheet/set-outline-settings.ts",
+      "default": "./src/sheet/set-outline-settings.ts"
+    },
+    "./sheet/set-page-break": {
+      "types": "./src/sheet/set-page-break.ts",
+      "default": "./src/sheet/set-page-break.ts"
+    },
+    "./sheet/set-page-setup": {
+      "types": "./src/sheet/set-page-setup.ts",
+      "default": "./src/sheet/set-page-setup.ts"
+    },
+    "./sheet/set-print-area": {
+      "types": "./src/sheet/set-print-area.ts",
+      "default": "./src/sheet/set-print-area.ts"
+    },
+    "./sheet/set-print-titles": {
+      "types": "./src/sheet/set-print-titles.ts",
+      "default": "./src/sheet/set-print-titles.ts"
+    },
+    "./sheet/set-row-height": {
+      "types": "./src/sheet/set-row-height.ts",
+      "default": "./src/sheet/set-row-height.ts"
+    },
+    "./sheet/set-sheet-hidden": {
+      "types": "./src/sheet/set-sheet-hidden.ts",
+      "default": "./src/sheet/set-sheet-hidden.ts"
+    },
+    "./sheet/set-sheet-tab-color": {
+      "types": "./src/sheet/set-sheet-tab-color.ts",
+      "default": "./src/sheet/set-sheet-tab-color.ts"
+    },
+    "./sheet/set-theme-colors": {
+      "types": "./src/sheet/set-theme-colors.ts",
+      "default": "./src/sheet/set-theme-colors.ts"
+    },
+    "./sheet/set-theme-effects": {
+      "types": "./src/sheet/set-theme-effects.ts",
+      "default": "./src/sheet/set-theme-effects.ts"
+    },
+    "./sheet/set-theme-fonts": {
+      "types": "./src/sheet/set-theme-fonts.ts",
+      "default": "./src/sheet/set-theme-fonts.ts"
+    },
+    "./sheet/sheet-a1-range": {
+      "types": "./src/sheet/sheet-a1-range.ts",
+      "default": "./src/sheet/sheet-a1-range.ts"
+    },
+    "./sheet/sheet-format": {
+      "types": "./src/sheet/sheet-format.ts",
+      "default": "./src/sheet/sheet-format.ts"
+    },
+    "./sheet/sheet-format-adjust-decimals": {
+      "types": "./src/sheet/sheet-format-adjust-decimals.ts",
+      "default": "./src/sheet/sheet-format-adjust-decimals.ts"
+    },
+    "./sheet/sheet-format-apply-border": {
+      "types": "./src/sheet/sheet-format-apply-border.ts",
+      "default": "./src/sheet/sheet-format-apply-border.ts"
+    },
+    "./sheet/sheet-format-clone-workbook": {
+      "types": "./src/sheet/sheet-format-clone-workbook.ts",
+      "default": "./src/sheet/sheet-format-clone-workbook.ts"
+    },
+    "./sheet/sheet-format-find-sheet": {
+      "types": "./src/sheet/sheet-format-find-sheet.ts",
+      "default": "./src/sheet/sheet-format-find-sheet.ts"
+    },
+    "./sheet/sheet-format-normalize-color": {
+      "types": "./src/sheet/sheet-format-normalize-color.ts",
+      "default": "./src/sheet/sheet-format-normalize-color.ts"
+    },
+    "./sheet/sheet-format-patch-style": {
+      "types": "./src/sheet/sheet-format-patch-style.ts",
+      "default": "./src/sheet/sheet-format-patch-style.ts"
+    },
+    "./sheet/sheet-format-pattern-for": {
+      "types": "./src/sheet/sheet-format-pattern-for.ts",
+      "default": "./src/sheet/sheet-format-pattern-for.ts"
+    },
+    "./sheet/sheet-format-resolve-style": {
+      "types": "./src/sheet/sheet-format-resolve-style.ts",
+      "default": "./src/sheet/sheet-format-resolve-style.ts"
+    },
+    "./sheet/sheet-links": {
+      "types": "./src/sheet/sheet-links.ts",
+      "default": "./src/sheet/sheet-links.ts"
+    },
+    "./sheet/sheet-links-clone": {
+      "types": "./src/sheet/sheet-links-clone.ts",
+      "default": "./src/sheet/sheet-links-clone.ts"
+    },
+    "./sheet/sheet-links-defined-name-of": {
+      "types": "./src/sheet/sheet-links-defined-name-of.ts",
+      "default": "./src/sheet/sheet-links-defined-name-of.ts"
+    },
+    "./sheet/sheet-links-infer-kind": {
+      "types": "./src/sheet/sheet-links-infer-kind.ts",
+      "default": "./src/sheet/sheet-links-infer-kind.ts"
+    },
+    "./sheet/sheet-links-intersects": {
+      "types": "./src/sheet/sheet-links-intersects.ts",
+      "default": "./src/sheet/sheet-links-intersects.ts"
+    },
+    "./sheet/sheet-links-normalize-target": {
+      "types": "./src/sheet/sheet-links-normalize-target.ts",
+      "default": "./src/sheet/sheet-links-normalize-target.ts"
+    },
+    "./sheet/sheet-links-parse-place": {
+      "types": "./src/sheet/sheet-links-parse-place.ts",
+      "default": "./src/sheet/sheet-links-parse-place.ts"
+    },
+    "./sheet/sheet-links-pick-sheet": {
+      "types": "./src/sheet/sheet-links-pick-sheet.ts",
+      "default": "./src/sheet/sheet-links-pick-sheet.ts"
+    },
+    "./sheet/sheet-links-quote-sheet-name": {
+      "types": "./src/sheet/sheet-links-quote-sheet-name.ts",
+      "default": "./src/sheet/sheet-links-quote-sheet-name.ts"
+    },
+    "./sheet/sheet-links-require-range": {
+      "types": "./src/sheet/sheet-links-require-range.ts",
+      "default": "./src/sheet/sheet-links-require-range.ts"
+    },
+    "./sheet/sheet-model": {
+      "types": "./src/sheet/sheet-model.ts",
+      "default": "./src/sheet/sheet-model.ts"
+    },
+    "./sheet/sheet-model/blank-outline": {
+      "types": "./src/sheet/sheet-model/blank-outline.ts",
+      "default": "./src/sheet/sheet-model/blank-outline.ts"
+    },
+    "./sheet/sheet-model/blank-page-setup": {
+      "types": "./src/sheet/sheet-model/blank-page-setup.ts",
+      "default": "./src/sheet/sheet-model/blank-page-setup.ts"
+    },
+    "./sheet/sheet-model/blank-workbook": {
+      "types": "./src/sheet/sheet-model/blank-workbook.ts",
+      "default": "./src/sheet/sheet-model/blank-workbook.ts"
+    },
+    "./sheet/sheet-model/column-index": {
+      "types": "./src/sheet/sheet-model/column-index.ts",
+      "default": "./src/sheet/sheet-model/column-index.ts"
+    },
+    "./sheet/sheet-model/column-letters": {
+      "types": "./src/sheet/sheet-model/column-letters.ts",
+      "default": "./src/sheet/sheet-model/column-letters.ts"
+    },
+    "./sheet/sheet-model/default-calculation": {
+      "types": "./src/sheet/sheet-model/default-calculation.ts",
+      "default": "./src/sheet/sheet-model/default-calculation.ts"
+    },
+    "./sheet/sheet-model/default-review-settings": {
+      "types": "./src/sheet/sheet-model/default-review-settings.ts",
+      "default": "./src/sheet/sheet-model/default-review-settings.ts"
+    },
+    "./sheet/sheet-model/default-view-settings": {
+      "types": "./src/sheet/sheet-model/default-view-settings.ts",
+      "default": "./src/sheet/sheet-model/default-view-settings.ts"
+    },
+    "./sheet/sheet-model/is-valid-defined-name": {
+      "types": "./src/sheet/sheet-model/is-valid-defined-name.ts",
+      "default": "./src/sheet/sheet-model/is-valid-defined-name.ts"
+    },
+    "./sheet/sheet-model/office-theme": {
+      "types": "./src/sheet/sheet-model/office-theme.ts",
+      "default": "./src/sheet/sheet-model/office-theme.ts"
+    },
+    "./sheet/sheet-model/sheet-schemas": {
+      "types": "./src/sheet/sheet-model/sheet-schemas.ts",
+      "default": "./src/sheet/sheet-model/sheet-schemas.ts"
+    },
+    "./sheet/sheet-model/workbook-schemas": {
+      "types": "./src/sheet/sheet-model/workbook-schemas.ts",
+      "default": "./src/sheet/sheet-model/workbook-schemas.ts"
+    },
+    "./sheet/sheet-name-error": {
+      "types": "./src/sheet/sheet-name-error.ts",
+      "default": "./src/sheet/sheet-name-error.ts"
+    },
+    "./sheet/sheet-outline": {
+      "types": "./src/sheet/sheet-outline.ts",
+      "default": "./src/sheet/sheet-outline.ts"
+    },
+    "./sheet/sheet-outline-apply-hidden": {
+      "types": "./src/sheet/sheet-outline-apply-hidden.ts",
+      "default": "./src/sheet/sheet-outline-apply-hidden.ts"
+    },
+    "./sheet/sheet-outline-clone": {
+      "types": "./src/sheet/sheet-outline-clone.ts",
+      "default": "./src/sheet/sheet-outline-clone.ts"
+    },
+    "./sheet/sheet-outline-level-at": {
+      "types": "./src/sheet/sheet-outline-level-at.ts",
+      "default": "./src/sheet/sheet-outline-level-at.ts"
+    },
+    "./sheet/sheet-outline-levels-of": {
+      "types": "./src/sheet/sheet-outline-levels-of.ts",
+      "default": "./src/sheet/sheet-outline-levels-of.ts"
+    },
+    "./sheet/sheet-outline-pick-sheet": {
+      "types": "./src/sheet/sheet-outline-pick-sheet.ts",
+      "default": "./src/sheet/sheet-outline-pick-sheet.ts"
+    },
+    "./sheet/sheet-outline-require-range": {
+      "types": "./src/sheet/sheet-outline-require-range.ts",
+      "default": "./src/sheet/sheet-outline-require-range.ts"
+    },
+    "./sheet/sheet-outline-shift-levels": {
+      "types": "./src/sheet/sheet-outline-shift-levels.ts",
+      "default": "./src/sheet/sheet-outline-shift-levels.ts"
+    },
+    "./sheet/sheet-page-setup": {
+      "types": "./src/sheet/sheet-page-setup.ts",
+      "default": "./src/sheet/sheet-page-setup.ts"
+    },
+    "./sheet/sheet-page-setup-clone": {
+      "types": "./src/sheet/sheet-page-setup-clone.ts",
+      "default": "./src/sheet/sheet-page-setup-clone.ts"
+    },
+    "./sheet/sheet-page-setup-pick-sheet": {
+      "types": "./src/sheet/sheet-page-setup-pick-sheet.ts",
+      "default": "./src/sheet/sheet-page-setup-pick-sheet.ts"
+    },
+    "./sheet/sheet-reference-rewrite": {
+      "types": "./src/sheet/sheet-reference-rewrite.ts",
+      "default": "./src/sheet/sheet-reference-rewrite.ts"
+    },
+    "./sheet/sheet-rule-edits": {
+      "types": "./src/sheet/sheet-rule-edits.ts",
+      "default": "./src/sheet/sheet-rule-edits.ts"
+    },
+    "./sheet/sheet-sort-filter": {
+      "types": "./src/sheet/sheet-sort-filter.ts",
+      "default": "./src/sheet/sheet-sort-filter.ts"
+    },
+    "./sheet/sheet-sort-filter-cell-at": {
+      "types": "./src/sheet/sheet-sort-filter-cell-at.ts",
+      "default": "./src/sheet/sheet-sort-filter-cell-at.ts"
+    },
+    "./sheet/sheet-sort-filter-clone": {
+      "types": "./src/sheet/sheet-sort-filter-clone.ts",
+      "default": "./src/sheet/sheet-sort-filter-clone.ts"
+    },
+    "./sheet/sheet-sort-filter-color-of": {
+      "types": "./src/sheet/sheet-sort-filter-color-of.ts",
+      "default": "./src/sheet/sheet-sort-filter-color-of.ts"
+    },
+    "./sheet/sheet-sort-filter-criteria-matches": {
+      "types": "./src/sheet/sheet-sort-filter-criteria-matches.ts",
+      "default": "./src/sheet/sheet-sort-filter-criteria-matches.ts"
+    },
+    "./sheet/sheet-sort-filter-is-blank": {
+      "types": "./src/sheet/sheet-sort-filter-is-blank.ts",
+      "default": "./src/sheet/sheet-sort-filter-is-blank.ts"
+    },
+    "./sheet/sheet-sort-filter-pick-sheet": {
+      "types": "./src/sheet/sheet-sort-filter-pick-sheet.ts",
+      "default": "./src/sheet/sheet-sort-filter-pick-sheet.ts"
+    },
+    "./sheet/sheet-sort-filter-reapply-filter": {
+      "types": "./src/sheet/sheet-sort-filter-reapply-filter.ts",
+      "default": "./src/sheet/sheet-sort-filter-reapply-filter.ts"
+    },
+    "./sheet/sheet-sort-filter-set-cell": {
+      "types": "./src/sheet/sheet-sort-filter-set-cell.ts",
+      "default": "./src/sheet/sheet-sort-filter-set-cell.ts"
+    },
+    "./sheet/sheet-sort-filter-style-of": {
+      "types": "./src/sheet/sheet-sort-filter-style-of.ts",
+      "default": "./src/sheet/sheet-sort-filter-style-of.ts"
+    },
+    "./sheet/sheet-structure": {
+      "types": "./src/sheet/sheet-structure.ts",
+      "default": "./src/sheet/sheet-structure.ts"
+    },
+    "./sheet/sheet-structure-apply-edit": {
+      "types": "./src/sheet/sheet-structure-apply-edit.ts",
+      "default": "./src/sheet/sheet-structure-apply-edit.ts"
+    },
+    "./sheet/sheet-structure-clone": {
+      "types": "./src/sheet/sheet-structure-clone.ts",
+      "default": "./src/sheet/sheet-structure-clone.ts"
+    },
+    "./sheet/sheet-structure-display-text": {
+      "types": "./src/sheet/sheet-structure-display-text.ts",
+      "default": "./src/sheet/sheet-structure-display-text.ts"
+    },
+    "./sheet/sheet-structure-move-cells-for-edit": {
+      "types": "./src/sheet/sheet-structure-move-cells-for-edit.ts",
+      "default": "./src/sheet/sheet-structure-move-cells-for-edit.ts"
+    },
+    "./sheet/sheet-structure-new-sheet-id": {
+      "types": "./src/sheet/sheet-structure-new-sheet-id.ts",
+      "default": "./src/sheet/sheet-structure-new-sheet-id.ts"
+    },
+    "./sheet/sheet-structure-pick-sheet": {
+      "types": "./src/sheet/sheet-structure-pick-sheet.ts",
+      "default": "./src/sheet/sheet-structure-pick-sheet.ts"
+    },
+    "./sheet/sheet-structure-require-range": {
+      "types": "./src/sheet/sheet-structure-require-range.ts",
+      "default": "./src/sheet/sheet-structure-require-range.ts"
+    },
+    "./sheet/sheet-structure-require-sheet": {
+      "types": "./src/sheet/sheet-structure-require-sheet.ts",
+      "default": "./src/sheet/sheet-structure-require-sheet.ts"
+    },
+    "./sheet/sheet-structure-shift-dimension-data": {
+      "types": "./src/sheet/sheet-structure-shift-dimension-data.ts",
+      "default": "./src/sheet/sheet-structure-shift-dimension-data.ts"
+    },
+    "./sheet/sheet-structure-unique-sheet-name": {
+      "types": "./src/sheet/sheet-structure-unique-sheet-name.ts",
+      "default": "./src/sheet/sheet-structure-unique-sheet-name.ts"
+    },
+    "./sheet/sheet-styles": {
+      "types": "./src/sheet/sheet-styles.ts",
+      "default": "./src/sheet/sheet-styles.ts"
+    },
+    "./sheet/sheet-styles-apply-cell-style": {
+      "types": "./src/sheet/sheet-styles-apply-cell-style.ts",
+      "default": "./src/sheet/sheet-styles-apply-cell-style.ts"
+    },
+    "./sheet/sheet-styles-builtin-styles": {
+      "types": "./src/sheet/sheet-styles-builtin-styles.ts",
+      "default": "./src/sheet/sheet-styles-builtin-styles.ts"
+    },
+    "./sheet/sheet-styles-cell-style-catalogue": {
+      "types": "./src/sheet/sheet-styles-cell-style-catalogue.ts",
+      "default": "./src/sheet/sheet-styles-cell-style-catalogue.ts"
+    },
+    "./sheet/sheet-styles-clone": {
+      "types": "./src/sheet/sheet-styles-clone.ts",
+      "default": "./src/sheet/sheet-styles-clone.ts"
+    },
+    "./sheet/sheet-styles-delete-cell-style": {
+      "types": "./src/sheet/sheet-styles-delete-cell-style.ts",
+      "default": "./src/sheet/sheet-styles-delete-cell-style.ts"
+    },
+    "./sheet/sheet-styles-duplicate-cell-style": {
+      "types": "./src/sheet/sheet-styles-duplicate-cell-style.ts",
+      "default": "./src/sheet/sheet-styles-duplicate-cell-style.ts"
+    },
+    "./sheet/sheet-styles-find-style": {
+      "types": "./src/sheet/sheet-styles-find-style.ts",
+      "default": "./src/sheet/sheet-styles-find-style.ts"
+    },
+    "./sheet/sheet-styles-merge-cell-styles": {
+      "types": "./src/sheet/sheet-styles-merge-cell-styles.ts",
+      "default": "./src/sheet/sheet-styles-merge-cell-styles.ts"
+    },
+    "./sheet/sheet-styles-same-name": {
+      "types": "./src/sheet/sheet-styles-same-name.ts",
+      "default": "./src/sheet/sheet-styles-same-name.ts"
+    },
+    "./sheet/sheet-styles-table-gallery": {
+      "types": "./src/sheet/sheet-styles-table-gallery.ts",
+      "default": "./src/sheet/sheet-styles-table-gallery.ts"
+    },
+    "./sheet/sheet-styles-upsert-cell-style": {
+      "types": "./src/sheet/sheet-styles-upsert-cell-style.ts",
+      "default": "./src/sheet/sheet-styles-upsert-cell-style.ts"
+    },
+    "./sheet/sheet-symbols": {
+      "types": "./src/sheet/sheet-symbols.ts",
+      "default": "./src/sheet/sheet-symbols.ts"
+    },
+    "./sheet/sheet-themes": {
+      "types": "./src/sheet/sheet-themes.ts",
+      "default": "./src/sheet/sheet-themes.ts"
+    },
+    "./sheet/sheet-themes-customised": {
+      "types": "./src/sheet/sheet-themes-customised.ts",
+      "default": "./src/sheet/sheet-themes-customised.ts"
+    },
+    "./sheet/show-outline-level": {
+      "types": "./src/sheet/show-outline-level.ts",
+      "default": "./src/sheet/show-outline-level.ts"
+    },
+    "./sheet/sort-range": {
+      "types": "./src/sheet/sort-range.ts",
+      "default": "./src/sheet/sort-range.ts"
+    },
+    "./sheet/table-style-catalogue": {
+      "types": "./src/sheet/table-style-catalogue.ts",
+      "default": "./src/sheet/table-style-catalogue.ts"
+    },
+    "./sheet/text-to-columns": {
+      "types": "./src/sheet/text-to-columns.ts",
+      "default": "./src/sheet/text-to-columns.ts"
+    },
+    "./sheet/tint": {
+      "types": "./src/sheet/tint.ts",
+      "default": "./src/sheet/tint.ts"
+    },
+    "./sheet/ungroup-range": {
+      "types": "./src/sheet/ungroup-range.ts",
+      "default": "./src/sheet/ungroup-range.ts"
+    },
+    "./sheet/unmerge-cells": {
+      "types": "./src/sheet/unmerge-cells.ts",
+      "default": "./src/sheet/unmerge-cells.ts"
+    },
+    "./sheet/upsert-table-style": {
+      "types": "./src/sheet/upsert-table-style.ts",
+      "default": "./src/sheet/upsert-table-style.ts"
+    },
+    "./sheet/validate-background-picture": {
+      "types": "./src/sheet/validate-background-picture.ts",
+      "default": "./src/sheet/validate-background-picture.ts"
+    },
+    "./short-sha": {
+      "types": "./src/short-sha.ts",
+      "default": "./src/short-sha.ts"
+    },
+    "./should-offer-recovery": {
+      "types": "./src/should-offer-recovery.ts",
+      "default": "./src/should-offer-recovery.ts"
+    },
+    "./show-key-action": {
+      "types": "./src/show-key-action.ts",
+      "default": "./src/show-key-action.ts"
+    },
+    "./show-sequence": {
+      "types": "./src/show-sequence.ts",
+      "default": "./src/show-sequence.ts"
+    },
+    "./show-summary": {
+      "types": "./src/show-summary.ts",
+      "default": "./src/show-summary.ts"
+    },
+    "./shuffle-queue": {
+      "types": "./src/shuffle-queue.ts",
+      "default": "./src/shuffle-queue.ts"
+    },
+    "./sidecar-lyrics-name": {
+      "types": "./src/sidecar-lyrics-name.ts",
+      "default": "./src/sidecar-lyrics-name.ts"
+    },
+    "./simplify-ink": {
+      "types": "./src/simplify-ink.ts",
+      "default": "./src/simplify-ink.ts"
+    },
+    "./sleep-timer-expired": {
+      "types": "./src/sleep-timer-expired.ts",
+      "default": "./src/sleep-timer-expired.ts"
+    },
+    "./slide-deck-info": {
+      "types": "./src/slide-deck-info.ts",
+      "default": "./src/slide-deck-info.ts"
+    },
+    "./slide-design-hex-rgb": {
+      "types": "./src/slide-design-hex-rgb.ts",
+      "default": "./src/slide-design-hex-rgb.ts"
+    },
+    "./slide-design-make-theme": {
+      "types": "./src/slide-design-make-theme.ts",
+      "default": "./src/slide-design-make-theme.ts"
+    },
+    "./slide-editing-match-offsets": {
+      "types": "./src/slide-editing-match-offsets.ts",
+      "default": "./src/slide-editing-match-offsets.ts"
+    },
+    "./slide-record-map-slide": {
+      "types": "./src/slide-record-map-slide.ts",
+      "default": "./src/slide-record-map-slide.ts"
+    },
+    "./slide-statistics": {
+      "types": "./src/slide-statistics.ts",
+      "default": "./src/slide-statistics.ts"
+    },
+    "./slide-transitions": {
+      "types": "./src/slide-transitions.ts",
+      "default": "./src/slide-transitions.ts"
+    },
+    "./slide-view-patch-body-level": {
+      "types": "./src/slide-view-patch-body-level.ts",
+      "default": "./src/slide-view-patch-body-level.ts"
+    },
+    "./slide/auto-correct-text": {
+      "types": "./src/slide/auto-correct-text.ts",
+      "default": "./src/slide/auto-correct-text.ts"
+    },
+    "./slide/background-style-fill": {
+      "types": "./src/slide/background-style-fill.ts",
+      "default": "./src/slide/background-style-fill.ts"
+    },
+    "./slide/create-slide-from-layout": {
+      "types": "./src/slide/create-slide-from-layout.ts",
+      "default": "./src/slide/create-slide-from-layout.ts"
+    },
+    "./slide/derive-theme-colors": {
+      "types": "./src/slide/derive-theme-colors.ts",
+      "default": "./src/slide/derive-theme-colors.ts"
+    },
+    "./slide/g": {
+      "types": "./src/slide/g.ts",
+      "default": "./src/slide/g.ts"
+    },
+    "./slide/normalize-view-settings": {
+      "types": "./src/slide/normalize-view-settings.ts",
+      "default": "./src/slide/normalize-view-settings.ts"
+    },
+    "./slide/polygon": {
+      "types": "./src/slide/polygon.ts",
+      "default": "./src/slide/polygon.ts"
+    },
+    "./slide/rotate-hue": {
+      "types": "./src/slide/rotate-hue.ts",
+      "default": "./src/slide/rotate-hue.ts"
+    },
+    "./slide/slide-clipboard": {
+      "types": "./src/slide/slide-clipboard.ts",
+      "default": "./src/slide/slide-clipboard.ts"
+    },
+    "./slide/slide-design": {
+      "types": "./src/slide/slide-design.ts",
+      "default": "./src/slide/slide-design.ts"
+    },
+    "./slide/slide-design-hex-rgb": {
+      "types": "./src/slide/slide-design-hex-rgb.ts",
+      "default": "./src/slide/slide-design-hex-rgb.ts"
+    },
+    "./slide/slide-design-make-theme": {
+      "types": "./src/slide/slide-design-make-theme.ts",
+      "default": "./src/slide/slide-design-make-theme.ts"
+    },
+    "./slide/slide-design-rgb-hex": {
+      "types": "./src/slide/slide-design-rgb-hex.ts",
+      "default": "./src/slide/slide-design-rgb-hex.ts"
+    },
+    "./slide/slide-drawing": {
+      "types": "./src/slide/slide-drawing.ts",
+      "default": "./src/slide/slide-drawing.ts"
+    },
+    "./slide/slide-editing": {
+      "types": "./src/slide/slide-editing.ts",
+      "default": "./src/slide/slide-editing.ts"
+    },
+    "./slide/slide-file": {
+      "types": "./src/slide/slide-file.ts",
+      "default": "./src/slide/slide-file.ts"
+    },
+    "./slide/slide-font": {
+      "types": "./src/slide/slide-font.ts",
+      "default": "./src/slide/slide-font.ts"
+    },
+    "./slide/slide-illustrations": {
+      "types": "./src/slide/slide-illustrations.ts",
+      "default": "./src/slide/slide-illustrations.ts"
+    },
+    "./slide/slide-illustrations/action-verdict": {
+      "types": "./src/slide/slide-illustrations/action-verdict.ts",
+      "default": "./src/slide/slide-illustrations/action-verdict.ts"
+    },
+    "./slide/slide-illustrations/chart-to-grid": {
+      "types": "./src/slide/slide-illustrations/chart-to-grid.ts",
+      "default": "./src/slide/slide-illustrations/chart-to-grid.ts"
+    },
+    "./slide/slide-illustrations/chart-type-info": {
+      "types": "./src/slide/slide-illustrations/chart-type-info.ts",
+      "default": "./src/slide/slide-illustrations/chart-type-info.ts"
+    },
+    "./slide/slide-illustrations/deck-bookmarks": {
+      "types": "./src/slide/slide-illustrations/deck-bookmarks.ts",
+      "default": "./src/slide/slide-illustrations/deck-bookmarks.ts"
+    },
+    "./slide/slide-illustrations/deck-sections": {
+      "types": "./src/slide/slide-illustrations/deck-sections.ts",
+      "default": "./src/slide/slide-illustrations/deck-sections.ts"
+    },
+    "./slide/slide-illustrations/fold-text": {
+      "types": "./src/slide/slide-illustrations/fold-text.ts",
+      "default": "./src/slide/slide-illustrations/fold-text.ts"
+    },
+    "./slide/slide-illustrations/grid-to-chart": {
+      "types": "./src/slide/slide-illustrations/grid-to-chart.ts",
+      "default": "./src/slide/slide-illustrations/grid-to-chart.ts"
+    },
+    "./slide/slide-illustrations/histogram-bins": {
+      "types": "./src/slide/slide-illustrations/histogram-bins.ts",
+      "default": "./src/slide/slide-illustrations/histogram-bins.ts"
+    },
+    "./slide/slide-illustrations/icon": {
+      "types": "./src/slide/slide-illustrations/icon.ts",
+      "default": "./src/slide/slide-illustrations/icon.ts"
+    },
+    "./slide/slide-illustrations/icon-svg-data-url": {
+      "types": "./src/slide/slide-illustrations/icon-svg-data-url.ts",
+      "default": "./src/slide/slide-illustrations/icon-svg-data-url.ts"
+    },
+    "./slide/slide-illustrations/icon-svg-markup": {
+      "types": "./src/slide/slide-illustrations/icon-svg-markup.ts",
+      "default": "./src/slide/slide-illustrations/icon-svg-markup.ts"
+    },
+    "./slide/slide-illustrations/illustrations-catalogue": {
+      "types": "./src/slide/slide-illustrations/illustrations-catalogue.ts",
+      "default": "./src/slide/slide-illustrations/illustrations-catalogue.ts"
+    },
+    "./slide/slide-illustrations/make-gallery-chart-shape": {
+      "types": "./src/slide/slide-illustrations/make-gallery-chart-shape.ts",
+      "default": "./src/slide/slide-illustrations/make-gallery-chart-shape.ts"
+    },
+    "./slide/slide-illustrations/make-icon-shape": {
+      "types": "./src/slide/slide-illustrations/make-icon-shape.ts",
+      "default": "./src/slide/slide-illustrations/make-icon-shape.ts"
+    },
+    "./slide/slide-illustrations/make-smart-art-shape": {
+      "types": "./src/slide/slide-illustrations/make-smart-art-shape.ts",
+      "default": "./src/slide/slide-illustrations/make-smart-art-shape.ts"
+    },
+    "./slide/slide-illustrations/make-zoom-shape": {
+      "types": "./src/slide/slide-illustrations/make-zoom-shape.ts",
+      "default": "./src/slide/slide-illustrations/make-zoom-shape.ts"
+    },
+    "./slide/slide-illustrations/normalise-link": {
+      "types": "./src/slide/slide-illustrations/normalise-link.ts",
+      "default": "./src/slide/slide-illustrations/normalise-link.ts"
+    },
+    "./slide/slide-illustrations/part-01": {
+      "types": "./src/slide/slide-illustrations/part-01.ts",
+      "default": "./src/slide/slide-illustrations/part-01.ts"
+    },
+    "./slide/slide-illustrations/part-02": {
+      "types": "./src/slide/slide-illustrations/part-02.ts",
+      "default": "./src/slide/slide-illustrations/part-02.ts"
+    },
+    "./slide/slide-illustrations/quartiles": {
+      "types": "./src/slide/slide-illustrations/quartiles.ts",
+      "default": "./src/slide/slide-illustrations/quartiles.ts"
+    },
+    "./slide/slide-illustrations/resolve-link": {
+      "types": "./src/slide/slide-illustrations/resolve-link.ts",
+      "default": "./src/slide/slide-illustrations/resolve-link.ts"
+    },
+    "./slide/slide-illustrations/search-icons": {
+      "types": "./src/slide/slide-illustrations/search-icons.ts",
+      "default": "./src/slide/slide-illustrations/search-icons.ts"
+    },
+    "./slide/slide-illustrations/slide-icon": {
+      "types": "./src/slide/slide-illustrations/slide-icon.ts",
+      "default": "./src/slide/slide-illustrations/slide-icon.ts"
+    },
+    "./slide/slide-illustrations/smart-art-layout": {
+      "types": "./src/slide/slide-illustrations/smart-art-layout.ts",
+      "default": "./src/slide/slide-illustrations/smart-art-layout.ts"
+    },
+    "./slide/slide-illustrations/smart-art-nodes": {
+      "types": "./src/slide/slide-illustrations/smart-art-nodes.ts",
+      "default": "./src/slide/slide-illustrations/smart-art-nodes.ts"
+    },
+    "./slide/slide-illustrations/waterfall-steps": {
+      "types": "./src/slide/slide-illustrations/waterfall-steps.ts",
+      "default": "./src/slide/slide-illustrations/waterfall-steps.ts"
+    },
+    "./slide/slide-ink": {
+      "types": "./src/slide/slide-ink.ts",
+      "default": "./src/slide/slide-ink.ts"
+    },
+    "./slide/slide-layouts": {
+      "types": "./src/slide/slide-layouts.ts",
+      "default": "./src/slide/slide-layouts.ts"
+    },
+    "./slide/slide-model": {
+      "types": "./src/slide/slide-model.ts",
+      "default": "./src/slide/slide-model.ts"
+    },
+    "./slide/slide-model/blank-deck": {
+      "types": "./src/slide/slide-model/blank-deck.ts",
+      "default": "./src/slide/slide-model/blank-deck.ts"
+    },
+    "./slide/slide-model/blank-slide": {
+      "types": "./src/slide/slide-model/blank-slide.ts",
+      "default": "./src/slide/slide-model/blank-slide.ts"
+    },
+    "./slide/slide-model/make-slide": {
+      "types": "./src/slide/slide-model/make-slide.ts",
+      "default": "./src/slide/slide-model/make-slide.ts"
+    },
+    "./slide/slide-model/make-slide-shape": {
+      "types": "./src/slide/slide-model/make-slide-shape.ts",
+      "default": "./src/slide/slide-model/make-slide-shape.ts"
+    },
+    "./slide/slide-model/make-slide-transition": {
+      "types": "./src/slide/slide-model/make-slide-transition.ts",
+      "default": "./src/slide/slide-model/make-slide-transition.ts"
+    },
+    "./slide/slide-model/new-slide-id": {
+      "types": "./src/slide/slide-model/new-slide-id.ts",
+      "default": "./src/slide/slide-model/new-slide-id.ts"
+    },
+    "./slide/slide-model/part-01": {
+      "types": "./src/slide/slide-model/part-01.ts",
+      "default": "./src/slide/slide-model/part-01.ts"
+    },
+    "./slide/slide-model/part-02": {
+      "types": "./src/slide/slide-model/part-02.ts",
+      "default": "./src/slide/slide-model/part-02.ts"
+    },
+    "./slide/slide-operations": {
+      "types": "./src/slide/slide-operations.ts",
+      "default": "./src/slide/slide-operations.ts"
+    },
+    "./slide/slide-paragraph": {
+      "types": "./src/slide/slide-paragraph.ts",
+      "default": "./src/slide/slide-paragraph.ts"
+    },
+    "./slide/slide-record": {
+      "types": "./src/slide/slide-record.ts",
+      "default": "./src/slide/slide-record.ts"
+    },
+    "./slide/slide-shape-gallery-basic": {
+      "types": "./src/slide/slide-shape-gallery-basic.ts",
+      "default": "./src/slide/slide-shape-gallery-basic.ts"
+    },
+    "./slide/slide-shape-gallery-extended": {
+      "types": "./src/slide/slide-shape-gallery-extended.ts",
+      "default": "./src/slide/slide-shape-gallery-extended.ts"
+    },
+    "./slide/slide-show": {
+      "types": "./src/slide/slide-show.ts",
+      "default": "./src/slide/slide-show.ts"
+    },
+    "./slide/slide-templates": {
+      "types": "./src/slide/slide-templates.ts",
+      "default": "./src/slide/slide-templates.ts"
+    },
+    "./slide/slide-view": {
+      "types": "./src/slide/slide-view.ts",
+      "default": "./src/slide/slide-view.ts"
+    },
+    "./slide/star": {
+      "types": "./src/slide/star.ts",
+      "default": "./src/slide/star.ts"
+    },
+    "./slide/theme-colors": {
+      "types": "./src/slide/theme-colors.ts",
+      "default": "./src/slide/theme-colors.ts"
+    },
+    "./slugify-subject": {
+      "types": "./src/slugify-subject.ts",
+      "default": "./src/slugify-subject.ts"
+    },
+    "./smart-cut-spacing": {
+      "types": "./src/smart-cut-spacing.ts",
+      "default": "./src/smart-cut-spacing.ts"
+    },
+    "./sniff-social-preview-format": {
+      "types": "./src/sniff-social-preview-format.ts",
+      "default": "./src/sniff-social-preview-format.ts"
+    },
+    "./sort-playlist-tracks": {
+      "types": "./src/sort-playlist-tracks.ts",
+      "default": "./src/sort-playlist-tracks.ts"
+    },
+    "./sorter-cells": {
+      "types": "./src/sorter-cells.ts",
+      "default": "./src/sorter-cells.ts"
+    },
+    "./speech-playback-plan": {
+      "types": "./src/speech-playback-plan.ts",
+      "default": "./src/speech-playback-plan.ts"
+    },
+    "./status-bar-model": {
+      "types": "./src/status-bar-model.ts",
+      "default": "./src/status-bar-model.ts"
+    },
+    "./stroke-length-in": {
+      "types": "./src/stroke-length-in.ts",
+      "default": "./src/stroke-length-in.ts"
+    },
+    "./subscribe-music-now-playing": {
+      "types": "./src/subscribe-music-now-playing.ts",
+      "default": "./src/subscribe-music-now-playing.ts"
+    },
+    "./substitute-font": {
+      "types": "./src/substitute-font.ts",
+      "default": "./src/substitute-font.ts"
+    },
+    "./suggestion-block": {
+      "types": "./src/suggestion-block.ts",
+      "default": "./src/suggestion-block.ts"
+    },
+    "./summarise-workflow-yaml": {
+      "types": "./src/summarise-workflow-yaml.ts",
+      "default": "./src/summarise-workflow-yaml.ts"
+    },
+    "./summarize-cached-downloads": {
+      "types": "./src/summarize-cached-downloads.ts",
+      "default": "./src/summarize-cached-downloads.ts"
+    },
+    "./summarize-copilot-seats": {
+      "types": "./src/summarize-copilot-seats.ts",
+      "default": "./src/summarize-copilot-seats.ts"
+    },
+    "./tab-setting-fields": {
+      "types": "./src/tab-setting-fields.ts",
+      "default": "./src/tab-setting-fields.ts"
+    },
+    "./teleprompter-lines": {
+      "types": "./src/teleprompter-lines.ts",
+      "default": "./src/teleprompter-lines.ts"
+    },
+    "./text-align-css": {
+      "types": "./src/text-align-css.ts",
+      "default": "./src/text-align-css.ts"
+    },
+    "./theme-color-steps": {
+      "types": "./src/theme-color-steps.ts",
+      "default": "./src/theme-color-steps.ts"
+    },
+    "./theme-colors": {
+      "types": "./src/theme-colors.ts",
+      "default": "./src/theme-colors.ts"
+    },
+    "./theme-info": {
+      "types": "./src/theme-info.ts",
+      "default": "./src/theme-info.ts"
+    },
+    "./to-alpha": {
+      "types": "./src/to-alpha.ts",
+      "default": "./src/to-alpha.ts"
+    },
+    "./to-roman": {
+      "types": "./src/to-roman.ts",
+      "default": "./src/to-roman.ts"
+    },
+    "./toggle-followed-artist": {
+      "types": "./src/toggle-followed-artist.ts",
+      "default": "./src/toggle-followed-artist.ts"
+    },
+    "./toggle-library-root": {
+      "types": "./src/toggle-library-root.ts",
+      "default": "./src/toggle-library-root.ts"
+    },
+    "./toggle-section": {
+      "types": "./src/toggle-section.ts",
+      "default": "./src/toggle-section.ts"
+    },
+    "./toggle-track-column": {
+      "types": "./src/toggle-track-column.ts",
+      "default": "./src/toggle-track-column.ts"
+    },
+    "./topic-search-query": {
+      "types": "./src/topic-search-query.ts",
+      "default": "./src/topic-search-query.ts"
+    },
+    "./track-column-line": {
+      "types": "./src/track-column-line.ts",
+      "default": "./src/track-column-line.ts"
+    },
+    "./ungroup-shapes": {
+      "types": "./src/ungroup-shapes.ts",
+      "default": "./src/ungroup-shapes.ts"
+    },
+    "./update-shell-instance": {
+      "types": "./src/update-shell-instance.ts",
+      "default": "./src/update-shell-instance.ts"
+    },
+    "./upsert-defined-name": {
+      "types": "./src/upsert-defined-name.ts",
+      "default": "./src/upsert-defined-name.ts"
+    },
+    "./upsert-saved-reply": {
+      "types": "./src/upsert-saved-reply.ts",
+      "default": "./src/upsert-saved-reply.ts"
+    },
+    "./use-monaco-options": {
+      "types": "./src/use-monaco-options.ts",
+      "default": "./src/use-monaco-options.ts"
+    },
+    "./use-monaco-theme": {
+      "types": "./src/use-monaco-theme.ts",
+      "default": "./src/use-monaco-theme.ts"
+    },
+    "./uuidv7": {
+      "types": "./src/uuidv7.ts",
+      "default": "./src/uuidv7.ts"
+    },
+    "./validate-codespace-secret-name": {
+      "types": "./src/validate-codespace-secret-name.ts",
+      "default": "./src/validate-codespace-secret-name.ts"
+    },
+    "./validate-dependabot-config": {
+      "types": "./src/validate-dependabot-config.ts",
+      "default": "./src/validate-dependabot-config.ts"
+    },
+    "./validate-library-root-path": {
+      "types": "./src/validate-library-root-path.ts",
+      "default": "./src/validate-library-root-path.ts"
+    },
+    "./validate-social-preview-image": {
+      "types": "./src/validate-social-preview-image.ts",
+      "default": "./src/validate-social-preview-image.ts"
+    },
+    "./validate-workflow-yaml": {
+      "types": "./src/validate-workflow-yaml.ts",
+      "default": "./src/validate-workflow-yaml.ts"
+    },
+    "./video-audio": {
+      "types": "./src/video-audio.ts",
+      "default": "./src/video-audio.ts"
+    },
+    "./video-playback": {
+      "types": "./src/video-playback.ts",
+      "default": "./src/video-playback.ts"
+    },
+    "./visualizer-mode-for-default": {
+      "types": "./src/visualizer-mode-for-default.ts",
+      "default": "./src/visualizer-mode-for-default.ts"
+    },
+    "./wishlist-key": {
+      "types": "./src/wishlist-key.ts",
+      "default": "./src/wishlist-key.ts"
+    },
+    "./with-lyrics-offset": {
+      "types": "./src/with-lyrics-offset.ts",
+      "default": "./src/with-lyrics-offset.ts"
+    },
+    "./with-theme-colors": {
+      "types": "./src/with-theme-colors.ts",
+      "default": "./src/with-theme-colors.ts"
+    },
+    "./zoom-links": {
+      "types": "./src/zoom-links.ts",
+      "default": "./src/zoom-links.ts"
+    },
+    "./zoom-to-selection-percent": {
+      "types": "./src/zoom-to-selection-percent.ts",
+      "default": "./src/zoom-to-selection-percent.ts"
     }
   },
   "files": [
@@ -776,20 +5248,27 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@monaco-editor/react": "^4.7.0",
     "@standard-schema/spec": "1.1.0",
+    "@tanstack/react-query": "^5.108.10",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/react": "^3.35.3",
     "class-variance-authority": "^0.7.1",
+    "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "cordis": "4.0.0-rc.16",
     "i18next": "^27.2.17",
     "lucide-animated": "^1.0.5",
     "lucide-react": "^1.96.0",
+    "monaco-editor": "^0.58.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-colorful": "^5.9.0",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.5",
     "react-resizable-panels": "^4.28.1",
     "yaml": "2.9.1",
-    "cmdk": "^1.1.1",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
   }
 }

@@ -1,7 +1,7 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { eqPresetName } from '@dockflow/lib/eq-preset-name';
 import { Moon, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { eqPresetName } from '@/lib/eq-preset-name';
 import {
   type AbLoop,
   EQ_FREQUENCIES,

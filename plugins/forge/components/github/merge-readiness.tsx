@@ -1,3 +1,8 @@
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   AlertTriangle,
@@ -11,11 +16,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { useTRPC } from '@/lib/trpc';
 import type { GitHubRoute } from '../../functions/github-route';
 import { mergeMethodLabel } from './merge-method-label';
 import { mergeQueueStateLabel } from './merge-queue-state-label';

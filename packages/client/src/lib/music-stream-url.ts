@@ -1,8 +1,3 @@
-import type { MusicQuality } from '@dockflow/plugin-music/functions/music-settings';
-
-/** Stream URL for a server-resident track at the effective quality. */
-export function musicStreamUrl(trackId: number, qualityTier: MusicQuality): string {
-  return qualityTier === 'original'
-    ? `/api/music/stream/${trackId}`
-    : `/api/music/stream/${trackId}?quality=${qualityTier}`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/music-stream-url' in new code. */
+export * from '@dockflow/lib/music-stream-url';

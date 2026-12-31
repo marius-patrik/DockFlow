@@ -1,6 +1,3 @@
-import { FONT_CATALOGUE, FONT_SUBSTITUTES } from '@dockflow/plugin-slide/functions/slide-font';
-
-export function substituteFont(family: string): string {
-  if ((FONT_CATALOGUE as readonly string[]).includes(family)) return family;
-  return FONT_SUBSTITUTES[family.toLowerCase()] ?? 'Calibri';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/substitute-font' in new code. */
+export * from '@dockflow/lib/substitute-font';

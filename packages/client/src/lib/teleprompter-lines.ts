@@ -1,8 +1,3 @@
-/** Teleprompter lines: notes split into readable chunks. */
-export function teleprompterLines(notes: string): string[] {
-  return notes
-    .split(/\n+/)
-    .flatMap((line) => line.split(/(?<=[.!?])\s+/))
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/teleprompter-lines' in new code. */
+export * from '@dockflow/lib/teleprompter-lines';

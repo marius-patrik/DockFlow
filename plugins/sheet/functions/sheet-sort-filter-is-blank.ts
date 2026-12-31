@@ -1,5 +1,3 @@
-import type { SheetCell } from './sheet-model';
-
-export function isBlank(cell: SheetCell | undefined): boolean {
-  return !cell || cell.v === null || cell.v === undefined || cell.v === '';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-sort-filter-is-blank' in new code. */
+export * from '@dockflow/lib/sheet/sheet-sort-filter-is-blank';

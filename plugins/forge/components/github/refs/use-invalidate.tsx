@@ -1,5 +1,5 @@
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useQueryClient } from '@tanstack/react-query';
-import { useTRPC } from '@/lib/trpc';
 
 export function useInvalidate() {
   const trpc = useTRPC();

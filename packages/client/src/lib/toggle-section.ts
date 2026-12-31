@@ -1,10 +1,3 @@
-import type { SectionCustomisation } from '@dockflow/plugin-music/functions/music-settings';
-
-export function toggleSection(
-  sections: readonly SectionCustomisation[],
-  id: string,
-): SectionCustomisation[] {
-  return sections.map((s) =>
-    s.id === id && id !== 'settings' ? { ...s, visible: !s.visible } : { ...s },
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/toggle-section' in new code. */
+export * from '@dockflow/lib/toggle-section';

@@ -1,14 +1,3 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { clone } from './sheet-sort-filter-clone';
-
-export function deleteCustomList(
-  workbook: SheetWorkbook,
-  name: string,
-): { workbook: SheetWorkbook; deleted: boolean } {
-  const target = name.trim().toLowerCase();
-  if (!workbook.customLists.some((l) => l[0]?.toLowerCase() === target))
-    return { workbook, deleted: false };
-  const next = clone(workbook);
-  next.customLists = next.customLists.filter((l) => l[0]?.toLowerCase() !== target);
-  return { workbook: next, deleted: true };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/delete-custom-list' in new code. */
+export * from '@dockflow/lib/delete-custom-list';

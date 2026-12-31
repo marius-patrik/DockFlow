@@ -1,4 +1,4 @@
-import type { SubdocumentEntry } from '@/lib/document-types';
+import type { SubdocumentEntry } from '@dockflow/lib/document-types';
 import { normalizeSubdocuments } from './normalize-subdocuments';
 import type { SubdocumentOp } from './sections';
 

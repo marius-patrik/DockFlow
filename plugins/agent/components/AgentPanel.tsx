@@ -4,6 +4,7 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { downloadText } from '@dockflow/lib/download';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import {
   conversationExportFilename,
   conversationMarkdown,
@@ -14,7 +15,6 @@ import { recordRecentEntity } from '@dockflow/lib/switcher/record-recent-entity'
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { AcpView } from './agent/acp-view';
 import { AgentEmptyState } from './agent/agent-empty-state';
 import { AgentView } from './agent/agent-view';

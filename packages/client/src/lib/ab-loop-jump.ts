@@ -1,7 +1,3 @@
-import type { AbLoop } from './video-playback';
-
-/** Seconds to jump back to, or null when playback should continue. */
-export function abLoopJump(loop: AbLoop, atSec: number): number | null {
-  if (loop.aSec == null || loop.bSec == null) return null;
-  return atSec >= loop.bSec ? loop.aSec : null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/ab-loop-jump' in new code. */
+export * from '@dockflow/lib/ab-loop-jump';

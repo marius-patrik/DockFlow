@@ -1,15 +1,3 @@
-import type { RawIcon } from './animated-icon';
-import { wrappedAnimatedIcon } from './wrapped-animated-icon';
-
-export function HoverAnimatedIcon({
-  icon,
-  size = 16,
-  className,
-}: {
-  icon: RawIcon;
-  size?: number;
-  className?: string;
-}) {
-  const Icon = wrappedAnimatedIcon(icon);
-  return <Icon size={size} {...(className !== undefined ? { className } : {})} />;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/components/document/pdf/hover-animated-icon' in new code. */
+export * from '@dockflow/lib/components/document/pdf/hover-animated-icon';

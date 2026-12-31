@@ -84,6 +84,7 @@
         "@dockflow/plugin-slide": "workspace:*",
         "@dockflow/plugin-terminal": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
+        "@dockflow/sdk": "workspace:*",
         "@gsap/react": "^2.1.2",
         "@hugeicons/core-free-icons": "^4.3.3",
         "@hugeicons/react": "^1.1.10",
@@ -156,7 +157,11 @@
       "version": "0.1.6241",
       "dependencies": {
         "@base-ui/react": "^1.10.0",
+        "@monaco-editor/react": "^4.7.0",
         "@standard-schema/spec": "1.1.0",
+        "@tanstack/react-query": "^5.108.10",
+        "@tiptap/pm": "3.35.3",
+        "@tiptap/react": "^3.35.3",
         "class-variance-authority": "^0.7.1",
         "cmdk": "^1.1.1",
         "cn": "^0.5.2",
@@ -164,6 +169,8 @@
         "i18next": "^27.2.17",
         "lucide-animated": "^1.0.5",
         "lucide-react": "^1.96.0",
+        "monaco-editor": "^0.58.0",
+        "pdfjs-dist": "^6.5.438",
         "react": "^19.3.1",
         "react-colorful": "^5.9.0",
         "react-dom": "^19.3.1",
@@ -171,11 +178,17 @@
         "react-resizable-panels": "^4.28.1",
         "yaml": "2.9.1",
         "zod": "^4.6.7",
+        "zustand": "^5.1.1",
       },
     },
     "packages/sdk": {
       "name": "@dockflow/sdk",
       "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/server": "workspace:*",
+        "@trpc/server": "^11.37.2",
+        "@trpc/tanstack-react-query": "^11.37.2",
+      },
     },
     "packages/server": {
       "name": "@dockflow/server",
@@ -245,6 +258,7 @@
       "version": "0.1.6241",
       "dependencies": {
         "@dockflow/lib": "workspace:*",
+        "@dockflow/sdk": "workspace:*",
         "@tanstack/react-query": "^5.108.10",
         "cn": "^0.5.2",
         "lucide-react": "^1.96.0",
@@ -262,6 +276,7 @@
       "dependencies": {
         "@ai-sdk/react": "^4.0.217",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/sdk": "workspace:*",
         "@tanstack/react-query": "^5.108.10",
         "ai": "^7.1.21",
         "lucide-react": "^1.96.0",
@@ -296,6 +311,7 @@
       "dependencies": {
         "@dockflow/lib": "workspace:*",
         "@dockflow/plugin-pcb": "workspace:*",
+        "@dockflow/sdk": "workspace:*",
         "@tanstack/react-query": "^5.108.10",
         "cn": "^0.5.2",
         "i18next": "^27.2.17",
@@ -353,6 +369,7 @@
       "version": "0.1.6241",
       "dependencies": {
         "@dockflow/lib": "workspace:*",
+        "@dockflow/sdk": "workspace:*",
         "@monaco-editor/react": "^4.7.0",
         "@tiptap/extension-character-count": "^3.35.3",
         "@tiptap/extension-highlight": "^3.35.3",
@@ -395,9 +412,11 @@
       "version": "0.1.6241",
       "dependencies": {
         "@dockflow/lib": "workspace:*",
+        "@dockflow/sdk": "workspace:*",
         "@monaco-editor/react": "^4.7.0",
         "@tanstack/react-query": "^5.108.10",
         "cn": "^0.5.2",
+        "i18next": "^27.2.17",
         "lucide-react": "^1.96.0",
         "monaco-editor": "^0.58.0",
         "react": "^19.3.1",
@@ -409,6 +428,7 @@
       "version": "0.1.6241",
       "dependencies": {
         "@dockflow/lib": "workspace:*",
+        "@dockflow/sdk": "workspace:*",
         "@monaco-editor/react": "^4.7.0",
         "@tanstack/react-query": "^5.108.10",
         "cn": "^0.5.2",
@@ -513,6 +533,7 @@
       "version": "0.1.6241",
       "dependencies": {
         "@dockflow/lib": "workspace:*",
+        "@dockflow/sdk": "workspace:*",
         "@tanstack/react-query": "^5.108.10",
         "@tauri-apps/api": "^2.13.0",
         "@tauri-apps/plugin-updater": "^2",
@@ -544,6 +565,7 @@
       "version": "0.1.6241",
       "dependencies": {
         "@dockflow/lib": "workspace:*",
+        "@dockflow/sdk": "workspace:*",
         "@tanstack/react-query": "^5.108.10",
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
@@ -569,6 +591,7 @@
       "version": "0.1.6241",
       "dependencies": {
         "@dockflow/lib": "workspace:*",
+        "@dockflow/sdk": "workspace:*",
         "@tanstack/react-query": "^5.108.10",
         "cn": "^0.5.2",
         "pdf-lib": "^1.17.1",

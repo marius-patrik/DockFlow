@@ -1,8 +1,3 @@
-import type { ConversionReport } from './import-export';
-
-export const newReport = (format: string): ConversionReport => ({
-  format,
-  mapped: [],
-  approximated: [],
-  dropped: [],
-});
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/new-report' in new code. */
+export * from '@dockflow/lib/pcb/new-report';

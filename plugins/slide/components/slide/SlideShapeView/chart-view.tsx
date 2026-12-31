@@ -1,4 +1,4 @@
-import { withContentKeys } from '@/lib/with-content-keys';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import {
   histogramBins,
   quartiles,

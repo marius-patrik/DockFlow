@@ -2,8 +2,9 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { useReducedMotion } from '@dockflow/lib/motion-preference';
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { getSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import {
   Disc3,
   Heart,
@@ -16,8 +17,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getSettingsValues, useSetting } from '@/lib/settings';
-import { withContentKeys } from '@/lib/with-content-keys';
+import { ignoreCaughtError } from '../../../../packages/lib/src/caught-error/ignore-caught-error';
 import {
   bestTextOn,
   isColourblindPalette,

@@ -1,12 +1,3 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function clearRecordInk(deck: SlideDeck, slideIndex?: number): SlideDeck {
-  return {
-    ...deck,
-    slides: deck.slides.map((slide, i) =>
-      slideIndex === undefined || i === slideIndex
-        ? { ...slide, recording: { ...slide.recording, strokes: [] } }
-        : slide,
-    ),
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/clear-record-ink' in new code. */
+export * from '@dockflow/lib/clear-record-ink';

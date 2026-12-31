@@ -1,19 +1,3 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { mapSlide } from './slide-record-map-slide';
-
-export function editCaption(
-  deck: SlideDeck,
-  slideIndex: number,
-  cueIndex: number,
-  text: string,
-): SlideDeck {
-  return mapSlide(deck, slideIndex, (slide) => ({
-    ...slide,
-    recording: {
-      ...slide.recording,
-      captions: slide.recording.captions.map((cue, i) =>
-        i === cueIndex ? { ...cue, text: text.slice(0, 500) } : cue,
-      ),
-    },
-  }));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/edit-caption' in new code. */
+export * from '@dockflow/lib/edit-caption';

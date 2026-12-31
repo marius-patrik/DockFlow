@@ -1,7 +1,7 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
 import {
   ChevronDown,
   ChevronUp,

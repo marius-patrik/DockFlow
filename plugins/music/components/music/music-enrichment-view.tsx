@@ -1,13 +1,13 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { Button } from '@dockflow/lib/components/ui/button';
+import type { FollowedArtist } from '@dockflow/lib/music-enrichment';
+import { parseFollowedArtists } from '@dockflow/lib/parse-followed-artists';
+import { toggleFollowedArtist } from '@dockflow/lib/toggle-followed-artist';
 import { useQuery } from '@tanstack/react-query';
 import { Bell, BookOpen, Check, Play, Search, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { FollowedArtist } from '@/lib/music-enrichment';
-import { parseFollowedArtists } from '@/lib/parse-followed-artists';
-import { toggleFollowedArtist } from '@/lib/toggle-followed-artist';
 import { getMusicHost } from '../music-host/get-music-host';
 
 /**

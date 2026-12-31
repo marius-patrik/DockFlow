@@ -1,7 +1,3 @@
-/** Equal-power fade-out factor for music.crossfadeSec (1 = full). */
-export function crossfadeOutFactor(remainingSec: number, crossfadeSec: number): number {
-  if (crossfadeSec <= 0 || !Number.isFinite(remainingSec)) return 1;
-  if (remainingSec >= crossfadeSec) return 1;
-  if (remainingSec <= 0) return 0;
-  return Math.sin((Math.PI / 2) * (remainingSec / crossfadeSec));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/crossfade-out-factor' in new code. */
+export * from '@dockflow/lib/crossfade-out-factor';

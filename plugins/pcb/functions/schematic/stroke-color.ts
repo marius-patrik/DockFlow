@@ -1,8 +1,3 @@
-import { childList } from '../child-list';
-import type { SList } from '../sexpr';
-import { colorValue } from './color-value';
-
-export function strokeColor(node: SList): string | undefined {
-  const stroke = childList(node, 'stroke');
-  return colorValue(stroke ? childList(stroke, 'color') : undefined);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic/stroke-color' in new code. */
+export * from '@dockflow/lib/pcb/schematic/stroke-color';

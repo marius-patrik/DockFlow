@@ -1,11 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { ctxAttrs } from '@dockflow/lib/context-target';
-import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
-import { formatAbsoluteDateTime } from '@dockflow/lib/date-time/format-absolute-date-time';
-import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
-import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   groupAlbums,
   groupArtists,
@@ -13,12 +7,20 @@ import {
   type LibraryTrackLike,
   searchLibrary,
   sortLibraryTracks,
-} from '@/lib/music-library';
-import { MUSIC_PERFORMANCE_BUDGETS } from '@/lib/music-performance';
-import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
-import { scrollTopForIndex } from '@/lib/perf/scroll-top-for-index';
-import { virtualWindow } from '@/lib/perf/virtual-window';
-import { useSetting } from '@/lib/settings';
+} from '@dockflow/lib/music-library';
+import { MUSIC_PERFORMANCE_BUDGETS } from '@dockflow/lib/music-performance';
+import {
+  type MusicFocusTarget,
+  musicContextType,
+  musicTargetPayload,
+} from '@dockflow/lib/music-shell';
+import { scrollTopForIndex } from '@dockflow/lib/perf/scroll-top-for-index';
+import { virtualWindow } from '@dockflow/lib/perf/virtual-window';
+import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
+import { useSetting } from '@dockflow/lib/settings';
+import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { formatAbsoluteDateTime } from '../../../../packages/lib/src/date-time/format-absolute-date-time';
 import { nextListIndex, typeaheadIndex } from '../../functions/music-accessibility';
 import { groupMusicFacet, type MusicFacet } from '../../functions/music-metadata';

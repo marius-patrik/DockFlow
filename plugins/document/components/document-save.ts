@@ -4,11 +4,11 @@
  * state + workspace file write-back, debounced autosave trigger.
  */
 
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import type { TiptapNode } from '@dockflow/lib/document-types';
 import { recordVersion } from '@dockflow/lib/version-history/version-history-store';
 import { useCallback, useEffect, useRef } from 'react';
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import {
   type DocumentComment,
   type DocumentMode,

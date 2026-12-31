@@ -1,6 +1,3 @@
-import { headOf } from './head-of';
-import type { SList } from './sexpr';
-
-export function childLists(node: SList, head: string): SList[] {
-  return node.items.filter((item): item is SList => headOf(item) === head);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/child-lists' in new code. */
+export * from '@dockflow/lib/pcb/child-lists';

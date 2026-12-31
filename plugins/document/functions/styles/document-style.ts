@@ -1,10 +1,3 @@
-import { DOCUMENT_STYLES, type DocumentStyle, STYLES_BY_ID } from './document-styles';
-
-export function documentStyle(
-  id: unknown,
-  catalogue: DocumentStyle[] = DOCUMENT_STYLES,
-): DocumentStyle | null {
-  if (typeof id !== 'string') return null;
-  if (catalogue === DOCUMENT_STYLES) return STYLES_BY_ID.get(id) ?? null;
-  return catalogue.find((style) => style.id === id) ?? null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/styles/document-style' in new code. */
+export * from '@dockflow/lib/document/styles/document-style';

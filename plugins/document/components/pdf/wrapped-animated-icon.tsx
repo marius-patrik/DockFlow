@@ -1,13 +1,3 @@
-import type { ComponentType } from 'react';
-import type { IconProps } from '@/components/AnimatedIcon';
-import { animatedIcon } from '@/components/animated-icon';
-import { cache, type RawIcon } from './animated-icon';
-
-export function wrappedAnimatedIcon(icon: RawIcon): ComponentType<IconProps> {
-  let wrapped = cache.get(icon);
-  if (!wrapped) {
-    wrapped = animatedIcon(icon, icon.displayName ?? 'PdfIcon');
-    cache.set(icon, wrapped);
-  }
-  return wrapped;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/components/document/pdf/wrapped-animated-icon' in new code. */
+export * from '@dockflow/lib/components/document/pdf/wrapped-animated-icon';

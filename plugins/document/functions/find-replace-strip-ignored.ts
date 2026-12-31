@@ -1,8 +1,3 @@
-import type { DocumentFindOptions } from './find-replace';
-
-export function stripIgnored(query: string, options: DocumentFindOptions): string {
-  let out = query;
-  if (options.ignoreWhitespace) out = out.replace(/\s+/g, '');
-  if (options.ignorePunctuation) out = out.replace(/[^\p{L}\p{N}\s]/gu, '');
-  return out;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/find-replace-strip-ignored' in new code. */
+export * from '@dockflow/lib/document/find-replace-strip-ignored';

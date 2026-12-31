@@ -1,4 +1,4 @@
-import { accountMirrorKey } from '@/lib/account-mirror-key';
+import { accountMirrorKey } from '@dockflow/lib/account-epoch';
 import { AGENT_DRAFTS_STORAGE_KEY } from './agent-draft-types';
 
 /**

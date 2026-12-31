@@ -1,5 +1,3 @@
-/** `4px`, `4.5px`, `-2px` — one decimal at most, no trailing zero. */
-export function formatProbeValue(value: number): string {
-  const rounded = Math.round(value * 10) / 10;
-  return `${Object.is(rounded, -0) ? 0 : rounded}px`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/geometry-probe/format-probe-value' in new code. */
+export * from '@dockflow/lib/geometry-probe/format-probe-value';

@@ -1,5 +1,5 @@
-import i18n from '@/i18n';
-import { formatFileSize } from '@/lib/date-time/format-file-size';
+import { formatFileSize } from '@dockflow/lib/date-time/format-file-size';
+import i18n from 'i18next';
 
 /** Localised human byte size for artifacts/assets/caches (UX phase 19). */
 export function formatBytes(bytes: number): string {

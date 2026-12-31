@@ -1,9 +1,3 @@
-/** Excel defined-name rules: letter/_/\\ start, no cell-ref-like names. */
-export function isValidDefinedName(name: string): boolean {
-  return (
-    /^[A-Za-z_\\][A-Za-z0-9_.?\\]*$/.test(name) &&
-    !/^\$?[A-Za-z]{1,3}\$?\d+$/.test(name) &&
-    !/^[Rr][0-9]+[Cc][0-9]+$/.test(name) &&
-    !/^(TRUE|FALSE)$/i.test(name)
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-model/is-valid-defined-name' in new code. */
+export * from '@dockflow/lib/sheet/sheet-model/is-valid-defined-name';

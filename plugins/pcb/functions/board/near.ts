@@ -1,4 +1,3 @@
-import type { CopperNode } from './board-types';
-
-export const near = (a: CopperNode, b: CopperNode, tolerance = 0.35) =>
-  Math.hypot(a.x - b.x, a.y - b.y) <= tolerance;
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board/near' in new code. */
+export * from '@dockflow/lib/pcb/board/near';

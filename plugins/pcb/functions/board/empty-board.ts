@@ -1,18 +1,3 @@
-import { newUuid } from '../schematic';
-import { type Board, DEFAULT_LAYERS } from './board-types';
-
-export function emptyBoard(): Board {
-  return {
-    uuid: newUuid(),
-    thickness: 1.6,
-    layers: [...DEFAULT_LAYERS],
-    nets: [{ id: 0, name: '' }],
-    footprints: [],
-    tracks: [],
-    vias: [],
-    zones: [],
-    graphics: [],
-    setup: { clearance: 0.2, trackWidth: 0.25, viaSize: 0.6, viaDrill: 0.3 },
-    preserved: [],
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board/empty-board' in new code. */
+export * from '@dockflow/lib/pcb/board/empty-board';

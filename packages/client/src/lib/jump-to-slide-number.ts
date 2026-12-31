@@ -1,8 +1,3 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-
-/** Typed number + Enter: hidden slides reachable by number. */
-export function jumpToSlideNumber(deck: SlideDeck, typed: string): number | null {
-  const n = Number.parseInt(typed, 10);
-  if (!Number.isFinite(n) || n < 1 || n > deck.slides.length) return null;
-  return n - 1;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/jump-to-slide-number' in new code. */
+export * from '@dockflow/lib/jump-to-slide-number';

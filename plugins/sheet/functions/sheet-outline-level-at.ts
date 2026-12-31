@@ -1,7 +1,3 @@
-import type { SheetWorksheet } from './sheet-model';
-import type { OutlineAxis } from './sheet-outline';
-import { levelsOf } from './sheet-outline-levels-of';
-
-export function levelAt(sheet: SheetWorksheet, axis: OutlineAxis, index: number): number {
-  return levelsOf(sheet, axis)[String(index)] ?? 0;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-outline-level-at' in new code. */
+export * from '@dockflow/lib/sheet/sheet-outline-level-at';

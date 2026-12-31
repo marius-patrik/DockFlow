@@ -1,12 +1,3 @@
-import type { InkBounds, InkStroke } from './draw';
-
-export function strokeBounds(stroke: InkStroke): InkBounds {
-  const xs = stroke.points.map((p) => p.x);
-  const ys = stroke.points.map((p) => p.y);
-  return {
-    minX: Math.min(...xs),
-    minY: Math.min(...ys),
-    maxX: Math.max(...xs),
-    maxY: Math.max(...ys),
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/stroke-bounds' in new code. */
+export * from '@dockflow/lib/document/stroke-bounds';

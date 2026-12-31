@@ -1,9 +1,9 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { outlineInfo } from '@dockflow/lib/outline-info';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { outlineInfo } from '@/lib/outline-info';
 import type { SheetWorkbook } from '../../functions/sheet-model';
 import type { OutlineAxis, SubtotalFunction } from '../../functions/sheet-outline';
 

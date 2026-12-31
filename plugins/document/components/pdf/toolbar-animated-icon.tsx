@@ -1,8 +1,3 @@
-import type { ComponentType } from 'react';
-import type { RawIcon } from './animated-icon';
-import { wrappedAnimatedIcon } from './wrapped-animated-icon';
-
-/** Toolbar-contribution icon shape; parent hover via the shared wrapper. */
-export function toolbarAnimatedIcon(icon: RawIcon): ComponentType<{ className?: string }> {
-  return wrappedAnimatedIcon(icon);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/components/document/pdf/toolbar-animated-icon' in new code. */
+export * from '@dockflow/lib/components/document/pdf/toolbar-animated-icon';

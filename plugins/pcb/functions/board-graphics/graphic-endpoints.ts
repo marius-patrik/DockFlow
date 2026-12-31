@@ -1,22 +1,3 @@
-import type { BoardGraphic } from '../board';
-import type { Point } from './board-graphics-types';
-
-export const graphicEndpoints = (graphic: BoardGraphic): Point[] => {
-  switch (graphic.kind) {
-    case 'line':
-    case 'arc':
-      return [graphic.start, graphic.end];
-    case 'rect':
-      return [
-        graphic.start,
-        [graphic.end[0], graphic.start[1]],
-        graphic.end,
-        [graphic.start[0], graphic.end[1]],
-        graphic.start,
-      ];
-    case 'polygon':
-      return graphic.polygon?.length ? [...graphic.polygon, graphic.polygon[0] as Point] : [];
-    default:
-      return [];
-  }
-};
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board-graphics/graphic-endpoints' in new code. */
+export * from '@dockflow/lib/pcb/board-graphics/graphic-endpoints';

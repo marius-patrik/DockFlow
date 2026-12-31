@@ -1,4 +1,3 @@
-import type { BoardGraphic } from '../board';
-import { normalizeGraphic } from './normalize-graphic';
-
-export const createGraphic = (input: unknown): BoardGraphic => normalizeGraphic(input);
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/board-graphics/create-graphic' in new code. */
+export * from '@dockflow/lib/pcb/board-graphics/create-graphic';

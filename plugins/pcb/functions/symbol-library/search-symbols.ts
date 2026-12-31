@@ -1,13 +1,3 @@
-import { BUILTIN_SYMBOLS } from './builtin-symbols';
-import type { SymbolDef } from './symbol-library-types';
-
-export function searchSymbols(query: string, library: SymbolDef[] = BUILTIN_SYMBOLS): SymbolDef[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return library;
-  return library.filter((symbol) =>
-    [symbol.libId, symbol.name, symbol.description, symbol.keywords]
-      .join(' ')
-      .toLowerCase()
-      .includes(q),
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/symbol-library/search-symbols' in new code. */
+export * from '@dockflow/lib/pcb/symbol-library/search-symbols';

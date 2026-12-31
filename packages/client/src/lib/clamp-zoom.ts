@@ -1,5 +1,3 @@
-/* ---------------- Zoom (§11.3) ---------------- */
-
-export function clampZoom(percent: number): number {
-  return Math.min(400, Math.max(10, Math.round(percent)));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/clamp-zoom' in new code. */
+export * from '@dockflow/lib/clamp-zoom';

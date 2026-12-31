@@ -1,13 +1,3 @@
-import { commandHandlers, type PdfCommandAction } from '@dockflow/plugin-document/functions/pdf';
-
-/** Each PdfPanel instance registers its handler under its Dockview panel id;
- * the single global keybinding dispatches to the *active* panel only. */
-export function registerPdfCommandHandler(
-  panelId: string,
-  handler: (action: PdfCommandAction) => void,
-): () => void {
-  commandHandlers.set(panelId, handler);
-  return () => {
-    if (commandHandlers.get(panelId) === handler) commandHandlers.delete(panelId);
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/register-pdf-command-handler' in new code. */
+export * from '@dockflow/lib/register-pdf-command-handler';

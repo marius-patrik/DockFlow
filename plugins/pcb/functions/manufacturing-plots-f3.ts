@@ -1,1 +1,3 @@
-export const f3 = (value: number) => Number(value.toFixed(3)).toString();
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/manufacturing-plots-f3' in new code. */
+export * from '@dockflow/lib/pcb/manufacturing-plots-f3';

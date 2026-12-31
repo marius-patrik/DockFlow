@@ -1,28 +1,26 @@
 import { Button } from '@dockflow/lib/components/ui/button';
-import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
-import { useMemo, useState } from 'react';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { addLayoutElement } from '@/lib/declarative-layout/add-layout-element';
-import { layoutContainerIds } from '@/lib/declarative-layout/layout-container-ids';
-import { moveLayoutNode } from '@/lib/declarative-layout/move-layout-node';
-import { parseLayoutDocument } from '@/lib/declarative-layout/parse-layout-document';
-import { removeLayoutNode } from '@/lib/declarative-layout/remove-layout-node';
-import { restoreLayoutNode } from '@/lib/declarative-layout/restore-layout-node';
-import type { LayoutDocument } from '@/lib/declarative-layout/types';
+} from '@dockflow/lib/components/ui/select';
+import { addLayoutElement } from '@dockflow/lib/declarative-layout/add-layout-element';
+import { layoutContainerIds } from '@dockflow/lib/declarative-layout/layout-container-ids';
+import { moveLayoutNode } from '@dockflow/lib/declarative-layout/move-layout-node';
+import { parseLayoutDocument } from '@dockflow/lib/declarative-layout/parse-layout-document';
+import { removeLayoutNode } from '@dockflow/lib/declarative-layout/remove-layout-node';
+import { restoreLayoutNode } from '@dockflow/lib/declarative-layout/restore-layout-node';
+import type { LayoutDocument } from '@dockflow/lib/declarative-layout/types';
 import {
   type WholeShellSeeds,
   wholeShellLayoutDocument,
-} from '@/lib/declarative-layout/whole-shell-layout-document';
-import { getSettingsValues } from '@/lib/get-settings-values';
-import { PANEL_IDS } from '@/lib/layout/panel-ids';
-import { updateSettingsValues } from '@/lib/update-settings-values';
-import { useSetting } from '@/lib/use-setting';
+} from '@dockflow/lib/declarative-layout/whole-shell-layout-document';
+import { PANEL_IDS } from '@dockflow/lib/panel-ids';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
+import { useMemo, useState } from 'react';
 import { collectLayoutDiagnostics } from '../../functions/declarative-layout/collect-layout-diagnostics';
 import { layoutElementCatalogue } from '../../functions/declarative-layout/layout-element-catalogue';
 import { LayoutNodeView } from './LayoutNodeView';

@@ -5,6 +5,8 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { fetchAllKeysetItems } from '@dockflow/lib/fetch-all-keyset-items';
+import { transitionSound } from '@dockflow/lib/slide-transitions';
 import {
   captionText,
   keepShowInk,
@@ -13,12 +15,10 @@ import {
   type ShowInkStroke,
   showSequence,
 } from '@dockflow/plugin-slide/functions/slide-show';
+import { useTRPCClient } from '@dockflow/sdk/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
-import { transitionSound } from '@/lib/slide-transitions';
-import { useTRPCClient } from '@/lib/trpc';
 import { clickStepCount } from '../../functions/slide-animations';
 import { actionVerdict, resolveLink } from '../../functions/slide-illustrations';
 import type { InkPoint } from '../../functions/slide-ink';

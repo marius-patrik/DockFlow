@@ -1,6 +1,3 @@
-import { normalizeGithubHostname } from './normalize-github-hostname';
-
-/** Web origin: https://github.com or https://github.example.com[:port]. */
-export function githubWebOrigin(hostname: string): string {
-  return `https://${normalizeGithubHostname(hostname)}`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/github-web-origin' in new code. */
+export * from '@dockflow/lib/github-web-origin';

@@ -1,7 +1,7 @@
+import { useTRPC } from '@dockflow/sdk/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { Pin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useTRPC } from '@/lib/trpc';
 
 /** Pinned/pinnable items with the no-mutation state stated plainly. */
 export function PinnedItemsNote({ login }: { login: string }) {

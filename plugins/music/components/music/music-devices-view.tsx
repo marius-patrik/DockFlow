@@ -1,5 +1,6 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { isWirelessOutput } from '@dockflow/lib/is-wireless-output';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Car,
@@ -17,7 +18,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isWirelessOutput } from '@/lib/is-wireless-output';
 import type { MusicDeviceKind } from '../../functions/music-devices';
 import { getMusicHost } from '../music-host/get-music-host';
 

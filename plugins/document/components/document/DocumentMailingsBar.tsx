@@ -2,10 +2,6 @@ import { MultiStepProgress } from '@dockflow/lib/components/MultiStepProgress';
 import { MultiStepSummary } from '@dockflow/lib/components/MultiStepSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   addressBlock,
   ENVELOPES,
@@ -21,7 +17,11 @@ import {
   runMerge,
   validateRecipients,
   WIZARD_STEPS,
-} from '@/lib/document/mailings';
+} from '@dockflow/lib/document/mailings';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   addAddressField,
   addAddressRecord,

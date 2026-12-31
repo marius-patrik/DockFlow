@@ -1,8 +1,3 @@
-import type { CustomEqPreset } from '@dockflow/plugin-music/functions/music-settings';
-
-export function deleteCustomEqPreset(
-  presets: readonly CustomEqPreset[],
-  name: string,
-): CustomEqPreset[] {
-  return presets.filter((p) => p.name.toLowerCase() !== name.trim().toLowerCase());
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/delete-custom-eq-preset' in new code. */
+export * from '@dockflow/lib/delete-custom-eq-preset';

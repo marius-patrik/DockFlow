@@ -1,5 +1,5 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { normalizeRemoteServerRegistry } from './normalize-remote-server-registry';
 import { REMOTE_SERVER_REGISTRY_KEY, type RemoteServerStorage } from './remote-server-store';
 import { defaultStorage } from './remote-server-store-default-storage';

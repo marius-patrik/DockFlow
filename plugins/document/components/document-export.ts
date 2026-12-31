@@ -3,12 +3,12 @@
  * ratchet split, TODO row 28); behaviour unchanged.
  */
 
+import { base64ToBytes } from '@dockflow/lib/base64-to-bytes';
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
 import { useSetting } from '@dockflow/lib/settings';
 import { useCallback } from 'react';
-import { base64ToBytes } from '@/lib/base64-to-bytes';
-import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import {
   type DocumentComment,
   type DocumentMode,

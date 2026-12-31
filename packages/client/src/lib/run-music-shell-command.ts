@@ -1,9 +1,3 @@
-import { musicShellState } from '@dockflow/plugin-music/functions/music-shell';
-import type { MusicShellCommand } from './music-shell';
-
-/** Run a transport command; false when no Music panel is mounted. */
-export function runMusicShellCommand(command: MusicShellCommand): boolean {
-  if (!musicShellState.handler) return false;
-  musicShellState.handler(command);
-  return true;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/run-music-shell-command' in new code. */
+export * from '@dockflow/lib/run-music-shell-command';

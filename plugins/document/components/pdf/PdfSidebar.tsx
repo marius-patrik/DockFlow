@@ -1,6 +1,7 @@
 import { handleRovingKeyDown } from '@dockflow/lib/accessibility/handle-roving-key-down';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { highlightColorCss } from '@dockflow/lib/highlight-color-css';
 import {
   BookTextIcon,
   ChevronDownIcon,
@@ -11,7 +12,6 @@ import {
 import { Trash2 } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { highlightColorCss } from '@/lib/highlight-color-css';
 import type { PdfAnnotation } from '../../functions/pdf';
 import type { PDFDocumentProxy, PdfOutlineItem } from '../../functions/pdf-engine';
 import { HoverAnimatedIcon } from './hover-animated-icon';

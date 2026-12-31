@@ -1,4 +1,4 @@
-import type { SectionStartType, TiptapNode } from '@/lib/document-types';
+import type { SectionStartType, TiptapNode } from '@dockflow/lib/document-types';
 import { normalizeStartType } from './normalize-start-type';
 import { blocks } from './sections-blocks';
 import { breakPositions } from './sections-break-positions';

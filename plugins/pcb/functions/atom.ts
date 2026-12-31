@@ -1,3 +1,3 @@
-import type { SAtom } from './sexpr';
-
-export const atom = (value: string | number): SAtom => ({ kind: 'atom', value: String(value) });
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/atom' in new code. */
+export * from '@dockflow/lib/pcb/atom';

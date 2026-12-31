@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@dockflow/lib/components/ui/badge';
 
 export function LabelChips({ labels }: { labels: Array<{ name: string; color: string }> }) {
   if (!labels.length) return null;

@@ -10,13 +10,12 @@ import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import type { FormFieldError } from '@dockflow/lib/form-errors/form-error-types';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { useTRPCClient } from '@dockflow/sdk/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Link2, Lock, MessageSquare, Share2, Unlock, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-import { useTRPCClient } from '@/lib/trpc';
 
 import {
   type CadCollaborationFormMessages,

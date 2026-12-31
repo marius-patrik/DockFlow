@@ -1,5 +1,5 @@
-import { ToolCall } from '@/components/hairline/tool-call';
-import { withContentKeys } from '@/lib/with-content-keys';
+import { ToolCall } from '@dockflow/lib/components/hairline/tool-call';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { AcpContentBlock } from './message-view-acp-content-block';
 import { acpToolStatus } from './message-view-acp-tool-status';
 import { asRecord } from './message-view-as-record';

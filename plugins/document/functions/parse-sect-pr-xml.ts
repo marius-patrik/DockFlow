@@ -1,10 +1,10 @@
-import { CONTRACT_PAPER_CM } from '@/lib/document/layout';
+import { CONTRACT_PAPER_CM } from '@dockflow/lib/document/layout';
 import type {
   HeaderFooterConfig,
   PageSetup,
   SectionProperties,
   SectionStartType,
-} from '@/lib/document-types';
+} from '@dockflow/lib/document-types';
 import { normalizeColumns } from './normalize-columns';
 import { normalizeHeaderFooter } from './normalize-header-footer';
 import { normalizeSectionProperties } from './normalize-section-properties';

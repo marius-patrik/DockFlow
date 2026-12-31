@@ -1,3 +1,4 @@
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { createElement, type ReactElement } from 'react';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { slideIcon } from '../../../functions/slide-illustrations';

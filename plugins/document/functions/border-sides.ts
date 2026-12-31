@@ -1,9 +1,3 @@
-import type { BorderPreset } from './paragraph-format';
-
-export function borderSides(
-  preset: BorderPreset | null,
-): Array<'top' | 'right' | 'bottom' | 'left'> {
-  if (!preset) return [];
-  if (preset === 'all' || preset === 'outside') return ['top', 'right', 'bottom', 'left'];
-  return [preset];
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/border-sides' in new code. */
+export * from '@dockflow/lib/document/border-sides';

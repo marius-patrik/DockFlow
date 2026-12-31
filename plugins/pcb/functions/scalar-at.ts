@@ -1,7 +1,3 @@
-import type { SList } from './sexpr';
-
-/** Scalar value of `(head value)` or the nth item's value. */
-export function scalarAt(node: SList, index: number): string | null {
-  const item = node.items[index];
-  return item && item.kind !== 'list' ? item.value : null;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/scalar-at' in new code. */
+export * from '@dockflow/lib/pcb/scalar-at';

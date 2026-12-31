@@ -2,11 +2,12 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { nextRepeatMode } from '@dockflow/lib/music-shell';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { resumeAudioContext } from '@dockflow/lib/resume-audio-context';
+import { getSettingsValues } from '@dockflow/lib/settings';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { nextRepeatMode } from '@/lib/music-shell';
-import { resumeAudioContext } from '@/lib/resume-audio-context';
-import { getSettingsValues } from '@/lib/settings';
+import { fireAndForget } from '../../../../packages/lib/src/caught-error/fire-and-forget';
 import { foldDiacritics, type MusicVoiceCommand } from '../../functions/music-accessibility';
 import { seekTarget } from '../../functions/music-playback';
 import { parseResumeMap, shouldResume } from '../../functions/music-playback-engine';

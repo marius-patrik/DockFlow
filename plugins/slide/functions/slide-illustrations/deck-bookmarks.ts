@@ -1,7 +1,3 @@
-import type { SlideDeck } from '../slide-model';
-
-export function deckBookmarks(deck: SlideDeck): Array<{ name: string; slideIndex: number }> {
-  return deck.slides
-    .map((slide, slideIndex) => ({ name: slide.bookmark, slideIndex }))
-    .filter((entry) => entry.name.trim() !== '');
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/slide/slide-illustrations/deck-bookmarks' in new code. */
+export * from '@dockflow/lib/slide/slide-illustrations/deck-bookmarks';

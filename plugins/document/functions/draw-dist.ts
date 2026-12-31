@@ -1,2 +1,3 @@
-export const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-  Math.hypot(a.x - b.x, a.y - b.y);
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/draw-dist' in new code. */
+export * from '@dockflow/lib/document/draw-dist';

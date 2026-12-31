@@ -85,6 +85,7 @@
   },
   "dependencies": {
     "@dockflow/lib": "workspace:*",
+    "@dockflow/sdk": "workspace:*",
     "@monaco-editor/react": "^4.7.0",
     "@tiptap/extension-character-count": "^3.35.3",
     "@tiptap/extension-highlight": "^3.35.3",

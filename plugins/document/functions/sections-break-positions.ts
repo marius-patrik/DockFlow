@@ -1,4 +1,4 @@
-import type { TiptapNode } from '@/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 
 export function breakPositions(content: TiptapNode[]): number[] {
   const out: number[] = [];

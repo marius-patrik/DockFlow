@@ -1,6 +1,3 @@
-import { atom } from '../atom';
-import { formatNumber } from '../format-number';
-import { list } from '../list';
-
-export const xy = ([x, y]: [number, number]) =>
-  list(atom('xy'), atom(formatNumber(x)), atom(formatNumber(y)));
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic-graphics/xy' in new code. */
+export * from '@dockflow/lib/pcb/schematic-graphics/xy';

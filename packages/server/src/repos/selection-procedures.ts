@@ -83,7 +83,16 @@ export const selectionProcedures = {
         );
         headOid = (await git.raw(['rev-parse', 'HEAD'])).trim() || null;
         defaultBranch =
-          (await git.raw(['symbolic-ref', '--short', 'HEAD']).catch(() => '')).trim() || null;
+          (
+            await git.raw(['symbolic-ref', '--short', 'HEAD']).catch((error: unknown) => {
+              ignoreCaughtError(
+                'git mirror default branch',
+                error,
+                'detached HEAD has no symbolic ref; default branch stays null',
+              );
+              return '';
+            })
+          ).trim() || null;
       } catch (error) {
         ignoreCaughtError(
           'git mirror scan in selection procedures',

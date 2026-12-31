@@ -1,13 +1,3 @@
-import { newSlideId, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-
-/** Group shapes under one group id; returns the new shapes + group id. */
-export function groupShapes(
-  shapes: SlideShape[],
-  ids: string[],
-): { shapes: SlideShape[]; groupId: string } {
-  const groupId = ids.length > 1 ? newSlideId() : '';
-  return {
-    groupId,
-    shapes: shapes.map((s) => (ids.includes(s.id) ? { ...s, groupId } : s)),
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/group-shapes' in new code. */
+export * from '@dockflow/lib/group-shapes';

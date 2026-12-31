@@ -1,5 +1,3 @@
-import type { MusicQueueItem } from './music-queue';
-
-export function queueDurationMs(items: MusicQueueItem[]): number {
-  return items.reduce((sum, item) => sum + (item.durationMs ?? 0), 0);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/queue-duration-ms' in new code. */
+export * from '@dockflow/lib/queue-duration-ms';

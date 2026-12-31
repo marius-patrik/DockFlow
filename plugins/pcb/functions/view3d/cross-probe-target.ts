@@ -1,14 +1,3 @@
-import type { Board } from '../board';
-
-/**
- * Cross-probe target for a clicked 3D model: the footprint to highlight
- * on the board and the schematic symbol path/reference to highlight.
- */
-export function crossProbeTarget(
-  board: Board,
-  reference: string,
-): { reference: string; footprintUuid: string; symbolPath: string | null } | null {
-  const fp = board.footprints.find((entry) => entry.reference === reference);
-  if (!fp) return null;
-  return { reference, footprintUuid: fp.uuid, symbolPath: fp.symbolPath ?? null };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/view3d/cross-probe-target' in new code. */
+export * from '@dockflow/lib/pcb/view3d/cross-probe-target';

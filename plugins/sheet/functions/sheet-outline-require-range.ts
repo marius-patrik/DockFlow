@@ -1,8 +1,3 @@
-import { parseA1Range } from './parse-a1-range';
-import type { SheetRange } from './sheet-a1-range';
-
-export function requireRange(text: string): SheetRange {
-  const range = parseA1Range(text);
-  if (!range) throw new Error(`Invalid range: ${text}`);
-  return range;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-outline-require-range' in new code. */
+export * from '@dockflow/lib/sheet/sheet-outline-require-range';

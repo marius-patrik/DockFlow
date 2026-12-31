@@ -1,10 +1,3 @@
-import type { SheetWorkbook } from './sheet-model';
-
-export function deleteCustomTheme(workbook: SheetWorkbook, input: { name: string }) {
-  const clone = structuredClone(workbook);
-  const before = (clone.customThemes ?? []).length;
-  clone.customThemes = (clone.customThemes ?? []).filter((entry) => entry.name !== input.name);
-  if (clone.customThemes.length === before)
-    throw new Error(`Custom theme not found: ${input.name}`);
-  return { workbook: clone };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/delete-custom-theme' in new code. */
+export * from '@dockflow/lib/sheet/delete-custom-theme';

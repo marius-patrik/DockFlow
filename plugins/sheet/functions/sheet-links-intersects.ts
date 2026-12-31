@@ -1,10 +1,3 @@
-import type { SheetRange } from './sheet-a1-range';
-
-export function intersects(a: SheetRange, b: SheetRange): boolean {
-  return (
-    a.startRow <= b.endRow &&
-    b.startRow <= a.endRow &&
-    a.startColumn <= b.endColumn &&
-    b.startColumn <= a.endColumn
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-links-intersects' in new code. */
+export * from '@dockflow/lib/sheet/sheet-links-intersects';

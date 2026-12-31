@@ -1,6 +1,3 @@
-export interface SheetRange {
-  startRow: number;
-  startColumn: number;
-  endRow: number;
-  endColumn: number;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/sheet/sheet-a1-range' in new code. */
+export * from '@dockflow/lib/sheet/sheet-a1-range';

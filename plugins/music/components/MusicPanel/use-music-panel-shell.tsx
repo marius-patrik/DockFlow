@@ -2,11 +2,31 @@ import { getMusicHost } from '../music-host/get-music-host';
 
 /** Music panel shell integration, target actions and imports (split from ../MusicPanel.tsx). */
 
+import { buildMusicOmnibarSuggestions } from '@dockflow/lib/build-music-omnibar-suggestions';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useContextActions } from '@dockflow/lib/context-target';
+import { musicContextBody } from '@dockflow/lib/music-context-body';
+import { musicContextType } from '@dockflow/lib/music-context-type';
+import type { MusicQueueItem } from '@dockflow/lib/music-queue';
+import {
+  MUSIC_COMMANDS,
+  type MusicFocusTarget,
+  type MusicShellCommand,
+  type MusicTargetKind,
+} from '@dockflow/lib/music-shell';
+import { musicTargetActionIds } from '@dockflow/lib/music-target-action-ids';
+import { musicTargetFromPayload } from '@dockflow/lib/music-target-from-payload';
+import { musicTargetKey } from '@dockflow/lib/music-target-key';
+import { nextRepeatMode } from '@dockflow/lib/next-repeat-mode';
 import { useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { parseMusicOmnibarCommand } from '@dockflow/lib/parse-music-omnibar-command';
+import { pickAutoTagCandidate } from '@dockflow/lib/pick-auto-tag-candidate';
+import { publishMusicNowPlaying } from '@dockflow/lib/publish-music-now-playing';
+import { registerMusicPlaybackHandler } from '@dockflow/lib/register-music-playback-handler';
+import { registerMusicShellHandler } from '@dockflow/lib/register-music-shell-handler';
+import { resolveMusicSettings } from '@dockflow/lib/resolve-music-settings';
 import { getSettingsValues } from '@dockflow/lib/settings';
 import { type ToolbarAction, useToolbarContributions } from '@dockflow/lib/toolbar';
 import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
@@ -28,26 +48,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
-import { buildMusicOmnibarSuggestions } from '@/lib/build-music-omnibar-suggestions';
-import { musicContextBody } from '@/lib/music-context-body';
-import { musicContextType } from '@/lib/music-context-type';
-import type { MusicQueueItem } from '@/lib/music-queue';
-import {
-  MUSIC_COMMANDS,
-  type MusicFocusTarget,
-  type MusicShellCommand,
-  type MusicTargetKind,
-} from '@/lib/music-shell';
-import { musicTargetActionIds } from '@/lib/music-target-action-ids';
-import { musicTargetFromPayload } from '@/lib/music-target-from-payload';
-import { musicTargetKey } from '@/lib/music-target-key';
-import { nextRepeatMode } from '@/lib/next-repeat-mode';
-import { parseMusicOmnibarCommand } from '@/lib/parse-music-omnibar-command';
-import { pickAutoTagCandidate } from '@/lib/pick-auto-tag-candidate';
-import { publishMusicNowPlaying } from '@/lib/publish-music-now-playing';
-import { registerMusicPlaybackHandler } from '@/lib/register-music-playback-handler';
-import { registerMusicShellHandler } from '@/lib/register-music-shell-handler';
-import { resolveMusicSettings } from '@/lib/resolve-music-settings';
 import { useMusicDevices } from '../music/use-music-devices';
 import { MusicCommandBinding } from './music-command-binding';
 import type { MusicPanelCore } from './use-music-panel-core';

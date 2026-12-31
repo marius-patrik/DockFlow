@@ -1,18 +1,3 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import type { RehearseSession } from '@dockflow/plugin-slide/functions/slide-show';
-import { normalizeShowSettings } from './normalize-show-settings';
-
-export function rehearseKeep(deck: SlideDeck, session: RehearseSession): SlideDeck {
-  return {
-    ...deck,
-    slides: deck.slides.map((slide, i) => {
-      const ms = session.timings[i];
-      if (ms === undefined) return slide;
-      return {
-        ...slide,
-        transition: { ...slide.transition, advanceAfterMs: Math.round(ms) },
-      };
-    }),
-    showSettings: { ...normalizeShowSettings(deck.showSettings), useTimings: true },
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/rehearse-keep' in new code. */
+export * from '@dockflow/lib/rehearse-keep';

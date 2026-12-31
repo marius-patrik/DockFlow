@@ -1,12 +1,3 @@
-export interface ErcMarker {
-  severity: 'error' | 'warning';
-  rule: string;
-  message: string;
-  reference?: string | undefined;
-  /** Click-to-locate target (slice 30). */
-  x?: number | undefined;
-  y?: number | undefined;
-  uuid?: string | undefined;
-  sheetPath?: string | undefined;
-  sheetName?: string | undefined;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/pcb/schematic/erc-marker' in new code. */
+export * from '@dockflow/lib/pcb/schematic/erc-marker';

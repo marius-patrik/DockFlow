@@ -1,2 +1,3 @@
-export const colour = (value: unknown, fallback: string) =>
-  typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback;
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (PR994 static boundaries). Import from '@dockflow/lib/document/draw-colour' in new code. */
+export * from '@dockflow/lib/document/draw-colour';
