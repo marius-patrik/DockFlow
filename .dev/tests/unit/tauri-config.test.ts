@@ -65,6 +65,9 @@ describe('tauri desktop config (row 31)', () => {
     // Exact script/connect allowances: wasm-unsafe-eval is the scoped
     // Monaco/WASM allowance; pairing is loopback http/ws + https/wss.
     expect(directives.get('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'", 'blob:']);
+    // Paired local server media/artwork re-points to loopback http.
+    expect(directives.get('img-src')).toContain('http://127.0.0.1:*');
+    expect(directives.get('media-src')).toContain('http://127.0.0.1:*');
     expect(directives.get('connect-src')).toEqual([
       "'self'",
       'ipc:',
