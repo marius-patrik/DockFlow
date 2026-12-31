@@ -28,6 +28,7 @@
  */
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { readCommitCount } from '../../packages/server/src/read-commit-count';
 import { parseReleaseTag } from './parse-release-tag';
 import { releaseVersionFromCommitCount } from './release-version-from-commit-count';
 import { stampVersionManifests } from './stamp-version-manifests';
@@ -56,11 +57,14 @@ if (import.meta.main) {
     JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as { version: string }
   ).version;
   const channel = args.includes('--dev') ? 'dev' : 'stable';
-  const release = releaseVersionFromCommitCount(
-    Number(git(['rev-list', '--count', 'HEAD'])),
-    baseVersion,
-    channel,
-  );
+  // The shared count derivation, strict: a release refuses when the
+  // checkout count is unreadable, and DOCKFLOW_COMMIT_COUNT never
+  // overrides it — the tag must name this checkout's real count.
+  const commitCount = readCommitCount(root);
+  if (commitCount === null) {
+    throw new Error(`git rev-list --count HEAD failed in ${root}; a release needs the real count`);
+  }
+  const release = releaseVersionFromCommitCount(commitCount, baseVersion, channel);
   const sha = git(['rev-parse', 'HEAD']);
 
   const checkTagAt = args.indexOf('--check-tag');

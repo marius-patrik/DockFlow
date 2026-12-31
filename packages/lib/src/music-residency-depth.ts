@@ -5,6 +5,7 @@
  * recovery actions and copy/move + delete-copy plans. Shared by the
  * panel, the server procedures (auto-MCP) and tests.
  */
+import { AUDIO_FILE_EXTENSIONS } from './music-formats';
 import {
   type ClientManifestEntry,
   diffClientManifest,
@@ -17,27 +18,8 @@ import {
   type SourceCapabilities,
 } from './music-residency';
 
-export const CLIENT_AUDIO_EXTENSIONS: readonly string[] = [
-  'mp3',
-  'm4a',
-  'aac',
-  'flac',
-  'wav',
-  'aiff',
-  'aif',
-  'ogg',
-  'oga',
-  'opus',
-  'webm',
-  'wma',
-  'ape',
-  'wv',
-  'mpc',
-  'tta',
-  'dsf',
-  'dff',
-  'm4b',
-];
+// Derived from the audio format catalogue (#1730).
+export const CLIENT_AUDIO_EXTENSIONS: readonly string[] = AUDIO_FILE_EXTENSIONS;
 
 export function isClientAudioPath(relPath: string): boolean {
   const ext = relPath.toLowerCase().split('.').pop() ?? '';

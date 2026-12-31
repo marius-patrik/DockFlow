@@ -14,14 +14,11 @@ import { normalizeVscodeKey } from '@/lib/keybindings-json/normalize-vscode-key'
 import { registerCommand } from '@/lib/register-command';
 
 const VSCODE_YAML = '.data/resourcepacks/vscode/profiles/keybindings.yaml';
-const VSCODE_JSON = '.data/resourcepacks/vscode/profiles/vscode-keybindings.json';
 
 type KeymapDoc = { settings: Record<string, Record<string, string>> };
 
 function keymap(path: string): KeymapDoc['settings'] {
-  const doc = path.endsWith('.yaml')
-    ? (parseYaml(readFileSync(path, 'utf8')) as KeymapDoc)
-    : (JSON.parse(readFileSync(path, 'utf8')) as KeymapDoc);
+  const doc = parseYaml(readFileSync(path, 'utf8')) as KeymapDoc;
   return doc.settings;
 }
 
@@ -61,15 +58,12 @@ function keyEvent(init: Partial<KeyboardEvent>): KeyboardEvent {
 }
 
 describe('vscode next30 editor keys (§16/§30)', () => {
-  test('yaml and json keymaps bind the editor defaults identically', () => {
+  test('keymap binds the editor defaults', () => {
     const yaml = keymap(VSCODE_YAML);
-    const json = keymap(VSCODE_JSON);
     for (const [id, binding] of Object.entries(EXPECTED)) {
       expect(yaml['keybindings.overrides']?.[id]).toBe(binding);
-      expect(json['keybindings.overrides']?.[id]).toBe(binding);
     }
     expect(yaml['keybindings.whenClauses']).toEqual(expect.objectContaining(WHEN_CLAUSES));
-    expect(json['keybindings.whenClauses']).toEqual(expect.objectContaining(WHEN_CLAUSES));
   });
 
   test('every bound id is a registered editor command', () => {

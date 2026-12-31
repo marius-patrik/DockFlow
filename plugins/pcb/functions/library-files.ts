@@ -7,6 +7,7 @@ import { point } from './library-files-point';
  * sheets, and paper/title-block settings. Unknown s-expression nodes are
  * preserved verbatim so newer KiCad fields round-trip.
  */
+import { KICAD_PAPER_SIZES_MM } from './paper-sizes';
 import {
   atom,
   childList,
@@ -336,17 +337,7 @@ export function defaultWorksheet(): Worksheet {
 /* Paper + title block                                                 */
 /* ------------------------------------------------------------------ */
 
-export const PAPER_SIZES: Record<string, [number, number]> = {
-  A5: [210, 148.5],
-  A4: [297, 210],
-  A3: [420, 297],
-  A2: [594, 420],
-  A1: [841, 594],
-  A0: [1189, 841],
-  Letter: [279.4, 215.9],
-  Legal: [355.6, 215.9],
-  Tabloid: [431.8, 279.4],
-};
+export const PAPER_SIZES: Record<string, [number, number]> = KICAD_PAPER_SIZES_MM;
 
 export interface TitleBlock {
   paper: string;

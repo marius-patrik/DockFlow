@@ -13,6 +13,7 @@
  * reserved, stream-only) needs the user's rights attestation.
  */
 import { foldCatalogueText } from '@dockflow/lib/fold-catalogue-text';
+import { AUDIO_FILE_PATTERN } from '@dockflow/lib/music-formats';
 import { ccLicenceBadge } from './cc-licence-badge';
 
 // ------------------------------------------------------------ classify
@@ -33,7 +34,8 @@ export interface ClassifiedLink {
   reason: string | null;
 }
 
-const AUDIO_EXT = /\.(mp3|flac|m4a|aac|ogg|opus|wav|aiff?|wma|ape|dsf|dff|webm)(\?|#|$)/i;
+// Derived from the audio format catalogue (#1730).
+const AUDIO_EXT = AUDIO_FILE_PATTERN;
 
 export function classifyAcquisitionLink(raw: string): ClassifiedLink {
   const url = typeof raw === 'string' ? raw.trim() : '';
