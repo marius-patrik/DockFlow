@@ -4,14 +4,14 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
-import { abLoopJump } from '../../../../packages/client/src/lib/ab-loop-jump';
-import { advanceAbLoop } from '../../../../packages/client/src/lib/advance-ab-loop';
+import { abLoopJump, advanceAbLoop } from '../../functions/music-playback';
 import { MusicAccessibilityView } from '../music/music-accessibility-view';
 import { MusicAnalysisView } from '../music/music-analysis-view';
 import { MusicAutomationView } from '../music/music-automation-view';
 import { MusicAutomixView } from '../music/music-automix-view';
 import { MusicCatalogueView } from '../music/music-catalogue-view';
 import { MusicCreationView } from '../music/music-creation-view';
+import { MusicDevicesView } from '../music/music-devices-view';
 import { MusicDiscoveryView } from '../music/music-discovery-view';
 import { MusicEnrichmentView } from '../music/music-enrichment-view';
 import { MusicFormatsView } from '../music/music-formats-view';
@@ -31,11 +31,14 @@ import { MusicPrivacyView } from '../music/music-privacy-view';
 import { MusicRadioView } from '../music/music-radio-view';
 import { MusicRemoteSourcesView } from '../music/music-remote-sources-view';
 import { MusicResidencyView } from '../music/music-residency-view';
+import { MusicSettingsView } from '../music/music-settings-view';
 import { MusicSocialView } from '../music/music-social-view';
 import { MusicSourcesView } from '../music/music-sources-view';
 import { MusicStatsView } from '../music/music-stats-view';
+
 /** Music panel now-playing and primary views (split from ../MusicPanel.tsx). */
 
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { Music2, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
 import { Suspense } from 'react';
@@ -47,7 +50,6 @@ import {
   sleepStopOnTrackEnd,
 } from '@/lib/music-playback-engine';
 import { nextQueueIndex } from '@/lib/music-queue';
-import { omitUndefined } from '@/lib/omit-undefined';
 import { crossfadeInFactor, crossfadeOutFactor } from '../../functions/music-settings';
 import { MusicNowPlayingView, MusicPerformanceView } from './shared';
 import type { MusicPanelContext } from './use-music-panel';

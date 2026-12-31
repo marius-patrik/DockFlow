@@ -123,3 +123,116 @@ export type CaptionFormat = 'vtt' | 'srt' | 'json' | 'plain';
 export const MAX_CUES = 5000;
 export { foldDiacritics } from '../../../packages/lib/src/fold-diacritics';
 export { nextListIndex, typeaheadIndex } from '../../cad/functions/accessibility';
+
+// Restored from origin/dev (packages/client/src/lib/music-accessibility.ts):
+// the strangler copy kept types/constants but dropped these bodies,
+// which music components import from this module.
+
+export function parseAccessibilityPrefs(raw: string | null | undefined): MusicAccessibilityPrefs {
+  if (!raw) return { ...DEFAULT_ACCESSIBILITY_PREFS };
+  try {
+    const parsed = JSON.parse(raw) as Partial<MusicAccessibilityPrefs>;
+    return {
+      announceTrackChanges: parsed.announceTrackChanges !== false,
+      largeTargets: parsed.largeTargets === true,
+      highContrastText: parsed.highContrastText === true,
+      palette: PALETTE_IDS.includes(parsed.palette as MusicPaletteId)
+        ? (parsed.palette as MusicPaletteId)
+        : 'artwork',
+      motion: parsed.motion === 'reduced' || parsed.motion === 'full' ? parsed.motion : 'system',
+      captionsEnabled: parsed.captionsEnabled !== false,
+    };
+  } catch {
+    return { ...DEFAULT_ACCESSIBILITY_PREFS };
+  }
+}
+
+export function isColourblindPalette(
+  palette: MusicPaletteId,
+): palette is Exclude<MusicPaletteId, 'artwork' | 'accent'> {
+  return palette === 'okabe-ito' || palette === 'tol-bright' || palette === 'monochrome';
+}
+
+/** Sample a palette at fraction 0..1 (nearest swatch, clamped). */
+export function paletteColourAt(palette: MusicPaletteId, fraction: number): string {
+  if (!isColourblindPalette(palette)) return '#888888';
+  const colours = COLOURBLIND_PALETTES[palette];
+  const clamped = Math.min(1, Math.max(0, Number.isFinite(fraction) ? fraction : 0));
+  return colours[Math.min(colours.length - 1, Math.floor(clamped * colours.length))] as string;
+}
+
+export function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) {
+    const short = /^#?([0-9a-f]{3})$/i.exec(hex.trim());
+    if (!short) return null;
+    const [r, g, b] = [...(short[1] as string)].map((c) => parseInt(c + c, 16));
+    return { r: r as number, g: g as number, b: b as number };
+  }
+  const value = parseInt(match[1] as string, 16);
+  return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
+}
+
+export function relativeLuminance(hex: string): number {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return 0;
+  const channel = (value: number) => {
+    const srgb = value / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(rgb.r) + 0.7152 * channel(rgb.g) + 0.0722 * channel(rgb.b);
+}
+
+/** WCAG 2.x contrast ratio 1..21 between two hex colours. */
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  const [lighter, darker] = la >= lb ? [la, lb] : [lb, la];
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Black or white text, whichever reads better on `background`. */
+export function bestTextOn(background: string): { colour: '#000000' | '#FFFFFF'; ratio: number } {
+  const onBlack = contrastRatio(background, '#000000');
+  const onWhite = contrastRatio(background, '#FFFFFF');
+  return onBlack >= onWhite
+    ? { colour: '#000000', ratio: onBlack }
+    : { colour: '#FFFFFF', ratio: onWhite };
+}
+
+export function blendHex(base: string, overlay: string, opacity: number): string {
+  const a = hexToRgb(base) ?? { r: 0, g: 0, b: 0 };
+  const b = hexToRgb(overlay) ?? { r: 0, g: 0, b: 0 };
+  const mix = (x: number, y: number) => Math.round(x + (y - x) * opacity);
+  const hex = (value: number) => value.toString(16).padStart(2, '0');
+  return `#${hex(mix(a.r, b.r))}${hex(mix(a.g, b.g))}${hex(mix(a.b, b.b))}`;
+}
+
+/**
+ * Opacity of a scrim (opposite of the text colour) over `background`
+ * so `text` reaches `target` contrast. 0 when it already does.
+ */
+export function scrimOpacityForContrast(
+  background: string,
+  text: '#000000' | '#FFFFFF',
+  target = 4.5,
+): number {
+  if (contrastRatio(background, text) >= target) return 0;
+  const scrim = text === '#FFFFFF' ? '#000000' : '#FFFFFF';
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 24; i++) {
+    const mid = (low + high) / 2;
+    if (contrastRatio(blendHex(background, scrim, mid), text) >= target) high = mid;
+    else low = mid;
+  }
+  return Math.ceil(high * 100) / 100;
+}
+
+export function reducedMotionDecision(
+  pref: MusicMotionPref,
+  systemReduced: boolean,
+): { reduced: boolean; fpsCap: number } {
+  const reduced = pref === 'reduced' ? true : pref === 'full' ? false : systemReduced;
+  return { reduced, fpsCap: reduced ? 12 : 0 };
+}

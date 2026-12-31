@@ -2,6 +2,7 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { useReducedMotion } from '@dockflow/lib/motion-preference';
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import {
   Disc3,

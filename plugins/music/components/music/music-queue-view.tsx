@@ -1,3 +1,4 @@
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { ChevronDown, ChevronUp, Clock, Disc3, ListMusic, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +14,6 @@ import { parseQueueDepthPrefs } from '@/lib/parse-queue-depth-prefs';
 import { queueDurationMs } from '@/lib/queue-duration-ms';
 import { queueItemOrigin } from '@/lib/queue-item-origin';
 import { queueSummary } from '@/lib/queue-summary';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { removeQueueItem } from '@/lib/remove-queue-item';
 import { returnToContextIndex } from '@/lib/return-to-context-index';
 import { shuffleQueue } from '@/lib/shuffle-queue';

@@ -73,3 +73,11 @@ export { normalizeCachedDownloads } from '../../../packages/client/src/lib/norma
 export { offlineStreamUrl } from '../../../packages/client/src/lib/offline-stream-url';
 export { planEviction } from '../../../packages/client/src/lib/plan-eviction';
 export { summarizeCachedDownloads } from '../../../packages/client/src/lib/summarize-cached-downloads';
+
+// Restored from origin/dev (packages/client/src/lib/music-offline.ts):
+// the strangler copy kept types/constants but dropped these bodies,
+// which music components import from this module.
+
+export function isOfflineQuality(value: unknown): value is OfflineQuality {
+  return typeof value === 'string' && (OFFLINE_QUALITIES as readonly string[]).includes(value);
+}
