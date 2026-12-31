@@ -21,6 +21,10 @@
  * server procedures (auto-MCP) and tests.
  */
 
+import { TAG_WRITEBACK_EXTENSIONS } from './music-formats';
+
+export { TAG_WRITEBACK_EXTENSIONS };
+
 export const TAG_WRITEBACK_FIELDS = [
   'title',
   'artist',
@@ -65,30 +69,6 @@ const INTEGER_FIELDS: ReadonlySet<TagWritebackField> = new Set([
   'rating',
   'bpm',
 ]);
-
-/** Containers the server remux can stream-copy tags into. */
-export const TAG_WRITEBACK_EXTENSIONS: readonly string[] = [
-  'mp3',
-  'm4a',
-  'aac',
-  'flac',
-  'ogg',
-  'oga',
-  'opus',
-  'wav',
-  'aiff',
-  'aif',
-  'webm',
-  'mka',
-  'wma',
-  'ape',
-  'wv',
-  'tta',
-  'mpc',
-  'dsf',
-  'dff',
-  'mp4',
-];
 
 export type TagWritebackCopyKind = 'client' | 'server' | 'remote' | 'relay' | 'youtube';
 
