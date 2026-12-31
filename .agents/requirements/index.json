@@ -8423,14 +8423,14 @@
         ["motion-and-focus-0012", "bullet", "none", 18, "motion-and-focus-0003", null],
         ["motion-and-focus-0013", "bullet", "none", 24, "motion-and-focus-0003", null],
         ["motion-and-focus-0014", "bullet", "none", 29, "motion-and-focus-0003", null],
-        ["motion-and-focus-0015", "bullet", "none", 34, "motion-and-focus-0003", null],
-        ["motion-and-focus-0016", "heading", "none", 38, "motion-and-focus-0003", 2],
-        ["motion-and-focus-0017", "bullet", "none", 40, "motion-and-focus-0016", null],
-        ["motion-and-focus-0018", "table", "none", 48, "motion-and-focus-0016", null],
-        ["motion-and-focus-0019", "prose", "none", 55, "motion-and-focus-0016", null],
-        ["motion-and-focus-0020", "bullet", "none", 57, "motion-and-focus-0016", null],
-        ["motion-and-focus-0021", "bullet", "none", 64, "motion-and-focus-0016", null],
-        ["motion-and-focus-0022", "bullet", "none", 74, "motion-and-focus-0016", null]
+        ["motion-and-focus-0015", "bullet", "none", 37, "motion-and-focus-0003", null],
+        ["motion-and-focus-0016", "heading", "none", 41, "motion-and-focus-0003", 2],
+        ["motion-and-focus-0017", "bullet", "none", 43, "motion-and-focus-0016", null],
+        ["motion-and-focus-0018", "table", "none", 51, "motion-and-focus-0016", null],
+        ["motion-and-focus-0019", "prose", "none", 58, "motion-and-focus-0016", null],
+        ["motion-and-focus-0020", "bullet", "none", 60, "motion-and-focus-0016", null],
+        ["motion-and-focus-0021", "bullet", "none", 67, "motion-and-focus-0016", null],
+        ["motion-and-focus-0022", "bullet", "none", 77, "motion-and-focus-0016", null]
       ]
     },
     {

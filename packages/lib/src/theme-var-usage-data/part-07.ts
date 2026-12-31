@@ -185,12 +185,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 13,
     },
     {
-      area: 'slide',
+      area: 'client',
       count: 10,
     },
     {
-      area: 'client',
-      count: 7,
+      area: 'slide',
+      count: 10,
     },
     {
       area: 'diagram',
