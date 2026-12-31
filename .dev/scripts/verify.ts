@@ -87,7 +87,7 @@ async function run(
     // their named zero/baseline condition) record warn, not fail,
     // and still echo their measured lines.
     record(name, opts.allowFail ? 'warn' : 'fail', `exit ${code}, ${secs}s`);
-    const lines = `${out}\n${err}`.trim().split('\n');
+    const lines = `${out}\n${err}`.replace(/\u001b\[[0-9;]*m/g, '').trim().split('\n');
     if (opts.allowFail && opts.echo) {
       for (const line of lines) {
         if (opts.echo.test(line)) console.log(`    ${line}`);
@@ -97,7 +97,7 @@ async function run(
     // Failure lines first (smoke FAILs / tsc errors sit far above the
     // tail), then the tail for context.
     const failureIdx = lines
-      .map((l, i) => (/^(FAIL|.*\(fail\))|error TS\d+|^error[: ]|Unhandled/.test(l) ? i : -1))
+      .map((l, i) => (/FAIL|\(fail\)|error TS\d+|error[: ]|Unhandled/.test(l) ? i : -1))
       .filter((i) => i >= 0)
       .slice(0, 40);
     const failures = failureIdx.flatMap((i) => lines.slice(Math.max(0, i - 3), i + 4));
