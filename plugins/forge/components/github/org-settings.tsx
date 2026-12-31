@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -160,16 +161,16 @@ function OrgSecrets({ org }: { org: string }) {
           onChange={(event) => setValue(event.target.value)}
           className="h-8 min-w-40 flex-1 text-xs"
         />
-        <select
+        <ChoiceSelect
           aria-label={t('repository.orgsPage.visibility')}
           className={selectClassName}
           value={visibility}
-          onChange={(event) => setVisibility(event.target.value as typeof visibility)}
+          onValueChange={(event) => setVisibility(event as typeof visibility)}
         >
           <option value="private">{t('repository.orgsPage.visPrivate')}</option>
           <option value="all">{t('repository.orgsPage.visAll')}</option>
           <option value="selected">{t('repository.orgsPage.visSelected')}</option>
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           disabled={!nameValid || !value || setSecret.isPending}
@@ -421,13 +422,13 @@ export function OrgSettings({ org }: { org: string }) {
                 <p className="text-sm">{privLabel}</p>
                 <p className="text-xs text-muted-foreground">{privDesc}</p>
               </div>
-              <select
+              <ChoiceSelect
                 aria-label={privLabel}
                 className={selectClassName}
                 value={String(value)}
                 disabled={!isOwner || update.isPending}
-                onChange={(event) =>
-                  update.mutate({ org, privileges: { [field.key]: event.target.value } })
+                onValueChange={(event) =>
+                  update.mutate({ org, privileges: { [field.key]: event } })
                 }
               >
                 {options.map((option) => (
@@ -437,7 +438,7 @@ export function OrgSettings({ org }: { org: string }) {
                     )}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </div>
           );
         })}
@@ -451,15 +452,15 @@ export function OrgSettings({ org }: { org: string }) {
           <>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="min-w-0 flex-1">{t('repository.orgsPage.actionsEnabledFor')}</span>
-              <select
+              <ChoiceSelect
                 aria-label={t('repository.orgsPage.actionsEnabledAria')}
                 className={selectClassName}
                 value={data.actions.enabledRepositories}
                 disabled={!isOwner || setActions.isPending}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   setActions.mutate({
                     org,
-                    enabledRepositories: event.target.value as 'all' | 'none' | 'selected',
+                    enabledRepositories: event as 'all' | 'none' | 'selected',
                     allowedActions: data.actions?.allowedActions ?? undefined,
                     shaPinningRequired: data.actions?.shaPinningRequired,
                   })
@@ -468,17 +469,17 @@ export function OrgSettings({ org }: { org: string }) {
                 <option value="all">{t('repository.orgsPage.enabledAll')}</option>
                 <option value="selected">{t('repository.orgsPage.enabledSelected')}</option>
                 <option value="none">{t('repository.orgsPage.enabledNone')}</option>
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 aria-label={t('repository.orgsPage.allowedAria')}
                 className={selectClassName}
                 value={data.actions.allowedActions ?? 'all'}
                 disabled={!isOwner || setActions.isPending}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   setActions.mutate({
                     org,
                     enabledRepositories: data.actions?.enabledRepositories ?? 'all',
-                    allowedActions: event.target.value as 'all' | 'local_only' | 'selected',
+                    allowedActions: event as 'all' | 'local_only' | 'selected',
                     shaPinningRequired: data.actions?.shaPinningRequired,
                   })
                 }
@@ -486,7 +487,7 @@ export function OrgSettings({ org }: { org: string }) {
                 <option value="all">{t('repository.orgsPage.allowedAll')}</option>
                 <option value="local_only">{t('repository.orgsPage.allowedLocal')}</option>
                 <option value="selected">{t('repository.orgsPage.allowedSelected')}</option>
-              </select>
+              </ChoiceSelect>
             </div>
             <ToggleRow
               label={t('repository.orgsPage.shaPinning')}
@@ -569,15 +570,15 @@ export function OrgSettings({ org }: { org: string }) {
           <>
             <div className="flex items-center justify-between gap-3 text-sm">
               <span>{t('repository.orgsPage.workflowToken')}</span>
-              <select
+              <ChoiceSelect
                 aria-label={t('repository.orgsPage.workflowAria')}
                 className={selectClassName}
                 value={data.workflowPermissions.defaultWorkflowPermissions}
                 disabled={!isOwner || setWorkflow.isPending}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   setWorkflow.mutate({
                     org,
-                    defaultWorkflowPermissions: event.target.value as 'read' | 'write',
+                    defaultWorkflowPermissions: event as 'read' | 'write',
                     canApprovePullRequestReviews:
                       data.workflowPermissions?.canApprovePullRequestReviews ?? false,
                   })
@@ -585,7 +586,7 @@ export function OrgSettings({ org }: { org: string }) {
               >
                 <option value="read">{t('repository.orgsPage.tokenRead')}</option>
                 <option value="write">{t('repository.orgsPage.tokenWrite')}</option>
-              </select>
+              </ChoiceSelect>
             </div>
             <ToggleRow
               label={t('repository.orgsPage.workflowsApprove')}

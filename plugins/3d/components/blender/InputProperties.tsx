@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -51,15 +53,15 @@ export function InputProperties({ document, onOperator }: Props) {
         {conflicts.length} {t('blenderInput.conflicts')}
       </p>
       <div className="flex flex-wrap items-center gap-1">
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={state.preset}
           aria-label={t('blenderInput.preset')}
-          onChange={(event) => onOperator({ operator: 'setPreset', preset: event.target.value })}
+          onValueChange={(event) => onOperator({ operator: 'setPreset', preset: event })}
         >
           <option value="blender">{t('blenderInput.presetBlender')}</option>
           <option value="industryCompatible">{t('blenderInput.presetIndustry')}</option>
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="outline"
@@ -74,39 +76,39 @@ export function InputProperties({ document, onOperator }: Props) {
         >
           {t('blenderInput.exportKeymap')}
         </Button>
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={prefs.spacebarAction}
           aria-label={t('blenderInput.spacebar')}
-          onChange={(event) =>
+          onValueChange={(event) =>
             onOperator({
               operator: 'updatePreference',
               key: 'spacebarAction',
-              value: event.target.value,
+              value: event,
             })
           }
         >
           <option value="play">{t('blenderInput.spacebarPlay')}</option>
           <option value="tools">{t('blenderInput.spacebarTools')}</option>
           <option value="search">{t('blenderInput.spacebarSearch')}</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={selectClass}
           value={prefs.selectMouse}
           aria-label={t('blenderInput.selectMouse')}
-          onChange={(event) =>
+          onValueChange={(event) =>
             onOperator({
               operator: 'updatePreference',
               key: 'selectMouse',
-              value: event.target.value,
+              value: event,
             })
           }
         >
           <option value="left">{t('blenderInput.selectLeft')}</option>
           <option value="right">{t('blenderInput.selectRight')}</option>
-        </select>
+        </ChoiceSelect>
       </div>
-      <input
+      <Input
         className={inputClass}
         value={query}
         placeholder={t('blenderInput.searchPlaceholder')}
@@ -119,7 +121,7 @@ export function InputProperties({ document, onOperator }: Props) {
             <span className="min-w-0 flex-1 truncate">
               {binding.label} · {binding.context} · {displayChord(binding.chord, prefs.shortcutOs)}
             </span>
-            <input
+            <Input
               className="h-7 w-24 rounded-md border border-input bg-background px-1 text-xs"
               value={rebind[binding.id] ?? binding.chord}
               aria-label={t('blenderInput.rebind')}
@@ -182,7 +184,7 @@ export function InputProperties({ document, onOperator }: Props) {
         ))}
       </div>
       <div className="space-y-1">
-        <input
+        <Input
           className={inputClass}
           value={expression}
           aria-label={t('blenderInput.numericExpression')}

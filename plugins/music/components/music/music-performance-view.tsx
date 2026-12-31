@@ -4,6 +4,7 @@ import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mir
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { parseScanCheckpoint } from '@dockflow/lib/parse-scan-checkpoint';
 import { resolveProgress } from '@dockflow/lib/perf/resolve-progress';
@@ -162,7 +163,7 @@ export function MusicPerformanceView() {
         <h3 className="text-sm font-medium">{t('music.perfSearchTitle')}</h3>
         <p className="text-sm text-muted-foreground">{t('music.perfSearchHint')}</p>
         <div className="mt-2 flex gap-2">
-          <input
+          <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -256,7 +257,7 @@ export function MusicPerformanceView() {
         <h3 className="text-sm font-medium">{t('music.perfScanTitle')}</h3>
         <p className="text-sm text-muted-foreground">{t('music.perfScanHint')}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <input
+          <Input
             value={scanPath}
             onChange={(event) => setScanPath(event.target.value)}
             placeholder={t('music.perfScanPath')}

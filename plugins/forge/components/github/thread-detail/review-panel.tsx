@@ -1,6 +1,7 @@
 /** Part 2 of 2 — split from ../thread-detail.tsx; entry re-exports all parts. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { FormErrorSummary, focusFormField } from '@dockflow/lib/components/FormErrorSummary';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
@@ -300,16 +301,16 @@ export function ReviewPanel({
           <>
             <p className="text-sm text-muted-foreground">{t('repository.thread.pendingOpen')}</p>
             <span className="flex flex-wrap items-center gap-1.5">
-              <select
+              <ChoiceSelect
                 aria-label={t('repository.thread.pendingEvent')}
                 className={selectClassName}
                 value={pendingEvent}
-                onChange={(event) => setPendingEvent(event.target.value as ReviewEvent)}
+                onValueChange={(event) => setPendingEvent(event as ReviewEvent)}
               >
                 <option value="COMMENT">{t('repository.comment')}</option>
                 <option value="APPROVE">{t('repository.thread.approve')}</option>
                 <option value="REQUEST_CHANGES">{t('repository.thread.requestChanges')}</option>
-              </select>
+              </ChoiceSelect>
               <Button
                 size="sm"
                 className="h-7"
@@ -451,16 +452,16 @@ export function PullDetail({
         <StateBadge state={data.merged ? 'merged' : data.state} draft={data.draft} />
         {data.state === 'open' && !data.merged ? (
           <span className="ms-auto flex items-center gap-1.5">
-            <select
+            <ChoiceSelect
               aria-label={t('repository.thread.mergeMethod')}
               className={selectClassName}
               value={mergeMethod}
-              onChange={(event) => setMergeMethod(event.target.value as typeof mergeMethod)}
+              onValueChange={(event) => setMergeMethod(event as typeof mergeMethod)}
             >
               <option value="merge">{t('repository.thread.mergeCommit')}</option>
               <option value="squash">{t('repository.thread.squash')}</option>
               <option value="rebase">{t('repository.thread.rebase')}</option>
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               className="h-7"

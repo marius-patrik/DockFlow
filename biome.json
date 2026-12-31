@@ -42,6 +42,14 @@
       "correctness": {
         "noUnusedVariables": "error",
         "noUnusedImports": "error"
+      },
+      "a11y": {
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": {
+            "inputComponents": ["ChoiceSelect", "Checkbox", "Input", "Textarea", "RadioGroupItem"]
+          }
+        }
       }
     }
   },

@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation } from '@tanstack/react-query';
@@ -110,12 +111,12 @@ export function SimulationSection({
   ) => (
     <div className="block text-xs text-muted-foreground">
       {label}
-      <select
+      <ChoiceSelect
         aria-label="Axis and side"
         className={selectClass}
         value={`${value.axis ?? 0}-${value.side ?? 'min'}`}
-        onChange={(event) => {
-          const [axis, side] = event.target.value.split('-');
+        onValueChange={(event) => {
+          const [axis, side] = event.split('-');
           onPick(Number(axis), side as 'min' | 'max');
         }}
       >
@@ -124,7 +125,7 @@ export function SimulationSection({
             {face.label}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </div>
   );
 
@@ -145,10 +146,10 @@ export function SimulationSection({
         </Button>
       </div>
       {studies.length > 0 && (
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={study?.id ?? ''}
-          onChange={(event) => setSelectedId(event.target.value)}
+          onValueChange={(event) => setSelectedId(event)}
           aria-label="Simulation study"
         >
           {studies.map((entry) => (
@@ -156,18 +157,18 @@ export function SimulationSection({
               {entry.name} ({entry.type})
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       )}
       {study && (
         <>
           <label className="block text-xs text-muted-foreground">
             Type
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={study.type}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 update({
-                  ...defaultStudy(event.target.value as CadSimulationStudyType),
+                  ...defaultStudy(event as CadSimulationStudyType),
                   id: study.id,
                   name: study.name,
                 })
@@ -178,7 +179,7 @@ export function SimulationSection({
                   {type}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="block text-xs text-muted-foreground">
             Mesh divisions (longest axis): {study.divisions ?? 8}

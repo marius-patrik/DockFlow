@@ -1,7 +1,9 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -204,23 +206,23 @@ export function DocumentFieldsBar({
     <div className="flex max-h-72 shrink-0 flex-col gap-2 overflow-auto border-b border-border bg-(--shell-background) px-2 py-2">
       <div className="flex flex-wrap items-center gap-1">
         <span className="text-xs font-medium">{t('document.fields', 'Fields')}</span>
-        <select
+        <ChoiceSelect
           aria-label={t('document.fieldCategory', 'Category')}
           className="h-6 rounded border border-border bg-transparent px-1 text-xs"
           value={category}
-          onChange={(event) => setCategory(event.target.value as FieldCategory)}
+          onValueChange={(event) => setCategory(event as FieldCategory)}
         >
           {FIELD_CATEGORIES.map((item) => (
             <option key={item} value={item}>
               {t(`document.fieldCategoryName.${item}`, item)}
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label={t('document.fieldName', 'Field name')}
           className="h-6 rounded border border-border bg-transparent px-1 text-xs"
           value=""
-          onChange={(event) => setInstruction(defaultFieldInstruction(event.target.value))}
+          onValueChange={(event) => setInstruction(defaultFieldInstruction(event))}
         >
           <option value="" disabled>
             {t('document.fieldName', 'Field name')}
@@ -231,7 +233,7 @@ export function DocumentFieldsBar({
               {field.status !== 'supported' ? ` (${field.status})` : ''}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Input
           value={instruction}
           aria-label={t('document.fieldInstruction', 'Field instruction')}
@@ -281,23 +283,22 @@ export function DocumentFieldsBar({
         >
           {t('document.fieldToggleCodes', 'Field codes')} (Alt+F9)
         </Button>
-        <select
+        <ChoiceSelect
           aria-label={t('document.fieldShading', 'Field shading')}
           className="h-6 rounded border border-border bg-transparent px-1 text-xs"
           value={settings.shading}
-          onChange={(event) => set({ shading: event.target.value as FieldsSettings['shading'] })}
+          onValueChange={(event) => set({ shading: event as FieldsSettings['shading'] })}
         >
           <option value="always">{t('document.fieldShadingAlways', 'Shade always')}</option>
           <option value="selected">
             {t('document.fieldShadingSelected', 'Shade when selected')}
           </option>
           <option value="never">{t('document.fieldShadingNever', 'Never shade')}</option>
-        </select>
+        </ChoiceSelect>
         <label className="flex items-center gap-1 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={settings.updateBeforePrint}
-            onChange={(event) => set({ updateBeforePrint: event.target.checked })}
+            onCheckedChange={(event) => set({ updateBeforePrint: event })}
           />
           {t('document.fieldUpdateBeforePrint', 'Update fields before printing')}
         </label>

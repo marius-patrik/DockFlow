@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { FormErrorSummary, focusFormField } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
@@ -267,17 +268,17 @@ export function SchematicHierarchySection(props: Props) {
         <>
           <label className="flex items-center justify-between gap-2">
             Sheet
-            <select
+            <ChoiceSelect
               className="h-7 rounded-md border bg-background px-1"
               value={selectedSheet.uuid}
-              onChange={(event) => setSelectedSheetUuid(event.target.value)}
+              onValueChange={(event) => setSelectedSheetUuid(event)}
             >
               {schematic.sheets.map((sheet) => (
                 <option key={sheet.uuid} value={sheet.uuid}>
                   {sheet.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center justify-between gap-2">
             <span>Name</span>

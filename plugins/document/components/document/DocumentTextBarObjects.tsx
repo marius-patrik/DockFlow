@@ -1,6 +1,7 @@
 /** Extracted from DocumentTextBar (ratchet split); behaviour unchanged. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -8,6 +9,7 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import type { Editor } from '@tiptap/react';
@@ -420,34 +422,34 @@ export function DocumentTextBarObjects({
             className="flex items-center gap-1 text-xs text-muted-foreground"
           >
             {t('document.dateTimeFormat', 'Format')}
-            <select
+            <ChoiceSelect
               id="document-datetime-format"
               className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
               value={dateFormat}
-              onChange={(event) => setDateFormat(event.target.value)}
+              onValueChange={(event) => setDateFormat(event)}
             >
               {DATE_TIME_FORMATS.map((format) => (
                 <option key={format.id} value={format.id}>
                   {formatDateTime(new Date(), format.id, dateLocale)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label
             htmlFor="document-datetime-language"
             className="flex items-center gap-1 text-xs text-muted-foreground"
           >
             {t('document.dateTimeLanguage', 'Language')}
-            <select
+            <ChoiceSelect
               id="document-datetime-language"
               className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
               value={dateLocale}
-              onChange={(event) => setDateLocale(event.target.value)}
+              onValueChange={(event) => setDateLocale(event)}
             >
               <option value="en-GB">English</option>
               <option value="cs-CZ">Čeština</option>
               <option value="sk-SK">Slovenčina</option>
-            </select>
+            </ChoiceSelect>
           </label>
           {checkField(
             t('document.updateAutomatically', 'Update automatically'),
@@ -490,18 +492,18 @@ export function DocumentTextBarObjects({
               className="flex items-center gap-1 text-xs text-muted-foreground"
             >
               {t('document.objectType', 'Object type')}
-              <select
+              <ChoiceSelect
                 id="document-object-type"
                 className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
                 value={object?.kind === 'object' ? object.objectType : objectType}
-                onChange={(event) => {
-                  setObjectType(event.target.value);
+                onValueChange={(event) => {
+                  setObjectType(event);
                   if (object?.kind === 'object') {
                     editor
                       .chain()
                       .focus()
                       .updateAttributes('documentTextBox', {
-                        object: convertEmbeddedObject(object, event.target.value),
+                        object: convertEmbeddedObject(object, event),
                       })
                       .run();
                   }
@@ -512,7 +514,7 @@ export function DocumentTextBarObjects({
                     {t(`document.textOption.${entry.id}`, entry.label)}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <Button
               size="sm"
@@ -564,7 +566,7 @@ export function DocumentTextBarObjects({
             ) : null}
           </div>
           {object?.kind === 'object' ? (
-            <textarea
+            <Textarea
               aria-label={t('document.objectContent', 'Object content (edit in place)')}
               placeholder={t('document.objectContent', 'Object content (edit in place)')}
               className="h-20 w-full max-w-xl rounded-md border border-border bg-transparent px-2 py-1 font-mono text-xs"

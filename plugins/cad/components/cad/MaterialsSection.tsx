@@ -1,6 +1,8 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { CadAppearance, CadDesign, CadPhysicalMaterial } from '../../functions/cad-types';
@@ -143,13 +145,11 @@ export function MaterialsSection({
             </Button>
           )}
         </div>
-        <select
+        <ChoiceSelect
           aria-label="Body material"
           className={selectClass}
           value={design.bodyMaterialId ?? ''}
-          onChange={(event) =>
-            onChange({ ...design, bodyMaterialId: event.target.value || undefined })
-          }
+          onValueChange={(event) => onChange({ ...design, bodyMaterialId: event || undefined })}
         >
           <option value="">No material</option>
           {grouped(materials).map(([category, entries]) => (
@@ -161,7 +161,7 @@ export function MaterialsSection({
               ))}
             </optgroup>
           ))}
-        </select>
+        </ChoiceSelect>
         {material && (
           <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
             <div>
@@ -211,16 +211,16 @@ export function MaterialsSection({
             {components.map((instance) => (
               <li key={instance.id} className="flex items-center gap-1 text-xs">
                 <span className="min-w-0 flex-1 truncate">{instance.name}</span>
-                <select
+                <ChoiceSelect
                   aria-label={`Material for ${instance.name}`}
                   className="h-7 w-36 rounded-md border border-border bg-background px-1 text-xs"
                   value={design.componentMaterialIds?.[instance.id] ?? ''}
-                  onChange={(event) =>
+                  onValueChange={(event) =>
                     onChange({
                       ...design,
                       componentMaterialIds: {
                         ...design.componentMaterialIds,
-                        [instance.id]: event.target.value,
+                        [instance.id]: event,
                       },
                     })
                   }
@@ -231,7 +231,7 @@ export function MaterialsSection({
                       {entry.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </li>
             ))}
           </ul>
@@ -240,14 +240,14 @@ export function MaterialsSection({
 
       <div>
         <div className="mb-1 text-xs font-medium text-muted-foreground">Appearance</div>
-        <select
+        <ChoiceSelect
           aria-label="Body appearance"
           className={selectClass}
           value={design.appearanceFollowsMaterial ? '' : (design.bodyAppearanceId ?? '')}
-          onChange={(event) =>
+          onValueChange={(event) =>
             onChange({
               ...design,
-              bodyAppearanceId: event.target.value || undefined,
+              bodyAppearanceId: event || undefined,
               appearanceFollowsMaterial: false,
             })
           }
@@ -262,14 +262,11 @@ export function MaterialsSection({
               ))}
             </optgroup>
           ))}
-        </select>
+        </ChoiceSelect>
         <label className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={design.appearanceFollowsMaterial ?? false}
-            onChange={(event) =>
-              onChange({ ...design, appearanceFollowsMaterial: event.target.checked })
-            }
+            onCheckedChange={(event) => onChange({ ...design, appearanceFollowsMaterial: event })}
           />
           Appearance follows physical material
         </label>
@@ -540,16 +537,16 @@ export function MaterialsSection({
                 <span className="min-w-0 flex-1 truncate">
                   {canvas.name} · {canvas.plane} · {canvas.width.toFixed(1)} mm
                 </span>
-                <select
+                <ChoiceSelect
                   aria-label={`Canvas ${canvas.name} plane`}
                   className="h-7 rounded-md border border-border bg-background px-1 text-xs"
                   value={canvas.plane}
-                  onChange={(event) =>
+                  onValueChange={(event) =>
                     onChange({
                       ...design,
                       canvases: canvases.map((entry) =>
                         entry.id === canvas.id
-                          ? { ...entry, plane: event.target.value as typeof canvas.plane }
+                          ? { ...entry, plane: event as typeof canvas.plane }
                           : entry,
                       ),
                     })
@@ -558,7 +555,7 @@ export function MaterialsSection({
                   <option value="XY">XY</option>
                   <option value="XZ">XZ</option>
                   <option value="YZ">YZ</option>
-                </select>
+                </ChoiceSelect>
                 <Button
                   size="sm"
                   variant="ghost"

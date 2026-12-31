@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useId, useMemo, useState } from 'react';
 import {
   COMPOSITOR_CATALOGUE,
@@ -50,31 +52,31 @@ export function RenderProperties({ document, onOperator }: Props) {
       <div className="grid grid-cols-2 gap-1">
         <label className="text-xs text-muted-foreground">
           Engine
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={settings.engine}
-            onChange={(event) => patch({ engine: event.target.value })}
+            onValueChange={(event) => patch({ engine: event })}
           >
             {RENDER_CATALOGUE.engines.map((engine) => (
               <option key={engine} value={engine}>
                 {engine}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="text-xs text-muted-foreground">
           View transform
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={settings.colourManagement.viewTransform}
-            onChange={(event) => patch({ colourManagement: { viewTransform: event.target.value } })}
+            onValueChange={(event) => patch({ colourManagement: { viewTransform: event } })}
           >
             {RENDER_CATALOGUE.viewTransforms.map((transform) => (
               <option key={transform} value={transform}>
                 {transform}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label htmlFor={widthId} className="text-xs text-muted-foreground">
           Width
@@ -117,17 +119,17 @@ export function RenderProperties({ document, onOperator }: Props) {
         </label>
         <label className="text-xs text-muted-foreground">
           Format
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={settings.output.format}
-            onChange={(event) => patch({ output: { format: event.target.value } })}
+            onValueChange={(event) => patch({ output: { format: event } })}
           >
             {RENDER_CATALOGUE.formats.map((format) => (
               <option key={format} value={format}>
                 {format}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         {settings.engine === 'cycles' && (
           <label htmlFor={samplesId} className="text-xs text-muted-foreground">
@@ -144,10 +146,9 @@ export function RenderProperties({ document, onOperator }: Props) {
           </label>
         )}
         <label className="flex items-center gap-2 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={settings.film.transparent}
-            onChange={(event) => patch({ film: { transparent: event.target.checked } })}
+            onCheckedChange={(event) => patch({ film: { transparent: event } })}
           />
           Transparent film
         </label>
@@ -202,10 +203,10 @@ export function RenderProperties({ document, onOperator }: Props) {
           {evaluation.warnings.length > 0 ? ` — ${evaluation.warnings[0]}` : ''}
         </p>
         <div className="flex gap-1">
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={nodeType}
-            onChange={(event) => setNodeType(event.target.value)}
+            onValueChange={(event) => setNodeType(event)}
             aria-label="Compositor node type"
           >
             {COMPOSITOR_CATALOGUE.map((entry) => (
@@ -214,7 +215,7 @@ export function RenderProperties({ document, onOperator }: Props) {
                 {entry.implemented ? '' : ' (catalogue)'}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"

@@ -1,4 +1,5 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -6,6 +7,7 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { useState } from 'react';
@@ -311,19 +313,19 @@ export function ViewportSection({
       <div className="mb-2 grid grid-cols-2 gap-1 text-xs">
         <label className="flex flex-col gap-1">
           {t('cadViewport.cameraMode')}
-          <select
+          <ChoiceSelect
             className="rounded-md border bg-background px-2 py-1"
             value={state.cameraMode}
-            onChange={(event) =>
+            onValueChange={(event) =>
               update({
                 ...state,
-                cameraMode: event.target.value as typeof state.cameraMode,
+                cameraMode: event as typeof state.cameraMode,
               })
             }
           >
             <option value="perspective">{t('cadViewport.perspective')}</option>
             <option value="orthographic">{t('cadViewport.orthographic')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex flex-col gap-1" htmlFor="cad-viewport-focal">
           {t('cadViewport.focalLength')}
@@ -337,13 +339,13 @@ export function ViewportSection({
         </label>
         <label className="flex flex-col gap-1">
           {t('cadViewport.displayStyle')}
-          <select
+          <ChoiceSelect
             className="rounded-md border bg-background px-2 py-1"
             value={state.displayStyle}
-            onChange={(event) =>
+            onValueChange={(event) =>
               update({
                 ...state,
-                displayStyle: event.target.value as typeof state.displayStyle,
+                displayStyle: event as typeof state.displayStyle,
               })
             }
           >
@@ -352,17 +354,17 @@ export function ViewportSection({
                 {t(`cadViewport.style.${style}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex flex-col gap-1">
           {t('cadViewport.selectionFilter')}
-          <select
+          <ChoiceSelect
             className="rounded-md border bg-background px-2 py-1"
             value={state.selectionFilter}
-            onChange={(event) =>
+            onValueChange={(event) =>
               update({
                 ...state,
-                selectionFilter: event.target.value as typeof state.selectionFilter,
+                selectionFilter: event as typeof state.selectionFilter,
               })
             }
           >
@@ -371,7 +373,7 @@ export function ViewportSection({
                 {t(`cadViewport.filter.${filter}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <div className="flex flex-col gap-1">
           {t('cadViewport.background')}
@@ -407,10 +409,9 @@ export function ViewportSection({
           ] as const
         ).map(([key, label]) => (
           <label key={key} className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={state[key]}
-              onChange={(event) => update({ ...state, [key]: event.target.checked })}
+              onCheckedChange={(event) => update({ ...state, [key]: event })}
             />
             {t(`cadViewport.${label}`)}
           </label>
@@ -421,20 +422,20 @@ export function ViewportSection({
         <div className="mb-2 grid grid-cols-3 gap-1 text-xs">
           <label className="flex flex-col gap-1">
             {t('cadViewport.sectionAxis')}
-            <select
+            <ChoiceSelect
               className="rounded-md border bg-background px-2 py-1"
               value={state.sectionAxis}
-              onChange={(event) =>
+              onValueChange={(event) =>
                 update({
                   ...state,
-                  sectionAxis: event.target.value as typeof state.sectionAxis,
+                  sectionAxis: event as typeof state.sectionAxis,
                 })
               }
             >
               <option value="x">X</option>
               <option value="y">Y</option>
               <option value="z">Z</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex flex-col gap-1" htmlFor="cad-viewport-num-2">
             {t('cadViewport.sectionOffset')}
@@ -445,10 +446,9 @@ export function ViewportSection({
             />
           </label>
           <label className="flex items-end gap-1 pb-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={state.sectionFlipped}
-              onChange={(event) => update({ ...state, sectionFlipped: event.target.checked })}
+              onCheckedChange={(event) => update({ ...state, sectionFlipped: event })}
             />
             {t('cadViewport.sectionFlip')}
           </label>

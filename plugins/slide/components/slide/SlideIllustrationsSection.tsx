@@ -1,5 +1,8 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { makeGalleryShape } from '@dockflow/plugin-slide/functions/make-gallery-shape';
 import { searchShapeGallery } from '@dockflow/plugin-slide/functions/search-shape-gallery';
 import { useState } from 'react';
@@ -62,7 +65,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
       </h3>
 
       <h4 className="mt-1 font-medium">{t('slide.shapesGallery', { defaultValue: 'Shapes' })}</h4>
-      <input
+      <Input
         className={inputClass}
         placeholder={t('slide.searchShapes', { defaultValue: 'Search shapes…' })}
         aria-label={t('slide.searchShapes', { defaultValue: 'Search shapes…' })}
@@ -88,18 +91,18 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
 
       <h4 className="mt-1 font-medium">{t('slide.iconsLibrary', { defaultValue: 'Icons' })}</h4>
       <div className="grid grid-cols-2 gap-2">
-        <input
+        <Input
           className={inputClass}
           placeholder={t('slide.searchIcons', { defaultValue: 'Search icons…' })}
           aria-label={t('slide.searchIcons', { defaultValue: 'Search icons…' })}
           value={iconQuery}
           onChange={(e) => setIconQuery(e.target.value)}
         />
-        <select
+        <ChoiceSelect
           aria-label={t('a11y.iconCategory')}
           className={inputClass}
           value={iconCategory}
-          onChange={(e) => setIconCategory(e.target.value as IconCategory | 'all')}
+          onValueChange={(e) => setIconCategory(e as IconCategory | 'all')}
         >
           <option value="all">
             {t('slide.allCategories', { defaultValue: 'All categories' })}
@@ -109,7 +112,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
               {category.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
       <ColorPicker
         value={selected?.kind === 'icon' ? selected.iconColor : iconColor}
@@ -143,11 +146,11 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
       </p>
 
       <h4 className="mt-1 font-medium">SmartArt</h4>
-      <select
+      <ChoiceSelect
         aria-label={t('a11y.smartArtCategory')}
         className={inputClass}
         value={smartArtCategory}
-        onChange={(e) => setSmartArtCategory(e.target.value)}
+        onValueChange={(e) => setSmartArtCategory(e)}
       >
         <option value="all">{t('slide.allCategories', { defaultValue: 'All categories' })}</option>
         {[...new Set(SMARTART_LAYOUTS.map((l) => l.category))].map((category) => (
@@ -155,7 +158,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             {category}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <div className="flex flex-wrap gap-1">
         {SMARTART_LAYOUTS.filter(
           (layout) => smartArtCategory === 'all' || layout.category === smartArtCategory,
@@ -180,7 +183,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           <span className="text-xs text-muted-foreground">
             {t('slide.smartArtItems', { defaultValue: 'SmartArt items (one per line)' })}
           </span>
-          <textarea
+          <Textarea
             key={selected.id}
             className={`${inputClass} min-h-24`}
             defaultValue={selected.smartArtItems.join('\n')}
@@ -226,7 +229,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
                 defaultValue: 'Chart data (tab-separated grid, first row = series)',
               })}
             </span>
-            <textarea
+            <Textarea
               key={`${selected.id}-${selected.chart.chartType}`}
               className={`${inputClass} min-h-28 font-mono text-xs`}
               defaultValue={chartToGrid(selected.chart)
@@ -276,11 +279,11 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
       <h4 className="mt-1 font-medium">{t('slide.links', { defaultValue: 'Links' })}</h4>
       {selected ? (
         <>
-          <select
+          <ChoiceSelect
             aria-label={t('a11y.linkKind')}
             className={inputClass}
             value={selected.linkKind}
-            onChange={(e) => shape({ linkKind: e.target.value as SlideShape['linkKind'] })}
+            onValueChange={(e) => shape({ linkKind: e as SlideShape['linkKind'] })}
           >
             <option value="none">{t('slide.noLink', { defaultValue: 'No link' })}</option>
             <option value="web">{t('slide.linkWeb', { defaultValue: 'Web page' })}</option>
@@ -301,13 +304,13 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             <option value="zoomSlide">Slide Zoom</option>
             <option value="zoomSection">Section Zoom</option>
             <option value="zoomSummary">Summary Zoom</option>
-          </select>
+          </ChoiceSelect>
           {(selected.linkKind === 'slide' || selected.linkKind === 'zoomSlide') && (
-            <select
+            <ChoiceSelect
               aria-label={t('a11y.linkTarget')}
               className={inputClass}
               value={selected.linkTarget}
-              onChange={(e) => shape({ linkTarget: e.target.value })}
+              onValueChange={(e) => shape({ linkTarget: e })}
             >
               <option value="">{t('slide.chooseSlide', { defaultValue: 'Choose slide…' })}</option>
               {deck.slides.map((entry, i) => (
@@ -316,14 +319,14 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
                   {entry.shapes.find((s) => s.role === 'title')?.text || entry.bookmark || 'Slide'}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           )}
           {selected.linkKind === 'bookmark' && (
-            <select
+            <ChoiceSelect
               aria-label={t('a11y.linkTarget')}
               className={inputClass}
               value={selected.linkTarget}
-              onChange={(e) => shape({ linkTarget: e.target.value })}
+              onValueChange={(e) => shape({ linkTarget: e })}
             >
               <option value="">
                 {t('slide.chooseBookmark', { defaultValue: 'Choose bookmark…' })}
@@ -333,14 +336,14 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
                   {entry.name} (slide {entry.slideIndex + 1})
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           )}
           {selected.linkKind === 'customShow' && (
-            <select
+            <ChoiceSelect
               aria-label={t('a11y.linkTarget')}
               className={inputClass}
               value={selected.linkTarget}
-              onChange={(e) => shape({ linkTarget: e.target.value })}
+              onValueChange={(e) => shape({ linkTarget: e })}
             >
               <option value="">
                 {t('slide.chooseShow', { defaultValue: 'Choose custom show…' })}
@@ -350,14 +353,14 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
                   {show.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           )}
           {selected.linkKind === 'zoomSection' && (
-            <select
+            <ChoiceSelect
               aria-label={t('slide.chooseShow')}
               className={inputClass}
               value={selected.linkTarget}
-              onChange={(e) => shape({ linkTarget: e.target.value })}
+              onValueChange={(e) => shape({ linkTarget: e })}
             >
               <option value="">
                 {t('slide.chooseSection', { defaultValue: 'Choose section…' })}
@@ -367,7 +370,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
                   {section}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           )}
           {![
             'none',
@@ -378,7 +381,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             'zoomSection',
             'zoomSummary',
           ].includes(selected.linkKind) && (
-            <input
+            <Input
               className={inputClass}
               placeholder={t('slide.linkTarget', { defaultValue: 'Address / path / name' })}
               aria-label={t('slide.linkTarget', { defaultValue: 'Address / path / name' })}
@@ -395,7 +398,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
               {linkVerdict.ok && linkVerdict.reason ? ` ${linkVerdict.reason}` : ''}
             </p>
           )}
-          <input
+          <Input
             className={inputClass}
             placeholder={t('slide.screenTip', { defaultValue: 'ScreenTip text' })}
             aria-label={t('slide.screenTip', { defaultValue: 'ScreenTip text' })}
@@ -403,11 +406,11 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             onChange={(e) => shape({ screenTip: e.target.value })}
           />
           <div className="grid grid-cols-2 gap-2">
-            <select
+            <ChoiceSelect
               aria-label={t('a11y.actionTrigger')}
               className={inputClass}
               value={selected.actionOn}
-              onChange={(e) => shape({ actionOn: e.target.value as SlideShape['actionOn'] })}
+              onValueChange={(e) => shape({ actionOn: e as SlideShape['actionOn'] })}
             >
               <option value="none">{t('slide.actionNone', { defaultValue: 'No action' })}</option>
               <option value="click">
@@ -416,12 +419,12 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
               <option value="hover">
                 {t('slide.actionHover', { defaultValue: 'Mouse over' })}
               </option>
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label={t('a11y.actionKind')}
               className={inputClass}
               value={selected.actionKind}
-              onChange={(e) => shape({ actionKind: e.target.value as SlideShape['actionKind'] })}
+              onValueChange={(e) => shape({ actionKind: e as SlideShape['actionKind'] })}
             >
               <option value="none">—</option>
               <option value="hyperlink">
@@ -439,10 +442,10 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
               <option value="oleAction">
                 {t('slide.actionOle', { defaultValue: 'OLE action' })}
               </option>
-            </select>
+            </ChoiceSelect>
           </div>
           {selected.actionKind !== 'none' && selected.actionKind !== 'hyperlink' && (
-            <input
+            <Input
               className={inputClass}
               placeholder={t('slide.actionTarget', { defaultValue: 'Program / macro / sound' })}
               aria-label={t('slide.actionTarget', { defaultValue: 'Program / macro / sound' })}
@@ -522,14 +525,14 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <input
+        <Input
           className={inputClass}
           placeholder={t('slide.slideBookmark', { defaultValue: 'Slide bookmark' })}
           aria-label={t('slide.slideBookmark', { defaultValue: 'Slide bookmark' })}
           value={slide.bookmark}
           onChange={(e) => props.onSlide({ bookmark: e.target.value })}
         />
-        <input
+        <Input
           className={inputClass}
           placeholder={t('slide.slideSection', { defaultValue: 'Slide section' })}
           aria-label={t('slide.slideSection', { defaultValue: 'Slide section' })}
@@ -538,7 +541,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
         />
       </div>
       <div className="flex gap-1">
-        <input
+        <Input
           className={inputClass}
           placeholder={t('slide.customShowName', { defaultValue: 'Custom show name' })}
           aria-label={t('slide.customShowName', { defaultValue: 'Custom show name' })}

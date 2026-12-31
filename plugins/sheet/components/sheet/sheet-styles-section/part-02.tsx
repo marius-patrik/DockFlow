@@ -1,7 +1,9 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import type { CellStyleEntry } from '@dockflow/plugin-sheet/functions/sheet-styles';
@@ -147,7 +149,7 @@ export function NamedStyleGallery({
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.styles.title')}</p>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={range}
           onChange={(e) => setRange(e.target.value)}
@@ -222,7 +224,7 @@ export function NamedStyleGallery({
           </div>
         );
       })}
-      <input
+      <Input
         className={inputCls}
         value={newName}
         onChange={(e) => setNewName(e.target.value)}
@@ -274,14 +276,14 @@ export function NamedStyleGallery({
         </Button>
       </div>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={fontColor}
           onChange={(e) => setFontColor(e.target.value)}
           aria-label={t('sheet.format.fontColor')}
           placeholder={t('sheet.format.fontColor')}
         />
-        <input
+        <Input
           className={inputCls}
           value={fillColor}
           onChange={(e) => setFillColor(e.target.value)}
@@ -320,10 +322,10 @@ export function NamedStyleGallery({
       </div>
       <p className={headCls}>{t('sheet.styles.mergeTitle')}</p>
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={sourceId}
-          onChange={(e) => setSourceId(e.target.value)}
+          onValueChange={(e) => setSourceId(e)}
           aria-label={t('sheet.styles.mergeSource')}
         >
           <option value="">{t('sheet.styles.mergeSource')}</option>
@@ -332,17 +334,17 @@ export function NamedStyleGallery({
               {source.name}
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={inputCls}
           value={onConflict}
-          onChange={(e) => setOnConflict(e.target.value as typeof onConflict)}
+          onValueChange={(e) => setOnConflict(e as typeof onConflict)}
           aria-label={t('sheet.styles.onConflict')}
         >
           <option value="skip">{t('sheet.styles.skip')}</option>
           <option value="overwrite">{t('sheet.styles.overwrite')}</option>
           <option value="rename">{t('sheet.styles.rename')}</option>
-        </select>
+        </ChoiceSelect>
         <Button
           variant="ghost"
           size="default"

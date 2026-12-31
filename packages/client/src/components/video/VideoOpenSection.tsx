@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   ChevronLeft,
@@ -110,11 +111,7 @@ export function VideoOpenSection({
         </Button>
         <span className="min-w-0 flex-1 truncate">{browse.data?.folder || 'workspace root'}</span>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={allFiles}
-            onChange={(event) => setAllFiles(event.target.checked)}
-          />
+          <Checkbox checked={allFiles} onCheckedChange={(event) => setAllFiles(event)} />
           All files
         </label>
       </div>
@@ -137,10 +134,9 @@ export function VideoOpenSection({
             key={entry.path}
             className="flex w-full cursor-pointer items-center gap-2 px-2 py-1 text-sm hover:bg-accent"
           >
-            <input
-              type="checkbox"
+            <Checkbox
               checked={selected.has(entry.path)}
-              onChange={() => toggleSelected(entry.path)}
+              onCheckedChange={() => toggleSelected(entry.path)}
             />
             <span className="min-w-0 flex-1 truncate">{entry.name}</span>
             <span className="text-xs text-muted-foreground">
@@ -211,11 +207,7 @@ export function VideoOpenSection({
             aria-label="External subtitle path"
           />
           <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={playAndPause}
-              onChange={(event) => setPlayAndPause(event.target.checked)}
-            />
+            <Checkbox checked={playAndPause} onCheckedChange={(event) => setPlayAndPause(event)} />
             Open paused at start
           </label>
         </div>

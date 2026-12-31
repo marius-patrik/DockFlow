@@ -1,3 +1,5 @@
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { cn } from 'cn';
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -364,7 +366,7 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
         </label>
       ) : null}
       {multiline ? (
-        <textarea
+        <Textarea
           {...inputProps}
           ref={(element) => {
             inputRef.current = element;
@@ -376,7 +378,7 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           )}
         />
       ) : (
-        <input
+        <Input
           {...inputProps}
           ref={(element) => {
             inputRef.current = element;

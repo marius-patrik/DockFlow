@@ -1,6 +1,8 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useId, useMemo, useState } from 'react';
 import { hexToLinear, linearToHex } from '../../functions/materials';
@@ -67,19 +69,19 @@ function TreeEditor({
   return (
     <div className="space-y-2">
       <div className="flex gap-1">
-        <select
+        <ChoiceSelect
           id={addId}
           aria-label="Node type"
           className={selectClass}
           value={addType}
-          onChange={(e) => setAddType(e.target.value)}
+          onValueChange={(e) => setAddType(e)}
         >
           {catalogue.map((def) => (
             <option key={def.type} value={def.type}>
               {def.category} · {def.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="outline"
@@ -141,13 +143,13 @@ function TreeEditor({
               className="block text-xs text-muted-foreground"
             >
               {prop}
-              <select
+              <ChoiceSelect
                 id={`world-prop-${prop}`}
                 aria-label={prop}
                 className={selectClass}
                 value={String(selected.props[prop] ?? options[0])}
-                onChange={(e) =>
-                  onOperator('setProp', { nodeId: selected.id, prop, propValue: e.target.value })
+                onValueChange={(e) =>
+                  onOperator('setProp', { nodeId: selected.id, prop, propValue: e })
                 }
               >
                 {options.map((option) => (
@@ -155,7 +157,7 @@ function TreeEditor({
                     {option}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
           ))}
           {selectedDef.inputs.map((socket) => {
@@ -179,16 +181,16 @@ function TreeEditor({
                   {socket.name}
                   <span>{socket.type}</span>
                 </span>
-                <select
+                <ChoiceSelect
                   aria-label={`${socket.name} link`}
                   className={selectClass}
                   value={link ? `${link.fromNode}|${link.fromSocket}` : ''}
-                  onChange={(e) => {
-                    if (!e.target.value) {
+                  onValueChange={(e) => {
+                    if (!e) {
                       onOperator('unlink', { nodeId: selected.id, socket: socket.name });
                       return;
                     }
-                    const [fromNode, fromSocket] = e.target.value.split('|');
+                    const [fromNode, fromSocket] = e.split('|');
                     onOperator('link', {
                       link: {
                         fromNode: fromNode as string,
@@ -205,7 +207,7 @@ function TreeEditor({
                       {source.label}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
                 {!link && socket.type === 'float' && (
                   <NumericInput
                     id={`tree-${selected.id}-${socket.name}`}
@@ -269,12 +271,12 @@ export function WorldLightProperties({
       <p className="text-xs font-medium text-muted-foreground">World &amp; light shader</p>
       <label htmlFor={worldId} className="block text-xs text-muted-foreground">
         Active world
-        <select
+        <ChoiceSelect
           id={worldId}
           aria-label="Active world"
           className={selectClass}
           value={world?.id ?? ''}
-          onChange={(e) => onWorldOperator('setActive', { worldId: e.target.value })}
+          onValueChange={(e) => onWorldOperator('setActive', { worldId: e })}
         >
           {worlds.length === 0 && <option value="">(no world)</option>}
           {worlds.map((w) => (
@@ -283,7 +285,7 @@ export function WorldLightProperties({
               {w.fakeUser ? ' · fake user' : ''}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="flex flex-wrap gap-1">
         <Button size="sm" variant="outline" onClick={() => onWorldOperator('create')}>
@@ -332,12 +334,9 @@ export function WorldLightProperties({
           />
           <label className="flex items-center justify-between text-xs text-muted-foreground">
             Use nodes
-            <input
-              type="checkbox"
+            <Checkbox
               checked={world.useNodes}
-              onChange={(e) =>
-                onWorldOperator('update', { worldId: world.id, useNodes: e.target.checked })
-              }
+              onCheckedChange={(e) => onWorldOperator('update', { worldId: world.id, useNodes: e })}
             />
           </label>
           <ColorPicker
@@ -361,11 +360,10 @@ export function WorldLightProperties({
           </label>
           <label className="flex items-center justify-between text-xs text-muted-foreground">
             Mist
-            <input
-              type="checkbox"
+            <Checkbox
               checked={world.mist.use}
-              onChange={(e) =>
-                onWorldOperator('update', { worldId: world.id, mist: { use: e.target.checked } })
+              onCheckedChange={(e) =>
+                onWorldOperator('update', { worldId: world.id, mist: { use: e } })
               }
             />
           </label>
@@ -453,10 +451,9 @@ export function WorldLightProperties({
           <p className="text-xs font-medium text-muted-foreground">Light shader · {light.name}</p>
           <label className="flex items-center justify-between text-xs text-muted-foreground">
             Use nodes
-            <input
-              type="checkbox"
+            <Checkbox
               checked={light.light.useNodes === true}
-              onChange={(e) => onLightTreeOperator('setUseNodes', { useNodes: e.target.checked })}
+              onCheckedChange={(e) => onLightTreeOperator('setUseNodes', { useNodes: e })}
             />
           </label>
           <p className="text-xs text-muted-foreground">

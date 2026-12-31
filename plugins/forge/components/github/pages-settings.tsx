@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -130,15 +131,15 @@ export function PagesSettings({ fullName }: { fullName: string }) {
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
           {t('repository.settingsPage.folder')}
-          <select
+          <ChoiceSelect
             aria-label={t('repository.settingsPage.folder')}
             className={selectClassName}
             value={path}
-            onChange={(event) => setPath(event.target.value as '/' | '/docs')}
+            onValueChange={(event) => setPath(event as '/' | '/docs')}
           >
             <option value="/">{t('repository.settingsPage.rootFolder')}</option>
             <option value="/docs">/docs</option>
-          </select>
+          </ChoiceSelect>
         </div>
         {site ? (
           <div className="grid gap-1 text-xs text-muted-foreground">

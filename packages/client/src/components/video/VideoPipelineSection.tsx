@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { ServerCog } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,10 +25,9 @@ export function VideoPipelineSection() {
         <p className="font-medium text-foreground">{t('video.pipeline.decision')}</p>
         {(['container', 'video', 'audio'] as const).map((key) => (
           <label key={key} className="flex items-center gap-2 text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={compat[key]}
-              onChange={() => toggle(key)}
+              onCheckedChange={() => toggle(key)}
               aria-label={t(`video.pipeline.compat.${key}`)}
             />
             {t(`video.pipeline.compat.${key}`)}

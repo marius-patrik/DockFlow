@@ -206,6 +206,12 @@ if (inSection('docs'))
 // Styling zero gate: hardcoded typography/spacing/icon values that
 // bypass the shared tokens must be zero; no baseline.
 if (inSection('static')) await run('styling zero gate', ['bun', '.dev/scripts/styling-ratchet.ts']);
+// No native components gate (issue #1719, refs #1001): app code uses
+// DockFlow components, never native select/textarea/dialog/button or
+// checkbox/text inputs; file/range/hidden inputs and vendor component
+// implementations are allowlisted with reasons in the script.
+if (inSection('static'))
+  await run('no native components', ['bun', '.dev/scripts/no-native-components.ts']);
 // Strict-plus flags (PLAN row 46): all adopted in tsconfig.json, so
 // this is instant and fails if a flag is dropped while its error
 // count is nonzero (then it measures via tsc, heavy-gate locally).

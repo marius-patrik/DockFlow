@@ -1,4 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -183,15 +184,15 @@ function SshKeysSection() {
             </span>
           ) : null}
         </span>
-        <select
+        <ChoiceSelect
           value={kind}
-          onChange={(event) => setKind(event.target.value as typeof kind)}
+          onValueChange={(event) => setKind(event as typeof kind)}
           className={selectClassName}
           aria-label={t('repository.accountPage.sshKindAria')}
         >
           <option value="authentication">{t('repository.accountPage.sshAuthentication')}</option>
           <option value="signing">{t('repository.accountPage.sshSigning')}</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <span className="grid gap-1">
         <label htmlFor="github-ssh-key" className="text-xs text-muted-foreground">

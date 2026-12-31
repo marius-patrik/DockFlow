@@ -1,4 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -107,14 +111,14 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       <h4 className="mt-1 font-medium">
         {t('slide.comments', { defaultValue: 'Comments' })} ({counts.open}/{counts.total})
       </h4>
-      <input
+      <Input
         className={inputClass}
         placeholder={t('slide.commentAuthor', { defaultValue: 'Your name' })}
         aria-label={t('slide.commentAuthor', { defaultValue: 'Your name' })}
         value={author}
         onChange={(e) => setAuthor(e.target.value)}
       />
-      <textarea
+      <Textarea
         className={inputClass}
         placeholder={t('slide.commentBody', { defaultValue: 'Write a comment…' })}
         aria-label={t('slide.commentBody', { defaultValue: 'Write a comment…' })}
@@ -167,7 +171,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
             </p>
           ))}
           <div className="mt-1 flex gap-1">
-            <input
+            <Input
               className={inputClass}
               placeholder={t('slide.reply', { defaultValue: 'Reply…' })}
               aria-label={t('slide.reply', { defaultValue: 'Reply…' })}
@@ -258,15 +262,14 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
         ] as const
       ).map(([key, label]) => (
         <label key={key} className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={hf[key]}
-            onChange={(e) => props.onDeck({ headerFooter: { ...hf, [key]: e.target.checked } })}
+            onCheckedChange={(e) => props.onDeck({ headerFooter: { ...hf, [key]: e } })}
           />
           {label}
         </label>
       ))}
-      <input
+      <Input
         className={inputClass}
         placeholder={t('slide.footerText', { defaultValue: 'Footer text' })}
         aria-label={t('slide.footerText', { defaultValue: 'Footer text' })}
@@ -274,17 +277,14 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
         onChange={(e) => props.onDeck({ headerFooter: { ...hf, slideFooterText: e.target.value } })}
       />
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={hf.slideDateAutoUpdate}
-          onChange={(e) =>
-            props.onDeck({ headerFooter: { ...hf, slideDateAutoUpdate: e.target.checked } })
-          }
+          onCheckedChange={(e) => props.onDeck({ headerFooter: { ...hf, slideDateAutoUpdate: e } })}
         />
         {t('slide.autoUpdate', { defaultValue: 'Update automatically' })}
       </label>
       {!hf.slideDateAutoUpdate && (
-        <input
+        <Input
           className={inputClass}
           placeholder={t('slide.fixedDate', { defaultValue: 'Fixed date text' })}
           aria-label={t('slide.fixedDate', { defaultValue: 'Fixed date text' })}
@@ -324,44 +324,40 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
         {t('slide.dateTime', { defaultValue: 'Date & Time / Slide Number' })}
       </h4>
       <div className="grid grid-cols-2 gap-2">
-        <select
+        <ChoiceSelect
           aria-label={t('a11y.dateFormat')}
           className={inputClass}
           value={dateFormat}
-          onChange={(e) => setDateFormat(e.target.value)}
+          onValueChange={(e) => setDateFormat(e)}
         >
           {DATE_FORMATS.map((f) => (
             <option key={f.id} value={f.id}>
               {f.label}
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label="Date language"
           className={inputClass}
           value={dateLanguage}
-          onChange={(e) => setDateLanguage(e.target.value)}
+          onValueChange={(e) => setDateLanguage(e)}
         >
           <option value="en">English</option>
           <option value="cs">Čeština</option>
           <option value="sk">Slovenčina</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label="Calendar"
           className={inputClass}
           value={dateCalendar}
-          onChange={(e) => setDateCalendar(e.target.value as SlideShape['fieldCalendar'])}
+          onValueChange={(e) => setDateCalendar(e as SlideShape['fieldCalendar'])}
         >
           <option value="gregory">Gregorian</option>
           <option value="buddhist">Buddhist</option>
           <option value="islamic">Hijri</option>
-        </select>
+        </ChoiceSelect>
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={dateAuto}
-            onChange={(e) => setDateAuto(e.target.checked)}
-          />
+          <Checkbox checked={dateAuto} onCheckedChange={(e) => setDateAuto(e)} />
           {t('slide.autoUpdate', { defaultValue: 'Update automatically' })}
         </label>
       </div>
@@ -401,19 +397,19 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       )}
 
       <h4 className="mt-1 font-medium">{t('slide.object', { defaultValue: 'Object (OLE)' })}</h4>
-      <select
+      <ChoiceSelect
         aria-label={t('a11y.oleProgram')}
         className={inputClass}
         value={oleProgram}
-        onChange={(e) => setOleProgram(e.target.value)}
+        onValueChange={(e) => setOleProgram(e)}
       >
         {OLE_PROGRAMS.map((program) => (
           <option key={program} value={program}>
             {program}
           </option>
         ))}
-      </select>
-      <input
+      </ChoiceSelect>
+      <Input
         className={inputClass}
         placeholder={t('slide.oleSource', { defaultValue: 'From file (path)…' })}
         aria-label={t('slide.oleSource', { defaultValue: 'From file (path)…' })}
@@ -421,7 +417,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
         onChange={(e) => setOleSource(e.target.value)}
       />
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={oleIcon} onChange={(e) => setOleIcon(e.target.checked)} />
+        <Checkbox checked={oleIcon} onCheckedChange={(e) => setOleIcon(e)} />
         {t('slide.displayAsIcon', { defaultValue: 'Display as icon' })}
       </label>
       <Button
@@ -455,7 +451,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
           </Button>
         ))}
       </div>
-      <input
+      <Input
         className={inputClass}
         value={equation}
         onChange={(e) => setEquation(e.target.value)}
@@ -493,30 +489,30 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
 
       <h4 className="mt-1 font-medium">{t('slide.symbol', { defaultValue: 'Symbol' })}</h4>
       <div className="grid grid-cols-2 gap-2">
-        <select
+        <ChoiceSelect
           aria-label={t('a11y.symbolFont')}
           className={inputClass}
           value={symbolFont}
-          onChange={(e) => setSymbolFont(e.target.value)}
+          onValueChange={(e) => setSymbolFont(e)}
         >
           {SYMBOL_FONTS.map((font) => (
             <option key={font} value={font}>
               {font}
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label="Symbol subset"
           className={inputClass}
           value={symbolSubset}
-          onChange={(e) => setSymbolSubset(e.target.value)}
+          onValueChange={(e) => setSymbolSubset(e)}
         >
           {SYMBOL_SUBSETS.map((s) => (
             <option key={s.id} value={s.id}>
               {s.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="flex flex-wrap gap-1">
         {[...(subset?.chars ?? '')].slice(0, 96).map((char) => (
@@ -534,7 +530,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
         ))}
       </div>
       <div className="flex gap-1">
-        <input
+        <Input
           className={inputClass}
           placeholder={t('slide.charCode', { defaultValue: 'Character code (hex)' })}
           aria-label={t('slide.charCode', { defaultValue: 'Character code (hex)' })}
@@ -569,7 +565,7 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
       )}
 
       <h4 className="mt-1 font-medium">{t('slide.emoji', { defaultValue: 'Emoji' })}</h4>
-      <input
+      <Input
         className={inputClass}
         placeholder={t('slide.searchEmoji', { defaultValue: 'Search emoji…' })}
         aria-label={t('slide.searchEmoji', { defaultValue: 'Search emoji…' })}

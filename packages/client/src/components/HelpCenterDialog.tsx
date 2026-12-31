@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SetupChecklist } from '@/components/setup-checklist';
@@ -320,12 +321,11 @@ export function HelpCenterDialog({
                         {tutorial.stepIds.map((stepId) => (
                           <li key={stepId}>
                             <label className="flex items-start gap-2 text-sm text-muted-foreground">
-                              <input
-                                type="checkbox"
+                              <Checkbox
                                 className="mt-0.5"
                                 checked={doneIds.has(stepId)}
                                 aria-label={t('help.tutorialStepDone')}
-                                onChange={() =>
+                                onCheckedChange={() =>
                                   persistTutorials(
                                     toggleTutorialStep(tutorials, tutorial.panelId, stepId),
                                   )

@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { ChevronDownIcon, XIcon } from 'lucide-animated';
@@ -173,18 +174,18 @@ export function DocumentFindBar({ editor, mode, onModeChange, onClose, customSty
         />
         {mode === 'goto' ? (
           <>
-            <select
+            <ChoiceSelect
               aria-label={t('document.goToWhat', 'Go to what')}
               className="h-7 rounded-md border border-border bg-background px-1 text-xs capitalize"
               value={goToKind}
-              onChange={(event) => setGoToKind(event.target.value as GoToTarget)}
+              onValueChange={(event) => setGoToKind(event as GoToTarget)}
             >
               {GO_TO_TARGETS.map((target) => (
                 <option key={target} value={target}>
                   {t(`document.goToTarget.${target}`, target)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Input
               ref={queryRef}
               value={goToValue}

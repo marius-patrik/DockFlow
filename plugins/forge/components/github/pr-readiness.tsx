@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
@@ -242,16 +243,16 @@ export function MergeReadiness({
             </Button>
           ) : (
             <span className="flex items-center gap-1.5">
-              <select
+              <ChoiceSelect
                 aria-label={t('repository.readiness.autoMergeMethod')}
                 className={selectClassName}
                 value={autoMergeMethod}
-                onChange={(event) => setAutoMergeMethod(event.target.value as MergeMethod)}
+                onValueChange={(event) => setAutoMergeMethod(event as MergeMethod)}
               >
                 <option value="MERGE">{t('repository.readiness.mergeCommit')}</option>
                 <option value="SQUASH">{t('repository.readiness.squash')}</option>
                 <option value="REBASE">{t('repository.readiness.rebase')}</option>
-              </select>
+              </ChoiceSelect>
               <Button
                 size="sm"
                 variant="outline"

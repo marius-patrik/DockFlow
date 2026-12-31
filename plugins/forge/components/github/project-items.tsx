@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
@@ -56,14 +57,14 @@ export function ProjectFieldEditor({
   const base = { projectId, itemId: item.id, fieldId: field.id };
   if (field.dataType === 'SINGLE_SELECT') {
     return (
-      <select
+      <ChoiceSelect
         aria-label={field.name}
         className={selectClassName}
         value={value?.optionId ?? ''}
-        onChange={(event) =>
+        onValueChange={(event) =>
           set.mutate({
             ...base,
-            value: event.target.value ? { singleSelectOptionId: event.target.value } : null,
+            value: event ? { singleSelectOptionId: event } : null,
           })
         }
       >
@@ -73,19 +74,19 @@ export function ProjectFieldEditor({
             {option.name}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     );
   }
   if (field.dataType === 'ITERATION') {
     return (
-      <select
+      <ChoiceSelect
         aria-label={field.name}
         className={selectClassName}
         value={value?.iterationId ?? ''}
-        onChange={(event) =>
+        onValueChange={(event) =>
           set.mutate({
             ...base,
-            value: event.target.value ? { iterationId: event.target.value } : null,
+            value: event ? { iterationId: event } : null,
           })
         }
       >
@@ -95,7 +96,7 @@ export function ProjectFieldEditor({
             {iteration.title}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     );
   }
   if (field.dataType === 'TEXT' || field.dataType === 'NUMBER' || field.dataType === 'DATE') {

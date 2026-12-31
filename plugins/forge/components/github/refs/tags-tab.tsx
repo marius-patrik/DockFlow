@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
@@ -67,11 +68,11 @@ export function TagsTab({ fullName }: { fullName: string }) {
             className="h-8 w-44"
             aria-label={t('repository.refs.tagNameAria')}
           />
-          <select
+          <ChoiceSelect
             aria-label={t('repository.refs.tagTargetBranch')}
             className={selectClassName}
             value={sha}
-            onChange={(event) => setSha(event.target.value)}
+            onValueChange={(event) => setSha(event)}
           >
             <option value="">{t('repository.refs.branchHead')}</option>
             {(branches.data ?? []).map((branch) => (
@@ -79,7 +80,7 @@ export function TagsTab({ fullName }: { fullName: string }) {
                 {branch.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Input
             value={message}
             onChange={(event) => setMessage(event.target.value)}

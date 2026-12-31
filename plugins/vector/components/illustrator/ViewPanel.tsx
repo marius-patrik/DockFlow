@@ -1,5 +1,7 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useState } from 'react';
 
 import { alignNodeToPixelGrid } from '../../functions/illustrator/align-node-to-pixel-grid';
@@ -35,7 +37,7 @@ function Toggle({
   return (
     <label className="flex items-center justify-between text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={checked} onCheckedChange={(e) => onChange(e)} />
     </label>
   );
 }
@@ -499,7 +501,7 @@ export function ViewPanel({
         />
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Preset name</span>
-          <input
+          <Input
             className="w-32 rounded border bg-transparent px-1 py-0.5"
             value={presetName}
             onChange={(e) => setPresetName(e.target.value)}

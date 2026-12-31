@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
@@ -48,18 +49,18 @@ export function ModerationSettings({ fullName }: { fullName: string }) {
               </span>
             ) : null}
           </span>
-          <select
+          <ChoiceSelect
             className={selectClassName}
             value={limits.data.limit ?? 'no_limit'}
-            onChange={(event) =>
+            onValueChange={(event) =>
               setLimits.mutate({
                 ...base,
-                limit: event.target.value as
+                limit: event as
                   | 'existing_users'
                   | 'contributors_only'
                   | 'collaborators_only'
                   | 'no_limit',
-                expiry: event.target.value === 'no_limit' ? undefined : 'one_week',
+                expiry: event === 'no_limit' ? undefined : 'one_week',
               })
             }
           >
@@ -73,7 +74,7 @@ export function ModerationSettings({ fullName }: { fullName: string }) {
             <option value="collaborators_only">
               {t('repository.settingsPage.limitCollaborators')}
             </option>
-          </select>
+          </ChoiceSelect>
         </label>
       ) : null}
     </SettingsSection>

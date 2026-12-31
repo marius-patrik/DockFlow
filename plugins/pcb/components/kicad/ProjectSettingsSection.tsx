@@ -1,6 +1,8 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
 import {
   KICAD_SIMULATION_SETUPS_IN_PROJECT_FILE_KEY,
@@ -415,7 +417,7 @@ export function ProjectSettingsSection({
       ).map(([key, label]) => (
         <div key={key} className="flex flex-col gap-1">
           <span className="font-medium">{t(`kicadProjectSettings.${label}`)}</span>
-          <textarea
+          <Textarea
             aria-label={t(`kicadProjectSettings.${label}`)}
             className="min-h-16 rounded border bg-transparent p-2 font-mono text-xs"
             value={lines(settings[key])}
@@ -434,10 +436,9 @@ export function ProjectSettingsSection({
         />
       </div>
       <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={setupsInProjectFile}
-          onChange={(event) => toggleSetupsInProjectFile(event.target.checked)}
+          onCheckedChange={(event) => toggleSetupsInProjectFile(event)}
         />
         {t('kicadProjectSettings.simulationSetupsInProjectFile')}
       </label>

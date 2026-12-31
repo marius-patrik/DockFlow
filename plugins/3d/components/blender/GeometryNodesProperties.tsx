@@ -1,6 +1,8 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useId, useMemo, useState } from 'react';
 import {
@@ -91,7 +93,7 @@ function SocketValueEditor({
   if (typeof value === 'boolean') {
     return (
       <label className="flex items-center gap-2 text-xs text-muted-foreground">
-        <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+        <Checkbox checked={value} onCheckedChange={(e) => onChange(e)} />
         {label}
       </label>
     );
@@ -191,12 +193,12 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
     <div className="space-y-2 border-t border-border p-3">
       <p className="text-xs font-medium text-muted-foreground">Geometry Nodes</p>
       <div className="flex gap-1">
-        <select
+        <ChoiceSelect
           id={groupSelectId}
           aria-label="Geometry node group"
           className={selectClass}
           value={group?.id ?? ''}
-          onChange={(e) => setGroupId(e.target.value || null)}
+          onValueChange={(e) => setGroupId(e || null)}
         >
           {groups.length === 0 && <option value="">No groups</option>}
           {groups.map((g) => (
@@ -204,7 +206,7 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
               {g.name} ({geometryNodeGroupUsers(document, g.id)} users)
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button size="sm" variant="outline" onClick={() => op('create')}>
           New
         </Button>
@@ -235,18 +237,18 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
             aria-label="Search geometry nodes"
           />
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               aria-label="Node type"
               className={selectClass}
               value={addType}
-              onChange={(e) => setAddType(e.target.value)}
+              onValueChange={(e) => setAddType(e)}
             >
               {catalogue.map((def) => (
                 <option key={def.type} value={def.type}>
                   {def.category} · {def.label}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               variant="outline"
@@ -308,28 +310,25 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                 >
                   {prop}
                   {PROP_OPTIONS[prop] ? (
-                    <select
+                    <ChoiceSelect
                       id={`geo-prop-${prop}`}
                       className={selectClass}
                       value={String(value)}
-                      onChange={(e) =>
-                        op('setProp', { nodeId: node.id, prop, propValue: e.target.value })
-                      }
+                      onValueChange={(e) => op('setProp', { nodeId: node.id, prop, propValue: e })}
                     >
                       {PROP_OPTIONS[prop].map((option) => (
                         <option key={option} value={option}>
                           {option}
                         </option>
                       ))}
-                    </select>
+                    </ChoiceSelect>
                   ) : typeof value === 'boolean' ? (
-                    <input
+                    <Checkbox
                       id={`geo-prop-${prop}`}
-                      type="checkbox"
                       className="ms-2"
                       checked={value}
-                      onChange={(e) =>
-                        op('setProp', { nodeId: node.id, prop, propValue: e.target.checked })
+                      onCheckedChange={(e) =>
+                        op('setProp', { nodeId: node.id, prop, propValue: e })
                       }
                     />
                   ) : (
@@ -360,15 +359,15 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                   <div key={socket.name} className="space-y-1">
                     <label className="block text-xs text-muted-foreground">
                       {socket.name} ({socket.type}) link
-                      <select
+                      <ChoiceSelect
                         className={selectClass}
                         value={link ? `${link.fromNode}:${link.fromSocket}` : ''}
-                        onChange={(e) => {
-                          if (!e.target.value) {
+                        onValueChange={(e) => {
+                          if (!e) {
                             if (link) op('unlink', { linkId: link.id });
                             return;
                           }
-                          const [fromNode, fromSocket] = e.target.value.split(':');
+                          const [fromNode, fromSocket] = e.split(':');
                           op('link', {
                             link: {
                               fromNode: fromNode as string,
@@ -388,7 +387,7 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                             {source.name} · {out.name}
                           </option>
                         ))}
-                      </select>
+                      </ChoiceSelect>
                     </label>
                     {!link && socket.type !== 'geometry' && (
                       <SocketValueEditor
@@ -416,11 +415,11 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                 placeholder="Socket name"
                 aria-label="Interface socket name"
               />
-              <select
+              <ChoiceSelect
                 aria-label="Interface socket type"
                 className={selectClass}
                 value={interfaceType}
-                onChange={(e) => setInterfaceType(e.target.value)}
+                onValueChange={(e) => setInterfaceType(e)}
               >
                 {['float', 'int', 'bool', 'vector', 'color', 'string', 'material', 'object'].map(
                   (t) => (
@@ -429,7 +428,7 @@ export function GeometryNodesProperties({ document, selected, onOperator }: Prop
                     </option>
                   ),
                 )}
-              </select>
+              </ChoiceSelect>
               <Button
                 size="sm"
                 variant="outline"

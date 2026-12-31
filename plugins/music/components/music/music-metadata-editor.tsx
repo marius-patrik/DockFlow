@@ -1,4 +1,7 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { commonMusicMetadata } from '@dockflow/plugin-music/functions/common-music-metadata';
 import { Star, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -113,18 +116,15 @@ export function MusicMetadataEditor({ tracks, saving, onClose, onSave }: Props) 
             {t(`music.field_${field}`)}
             {field === 'compilation' ? (
               <span className="flex items-center gap-2 py-1.5 text-sm text-foreground">
-                <input
+                <Checkbox
                   id={`music-meta-${field}`}
-                  type="checkbox"
                   checked={values.compilation === 'true'}
-                  onChange={(event) =>
-                    setField('compilation', event.target.checked ? 'true' : 'false')
-                  }
+                  onCheckedChange={(event) => setField('compilation', event ? 'true' : 'false')}
                 />
                 {t('music.compilationHint')}
               </span>
             ) : field === 'embeddedLyrics' ? (
-              <textarea
+              <Textarea
                 id={`music-meta-${field}`}
                 value={values[field] ?? ''}
                 rows={4}
@@ -155,7 +155,7 @@ export function MusicMetadataEditor({ tracks, saving, onClose, onSave }: Props) 
                 ))}
               </span>
             ) : (
-              <input
+              <Input
                 id={`music-meta-${field}`}
                 value={values[field] ?? ''}
                 inputMode={NUMERIC_FIELDS.has(field) ? 'numeric' : undefined}

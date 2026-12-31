@@ -7,6 +7,7 @@ import {
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -239,11 +240,7 @@ function CreateGistDialog({
           </div>
           <FilesEditor files={files} onChange={setFiles} errors={errors} />
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={isPublic}
-              onChange={(event) => setIsPublic(event.target.checked)}
-            />
+            <Checkbox checked={isPublic} onCheckedChange={(event) => setIsPublic(event)} />
             {t('repository.gist.publicGistNote')}
           </label>
         </div>

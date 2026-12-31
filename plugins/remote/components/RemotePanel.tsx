@@ -1,6 +1,7 @@
 import { SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import {
@@ -317,35 +318,31 @@ export function RemotePanel() {
                   ) : null}
                   <div className="flex flex-wrap gap-4 text-sm">
                     <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={ts.acceptRoutes}
-                        onChange={(e) => prefs.mutate({ acceptRoutes: e.target.checked })}
+                        onCheckedChange={(e) => prefs.mutate({ acceptRoutes: e })}
                       />
                       {t('remote.acceptRoutes')}
                     </label>
                     <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={ts.acceptDns}
-                        onChange={(e) => prefs.mutate({ acceptDns: e.target.checked })}
+                        onCheckedChange={(e) => prefs.mutate({ acceptDns: e })}
                       />
                       {t('remote.acceptDns')}
                       {ts.magicDnsSuffix ? ` (${ts.magicDnsSuffix})` : ''}
                     </label>
                     <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={ts.shieldsUp}
-                        onChange={(e) => prefs.mutate({ shieldsUp: e.target.checked })}
+                        onCheckedChange={(e) => prefs.mutate({ shieldsUp: e })}
                       />
                       {t('remote.shieldsUp')}
                     </label>
                     <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={ts.sshServer}
-                        onChange={(e) => prefs.mutate({ ssh: e.target.checked })}
+                        onCheckedChange={(e) => prefs.mutate({ ssh: e })}
                       />
                       {t('remote.sshServer')}
                     </label>
@@ -457,10 +454,9 @@ export function RemotePanel() {
                         {t('remote.routesSave')}
                       </Button>
                       <label className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={ts.advertiseExitNode}
-                          onChange={(e) => advertiseExit.mutate({ enabled: e.target.checked })}
+                          onCheckedChange={(e) => advertiseExit.mutate({ enabled: e })}
                         />
                         {t('remote.advertiseExitNode')}
                       </label>

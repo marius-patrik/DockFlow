@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { useState } from 'react';
@@ -23,10 +25,10 @@ export function MergeControls({
       <p className={headCls}>
         {t('sheet.styles.mergeTitle', { defaultValue: 'Merge styles from workbook' })}
       </p>
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={onConflict}
-        onChange={(e) => setOnConflict(e.target.value as 'skip' | 'overwrite' | 'rename')}
+        onValueChange={(e) => setOnConflict(e as 'skip' | 'overwrite' | 'rename')}
         aria-label={t('sheet.styles.onConflict', { defaultValue: 'On name conflict' })}
       >
         <option value="skip">{t('sheet.styles.conflictSkip', { defaultValue: 'Skip' })}</option>
@@ -36,13 +38,13 @@ export function MergeControls({
         <option value="rename">
           {t('sheet.styles.conflictRename', { defaultValue: 'Rename' })}
         </option>
-      </select>
+      </ChoiceSelect>
       {savedWorkbooks && loadSaved ? (
         <div className="flex gap-1.5">
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={mergeSourceId}
-            onChange={(e) => setMergeSourceId(e.target.value)}
+            onValueChange={(e) => setMergeSourceId(e)}
             aria-label={t('sheet.styles.mergeSource', { defaultValue: 'Source workbook' })}
           >
             <option value="">
@@ -53,7 +55,7 @@ export function MergeControls({
                 {saved.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             variant="ghost"
             size="default"
@@ -75,7 +77,7 @@ export function MergeControls({
           </Button>
         </div>
       ) : null}
-      <textarea
+      <Textarea
         className={inputCls}
         value={mergeJson}
         onChange={(e) => setMergeJson(e.target.value)}

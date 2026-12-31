@@ -1,5 +1,6 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -170,11 +171,11 @@ export function ImagePaintProperties({
 
       {image && (
         <div className="space-y-2">
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={image.id}
             aria-label="Image data-block"
-            onChange={(e) => setSelectedImageId(e.target.value)}
+            onValueChange={(e) => setSelectedImageId(e)}
           >
             {images.map((i) => (
               <option key={i.id} value={i.id}>
@@ -182,7 +183,7 @@ export function ImagePaintProperties({
                 {stats.users[i.id] ? `, ${stats.users[i.id]} user(s)` : ''})
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <div className="flex gap-2">
             <ImageCanvas image={image} />
             <div className="min-w-0 flex-1 space-y-1 text-xs text-muted-foreground">
@@ -241,17 +242,17 @@ export function ImagePaintProperties({
             ).map(([key, label, options]) => (
               <label key={key} className="block text-xs text-muted-foreground">
                 {label}
-                <select
+                <ChoiceSelect
                   className={selectClass}
                   value={image[key]}
-                  onChange={(e) => onImageUpdate(image.id, { [key]: e.target.value })}
+                  onValueChange={(e) => onImageUpdate(image.id, { [key]: e })}
                 >
                   {options.map((option) => (
                     <option key={option} value={option}>
                       {option}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
             ))}
           </div>
@@ -308,13 +309,13 @@ export function ImagePaintProperties({
               </Button>
             </div>
             <div className="grid grid-cols-3 gap-1">
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={slot.channel}
                 aria-label="Paint channel"
-                onChange={(e) =>
+                onValueChange={(e) =>
                   onPaintSlot('update', index, {
-                    channel: e.target.value as BlenderPaintSlot['channel'],
+                    channel: e as BlenderPaintSlot['channel'],
                   })
                 }
               >
@@ -323,12 +324,12 @@ export function ImagePaintProperties({
                     {channel}
                   </option>
                 ))}
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 className={selectClass}
                 value={slot.imageId ?? ''}
                 aria-label="Paint slot image"
-                onChange={(e) => onPaintSlot('update', index, { imageId: e.target.value || null })}
+                onValueChange={(e) => onPaintSlot('update', index, { imageId: e || null })}
               >
                 <option value="">No image</option>
                 {images.map((i) => (
@@ -336,14 +337,14 @@ export function ImagePaintProperties({
                     {i.name}
                   </option>
                 ))}
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 className={selectClass}
                 value={slot.blendMode}
                 aria-label="Paint blend mode"
-                onChange={(e) =>
+                onValueChange={(e) =>
                   onPaintSlot('update', index, {
-                    blendMode: e.target.value as BlenderPaintBlendMode,
+                    blendMode: e as BlenderPaintBlendMode,
                   })
                 }
               >
@@ -352,7 +353,7 @@ export function ImagePaintProperties({
                     {mode}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </div>
             <label className="block text-xs text-muted-foreground">
               Opacity {slot.opacity.toFixed(2)}
@@ -428,18 +429,18 @@ export function ImagePaintProperties({
               value={brushColor}
               onChange={(value) => setBrushColor(value)}
             />
-            <select
+            <ChoiceSelect
               className={selectClass}
               value={blendMode}
               aria-label="Brush blend mode"
-              onChange={(e) => setBlendMode(e.target.value as BlenderPaintBlendMode)}
+              onValueChange={(e) => setBlendMode(e as BlenderPaintBlendMode)}
             >
               {PAINT_BLEND_MODES.map((mode) => (
                 <option key={mode} value={mode}>
                   {mode}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </div>
           {(
             [
