@@ -4,7 +4,7 @@ Status: implemented. This file is the module contract code links to; <!-- req:do
 parity state and open clauses live in [document.md](document.md)
 (§3 Links). No profile special cases.
 
-## Engine — `packages/client/src/lib/document/links.ts` (pure, no tiptap imports) <!-- req:document-links-0003 -->
+## Engine — `plugins/document/functions/links.ts` (pure, no tiptap imports) <!-- req:document-links-0003 -->
 
 Shared by the editor Links bar and the server `document.insert.*` <!-- req:document-links-0004 -->
 procedures (auto-MCP), same pattern as `insert-pages.ts`. Document

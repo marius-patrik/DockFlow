@@ -13,7 +13,7 @@ through the sheet procedures (auto-MCP), the panel renders.
   `notes` legacy notes (id, sheetId, ref, author, text, visible,
   width/height), `review` settings (showComments, showNotes,
   showIndicators). Charts gain `altText`.
-- Server `packages/server/src/sheet-review.ts`, procedures auto-project as MCP: <!-- req:sheet-review-0005 -->
+- Server , procedures auto-project as MCP: <!-- req:sheet-review-0005 -->
   addComment / replyComment / editCommentMessage / deleteComment /
   setCommentResolved, addNote / editNote / deleteNote /
   convertNoteToComment (all notes or one), commentNavigation

@@ -80,7 +80,6 @@ Status: implemented. This file is the module contract code links to; parity stat
   thumbnails), proof-preset picker, `.act` download, verify-all
   evidence readout.
 
-
 ## Verification <!-- req:image-detail-verification-0021 -->
 
 Unit tests (`.dev/tests/unit/image-detail.test.ts`) over the pure engine, <!-- req:image-detail-verification-0022 -->

@@ -302,7 +302,7 @@ preserved), and no profile gets a special case.
   pack files (complete) and validates override packs as subsets.
   Until this lands, every pack's `languages/` folder is empty
   (`.gitkeep`) and `packages/client/src/i18n/` is the source.
-- [ ] Runtime adapter: `ensureLanguage()` generalises to <!-- req:i18n-help-0056 -->
+- [ ] Runtime adapter: `ensureLanguage` generalises to <!-- req:i18n-help-0056 -->
   `ensureLanguagePack(languageId)` (resolve layers, convert
   placeholders/suffixes, `addResourceBundle` per namespace); the
   hardcoded `LANGUAGES` array becomes a registry query; the language

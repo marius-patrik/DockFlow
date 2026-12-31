@@ -3,7 +3,7 @@
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:music-accessibility-0002 -->
 
 Scope: the Accessibility & input section of `.agents/requirements/music.md` <!-- req:music-accessibility-0003 -->
-(9 boxes). No new dependencies; no profile special cases — every
+. No new dependencies; no profile special cases — every
 surface below is general customisation/data usable by all profiles.
 
 ## Pure engine — `plugins/music/functions/music-accessibility.ts` <!-- req:music-accessibility-0004 -->

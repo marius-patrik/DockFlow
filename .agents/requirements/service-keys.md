@@ -4,7 +4,7 @@ Status: implemented. This file is the module contract code links to; parity stat
 
 ## Mechanism <!-- req:service-keys-0003 -->
 
-- `service_keys` table (`packages/client/src/db/tables/service-keys.ts`): one row per <!-- req:service-keys-0004 -->
+- `service_keys` table (`packages/server/src/db/tables/service-keys.ts`): one row per <!-- req:service-keys-0004 -->
   (account, service), UUIDv7 id, owner-scoped with cascade delete.
   `value_encrypted` is AES-256-GCM ciphertext (the shared
   `encryptPassword` helper, same custody as GitHub connection tokens);

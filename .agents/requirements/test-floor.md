@@ -24,7 +24,7 @@ Status: implemented. This file is the module contract code links to; parity stat
    records an explicit skip with reason otherwise; `--quick` /
    `--no-headless` skip it. Chrome resolves via `DOCKFLOW_CHROME_BIN`,
    else the pwtest layout under `DOCKFLOW_PWTEST`
-   (`.dev/scripts/chrome-bin.ts`).
+   ().
 
 ## Contracts <!-- req:test-floor-0007 -->
 

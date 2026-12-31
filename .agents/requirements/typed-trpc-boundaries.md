@@ -25,11 +25,11 @@ Status: implemented. This file is the module contract code links to; parity stat
 
 - Deleted: `BrowserRouterClient` + `browserClient()` <!-- req:typed-trpc-boundaries-0009 -->
   (`packages/client/src/lib/browser-client.ts` now only derives entry types),
-  `DocumentTrpcClient` + `asDocumentClient()` (`packages/client/src/lib/document.ts`),
-  `PdfTrpcClient` + `asPdfClient()` (`packages/client/src/lib/pdf.ts`),
-  `KeychainClient` (`packages/client/src/lib/keychain-vault.ts`; `ItemCreateInput` derives
+  `DocumentTrpcClient` + `asDocumentClient()` (),
+  `PdfTrpcClient` + `asPdfClient()` (),
+  `KeychainClient` (`plugins/keychain/functions/keychain-vault.ts`; `ItemCreateInput` derives
   from router inputs). Panels call the inferred client directly.
-- `VaultRecord` / `VaultItemRecord` / `KdfParams` (`packages/client/src/lib/keychain-types.ts`) <!-- req:typed-trpc-boundaries-0010 -->
+- `VaultRecord` / `VaultItemRecord` / `KdfParams` (`plugins/keychain/functions/keychain-types.ts`) <!-- req:typed-trpc-boundaries-0010 -->
   and `PdfAnnotation` / `PdfRect`, `DocumentStateData` page-setup/comments,
   browser entry types derive from router outputs/inputs.
 - Server inputs tightened from `z.unknown()` / unbounded records to <!-- req:typed-trpc-boundaries-0011 -->

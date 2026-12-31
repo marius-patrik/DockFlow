@@ -4,7 +4,7 @@ Status: implemented. This file is the module contract code links to; <!-- req:do
 parity state and open clauses live in [document.md](document.md)
 (§3 Shapes & Icons). No profile special cases.
 
-## Engine — `packages/client/src/lib/document/shapes.ts` (pure, no tiptap imports) <!-- req:document-shapes-icons-0003 -->
+## Engine —  (pure, no tiptap imports) <!-- req:document-shapes-icons-0003 -->
 
 Shared by the editor Shapes bar, the shape node view and the server <!-- req:document-shapes-icons-0004 -->
 `document.insert.*` procedures (auto-MCP), same pattern as

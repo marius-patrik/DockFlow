@@ -5,7 +5,7 @@ parity state and open clauses live in [document.md](document.md)
 (§12 Sections). No profile special cases.
 
 Word section system for the Document panel: one shared engine <!-- req:document-sections-0003 -->
-(`packages/client/src/lib/document/sections.ts`), a `sectionBreak` block atom in the
+(`plugins/document/functions/sections.ts`), a `sectionBreak` block atom in the
 editor, Layout → Breaks controls, and `document.sections.*` tRPC
 procedures (auto-projected to MCP).
 
@@ -53,7 +53,7 @@ procedures (auto-projected to MCP).
   section-start page break (`next-page`/`even-page`/`odd-page`;
   continuous emits no break, only the column change).
 
-## Engine (`packages/client/src/lib/document/sections.ts`) <!-- req:document-sections-0015 -->
+## Engine (`plugins/document/functions/sections.ts`) <!-- req:document-sections-0015 -->
 
 Pure, junk-tolerant: `normalizeSectionProperties`, <!-- req:document-sections-0016 -->
 `collectSections(doc, baseSetup)` (index, start type, block range,

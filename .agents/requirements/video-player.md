@@ -2,8 +2,8 @@
 
 Status: implemented in slices; this file is the umbrella module <!-- req:video-player-0002 -->
 contract code links to. Parity state and open clauses live in the
-owning checklist [video.md](video.md) (measured 382/474 checked,
-92 open at conversion; parity deferred behind the client-working
+owning checklist [video.md](video.md) (measured 382/
+ at conversion; parity deferred behind the client-working
 freeze). Slice contracts with their own files are not repeated
 here: [video-cast-dlna.md](video-cast-dlna.md),
 [video-disc-navigation.md](video-disc-navigation.md),

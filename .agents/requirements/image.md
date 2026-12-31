@@ -10,7 +10,7 @@ updated: 2026-12-30
 Status: partial (PRD §5.14). The Photoshop-parity raster editor is <!-- req:image-0003 -->
 live; checklist annotations in [photoshop.md](photoshop.md) record
 slices through 38, beyond the master plan's slice-24 status.
-Counted boxes at the last contract extraction: 4 checked / 744 open
+Counted boxes at the last contract extraction:
 compound boxes that flip only as every clause verifies, so slice
 landing and box counts stay distinct. Open gaps include third-party
 CMYK/gray/LUT profile conversion (authored profiles convert; unknown

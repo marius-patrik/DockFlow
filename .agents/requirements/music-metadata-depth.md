@@ -2,8 +2,8 @@
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-metadata-depth-0002 -->
 parity state and open clauses live in the owning checklist
-[music.md](music.md) §Metadata & artwork (measured 29/31 checked,
-2 open at conversion). No new dependencies: ffprobe/ffmpeg and sharp
+[music.md](music.md) §Metadata & artwork (measured 29/
+ at conversion). No new dependencies: ffprobe/ffmpeg and sharp
 are already in the stack; MusicBrainz and Cover Art Archive are free
 and keyless.
 
@@ -32,7 +32,7 @@ numbers clamped.
 
 ## Engine <!-- req:music-metadata-depth-0008 -->
 
-Pure engine `packages/client/src/lib/music-metadata-depth/` <!-- req:music-metadata-depth-0009 -->
+Pure engine  <!-- req:music-metadata-depth-0009 -->
 (per-function modules behind its `index.ts`):
 
 - `extendedMetadataFromProbeTags(tags)`: one mapping for the names <!-- req:music-metadata-depth-0010 -->

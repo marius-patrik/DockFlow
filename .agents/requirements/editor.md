@@ -3,7 +3,7 @@
 Status: done (PRD §5.2, §5). Dynamic tabs, not registry panels: <!-- req:editor-0002 -->
 per-file editor tabs `editor:<path>` (component `editor-file`,
 `packages/client/src/panels/EditorPanel.tsx`) and search editors `search:<id>`
-(component `search-editor`, `packages/client/src/panels/SearchEditorPanel.tsx`),
+(component `search-editor`, `plugins/explorer/components/SearchEditorPanel.tsx`),
 resolved by id prefix in `packages/client/src/lib/layout/panel-registry.ts`. The
 VS Code parity checklist
 [`vscode.md`](vscode.md) still
