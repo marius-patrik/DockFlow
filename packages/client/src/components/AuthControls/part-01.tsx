@@ -16,7 +16,7 @@ export const GitHubConnectDialog = lazy(() =>
 export const TwoFactorDialog = lazy(() =>
   import('@/components/TwoFactorDialog').then((m) => ({ default: m.TwoFactorDialog })),
 );
-const SessionsDialog = lazy(() =>
+export const SessionsDialog = lazy(() =>
   import('@/components/SessionsDialog').then((m) => ({ default: m.SessionsDialog })),
 );
 
@@ -575,4 +575,3 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
     </div>
   );
 }
-export { SessionsDialog } from '../SessionsDialog';

@@ -110,6 +110,8 @@ registerAgentHost({
       () => ({
         agent: {
           conversations: {
+            list: clientQuery(client.agent.conversations.list),
+            trash: clientQuery(client.agent.conversations.trash),
             create: clientMutation(client.agent.conversations.create),
             rename: clientMutation(client.agent.conversations.rename),
             delete: clientMutation(client.agent.conversations.delete),

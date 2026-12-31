@@ -1,11 +1,8 @@
 import {
+  type BrowserCommandPayload,
   respondToCredentialsRequest,
   sendBrowserCommand,
 } from '@dockflow/plugin-browser/functions/browser-bridge';
-import {
-  findBrowserFrameByIframe,
-  findBrowserFrameBySource,
-} from '@dockflow/plugin-browser/functions/browser-frame-registry';
 import type {
   KeychainApi,
   KeychainClient,
@@ -17,6 +14,8 @@ import type {
 import { registerKeychainHost } from '@dockflow/plugin-keychain/components/keychain-host/register-keychain-host';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { findBrowserFrameByIframe } from '@/lib/find-browser-frame-by-iframe';
+import { findBrowserFrameBySource } from '@/lib/find-browser-frame-by-source';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 import './register-shell-host';
 
@@ -68,6 +67,34 @@ function clientQuery<I, O>(procedure: unknown): KeychainClientQuery<I, O> {
 
 function clientMutation<I, O>(procedure: unknown): KeychainClientMutation<I, O> {
   return procedure as KeychainClientMutation<I, O>;
+}
+
+/**
+ * The keychain host contract carries autofill `fields` as unknown[];
+ * the browser bridge requires typed autofill fields. Narrow at this
+ * boundary: entries without a string value never reach the page.
+ */
+function toBrowserCommandPayload(
+  payload: (Record<string, unknown> & { fields?: unknown[] }) | undefined,
+): BrowserCommandPayload {
+  if (!payload) return {};
+  const { fields, ...rest } = payload;
+  if (!fields) return rest;
+  const typedFields = fields.flatMap((field) => {
+    if (!field || typeof field !== 'object') return [];
+    const record = field as Record<string, unknown>;
+    if (typeof record.value !== 'string') return [];
+    return [
+      {
+        value: record.value,
+        ...(typeof record.selector === 'string' ? { selector: record.selector } : {}),
+        ...(typeof record.autocomplete === 'string' ? { autocomplete: record.autocomplete } : {}),
+        ...(typeof record.name === 'string' ? { name: record.name } : {}),
+        ...(typeof record.type === 'string' ? { type: record.type } : {}),
+      },
+    ];
+  });
+  return { ...rest, fields: typedFields };
 }
 
 registerKeychainHost({
@@ -130,7 +157,7 @@ registerKeychainHost({
     );
   },
   sendBrowserCommand: (iframe, command, payload, timeoutMs) =>
-    sendBrowserCommand(iframe, command, payload, timeoutMs),
+    sendBrowserCommand(iframe, command, toBrowserCommandPayload(payload), timeoutMs),
   respondToCredentialsRequest: (iframe, id, outcome) => {
     respondToCredentialsRequest(iframe, id, outcome);
   },

@@ -13,7 +13,30 @@ import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { pluginContextHolder } from './plugin-host';
 import { generatedClientPlugins } from './plugins.generated.client';
 
+/**
+ * Client plugin host (Cordis plan D4, issue #570): the generated
+ * client index composes against the persisted install + account
+ * enable state (`plugins.state`), and each enabled in-tree
+ * plugin's client entry loads through its generated thunk into
+ * the client plugin context, in load order. The folder is the
+ * source of truth — a plugin absent from the generated index
+ * produces no entry, and its persisted choices stay intact for
+ * re-add. Signed-out or unreachable state loads nothing and core
+ * renders; diagnostics log, never crash the shell. This module
+ * loads lazily, only when the generated index is non-empty, so
+ * the Cordis facade stays out of the initial chunk until the
+ * first in-tree plugin lands.
+ */
 export async function startClientPlugins(): Promise<PluginIndexDiagnostic[]> {
+  // Signed out there is no account scope to compose against, and
+  // plugins.state is protected — don't fire a request that can only
+  // 401 into the shell console.
+  const { authClient } = await import('./auth-client');
+  const session = await authClient.getSession().catch((error: unknown) => {
+    console.warn('[plugins] session unavailable, loading no client plugins:', error);
+    return null;
+  });
+  if (!session?.data) return [];
   const client = createTRPCClient<AppRouter>({
     links: [
       httpBatchLink({

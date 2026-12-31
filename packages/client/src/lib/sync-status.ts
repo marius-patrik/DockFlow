@@ -1,4 +1,4 @@
-import { emit } from './notifications-emit';
+import { emit } from './sync-status-emit';
 
 export type SyncState = 'saved' | 'syncing' | 'offline' | 'conflict';
 

@@ -1,4 +1,4 @@
-import type { PlaylistEntry } from './video-open';
+import type { PlaylistEntry } from '@dockflow/plugin-music/functions/music-playlist-io';
 
 export function entry(partial: Partial<PlaylistEntry>): PlaylistEntry {
   return {
