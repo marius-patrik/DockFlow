@@ -4,12 +4,14 @@ poll queued jobs for the dockflow-ci label, spawn one ephemeral runner
 (one job, auto-deregister) per queued job up to machine capacity, kill
 idle ephemerals after timeout. Idle machine runs zero runners.
 
-Capacity is machine-derived, never a fixed pool: min(cpu count,
-total RAM / 4 GiB), because one heavy portable job (full-program tsc,
-verify static) peaks above 2 GiB RSS before the runner, checkout and
-bun install are counted. Spawning is also headroom-gated per poll:
-a new runner only starts while >= 3 GiB RAM is available for it and
-load1 is at most 2x cpu count. Measured 2026-12-30 (PR #1576):
+Capacity is dynamic per poll, never a fixed cap: one runner per
+queued portable job, bounded only by measured headroom at that poll
+(available RAM above the canonical reserve, at the canonical RAM
+budget per runner, logical cpu count, and load). A fixed cap of 3
+on the desktop was removed 2026-12-31: queued=11, running=3/3,
+avail=4.7 GiB, cpu 20% — the cap, not the machine, was the limit;
+the rate-limit root was API polling, fixed by bounded scans and
+backoff below. Measured 2026-12-30 (PR #1576):
 capacity = cpu count spawned 4 heavy jobs on the 4-cpu / 8 GiB agent
 VM alongside agent load, available RAM fell under 0.7 GiB, load1
 passed 30, Verify (static) took 15.5m and Typecheck was killed by
@@ -17,8 +19,7 @@ its 15m job timeout. A queued job costs no timeout (the clock
 starts at job start) and another enrolled host can take it, so
 queueing beats thrashing every running job into a timeout.
 
-Env: DOCKFLOW_AUTOSCALER_CAPACITY (override the derived capacity;
-the headroom gate still applies), DOCKFLOW_RUNNER_TEMPLATE (dir
+Env: DOCKFLOW_RUNNER_TEMPLATE (dir
 with runner binaries), DOCKFLOW_AUTOSCALER_HOST (name prefix),
 GH_TOKEN or gh CLI auth."""
 import json, os, pathlib, shutil, signal, socket, stat, subprocess, sys, threading, time, uuid
@@ -176,11 +177,12 @@ def kill_tree(proc):
     except Exception:
         pass
 
-# GiB of total RAM budgeted per concurrent runner, and GiB of
-# available RAM required before spawning one more (see docstring).
-RAM_PER_RUNNER_GB = 4
-AVAIL_PER_SPAWN_GB = 3
-MAX_LOAD_PER_CPU = 2
+# Canonical dynamic-capacity parameters live in config.json
+# ("dynamic"); these defaults only apply if config is unreadable.
+_dyn = _cfg.get("dynamic", {})
+RESERVE_RAM_GB = float(_dyn.get("reserveRamGb", 1.5))
+RAM_PER_RUNNER_GB = float(_dyn.get("ramPerRunnerGb", 2))
+MAX_LOAD_PER_CPU = float(_dyn.get("maxLoadPerCpu", 2))
 
 
 def mem_gb():
@@ -222,36 +224,35 @@ def mem_gb():
         return None, None
 
 
-def capacity_for(cpu_count, total_gb):
-    """Derived capacity: cpu-bound and RAM-bound, at least one."""
-    if total_gb is None:
-        return max(1, cpu_count)
-    return max(1, min(cpu_count, int(total_gb // RAM_PER_RUNNER_GB)))
-
-
-def spawn_budget(queued, idle, running, capacity, avail_gb, load1, cpu_count):
+def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count):
     """Runners to spawn this poll (pure; unit-tested).
 
-    Slots are queued jobs no idle runner will take, bounded by
-    capacity, by available RAM per new runner, and by load: a host
-    already past MAX_LOAD_PER_CPU leaves jobs queued for another
-    host instead of slowing every running job.
+    Dynamic capacity = queued jobs, bounded by measured headroom:
+    logical cpus, available RAM above reserve at RAM_PER_RUNNER_GB
+    per new runner, and load. No fixed cap: a host with headroom
+    takes every queued job; a saturated host (VM measured
+    2026-12-31: avail 1.5 GiB, load1 23 on 4 cpu) takes none and
+    jobs stay queued for another host or GitHub-hosted fallback.
     """
-    slots = min(queued - idle, capacity - running)
-    if slots <= 0:
+    want = queued - idle
+    if want <= 0:
         return 0
     if load1 is not None and load1 > MAX_LOAD_PER_CPU * cpu_count:
         return 0
+    slots = min(want, cpu_count - running)
     if avail_gb is not None:
-        slots = min(slots, int(avail_gb // AVAIL_PER_SPAWN_GB))
+        ram_slots = int((avail_gb - RESERVE_RAM_GB) // RAM_PER_RUNNER_GB)
+        # One runner may start on a host with nothing running as
+        # long as reserve headroom exists; queueing forever on an
+        # otherwise idle host helps nobody.
+        if running == 0 and avail_gb > RESERVE_RAM_GB:
+            ram_slots = max(ram_slots, 1)
+        slots = min(slots, ram_slots)
     return max(0, slots)
 
 
 CPU_COUNT = os.cpu_count() or 2
 _total_gb, _ = mem_gb()
-CAPACITY = int(
-    os.environ.get("DOCKFLOW_AUTOSCALER_CAPACITY", capacity_for(CPU_COUNT, _total_gb))
-)
 
 
 def gh(*args):
@@ -287,7 +288,7 @@ def queued_jobs():
                 # Exact backlog size is irrelevant past capacity;
                 # stop spending API calls (rate limit measured
                 # 2026-12-31 with per-poll full scans).
-                if n > CAPACITY + 4:
+                if n > CPU_COUNT + 4:
                     return n
             if len(batch) < 100:
                 break
@@ -363,7 +364,7 @@ def spawn():
     proc = subprocess.Popen([run], cwd=dest, stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL, **popen_kw)
     children[name] = (proc, time.time(), dest)
-    print(f"spawned {name} pid={proc.pid} running={len(children)}/{CAPACITY}", flush=True)
+    print(f"spawned {name} pid={proc.pid} running={len(children)}", flush=True)
 
 def reap(all_runners):
     by_name = {r["name"]: r for r in all_runners}
@@ -379,7 +380,7 @@ def reap(all_runners):
             queue_delete(dest); del children[name]
 
 def main():
-    print(f"autoscaler host={HOST} capacity={CAPACITY} cpu={CPU_COUNT} "
+    print(f"autoscaler host={HOST} capacity=dynamic cpu={CPU_COUNT} "
           f"total_ram_gb={_total_gb} label={LABEL} template={TEMPLATE}", flush=True)
     while True:
         try:
@@ -405,8 +406,8 @@ def main():
                 load1 = None
             running = max(len(children), host_running(all_runners))
             want = spawn_budget(q, idle_runners(all_runners), running,
-                                CAPACITY, avail_gb, load1, CPU_COUNT)
-            print(f"queued={q} running={running}/{CAPACITY} avail_gb={avail_gb} "
+                                avail_gb, load1, CPU_COUNT)
+            print(f"queued={q} running={running} avail_gb={avail_gb} "
                   f"load1={load1} spawn={want}", flush=True)
             ts=[threading.Thread(target=spawn) for _ in range(want)]
             [t.start() for t in ts]; [t.join() for t in ts]

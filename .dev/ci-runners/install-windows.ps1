@@ -13,7 +13,7 @@ $Python = (Get-Command python).Source
 $Action = New-ScheduledTaskAction -Execute $Python -Argument "$InstallDir\autoscaler.py" -WorkingDirectory $InstallDir
 $Trigger = New-ScheduledTaskTrigger -AtStartup
 $Settings = New-ScheduledTaskSettingsSet -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit (New-TimeSpan -Hours 0) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-$Env = @{ DOCKFLOW_AUTOSCALER_HOST = $HostCfg.namePrefix; DOCKFLOW_AUTOSCALER_CAPACITY = "$($HostCfg.capacity)"; DOCKFLOW_AUTOSCALER_POLL = "$($HostCfg.pollSeconds)"; DOCKFLOW_RUNNER_TEMPLATE = $HostCfg.template }
+$Env = @{ DOCKFLOW_AUTOSCALER_HOST = $HostCfg.namePrefix; DOCKFLOW_AUTOSCALER_POLL = "$($HostCfg.pollSeconds)"; DOCKFLOW_RUNNER_TEMPLATE = $HostCfg.template }
 # Persist env for the task via a launcher so the task itself stays canonical.
 $Launcher = "$InstallDir\launch.ps1"
 $Env.GetEnumerator() | ForEach-Object { "`$env:$($_.Key) = '$($_.Value)'" } | Set-Content $Launcher
