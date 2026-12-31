@@ -1,32 +1,30 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  autoMacroForEvent,
-  canRunMacro,
-  createMacro,
-  defaultTrustCenter,
-  deleteMacro,
-  deserializeMacroLibrary,
-  emptyMacroLibrary,
-  inspectMacroParts,
-  isMacroEnabledFormat,
-  MACRO_MAX_STEPS,
-  macroEnabledContentType,
-  organizerTransfer,
-  pauseRecording,
-  recordStep,
-  renameMacro,
-  resolveAutoMacro,
-  resumeRecording,
-  runMacro,
-  serializeMacroLibrary,
-  startDebugSession,
-  startRecording,
-  stepInto,
-  stopRecording,
-  upsertMacro,
-  validateMacroName,
-  validateMacroStep,
-} from '../../../packages/client/src/lib/document/macros';
+import { autoMacroForEvent } from '@dockflow/plugin-document/functions/auto-macro-for-event';
+import { canRunMacro } from '@dockflow/plugin-document/functions/can-run-macro';
+import { createMacro } from '@dockflow/plugin-document/functions/create-macro';
+import { defaultTrustCenter } from '@dockflow/plugin-document/functions/default-trust-center';
+import { deleteMacro } from '@dockflow/plugin-document/functions/delete-macro';
+import { deserializeMacroLibrary } from '@dockflow/plugin-document/functions/deserialize-macro-library';
+import { emptyMacroLibrary } from '@dockflow/plugin-document/functions/empty-macro-library';
+import { inspectMacroParts } from '@dockflow/plugin-document/functions/inspect-macro-parts';
+import { isMacroEnabledFormat } from '@dockflow/plugin-document/functions/is-macro-enabled-format';
+import { macroEnabledContentType } from '@dockflow/plugin-document/functions/macro-enabled-content-type';
+import { MACRO_MAX_STEPS } from '@dockflow/plugin-document/functions/macros';
+import { organizerTransfer } from '@dockflow/plugin-document/functions/organizer-transfer';
+import { pauseRecording } from '@dockflow/plugin-document/functions/pause-recording';
+import { recordStep } from '@dockflow/plugin-document/functions/record-step';
+import { renameMacro } from '@dockflow/plugin-document/functions/rename-macro';
+import { resolveAutoMacro } from '@dockflow/plugin-document/functions/resolve-auto-macro';
+import { resumeRecording } from '@dockflow/plugin-document/functions/resume-recording';
+import { runMacro } from '@dockflow/plugin-document/functions/run-macro';
+import { serializeMacroLibrary } from '@dockflow/plugin-document/functions/serialize-macro-library';
+import { startDebugSession } from '@dockflow/plugin-document/functions/start-debug-session';
+import { startRecording } from '@dockflow/plugin-document/functions/start-recording';
+import { stepInto } from '@dockflow/plugin-document/functions/step-into';
+import { stopRecording } from '@dockflow/plugin-document/functions/stop-recording';
+import { upsertMacro } from '@dockflow/plugin-document/functions/upsert-macro';
+import { validateMacroName } from '@dockflow/plugin-document/functions/validate-macro-name';
+import { validateMacroStep } from '@dockflow/plugin-document/functions/validate-macro-step';
 
 describe('document macros §20', () => {
   test('Word macro naming rules', () => {

@@ -18,7 +18,7 @@ import {
   symbolFromPinList,
   unitPins,
   wizardSymbol,
-} from '../../../packages/client/src/lib/kicad/symbol-editor';
+} from '@dockflow/plugin-pcb/functions/symbol-editor';
 
 describe('kicad symbol editor', () => {
   test('create splits pins left/right on grid with default fields', () => {

@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { groupBookmarksByFolder } from '@/lib/browser-bookmarks/group-bookmarks-by-folder';
-import { iframeAllow } from '@/lib/browser-permissions/iframe-allow';
-import { parseSitePermissions } from '@/lib/browser-permissions/parse-site-permissions';
-import { recordSitePermission } from '@/lib/browser-permissions/record-site-permission';
-import { resolveSitePermissions } from '@/lib/browser-permissions/resolve-site-permissions';
-import { addReadingListEntry } from '@/lib/browser-reading-list/add-reading-list-entry';
-import { parseReadingList } from '@/lib/browser-reading-list/parse-reading-list';
-import { updateReadingListEntry } from '@/lib/browser-reading-list/update-reading-list-entry';
-import { siteIdentity } from '@/lib/browser-url/site-identity';
+import { groupBookmarksByFolder } from '@dockflow/plugin-browser/functions/browser-bookmarks/group-bookmarks-by-folder';
+import { iframeAllow } from '@dockflow/plugin-browser/functions/browser-permissions/iframe-allow';
+import { parseSitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/parse-site-permissions';
+import { recordSitePermission } from '@dockflow/plugin-browser/functions/browser-permissions/record-site-permission';
+import { resolveSitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/resolve-site-permissions';
+import { addReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/add-reading-list-entry';
+import { parseReadingList } from '@dockflow/plugin-browser/functions/browser-reading-list/parse-reading-list';
+import { updateReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/update-reading-list-entry';
+import { siteIdentity } from '@dockflow/plugin-browser/functions/browser-url/site-identity';
 
 describe('site identity (address bar lock/identity)', () => {
   test('https is secure with its host and origin', () => {

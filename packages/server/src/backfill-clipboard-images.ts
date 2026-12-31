@@ -1,8 +1,8 @@
-import { clipboardItems } from '@dockflow/client/db/schema';
 import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { BlobStore } from './blob-store';
+import { clipboardItems } from './db/schema';
 import { parseClipboardImageDataUrl } from './parse-clipboard-image-data-url';
-import type { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 import { storeClipboardImage } from './store-clipboard-image';
 
 /**

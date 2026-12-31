@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  consolidate,
-  dataTable,
-  deleteScenario,
-  flashFill,
-  goalSeek,
-  mergeScenarios,
-  scenarioSummary,
-  showScenario,
-  upsertScenario,
-} from '../../../packages/server/src/sheet-what-if';
-import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { consolidate } from '../../../packages/server/src/consolidate';
+import { dataTable } from '../../../packages/server/src/data-table';
+import { deleteScenario } from '../../../packages/server/src/delete-scenario';
+import { flashFill } from '../../../packages/server/src/flash-fill';
+import { goalSeek } from '../../../packages/server/src/goal-seek';
+import { mergeScenarios } from '../../../packages/server/src/merge-scenarios';
+import { scenarioSummary } from '../../../packages/server/src/scenario-summary';
+import { showScenario } from '../../../packages/server/src/show-scenario';
+import { upsertScenario } from '../../../packages/server/src/upsert-scenario';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('WhatIf');

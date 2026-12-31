@@ -3,7 +3,7 @@ import type {
   ProjectFieldValue,
   ProjectItem,
   ProjectSummary,
-} from '@dockflow/client/lib/github-projects';
+} from '@dockflow/plugin-forge/functions/github-projects';
 
 /**
  * ProjectV2 GraphQL fragments + union normalisation (parity slice 11).
@@ -79,7 +79,7 @@ export interface RawSummary {
   items: { totalCount: number };
 }
 
-export function mapSummary(raw: RawSummary): ProjectSummary {
+function _mapSummary(raw: RawSummary): ProjectSummary {
   return {
     id: raw.id,
     number: raw.number,
@@ -170,7 +170,7 @@ export interface RawItem {
   fieldValues: { nodes: Array<RawFieldValue | null> };
 }
 
-export function mapItem(raw: RawItem): ProjectItem {
+function _mapItem(raw: RawItem): ProjectItem {
   const content = raw.content;
   const kind =
     content?.__typename === 'Issue'

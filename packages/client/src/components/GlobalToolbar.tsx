@@ -1,3 +1,4 @@
+import { resolveEditorActionsLocation } from '@dockflow/lib/workbench-options/resolve-settings-batch3';
 import { ChevronDown, CircleHelp, Ellipsis } from 'lucide-react';
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,21 +18,18 @@ import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { resolveActionShortcutHint } from '@/lib/menu/resolve-action-shortcut-hint';
 import { partitionToolbarOverflow } from '@/lib/partition-toolbar-overflow';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { isShellElementVisible } from '@/lib/shell-layout';
-import {
-  type MergedContributions,
-  type ToolbarAction,
-  useActiveToolbarContributions,
-  useToolbarContributionsFor,
-} from '@/lib/toolbar';
+import type { MergedContributions, ToolbarAction } from '@/lib/toolbar';
 import { applyToolbarCustomisation } from '@/lib/toolbar-customisation/apply-toolbar-customisation';
 import { moveToolbarAction } from '@/lib/toolbar-customisation/move-toolbar-action';
 import { resolveToolbarCustomisation } from '@/lib/toolbar-customisation/resolve-toolbar-customisation';
 import { toggleToolbarActionHidden } from '@/lib/toolbar-customisation/toggle-toolbar-action-hidden';
 import { toolbarRowTotalPx } from '@/lib/toolbar-row-total-px';
-import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-settings-batch3';
 import { useAppStore } from '@/store/app-store';
+import { updateSettingsValues } from '../lib/update-settings-values';
+import { useActiveToolbarContributions } from '../lib/use-active-toolbar-contributions';
+import { useSetting } from '../lib/use-setting';
+import { useToolbarContributionsFor } from '../lib/use-toolbar-contributions-for';
 
 /**
  * The global toolbar (.agents/requirements/global-toolbar.md): the single toolbar
@@ -44,8 +42,8 @@ import { useAppStore } from '@/store/app-store';
  * (`PanelToolbar`, general.panelToolbar: auto|always|never).
  */
 
-const GAP_PX = 2;
-const OVERFLOW_BUTTON_PX = 30;
+export const GAP_PX = 2;
+export const OVERFLOW_BUTTON_PX = 30;
 
 function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel: boolean }) {
   useKeybindingsVersion();

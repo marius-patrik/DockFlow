@@ -4,8 +4,8 @@ import {
   evaluateParticleSystem,
   normalizeParticleSystems,
   PARTICLE_CATALOGUE,
-} from '../../../packages/client/src/lib/blender/particles';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/particles';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 
 function sceneWithEmitter(settings = {}) {
   const document = defaultSceneDocument();

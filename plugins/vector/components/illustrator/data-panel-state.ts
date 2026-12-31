@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
+import { dimensionArtwork } from '../../functions/illustrator/dimension-artwork';
+import { measurePoints } from '../../functions/illustrator/measure-points';
 import {
   type ActionStep,
   type GraphType,
@@ -8,7 +10,6 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../../functions/illustrator/model';
-import { dimensionArtwork, measurePoints } from '../../functions/illustrator/perspective';
 import { getVectorHost } from '../vector-host/get-vector-host';
 
 /** Data panel state/handlers. Split from DataPanel.tsx (ratchet

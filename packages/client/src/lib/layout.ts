@@ -5,9 +5,9 @@
  * public API so importers are unchanged.
  */
 
-import { registerEditorOpener } from '@/store/app-store';
-import { api } from './layout/core';
-import { openFileInEditor } from './layout/panels';
+import { registerEditorOpener } from '@/store/register-editor-opener';
+import { openFileInEditor } from './layout/open-file-in-editor';
+import { api } from './layout/set-api';
 
 if (api) {
   // Module was hot-reloaded while Dockview stayed mounted: re-register the
@@ -18,134 +18,124 @@ if (api) {
 export * from '@/lib/layout/panel-registry';
 export { DISPLAY_ZONE_LAYOUTS } from '@/lib/window-manager/display-zones';
 export { WINDOW_FOCUS_MODES } from '@/lib/window-manager/focus-policy';
-export { windowIndexAtPoint } from '@/lib/window-manager/resize-window-rect';
+export { windowIndexAtPoint } from '@/lib/window-manager/window-index-at-point';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
-export {
-  initLayout,
-  loadLayout,
-  resetLayout,
-  retitlePanels,
-  stepLayoutArrangement,
-} from './layout/blob';
-export {
-  getWindowsMeta,
-  setLayoutSyncHandler,
-  useWindowsMeta,
-} from './layout/core';
-export {
-  applySecondaryEnabledSettings,
-  applyZenModeAreas,
-  closeSecondaryPanel,
-  closeSecondarySidebar,
-  edgeAreaOfGroup,
-  openPanelInSecondary,
-  openPanelInSecondarySidebar,
-  setSecondaryPanelLocation,
-  setSecondarySidebarSide,
-  setSecondarySidebarVisible,
-  setSecondarySidebarWidth,
-  toggleSecondaryPanel,
-  toggleSecondarySidebar,
-} from './layout/edge-actions';
-export {
-  isSecondaryLocation,
-  isSecondarySidebarSide,
-} from './layout/edge-areas';
-export {
-  activatePanelById,
-  applyEditorGroupLayout,
-  closeActivePanel,
-  closeOtherPanels,
-  closePanelById,
-  closePanelsToRight,
-  closeSavedPanels,
-  floatActivePanel,
-  floatGroup,
-  floatPanelById,
-  focusFirstEditorGroup,
-  keepEditorTabOpen,
-  maximizeActivePanel,
-  maximizePanelById,
-  moveActivePanelToSecondarySidebar,
-  openDocumentFile,
-  openFileInEditor,
-  openPanel,
-  openPanelInGroup,
-  openSearchEditor,
-  reopenClosedEditor,
-  splitPanel,
-  splitPanelById,
-  togglePinPanelById,
-} from './layout/panels';
-export {
-  applyTabBarPosition,
-  ensureLayoutWiring,
-  saveLayout,
-  type TabBarPosition,
-  useDockAreaState,
-} from './layout/sync';
-export {
-  applyTilingLayout,
-  cycleTilingLayout,
-  cycleWindowFocusModeSetting,
-  equalizeSplits,
-  focusWindowDirection,
-  listWindows,
-  moveActiveWindow,
-  navigateFocusHistory,
-  pictureInPicturePanelById,
-  raiseFloatingWindow,
-  resizeActiveWindow,
-  setWindowFocusMode,
-  snapActivePanel,
-  snapPanelById,
-  stackWindowById,
-  swapWindowDirection,
-  swapWindowsByPanelId,
-  toggleAlwaysOnTopById,
-  toggleFloatActivePanel,
-  toggleFloatPanelById,
-  toggleWindowMode,
-  useWindowModeState,
-  type WindowInfo,
-  windowFocusMode,
-} from './layout/windows';
-export {
-  applyLayoutPreset,
-  applyLayoutPresetByIndex,
-  arrangeFloatingGrid,
-  cascadeFloatingWindows,
-  centreActiveFloatingWindow,
-  clearWindowRule,
-  createWorkspace,
-  cycleDisplayZones,
-  cycleFloatingWindow,
-  deleteLayoutPreset,
-  deleteWorkspace,
-  duplicateActiveWorkspace,
-  minimizePanelById,
-  moveActivePanelToAdjacentDisplayZone,
-  movePanelToAdjacentWorkspace,
-  movePanelToWorkspace,
-  recoverFloatingWindows,
-  removePanelFromScratchpad,
-  renameLayoutPresetById,
-  renameWorkspace,
-  reorderWindowRule,
-  reorderWorkspace,
-  restoreMinimizedPanel,
-  saveLayoutPreset,
-  sendPanelToScratchpad,
-  setDisplayZoneLayout,
-  setWindowRule,
-  showScratchpadPanel,
-  snapActivePanelToDisplayZone,
-  switchAdjacentWorkspace,
-  switchWorkspace,
-  switchWorkspaceByIndex,
-  toggleScratchpad,
-  toggleShowDesktop,
-  toggleStickyPanelById,
-  updateWindowRule,
-} from './layout/workspaces';
+export { activatePanelById } from './layout/activate-panel-by-id';
+export { applyEditorGroupLayout } from './layout/apply-editor-group-layout';
+export { applyLayoutPreset } from './layout/apply-layout-preset';
+export { applyLayoutPresetByIndex } from './layout/apply-layout-preset-by-index';
+export { applySecondaryEnabledSettings } from './layout/apply-secondary-enabled-settings';
+export { applyTabBarPosition } from './layout/apply-tab-bar-position';
+export { applyTilingLayout } from './layout/apply-tiling-layout';
+export { applyZenModeAreas } from './layout/apply-zen-mode-areas';
+export { arrangeFloatingGrid } from './layout/arrange-floating-grid';
+export { cascadeFloatingWindows } from './layout/cascade-floating-windows';
+export { centreActiveFloatingWindow } from './layout/centre-active-floating-window';
+export { clearWindowRule } from './layout/clear-window-rule';
+export { closeActivePanel } from './layout/close-active-panel';
+export { closeOtherPanels } from './layout/close-other-panels';
+export { closePanelById } from './layout/close-panel-by-id';
+export { closePanelsToRight } from './layout/close-panels-to-right';
+export { closeSavedPanels } from './layout/close-saved-panels';
+export { closeSecondaryPanel } from './layout/close-secondary-panel';
+export { closeSecondarySidebar } from './layout/close-secondary-sidebar';
+export { createWorkspace } from './layout/create-workspace';
+export { cycleDisplayZones } from './layout/cycle-display-zones';
+export { cycleFloatingWindow } from './layout/cycle-floating-window';
+export { cycleTilingLayout } from './layout/cycle-tiling-layout';
+export { cycleWindowFocusModeSetting } from './layout/cycle-window-focus-mode-setting';
+export { deleteLayoutPreset } from './layout/delete-layout-preset';
+export { deleteWorkspace } from './layout/delete-workspace';
+export { duplicateActiveWorkspace } from './layout/duplicate-active-workspace';
+export { edgeAreaOfGroup } from './layout/edge-area-of-group';
+export { editorPanelId } from './layout/editor-panel-id';
+export { ensureLayoutWiring } from './layout/ensure-layout-wiring';
+export { equalizeSplits } from './layout/equalize-splits';
+export { floatActivePanel } from './layout/float-active-panel';
+export { floatGroup } from './layout/float-group';
+export { floatPanelById } from './layout/float-panel-by-id';
+export { focusEditorGroup } from './layout/focus-editor-group';
+export { focusFirstEditorGroup } from './layout/focus-first-editor-group';
+export { focusWindowDirection } from './layout/focus-window-direction';
+export { getWindowsMeta } from './layout/get-windows-meta';
+export { initLayout } from './layout/init-layout';
+export { isSecondaryLocation } from './layout/is-secondary-location';
+export { isSecondarySidebarSide } from './layout/is-secondary-sidebar-side';
+export { keepEditorTabOpen } from './layout/keep-editor-tab-open';
+export { listWindows } from './layout/list-windows';
+export { loadLayout } from './layout/load-layout';
+export { maximizeActivePanel } from './layout/maximize-active-panel';
+export { maximizePanelById } from './layout/maximize-panel-by-id';
+export { minimizePanelById } from './layout/minimize-panel-by-id';
+export { moveActivePanelToAdjacentDisplayZone } from './layout/move-active-panel-to-adjacent-display-zone';
+export { moveActivePanelToSecondarySidebar } from './layout/move-active-panel-to-secondary-sidebar';
+export { moveActiveWindow } from './layout/move-active-window';
+export { movePanelToAdjacentWorkspace } from './layout/move-panel-to-adjacent-workspace';
+export { movePanelToWorkspace } from './layout/move-panel-to-workspace';
+export { navigateFocusHistory } from './layout/navigate-focus-history';
+export { openDocumentFile } from './layout/open-document-file';
+export { openFileInEditor } from './layout/open-file-in-editor';
+export { openPanel } from './layout/open-panel';
+export { openPanelInGroup } from './layout/open-panel-in-group';
+export { openPanelInSecondary } from './layout/open-panel-in-secondary';
+export { openPanelInSecondarySidebar } from './layout/open-panel-in-secondary-sidebar';
+export { openSearchEditor } from './layout/open-search-editor';
+export { panelTitle } from './layout/panel-title';
+export { pathFromPanelId } from './layout/path-from-panel-id';
+export { pictureInPicturePanelById } from './layout/picture-in-picture-panel-by-id';
+export { prefetchPanel } from './layout/prefetch-panel';
+export { prefetchPanelsOnIdle } from './layout/prefetch-panels-on-idle';
+export { raiseFloatingWindow } from './layout/raise-floating-window';
+export { recoverFloatingWindows } from './layout/recover-floating-windows';
+export { removePanelFromScratchpad } from './layout/remove-panel-from-scratchpad';
+export { renameLayoutPresetById } from './layout/rename-layout-preset-by-id';
+export { renameWorkspace } from './layout/rename-workspace';
+export { reopenClosedEditor } from './layout/reopen-closed-editor';
+export { reorderWindowRule } from './layout/reorder-window-rule';
+export { reorderWorkspace } from './layout/reorder-workspace';
+export { resetLayout } from './layout/reset-layout';
+export { resizeActiveWindow } from './layout/resize-active-window';
+export { restoreMinimizedPanel } from './layout/restore-minimized-panel';
+export { retitlePanels } from './layout/retitle-panels';
+export { saveLayout } from './layout/save-layout';
+export { saveLayoutPreset } from './layout/save-layout-preset';
+export { sendPanelToScratchpad } from './layout/send-panel-to-scratchpad';
+export { setDisplayZoneLayout } from './layout/set-display-zone-layout';
+export { setLayoutSyncHandler } from './layout/set-layout-sync-handler';
+export { setSecondaryPanelLocation } from './layout/set-secondary-panel-location';
+export { setSecondarySidebarSide } from './layout/set-secondary-sidebar-side';
+export { setSecondarySidebarVisible } from './layout/set-secondary-sidebar-visible';
+export { setSecondarySidebarWidth } from './layout/set-secondary-sidebar-width';
+export { setWindowFocusMode } from './layout/set-window-focus-mode';
+export { setWindowRule } from './layout/set-window-rule';
+export { showScratchpadPanel } from './layout/show-scratchpad-panel';
+export { snapActivePanel } from './layout/snap-active-panel';
+export { snapActivePanelToDisplayZone } from './layout/snap-active-panel-to-display-zone';
+export { snapPanelById } from './layout/snap-panel-by-id';
+export { splitPanel } from './layout/split-panel';
+export { splitPanelById } from './layout/split-panel-by-id';
+export { stackWindowById } from './layout/stack-window-by-id';
+export { stepLayoutArrangement } from './layout/step-layout-arrangement';
+export { swapWindowDirection } from './layout/swap-window-direction';
+export { swapWindowsByPanelId } from './layout/swap-windows-by-panel-id';
+export { switchAdjacentWorkspace } from './layout/switch-adjacent-workspace';
+export { switchWorkspace } from './layout/switch-workspace';
+export { switchWorkspaceByIndex } from './layout/switch-workspace-by-index';
+export type { TabBarPosition } from './layout/sync';
+export { toggleAlwaysOnTopById } from './layout/toggle-always-on-top-by-id';
+export { toggleFloatActivePanel } from './layout/toggle-float-active-panel';
+export { toggleFloatPanelById } from './layout/toggle-float-panel-by-id';
+export { togglePinPanelById } from './layout/toggle-pin-panel-by-id';
+export { toggleScratchpad } from './layout/toggle-scratchpad';
+export { toggleSecondaryPanel } from './layout/toggle-secondary-panel';
+export { toggleSecondarySidebar } from './layout/toggle-secondary-sidebar';
+export { toggleShowDesktop } from './layout/toggle-show-desktop';
+export { toggleStickyPanelById } from './layout/toggle-sticky-panel-by-id';
+export { toggleWindowMode } from './layout/toggle-window-mode';
+export { updateWindowRule } from './layout/update-window-rule';
+export { useDockAreaState } from './layout/use-dock-area-state';
+export { useWindowModeState } from './layout/use-window-mode-state';
+export { useWindowsMeta } from './layout/use-windows-meta';
+export { windowFocusMode } from './layout/window-focus-mode';
+export type { WindowInfo } from './layout/windows';

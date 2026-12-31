@@ -1,6 +1,6 @@
-import { metadataFromProbeTags } from '@dockflow/client/lib/music-metadata';
-import { extendedMetadataFromProbeTags } from '@dockflow/client/lib/music-metadata-depth/index';
+import { metadataFromProbeTags } from '@dockflow/client/lib/metadata-from-probe-tags';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { extendedMetadataFromProbeTags } from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { runCommand } from './run-command';
 
 export interface EmbeddedPicture {

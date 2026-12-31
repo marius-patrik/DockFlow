@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { slugifyName } from '../../../packages/client/src/lib/smart-defaults/slugify-name';
-import { suggestBranchName } from '../../../packages/client/src/lib/smart-defaults/suggest-branch-name';
 import {
   suggestFileName,
   suggestFolderName,
 } from '../../../packages/client/src/lib/smart-defaults/suggest-file-name';
 import { suggestTableName } from '../../../packages/client/src/lib/smart-defaults/suggest-table-name';
-import { uniqueName } from '../../../packages/client/src/lib/smart-defaults/unique-name';
+import { slugifyName } from '../../../packages/lib/src/smart-defaults/slugify-name';
+import { suggestBranchName } from '../../../packages/lib/src/smart-defaults/suggest-branch-name';
+import { uniqueName } from '../../../packages/lib/src/smart-defaults/unique-name';
 
 const file = (name: string) => ({ name, type: 'file' as const });
 const folder = (name: string) => ({ name, type: 'directory' as const });

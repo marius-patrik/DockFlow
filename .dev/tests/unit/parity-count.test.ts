@@ -2,12 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  collectParityCounts,
-  countCheckboxes,
-  totalParityCounts,
-} from '../../scripts/parity-count';
-import { countShellLiterals, PATTERNS } from '../../scripts/ratchets';
+import { collectParityCounts } from '../../scripts/collect-parity-counts';
+import { countCheckboxes } from '../../scripts/count-checkboxes';
+import { countShellLiterals } from '../../scripts/count-shell-literals';
+import { PATTERNS } from '../../scripts/ratchets';
+import { totalParityCounts } from '../../scripts/total-parity-counts';
 
 describe('countCheckboxes', () => {
   test('counts done/open, indented included, prose ignored', () => {

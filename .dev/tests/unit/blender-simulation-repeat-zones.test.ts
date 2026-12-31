@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { bakedFrame } from '@dockflow/plugin-3d/functions/baked-frame';
+import { runRepeatZone } from '@dockflow/plugin-3d/functions/run-repeat-zone';
+import { runSimulationZone } from '@dockflow/plugin-3d/functions/run-simulation-zone';
 import {
-  bakedFrame,
   deserializeSimulationBake,
   emptySimulationBakeCache,
   freeSimulationBake,
   readCachedFrame,
-  runRepeatZone,
-  runSimulationZone,
   sampleBakedFrame,
   serializeSimulationBake,
   simulationBakeCacheStatus,
   storeSimulationBake,
-  validateZoneState,
-} from '../../../packages/client/src/lib/blender/simulation-repeat-zones';
+} from '@dockflow/plugin-3d/functions/simulation-repeat-zones';
+import { validateZoneState } from '@dockflow/plugin-3d/functions/validate-zone-state';
 
 const items = [
   { name: 'count', type: 'int' },

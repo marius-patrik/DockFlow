@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { INVITE_TOKEN_PREFIX } from './pending-invite-token';
 
 /** Extract an invite token from a pasted link or a bare token. */

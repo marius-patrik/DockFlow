@@ -4,7 +4,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { effectiveSessionExpiry } from '@/lib/session-expiry/effective-session-expiry';
 import { resolveSessionExpiry } from '@/lib/session-expiry/resolve-session-expiry';
-import { useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 /**

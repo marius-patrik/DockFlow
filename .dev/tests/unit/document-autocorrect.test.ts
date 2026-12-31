@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  autoCorrectBeforeCursor,
-  autoCorrectText,
-  autoFormatBlock,
-  correctWord,
-  DEFAULT_AUTOCORRECT_OPTIONS,
-  expandAutoText,
-  extendRangeAt,
-  formattingSignature,
-  isSentenceStart,
-  normalizeAutoCorrectOptions,
-  paragraphRangeAt,
-  sentenceRangeAt,
-  wordRangeAt,
-} from '../../../packages/client/src/lib/document/autocorrect';
+import { autoCorrectBeforeCursor } from '@dockflow/plugin-document/functions/auto-correct-before-cursor';
+import { autoCorrectText } from '@dockflow/plugin-document/functions/auto-correct-text';
+import { autoFormatBlock } from '@dockflow/plugin-document/functions/auto-format-block';
+import { DEFAULT_AUTOCORRECT_OPTIONS } from '@dockflow/plugin-document/functions/autocorrect';
+import { correctWord } from '@dockflow/plugin-document/functions/correct-word';
+import { expandAutoText } from '@dockflow/plugin-document/functions/expand-auto-text';
+import { extendRangeAt } from '@dockflow/plugin-document/functions/extend-range-at';
+import { formattingSignature } from '@dockflow/plugin-document/functions/formatting-signature';
+import { isSentenceStart } from '@dockflow/plugin-document/functions/is-sentence-start';
+import { normalizeAutoCorrectOptions } from '@dockflow/plugin-document/functions/normalize-auto-correct-options';
+import { paragraphRangeAt } from '@dockflow/plugin-document/functions/paragraph-range-at';
+import { sentenceRangeAt } from '@dockflow/plugin-document/functions/sentence-range-at';
+import { wordRangeAt } from '@dockflow/plugin-document/functions/word-range-at';
 
 const options = DEFAULT_AUTOCORRECT_OPTIONS;
 

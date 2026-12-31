@@ -1,4 +1,4 @@
-import { ROW_FILTER_OPERATORS } from '@dockflow/client/lib/panel-ux/row-filter-condition';
+import { ROW_FILTER_OPERATORS } from '@dockflow/lib/panel-ux/row-filter-condition';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { MAX_LIMIT } from '../db-drivers';

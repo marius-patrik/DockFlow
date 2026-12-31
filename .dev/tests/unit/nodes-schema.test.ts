@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableColumns } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { nodes, validateNodeInput } from '../../../packages/client/src/db/nodes-schema';
-import { musicPlaylistItems, videoPlaylistItems } from '../../../packages/client/src/db/schema';
-import { isUuidv7 } from '../../../packages/client/src/db/uuidv7';
+import { nodes, validateNodeInput } from '../../../packages/server/src/db/nodes-schema';
+import { musicPlaylistItems, videoPlaylistItems } from '../../../packages/server/src/db/schema';
+import { isUuidv7 } from '../../../packages/server/src/db/uuidv7';
 
 /** DB slice 6 (issue #298, TODO row 119): nodes identity + playlist joins. */
 describe('nodes identity table', () => {
@@ -40,22 +40,22 @@ describe('nodes identity table', () => {
 });
 
 describe('playlist join tables', () => {
-  test('music: playlist/track/position with position check', () => {
+  test('music: playlist/track/order_key with order-key check', () => {
     const cols = getTableColumns(musicPlaylistItems);
     expect(cols.playlistId.name).toBe('playlist_id');
     expect(cols.trackId.name).toBe('track_id');
-    expect(cols.position.name).toBe('position');
+    expect(cols.orderKey.name).toBe('order_key');
     expect(getTableConfig(musicPlaylistItems).checks.map((c) => c.name)).toContain(
-      'music_playlist_items_position_nonneg',
+      'music_playlist_items_order_key_shape',
     );
   });
 
-  test('video: playlist/item/position with position check', () => {
+  test('video: playlist/item/order_key with order-key check', () => {
     const cols = getTableColumns(videoPlaylistItems);
     expect(cols.playlistId.name).toBe('playlist_id');
     expect(cols.itemId.name).toBe('item_id');
     expect(getTableConfig(videoPlaylistItems).checks.map((c) => c.name)).toContain(
-      'video_playlist_items_position_nonneg',
+      'video_playlist_items_order_key_shape',
     );
   });
 });

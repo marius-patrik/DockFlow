@@ -18,38 +18,12 @@
  * exact count at start, so a stamp lagging by the stamp commit itself
  * is expected and harmless. Run --write on promotion dev -> main.
  */
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { versionForCommitCount } from '../../packages/client/src/lib/help/version-for-commit-count';
-import { checkVersionManifests, stampVersionManifests } from './version-manifests';
+import { checkVersionManifests } from './check-version-manifests';
+import { currentAppVersion } from './current-app-version';
+import { stampVersionManifests } from './stamp-version-manifests';
 
-const root = path.resolve(import.meta.dir, '../..');
-
-export function readCommitCount(cwd: string = root): number | null {
-  const override = Number(process.env.DOCKFLOW_COMMIT_COUNT);
-  if (Number.isFinite(override) && override > 0) return Math.floor(override);
-  try {
-    const count = Number(
-      execFileSync('git', ['rev-list', '--count', 'HEAD'], {
-        cwd,
-        encoding: 'utf8',
-        timeout: 10000,
-      }).trim(),
-    );
-    return Number.isFinite(count) && count > 0 ? count : null;
-  } catch {
-    return null;
-  }
-}
-
-export function currentAppVersion(cwd: string = root): string {
-  const pkg = JSON.parse(readFileSync(path.join(cwd, 'package.json'), 'utf8')) as {
-    version: string;
-  };
-  const count = readCommitCount(cwd);
-  return count === null ? pkg.version : versionForCommitCount(pkg.version, count);
-}
+export const root = path.resolve(import.meta.dir, '../..');
 
 if (import.meta.main) {
   if (process.argv.includes('--check')) {

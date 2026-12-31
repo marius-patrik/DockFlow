@@ -13,7 +13,7 @@ import {
   fixturePlainText,
   missingMarkers,
   selectRegressionSuites,
-} from '../../../packages/client/src/lib/document/verification';
+} from '@dockflow/plugin-document/functions/verification';
 
 describe('verification §24 fixture corpus', () => {
   test('covers every parity section exactly once', () => {
@@ -138,7 +138,7 @@ describe('verification §24 named-verification gate + regression selection', () 
     expect(audit.pass).toBe(false);
   });
   test('engine changes select document suites, fail closed on unknown', () => {
-    expect(selectRegressionSuites(['packages/client/src/lib/document/verification.ts'])).toEqual([
+    expect(selectRegressionSuites(['plugins/document/functions/verification.ts'])).toEqual([
       'document-unit',
       'document-verification',
       'typecheck',
@@ -147,9 +147,7 @@ describe('verification §24 named-verification gate + regression selection', () 
       'document-smoke',
     );
     expect(
-      selectRegressionSuites([
-        'packages/client/src/components/document/DocumentVerificationBar.tsx',
-      ]),
+      selectRegressionSuites(['plugins/document/components/document/DocumentVerificationBar.tsx']),
     ).toContain('lint');
     expect(selectRegressionSuites(['README.md'])).toEqual([
       'document-unit',

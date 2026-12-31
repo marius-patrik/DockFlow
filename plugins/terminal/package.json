@@ -1,0 +1,88 @@
+{
+  "name": "@dockflow/plugin-terminal",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/terminal-panel/*": {
+      "types": "./components/terminal-panel/*.tsx",
+      "default": "./components/terminal-panel/*.tsx"
+    },
+    "./components/terminal-host/get-terminal-host": {
+      "types": "./components/terminal-host/get-terminal-host.ts",
+      "default": "./components/terminal-host/get-terminal-host.ts"
+    },
+    "./components/terminal-host/register-terminal-host": {
+      "types": "./components/terminal-host/register-terminal-host.ts",
+      "default": "./components/terminal-host/register-terminal-host.ts"
+    },
+    "./components/terminal-host/terminal-host-state": {
+      "types": "./components/terminal-host/terminal-host-state.ts",
+      "default": "./components/terminal-host/terminal-host-state.ts"
+    },
+    "./components/terminal-host/terminal-host-types": {
+      "types": "./components/terminal-host/terminal-host-types.ts",
+      "default": "./components/terminal-host/terminal-host-types.ts"
+    },
+    "./components/plugin-entry": {
+      "types": "./components/plugin-entry.ts",
+      "default": "./components/plugin-entry.ts"
+    },
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./functions/terminal-blocks/*": {
+      "types": "./functions/terminal-blocks/*.ts",
+      "default": "./functions/terminal-blocks/*.ts"
+    },
+    "./functions/terminal-history/*": {
+      "types": "./functions/terminal-history/*.ts",
+      "default": "./functions/terminal-history/*.ts"
+    },
+    "./functions/terminal-profiles/*": {
+      "types": "./functions/terminal-profiles/*.ts",
+      "default": "./functions/terminal-profiles/*.ts"
+    },
+    "./functions/terminal-scrollback/*": {
+      "types": "./functions/terminal-scrollback/*.ts",
+      "default": "./functions/terminal-scrollback/*.ts"
+    },
+    "./functions/terminal-sessions/*": {
+      "types": "./functions/terminal-sessions/*.ts",
+      "default": "./functions/terminal-sessions/*.ts"
+    },
+    "./manifest.json": {
+      "types": "./manifest.json",
+      "default": "./manifest.json"
+    },
+    "./package.json": "./package.json",
+    "./components/terminal-host/*": {
+      "default": "./components/terminal-host/*.ts",
+      "types": "./components/terminal-host/*.ts"
+    }
+  },
+  "files": [
+    "components",
+    "functions",
+    "manifest.json"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-webgl": "^0.19.0",
+    "@xterm/xterm": "^6.0.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
+  }
+}

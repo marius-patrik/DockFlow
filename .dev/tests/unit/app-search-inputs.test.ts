@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { appSearchInputVisible } from '@/lib/app-search-input-visible';
-import { resolveAppSearchInputsMode } from '@/lib/resolve-app-search-inputs';
+import { appSearchInputVisible } from '@dockflow/lib/app-search-input-visible';
+import { resolveAppSearchInputsMode } from '@dockflow/lib/resolve-app-search-inputs';
 
 describe('app search inputs preference', () => {
   test('always shows app inputs with the omnibar placed (both)', () => {

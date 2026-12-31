@@ -1,9 +1,10 @@
 import { ClipboardList } from 'lucide-react';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
+import { bindingLabel } from '@/lib/binding-label';
 import { openClipboardManager } from '@/lib/clipboard';
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
-import { useSetting } from '@/lib/settings';
+import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
+import { useSetting } from '@/lib/use-setting';
 
 /**
  * Shell element button opening the clipboard manager. Split out of ClipboardManager so the

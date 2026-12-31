@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { resolveGithubConnectionHostname } from '../../../packages/client/src/lib/resolve-github-connection-hostname';
 import {
   githubSecurityLogUrl,
   githubSessionsUrl,
-} from '../../../packages/client/src/lib/github-enterprise';
-import { resolveGithubConnectionHostname } from '../../../packages/client/src/lib/resolve-github-connection-hostname';
+} from '../../../packages/lib/src/github-enterprise';
 
 describe('resolveGithubConnectionHostname (sessions handoff)', () => {
   test('linked provider token is github.com even with a stored GHES connection', () => {

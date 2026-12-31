@@ -1,28 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import { exportGltf } from '../../../packages/client/src/lib/blender/export-gltf';
-import {
-  applySlotOperator,
-  assignFacesToSlot,
-  defaultMaterial,
-  defaultPrincipled,
-  hexToLinear,
-  linearToHex,
-  materialLibrary,
-  materialPreviewSvg,
-  materialStatistics,
-  materialToGltf,
-  materialViewportParams,
-  normalizeMaterial,
-  normalizeMaterials,
-  selectFacesBySlot,
-  uniqueMaterialName,
-} from '../../../packages/client/src/lib/blender/materials';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import { applySlotOperator } from '@dockflow/plugin-3d/functions/apply-slot-operator';
+import { assignFacesToSlot } from '@dockflow/plugin-3d/functions/assign-faces-to-slot';
+import { defaultMaterial } from '@dockflow/plugin-3d/functions/default-material';
+import { defaultPrincipled } from '@dockflow/plugin-3d/functions/default-principled';
+import { exportGltf } from '@dockflow/plugin-3d/functions/export-gltf';
+import { hexToLinear } from '@dockflow/plugin-3d/functions/hex-to-linear';
+import { linearToHex } from '@dockflow/plugin-3d/functions/linear-to-hex';
+import { materialLibrary } from '@dockflow/plugin-3d/functions/material-library';
+import { materialPreviewSvg } from '@dockflow/plugin-3d/functions/material-preview-svg';
+import { materialStatistics } from '@dockflow/plugin-3d/functions/material-statistics';
+import { materialToGltf } from '@dockflow/plugin-3d/functions/material-to-gltf';
+import { materialViewportParams } from '@dockflow/plugin-3d/functions/material-viewport-params';
+import { normalizeMaterial } from '@dockflow/plugin-3d/functions/normalize-material';
+import { normalizeMaterials } from '@dockflow/plugin-3d/functions/normalize-materials';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   type BlenderObject,
   defaultSceneDocument,
   identityTransform,
-} from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { selectFacesBySlot } from '@dockflow/plugin-3d/functions/select-faces-by-slot';
+import { uniqueMaterialName } from '@dockflow/plugin-3d/functions/unique-material-name';
 
 function cubeObject(): BlenderObject {
   return {

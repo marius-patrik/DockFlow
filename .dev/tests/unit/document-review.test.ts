@@ -1,24 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  adjacentCommentIndex,
-  applyCommentOp,
-  canEdit,
-  combineRevisions,
-  compareDocuments,
-  DEFAULT_MARKUP_FILTER,
-  excludedWordHits,
-  extractMentions,
-  filterProofingIssues,
-  normalizeComment,
-  normalizeProofingOptions,
-  normalizeProtect,
-  normalizeRevision,
-  reviewingSummary,
-  revisionOutcome,
-  thesaurusLookup,
-  visibleRevisions,
-  wordCountStats,
-} from '../../../packages/client/src/lib/document/review';
+import { adjacentCommentIndex } from '@dockflow/plugin-document/functions/adjacent-comment-index';
+import { applyCommentOp } from '@dockflow/plugin-document/functions/apply-comment-op';
+import { canEdit } from '@dockflow/plugin-document/functions/can-edit';
+import { combineRevisions } from '@dockflow/plugin-document/functions/combine-revisions';
+import { compareDocuments } from '@dockflow/plugin-document/functions/compare-documents';
+import { excludedWordHits } from '@dockflow/plugin-document/functions/excluded-word-hits';
+import { extractMentions } from '@dockflow/plugin-document/functions/extract-mentions';
+import { filterProofingIssues } from '@dockflow/plugin-document/functions/filter-proofing-issues';
+import { normalizeComment } from '@dockflow/plugin-document/functions/normalize-comment';
+import { normalizeProofingOptions } from '@dockflow/plugin-document/functions/normalize-proofing-options';
+import { normalizeProtect } from '@dockflow/plugin-document/functions/normalize-protect';
+import { normalizeRevision } from '@dockflow/plugin-document/functions/normalize-revision';
+import { DEFAULT_MARKUP_FILTER } from '@dockflow/plugin-document/functions/review';
+import { reviewingSummary } from '@dockflow/plugin-document/functions/reviewing-summary';
+import { revisionOutcome } from '@dockflow/plugin-document/functions/revision-outcome';
+import { thesaurusLookup } from '@dockflow/plugin-document/functions/thesaurus-lookup';
+import { visibleRevisions } from '@dockflow/plugin-document/functions/visible-revisions';
+import { wordCountStats } from '@dockflow/plugin-document/functions/word-count-stats';
 
 describe('document review', () => {
   test('word count stats with footnotes toggle', () => {

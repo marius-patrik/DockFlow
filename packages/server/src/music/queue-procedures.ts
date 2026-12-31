@@ -1,7 +1,8 @@
-import { musicQueue } from '@dockflow/client/db/schema';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from '../procedure';
+import { musicQueue } from '../db/tables/music-queue';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 
 /** Persisted playback queue procedures. */
 export const musicQueueProcedures = {

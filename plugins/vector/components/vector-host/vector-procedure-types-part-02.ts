@@ -143,6 +143,7 @@ export interface VectorProcedureTypesPart02 {
       document: Record<string, unknown>;
       pdfCompatible?: boolean | undefined;
       template?: boolean | undefined;
+      blackExport?: 'accurate' | 'rich' | undefined;
     };
     output: {
       filename: string;
@@ -163,6 +164,7 @@ export interface VectorProcedureTypesPart02 {
             pageInfo?: boolean | undefined;
           }
         | undefined;
+      blackExport?: 'accurate' | 'rich' | undefined;
     };
     output: {
       filename: string;
@@ -173,7 +175,7 @@ export interface VectorProcedureTypesPart02 {
     kind: 'mutation';
     input: {
       document: Record<string, unknown>;
-      format?: 'bmp' | 'gif' | 'jpeg' | 'png' | 'tga' | 'tiff' | 'webp' | undefined;
+      format?: 'bmp' | 'gif' | 'jpeg' | 'png' | 'psd' | 'tga' | 'tiff' | 'webp' | undefined;
       scale?: number | undefined;
       quality?: number | undefined;
       transparent?: boolean | undefined;
