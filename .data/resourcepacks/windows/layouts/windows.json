@@ -139,6 +139,7 @@
       "hiddenRegions": ["titlebar", "statusbar", "sidebar"]
     },
     "appearance.material": "mica",
+    "appearance.wallpaper": "windows-bloom",
     "appearance.sidebarCollapsed": true,
     "general.secondarySidebarEnabled": false,
     "general.secondarySidebarToggleLocation": "hidden",

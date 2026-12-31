@@ -272,6 +272,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.material',
   'appearance.wallpaper',
   'appearance.wallpaperCustom',
+  'appearance.wallpaperColor',
+  'appearance.wallpaperOnEmptyArea',
   'appearance.wallpaperFit',
   'appearance.wallpaperPosition',
   'appearance.wallpaperOpacity',

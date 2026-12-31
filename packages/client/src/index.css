@@ -5135,6 +5135,21 @@ html[data-material="liquid-glass"] {
   position: relative;
   isolation: isolate;
 }
+/* Wallpaper on the welcome/empty area
+   (appearance.wallpaperOnEmptyArea, default on): an empty group's
+   header and content paint transparent so the --window-backdrop-*
+   layer shows through the welcome surface; groups with tabs keep
+   the opaque main background, so panels are untouched. */
+html[data-wallpaper="on"][data-wallpaper-empty-area="on"]
+  .dockflow-main-card
+  .dv-groupview:not(:has(.dv-tab))
+  > .dv-tabs-and-actions-container,
+html[data-wallpaper="on"][data-wallpaper-empty-area="on"]
+  .dockflow-main-card
+  .dv-groupview:not(:has(.dv-tab))
+  > .dv-content-container {
+  background: transparent;
+}
 [data-window-backdrop]::before {
   content: "";
   position: absolute;

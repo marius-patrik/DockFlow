@@ -10,6 +10,8 @@ import { bundledWallpaperImage } from './bundled-wallpaper-image';
  *
  * Sources, in the order `appearance.wallpaper` selects them:
  * - `none` (default): stock shell background, no image layer.
+ * - `color`: solid `appearance.wallpaperColor`, resolved to a flat
+ *   gradient so every backdrop variable keeps one meaning.
  * - a bundled id: CSS gradient data from bundled-wallpapers.ts.
  * - `custom`: `appearance.wallpaperCustom` — an uploaded image
  *   reference (`/api/wallpaper/<sha256>`, see server/wallpaper), an
@@ -51,6 +53,16 @@ function customWallpaperImage(raw: unknown): string | null {
   return null;
 }
 
+const SOLID_COLOR =
+  /^(?:#[0-9a-f]{3,8}|(?:rgb|hsl|oklch|oklab|lab|lch|color-mix)\([^;{}<>]*\))$/i;
+
+function solidWallpaperImage(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const value = raw.trim();
+  if (!value || value.length > 256 || !SOLID_COLOR.test(value)) return null;
+  return `linear-gradient(${value}, ${value})`;
+}
+
 function clampNumber(raw: unknown, fallback: number, min: number, max: number): number {
   const value = typeof raw === 'number' ? raw : Number(raw);
   if (!Number.isFinite(value)) return fallback;
@@ -84,7 +96,9 @@ export function resolveWallpaperVars(values: WallpaperValues): {
   const image =
     choice === 'custom'
       ? customWallpaperImage(values['appearance.wallpaperCustom'])
-      : bundledWallpaperImage(choice);
+      : choice === 'color'
+        ? solidWallpaperImage(values['appearance.wallpaperColor'])
+        : bundledWallpaperImage(choice);
   if (!image) {
     return {
       active: false,

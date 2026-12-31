@@ -155,6 +155,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'appearance.material': 'liquid-glass',
   'appearance.wallpaper': 'none',
   'appearance.wallpaperCustom': '',
+  'appearance.wallpaperColor': '#1e3a5f',
+  'appearance.wallpaperOnEmptyArea': true,
   'appearance.wallpaperFit': 'cover',
   'appearance.wallpaperPosition': 'center',
   'appearance.wallpaperOpacity': 100,

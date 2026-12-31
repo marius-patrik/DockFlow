@@ -149,6 +149,7 @@
     "appearance.windowMinimizeEffect": "genie",
     "general.pinnedDockMinimizeIntoIcon": true,
     "appearance.material": "vibrancy",
+    "appearance.wallpaper": "macos-horizon",
     "appearance.sidebarCollapsed": true,
     "appearance.titlebarVisible": true,
     "appearance.statusbarVisible": false,
