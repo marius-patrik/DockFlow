@@ -27,6 +27,7 @@ describe('requirements checkbox state', () => {
       '- [x] Partial unique indexes for live rows — landed',
       '- [x] Repeat objects remain live: edit source updates instances',
       '- [x] Submit review, pending review batching — slice 2',
+      '- [x] Spike proven: consumer PENDING with provider absent, ACTIVE on enable',
     ].join('\n');
     expect(stateFindings('x.md', text)).toEqual([]);
     expect(reconcileChecklist(text)).toBe(text);

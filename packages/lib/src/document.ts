@@ -1,4 +1,5 @@
 import type { DocumentPageSetup } from './document-page-setup';
+import { DOCUMENT_FILE_EXTENSIONS } from './file-types';
 import { getShellHost } from './shell-host/get-shell-host';
 import type { DocumentStyleSet } from './style-sets/style-set-types';
 import type { DocumentStyle } from './styles';
@@ -45,18 +46,18 @@ export function documentPathFromPanelId(id: string | null | undefined): string |
   return null;
 }
 
-export const DOCUMENT_EXTENSIONS = [
+/** Derived from the format catalogue's readable formats (#1818):
+ * advertised readable = openable here, by construction. */
+export const DOCUMENT_EXTENSIONS: readonly string[] = DOCUMENT_FILE_EXTENSIONS;
+
+/** Binary office formats converted through pandoc as docx/odt. */
+export const BINARY_DOCUMENT_EXTENSIONS: readonly string[] = [
   'docx',
-  'md',
-  'markdown',
-  'typ',
-  'tex',
-  'pdf',
-  'html',
-  'htm',
-  'txt',
+  'docm',
+  'dotx',
+  'dotm',
   'odt',
-] as const;
+];
 
 export function documentExtension(pathOrName: string): string {
   const base = pathOrName.split('/').pop() ?? pathOrName;
@@ -103,6 +104,11 @@ export function pandocFormatForExtension(ext: string): PandocInputFormat | null 
     case 'txt':
       return 'plain';
     case 'docx':
+    case 'docm':
+    case 'dotx':
+    case 'dotm':
+      // Macro/template OOXML reads through pandoc's docx reader;
+      // macros are never executed and write-back stays docx.
       return 'docx';
     case 'odt':
       return 'odt';

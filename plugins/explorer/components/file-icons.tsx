@@ -28,6 +28,7 @@ import {
 } from '@dockflow/lib/brand-icons';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { CustomSvgIcon } from '@dockflow/lib/components/CustomSvgIcon';
+import { IMAGE_EXTENSIONS } from '@dockflow/lib/file-types';
 import { iconVariantPrefix } from '@dockflow/lib/icon-pack/icon-variant-prefix';
 import { legibleIconColour } from '@dockflow/lib/icon-pack/legible-icon-colour';
 import { resolveFileIconMapping } from '@dockflow/lib/icon-pack/resolve-file-icon-mapping';
@@ -187,7 +188,7 @@ function useSetiIcon(name: string | null): SetiIcon | null {
   return name ? icon : null;
 }
 
-export const imageExtensions = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico', 'avif']);
+export const imageExtensions = new Set([...IMAGE_EXTENSIONS, 'svg']);
 export const textExtensions = new Set(['txt', 'log', 'env', 'example', 'lock', 'gitignore']);
 
 export function FileTypeIcon({

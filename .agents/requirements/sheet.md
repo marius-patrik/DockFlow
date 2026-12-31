@@ -5,11 +5,16 @@
 ## Sheet <!-- req:sheet-0003 -->
 
 Status: partial (PRD §5.12). The Univer grid with a server formula <!-- req:sheet-0004 -->
-engine is live; Excel parity stands at 240/865 in
-[requirements/sheet.md](sheet.md) and resumes after
-the freeze (PRD §10). Open gaps include viewport-windowed sync with
-WebSocket computed diffs, pivot tables, print/PDF depth, and the
-remaining checklist clauses.
+engine is live; counted boxes at the last contract extraction:
+ in the checklist below, which is the
+parity record, and parity work resumes after the freeze
+(PRD §10). Checklist annotations record slices through 23,
+beyond the master plan's slice-15 status. The exact architecture,
+calculation and xlsx contract from the master plan is in the
+Contract section below, merged with the module contracts that
+carry the per-module detail; future remainder, open decisions
+and honest partials are not in this header and live in the open
+checklist boxes.
 
 ### Purpose <!-- req:sheet-0005 -->
 
@@ -37,7 +42,7 @@ exports.
 
 ### API, data and persistence <!-- req:sheet-0011 -->
 
-- Model : the Univer snapshot subset Dockflow <!-- req:sheet-0012 -->
+- Model `plugins/sheet/functions/sheet-model.ts`: the Univer snapshot subset Dockflow <!-- req:sheet-0012 -->
   persists (sheets, cellData with value/formula/style, merges,
   row/column dimensions, freeze panes), zod-validated at every
   boundary.
@@ -80,15 +85,81 @@ xlsx round-trip; `bun run verify` gates unit tests, format, and UI
 screenshots. Parity boxes flip only on end-to-end verification
 (ADR-0022).
 
+### Contract — architecture, calculation and xlsx <!-- req:sheet-0959 -->
+
+- Client: Univer (`@univerjs/presets` + <!-- req:sheet-0960 -->
+  `@univerjs/preset-sheets-core`, maintainer-approved stack)
+  renders the grid in the `sheet` panel; tools register through
+  the global toolbar, omnibar, context menus and keybindings,
+  with a workbook list sidebar and a localStorage mirror. EN/CS/SK
+  throughout.
+- Server: all processing. Formula calculation <!-- req:sheet-0961 -->
+  (`packages/server/src/sheet-calc.ts` plus the function-library
+  modules), `.xlsx` parsing/export via ExcelJS
+  (`packages/server/src/sheet-xlsx.ts`), persistence in Postgres
+  `sheet_workbooks` (per account, jsonb snapshot). The model is
+  `plugins/sheet/functions/sheet-model.ts`, the Univer snapshot
+  subset Dockflow persists (sheets, cellData with
+  value/formula/style, merges, row/column dimensions, freeze
+  panes), zod-validated at every boundary.
+- API: `sheet.*` tRPC (list/get/create/update/delete, calculate, <!-- req:sheet-0962 -->
+  `evaluateRules`, importXlsx/exportXlsx, host-gated
+  openFile/saveFile for workspace `.xlsx`, and the per-module
+  catalogue/operation procedures). Every procedure is an MCP tool
+  automatically (`dockflow_sheet_*`, ADR-0028), session-gated and
+  scoped to the owning account; workspace file open/save is
+  host-access gated and passes the workspace-path guard.
+- Calculation is server-authoritative: arithmetic, comparison, <!-- req:sheet-0963 -->
+  concatenation and percent operators; cell and range refs
+  including cross-sheet; dependency recursion with cycle
+  detection; core plus criteria/lookup/text/date/statistical
+  functions (SUMIF/S, COUNTIF/S, AVERAGEIF/S, MAXIFS/MINIFS,
+  SUMPRODUCT, VLOOKUP/HLOOKUP/XLOOKUP, INDEX/MATCH/XMATCH, CHOOSE,
+  IFS/SWITCH/IFNA/XOR, TEXTJOIN, LEFT/RIGHT/MID/FIND/SEARCH/
+  SUBSTITUTE/REPLACE/REPT/EXACT/PROPER/VALUE, DATE/TIME/
+  YEAR..SECOND/WEEKDAY/EDATE/EOMONTH/DAYS, MEDIAN/MODE/LARGE/
+  SMALL/STDEV/VAR, ROUNDUP/DOWN/TRUNC/SIGN/EXP/LN/LOG/trig, IS*)
+  and the extended library in
+  [sheet-functions.md](sheet-functions.md), with Excel error codes
+  per cell. Defined names (workbook/sheet-scoped) resolve in calc
+  and xlsx; conditional formatting and data validation evaluate
+  server-side through `sheet.evaluateRules`. Export writes
+  server-computed cached results alongside formulas, so the UI,
+  agents and exports agree. Formula evaluation is bounded and
+  cycle-safe; invalid input yields Excel error codes in cells,
+  never a crashed workbook.
+- xlsx round-trip covers values (number/string/boolean/date), <!-- req:sheet-0964 -->
+  formulas with cached results, merges, column widths, row
+  heights, hidden rows/columns/sheets, freeze panes and basic
+  font/fill/alignment/number-format styles; CSV/TSV, templates,
+  duplicate and statistics ride the same server pipeline. The
+  module contracts (`sheet-*.md` in this directory, indexed in
+  [README.md](README.md)) carry the exact per-module detail:
+  calculation, functions, workbook file, cell styles, charts,
+  tables, sort/filter, structure, view, what-if, audit and the
+  rest.
+- Workbook-level configuration (defined names, rules, styles, <!-- req:sheet-0965 -->
+  themes, page setup, view state) lives in the workbook model and
+  round-trips through xlsx where the format carries it; panel
+  behaviour follows the shell settings, theme registry and
+  profile layers. There is no dedicated `sheet` namespace in
+  `settings.yaml`.
+- Verification: `.dev/scripts/sheet-smoke.ts` exercises <!-- req:sheet-0966 -->
+  calculation, rules evaluation and xlsx round-trip; unit tests
+  cover the pure engines. A parity box flips only in the change
+  that lands and verifies it, with the verification named inline
+  (ADR-0022).
+
 ### Links <!-- req:sheet-0023 -->
 
 - Product: [PRD §5.12](../PRD.md); requirements: <!-- req:sheet-0024 -->
-  [requirements/sheet.md](sheet.md)
+  [sheet.md](sheet.md)
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:sheet-0025 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [sheet-app](../plans/sheet-app.md) (master plan + <!-- req:sheet-0026 -->
-  contract)
+- Plan: [sheet-app](../plans/sheet-app.md) (future remainder and <!-- req:sheet-0026 -->
+  sequencing; the implemented contract is the Contract section
+  above plus the module contracts)
 - Module requirements: the `sheet-*.md` contracts in this <!-- req:sheet-0027 -->
   directory (calculation, functions, workbook file, cell styles,
   charts, tables, sort/filter, structure, view, what-if, audit,

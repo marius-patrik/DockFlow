@@ -36,7 +36,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract <!-- req:sheet-workbook-file-0011 -->
 
-Model (, all optional with defaults so existing <!-- req:sheet-workbook-file-0012 -->
+Model (`plugins/sheet/functions/sheet-model.ts`, all optional with defaults so existing <!-- req:sheet-workbook-file-0012 -->
 snapshots parse unchanged):
 
 <!-- req:sheet-workbook-file-0013 -->

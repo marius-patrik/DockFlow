@@ -7,6 +7,7 @@
  * frames, bitrate graph, buffer health), checksum verification and
  * library database export/import validation. Server + client share
  * these; no I/O here. */
+import { IMAGE_EXTENSIONS as REGISTRY_IMAGE_EXTENSIONS } from '@dockflow/lib/file-types';
 export type LibraryView = 'movies' | 'shows' | 'music-videos' | 'other';
 export interface LibraryViewItem {
   id: number;
@@ -68,7 +69,7 @@ export const POSTER_NAMES = [
   'backdrop',
   'banner',
 ];
-export const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp']);
+export const IMAGE_EXTENSIONS = new Set(REGISTRY_IMAGE_EXTENSIONS.map((ext) => `.${ext}`));
 /** Rich stream detail as probed (slice 14 extends the probe). */
 export interface MediaStreamDetail {
   index: number;
