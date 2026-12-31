@@ -1,27 +1,20 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { asc } from 'drizzle-orm';
+import { configuredOwnerEmail } from './configured-owner-email';
 import { user } from './db/auth-schema';
 import { getDb } from './db/index';
 
 /**
- * Machine owner rule, shared by the Assistant bridge, host-access
+ * Machine owner rule, shared by the Assistant, host-access
  * administration and host-access itself: DOCKFLOW_OWNER_EMAIL if set,
- * otherwise the first registered user in the database. Legacy
- * PERCY_* / ASSISTANT_BRIDGE_* env names are honoured as fallbacks
- * so existing installs keep working.
+ * otherwise the first registered user in the database.
  *
  * Lives in its own module so host-access can consult it without an
  * import cycle through assistant.ts (which imports procedure.ts,
  * which imports host-access.ts).
  */
 export async function isMachineOwner(candidate: { id: string; email: string }): Promise<boolean> {
-  const configured = (
-    process.env.DOCKFLOW_OWNER_EMAIL ??
-    process.env.ASSISTANT_BRIDGE_EMAIL ??
-    process.env.PERCY_BRIDGE_EMAIL
-  )
-    ?.trim()
-    .toLowerCase();
+  const configured = configuredOwnerEmail();
   if (configured) {
     return candidate.email.trim().toLowerCase() === configured;
   }

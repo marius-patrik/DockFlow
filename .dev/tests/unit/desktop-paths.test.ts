@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
 import { sourceFallbackMode } from '@dockflow/plugin-document/functions/source-fallback-mode';
-import { assistantBridgeDir } from '../../../packages/server/src/assistant-bridge-dir';
 import { resolveTool } from '../../../packages/server/src/resolve-tool';
 import { toolCandidates } from '../../../packages/server/src/tool-candidates';
 import { toolFileName } from '../../../packages/server/src/tool-file-name';
@@ -22,15 +21,6 @@ describe('desktop paths (shallow Windows checkout)', () => {
     expect(
       resolveTool(['pandoc-3.8.2.1', 'pandoc'], undefined, { platform: 'win32' }, () => false),
     ).toBe('pandoc.exe');
-  });
-  test('assistant mailbox defaults inside repo data, legacy kept when present', () => {
-    expect(assistantBridgeDir('/srv/dockflow', {}, () => false)).toBe(
-      path.join('/srv/dockflow', 'data', 'assistant-bridge'),
-    );
-    expect(assistantBridgeDir('/w/projects/dockflow', {}, () => true)).toBe(
-      path.resolve('/w/projects/dockflow', '..', '..', 'assistant-bridge'),
-    );
-    expect(assistantBridgeDir('/srv/dockflow', { ASSISTANT_BRIDGE_DIR: '/mail' })).toBe('/mail');
   });
   test('CONTRIBUTING.md opens as markdown source without pandoc', () => {
     expect(sourceFallbackMode('md')).toBe('markdown');

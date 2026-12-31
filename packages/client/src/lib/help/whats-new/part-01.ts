@@ -429,7 +429,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Agent assistant is now for anyone: the pinned conversation bridges to your own assistant agent, with a per-install display name (DOCKFLOW_ASSISTANT_NAME) instead of a hardcoded one',
+      'Agent assistant is now for anyone: the pinned conversation connects directly to your own assistant agent over the API, with a per-install display name (DOCKFLOW_ASSISTANT_NAME) instead of a hardcoded one',
     surface: 'Agent',
   },
   {

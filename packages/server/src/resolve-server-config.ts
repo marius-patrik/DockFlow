@@ -24,7 +24,7 @@
  * - BETTER_AUTH_SECRET — required (fail fast) in production or when
  *   binding a non-loopback address; placeholder/short values refused.
  * - DOCKFLOW_SIGNUP: bootstrap (default) | closed | open.
- * - DOCKFLOW_OWNER_EMAIL (fallback PERCY_BRIDGE_EMAIL): when set,
+ * - DOCKFLOW_OWNER_EMAIL: when set,
  *   bootstrap sign-up is limited to this email.
  * - CLIENT_DIST: built client directory the API server serves
  *   (default `dist` next to the working directory).
@@ -223,7 +223,7 @@ export function resolveServerConfig(env: Env): ServerConfig {
   const cookiePolicy = resolveCookiePolicy(env, publicUrl, extraOrigins);
 
   const ownerEmail =
-    firstSet(env, ['DOCKFLOW_OWNER_EMAIL', 'PERCY_BRIDGE_EMAIL'])?.toLowerCase() ?? null;
+    firstSet(env, ['DOCKFLOW_OWNER_EMAIL'])?.toLowerCase() ?? null;
 
   return {
     host,
