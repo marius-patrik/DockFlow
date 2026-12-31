@@ -47,6 +47,8 @@ import {
   useActiveOmnibarContribution,
   useOmnibarMode,
 } from '@/lib/omnibar';
+import { firstSuggestionHighlight } from '@/lib/omnibar/first-suggestion-highlight';
+import { moveSuggestionHighlight } from '@/lib/omnibar/move-suggestion-highlight';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { useSetting } from '@/lib/settings';
 import {
@@ -188,7 +190,10 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
         .then((results) => {
           if (fetchSeq.current !== seq) return;
           setSuggestions(results ?? []);
-          setHighlighted(-1);
+          // Exactly one highlighted row whenever results show: the
+          // first enabled suggestion, so Enter takes it and the
+          // highlight is never absent/stale (verdict group C).
+          setHighlighted(firstSuggestionHighlight(results ?? []));
           setDropdownOpen(true);
         })
         .catch(() => {
@@ -276,15 +281,11 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     if (event.key === 'ArrowDown' && hasSuggestions) {
       event.preventDefault();
       setDropdownOpen(true);
-      setHighlighted((current) =>
-        suggestions.length === 0 ? -1 : (current + 1) % suggestions.length,
-      );
+      setHighlighted((current) => moveSuggestionHighlight(suggestions, current, 1));
     } else if (event.key === 'ArrowUp' && hasSuggestions) {
       event.preventDefault();
       setDropdownOpen(true);
-      setHighlighted((current) =>
-        suggestions.length === 0 ? -1 : current <= 0 ? suggestions.length - 1 : current - 1,
-      );
+      setHighlighted((current) => moveSuggestionHighlight(suggestions, current, -1));
     } else if (event.key === 'Enter' && !(multiline && event.shiftKey)) {
       event.preventDefault();
       const suggestion = dropdownOpen ? suggestions[highlighted] : undefined;
@@ -491,6 +492,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
         <div
           id={listboxId}
           role="listbox"
+          onMouseLeave={() => setHighlighted(firstSuggestionHighlight(suggestions))}
           aria-label={contribution.modeLabel}
           className={cn(
             'absolute start-0 z-50 max-h-80 overflow-y-auto rounded-(--popover-radius) border border-border bg-popover p-1 text-popover-foreground shadow-(--popover-shadow)',
