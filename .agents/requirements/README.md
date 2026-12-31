@@ -109,6 +109,9 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Native commands inventory](commands-inventory.md) <!-- req:readme-0072 -->
 - [Settings inventory](settings-inventory.md) <!-- req:readme-0073 -->
 - [tRPC inventory](trpc-inventory.md) <!-- req:readme-0074 -->
+- [Live work](live-work.md) <!-- req:readme-0075 -->
+- [Plans to requirements coverage](plans-coverage.md) <!-- req:readme-0076 -->
+- [Document contract](document-contract.md) <!-- req:readme-0077 -->
 - [Architecture](architecture.md) <!-- req:readme-0055 -->
 - [Gotchas](gotchas.md) <!-- req:readme-0056 -->
 - [Code quality](code-quality.md) <!-- req:readme-0057 -->
@@ -124,7 +127,7 @@ complete index of record. Do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
-198 documents, generated from this directory.
+201 documents, generated from this directory.
 
 ### agent (1)
 
@@ -219,7 +222,7 @@ complete index of record. Do not hand-edit between the markers.
 
 - [database.md](database.md) — DB programme — PostgreSQL + Drizzle checklist <!-- req:database-0001 -->
 
-### document (34)
+### document (35)
 
 - [document-accessibility.md](document-accessibility.md) — Document requirements — Accessibility (§17) <!-- req:document-accessibility-0001 -->
 - [document-arrange.md](document-arrange.md) — Document requirements — Layout > Arrange (§6) <!-- req:document-arrange-0001 -->
@@ -227,6 +230,7 @@ complete index of record. Do not hand-edit between the markers.
 - [document-code-merge.md](document-code-merge.md) — Document requirements — Document + Code merge <!-- req:document-code-merge-0001 -->
 - [document-collaboration.md](document-collaboration.md) — Document requirements — collaboration / co-authoring (§21) <!-- req:document-collaboration-0001 -->
 - [document-content-controls.md](document-content-controls.md) — Document requirements — Content Controls (§11) <!-- req:document-content-controls-0001 -->
+- [document-contract.md](document-contract.md) — Document contract <!-- req:document-contract-0001 -->
 - [document-design.md](document-design.md) — Document requirements — Design tab (Word §5) <!-- req:document-design-0001 -->
 - [document-dictate-editor.md](document-dictate-editor.md) — Document requirements — Dictate + Editor pane <!-- req:document-dictate-editor-0001 -->
 - [document-draw.md](document-draw.md) — Document requirements — Draw (Word parity §4) <!-- req:document-draw-0001 -->
@@ -340,6 +344,10 @@ complete index of record. Do not hand-edit between the markers.
 - [layout-edit-everything.md](layout-edit-everything.md) — Layout edit mode: everything editable <!-- req:layout-edit-everything-0001 -->
 - [layout.md](layout.md) — Layout editor — panel requirements <!-- req:layout-0001 -->
 
+### live (1)
+
+- [live-work.md](live-work.md) — Live work <!-- req:live-work-0001 -->
+
 ### login (1)
 
 - [login-2fa.md](login-2fa.md) — Login flow polish + two-factor authentication <!-- req:login-2fa-0001 -->
@@ -396,6 +404,10 @@ complete index of record. Do not hand-edit between the markers.
 ### photoshop (1)
 
 - [photoshop.md](photoshop.md) — Image Editor — Adobe Photoshop Parity Checklist <!-- req:photoshop-0001 -->
+
+### plans (1)
+
+- [plans-coverage.md](plans-coverage.md) — Plans to requirements coverage <!-- req:plans-coverage-0001 -->
 
 ### problems (1)
 

@@ -252,6 +252,10 @@ if (inSection('docs'))
 // namespaces defined exactly from their registries (issue #1817).
 if (inSection('docs'))
   await run('requirements inventories', ['bun', '.dev/scripts/requirements-inventories.ts']);
+// Live work + plans coverage: every open issue has a row, every plan
+// maps to its requirements contract (issue #1821).
+if (inSection('docs'))
+  await run('requirements live work', ['bun', '.dev/scripts/requirements-live-work.ts']);
 // Panel density: fixed-height bypasses density CSS cannot reach must
 // be zero (--strict is the zero condition, not a threshold).
 if (inSection('static'))
