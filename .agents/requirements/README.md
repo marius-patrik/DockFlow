@@ -67,6 +67,7 @@ duplicate or malformed id, an unclassified line, or a stale index.
 ## Dynamic tabs and systems <!-- req:readme-0032 -->
 
 - [Code editor and search tabs](editor.md) <!-- req:readme-0033 -->
+- [Language servers (LSP)](lsp.md) <!-- req:readme-0066 -->
 - [Shell](shell.md) <!-- req:readme-0034 -->
 - [Settings and theme](settings-theme.md) <!-- req:readme-0035 -->
 - [Authentication](auth.md) <!-- req:readme-0036 -->
@@ -75,7 +76,7 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Internationalisation and help](i18n-help.md) <!-- req:readme-0039 -->
 - [Native shell and updates](native-updates.md) <!-- req:readme-0040 -->
 - [Quality and CI](quality-ci.md) <!-- req:readme-0041 -->
-- [Autonomy](autonomy.md) <!-- req:readme-0066 -->
+- [Autonomy](autonomy.md) <!-- req:readme-0071 -->
 - [Cordis plugin system](cordis.md) <!-- req:readme-0067 -->
 - [Multipackage workspace](multipackage.md) <!-- req:readme-0068 -->
 - [Custom links](custom-links.md) <!-- req:readme-0069 -->

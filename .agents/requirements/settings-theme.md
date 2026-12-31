@@ -127,7 +127,13 @@ surface it governs.
   aliases in [settings.md](settings.md); theme import in
   [styling-engine.md](styling-engine.md); declarative layout in
   [layout.md](layout.md)
-- Plans: [vscode-theme-format](../plans/vscode-theme-format.md) <!-- req:settings-theme-0029 -->
+- Plans: [settings-per-profile](../plans/settings-per-profile.md), <!-- req:settings-theme-0029 -->
+  [settings-cleanup](../plans/settings-cleanup.md),
+  [styling-theme-import](../plans/styling-theme-import.md),
+  [vscode-theme-format](../plans/vscode-theme-format.md),
+  [vscode.md §31.8](vscode.md#318-document-formats-built-cores)
+  (theme-format remainder: issue #1590),
+  [declarative-layout](../plans/declarative-layout.md)
 - Sibling contracts: [shell.md](shell.md), <!-- req:settings-theme-0028 -->
   [i18n-help.md](i18n-help.md), [quality-ci.md](quality-ci.md)
 
