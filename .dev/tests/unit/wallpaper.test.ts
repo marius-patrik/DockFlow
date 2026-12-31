@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { BUNDLED_WALLPAPERS } from '@/lib/wallpaper/bundled-wallpapers';
 import {
   MAX_WALLPAPER_DATA_URL_CHARS,
@@ -147,11 +148,13 @@ describe('welcome/empty-area wallpaper choices', () => {
     const ids = BUNDLED_WALLPAPERS.map((wallpaper) => wallpaper.id);
     expect(ids).toContain('windows-bloom');
     expect(ids).toContain('macos-horizon');
-    expect(readFileSync('.data/resourcepacks/windows/profiles/layout.yaml', 'utf8')).toContain(
-      'appearance.wallpaper: windows-bloom',
+    const windows = parseYaml<{ settings: Record<string, unknown> }>(
+      readFileSync('.data/resourcepacks/windows/profiles/layout.yaml', 'utf8'),
     );
-    expect(readFileSync('.data/resourcepacks/macos/profiles/layout.yaml', 'utf8')).toContain(
-      'appearance.wallpaper: macos-horizon',
+    const macos = parseYaml<{ settings: Record<string, unknown> }>(
+      readFileSync('.data/resourcepacks/macos/profiles/layout.yaml', 'utf8'),
     );
+    expect(windows.settings['appearance.wallpaper']).toBe('windows-bloom');
+    expect(macos.settings['appearance.wallpaper']).toBe('macos-horizon');
   });
 });
