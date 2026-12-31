@@ -23,7 +23,10 @@ overlap, the model is the union and the kernel dispatches on fields:
   start/end). `sweepSurface` (`CadSweepSurfaceFeature`): open
   `profile` polyline (or `sketchId` profile entities in order),
   `path` polyline, `rails[]` polylines, `orientation:
-  tangent | fixed`. A rail pins the profile end (first rail) /
+  tangent | fixed`, and `operation: CadBooleanOperation`
+  (`new | join | cut | intersect`; the kernel combines the swept
+  sheet with the current body by that operation, defaulting to
+  `new` when absent in stored JSON). A rail pins the profile end (first rail) /
   start (second rail) at every path station: section points blend
   linearly between the path point and the rail point sampled by
   normalised arc length, so the section ends land exactly on the
@@ -42,7 +45,11 @@ overlap, the model is the union and the kernel dispatches on fields:
   flatter against that edge.
 - **Ruled** is one kind, two sources: `sections` (exactly two
   section sketches) or `edgeA`/`edgeB` polylines;
-  `directionType: normal | tangent | sweep` recorded. Normal =
+  `directionType: normal | tangent | sweep` recorded, plus
+  `operation: CadBooleanOperation` (`new | join | cut |
+  intersect`; the kernel combines the ruled sheet with the
+  current body by that operation, defaulting to `new` when
+  absent in stored JSON). Normal =
   arc-length correspondence between the edges. Tangent =
   correspondence shifted by `tangentShift` (fraction of edge B,
   default 0.25, clamped 0..0.9) so rulings meet edge B tangentially

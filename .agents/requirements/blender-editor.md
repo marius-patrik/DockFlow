@@ -21,11 +21,44 @@ scripting/add-on surface — inside the Dockflow shell (titlebar toolbar,
 context menus, keybinding registry, omnibar, per-account persistence),
 with authoritative processing on the server per ADR-0017.
 
+## Current-state basis (2026-12-27 audit disposition)
+
+The dated audit that opened this programme is superseded as a
+snapshot; the facts it established that still bind the design are
+carried here, and the rest is stale:
+
+- Settled: `three` 0.180, `@react-three/fiber` 9 and
+  `@react-three/drei` 10 were already dependencies for vendor
+  components, loaded lazily so the shell bundle stays clean; the
+  3D editor panel follows the same lazy-chunk rule (§1). Panels
+  register toolbar/context/keybinding/omnibar contributions, and
+  content-only panels with in-panel sidebars/inspectors are the
+  established shape this panel follows.
+- Settled: the server stack is Bun + tRPC + Postgres + websocket,
+  with heavy work server-side in job-style request/response.
+  Binary payloads travelled base64 over tRPC at audit time and
+  the terminal proved binary websocket frames; the transport
+  contract for this panel is §4 (websocket control + binary
+  buffer frames, tRPC for CRUD/import/export/jobs), not the
+  audit-time payload route.
+- Settled: the VM is CPU-only for rendering and a configured Mac
+  browser is the GPU surface. The audit measured terminal echo
+  RTT at 1–10 ms on the VM side, with the reverse SSH tunnel
+  adding its own round trip; that measurement is historical
+  input to the §7 latency gate, which is re-measured on the live
+  tunnel before any latency claim flips — it is not a current
+  budget.
+
 ## 1. Panel contract
 
 - Panel id `blender`, component
   `packages/client/src/panels/BlenderPanel.tsx`; one panel per open
-  scene.
+  scene as implemented. Still open (issue #283): several panels
+  viewing one scene at once — viewport + shader editor + outliner
+  as separate panels — staying in sync through the server scene
+  session (§4). The implemented single panel with in-panel editor
+  areas does not supersede that clause; it is the current state,
+  not the target.
 - Content: the editor area grid (Blender workspaces as in-panel layout
   presets: Layout, Modelling, Sculpting, UV Editing, Texture Paint,
   Shading, Animation, Rendering, Compositing, Geometry Nodes, Scripting,
@@ -90,6 +123,60 @@ operator, so old scenes stay valid as fields are added optional.
 - IDs and names: stable ids survive rename; Blender-style unique
   naming per data-block type; rename propagates by id reference
   everywhere (drivers, constraints, nodes).
+- Architecture clauses from the umbrella plan, dispositioned
+  clause by clause (open remainder tracked in issue #283):
+  - Superseded: the proposed `dataBlocks` record, the single
+    `DataBlockBase` shape, and the half-edge topology as the
+    authoritative mesh model. The implemented model is the
+    optional per-type data-block arrays above and `BlenderMesh`
+    shared vertices + polygon faces. The semantic fields the
+    base carried are not superseded: `fakeUser` exists on the
+    data-block types that have it, and a unified users count,
+    generic `customProperties`, per-block animation data and
+    library/override origin on every block type remain still
+    open, as do multi-scene-per-file (`scenes` + `activeSceneId`),
+    linked `libraries` and the generic `assets` shape beyond
+    the implemented `assets` array (parity §1 boxes).
+  - Still open: one attribute system across every domain —
+    typed columns (float, int, bool, vector, colour, string) on
+    point, edge, face and face-corner domains serving mesh,
+    curves, point clouds, instances and geometry nodes alike.
+    Implemented fragments are per-face material indices, UV maps
+    with per-face-corner UVs, vertex groups, mask/paint colour
+    and face sets on the mesh, typed point-cloud attribute
+    columns, and geometry-nodes fields on point/face/instance
+    domains; edge, face-corner and curve field domains and
+    domain/type attribute editing remain open (parity §4/§9).
+  - Partially implemented, remainder still open: the dependency
+    graph. `performance.ts` implements the tagged-update plan
+    (`depsgraphPlan`: transform-only edits skip geometry
+    re-evaluation, parallel batches) and render view layers
+    exist in the render settings; dirty-stage tagging driving
+    actual evaluation, per-view-layer evaluated objects
+    (final geometry buffers + instance lists + material
+    assignment) and transform-only matrix re-evaluation in the
+    live pipeline remain open.
+  - Still open: operators as serialisable records
+    `{ id, properties, selectionSnapshot }` logged for undo/redo
+    and replayable for collaboration and scripting, with undo
+    storing operator inverses / data deltas (stroke deltas for
+    sculpt) capped by step count and memory budget. Implemented
+    fragments are the typed `blender.*` procedures, deterministic
+    sculpt-stroke replay, and the undo step/memory budget model
+    (`enforceUndoBudget`); the operator log itself, inverses,
+    per-stroke undo and the undo history panel remain open
+    (parity §1/§6).
+  - Still open: the storage split — Postgres rows for document
+    metadata, data-block JSON and operator log, large binary
+    payloads (geometry buffers, images, caches, render output)
+    as content-addressed blobs on server disk referenced from
+    Postgres, and native file export as a zip container
+    (`scene.json` + `buffers/` + `images/`) with a versioned
+    manifest. Implemented today is the scene document in
+    Postgres (`blender_scenes`) with a localStorage mirror; the
+    blob store, operator-log table and native container (whose
+    name/extension, `.dockblend` placeholder, is itself an open
+    maintainer question in #283) remain open.
 
 ## 3. Viewport architecture
 
@@ -109,6 +196,36 @@ operator, so old scenes stay valid as fields are added optional.
   to three.js `MeshPhysicalMaterial` per material slot (geometry
   groups per slot); material preview and rendered shading modes add
   environment lighting, shadows, AO, bloom and depth of field.
+- Architecture clauses from the umbrella plan, dispositioned
+  clause by clause (open remainder tracked in issue #283):
+  - Superseded: the named `ViewportRenderer` abstraction with one
+    implementation per renderer decision. The implemented
+    viewport is imperative three.js components speaking evaluated
+    buffers; the retained clause is that the editor core never
+    speaks renderer scene-graph objects.
+  - Still open: binary buffer streaming keyed by object id +
+    evaluation version, uploaded to GPU buffers and swapped
+    atomically per object, with Draco/meshopt compression on the
+    wire for large buffers (§8 D7). Implemented fragments are
+    the architecture rule that large scenes stream evaluated
+    buffers per object/collection and the `performance.ts`
+    streaming/LOD/progressive-load plan (gzip/brotli chunk
+    accounting); the versioned binary frame protocol and atomic
+    swap are not implemented and not claimed.
+  - Settled for the implemented route, remainder still open:
+    picking. The plan's GPU ID-buffer pass (object/element ids
+    for click/box/lasso at any scene size) is not the implemented
+    route; implemented picking is screen-space + three.js
+    raycast, and CPU BVH raycast for snapping, knife and brush
+    projection is likewise not implemented as a shared structure
+    (a custom BVH exists for baking occlusion/AO rays). GPU
+    ID-buffer picking and the shared BVH (§8 D7) remain open
+    options if large-scene picking misses its budget; neither is
+    claimed today.
+  - Still open: multiple viewports sharing one buffer store,
+    each viewport keeping its own camera, shading, overlays,
+    local collections and view layer (parity §2 box). This is
+    the in-panel counterpart of the multi-panel clause in §1.
 
 ## 4. Server-processing split and latency
 
@@ -143,10 +260,29 @@ reader/writer: evaluated meshes, per-slot PBR materials with KHR
 extensions, cameras, punctual lights, TEXCOORD_0 from the render UV
 map, baseColorTexture PNG; data without a glTF home rides in
 extras). SVG import/export serves Grease Pencil strokes and UV
-layout/test-grid export. Mapping fidelity per format is stated in
-the slice contract that lands it: which data survives (materials,
-skinning, shape keys, animation, custom properties, node graphs) and
-which converts (node graph → Principled parameters).
+layout/test-grid export. Every other format route from the
+umbrella plan is still open (issue #283), with its route/library
+choice carried here so the parity import/export boxes state
+formats and this contract states routes:
+
+| Format | Direction | Route | Status |
+| --- | --- | --- | --- |
+| Native (`.dockblend` zip) | read/write | own schema, lossless (§2 storage split) | still open; name/extension unconfirmed |
+| `.blend` | import/export | headless Blender bridge server-side (§8 D5) | still open |
+| glTF 2.0 `.gltf`/`.glb` | import/export | own reader/writer; Draco option (§8 D7) | implemented; Draco still open |
+| FBX | import/export | ufbx/assimp-class server library (§8 D7) | still open |
+| OBJ + MTL, STL, PLY | import/export | own reader/writer | still open |
+| USD `.usd/.usda/.usdc/.usdz` | import/export | OpenUSD tooling server-side (§8 D7) | still open |
+| Alembic `.abc` | import/export | Alembic library server-side (§8 D7) | still open |
+| OpenVDB `.vdb` | import/export | volume grid IO server-side | still open (dense grid model implemented) |
+| Collada, X3D, DXF, SVG | import/export | own reader/writer, later slices | still open; SVG implemented for Grease Pencil/UV only |
+| Images/video/audio | import/export | server ffmpeg + image codecs; EXR multilayer for render/bake | still open |
+
+Mapping fidelity per format is stated in the slice contract that
+lands it: which data survives (materials, skinning, shape keys,
+animation, custom properties, node graphs) and which converts
+(node graph → Principled parameters for glTF/FBX/USD preview
+surface).
 
 ## 6. Verification
 
@@ -180,4 +316,113 @@ passes, and the checklist box flips at that point.
   WebGPU features light up per-browser capability detection with
   identical scene results.
 - **Latency gate:** T1 prediction keeps sculpt/modal modelling at
-  frame rate over the tunnel.
+  frame rate over the tunnel; measured RTT from the slice-0 spike
+  sets the T2 coalescing rate and the prediction horizon.
+- **FBX gate:** FBX fidelity is bounded by the chosen library
+  (§8 D7); the mapping table in the slice that lands it states
+  what survives, and glTF/USD are the recommended interchange
+  formats.
+
+## 8. Dependency decisions disposition
+
+Each decision from the umbrella plan is dispositioned as settled
+(chosen option named), still open (options and recommendation
+carried in issue #283), or superseded. The maintainer's slice-2
+pick — three.js WebGPU + manifold-3d + Rapier + headless Cycles —
+is the settled record for D1–D4. The custom TypeScript engines
+implemented since are the current state, not a supersession of
+that pick: where a picked dependency is not yet a direct
+dependency, its adoption is still-open implementation work in
+#283, and only a maintainer decision supersedes the pick.
+
+- **D1 — Viewport renderer: settled, three.js.** Imperative
+  three.js core (R3F stays for vendor components), WebGL baseline
+  with the WebGPU renderer adopted per capability. Babylon.js
+  (second engine, larger chunk, Principled mapping still ours)
+  and a custom WebGPU renderer (material/shader system, loaders,
+  shadows and post chain from scratch, WebGL2 fallback doubling
+  work) are the rejected options.
+- **D2 — Mesh kernel: settled choice, adoption still open.**
+  Chosen: the custom mesh model authoritative + manifold-3d
+  (WASM, server-side) for boolean/remesh robustness and mesh
+  repair, with attribute/ngon data riding outside its
+  triangulated manifold input/output. The custom half-edge shape
+  is superseded by `BlenderMesh` (§2); OpenCascade/CGAL-class
+  B-rep kernels are rejected (heavy native dependency, model
+  mismatch with polygon modelling). Current state: custom TS
+  mesh operators and voxel remesh, no manifold-3d dependency —
+  adding it server-side (Bun host WASM) is the open remainder.
+- **D3 — Physics: settled choice, adoption still open.** Chosen:
+  Rapier (WASM) for rigid bodies — joints, CCD, character
+  controller, deterministic stepping — plus a custom XPBD
+  cloth/soft solver server-side, because cloth parity needs
+  sewing/pressure/self-collision control. cannon-es (solver
+  quality/performance, minimal maintenance) and Jolt (younger JS
+  bindings) are rejected; Ammo.js (Bullet WASM, rigid + soft +
+  cloth in one dated, awkward-API engine) stays the named
+  fallback only if soft-body parity gates on Bullet behaviour.
+  Current state: custom TS physics (sphere-proxy collision, no
+  cloth/soft/fluid solvers yet, per `blender-physics.md`), no
+  direct Rapier dependency — Rapier adoption and the XPBD solver
+  are the open remainder.
+- **D4 — Path tracing: settled tiered choice, service still
+  open.** Chosen: Eevee-equivalent realtime viewport (D1), a
+  three-gpu-pathtracer-class library for rendered-preview
+  shading (feature subset: no full node graphs, volumes or hair
+  parity), and headless Blender + Cycles as the final-render job
+  service — true Cycles output and exact shader nodes, at the
+  cost of a large Blender install, CPU-only rendering on this
+  VM, a GPL process boundary (separate process, file exchange)
+  and version pinning. A custom path tracer is rejected unless
+  Cycles service limits bite in practice. Current state: render
+  settings model (Eevee/Cycles/Workbench) and a documented
+  Cycles approximation in baking, no headless Blender service —
+  the host question (install size, version pin, CPU envelope)
+  and the preview library are the open remainder.
+- **D5 — `.blend` format: settled choice, bridge still open.**
+  Chosen: own scene model (§2) + headless Blender bridge for
+  `.blend` import/export, shared with D4 — Blender converts
+  `.blend` ↔ interchange (USD/glTF + sidecar JSON for
+  Blender-only data) server-side and export reverses it, with
+  fidelity bounded by the sidecar mapping growing slice by
+  slice. A direct `.blend` parser is for file metadata/thumbnail
+  preview only (full fidelity would track Blender SDNA internals
+  forever); a glTF-native internal model is rejected because it
+  loses modifiers, constraints, node graphs and Grease Pencil
+  by design. Current state: no bridge and no direct parser —
+  both are the open remainder, gated on the D4 host question.
+- **D6 — Sculpting data structures: settled with the mesh-model
+  supersession in §2.** Chosen: server-authoritative sculpting
+  with a client mirror for T1 prediction, multires levels as a
+  subdivision hierarchy, masks/face sets as attribute data,
+  stroke-delta undo, and voxel remesh as an operator. Voxel SDF
+  sculpting as the primary model is rejected (loses crisp
+  topology control and the multires workflow); GPU compute
+  sculpting as the authoritative state is rejected (against the
+  server rule), with GPU acceleration still open inside the T1
+  prediction tier. Current state: brushes, dyntopo/multires,
+  masks/face sets and voxel remesh implemented in part on
+  `BlenderMesh` (compound parity boxes stay open);
+  the half-edge + BVH/spatial-hash structure is superseded as
+  the storage shape, a sculpt BVH and stroke-delta undo remain
+  open.
+- **D7 — Supporting libraries: still open as a bundle**, each
+  item carried with its recommendation in #283. Picking/snapping
+  BVH: custom shared BVH over attribute buffers recommended over
+  client-only `three-mesh-bvh` (present only transitively via
+  drei today; the baking BVH is not that structure). Buffer
+  compression: meshoptimizer + Draco encoder/decoder (WASM),
+  present only transitively today. Textures: KTX2/Basis
+  transcoder for GPU-compressed streaming. Colour: OpenColorIO
+  (WASM or server native) for AgX/Filmic/ACES parity, with three
+  colour management covering the viewport subset first. Denoise:
+  OpenImageDenoise binary server-side for path-traced output
+  (denoise settings are modelled; no binary). Media: ffmpeg
+  server-side (sequencer, proxies, video output, audio). Format
+  libraries: ufbx or assimp (FBX), OpenUSD tools (USD), Alembic
+  library — server binaries/WASM, each pinned and sandboxed like
+  pandoc/Typst. Node editor UI: evaluate React Flow first
+  (already used for Diagram, Dagre layout), custom canvas only
+  on measured limits with 500+ node graphs; current node editors
+  are list/link-picker surfaces with canvas drag-links open, so
+  the evaluation is still open.

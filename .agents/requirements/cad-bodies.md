@@ -55,9 +55,10 @@ in modelling", 8 boxes).
 ## Semantics
 
 - Body identity across recomputes is metadata order per component
-  (kernel solids in compound order).
+  (kernel solids in compound order); topological body tracking
+  through boolean edits is not claimed.
 - Conversion moves the body's recorded/owned features; a body with
   no owned features converts as an empty component holding the body
   record (geometry stays with its producing features).
 - Rigid-group move is a document transform delta; joint-driven
-  members are diagnosed against the group.
+  members are diagnosed, not solved against the group.
