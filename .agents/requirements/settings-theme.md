@@ -10,7 +10,9 @@ updated: 2026-12-29
 Status: implemented. The schema-driven Preferences/Appearance system, <!-- req:settings-theme-0003 -->
 parametric theming, and stacking profiles are live (PRD §4, §5.23);
 data/profiles folder mirroring awaits a server restart on the serving
-host, and the declarative layout tree is backlog work.
+host. The declarative layout tree (schema, renderer,
+profiles-as-trees, shell rendering) is implemented; detail in
+[layout.md](layout.md).
 
 ## Purpose <!-- req:settings-theme-0004 -->
 
@@ -121,10 +123,79 @@ surface it governs.
   [ADR-0006 shadcn/Base UI](../decisions/0006-shadcn-base-ui.md),
   [ADR-0010 tab vs highlight](../decisions/0010-tab-shape-vs-highlight.md),
   [ADR-0034 text-safe foregrounds](../decisions/0034-verify-gate-text-safe-foregrounds.md)
-- Plans: [settings-per-profile](../plans/settings-per-profile.md), <!-- req:settings-theme-0027 -->
-  [settings-cleanup](../plans/settings-cleanup.md),
-  [styling-theme-import](../plans/styling-theme-import.md),
-  [vscode-theme-format](../plans/vscode-theme-format.md),
-  [declarative-layout](../plans/declarative-layout.md)
+- Contracts: per-profile scoping above; dangerous settings and <!-- req:settings-theme-0027 -->
+  aliases in [settings.md](settings.md); theme import in
+  [styling-engine.md](styling-engine.md); declarative layout in
+  [layout.md](layout.md)
+- Plans: [vscode-theme-format](../plans/vscode-theme-format.md) <!-- req:settings-theme-0029 -->
 - Sibling contracts: [shell.md](shell.md), <!-- req:settings-theme-0028 -->
   [i18n-help.md](i18n-help.md), [quality-ci.md](quality-ci.md)
+
+## Settings scoped per profile — exact contract <!-- req:settings-theme-0030 -->
+
+Switching profile restores that profile's settings; tweaks made in <!-- req:settings-theme-0031 -->
+one profile never leak into another. The mechanism is keyed by
+profile id only and works for built-in, user and imported profiles
+alike.
+
+- Live values stay one flat record (`SettingsValues`); every consumer <!-- req:settings-theme-0032 -->
+  (`useSetting`, `applySettings`, Settings form) reads the active
+  profile's values.
+- `ProfileState` (stored under `appearance.profileState` in the same <!-- req:settings-theme-0033 -->
+  record, so the localStorage mirror + Postgres `user_settings` sync
+  carry it atomically with the values) holds
+  `settingsByProfile: Record<bucketId, SettingsSnapshot>`.
+- Bucket id is the active profile id, or `__no_profile__` for the <!-- req:settings-theme-0034 -->
+  custom/cleared stack. Stack edits (reorder/enable/add/remove
+  layers) are edits within the active profile and keep its bucket;
+  clearing the stack switches to the `__no_profile__` bucket.
+- A snapshot is a diff: theme-managed keys differing from the stack <!-- req:settings-theme-0035 -->
+  base (a tweak equal to the schema default still differs from the
+  profile), other schema keys differing from `settings.yaml`
+  defaults, plus every non-schema extra present in the live record
+  (pinned panels, keybinding overrides, shell layout, icon mappings,
+  custom icons, context menu, theme vars, future extras), excluding
+  `appearance.profileState` itself and the pinned-panels migration
+  marker. Diff form keeps the record small against the server's
+  256 KB settings cap.
+- Profile switch (`profileActivationPatch`, or `stackPatch` with a <!-- req:settings-theme-0036 -->
+  changed active id) is one atomic patch: (1) capture the live values
+  as the outgoing bucket's snapshot; (2) reset schema keys to defaults
+  and extras to their empty defaults (`general.pinnedPanels` to the
+  default pinned list, `general.shellLayout` to `null`,
+  mappings/overrides to `{}`, custom icons to `[]`); (3) first visit
+  to a bucket (no snapshot) inherits the current non-theme-managed
+  values (language, autosave, keybindings, …) so account preferences
+  carry in once, while theme-managed keys come from the profile
+  alone; (4) apply the resolved theme stack; (5) apply the target
+  bucket's snapshot on top when one exists. `base` in the new profile
+  state is the resolved stack, so `resolveThemedValues` keeps deriving
+  user overrides as diff-vs-base.
+- Reapplying the active profile and editing its stack preserve live <!-- req:settings-theme-0037 -->
+  tweaks (no bucket switch, no snapshot restore). Duplicate profile
+  copies its settings bucket; save-current-as-profile seeds the new
+  profile's bucket from the live values; deleting a user profile
+  deletes its bucket; importing over an existing id keeps that id's
+  bucket.
+- Migration from global: a legacy record with a profile state but no <!-- req:settings-theme-0038 -->
+  `settingsByProfile` seeds the active bucket from the current global
+  values on first load (`mergeWithDefaults`, which every load path —
+  localStorage, server merge, apply — passes through); the next save
+  persists the migrated record. Records with no profile state seed on
+  the first profile switch instead (capture step above).
+- Settings UI indicates scope: the Settings panel header names the <!-- req:settings-theme-0039 -->
+  active profile ("Settings for VS Code profile — switching profiles
+  restores each profile's own settings"), the Profiles editor says the
+  same where profiles are applied, and profile cards show `modified`
+  when the live stack diverges from the profile's manifest stack.
+- Verification: `.dev/tests/unit/theme-stack.test.ts` (switch away <!-- req:settings-theme-0040 -->
+  and back restores tweaks per profile — managed, non-managed and
+  extras; first visit inherits non-managed only; legacy migration
+  seeds the active bucket; clear-stack round-trips through
+  `__no_profile__`; snapshot diff form; parse drops malformed
+  buckets) and `.dev/scripts/theme-stack-smoke.ts` end to end. A user
+  tweak survives a profile switch by being restored when switching
+  back; the other profile shows its own value in between.
+
+Theme-file import detail: [styling-engine.md](styling-engine.md). <!-- req:settings-theme-0041 -->
+Declarative layout detail: [layout.md](layout.md).
