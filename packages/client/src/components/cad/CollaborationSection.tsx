@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Link2, Lock, MessageSquare, Share2, Unlock, Users } from 'lucide-react';
@@ -357,9 +359,9 @@ export function CollaborationSection({
               }}
               onEnter={submitShare}
             />
-            <select
+            <ChoiceSelect
               value={shareRole}
-              onChange={(e) => setShareRole(e.target.value as Role)}
+              onValueChange={(e) => setShareRole(e as Role)}
               aria-label={t('cadCollab.role')}
               className="rounded-md border bg-transparent px-1 text-xs"
             >
@@ -368,7 +370,7 @@ export function CollaborationSection({
                   {t(`cadCollab.roles.${r}`)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button size="sm" disabled={share.isPending} onClick={submitShare}>
               <Share2 className="size-3.5" /> {t('cadCollab.share')}
             </Button>
@@ -379,16 +381,16 @@ export function CollaborationSection({
                 {s.email}
                 {!s.userId && ` (${t('cadCollab.pending')})`}
               </span>
-              <select
+              <ChoiceSelect
                 value={s.role}
                 aria-label={t('cadCollab.role')}
                 className="ms-auto rounded-md border bg-transparent px-1"
-                onChange={(e) =>
+                onValueChange={(e) =>
                   void run(() =>
                     setShareRoleMutation.mutateAsync({
                       id: designId,
                       email: s.email,
-                      role: e.target.value as Role,
+                      role: e as Role,
                     }),
                   )
                 }
@@ -398,7 +400,7 @@ export function CollaborationSection({
                     {t(`cadCollab.roles.${r}`)}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               <Button
                 size="sm"
                 variant="ghost"
@@ -429,11 +431,7 @@ export function CollaborationSection({
               type="password"
             />
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={linkPublic}
-                onChange={(e) => setLinkPublic(e.target.checked)}
-              />
+              <Checkbox checked={linkPublic} onCheckedChange={(e) => setLinkPublic(e)} />
               {t('cadCollab.publicLink')}
             </label>
             <Button
@@ -534,9 +532,9 @@ export function CollaborationSection({
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5 text-xs">
             <MessageSquare className="size-3.5" />
-            <select
+            <ChoiceSelect
               value={targetKind}
-              onChange={(e) => setTargetKind(e.target.value as typeof targetKind)}
+              onValueChange={(e) => setTargetKind(e as typeof targetKind)}
               aria-label={t('cadCollab.pinTo')}
               className="rounded-md border bg-transparent px-1"
             >
@@ -545,7 +543,7 @@ export function CollaborationSection({
                   {t(`cadCollab.targets.${kind}`)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <span className="truncate text-muted-foreground">{targetLabel}</span>
           </div>
           <FormErrorSummary errors={commentErrors} />

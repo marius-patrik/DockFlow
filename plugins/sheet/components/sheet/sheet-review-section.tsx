@@ -1,10 +1,14 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
@@ -266,25 +270,25 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
           <label htmlFor="sheet-review-sheet" className={labelCls}>
             {t('sheet.review.title')}
           </label>
-          <select
+          <ChoiceSelect
             id="sheet-review-sheet"
             className={inputCls}
             value={sheetId}
-            onChange={(e) => setTargetSheetId(e.target.value)}
+            onValueChange={(e) => setTargetSheetId(e)}
           >
             {(workbook?.sheetOrder ?? []).map((id) => (
               <option key={id} value={id}>
                 {sheetName(id)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </div>
         <div className="grid gap-1">
           <label htmlFor="sheet-review-ref" className={labelCls}>
             {t('sheet.review.cellRef')}
             <RequiredMark />
           </label>
-          <input
+          <Input
             id="sheet-review-ref"
             className={inputCls}
             value={ref}
@@ -307,7 +311,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
             {t('sheet.review.author')}
             <RequiredMark />
           </label>
-          <input
+          <Input
             id="sheet-review-author"
             className={inputCls}
             value={author}
@@ -331,7 +335,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
             {t('sheet.review.text')}
             <RequiredMark />
           </label>
-          <textarea
+          <Textarea
             id="sheet-review-text"
             className={inputCls}
             value={text}
@@ -384,26 +388,23 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
           </Button>
         </div>
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={workbook?.review.showComments ?? true}
-            onChange={(e) => void act('setReviewSettings', { showComments: e.target.checked })}
+            onCheckedChange={(e) => void act('setReviewSettings', { showComments: e })}
           />
           {t('sheet.review.showComments')}
         </label>
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={workbook?.review.showNotes ?? true}
-            onChange={(e) => void act('setReviewSettings', { showNotes: e.target.checked })}
+            onCheckedChange={(e) => void act('setReviewSettings', { showNotes: e })}
           />
           {t('sheet.review.showNotes')}
         </label>
         <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={workbook?.review.showIndicators ?? true}
-            onChange={(e) => void act('setReviewSettings', { showIndicators: e.target.checked })}
+            onCheckedChange={(e) => void act('setReviewSettings', { showIndicators: e })}
           />
           {t('sheet.review.showIndicators')}
         </label>
@@ -438,7 +439,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
                   {t('sheet.review.reply')}
                   <RequiredMark />
                 </label>
-                <input
+                <Input
                   id={`sheet-review-reply-${comment.id}`}
                   className={inputCls}
                   value={reply[comment.id] ?? ''}

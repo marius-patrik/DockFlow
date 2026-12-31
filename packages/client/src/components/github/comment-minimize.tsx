@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
@@ -90,18 +91,18 @@ export function CommentMinimize({
     <div className="grid gap-1">
       {children}
       <span className="flex flex-wrap items-center gap-1.5">
-        <select
+        <ChoiceSelect
           aria-label={t('repository.minimize.reason')}
           className={selectClassName}
           value={reason}
-          onChange={(event) => setReason(event.target.value as CommentMinimizeClassifier)}
+          onValueChange={(event) => setReason(event as CommentMinimizeClassifier)}
         >
           {COMMENT_MINIMIZE_CLASSIFIERS.map((classifier) => (
             <option key={classifier} value={classifier}>
               {t(`repository.minimize.${minimizedReasonKey(classifier)}`)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="ghost"

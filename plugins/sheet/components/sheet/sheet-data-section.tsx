@@ -1,4 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -92,7 +95,7 @@ export function SheetDataSection({
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.data.title')}</p>
-      <input
+      <Input
         className={inputCls}
         value={range}
         onChange={(e) => setRange(e.target.value)}
@@ -100,29 +103,25 @@ export function SheetDataSection({
         placeholder={t('sheet.data.range')}
       />
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={column}
           onChange={(e) => setColumn(e.target.value)}
           aria-label={t('sheet.data.column')}
           placeholder={t('sheet.data.column')}
         />
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={order}
-          onChange={(e) => setOrder(e.target.value as 'asc' | 'desc')}
+          onValueChange={(e) => setOrder(e as 'asc' | 'desc')}
           aria-label={t('sheet.data.order')}
         >
           <option value="asc">{t('sheet.data.asc')}</option>
           <option value="desc">{t('sheet.data.desc')}</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <label className="flex items-center gap-1.5 text-xs">
-        <input
-          type="checkbox"
-          checked={hasHeaders}
-          onChange={(e) => setHasHeaders(e.target.checked)}
-        />
+        <Checkbox checked={hasHeaders} onCheckedChange={(e) => setHasHeaders(e)} />
         {t('sheet.data.hasHeaders')}
       </label>
       <div className="flex gap-1.5">
@@ -166,10 +165,10 @@ export function SheetDataSection({
           {t('sheet.data.removeDuplicates')}
         </Button>
       </div>
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={customList}
-        onChange={(e) => setCustomList(e.target.value)}
+        onValueChange={(e) => setCustomList(e)}
         aria-label={t('sheet.data.customLists')}
       >
         <option value="">{t('sheet.data.order')}</option>
@@ -180,7 +179,7 @@ export function SheetDataSection({
             {list.name}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <p className={headCls}>{t('sheet.data.customLists')}</p>
       {customLists.map((list) => (
         <div key={list.name} className="flex items-center gap-1.5 text-xs">
@@ -213,14 +212,14 @@ export function SheetDataSection({
           </Button>
         </div>
       ))}
-      <input
+      <Input
         className={inputCls}
         value={newListName}
         onChange={(e) => setNewListName(e.target.value)}
         aria-label={t('sheet.data.customListName')}
         placeholder={t('sheet.data.customListName')}
       />
-      <input
+      <Input
         className={inputCls}
         value={newListEntries}
         onChange={(e) => setNewListEntries(e.target.value)}
@@ -246,7 +245,7 @@ export function SheetDataSection({
         {t('sheet.data.createCustomList')}
       </Button>
       <p className={headCls}>{t('sheet.data.filter')}</p>
-      <input
+      <Input
         className={inputCls}
         value={filterValue}
         onChange={(e) => setFilterValue(e.target.value)}
@@ -290,7 +289,7 @@ export function SheetDataSection({
       </div>
       <p className={headCls}>{t('sheet.data.textToColumns')}</p>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={delimiter}
           onChange={(e) => setDelimiter(e.target.value)}

@@ -1,3 +1,4 @@
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useEffect, useMemo, useState } from 'react';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
@@ -476,7 +477,7 @@ export function SymbolEditor({
               <label className="text-xs font-semibold" htmlFor="kicad-pin-table">
                 Pin table (TSV: number, name, type, style, unit, x, y, angle, length)
               </label>
-              <textarea
+              <Textarea
                 id="kicad-pin-table"
                 className="min-h-28 rounded-md border bg-background p-2 font-mono text-xs"
                 value={pinText ?? pinTableTsv(selected)}
@@ -492,7 +493,7 @@ export function SymbolEditor({
               <label className="text-xs font-semibold" htmlFor="kicad-pin-import">
                 Import datasheet pin list
               </label>
-              <textarea
+              <Textarea
                 id="kicad-pin-import"
                 className="min-h-16 rounded-md border bg-background p-2 font-mono text-xs"
                 value={importText}

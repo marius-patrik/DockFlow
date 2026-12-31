@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ProjectHomeSection } from '@/components/kicad/ProjectHomeSection';
@@ -212,10 +213,10 @@ export function ProjectPanel({
             onChange={(event) => setLocation(event.target.value)}
             className="w-44"
           />
-          <select
+          <ChoiceSelect
             aria-label="Template"
             value={templateId}
-            onChange={(event) => setTemplateId(event.target.value)}
+            onValueChange={(event) => setTemplateId(event)}
             className="rounded border bg-transparent px-2 py-1"
           >
             {BUILTIN_TEMPLATES.map((template) => (
@@ -223,7 +224,7 @@ export function ProjectPanel({
                 {template.name} ({template.category})
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button size="sm" onClick={() => void runWizard()} disabled={planNew.isPending}>
             Plan new project
           </Button>

@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -169,15 +171,15 @@ export function BoardSetupSection({
       </label>
       <label className="mt-1 flex items-center justify-between gap-2 text-xs">
         Units
-        <select
+        <ChoiceSelect
           className="h-7 rounded-md border bg-transparent px-1 text-xs"
           value={setup.units}
-          onChange={(event) => onSetup({ ...setup, units: event.target.value as LengthUnit })}
+          onValueChange={(event) => onSetup({ ...setup, units: event as LengthUnit })}
         >
           <option value="mm">mm</option>
           <option value="mil">mil</option>
           <option value="inch">inch</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="mt-1 flex flex-col gap-1">
         {constraintField('Min clearance', 'minClearance')}
@@ -215,16 +217,13 @@ export function BoardSetupSection({
           </span>
           <label className="flex items-center gap-1 text-muted-foreground">
             Visible
-            <input
-              type="checkbox"
+            <Checkbox
               checked={netClass.visible !== false}
-              onChange={(event) =>
+              onCheckedChange={(event) =>
                 onSetup({
                   ...setup,
                   netClasses: setup.netClasses.map((entry) =>
-                    entry.name === netClass.name
-                      ? { ...entry, visible: event.target.checked }
-                      : entry,
+                    entry.name === netClass.name ? { ...entry, visible: event } : entry,
                   ),
                 })
               }

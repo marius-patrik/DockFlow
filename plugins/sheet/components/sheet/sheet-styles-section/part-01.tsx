@@ -1,7 +1,10 @@
 /** Part 1 of 2 — split from ../sheet-styles-section.tsx; entry re-exports all parts. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { type CSSProperties, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -301,20 +304,20 @@ export function SheetStylesSection(props: Props) {
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.styles.title')}</p>
-      <input
+      <Input
         className={inputCls}
         value={range}
         onChange={(e) => setRange(e.target.value)}
         aria-label={t('sheet.styles.range')}
         placeholder={t('sheet.styles.range')}
       />
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={styleName}
-        onChange={(e) => {
-          const style = cellStyles.find((s) => s.name === e.target.value);
+        onValueChange={(e) => {
+          const style = cellStyles.find((s) => s.name === e);
           if (style) select(style);
-          else setStyleName(e.target.value);
+          else setStyleName(e);
         }}
         aria-label={t('sheet.styles.cellStyle')}
       >
@@ -330,7 +333,7 @@ export function SheetStylesSection(props: Props) {
               ))}
           </optgroup>
         ))}
-      </select>
+      </ChoiceSelect>
       <div className="flex flex-wrap gap-1.5">
         <Button
           variant="outline"
@@ -389,7 +392,7 @@ export function SheetStylesSection(props: Props) {
         }}
       />
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
@@ -415,7 +418,7 @@ export function SheetStylesSection(props: Props) {
       <p className={headCls}>
         {t('sheet.styles.editTitle', { defaultValue: 'Create / modify style' })}
       </p>
-      <input
+      <Input
         className={inputCls}
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -423,21 +426,21 @@ export function SheetStylesSection(props: Props) {
         placeholder={t('sheet.styles.name', { defaultValue: 'Style name' })}
       />
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={fillColor}
           onChange={(e) => setFillColor(e.target.value)}
           aria-label={t('sheet.format.fillColor')}
           placeholder={t('sheet.format.fillColor')}
         />
-        <input
+        <Input
           className={inputCls}
           value={fontColor}
           onChange={(e) => setFontColor(e.target.value)}
           aria-label={t('sheet.format.fontColor')}
           placeholder={t('sheet.format.fontColor')}
         />
-        <input
+        <Input
           className={inputCls}
           value={fontSize}
           onChange={(e) => setFontSize(e.target.value)}
@@ -445,7 +448,7 @@ export function SheetStylesSection(props: Props) {
           placeholder={t('sheet.format.fontSize')}
         />
       </div>
-      <input
+      <Input
         className={inputCls}
         value={numberFormat}
         onChange={(e) => setNumberFormat(e.target.value)}
@@ -454,15 +457,15 @@ export function SheetStylesSection(props: Props) {
       />
       <div className="flex flex-wrap gap-2 px-1 text-xs">
         <label className="flex items-center gap-1">
-          <input type="checkbox" checked={bold} onChange={(e) => setBold(e.target.checked)} />
+          <Checkbox checked={bold} onCheckedChange={(e) => setBold(e)} />
           {t('sheet.format.bold')}
         </label>
         <label className="flex items-center gap-1">
-          <input type="checkbox" checked={locked} onChange={(e) => setLocked(e.target.checked)} />
+          <Checkbox checked={locked} onCheckedChange={(e) => setLocked(e)} />
           {t('sheet.styles.locked', { defaultValue: 'Locked' })}
         </label>
         <label className="flex items-center gap-1">
-          <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
+          <Checkbox checked={hidden} onCheckedChange={(e) => setHidden(e)} />
           {t('sheet.styles.hidden', { defaultValue: 'Hidden' })}
         </label>
       </div>
@@ -562,10 +565,10 @@ export function TableStyleControls({
   return (
     <>
       <p className={headCls}>{t('sheet.styles.tableTitle')}</p>
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={tableStyleId}
-        onChange={(e) => setTableStyleId(e.target.value)}
+        onValueChange={(e) => setTableStyleId(e)}
         aria-label={t('sheet.styles.tableStyle')}
       >
         {(['light', 'medium', 'dark'] as const).map((kind) => (
@@ -586,7 +589,7 @@ export function TableStyleControls({
             ))}
           </optgroup>
         ) : null}
-      </select>
+      </ChoiceSelect>
       <div className="flex flex-wrap gap-1.5">
         {optionToggles.map(({ key, label }) => (
           <Button
@@ -612,7 +615,7 @@ export function TableStyleControls({
       >
         {t('sheet.styles.formatAsTable')}
       </Button>
-      <input
+      <Input
         className={inputCls}
         value={customName}
         onChange={(e) => setCustomName(e.target.value)}
@@ -620,14 +623,14 @@ export function TableStyleControls({
         placeholder={t('sheet.styles.customTableName')}
       />
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={headerFill}
           onChange={(e) => setHeaderFill(e.target.value)}
           aria-label={t('sheet.styles.headerFill')}
           placeholder={t('sheet.styles.headerFill')}
         />
-        <input
+        <Input
           className={inputCls}
           value={bandFill}
           onChange={(e) => setBandFill(e.target.value)}

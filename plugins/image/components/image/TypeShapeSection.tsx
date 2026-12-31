@@ -1,6 +1,9 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -111,7 +114,7 @@ export function TypeShapeSection({
       <div className="mt-1 flex flex-col gap-2">
         <div className="flex flex-col gap-1">
           <span className={labelCls}>Type layer (foreground colour)</span>
-          <textarea
+          <Textarea
             aria-label="Type layer (foreground colour)"
             className={inputCls}
             rows={2}
@@ -119,18 +122,18 @@ export function TypeShapeSection({
             onChange={(e) => setTextForm({ ...textForm, text: e.target.value })}
           />
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               aria-label="Font family"
               className={inputCls}
               value={textForm.fontFamily}
-              onChange={(e) => setTextForm({ ...textForm, fontFamily: e.target.value })}
+              onValueChange={(e) => setTextForm({ ...textForm, fontFamily: e })}
             >
               {(fonts.data ?? [{ family: 'Noto Sans' }]).map((f) => (
                 <option key={f.family} value={f.family}>
                   {f.family}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <NumericInput
               id={`${uid}-font-size`}
               className={inputCls}
@@ -140,20 +143,18 @@ export function TypeShapeSection({
               value={textForm.fontSize}
               onChange={(fontSize) => setTextForm({ ...textForm, fontSize })}
             />
-            <select
+            <ChoiceSelect
               aria-label="Text alignment"
               className={inputCls}
               value={textForm.align}
-              onChange={(e) =>
-                setTextForm({ ...textForm, align: e.target.value as typeof textForm.align })
-              }
+              onValueChange={(e) => setTextForm({ ...textForm, align: e as typeof textForm.align })}
             >
               {['left', 'center', 'right', 'justify'].map((a) => (
                 <option key={a} value={a}>
                   {a}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </div>
           <div className="flex gap-1">
             {(['x', 'y', 'boxWidth'] as const).map((key) => (
@@ -167,14 +168,14 @@ export function TypeShapeSection({
                 onChange={(value) => setTextForm({ ...textForm, [key]: value })}
               />
             ))}
-            <select
+            <ChoiceSelect
               aria-label="Warp style"
               className={inputCls}
               value={textForm.warpStyle}
-              onChange={(e) =>
+              onValueChange={(e) =>
                 setTextForm({
                   ...textForm,
-                  warpStyle: e.target.value as typeof textForm.warpStyle,
+                  warpStyle: e as typeof textForm.warpStyle,
                 })
               }
             >
@@ -183,7 +184,7 @@ export function TypeShapeSection({
                   warp {w}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </div>
           <div className="flex flex-wrap gap-1">
             <Button
@@ -219,7 +220,7 @@ export function TypeShapeSection({
               I
             </Button>
           </div>
-          <input
+          <Input
             className={inputCls}
             placeholder="Glyph search (char or hex)…"
             aria-label="Glyph search (char or hex)"
@@ -248,12 +249,12 @@ export function TypeShapeSection({
         <div className="flex flex-col gap-1">
           <span className={labelCls}>Shape / frame layer</span>
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               aria-label="Shape"
               className={inputCls}
               value={shapeForm.shape}
-              onChange={(e) =>
-                setShapeForm({ ...shapeForm, shape: e.target.value as typeof shapeForm.shape })
+              onValueChange={(e) =>
+                setShapeForm({ ...shapeForm, shape: e as typeof shapeForm.shape })
               }
             >
               {['rect', 'rounded-rect', 'ellipse', 'polygon', 'star', 'line'].map((s) => (
@@ -261,7 +262,7 @@ export function TypeShapeSection({
                   {s}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             {(['width', 'height', 'radius', 'sides', 'points', 'strokeWidth'] as const).map(
               (key) => (
                 <NumericInput

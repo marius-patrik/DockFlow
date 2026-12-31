@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play, Save, Shuffle } from 'lucide-react';
 import { useState } from 'react';
@@ -50,9 +51,9 @@ export function MusicAutomixView({
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-1 text-sm">
           {t('music.automixArc')}
-          <select
+          <ChoiceSelect
             value={arc}
-            onChange={(event) => setArc(event.target.value as EnergyArc)}
+            onValueChange={(event) => setArc(event as EnergyArc)}
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
           >
             {ARCS.map((value) => (
@@ -60,7 +61,7 @@ export function MusicAutomixView({
                 {t(`music.automixArc_${value}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex items-center gap-1 text-sm" htmlFor="music-automix-length">
           {t('music.automixLength')}

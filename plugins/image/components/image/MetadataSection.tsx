@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -66,7 +68,7 @@ export function MetadataSection({ doc }: { doc: Doc }) {
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search metadata checks"
             className={inputCls}
             placeholder="Search metadata checks…"
@@ -113,17 +115,17 @@ export function MetadataSection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             Export metadata
-            <select
+            <ChoiceSelect
               aria-label="Export metadata policy"
               className={inputCls}
               value={policy}
-              onChange={(e) => setPolicy(e.target.value as Policy)}
+              onValueChange={(e) => setPolicy(e as Policy)}
             >
               <option value="none">None</option>
               <option value="copyright">Copyright only</option>
               <option value="contact">Copyright + contact</option>
               <option value="all">All</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <Button
             size="sm"

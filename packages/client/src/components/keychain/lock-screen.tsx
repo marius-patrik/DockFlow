@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -62,11 +63,7 @@ export function LockScreen({
             {recoveryKeyToSave}
           </p>
           <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={savedChecked}
-              onChange={(event) => setSavedChecked(event.target.checked)}
-            />
+            <Checkbox checked={savedChecked} onCheckedChange={(event) => setSavedChecked(event)} />
             {t('keychain.recovery.savedConfirm', {
               defaultValue: 'I saved my recovery key somewhere safe',
             })}

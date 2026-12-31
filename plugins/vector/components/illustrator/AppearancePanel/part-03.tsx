@@ -1,6 +1,7 @@
 /** Part 3 of 3 — split from ../AppearancePanel.tsx; entry re-exports all parts. */
 
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -8,7 +9,9 @@ import {
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useState } from 'react';
@@ -189,24 +192,23 @@ export function SwatchesPanel({
               <ColourReadout color={swatch.color} />
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={swatch.global}
-                    onChange={(event) => patch({ global: event.target.checked })}
+                    onCheckedChange={(event) => patch({ global: event })}
                   />
                   Global
                 </label>
-                <select
+                <ChoiceSelect
                   className="h-7 rounded border bg-background px-1 text-xs"
                   aria-label="Swatch kind"
                   value={swatch.kind}
-                  onChange={(event) => patch({ kind: event.target.value as Swatch['kind'] })}
+                  onValueChange={(event) => patch({ kind: event as Swatch['kind'] })}
                 >
                   <option value="process">Process</option>
                   <option value="spot">Spot</option>
                   <option value="gradient">Gradient</option>
                   <option value="pattern">Pattern</option>
-                </select>
+                </ChoiceSelect>
                 <Input
                   value={swatch.group ?? ''}
                   placeholder="Group"
@@ -267,18 +269,18 @@ export function ColourGuide({
     <div className="space-y-1 border-t pt-2">
       <div className="flex items-center gap-2">
         <p className="text-xs font-medium">Colour Guide</p>
-        <select
+        <ChoiceSelect
           className="h-7 rounded border bg-background px-1 text-xs capitalize"
           aria-label="Harmony rule"
           value={rule}
-          onChange={(event) => setRule(event.target.value as HarmonyRule)}
+          onValueChange={(event) => setRule(event as HarmonyRule)}
         >
           {HARMONY_RULES.map((r) => (
             <option key={r} value={r}>
               {r}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
       <div className="flex gap-1">
         {colors.map((color) => (
@@ -385,16 +387,16 @@ export function GraphicStylesPanel({
         >
           New style from selection
         </Button>
-        <select
+        <ChoiceSelect
           className="h-7 rounded border bg-background px-1 text-xs"
           aria-label="Thumbnail size"
           value={thumbSize}
-          onChange={(event) => setThumbSize(event.target.value as typeof thumbSize)}
+          onValueChange={(event) => setThumbSize(event as typeof thumbSize)}
         >
           <option value="small">Small thumbnails</option>
           <option value="large">Large thumbnails</option>
           <option value="list">List</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <Input
         value={query}
@@ -503,21 +505,21 @@ export function GraphicStylesPanel({
                   />
                   <label className="flex items-center gap-1 text-xs text-muted-foreground">
                     Apply
-                    <select
+                    <ChoiceSelect
                       className="h-7 rounded border bg-background px-1 text-xs"
                       aria-label="Graphic style apply scope"
                       value={style.applyScope ?? 'replace'}
-                      onChange={(event) =>
+                      onValueChange={(event) =>
                         onDoc(
                           setGraphicStyleOptions(doc, style.id, {
-                            applyScope: event.target.value as 'replace' | 'add',
+                            applyScope: event as 'replace' | 'add',
                           }),
                         )
                       }
                     >
                       <option value="replace">Replace appearance</option>
                       <option value="add">Add to appearance</option>
-                    </select>
+                    </ChoiceSelect>
                   </label>
                 </div>
               )}
@@ -528,18 +530,18 @@ export function GraphicStylesPanel({
       <div className="space-y-1 border-t pt-2">
         <p className="text-xs font-medium">Style libraries</p>
         <div className="flex flex-wrap items-center gap-1">
-          <select
+          <ChoiceSelect
             className="h-7 rounded border bg-background px-1 text-xs"
             aria-label="Built-in graphic style library"
             value={libraryName}
-            onChange={(event) => setLibraryName(event.target.value)}
+            onValueChange={(event) => setLibraryName(event)}
           >
             {GRAPHIC_STYLE_LIBRARIES.map((library) => (
               <option key={library.name} value={library.name}>
                 {library.name} ({library.styles.length})
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"
@@ -565,7 +567,7 @@ export function GraphicStylesPanel({
           Graphic style library JSON
           <RequiredMark />
         </label>
-        <textarea
+        <Textarea
           id="illustrator-style-library-json"
           value={libraryJson}
           aria-required

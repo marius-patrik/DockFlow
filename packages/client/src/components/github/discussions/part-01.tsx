@@ -1,4 +1,6 @@
 /** Part 1 of 2 — split from ../discussions.tsx; entry re-exports all parts. */
+
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ArrowUp, CheckCircle2, MessageSquare, Plus } from 'lucide-react';
@@ -242,11 +244,11 @@ export function DiscussionsTab({
                 {t('repository.discussion.category')}
                 <RequiredMark />
               </label>
-              <select
+              <ChoiceSelect
                 id="github-discussion-category"
                 className={cn(selectClassName, 'h-8 w-fit')}
                 value={effectiveCreateCategory}
-                onChange={(event) => setCreateCategoryId(event.target.value)}
+                onValueChange={(event) => setCreateCategoryId(event)}
                 aria-required="true"
                 aria-invalid={!!categoryError}
                 aria-describedby={categoryError ? 'github-discussion-category-error' : undefined}
@@ -258,7 +260,7 @@ export function DiscussionsTab({
                     {category.isAnswerable ? ' (Q&A)' : ''}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               {categoryError ? (
                 <span id="github-discussion-category-error" className="text-xs text-destructive">
                   {categoryError.message}

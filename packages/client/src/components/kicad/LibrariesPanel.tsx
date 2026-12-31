@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -174,16 +175,16 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
             aria-label="Search catalogue"
             className="w-72"
           />
-          <select
+          <ChoiceSelect
             value={kind}
-            onChange={(event) => setKind(event.target.value as typeof kind)}
+            onValueChange={(event) => setKind(event as typeof kind)}
             aria-label="Catalogue kind"
             className="h-9 rounded-md border bg-background px-2 text-sm"
           >
             <option value="all">Symbols + footprints</option>
             <option value="symbol">Symbols</option>
             <option value="footprint">Footprints</option>
-          </select>
+          </ChoiceSelect>
           <Input
             value={fieldFilter}
             onChange={(event) => setFieldFilter(event.target.value)}
@@ -255,24 +256,24 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
             aria-label="Library URI"
             className="w-72"
           />
-          <select
+          <ChoiceSelect
             value={entryKind}
-            onChange={(event) => setEntryKind(event.target.value as LibraryKind)}
+            onValueChange={(event) => setEntryKind(event as LibraryKind)}
             aria-label="Library kind"
             className="h-9 rounded-md border bg-background px-2 text-sm"
           >
             <option value="symbol">Symbol</option>
             <option value="footprint">Footprint</option>
-          </select>
-          <select
+          </ChoiceSelect>
+          <ChoiceSelect
             value={entryScope}
-            onChange={(event) => setEntryScope(event.target.value as LibraryScope)}
+            onValueChange={(event) => setEntryScope(event as LibraryScope)}
             aria-label="Library scope"
             className="h-9 rounded-md border bg-background px-2 text-sm"
           >
             <option value="project">Project</option>
             <option value="global">Global</option>
-          </select>
+          </ChoiceSelect>
           <Button size="sm" onClick={addEntry}>
             Add library
           </Button>

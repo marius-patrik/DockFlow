@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Cast, Pause, Play, Radio, Square, Tv, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -232,11 +233,11 @@ export function VideoCastSection({
         {renderers.length > 0 ? (
           <label className="flex items-center gap-1">
             <span className="w-28 shrink-0">Renderer</span>
-            <select
+            <ChoiceSelect
               className="min-w-0 flex-1 rounded border bg-transparent p-1"
               aria-label="DLNA renderer"
               value={selected}
-              onChange={(event) => setSelected(event.target.value)}
+              onValueChange={(event) => setSelected(event)}
             >
               <option value="">Choose a device…</option>
               {renderers.map((device) => (
@@ -246,7 +247,7 @@ export function VideoCastSection({
                   {device.canBrowse ? ' (server)' : ''}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
         ) : null}
         <Input
@@ -257,11 +258,11 @@ export function VideoCastSection({
         />
         <label className="flex items-center gap-1">
           <span className="w-28 shrink-0">Profile</span>
-          <select
+          <ChoiceSelect
             className="min-w-0 flex-1 rounded border bg-transparent p-1"
             aria-label="Renderer transcode profile"
             value={profile}
-            onChange={(event) => setProfile(event.target.value as ProfileId)}
+            onValueChange={(event) => setProfile(event as ProfileId)}
           >
             <option value="auto">Auto (direct, else transcode fallback)</option>
             {RENDERER_PROFILES.map((entry) => (
@@ -269,7 +270,7 @@ export function VideoCastSection({
                 {entry.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <div className="flex flex-wrap gap-1">
           <Button

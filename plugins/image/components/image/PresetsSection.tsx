@@ -1,11 +1,13 @@
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -161,10 +163,10 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
           </span>
         </div>
         <div className={rowCls}>
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={type}
-            onChange={(e) => setType(e.target.value as PresetContentType)}
+            onValueChange={(e) => setType(e as PresetContentType)}
             aria-label="Preset type"
           >
             {TYPES.map((t) => (
@@ -172,19 +174,19 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
                 {t}
               </option>
             ))}
-          </select>
-          <input
+          </ChoiceSelect>
+          <Input
             className={inputCls}
             placeholder="Search presets (all types in this view)…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search presets"
           />
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={state?.thumbnailSize ?? 'medium'}
-            onChange={(e) =>
-              op.mutate({ action: 'set-thumbnail-size', size: e.target.value as ThumbnailSize })
+            onValueChange={(e) =>
+              op.mutate({ action: 'set-thumbnail-size', size: e as ThumbnailSize })
             }
             aria-label="Thumbnail size"
           >
@@ -193,7 +195,7 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
                 {s} thumbnails
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </div>
 
         <div className="flex flex-wrap gap-1">
@@ -269,7 +271,7 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
               Group name
               <RequiredMark />
             </label>
-            <input
+            <Input
               id="image-preset-group-name"
               className={inputCls}
               placeholder="New group / folder"
@@ -333,13 +335,11 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
                 <span>
                   {preset.name} <span className="opacity-60">({preset.group})</span>
                 </span>
-                <select
+                <ChoiceSelect
                   className={inputCls}
                   value={preset.group}
                   aria-label={`Group for ${preset.name}`}
-                  onChange={(e) =>
-                    op.mutate({ action: 'move', id: preset.id, group: e.target.value })
-                  }
+                  onValueChange={(e) => op.mutate({ action: 'move', id: preset.id, group: e })}
                 >
                   <option value="Ungrouped">Ungrouped</option>
                   {groups.map((g) => (
@@ -347,7 +347,7 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
                       {g}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
                 <Button
                   size="sm"
                   variant="ghost"

@@ -1,3 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   FolderOpen,
@@ -570,20 +573,16 @@ export function MusicResidencyView({
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
           <label className="flex items-center gap-1.5">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={prefs.autoRescanOnOpen}
-              onChange={(event) => savePrefs({ ...prefs, autoRescanOnOpen: event.target.checked })}
+              onCheckedChange={(event) => savePrefs({ ...prefs, autoRescanOnOpen: event })}
             />
             {t('music.residencyAutoRescan')}
           </label>
           <label className="flex items-center gap-1.5">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={prefs.markMissingOnRescan}
-              onChange={(event) =>
-                savePrefs({ ...prefs, markMissingOnRescan: event.target.checked })
-              }
+              onCheckedChange={(event) => savePrefs({ ...prefs, markMissingOnRescan: event })}
             />
             {t('music.residencyMarkMissing')}
           </label>
@@ -794,9 +793,9 @@ export function MusicResidencyView({
                       });
                   }}
                 >
-                  <select
+                  <ChoiceSelect
                     value={newKind}
-                    onChange={(event) => setNewKind(event.target.value as LocationKind)}
+                    onValueChange={(event) => setNewKind(event as LocationKind)}
                     className="rounded-md border bg-background px-2 py-1 text-sm"
                     aria-label={t('music.residencyAddCopy')}
                   >
@@ -805,8 +804,8 @@ export function MusicResidencyView({
                         {t(`music.residencyKind_${kind}`)}
                       </option>
                     ))}
-                  </select>
-                  <input
+                  </ChoiceSelect>
+                  <Input
                     value={newUri}
                     onChange={(event) => setNewUri(event.target.value)}
                     placeholder={t('music.residencyUriPlaceholder')}

@@ -1,5 +1,6 @@
 /** Part 2 of 3 — split from ../AppearancePanel.tsx; entry re-exports all parts. */
 
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
@@ -400,14 +401,14 @@ export function AppearanceStack({
                       />
                       {Math.round(item.opacity * 100)}%
                     </label>
-                    <select
+                    <ChoiceSelect
                       className="h-7 rounded border bg-background px-1 text-xs capitalize"
                       aria-label="Blend mode"
                       value={item.blendMode}
-                      onChange={(event) =>
+                      onValueChange={(event) =>
                         apply(
                           updateAppearanceItem(appearance, item.id, {
-                            blendMode: event.target.value as BlendMode,
+                            blendMode: event as BlendMode,
                           }),
                         )
                       }
@@ -417,7 +418,7 @@ export function AppearanceStack({
                           {mode}
                         </option>
                       ))}
-                    </select>
+                    </ChoiceSelect>
                   </div>
                   {item.kind === 'stroke' && (
                     <StrokeEditor

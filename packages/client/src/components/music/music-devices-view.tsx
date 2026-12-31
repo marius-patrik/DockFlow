@@ -1,3 +1,4 @@
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Car,
@@ -149,7 +150,7 @@ export function MusicDevicesView(props: {
       <div className="flex flex-wrap items-end gap-2 rounded-md border p-3">
         <label className="flex flex-col gap-1 text-sm">
           {t('music.devicesThisDevice')}
-          <input
+          <Input
             value={nameDraft}
             onChange={(event) => setNameDraft(event.target.value)}
             className="rounded-md border bg-background px-2 py-1.5 text-sm"

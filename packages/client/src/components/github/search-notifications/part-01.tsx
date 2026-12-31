@@ -1,4 +1,6 @@
 /** Part 1 of 2 — split from ../search-notifications.tsx; entry re-exports all parts. */
+
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bookmark,
@@ -280,12 +282,12 @@ export function GlobalSearch({
             )}
             onChange={(value) => runSearch(draft, value)}
           />
-          <select
+          <ChoiceSelect
             aria-label={t('repository.globalSearch.sortAria')}
             className={selectClassName}
             value={sort}
-            onChange={(event) => {
-              setSort(event.target.value as SearchSort);
+            onValueChange={(event) => {
+              setSort(event as SearchSort);
               setPage(1);
             }}
           >
@@ -295,7 +297,7 @@ export function GlobalSearch({
             <option value="stars">{t('repository.globalSearch.sortStars')}</option>
             <option value="forks">{t('repository.globalSearch.sortForks')}</option>
             <option value="comments">{t('repository.globalSearch.sortComments')}</option>
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="ghost"

@@ -1,4 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -108,14 +111,14 @@ export function SheetClipboardSection({
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.clipboard.title')}</p>
-      <input
+      <Input
         className={inputCls}
         value={range}
         onChange={(e) => setRange(e.target.value)}
         aria-label={t('sheet.clipboard.source')}
         placeholder={t('sheet.clipboard.source')}
       />
-      <input
+      <Input
         className={inputCls}
         value={destination}
         onChange={(e) => setDestination(e.target.value)}
@@ -123,10 +126,10 @@ export function SheetClipboardSection({
         placeholder={t('sheet.clipboard.destination')}
       />
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={mode}
-          onChange={(e) => setMode(e.target.value as SheetPasteMode)}
+          onValueChange={(e) => setMode(e as SheetPasteMode)}
           aria-label={t('sheet.clipboard.mode')}
         >
           <option value="all">{t('sheet.clipboard.modeAll')}</option>
@@ -136,11 +139,11 @@ export function SheetClipboardSection({
           <option value="valuesAndNumberFormats">{t('sheet.clipboard.modeValuesNumFmt')}</option>
           <option value="allExceptBorders">{t('sheet.clipboard.modeExceptBorders')}</option>
           <option value="link">{t('sheet.clipboard.modeLink')}</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={inputCls}
           value={operation}
-          onChange={(e) => setOperation(e.target.value as SheetPasteOperation)}
+          onValueChange={(e) => setOperation(e as SheetPasteOperation)}
           aria-label={t('sheet.clipboard.operation')}
         >
           <option value="none">{t('sheet.clipboard.opNone')}</option>
@@ -148,22 +151,14 @@ export function SheetClipboardSection({
           <option value="subtract">{t('sheet.clipboard.opSubtract')}</option>
           <option value="multiply">{t('sheet.clipboard.opMultiply')}</option>
           <option value="divide">{t('sheet.clipboard.opDivide')}</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <label className="flex items-center gap-1.5 text-xs">
-        <input
-          type="checkbox"
-          checked={skipBlanks}
-          onChange={(e) => setSkipBlanks(e.target.checked)}
-        />
+        <Checkbox checked={skipBlanks} onCheckedChange={(e) => setSkipBlanks(e)} />
         {t('sheet.clipboard.skipBlanks')}
       </label>
       <label className="flex items-center gap-1.5 text-xs">
-        <input
-          type="checkbox"
-          checked={transpose}
-          onChange={(e) => setTranspose(e.target.checked)}
-        />
+        <Checkbox checked={transpose} onCheckedChange={(e) => setTranspose(e)} />
         {t('sheet.clipboard.transpose')}
       </label>
       <div className="flex flex-wrap gap-1.5">
@@ -247,17 +242,17 @@ export function SheetClipboardSection({
         ))}
       </div>
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={seriesType}
-          onChange={(e) => setSeriesType(e.target.value as SheetSeriesType)}
+          onValueChange={(e) => setSeriesType(e as SheetSeriesType)}
           aria-label={t('sheet.clipboard.seriesType')}
         >
           <option value="linear">{t('sheet.clipboard.seriesLinear')}</option>
           <option value="growth">{t('sheet.clipboard.seriesGrowth')}</option>
           <option value="date">{t('sheet.clipboard.seriesDate')}</option>
-        </select>
-        <input
+        </ChoiceSelect>
+        <Input
           className={inputCls}
           value={step}
           onChange={(e) => setStep(e.target.value)}
@@ -288,10 +283,10 @@ export function SheetClipboardSection({
         </Button>
       </div>
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={sumFn}
-          onChange={(e) => setSumFn(e.target.value as SheetAutoSumFunction)}
+          onValueChange={(e) => setSumFn(e as SheetAutoSumFunction)}
           aria-label={t('sheet.clipboard.autoSum')}
         >
           <option value="SUM">SUM</option>
@@ -299,7 +294,7 @@ export function SheetClipboardSection({
           <option value="COUNT">COUNT</option>
           <option value="MAX">MAX</option>
           <option value="MIN">MIN</option>
-        </select>
+        </ChoiceSelect>
         <Button
           variant="outline"
           size="sm"

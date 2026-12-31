@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Clapperboard, ListVideo, Plus, ScanSearch, Star } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
@@ -254,18 +255,18 @@ export function VideoLibrarySidebar({
             >
               <Star className={`size-4 ${item.favourite ? 'fill-current' : ''}`} />
             </Button>
-            <select
+            <ChoiceSelect
               aria-label="Rating"
               className="bg-transparent text-xs"
               value={item.rating}
-              onChange={(e) => update.mutate({ id: item.id, rating: Number(e.target.value) })}
+              onValueChange={(e) => update.mutate({ id: item.id, rating: Number(e) })}
             >
               {[0, 1, 2, 3, 4, 5].map((n) => (
                 <option key={n} value={n}>
                   {n}★
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </div>
         ))}
         {library.data?.length === 0 ? (

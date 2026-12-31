@@ -1,3 +1,4 @@
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Blocks, Play, Plus, Smartphone, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -291,7 +292,7 @@ export function VideoExtensionsSection({
         Extension manifest JSON
         <RequiredMark />
       </label>
-      <textarea
+      <Textarea
         id="video-extension-manifest"
         aria-required
         aria-invalid={manifestErrors[0] ? true : undefined}

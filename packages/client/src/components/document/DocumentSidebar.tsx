@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import { BookTextIcon, LayersIcon, MessageSquareIcon, SettingsIcon } from 'lucide-animated';
 import { Check, Trash2 } from 'lucide-react';
@@ -312,19 +314,19 @@ export function DocumentSidebar({
             <DocumentPagePreview pageSetup={pageSetup} />
             <div className="grid gap-1">
               <Label className="text-caption">{t('document.paper', 'Paper size')}</Label>
-              <select
+              <ChoiceSelect
                 aria-label={t('document.paper')}
                 className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
                 value={pageSetup.paper}
-                onChange={(event) =>
-                  onPageSetup({ ...pageSetup, paper: event.target.value as PageSetup['paper'] })
+                onValueChange={(event) =>
+                  onPageSetup({ ...pageSetup, paper: event as PageSetup['paper'] })
                 }
               >
                 <option value="a4">A4</option>
                 <option value="us-letter">US Letter</option>
                 <option value="a5">A5</option>
                 <option value="a3">A3</option>
-              </select>
+              </ChoiceSelect>
             </div>
             <div className="grid gap-1">
               <Label className="text-caption">
@@ -344,11 +346,11 @@ export function DocumentSidebar({
             </div>
             <div className="grid gap-1">
               <Label className="text-caption">{t('document.font', 'Font')}</Label>
-              <select
+              <ChoiceSelect
                 aria-label={t('document.font')}
                 className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
                 value={pageSetup.fontFamily}
-                onChange={(event) => onPageSetup({ ...pageSetup, fontFamily: event.target.value })}
+                onValueChange={(event) => onPageSetup({ ...pageSetup, fontFamily: event })}
               >
                 {[
                   'DejaVu Serif',
@@ -361,7 +363,7 @@ export function DocumentSidebar({
                     {font}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </div>
             <div className="grid gap-1">
               <Label className="text-caption">
@@ -414,15 +416,14 @@ export function DocumentSidebar({
               />
             </div>
             <label className="flex items-center gap-2 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={pageSetup.pageNumbers}
-                onChange={(event) => {
+                onCheckedChange={(event) => {
                   const config = headerFooterConfig(pageSetup);
                   onPageSetup(
                     withHeaderFooter(pageSetup, {
                       ...config,
-                      pageNumber: { ...config.pageNumber, enabled: event.target.checked },
+                      pageNumber: { ...config.pageNumber, enabled: event },
                     }),
                   );
                 }}

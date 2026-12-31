@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import type {
@@ -94,17 +96,17 @@ export function Sel({
   return (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <select
+      <ChoiceSelect
         value={value}
         className="max-w-36 rounded border bg-transparent px-1 py-0.5"
-        onChange={(e) => onChange(e.target.value)}
+        onValueChange={(e) => onChange(e)}
       >
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 }
@@ -119,7 +121,7 @@ export function Check({
 }) {
   return (
     <label className="flex items-center gap-(--inspector-row-gap) text-(length:--inspector-label-font-size)">
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(e) => onChange(e)} />
       {label}
     </label>
   );

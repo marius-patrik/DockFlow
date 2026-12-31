@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -399,11 +400,10 @@ export function ImportExportDialog({
               </AlertDescription>
             </Alert>
             <label className="flex min-w-0 items-start gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 className="mt-0.5 shrink-0"
                 checked={plaintextConfirmed}
-                onChange={(event) => setPlaintextConfirmed(event.target.checked)}
+                onCheckedChange={(event) => setPlaintextConfirmed(event)}
               />
               {t('keychain.export.plaintextConfirm', {
                 defaultValue: 'I understand this file is unencrypted',

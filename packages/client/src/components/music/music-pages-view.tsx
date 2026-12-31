@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useQuery } from '@tanstack/react-query';
 import { Folder, Play } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
@@ -192,11 +194,11 @@ export function MusicPagesView() {
             {value}s
           </Button>
         ))}
-        <select
+        <ChoiceSelect
           aria-label={t('music.pagesDensity')}
           value={density.density}
-          onChange={(event) => {
-            const next = parseGridDensity(event.target.value);
+          onValueChange={(event) => {
+            const next = parseGridDensity(event);
             setDensity(next);
             writeScopedMirror('dockflow.music.gridDensity', next.density);
           }}
@@ -205,17 +207,16 @@ export function MusicPagesView() {
           <option value="compact">{t('music.pagesDensityCompact')}</option>
           <option value="comfortable">{t('music.pagesDensityComfortable')}</option>
           <option value="large">{t('music.pagesDensityLarge')}</option>
-        </select>
+        </ChoiceSelect>
       </div>
 
       <div className="flex flex-wrap gap-1">
         {BROWSING_COLUMNS.map((column) => (
           <label key={column} className="flex items-center gap-1 text-xs">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={columns.includes(column)}
               disabled={column === 'title'}
-              onChange={() => {
+              onCheckedChange={() => {
                 const next = parseVisibleColumns(
                   columns.includes(column)
                     ? columns.filter((entry) => entry !== column)

@@ -1,4 +1,7 @@
 /** Part 1 of 2 — split from ../refs.tsx; entry re-exports all parts. */
+
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BadgeCheck,
@@ -135,11 +138,11 @@ export function BranchesTab({
             className="h-8 w-52"
             aria-label={t('repository.refs.newBranchName')}
           />
-          <select
+          <ChoiceSelect
             aria-label={t('repository.refs.createFrom')}
             className={selectClassName}
             value={fromRef}
-            onChange={(event) => setFromRef(event.target.value)}
+            onValueChange={(event) => setFromRef(event)}
           >
             <option value="">{t('repository.refs.fromRef', { ref: defaultBranch })}</option>
             {names.map((name) => (
@@ -147,7 +150,7 @@ export function BranchesTab({
                 {t('repository.refs.fromRef', { ref: name })}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button size="sm" type="submit" disabled={create.isPending}>
             <Plus className="size-3.5" /> {t('repository.refs.createBranch')}
           </Button>
@@ -227,24 +230,24 @@ export function BranchesTab({
             <GitCompareArrows className="size-4" /> {t('repository.refs.compare')}
           </h3>
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <select
+            <ChoiceSelect
               aria-label={t('repository.refs.compareBase')}
               className={selectClassName}
               value={compareBase || defaultBranch}
-              onChange={(event) => setCompareBase(event.target.value)}
+              onValueChange={(event) => setCompareBase(event)}
             >
               {names.map((name) => (
                 <option key={name} value={name}>
                   {name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <span className="text-muted-foreground">…</span>
-            <select
+            <ChoiceSelect
               aria-label={t('repository.refs.compareHead')}
               className={selectClassName}
               value={compareHead}
-              onChange={(event) => setCompareHead(event.target.value)}
+              onValueChange={(event) => setCompareHead(event)}
             >
               <option value="">{t('repository.refs.selectHead')}</option>
               {names.map((name) => (
@@ -252,7 +255,7 @@ export function BranchesTab({
                   {name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </div>
           {compareHead ? (
             compare.isPending ? (
@@ -417,11 +420,7 @@ export function ProtectionDialog({
             ] as const
           ).map(([label, value, setter]) => (
             <label key={label} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={value}
-                onChange={(event) => setter(event.target.checked)}
-              />
+              <Checkbox checked={value} onCheckedChange={(event) => setter(event)} />
               {label}
             </label>
           ))}

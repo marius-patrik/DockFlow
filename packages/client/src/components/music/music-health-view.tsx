@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { HeartPulse } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -128,11 +129,7 @@ export function MusicHealthView() {
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-sm font-medium">{t('music.healthSummary')}</p>
           <label className="flex items-center gap-1.5 text-sm">
-            <input
-              type="checkbox"
-              checked={deepProbe}
-              onChange={(event) => setDeepProbe(event.target.checked)}
-            />
+            <Checkbox checked={deepProbe} onCheckedChange={(event) => setDeepProbe(event)} />
             {t('music.healthDeepProbe')}
           </label>
           <Button

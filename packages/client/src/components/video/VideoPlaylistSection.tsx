@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bookmark,
@@ -308,10 +310,9 @@ export function VideoPlaylistSection(props: {
           <Shuffle /> Shuffle {props.shuffle ? 'on' : 'off'}
         </Button>
         <label className="flex items-center gap-1 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={props.skipWatched}
-            onChange={(event) => props.onSkipWatchedChange(event.target.checked)}
+            onCheckedChange={(event) => props.onSkipWatchedChange(event)}
           />
           Skip watched
         </label>
@@ -447,18 +448,18 @@ export function VideoPlaylistSection(props: {
         <ListMusic className="size-4" /> Playlist table
       </div>
       <div className="flex gap-1">
-        <select
+        <ChoiceSelect
           aria-label="Playlist"
           className="min-w-0 flex-1 rounded border bg-transparent px-1 text-sm"
           value={activeId ?? ''}
-          onChange={(event) => setPlaylistId(Number(event.target.value))}
+          onValueChange={(event) => setPlaylistId(Number(event))}
         >
           {(playlists.data ?? []).map((list) => (
             <option key={list.id} value={list.id}>
               {list.name} ({list.items.length})
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -665,12 +666,12 @@ export function VideoPlaylistSection(props: {
               placeholder="Album"
               aria-label="Album"
             />
-            <select
+            <ChoiceSelect
               aria-label="Rating"
               className="rounded border bg-transparent text-sm"
               value={selectedRow.rating}
-              onChange={(event) =>
-                metadata.mutate({ itemId: selectedRow.id, rating: Number(event.target.value) })
+              onValueChange={(event) =>
+                metadata.mutate({ itemId: selectedRow.id, rating: Number(event) })
               }
             >
               {[0, 1, 2, 3, 4, 5].map((n) => (
@@ -678,7 +679,7 @@ export function VideoPlaylistSection(props: {
                   {n}★
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </div>
           <div className="flex gap-1">
             <Button

@@ -1,5 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -422,7 +425,7 @@ export function TimelineSection({
         <div className="flex flex-wrap items-end gap-1">
           <label className={labelCls}>
             Name
-            <input
+            <Input
               className={inputCls}
               value={varName}
               onChange={(e) => setVarName(e.target.value)}
@@ -430,15 +433,15 @@ export function TimelineSection({
           </label>
           <label className={labelCls}>
             Kind
-            <select
+            <ChoiceSelect
               className={inputCls}
               value={varKind}
-              onChange={(e) => setVarKind(e.target.value as typeof varKind)}
+              onValueChange={(e) => setVarKind(e as typeof varKind)}
             >
               <option value="text">Text replacement</option>
               <option value="visibility">Visibility</option>
               <option value="pixel">Pixel replacement</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <Button
             size="sm"
@@ -457,7 +460,7 @@ export function TimelineSection({
             Define on active layer
           </Button>
         </div>
-        <textarea
+        <Textarea
           className={inputCls}
           rows={3}
           value={csv}

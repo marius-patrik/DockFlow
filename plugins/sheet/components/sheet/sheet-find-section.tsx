@@ -1,4 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -78,14 +81,14 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.find.title')}</p>
-      <input
+      <Input
         className={inputCls}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t('sheet.find.query')}
         aria-label={t('sheet.find.query')}
       />
-      <input
+      <Input
         className={inputCls}
         value={replacement}
         onChange={(e) => setReplacement(e.target.value)}
@@ -93,30 +96,22 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
         aria-label={t('sheet.find.replacement')}
       />
       <label className="flex items-center gap-1.5 text-xs">
-        <input
-          type="checkbox"
-          checked={matchCase}
-          onChange={(e) => setMatchCase(e.target.checked)}
-        />
+        <Checkbox checked={matchCase} onCheckedChange={(e) => setMatchCase(e)} />
         {t('sheet.find.matchCase')}
       </label>
       <label className="flex items-center gap-1.5 text-xs">
-        <input
-          type="checkbox"
-          checked={entireCell}
-          onChange={(e) => setEntireCell(e.target.checked)}
-        />
+        <Checkbox checked={entireCell} onCheckedChange={(e) => setEntireCell(e)} />
         {t('sheet.find.entireCell')}
       </label>
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={lookIn}
-        onChange={(e) => setLookIn(e.target.value as 'values' | 'formulas')}
+        onValueChange={(e) => setLookIn(e as 'values' | 'formulas')}
         aria-label={t('sheet.find.lookIn')}
       >
         <option value="values">{t('sheet.find.values')}</option>
         <option value="formulas">{t('sheet.find.formulas')}</option>
-      </select>
+      </ChoiceSelect>
       <div className="flex gap-1.5">
         <Button
           variant="outline"
@@ -157,7 +152,7 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
       </div>
       <p className={headCls}>{t('sheet.find.goTo')}</p>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={target}
           onChange={(e) => setTarget(e.target.value)}
@@ -179,10 +174,10 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
           {t('sheet.find.go')}
         </Button>
       </div>
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={kind}
-        onChange={(e) => setKind(e.target.value as SheetGoToSpecialKind)}
+        onValueChange={(e) => setKind(e as SheetGoToSpecialKind)}
         aria-label={t('sheet.find.special')}
       >
         {SPECIAL_KINDS.map((k) => (
@@ -190,7 +185,7 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
             {t(`sheet.find.kind.${k}`)}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <Button
         variant="outline"
         size="sm"

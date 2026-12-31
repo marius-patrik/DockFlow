@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -59,25 +61,25 @@ export function RawPanelsSection({
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search Camera Raw panels"
             className={inputCls}
             placeholder="Search panels…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <select
+          <ChoiceSelect
             aria-label="Camera Raw panel"
             className="bg-transparent text-xs"
             value={panel?.id ?? ''}
-            onChange={(e) => setSelected(e.target.value)}
+            onValueChange={(e) => setSelected(e)}
           >
             {panels.map((entry) => (
               <option key={entry.id} value={entry.id}>
                 {entry.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             disabled={!panel || !activeLayer || !probe}

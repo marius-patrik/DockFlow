@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useId, useState } from 'react';
 import { BrushAssetShelf } from '@/components/blender/BrushAssetShelf';
 import { BrushTextureControls } from '@/components/blender/BrushTextureControls';
@@ -85,33 +87,33 @@ export function PaintProperties({
       <div className="grid grid-cols-2 gap-2">
         <label htmlFor={toolId} className="block text-xs text-muted-foreground">
           Tool
-          <select
+          <ChoiceSelect
             id={toolId}
             className={selectClass}
             value={brush.tool}
-            onChange={(e) => set({ tool: e.target.value as PaintBrush['tool'] })}
+            onValueChange={(e) => set({ tool: e as PaintBrush['tool'] })}
           >
             {PAINT_TOOLS.map((tool) => (
               <option key={tool} value={tool}>
                 {label(tool)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label htmlFor={blendId} className="block text-xs text-muted-foreground">
           Blend
-          <select
+          <ChoiceSelect
             id={blendId}
             className={selectClass}
             value={brush.blend}
-            onChange={(e) => set({ blend: e.target.value as PaintBrush['blend'] })}
+            onValueChange={(e) => set({ blend: e as PaintBrush['blend'] })}
           >
             {PAINT_BLEND_MODES.map((mode) => (
               <option key={mode} value={mode}>
                 {label(mode)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <NumberField label="Radius" value={brush.radius} onChange={(radius) => set({ radius })} />
         <NumberField
@@ -121,18 +123,18 @@ export function PaintProperties({
         />
         <label htmlFor={falloffId} className="block text-xs text-muted-foreground">
           Falloff
-          <select
+          <ChoiceSelect
             id={falloffId}
             className={selectClass}
             value={brush.falloff}
-            onChange={(e) => set({ falloff: e.target.value as PaintBrush['falloff'] })}
+            onValueChange={(e) => set({ falloff: e as PaintBrush['falloff'] })}
           >
             {['smooth', 'sharp', 'root', 'linear', 'constant', 'custom'].map((falloff) => (
               <option key={falloff} value={falloff}>
                 {label(falloff)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <NumberField
           label="Spacing"
@@ -262,10 +264,9 @@ export function PaintProperties({
             )}
           </div>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={brush.autoNormalize}
-              onChange={(e) => set({ autoNormalize: e.target.checked })}
+              onCheckedChange={(e) => set({ autoNormalize: e })}
             />
             Auto-normalize
           </label>

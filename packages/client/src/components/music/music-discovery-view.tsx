@@ -1,3 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { Play, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -138,7 +141,7 @@ export function MusicDiscoveryView({
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex min-w-56 flex-1 items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
           <Search className="size-4 text-muted-foreground" />
-          <input
+          <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -163,9 +166,9 @@ export function MusicDiscoveryView({
             </Button>
           )}
         </label>
-        <select
+        <ChoiceSelect
           value={genre}
-          onChange={(event) => setGenre(event.target.value)}
+          onValueChange={(event) => setGenre(event)}
           className="rounded-md border bg-background px-2 py-1.5 text-sm"
           aria-label={t('music.discoverGenre')}
         >
@@ -175,10 +178,10 @@ export function MusicDiscoveryView({
               {value}
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           value={source}
-          onChange={(event) => setSource(event.target.value)}
+          onValueChange={(event) => setSource(event)}
           className="rounded-md border bg-background px-2 py-1.5 text-sm"
           aria-label={t('music.discoverSource')}
         >
@@ -188,13 +191,9 @@ export function MusicDiscoveryView({
               {value}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <label className="flex items-center gap-1 text-sm">
-          <input
-            type="checkbox"
-            checked={losslessOnly}
-            onChange={(event) => setLosslessOnly(event.target.checked)}
-          />
+          <Checkbox checked={losslessOnly} onCheckedChange={(event) => setLosslessOnly(event)} />
           {t('music.discoverLossless')}
         </label>
       </div>

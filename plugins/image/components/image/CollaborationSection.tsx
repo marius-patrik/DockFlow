@@ -1,9 +1,12 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { focusFormField } from '@dockflow/lib/components/FormErrorSummary';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -317,10 +320,9 @@ export function CollaborationSection({
                 Release lock
               </Button>
               <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={data.state.sync.offline}
-                  onChange={(e) => setOffline.mutate({ id: doc.id, offline: e.target.checked })}
+                  onCheckedChange={(e) => setOffline.mutate({ id: doc.id, offline: e })}
                 />
                 Offline mode
               </label>
@@ -354,16 +356,16 @@ export function CollaborationSection({
                 errors={inviteErrors}
                 placeholder="email@example.com"
               >
-                <select
+                <ChoiceSelect
                   aria-label="Invite role"
                   className={inputCls}
                   value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value as typeof inviteRole)}
+                  onValueChange={(e) => setInviteRole(e as typeof inviteRole)}
                 >
                   <option value="editor">Editor</option>
                   <option value="commenter">Commenter</option>
                   <option value="viewer">Viewer</option>
-                </select>
+                </ChoiceSelect>
                 <Button
                   size="sm"
                   variant="outline"
@@ -435,15 +437,15 @@ export function CollaborationSection({
                 inputClassName="w-40"
                 before={
                   <>
-                    <select
+                    <ChoiceSelect
                       aria-label="Link role"
                       className={inputCls}
                       value={linkRole}
-                      onChange={(e) => setLinkRole(e.target.value as typeof linkRole)}
+                      onValueChange={(e) => setLinkRole(e as typeof linkRole)}
                     >
                       <option value="commenter">Can comment</option>
                       <option value="viewer">Can view</option>
-                    </select>
+                    </ChoiceSelect>
                     <Button
                       size="sm"
                       variant="outline"
@@ -620,7 +622,7 @@ export function CollaborationSection({
             <div>
               <div className={labelCls}>Cloud version history</div>
               <div className={rowCls}>
-                <input
+                <Input
                   className={inputCls}
                   placeholder="Version label"
                   aria-label="Version label"
@@ -716,7 +718,7 @@ export function CollaborationSection({
             <div>
               <div className={labelCls}>Stock assets (watermark preview, license on use)</div>
               <div className={rowCls}>
-                <input
+                <Input
                   className={inputCls}
                   placeholder="Search stock…"
                   aria-label="Search stock"

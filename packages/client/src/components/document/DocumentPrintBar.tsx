@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -69,7 +71,7 @@ function PrintToggle({
 }) {
   return (
     <label className="flex items-center gap-1 text-xs">
-      <input type="checkbox" checked={value} onChange={(event) => onChange(event.target.checked)} />
+      <Checkbox checked={value} onCheckedChange={(event) => onChange(event)} />
       {label}
     </label>
   );
@@ -89,17 +91,17 @@ function PrintSelect({
   return (
     <label className="flex items-center gap-1 text-xs">
       {label}
-      <select
+      <ChoiceSelect
         className="rounded border border-border bg-transparent px-1 py-0.5 text-xs"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={(event) => onChange(event)}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 }

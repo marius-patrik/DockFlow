@@ -1,3 +1,4 @@
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bookmark,
@@ -552,7 +553,7 @@ export function MusicPodcastView({
                 );
               }}
             >
-              <input
+              <Input
                 value={bookmarkNote}
                 onChange={(event) => setBookmarkNote(event.target.value)}
                 placeholder={t('music.podcastBookmarkNote')}
@@ -636,7 +637,7 @@ export function MusicPodcastView({
       >
         <p className="mb-2 text-sm font-medium">{t('music.podcastDirectory')}</p>
         <div className="flex gap-2">
-          <input
+          <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('music.podcastSearch')}
@@ -735,7 +736,7 @@ export function MusicPodcastView({
       >
         <p className="mb-2 text-sm font-medium">{t('music.podcastSubscribe')}</p>
         <div className="flex gap-2">
-          <input
+          <Input
             value={feedUrl}
             onChange={(event) => setFeedUrl(event.target.value)}
             placeholder={t('music.podcastFeedUrl')}

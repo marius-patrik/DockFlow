@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -113,43 +114,43 @@ export function SchematicWiringSection(props: Props) {
       </div>
       <label className="flex items-center justify-between gap-2">
         Route mode
-        <select
+        <ChoiceSelect
           className="h-7 rounded-md border bg-background px-1"
           value={props.routeMode}
-          onChange={(event) => props.onRouteModeChange(event.target.value as RouteMode)}
+          onValueChange={(event) => props.onRouteModeChange(event as RouteMode)}
         >
           <option value="orthogonal">Orthogonal</option>
           <option value="diagonal45">45°</option>
           <option value="free">Free angle</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <label className="flex items-center justify-between gap-2">
         Label kind
-        <select
+        <ChoiceSelect
           className="h-7 rounded-md border bg-background px-1"
           value={props.labelKind}
-          onChange={(event) =>
-            props.onLabelKindChange(event.target.value as Schematic['labels'][number]['kind'])
+          onValueChange={(event) =>
+            props.onLabelKindChange(event as Schematic['labels'][number]['kind'])
           }
         >
           <option value="label">Local</option>
           <option value="global_label">Global</option>
           <option value="hierarchical_label">Hierarchical</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <label className="flex items-center justify-between gap-2">
         Label shape
-        <select
+        <ChoiceSelect
           className="h-7 rounded-md border bg-background px-1"
           value={props.labelShape}
-          onChange={(event) => props.onLabelShapeChange(event.target.value as LabelShape)}
+          onValueChange={(event) => props.onLabelShapeChange(event as LabelShape)}
         >
           <option value="input">Input</option>
           <option value="output">Output</option>
           <option value="bidirectional">Bidirectional</option>
           <option value="tri_state">Tri-state</option>
           <option value="passive">Passive</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="flex flex-wrap gap-1">
         <Button

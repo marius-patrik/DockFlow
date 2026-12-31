@@ -1,3 +1,4 @@
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useId, useMemo, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
@@ -58,7 +59,7 @@ export function TrackingProperties({ document, onOperator }: Props) {
         </label>
         <label className="text-xs text-muted-foreground">
           Motion model
-          <input className={inputClass} value={active?.motionModel ?? 'translation'} readOnly />
+          <Input className={inputClass} value={active?.motionModel ?? 'translation'} readOnly />
         </label>
       </div>
       <p className="text-xs text-muted-foreground">

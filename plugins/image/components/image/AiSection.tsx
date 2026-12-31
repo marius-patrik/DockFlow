@@ -1,9 +1,11 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -127,17 +129,17 @@ export function AiSection({
       <div className="flex items-end gap-1">
         <label className="flex-1">
           <span className={labelCls}>Sky replacement</span>
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={sky}
-            onChange={(e) => setSky(e.target.value as (typeof SKIES)[number])}
+            onValueChange={(e) => setSky(e as (typeof SKIES)[number])}
           >
             {SKIES.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <Button
           size="sm"
@@ -150,17 +152,17 @@ export function AiSection({
       <div>
         <label>
           <span className={labelCls}>Neural filter</span>
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={filter}
-            onChange={(e) => setFilter(e.target.value as (typeof NEURAL)[number])}
+            onValueChange={(e) => setFilter(e as (typeof NEURAL)[number])}
           >
             {NEURAL.map((f) => (
               <option key={f} value={f}>
                 {f}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className={labelCls}>
           Strength {strength.toFixed(2)}
@@ -198,7 +200,7 @@ export function AiSection({
             Generative prompt (fills current selection)
             <RequiredMark />
           </span>
-          <input
+          <Input
             id="image-ai-prompt"
             className={inputCls}
             aria-required

@@ -1,3 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
@@ -177,10 +181,9 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
     props.onReplaceDeck({ ...deck, reviewSettings: normalizeReviewSettings({ ...s, ...patch }) });
   const check = (label: string, value: boolean, key: keyof SlideReviewSettings) => (
     <label className="flex items-center gap-2 text-sm">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={value}
-        onChange={(e) => set({ [key]: e.target.checked } as Partial<SlideReviewSettings>)}
+        onCheckedChange={(e) => set({ [key]: e } as Partial<SlideReviewSettings>)}
       />
       {label}
     </label>
@@ -188,13 +191,13 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
   const langSelect = (label: string, value: string, onChange: (v: string) => void) => (
     <label className="flex flex-col gap-1 text-sm">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
+      <ChoiceSelect className={inputClass} value={value} onValueChange={(e) => onChange(e)}>
         {REVIEW_LANGUAGES.map((lang) => (
           <option key={lang} value={lang}>
             {lang.toUpperCase()}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
@@ -332,7 +335,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         {t('slide.reviewWord')}
         <RequiredMark />
       </label>
-      <input
+      <Input
         id="slide-review-word"
         className={inputClass}
         placeholder={t('slide.reviewWord')}
@@ -355,7 +358,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         {t('slide.reviewReplacement')}
         <RequiredMark />
       </label>
-      <input
+      <Input
         id="slide-review-replacement"
         className={inputClass}
         placeholder={t('slide.reviewReplacement')}
@@ -539,7 +542,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
 
       <h4 className="font-medium">{t('slide.reviewComments')}</h4>
       {check(t('slide.reviewShowComments'), s.showComments, 'showComments')}
-      <input
+      <Input
         className={inputClass}
         placeholder={t('slide.reviewAuthor')}
         aria-label={t('slide.reviewAuthor')}
@@ -551,7 +554,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         {t('slide.reviewNewComment')}
         <RequiredMark />
       </label>
-      <input
+      <Input
         id="slide-review-comment"
         className={inputClass}
         placeholder={t('slide.reviewNewComment')}
@@ -632,7 +635,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
         {t('slide.reviewCompareJson')}
         <RequiredMark />
       </label>
-      <textarea
+      <Textarea
         id="slide-review-compare-json"
         className={`${inputClass} min-h-16 font-mono text-xs`}
         placeholder={t('slide.reviewCompareJson')}
@@ -741,7 +744,7 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
 
       <h4 className="font-medium">{t('slide.reviewRestrict')}</h4>
       {check(t('slide.reviewRestrict'), s.restrictEditing, 'restrictEditing')}
-      <input
+      <Input
         className={inputClass}
         placeholder={t('slide.reviewBlockedAuthors')}
         aria-label={t('slide.reviewBlockedAuthors')}

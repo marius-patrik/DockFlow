@@ -1,5 +1,7 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -94,7 +96,7 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.format.title')}</p>
-      <input
+      <Input
         className={inputCls}
         value={range}
         onChange={(e) => setRange(e.target.value)}
@@ -102,10 +104,10 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
         placeholder={t('sheet.format.range')}
       />
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={fontFamily}
-          onChange={(e) => setFontFamily(e.target.value)}
+          onValueChange={(e) => setFontFamily(e)}
           aria-label={t('sheet.format.fontFamily')}
         >
           {SHEET_FONTS.map((font) => (
@@ -113,8 +115,8 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
               {font}
             </option>
           ))}
-        </select>
-        <input
+        </ChoiceSelect>
+        <Input
           className={inputCls}
           value={fontSize}
           onChange={(e) => setFontSize(e.target.value)}
@@ -164,7 +166,7 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
         ))}
       </div>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={fontColor}
           onChange={(e) => setFontColor(e.target.value)}
@@ -180,7 +182,7 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
         >
           {t('sheet.format.apply')}
         </Button>
-        <input
+        <Input
           className={inputCls}
           value={fillColor}
           onChange={(e) => setFillColor(e.target.value)}
@@ -207,10 +209,10 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
         </Button>
       </div>
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={borderPreset}
-          onChange={(e) => setBorderPreset(e.target.value)}
+          onValueChange={(e) => setBorderPreset(e)}
           aria-label={t('sheet.format.borders')}
         >
           {[
@@ -229,7 +231,7 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
               {t(`sheet.format.border.${preset}`)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           variant="outline"
           size="sm"
@@ -296,10 +298,10 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
       </div>
       <p className={headCls}>{t('sheet.format.numberTitle')}</p>
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={numberFormat}
-          onChange={(e) => setNumberFormat(e.target.value)}
+          onValueChange={(e) => setNumberFormat(e)}
           aria-label={t('sheet.format.numberFormat')}
         >
           {SHEET_NUMBER_FORMATS.map((entry) => (
@@ -307,7 +309,7 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
               {entry.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           variant="outline"
           size="sm"
@@ -318,7 +320,7 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
           {t('sheet.format.apply')}
         </Button>
       </div>
-      <input
+      <Input
         className={inputCls}
         value={customPattern}
         onChange={(e) => setCustomPattern(e.target.value)}
@@ -364,7 +366,7 @@ export function SheetFormatSection({ snapshot, apply, format, merge, unmerge, pr
         </Button>
       </div>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={sample}
           onChange={(e) => setSample(e.target.value)}

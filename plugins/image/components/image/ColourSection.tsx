@@ -1,6 +1,9 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -183,7 +186,7 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search colour checks"
             className={inputCls}
             placeholder="Search colour checks…"
@@ -230,23 +233,23 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             Embed profile
-            <select
+            <ChoiceSelect
               aria-label="ICC working space"
               className={inputCls}
               value={space}
-              onChange={(e) => setSpace(e.target.value as Space)}
+              onValueChange={(e) => setSpace(e as Space)}
             >
               <option value="srgb">sRGB</option>
               <option value="adobe-rgb">Adobe RGB (1998)</option>
               <option value="prophoto">ProPhoto RGB</option>
               <option value="display-p3">Display P3</option>
-            </select>
+            </ChoiceSelect>
           </label>
-          <select
+          <ChoiceSelect
             aria-label="ICC export format"
             className={inputCls}
             value={format}
-            onChange={(e) => setFormat(e.target.value as typeof format)}
+            onValueChange={(e) => setFormat(e as typeof format)}
           >
             <option value="jpeg">JPEG</option>
             <option value="png">PNG</option>
@@ -255,7 +258,7 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
             <option value="webp">WebP</option>
             <option value="avif">AVIF</option>
             <option value="jxl">JPEG XL</option>
-          </select>
+          </ChoiceSelect>
           <Button size="sm" variant="outline" onClick={() => void download()}>
             Export + ICC
           </Button>
@@ -271,17 +274,17 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
           >
             Assign profile
           </Button>
-          <select
+          <ChoiceSelect
             aria-label="Rendering intent"
             className={inputCls}
             value={intent}
-            onChange={(e) => setIntent(e.target.value as typeof intent)}
+            onValueChange={(e) => setIntent(e as typeof intent)}
           >
             <option value="relative">Relative</option>
             <option value="perceptual">Perceptual</option>
             <option value="saturation">Saturation</option>
             <option value="absolute">Absolute</option>
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"
@@ -307,32 +310,30 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
             ).map(([mode, label]) => (
               <label key={mode} className="flex items-center gap-1">
                 {label}
-                <select
+                <ChoiceSelect
                   aria-label={`${label} colour policy`}
                   className={inputCls}
                   value={policy[mode]}
-                  onChange={(e) => patchPolicy({ [mode]: e.target.value })}
+                  onValueChange={(e) => patchPolicy({ [mode]: e })}
                 >
                   <option value="use-embedded">Preserve embedded</option>
                   <option value="convert">Convert to working</option>
                   <option value="discard">Off</option>
                   <option value="ask">Ask</option>
-                </select>
+                </ChoiceSelect>
               </label>
             ))}
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={policy.askOnMismatch}
-                onChange={(e) => patchPolicy({ askOnMismatch: e.target.checked })}
+                onCheckedChange={(e) => patchPolicy({ askOnMismatch: e })}
               />
               Ask on mismatch
             </label>
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={policy.askOnMissing}
-                onChange={(e) => patchPolicy({ askOnMissing: e.target.checked })}
+                onCheckedChange={(e) => patchPolicy({ askOnMissing: e })}
               />
               Ask on missing profile
             </label>
@@ -341,11 +342,11 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             Embed profile
-            <select
+            <ChoiceSelect
               aria-label="ICC profile to embed in file"
               className={inputCls}
               value={embedSpace}
-              onChange={(e) => setEmbedSpace(e.target.value as AuthoredProfile)}
+              onValueChange={(e) => setEmbedSpace(e as AuthoredProfile)}
             >
               <option value="srgb">sRGB</option>
               <option value="adobe-rgb">Adobe RGB (1998)</option>
@@ -358,19 +359,19 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
               <option value="dockflow-cmyk-custom">Dockflow CMYK Custom Ink</option>
               <option value="dockflow-gray-gamma">Dockflow Gray Gamma 2.2</option>
               <option value="dockflow-gray-dotgain">Dockflow Gray Dot Gain 20%</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1">
             LUT encoding
-            <select
+            <ChoiceSelect
               aria-label="ICC LUT encoding"
               className={inputCls}
               value={lutType}
-              onChange={(e) => setLutType(e.target.value as typeof lutType)}
+              onValueChange={(e) => setLutType(e as typeof lutType)}
             >
               <option value="mft2">mft2 (ICC v2)</option>
               <option value="mAB">mAB (ICC v4)</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1">
             Embed in file
@@ -403,7 +404,7 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
           <div className={rowCls}>
             <label className="flex items-center gap-1">
               Primaries xy (R G B)
-              <input
+              <Input
                 aria-label="Custom RGB primaries"
                 className={inputCls}
                 value={primaries}
@@ -412,7 +413,7 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
             </label>
             <label className="flex items-center gap-1">
               White xy
-              <input
+              <Input
                 aria-label="Custom RGB white point"
                 className={inputCls}
                 value={white}
@@ -452,15 +453,15 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
             ))}
             <label className="flex items-center gap-1">
               Separation
-              <select
+              <ChoiceSelect
                 aria-label="CMYK separation type"
                 className={inputCls}
                 value={separation}
-                onChange={(e) => setSeparation(e.target.value as typeof separation)}
+                onValueChange={(e) => setSeparation(e as typeof separation)}
               >
                 <option value="gcr">GCR</option>
                 <option value="ucr">UCR</option>
-              </select>
+              </ChoiceSelect>
             </label>
             {(
               [

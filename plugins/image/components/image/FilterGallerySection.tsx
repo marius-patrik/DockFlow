@@ -1,4 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -52,31 +55,27 @@ export function FilterGallerySection({
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search filters"
             className={inputCls}
             placeholder="Search filters…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <select
+          <ChoiceSelect
             aria-label="Filter"
             className="bg-transparent text-xs"
             value={entry?.id ?? ''}
-            onChange={(e) => setSelected(e.target.value)}
+            onValueChange={(e) => setSelected(e)}
           >
             {filters.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.group} — {f.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
-              checked={asSmart}
-              onChange={(e) => setAsSmart(e.target.checked)}
-            />
+            <Checkbox checked={asSmart} onCheckedChange={(e) => setAsSmart(e)} />
             Smart filter
           </label>
           <Button

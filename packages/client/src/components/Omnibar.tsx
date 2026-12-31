@@ -1,3 +1,5 @@
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { cn } from 'cn';
 import {
   isValidElement,
@@ -425,7 +427,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
         </label>
       ) : null}
       {multiline ? (
-        <textarea
+        <Textarea
           {...inputProps}
           ref={(element) => {
             inputRef.current = element;
@@ -437,7 +439,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           )}
         />
       ) : (
-        <input
+        <Input
           {...inputProps}
           ref={(element) => {
             inputRef.current = element;

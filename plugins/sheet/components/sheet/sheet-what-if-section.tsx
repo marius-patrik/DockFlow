@@ -1,5 +1,6 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -105,21 +106,21 @@ export function SheetWhatIfSection(props: Props) {
   return (
     <div className="flex flex-col gap-1">
       <div className={headCls}>{t('sheet.whatIf.title', 'What-If Analysis')}</div>
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.setCell', 'Set cell (e.g. B1)')}
         aria-label={t('sheet.whatIf.setCell', 'Set cell (e.g. B1)')}
         value={setCell}
         onChange={(e) => setSetCell(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.toValue', 'To value')}
         aria-label={t('sheet.whatIf.toValue', 'To value')}
         value={toValue}
         onChange={(e) => setToValue(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.byChangingCell', 'By changing cell (e.g. A1)')}
         aria-label={t('sheet.whatIf.byChangingCell', 'By changing cell (e.g. A1)')}
@@ -154,42 +155,42 @@ export function SheetWhatIfSection(props: Props) {
       </Button>
 
       <div className={headCls}>{t('sheet.whatIf.dataTable', 'Data Table')}</div>
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.resultCell', 'Result cell (e.g. B1)')}
         aria-label={t('sheet.whatIf.resultCell', 'Result cell (e.g. B1)')}
         value={tableResult}
         onChange={(e) => setTableResult(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.destination', 'Destination (e.g. D1)')}
         aria-label={t('sheet.whatIf.destination', 'Destination (e.g. D1)')}
         value={tableDest}
         onChange={(e) => setTableDest(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.rowInput', 'Row input cell + values (A2: 10, 20)')}
         aria-label={t('sheet.whatIf.rowInput', 'Row input cell + values (A2: 10, 20)')}
         value={rowInput}
         onChange={(e) => setRowInput(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.columnInput', 'Column input cell (e.g. A1)')}
         aria-label={t('sheet.whatIf.columnInput', 'Column input cell (e.g. A1)')}
         value={colInput}
         onChange={(e) => setColInput(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.columnValues', 'Column values (1, 2, 3)')}
         aria-label={t('sheet.whatIf.columnValues', 'Column values (1, 2, 3)')}
         value={colValues}
         onChange={(e) => setColValues(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.rowValues', 'Row values (10, 20)')}
         aria-label={t('sheet.whatIf.rowValues', 'Row values (10, 20)')}
@@ -224,14 +225,14 @@ export function SheetWhatIfSection(props: Props) {
       </Button>
 
       <div className={headCls}>{t('sheet.whatIf.scenarios', 'Scenario Manager')}</div>
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.scenarioName', 'Scenario name')}
         aria-label={t('sheet.whatIf.scenarioName', 'Scenario name')}
         value={scenarioName}
         onChange={(e) => setScenarioName(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.scenarioCells', 'Changing cells (A1=10, B1=5)')}
         aria-label={t('sheet.whatIf.scenarioCells', 'Changing cells (A1=10, B1=5)')}
@@ -314,14 +315,14 @@ export function SheetWhatIfSection(props: Props) {
       </Button>
 
       <div className={headCls}>{t('sheet.whatIf.consolidate', 'Consolidate')}</div>
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.references', 'References (A1:C3, A5:C6)')}
         aria-label={t('sheet.whatIf.references', 'References (A1:C3, A5:C6)')}
         value={consolidateRefs}
         onChange={(e) => setConsolidateRefs(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.destination', 'Destination (e.g. D1)')}
         aria-label={t('sheet.whatIf.destination', 'Destination (e.g. D1)')}
@@ -355,14 +356,14 @@ export function SheetWhatIfSection(props: Props) {
       </Button>
 
       <div className={headCls}>{t('sheet.whatIf.flashFill', 'Flash Fill')}</div>
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.flashExample', 'Example (Ada Lovelace → Lovelace)')}
         aria-label={t('sheet.whatIf.flashExample', 'Example (Ada Lovelace → Lovelace)')}
         value={flashExample}
         onChange={(e) => setFlashExample(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.whatIf.flashSources', 'Sources, comma separated')}
         aria-label={t('sheet.whatIf.flashSources', 'Sources, comma separated')}

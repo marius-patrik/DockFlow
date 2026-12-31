@@ -1,4 +1,5 @@
 import { FormErrorSummary, RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
+import { Input } from '@dockflow/lib/components/ui/input';
 import type { FormFieldError } from '@dockflow/lib/form-errors/form-error-types';
 import type { ReactNode } from 'react';
 
@@ -44,7 +45,7 @@ export function CollabRequiredField({
       <FormErrorSummary errors={errors} />
       <div className={rowCls}>
         {before}
-        <input
+        <Input
           id={id}
           className={inputClassName ? `${inputCls} ${inputClassName}` : inputCls}
           placeholder={placeholder}

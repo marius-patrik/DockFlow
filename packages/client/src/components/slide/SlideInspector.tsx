@@ -1,3 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { cloneElement, isValidElement, type ReactElement, useId } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -55,7 +59,7 @@ function Check({
 }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={checked} onCheckedChange={(e) => onChange(e)} />
       {label}
     </label>
   );
@@ -313,17 +317,17 @@ export function SlideInspector(props: SlideInspectorProps) {
       <section className="flex flex-col gap-2 border-t pt-3">
         <h3 className="font-medium">Slide</h3>
         <Field label="Layout">
-          <select
+          <ChoiceSelect
             className={inputClass}
             value={slide.layout}
-            onChange={(e) => props.onApplyLayout(e.target.value as SlideLayout)}
+            onValueChange={(e) => props.onApplyLayout(e as SlideLayout)}
           >
             {SLIDE_LAYOUTS.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </Field>
         <Check
           label="Hide slide"
@@ -345,7 +349,7 @@ export function SlideInspector(props: SlideInspectorProps) {
           onChange={(v) => props.onDeck({ showFooter: v })}
         />
         {deck.showFooter && (
-          <input
+          <Input
             className={inputClass}
             placeholder="Footer text"
             aria-label="Footer text"
@@ -376,7 +380,7 @@ export function SlideInspector(props: SlideInspectorProps) {
           <h3 className="font-medium capitalize">{selected.name || selected.kind}</h3>
           {selected.kind !== 'table' && selected.kind !== 'chart' && (
             <Field label="Text">
-              <textarea
+              <Textarea
                 className={`${inputClass} min-h-16`}
                 value={selected.text}
                 onChange={(e) => shape({ text: e.target.value })}
@@ -386,7 +390,7 @@ export function SlideInspector(props: SlideInspectorProps) {
           {selected.kind === 'table' && selected.table && (
             <>
               <Field label="Cells (tab-separated rows)">
-                <textarea
+                <Textarea
                   key={selected.id}
                   className={`${inputClass} min-h-24 font-mono text-xs`}
                   defaultValue={selected.table.rows.map((row) => row.join('\t')).join('\n')}
@@ -419,15 +423,15 @@ export function SlideInspector(props: SlideInspectorProps) {
           {selected.kind === 'chart' && selected.chart && (
             <>
               <Field label="Chart type">
-                <select
+                <ChoiceSelect
                   className={inputClass}
                   value={selected.chart.chartType}
-                  onChange={(e) =>
+                  onValueChange={(e) =>
                     shape({
                       chart: {
                         categories: selected.chart?.categories ?? [],
                         series: selected.chart?.series ?? [],
-                        chartType: e.target.value as NonNullable<SlideShape['chart']>['chartType'],
+                        chartType: e as NonNullable<SlideShape['chart']>['chartType'],
                       },
                     })
                   }
@@ -437,10 +441,10 @@ export function SlideInspector(props: SlideInspectorProps) {
                       {chart.title}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </Field>
               <Field label="Data (label, value per line)">
-                <textarea
+                <Textarea
                   key={selected.id}
                   className={`${inputClass} min-h-24 font-mono text-xs`}
                   defaultValue={selected.chart.categories
@@ -504,19 +508,19 @@ export function SlideInspector(props: SlideInspectorProps) {
           <SlideParagraphSection selected={selected} onShape={shape} />
           <div className="grid grid-cols-2 gap-2">
             <Field label="Vertical">
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={selected.valign}
-                onChange={(e) => shape({ valign: e.target.value as SlideShape['valign'] })}
+                onValueChange={(e) => shape({ valign: e as SlideShape['valign'] })}
               >
                 <option value="top">Top</option>
                 <option value="middle">Middle</option>
                 <option value="bottom">Bottom</option>
-              </select>
+              </ChoiceSelect>
             </Field>
           </div>
           <Field label="Hyperlink">
-            <input
+            <Input
               className={inputClass}
               placeholder="https://…"
               aria-label="Hyperlink address"
@@ -525,7 +529,7 @@ export function SlideInspector(props: SlideInspectorProps) {
             />
           </Field>
           <Field label="Alt text">
-            <input
+            <Input
               className={inputClass}
               value={selected.altText}
               onChange={(e) => shape({ altText: e.target.value })}
@@ -546,14 +550,14 @@ export function SlideInspector(props: SlideInspectorProps) {
           <h4 className="mt-1 font-medium">Entrance animation</h4>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Effect">
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={selected.animation.effect}
-                onChange={(e) =>
+                onValueChange={(e) =>
                   shape({
                     animation: {
                       ...selected.animation,
-                      effect: e.target.value as SlideShape['animation']['effect'],
+                      effect: e as SlideShape['animation']['effect'],
                     },
                   })
                 }
@@ -563,17 +567,17 @@ export function SlideInspector(props: SlideInspectorProps) {
                     {effect}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </Field>
             <Field label="Start">
-              <select
+              <ChoiceSelect
                 className={inputClass}
                 value={selected.animation.start}
-                onChange={(e) =>
+                onValueChange={(e) =>
                   shape({
                     animation: {
                       ...selected.animation,
-                      start: e.target.value as SlideShape['animation']['start'],
+                      start: e as SlideShape['animation']['start'],
                     },
                   })
                 }
@@ -581,7 +585,7 @@ export function SlideInspector(props: SlideInspectorProps) {
                 <option value="on-click">On click</option>
                 <option value="with-previous">With previous</option>
                 <option value="after-previous">After previous</option>
-              </select>
+              </ChoiceSelect>
             </Field>
             <Num
               label="Duration"

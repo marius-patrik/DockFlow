@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { MicIcon, MicOffIcon, XIcon } from 'lucide-animated';
@@ -151,13 +152,13 @@ export function DocumentDictateBar({ editor, onClose }: { editor: Editor; onClos
     <div className="flex shrink-0 flex-col gap-2 border-b border-border bg-(--shell-background) px-2 py-2 text-xs">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{t('document.dictate', 'Dictate')}</span>
-        <select
+        <ChoiceSelect
           aria-label={t('document.dictateLanguage', 'Dictation language')}
           className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
           value={language}
-          onChange={(event) => {
-            setLanguage(event.target.value);
-            writeScopedMirror('dockflow-document-dictate-language', event.target.value);
+          onValueChange={(event) => {
+            setLanguage(event);
+            writeScopedMirror('dockflow-document-dictate-language', event);
           }}
         >
           {dictationLanguages().map((entry) => (
@@ -165,7 +166,7 @@ export function DocumentDictateBar({ editor, onClose }: { editor: Editor; onClos
               {entry.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button size="sm" className="h-7 text-xs" disabled={!supported} onClick={toggle}>
           <HoverAnimatedIcon icon={listening ? MicOffIcon : MicIcon} className="size-3.5" />
           {listening

@@ -1,5 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -176,10 +179,9 @@ export function AnalysisSection({
         ))}
         {options ? (
           <label className={`${labelCls} flex items-center gap-1`}>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={options.nonLinear}
-              onChange={(e) => setOptions.mutate({ id: doc.id, nonLinear: e.target.checked })}
+              onCheckedChange={(e) => setOptions.mutate({ id: doc.id, nonLinear: e })}
             />
             Allow non-linear history
           </label>
@@ -290,7 +292,7 @@ export function AnalysisSection({
             value={scaleLogical}
             onChange={setScaleLogical}
           />
-          <input
+          <Input
             aria-label="Scale unit"
             className={inputCls}
             value={scaleUnit}
@@ -364,18 +366,18 @@ export function AnalysisSection({
       <div>
         <div className={labelCls}>Stack mode (visible layers) + window/level</div>
         <div className="flex flex-wrap gap-1">
-          <select
+          <ChoiceSelect
             aria-label="Stack mode"
             className={inputCls}
             value={stackMode}
-            onChange={(e) => setStackMode(e.target.value as (typeof STACK_MODES)[number])}
+            onValueChange={(e) => setStackMode(e as (typeof STACK_MODES)[number])}
           >
             {STACK_MODES.map((mode) => (
               <option key={mode} value={mode}>
                 {mode}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"

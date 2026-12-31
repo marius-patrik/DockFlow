@@ -1,5 +1,8 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -102,16 +105,16 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
   return (
     <div className="flex flex-col gap-1">
       <p className={headCls}>{t('sheet.rules.names')}</p>
-      <select
+      <ChoiceSelect
         aria-label={t('sheet.rules.scopeFilter')}
         className={inputCls}
         value={scopeFilter}
-        onChange={(e) => setScopeFilter(e.target.value as typeof scopeFilter)}
+        onValueChange={(e) => setScopeFilter(e as typeof scopeFilter)}
       >
         <option value="all">{t('sheet.rules.allScopes')}</option>
         <option value="workbook">{t('sheet.rules.workbookScope')}</option>
         <option value="sheet">{t('sheet.rules.sheetScope')}</option>
-      </select>
+      </ChoiceSelect>
       {names.map((n) => (
         <div key={`${n.scopeSheetId ?? ''}:${n.name}`} className="flex items-center gap-1 text-xs">
           <Tip content={n.comment ?? n.refersTo}>
@@ -135,25 +138,25 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
           </Button>
         </div>
       ))}
-      <input
+      <Input
         aria-label={t('sheet.rules.name')}
         className={inputCls}
         placeholder={t('sheet.rules.name')}
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
-      <input
+      <Input
         aria-label={t('sheet.rules.refersTo')}
         className={inputCls}
         placeholder="Sheet1!$A$1:$A$10"
         value={refersTo}
         onChange={(e) => setRefersTo(e.target.value)}
       />
-      <select
+      <ChoiceSelect
         aria-label={t('sheet.rules.scope')}
         className={inputCls}
         value={nameScope}
-        onChange={(e) => setNameScope(e.target.value)}
+        onValueChange={(e) => setNameScope(e)}
       >
         <option value="">{t('sheet.rules.workbookScope')}</option>
         {workbook.sheetOrder.map((id) => (
@@ -161,8 +164,8 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
             {workbook.sheets[id]?.name}
           </option>
         ))}
-      </select>
-      <input
+      </ChoiceSelect>
+      <Input
         aria-label={t('sheet.rules.comment')}
         className={inputCls}
         placeholder={t('sheet.rules.comment')}
@@ -189,7 +192,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
         {t('sheet.rules.define')}
       </Button>
       <div className="flex gap-1">
-        <input
+        <Input
           aria-label={t('sheet.rules.selectionRange')}
           className={inputCls}
           value={selectionRange}
@@ -238,17 +241,17 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
           </Button>
         </div>
       ))}
-      <input
+      <Input
         aria-label={t('sheet.rules.range')}
         className={inputCls}
         value={cfRange}
         onChange={(e) => setCfRange(e.target.value)}
       />
-      <select
+      <ChoiceSelect
         aria-label={t('sheet.rules.type')}
         className={inputCls}
         value={cfType}
-        onChange={(e) => setCfType(e.target.value)}
+        onValueChange={(e) => setCfType(e)}
       >
         {[
           'cellIs',
@@ -263,13 +266,13 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
             {v}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       {cfType === 'cellIs' && (
-        <select
+        <ChoiceSelect
           aria-label={t('sheet.rules.operator')}
           className={inputCls}
           value={cfOperator}
-          onChange={(e) => setCfOperator(e.target.value)}
+          onValueChange={(e) => setCfOperator(e)}
         >
           {[
             'greaterThan',
@@ -285,9 +288,9 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
               {v}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       )}
-      <input
+      <Input
         aria-label={t('sheet.rules.value')}
         className={inputCls}
         placeholder={t('sheet.rules.value')}
@@ -295,7 +298,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
         onChange={(e) => setCfValue(e.target.value)}
       />
       {(cfOperator === 'between' || cfOperator === 'notBetween') && cfType === 'cellIs' && (
-        <input
+        <Input
           aria-label={t('sheet.rules.value2')}
           className={inputCls}
           placeholder={t('sheet.rules.value2')}
@@ -304,7 +307,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
         />
       )}
       <label className="flex items-center gap-1 text-xs">
-        <input type="checkbox" checked={cfStop} onChange={(e) => setCfStop(e.target.checked)} />
+        <Checkbox checked={cfStop} onCheckedChange={(e) => setCfStop(e)} />
         {t('sheet.rules.stopIfTrue')}
       </label>
       <div className="flex gap-1">
@@ -370,30 +373,30 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
           </Button>
         </div>
       ))}
-      <input
+      <Input
         aria-label={t('sheet.rules.range')}
         className={inputCls}
         value={dvRange}
         onChange={(e) => setDvRange(e.target.value)}
       />
-      <select
+      <ChoiceSelect
         aria-label={t('sheet.rules.type')}
         className={inputCls}
         value={dvType}
-        onChange={(e) => setDvType(e.target.value)}
+        onValueChange={(e) => setDvType(e)}
       >
         {['any', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom'].map((v) => (
           <option key={v} value={v}>
             {v}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       {dvType !== 'any' && dvType !== 'list' && dvType !== 'custom' && (
-        <select
+        <ChoiceSelect
           aria-label={t('sheet.rules.operator')}
           className={inputCls}
           value={dvOperator}
-          onChange={(e) => setDvOperator(e.target.value)}
+          onValueChange={(e) => setDvOperator(e)}
         >
           {[
             'between',
@@ -409,9 +412,9 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
               {v}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       )}
-      <input
+      <Input
         aria-label={t('sheet.rules.value')}
         className={inputCls}
         placeholder={dvType === 'list' ? '"a,b,c" / $A$1:$A$3 / Name' : t('sheet.rules.value')}
@@ -419,7 +422,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
         onChange={(e) => setDvValue(e.target.value)}
       />
       {(dvOperator === 'between' || dvOperator === 'notBetween') && dvType !== 'list' && (
-        <input
+        <Input
           aria-label={t('sheet.rules.value2')}
           className={inputCls}
           placeholder={t('sheet.rules.value2')}
@@ -428,39 +431,35 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
         />
       )}
       <label className="flex items-center gap-1 text-xs">
-        <input
-          type="checkbox"
-          checked={dvIgnoreBlank}
-          onChange={(e) => setDvIgnoreBlank(e.target.checked)}
-        />
+        <Checkbox checked={dvIgnoreBlank} onCheckedChange={(e) => setDvIgnoreBlank(e)} />
         {t('sheet.rules.ignoreBlank')}
       </label>
-      <input
+      <Input
         aria-label={t('sheet.rules.prompt')}
         className={inputCls}
         placeholder={t('sheet.rules.prompt')}
         value={dvPrompt}
         onChange={(e) => setDvPrompt(e.target.value)}
       />
-      <input
+      <Input
         aria-label={t('sheet.rules.errorMessage')}
         className={inputCls}
         placeholder={t('sheet.rules.errorMessage')}
         value={dvError}
         onChange={(e) => setDvError(e.target.value)}
       />
-      <select
+      <ChoiceSelect
         aria-label={t('sheet.rules.errorStyle')}
         className={inputCls}
         value={dvErrorStyle}
-        onChange={(e) => setDvErrorStyle(e.target.value)}
+        onValueChange={(e) => setDvErrorStyle(e)}
       >
         {['stop', 'warning', 'information'].map((v) => (
           <option key={v} value={v}>
             {v}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <Button
         variant="outline"
         size="sm"

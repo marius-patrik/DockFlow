@@ -1,5 +1,7 @@
 /** Music panel sidebar (split from ../MusicPanel.tsx). */
 
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { Download, Link2, ListMusic, Plus, Search, Sparkles, Upload } from 'lucide-react';
 import { MusicSmartPlaylistTemplates } from '@/components/music/music-smart-playlist';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -56,7 +58,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
         }}
         className="flex gap-2"
       >
-        <input
+        <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search any song or artist…"
@@ -78,7 +80,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
         <p className="mb-2 flex items-center gap-1 text-sm font-medium">
           <Link2 className="size-4" /> Import from link
         </p>
-        <input
+        <Input
           value={link}
           onChange={(event) => setLink(event.target.value)}
           placeholder="Magnet, YouTube, or free-provider link…"
@@ -86,12 +88,8 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
         />
         <label className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={attested}
-            onChange={(event) => setAttested(event.target.checked)}
-          />
-          I have the right to download and import this content.
+          <Checkbox checked={attested} onCheckedChange={(event) => setAttested(event)} />I have the
+          right to download and import this content.
         </label>
         <Button
           variant="outline"
@@ -207,7 +205,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           );
         }}
       >
-        <input
+        <Input
           value={newPlaylist}
           onChange={(event) => setNewPlaylist(event.target.value)}
           placeholder={t('music.newPlaylist')}

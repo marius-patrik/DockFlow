@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Heart, Play, Plus, Radio, Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -213,28 +215,28 @@ export function MusicRadioView({
       >
         <p className="mb-2 text-sm font-medium">{t('music.radioDirectory')}</p>
         <div className="flex flex-wrap gap-2">
-          <input
+          <Input
             value={filters.name}
             onChange={(event) => setFilters({ ...filters, name: event.target.value })}
             placeholder={t('music.radioName')}
             aria-label={t('music.radioName')}
             className={inputClass}
           />
-          <input
+          <Input
             value={filters.country}
             onChange={(event) => setFilters({ ...filters, country: event.target.value })}
             placeholder={t('music.radioCountry')}
             aria-label={t('music.radioCountry')}
             className={inputClass}
           />
-          <input
+          <Input
             value={filters.tag}
             onChange={(event) => setFilters({ ...filters, tag: event.target.value })}
             placeholder={t('music.radioGenre')}
             aria-label={t('music.radioGenre')}
             className={inputClass}
           />
-          <input
+          <Input
             value={filters.language}
             onChange={(event) => setFilters({ ...filters, language: event.target.value })}
             placeholder={t('music.radioLanguage')}
@@ -304,7 +306,7 @@ export function MusicRadioView({
       >
         <p className="mb-2 text-sm font-medium">{t('music.radioCustom')}</p>
         <div className="flex flex-wrap gap-2">
-          <input
+          <Input
             value={custom.name}
             onChange={(event) => setCustom({ ...custom, name: event.target.value })}
             placeholder={t('music.radioName')}
@@ -312,7 +314,7 @@ export function MusicRadioView({
             className={inputClass}
             required
           />
-          <input
+          <Input
             value={custom.streamUrl}
             onChange={(event) => setCustom({ ...custom, streamUrl: event.target.value })}
             placeholder={t('music.radioStreamUrl')}
@@ -365,22 +367,22 @@ function SeededRadio({
     >
       <p className="mb-2 text-sm font-medium">{t('music.radioSeeded')}</p>
       <div className="flex flex-wrap gap-2">
-        <select
+        <ChoiceSelect
           aria-label={t('a11y.seedKind')}
           value={kind}
-          onChange={(e) => setKind(e.target.value as typeof kind)}
+          onValueChange={(e) => setKind(e as typeof kind)}
           className={inputClass}
         >
           <option value="song">{t('music.radioSeedSong')}</option>
           <option value="artist">{t('music.radioSeedArtist')}</option>
           <option value="genre">{t('music.radioSeedGenre')}</option>
           <option value="mood">{t('music.radioSeedMood')}</option>
-        </select>
+        </ChoiceSelect>
         {kind === 'mood' ? (
-          <select
+          <ChoiceSelect
             aria-label={t('a11y.seed')}
             value={seed}
-            onChange={(e) => setSeed(e.target.value)}
+            onValueChange={(e) => setSeed(e)}
             className={inputClass}
           >
             {['focus', 'chill', 'workout', 'party', 'sleep', 'drive'].map((m) => (
@@ -388,9 +390,9 @@ function SeededRadio({
                 {m}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         ) : (
-          <input
+          <Input
             value={seed}
             onChange={(e) => setSeed(e.target.value)}
             placeholder={t('music.radioSeed')}
@@ -413,7 +415,7 @@ function SeededRadio({
             size="sm"
             type="button"
             className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
-            onClick={() => onPlayLocalIds?.(radio.data!.picks.map((p) => p.id))}
+            onClick={() => onPlayLocalIds?.(radio.data?.picks.map((p) => p.id))}
           >
             <Play className="size-4" /> {t('music.radioPlay')}
           </Button>

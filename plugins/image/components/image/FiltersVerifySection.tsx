@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +57,7 @@ export function FiltersVerifySection({ doc }: { doc: Doc }) {
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label={t('image.filtersVerify.search')}
             className={inputCls}
             placeholder={`${t('image.filtersVerify.search')}…`}
@@ -101,11 +103,11 @@ export function FiltersVerifySection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             Filter
-            <select
+            <ChoiceSelect
               aria-label="Preview filter"
               className={inputCls}
               value={tool}
-              onChange={(e) => setTool(e.target.value as PreviewFilter)}
+              onValueChange={(e) => setTool(e as PreviewFilter)}
             >
               {(
                 [
@@ -125,7 +127,7 @@ export function FiltersVerifySection({ doc }: { doc: Doc }) {
                   {entry}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center gap-1">
             Amount

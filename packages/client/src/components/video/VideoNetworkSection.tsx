@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Globe, Play, Radio, Square } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -233,13 +235,11 @@ export function VideoNetworkSection({
           {result.hls && result.hls.variants.length > 1 ? (
             <label className="mt-1 flex items-center gap-1">
               Quality cap
-              <select
+              <ChoiceSelect
                 aria-label="Manual quality cap"
                 className="bg-transparent"
                 value={qualityCap ?? ''}
-                onChange={(event) =>
-                  setQualityCap(event.target.value ? Number(event.target.value) : null)
-                }
+                onValueChange={(event) => setQualityCap(event ? Number(event) : null)}
               >
                 <option value="">Auto (ABR)</option>
                 {[360, 480, 720, 1080, 2160].map((height) => (
@@ -247,9 +247,9 @@ export function VideoNetworkSection({
                     ≤{height}p
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               {quality?.chosen ? (
-                <Button size="sm" variant="outline" onClick={() => onPlayUrl(quality.chosen!.uri)}>
+                <Button size="sm" variant="outline" onClick={() => onPlayUrl(quality.chosen?.uri)}>
                   Play capped
                 </Button>
               ) : null}
@@ -581,7 +581,7 @@ export function VideoNetworkSection({
               SAP/SDP announcement
               <RequiredMark />
             </label>
-            <textarea
+            <Textarea
               id="video-network-sap"
               aria-required
               aria-invalid={sapErrors[0] ? true : undefined}

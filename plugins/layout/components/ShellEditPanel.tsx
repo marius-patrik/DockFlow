@@ -24,6 +24,7 @@ import {
 } from '@dockflow/lib/components/GeometryProbeOverlay';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import {
@@ -354,13 +355,10 @@ function Inspector() {
           if (descriptor.kind === 'boolean') {
             return (
               <label key={descriptor.key} className="flex items-center gap-2 text-xs">
-                <input
-                  type="checkbox"
+                <Checkbox
                   className="size-4 accent-primary"
                   checked={Boolean(raw)}
-                  onChange={(event) =>
-                    patchStyle({ [descriptor.key]: event.target.checked || undefined })
-                  }
+                  onCheckedChange={(event) => patchStyle({ [descriptor.key]: event || undefined })}
                 />
                 {descriptor.label}
               </label>
@@ -508,11 +506,10 @@ function RegionList() {
               </span>
             ) : null}
             <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              <input
-                type="checkbox"
+              <Checkbox
                 className="size-3.5 accent-primary"
                 checked={!hidden.includes(id)}
-                onChange={(event) => toggle(id, event.target.checked)}
+                onCheckedChange={(event) => toggle(id, event)}
                 aria-label={`Show ${label}`}
               />
               Show
@@ -569,12 +566,11 @@ function GeometryProbeSection() {
   return (
     <div className="grid gap-1.5 border-t border-border pt-2">
       <label className="flex items-center gap-2 text-xs font-medium">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={enabled}
-          onChange={(event) => {
-            setEnabled(event.target.checked);
-            if (!event.target.checked) setReading(null);
+          onCheckedChange={(event) => {
+            setEnabled(event);
+            if (!event) setReading(null);
           }}
         />
         Geometry probe

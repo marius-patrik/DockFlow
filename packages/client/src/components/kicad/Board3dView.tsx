@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -207,7 +208,7 @@ export function Board3dView({
         const opacity = box.opacity ?? 1;
         if (box.mesh) {
           for (const face of box.mesh.faces) {
-            const verts = face.map((index) => box.mesh!.vertices[index]!) as [Vec3, Vec3, Vec3];
+            const verts = face.map((index) => box.mesh?.vertices[index]!) as [Vec3, Vec3, Vec3];
             const pts = verts.map((v) => project(...v));
             faces.push({
               pts: pts.map((p) => [p[0], p[1]]),
@@ -249,8 +250,8 @@ export function Board3dView({
           for (const idx of quads) {
             const verts = idx.map((i) => corners[i]!) as Vec3[];
             faces.push({
-              pts: idx.map((i) => [p[i]![0], p[i]![1]]),
-              depth: idx.reduce((sum, i) => sum + p[i]![2], 0) / 4,
+              pts: idx.map((i) => [p[i]?.[0], p[i]?.[1]]),
+              depth: idx.reduce((sum, i) => sum + p[i]?.[2], 0) / 4,
               colour: faceColour(
                 selected === box.reference ? '#f59e0b' : box.colour,
                 normalOf(verts[0]!, verts[1]!, verts[2]!),
@@ -449,20 +450,20 @@ export function Board3dView({
             {view}
           </Button>
         ))}
-        <select aria-label="Mask colour" value={mask} onChange={(e) => setMask(e.target.value)}>
+        <ChoiceSelect aria-label="Mask colour" value={mask} onValueChange={(e) => setMask(e)}>
           {Object.keys(MASK_COLOURS).map((name) => (
             <option key={name}>{name}</option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label="Finish"
           value={finish}
-          onChange={(e) => setFinish(e.target.value as typeof finish)}
+          onValueChange={(e) => setFinish(e as typeof finish)}
         >
           <option value="hasl">HASL</option>
           <option value="enig">ENIG</option>
           <option value="osp">OSP</option>
-        </select>
+        </ChoiceSelect>
         {(Object.keys(show) as Array<keyof typeof show>).map((key) => (
           <Button
             key={key}
@@ -494,14 +495,14 @@ export function Board3dView({
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-1 border-b p-1 text-xs">
-        <select
+        <ChoiceSelect
           aria-label={t('kicadView3d.qualityHint')}
           value={presentation.mode}
-          onChange={(e) => patchPresentation({ mode: e.target.value as 'fast' | 'quality' })}
+          onValueChange={(e) => patchPresentation({ mode: e as 'fast' | 'quality' })}
         >
           <option value="quality">{t('kicadView3d.quality')}</option>
           <option value="fast">{t('kicadView3d.fast')}</option>
-        </select>
+        </ChoiceSelect>
         <span className="text-muted-foreground">{t('kicadView3d.qualityHint')}</span>
         {toggleButton(presentation.shadows, t('kicadView3d.shadows'), () =>
           patchPresentation({ shadows: !presentation.shadows }),
@@ -635,13 +636,13 @@ export function Board3dView({
         </Button>
         <label>
           {t('kicadView3d.pngWidth')}{' '}
-          <select value={pngWidth} onChange={(e) => setPngWidth(Number(e.target.value))}>
+          <ChoiceSelect value={pngWidth} onValueChange={(e) => setPngWidth(Number(e))}>
             {[800, 1600, 3200].map((width) => (
               <option key={width} value={width}>
                 {width}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <Button
           size="sm"

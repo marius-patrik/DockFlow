@@ -1,3 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Disc3, Folder, Pin, Play, Radio, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -335,7 +338,7 @@ export function MusicPlaylistPagesView() {
           <div className="mb-2 flex flex-wrap items-end gap-2">
             <label className="text-xs">
               {t('music.playlistDescription')}
-              <input
+              <Input
                 className="ms-1 rounded-md border bg-background px-2 py-1 text-sm"
                 value={description ?? details.description}
                 onChange={(event) => setDescription(event.target.value)}
@@ -343,7 +346,7 @@ export function MusicPlaylistPagesView() {
             </label>
             <label className="text-xs">
               {t('music.playlistFolder')}
-              <input
+              <Input
                 className="ms-1 rounded-md border bg-background px-2 py-1 text-sm"
                 placeholder="Rock/Slovak"
                 aria-label="Playlist folder"
@@ -353,7 +356,7 @@ export function MusicPlaylistPagesView() {
             </label>
             <label className="text-xs">
               {t('music.playlistCover')}
-              <input
+              <Input
                 className="ms-1 rounded-md border bg-background px-2 py-1 text-sm"
                 placeholder="https://…"
                 aria-label="Cover image address"
@@ -380,26 +383,26 @@ export function MusicPlaylistPagesView() {
           </div>
 
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <input
+            <Input
               className="rounded-md border bg-background px-2 py-1 text-sm"
               placeholder={t('music.playlistFilter')}
               aria-label={t('music.playlistFilter')}
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
             />
-            <select
+            <ChoiceSelect
               aria-label={t('a11y.sortBy')}
               className="rounded-md border bg-background px-2 py-1 text-sm"
               defaultValue=""
-              onChange={(event) => {
-                if (event.target.value) {
+              onValueChange={(event) => {
+                if (event) {
                   sortPlaylist.mutate({
                     id: openId,
-                    field: event.target.value as (typeof PLAYLIST_SORT_FIELDS)[number],
+                    field: event as (typeof PLAYLIST_SORT_FIELDS)[number],
                     direction: 'asc',
                   });
                 }
-                event.target.value = '';
+                event = '';
               }}
             >
               <option value="">{t('music.playlistSort')}</option>
@@ -408,7 +411,7 @@ export function MusicPlaylistPagesView() {
                   {field}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             {undoIds && (
               <Button
                 variant="plain"
@@ -452,13 +455,12 @@ export function MusicPlaylistPagesView() {
               const position = page.data.tracks.indexOf(track);
               return (
                 <li key={`${track.id}-${position}`} className="flex items-center gap-2 py-1">
-                  <input
+                  <Checkbox
                     aria-label={t('a11y.selectTrack')}
-                    type="checkbox"
                     checked={selected.has(position)}
-                    onChange={(event) => {
+                    onCheckedChange={(event) => {
                       const next = new Set(selected);
-                      if (event.target.checked) next.add(position);
+                      if (event) next.add(position);
                       else next.delete(position);
                       setSelected(next);
                     }}
@@ -488,7 +490,7 @@ export function MusicPlaylistPagesView() {
           <div className="mb-3 flex flex-wrap items-end gap-2">
             <label className="text-xs">
               {t('music.artists')}
-              <input
+              <Input
                 className="ms-1 rounded-md border bg-background px-2 py-1 text-sm"
                 value={addArtist}
                 onChange={(event) => setAddArtist(event.target.value)}
@@ -496,7 +498,7 @@ export function MusicPlaylistPagesView() {
             </label>
             <label className="text-xs">
               {t('music.albums')}
-              <input
+              <Input
                 className="ms-1 rounded-md border bg-background px-2 py-1 text-sm"
                 value={addAlbum}
                 onChange={(event) => setAddAlbum(event.target.value)}
@@ -567,11 +569,10 @@ export function MusicPlaylistPagesView() {
                 const current = details.collaborators.find((c) => c.userId === account.id);
                 return (
                   <label key={account.id} className="flex items-center gap-2 py-0.5 text-sm">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={Boolean(current)}
-                      onChange={(event) => {
-                        const next = event.target.checked
+                      onCheckedChange={(event) => {
+                        const next = event
                           ? [
                               ...details.collaborators,
                               {

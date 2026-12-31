@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { ArrowDown, ArrowUp, ChevronDown, Globe, Pencil, Plus, Server, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -435,17 +436,17 @@ function ManageRemoteServers({
         id={`remote-server-${key}`}
         value={form[key]}
         placeholder={placeholder}
-        onChange={set(key)}
+        onValueChange={(value) => set(key)({ target: { value } })}
       />
     </label>
   );
   const select = (key: 'authMethod' | 'transport', label: string, options: [string, string][]) => (
     <label htmlFor={`remote-server-${key}`} className="grid gap-1 text-xs">
       <span>{label}</span>
-      <select
+      <ChoiceSelect
         id={`remote-server-${key}`}
         value={form[key]}
-        onChange={set(key)}
+        onValueChange={(value) => set(key)({ target: { value } })}
         className="h-8 rounded-md border bg-transparent px-2"
       >
         {options.map(([value, text]) => (
@@ -453,7 +454,7 @@ function ManageRemoteServers({
             {text}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 

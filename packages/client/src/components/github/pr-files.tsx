@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ChevronDown, ChevronRight, FileDiff, Folder } from 'lucide-react';
@@ -275,10 +276,9 @@ export function PrFiles({
           ))}
         </span>
         <label className="inline-flex items-center gap-1.5">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={ignoreWhitespace}
-            onChange={(event) => setIgnoreWhitespace(event.target.checked)}
+            onCheckedChange={(event) => setIgnoreWhitespace(event)}
           />
           {t('repository.prFiles.ignoreWhitespace')}
         </label>
@@ -371,12 +371,11 @@ export function PrFiles({
                       <span className="text-destructive">−{file.deletions}</span>
                     </span>
                     <label className="inline-flex items-center gap-1">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={isViewed}
                         disabled={setViewed.isPending}
                         aria-label={t('repository.prFiles.markViewed', { filename: file.filename })}
-                        onChange={(event) => toggleViewed(file, event.target.checked)}
+                        onCheckedChange={(event) => toggleViewed(file, event)}
                       />
                       {t('repository.prFiles.viewed')}
                     </label>

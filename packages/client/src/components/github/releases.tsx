@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, Package, Pencil, Plus, Sparkles, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -254,11 +256,11 @@ function ReleaseCompare({
         {open ? (
           <>
             <span className="text-muted-foreground">{t('repository.releases.changesSince')}</span>
-            <select
+            <ChoiceSelect
               aria-label={t('repository.releases.tagToCompare')}
               className={selectClassName}
               value={effective ?? ''}
-              onChange={(event) => setCompareTag(event.target.value)}
+              onValueChange={(event) => setCompareTag(event)}
             >
               {releases
                 .filter((other) => other.tag !== release.tag)
@@ -268,7 +270,7 @@ function ReleaseCompare({
                     {other.draft ? t('repository.releases.draftSuffix') : ''}
                   </option>
                 ))}
-            </select>
+            </ChoiceSelect>
             <span className="text-muted-foreground">→ {release.tag}</span>
           </>
         ) : null}
@@ -468,27 +470,18 @@ function ReleaseDialog({
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={draft}
-                onChange={(event) => setDraft(event.target.checked)}
-              />
+              <Checkbox checked={draft} onCheckedChange={(event) => setDraft(event)} />
               {t('repository.releases.draft')}
             </label>
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={prerelease}
-                onChange={(event) => setPrerelease(event.target.checked)}
-              />
+              <Checkbox checked={prerelease} onCheckedChange={(event) => setPrerelease(event)} />
               {t('repository.releases.prerelease')}
             </label>
             {!existing ? (
               <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={generateNotes}
-                  onChange={(event) => setGenerateNotes(event.target.checked)}
+                  onCheckedChange={(event) => setGenerateNotes(event)}
                 />
                 {t('repository.releases.generateAutomatically')}
               </label>

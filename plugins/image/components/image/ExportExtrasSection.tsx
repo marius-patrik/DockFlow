@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -83,17 +85,17 @@ export function ExportExtrasSection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             {t('imageExportExtras.lutFormat')}
-            <select
+            <ChoiceSelect
               aria-label={t('imageExportExtras.lutFormat')}
               className={inputCls}
               value={lutFormat}
-              onChange={(event) => setLutFormat(event.target.value as LutFormat)}
+              onValueChange={(event) => setLutFormat(event as LutFormat)}
             >
               <option value="cube">.cube</option>
               <option value="3dl">.3dl</option>
               <option value="look">.look</option>
               <option value="icc">.icc</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center gap-1">
             {t('imageExportExtras.lutSize')}
@@ -114,7 +116,7 @@ export function ExportExtrasSection({ doc }: { doc: Doc }) {
           </Button>
         </div>
         <div className={rowCls}>
-          <input
+          <Input
             aria-label={t('imageExportExtras.folder')}
             className={`${inputCls} min-w-40 flex-1`}
             placeholder={t('imageExportExtras.folder')}
@@ -131,15 +133,15 @@ export function ExportExtrasSection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             {t('imageExportExtras.pathsFormat')}
-            <select
+            <ChoiceSelect
               aria-label={t('imageExportExtras.pathsFormat')}
               className={inputCls}
               value={pathsFormat}
-              onChange={(event) => setPathsFormat(event.target.value as PathsFormat)}
+              onValueChange={(event) => setPathsFormat(event as PathsFormat)}
             >
               <option value="ai">.ai</option>
               <option value="eps">.eps</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <Button size="sm" onClick={() => exportPaths.mutate({ id: doc.id, format: pathsFormat })}>
             {t('imageExportExtras.exportPaths')}

@@ -1,5 +1,7 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -55,25 +57,25 @@ export function ScriptingSection({ doc, onDone }: { doc: Doc; onDone: () => void
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search scripting API"
             className={inputCls}
             placeholder="Search API…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <select
+          <ChoiceSelect
             aria-label="Scripting API area"
             className="bg-transparent text-xs"
             value={area?.id ?? ''}
-            onChange={(e) => setSelected(e.target.value)}
+            onValueChange={(e) => setSelected(e)}
           >
             {areas.map((entry) => (
               <option key={entry.id} value={entry.id}>
                 {entry.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button
             size="sm"
             variant="outline"

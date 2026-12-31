@@ -1,3 +1,5 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
@@ -60,7 +62,7 @@ function Check({
 }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={checked} onCheckedChange={(e) => onChange(e)} />
       {label}
     </label>
   );
@@ -146,7 +148,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
   return (
     <section className="flex flex-col gap-2 border-t pt-3">
       <h3 className="font-medium">{t('slide.editing', { defaultValue: 'Editing' })}</h3>
-      <input
+      <Input
         id="slide-find-input"
         className={inputClass}
         placeholder={t('slide.find', { defaultValue: 'Find (Ctrl+F)' })}
@@ -159,7 +161,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
           if (e.key === 'Enter') jump(activeMatch + (e.shiftKey ? -1 : 1));
         }}
       />
-      <input
+      <Input
         id="slide-replace-input"
         className={inputClass}
         placeholder={t('slide.replaceWith', { defaultValue: 'Replace with (Ctrl+H)' })}
@@ -401,7 +403,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
             {t('slide.replaceFrom', { defaultValue: 'Replace' })}
             <RequiredMark />
           </label>
-          <input
+          <Input
             id="slide-replacement-from"
             className={inputClass}
             placeholder={t('slide.replaceFrom', { defaultValue: 'Replace' })}
@@ -423,7 +425,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
             {t('slide.replaceTo', { defaultValue: 'With' })}
             <RequiredMark />
           </label>
-          <input
+          <Input
             id="slide-replacement-to"
             className={inputClass}
             placeholder={t('slide.replaceTo', { defaultValue: 'With' })}
@@ -476,7 +478,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
           ))}
         </div>
       )}
-      <input
+      <Input
         className={inputClass}
         placeholder={t('slide.exceptions', {
           defaultValue: 'Exceptions (comma-separated, never corrected)',

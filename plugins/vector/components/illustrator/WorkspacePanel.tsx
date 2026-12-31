@@ -1,5 +1,7 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
 import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
@@ -258,7 +260,7 @@ export function WorkspacePanel({
         </div>
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Custom name</span>
-          <input
+          <Input
             className="w-32 rounded border bg-transparent px-1 py-0.5"
             value={customName}
             onChange={(e) => setCustomName(e.target.value)}
@@ -308,7 +310,7 @@ export function WorkspacePanel({
         <p className="text-xs text-muted-foreground">{t('vectorProfile.hint')}</p>
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">{t('vectorProfile.name')}</span>
-          <input
+          <Input
             className="w-32 rounded border bg-transparent px-1 py-0.5"
             value={layerName}
             placeholder={t('vectorProfile.namePlaceholder')}
@@ -359,15 +361,14 @@ export function WorkspacePanel({
         ) : (
           state.profileLayers.map((layer, index) => (
             <div key={layer.id} className="flex min-w-0 items-center gap-1 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={layer.enabled}
                 aria-label={t('vectorProfile.enabledLabel', { name: layer.name })}
-                onChange={(e) =>
+                onCheckedChange={(e) =>
                   setState((s) => ({
                     ...s,
                     profileLayers: s.profileLayers.map((entry) =>
-                      entry.id === layer.id ? { ...entry, enabled: e.target.checked } : entry,
+                      entry.id === layer.id ? { ...entry, enabled: e } : entry,
                     ),
                   }))
                 }
@@ -451,7 +452,7 @@ export function WorkspacePanel({
         />
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Key</span>
-          <input
+          <Input
             className="w-32 rounded border bg-transparent px-1 py-0.5"
             value={shortcutKey}
             onChange={(e) => setShortcutKey(e.target.value)}
@@ -515,7 +516,7 @@ export function WorkspacePanel({
         <h3 className={panelHeading}>Preferences</h3>
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Search preferences</span>
-          <input
+          <Input
             className="w-32 rounded border bg-transparent px-1 py-0.5"
             value={prefQuery}
             onChange={(e) => setPrefQuery(e.target.value)}
@@ -687,7 +688,7 @@ export function WorkspacePanel({
         />
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Sample text</span>
-          <input
+          <Input
             className="w-40 rounded border bg-transparent px-1 py-0.5"
             value={langText}
             onChange={(e) => setLangText(e.target.value)}
@@ -731,11 +732,7 @@ function PreferenceControl({
     return (
       <label className="flex items-center justify-between text-xs">
         <span className="text-muted-foreground">{field.label}</span>
-        <input
-          type="checkbox"
-          checked={value === true}
-          onChange={(e) => onCommit(e.target.checked)}
-        />
+        <Checkbox checked={value === true} onCheckedChange={(e) => onCommit(e)} />
       </label>
     );
   }
@@ -771,7 +768,7 @@ function PreferenceControl({
   return (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span className="text-muted-foreground">{field.label}</span>
-      <input
+      <Input
         className="w-32 rounded border bg-transparent px-1 py-0.5"
         value={typeof value === 'string' ? value : ''}
         onChange={(e) => onCommit(e.target.value)}

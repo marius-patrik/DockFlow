@@ -1,3 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useMutation } from '@tanstack/react-query';
 import { Play, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
@@ -80,10 +83,9 @@ export function CustomisationSection({
     onToggle: () => void,
   ) => (
     <li key={command.id} className="flex items-center gap-1 text-xs">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={checked}
-        onChange={onToggle}
+        onCheckedChange={() => onToggle()}
         aria-label={`Toggle ${command.label}`}
       />
       <span className="min-w-0 flex-1 truncate">{command.label}</span>
@@ -99,17 +101,17 @@ export function CustomisationSection({
 
       <label className="block text-caption text-muted-foreground">
         Toolbar pins — workspace
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={workspace}
-          onChange={(event) => setWorkspace(event.target.value as CadWorkspaceId)}
+          onValueChange={(event) => setWorkspace(event as CadWorkspaceId)}
         >
           {CAD_WORKSPACES.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <ul className="max-h-36 space-y-0.5 overflow-auto">
         {CAD_COMMANDS.filter((c) => c.workspace === workspace).map((command) =>
@@ -141,17 +143,17 @@ export function CustomisationSection({
 
       <label className="block text-caption text-muted-foreground">
         Marking menu — context
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={context}
-          onChange={(event) => setContext(event.target.value)}
+          onValueChange={(event) => setContext(event)}
         >
           {Object.keys(customisation.markingMenus).map((entry) => (
             <option key={entry} value={entry}>
               {entry}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <ul className="max-h-28 space-y-0.5 overflow-auto">
         {CAD_COMMANDS.map((command) =>
@@ -169,11 +171,11 @@ export function CustomisationSection({
 
       <label className="block text-caption text-muted-foreground">
         Mouse / navigation preset
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={customisation.mousePreset}
-          onChange={(event) =>
-            update({ ...customisation, mousePreset: event.target.value as CadMousePreset })
+          onValueChange={(event) =>
+            update({ ...customisation, mousePreset: event as CadMousePreset })
           }
         >
           {Object.entries(MOUSE_PRESETS).map(([id, preset]) => (
@@ -181,19 +183,19 @@ export function CustomisationSection({
               {preset.label} — orbit {preset.orbit}, pan {preset.pan}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
 
       <div className="grid grid-cols-2 gap-1">
         <label className="text-caption text-muted-foreground">
           Units
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={prefs.units}
-            onChange={(event) =>
+            onValueChange={(event) =>
               update({
                 ...customisation,
-                preferences: { ...prefs, units: event.target.value as typeof prefs.units },
+                preferences: { ...prefs, units: event as typeof prefs.units },
               })
             }
           >
@@ -202,7 +204,7 @@ export function CustomisationSection({
                 {unit}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label htmlFor="cad-pref-precision" className="text-caption text-muted-foreground">
           Precision
@@ -219,15 +221,15 @@ export function CustomisationSection({
         </label>
         <label className="text-caption text-muted-foreground">
           Graphics quality
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={prefs.graphicsQuality}
-            onChange={(event) =>
+            onValueChange={(event) =>
               update({
                 ...customisation,
                 preferences: {
                   ...prefs,
-                  graphicsQuality: event.target.value as typeof prefs.graphicsQuality,
+                  graphicsQuality: event as typeof prefs.graphicsQuality,
                 },
               })
             }
@@ -237,7 +239,7 @@ export function CustomisationSection({
                 {quality}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label htmlFor="cad-pref-autosave" className="text-caption text-muted-foreground">
           Autosave (s)
@@ -269,15 +271,15 @@ export function CustomisationSection({
         </label>
         <label className="text-caption text-muted-foreground">
           Thread standard
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={prefs.threadStandard}
-            onChange={(event) =>
+            onValueChange={(event) =>
               update({
                 ...customisation,
                 preferences: {
                   ...prefs,
-                  threadStandard: event.target.value as typeof prefs.threadStandard,
+                  threadStandard: event as typeof prefs.threadStandard,
                 },
               })
             }
@@ -285,7 +287,7 @@ export function CustomisationSection({
             <option value="iso-metric">ISO metric</option>
             <option value="ansi-unified">ANSI unified</option>
             <option value="bspt">BSPT</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label htmlFor="cad-pref-snap" className="text-caption text-muted-foreground">
           Snap increment mm
@@ -318,26 +320,24 @@ export function CustomisationSection({
       </div>
       <div className="flex gap-3 text-xs">
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={prefs.sketchInference}
-            onChange={(event) =>
+            onCheckedChange={(event) =>
               update({
                 ...customisation,
-                preferences: { ...prefs, sketchInference: event.target.checked },
+                preferences: { ...prefs, sketchInference: event },
               })
             }
           />
           Sketch inference
         </label>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={prefs.sketchSnapping}
-            onChange={(event) =>
+            onCheckedChange={(event) =>
               update({
                 ...customisation,
-                preferences: { ...prefs, sketchSnapping: event.target.checked },
+                preferences: { ...prefs, sketchSnapping: event },
               })
             }
           />
@@ -357,7 +357,7 @@ export function CustomisationSection({
         Add-in manifest JSON
         <RequiredMark />
       </label>
-      <textarea
+      <Textarea
         id="cad-addin-manifest"
         className="h-20 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-caption"
         placeholder='{"id":"gear-tools","name":"Gear Tools","commands":[{"id":"gear.create","label":"Create gear","workspace":"solid"}]}'
@@ -414,7 +414,7 @@ export function CustomisationSection({
         Script console (sandboxed)
       </div>
       <pre className="whitespace-pre-wrap text-mini text-muted-foreground">{CAD_SCRIPT_HELP}</pre>
-      <textarea
+      <Textarea
         className="h-24 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-caption"
         aria-label="CAD script"
         value={script}

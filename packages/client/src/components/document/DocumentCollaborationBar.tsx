@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -279,10 +281,9 @@ export function DocumentCollaborationBar({
             : t('document.collabCheckOut', 'Check out (exclusive)')}
         </Button>
         <label className="flex items-center gap-1 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={state.offline}
-            onChange={(event) => save({ ...state, offline: event.target.checked })}
+            onCheckedChange={(event) => save({ ...state, offline: event })}
           />
           {t('document.collabOfflineQueue', 'Queue edits offline')}
         </label>
@@ -299,18 +300,16 @@ export function DocumentCollaborationBar({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs">{t('document.collabShareLink', 'Share link')}</span>
-        <select
+        <ChoiceSelect
           aria-label={t('document.collabShareRole', 'Link permission')}
           value={state.share.role}
-          onChange={(event) =>
-            setShare({ ...state.share, role: event.target.value as ShareRole }, event.target.value)
-          }
+          onValueChange={(event) => setShare({ ...state.share, role: event as ShareRole }, event)}
           className="h-7 rounded border border-border bg-transparent text-xs"
         >
           <option value="view">{t('document.collabRoleView', 'Can view')}</option>
           <option value="comment">{t('document.collabRoleComment', 'Can comment')}</option>
           <option value="edit">{t('document.collabRoleEdit', 'Can edit')}</option>
-        </select>
+        </ChoiceSelect>
         <DatePicker
           label={t('document.collabShareExpiry', 'Link expiry')}
           placeholder={t('document.collabShareExpiry', 'Link expiry')}
@@ -350,12 +349,9 @@ export function DocumentCollaborationBar({
           {t('document.collabSetPassword', 'Set password')}
         </Button>
         <label className="flex items-center gap-1 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={state.share.guestAllowed}
-            onChange={(event) =>
-              setShare({ ...state.share, guestAllowed: event.target.checked }, 'guest')
-            }
+            onCheckedChange={(event) => setShare({ ...state.share, guestAllowed: event }, 'guest')}
           />
           {t('document.collabGuestAllowed', 'Guest access')}
         </label>

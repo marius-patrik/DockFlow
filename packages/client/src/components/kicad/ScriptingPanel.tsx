@@ -1,3 +1,4 @@
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -123,7 +124,7 @@ export function ScriptingPanel({
             </Button>
           ))}
         </div>
-        <textarea
+        <Textarea
           aria-label="Python script"
           className="min-h-64 w-full rounded-md border bg-background p-2 font-mono text-xs"
           value={source}
@@ -223,14 +224,14 @@ export function ScriptingPanel({
             PCM package metadata (project scope) + Python entry; discovery validates and registers
             toolbar commands.
           </span>
-          <textarea
+          <Textarea
             aria-label="Plugin metadata.json"
             className="min-h-36 w-full rounded-md border bg-background p-2 font-mono text-xs"
             value={pluginText}
             onChange={(event) => setPluginText(event.target.value)}
             spellCheck={false}
           />
-          <textarea
+          <Textarea
             aria-label="Plugin Python source"
             className="min-h-36 w-full rounded-md border bg-background p-2 font-mono text-xs"
             value={pluginSource}

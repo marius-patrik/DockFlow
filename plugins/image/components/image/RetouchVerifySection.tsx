@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -48,7 +50,7 @@ export function RetouchVerifySection({ doc }: { doc: Doc }) {
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label={t('image.retouchVerify.search')}
             className={inputCls}
             placeholder={`${t('image.retouchVerify.search')}…`}
@@ -96,18 +98,18 @@ export function RetouchVerifySection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             Tool
-            <select
+            <ChoiceSelect
               aria-label="Preview retouch tool"
               className={inputCls}
               value={tool}
-              onChange={(e) => setTool(e.target.value as PreviewRetouchTool)}
+              onValueChange={(e) => setTool(e as PreviewRetouchTool)}
             >
               {(['spot-heal', 'clone', 'dodge', 'burn', 'sponge', 'dust'] as const).map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center gap-1">
             Amount

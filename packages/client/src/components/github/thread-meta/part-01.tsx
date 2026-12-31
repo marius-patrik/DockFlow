@@ -1,4 +1,6 @@
 /** Part 1 of 2 — split from ../thread-meta.tsx; entry re-exports all parts. */
+
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Lock, LockOpen, Pin, PinOff, Plus, Trash2, X } from 'lucide-react';
@@ -340,13 +342,12 @@ export function ThreadMeta(props: ThreadMetaProps) {
           {props.assignees.length === 0 ? (
             <span className="text-muted-foreground">{t('repository.thread.noOneAssigned')}</span>
           ) : null}
-          <select
+          <ChoiceSelect
             aria-label={t('repository.thread.assignUser')}
             className={selectClassName}
             value=""
-            onChange={(event) => {
-              if (event.target.value)
-                setAssignees.mutate({ owner, repo, number, add: [event.target.value] });
+            onValueChange={(event) => {
+              if (event) setAssignees.mutate({ owner, repo, number, add: [event] });
             }}
           >
             <option value="">{t('repository.thread.assign')}</option>
@@ -359,11 +360,9 @@ export function ThreadMeta(props: ThreadMetaProps) {
                   </option>
                 ) : null,
               )}
-          </select>
+          </ChoiceSelect>
           {actors.data?.copilotAvailable &&
-          !props.assignees.some(
-            (assignee) => assignee && assignee.login.toLowerCase().includes('copilot'),
-          ) ? (
+          !props.assignees.some((assignee) => assignee?.login.toLowerCase().includes('copilot')) ? (
             <Button
               size="sm"
               variant="outline"
@@ -423,18 +422,18 @@ export function ThreadMeta(props: ThreadMetaProps) {
             {(prProjects.data?.linked.length ?? 0) === 0 ? (
               <span className="text-muted-foreground">{t('repository.thread.noProjects')}</span>
             ) : null}
-            <select
+            <ChoiceSelect
               aria-label={t('repository.thread.addToProject')}
               className={selectClassName}
               value=""
               disabled={setProject.isPending}
-              onChange={(event) => {
-                if (event.target.value)
+              onValueChange={(event) => {
+                if (event)
                   setProject.mutate({
                     owner,
                     repo,
                     number,
-                    projectId: event.target.value,
+                    projectId: event,
                     linked: true,
                   });
               }}
@@ -447,7 +446,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                     {project.title} #{project.number}
                   </option>
                 ))}
-            </select>
+            </ChoiceSelect>
           </span>
         </div>
       ) : null}
@@ -458,16 +457,16 @@ export function ThreadMeta(props: ThreadMetaProps) {
         </h4>
         <FormErrorSummary errors={milestoneErrors} />
         <span className="flex flex-wrap items-end gap-1.5 text-xs">
-          <select
+          <ChoiceSelect
             aria-label={t('repository.thread.milestone')}
             className={selectClassName}
             value={currentMilestone ? String(currentMilestone.number) : ''}
-            onChange={(event) =>
+            onValueChange={(event) =>
               setMilestone.mutate({
                 owner,
                 repo,
                 number,
-                milestoneNumber: event.target.value ? Number(event.target.value) : null,
+                milestoneNumber: event ? Number(event) : null,
               })
             }
           >
@@ -478,7 +477,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                 {milestone.openIssues + milestone.closedIssues})
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           {currentMilestone ? (
             <span className="text-muted-foreground">
               {t('repository.thread.milestoneCounts', {

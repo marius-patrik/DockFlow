@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useCallback, useId, useState } from 'react';
@@ -218,10 +219,10 @@ export function CommentComposer({
         ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <ChoiceSelect
           className={selectClassName}
           value={selectedReply}
-          onChange={(event) => setSelectedReply(event.target.value)}
+          onValueChange={(event) => setSelectedReply(event)}
           aria-label={t('repository.savedReplies')}
         >
           <option value="">{t('repository.savedRepliesPlaceholder')}</option>
@@ -230,7 +231,7 @@ export function CommentComposer({
               {reply.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="ghost"

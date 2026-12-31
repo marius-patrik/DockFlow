@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -113,30 +115,25 @@ export function RoutingSection({
   ) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
-      <select
+      <ChoiceSelect
         aria-label={label}
         className="h-7 rounded-md border bg-transparent px-1 text-xs"
         value={value}
-        onChange={(event) => set(event.target.value)}
+        onValueChange={(event) => set(event)}
       >
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
             {optionLabel}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 
   const toggle = (label: string, value: boolean, set: (value: boolean) => void) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
-      <input
-        type="checkbox"
-        aria-label={label}
-        checked={value}
-        onChange={(event) => set(event.target.checked)}
-      />
+      <Checkbox aria-label={label} checked={value} onCheckedChange={(event) => set(event)} />
     </label>
   );
 

@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -383,27 +385,27 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
               value={socketName}
               onChange={(e) => setSocketName(e.target.value)}
             />
-            <select
+            <ChoiceSelect
               aria-label="New socket type"
               className={selectClass}
               value={socketType}
-              onChange={(e) => setSocketType(e.target.value as BlenderSocketType)}
+              onValueChange={(e) => setSocketType(e as BlenderSocketType)}
             >
               {SOCKET_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {type}
                 </option>
               ))}
-            </select>
-            <select
+            </ChoiceSelect>
+            <ChoiceSelect
               aria-label="New socket side"
               className={selectClass}
               value={socketSide}
-              onChange={(e) => setSocketSide(e.target.value as 'inputs' | 'outputs')}
+              onValueChange={(e) => setSocketSide(e as 'inputs' | 'outputs')}
             >
               <option value="inputs">input</option>
               <option value="outputs">output</option>
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               variant="outline"
@@ -454,18 +456,18 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
             ))}
           </div>
           <div className="flex gap-1">
-            <select
+            <ChoiceSelect
               aria-label="Node type to add to group"
               className={selectClass}
               value={addNodeType}
-              onChange={(e) => setAddNodeType(e.target.value)}
+              onValueChange={(e) => setAddNodeType(e)}
             >
               {searchShaderNodes('').map((def) => (
                 <option key={def.type} value={def.type}>
                   {def.category} · {def.label}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               size="sm"
               variant="outline"
@@ -486,7 +488,7 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
       <label htmlFor={importId} className="block text-xs text-muted-foreground">
         Import group JSON
         <RequiredMark />
-        <textarea
+        <Textarea
           id={importId}
           aria-required="true"
           aria-invalid={importErrors.length > 0}

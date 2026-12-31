@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -284,26 +286,24 @@ export function AssemblySection({
               </Button>
             </div>
             <div className="flex flex-wrap items-center gap-1">
-              <select
+              <ChoiceSelect
                 aria-label={`Definition for ${instance.name}`}
                 className="h-6 max-w-28 rounded bg-background px-1"
                 value={instance.definitionId}
-                onChange={(event) =>
-                  patchInstance(instance.id, { definitionId: event.target.value })
-                }
+                onValueChange={(event) => patchInstance(instance.id, { definitionId: event })}
               >
                 {definitions.map((definition) => (
                   <option key={definition.id} value={definition.id}>
                     {definition.name}
                   </option>
                 ))}
-              </select>
-              <select
+              </ChoiceSelect>
+              <ChoiceSelect
                 aria-label={`Parent of ${instance.name}`}
                 className="h-6 max-w-28 rounded bg-background px-1"
                 value={instance.parentId ?? ''}
-                onChange={(event) =>
-                  patchInstance(instance.id, { parentId: event.target.value || undefined })
+                onValueChange={(event) =>
+                  patchInstance(instance.id, { parentId: event || undefined })
                 }
               >
                 <option value="">Root</option>
@@ -314,7 +314,7 @@ export function AssemblySection({
                       {entry.name}
                     </option>
                   ))}
-              </select>
+              </ChoiceSelect>
             </div>
             <div className="flex flex-wrap gap-2">
               {(
@@ -325,12 +325,9 @@ export function AssemblySection({
                 ] as const
               ).map(([key, label]) => (
                 <label key={key} className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={instance[key] ?? false}
-                    onChange={(event) =>
-                      patchInstance(instance.id, { [key]: event.target.checked })
-                    }
+                    onCheckedChange={(event) => patchInstance(instance.id, { [key]: event })}
                   />
                   {label}
                 </label>
@@ -341,18 +338,18 @@ export function AssemblySection({
       </ul>
       {components.length >= 2 && (
         <div className="flex items-center gap-1">
-          <select
+          <ChoiceSelect
             aria-label="Joint type"
             className="h-6 rounded bg-background px-1 text-xs"
             value={jointType}
-            onChange={(event) => setJointType(event.target.value as CadJointType)}
+            onValueChange={(event) => setJointType(event as CadJointType)}
           >
             {JOINT_TYPES.map((type) => (
               <option key={type} value={type}>
                 {type}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={addJoint}>
             Add joint
           </Button>
@@ -401,10 +398,9 @@ export function AssemblySection({
               />
               <span className="w-10 text-end">{joint.values[0].toFixed(0)}</span>
               <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={joint.suppressed ?? false}
-                  onChange={(event) => patchJoint(joint.id, { suppressed: event.target.checked })}
+                  onCheckedChange={(event) => patchJoint(joint.id, { suppressed: event })}
                 />
                 Suppress
               </label>

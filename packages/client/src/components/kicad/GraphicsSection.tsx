@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
@@ -175,18 +176,18 @@ export function GraphicsSection({
   ) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
-      <select
+      <ChoiceSelect
         aria-label={label}
         className="h-7 rounded-md border bg-transparent px-1 text-xs"
         value={value}
-        onChange={(event) => set(event.target.value)}
+        onValueChange={(event) => set(event)}
       >
         {options.map((option) => (
           <option key={option} value={option}>
             {option}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 

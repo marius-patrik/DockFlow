@@ -1,6 +1,9 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -108,21 +111,20 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
         )}
         <div className={rowCls}>
           <label className="flex items-center gap-1">
-            <input
+            <Checkbox
               aria-label={t('imageGenerators.enable')}
-              type="checkbox"
               checked={enabled}
-              onChange={(event) =>
+              onCheckedChange={(event) =>
                 setEnabled.mutate({
                   id: doc.id,
-                  enabled: event.target.checked,
+                  enabled: event,
                   folder: folder || undefined,
                 })
               }
             />
             {t('imageGenerators.enable')}
           </label>
-          <input
+          <Input
             aria-label={t('imageGenerators.folder')}
             className={inputCls}
             placeholder={plan.data?.state.folderName ?? t('imageGenerators.folder')}
@@ -154,17 +156,17 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             {t('imageGenerators.format')}
-            <select
+            <ChoiceSelect
               aria-label={t('imageGenerators.format')}
               className={inputCls}
               value={format}
-              onChange={(event) => setFormat(event.target.value as Format)}
+              onValueChange={(event) => setFormat(event as Format)}
             >
               <option value="png">PNG</option>
               <option value="jpeg">JPEG</option>
               <option value="gif">GIF</option>
               <option value="svg">SVG</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center gap-1">
             {t('imageGenerators.scale')}
@@ -180,7 +182,7 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
           </div>
           <label className="flex items-center gap-1">
             {t('imageGenerators.suffix')}
-            <input
+            <Input
               aria-label={t('imageGenerators.suffix')}
               className={inputCls}
               value={suffix}
@@ -199,17 +201,16 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
             />
           </div>
           <label className="flex items-center gap-1">
-            <input
+            <Checkbox
               aria-label={t('imageGenerators.transparency')}
-              type="checkbox"
               checked={transparency}
-              onChange={(event) => setTransparency(event.target.checked)}
+              onCheckedChange={(event) => setTransparency(event)}
             />
             {t('imageGenerators.transparency')}
           </label>
           <label className="flex items-center gap-1">
             {t('imageGenerators.matte')}
-            <input
+            <Input
               aria-label={t('imageGenerators.matte')}
               className={inputCls}
               value={matte}
@@ -218,47 +219,45 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
           </label>
           <label className="flex items-center gap-1">
             {t('imageGenerators.metadata')}
-            <select
+            <ChoiceSelect
               aria-label={t('imageGenerators.metadata')}
               className={inputCls}
               value={metadata}
-              onChange={(event) => setMetadata(event.target.value as Metadata)}
+              onValueChange={(event) => setMetadata(event as Metadata)}
             >
               <option value="none">none</option>
               <option value="copyright">copyright</option>
               <option value="contact">contact</option>
               <option value="all">all</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1">
             {t('imageGenerators.colourSpace')}
-            <select
+            <ChoiceSelect
               aria-label={t('imageGenerators.colourSpace')}
               className={inputCls}
               value={colourSpace}
-              onChange={(event) => setColourSpace(event.target.value as ColourSpace)}
+              onValueChange={(event) => setColourSpace(event as ColourSpace)}
             >
               <option value="srgb">sRGB</option>
               <option value="adobe-rgb">Adobe RGB</option>
               <option value="prophoto">ProPhoto</option>
               <option value="display-p3">Display P3</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="flex items-center gap-1">
-            <input
+            <Checkbox
               aria-label={t('imageGenerators.embedProfile')}
-              type="checkbox"
               checked={embedProfile}
-              onChange={(event) => setEmbedProfile(event.target.checked)}
+              onCheckedChange={(event) => setEmbedProfile(event)}
             />
             {t('imageGenerators.embedProfile')}
           </label>
           <label className="flex items-center gap-1">
-            <input
+            <Checkbox
               aria-label={t('imageGenerators.trim')}
-              type="checkbox"
               checked={trim}
-              onChange={(event) => setTrim(event.target.checked)}
+              onCheckedChange={(event) => setTrim(event)}
             />
             {t('imageGenerators.trim')}
           </label>
@@ -316,16 +315,16 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             {t('imageGenerators.location')}
-            <select
+            <ChoiceSelect
               aria-label={t('imageGenerators.location')}
               className={inputCls}
               value={location}
-              onChange={(event) => setLocation(event.target.value as Location)}
+              onValueChange={(event) => setLocation(event as Location)}
             >
               <option value="assets-folder">assets-folder</option>
               <option value="document-folder">document-folder</option>
               <option value="custom">custom</option>
-            </select>
+            </ChoiceSelect>
           </label>
           <Button
             size="sm"

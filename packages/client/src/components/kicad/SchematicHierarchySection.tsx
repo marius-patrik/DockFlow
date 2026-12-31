@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
@@ -267,17 +268,17 @@ export function SchematicHierarchySection(props: Props) {
         <>
           <label className="flex items-center justify-between gap-2">
             Sheet
-            <select
+            <ChoiceSelect
               className="h-7 rounded-md border bg-background px-1"
               value={selectedSheet.uuid}
-              onChange={(event) => setSelectedSheetUuid(event.target.value)}
+              onValueChange={(event) => setSelectedSheetUuid(event)}
             >
               {schematic.sheets.map((sheet) => (
                 <option key={sheet.uuid} value={sheet.uuid}>
                   {sheet.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center justify-between gap-2">
             <span>Name</span>

@@ -1,9 +1,12 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -117,23 +120,19 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
         >
           Button mode
         </Button>
-        <select
+        <ChoiceSelect
           className="rounded border bg-transparent px-1 py-0.5 text-xs"
           value={mode}
-          onChange={(e) => setMode(e.target.value as typeof mode)}
+          onValueChange={(e) => setMode(e as typeof mode)}
           aria-label="Playback mode"
         >
           <option value="accelerated">Accelerated</option>
           <option value="step-by-step">Step by step</option>
           <option value="pause">Pause</option>
-        </select>
+        </ChoiceSelect>
         <label className={labelCls}>
-          <input
-            type="checkbox"
-            checked={confirmStops}
-            onChange={(e) => setConfirmStops(e.target.checked)}
-          />{' '}
-          Continue past stops
+          <Checkbox checked={confirmStops} onCheckedChange={(e) => setConfirmStops(e)} /> Continue
+          past stops
         </label>
         <Button
           size="sm"
@@ -218,7 +217,7 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
           Action set to import
           <RequiredMark />
         </span>
-        <textarea
+        <Textarea
           id="image-automation-import-text"
           className={inputCls}
           rows={2}
@@ -308,7 +307,7 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
       )}
 
       <div className="text-xs font-medium">Script</div>
-      <textarea
+      <Textarea
         className={`${inputCls} font-mono`}
         rows={3}
         value={script}

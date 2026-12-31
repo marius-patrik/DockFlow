@@ -1,5 +1,7 @@
 /** Extracted from ../DocumentDesignBar.tsx (ratchet split): watermark and page-background design sections. Behavior preserved verbatim. */
 
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { HexColorPicker } from 'react-colorful';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
@@ -73,11 +75,11 @@ export function DocumentDesignWatermarkBackground(
             </label>
             <label className={labelClass}>
               {t('document.designWatermarkFont', 'Font')}
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={design.watermark.fontFamily}
-                onChange={(event) =>
-                  patch({ watermark: { ...design.watermark, fontFamily: event.target.value } })
+                onValueChange={(event) =>
+                  patch({ watermark: { ...design.watermark, fontFamily: event } })
                 }
               >
                 {FONT_FAMILIES.map((family) => (
@@ -85,7 +87,7 @@ export function DocumentDesignWatermarkBackground(
                     {family.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className={labelClass} htmlFor="design-number-2">
               {t('document.designWatermarkSize', 'Size pt')}
@@ -102,21 +104,21 @@ export function DocumentDesignWatermarkBackground(
             </label>
             <label className={labelClass}>
               {t('document.designWatermarkLayout', 'Layout')}
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={design.watermark.layout}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   patch({
                     watermark: {
                       ...design.watermark,
-                      layout: event.target.value as 'diagonal' | 'horizontal',
+                      layout: event as 'diagonal' | 'horizontal',
                     },
                   })
                 }
               >
                 <option value="diagonal">{t('document.designDiagonal', 'Diagonal')}</option>
                 <option value="horizontal">{t('document.designHorizontal', 'Horizontal')}</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <label className={labelClass} htmlFor="design-number-3">
               {t('document.designOpacity', 'Opacity')}
@@ -184,11 +186,10 @@ export function DocumentDesignWatermarkBackground(
               />
             </label>
             <label className={labelClass}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={design.watermark.washout}
-                onChange={(event) =>
-                  patch({ watermark: { ...design.watermark, washout: event.target.checked } })
+                onCheckedChange={(event) =>
+                  patch({ watermark: { ...design.watermark, washout: event } })
                 }
               />
               {t('document.designWashout', 'Washout')}
@@ -202,14 +203,14 @@ export function DocumentDesignWatermarkBackground(
           <div className="flex flex-wrap items-center gap-3">
             <label className={labelClass}>
               {t('document.designPageColour', 'Page colour')}
-              <select
+              <ChoiceSelect
                 className={selectClass}
                 value={design.pageBackground.kind}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   patch({
                     pageBackground: {
                       ...design.pageBackground,
-                      kind: event.target.value as DocumentDesign['pageBackground']['kind'],
+                      kind: event as DocumentDesign['pageBackground']['kind'],
                     },
                   })
                 }
@@ -221,18 +222,18 @@ export function DocumentDesignWatermarkBackground(
                     </option>
                   ),
                 )}
-              </select>
+              </ChoiceSelect>
             </label>
             {(design.pageBackground.kind === 'pattern' ||
               design.pageBackground.kind === 'texture') && (
               <label className={labelClass}>
                 {t('document.designPattern', 'Pattern')}
-                <select
+                <ChoiceSelect
                   className={selectClass}
                   value={design.pageBackground.pattern}
-                  onChange={(event) =>
+                  onValueChange={(event) =>
                     patch({
-                      pageBackground: { ...design.pageBackground, pattern: event.target.value },
+                      pageBackground: { ...design.pageBackground, pattern: event },
                     })
                   }
                 >
@@ -244,7 +245,7 @@ export function DocumentDesignWatermarkBackground(
                       {pattern}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
             )}
             {design.pageBackground.kind === 'gradient' && (
@@ -296,10 +297,9 @@ export function DocumentDesignWatermarkBackground(
               </>
             )}
             <label className={labelClass}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={design.printBackground}
-                onChange={(event) => patch({ printBackground: event.target.checked })}
+                onCheckedChange={(event) => patch({ printBackground: event })}
               />
               {t('document.designPrintBackground', 'Show in print / export')}
             </label>

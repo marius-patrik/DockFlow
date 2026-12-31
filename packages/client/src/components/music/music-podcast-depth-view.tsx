@@ -1,3 +1,6 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
@@ -51,7 +54,7 @@ export function MusicPodcastDepthSection({
 
       <label className="flex flex-col gap-1 text-sm">
         {t('music.podcastTranscriptPaste')}
-        <textarea
+        <Textarea
           value={transcript}
           onChange={(event) => setTranscript(event.target.value)}
           rows={4}
@@ -63,7 +66,7 @@ export function MusicPodcastDepthSection({
           {parsed.format} · {parsed.cues.length} {t('music.podcastTranscriptCues')}
         </p>
       )}
-      <input
+      <Input
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder={t('music.podcastTranscriptSearch')}
@@ -93,7 +96,7 @@ export function MusicPodcastDepthSection({
 
       <label className="flex flex-col gap-1 text-sm">
         {t('music.podcastChaptersPaste')}
-        <textarea
+        <Textarea
           value={chaptersJson}
           onChange={(event) => setChaptersJson(event.target.value)}
           rows={3}
@@ -132,19 +135,11 @@ export function MusicPodcastDepthSection({
           />
         </div>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={silenceTrim}
-            onChange={(event) => setSilenceTrim(event.target.checked)}
-          />
+          <Checkbox checked={silenceTrim} onCheckedChange={(event) => setSilenceTrim(event)} />
           {t('music.podcastSilenceTrim')}
         </label>
         <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={voiceBoost}
-            onChange={(event) => setVoiceBoost(event.target.checked)}
-          />
+          <Checkbox checked={voiceBoost} onCheckedChange={(event) => setVoiceBoost(event)} />
           {t('music.podcastVoiceBoost')}
         </label>
       </div>

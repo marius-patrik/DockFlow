@@ -1,4 +1,6 @@
 /** Part 2 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
+
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import type { CSSProperties } from 'react';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { fillCss, galleryShape, shapeEffectCss, shapeTransform3d } from '@/lib/slide-drawing';
@@ -193,7 +195,7 @@ export function SlideShapeView(props: SlideShapeViewProps) {
         </svg>
       )}
       {editing && interactive ? (
-        <textarea
+        <Textarea
           className="h-full w-full resize-none bg-transparent outline-none"
           style={textStyle}
           value={shape.text}

@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
@@ -91,11 +92,7 @@ export function DesignRuleSettingsSection({
   const toggle = (label: string, checked: boolean, onChange: (checked: boolean) => void) => (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
+      <Checkbox checked={checked} onCheckedChange={(event) => onChange(event)} />
     </label>
   );
 

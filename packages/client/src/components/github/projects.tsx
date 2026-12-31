@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { KanbanSquare, Plus } from 'lucide-react';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
@@ -280,11 +282,11 @@ export function ProjectDetail({
             </Button>
           ))}
           {layout === 'board' ? (
-            <select
+            <ChoiceSelect
               aria-label={t('repository.projectsPage.groupByAria')}
               className={selectClassName}
               value={groupField?.id ?? ''}
-              onChange={(event) => setGroupFieldId(event.target.value)}
+              onValueChange={(event) => setGroupFieldId(event)}
             >
               {fields
                 .filter((field) => field.dataType === 'SINGLE_SELECT')
@@ -293,7 +295,7 @@ export function ProjectDetail({
                     {t('repository.projectsPage.groupBy', { field: field.name })}
                   </option>
                 ))}
-            </select>
+            </ChoiceSelect>
           ) : null}
           <Input
             className="h-7 w-48 text-xs"
@@ -302,11 +304,7 @@ export function ProjectDetail({
             onChange={(event) => setFilter(event.target.value)}
           />
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={archived}
-              onChange={(event) => setArchived(event.target.checked)}
-            />
+            <Checkbox checked={archived} onCheckedChange={(event) => setArchived(event)} />
             {t('repository.projectsPage.includeArchived')}
           </label>
         </div>
@@ -460,15 +458,15 @@ export function ProjectDetail({
                     value={addNumber}
                     onChange={(event) => setAddNumber(event.target.value)}
                   />
-                  <select
+                  <ChoiceSelect
                     aria-label={t('repository.projectsPage.itemKindAria')}
                     className={selectClassName}
                     value={addKind}
-                    onChange={(event) => setAddKind(event.target.value as 'issue' | 'pull')}
+                    onValueChange={(event) => setAddKind(event as 'issue' | 'pull')}
                   >
                     <option value="issue">{t('repository.projectsPage.kindIssue')}</option>
                     <option value="pull">{t('repository.projectsPage.kindPull')}</option>
-                  </select>
+                  </ChoiceSelect>
                 </div>
                 <Button size="sm" type="submit" className="justify-self-start">
                   {t('repository.projectsPage.addIssuePr')}
@@ -543,11 +541,11 @@ export function ProjectDetail({
                   value={fieldName}
                   onChange={(event) => setFieldName(event.target.value)}
                 />
-                <select
+                <ChoiceSelect
                   aria-label={t('repository.projectsPage.fieldTypeAria')}
                   className={selectClassName}
                   value={fieldType}
-                  onChange={(event) => setFieldType(event.target.value as typeof fieldType)}
+                  onValueChange={(event) => setFieldType(event as typeof fieldType)}
                 >
                   <option value="TEXT">{t('repository.projectsPage.typeText')}</option>
                   <option value="NUMBER">{t('repository.projectsPage.typeNumber')}</option>
@@ -556,7 +554,7 @@ export function ProjectDetail({
                     {t('repository.projectsPage.typeSingleSelect')}
                   </option>
                   <option value="ITERATION">{t('repository.projectsPage.typeIteration')}</option>
-                </select>
+                </ChoiceSelect>
                 {fieldType === 'SINGLE_SELECT' ? (
                   <Textarea
                     className="w-56 text-sm"
@@ -738,11 +736,11 @@ export function ProjectDetail({
                     onChange={(event) => setStatusBody(event.target.value)}
                   />
                   <span className="flex gap-1.5">
-                    <select
+                    <ChoiceSelect
                       aria-label={t('repository.projectsPage.statusAria')}
                       className={selectClassName}
                       value={statusKind}
-                      onChange={(event) => setStatusKind(event.target.value as typeof statusKind)}
+                      onValueChange={(event) => setStatusKind(event as typeof statusKind)}
                     >
                       <option value="ON_TRACK">{t('repository.projectsPage.statusOnTrack')}</option>
                       <option value="AT_RISK">{t('repository.projectsPage.statusAtRisk')}</option>
@@ -755,7 +753,7 @@ export function ProjectDetail({
                       <option value="INACTIVE">
                         {t('repository.projectsPage.statusInactive')}
                       </option>
-                    </select>
+                    </ChoiceSelect>
                     <Button size="sm" type="submit">
                       {t('repository.projectsPage.postStatus')}
                     </Button>

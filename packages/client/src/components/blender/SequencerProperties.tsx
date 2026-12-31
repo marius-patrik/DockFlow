@@ -1,3 +1,4 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useId, useMemo, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
@@ -69,17 +70,17 @@ export function SequencerProperties({ document, onOperator }: Props) {
         </label>
         <label className="text-xs text-muted-foreground">
           Add strip
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={stripType}
-            onChange={(event) => setStripType(event.target.value)}
+            onValueChange={(event) => setStripType(event)}
           >
             {SEQUENCER_CATALOGUE.stripTypes.map((type) => (
               <option key={type} value={type}>
                 {type}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       <div className="flex flex-wrap gap-1">

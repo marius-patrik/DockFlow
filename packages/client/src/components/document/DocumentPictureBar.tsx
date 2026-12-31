@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -338,10 +340,9 @@ export function DocumentPictureBar({ editor, onClose }: { editor: Editor; onClos
             />
           </label>
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={picture.format.lockAspect}
-              onChange={(event) => patch({ lockAspect: event.target.checked })}
+              onCheckedChange={(event) => patch({ lockAspect: event })}
             />
             {t('document.pictureLockAspect', 'Lock aspect ratio')}
           </label>
@@ -449,10 +450,9 @@ export function DocumentPictureBar({ editor, onClose }: { editor: Editor; onClos
             onChange={(event) => patch({ altText: event.target.value })}
           />
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={picture.format.decorative}
-              onChange={(event) => patch({ decorative: event.target.checked })}
+              onCheckedChange={(event) => patch({ decorative: event })}
             />
             {t('document.pictureDecorative', 'Decorative')}
           </label>
@@ -467,18 +467,18 @@ export function DocumentPictureBar({ editor, onClose }: { editor: Editor; onClos
           </Button>
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
             {t('document.pictureCompress', 'Compress')}
-            <select
+            <ChoiceSelect
               className="h-7 rounded-md border border-border bg-transparent px-1 text-xs"
               value={ppi}
               aria-label={t('document.pictureCompress', 'Compress')}
-              onChange={(event) => setPpi(Number(event.target.value))}
+              onValueChange={(event) => setPpi(Number(event))}
             >
               {COMPRESS_PPI_PRESETS.map((preset) => (
                 <option key={preset} value={preset}>
                   {preset} ppi
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <Button
             size="sm"

@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
@@ -49,29 +51,21 @@ export function BoardSyncSection(props: Props) {
       <p className="font-medium">Board sync</p>
       <label className="flex flex-col gap-0.5">
         Match footprints by
-        <select
+        <ChoiceSelect
           className={selectClass}
           value={matchBy}
-          onChange={(event) => setMatchBy(event.target.value as 'reference' | 'path')}
+          onValueChange={(event) => setMatchBy(event as 'reference' | 'path')}
         >
           <option value="reference">Reference</option>
           <option value="path">Timestamp (UUID path)</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <label className="flex items-center gap-1.5">
-        <input
-          type="checkbox"
-          checked={reassign}
-          onChange={(event) => setReassign(event.target.checked)}
-        />
+        <Checkbox checked={reassign} onCheckedChange={(event) => setReassign(event)} />
         Reassign footprints
       </label>
       <label className="flex items-center gap-1.5">
-        <input
-          type="checkbox"
-          checked={deleteExtra}
-          onChange={(event) => setDeleteExtra(event.target.checked)}
-        />
+        <Checkbox checked={deleteExtra} onCheckedChange={(event) => setDeleteExtra(event)} />
         Delete extra footprints
       </label>
       <p className="text-muted-foreground" role="status">

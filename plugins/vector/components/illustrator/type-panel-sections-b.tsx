@@ -1,5 +1,6 @@
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { nodeSubpaths, type ParagraphAttrs } from '../../functions/illustrator/model';
 import { changeCase, smartPunctuation } from '../../functions/illustrator/text';
 import {
@@ -436,7 +437,7 @@ export function TypePanelSectionsB({ ctx }: { ctx: TypePanelReadyCtx }) {
       </Section>
 
       <Section title={`Glyphs${glyphsQuery.data ? ` (${glyphsQuery.data.total})` : ''}`}>
-        <input
+        <Input
           className="w-full rounded border bg-transparent px-1.5 py-1 text-sm"
           placeholder="Search character or U+XXXX"
           value={glyphQuery}

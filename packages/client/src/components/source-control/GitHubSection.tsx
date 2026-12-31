@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, GitPullRequest, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -413,14 +415,14 @@ function CreatePullRequestDialog({
           <FormErrorSummary errors={formErrors} />
           <div className="flex items-center gap-2 text-xs">
             <Label htmlFor="pr-base">Base</Label>
-            <select
+            <ChoiceSelect
               id="pr-base"
               aria-label="Base branch"
               aria-invalid={errorFor('pr-base') ? true : undefined}
               aria-describedby={errorFor('pr-base') ? 'pr-base-error' : undefined}
               className="h-7 rounded-md border border-border bg-background px-1.5"
               value={base}
-              onChange={(event) => setBase(event.target.value)}
+              onValueChange={(event) => setBase(event)}
             >
               {[
                 defaultBranch,
@@ -430,21 +432,13 @@ function CreatePullRequestDialog({
                   {name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <label className="flex items-center gap-1 text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={draft}
-                onChange={(event) => setDraft(event.target.checked)}
-              />
+              <Checkbox checked={draft} onCheckedChange={(event) => setDraft(event)} />
               Draft
             </label>
             <label className="flex items-center gap-1 text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={pushFirst}
-                onChange={(event) => setPushFirst(event.target.checked)}
-              />
+              <Checkbox checked={pushFirst} onCheckedChange={(event) => setPushFirst(event)} />
               {t('contextBus.pushFirst', { defaultValue: 'Push branch first' })}
             </label>
           </div>

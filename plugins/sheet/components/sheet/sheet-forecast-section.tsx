@@ -1,4 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -147,45 +149,45 @@ export function SheetForecastSection(props: Props) {
   return (
     <div className="flex flex-col gap-1">
       <div className={headCls}>{t('sheet.forecast.title', 'Forecast')}</div>
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.forecast.timelineRange', 'Timeline range (e.g. A2:A25)')}
         aria-label={t('sheet.forecast.timelineRange', 'Timeline range (e.g. A2:A25)')}
         value={timelineRange}
         onChange={(e) => setTimelineRange(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.forecast.valuesRange', 'Values range (e.g. B2:B25)')}
         aria-label={t('sheet.forecast.valuesRange', 'Values range (e.g. B2:B25)')}
         value={valuesRange}
         onChange={(e) => setValuesRange(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.forecast.horizon', 'Forecast periods (blank = 25%)')}
         aria-label={t('sheet.forecast.horizon', 'Forecast periods (blank = 25%)')}
         value={horizon}
         onChange={(e) => setHorizon(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.forecast.forecastStart', 'Forecast start (timeline value, optional)')}
         aria-label={t('sheet.forecast.forecastStart', 'Forecast start (timeline value, optional)')}
         value={forecastStart}
         onChange={(e) => setForecastStart(e.target.value)}
       />
-      <input
+      <Input
         className={inputCls}
         placeholder={t('sheet.forecast.confidence', 'Confidence interval %')}
         aria-label={t('sheet.forecast.confidence', 'Confidence interval %')}
         value={confidence}
         onChange={(e) => setConfidence(e.target.value)}
       />
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={seasonality}
-        onChange={(e) => setSeasonality(e.target.value)}
+        onValueChange={(e) => setSeasonality(e)}
         aria-label={t('sheet.forecast.seasonality', 'Seasonality')}
       >
         <option value="1">
@@ -195,22 +197,22 @@ export function SheetForecastSection(props: Props) {
         <option value="4">{t('sheet.forecast.seasonalityManual', 'Set manually')}: 4</option>
         <option value="7">{t('sheet.forecast.seasonalityManual', 'Set manually')}: 7</option>
         <option value="12">{t('sheet.forecast.seasonalityManual', 'Set manually')}: 12</option>
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         className={inputCls}
         value={completion}
-        onChange={(e) => setCompletion(e.target.value)}
+        onValueChange={(e) => setCompletion(e)}
         aria-label={t('sheet.forecast.fillMissing', 'Fill missing points using')}
       >
         <option value="1">
           {t('sheet.forecast.fillInterpolate', 'Fill missing: interpolation')}
         </option>
         <option value="0">{t('sheet.forecast.fillZeros', 'Fill missing: zeros')}</option>
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         className={inputCls}
         value={aggregation}
-        onChange={(e) => setAggregation(e.target.value)}
+        onValueChange={(e) => setAggregation(e)}
         aria-label={t('sheet.forecast.aggregate', 'Aggregate duplicates using')}
       >
         <option value="1">{t('sheet.forecast.aggregateAverage', 'Duplicates: average')}</option>
@@ -219,16 +221,16 @@ export function SheetForecastSection(props: Props) {
         <option value="4">{t('sheet.forecast.aggregateMax', 'Duplicates: max')}</option>
         <option value="6">{t('sheet.forecast.aggregateMin', 'Duplicates: min')}</option>
         <option value="2">{t('sheet.forecast.aggregateCount', 'Duplicates: count')}</option>
-      </select>
-      <select
+      </ChoiceSelect>
+      <ChoiceSelect
         className={inputCls}
         value={chartType}
-        onChange={(e) => setChartType(e.target.value as 'line' | 'column')}
+        onValueChange={(e) => setChartType(e as 'line' | 'column')}
         aria-label={t('sheet.forecast.chartType', 'Chart type')}
       >
         <option value="line">{t('sheet.forecast.chartLine', 'Line chart')}</option>
         <option value="column">{t('sheet.forecast.chartColumn', 'Column chart')}</option>
-      </select>
+      </ChoiceSelect>
       <Button
         variant="outline"
         size="sm"

@@ -1,3 +1,6 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -83,10 +86,10 @@ export function MusicStatsView(props: Props) {
     <section className="mb-4 rounded-lg border p-3">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <p className="text-sm font-medium">{t('music.stats')}</p>
-        <select
+        <ChoiceSelect
           aria-label={t('music.statsPeriod')}
           value={props.period}
-          onChange={(event) => props.onPeriod(event.target.value as MusicStatsPeriod)}
+          onValueChange={(event) => props.onPeriod(event as MusicStatsPeriod)}
           className="rounded-md border bg-background px-2 py-1 text-sm"
         >
           {MUSIC_STATS_PERIODS.map((period) => (
@@ -94,12 +97,11 @@ export function MusicStatsView(props: Props) {
               {t(`music.period_${period}`)}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <label className="ms-auto flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={props.privateMode}
-            onChange={(event) => props.onPrivateMode(event.target.checked)}
+            onCheckedChange={(event) => props.onPrivateMode(event)}
           />
           {t('music.privateMode')}
         </label>
@@ -214,7 +216,7 @@ export function MusicStatsView(props: Props) {
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <p className="text-sm font-medium">{t('music.history')}</p>
-            <input
+            <Input
               value={props.historyQuery}
               onChange={(event) => props.onHistoryQuery(event.target.value)}
               placeholder={t('music.searchHistory')}

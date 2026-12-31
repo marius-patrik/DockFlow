@@ -1,3 +1,4 @@
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Gauge, Search, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -164,7 +165,7 @@ export function MusicPerformanceView() {
         <h3 className="text-sm font-medium">{t('music.perfSearchTitle')}</h3>
         <p className="text-sm text-muted-foreground">{t('music.perfSearchHint')}</p>
         <div className="mt-2 flex gap-2">
-          <input
+          <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -258,7 +259,7 @@ export function MusicPerformanceView() {
         <h3 className="text-sm font-medium">{t('music.perfScanTitle')}</h3>
         <p className="text-sm text-muted-foreground">{t('music.perfScanHint')}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <input
+          <Input
             value={scanPath}
             onChange={(event) => setScanPath(event.target.value)}
             placeholder={t('music.perfScanPath')}

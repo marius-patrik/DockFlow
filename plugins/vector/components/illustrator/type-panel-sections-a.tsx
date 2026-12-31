@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import {
   type CharacterAttrs,
@@ -42,7 +43,7 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
   return (
     <>
       <Section title="Type object">
-        <textarea
+        <Textarea
           className="w-full rounded border bg-transparent p-1.5 text-sm"
           rows={3}
           defaultValue={node.text}

@@ -1,3 +1,4 @@
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
@@ -94,7 +95,7 @@ export function MusicSidebarSection() {
         </Button>
       </div>
       <div className="shrink-0 px-2 pb-1">
-        <input
+        <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('music.searchLibrary')}

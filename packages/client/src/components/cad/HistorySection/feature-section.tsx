@@ -1,4 +1,6 @@
 /** Extracted from ../HistorySection.tsx (ratchet split): CAD history feature list section. Behavior preserved verbatim. */
+
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Download, Plus, Trash2, Upload } from 'lucide-react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
@@ -77,12 +79,12 @@ export function HistoryFeatureSection(
           </Button>
         </span>
       </div>
-      <select
+      <ChoiceSelect
         aria-label="Active configuration"
         className="h-7 w-full rounded-md border border-border bg-background px-1 text-xs"
         value={design.activeConfigurationId ?? ''}
-        onChange={(event) =>
-          onChange({ ...design, activeConfigurationId: event.target.value || undefined })
+        onValueChange={(event) =>
+          onChange({ ...design, activeConfigurationId: event || undefined })
         }
       >
         <option value="">Base design</option>
@@ -92,7 +94,7 @@ export function HistoryFeatureSection(
             {configuration.partNumber ? ` (${configuration.partNumber})` : ''}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       {activeConfiguration && (
         <div className="mt-1 space-y-1">
           <div className="flex items-center gap-1 text-xs">
@@ -219,11 +221,11 @@ export function HistoryFeatureSection(
           {(design.components ?? []).map((instance) => (
             <div key={instance.id} className="flex items-center gap-1 text-xs">
               <span className="w-24 shrink-0 truncate text-muted-foreground">{instance.name}</span>
-              <select
+              <ChoiceSelect
                 aria-label={`${t('cadHistoryDepth.componentChoice')} ${instance.name}`}
                 className="h-6 flex-1 rounded-md border border-border bg-background px-1 text-xs"
                 value={activeConfiguration.componentChoices?.[instance.id] ?? instance.definitionId}
-                onChange={(e) =>
+                onValueChange={(e) =>
                   onChange({
                     ...design,
                     configurations: configurations.map((entry) =>
@@ -232,7 +234,7 @@ export function HistoryFeatureSection(
                             ...entry,
                             componentChoices: {
                               ...entry.componentChoices,
-                              [instance.id]: e.target.value,
+                              [instance.id]: e,
                             },
                           }
                         : entry,
@@ -245,7 +247,7 @@ export function HistoryFeatureSection(
                     {d.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </div>
           ))}
           <Button

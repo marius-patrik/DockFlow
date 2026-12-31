@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useState } from 'react';
@@ -457,26 +458,23 @@ export function SearchView() {
               className="h-7 text-xs"
             />
             <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={useIgnoreFiles}
-                onChange={(event) => setUseIgnoreFiles(event.target.checked)}
+                onCheckedChange={(event) => setUseIgnoreFiles(event)}
               />
               {t('searchView.useIgnore', { defaultValue: 'Use .gitignore / exclude settings' })}
             </label>
             <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={openEditorsOnly}
-                onChange={(event) => setOpenEditorsOnly(event.target.checked)}
+                onCheckedChange={(event) => setOpenEditorsOnly(event)}
               />
               {t('searchOpenEditorsOnly', { defaultValue: 'Search in open editors only' })}
             </label>
             <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={followSymlinks}
-                onChange={(event) => setFollowSymlinks(event.target.checked)}
+                onCheckedChange={(event) => setFollowSymlinks(event)}
               />
               {t('searchView.followSymlinks', { defaultValue: 'Follow symlinks' })}
             </label>

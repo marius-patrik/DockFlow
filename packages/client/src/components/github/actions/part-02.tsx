@@ -1,4 +1,6 @@
 /** Part 2 of 2 — split from ../actions.tsx; entry re-exports all parts. */
+
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -305,13 +307,11 @@ export function DispatchDialog({
                       <span className="text-muted-foreground">{input.description}</span>
                     ) : null}
                     {input.type === 'choice' && input.options.length > 0 ? (
-                      <select
+                      <ChoiceSelect
                         id={inputFieldId(input.name)}
                         className={selectClassName}
                         value={values[input.name] ?? input.defaultValue}
-                        onChange={(event) =>
-                          setValues({ ...values, [input.name]: event.target.value })
-                        }
+                        onValueChange={(event) => setValues({ ...values, [input.name]: event })}
                         aria-required={input.required || undefined}
                         aria-invalid={!!inputError}
                         aria-describedby={
@@ -323,19 +323,17 @@ export function DispatchDialog({
                             {option}
                           </option>
                         ))}
-                      </select>
+                      </ChoiceSelect>
                     ) : input.type === 'boolean' ? (
-                      <select
+                      <ChoiceSelect
                         id={inputFieldId(input.name)}
                         className={selectClassName}
                         value={values[input.name] ?? input.defaultValue ?? 'false'}
-                        onChange={(event) =>
-                          setValues({ ...values, [input.name]: event.target.value })
-                        }
+                        onValueChange={(event) => setValues({ ...values, [input.name]: event })}
                       >
                         <option value="false">false</option>
                         <option value="true">true</option>
-                      </select>
+                      </ChoiceSelect>
                     ) : (
                       <Input
                         id={inputFieldId(input.name)}

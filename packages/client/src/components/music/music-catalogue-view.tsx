@@ -1,3 +1,4 @@
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { Disc3, Heart, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -94,7 +95,7 @@ export function MusicCatalogueView() {
           setArtistQuery(artistInput.trim());
         }}
       >
-        <input
+        <Input
           value={artistInput}
           onChange={(event) => setArtistInput(event.target.value)}
           placeholder={t('music.catalogueArtistPlaceholder')}

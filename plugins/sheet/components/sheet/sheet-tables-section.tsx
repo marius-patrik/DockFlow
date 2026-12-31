@@ -1,5 +1,7 @@
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -117,7 +119,7 @@ export function SheetTablesSection(props: Props) {
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.tables.title')}</p>
-      <input
+      <Input
         className={inputCls}
         value={range}
         onChange={(e) => setRange(e.target.value)}
@@ -125,7 +127,7 @@ export function SheetTablesSection(props: Props) {
         placeholder={t('sheet.tables.range')}
       />
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={newTableName}
           onChange={(e) => setNewTableName(e.target.value)}
@@ -144,10 +146,10 @@ export function SheetTablesSection(props: Props) {
           {t('sheet.tables.hasHeaders')}
         </Button>
       </div>
-      <select
+      <ChoiceSelect
         className={inputCls}
         value={styleId}
-        onChange={(e) => setStyleId(e.target.value)}
+        onValueChange={(e) => setStyleId(e)}
         aria-label={t('sheet.tables.style')}
       >
         {BUILTIN_TABLE_STYLES.map((style) => (
@@ -155,7 +157,7 @@ export function SheetTablesSection(props: Props) {
             {style.name}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <Button
         variant="outline"
         size="sm"
@@ -176,10 +178,10 @@ export function SheetTablesSection(props: Props) {
       </Button>
       {table ? (
         <>
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={table.name}
-            onChange={(e) => setSelected(e.target.value)}
+            onValueChange={(e) => setSelected(e)}
             aria-label={t('sheet.tables.select')}
           >
             {tables.map((entry) => (
@@ -187,7 +189,7 @@ export function SheetTablesSection(props: Props) {
                 {entry.name} · {entry.sheetName}!{entry.range}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <div className="flex flex-wrap gap-1.5">
             <Button
               variant="secondary"
@@ -245,7 +247,7 @@ export function SheetTablesSection(props: Props) {
             ))}
           </div>
           <div className="flex gap-1.5">
-            <input
+            <Input
               className={inputCls}
               value={renameTo}
               onChange={(e) => setRenameTo(e.target.value)}
@@ -263,7 +265,7 @@ export function SheetTablesSection(props: Props) {
             </Button>
           </div>
           <div className="flex gap-1.5">
-            <input
+            <Input
               className={inputCls}
               value={resizeTo}
               onChange={(e) => setResizeTo(e.target.value)}
@@ -280,10 +282,10 @@ export function SheetTablesSection(props: Props) {
               {t('sheet.tables.resize')}
             </Button>
           </div>
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={column || table.columns[0]?.name || ''}
-            onChange={(e) => setColumn(e.target.value)}
+            onValueChange={(e) => setColumn(e)}
             aria-label={t('sheet.tables.column')}
           >
             {table.columns.map((entry) => (
@@ -291,12 +293,12 @@ export function SheetTablesSection(props: Props) {
                 {entry.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <div className="flex gap-1.5">
-            <select
+            <ChoiceSelect
               className={inputCls}
               value={totalFunction}
-              onChange={(e) => setTotalFunction(e.target.value as TableTotalFunction)}
+              onValueChange={(e) => setTotalFunction(e as TableTotalFunction)}
               aria-label={t('sheet.tables.totalFunction')}
             >
               {TOTAL_FUNCTIONS.map((fn) => (
@@ -304,7 +306,7 @@ export function SheetTablesSection(props: Props) {
                   {t(`sheet.tables.total.${fn}`)}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <Button
               variant="outline"
               size="sm"
@@ -324,7 +326,7 @@ export function SheetTablesSection(props: Props) {
             </Button>
           </div>
           <div className="flex gap-1.5">
-            <input
+            <Input
               className={inputCls}
               value={formula}
               onChange={(e) => setFormula(e.target.value)}

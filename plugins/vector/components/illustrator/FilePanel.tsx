@@ -1,6 +1,8 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -201,7 +203,7 @@ export function FilePanel({
       />
       <label className="block text-xs">
         Name
-        <input
+        <Input
           className={input}
           value={spec.name}
           onChange={(e) => setSpec({ ...spec, name: e.target.value })}
@@ -427,7 +429,7 @@ export function FilePanel({
       <h3 className={panelHeading}>Save</h3>
       <label className="block text-xs">
         Name
-        <input className={input} value={saveName} onChange={(e) => setSaveName(e.target.value)} />
+        <Input className={input} value={saveName} onChange={(e) => setSaveName(e.target.value)} />
       </label>
       <Sel
         label="Format"
@@ -436,26 +438,23 @@ export function FilePanel({
         onCommit={(format) => setSaveOptions({ ...saveOptions, format })}
       />
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={saveOptions.pdfCompatible}
-          onChange={(e) => setSaveOptions({ ...saveOptions, pdfCompatible: e.target.checked })}
+          onCheckedChange={(e) => setSaveOptions({ ...saveOptions, pdfCompatible: e })}
         />
         PDF-compatible content (.ai)
       </label>
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={saveOptions.embedIccProfile}
-          onChange={(e) => setSaveOptions({ ...saveOptions, embedIccProfile: e.target.checked })}
+          onCheckedChange={(e) => setSaveOptions({ ...saveOptions, embedIccProfile: e })}
         />
         Embed ICC profile
       </label>
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={saveOptions.includeLinkedFiles}
-          onChange={(e) => setSaveOptions({ ...saveOptions, includeLinkedFiles: e.target.checked })}
+          onCheckedChange={(e) => setSaveOptions({ ...saveOptions, includeLinkedFiles: e })}
         />
         Include linked files
       </label>
@@ -503,10 +502,9 @@ export function FilePanel({
         </Button>
       </div>
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={autosave.enabled}
-          onChange={(e) => setAutosave({ ...autosave, enabled: e.target.checked })}
+          onCheckedChange={(e) => setAutosave({ ...autosave, enabled: e })}
         />
         AutoSave
       </label>
@@ -561,7 +559,7 @@ export function FilePanel({
         (key) => (
           <label key={key} className="block text-xs capitalize">
             {key}
-            <input
+            <Input
               className={input}
               value={doc.metadata[key]}
               onChange={(e) =>
@@ -573,7 +571,7 @@ export function FilePanel({
       )}
       <label className="block text-xs">
         Keywords (comma separated)
-        <input
+        <Input
           className={input}
           value={doc.metadata.keywords.join(', ')}
           onChange={(e) =>
@@ -630,13 +628,12 @@ export function FilePanel({
         }
       />
       <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={setup.transparencyGrid.show}
-          onChange={(e) =>
+          onCheckedChange={(e) =>
             onDoc(
               applyDocumentSetup(doc, {
-                transparencyGrid: { ...setup.transparencyGrid, show: e.target.checked },
+                transparencyGrid: { ...setup.transparencyGrid, show: e },
               }),
             )
           }
@@ -691,7 +688,7 @@ export function FilePanel({
       ))}
       <label className="block text-xs">
         Find font
-        <input
+        <Input
           className={input}
           value={fontFrom}
           onChange={(e) => setFontFrom(e.target.value)}
@@ -701,7 +698,7 @@ export function FilePanel({
       </label>
       <label className="block text-xs">
         Replace with
-        <input className={input} value={fontTo} onChange={(e) => setFontTo(e.target.value)} />
+        <Input className={input} value={fontTo} onChange={(e) => setFontTo(e.target.value)} />
       </label>
       <Button
         variant="ghost"

@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
@@ -214,10 +215,9 @@ export function DocumentEditingBar({
           <legend className="font-medium">{t('document.autoCorrect', 'AutoCorrect')}</legend>
           {TOGGLES.map(({ key, labelKey, fallback }) => (
             <label key={key} className="flex cursor-pointer items-center gap-1.5">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={options[key] === true}
-                onChange={(event) => onOptions({ ...options, [key]: event.target.checked })}
+                onCheckedChange={(event) => onOptions({ ...options, [key]: event })}
               />
               {t(labelKey, fallback)}
             </label>

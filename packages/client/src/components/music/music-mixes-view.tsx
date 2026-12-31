@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play, Save, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -104,24 +106,24 @@ export function MusicMixesView() {
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-xs">
           {t('music.mixesMood')}
-          <select
+          <ChoiceSelect
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
             value={mood}
-            onChange={(event) => setMood(event.target.value as MixMood)}
+            onValueChange={(event) => setMood(event as MixMood)}
           >
             {MIX_MOODS.map((entry) => (
               <option key={entry} value={entry}>
                 {t(`music.mixesMood_${entry}`)}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex flex-col gap-1 text-xs">
           {t('music.mixesDecade')}
-          <select
+          <ChoiceSelect
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
             value={decade}
-            onChange={(event) => setDecade(event.target.value)}
+            onValueChange={(event) => setDecade(event)}
           >
             <option value="">{t('music.mixesDecadeAuto')}</option>
             {decades.map((entry) => (
@@ -129,11 +131,11 @@ export function MusicMixesView() {
                 {entry}s
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs">
           {t('music.mixesBlend')}
-          <input
+          <Input
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
             value={blend}
             onChange={(event) => setBlend(event.target.value)}
@@ -143,10 +145,10 @@ export function MusicMixesView() {
         </label>
         <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs">
           {t('music.mixesSeed')}
-          <select
+          <ChoiceSelect
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
             value={seedTrackId}
-            onChange={(event) => setSeedTrackId(event.target.value)}
+            onValueChange={(event) => setSeedTrackId(event)}
           >
             <option value="">{t('music.mixesSeedAuto')}</option>
             {(library.data ?? []).slice(0, 200).map((track) => (
@@ -154,7 +156,7 @@ export function MusicMixesView() {
                 {track.title} — {track.artist}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       {saved && (

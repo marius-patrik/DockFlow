@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -64,7 +66,7 @@ export function SlideFileSection(props: SlideFileSectionProps) {
   const property = (key: keyof SlideDeck['properties'], label: string) => (
     <label key={key} className="flex flex-col gap-1">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <input
+      <Input
         className={inputClass}
         value={deck.properties[key]}
         disabled={deck.final}
@@ -119,23 +121,23 @@ export function SlideFileSection(props: SlideFileSectionProps) {
       </Button>
       <div className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">Save As</span>
-        <input
+        <Input
           className={inputClass}
           placeholder={deck.title}
           value={saveAsName}
           onChange={(e) => setSaveAsName(e.target.value)}
           aria-label="Save As name"
         />
-        <select
+        <ChoiceSelect
           className={inputClass}
           value={saveAsFormat}
-          onChange={(e) => setSaveAsFormat(e.target.value as typeof saveAsFormat)}
+          onValueChange={(e) => setSaveAsFormat(e as typeof saveAsFormat)}
           aria-label="Save As format"
         >
           <option value="dockflow">Dockflow presentation</option>
           <option value="pptx">PowerPoint (.pptx)</option>
           <option value="pdf">PDF</option>
-        </select>
+        </ChoiceSelect>
         <Button
           variant="outline"
           size="sm"

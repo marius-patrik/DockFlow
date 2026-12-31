@@ -1,3 +1,4 @@
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 export interface VideoAdjustmentsState {
   brightness: number;
   contrast: number;
@@ -54,11 +55,7 @@ export function Toggle({
 }) {
   return (
     <label className="flex items-center gap-2 text-xs text-muted-foreground">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
+      <Checkbox checked={checked} onCheckedChange={(event) => onChange(event)} />
       {label}
     </label>
   );

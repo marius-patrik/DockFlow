@@ -1,3 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@dockflow/lib/components/ui/radio-group';
 import { Mic, MicOff } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -99,12 +103,7 @@ export function MusicAccessibilityView({
   const toggleRow = (label: string, checked: boolean, onChange: (value: boolean) => void) => (
     <label className="flex items-center justify-between gap-3 text-sm">
       <span>{label}</span>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-        className="size-5"
-      />
+      <Checkbox checked={checked} onCheckedChange={(event) => onChange(event)} className="size-5" />
     </label>
   );
 
@@ -127,32 +126,30 @@ export function MusicAccessibilityView({
         )}
         <label className="flex items-center justify-between gap-3 text-sm">
           <span>{t('music.a11yMotion')}</span>
-          <select
+          <ChoiceSelect
             value={prefs.motion}
-            onChange={(event) =>
-              onPrefs({ ...prefs, motion: event.target.value as MusicAccessibilityPrefs['motion'] })
+            onValueChange={(event) =>
+              onPrefs({ ...prefs, motion: event as MusicAccessibilityPrefs['motion'] })
             }
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
           >
             <option value="system">{t('music.a11yMotionSystem')}</option>
             <option value="reduced">{t('music.a11yMotionReduced')}</option>
             <option value="full">{t('music.a11yMotionFull')}</option>
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
 
       <div className="rounded-md border p-3">
         <p className="mb-2 text-sm font-medium">{t('music.a11yPalette')}</p>
-        <div className="flex flex-col gap-2">
+        <RadioGroup
+          className="flex flex-col gap-2"
+          value={prefs.palette}
+          onValueChange={(value) => onPrefs({ ...prefs, palette: value as typeof prefs.palette })}
+        >
           {PALETTE_OPTIONS.map((option) => (
             <label key={option.id} className="flex items-center gap-3 text-sm">
-              <input
-                type="radio"
-                name="music-palette"
-                checked={prefs.palette === option.id}
-                onChange={() => onPrefs({ ...prefs, palette: option.id })}
-                className="size-4"
-              />
+              <RadioGroupItem value={option.id} />
               <span className="flex-1">{t(option.labelKey)}</span>
               {isColourblindPalette(option.id) && (
                 <span className="flex gap-1" aria-hidden>
@@ -167,7 +164,7 @@ export function MusicAccessibilityView({
               )}
             </label>
           ))}
-        </div>
+        </RadioGroup>
       </div>
 
       <div className="rounded-md border p-3">
@@ -196,7 +193,7 @@ export function MusicAccessibilityView({
             setTyped('');
           }}
         >
-          <input
+          <Input
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
             placeholder={t('music.a11yVoicePlaceholder')}

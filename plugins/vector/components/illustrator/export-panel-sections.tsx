@@ -1,5 +1,7 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import type { VectorDocument } from '../../functions/illustrator/model';
 import { downloadBase64, type ExportPanelCtx } from './export-panel-state';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
@@ -143,13 +145,12 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
                       {current !== row.colour ? ` → ${current}` : ''} · {row.sources}
                     </span>
                     <label className="flex items-center gap-0.5 text-caption">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={locked}
                         aria-label={`${t('vectorWeb.lockColour')} ${row.colour}`}
-                        onChange={(e) =>
+                        onCheckedChange={(e) =>
                           persistLocks(
-                            e.target.checked
+                            e
                               ? [...lockedColours, row.colour]
                               : lockedColours.filter((c) => c !== row.colour),
                           )
@@ -255,7 +256,7 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
           <>
             <label className="block text-xs">
               <span className="text-muted-foreground">Alt text ({selected.name})</span>
-              <input
+              <Input
                 className="mt-0.5 w-full rounded border bg-transparent px-1 py-0.5"
                 defaultValue={selected.altText ?? ''}
                 key={selected.id}
@@ -273,7 +274,7 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
             </label>
             <label className="block text-xs">
               <span className="text-muted-foreground">Hyperlink</span>
-              <input
+              <Input
                 className="mt-0.5 w-full rounded border bg-transparent px-1 py-0.5"
                 defaultValue={selected.hyperlink ?? ''}
                 key={`${selected.id}-link`}
@@ -291,15 +292,14 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
             </label>
             <label className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Decorative</span>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={selected.decorative ?? false}
-                onChange={(e) =>
+                onCheckedChange={(e) =>
                   run('Decorative', async () => {
                     const result = await client.illustrator.setWebAttributes.mutate({
                       document: doc,
                       nodeId: selected.id,
-                      decorative: e.target.checked,
+                      decorative: e,
                     });
                     onDoc(result.document as VectorDocument);
                   })

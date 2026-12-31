@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -151,56 +153,52 @@ export function SchematicChecksSection(props: Props) {
       <div className="grid grid-cols-2 gap-1">
         <label>
           Scope
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={scope}
-            onChange={(event) => setScope(event.target.value as typeof scope)}
+            onValueChange={(event) => setScope(event as typeof scope)}
           >
             <option value="all">All sheets</option>
             <option value="selected">Selected</option>
             <option value="sheet">Current sheet</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label>
           Order
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={order}
-            onChange={(event) => setOrder(event.target.value as typeof order)}
+            onValueChange={(event) => setOrder(event as typeof order)}
           >
             <option value="x-then-y">By position X, then Y</option>
             <option value="y-then-x">By position Y, then X</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label>
           Numbering
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={numbering}
-            onChange={(event) => setNumbering(event.target.value as typeof numbering)}
+            onValueChange={(event) => setNumbering(event as typeof numbering)}
           >
             <option value="first-free">First free number</option>
             <option value="by-sheet">By sheet (×100)</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label>
           Existing
-          <select
+          <ChoiceSelect
             className={selectClass}
             value={existing}
-            onChange={(event) => setExisting(event.target.value as typeof existing)}
+            onValueChange={(event) => setExisting(event as typeof existing)}
           >
             <option value="keep">Keep existing</option>
             <option value="reset">Reset all</option>
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       <label className="flex items-center gap-1">
-        <input
-          type="checkbox"
-          checked={fillGaps}
-          onChange={(event) => setFillGaps(event.target.checked)}
-        />
+        <Checkbox checked={fillGaps} onCheckedChange={(event) => setFillGaps(event)} />
         Fill gaps after deletions
       </label>
       <p className="text-muted-foreground">
@@ -270,16 +268,16 @@ export function SchematicChecksSection(props: Props) {
         </span>
       </div>
       <div className="flex items-center gap-1">
-        <select
+        <ChoiceSelect
           aria-label="Severity filter"
           className={selectClass}
           value={severityFilter}
-          onChange={(event) => setSeverityFilter(event.target.value as typeof severityFilter)}
+          onValueChange={(event) => setSeverityFilter(event as typeof severityFilter)}
         >
           <option value="all">All severities</option>
           <option value="error">Errors only</option>
           <option value="warning">Warnings only</option>
-        </select>
+        </ChoiceSelect>
         <Button
           size="sm"
           variant="outline"
@@ -378,17 +376,17 @@ export function SchematicChecksSection(props: Props) {
           {rules.map((rule) => (
             <label key={rule} className="flex items-center justify-between gap-1">
               <span className="truncate">{rule}</span>
-              <select
+              <ChoiceSelect
                 aria-label={`Severity for ${rule}`}
                 className="rounded border bg-background px-1 py-0.5"
                 value={settings.severities[rule] ?? 'default'}
-                onChange={(event) =>
+                onValueChange={(event) =>
                   commitSettings(
                     `ERC severity ${rule}`,
                     setRuleSeverity(
                       settings,
                       rule,
-                      event.target.value as 'error' | 'warning' | 'ignore' | 'default',
+                      event as 'error' | 'warning' | 'ignore' | 'default',
                     ),
                   )
                 }
@@ -397,7 +395,7 @@ export function SchematicChecksSection(props: Props) {
                 <option value="error">Error</option>
                 <option value="warning">Warning</option>
                 <option value="ignore">Ignore</option>
-              </select>
+              </ChoiceSelect>
             </label>
           ))}
         </div>
@@ -406,42 +404,42 @@ export function SchematicChecksSection(props: Props) {
       <div>
         <p className="font-medium">Pin conflict matrix</p>
         <div className="grid grid-cols-3 gap-1">
-          <select
+          <ChoiceSelect
             aria-label="Pin type A"
             className={selectClass}
             value={matrixA}
-            onChange={(event) => setMatrixA(event.target.value)}
+            onValueChange={(event) => setMatrixA(event)}
           >
             {PIN_ELECTRICAL_TYPES.map((type) => (
               <option key={type} value={type}>
                 {type}
               </option>
             ))}
-          </select>
-          <select
+          </ChoiceSelect>
+          <ChoiceSelect
             aria-label="Pin type B"
             className={selectClass}
             value={matrixB}
-            onChange={(event) => setMatrixB(event.target.value)}
+            onValueChange={(event) => setMatrixB(event)}
           >
             {PIN_ELECTRICAL_TYPES.map((type) => (
               <option key={type} value={type}>
                 {type}
               </option>
             ))}
-          </select>
-          <select
+          </ChoiceSelect>
+          <ChoiceSelect
             aria-label="Pin conflict verdict"
             className={selectClass}
             value={matrixCell?.overridden ? matrixCell.verdict : 'default'}
-            onChange={(event) =>
+            onValueChange={(event) =>
               commitSettings(
                 'Pin conflict matrix',
                 setPinConflict(
                   settings,
                   matrixA,
                   matrixB,
-                  event.target.value as 'error' | 'warning' | 'ok' | 'default',
+                  event as 'error' | 'warning' | 'ok' | 'default',
                 ),
               )
             }
@@ -450,7 +448,7 @@ export function SchematicChecksSection(props: Props) {
             <option value="error">Error</option>
             <option value="warning">Warning</option>
             <option value="ok">OK</option>
-          </select>
+          </ChoiceSelect>
         </div>
         <p className="text-muted-foreground">
           {matrix.filter((cell) => cell.overridden).length / 1} overridden pair

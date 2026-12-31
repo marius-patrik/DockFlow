@@ -1,3 +1,4 @@
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { ImagePlus } from 'lucide-react';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { SlideCanvas } from '@/components/slide/SlideCanvas';
@@ -681,7 +682,7 @@ export function SlidePanel() {
                 Fit
               </Button>
             </div>
-            <textarea
+            <Textarea
               className="min-h-16 w-full rounded-md border bg-background p-2 text-sm"
               placeholder="Speaker notes"
               aria-label="Speaker notes"
