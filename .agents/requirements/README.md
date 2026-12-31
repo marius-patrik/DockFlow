@@ -79,19 +79,337 @@ change. Coverage is gate-tested against the panel registry
 - [Golden-task eval](golden-tasks.md)
 - [Golden eval runs](golden-eval-runs.md)
 
-## Sheet module requirements
+## Complete index
 
-Implemented Sheet module contracts code links to, beside the
-[Sheet parity checklist](sheet.md) that carries parity state and
-open clauses: [sheet-audit](sheet-audit.md), [sheet-calculation](sheet-calculation.md), [sheet-cell-styles](sheet-cell-styles.md), [sheet-charts](sheet-charts.md), [sheet-clipboard](sheet-clipboard.md), [sheet-find-replace](sheet-find-replace.md), [sheet-forecast](sheet-forecast.md), [sheet-format](sheet-format.md), [sheet-functions](sheet-functions.md), [sheet-links-symbols](sheet-links-symbols.md), [sheet-outline](sheet-outline.md), [sheet-page-setup](sheet-page-setup.md), [sheet-review](sheet-review.md), [sheet-sort-filter](sheet-sort-filter.md), [sheet-structure](sheet-structure.md), [sheet-styles](sheet-styles.md), [sheet-tables](sheet-tables.md), [sheet-themes](sheet-themes.md), [sheet-view](sheet-view.md), [sheet-what-if](sheet-what-if.md), [sheet-workbook-file](sheet-workbook-file.md).
+Every requirements file, grouped by family, generated from this
+directory by `bun run docs:index` (checked in verify's docs
+shard). The sections above are curated entry points; this is the
+complete index of record. Do not hand-edit between the markers.
 
-## Document module requirements
+<!-- generated-index:start -->
 
-Implemented Document module contracts code links to, beside the
-[Document parity checklist](document.md) that carries parity state
-and open clauses: [document-accessibility](document-accessibility.md), [document-arrange](document-arrange.md), [document-charts](document-charts.md), [document-code-merge](document-code-merge.md), [document-collaboration](document-collaboration.md), [document-content-controls](document-content-controls.md), [document-design](document-design.md), [document-dictate-editor](document-dictate-editor.md), [document-draw](document-draw.md), [document-equations](document-equations.md), [document-fields](document-fields.md), [document-file-formats](document-file-formats.md), [document-header-footer](document-header-footer.md), [document-insert-pages](document-insert-pages.md), [document-insert-pictures](document-insert-pictures.md), [document-insert-tables](document-insert-tables.md), [document-insert-text](document-insert-text.md), [document-keyboard-shortcuts](document-keyboard-shortcuts.md), [document-layout](document-layout.md), [document-links](document-links.md), [document-lists](document-lists.md), [document-macros](document-macros.md), [document-mailings](document-mailings.md), [document-printing](document-printing.md), [document-references](document-references.md), [document-review](document-review.md), [document-sections](document-sections.md), [document-shapes-icons](document-shapes-icons.md), [document-smartart](document-smartart.md), [document-style-sets](document-style-sets.md), [document-symbols](document-symbols.md), [document-tables](document-tables.md), [document-view](document-view.md).
+142 documents, generated from this directory.
 
-## Module requirements
+### agent (1)
 
-Implemented module contracts code links to, beside the owning
-checklist that carries parity state and open clauses: [async-ownership](async-ownership.md), [blender-geometry-nodes](blender-geometry-nodes.md), [blender-particles](blender-particles.md), [blender-physics](blender-physics.md), [browser-keychain-trust-boundary](browser-keychain-trust-boundary.md), [cad-export](cad-export.md), [cad-import](cad-import.md), [cad-sketch-dimensions](cad-sketch-dimensions.md), [cad-sketch-geometry](cad-sketch-geometry.md), [cad-sketch-planes](cad-sketch-planes.md), [cad-viewport](cad-viewport.md), [global-toolbar](global-toolbar.md), [kicad-custom-rules](kicad-custom-rules.md), [kicad-design-rule-settings](kicad-design-rule-settings.md), [kicad-placement-depth](kicad-placement-depth.md), [layout-edit-everything](layout-edit-everything.md), [login-2fa](login-2fa.md), [motion-and-focus](motion-and-focus.md), [music-accessibility](music-accessibility.md), [music-library-health](music-library-health.md), [music-mcp-automation](music-mcp-automation.md), [music-performance](music-performance.md), [passkeys](passkeys.md), [release-assets](release-assets.md), [repo-selector](repo-selector.md), [server-processing-phase-1](server-processing-phase-1.md), [service-keys](service-keys.md), [setup-state](setup-state.md), [slide-show](slide-show.md), [slide-transitions](slide-transitions.md), [streaming-caps](streaming-caps.md), [styling-geometry-probe](styling-geometry-probe.md), [styling-minimize-effect](styling-minimize-effect.md), [styling-structured-editors](styling-structured-editors.md), [test-floor](test-floor.md), [typed-trpc-boundaries](typed-trpc-boundaries.md), [video-disc-navigation](video-disc-navigation.md), [video-extensions-control](video-extensions-control.md).
+- [agent.md](agent.md) — Agent requirements (`agent`)
+
+### anyone (1)
+
+- [anyone.md](anyone.md) — Anyone requirements
+
+### appearance (1)
+
+- [appearance.md](appearance.md) — Appearance — panel requirements
+
+### architecture (1)
+
+- [architecture.md](architecture.md) — Architecture notes (moved from AGENTS.md, autonomy phase 2 split)
+
+### async (1)
+
+- [async-ownership.md](async-ownership.md) — async ownership
+
+### auth (1)
+
+- [auth.md](auth.md) — Auth requirements — status: implemented for email/password, TOTP, passkeys, and GitHub own OAuth app + device flow + PAT; Google/Apple deferred
+
+### blender (4)
+
+- [blender-geometry-nodes.md](blender-geometry-nodes.md) — Geometry Nodes core (slice 27, parity §9)
+- [blender-particles.md](blender-particles.md) — Particles & Hair core (slice 28, parity §10)
+- [blender-physics.md](blender-physics.md) — Physics & Simulation core (slice 29, parity §11)
+- [blender.md](blender.md) — Blender — Blender Parity Checklist
+
+### browser (2)
+
+- [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) — Browser / keychain trust boundary
+- [browser.md](browser.md) — Browser requirements (`browser`)
+
+### cad (7)
+
+- [cad-export.md](cad-export.md) — CAD export breadth — contract (Fusion parity §1, slice 23)
+- [cad-import.md](cad-import.md) — CAD import breadth — contract (Fusion parity §1, slice 22)
+- [cad-sketch-dimensions.md](cad-sketch-dimensions.md) — CAD sketch dimensions + constraint glyphs — contract (Fusion parity §3, slice 27)
+- [cad-sketch-geometry.md](cad-sketch-geometry.md) — CAD sketch geometry — contract (Fusion parity §3, slice 25)
+- [cad-sketch-planes.md](cad-sketch-planes.md) — CAD sketch planes, roles, text and projection — contract (Fusion parity §3, slice 26)
+- [cad-viewport.md](cad-viewport.md) — CAD viewport, navigation, selection — contract (Fusion parity §2, slice 24)
+- [cad.md](cad.md) — CAD — panel requirements
+
+### code (1)
+
+- [code-quality.md](code-quality.md) — Code quality — current state + refactor queue
+
+### customization (1)
+
+- [customization.md](customization.md) — Customisation requirements
+
+### data (2)
+
+- [data-server-api.md](data-server-api.md) — Data, server, and API requirements — status: implemented; database-foundations wiring is backlog
+- [data.md](data.md) — Database requirements (`data`)
+
+### database (1)
+
+- [database.md](database.md) — DB programme — PostgreSQL + Drizzle checklist
+
+### document (34)
+
+- [document-accessibility.md](document-accessibility.md) — Document requirements — Accessibility (§17)
+- [document-arrange.md](document-arrange.md) — Document requirements — Layout > Arrange (§6)
+- [document-charts.md](document-charts.md) — Document requirements — Charts (Insert > Illustrations)
+- [document-code-merge.md](document-code-merge.md) — Document requirements — Document + Code merge
+- [document-collaboration.md](document-collaboration.md) — Document requirements — collaboration / co-authoring (§21)
+- [document-content-controls.md](document-content-controls.md) — Document requirements — Content Controls (§11)
+- [document-design.md](document-design.md) — Document requirements — Design tab (Word §5)
+- [document-dictate-editor.md](document-dictate-editor.md) — Document requirements — Dictate + Editor pane
+- [document-draw.md](document-draw.md) — Document requirements — Draw (Word parity §4)
+- [document-equations.md](document-equations.md) — Document requirements — Equations (§16)
+- [document-fields.md](document-fields.md) — Document requirements — Fields (§11)
+- [document-file-formats.md](document-file-formats.md) — Document requirements — file formats & round-trip fidelity (§22)
+- [document-header-footer.md](document-header-footer.md) — Document requirements — Insert > Header & Footer
+- [document-insert-pages.md](document-insert-pages.md) — Document requirements — Insert > Pages
+- [document-insert-pictures.md](document-insert-pictures.md) — Document requirements — Insert > Illustrations > Pictures (Word parity §3)
+- [document-insert-tables.md](document-insert-tables.md) — Document requirements — Insert > Tables (Word parity §3)
+- [document-insert-text.md](document-insert-text.md) — Document requirements — Insert > Text
+- [document-keyboard-shortcuts.md](document-keyboard-shortcuts.md) — Document requirements — keyboard shortcuts (Word parity §19)
+- [document-layout.md](document-layout.md) — Document requirements — Layout tab (§6)
+- [document-links.md](document-links.md) — Document requirements — Insert > Links (Word parity §3)
+- [document-lists.md](document-lists.md) — Document requirements — §15 Lists & Multilevel
+- [document-macros.md](document-macros.md) — Document requirements — macros / VBA status (§20)
+- [document-mailings.md](document-mailings.md) — Document requirements — §8 Mailings
+- [document-printing.md](document-printing.md) — Document requirements — Printing (§18)
+- [document-references.md](document-references.md) — Document requirements — §7 References
+- [document-review.md](document-review.md) — Document requirements — Review (§9)
+- [document-sections.md](document-sections.md) — Document requirements — Sections, Headers & Footers (§12)
+- [document-shapes-icons.md](document-shapes-icons.md) — Document requirements — Insert > Illustrations > Shapes & Icons (Word parity §3)
+- [document-smartart.md](document-smartart.md) — Document requirements — SmartArt (Insert > Illustrations)
+- [document-style-sets.md](document-style-sets.md) — Document requirements — styles & style sets (§13)
+- [document-symbols.md](document-symbols.md) — Document requirements — Insert > Symbols
+- [document-tables.md](document-tables.md) — Document requirements — Tables (§14)
+- [document-view.md](document-view.md) — Document requirements — View (§10)
+- [document.md](document.md) — Document — Microsoft Word Parity Checklist
+
+### editor (1)
+
+- [editor.md](editor.md) — Editor and search tabs (dynamic) — requirements
+
+### files (1)
+
+- [files.md](files.md) — Explorer requirements (`files`)
+
+### flow (1)
+
+- [flow.md](flow.md) — Diagram requirements (`flow`)
+
+### fusion360 (1)
+
+- [fusion360.md](fusion360.md) — CAD — Autodesk Fusion 360 Parity Checklist
+
+### game (1)
+
+- [game.md](game.md) — Game Development — Godot + Unity + Unreal (workflow) Parity Checklist
+
+### git (1)
+
+- [git.md](git.md) — Source Control requirements (`git`)
+
+### github (1)
+
+- [github.md](github.md) — GitHub — Full Client Parity Checklist
+
+### global (1)
+
+- [global-toolbar.md](global-toolbar.md) — global toolbar
+
+### golden (2)
+
+- [golden-eval-runs.md](golden-eval-runs.md) — Golden eval runs
+- [golden-tasks.md](golden-tasks.md) — Golden-task eval set
+
+### gotchas (1)
+
+- [gotchas.md](gotchas.md) — Gotchas
+
+### i18n (1)
+
+- [i18n-help.md](i18n-help.md) — Internationalisation and help requirements — status: implemented for EN/CS/SK, language packs and in-app help
+
+### illustrator (1)
+
+- [illustrator.md](illustrator.md) — Illustrator — Adobe Illustrator Parity Checklist
+
+### image (1)
+
+- [image.md](image.md) — Image requirements — status: partial
+
+### improvements (1)
+
+- [improvements.md](improvements.md) — Improvements — current candidates
+
+### keychain (1)
+
+- [keychain.md](keychain.md) — Keychain requirements (`keychain`)
+
+### kicad (4)
+
+- [kicad-custom-rules.md](kicad-custom-rules.md) — KiCad custom design rules (`.kicad_dru`) — slice 35 contract
+- [kicad-design-rule-settings.md](kicad-design-rule-settings.md) — KiCad design-rule settings depth — slice 36 contract
+- [kicad-placement-depth.md](kicad-placement-depth.md) — KiCad placement depth — slice 37 contract
+- [kicad.md](kicad.md) — KiCad — PCB Designer Parity Checklist
+
+### layout (2)
+
+- [layout-edit-everything.md](layout-edit-everything.md) — Layout edit mode: everything editable
+- [layout.md](layout.md) — Layout editor — panel requirements
+
+### login (1)
+
+- [login-2fa.md](login-2fa.md) — Login flow polish + two-factor authentication
+
+### motion (1)
+
+- [motion-and-focus.md](motion-and-focus.md) — Motion, micro-interactions and keyboard focus — requirements
+
+### music (5)
+
+- [music-accessibility.md](music-accessibility.md) — Music accessibility & input (slice 24)
+- [music-library-health.md](music-library-health.md) — Music library health (slice 30)
+- [music-mcp-automation.md](music-mcp-automation.md) — Music MCP & automation (slice 23)
+- [music-performance.md](music-performance.md) — Music performance & scale (slice 25)
+- [music.md](music.md) — Music — Spotify + Apple Music Parity (and more) Checklist
+
+### native (1)
+
+- [native-updates.md](native-updates.md) — Native shell and updates requirements — status: implemented for the Tauri shell, releases and signed host update manifests; in-app host update apply planned
+
+### parity (1)
+
+- [parity-status.md](parity-status.md) — Parity status inventories
+
+### passkeys (1)
+
+- [passkeys.md](passkeys.md) — Passkey support (WebAuthn)
+
+### photoshop (1)
+
+- [photoshop.md](photoshop.md) — Image Editor — Adobe Photoshop Parity Checklist
+
+### problems (1)
+
+- [problems.md](problems.md) — Problems requirements — status: implemented
+
+### project (1)
+
+- [project-management.md](project-management.md) — Project Management — Jira + Linear + Asana + ClickUp + MS Project Parity Checklist
+
+### quality (1)
+
+- [quality-ci.md](quality-ci.md) — Quality and CI requirements — status: implemented
+
+### release (1)
+
+- [release-assets.md](release-assets.md) — Release assets — requirements
+
+### remote (1)
+
+- [remote.md](remote.md) — Remote requirements — status: partial
+
+### repo (1)
+
+- [repo-selector.md](repo-selector.md) — Repo selector — requirements
+
+### security (1)
+
+- [security.md](security.md) — Security requirements — status: implemented; companion browser extension is later direction
+
+### server (1)
+
+- [server-processing-phase-1.md](server-processing-phase-1.md) — Server processing — phase 1: PDF + Typst serialization
+
+### service (1)
+
+- [service-keys.md](service-keys.md) — Per-user service keys in Keychain — contract
+
+### settings (2)
+
+- [settings-theme.md](settings-theme.md) — Settings and theme requirements — status: implemented, with profile folder mirroring partial
+- [settings.md](settings.md) — Preferences (settings) — panel requirements
+
+### setup (1)
+
+- [setup-state.md](setup-state.md) — Setup state + sync status (IMPROVEMENTS P0 #1, #2 element)
+
+### sheet (22)
+
+- [sheet-audit.md](sheet-audit.md) — Sheet requirements — Formulas > Formula Auditing
+- [sheet-calculation.md](sheet-calculation.md) — Sheet requirements — Formulas > Calculation
+- [sheet-cell-styles.md](sheet-cell-styles.md) — Sheet requirements — Home Styles: cell styles core
+- [sheet-charts.md](sheet-charts.md) — Sheet requirements — Insert > Charts core
+- [sheet-clipboard.md](sheet-clipboard.md) — Sheet requirements — Home Clipboard, Fill, AutoSum
+- [sheet-find-replace.md](sheet-find-replace.md) — Sheet requirements — Find & Replace, Go To, Go To Special
+- [sheet-forecast.md](sheet-forecast.md) — Sheet requirements — Data > Forecast
+- [sheet-format.md](sheet-format.md) — Sheet requirements — Home Font, Alignment, Number formatting
+- [sheet-functions.md](sheet-functions.md) — Sheet requirements — Function library breadth + Insert Function
+- [sheet-links-symbols.md](sheet-links-symbols.md) — Sheet requirements — Insert > Links & Symbols
+- [sheet-outline.md](sheet-outline.md) — Sheet requirements — Data > Outline & Subtotal
+- [sheet-page-setup.md](sheet-page-setup.md) — Sheet requirements — Page Layout > Page Setup & Scale to Fit
+- [sheet-review.md](sheet-review.md) — Sheet requirements — Review: Comments, Notes, Statistics, Accessibility
+- [sheet-sort-filter.md](sheet-sort-filter.md) — Sheet requirements — Sort & Filter, Data Tools core
+- [sheet-structure.md](sheet-structure.md) — Sheet requirements — Cells structural operations
+- [sheet-styles.md](sheet-styles.md) — Sheet requirements — Home Styles (cell styles + table styles)
+- [sheet-tables.md](sheet-tables.md) — Sheet requirements — Insert > Tables (bound Table objects)
+- [sheet-themes.md](sheet-themes.md) — Sheet requirements — Page Layout > Themes
+- [sheet-view.md](sheet-view.md) — Sheet requirements — View: Workbook Views, Show, Zoom, Window
+- [sheet-what-if.md](sheet-what-if.md) — Sheet requirements — Data Tools: What-If, Consolidate, Flash Fill
+- [sheet-workbook-file.md](sheet-workbook-file.md) — Sheet requirements — workbook file / Backstage core
+- [sheet.md](sheet.md) — Sheet — Excel Parity Checklist
+
+### shell (1)
+
+- [shell.md](shell.md) — Shell requirements — status: implemented
+
+### slide (3)
+
+- [slide-show.md](slide-show.md) — Slide §8 Slide Show (slice 18)
+- [slide-transitions.md](slide-transitions.md) — Slide §6 Transitions (slice 16)
+- [slide.md](slide.md) — Slide — PowerPoint Parity Checklist
+
+### streaming (1)
+
+- [streaming-caps.md](streaming-caps.md) — streaming caps, one SSRF guard, redirect credential policy
+
+### styling (4)
+
+- [styling-engine.md](styling-engine.md) — Styling engine — interface inventory + shared parameter checklist
+- [styling-geometry-probe.md](styling-geometry-probe.md) — Styling slice: live geometry probe (§X authoring + §Y assertions)
+- [styling-minimize-effect.md](styling-minimize-effect.md) — Styling §H/§N — window minimize effect + minimise into icon
+- [styling-structured-editors.md](styling-structured-editors.md) — Styling: structured theme-var editors + where-used
+
+### terminal (1)
+
+- [terminal.md](terminal.md) — Terminal requirements — status: implemented
+
+### test (1)
+
+- [test-floor.md](test-floor.md) — Test floor — requirements
+
+### typed (1)
+
+- [typed-trpc-boundaries.md](typed-trpc-boundaries.md) — Typed tRPC boundaries — requirements
+
+### ux (1)
+
+- [ux.md](ux.md) — Dockflow — Production-Grade UX Programme
+
+### video (3)
+
+- [video-disc-navigation.md](video-disc-navigation.md) — Video slice 22 — Disc Navigation Depth (§22 remainder)
+- [video-extensions-control.md](video-extensions-control.md) — Video slice 21 — Extensions, Scripting & Control Interfaces (§25)
+- [video.md](video.md) — Video Player — VLC Parity Checklist (and more)
+
+### vscode (1)
+
+- [vscode.md](vscode.md) — VS Code — Full Parity Checklist
+
+<!-- generated-index:end -->
