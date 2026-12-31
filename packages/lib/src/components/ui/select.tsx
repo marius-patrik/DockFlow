@@ -11,7 +11,11 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
-      className={cn('flex flex-1 text-start', className)}
+      // Constraint contract (#1867): flex-1 without min-w-0 cannot
+      // shrink below the selected label's min-content, so a long
+      // value widened the trigger past its container instead of
+      // truncating.
+      className={cn('flex min-w-0 flex-1 truncate text-start', className)}
       {...props}
     />
   );
@@ -95,7 +99,7 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
+      <SelectPrimitive.ItemText className="flex min-w-0 flex-1 gap-2 truncate">
         {children}
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
