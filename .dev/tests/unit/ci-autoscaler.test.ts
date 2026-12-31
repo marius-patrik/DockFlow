@@ -28,21 +28,25 @@ describe('ci autoscaler dynamic capacity', () => {
   test('no fixed cap: queued jobs spawn while measured headroom allows', () => {
     // queued, idle, running, avail_gb, load1, cpu_count
     const budget = (args: string) => evaluate(`mod.spawn_budget(${args})`);
-    // Desktop measured 2026-12-31: queued 11, running 3 (old cap),
-    // avail 4.7 GiB, 12 logical cpu -> headroom for one more now,
-    // more as RAM frees; the fixed cap of 3 is gone.
-    expect(budget('11, 0, 3, 4.7, None, 12')).toBe(1);
-    // Idle desktop with RAM free takes the whole queue up to cpu.
-    expect(budget('11, 0, 0, 14, None, 12')).toBe(6);
-    expect(budget('20, 0, 0, 40, None, 12')).toBe(12);
+    // Desktop measured 2026-12-31: per-runner tree working set
+    // max 64-1407MB, mean of maxes ~461MB -> 0.5GB budget, 1GB
+    // reserve, 2 runners/cpu (IO-bound jobs left CPU 29-74% at
+    // 10 runners). Queued 11, running 3, avail 4.7 -> RAM slots
+    // (4.7-1)//0.5 = 7.
+    expect(budget('11, 0, 3, 4.7, None, 12')).toBe(7);
+    // Idle desktop with RAM free takes the whole queue.
+    expect(budget('11, 0, 0, 14, None, 12')).toBe(11);
+    expect(budget('20, 0, 0, 40, None, 12')).toBe(20);
+    // Oversubscription ceiling is 2x cpu, RAM permitting.
+    expect(budget('30, 0, 0, 40, None, 12')).toBe(24);
     // Idle runners already cover the queue.
     expect(budget('2, 2, 0, 20, 1, 4')).toBe(0);
     // VM measured 2026-12-31: avail 1.5 GiB, load1 23 on 4 cpu.
     expect(budget('9, 0, 0, 1.5, 23, 4')).toBe(0);
     // Load alone gates spawning even with RAM free.
-    expect(budget('7, 0, 0, 20, 9, 4')).toBe(0);
+    expect(budget('7, 0, 0, 20, 13, 4')).toBe(0);
     // Reserve RAM is never spent on a second runner.
-    expect(budget('7, 0, 1, 3.4, 1, 12')).toBe(0);
+    expect(budget('7, 0, 1, 1.4, 1, 12')).toBe(0);
   });
 
   test('reap kills only a runner proven idle, never unknown state', () => {
