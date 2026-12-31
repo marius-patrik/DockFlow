@@ -17,45 +17,42 @@ and written inside the tab. Local git work belongs to Source Control.
 ### User-visible behaviour <!-- req:github-0006 -->
 
 - Repo list with full pagination, search, sort, and filter; repo <!-- req:github-0007 -->
- detail with README, files, branches, commits, issues, pull
- requests, Actions, and releases.
+  detail with README, files, branches, commits, issues, pull
+  requests, Actions, and releases.
 - Issue/PR view, comment, create, close/reopen, merge, review <!-- req:github-0008 -->
- submission, and pending reviews; revert/cherry-pick through real
- git; Codespaces and Copilot settings; EN/CS/SK throughout.
+  submission, and pending reviews; revert/cherry-pick through real
+  git; Codespaces and Copilot settings; EN/CS/SK throughout.
 - Links open in-app; "Open in browser tab" is an explicit context <!-- req:github-0009 -->
- action targeting Dockflow's Browser tab.
+  action targeting Dockflow's Browser tab.
 - The repo selector offers clone-and-open or open-in-Repository for <!-- req:github-0010 -->
- uncloned repos, and the active repo drives this panel's selection.
+  uncloned repos, and the active repo drives this panel's selection.
 
 ### API, data, and persistence <!-- req:github-0011 -->
 
 - Server procedures: the `integrations` tRPC namespace (GitHub <!-- req:github-0012 -->
- procedure groups) plus `githubAuth` and `repos`; Octokit runs
- server-side. Every procedure projects as an MCP tool.
+  procedure groups) plus `githubAuth` and `repos`; Octokit runs
+  server-side. Every procedure projects as an MCP tool.
 - Connection state persists per account in `github_connections` <!-- req:github-0013 -->
- (including that OAuth obtained the token); OAuth tokens are
- AES-256-GCM encrypted at rest, with no per-user `gh`
- configuration and no PAT stored for login. Last route and panel
- state persist per account in localStorage and Postgres.
+  (including that OAuth obtained the token); OAuth tokens are
+  AES-256-GCM encrypted at rest, no per-user `gh` configuration. Last route and panel state persist per account in
+  localStorage and Postgres.
+
 ### Configuration <!-- req:github-0014 -->
 
 Connection is OAuth only (Patrik, 2026-12-31; issue #1839): the <!-- req:github-0015 -->
-OAuth app (public client_id, OAuth device flow over HTTPS, no
-secret; host-configurable client_id, enable/disable,
+install's own OAuth app (public client_id, OAuth device flow over
+HTTPS, no secret; host-configurable client_id, enable/disable,
 registered-host binding, scopes and default hostname — see
-auth.md and PRD §7). The `gh` CLI login and personal access token
-(PAT) login options are removed; a PAT is never accepted to
-connect an account. Interface language follows `general.language`.
+auth.md and PRD §7). `gh` CLI and PAT login are removed. Interface language follows `general.language`.
+
 ### Invariants and security <!-- req:github-0016 -->
 
-- GitHub connection is OAuth only: no `gh` CLI login path and no <!-- req:github-0017 -->
- PAT login path may be offered or accepted. PAT account-management
- web links (below) are not a login path.
-- Tokens stay server-side, encrypted at rest, and reach git through askpass environment — outside argv, URLs, and config files.
+- Tokens stay server-side, encrypted at rest, and reach git through <!-- req:github-0017 -->
+  askpass environment — outside argv, URLs, and config files.
 - Enterprise hostnames validate server-side, with loopback and <!-- req:github-0018 -->
- private literals refused.
+  private literals refused.
 - Destructive operations carry typed or explicit confirmation in the <!-- req:github-0019 -->
- UI and two-step confirmation as MCP tools.
+  UI and two-step confirmation as MCP tools.
 
 ### Verification <!-- req:github-0020 -->
 
@@ -69,7 +66,8 @@ only with end-to-end verification.
 - Plans: [GitHub client](../plans/github-client.md), <!-- req:github-0024 -->
   [repo selector](../requirements/repo-selector.md),
   [Codespaces/Copilot](../plans/github-codespaces-copilot.md)
-- Decisions: [0018 GitHub OAuth only](../decisions/0018-github-gh-device-flow.md), <!-- req:github-0025 -->  [0017 server processing](../decisions/0017-server-processing-client-frontend.md),
+- Decisions: [0018 GitHub OAuth only](../decisions/0018-github-gh-device-flow.md), <!-- req:github-0025 -->
+  [0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [0022 parity checklists](../decisions/0022-parity-checklists.md)
 
 ## Parity checklist <!-- req:github-0026 -->
@@ -83,27 +81,28 @@ only with end-to-end verification.
 >
 > Contract: `.agents/plans/github-client.md`. Flip boxes in the same change
 > that lands + verifies the item, with verification method/date.
-> All processing is server-side (Octokit + OAuth token); the client
+> All processing is server-side (Octokit + device-flow token); the client
 > is frontend only.
 
 ## 1. Account / connection <!-- req:github-0029 -->
 
-- [x] Connect via OAuth only (own OAuth client_id, OAuth device flow over HTTPS; `gh` CLI login and PAT login removed — Patrik, 2026-12-31, issue #1839; see ADR-0018 amendment) <!-- req:github-0030 --> <!-- req:github-0031 --> <!-- req:github-0032 --> <!-- req:github-0033 --> <!-- req:github-0034 --> <!-- req:github-0035 --> <!-- req:github-0036 --> <!-- req:github-0037 --> <!-- req:github-0038 --> <!-- req:github-0039 --> <!-- req:github-0040 --> <!-- req:github-0041 --> <!-- req:github-0042 --> <!-- req:github-0043 --> <!-- req:github-0044 --> <!-- req:github-0045 -->
-- [x] Disconnect (local token removal)
-- [x] Viewer identity (login, avatar) in panel + status bar
-- [x] Viewer profile page (bio, company, location, links, pinned repos) — slice 4
-- [x] Contribution graph / activity feed — slice 4
-- [x] Followers / following lists, follow/unfollow — slice 4
-- [x] Starred repositories list — slice 4
-- [x] Watching / subscriptions list, watch/unwatch repo — slice 4
-- [x] Sponsors: sponsoring list, sponsor button state — slice 10 (sponsoring with tier/privacy, sponsors list, own listing live/not-set-up)
-- [x] SSH keys, GPG keys management — slice 10 (auth + signing SSH keys add/delete with key-shape validation; GPG add/delete, capabilities, verified emails)
-- [ ] Personal access tokens (account management only, not login) — no user-token API exists; `githubPersonalAccessTokens` verifies the OAuth connection and returns the honest refusal state (apiAvailable/canList/canCreate/canRevoke false, no token material) with the connected host's classic + fine-grained token pages (github.com/GHES aware), and the PAT creation link validates the hostname fail-closed; listing/create/revoke remain web-only on GitHub itself, account-UI section pending its EN/CS/SK strings; annotated in account UI slice 10. This is distinct from connecting Dockflow: connection is OAuth only, a PAT created through these links is not accepted as a Dockflow login, and no PAT material is entered into or stored by Dockflow for login
-- [ ] Sessions / security log — no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware); listing/revoke remain web-only; IETF special-use TLDs (`.test`/`.example`/`.invalid`/`.local`/`.onion`/`.alt`) are refused as GHES hosts so the handoff never links to a name that cannot be the connected host, while private-use naming (`.internal`) stays allowed; also: no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware); listing/revoke remain web-only; handoff fail-closed (`githubSessionsHandoff`: no connection or hostless stored connection refused by name, never silently defaulted to github.com; provider=github.com, stored=its validated host, listing/revoke typed web-only); also: no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware; `resolveGithubSessionsLinks` fail-closed: provider token links github.com, stored connection links its normalised host, neither/invalid host refuses instead of defaulting to github.com); listing/revoke remain web-only; also: no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware); listing/revoke remain web-only; the handoff re-verifies the connection on mount/focus/reconnect and is never cached across unmount, so links never point at a host disconnected or replaced elsewhere
-- [x] Email addresses management — slice 10 (list/add/delete, primary + verified badges, primary-email privacy toggle)
-- [x] Blocked users — slice 10 (list, block by username, unblock)
-- [x] Rate-limit status display (remaining, reset) — slice 4
-- [x] GitHub Enterprise hostname setting — slice 25 (connect dialog hostname field, per-account `hostname` column on the connection, OAuth against the registered host, identity via `https://HOST/api/v3/user`, Octokit baseUrl `https://HOST/api/v3`, clone/wiki/import/commit-op URLs follow the host, loopback/private literal hosts refused; slice 41 enterprise deep-link routing: connected-host web/API/gist URLs route in-app from markdown, paste and omnibar, canonical copy/browser/permalink/raw/clone URLs follow the host, other-host URLs never route in-app; provider-token connections remain github.com)
+- [x] Connect via OAuth only (own OAuth client_id, OAuth device flow over HTTPS; `gh` CLI and PAT login removed — Patrik, 2026-12-31, issue #1839; see ADR-0018 amendment) <!-- req:github-0030 -->
+- [x] Disconnect (local token removal) <!-- req:github-0031 -->
+- [x] Viewer identity (login, avatar) in panel + status bar <!-- req:github-0032 -->
+- [x] Viewer profile page (bio, company, location, links, pinned repos) — slice 4 <!-- req:github-0033 -->
+- [x] Contribution graph / activity feed — slice 4 <!-- req:github-0034 -->
+- [x] Followers / following lists, follow/unfollow — slice 4 <!-- req:github-0035 -->
+- [x] Starred repositories list — slice 4 <!-- req:github-0036 -->
+- [x] Watching / subscriptions list, watch/unwatch repo — slice 4 <!-- req:github-0037 -->
+- [x] Sponsors: sponsoring list, sponsor button state — slice 10 (sponsoring with tier/privacy, sponsors list, own listing live/not-set-up) <!-- req:github-0038 -->
+- [x] SSH keys, GPG keys management — slice 10 (auth + signing SSH keys add/delete with key-shape validation; GPG add/delete, capabilities, verified emails) <!-- req:github-0039 -->
+- [ ] Personal access tokens (list/create/revoke where API allows) — no user-token API exists; `githubPersonalAccessTokens` verifies the connection and returns the honest refusal state (apiAvailable/canList/canCreate/canRevoke false, no token material) with the connected host's classic + fine-grained token pages (github.com/GHES aware), and the PAT creation link validates the hostname fail-closed; listing/create/revoke remain web-only, account-UI section pending its EN/CS/SK strings; PAT account-management links only — PAT login removed (issue #1839) <!-- req:github-0040 -->
+- [ ] Sessions / security log — no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware); listing/revoke remain web-only; IETF special-use TLDs (`.test`/`.example`/`.invalid`/`.local`/`.onion`/`.alt`) are refused as GHES hosts so the handoff never links to a name that cannot be the connected host, while private-use naming (`.internal`) stays allowed; also: no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware); listing/revoke remain web-only; handoff fail-closed (`githubSessionsHandoff`: no connection or hostless stored connection refused by name, never silently defaulted to github.com; provider=github.com, stored=its validated host, listing/revoke typed web-only); also: no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware; `resolveGithubSessionsLinks` fail-closed: provider token links github.com, stored connection links its normalised host, neither/invalid host refuses instead of defaulting to github.com); listing/revoke remain web-only; also: no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware); listing/revoke remain web-only; the handoff re-verifies the connection on mount/focus/reconnect and is never cached across unmount, so links never point at a host disconnected or replaced elsewhere <!-- req:github-0041 -->
+- [x] Email addresses management — slice 10 (list/add/delete, primary + verified badges, primary-email privacy toggle) <!-- req:github-0042 -->
+- [x] Blocked users — slice 10 (list, block by username, unblock) <!-- req:github-0043 -->
+- [x] Rate-limit status display (remaining, reset) — slice 4 <!-- req:github-0044 -->
+- [x] GitHub Enterprise hostname setting — slice 25 (connect dialog hostname field, per-account `hostname` column on the connection, `gh auth login --hostname`, identity via `https://HOST/api/v3/user`, Octokit baseUrl `https://HOST/api/v3`, clone/wiki/import/commit-op URLs follow the host, loopback/private literal hosts refused; slice 41 enterprise deep-link routing: connected-host web/API/gist URLs route in-app from markdown, paste and omnibar, canonical copy/browser/permalink/raw/clone URLs follow the host, other-host URLs never route in-app; provider-token connections remain github.com) <!-- req:github-0045 -->
+
 ## 2. Repository list / discovery <!-- req:github-0046 -->
 
 - [x] **All** accessible repos (pagination; owner+collaborator+org) — slice 1 <!-- req:github-0047 -->
@@ -300,14 +299,14 @@ only with end-to-end verification.
 
 ## 17. Shell integration (Dockflow) <!-- req:github-0210 -->
 
-- [x] Everything in-app; external open only via explicit "Open in browser tab" — slice 1 <!-- req:github-0211 --> <!-- req:github-0212 --> <!-- req:github-0213 --> <!-- req:github-0214 --> <!-- req:github-0215 --> <!-- req:github-0216 --> <!-- req:github-0217 --> <!-- req:github-0218 --> <!-- req:github-0219 --> <!-- req:github-0220 --> <!-- req:github-0221 -->
-- [x] Context targets: repo/issue/PR/notification — slice 1 (repo pre-existing)
-- [x] Omnibar search routes in-app — slice 1
-- [x] Toolbar follows focused route (new issue/PR, notifications, refresh) — slice 17 (back/forward, new issue/PR for the route's repo, notifications with unread count, clone, refresh, route status readout)
-- [x] Keybindings: back/forward navigation, new issue, notifications — slice 17 (rebindable github.back/forward/new-issue/notifications, active-panel gated)
-- [x] Deep links: github.com URLs pasted/opened route into GitHub tab — slice 17 (paste anywhere in the panel outside text fields, omnibar submit; markdown/notification links already routed)
-- [x] Send issue/PR/repo to Agent/assistant-bridge/ACP (context bus) — slice 17 (producer fetches full thread/repo server-side: body, comments, branch/checks summary, README)
-- [x] Source Control integration: branch PR status, create PR from branch, checks — context-bus work (GitHubSection branch card with PR state/checks/review, create-PR dialog, send-failing-checks), evidenced slice 17
-- [x] Clone repo into workspace from GitHub tab — slice 17 (repos.clone via toolbar/context action; local + SSH host, activates and opens Files)
-- [x] Persist last route/repo per account — slice 17 (per-account localStorage key, validated restore on panel open)
-- [x] i18n EN/CS/SK for all GitHub strings — slices 27-40: `repository.*` namespace (2165 keys, parity-gated) localises panel shell/nav/toolbar/context, repository list, repo header + all 16 tabs, shared state/comment components, Explore (trending/topics/marketplace/import/social preview/pinned), Wiki, Discussions, Gists and issue/PR thread detail + meta (review/pending review/inline comments, merge, labels/assignees/projects/milestone/reactions/lock/pin/draft/timeline, comment edit, thread edit) Actions (workflows/dispatch, runs/jobs/steps/logs/annotations/artifacts, pending deployments, caches, runners, workflow file editor, starter workflows, usage/billing; GitHub state/conclusion/status and annotation-level labels localised, unknown values pass through) Security (Dependabot/code-scanning/secret-scanning alerts + dismiss reasons, policy + private vulnerability reporting, advisories, dependency graph/review + Dependabot config, CodeQL default setup, bypass requests; alert/advisory/bypass state and severity labels localised, unknown values pass through) and Insights/Packages/Releases (pulse/activity/frequency/contributors/participation/punch-card day names/traffic/referrers/fork network; package scope/type/search/summary/visibility/version state/delete-restore confirm; release list/assets/downloads, tag comparison, create/edit dialog with explicit success/failure toasts) Codespaces/Copilot/connect dialog (codespace list/create/machine/secrets with state labels, organisation Copilot plan/policies/seats with plan/policy labels, OAuth connect dialog one-time-code steps/hostname/connected states) and issue relations/PR readiness/PR files (parent/sub-issues + progress, issue type, linked PRs/branches, transfer, convert-to-discussion; merge guidance badges, update branch, auto-merge/merge queue, required approvals/checks, CODEOWNERS, linked closing issues, check detail/annotations/re-run with review-decision/merge-method/queue/check/annotation labels localised, unknown values pass through; split/unified diff, ignore whitespace, viewed progress, file filter/tree, expand/collapse/mark-viewed aria, file-status labels) and code/refs (file modes preview/code/raw/blame/history, copy raw/permalink/raw-URL, symbols, GeoJSON/STL/CSV/binary previews, edit/rename/delete commit dialogs with localised commit-message seeds; branch create/rename/delete/compare, branch protection, commit list/detail/comments, revert/cherry-pick, tag create/delete; compare-status/file-status labels localised, unknown values pass through) incl. toasts/placeholders/aria/empty states; and global search/notifications/account (search types/sorts/syntax-help qualifier descriptions/saved searches/results paging; notification filters/grouping incl. date buckets, reason labels, save/done/unsubscribe, per-repo watch level; SSH/GPG keys, emails + primary-email privacy, blocked users, Sponsors, social accounts, tokens/sessions note; search-type/qualifier/date-bucket/reason/watch-level/key-kind/visibility labels localised, unknown values pass through) incl. toasts/placeholders/aria/empty states; and Projects (list scopes/search/state/create with hints, board/table/roadmap layouts + view filter aria, group-by/filter/include-archived, table + column labels, add draft/issue/PR, fields rename/type/options, settings/linked repositories/workflows read-only note/status updates; item kind, field-type, status and column labels localised, unknown values pass through, project/field/option/view names and item titles stay untranslated) incl. toasts/placeholders/aria/empty states; and settings/admin (general/features/merge options, collaborators/invitations/teams, rulesets, webhooks/deliveries, Actions permissions, secrets/variables, environments, deploy keys, Pages, moderation, danger zone; permission/visibility/enforcement/ruleset-rule labels localised, unknown values pass through, names/URLs/secret names stay untranslated) incl. toasts/placeholders/aria/empty states; and orgs (org list/detail tabs, people/teams/outside/invitations, team dialog + team members/repositories, org settings profile/member privileges incl. privilege catalogue labels, Actions permissions/allowed patterns/workflow defaults, org secrets/variables, audit log, SAML state; role/permission/privacy/visibility/base-permission/creation-type labels localised, names/logins/secret names stay untranslated) incl. toasts/placeholders/aria/empty states; and remaining chrome (repo-home About/clone/latest/languages/contributors/environments/deployments/community/code search, profile/social star/watch/fork/topics/create-repository, repo-detail issue/PR lists + create dialogs + create-file/upload, thread filter bar + template select, branch-from-issue label, editor loading) incl. toasts/placeholders/aria/empty states; hardcoded-chrome audit leaves only proper nouns (GitHub, SECRET_NAME/VARIABLE_NAME)
+- [x] Everything in-app; external open only via explicit "Open in browser tab" — slice 1 <!-- req:github-0211 -->
+- [x] Context targets: repo/issue/PR/notification — slice 1 (repo pre-existing) <!-- req:github-0212 -->
+- [x] Omnibar search routes in-app — slice 1 <!-- req:github-0213 -->
+- [x] Toolbar follows focused route (new issue/PR, notifications, refresh) — slice 17 (back/forward, new issue/PR for the route's repo, notifications with unread count, clone, refresh, route status readout) <!-- req:github-0214 -->
+- [x] Keybindings: back/forward navigation, new issue, notifications — slice 17 (rebindable github.back/forward/new-issue/notifications, active-panel gated) <!-- req:github-0215 -->
+- [x] Deep links: github.com URLs pasted/opened route into GitHub tab — slice 17 (paste anywhere in the panel outside text fields, omnibar submit; markdown/notification links already routed) <!-- req:github-0216 -->
+- [x] Send issue/PR/repo to Agent/assistant-bridge/ACP (context bus) — slice 17 (producer fetches full thread/repo server-side: body, comments, branch/checks summary, README) <!-- req:github-0217 -->
+- [x] Source Control integration: branch PR status, create PR from branch, checks — context-bus work (GitHubSection branch card with PR state/checks/review, create-PR dialog, send-failing-checks), evidenced slice 17 <!-- req:github-0218 -->
+- [x] Clone repo into workspace from GitHub tab — slice 17 (repos.clone via toolbar/context action; local + SSH host, activates and opens Files) <!-- req:github-0219 -->
+- [x] Persist last route/repo per account — slice 17 (per-account localStorage key, validated restore on panel open) <!-- req:github-0220 -->
+- [x] i18n EN/CS/SK for all GitHub strings — slices 27-40: `repository.*` namespace (2165 keys, parity-gated) localises panel shell/nav/toolbar/context, repository list, repo header + all 16 tabs, shared state/comment components, Explore (trending/topics/marketplace/import/social preview/pinned), Wiki, Discussions, Gists and issue/PR thread detail + meta (review/pending review/inline comments, merge, labels/assignees/projects/milestone/reactions/lock/pin/draft/timeline, comment edit, thread edit) Actions (workflows/dispatch, runs/jobs/steps/logs/annotations/artifacts, pending deployments, caches, runners, workflow file editor, starter workflows, usage/billing; GitHub state/conclusion/status and annotation-level labels localised, unknown values pass through) Security (Dependabot/code-scanning/secret-scanning alerts + dismiss reasons, policy + private vulnerability reporting, advisories, dependency graph/review + Dependabot config, CodeQL default setup, bypass requests; alert/advisory/bypass state and severity labels localised, unknown values pass through) and Insights/Packages/Releases (pulse/activity/frequency/contributors/participation/punch-card day names/traffic/referrers/fork network; package scope/type/search/summary/visibility/version state/delete-restore confirm; release list/assets/downloads, tag comparison, create/edit dialog with explicit success/failure toasts) Codespaces/Copilot/connect dialog (codespace list/create/machine/secrets with state labels, organisation Copilot plan/policies/seats with plan/policy labels, OAuth connect dialog one-time-code steps/hostname/connected states) and issue relations/PR readiness/PR files (parent/sub-issues + progress, issue type, linked PRs/branches, transfer, convert-to-discussion; merge guidance badges, update branch, auto-merge/merge queue, required approvals/checks, CODEOWNERS, linked closing issues, check detail/annotations/re-run with review-decision/merge-method/queue/check/annotation labels localised, unknown values pass through; split/unified diff, ignore whitespace, viewed progress, file filter/tree, expand/collapse/mark-viewed aria, file-status labels) and code/refs (file modes preview/code/raw/blame/history, copy raw/permalink/raw-URL, symbols, GeoJSON/STL/CSV/binary previews, edit/rename/delete commit dialogs with localised commit-message seeds; branch create/rename/delete/compare, branch protection, commit list/detail/comments, revert/cherry-pick, tag create/delete; compare-status/file-status labels localised, unknown values pass through) incl. toasts/placeholders/aria/empty states; and global search/notifications/account (search types/sorts/syntax-help qualifier descriptions/saved searches/results paging; notification filters/grouping incl. date buckets, reason labels, save/done/unsubscribe, per-repo watch level; SSH/GPG keys, emails + primary-email privacy, blocked users, Sponsors, social accounts, tokens/sessions note; search-type/qualifier/date-bucket/reason/watch-level/key-kind/visibility labels localised, unknown values pass through) incl. toasts/placeholders/aria/empty states; and Projects (list scopes/search/state/create with hints, board/table/roadmap layouts + view filter aria, group-by/filter/include-archived, table + column labels, add draft/issue/PR, fields rename/type/options, settings/linked repositories/workflows read-only note/status updates; item kind, field-type, status and column labels localised, unknown values pass through, project/field/option/view names and item titles stay untranslated) incl. toasts/placeholders/aria/empty states; and settings/admin (general/features/merge options, collaborators/invitations/teams, rulesets, webhooks/deliveries, Actions permissions, secrets/variables, environments, deploy keys, Pages, moderation, danger zone; permission/visibility/enforcement/ruleset-rule labels localised, unknown values pass through, names/URLs/secret names stay untranslated) incl. toasts/placeholders/aria/empty states; and orgs (org list/detail tabs, people/teams/outside/invitations, team dialog + team members/repositories, org settings profile/member privileges incl. privilege catalogue labels, Actions permissions/allowed patterns/workflow defaults, org secrets/variables, audit log, SAML state; role/permission/privacy/visibility/base-permission/creation-type labels localised, names/logins/secret names stay untranslated) incl. toasts/placeholders/aria/empty states; and remaining chrome (repo-home About/clone/latest/languages/contributors/environments/deployments/community/code search, profile/social star/watch/fork/topics/create-repository, repo-detail issue/PR lists + create dialogs + create-file/upload, thread filter bar + template select, branch-from-issue label, editor loading) incl. toasts/placeholders/aria/empty states; hardcoded-chrome audit leaves only proper nouns (GitHub, SECRET_NAME/VARIABLE_NAME) <!-- req:github-0221 -->
