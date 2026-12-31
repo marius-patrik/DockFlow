@@ -88,7 +88,10 @@ export function ContextMenuEditor() {
   // Rows: catalog for the scope + custom actions for the scope + any ids
   // already referenced by this scope's config (hook actions from panels).
   const rows = useMemo(() => {
-    const byId = new Map<string, { id: string; label: string; group?: string; custom?: boolean }>();
+    const byId = new Map<
+      string,
+      { id: string; label: string; group?: string | undefined; custom?: boolean }
+    >();
     for (const entry of CONTEXT_MENU_CATALOG[scope] ?? []) byId.set(entry.id, entry);
     for (const action of config.customActions) {
       if (
