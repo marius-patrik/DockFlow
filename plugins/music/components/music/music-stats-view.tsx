@@ -3,12 +3,12 @@ import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@dockflow/lib/date-time/format-absolute-date-time';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type {
-  MusicListeningStats,
-  MusicRankedName,
-  MusicStatsPeriod,
+import {
+  MUSIC_STATS_PERIODS,
+  type MusicListeningStats,
+  type MusicRankedName,
+  type MusicStatsPeriod,
 } from '../../functions/music-stats';
-import { MUSIC_STATS_PERIODS } from '../../functions/music-stats';
 
 export interface MusicStatsData {
   trackCount: number;

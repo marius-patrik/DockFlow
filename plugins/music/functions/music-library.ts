@@ -68,3 +68,35 @@ export interface SyncedLyricLine {
   atMs: number;
   text: string;
 }
+
+// Restored from origin/dev (packages/client/src/lib/music-library.ts):
+// the strangler copy kept types/constants but dropped these bodies,
+// which music components import from this module.
+
+/** Parse LRC synced lyrics ([mm:ss.xx] lines, multiple stamps per line). */
+export function parseSyncedLyrics(lrc: string | null | undefined): SyncedLyricLine[] {
+  if (!lrc) return [];
+  const lines: SyncedLyricLine[] = [];
+  for (const raw of lrc.split(/\r?\n/)) {
+    const stamps = [...raw.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+    if (stamps.length === 0) continue;
+    const text = raw.replace(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g, '').trim();
+    for (const stamp of stamps) {
+      const minutes = Number(stamp[1]);
+      const seconds = Number(stamp[2]);
+      const fraction = stamp[3] ? Number(stamp[3].padEnd(3, '0')) : 0;
+      lines.push({ atMs: minutes * 60_000 + seconds * 1000 + fraction, text });
+    }
+  }
+  return lines.sort((a, b) => a.atMs - b.atMs);
+}
+
+/** Index of the lyric line active at positionMs (-1 before the first). */
+export function activeLyricIndex(lines: SyncedLyricLine[], positionMs: number): number {
+  let index = -1;
+  for (let i = 0; i < lines.length; i += 1) {
+    if ((lines[i]?.atMs ?? Infinity) <= positionMs) index = i;
+    else break;
+  }
+  return index;
+}

@@ -1,5 +1,4 @@
-import type { PlaylistSortField } from './music-playlist-tools';
-import type { playlistStats } from './playlist-stats';
+import type { PlaylistSortField, playlistStats } from './music-playlist-tools';
 
 export type PlaylistVisibility = 'private' | 'public';
 

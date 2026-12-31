@@ -228,6 +228,15 @@ const unregisteredClient: MusicClient = {
   playlists: { query: async () => unregistered() },
   remoteResolve: { query: async () => unregistered() },
   scanHostFolder: { mutate: async () => unregistered() },
+  activityFeed: { query: async () => unregistered() },
+  history: { query: async () => unregistered() },
+  library: { query: async () => unregistered() },
+  myShares: { query: async () => unregistered() },
+  podcastBookmarks: { query: async () => unregistered() },
+  podcastEpisodes: { query: async () => unregistered() },
+  podcastSubscriptions: { query: async () => unregistered() },
+  radioStations: { query: async () => unregistered() },
+  socialDirectory: { query: async () => unregistered() },
 };
 
 /**
