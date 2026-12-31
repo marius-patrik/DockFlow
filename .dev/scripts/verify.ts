@@ -4,7 +4,8 @@
  *   [--shard=docs|static|tests|build|headless]`
  *
  * Runs, in order: version manifests, secret scan, merge artefacts,
- * checklist duplicates, format check, lint, typecheck, unit tests (.dev/tests/unit, bun test),
+ * generated doc index drift, checklist duplicates, format check,
+ * lint, typecheck, unit tests (.dev/tests/unit, bun test),
  * build, smoke tests (.dev/scripts/*-smoke.ts), and headless screenshot/DOM
  * + flow checks (.dev/scripts/e2e-flow.ts) when Chrome + the dev server are
  * available. Prints a pass/fail/skip summary; exit 1 if anything failed.
@@ -176,6 +177,17 @@ if (inSection('static')) await run('flaky quarantine', ['bun', '.dev/scripts/fla
 // Merge-artefact gate (autonomy item 17): no conflict markers, fused
 // whats-new entries, or duplicate/invalid JSON from parallel merges.
 if (inSection('docs')) await run('merge artefacts', ['bun', '.dev/scripts/merge-artefacts.ts']);
+// Generated doc indexes (issue #1730): the .agents/plans,
+// requirements, decisions, skills and agents README index blocks
+// match their directories + frontmatter; a hand-synced index drifts
+// (plans said 126, directory held 127). Dependency-free, so it
+// belongs to the docs shard; `bun run docs:index` regenerates.
+if (inSection('docs'))
+  await run('generated doc indexes drift', [
+    'bun',
+    '.dev/scripts/generate-doc-indexes.ts',
+    '--check',
+  ]);
 // Styling zero gate: hardcoded typography/spacing/icon values that
 // bypass the shared tokens must be zero; no baseline.
 if (inSection('static')) await run('styling zero gate', ['bun', '.dev/scripts/styling-ratchet.ts']);

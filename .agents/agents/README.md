@@ -14,15 +14,22 @@ it uses. An agent takes exactly one role per task and says which;
 switching role mid-task is a new task brief
 (`.agents/templates/task-brief.md`).
 
-| Role | Owns | Never |
-|---|---|---|
-| [planning](planning.md) | what done means, contracts, acceptance | code, dispatch |
-| [orchestrator](orchestrator.md) | structure of the work, adapting it as results return | doing the units itself |
-| [coordinator](coordinator.md) | live movement of dispatched tracks, integration order | redefining the work |
-| [implementation](implementation.md) | one bounded unit, proven done | scope beyond its brief |
-| [review](review.md) | verdict on a finished change against its acceptance | fixing what it reviews |
-| [audit](audit.md) | finding where records and reality differ | changing what it audits |
-| [alignment](alignment.md) | making records match reality | inventing what reality should be |
+Generated from this directory by `bun run docs:index` (checked
+in verify's docs shard); do not hand-edit between the markers.
+
+<!-- generated-index:start -->
+
+| Role | Title | Owns | Skills |
+|---|---|---|---|
+| [alignment](alignment.md) | Alignment agent | makes records match reality | [alignment](../skills/alignment.md), [memory-hygiene](../skills/memory-hygiene.md), [evidence](../skills/evidence.md) |
+| [audit](audit.md) | Audit agent | finds where records and reality differ | [audit](../skills/audit.md), [evidence](../skills/evidence.md) |
+| [coordinator](coordinator.md) | Coordinator agent | runs dispatched tracks live and lands them in order | [coordination](../skills/coordination.md), [branch-and-stack](../skills/branch-and-stack.md), [decision-asking](../skills/decision-asking.md) |
+| [implementation](implementation.md) | Implementation agent | builds one bounded unit and proves it done | [implementation](../skills/implementation.md), [configurability](../skills/configurability.md), [performance](../skills/performance.md), [evidence](../skills/evidence.md) |
+| [orchestrator](orchestrator.md) | Orchestrator agent | designs and adapts the structure of the work | [orchestration](../skills/orchestration.md), [branch-and-stack](../skills/branch-and-stack.md), [decision-asking](../skills/decision-asking.md) |
+| [planning](planning.md) | Planning agent | defines what done means before work starts | [issue-planning](../skills/issue-planning.md), [decision-asking](../skills/decision-asking.md), [interpretation](../skills/interpretation.md), [record-requests](../skills/record-requests.md) |
+| [review](review.md) | Review agent | verdict on a finished change against its acceptance | [review](../skills/review.md), [evidence](../skills/evidence.md) |
+
+<!-- generated-index:end -->
 
 ## Shared rules
 
