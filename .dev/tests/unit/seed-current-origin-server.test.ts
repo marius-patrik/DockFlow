@@ -83,7 +83,10 @@ describe('startup picker auto-open', () => {
   });
 });
 
-import { endpointUrl as libEndpointUrl, setActiveRemoteServer as libSetActive } from '../../../packages/lib/src/remote-servers/active-endpoint';
+import {
+  endpointUrl as libEndpointUrl,
+  setActiveRemoteServer as libSetActive,
+} from '../../../packages/lib/src/remote-servers/active-endpoint';
 import { endpointUrl as pluginEndpointUrl } from '../../../plugins/remote/functions/remote-servers/endpoint-url';
 import { getActiveRemoteServer as pluginGetActive } from '../../../plugins/remote/functions/remote-servers/get-active-remote-server';
 import { initializePersistedRemoteEndpoint } from '../../../plugins/remote/functions/remote-servers/initialize-persisted-remote-endpoint';
@@ -91,7 +94,9 @@ import { initializePersistedRemoteEndpoint } from '../../../plugins/remote/funct
 describe('persisted endpoint initialization', () => {
   test('native local seed points lib and plugin endpoints at local server synchronously', () => {
     const seeded = seedCurrentOriginServer(empty, 'http://tauri.localhost');
-    expect(initializePersistedRemoteEndpoint(seeded, 'http://tauri.localhost')?.id).toBe('local-server');
+    expect(initializePersistedRemoteEndpoint(seeded, 'http://tauri.localhost')?.id).toBe(
+      'local-server',
+    );
     expect(pluginGetActive()?.origin).toBe('http://127.0.0.1:3001');
     expect(libEndpointUrl('/api/trpc')).toBe('http://127.0.0.1:3001/api/trpc');
     expect(pluginEndpointUrl('/api/trpc')).toBe('http://127.0.0.1:3001/api/trpc');
@@ -99,10 +104,24 @@ describe('persisted endpoint initialization', () => {
   });
 
   test('current-origin and ssh-forward entries do not move endpoint synchronously', () => {
-    const current = { ...seedCurrentOriginServer(empty, 'https://host.example'), activeServerId: 'current-origin' };
+    const current = {
+      ...seedCurrentOriginServer(empty, 'https://host.example'),
+      activeServerId: 'current-origin',
+    };
     expect(initializePersistedRemoteEndpoint(current, 'https://host.example')).toBeNull();
     const ssh = {
-      servers: [{ id: 'ssh', name: 'SSH', origin: 'http://127.0.0.1:41000', authMethod: 'ssh-key' as const, transport: 'ssh-forward' as const, ssh: null, color: null, icon: null }],
+      servers: [
+        {
+          id: 'ssh',
+          name: 'SSH',
+          origin: 'http://127.0.0.1:41000',
+          authMethod: 'ssh-key' as const,
+          transport: 'ssh-forward' as const,
+          ssh: null,
+          color: null,
+          icon: null,
+        },
+      ],
       activeServerId: 'ssh',
     };
     expect(initializePersistedRemoteEndpoint(ssh, 'http://tauri.localhost')).toBeNull();
