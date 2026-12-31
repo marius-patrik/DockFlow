@@ -13,10 +13,17 @@ describe('buildSmokeContainerCommands', () => {
 
   test('builds the app image first', () => {
     expect(commands[0]).toEqual([
-      'docker', 'buildx', 'build', '--load',
-      '--cache-from', 'type=gha,scope=dockflow-smoke',
-      '--cache-to', 'type=gha,scope=dockflow-smoke,mode=max',
-      '--tag', 'dockflow-smoke:test', '.',
+      'docker',
+      'buildx',
+      'build',
+      '--load',
+      '--cache-from',
+      'type=gha,scope=dockflow-smoke',
+      '--cache-to',
+      'type=gha,scope=dockflow-smoke,mode=max',
+      '--tag',
+      'dockflow-smoke:test',
+      '.',
     ]);
   });
 
