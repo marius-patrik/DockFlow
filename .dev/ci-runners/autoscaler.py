@@ -180,9 +180,10 @@ def kill_tree(proc):
 # Canonical dynamic-capacity parameters live in config.json
 # ("dynamic"); these defaults only apply if config is unreadable.
 _dyn = _cfg.get("dynamic", {})
-RESERVE_RAM_GB = float(_dyn.get("reserveRamGb", 1.5))
-RAM_PER_RUNNER_GB = float(_dyn.get("ramPerRunnerGb", 2))
-MAX_LOAD_PER_CPU = float(_dyn.get("maxLoadPerCpu", 2))
+RESERVE_RAM_GB = float(_dyn.get("reserveRamGb", 1))
+RAM_PER_RUNNER_GB = float(_dyn.get("ramPerRunnerGb", 0.5))
+RUNNERS_PER_CPU = float(_dyn.get("runnersPerCpu", 2))
+MAX_LOAD_PER_CPU = float(_dyn.get("maxLoadPerCpu", 3))
 
 
 def mem_gb():
@@ -239,7 +240,7 @@ def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count):
         return 0
     if load1 is not None and load1 > MAX_LOAD_PER_CPU * cpu_count:
         return 0
-    slots = min(want, cpu_count - running)
+    slots = min(want, int(RUNNERS_PER_CPU * cpu_count) - running)
     if avail_gb is not None:
         ram_slots = int((avail_gb - RESERVE_RAM_GB) // RAM_PER_RUNNER_GB)
         # One runner may start on a host with nothing running as
