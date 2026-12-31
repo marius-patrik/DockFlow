@@ -32,9 +32,15 @@ export function loadRemoteServerRegistry(
     const raw = storage.getItem(REMOTE_SERVER_REGISTRY_KEY);
     // Seed only on first run (nothing saved yet): a saved empty
     // registry means the user removed every server on purpose.
-    return raw
-      ? normalizeRemoteServerRegistry(JSON.parse(raw))
-      : seedCurrentOriginServer(emptyRegistry(), origin);
+    if (raw) return normalizeRemoteServerRegistry(JSON.parse(raw));
+    const seeded = seedCurrentOriginServer(emptyRegistry(), origin);
+    // Persist the first-run seed: pairing is configurable registry
+    // data, and a native local-server seed must survive relaunch
+    // instead of being re-derived (or lost) every load.
+    if (seeded.servers.length > 0) {
+      storage.setItem(REMOTE_SERVER_REGISTRY_KEY, JSON.stringify(seeded));
+    }
+    return seeded;
   } catch {
     return emptyRegistry();
   }
