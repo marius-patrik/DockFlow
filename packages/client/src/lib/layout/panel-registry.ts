@@ -184,6 +184,15 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
         .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
+  code: {
+    id: 'code',
+    titleKey: 'document.appModeCode',
+    loader: () =>
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/EditorPanel'))
+        .then((m) => ({ default: m.EditorPanel })),
+    loadingLabel: 'Loading code…',
+  },
   image: {
     id: 'image',
     titleKey: 'image.title',
@@ -319,8 +328,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
 };
 
 /** Dynamic panel sources, keyed by the id pattern that selects them.
- * Legacy Code/PDF panels (saved layouts) restore as the unified Document
- * app in code mode (see .agents/requirements/document-code-merge.md). */
+ * The legacy Code panel (`editor`, saved layouts) restores as the Code
+ * app; the legacy PDF panel restores as Document
+ * (see .agents/requirements/document-code-merge.md). */
 export const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
     loader: () =>
@@ -342,6 +352,13 @@ export const DYNAMIC_PANEL_SOURCES = {
         .then(() => import('@dockflow/plugin-document/components/DocumentPanel'))
         .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
+  },
+  legacyCode: {
+    loader: () =>
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/EditorPanel'))
+        .then((m) => ({ default: m.EditorPanel })),
+    loadingLabel: 'Loading code…',
   },
   searchEditor: {
     loader: () =>
@@ -387,8 +404,8 @@ function panelSourceForId(id: string): { source: PanelSource; boundaryLabel: str
     return { source: DYNAMIC_PANEL_SOURCES.documentFile, boundaryLabel: 'Panel' };
   if (id.startsWith(TERMINAL_SESSION_PREFIX))
     return { source: DYNAMIC_PANEL_SOURCES.terminalSession, boundaryLabel: panelTitle(id) };
-  if (id === 'editor' || id === 'pdf')
-    return { source: DYNAMIC_PANEL_SOURCES.legacyDocument, boundaryLabel: 'Panel' };
+  if (id === 'editor') return { source: DYNAMIC_PANEL_SOURCES.legacyCode, boundaryLabel: 'Panel' };
+  if (id === 'pdf') return { source: DYNAMIC_PANEL_SOURCES.legacyDocument, boundaryLabel: 'Panel' };
   return null;
 }
 
@@ -600,7 +617,7 @@ export function panelTitle(id: string): string {
     const number = terminalSessionNumber(id);
     return number !== null && number >= 2 ? `${i18n.t('terminal')} ${number}` : i18n.t('terminal');
   }
-  if (id === 'editor') return i18n.t('document.title');
+  if (id === 'editor') return i18n.t('document.appModeCode');
   const definition = PANEL_REGISTRY[id as PanelId];
   return definition ? i18n.t(definition.titleKey) : id;
 }

@@ -67,6 +67,7 @@ describe('layout editor tab (panel set)', () => {
       'browser',
       'keychain',
       'document',
+      'code',
       'image',
       'slide',
       'sheet',

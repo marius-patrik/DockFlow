@@ -23,6 +23,7 @@ export const E2E_PANELS: E2ePanel[] = [
   { id: 'browser', title: 'Browser', probe: 'Browser' },
   { id: 'keychain', title: 'Keychain', probe: 'Keychain' },
   { id: 'document', title: 'Document', probe: 'Document' },
+  { id: 'code', title: 'Code', probe: 'Code' },
   { id: 'image', title: 'Image', probe: 'Image' },
   { id: 'slide', title: 'Slide', probe: 'Slide' },
   { id: 'sheet', title: 'Sheet', probe: 'Sheet' },

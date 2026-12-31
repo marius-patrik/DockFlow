@@ -1,6 +1,4 @@
-import { DOCUMENT_APP_MODE_KEY } from '@dockflow/plugin-document/functions/document';
 import type { DockviewReadyEvent } from 'dockview-react';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-registry';
 import { loadLocalSettings } from '@/lib/settings';
@@ -55,13 +53,8 @@ export function initLayout(event: DockviewReadyEvent) {
   if (dockApi.panels.length === 0) {
     const startPanel = loadLocalSettings().values['general.startPanel'];
     if (startPanel === 'editor') {
-      // Legacy Code start panel: Document app in code mode.
-      try {
-        writeScopedMirror(DOCUMENT_APP_MODE_KEY, 'code');
-      } catch {
-        // ignore
-      }
-      openPanel('document');
+      // Legacy Code start panel: the Code app.
+      openPanel('code');
     } else if (
       typeof startPanel === 'string' &&
       startPanel !== 'none' &&

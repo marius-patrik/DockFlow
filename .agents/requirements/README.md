@@ -58,6 +58,7 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Browser](browser.md) <!-- req:readme-0014 -->
 - [Keychain](keychain.md) <!-- req:readme-0015 -->
 - [Document / Word](document.md) <!-- req:readme-0016 -->
+- [Code](code.md) <!-- req:readme-0078 -->
 - [Image](image.md) <!-- req:readme-0017 -->
 - [Slide / PowerPoint](slide.md) <!-- req:readme-0018 -->
 - [Sheet / Excel](sheet.md) <!-- req:readme-0019 -->
@@ -127,7 +128,7 @@ complete index of record. Do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
-201 documents, generated from this directory.
+202 documents, generated from this directory.
 
 ### agent (1)
 
@@ -193,9 +194,10 @@ complete index of record. Do not hand-edit between the markers.
 - [cad-viewport.md](cad-viewport.md) — CAD viewport, navigation, selection — contract (Fusion parity §2, slice 24) <!-- req:cad-viewport-0001 -->
 - [cad.md](cad.md) — CAD — panel requirements <!-- req:cad-0001 -->
 
-### code (1)
+### code (2)
 
 - [code-quality.md](code-quality.md) — Code quality — current state + refactor queue <!-- req:code-quality-0001 -->
+- [code.md](code.md) — Code requirements (`code`) <!-- req:code-0001 -->
 
 ### commands (1)
 
@@ -227,7 +229,7 @@ complete index of record. Do not hand-edit between the markers.
 - [document-accessibility.md](document-accessibility.md) — Document requirements — Accessibility (§17) <!-- req:document-accessibility-0001 -->
 - [document-arrange.md](document-arrange.md) — Document requirements — Layout > Arrange (§6) <!-- req:document-arrange-0001 -->
 - [document-charts.md](document-charts.md) — Document requirements — Charts (Insert > Illustrations) <!-- req:document-charts-0001 -->
-- [document-code-merge.md](document-code-merge.md) — Document requirements — Document + Code merge <!-- req:document-code-merge-0001 -->
+- [document-code-merge.md](document-code-merge.md) — Document requirements — Document and Code are separate apps <!-- req:document-code-merge-0001 -->
 - [document-collaboration.md](document-collaboration.md) — Document requirements — collaboration / co-authoring (§21) <!-- req:document-collaboration-0001 -->
 - [document-content-controls.md](document-content-controls.md) — Document requirements — Content Controls (§11) <!-- req:document-content-controls-0001 -->
 - [document-contract.md](document-contract.md) — Document contract <!-- req:document-contract-0001 -->

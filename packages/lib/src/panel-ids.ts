@@ -17,6 +17,7 @@ export const PANEL_CATALOGUE = [
   { id: 'browser', title: 'Browser' },
   { id: 'keychain', title: 'Keychain' },
   { id: 'document', title: 'Document' },
+  { id: 'code', title: 'Code' },
   { id: 'image', title: 'Image' },
   { id: 'slide', title: 'Slide' },
   { id: 'sheet', title: 'Sheet' },

@@ -2,10 +2,7 @@
  * Layout blob load/reset + Dockview init wiring. Split from layout.ts.
  */
 
-import {
-  DOCUMENT_APP_MODE_KEY,
-  documentPathFromPanelId,
-} from '@dockflow/plugin-document/functions/document';
+import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
@@ -422,13 +419,8 @@ export function initLayout(event: DockviewReadyEvent) {
       // Legacy Chat start panel: renamed to Agent.
       openPanel('agent');
     } else if (startPanel === 'editor') {
-      // Legacy Code start panel: Document app in code mode.
-      try {
-        writeScopedMirror(DOCUMENT_APP_MODE_KEY, 'code');
-      } catch {
-        // ignore
-      }
-      openPanel('document');
+      // Legacy Code start panel: the Code app.
+      openPanel('code');
     } else if (
       typeof startPanel === 'string' &&
       startPanel !== 'none' &&

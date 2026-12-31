@@ -27,6 +27,7 @@ const EXPECTED_PANEL_IDS: PanelId[] = [
   'browser',
   'keychain',
   'document',
+  'code',
   'image',
   'slide',
   'sheet',
@@ -68,10 +69,10 @@ describe('catalogue exact ID sets (row 4)', () => {
     expect(new Set(registry.stringProperties.titleKey).size).toBe(EXPECTED_PANEL_IDS.length);
     const loaders = registry.identifiers.filter((name) => name === 'loader');
     expect(loaders).toEqual(['loader']);
-    // 24 panels + editor-file and search-editor dynamic tab sources.
+    // 25 panels + editor-file and search-editor dynamic tab sources.
     const loadingLabels = registry.stringProperties.loadingLabel ?? [];
-    expect(loadingLabels).toHaveLength(26);
-    expect(new Set(loadingLabels).size).toBe(26);
+    expect(loadingLabels).toHaveLength(27);
+    expect(new Set(loadingLabels).size).toBe(27);
   });
 
   test('theme registry names are unique, well-formed, and fully valued', () => {
